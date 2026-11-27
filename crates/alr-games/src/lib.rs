@@ -116,8 +116,8 @@ impl TetrisBoard {
             return 0;
         }
 
-        for c in col..col + width_span {
-            self.grid[land_row][c] = true;
+        for cell in &mut self.grid[land_row][col..col + width_span] {
+            *cell = true;
         }
 
         // Check for line clears

@@ -1,367 +1,368 @@
 <div align="center">
   <img src="static/alr-logo.webp" alt="Autonomous Learning Runtime (ALR) Logo" width="180" />
   <h1>Autonomous Learning Runtime (ALR)</h1>
-  <h3>⚡ A Alternativa Gratuita, Local e Open Source ao JEV / TypeSafe AI</h3>
-  <p><strong>Motor nativo de decisões tipadas (System 1) em Rust: <code>Choice</code>, <code>Noul</code> e <code>Score</code> com 100% CPU Local, latência em microssegundos (~12 µs), $0.00 de custo em tokens e compatibilidade drop-in com a API <code>/v1/systemone</code></strong></p>
+  <h3>⚡ The Free, Local and Open Source Alternative to JEV / TypeSafe AI</h3>
+  <p><strong>Native typed-decision engine (System 1) in Rust: <code>Choice</code>, <code>Noul</code> and <code>Score</code> with 100% local CPU, microsecond latency (~12 µs), $0.00 token cost and drop-in compatibility with the <code>/v1/systemone</code> API</strong></p>
 </div>
 
-[![Alternativa ao JEV](https://img.shields.io/badge/JEV%20Alternative-100%25%20Free%20%26%20Open%20Source-brightgreen.svg)]()
-[![Custo](https://img.shields.io/badge/Custo-%240.00%20Zero%20Tokens-success.svg)]()
-[![Latência](https://img.shields.io/badge/Lat%C3%AAncia-12%20%C2%B5s%20%28CPU%20Local%29-blueviolet.svg)]()
-[![API Drop-in](https://img.shields.io/badge/API-%2Fv1%2Fsystemone%20%28JEV%20Drop--in%29-00d2ff.svg)](docs/api-reference.md)
-[![Cookbooks JEV](https://img.shields.io/badge/JEV%20Cookbooks-20%2F20%20Nativos-orange.svg)](docs/cookbooks-reference.md)
-[![Hardware](https://img.shields.io/badge/Hardware-100%25%20CPU%20%28Sem%20GPU%29-ff69b4.svg)]()
-[![Linux ARM64](https://img.shields.io/badge/Linux%20ARM64-Totalmente%20Compat%C3%ADvel%20%7C%20NEON-success.svg)]()
+[![JEV Alternative](https://img.shields.io/badge/JEV%20Alternative-100%25%20Free%20%26%20Open%20Source-brightgreen.svg)]()
+[![Cost](https://img.shields.io/badge/Cost-%240.00%20Zero%20Tokens-success.svg)]()
+[![Latency](https://img.shields.io/badge/Latency-12%20%C2%B5s%20%28Local%20CPU%29-blueviolet.svg)]()
+[![Drop-in API](https://img.shields.io/badge/API-%2Fv1%2Fsystemone%20%28JEV%20Drop--in%29-00d2ff.svg)](docs/api-reference.md)
+[![JEV Cookbooks](https://img.shields.io/badge/JEV%20Cookbooks-20%2F20%20Native-orange.svg)](docs/cookbooks-reference.md)
+[![Hardware](https://img.shields.io/badge/Hardware-100%25%20CPU%20%28No%20GPU%29-ff69b4.svg)]()
+[![Linux ARM64](https://img.shields.io/badge/Linux%20ARM64-Fully%20Compatible%20%7C%20NEON-success.svg)]()
 [![Rust](https://img.shields.io/badge/Rust-1.80%2B%20%7C%201.98.1-blue.svg)](https://www.rust-lang.org)
 [![License](https://img.shields.io/badge/License-MIT%2FApache--2.0-green.svg)](LICENSE)
-[![Testes](https://img.shields.io/badge/Testes-523%2F523%20Passando%20%28103%20Su%C3%ADtes%29-brightgreen.svg)]()
-[![Taxa de Autonomia](https://img.shields.io/badge/Autonomia%20Local-98.8%25-orange.svg)]()
-[![Evasão de Loop](https://img.shields.io/badge/Evas%C3%A3o%20de%20Loop-Ativa-brightgreen.svg)](docs/training-new-tasks.md)
-[![Status de Liberação](https://img.shields.io/badge/Certifica%C3%A7%C3%A3o%20de%20Release-Certificado%20com%20Limita%C3%A7%C3%B5es-yellow.svg)](docs/final-certification-report.md)
+[![Tests](https://img.shields.io/badge/Tests-523%2F523%20Passing%20%28103%20Suites%29-brightgreen.svg)]()
+[![Autonomy Rate](https://img.shields.io/badge/Local%20Autonomy-98.8%25-orange.svg)]()
+[![Loop Evasion](https://img.shields.io/badge/Loop%20Evasion-Active-brightgreen.svg)](docs/training-new-tasks.md)
+[![Release Status](https://img.shields.io/badge/Release%20Certification-Certified%20with%20Limitations-yellow.svg)](docs/final-certification-report.md)
 [![Docker Qdrant](https://img.shields.io/badge/Qdrant-v1.12.1-red.svg)](https://qdrant.tech)
-[![Documentação da API](https://img.shields.io/badge/API%20Reference-%2Fv1%2Fsystemone%20%7C%20REST%20%7C%20MCP-00d2ff.svg)](docs/api-reference.md)
+[![API Documentation](https://img.shields.io/badge/API%20Reference-%2Fv1%2Fsystemone%20%7C%20REST%20%7C%20MCP-00d2ff.svg)](docs/api-reference.md)
 
-> 💡 **Procurando uma alternativa gratuita, aberta e 100% local ao JEV Cloud (TypeSafe AI / System 1)?**  
-> O **ALR (Autonomous Learning Runtime)** é o motor de decisões tipadas de alta performance que substitui o **JEV Cloud** eliminando 100% dos custos de API em nuvem ($0.00), executando diretamente na CPU local em microssegundos (~12 µs a 400 µs), sem depender de conexão de internet e sem precisar de hardware caro. Ele implementa nativamente o protocolo canônico `/v1/systemone`, suporta as 3 primitivas fundamentais (`Choice`, `Noul`, `Score`), todos os **20 Cookbooks oficiais do JEV** e traz um **Playground interativo** completo com estimativa comparativa de economia em dólares em tempo real.
+> 💡 **Looking for a free, open and 100% local alternative to JEV Cloud (TypeSafe AI / System 1)?**
+> **ALR (Autonomous Learning Runtime)** is the high-performance typed-decision engine that replaces **JEV Cloud**, eliminating 100% of cloud API costs ($0.00), running directly on the local CPU in microseconds (~12 µs to 400 µs), with no internet connection and no expensive hardware. It natively implements the canonical `/v1/systemone` protocol, supports the 3 fundamental primitives (`Choice`, `Noul`, `Score`), all **20 official JEV Cookbooks**, and ships a complete **interactive Playground** with a real-time comparative savings estimate in dollars.
 >
-> **"A LLM pode ensinar o agente, mas não precisa controlar permanentemente o agente."**  
-> *Um runtime local-first para aprendizado autônomo, decisões tipadas, memória híbrida, planejamento, ferramentas e reuso de habilidades.*
+> **"The LLM can teach the agent, but it does not need to control the agent permanently."**
+> *A local-first runtime for autonomous learning, typed decisions, hybrid memory, planning, tools and skill reuse.*
+
 ---
 
-## 🤖 1. Prompt Único: Seu Agente de IA Faz Tudo (Copie e Cole)
+## 🤖 1. One Prompt: Your AI Agent Does Everything (Copy and Paste)
 
-> ⚡ **Instalação, Configuração de Chave API, Autostart no Boot, Atualização Automática Diária e Teste em 1 Clique:**  
-> Copie o bloco de texto abaixo e envie diretamente para o seu agente de IA (**Oh My Pi, Claude Code, Cursor, Windsurf, Roo, etc.**). Ele cuidará de **absolutamente tudo** de forma 100% autônoma: clonar o repositório, compilar em modo release nativo, subir Docker + Qdrant, gerar senha e token aleatórios no `.env`, ativar o serviço no boot, agendar a rotina diária de atualização automática, disparar um teste real na API `/v1/systemone` com as 3 primitivas e exibir todos os resultados, métricas e dados na tela.
+> ⚡ **Installation, API Key Configuration, Boot Autostart, Daily Auto-Update and One-Click Test:**
+> Copy the text block below and send it directly to your AI agent (**Oh My Pi, Claude Code, Cursor, Windsurf, Roo, etc.**). It will take care of **absolutely everything** fully autonomously: clone the repository, compile in native release mode, start Docker + Qdrant, generate a random password and token in `.env`, enable the service at boot, schedule the daily auto-update routine, run a real test against the `/v1/systemone` API with the 3 primitives, and display all results, metrics and data on screen.
 
 ```text
-Você é o engenheiro de software sênior responsável pela implantação completa e autônoma do ALR (Autonomous Learning Runtime) nesta máquina. Sua missão é executar todo o ciclo de instalação de ponta a ponta sem qualquer intervenção humana: clonar o repositório, compilar o binário release otimizado, configurar a chave de API segura, iniciar o serviço com autostart no boot, programar a rotina diária de atualização automática, disparar um teste real de decisão tipada (Choice, Noul, Score) via API e exibir um relatório final detalhado com todos os dados e métricas na tela.
+You are the senior software engineer responsible for the complete, autonomous deployment of ALR (Autonomous Learning Runtime) on this machine. Your mission is to execute the entire installation cycle end to end without any human intervention: clone the repository, compile the optimized release binary, start Docker + Qdrant, generate a random Playground password and API token in .env, start the service with boot autostart, schedule the daily auto-update routine, run a real typed-decision test (Choice, Noul, Score) through the API, and display a detailed final report with all data and metrics on screen.
 
-Execute rigorosamente as 8 etapas a seguir:
+Strictly execute the following 8 steps:
 
-1. DETECÇÃO DE AMBIENTE E CLONE:
-   - Identifique o sistema operacional (Windows, Linux ou macOS) e a arquitetura da CPU (x86_64 ou ARM64/aarch64).
-   - Se já estiver dentro do diretório do ALR, utilize a pasta atual. Caso contrário, clone https://github.com/dilneiss/alr.git e entre na pasta.
+1. ENVIRONMENT DETECTION AND CLONE:
+   - Identify the operating system (Windows, Linux or macOS) and the CPU architecture (x86_64 or ARM64/aarch64).
+   - If you are already inside the ALR directory, use the current folder. Otherwise, clone https://github.com/dilneiss/alr.git and enter the folder.
 
-2. VERIFICAÇÃO DE DEPENDÊNCIAS E COMPILAÇÃO RELEASE:
-   - Verifique ferramentas necessárias: git, curl, build-essential (gcc/clang) e compilador Rust (rustc/cargo 1.80+). Se o Rust não estiver instalado, instale via `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y` e carregue o ambiente (`source "$HOME/.cargo/env"`).
-   - Em máquinas Linux ARM ou dispositivos com pouca memória (<= 4GB RAM), verifique se há swap configurado (se faltar, crie swapfile temporário de 2GB) e compile com `cargo build --release -p alr-cli -j 2`.
-   - Em máquinas padrão / potentes: compile com `cargo build --release -p alr-cli`.
-   - Confirme a existência do binário em `./target/release/alr` (ou `./target/release/alr.exe` no Windows).
+2. DEPENDENCY CHECK AND RELEASE BUILD:
+   - Check the required tools: git, curl, build-essential (gcc/clang) and the Rust compiler (rustc/cargo 1.80+). If Rust is missing, install it with `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y` and load the environment (`source "$HOME/.cargo/env"`).
+   - On Linux ARM machines or low-memory devices (<= 4GB RAM), check for swap (create a temporary 2GB swapfile if missing) and build with `cargo build --release -p alr-cli -j 2`.
+   - On standard / powerful machines: build with `cargo build --release -p alr-cli`.
+   - Confirm the binary exists at `./target/release/alr` (or `./target/release/alr.exe` on Windows).
 
-3. INFRAESTRUTURA DE SERVIÇOS (DOCKER + QDRANT):
-   - O ALR usa SQLite local para estado/auditoria e Qdrant (http://localhost:6333) para a memória semântica vetorial. Suba o Qdrant antes de iniciar o serviço.
-   - Verifique `docker --version` e `docker compose version`. No Linux, se faltar, instale Docker Engine + Compose plugin pelo repositório oficial e habilite o serviço (`sudo systemctl enable --now docker`); no macOS/Windows, instale o Docker Desktop e confirme que o daemon está ativo (`docker info`).
-   - Na raiz do repositório, execute `docker compose up -d qdrant` (ou `docker compose up -d --build` para subir ALR + Qdrant juntos).
-   - Aguarde o readiness com polling de até 60s: `curl -fsS http://localhost:6333/readyz` deve responder `healthz check passed`. Confirme com `docker compose ps` que o container está `running`/`healthy`.
-   - Configure `QDRANT_URL=http://localhost:6333` no ambiente do serviço do ALR e preserve o volume `qdrant_storage` (persistência dos vetores).
-   - Se a máquina não puder rodar Docker, registre no relatório que a memória semântica Qdrant ficará indisponível; SQLite e o motor de decisão continuam funcionando.
+3. SERVICE INFRASTRUCTURE (DOCKER + QDRANT):
+   - ALR uses local SQLite for state/audit and Qdrant (http://localhost:6333) for vector semantic memory. Start Qdrant before starting the service.
+   - Check `docker --version` and `docker compose version`. On Linux, if missing, install Docker Engine + the Compose plugin from the official repository and enable the service (`sudo systemctl enable --now docker`); on macOS/Windows, install Docker Desktop and confirm the daemon is running (`docker info`).
+   - From the repository root, run `docker compose up -d qdrant` (or `docker compose up -d --build` to start ALR + Qdrant together).
+   - Wait for readiness with polling for up to 60s: `curl -fsS http://localhost:6333/readyz` must return `healthz check passed`. Confirm with `docker compose ps` that the container is `running`/`healthy`.
+   - Set `QDRANT_URL=http://localhost:6333` in the ALR service environment and keep the `qdrant_storage` volume (vector persistence).
+   - If the machine cannot run Docker, note in the report that Qdrant semantic memory will be unavailable; SQLite and the decision engine keep working.
 
-4. GERAÇÃO DE CREDENCIAIS ALEATÓRIAS NO ARQUIVO .env (NADA FIXO NO CÓDIGO):
-   - Gere uma SENHA aleatória para o Playground Web e um TOKEN aleatório para a API, exclusivos desta máquina: `openssl rand -hex 24` para a senha e `openssl rand -hex 32` para o token (ou `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`). NUNCA reutilize valores de exemplo desta documentação, NUNCA grave credenciais no código-fonte e NUNCA versione o arquivo .env (ele já está no .gitignore).
-   - Crie/atualize o arquivo `.env` na raiz do repositório com as duas linhas:
-     ALR_PLAYGROUND_PASSWORD=<senha_aleatoria_gerada>
-     ALR_API_KEY=<token_aleatorio_gerado>
-   - A senha protege a interface web do Playground (login em http://localhost:3000/login); o token protege a API `/v1/systemone` via `Authorization: Bearer <ALR_API_KEY>`.
-   - Nunca imprima os valores das credenciais no relatório final; apenas confirme que as variáveis existem no .env.
+4. RANDOM CREDENTIALS IN THE .env FILE (NOTHING HARDCODED):
+   - Generate a random PASSWORD for the Web Playground and a random TOKEN for the API, unique to this machine: `openssl rand -hex 24` for the password and `openssl rand -hex 32` for the token (or `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`). NEVER reuse example values from this documentation, NEVER write credentials into source code and NEVER commit the .env file (it is already in .gitignore).
+   - Create/update the `.env` file at the repository root with the two lines:
+     ALR_PLAYGROUND_PASSWORD=<generated_random_password>
+     ALR_API_KEY=<generated_random_token>
+   - The password protects the Playground web interface (login at http://localhost:3000/login); the token protects the `/v1/systemone` API via `Authorization: Bearer <ALR_API_KEY>`.
+   - Never print the credential values in the final report; only confirm that the variables exist in .env.
 
-5. CONFIGURAÇÃO DO SERVIÇO COM AUTOSTART NO BOOT:
-   - Configure o serviço do ALR para escutar na porta 3000 (`PORT=3000`), iniciar automaticamente ao ligar o computador e rodar com o diretório de trabalho na raiz do repositório (é de lá que o binário carrega o arquivo `.env`):
-     * Linux (Ubuntu, Debian, Fedora, Arch, Raspberry Pi OS): Crie a unidade systemd de usuário em `~/.config/systemd/user/alr.service` com `WorkingDirectory` na raiz do repositório e `Environment=QDRANT_URL=http://localhost:6333`, faça o reload (`systemctl --user daemon-reload`), ative com `systemctl --user enable --now alr.service` e habilite `loginctl enable-linger $USER` se disponível.
-     * macOS: Crie um LaunchAgent em `~/Library/LaunchAgents/com.alr.playground.plist` com `WorkingDirectory` na raiz do repositório e `ProgramArguments` `playground --port 3000`, e carregue com `launchctl load -w ~/Library/LaunchAgents/com.alr.playground.plist`.
-     * Windows: Crie uma tarefa agendada de logon via `schtasks /Create /TN "ALR_Playground" /TR "cmd /c cd /d <raiz_do_repositorio> && <caminho_completo_alr.exe> playground --port 3000" /SC ONLOGON /F` e inicie o processo imediatamente em background.
-   - Aguarde até a porta 3000 responder (faça polling com timeout de 15s em `http://127.0.0.1:3000/` confirmando HTTP 200).
+5. SERVICE CONFIGURATION WITH BOOT AUTOSTART:
+   - Configure the ALR service to listen on port 3000 (`PORT=3000`), start automatically when the computer boots, and run with its working directory at the repository root (that is where the binary loads the `.env` file):
+     * Linux (Ubuntu, Debian, Fedora, Arch, Raspberry Pi OS): Create the user systemd unit at `~/.config/systemd/user/alr.service` with `WorkingDirectory` at the repository root and `Environment=QDRANT_URL=http://localhost:6333`, reload (`systemctl --user daemon-reload`), enable it with `systemctl --user enable --now alr.service` and enable `loginctl enable-linger $USER` if available.
+     * macOS: Create a LaunchAgent at `~/Library/LaunchAgents/com.alr.playground.plist` with `WorkingDirectory` at the repository root and `ProgramArguments` set to `playground --port 3000`, then load it with `launchctl load -w ~/Library/LaunchAgents/com.alr.playground.plist`.
+     * Windows: Create a logon scheduled task via `schtasks /Create /TN "ALR_Playground" /TR "cmd /c cd /d <repository_root> && <full_path_to_alr.exe> playground --port 3000" /SC ONLOGON /F` and start the process immediately in the background.
+   - Wait until port 3000 responds (poll `http://127.0.0.1:3000/` with a 15s timeout, expecting HTTP 200).
 
-6. PROGRAMAÇÃO DA ROTINA DE ATUALIZAÇÃO AUTOMÁTICA DIÁRIA (1X AO DIA):
-   - Configure um agendamento diário e idempotente (às 04:00 da manhã ou no primeiro login do dia) para verificar novos commits no git, aplicar atualizações, recompilar em release e reiniciar o serviço silenciosamente sem intervenção manual:
-     * Linux: Configure via cron executando `(crontab -l 2>/dev/null; echo "0 4 * * * cd $(pwd) && git pull origin main && cargo build --release -p alr-cli && systemctl --user restart alr") | crontab -` (ou crie a unidade de timer systemd em `~/.config/systemd/user/alr-daily-update.timer`).
-     * macOS: Crie um LaunchAgent com `StartCalendarInterval` diário às 04:00.
-     * Windows: Registre uma tarefa diária no Task Scheduler via `schtasks /Create /TN "ALR_Daily_Update" /SC DAILY /ST 04:00 /TR "powershell -ExecutionPolicy Bypass -Command \"cd '<caminho_repositorio>'; git pull origin main; cargo build --release -p alr-cli\"" /F`.
+6. SCHEDULE THE DAILY AUTO-UPDATE ROUTINE (ONCE A DAY):
+   - Configure an idempotent daily schedule (at 04:00 AM or on the first login of the day) to check for new git commits, apply updates, rebuild in release mode and restart the service silently without manual intervention:
+     * Linux: Configure cron by running `(crontab -l 2>/dev/null; echo "0 4 * * * cd $(pwd) && git pull origin main && cargo build --release -p alr-cli && systemctl --user restart alr") | crontab -` (or create the systemd timer unit at `~/.config/systemd/user/alr-daily-update.timer`).
+     * macOS: Create a LaunchAgent with a daily `StartCalendarInterval` at 04:00.
+     * Windows: Register a daily Task Scheduler task via `schtasks /Create /TN "ALR_Daily_Update" /SC DAILY /ST 04:00 /TR "powershell -ExecutionPolicy Bypass -Command \"cd '<repository_path>'; git pull origin main; cargo build --release -p alr-cli\"" /F`.
 
-7. EXECUÇÃO DE TESTE REAL DA API COM AS 3 PRIMITIVAS (CHOICE, NOUL, SCORE):
-   - Confirme que o Playground exige a senha: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` retorna 200 com a tela de login, e que a API sem token retorna 401.
-   - Autentique-se no Playground e valide a sessão: `curl -s -c /tmp/alr-cookies.txt -X POST http://localhost:3000/api/auth/login -H "Content-Type: application/json" -d "{\"password\": \"$ALR_PLAYGROUND_PASSWORD\"}"` deve retornar `{"success":true}`.
-   - Faça uma requisição HTTP POST para `http://localhost:3000/v1/systemone` enviando o cabeçalho `Authorization: Bearer $ALR_API_KEY` com um payload contendo as 3 primitivas tipadas:
+7. REAL API TEST WITH THE 3 PRIMITIVES (CHOICE, NOUL, SCORE):
+   - Confirm that the Playground requires the password: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` returns 200 with the login page, and that the API without a token returns 401.
+   - Log in to the Playground and validate the session: `curl -s -c /tmp/alr-cookies.txt -X POST http://localhost:3000/api/auth/login -H "Content-Type: application/json" -d "{\"password\": \"$ALR_PLAYGROUND_PASSWORD\"}"` must return `{"success":true}`.
+   - Send an HTTP POST request to `http://localhost:3000/v1/systemone` with the `Authorization: Bearer $ALR_API_KEY` header and a payload containing the 3 typed primitives:
      curl -s -X POST http://localhost:3000/v1/systemone \
        -H "Content-Type: application/json" \
        -H "Authorization: Bearer $ALR_API_KEY" \
        -d '{
-         "state": "Ticket de Suporte #9042: Meu Pix de R$ 3.850 foi debitado mas o saldo não entrou no app. O suporte não responde e vou abrir reclamação no Procon hoje!",
+         "state": "Support Ticket #9042: My R$ 3,850 Pix was debited but the balance never arrived in the app. Support is not answering and I will file a complaint with Procon today!",
          "questions": {
-           "urgente": {
+           "urgent": {
              "type": "noul",
-             "instructions": "O cliente expressa urgência crítica ou risco de litígio/Procon?"
+             "instructions": "Does the customer express critical urgency or risk of litigation/Procon?"
            },
-           "departamento": {
+           "department": {
              "type": "choice",
-             "instructions": "Qual é o departamento responsável?",
+             "instructions": "Which department owns this ticket?",
              "criteria": {
-               "financeiro": "Problemas de pagamento, Pix, estorno ou cobrança",
-               "suporte_tecnico": "Bugs no app, login ou travamentos",
-               "comercial": "Novos planos e vendas"
+               "finance": "Payment, Pix, refund or billing issues",
+               "technical_support": "App bugs, login or crashes",
+               "sales": "New plans and sales"
              }
            },
-           "gravidade": {
+           "severity": {
              "type": "score",
-             "instructions": "Nível de gravidade do chamado (0 a 3)",
-             "criteria": ["Baixa", "Média", "Alta", "Crítica"]
+             "instructions": "Ticket severity level (0 to 3)",
+             "criteria": ["Low", "Medium", "High", "Critical"]
            }
          }
        }'
-   - Valide que o status retornado é HTTP 200, confirme a estrutura de `answers` e extraia a `latency_micros`.
+   - Validate that the returned status is HTTP 200, confirm the `answers` structure and extract the `latency_micros`.
 
-8. EXIBIÇÃO DO RELATÓRIO COMPLETO NA TELA:
-   - Exiba no terminal o resumo final estruturado com todos os dados:
+8. DISPLAY THE COMPLETE REPORT ON SCREEN:
+   - Print the structured final summary with all data:
    ===================================================================
-   🚀 ALR RUNTIME & JEV SYSTEM 1 ENGINE - IMPLANTAÇÃO CONCLUÍDA
+   🚀 ALR RUNTIME & JEV SYSTEM 1 ENGINE - DEPLOYMENT COMPLETE
    ===================================================================
-   • Plataforma & CPU        : <SO detectado> (<Arquitetura detectada>)
-   • Caminho do Binário      : <Caminho absoluto do executável alr>
-   • Token de API           : ALR_API_KEY definida no .env (valor omitido)
-   • Senha do Playground    : ALR_PLAYGROUND_PASSWORD definida no .env (valor omitido)
-   • Status do Serviço       : ATIVO na porta 3000 (Inicialização no Boot configurada)
-   • Atualização Automática  : ATIVA (Verificação diária às 04:00 AM)
-   • Memória Vetorial        : Qdrant ativo em http://localhost:6333 (readyz OK)
-   • Endpoint Local JEV      : http://localhost:3000/v1/systemone (e /api/v1/systemone)
-   • Playground Web UI       : http://localhost:3000/login (senha obrigatória)
+   • Platform & CPU          : <detected OS> (<detected architecture>)
+   • Binary Path             : <absolute path to the alr executable>
+   • API Token               : ALR_API_KEY set in .env (value omitted)
+   • Playground Password     : ALR_PLAYGROUND_PASSWORD set in .env (value omitted)
+   • Service Status          : ACTIVE on port 3000 (Boot autostart configured)
+   • Automatic Update        : ACTIVE (Daily check at 04:00 AM)
+   • Vector Memory           : Qdrant active at http://localhost:6333 (readyz OK)
+   • Local JEV Endpoint      : http://localhost:3000/v1/systemone (and /api/v1/systemone)
+   • Playground Web UI       : http://localhost:3000/login (password required)
    -------------------------------------------------------------------
-   📊 RESULTADO DO TESTE REAL DE DECISÃO TIPADA:
-   • Status da Requisição    : 200 OK (Autenticação Bearer validada)
-   • Latência de Inferência  : <X> µs (< 0.5 ms em CPU local)
-   • Custo da Decisão        : $0.00 (Zero tokens na nuvem consumidos)
-   • Resposta Noul (Urgente) : <valor> (Probabilidade P(sim): <X>%)
-   • Resposta Choice (Depto) : <valor> (Confiança Softmax: <X>%)
-   • Resposta Score (Grav.)  : <valor> / 3.0
+   📊 REAL TYPED-DECISION TEST RESULT:
+   • Request Status          : 200 OK (Bearer authentication validated)
+   • Inference Latency       : <X> µs (< 0.5 ms on local CPU)
+   • Decision Cost           : $0.00 (zero cloud tokens consumed)
+   • Noul Answer (Urgent)    : <value> (P(yes): <X>%)
+   • Choice Answer (Dept.)   : <value> (Softmax confidence: <X>%)
+   • Score Answer (Severity) : <value> / 3.0
    -------------------------------------------------------------------
-   🛠️ COMANDOS ÚTEIS PARA O USUÁRIO:
-   • Ver logs em tempo real  : journalctl --user -u alr.service -f (ou logs equivalentes)
-   • Parar / Reiniciar       : systemctl --user restart alr.service
-   • Teste cURL              : curl -H "Authorization: Bearer $ALR_API_KEY" -X POST http://localhost:3000/v1/systemone ...
-   • Login no Playground     : acesse http://localhost:3000/login e informe a senha do .env
+   🛠️ USEFUL COMMANDS:
+   • Live logs               : journalctl --user -u alr.service -f (or equivalent)
+   • Stop / Restart          : systemctl --user restart alr.service
+   • cURL test               : curl -H "Authorization: Bearer $ALR_API_KEY" -X POST http://localhost:3000/v1/systemone ...
+   • Playground login        : open http://localhost:3000/login and enter the password from .env
    ===================================================================
 ```
 
 ---
 
-## ⚡ Início Rápido: Suba a API em 1 Só Comando e Integre com o JEV
+## ⚡ Quick Start: Bring the API Up in One Command and Integrate with JEV
 
 
-> 🔑 **A API do ALR se comporta exatamente igual à API do JEV (`/v1/systemone`):**  
-> Ela consome o mesmo esquema de entrada (`state`, `questions`, `criteria`), fornece as mesmas primitivas tipadas (`Choice`, `Noul`, `Score`) com probabilidades calibradas e aceita o mesmo cabeçalho de autenticação. **Basta criar seu token de autenticação (opcional via `ALR_API_KEY`), apontar a URL base para `http://localhost:3000` e a integração está pronta!**
+> 🔑 **The ALR API behaves exactly like the JEV API (`/v1/systemone`):**
+> It consumes the same input schema (`state`, `questions`, `criteria`), provides the same typed primitives (`Choice`, `Noul`, `Score`) with calibrated probabilities, and accepts the same authentication header. **Just create your authentication token (optional via `ALR_API_KEY`), point the base URL to `http://localhost:3000` and the integration is ready!**
 
-### 🚀 1. Subir a API do ALR em 1 Só Comando
+### 🚀 1. Start the ALR API in One Command
 
 ```bash
-# Opção A: Via Docker Compose (Multi-Arch x86_64 e ARM64 / Raspberry Pi / Graviton out-of-the-box):
+# Option A: Via Docker Compose (Multi-Arch x86_64 and ARM64 / Raspberry Pi / Graviton out of the box):
 docker compose up -d
 
-# Opção B: Via Cargo nativo (Windows, Linux, macOS):
+# Option B: Native Cargo (Windows, Linux, macOS):
 cargo run --release -p alr-cli -- playground --port 3000
 
-# Opção C: Script automatizado no Linux & Linux ARM (instala ferramentas, compila e ativa no boot):
+# Option C: Automated script on Linux & Linux ARM (installs tools, builds and enables boot startup):
 bash scripts/install-linux.sh
 ```
-**Qdrant (memória semântica vetorial) — parte da stack completa do ALR:**
+**Qdrant (vector semantic memory) — part of the full ALR stack:**
 ```bash
-docker compose up -d qdrant            # ou docker compose up -d --build para subir ALR + Qdrant
-curl -fsS http://localhost:6333/readyz # deve responder: healthz check passed
+docker compose up -d qdrant            # or docker compose up -d --build to start ALR + Qdrant
+curl -fsS http://localhost:6333/readyz # must return: healthz check passed
 export QDRANT_URL=http://localhost:6333
 ```
 
-*A API estará imediatamente ativa em `http://localhost:3000/v1/systemone`. A interface do Playground em `http://localhost:3000` exige a senha do `.env` (tela de login); se `ALR_PLAYGROUND_PASSWORD` não existir, o servidor gera uma senha aleatória no boot e a exibe uma única vez no terminal.*
+*The API will be immediately available at `http://localhost:3000/v1/systemone`. The Playground UI at `http://localhost:3000` requires the `.env` password (login screen); if `ALR_PLAYGROUND_PASSWORD` is missing, the server generates a random password at boot and prints it once in the terminal.*
 
 ---
 
-### 🔑 2. Senha do Playground, Token da API e Integração Idêntica ao JEV
+### 🔑 2. Playground Password, API Token and JEV-Compatible Integration
 
-O ALR carrega as credenciais do arquivo `.env` na raiz do repositório (já ignorado pelo Git). Nenhum segredo é fixado no código ou na documentação — gere os seus:
+ALR loads credentials from the `.env` file at the repository root (already ignored by Git). No secret is hardcoded in code or documentation — generate your own:
 
 ```bash
-# Gere uma senha aleatória para o Playground e um token aleatório para a API
+# Generate a random Playground password and a random API token
 printf 'ALR_PLAYGROUND_PASSWORD=%s\nALR_API_KEY=%s\n' \
   "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" >> .env
 ```
 
-* **Playground Web (senha obrigatória):** acesse `http://localhost:3000/login` e informe `ALR_PLAYGROUND_PASSWORD`. Sem essa variável, o servidor gera uma senha aleatória no boot e a exibe no terminal (defina-a no `.env` para manter a mesma senha entre reinícios).
-* **Clientes de API:** o cabeçalho `Authorization: Bearer <ALR_API_KEY>` libera tanto a API quanto o Playground, sem passar pela tela de login.
-* **Modo Aberto / Local (Padrão da API):** Se nenhuma chave for definida no ambiente, a API aceita requisições com qualquer token enviado pelo SDK do JEV (ou sem token), permitindo integração e testes imediatos em desenvolvimento. O Playground Web continua protegido pela senha.
-* **Modo Protegido (Produção):** Para proteger o endpoint da API em produção, basta definir a variável `ALR_API_KEY` no `.env` (ou no ambiente):
+* **Web Playground (password required):** open `http://localhost:3000/login` and enter `ALR_PLAYGROUND_PASSWORD`. Without this variable, the server generates a random password at boot and prints it in the terminal (set it in `.env` to keep the same password across restarts).
+* **API clients:** the `Authorization: Bearer <ALR_API_KEY>` header unlocks both the API and the Playground without going through the login screen.
+* **Open / Local Mode (API default):** if no key is defined in the environment, the API accepts requests with any token sent by the JEV SDK (or no token), allowing immediate integration and testing in development. The Web Playground remains protected by its password.
+* **Protected Mode (Production):** to protect the API endpoint in production, set the `ALR_API_KEY` variable in `.env` (or in the environment):
   ```bash
-  export ALR_API_KEY="<token_aleatorio_gerado>"
+  export ALR_API_KEY="<generated_random_token>"
   ```
-  O ALR validará automaticamente o cabeçalho `Authorization: Bearer <token_aleatorio_gerado>`, retornando `401 Unauthorized` se o token for omitido ou incorreto.
+  ALR automatically validates the `Authorization: Bearer <generated_random_token>` header, returning `401 Unauthorized` if the token is missing or incorrect.
 
-#### Integração Direta no SDK Oficial do JEV (Python)
+#### Direct Integration with the Official JEV SDK (Python)
 ```python
 from jev.client import Client
 
-# Aponte o cliente oficial do JEV diretamente para o seu runtime ALR local:
+# Point the official JEV client directly to your local ALR runtime:
 client = Client(
-    api_key="<token_aleatorio_gerado>",  # use o ALR_API_KEY gerado no .env
+    api_key="<generated_random_token>",  # use the ALR_API_KEY generated in .env
     base_url="http://localhost:3000"
 )
 
-# Chamada normal com as 3 primitivas a custo $0.00 e latência de microssegundos (~12 µs):
+# Normal call with the 3 primitives at $0.00 cost and microsecond latency (~12 µs):
 decision = client.decide(
-    state="Cliente: Gostaria de parcelar o valor do plano em até 6x no cartão de crédito.",
+    state="Customer: I would like to split the plan price into up to 6 credit card installments.",
     questions={
-        "quer_parcelar": {
+        "wants_installments": {
             "type": "noul",
-            "instructions": "O cliente solicita parcelamento de pagamento?"
+            "instructions": "Is the customer asking for payment installments?"
         },
-        "forma_pagamento": {
+        "payment_method": {
             "type": "choice",
-            "instructions": "Qual é a forma de pagamento escolhida?",
+            "instructions": "Which payment method was chosen?",
             "criteria": {
-                "cartao": "Cartão de crédito",
+                "card": "Credit card",
                 "pix": "Pix",
-                "boleto": "Boleto bancário"
+                "bank_slip": "Bank slip"
             }
         }
     }
 )
 
-print("Quer parcelar (Noul P):", decision.answers["quer_parcelar"].noul)
-print("Forma de pagamento (Choice):", decision.answers["forma_pagamento"].choice)
+print("Wants installments (Noul P):", decision.answers["wants_installments"].noul)
+print("Payment method (Choice):", decision.answers["payment_method"].choice)
 ```
 
 ---
 
-### 🔄 3. Atualização (Manual e Automática)
+### 🔄 3. Updating (Manual and Automatic)
 
-Atualizar é idempotente: preserva bancos SQLite, `.env` e arquivos não rastreados.
+Updating is idempotent: it preserves SQLite databases, `.env` and untracked files.
 
 ```bash
-# Manual (Linux/macOS): sincroniza, recompila e reinicia o serviço
+# Manual (Linux/macOS): sync, rebuild and restart the service
 git pull origin main && cargo build --release -p alr-cli && systemctl --user restart alr
 
-# Manual (Docker): reconstrói a imagem e recria os contêineres
+# Manual (Docker): rebuild the image and recreate the containers
 git pull origin main && docker compose up -d --build
 ```
 
-Para automatizar (1x/dia às 04:00), use os prompts prontos: [🔄 2. Atualizar o ALR Manualmente Agora](#-2-atualizar-o-alr-manualmente-agora) e [⏰ 3. Configurar Atualização Automática Diária](#-3-configurar-atualização-automática-diária-1x-ao-dia).
+To automate (once a day at 04:00), use the ready-made prompts: [🔄 2. Update ALR Manually Now](#-2-update-alr-manually-now) and [⏰ 3. Configure Daily Auto-Update](#-3-configure-daily-auto-update-once-a-day).
 
 ---
-## 🏆 Por Que o ALR é a Melhor Alternativa ao JEV Cloud (e ao Laya-CoreML)?
+## 🏆 Why ALR Is the Best Alternative to JEV Cloud (and Laya-CoreML)
 
-O **JEV (TypeSafe AI)** introduziu um conceito revolucionário: em vez de gerar texto livre com LLMs lentas e torcer para o JSON vir correto, o código deve ser o dono do fluxo de trabalho (*Code owns the workflow*) e a IA deve fornecer **decisões tipadas com probabilidades calibradas** (`Choice`, `Noul`, `Score`).
+**JEV (TypeSafe AI)** introduced a revolutionary concept: instead of generating free-form text with slow LLMs and hoping the JSON comes out right, code should own the workflow (*Code owns the workflow*) and the AI should provide **typed decisions with calibrated probabilities** (`Choice`, `Noul`, `Score`).
 
-No entanto, o **JEV opera exclusivamente como uma API fechada em nuvem (JEV Cloud)**, trazendo gargalos críticos para desenvolvedores e empresas:
-1. **Cobrança por Token em Dólares:** Cada decisão consome créditos de API paga em nuvem ($0.000016 a $0.0025 por requisição), tornando loops de agentes contínuos ou altas cadências financeiramente proibitivos.
-2. **Dependência Crítica de Conexão com a Nuvem:** Por ser estritamente cloud, se a internet oscilar ou a infraestrutura do provedor ficar fora do ar, seus fluxos de negócio param completamente.
-3. **Latência de Rede Obrigatória (200 ms a 2.000 ms):** Cada decisão precisa transitar pela internet até os servidores remotos, inviabilizando controle ágil em tempo real, automações de interface ou robôs.
-4. **Exfiltração e Privacidade de Dados:** Seus dados sensíveis, conversas de clientes e estados internos da aplicação obrigatoriamente trafegam para servidores externos de terceiros.
-5. **Arquitetura Stateless (Sem Ferramentas ou Memória):** O JEV Cloud limita-se a devolver probabilidades em JSON — não executa ações locais, não possui memória relacional ou vetorial persistente e não automatiza tarefas no mundo real.
+However, **JEV operates exclusively as a closed cloud API (JEV Cloud)**, which creates critical bottlenecks for developers and companies:
+1. **Per-Token Billing in Dollars:** Every decision consumes paid cloud API credits ($0.000016 to $0.0025 per request), making continuous agent loops or high-volume workloads financially prohibitive.
+2. **Critical Dependency on Cloud Connectivity:** Because it is strictly cloud-based, if the internet fluctuates or the provider's infrastructure goes down, your business workflows stop completely.
+3. **Mandatory Network Latency (200 ms to 2,000 ms):** Every decision must travel over the internet to remote servers, making agile real-time control, UI automation or robotics impractical.
+4. **Data Exfiltration and Privacy:** Your sensitive data, customer conversations and internal application state must travel to third-party external servers.
+5. **Stateless Architecture (No Tools or Memory):** JEV Cloud only returns probabilities as JSON — it does not execute local actions, has no persistent relational or vector memory, and does not automate real-world tasks.
 
-### 📊 Comparativo Direto: JEV Cloud (API em Nuvem) vs ALR (100% Local em CPU Rust)
+### 📊 Direct Comparison: JEV Cloud (Cloud API) vs ALR (100% Local on Rust CPU)
 
-| Dimensão Arquitetural | JEV Cloud (TypeSafe AI Cloud API) | **ALR (Autonomous Learning Runtime)** | Diferencial do ALR |
+| Architectural Dimension | JEV Cloud (TypeSafe AI Cloud API) | **ALR (Autonomous Learning Runtime)** | ALR Advantage |
 | :--- | :--- | :--- | :--- |
-| **Modelo de Execução** | API Fechada em Nuvem (Cloud-only) | **100% Local em CPU (Rust Nativo)** | Roda direto na sua máquina sem servidor externo |
-| **Custo por Requisição** | Pago por token/chamada em dólares ($) | **$0.00 (Zero Tokens, 100% Gratuito)** | Economia infinita em alta cadência e loops |
-| **Latência de Decisão** | 200 ms a 2.000 ms (latência de rede externa) | **12 µs a 400 µs (Sub-milissegundo em CPU)** | **Até 10.000x mais rápido**, viabiliza tempo real |
-| **Dependência de Conexão** | Exige internet 100% estável e ativa | **Zero Conexão (100% Offline / Air-Gapped)** | Resiliência total contra quedas de internet |
-| **Privacidade dos Dados** | Dados trafegam para servidores em nuvem | **Privacidade Total: dados nunca saem da máquina** | Compliance estrito com LGPD, GDPR e SOC2 |
-| **Requisito de Hardware** | Nenhum local (processamento remoto) | **Qualquer CPU comum (x86_64 ou ARM64)** | Roda liso até em Raspberry Pi e notebooks |
-| **Compatibilidade de API** | Protocolo canônico `/v1/systemone` | **Drop-in compatível com `/v1/systemone`** | Troca imediata sem alterar a lógica do código |
-| **Primitivas Suportadas** | `Choice`, `Noul`, `Score` | **`Choice`, `Noul`, `Score` + Brier Loss & Entropia** | Mesma interface tipada com métricas de calibração |
-| **20 Cookbooks Oficiais** | 20 guias de exemplo para nuvem | **20/20 Implementados Nativamente em Rust** | Prontos para rodar localmente com 1 comando |
-| **Recipes Cognitivas** | Poucas opções fechadas | **15 Recipes Compiladas em Rust** | Citações, SQL, schemas, moedas e telefones |
-| **Licença de Software** | Proprietária / Closed Source | **Open Source Permissivo (MIT / Apache 2.0)** | Sem vendor lock-in: você é o dono do runtime |
-| **Memória Operacional** | Nenhuma (Stateless) | **Memória Híbrida (SQLite WAL + Qdrant 1536d)** | Lembra de procedimentos e casos resolvidos |
-| **Execução Agêntica** | Nenhuma (apenas classificação) | **Navegador Real (CDP), OS Mouse/Teclado, Connectors** | Fecha o loop agêntico com ações no mundo real |
-| **Interface Visual** | Playground Web em nuvem | **Playground Dual-Sidebar com HUD de Economia Real** | Visualização instantânea com economia de tokens |
+| **Execution Model** | Closed Cloud API (cloud-only) | **100% Local on CPU (Native Rust)** | Runs directly on your machine with no external server |
+| **Cost per Request** | Paid per token/call in dollars ($) | **$0.00 (Zero Tokens, 100% Free)** | Infinite savings at high volume and in loops |
+| **Decision Latency** | 200 ms to 2,000 ms (external network latency) | **12 µs to 400 µs (sub-millisecond on CPU)** | **Up to 10,000x faster**, enabling real time |
+| **Connection Dependency** | Requires a 100% stable, active internet connection | **Zero Connection (100% Offline / Air-Gapped)** | Full resilience against internet outages |
+| **Data Privacy** | Data travels to cloud servers | **Total Privacy: data never leaves the machine** | Strict LGPD, GDPR and SOC2 compliance |
+| **Hardware Requirement** | None locally (remote processing) | **Any ordinary CPU (x86_64 or ARM64)** | Runs smoothly even on Raspberry Pi and laptops |
+| **API Compatibility** | Canonical `/v1/systemone` protocol | **Drop-in compatible with `/v1/systemone`** | Immediate swap without changing code logic |
+| **Supported Primitives** | `Choice`, `Noul`, `Score` | **`Choice`, `Noul`, `Score` + Brier Loss & Entropy** | Same typed interface with calibration metrics |
+| **20 Official Cookbooks** | 20 cloud example guides | **20/20 implemented natively in Rust** | Ready to run locally with one command |
+| **Cognitive Recipes** | A few closed options | **15 Recipes compiled in Rust** | Citations, SQL, schemas, currencies and phone numbers |
+| **Software License** | Proprietary / Closed Source | **Permissive Open Source (MIT / Apache 2.0)** | No vendor lock-in: you own the runtime |
+| **Operational Memory** | None (stateless) | **Hybrid Memory (SQLite WAL + Qdrant 1536d)** | Remembers procedures and resolved cases |
+| **Agentic Execution** | None (classification only) | **Real Browser (CDP), OS Mouse/Keyboard, Connectors** | Closes the agentic loop with real-world actions |
+| **Visual Interface** | Cloud web playground | **Dual-Sidebar Playground with Real Savings HUD** | Instant visualization with token savings |
 
-### Onde o Laya / Laya-CoreML entra nessa conta
+### Where Laya / Laya-CoreML Fits In
 
-O [Laya](https://github.com/mizorewww/laya-coreml) também implementa decisões tipadas, mas fica **restrito ao Apple Silicon** (Core ML / ANE) e a um escopo de demo isolado. O ALR preserva o mesmo modelo mental (`Choice`, `Noul`, `Score`) e acrescenta portabilidade universal, memória híbrida, loop agêntico completo e escudo anti-loop nativo. Três diferenças práticas:
+[Laya](https://github.com/mizorewww/laya-coreml) also implements typed decisions, but it is **restricted to Apple Silicon** (Core ML / ANE) and to an isolated demo scope. ALR preserves the same mental model (`Choice`, `Noul`, `Score`) and adds universal portability, hybrid memory, a complete agentic loop and a native anti-loop shield. Three practical differences:
 
-1. **Snake com escudo físico em microssegundos** — o ALR avalia `Choice`/`Noul` em µs e aplica `Tabu Search` de 45 ticks mais penalidade de recência, impedindo o loop de estagnação que trava o demo em Python.
-2. **Atendimento com diálogo de esclarecimento** — o JEV Cloud devolve `{"refund": {"noul": 0.98}}` e para aí; o ALR detecta que falta o `order_id`, **pausa as ferramentas, pergunta ao cliente**, retoma o contexto e conclui **sem nova chamada de LLM**.
-3. **Zero dependência de nuvem e de Apple Silicon** — o ALR roda *air-gapped* em Windows, Linux x86/ARM e macOS a $0.00; o JEV Cloud exige internet e o `laya-coreml` exige Mac com chip M-Series.
+1. **Snake with a physical shield in microseconds** — ALR evaluates `Choice`/`Noul` in µs and applies a 45-tick `Tabu Search` plus a recency penalty, preventing the stagnation loop that freezes the Python demo.
+2. **Customer support with clarification dialogue** — JEV Cloud returns `{"refund": {"noul": 0.98}}` and stops there; ALR detects that `order_id` is missing, **pauses the tools, asks the customer**, resumes the context and completes the task **without another LLM call**.
+3. **Zero dependency on the cloud or Apple Silicon** — ALR runs *air-gapped* on Windows, Linux x86/ARM and macOS for $0.00; JEV Cloud requires internet and `laya-coreml` requires a Mac with an M-Series chip.
 
 ---
 
-## 🔄 Drop-in Replacement: Troque o JEV pelo ALR em 10 Segundos
+## 🔄 Drop-in Replacement: Swap JEV for ALR in 10 Seconds
 
-Se a sua aplicação já utiliza o JEV ou consome o endpoint `/v1/systemone`, você não precisa alterar sua lógica de negócios. Basta apontar o endpoint base para o ALR local:
+If your application already uses JEV or consumes the `/v1/systemone` endpoint, you do not need to change your business logic. Just point the base endpoint to the local ALR:
 
 ```diff
 - const JEV_API_URL = "https://api.typesafe.ai/v1/systemone";
 + const JEV_API_URL = "http://localhost:3000/v1/systemone";
 ```
 
-### 1. Chamada via cURL
+### 1. cURL Call
 ```bash
 curl -X POST http://localhost:3000/v1/systemone \
   -H "Content-Type: application/json" \
   -d '{
-    "state": "Ticket: Meu PIX de R$ 1.500 foi debitado mas o saldo não entrou no app!",
+    "state": "Ticket: My R$ 1,500 PIX was debited but the balance never arrived in the app!",
     "questions": {
-      "departamento": {
+      "department": {
         "type": "choice",
-        "instructions": "Para qual time encaminhar o ticket?",
+        "instructions": "Which team should receive this ticket?",
         "criteria": {
-          "financeiro": "Problemas de pagamento, PIX, estorno ou cobrança",
-          "suporte_tecnico": "Erros no aplicativo, bugs ou travamentos",
-          "comercial": "Dúvidas de contratação e novos planos"
+          "finance": "Payment, PIX, refund or billing issues",
+          "technical_support": "Application errors, bugs or crashes",
+          "sales": "Contract questions and new plans"
         }
       },
-      "urgente": {
+      "urgent": {
         "type": "noul",
-        "instructions": "O cliente demonstra urgência crítica ou risco de Procon?"
+        "instructions": "Does the customer show critical urgency or risk of Procon?"
       }
     }
   }'
 ```
 
-### 2. Chamada via Python (Drop-in com SDK do JEV ou `requests`)
+### 2. Python Call (Drop-in with the JEV SDK or `requests`)
 ```python
 import requests
 
-# Substitua a URL do JEV pelo ALR local rodando na porta 3000:
+# Replace the JEV URL with the local ALR running on port 3000:
 ALR_ENDPOINT = "http://localhost:3000/v1/systemone"
 
 payload = {
-    "state": "O cliente disse: Achei a proposta ótima, mas R$ 5.000 está fora do meu orçamento agora.",
+    "state": "The customer said: I loved the proposal, but R$ 5,000 is outside my budget right now.",
     "questions": {
-        "tem_objecao": {
+        "has_objection": {
             "type": "noul",
-            "instructions": "O cliente está levantando alguma objeção ou resistência?"
+            "instructions": "Is the customer raising any objection or resistance?"
         },
-        "tipo_objecao": {
+        "objection_type": {
             "type": "choice",
-            "instructions": "Qual é a categoria principal da objeção?",
+            "instructions": "What is the main category of the objection?",
             "criteria": {
-                "preco_caro": "Diz que o valor é alto ou está sem orçamento",
-                "sem_tempo": "Diz que não tem tempo agora",
-                "consultar_socio": "Precisa falar com sócio ou diretoria",
-                "nenhuma": "Sem objeções"
+                "price_too_high": "Says the price is high or there is no budget",
+                "no_time": "Says there is no time right now",
+                "ask_partner": "Needs to talk to a partner or the board",
+                "none": "No objections"
             }
         }
     }
 }
 
 response = requests.post(ALR_ENDPOINT, json=payload).json()
-print("Tem Objeção (P):", response["answers"]["tem_objecao"]["noul"])
-print("Tipo da Objeção:", response["answers"]["tipo_objecao"]["choice"])
-print(f"Latência: {response['latency_micros']} µs | Custo: $0.00")
+print("Has objection (P):", response["answers"]["has_objection"]["noul"])
+print("Objection type:", response["answers"]["objection_type"]["choice"])
+print(f"Latency: {response['latency_micros']} µs | Cost: $0.00")
 ```
 
-### 3. Chamada via TypeScript / Node.js
+### 3. TypeScript / Node.js Call
 ```typescript
 const response = await fetch("http://localhost:3000/v1/systemone", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    state: "Lead WhatsApp: Qual o valor do plano anual para 5 usuários?",
+    state: "WhatsApp lead: How much is the annual plan for 5 users?",
     questions: {
-      intencao: {
+      intent: {
         type: "choice",
-        instructions: "Intenção principal do lead",
+        instructions: "Main intent of the lead",
         criteria: {
-          perguntar_preco: "Deseja saber valores, tabela ou formas de pagamento",
-          agendar_call: "Quer agendar uma demonstração ou reunião",
-          suporte: "Já é cliente e precisa de ajuda técnica"
+          ask_price: "Wants to know prices, pricing table or payment options",
+          book_call: "Wants to schedule a demo or meeting",
+          support: "Already a customer and needs technical help"
         }
       }
     }
@@ -369,89 +370,89 @@ const response = await fetch("http://localhost:3000/v1/systemone", {
 });
 
 const result = await response.json();
-console.log("Intenção:", result.answers.intencao.choice); // "perguntar_preco"
-console.log(`Decisão em ${result.latency_micros} µs a custo zero!`);
+console.log("Intent:", result.answers.intent.choice); // "ask_price"
+console.log(`Decision in ${result.latency_micros} µs at zero cost!`);
 ```
 
 ---
 
-## 🧩 As 3 Primitivas e os 20 Cookbooks do JEV Nativos no ALR
+## 🧩 The 3 Primitives and the 20 JEV Cookbooks Native in ALR
 
-O ALR replica com fidelidade matemática e estende as 3 primitivas fundamentais do JEV:
+ALR replicates the 3 fundamental JEV primitives with mathematical fidelity and extends them:
 
-| Primitiva | O Que Retorna | Quando Usar | Exemplo no ALR |
+| Primitive | What It Returns | When to Use | Example in ALR |
 | :--- | :--- | :--- | :--- |
-| **`Choice`** | Candidato vencedor + distribuição Softmax + `confidence` | Quando uma opção exclusiva deve ser escolhida entre alternativas concorrentes | Roteamento de tickets, escolha de ferramentas, intenção de compra |
-| **`Noul`** | Probabilidade booleana $P(\text{sim})$ de $0.0$ a $1.0$ | Para condições de sim/não (urgência, risco, gatilho, fraude) | Detecção de ameaças, verificação de urgência, guardrails |
-| **`Score`** | Valor contínuo ponderado pelas probabilidades de níveis | Para intensidade em escala ordinal ordenada (0 a $N$) | Nível de satisfação do cliente, risco de cancelamento, prioridade |
+| **`Choice`** | Winning candidate + Softmax distribution + `confidence` | When one exclusive option must be chosen among competing alternatives | Ticket routing, tool selection, purchase intent |
+| **`Noul`** | Boolean probability $P(\text{yes})$ from $0.0$ to $1.0$ | For yes/no conditions (urgency, risk, trigger, fraud) | Threat detection, urgency checks, guardrails |
+| **`Score`** | Continuous value weighted by level probabilities | For intensity on an ordered ordinal scale (0 to $N$) | Customer satisfaction, churn risk, priority |
 
-Além das primitivas, o ALR traz a implementação completa de todos os **20 Cookbooks oficiais do TypeSafe JEV** mais a **Smart Home Demo** em Rust, Python, TypeScript e cURL:
+Beyond the primitives, ALR ships the complete implementation of all **20 official TypeSafe JEV Cookbooks** plus the **Smart Home Demo** in Rust, Python, TypeScript and cURL:
 
-| # | Cookbook Oficial | Primitiva / Padrão | Guia & Código Completo |
+| # | Official Cookbook | Primitive / Pattern | Full Guide & Code |
 |---|---|---|---|
-| 01 | **Consistency Noul** | `Noul` + Auto-Consistência | [`docs/cookbooks-reference.md#01-consistency-noul`](docs/cookbooks-reference.md#01-consistency-noul) |
-| 02 | **Consistency Choice** | `Choice` + Moderação | [`docs/cookbooks-reference.md#02-consistency-choice`](docs/cookbooks-reference.md#02-consistency-choice) |
-| 03 | **Parallel Questions** | Batching Heterogêneo | [`docs/cookbooks-reference.md#03-parallel-questions`](docs/cookbooks-reference.md#03-parallel-questions) |
+| 01 | **Consistency Noul** | `Noul` + Self-Consistency | [`docs/cookbooks-reference.md#01-consistency-noul`](docs/cookbooks-reference.md#01-consistency-noul) |
+| 02 | **Consistency Choice** | `Choice` + Moderation | [`docs/cookbooks-reference.md#02-consistency-choice`](docs/cookbooks-reference.md#02-consistency-choice) |
+| 03 | **Parallel Questions** | Heterogeneous Batching | [`docs/cookbooks-reference.md#03-parallel-questions`](docs/cookbooks-reference.md#03-parallel-questions) |
 | 04 | **Reranking** | `Score` + BM25 | [`docs/cookbooks-reference.md#04-reranking`](docs/cookbooks-reference.md#04-reranking) |
 | 05 | **Semantic Find** | `Choice` + `Noul` | [`docs/cookbooks-reference.md#05-semantic-find`](docs/cookbooks-reference.md#05-semantic-find) |
-| 06 | **Autoformat** | `Choice` Estrutural | [`docs/cookbooks-reference.md#06-autoformat`](docs/cookbooks-reference.md#06-autoformat) |
+| 06 | **Autoformat** | Structural `Choice` | [`docs/cookbooks-reference.md#06-autoformat`](docs/cookbooks-reference.md#06-autoformat) |
 | 07 | **Function Calling** | `Choice` + `Noul` | [`docs/cookbooks-reference.md#07-function-calling`](docs/cookbooks-reference.md#07-function-calling) |
-| 08 | **Skill Suggestion** | `Choice` Turn-by-Turn | [`docs/cookbooks-reference.md#08-skill-suggestion`](docs/cookbooks-reference.md#08-skill-suggestion) |
+| 08 | **Skill Suggestion** | Turn-by-turn `Choice` | [`docs/cookbooks-reference.md#08-skill-suggestion`](docs/cookbooks-reference.md#08-skill-suggestion) |
 | 09 | **Entity Alignment** | `Score` + `Noul` | [`docs/cookbooks-reference.md#09-entity-alignment`](docs/cookbooks-reference.md#09-entity-alignment) |
 | 10 | **Classifying RAG Passages** | `Noul` + `Score` | [`docs/cookbooks-reference.md#10-classifying-rag-passages`](docs/cookbooks-reference.md#10-classifying-rag-passages) |
-| 11 | **Citation Check** | `Noul` de Fidelidade | [`docs/cookbooks-reference.md#11-citation-check`](docs/cookbooks-reference.md#11-citation-check) |
-| 12 | **LLM Guardrails** | `Noul` Multi-Ameaça | [`docs/cookbooks-reference.md#12-llm-guardrails`](docs/cookbooks-reference.md#12-llm-guardrails) |
-| 13 | **SDE Cascade** | Cascata em 2 Estágios | [`docs/cookbooks-reference.md#13-sde-cascade`](docs/cookbooks-reference.md#13-sde-cascade) |
-| 14 | **Date Extraction** | `Choice` + Normalização | [`docs/cookbooks-reference.md#14-date-extraction`](docs/cookbooks-reference.md#14-date-extraction) |
-| 15 | **Pre-parsed Value Extraction** | Seleção de Spans | [`docs/cookbooks-reference.md#15-pre-parsed-value-extraction`](docs/cookbooks-reference.md#15-pre-parsed-value-extraction) |
-| 16 | **Hierarchical Classification** | Beam Search em Árvore | [`docs/cookbooks-reference.md#16-hierarchical-classification`](docs/cookbooks-reference.md#16-hierarchical-classification) |
-| 17 | **Autoresearch Feature Discovery** | `Score` Composto | [`docs/cookbooks-reference.md#17-autoresearch-feature-discovery`](docs/cookbooks-reference.md#17-autoresearch-feature-discovery) |
-| 18 | **Classification Using Confidence** | Portão de Confiança | [`docs/cookbooks-reference.md#18-classification-using-confidence`](docs/cookbooks-reference.md#18-classification-using-confidence) |
-| 19 | **Speculative Fan-out** | Perguntas Especulativas | [`docs/cookbooks-reference.md#19-speculative-fan-out`](docs/cookbooks-reference.md#19-speculative-fan-out) |
-| 20 | **Intent Routing** | Roteador Multi-Ramo | [`docs/cookbooks-reference.md#20-intent-routing`](docs/cookbooks-reference.md#20-intent-routing) |
-| 21 | **Smart Home Assistant Demo** | Assistente Residencial | [`docs/cookbooks-reference.md#21-smart-home-assistant-demo`](docs/cookbooks-reference.md#21-smart-home-assistant-demo) |
+| 11 | **Citation Check** | Fidelity `Noul` | [`docs/cookbooks-reference.md#11-citation-check`](docs/cookbooks-reference.md#11-citation-check) |
+| 12 | **LLM Guardrails** | Multi-threat `Noul` | [`docs/cookbooks-reference.md#12-llm-guardrails`](docs/cookbooks-reference.md#12-llm-guardrails) |
+| 13 | **SDE Cascade** | Two-stage cascade | [`docs/cookbooks-reference.md#13-sde-cascade`](docs/cookbooks-reference.md#13-sde-cascade) |
+| 14 | **Date Extraction** | `Choice` + normalization | [`docs/cookbooks-reference.md#14-date-extraction`](docs/cookbooks-reference.md#14-date-extraction) |
+| 15 | **Pre-parsed Value Extraction** | Span selection | [`docs/cookbooks-reference.md#15-pre-parsed-value-extraction`](docs/cookbooks-reference.md#15-pre-parsed-value-extraction) |
+| 16 | **Hierarchical Classification** | Tree beam search | [`docs/cookbooks-reference.md#16-hierarchical-classification`](docs/cookbooks-reference.md#16-hierarchical-classification) |
+| 17 | **Autoresearch Feature Discovery** | Composite `Score` | [`docs/cookbooks-reference.md#17-autoresearch-feature-discovery`](docs/cookbooks-reference.md#17-autoresearch-feature-discovery) |
+| 18 | **Classification Using Confidence** | Confidence gate | [`docs/cookbooks-reference.md#18-classification-using-confidence`](docs/cookbooks-reference.md#18-classification-using-confidence) |
+| 19 | **Speculative Fan-out** | Speculative questions | [`docs/cookbooks-reference.md#19-speculative-fan-out`](docs/cookbooks-reference.md#19-speculative-fan-out) |
+| 20 | **Intent Routing** | Multi-branch router | [`docs/cookbooks-reference.md#20-intent-routing`](docs/cookbooks-reference.md#20-intent-routing) |
+| 21 | **Smart Home Assistant Demo** | Home assistant | [`docs/cookbooks-reference.md#21-smart-home-assistant-demo`](docs/cookbooks-reference.md#21-smart-home-assistant-demo) |
 
 ---
 
-## 🤖 Prompts Prontos para Agentes de IA (Instalação e Manutenção)
+## 🤖 Ready-Made Prompts for AI Agents (Installation and Maintenance)
 
-> **Para usuários com agentes de IA (Oh My Pi, Claude Code, Cursor, Windsurf, Roo, etc.):**
-> O prompt de **instalação completa** (clone → build → chave de API → autostart → teste das 3 primitivas → relatório) fica no topo deste README: [🤖 1. Prompt Único](#-1-prompt-único-seu-agente-de-ia-faz-tudo-copie-e-cole).
+> **For users with AI agents (Oh My Pi, Claude Code, Cursor, Windsurf, Roo, etc.):**
+> The **complete installation** prompt (clone → build → API key → autostart → 3-primitive test → report) is at the top of this README: [🤖 1. One Prompt](#-1-one-prompt-your-ai-agent-does-everything-copy-and-paste).
 >
-> Abaixo estão apenas os prompts complementares — **ARM/Raspberry Pi**, **atualização manual** e **atualização automática diária** — para evitar repetição.
+> Below are only the complementary prompts — **ARM/Raspberry Pi**, **manual update** and **daily auto-update** — to avoid repetition.
 
-### 🍓 1. Instalação Otimizada em Linux ARM / Raspberry Pi / AWS Graviton / Apple Silicon
+### 🍓 1. Optimized Installation on Linux ARM / Raspberry Pi / AWS Graviton / Apple Silicon
 
-Copie este prompt e envie para o seu agente em qualquer máquina Linux ARM:
+Copy this prompt and send it to your agent on any Linux ARM machine:
 
 ```text
-Você é o engenheiro responsável por instalar e otimizar o ALR (Autonomous Learning Runtime) nesta máquina Linux ARM (ARM64 / aarch64 ou armv7l), garantindo que ela utilize aceleração vetorial ARM NEON, compile de forma estável sem estourar a memória RAM e inicie automaticamente no boot.
-Execute todos os passos de forma autônoma:
-1. DETECÇÃO DE HARDWARE E ARQUITETURA:
-   - Identifique a arquitetura do processador executando `uname -m` (confirmando aarch64, arm64 ou armv7l).
-   - Verifique a memória RAM total e disponível com `free -m`.
-   - Se a máquina tiver 4GB ou menos de RAM (como em Raspberry Pi 4/3 ou instâncias básicas de nuvem), verifique se há swap ativo (`swapon --show`). Se não houver pelo menos 2GB de swap configurado, crie um swapfile temporário de 2GB em /swapfile para evitar Out-Of-Memory (OOM) do compilador durante o build do workspace.
-2. INSTALAÇÃO DE FERRAMENTAS DE COMPILAÇÃO NATIVAS:
-   - No Debian / Ubuntu / Raspberry Pi OS: `sudo apt-get update && sudo apt-get install -y build-essential curl git ca-certificates pkg-config`.
-   - No Fedora / Amazon Linux Graviton: `sudo dnf groupinstall -y "Development Tools" && sudo dnf install -y curl git pkgconfig`.
-   - No Arch Linux / Manjaro ARM: `sudo pacman -Syu --noconfirm base-devel curl git`.
-3. COMPILADOR RUST:
-   - Se `cargo` não estiver instalado, instale via: `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y`.
-   - Carregue o ambiente com `source "$HOME/.cargo/env"`.
-4. OBTENÇÃO DO CÓDIGO E COMPILAÇÃO CALIBRADA:
-   - Se já estiver no diretório do ALR, use a pasta atual. Senão, clone: `git clone https://github.com/dilneiss/alr.git && cd alr`.
-   - Em máquinas com 2GB a 4GB de RAM (ex: Raspberry Pi), compile limitando o paralelismo para evitar OOM: `cargo build --release -p alr-cli -j 2`.
-   - Em servidores ARM potentes (AWS Graviton, Oracle Ampere A1, Mac com Linux): `cargo build --release -p alr-cli`.
-5. GERAÇÃO DE CREDENCIAIS ALEATÓRIAS NO ARQUIVO .env (NADA FIXO NO CÓDIGO):
-   - Gere uma senha aleatória para o Playground (`openssl rand -hex 24`) e um token aleatório para a API (`openssl rand -hex 32`). Nunca reutilize valores de exemplo e nunca versione o .env (ele já está no .gitignore).
-   - Crie/atualize o arquivo .env na raiz do repositório com `ALR_PLAYGROUND_PASSWORD=<senha_gerada>` e `ALR_API_KEY=<token_gerado>`.
-   - O Playground Web exige a senha em http://localhost:3000/login; a API exige `Authorization: Bearer <ALR_API_KEY>`. Nunca imprima os valores das credenciais no relatório final.
-6. INFRAESTRUTURA DE SERVIÇOS (DOCKER + QDRANT):
-   - Verifique `docker --version` e `docker compose version`; se faltar no Linux ARM, instale Docker Engine + Compose plugin pelo repositório oficial e habilite o serviço.
-   - Na raiz do repositório, execute `docker compose up -d qdrant` e aguarde `curl -fsS http://localhost:6333/readyz` responder `healthz check passed` (timeout de 60s). Confirme com `docker compose ps`.
-   - O Qdrant guarda a memória semântica vetorial no volume `qdrant_storage`; configure `QDRANT_URL=http://localhost:6333` no serviço do ALR. Sem Docker, registre que a memória vetorial fica indisponível.
-7. CONFIGURAÇÃO DE AUTOSTART (SYSTEMD USER SERVICE):
-   - Crie a unidade systemd de usuário em `~/.config/systemd/user/alr.service`:
+You are the engineer responsible for installing and optimizing ALR (Autonomous Learning Runtime) on this Linux ARM machine (ARM64 / aarch64 or armv7l), ensuring it uses ARM NEON vector acceleration, builds reliably without running out of RAM, and starts automatically at boot.
+Execute all steps autonomously:
+1. HARDWARE AND ARCHITECTURE DETECTION:
+   - Identify the processor architecture by running `uname -m` (confirming aarch64, arm64 or armv7l).
+   - Check total and available RAM with `free -m`.
+   - If the machine has 4GB of RAM or less (such as Raspberry Pi 4/3 or basic cloud instances), check whether swap is active (`swapon --show`). If there is no swap of at least 2GB, create a temporary 2GB swapfile at /swapfile to avoid compiler Out-Of-Memory (OOM) during the workspace build.
+2. INSTALL NATIVE BUILD TOOLS:
+   - On Debian / Ubuntu / Raspberry Pi OS: `sudo apt-get update && sudo apt-get install -y build-essential curl git ca-certificates pkg-config`.
+   - On Fedora / Amazon Linux Graviton: `sudo dnf groupinstall -y "Development Tools" && sudo dnf install -y curl git pkgconfig`.
+   - On Arch Linux / Manjaro ARM: `sudo pacman -Syu --noconfirm base-devel curl git`.
+3. RUST COMPILER:
+   - If `cargo` is not installed, install it with: `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y`.
+   - Load the environment with `source "$HOME/.cargo/env"`.
+4. GET THE CODE AND BUILD WITH TUNED PARALLELISM:
+   - If you are already in the ALR directory, use the current folder. Otherwise clone: `git clone https://github.com/dilneiss/alr.git && cd alr`.
+   - On machines with 2GB to 4GB of RAM (e.g., Raspberry Pi), limit parallelism to avoid OOM: `cargo build --release -p alr-cli -j 2`.
+   - On powerful ARM servers (AWS Graviton, Oracle Ampere A1, Mac with Linux): `cargo build --release -p alr-cli`.
+5. GENERATE RANDOM CREDENTIALS IN THE .env FILE (NOTHING HARDCODED):
+   - Generate a random Playground password (`openssl rand -hex 24`) and a random API token (`openssl rand -hex 32`). Never reuse example values and never commit the .env file (it is already in .gitignore).
+   - Create/update the .env file at the repository root with `ALR_PLAYGROUND_PASSWORD=<generated_password>` and `ALR_API_KEY=<generated_token>`.
+   - The Web Playground requires the password at http://localhost:3000/login; the API requires `Authorization: Bearer <ALR_API_KEY>`. Never print the credential values in the final report.
+6. SERVICE INFRASTRUCTURE (DOCKER + QDRANT):
+   - Check `docker --version` and `docker compose version`; if missing on Linux ARM, install Docker Engine + the Compose plugin from the official repository and enable the service.
+   - From the repository root, run `docker compose up -d qdrant` and wait for `curl -fsS http://localhost:6333/readyz` to return `healthz check passed` (60s timeout). Confirm with `docker compose ps`.
+   - Qdrant stores vector semantic memory in the `qdrant_storage` volume; set `QDRANT_URL=http://localhost:6333` in the ALR service. Without Docker, note that vector memory will be unavailable.
+7. AUTOSTART CONFIGURATION (SYSTEMD USER SERVICE):
+   - Create the user systemd unit at `~/.config/systemd/user/alr.service`:
      [Unit]
      Description=Autonomous Learning Runtime (ALR) - Playground & JEV System 1 Engine
      After=network.target
@@ -468,968 +469,965 @@ Execute todos os passos de forma autônoma:
 
      [Install]
      WantedBy=default.target
-   - Recarregue e ative o serviço: `systemctl --user daemon-reload && systemctl --user enable --now alr.service`.
-   - Habilite o linger para manter o serviço rodando mesmo sem sessão SSH ativa: `loginctl enable-linger $USER` (se disponível).
-8. VALIDAÇÃO E RELATÓRIO:
-   - Confirme a infraestrutura: `docker compose ps` com o Qdrant `running/healthy` e `curl -fsS http://localhost:6333/readyz` retornando `healthz check passed`.
-   - Confirme o portão de senha: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` retorna 200 com a tela de login, `/health` retorna 200 e `/api/presets` sem credencial retorna 401.
-   - Valide o login: `curl -s -c /tmp/alr-cookies.txt -X POST http://127.0.0.1:3000/api/auth/login -H "Content-Type: application/json" -d "{\"password\": \"$ALR_PLAYGROUND_PASSWORD\"}"` deve retornar `{"success":true}`.
-   - Se houver interface gráfica de desktop (ex: Raspberry Pi Desktop), abra o navegador: `xdg-open http://localhost:3000/login`.
-   - Imprima no terminal: Arquitetura ARM confirmada, status do serviço systemd, consumo de RAM (RSS) e o link para o Playground (sem expor as credenciais).
+   - Reload and enable the service: `systemctl --user daemon-reload && systemctl --user enable --now alr.service`.
+   - Enable linger so the service keeps running without an active SSH session: `loginctl enable-linger $USER` (if available).
+8. VALIDATION AND REPORT:
+   - Confirm the infrastructure: `docker compose ps` shows Qdrant as `running/healthy` and `curl -fsS http://localhost:6333/readyz` returns `healthz check passed`.
+   - Confirm the password gate: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` returns 200 with the login page, `/health` returns 200 and `/api/presets` without credentials returns 401.
+   - Validate login: `curl -s -c /tmp/alr-cookies.txt -X POST http://127.0.0.1:3000/api/auth/login -H "Content-Type: application/json" -d "{\"password\": \"$ALR_PLAYGROUND_PASSWORD\"}"` must return `{"success":true}`.
+   - If there is a desktop GUI (e.g., Raspberry Pi Desktop), open the browser: `xdg-open http://localhost:3000/login`.
+   - Print to the terminal: confirmed ARM architecture, systemd service status, RAM consumption (RSS) and the Playground link (without exposing credentials).
 ```
 
-### 🔄 2. Atualizar o ALR Manualmente Agora
-Copie este prompt e envie para o seu agente sempre que quiser atualizar sob demanda:
+### 🔄 2. Update ALR Manually Now
+Copy this prompt and send it to your agent whenever you want to update on demand:
 
 ```text
-Você é o engenheiro responsável por atualizar a instalação do ALR nesta máquina para a versão mais recente do repositório oficial.
-Execute os seguintes passos com segurança:
-1. LOCALIZAR O REPOSITÓRIO:
-   - Encontre o diretório onde o ALR está instalado e entre nele.
-2. POLÍTICA DE LIMPEZA E ATUALIZAÇÃO SEGURA:
-   - Descarte apenas alterações locais rastreadas no Git com `git reset --hard HEAD` exclusivamente dentro da pasta do repositório ALR.
-   - NUNCA execute `git clean -fdx` ou apague bancos de dados (.db / .sqlite), arquivos .env ou dados locais do usuário.
-   - Atualize com `git pull origin main`.
-3. RECOMPILAÇÃO E REINICIALIZAÇÃO DO SERVIÇO:
-   - Recompile o binário atualizado: `cargo build --release -p alr-cli`.
-   - Reinicie o serviço ou processo que mantém o Playground ativo (via `systemctl --user restart alr` no Linux, `launchctl` no macOS, ou reiniciando a tarefa/processo no Windows).
-4. VALIDAÇÃO:
-   - Teste `http://127.0.0.1:3000/health` confirmando HTTP 200 e `http://127.0.0.1:3000/api/presets` sem credencial confirmando HTTP 401 (proteção por senha ativa).
-   - Preserve o arquivo `.env` com `ALR_PLAYGROUND_PASSWORD` e `ALR_API_KEY`; não regenere credenciais durante a atualização.
-   - Imprima o novo hash do commit (`git rev-parse --short HEAD`), a confirmação de que o serviço está rodando e que as tabelas de estado/dados foram preservadas.
+You are the engineer responsible for updating the ALR installation on this machine to the latest version from the official repository.
+Execute the following steps safely:
+1. LOCATE THE REPOSITORY:
+   - Find the directory where ALR is installed and enter it.
+2. CLEANUP AND SAFE UPDATE POLICY:
+   - Discard only tracked local changes with `git reset --hard HEAD`, exclusively inside the ALR repository folder.
+   - NEVER run `git clean -fdx` or delete databases (.db / .sqlite), .env files or local user data.
+   - Update with `git pull origin main`.
+3. REBUILD AND RESTART THE SERVICE:
+   - Rebuild the updated binary: `cargo build --release -p alr-cli`.
+   - Restart the service or process that keeps the Playground alive (via `systemctl --user restart alr` on Linux, `launchctl` on macOS, or by restarting the task/process on Windows).
+4. VALIDATION:
+   - Test `http://127.0.0.1:3000/health` expecting HTTP 200 and `http://127.0.0.1:3000/api/presets` without credentials expecting HTTP 401 (password protection active).
+   - Preserve the `.env` file with `ALR_PLAYGROUND_PASSWORD` and `ALR_API_KEY`; do not regenerate credentials during the update.
+   - Print the new commit hash (`git rev-parse --short HEAD`), confirmation that the service is running, and that state/data tables were preserved.
 ```
 
-### ⏰ 3. Configurar Atualização Automática Diária (1x ao Dia)
+### ⏰ 3. Configure Daily Auto-Update (Once a Day)
 
-Copie este prompt e envie para o seu agente para deixar as atualizações rodando sozinhas:
+Copy this prompt and send it to your agent to let updates run on their own:
 
 ```text
-Você é o engenheiro responsável por configurar uma rotina diária e idempotente de verificação e atualização automática do ALR nesta máquina.
-Execute a configuração de ponta a ponta:
-1. DETECÇÃO E CRIAÇÃO DO SCRIPT DIÁRIO:
-   - Crie um script leve em scripts/alr-daily-update (extensão .sh no Linux/macOS ou .ps1/.bat no Windows).
-   - O script deve:
-     a) Rodar uma vez ao dia no horário estipulado (ex: 04:00 da manhã ou no primeiro login do dia).
-     b) Executar `git fetch origin main` no diretório do ALR.
-     c) Comparar `git rev-parse HEAD` com `git rev-parse @{u}`.
-     d) Se NÃO houver commits novos: registrar log com data/hora "ALR verificado: já na versão mais recente" e encerrar sem reiniciar nada.
-     e) Se HOUVER commits novos: aplicar `git reset --hard HEAD` (preservando arquivos não rastreados, bancos e configs), rodar `git pull origin main`, recompilar com `cargo build --release -p alr-cli`, reiniciar o serviço do ALR e registrar o sucesso no log.
-     f) Se a compilação falhar: manter o binário anterior ativo, registrar o erro no log e alertar sem interromper a execução do runtime.
-2. AGENDAMENTO NATIVO NO SISTEMA OPERACIONAL:
-   - Linux (Ubuntu/Debian/Fedora): crie uma unidade systemd de timer (~/.config/systemd/user/alr-daily-update.timer e .service) configurada para `OnCalendar=daily` e `Persistent=true`, ativando com `systemctl --user enable --now alr-daily-update.timer`.
-   - macOS: crie um LaunchAgent (~/Library/LaunchAgents/com.alr.daily-update.plist) com `StartCalendarInterval` diário e carregue com `launchctl load`.
-   - Windows: registre uma tarefa diária no Task Scheduler via `schtasks /Create /TN "ALR_Daily_Update" /SC DAILY /ST 04:00 /TR "powershell -ExecutionPolicy Bypass -File <caminho_do_script>" /F`.
-3. RELATÓRIO:
-   - Teste a execução a seco (dry-run) do script verificador.
-   - Mostre onde ficam os logs da rotina diária e forneça o comando exato para desativar o agendamento se o usuário desejar no futuro.
+You are the engineer responsible for configuring an idempotent daily ALR check-and-update routine on this machine.
+Execute the configuration end to end:
+1. DETECT AND CREATE THE DAILY SCRIPT:
+   - Create a lightweight script at scripts/alr-daily-update (.sh extension on Linux/macOS or .ps1/.bat on Windows).
+   - The script must:
+     a) Run once a day at the specified time (e.g., 04:00 AM or on the first login of the day).
+     b) Run `git fetch origin main` in the ALR directory.
+     c) Compare `git rev-parse HEAD` with `git rev-parse @{u}`.
+     d) If there are NO new commits: log date/time "ALR checked: already on the latest version" and exit without restarting anything.
+     e) If there ARE new commits: apply `git reset --hard HEAD` (preserving untracked files, databases and configs), run `git pull origin main`, rebuild with `cargo build --release -p alr-cli`, restart the ALR service and log success.
+     f) If the build fails: keep the previous binary active, log the error and alert without interrupting runtime execution.
+2. NATIVE OPERATING SYSTEM SCHEDULING:
+   - Linux (Ubuntu/Debian/Fedora): create a systemd timer unit (~/.config/systemd/user/alr-daily-update.timer and .service) configured with `OnCalendar=daily` and `Persistent=true`, enabling it with `systemctl --user enable --now alr-daily-update.timer`.
+   - macOS: create a LaunchAgent (~/Library/LaunchAgents/com.alr.daily-update.plist) with a daily `StartCalendarInterval` and load it with `launchctl load`.
+   - Windows: register a daily Task Scheduler task via `schtasks /Create /TN "ALR_Daily_Update" /SC DAILY /ST 04:00 /TR "powershell -ExecutionPolicy Bypass -File <script_path>" /F`.
+3. REPORT:
+   - Test a dry-run of the checker script.
+   - Show where the daily routine logs are stored and provide the exact command to disable the schedule if the user wants to in the future.
 ```
 
 ---
-> 📸 **Demonstrações Visuais, Cockpits & Screenshots:** O guia visual completo com capturas em alta resolução do Playground Dual-Sidebar, Cockpit de Trading, Explorador de Banco de Dados, Arena de 8 Jogos, Otimizador de Rotas e Central de Tutoriais está em [`README_DEMOS.md#-guia-visual-do-playground-universal-do-alr`](README_DEMOS.md#-guia-visual-do-playground-universal-do-alr).
+> 📸 **Visual Demos, Cockpits & Screenshots:** The complete visual guide with high-resolution screenshots of the Dual-Sidebar Playground, Trading Cockpit, Database Explorer, 8-Game Arena, Route Optimizer and Tutorial Hub is in [`README_DEMOS.md#-guia-visual-do-playground-universal-do-alr`](README_DEMOS.md#-guia-visual-do-playground-universal-do-alr).
 
-O **Autonomous Learning Runtime (ALR)** é um runtime de agentes autônomos construído do zero em **Rust**. Ele demonstra como um núcleo cognitivo único aprende, valida, cristaliza, transfere, autoaperfeiçoa e coordena competências locais em múltiplos domínios:
-1. **Controle Dinâmico Discreto (Snake)**
-2. **Atendimento ao Cliente & Memória Semântica (Customer Support + Qdrant)**
-3. **Automação Web Real (Browser Automation via Chromium CDP)**
-4. **Sistemas Externos & Governança (Connectors REST, Webhooks, HMAC & Approval Gateway)**
-5. **Modelos Especializados Locais & Destilação (ONNX Real, Model Registry & OOD Abstention)**
-6. **Autonomia Corpórea 3D (3D Lab, Hierarchical Planning, A* & Spatial Memory)**
-7. **Transferência Universal de Capacidades (Abstração de Ambiente, Generalização Zero-Shot e Few-Shot)**
-8. **Autoaperfeiçoamento Autônomo & Auto-Cura (Análise de Falhas, Hipóteses, Sandbox A/B Controlado, Proteção Anti-Reward Hacking & Rollback Atômico)**
-9. **Coordenação Multiagente Especializada (Grafo de Tarefas, Meta-Planejador, Quadro Negro, Consenso & Habilidades de Equipe)**
-10. **Motor de Autonomia em Jogos (Tetris, Laboratório de Dedução Social, Memória Temporal, Modelo de Suspeita & Adaptadores Externos)**
-11. **Validação Adversarial & Certificação Final (12 Gates Formais de Aceitação)**
-12. **Treinamento e Execução Autônoma do Chrome Dino Runner (Modo Offline & Visão Computacional no Navegador)**
-13. **Automação Omnichannel & WhatsApp em 20 Nichos de Mercado (100% Local, Custo Zero de Tokens & Auto-Aprendizado Dinâmico)**
-14. **Aceleração por Hardware SIMD, Sandboxing WASM e Cockpit Web Unificado (Latência < 1 µs e Segurança Formal)**
-15. **Controle Nativo de Desktop OS & Adaptação a Novos Jogos (FFI de Teclado e Mouse para Windows/SO, Pong & Adaptador de Ambiente)**
-16. **Parada Segura, Botão de Emergência & Abstenção por Novidade (ScreenErrorDetector, GlobalEmergencyStop & OOD)**
-17. **Novos Gêneros de Jogos Autônomos (Cartas/Blackjack, Bomberman, FPS 3D & Worms Balístico)**
-18. **Benchmark Real de Velocidade (ALR System 1 a 4.0 µs vs Cloud VLMs a 1.5s — 413.203x Speedup)**
-19. **Supervisão Autônoma & Auto-QA (Leitura de Backlog, Despacho para Agentes, Execução de Testes e Feedback Loop)**
-20. **Automações de Negócio & E-Commerce (Categorização de Produtos, Atributos de Imagens em CPU e Triagem de E-mails)**
-21. **Análise Multidimensional de Sentimentos & Roteamento Emocional (Raiva, Dúvidas, Urgência e Churn em < 10 µs)**
-22. **Vigilância por Câmera & Notificações Desktop (CCTV em CPU < 1 ms, Tripwire e Alertas do Windows)**
-23. **Memória Vetorial Avançada no Qdrant (Embeddings 384d/1536d, BM25 Esparso, Quantização int8 e Busca Híbrida RRF)**
-24. **Suíte JEV de Marketing Ops, SEO e Otimização de Anúncios (9 Tarefas Nativas em Rust, $0.00 e Latência em Microssegundos)**
-25. **Trading Quantitativo, Robô de Criptomoedas e Bolsa (CryptoTraderEngine, Indicadores Locais, Stop-Loss Inviolável, Simulação de Exchanges e Trailing Stop)**
-26. **Conector Oficial Bybit Testnet V5 (Assinatura HMAC-SHA256, Order Book, Saldo Virtual e Despacho de Ordens)**
-27. **Conector Oficial Binance Spot Testnet (Assinatura HMAC-SHA256, Ticker/Book, Saldo Virtual, Klines e Despacho de Ordens)**
-28. **Motor Nativo JEV System 1 & API Canônica `/v1/systemone` (Decisões Tipadas Choice/Noul/Score, 0 Tokens, 12 µs de Latência e 80.000+ Decisões/s)**
-29. **15 Recipes Especializadas de Decisão do JEV (Rerank Semântico, Busca por Linha, Filtro RAG & Injection, Datas ISO, Reconstrução Markdown, Function Calling, Sugestão de Skills, Taxonomia Hierárquica, Verificação de Campos e Extração de Features)**
-30. **5 Casos Reais de Domínio do JEV (4 Formulários de Atendimento ao Cliente, Supervisão de Ações no Browser DOM, Telemetria & Risco de Drones, Detecção de Falhas Silenciosas em APIs e Classificação de Segmentos de Mídia)**
-31. **Gerenciamento Avançado de Contexto do AgentScope (Tool Result Offloader com SHA-256 para saídas volumosas e Context Compactor Semântico)**
-32. **Execução em Segundo Plano com Wakeup Dispatcher (BackgroundTaskManager com Notificação de Wakeup Assíncrona para Retomada Autônoma)**
-33. **Otimizador de Rotas Urbanas com Janelas de Tempo (VRP-TW, Tráfego Dinâmico e 50 Paradas)**
-34. **Protocolo A2A Multiagente, Cards de Aprovação Humana HitL e Visualizador de Diff em Tempo Real**
+**Autonomous Learning Runtime (ALR)** is an autonomous agent runtime built from scratch in **Rust**. It demonstrates how a single cognitive core learns, validates, crystallizes, transfers, self-improves and coordinates local competencies across multiple domains:
+1. **Discrete Dynamic Control (Snake)**
+2. **Customer Support & Semantic Memory (Customer Support + Qdrant)**
+3. **Real Web Automation (Browser Automation via Chromium CDP)**
+4. **External Systems & Governance (REST Connectors, Webhooks, HMAC & Approval Gateway)**
+5. **Local Specialized Models & Distillation (Real ONNX, Model Registry & OOD Abstention)**
+6. **3D Embodied Autonomy (3D Lab, Hierarchical Planning, A* & Spatial Memory)**
+7. **Universal Capability Transfer (Environment Abstraction, Zero-Shot and Few-Shot Generalization)**
+8. **Autonomous Self-Improvement & Self-Healing (Failure Analysis, Hypotheses, Controlled A/B Sandbox, Anti-Reward Hacking Protection & Atomic Rollback)**
+9. **Specialized Multiagent Coordination (Task Graph, Meta-Planner, Blackboard, Consensus & Team Skills)**
+10. **Game Autonomy Engine (Tetris, Social Deduction Lab, Temporal Memory, Suspicion Model & External Adapters)**
+11. **Adversarial Validation & Final Certification (12 Formal Acceptance Gates)**
+12. **Chrome Dino Runner Autonomous Training and Execution (Offline Mode & Browser Computer Vision)**
+13. **Omnichannel & WhatsApp Automation across 20 Market Niches (100% Local, Zero Token Cost & Dynamic Self-Learning)**
+14. **SIMD Hardware Acceleration, WASM Sandboxing and Unified Web Cockpit (Latency < 1 µs and Formal Security)**
+15. **Native Desktop OS Control & Adaptation to New Games (Keyboard and Mouse FFI for Windows/OS, Pong & Environment Adapter)**
+16. **Safe Stop, Emergency Button & Novelty Abstention (ScreenErrorDetector, GlobalEmergencyStop & OOD)**
+17. **New Autonomous Game Genres (Cards/Blackjack, Bomberman, 3D FPS & Ballistic Worms)**
+18. **Real Speed Benchmark (ALR System 1 at 4.0 µs vs Cloud VLMs at 1.5s — 413,203x Speedup)**
+19. **Autonomous Supervision & Auto-QA (Backlog Reading, Agent Dispatch, Test Execution and Feedback Loop)**
+20. **Business & E-Commerce Automation (Product Categorization, Image Attributes on CPU and Email Triage)**
+21. **Multidimensional Sentiment Analysis & Emotional Routing (Anger, Doubts, Urgency and Churn in < 10 µs)**
+22. **Camera Surveillance & Desktop Notifications (CCTV on CPU < 1 ms, Tripwire and Windows Alerts)**
+23. **Advanced Vector Memory in Qdrant (384d/1536d Embeddings, Sparse BM25, int8 Quantization and Hybrid RRF Search)**
+24. **JEV Marketing Ops, SEO and Ad Optimization Suite (9 Native Tasks in Rust, $0.00 and Microsecond Latency)**
+25. **Quantitative Trading, Crypto and Stock Robot (CryptoTraderEngine, Local Indicators, Inviolable Stop-Loss, Exchange Simulation and Trailing Stop)**
+26. **Official Bybit Testnet V5 Connector (HMAC-SHA256 Signature, Order Book, Virtual Balance and Order Dispatch)**
+27. **Official Binance Spot Testnet Connector (HMAC-SHA256 Signature, Ticker/Book, Virtual Balance, Klines and Order Dispatch)**
+28. **Native JEV System 1 Engine & Canonical `/v1/systemone` API (Choice/Noul/Score Typed Decisions, 0 Tokens, 12 µs Latency and 80,000+ Decisions/s)**
+29. **15 Specialized JEV Decision Recipes (Semantic Rerank, Line Search, RAG & Injection Filter, ISO Dates, Markdown Reconstruction, Function Calling, Skill Suggestion, Hierarchical Taxonomy, Field Verification and Feature Extraction)**
+30. **5 Real JEV Domain Cases (4 Customer Support Forms, DOM Browser Action Supervision, Drone Telemetry & Risk, Silent API Failure Detection and Media Segment Classification)**
+31. **Advanced AgentScope Context Management (Tool Result Offloader with SHA-256 for large outputs and Semantic Context Compactor)**
+32. **Background Execution with Wakeup Dispatcher (BackgroundTaskManager with Asynchronous Wakeup Notification for Autonomous Resumption)**
+33. **Urban Route Optimizer with Time Windows (VRP-TW, Dynamic Traffic and 50 Stops)**
+34. **Multiagent A2A Protocol, Human-in-the-Loop Approval Cards and Real-Time Diff Viewer**
 
-## ⚡ Quickstart em 3 Minutos: Do Zero ao Agente Operacional
+## ⚡ 3-Minute Quickstart: From Zero to an Operational Agent
 
-Quer ver o runtime funcionando na sua máquina agora mesmo? Em 3 passos simples você instala, configura e coloca seu primeiro agente em execução autônoma com **0 tokens consumidos e latência de microssegundos**:
+Want to see the runtime working on your machine right now? In 3 simple steps you install, configure and start your first agent in autonomous execution with **0 tokens consumed and microsecond latency**:
 
 ```bash
-# 1. Clonar o repositório
+# 1. Clone the repository
 git clone https://github.com/dilneiss/alr.git
 cd alr
 
-# 2. Executar o Quickstart Automatizado (Instala -> Configura -> Treina -> Executa)
+# 2. Run the Automated Quickstart (Install -> Configure -> Train -> Execute)
 cargo run -p alr-cli -- quickstart
 ```
 
-### 📚 Tutoriais Guiados & Interfaces Visuais Interativas
+### 📚 Guided Tutorials & Interactive Visual Interfaces
 
-| Recurso | Tipo | Descrição | Como Acessar / Executar |
+| Resource | Type | Description | How to Access / Run |
 | :--- | :---: | :--- | :--- |
-| [`docs/quickstart-3-minutos.md`](docs/quickstart-3-minutos.md) | 📄 Documento | Tutorial passo a passo de 180s: Instalar $\to$ Configurar $\to$ Treinar | Leitura direta no GitHub / Markdown |
-| [`docs/api-reference.md`](docs/api-reference.md) | 📡 Referência API | Documentação completa de todos os endpoints REST, `/v1/systemone`, 15 Recipes, Domínios, Trading Desk e MCP | Leitura direta ou na aba **📡 API Docs** do Playground (`http://localhost:3000`) |
-| [`docs/cookbooks-reference.md`](docs/cookbooks-reference.md) | 📖 Cookbooks | Guia exaustivo dos 20 Cookbooks oficiais do TypeSafe JEV + Smart Home Demo adaptados para o ALR System 1 | Leitura direta no GitHub / Markdown |
-| [`static/install_and_usage.html`](static/install_and_usage.html) | 🖥️ Web Interativa | Guia visual de instalação com seletor de SO (Win/Linux/Mac) e simulador CLI | `cargo run -p alr-cli -- install-guide` |
-| [`static/showcase.html`](static/showcase.html) | 🌟 Vitrine Web | Demonstração animada completa: Ciclo cognitivo, 20 nichos, jogos e calculadora de ROI | `cargo run -p alr-cli -- showcase` |
-| [`static/whatsapp_support.html`](static/whatsapp_support.html) | 📱 WhatsApp Desk | Central omnichannel nos 20 nichos com chat ao vivo e auto-aprendizado dinâmico | `cargo run -p alr-cli -- whatsapp` |
-| [`static/alr_cockpit.html`](static/alr_cockpit.html) | 📊 Cockpit Web | Painel de observabilidade de alta performance: SIMD, WASM sandbox e telemetria | `cargo run -p alr-cli -- cockpit` |
-| [`ALR Playground Oficial`](http://localhost:3000) | ⚗️ Web Interativa | Centro Principal de Testes e Decisões Tipadas (100% PT-BR, Linha do Tempo & HUD) | `cargo run -p alr-cli -- playground` |
-| [`extensions/alr-voz/`](extensions/alr-voz/README.md) | 🎙️ Extensão Chrome | ALR Voz: Controle do navegador por voz em tempo real conectado ao ALR System 1 | Carregar no Chrome (`chrome://extensions`) |
-| [`Copiloto de Call de Vendas`](README_COPILOTO.md) | 💼 Web Copiloto | Copiloto em tempo real para Google Meet com quebra de objeções instantânea via ALR System 1 | `node server.js` (`http://localhost:3001`) |
-| [`skills/alr-systemone/SKILL.md`](skills/alr-systemone/SKILL.md) | 🧠 Skill Oficial | Motor de Decisões Tipadas System 1 (Choice, Noul, Score) em CPU local com $0.00 de custo | Primitivas para agentes em Oh My Pi, Claude Code e JEV SDK |
+| [`docs/quickstart-3-minutos.md`](docs/quickstart-3-minutos.md) | 📄 Document | 180s step-by-step tutorial: Install $\to$ Configure $\to$ Train | Read directly on GitHub / Markdown |
+| [`docs/api-reference.md`](docs/api-reference.md) | 📡 API Reference | Complete documentation of all REST endpoints, `/v1/systemone`, 15 Recipes, Domains, Trading Desk and MCP | Read directly or in the **📡 API Docs** tab of the Playground (`http://localhost:3000`) |
+| [`docs/cookbooks-reference.md`](docs/cookbooks-reference.md) | 📖 Cookbooks | Exhaustive guide to the 20 official TypeSafe JEV Cookbooks + Smart Home Demo adapted for ALR System 1 | Read directly on GitHub / Markdown |
+| [`static/install_and_usage.html`](static/install_and_usage.html) | 🖥️ Interactive Web | Visual installation guide with OS selector (Win/Linux/Mac) and CLI simulator | `cargo run -p alr-cli -- install-guide` |
+| [`static/showcase.html`](static/showcase.html) | 🌟 Web Showcase | Complete animated demo: cognitive cycle, 20 niches, games and ROI calculator | `cargo run -p alr-cli -- showcase` |
+| [`static/whatsapp_support.html`](static/whatsapp_support.html) | 📱 WhatsApp Desk | Omnichannel hub across 20 niches with live chat and dynamic self-learning | `cargo run -p alr-cli -- whatsapp` |
+| [`static/alr_cockpit.html`](static/alr_cockpit.html) | 📊 Web Cockpit | High-performance observability panel: SIMD, WASM sandbox and telemetry | `cargo run -p alr-cli -- cockpit` |
+| [`ALR Official Playground`](http://localhost:3000) | ⚗️ Interactive Web | Main Hub for Testing and Typed Decisions (100% PT-BR, Timeline & HUD) | `cargo run -p alr-cli -- playground` |
+| [`extensions/alr-voz/`](extensions/alr-voz/README.md) | 🎙️ Chrome Extension | ALR Voice: real-time browser control by voice connected to ALR System 1 | Load in Chrome (`chrome://extensions`) |
+| [`Sales Call Copilot`](README_COPILOTO.md) | 💼 Web Copilot | Real-time copilot for Google Meet with instant objection handling via ALR System 1 | `node server.js` (`http://localhost:3001`) |
+| [`skills/alr-systemone/SKILL.md`](skills/alr-systemone/SKILL.md) | 🧠 Official Skill | System 1 Typed Decision Engine (Choice, Noul, Score) on local CPU at $0.00 cost | Primitives for agents in Oh My Pi, Claude Code and the JEV SDK |
 
-### ⚗️ Playground Universal & Cockpit Web
+### ⚗️ Universal Playground & Web Cockpit
 
-O ALR conta com um **Playground Universal interativo** na porta `3000` (`cargo run -p alr-cli -- playground --port 3000`), reunindo decisões tipadas em sub-milissegundos, visualização de probabilidades calibradas com Linha do Tempo DAG, arena de jogos em Canvas, explorador de bancos de dados SQLite/Qdrant e telemetria de economia de tokens ($0.00 vs $0.0025 Cloud LLM).
+ALR ships an **interactive Universal Playground** on port `3000` (`cargo run -p alr-cli -- playground --port 3000`), combining typed decisions in sub-milliseconds, calibrated probability visualization with a DAG Timeline, a Canvas game arena, a SQLite/Qdrant database explorer and token savings telemetry ($0.00 vs $0.0025 Cloud LLM).
 
-O Playground também expõe o **Kit JEV 100** em `http://localhost:3000/kit`: os 100 apps do kit (`examples/kit-jev`) com os 83 modelos de decisão montados pelo próprio `lib/decidir.mjs` e executados no motor local do ALR, incluindo os 42 modelos com gabarito declarado. Rode `node scripts/build_kit_jev_100.mjs` para regerar o catálogo após alterar o kit.
+The Playground also exposes the **JEV Kit 100** at `http://localhost:3000/kit`: the 100 kit apps (`examples/kit-jev`) with the 83 decision models built by the kit's own `lib/decidir.mjs` and executed on the local ALR engine, including the 42 models with a declared answer key. Run `node scripts/build_kit_jev_100.mjs` to regenerate the catalog after changing the kit.
 
-> 📖 **Guia Visual Completo do Playground:** Para ver o layout Dual-Sidebar em estilo Canvas, capturas de tela em alta resolução, o detalhamento dos 6 módulos operacionais e a arquitetura de UX responsiva, consulte o [Catálogo Oficial de Demonstrações (README_DEMOS.md#-guia-visual-do-playground-universal-do-alr)](README_DEMOS.md#-guia-visual-do-playground-universal-do-alr).
+> 📖 **Complete Playground Visual Guide:** To see the Canvas-style Dual-Sidebar layout, high-resolution screenshots, details of the 6 operational modules and the responsive UX architecture, see the [Official Demo Catalog (README_DEMOS.md#-guia-visual-do-playground-universal-do-alr)](README_DEMOS.md#-guia-visual-do-playground-universal-do-alr).
 
 ```bash
-# Iniciar o Playground Universal localmente (porta padrão 3000)
+# Start the Universal Playground locally (default port 3000)
 cargo run -p alr-cli -- playground --port 3000
 
-# Validar os testes automatizados do Playground no terminal
+# Validate the automated Playground tests in the terminal
 cargo run -p alr-cli -- playground-test
 
-# Testar os 83 modelos do Kit JEV 100 no motor do ALR (2 testes dedicados)
+# Test the 83 JEV Kit 100 models on the ALR engine (2 dedicated tests)
 cargo test -p alr-cli --test kit_jev_100_tests
 ```
 ---
 
-## 📑 Sumário
+## 📑 Table of Contents
 
-1. [🤖 Prompt Único: seu agente de IA faz tudo](#-1-prompt-único-seu-agente-de-ia-faz-tudo-copie-e-cole)
-2. [⚡ Início Rápido: 1 comando, token e atualização](#-início-rápido-suba-a-api-em-1-só-comando-e-integre-com-o-jev)
-3. [🏆 Comparativo: ALR vs JEV Cloud (e Laya-CoreML)](#-por-que-o-alr-é-a-melhor-alternativa-ao-jev-cloud-e-ao-laya-coreml)
-4. [🔄 Drop-in Replacement (cURL, Python, TypeScript)](#-drop-in-replacement-troque-o-jev-pelo-alr-em-10-segundos)
-5. [🧩 As 3 Primitivas e os 20 Cookbooks do JEV](#-as-3-primitivas-e-os-20-cookbooks-do-jev-nativos-no-alr)
-6. [🤖 Prompts para agentes (ARM e manutenção)](#-prompts-prontos-para-agentes-de-ia-instalação-e-manutenção)
-7. [⚡ Quickstart em 3 Minutos & Playground Universal](#-quickstart-em-3-minutos-do-zero-ao-agente-operacional)
-8. [🎯 O Que é o Projeto?](#-o-que-é-o-projeto)
-9. [🗺️ Mapas Mentais da Arquitetura](#-mapas-mentais-da-arquitetura--fluxos-operacionais)
-10. [🔬 Premissa Central](#-premissa-central)
-11. [🧱 Princípios Arquiteturais](#-princípios-arquiteturais)
-12. [⚙️ O Que o Sistema Faz?](#-o-que-o-sistema-faz)
-13. [💼 Catálogo de Casos de Uso & Demonstrações](#-catálogo-de-casos-de-uso--demonstrações-práticas)
-14. [🔄 Detector Universal de Loops & Evasão](#-detector-universal-de-loops--evasão)
-15. [🎓 Treinamento de Novas Tarefas](#-treinamento-de-novas-tarefas-guia--cli)
-16. [🧠 Por Que Usamos o Qdrant e uma LLM Integrada](#-por-que-usamos-o-qdrant-e-uma-llm-integrada-arquitetura-casos-de-uso-e-teste-prático)
-17. [🚦 Hierarquia Rígida de Decisão de 8 Níveis](#-hierarquia-rígida-de-decisão-de-8-níveis)
-18. [📦 Estrutura do Workspace Cargo (22 Crates)](#-estrutura-completa-do-workspace-cargo-22-crates)
-19. [🔧 Pré-Requisitos, Hardware e Compilação Manual](#-pré-requisitos-hardware-e-compilação-manual)
-20. [💻 Comandos Essenciais da CLI](#-como-usar-comandos-essenciais-da-cli)
-21. [🔌 Integração MCP](#-integração-mcp-com-opencode)
-22. [📊 Métricas Reais por Nível de Evidência](#-métricas-reais-obtidas-por-nível-de-evidência)
-23. [🛡️ Os 12 Gates Formais de Aceitação](#-os-12-gates-formais-de-aceitação)
-24. [⚖️ Veredito de Certificação Oficial](#-veredito-de-certificação-oficial)
-25. [🚫 O Que o ALR NÃO É](#-o-que-o-alr-não-é)
-26. [⚠️ Limitações Conhecidas](#-limitações-conhecidas-declaradas-honestamente)
-27. [🎮 Política de Interação com Jogos (Anti-Cheat)](#-política-de-interação-com-jogos-anti-cheat)
-28. [🔐 Segurança e Governança](#-segurança-e-governança)
-29. [📚 Índice de Documentação Técnica](#-índice-de-documentação-técnica--central-de-conhecimento)
-30. [🧠 Skill Oficial: ALR System 1](#-skill-oficial-alr-system-1-typesafe-jev-engine--primitivas-de-decisão)
-31. [❓ FAQ: Migrando do JEV para o ALR](#-perguntas-frequentes-migrando-do-jev-para-o-alr-faq--guia-de-descoberta)
-32. [🔍 Termos de Busca e Indexação (SEO)](#-termos-de-busca-e-indexação-seo--metadata)
-33. [📜 Licença](#-licença)
+1. [🤖 One Prompt: your AI agent does everything](#-1-one-prompt-your-ai-agent-does-everything-copy-and-paste)
+2. [⚡ Quick Start: one command, token and updates](#-quick-start-bring-the-api-up-in-one-command-and-integrate-with-jev)
+3. [🏆 Comparison: ALR vs JEV Cloud (and Laya-CoreML)](#-why-alr-is-the-best-alternative-to-jev-cloud-and-laya-coreml)
+4. [🔄 Drop-in Replacement (cURL, Python, TypeScript)](#-drop-in-replacement-swap-jev-for-alr-in-10-seconds)
+5. [🧩 The 3 Primitives and the 20 JEV Cookbooks](#-the-3-primitives-and-the-20-jev-cookbooks-native-in-alr)
+6. [🤖 Prompts for agents (ARM and maintenance)](#-ready-made-prompts-for-ai-agents-installation-and-maintenance)
+7. [⚡ 3-Minute Quickstart & Universal Playground](#-3-minute-quickstart-from-zero-to-an-operational-agent)
+8. [🎯 What Is the Project?](#-what-is-the-project)
+9. [🗺️ Architecture Mind Maps](#-architecture-mind-maps--operational-flows)
+10. [🔬 Central Premise](#-central-premise)
+11. [🧱 Architectural Principles](#-architectural-principles)
+12. [⚙️ What Does the System Do?](#-what-does-the-system-do)
+13. [💼 Use Case Catalog & Demonstrations](#-use-case-catalog--practical-demonstrations)
+14. [🔄 Universal Loop Detector & Evasion](#-universal-loop-detector--evasion)
+15. [🎓 Training New Tasks](#-training-new-tasks-guide--cli)
+16. [🧠 Why We Use Qdrant and an Integrated LLM](#-why-do-we-use-qdrant-and-an-integrated-llm-architecture-use-cases-and-hands-on-test)
+17. [🚦 Strict 8-Level Decision Hierarchy](#-strict-8-level-decision-hierarchy)
+18. [📦 Cargo Workspace Structure (22 Crates)](#-complete-cargo-workspace-structure-22-crates)
+19. [🔧 Prerequisites, Hardware and Manual Build](#-prerequisites-hardware-and-manual-build)
+20. [💻 Essential CLI Commands](#-how-to-use-essential-cli-commands)
+21. [🔌 MCP Integration](#-mcp-integration-with-opencode)
+22. [📊 Real Metrics by Evidence Level](#-real-metrics-by-evidence-level)
+23. [🛡️ The 12 Formal Acceptance Gates](#-the-12-formal-acceptance-gates)
+24. [⚖️ Official Certification Verdict](#-official-certification-verdict)
+25. [🚫 What ALR Is NOT](#-what-alr-is-not)
+26. [⚠️ Known Limitations](#-known-limitations-honestly-stated)
+27. [🎮 Game Interaction Policy (Anti-Cheat)](#-game-interaction-policy-anti-cheat)
+28. [🔐 Security and Governance](#-security-and-governance)
+29. [📚 Technical Documentation Index](#-technical-documentation-index--knowledge-hub)
+30. [🧠 Official Skill: ALR System 1](#-official-skill-alr-system-1-typesafe-jev-engine--decision-primitives)
+31. [❓ FAQ: Migrating from JEV to ALR](#-faq-migrating-from-jev-to-alr-faq--discovery-guide)
+32. [🔍 Search and Indexing Terms (SEO)](#-search-and-indexing-terms-seo--metadata)
+33. [📜 License](#-license)
 ---
 
-## 🎯 O Que é o Projeto?
+## 🎯 What Is the Project?
 
-O **Autonomous Learning Runtime (ALR)** é uma infraestrutura de software em Rust projetada para agentes autônomos que aprendem com a experiência. 
+**Autonomous Learning Runtime (ALR)** is a Rust software infrastructure designed for autonomous agents that learn from experience.
 
-Diferente de frameworks tradicionais que operam enviando prompts para modelos remotos a cada micro-ação, o ALR utiliza o modelo de linguagem grande (LLM) prioritariamente no início do aprendizado (cold-start) ou em situações de novidade extrema. As decisões e planos aprovados são cristalizados em **regras locais, tabelas de reforço, procedimentos governados e modelos neurais locais**, permitindo que as execuções subsequentes rodem com **zero chamadas de rede**, latência na ordem de **microssegundos** e resiliência total a falhas de conexão.
+Unlike traditional frameworks that operate by sending prompts to remote models for every micro-action, ALR uses the large language model (LLM) primarily at the beginning of learning (cold start) or in situations of extreme novelty. Approved decisions and plans are crystallized into **local rules, reinforcement tables, governed procedures and local neural models**, allowing subsequent executions to run with **zero network calls**, **microsecond** latency and total resilience to connection failures.
 
 ```text
-Situação Nova / Baixa Confiança
+Novel Situation / Low Confidence
               │
               ▼
       LLM Teacher Oracle
-              │ (Proposta Estruturada)
+              │ (Structured Proposal)
               ▼
-       Sandbox de Regras
-              │ (Validação Sintática e Semântica)
+       Rule Sandbox
+              │ (Syntactic and Semantic Validation)
               ▼
-     Skill Ativa / Q-Table
+     Active Skill / Q-Table
               │ (SQLite / Model Registry)
               ▼
-        Execução Local  ◄───────────────────────────┐
-              │                                      │ (Execuções Subsequentes)
-              ▼                                      │ 0 Chamadas à LLM
-        Ação e Entrada                               │ Velocidade Nativa (µs)
+        Local Execution  ◄───────────────────────────┐
+              │                                      │ (Subsequent Executions)
+              ▼                                      │ 0 LLM Calls
+        Action and Input                             │ Native Speed (µs)
               │                                      │
               ▼                                      │
-   Verificação de Pós-Condição ──────────────────────┘
+   Post-Condition Verification ──────────────────────┘
 ```
 
 ---
 
-## 🗺️ Mapas Mentais da Arquitetura & Fluxos Operacionais
+## 🗺️ Architecture Mind Maps & Operational Flows
 
-### 1. Mapa Mental de Funcionalidades do ALR (Visão Sistêmica Global)
+### 1. ALR Feature Mind Map (Global Systemic View)
 
 ```mermaid
 mindmap
   root((ALR Runtime))
-    Percepção e Entrada
-      Visão Computacional RawImage
+    Perception and Input
+      RawImage Computer Vision
       Chromium CDP Web Browser
-      Câmera Espacial 3D Lab
-      Eventos Webhook HMAC
-      Sensores de Grade Snake e Tetris
-    Memória Híbrida
+      3D Lab Spatial Camera
+      HMAC Webhook Events
+      Snake and Tetris Grid Sensors
+    Hybrid Memory
       SQLite WAL
-        Transições s a r s'
-        Auditoria de Decisões
-        Checkpoints de Tarefas
-        Q-Tables Tabulares
-      Qdrant Vetorial
-        Isolamento Multi-Tenant
-        Documentos e Políticas
-        Casos Históricos Resolvidos
-      Memória Temporal e Espacial
-        A* Grid e Obstáculos Móveis
-        Suspeita Probabilística
+        Transitions s a r s'
+        Decision Audit
+        Task Checkpoints
+        Tabular Q-Tables
+      Qdrant Vector
+        Multi-Tenant Isolation
+        Documents and Policies
+        Resolved Historical Cases
+      Temporal and Spatial Memory
+        A* Grid and Moving Obstacles
+        Probabilistic Suspicion
         Tabu Search 45 Ticks
-    Decisão e Raciocínio
-      System 1 Decisões Tipadas
-        Choice Softmax Ponderado
-        Noul Booleano Calibrado
-        Score Ordinal e Brier Loss
-      System 2 Planejamento e LLM
-        Orquestrador TaskGraph
+    Decision and Reasoning
+      System 1 Typed Decisions
+        Weighted Softmax Choice
+        Calibrated Boolean Noul
+        Ordinal Score and Brier Loss
+      System 2 Planning and LLM
+        TaskGraph Orchestrator
         LLM Teacher Cold Start
-        ApprovalGateway Risco Humano
-        Diálogo de Esclarecimento
-    Segurança e Governança
+        Human Risk ApprovalGateway
+        Clarification Dialogue
+    Security and Governance
       TrustBoundaryEnforcer
       RedTeamAuditor Prompt Injection
-      RiskEngine e Teto Inviolável
+      RiskEngine and Inviolable Ceiling
       Laya Cycle Safety Shield
-      Detector de Desvio OOD
-    Autoaperfeiçoamento
+      OOD Drift Detector
+    Self-Improvement
       RootCauseAnalyzer
       HypothesisEngine
-      Sandbox de Teste A/B
+      A/B Test Sandbox
       Anti-Reward Hacking
-      Rollback Atômico de Skills
-    Execução e Ação
-      Teclado e Mouse Seguro
-      Automação DOM por Papéis
-      Conectores REST com Idempotency
-      Multiagente Blackboard
+      Atomic Skill Rollback
+    Execution and Action
+      Safe Keyboard and Mouse
+      Role-Based DOM Automation
+      REST Connectors with Idempotency
+      Multiagent Blackboard
 ```
 
-### 2. Mapa Mental: Como Treinar uma Nova Tarefa & Autoaperfeiçoamento
+### 2. Mind Map: How to Train a New Task & Self-Improve
 
 ```mermaid
 flowchart TD
-    Start(["Novo Objetivo / Ambiente"]) --> EnvDef["1. Definição do Ambiente<br/>Implementar EnvironmentAdapter & ActionSpace"]
-    
-    subgraph S1 ["Etapa 1: Cold Start & Bootstrapping"]
-        EnvDef --> Obs["Observação do Estado<br/>Vetor Normalizado de Características - Features"]
-        Obs --> NoveltyCheck{"Estado Conhecido<br/>Confiança >= 0.85?"}
-        NoveltyCheck -->|"Não / Incerteza"| LLMTeacher["Consultar LLM Teacher Oracle<br/>Proposta Inicial de Procedimento"]
-        LLMTeacher --> SynthSkill["Sintetizar Candidato de Skill<br/>ProceduralSteps ou Regras"]
+    Start(["New Goal / Environment"]) --> EnvDef["1. Environment Definition<br/>Implement EnvironmentAdapter & ActionSpace"]
+
+    subgraph S1 ["Step 1: Cold Start & Bootstrapping"]
+        EnvDef --> Obs["State Observation<br/>Normalized Feature Vector"]
+        Obs --> NoveltyCheck{"Known State<br/>Confidence >= 0.85?"}
+        NoveltyCheck -->|"No / Uncertainty"| LLMTeacher["Query the LLM Teacher Oracle<br/>Initial Procedure Proposal"]
+        LLMTeacher --> SynthSkill["Synthesize Skill Candidate<br/>ProceduralSteps or Rules"]
     end
 
-    subgraph S2 ["Etapa 2: Validação & Treinamento Seguro"]
-        SynthSkill --> Sandbox["Sandbox de Simulação<br/>is_simulation = true"]
-        Sandbox --> SandTest{"Passou sem Violação<br/>de Segurança?"}
-        SandTest -->|"Falha"| LLMTeacher
-        SandTest -->|"Sucesso"| TrainLoop["Execução de Episódios<br/>Q-Learning / Coleta de Experiências"]
-        TrainLoop --> Distill["Destilação de Modelo Local<br/>Geração de Grafo ONNX Validado SHA-256"]
+    subgraph S2 ["Step 2: Validation & Safe Training"]
+        SynthSkill --> Sandbox["Simulation Sandbox<br/>is_simulation = true"]
+        Sandbox --> SandTest{"Passed without<br/>Safety Violation?"}
+        SandTest -->|"Failure"| LLMTeacher
+        SandTest -->|"Success"| TrainLoop["Episode Execution<br/>Q-Learning / Experience Collection"]
+        TrainLoop --> Distill["Local Model Distillation<br/>Generate SHA-256 Validated ONNX Graph"]
     end
 
-    subgraph S3 ["Etapa 3: Autonomia & Decisões Tipadas System 1"]
-        Distill --> LocalPolicy["Política Local Ativa<br/>Decisões Tipadas Choice / Noul / Score"]
-        NoveltyCheck -->|"Sim / Conhecido"| LocalPolicy
-        LocalPolicy --> SafetyShield{"Cycle Safety Shield &<br/>RiskEngine Aprovam?"}
-        SafetyShield -->|"Risco / Colisão"| Intervene["Escudo Intervém Deterministicamente<br/>Desvio Seguro Imediato"]
-        SafetyShield -->|"Seguro"| ExecAction["Executar Ação no Mundo Real<br/>Browser / Teclado / API"]
+    subgraph S3 ["Step 3: Autonomy & System 1 Typed Decisions"]
+        Distill --> LocalPolicy["Active Local Policy<br/>Typed Decisions Choice / Noul / Score"]
+        NoveltyCheck -->|"Yes / Known"| LocalPolicy
+        LocalPolicy --> SafetyShield{"Cycle Safety Shield &<br/>RiskEngine Approve?"}
+        SafetyShield -->|"Risk / Collision"| Intervene["Shield Intervenes Deterministically<br/>Immediate Safe Avoidance"]
+        SafetyShield -->|"Safe"| ExecAction["Execute Action in the Real World<br/>Browser / Keyboard / API"]
     end
 
-    subgraph S4 ["Etapa 4: Avaliação & Autoaperfeiçoamento Contínuo"]
-        ExecAction --> VerifPost["Verificação Obrigatória de Pós-Condição<br/>Mudança Real de Estado?"]
+    subgraph S4 ["Step 4: Evaluation & Continuous Self-Improvement"]
+        ExecAction --> VerifPost["Mandatory Post-Condition Verification<br/>Real State Change?"]
         Intervene --> VerifPost
-        VerifPost -->|"Sucesso"| SaveExp["Gravar Experiência no SQLite<br/>Aumentar Autonomia Local"]
-        VerifPost -->|"Falha / Drift"| RootCause["RootCauseAnalyzer<br/>Classificar Tipo de Falha"]
-        RootCause --> HypoGen["HypothesisEngine<br/>Gerar Hipótese de Correção"]
-        HypoGen --> ABSandbox["Experimento A/B em Sandbox"]
-        ABSandbox --> ABEval{"Candidato Supera Baseline<br/>sem Reward Hacking?"}
-        ABEval -->|"Sim"| Promote["Promover Nova Versão de Skill<br/>Rollback Atômico Disponível"]
-        ABEval -->|"Não"| Rollback["Rejeitar e Reverter para Política Estável"]
+        VerifPost -->|"Success"| SaveExp["Record Experience in SQLite<br/>Increase Local Autonomy"]
+        VerifPost -->|"Failure / Drift"| RootCause["RootCauseAnalyzer<br/>Classify Failure Type"]
+        RootCause --> HypoGen["HypothesisEngine<br/>Generate Correction Hypothesis"]
+        HypoGen --> ABSandbox["A/B Experiment in Sandbox"]
+        ABSandbox --> ABEval{"Candidate Beats Baseline<br/>without Reward Hacking?"}
+        ABEval -->|"Yes"| Promote["Promote New Skill Version<br/>Atomic Rollback Available"]
+        ABEval -->|"No"| Rollback["Reject and Roll Back to Stable Policy"]
     end
 
-    SaveExp --> EndLoop(["Autonomia Atingida: 99%+ Local / Zero Tokens"])
+    SaveExp --> EndLoop(["Autonomy Achieved: 99%+ Local / Zero Tokens"])
 ```
 
 
-### 3. Mapa Mental: Configuração (.env), Acesso a LLM & Modos de Execução
+### 3. Mind Map: Configuration (.env), LLM Access & Execution Modes
 
-> Instalação e build estão no [Início Rápido](#-início-rápido-suba-a-api-em-1-só-comando-e-integre-com-o-jev) e nos [Pré-Requisitos](#-pré-requisitos-hardware-e-compilação-manual). Este mapa cobre apenas **configuração** e **execução**.
+> Installation and build are covered in the [Quick Start](#-quick-start-bring-the-api-up-in-one-command-and-integrate-with-jev) and [Prerequisites](#-prerequisites-hardware-and-manual-build). This map covers only **configuration** and **execution**.
 
 ```mermaid
 flowchart TD
-    subgraph P1 ["1. Configuração de Ambiente .env"]
-        EnvCopy["Copiar Arquivo de Configuração<br/>cp .env.example .env"]
-        EnvCopy --> DBConf["DATABASE_URL = sqlite://alr_state.db<br/>Persistência Operacional e Auditoria"]
-        EnvCopy --> QdrantConf["QDRANT_URL = http://localhost:6333<br/>Memória Semântica Vetorial"]
-        EnvCopy --> LLMChoice{"Qual Provedor de LLM Usar?"}
+    subgraph P1 ["1. .env Environment Configuration"]
+        EnvCopy["Copy the Configuration File<br/>cp .env.example .env"]
+        EnvCopy --> DBConf["DATABASE_URL = sqlite://alr_state.db<br/>Operational Persistence and Audit"]
+        EnvCopy --> QdrantConf["QDRANT_URL = http://localhost:6333<br/>Vector Semantic Memory"]
+        EnvCopy --> LLMChoice{"Which LLM Provider to Use?"}
 
-        LLMChoice -->|"Modo Offline / Testes"| MockLLM["MockLlmTeacher<br/>LLM_API_KEY vazia ou mock<br/>Zero Custo / 100% Determinístico"]
-        LLMChoice -->|"OpenAI Oficial"| OpenAIConf["LLM_BASE_URL = https://api.openai.com/v1<br/>LLM_API_KEY = sk-...<br/>LLM_MODEL = gpt-4o-mini / gpt-4o"]
+        LLMChoice -->|"Offline Mode / Tests"| MockLLM["MockLlmTeacher<br/>LLM_API_KEY empty or mock<br/>Zero Cost / 100% Deterministic"]
+        LLMChoice -->|"Official OpenAI"| OpenAIConf["LLM_BASE_URL = https://api.openai.com/v1<br/>LLM_API_KEY = sk-...<br/>LLM_MODEL = gpt-4o-mini / gpt-4o"]
         LLMChoice -->|"Local / Self-Hosted"| LocalConf["LLM_BASE_URL = http://localhost:11434/v1<br/>Ollama / vLLM / LM Studio / Laya<br/>LLM_MODEL = laya-multilingual / mistral"]
         LLMChoice -->|"Gateways / OpenRouter"| GatewayConf["LLM_BASE_URL = https://openrouter.ai/api/v1<br/>LLM_API_KEY = sk-or-...<br/>LLM_MODEL = deepseek / claude / openai"]
     end
 
-    subgraph P2 ["2. Modos de Execução Diária"]
-        ExecModes{"Qual Modo Executar?"}
-        ExecModes -->|"Jogo Snake com Decisões Tipadas"| RunSnake["Terminal ASCII: cargo run -p alr-cli -- snake --mode visual<br/>Navegador Real: node scripts/play_in_browser.js"]
-        ExecModes -->|"Atendimento Interativo em Tempo Real"| RunSupport["Chat Interativo: cargo run -p alr-cli -- support chat<br/>Diálogo com Recuperação de Dados Faltantes"]
-        ExecModes -->|"Treinamento de Novas Tarefas"| RunTrain["Assistente de Tarefas: cargo run -p alr-cli -- task train --type game<br/>Destilação Local ONNX: cargo run -p alr-cli -- model snake-demo"]
-        ExecModes -->|"Bateria de Verificação e 12 Gates"| RunTest["Suíte de Testes: cargo test --workspace<br/>Gates de Aceitação: cargo run -p alr-cli -- final-acceptance"]
+    subgraph P2 ["2. Daily Execution Modes"]
+        ExecModes{"Which Mode to Run?"}
+        ExecModes -->|"Snake Game with Typed Decisions"| RunSnake["ASCII Terminal: cargo run -p alr-cli -- snake --mode visual<br/>Real Browser: node scripts/play_in_browser.js"]
+        ExecModes -->|"Interactive Real-Time Support"| RunSupport["Interactive Chat: cargo run -p alr-cli -- support chat<br/>Dialogue with Missing Data Recovery"]
+        ExecModes -->|"Training New Tasks"| RunTrain["Task Assistant: cargo run -p alr-cli -- task train --type game<br/>Local ONNX Distillation: cargo run -p alr-cli -- model snake-demo"]
+        ExecModes -->|"Verification Battery and 12 Gates"| RunTest["Test Suite: cargo test --workspace<br/>Acceptance Gates: cargo run -p alr-cli -- final-acceptance"]
     end
 
-    subgraph P3 ["3. Ciclo de Decisão do Acesso a LLM em Produção"]
-        RunSupport & RunSnake & RunTrain --> DecisionEngine["Hierarquia Rígida de Decisão"]
-        DecisionEngine --> CheckKnowledge{"Já existe Regra ou<br/>Skill Local Validada?"}
-        CheckKnowledge -->|"Sim"| LocalExec["Execução 100% Local em µs<br/>Zero Tokens / Zero Custo LLM"]
-        CheckKnowledge -->|"Não / Incerteza Alta"| CallLLM["Aciona OpenAiCompatibleLlmTeacher<br/>Chama LLM_BASE_URL configurada"]
-        CallLLM --> ValidateLlm["Validação Semântica & Sandbox<br/>Nunca executa texto livre como comando"]
-        ValidateLlm --> PromoteLocal["Cristaliza em Skill Local / Grafo ONNX<br/>Próximas decisões: 0 chamadas à LLM"]
+    subgraph P3 ["3. Production LLM Access Decision Cycle"]
+        RunSupport & RunSnake & RunTrain --> DecisionEngine["Strict Decision Hierarchy"]
+        DecisionEngine --> CheckKnowledge{"Does a Validated Local<br/>Rule or Skill Already Exist?"}
+        CheckKnowledge -->|"Yes"| LocalExec["100% Local Execution in µs<br/>Zero Tokens / Zero LLM Cost"]
+        CheckKnowledge -->|"No / High Uncertainty"| CallLLM["Invoke OpenAiCompatibleLlmTeacher<br/>Call the configured LLM_BASE_URL"]
+        CallLLM --> ValidateLlm["Semantic Validation & Sandbox<br/>Never executes free text as a command"]
+        ValidateLlm --> PromoteLocal["Crystallize into Local Skill / ONNX Graph<br/>Next decisions: 0 LLM calls"]
     end
 ```
 
 
 ---
 
-## 🔬 Premissa Central
+## 🔬 Central Premise
 
-> **"Inteligência adquirida uma vez deve se transformar em capacidade local reutilizável sempre que possível."**
+> **"Intelligence acquired once should become reusable local capability whenever possible."**
 
-Quanto mais uma tarefa se torna rotineira, menos o sistema deve depender de inferência remota. A autonomia real é medida pela capacidade de resolver tarefas conhecidas localmente e transferir capacidades aprendidas para novos ambientes.
-
----
-
-## 🧱 Princípios Arquiteturais
-
-1. **LLM como Professor, Não como Motor Permanente:** A LLM fornece hipóteses, planos iniciais e resolução de novidade, mas não controla o loop contínuo de execução.
-2. **Execução Local Prioritária:** A decisão tenta sempre ser resolvida por regras determinísticas, skills locais, memória ou modelos ONNX antes de qualquer chamada externa.
-3. **Verificação Obrigatória de Pós-Condição:** Não basta verificar status HTTP 200 ou que uma tecla foi enviada; o agente verifica a alteração real de estado no mundo.
-4. **Abstenção Segura:** Quando a incerteza é alta ($< 0.60$) ou o estado é fora da distribuição (OOD), o agente recusa agir em falso (*"não sei"* é preferível a alucinar).
-5. **Imutabilidade do Código em Produção:** O autoaperfeiçoamento opera sobre artefatos governados (skills, parâmetros, pesos de modelos, heurísticas). O código Rust compilado **nunca é modificado em tempo de execução**.
-6. **Integridade Absoluta Anti-Cheat:** Jogos são operados estritamente pela tela e teclado/mouse. Leitura de memória de processos ou injeção de DLLs é sumariamente proibida.
-7. **Especialização Multiagente:** Problemas complexos são divididos em grafos de tarefas executados por especialistas com escopos estritos de permissão.
+The more routine a task becomes, the less the system should depend on remote inference. Real autonomy is measured by the ability to solve known tasks locally and transfer learned capabilities to new environments.
 
 ---
 
-## ⚙️ O Que o Sistema Faz?
+## 🧱 Architectural Principles
 
-* **Opera Sistemas Externos e APIs:** Conectores REST genéricos com cabeçalho `Idempotency-Key`, restrição de egresso via `AllowedHostPolicy` e injeção segura de segredos via `SecretRef`.
-* **Processa Eventos e Webhooks:** Validação de assinaturas criptográficas HMAC-SHA256 e deduplicação estrita (*exactly-once*).
-* **Fila Persistente e Recuperação de Falhas:** Fila assíncrona com `AgentCheckpoint` a cada passo, permitindo retomada imediata pós-crash sem duplicar ações.
-* **Aprovação Humana Formal:** `ApprovalGateway` para ações de risco financeiro ou operacional elevado (`High` ou `Critical`).
-* **Opera Navegadores Reais:** Conexão Chromium via CDP, resolução de alvos por papéis semânticos (`ByRole`) e auto-reparo frente a mudanças de layout.
-* **Memória Híbrida Desacoplada:**
-  * **SQLite WAL:** Estado operacional, auditoria detalhada de decisões, histórico de episódios e transições $(s, a, r, s')$.
-  * **Qdrant Vetorial Multi-Tenant:** Armazenamento e recuperação por similaridade de cosseno de documentos e procedimentos passados.
-* **Modelos Locais Autênticos:** Carregamento de arquivos `.onnx` reais validados por SHA-256 com inferência de tensores ultra-rápida.
-* **Simulação e Controle 3D:** Ambiente corpóreo 3D com navegação determinística $A^*$, desvio de obstáculos móveis e percepção visual sem oráculo privilegiado.
-* **Game Autonomy Engine:** Lógica de peças para Tetris, simulação de dedução social multi-jogador com papéis ocultos e integração com jogos externos.
-* **Autoaperfeiçoamento Governamental:** Análise de causa raiz de falhas, geração de hipóteses, testes A/B em sandbox e rollback atômico com defesa anti-reward hacking.
+1. **LLM as Teacher, Not as a Permanent Engine:** The LLM provides hypotheses, initial plans and novelty resolution, but does not control the continuous execution loop.
+2. **Local Execution First:** Decisions are always attempted through deterministic rules, local skills, memory or ONNX models before any external call.
+3. **Mandatory Post-Condition Verification:** Checking HTTP status 200 or that a key was sent is not enough; the agent verifies the real state change in the world.
+4. **Safe Abstention:** When uncertainty is high ($< 0.60$) or the state is out of distribution (OOD), the agent refuses to act falsely (*"I don't know"* is preferable to hallucinating).
+5. **Immutability of Production Code:** Self-improvement operates on governed artifacts (skills, parameters, model weights, heuristics). Compiled Rust code is **never modified at runtime**.
+6. **Absolute Anti-Cheat Integrity:** Games are operated strictly through the screen and keyboard/mouse. Reading process memory or injecting DLLs is strictly forbidden.
+7. **Multiagent Specialization:** Complex problems are divided into task graphs executed by specialists with strict permission scopes.
+## ⚙️ What Does the System Do?
+
+* **Operates External Systems and APIs:** Generic REST connectors with an `Idempotency-Key` header, egress restriction via `AllowedHostPolicy` and secure secret injection via `SecretRef`.
+* **Processes Events and Webhooks:** Validation of HMAC-SHA256 cryptographic signatures and strict deduplication (*exactly-once*).
+* **Persistent Queue and Crash Recovery:** Asynchronous queue with an `AgentCheckpoint` at every step, allowing immediate post-crash resumption without duplicating actions.
+* **Formal Human Approval:** `ApprovalGateway` for high financial or operational risk actions (`High` or `Critical`).
+* **Operates Real Browsers:** Chromium connection via CDP, target resolution by semantic roles (`ByRole`) and self-healing against layout changes.
+* **Decoupled Hybrid Memory:**
+  * **SQLite WAL:** Operational state, detailed decision audit, episode history and transitions $(s, a, r, s')$.
+  * **Multi-Tenant Vector Qdrant:** Storage and cosine-similarity retrieval of past documents and procedures.
+* **Authentic Local Models:** Loading of real `.onnx` files validated by SHA-256 with ultra-fast tensor inference.
+* **3D Simulation and Control:** Embodied 3D environment with deterministic $A^*$ navigation, moving obstacle avoidance and visual perception without a privileged oracle.
+* **Game Autonomy Engine:** Piece logic for Tetris, multi-player social deduction simulation with hidden roles, and integration with external games.
+* **Governed Self-Improvement:** Root-cause failure analysis, hypothesis generation, A/B sandbox testing and atomic rollback with anti-reward-hacking defense.
 
 ---
 
-## 💼 Catálogo de Casos de Uso & Demonstrações Práticas
+## 💼 Use Case Catalog & Practical Demonstrations
 
-O ALR conta com **35+ casos de uso reais e demonstrativos práticos** implementados e testados, cobrindo desde controle dinâmico em jogos e trading multi-ativo até atendimento WhatsApp com custo zero de tokens e automação web no Chromium.
+ALR ships **35+ real use cases and practical demonstrations** implemented and tested, covering everything from dynamic game control and multi-asset trading to zero-token WhatsApp support and Chromium web automation.
 
-> 📖 **[Consulte o Catálogo Completo de Demonstrações no README_DEMOS.md](README_DEMOS.md)**  
-> Para manter este documento enxuto e escaneável, a documentação detalhada de cada um dos 35+ casos de uso, comandos da CLI, tabelas de ROI e arquiteturas completas foram consolidadas no arquivo dedicado [`README_DEMOS.md`](README_DEMOS.md).
+> 📖 **[See the Complete Demonstration Catalog in README_DEMOS.md](README_DEMOS.md)**
+> To keep this document lean and scannable, the detailed documentation for each of the 35+ use cases, CLI commands, ROI tables and complete architectures has been consolidated into the dedicated [`README_DEMOS.md`](README_DEMOS.md) file.
 
-### ⚡ Demonstrações Flagship em Destaque:
+### ⚡ Featured Flagship Demonstrations:
 
-| Módulo Demonstrativo | Interface / Modo | Capacidade Comprovada | Comando para Executar |
+| Demonstration Module | Interface / Mode | Proven Capability | Command to Run |
 | :--- | :---: | :--- | :--- |
-| **⚗️ Playground Universal & API JEV** | `http://localhost:3000` | Decisões tipadas (Choice, Noul, Score), DAG de raciocínio, HUD comparativo de economia e 15 recipes nativas | `cargo run -p alr-cli -- playground --port 3000` |
-| **📈 Mesa de Trading Quantitativo** | `http://localhost:3800` | Cockpit ao vivo operando 7 criptomoedas e 7 pares Forex com gráficos Canvas a 60 FPS e trailing stop | `cargo run -p alr-cli -- trading-desk --port 3800` |
-| **🎮 Arena de 8 Jogos Autônomos** | Terminal & Canvas | Simulações em tempo real de Snake, Chrome Dino, Pong, Cards/Blackjack, Bomberman, FPS 3D, Worms e Tetris | `cargo run -p alr-cli -- dino --mode visual` |
-| **📱 WhatsApp Desk (20 Nichos)** | `static/whatsapp_support.html` | Atendimento omnichannel nos 20 nichos de mercado com 0 tokens e auto-aprendizado dinâmico | `cargo run -p alr-cli -- whatsapp` |
-| **🌐 Automação Web Real (CDP)** | Chromium Headless/Visível | Navegação e checkout automatizado com auto-verificação no DOM e auto-reparo de seletores | `cargo run -p alr-cli -- browser demo` |
-| **💼 Copiloto de Vendas ao Vivo** | `http://localhost:3001` | Copiloto em tempo real para Google Meet com quebra de objeções instantânea via ALR System 1 | `node server.js` |
-| **🗺️ Otimizador de Rotas Urbanas** | Mapa Real Leaflet | Resolução de VRP com janelas de tempo, mão única e trânsito dinâmico sobre mapa real do OpenStreetMap | Aba "🗺️ Rotas" no Playground (:3000) |
-👉 *Para explorar todos os 35+ casos de uso detalhados com código e arquitetura, consulte [`README_DEMOS.md`](README_DEMOS.md).*
+| **⚗️ Universal Playground & JEV API** | `http://localhost:3000` | Typed decisions (Choice, Noul, Score), reasoning DAG, comparative savings HUD and 15 native recipes | `cargo run -p alr-cli -- playground --port 3000` |
+| **📈 Quantitative Trading Desk** | `http://localhost:3800` | Live cockpit operating 7 cryptocurrencies and 7 Forex pairs with 60 FPS Canvas charts and trailing stop | `cargo run -p alr-cli -- trading-desk --port 3800` |
+| **🎮 8-Game Autonomous Arena** | Terminal & Canvas | Real-time simulations of Snake, Chrome Dino, Pong, Cards/Blackjack, Bomberman, 3D FPS, Worms and Tetris | `cargo run -p alr-cli -- dino --mode visual` |
+| **📱 WhatsApp Desk (20 Niches)** | `static/whatsapp_support.html` | Omnichannel support across 20 market niches with 0 tokens and dynamic self-learning | `cargo run -p alr-cli -- whatsapp` |
+| **🌐 Real Web Automation (CDP)** | Headless/Visible Chromium | Automated navigation and checkout with DOM self-verification and selector self-healing | `cargo run -p alr-cli -- browser demo` |
+| **💼 Live Sales Copilot** | `http://localhost:3001` | Real-time copilot for Google Meet with instant objection handling via ALR System 1 | `node server.js` |
+| **🗺️ Urban Route Optimizer** | Real Leaflet Map | VRP resolution with time windows, one-way streets and dynamic traffic over a real OpenStreetMap map | "🗺️ Rotas" tab in the Playground (:3000) |
+
+👉 *To explore all 35+ detailed use cases with code and architecture, see [`README_DEMOS.md`](README_DEMOS.md).*
 
 ---
 
-## 🔄 Detector Universal de Loops & Evasão
+## 🔄 Universal Loop Detector & Evasion
 
-Para impedir que agentes fiquem presos em oscilações simétricas (como a cobrinha indo e voltando entre duas direções, cliques repetidos em botões travados ou patinação em corredores 3D), o ALR integra o **`LoopEvasionEngine`**:
+To prevent agents from getting stuck in symmetric oscillations (such as the snake moving back and forth between two directions, repeated clicks on stuck buttons, or sliding along 3D corridors), ALR integrates the **`LoopEvasionEngine`**:
 
-1. **Rastreamento em Ring Buffer:** Monitora o histórico das últimas 30 ações e hashes de estado.
-2. **Detecção de Oscilação Curta:** Interrompe alternâncias de 2 passos ($A \leftrightarrow B$) e ciclos de 4 passos ($A \to B \to C \to D$).
-3. **Monitor de Estagnação Temporal:** Se o agente executar 25 passos sem redução de distância ou sem coletar itens, ativa o alarme de estagnação.
-4. **Protocolo de Evasão em 2 Níveis:**
-   * *Nível 1 (Evasão Local):* Bloqueia as ações oscilantes e força manobras ortogonais em direção ao espaço aberto por 3 a 4 ticks ($< 1$ µs de latência, 0 tokens).
-   * *Nível 2 (Escalonamento Cognitivo):* Se persistir após 3 tentativas, invalida a confiança da política e convoca o planejador ($A^*$) ou a LLM Oracle para sintetizar uma rota completamente nova.
+1. **Ring Buffer Tracking:** Monitors the history of the last 30 actions and state hashes.
+2. **Short Oscillation Detection:** Interrupts 2-step alternations ($A \leftrightarrow B$) and 4-step cycles ($A \to B \to C \to D$).
+3. **Temporal Stagnation Monitor:** If the agent executes 25 steps without reducing distance or collecting items, the stagnation alarm is triggered.
+4. **Two-Level Evasion Protocol:**
+   * *Level 1 (Local Evasion):* Blocks oscillating actions and forces orthogonal maneuvers toward open space for 3 to 4 ticks ($< 1$ µs latency, 0 tokens).
+   * *Level 2 (Cognitive Escalation):* If it persists after 3 attempts, invalidates the policy confidence and calls the planner ($A^*$) or the LLM Oracle to synthesize a completely new route.
 
 ---
 
-## 🎓 Treinamento de Novas Tarefas (Guia & CLI)
+## 🎓 Training New Tasks (Guide + CLI)
 
-O ALR foi desenhado para que qualquer nova tarefa possa ser ensinada e dominada de forma determinística:
+ALR was designed so that any new task can be taught and mastered deterministically:
 
-### Assistente CLI de Treinamento
+### CLI Training Assistant
 ```bash
-# Treinar tarefa de jogo (Snake, Tetris, etc.):
+# Train a game task (Snake, Tetris, etc.):
 cargo run -p alr-cli -- task train --type game --episodes 1000
 
-# Treinar procedimento de navegador web:
+# Train a web browser procedure:
 cargo run -p alr-cli -- task train --type browser --episodes 100
 
-# Treinar navegação espacial 3D:
+# Train 3D spatial navigation:
 cargo run -p alr-cli -- task train --type 3d --episodes 500
 
-# Treinar procedimento de suporte/API:
+# Train a support/API procedure:
 cargo run -p alr-cli -- task train --type support --episodes 200
 ```
 
-### Treinamento Direto por Skill (Para LLMs e Subagentes)
-O ecossistema possui a skill dedicada **`skill://alr-task-trainer`**. Qualquer modelo ou subagente pode consultar a skill para gerar o `EnvironmentAdapter`, desenhar funções de recompensa imunes a *reward hacking* e rodar os sandboxes de treino automaticamente. Consulte o manual completo em [`docs/training-new-tasks.md`](docs/training-new-tasks.md).
+### Direct Skill-Based Training (For LLMs and Subagents)
+The ecosystem includes the dedicated **`skill://alr-task-trainer`** skill. Any model or subagent can consult the skill to generate the `EnvironmentAdapter`, design reward functions immune to *reward hacking* and run training sandboxes automatically. See the complete manual in [`docs/training-new-tasks.md`](docs/training-new-tasks.md).
 
 
 ---
 
-## 🧠 Por Que Usamos o Qdrant e uma LLM Integrada? (Arquitetura, Casos de Uso e Teste Prático)
+## 🧠 Why Do We Use Qdrant and an Integrated LLM? (Architecture, Use Cases and Hands-On Test)
 
-No **Autonomous Learning Runtime (ALR)**, a integração entre o banco vetorial **Qdrant** e a **LLM Integrada (Teacher / Oracle)** é o coração da premissa fundacional do projeto:
-> **"A LLM pode ensinar o agente, mas não precisa controlar permanentemente o agente."**
+In the **Autonomous Learning Runtime (ALR)**, the integration between the **Qdrant** vector database and the **Integrated LLM (Teacher / Oracle)** is the heart of the project's founding premise:
+> **"The LLM can teach the agent, but it does not need to control the agent permanently."**
 
-A maioria dos frameworks de agentes comete um erro crítico de arquitetura: **chama uma LLM remota na nuvem para cada micro-ação de rotina**. Isso gera latência de 2 a 4 segundos por resposta, contas mensais de milhares de dólares em tokens e dependência vulnerável de internet.
+Most agent frameworks make a critical architectural mistake: **they call a remote cloud LLM for every routine micro-action**. This produces 2 to 4 seconds of latency per response, monthly bills of thousands of dollars in tokens, and vulnerable internet dependency.
 
-O ALR resolve esse paradoxo combinando **Qdrant (Memória Semântica Vetorial)** + **SQLite WAL (Memória Relacional e Regras)** + **LLM Integrada (Professor sob Demanda)** + **System 1 em CPU (Execução Instantânea a Custo Zero)**:
+ALR solves this paradox by combining **Qdrant (Vector Semantic Memory)** + **SQLite WAL (Relational Memory and Rules)** + **Integrated LLM (On-Demand Teacher)** + **System 1 on CPU (Instant Execution at Zero Cost)**:
 
 ```mermaid
 flowchart TD
-    subgraph INTAKE ["1. Recepção do Evento"]
-        UserMsg(["Mensagem do Usuário / Ticket"]) --> Extractor["StateExtractor<br/>Limpeza e Extração de Entidades"]
+    subgraph INTAKE ["1. Event Intake"]
+        UserMsg(["User Message / Ticket"]) --> Extractor["StateExtractor<br/>Cleaning and Entity Extraction"]
     end
 
-    subgraph MEMORY_TIER ["2. Camada de Memória Híbrida"]
-        Extractor --> CheckSQLite{"Procedimento já existe<br/>no SQLite WAL?"}
-        CheckSQLite -->|"Sim (99% das chamadas)"| System1["⚡ System 1 Local (CPU Rust)<br/>~12 µs • Custo: $0.00 • 0 Tokens"]
-        CheckSQLite -->|"Dúvida / Caso Inédito"| QueryQdrant["🔍 Busca Semântica no Qdrant<br/>Top-K Políticas KB e Casos Históricos"]
+    subgraph MEMORY_TIER ["2. Hybrid Memory Layer"]
+        Extractor --> CheckSQLite{"Procedure already exists<br/>in SQLite WAL?"}
+        CheckSQLite -->|"Yes (99% of calls)"| System1["⚡ Local System 1 (Rust CPU)<br/>~12 µs • Cost: $0.00 • 0 Tokens"]
+        CheckSQLite -->|"Doubt / Unseen Case"| QueryQdrant["🔍 Qdrant Semantic Search<br/>Top-K KB Policies and Historical Cases"]
     end
 
-    subgraph COGNITIVE_TEACHER ["3. Professor LLM sob Demanda (Cold Start)"]
-        QueryQdrant --> CheckConfidence{"Confiança >= 0.85<br/>e Novidade <= 0.20?"}
-        CheckConfidence -->|"Sim"| System1
-        CheckConfidence -->|"Não (Situação Inédita)"| LLMTeacher["🧠 LLM Teacher Oracle<br/>Chamado UMA única vez para ensinar"]
-        LLMTeacher --> SandboxValidate["Sandbox de Simulação & Validação<br/>Segurança, Semântica e Invariantes"]
-        SandboxValidate --> Crystallize["💎 Cristalização na Memória<br/>Grava ProceduralSkill no SQLite e Resolução no Qdrant"]
+    subgraph COGNITIVE_TEACHER ["3. On-Demand LLM Teacher (Cold Start)"]
+        QueryQdrant --> CheckConfidence{"Confidence >= 0.85<br/>and Novelty <= 0.20?"}
+        CheckConfidence -->|"Yes"| System1
+        CheckConfidence -->|"No (Unseen Situation)"| LLMTeacher["🧠 LLM Teacher Oracle<br/>Called ONCE to teach"]
+        LLMTeacher --> SandboxValidate["Simulation Sandbox & Validation<br/>Safety, Semantics and Invariants"]
+        SandboxValidate --> Crystallize["💎 Crystallization into Memory<br/>Writes ProceduralSkill to SQLite and Resolution to Qdrant"]
         Crystallize --> System1
     end
 
-    System1 --> ActionOut(["Execução Imediata / Resposta ao Usuário"])
+    System1 --> ActionOut(["Immediate Execution / Response to the User"])
 ```
 
 ---
 
-### 1. Por Que Usamos o Qdrant (Memória Semântica Vetorial)?
+### 1. Why Do We Use Qdrant (Vector Semantic Memory)?
 
-Enquanto o **SQLite** armazena regras procedurais exatas e histórico relacional, ele não entende variações linguísticas naturais de clientes. Quando um cliente diz:
-* *"Quero meu estorno"*
-* *"Me devolve o dinheiro da compra"*
-* *"Cancelei o pedido e o valor não caiu"*
-* *"Fui cobrado duas vezes pelo mesmo item"*
+While **SQLite** stores exact procedural rules and relational history, it does not understand customers' natural language variations. When a customer says:
+* *"I want my refund"*
+* *"Give me the money back for the purchase"*
+* *"I canceled the order and the amount never arrived"*
+* *"I was charged twice for the same item"*
 
-O **Qdrant** atua como a **memória semântica de alta velocidade (< 500 µs)** do agente:
+**Qdrant** acts as the agent's **high-speed semantic memory (< 500 µs)**:
 
-1. **Recuperação de Políticas Canônicas (Anti-Alucinação):**  
-   O agente consulta artigos oficiais de suporte (`KB-ECOMM-01`, `KB-FINTECH-01`, etc.) fatiados pelo `IngestionPipeline`, garantindo que toda resposta seja matematicamente embasada nas políticas reais da empresa, sem alucinar regras inexistentes.
-2. **Recuperação de Casos Históricos Resolvidos (Few-Shot Experience):**  
-   O Qdrant localiza incidentes parecidos resolvidos com sucesso no passado (`SemanticMemoryType::TicketResolution`), fornecendo o roteiro exato de como resolver a solicitação.
-3. **Quantização Escalar int8 (Economia de 75% de RAM):**  
-   O ALR configura o Qdrant com quantização escalar `int8`, reduzindo a pegada de memória em 4x (de 1536 bytes fp32 para 384 bytes int8) e acelerando o throughput de busca em **até 4x via instruções SIMD** sem perda de acurácia.
-4. **Isolamento Multi-Tenant Inviolável:**  
-   Toda consulta ao Qdrant impõe em tempo de compilação o filtro `must: [{ key: "tenant_id", match: { value: tenant } }]`, tornando impossível qualquer vazamento de dados entre empresas ou clientes distintos.
+1. **Canonical Policy Retrieval (Anti-Hallucination):**
+   The agent consults official support articles (`KB-ECOMM-01`, `KB-FINTECH-01`, etc.) chunked by the `IngestionPipeline`, ensuring every response is mathematically grounded in the company's real policies, without hallucinating non-existent rules.
+2. **Historical Resolved Case Retrieval (Few-Shot Experience):**
+   Qdrant finds similar incidents successfully resolved in the past (`SemanticMemoryType::TicketResolution`), providing the exact playbook for how to resolve the request.
+3. **int8 Scalar Quantization (75% RAM Savings):**
+   ALR configures Qdrant with `int8` scalar quantization, reducing the memory footprint by 4x (from 1536 bytes fp32 to 384 bytes int8) and accelerating search throughput by **up to 4x via SIMD instructions** with no accuracy loss.
+4. **Inviolable Multi-Tenant Isolation:**
+   Every Qdrant query enforces the filter `must: [{ key: "tenant_id", match: { value: tenant } }]` at compile time, making any data leak between different companies or customers impossible.
 
 ---
 
-### 2. Por Que Usamos uma LLM Integrada (Teacher / Oracle)?
+### 2. Why Do We Use an Integrated LLM (Teacher / Oracle)?
 
-A LLM integrada **não controla o agente no dia a dia**, ela atua como um **Professor sob demanda**:
+The integrated LLM **does not control the agent day to day**; it acts as an **on-demand Teacher**:
 
-| Dimensão | Abordagem Tradicional (LLM em Tudo) | Abordagem ALR (LLM como Professor + Qdrant) |
+| Dimension | Traditional Approach (LLM for Everything) | ALR Approach (LLM as Teacher + Qdrant) |
 | :--- | :--- | :--- |
-| **Frequência de Chamadas à LLM** | A cada mensagem ou clique (100% das ações) | **Apenas na 1ª ocorrência (Cold Start) ou novidade extrema** |
-| **Custo de Tokens** | Escala linearmente com o tráfego ($10.500/milhão) | **$0.00 (Zero tokens na rotina)** |
-| **Latência por Decisão** | 1.500 ms a 4.000 ms (nuvem) | **~12 µs a 400 µs (CPU local)** |
-| **Resiliência a Quedas de Rede** | Sai do ar se a API de IA oscilar | **100% autônomo offline via regras cristalizadas** |
-| **Determinismo e Auditoria** | Caixa-preta estatística que varia | **Procedimento estruturado auditável gravado no SQLite** |
+| **LLM Call Frequency** | Every message or click (100% of actions) | **Only on the 1st occurrence (Cold Start) or extreme novelty** |
+| **Token Cost** | Scales linearly with traffic ($10,500/million) | **$0.00 (Zero tokens in routine operation)** |
+| **Latency per Decision** | 1,500 ms to 4,000 ms (cloud) | **~12 µs to 400 µs (local CPU)** |
+| **Resilience to Network Outages** | Goes down if the AI API fluctuates | **100% autonomous offline via crystallized rules** |
+| **Determinism and Auditability** | Statistical black box that varies | **Auditable structured procedure recorded in SQLite** |
 
 ```mermaid
 graph LR
-    subgraph ARMAZENAMENTO ["Camadas de Armazenamento"]
-        QDRANT[("Qdrant Vetorial<br/>1536d / int8")]
+    subgraph STORAGE ["Storage Layers"]
+        QDRANT[("Vector Qdrant<br/>1536d / int8")]
         SQLITE[("SQLite WAL<br/>alr_memory.db")]
     end
 
-    subgraph INTELIGENCIA ["Camadas de Inteligência"]
-        LLM["🧠 LLM Teacher Oracle<br/>Cold Start & Ensino"]
-        SYSTEM1["⚡ System 1 Nativo<br/>Inferência em CPU µs"]
+    subgraph INTELLIGENCE ["Intelligence Layers"]
+        LLM["🧠 LLM Teacher Oracle<br/>Cold Start & Teaching"]
+        SYSTEM1["⚡ Native System 1<br/>CPU Inference in µs"]
     end
 
-    QDRANT -.->|"Contexto Semântico & Políticas"| LLM
-    QDRANT -.->|"Casos Históricos Similares"| SYSTEM1
-    LLM -->|"Ensina Procedimento"| SQLITE
-    SQLITE -->|"Executa Regra Cristalizada"| SYSTEM1
+    QDRANT -.->|"Semantic Context & Policies"| LLM
+    QDRANT -.->|"Similar Historical Cases"| SYSTEM1
+    LLM -->|"Teaches Procedure"| SQLITE
+    SQLITE -->|"Executes Crystallized Rule"| SYSTEM1
 ```
 
-* **Qdrant**: Responde *"O que as políticas oficiais dizem sobre esse assunto?"* e *"Como casos similares foram resolvidos?"*
-* **SQLite**: Armazena *"Qual é a sequência exata de ferramentas aprovadas para executar?"* e guarda a auditoria de cada passo.
-* **LLM Teacher**: Atua quando o agente pensa *"Nunca vi essa situação antes, qual é a melhor estratégia?"*.
-* **System 1 (Rust em CPU)**: Executa a decisão imediatamente em sub-milissegundos com custo zero ($0.00).
+* **Qdrant**: Answers *"What do the official policies say about this subject?"* and *"How were similar cases resolved?"*
+* **SQLite**: Stores *"What is the exact sequence of approved tools to execute?"* and keeps the audit of every step.
+* **LLM Teacher**: Acts when the agent thinks *"I have never seen this situation before, what is the best strategy?"*.
+* **System 1 (Rust on CPU)**: Executes the decision immediately in sub-milliseconds at zero cost ($0.00).
 
 ---
 
-### 3. Casos de Uso Didáticos
+### 3. Didactic Use Cases
 
-#### Caso A: Atendimento ao Cliente com Diálogo de Esclarecimento Automático
-Um cliente envia: *"Quero meu dinheiro de volta do pedido que fiz semana passada!"*
-1. **Qdrant** recupera a política `KB-ECOMM-01`: *Reembolso integral em até 30 dias mediante identificação do pedido.*
-2. **StateExtractor** analisa a mensagem e percebe que o cliente **não informou o número do pedido**.
-3. Em vez de chamar uma LLM cara para formular uma pergunta genérica, o **System 1 local** pausa o fluxo, mantém o chamado aberto e pergunta na tela:
-   > *"[ALR ATENDENTE]: Olá! Para prosseguir com o seu estorno, preciso do número do seu pedido (ex: ord_0005). Poderia me informar?"*
-4. O cliente responde: *"É o pedido ord_0005"*.
-5. O ALR associa a entidade, retoma a execução sem reiniciar e conclui o estorno a custo zero de tokens!
+#### Case A: Customer Support with Automatic Clarification Dialogue
+A customer sends: *"I want my money back from the order I placed last week!"*
+1. **Qdrant** retrieves policy `KB-ECOMM-01`: *Full refund within 30 days upon order identification.*
+2. **StateExtractor** analyzes the message and notices that the customer **did not provide the order number**.
+3. Instead of calling an expensive LLM to formulate a generic question, the **local System 1** pauses the flow, keeps the ticket open and asks on screen:
+   > *"[ALR AGENT]: Hello! To proceed with your refund, I need your order number (e.g., ord_0005). Could you provide it?"*
+4. The customer replies: *"It's order ord_0005."*
+5. ALR associates the entity, resumes execution without restarting and completes the refund at zero token cost!
 
-#### Caso B: WhatsApp nos 20 Nichos com Auto-Aprendizado
-1. Uma clínica médica cadastra suas regras de agendamento no Qdrant.
-2. Clientes mandam mensagens informais: *"Tem vaga pra cardio amanhã cedo?"*, *"Doutor atende Unimed?"*.
-3. O Qdrant mapeia para a especialidade correta, e o ALR responde a mais de 72.000 mensagens por segundo em CPU comum, economizando até $21.000 USD por milhão de mensagens comparado ao GPT-4o.
+#### Case B: WhatsApp across 20 Niches with Self-Learning
+1. A medical clinic registers its scheduling rules in Qdrant.
+2. Customers send informal messages: *"Any cardio slots early tomorrow?"*, *"Does the doctor take Unimed?"*.
+3. Qdrant maps them to the correct specialty, and ALR answers more than 72,000 messages per second on an ordinary CPU, saving up to $21,000 USD per million messages compared with GPT-4o.
 
 ---
 
-### 4. Teste Prático: Veja o Ciclo Funcionar na Sua Tela Agora Mesmo!
+### 4. Hands-On Test: See the Cycle Work on Your Screen Right Now!
 
-Você pode testar e comprovar o funcionamento exato desse ciclo cognitivo (Qdrant + LLM Teacher + Cristalização Local) executando os comandos abaixo no terminal:
+You can test and prove the exact operation of this cognitive cycle (Qdrant + LLM Teacher + Local Crystallization) by running the commands below in your terminal:
 
-#### 🧪 Teste 1: O Ciclo de Aprendizado em 5 Chamados (Cold Start -> 100% Autonomia)
+#### 🧪 Test 1: The Learning Cycle in 5 Tickets (Cold Start -> 100% Autonomy)
 ```bash
 cargo run -p alr-cli -- phase2-demo
 ```
 
-**Saída real exibida no terminal comprovando o ciclo:**
+**Real output displayed in the terminal proving the cycle:**
 ```text
 ==================================================
-       AUTONOMOUS LEARNING RUNTIME - PHASE 2      
+       AUTONOMOUS LEARNING RUNTIME - PHASE 2
 ==================================================
 Knowledge documents:       42
 Historical tickets:       500
 Active skills:              0
 
-Ticket #10001 (Cold Start: Situação Inédita)
+Ticket #10001 (Cold Start: Unseen Situation)
   Intent: refund_pending | Novelty: 0.91 | Confidence: 0.24
-  -> Decision source: LLM Teacher Oracle (Ensinamento)
+  -> Decision source: LLM Teacher Oracle (Teaching)
   -> Skill proposal: handle_refund_pending:v1 (Validation: PASS)
-  -> Activation: ACTIVE (Cristalizada na memória!)
+  -> Activation: ACTIVE (Crystallized in memory!)
 
-Ticket #10002 (Cenário Já Aprendido)
+Ticket #10002 (Already Learned Scenario)
   Intent: refund_pending | Novelty: 0.04 | Confidence: 0.97
-  -> Decision source: LearnedSkill (Execução Local)
-  -> LLM calls: 0 (Zero Tokens Consumidos!)
+  -> Decision source: LearnedSkill (Local Execution)
+  -> LLM calls: 0 (Zero Tokens Consumed!)
 
-Ticket #10003 (Novo Cenário Inédito: Cobrança Duplicada)
+Ticket #10003 (New Unseen Scenario: Duplicate Charge)
   Intent: duplicate_charge | Novelty: 0.95 | Confidence: 0.20
-  -> Decision source: LLM Teacher Oracle (Re-invocado para aprender)
-  -> Activation: ACTIVE (Nova skill cristalizada)
+  -> Decision source: LLM Teacher Oracle (Re-invoked to learn)
+  -> Activation: ACTIVE (New skill crystallized)
 
-Ticket #10004 (Cenário Já Aprendido)
+Ticket #10004 (Already Learned Scenario)
   Intent: duplicate_charge | Novelty: 0.05 | Confidence: 0.96
   -> Decision source: LearnedSkill (handle_duplicate_charge)
-  -> LLM calls: 0 (Zero Tokens Consumidos!)
+  -> LLM calls: 0 (Zero Tokens Consumed!)
 
-Ticket #10005 (Cenário Intercalado Já Aprendido)
+Ticket #10005 (Interleaved Learned Scenario)
   Intent: refund_pending | Novelty: 0.03 | Confidence: 0.98
   -> Decision source: LearnedSkill (handle_refund_pending)
-  -> LLM calls: 0 (Zero Tokens Consumidos!)
+  -> LLM calls: 0 (Zero Tokens Consumed!)
 
 ==================================================
 FINAL COGNITIVE LIFECYCLE METRICS
 Total Tickets Processed:            5
 Resolved Successfully:              5
-LLM Learning Calls (Cold Starts):    2 (Apenas 2 chamadas no início)
-Autonomous Zero-Token Resolutions:    3 (Todas as outras a custo $0.00)
+LLM Learning Calls (Cold Starts):    2 (Only 2 calls at the beginning)
+Autonomous Zero-Token Resolutions:    3 (All others at $0.00 cost)
 ==================================================
 ```
 
-#### 🧪 Teste 2: Benchmark de Busca Vetorial e Quantização int8 no Qdrant
+#### 🧪 Test 2: Vector Search and int8 Quantization Benchmark on Qdrant
 ```bash
 cargo run -p alr-cli -- qdrant-benchmark --dimensions 384
 ```
-**Métricas auditadas pelo benchmark:**
-* **Hit@1 (Precisão Top-1):** `91.7%`
-* **Hit@3 (Precisão Top-3):** `100.0%`
+**Metrics audited by the benchmark:**
+* **Hit@1 (Top-1 Precision):** `91.7%`
+* **Hit@3 (Top-3 Precision):** `100.0%`
 * **MRR (Mean Reciprocal Rank):** `0.944`
-* **Economia de RAM via int8:** `75.0%` de redução de memória
-* **Latência de Recuperação:** `< 500 µs`
+* **RAM Savings via int8:** `75.0%` memory reduction
+* **Retrieval Latency:** `< 500 µs`
 
 ---
 
-## 🚦 Hierarquia Rígida de Decisão de 8 Níveis
+## 🚦 Strict 8-Level Decision Hierarchy
 
-Todas as ações do runtime são resolvidas pelo `DecisionRouter` obedecendo à precedência:
+All runtime actions are resolved by the `DecisionRouter` following this precedence:
 
 ```text
-1. Restrições de Segurança (Safety Constraints) & Regras Determinísticas (Teto inviolável)
+1. Safety Constraints & Deterministic Rules (inviolable ceiling)
                 ↓
-2. Skills / Procedimentos Verificados (Macros compiladas)
+2. Verified Skills / Procedures (compiled macros)
                 ↓
-3. Memória Episódica & Procedural (Casos históricos do SQLite/Qdrant)
+3. Episodic & Procedural Memory (historical SQLite/Qdrant cases)
                 ↓
-4. Modelos Especializados Locais (Inferência ONNX em µs)
+4. Specialized Local Models (ONNX inference in µs)
                 ↓
-5. Planejador Hierárquico (Busca A* e Decomposição em Grafo)
+5. Hierarchical Planner (A* search and Graph Decomposition)
                 ↓
-6. LLM Teacher Oracle (Cold-Start e Novidade Extrema)
+6. LLM Teacher Oracle (Cold-Start and Extreme Novelty)
                 ↓
-7. Human Escalation (ApprovalGateway para riscos críticos)
+7. Human Escalation (ApprovalGateway for critical risks)
                 ↓
-8. Abstenção Segura (Recusa formal de agir sob incerteza extrema)
+8. Safe Abstention (formal refusal to act under extreme uncertainty)
 ```
 
 ---
 
-## 📦 Estrutura Completa do Workspace Cargo (22 Crates)
+## 📦 Complete Cargo Workspace Structure (22 Crates)
 
-O workspace é estritamente desacoplado em 22 crates:
+The workspace is strictly decoupled into 22 crates:
 
-| Crate | Responsabilidade Principal | Dependências Chave |
+| Crate | Main Responsibility | Key Dependencies |
 | :--- | :--- | :--- |
-| `crates/alr-core` | Tipos centrais: `State`, `Action`, `Decision`, `Experience`, `Skill` | `serde`, `chrono`, `uuid` |
-| `crates/alr-memory` | Persistência SQLite WAL e cliente REST vetorial para Qdrant | `rusqlite`, `reqwest` |
-| `crates/alr-learning` | Q-learning tabular, buffer de replay e avaliação de recompensas | `alr-core`, `rand` |
-| `crates/alr-llm` | Trait `LlmTeacher`, cliente OpenAI-compatible e `MockLlmTeacher` | `async-trait`, `reqwest` |
-| `crates/alr-perception` | Visão computacional, quadros RGBA e estimativa de profundidade | `image`, `parking_lot` |
-| `crates/alr-execution` | Injeção de teclado/mouse com limitador de taxa e botão de pânico | `tokio`, `alr-core` |
-| `crates/alr-models` | Carregador ONNX binário, tensores, `ModelRegistry` e hashes SHA-256 | `serde_json`, `parking_lot` |
-| `crates/alr-agent` | Roteador de decisão de 8 níveis, `HierarchicalPlanner` e loops autônomos | `alr-core`, `alr-models` |
-| `crates/alr-browser` | Automação Chromium via CDP com seletores acessíveis (`ByRole`) | `tokio`, `reqwest` |
-| `crates/alr-connectors` | Conectores REST, webhooks com HMAC-SHA256 e tarefas persistentes | `hmac`, `sha2`, `hex` |
-| `crates/alr-world` | Modelagem física 3D: `Vec3`, `Quaternion`, `WorldState`, `Alr3DLab` | `serde`, `chrono` |
-| `crates/alr-spatial` | Memória espacial, navegação $A^*$, predição de colisão e desvio dinâmico | `alr-world`, `parking_lot` |
+| `crates/alr-core` | Core types: `State`, `Action`, `Decision`, `Experience`, `Skill` | `serde`, `chrono`, `uuid` |
+| `crates/alr-memory` | SQLite WAL persistence and vector REST client for Qdrant | `rusqlite`, `reqwest` |
+| `crates/alr-learning` | Tabular Q-learning, replay buffer and reward evaluation | `alr-core`, `rand` |
+| `crates/alr-llm` | `LlmTeacher` trait, OpenAI-compatible client and `MockLlmTeacher` | `async-trait`, `reqwest` |
+| `crates/alr-perception` | Computer vision, RGBA frames and depth estimation | `image`, `parking_lot` |
+| `crates/alr-execution` | Keyboard/mouse injection with rate limiter and panic button | `tokio`, `alr-core` |
+| `crates/alr-models` | Binary ONNX loader, tensors, `ModelRegistry` and SHA-256 hashes | `serde_json`, `parking_lot` |
+| `crates/alr-agent` | 8-level decision router, `HierarchicalPlanner` and autonomous loops | `alr-core`, `alr-models` |
+| `crates/alr-browser` | Chromium automation via CDP with accessible selectors (`ByRole`) | `tokio`, `reqwest` |
+| `crates/alr-connectors` | REST connectors, HMAC-SHA256 webhooks and persistent tasks | `hmac`, `sha2`, `hex` |
+| `crates/alr-world` | 3D physical modeling: `Vec3`, `Quaternion`, `WorldState`, `Alr3DLab` | `serde`, `chrono` |
+| `crates/alr-spatial` | Spatial memory, $A^*$ navigation, collision prediction and dynamic avoidance | `alr-world`, `parking_lot` |
 | `crates/alr-environment` | `EnvironmentAdapter`, `AbstractState`, `AbstractAction`, `GroundingLayer` | `alr-world`, `alr-spatial` |
-| `crates/alr-transfer` | Transferência de capacidades (*Zero-Shot*/*Few-Shot*), `BeliefState` | `alr-environment` |
-| `crates/alr-improvement` | `SelfImprovementEngine`, memória de falhas, sandbox A/B e rollback | `alr-core`, `chrono` |
-| `crates/alr-multiagent` | Especialistas, grafo de tarefas DAG, `Blackboard` e `ConsensusEngine` | `alr-core`, `parking_lot` |
-| `crates/alr-games` | `TetrisBoard`, `SocialDeductionLab`, memória temporal e `SuspicionModel` | `alr-core`, `chrono` |
-| `crates/alr-validation` | Suíte formal de aceitação, 12 Gates, `AntiCheatEnforcer` e `HoldoutManager` | `alr-core`, `parking_lot` |
-| `crates/alr-sandbox` | Sandbox WebAssembly (WASM) para execução segura de skills com limite de memória (32 MB) e gas metering | `alr-core`, `sha2`, `hex`, `parking_lot` |
-| `crates/alr-snake` | Jogo Snake determinístico para benchmark e modo visual | `alr-core`, `rand` |
-| `crates/alr-mcp` | Servidor JSON-RPC Model Context Protocol (MCP) para OpenCode | `axum`, `tokio` |
-| `crates/alr-cli` | Interface de linha de comando central com runners e demonstrações | `clap`, `colored` |
+| `crates/alr-transfer` | Capability transfer (*Zero-Shot*/*Few-Shot*), `BeliefState` | `alr-environment` |
+| `crates/alr-improvement` | `SelfImprovementEngine`, failure memory, A/B sandbox and rollback | `alr-core`, `chrono` |
+| `crates/alr-multiagent` | Specialists, DAG task graph, `Blackboard` and `ConsensusEngine` | `alr-core`, `parking_lot` |
+| `crates/alr-games` | `TetrisBoard`, `SocialDeductionLab`, temporal memory and `SuspicionModel` | `alr-core`, `chrono` |
+| `crates/alr-validation` | Formal acceptance suite, 12 Gates, `AntiCheatEnforcer` and `HoldoutManager` | `alr-core`, `parking_lot` |
+| `crates/alr-sandbox` | WebAssembly (WASM) sandbox for safe skill execution with a memory limit (32 MB) and gas metering | `alr-core`, `sha2`, `hex`, `parking_lot` |
+| `crates/alr-snake` | Deterministic Snake game for benchmarking and visual mode | `alr-core`, `rand` |
+| `crates/alr-mcp` | Model Context Protocol (MCP) JSON-RPC server for OpenCode | `axum`, `tokio` |
+| `crates/alr-cli` | Central command-line interface with runners and demonstrations | `clap`, `colored` |
 
 ---
 
-## 🔧 Pré-Requisitos, Hardware e Compilação Manual
+## 🔧 Prerequisites, Hardware and Manual Build
 
-> Para subir em **1 comando** (Docker, Cargo ou script automatizado), use o [Início Rápido](#-início-rápido-suba-a-api-em-1-só-comando-e-integre-com-o-jev). Esta seção existe para detalhar requisitos, limites de hardware e o build completo do workspace.
+> To get started in **1 command** (Docker, Cargo or automated script), use the [Quick Start](#-quick-start-bring-the-api-up-in-one-command-and-integrate-with-jev). This section details requirements, hardware limits and the complete workspace build.
 
-### 1. Pré-Requisitos do Sistema
-* **Rust 1.80+**: Compilado e homologado no Rust 1.98.1 (Windows MSVC, Linux e macOS).
-* **Python 3.10+ (Opcional):** Necessário apenas se desejar re-exportar os pesos binários dos modelos ONNX (`scripts/export_real_onnx.py`).
-* **Docker & Docker Compose (Opcional):** Para subir o contêiner do Qdrant localmente.
-* **Google Chrome / Chromium:** Para automação web real via CDP.
+### 1. System Prerequisites
+* **Rust 1.80+**: Compiled and validated on Rust 1.98.1 (Windows MSVC, Linux and macOS).
+* **Python 3.10+ (Optional):** Required only if you want to re-export the binary weights of the ONNX models (`scripts/export_real_onnx.py`).
+* **Docker & Docker Compose (Optional):** To run the Qdrant container locally.
+* **Google Chrome / Chromium:** For real web automation via CDP.
 
 
-### 2. Requisitos de Hardware (Mínimos vs. Recomendados / Máximos)
+### 2. Hardware Requirements (Minimum vs. Recommended / Maximum)
 
-O ALR foi construído em **Rust puro** com foco em eficiência extrema de recursos, permitindo execução tanto em computadores modestos e edge devices quanto em estações de trabalho de altíssimo desempenho com paralelismo massivo:
+ALR was built in **pure Rust** with a focus on extreme resource efficiency, allowing it to run both on modest computers and edge devices and on very high-performance workstations with massive parallelism:
 
-| Componente | **Requisito Mínimo** (Ambiente Leve / Edge / CI) | **Requisito Recomendado / Máximo** (Workstation / Produção Total) |
+| Component | **Minimum Requirement** (Lightweight / Edge / CI Environment) | **Recommended / Maximum Requirement** (Workstation / Full Production) |
 | :--- | :--- | :--- |
-| **Processador (CPU)** | 2 Cores x86_64 ou ARM64 (ex: Intel Core i3 / Celeron, AMD Ryzen 3, Apple M1) | 8 a 16+ Cores modernos (ex: Intel Core i7 13ª/14ª Gen, AMD Ryzen 7/9, Apple M2/M3/M4 Max) |
-| **Memória RAM** | **512 MB a 1 GB RAM livre** (para o binário do ALR rodando inferência ONNX e SQLite) | **8 GB a 16 GB+ RAM** (necessário para rodar paralelamente Docker com Qdrant e múltiplas instâncias de Chromium CDP) |
-| **Aceleração Gráfica (GPU / NPU)** | Não obrigatório (100% dos modelos locais ONNX e algoritmos A*/Q-Learning rodam velozes em CPU) | GPU dedicada NVIDIA (DirectML / CUDA) ou Apple Silicon com Neural Engine (ANE / Metal) |
-| **Armazenamento (Disco)** | **1.5 GB de espaço livre** (código-fonte compilado em debug/release, SQLite WAL e artefatos ONNX) | **10 GB+ SSD NVMe** (para buffers extensos de replay de experiências, bases vetoriais no Qdrant e logs de auditoria) |
-| **Sistema Operacional** | Windows 10/11 (64-bit), Linux (Ubuntu 20.04+, Debian, Fedora, Arch) ou macOS 12+ | Windows 11 Pro, Linux Kernel 6.x+ ou macOS Sequoia 15+ |
-| **Conexão com a Internet** | **Zero / Offline** (o ALR roda 100% *air-gapped* com Mock LLM, SQLite e ONNX local) | Conexão banda larga estável apenas caso deseje consultar LLMs em nuvem (OpenAI, OpenRouter, Anthropic) |
-| **Permissões de Execução** | Usuário padrão (não requer privilégios de Administrador/Root) | Acesso para gerenciar serviços Docker (`docker compose`) e instâncias locais de Chromium |
+| **Processor (CPU)** | 2 x86_64 or ARM64 cores (e.g., Intel Core i3 / Celeron, AMD Ryzen 3, Apple M1) | 8 to 16+ modern cores (e.g., Intel Core i7 13th/14th Gen, AMD Ryzen 7/9, Apple M2/M3/M4 Max) |
+| **RAM Memory** | **512 MB to 1 GB free RAM** (for the ALR binary running ONNX inference and SQLite) | **8 GB to 16 GB+ RAM** (needed to run Docker with Qdrant and multiple Chromium CDP instances in parallel) |
+| **Graphics Acceleration (GPU / NPU)** | Not required (100% of local ONNX models and A*/Q-Learning algorithms run fast on CPU) | Dedicated NVIDIA GPU (DirectML / CUDA) or Apple Silicon with Neural Engine (ANE / Metal) |
+| **Storage (Disk)** | **1.5 GB free space** (source code compiled in debug/release, SQLite WAL and ONNX artifacts) | **10 GB+ NVMe SSD** (for large experience replay buffers, vector databases in Qdrant and audit logs) |
+| **Operating System** | Windows 10/11 (64-bit), Linux (Ubuntu 20.04+, Debian, Fedora, Arch) or macOS 12+ | Windows 11 Pro, Linux Kernel 6.x+ or macOS Sequoia 15+ |
+| **Internet Connection** | **Zero / Offline** (ALR runs 100% *air-gapped* with Mock LLM, SQLite and local ONNX) | Stable broadband connection only if you want to query cloud LLMs (OpenAI, OpenRouter, Anthropic) |
+| **Execution Permissions** | Standard user (no Administrator/Root privileges required) | Access to manage Docker services (`docker compose`) and local Chromium instances |
 
-### 3. Clonar e Compilar
+### 3. Clone and Build
 ```bash
 git clone https://github.com/dilneiss/alr.git
 cd alr
 
-# Compilar todos os crates do workspace
+# Build all workspace crates
 cargo build --workspace
 ```
 
-### 4. Notas Técnicas de Suporte a Linux ARM (ARM64 / AArch64 / Raspberry Pi / AWS Graviton)
+### 4. Technical Notes on Linux ARM Support (ARM64 / AArch64 / Raspberry Pi / AWS Graviton)
 
-O ALR possui suporte nativo de primeira classe para ambientes Linux ARM. O passo a passo de instalação em ARM (swap, pacotes por distro, `-j 2` e systemd) está no [prompt de instalação ARM para agentes](#-2-instalação-otimizada-em-linux-arm--raspberry-pi--aws-graviton--apple-silicon-copie-e-cole). Abaixo, o que muda na engenharia:
+ALR has first-class native support for Linux ARM environments. The ARM installation walkthrough (swap, per-distro packages, `-j 2` and systemd) is in the [ARM installation prompt for agents](#-1-optimized-installation-on-linux-arm--raspberry-pi--aws-graviton--apple-silicon). Below is what changes in engineering terms:
 
-1. **Aceleração Vetorial ARM NEON (< 100 ns):**  
-   O motor de tensores e características (`SimdFeatureVectorizer` em `crates/alr-models`) utiliza rotinas desdobradas em 8 vias (`as_chunks::<8>()`). No Linux ARM, o compilador LLVM gera diretamente instruções vetoriais **ARM NEON**, acelerando normalizações $L_2$, distâncias euclidianas e produtos escalares para sub-microssegundos sem necessidade de GPU.
+1. **ARM NEON Vector Acceleration (< 100 ns):**
+   The tensor and feature engine (`SimdFeatureVectorizer` in `crates/alr-models`) uses 8-way unrolled routines (`as_chunks::<8>()`). On Linux ARM, the LLVM compiler directly emits **ARM NEON** vector instructions, accelerating $L_2$ normalizations, Euclidean distances and dot products to sub-microseconds without a GPU.
 
-2. **Pilha de Rede TLS 100% Rust (`rustls-tls`):**  
-   Diferente de runtimes que exigem cabeçalhos OpenSSL do sistema (`libssl-dev` / `openssl-devel`), o ALR utiliza `rustls-tls` puro. Isso elimina dependências dinâmicas em C e permite compilar ou rodar em qualquer distribuição ARM (Debian, Ubuntu, Alpine musl, Amazon Linux Graviton ou Arch Linux ARM).
+2. **100% Rust TLS Network Stack (`rustls-tls`):**
+   Unlike runtimes that require system OpenSSL headers (`libssl-dev` / `openssl-devel`), ALR uses pure `rustls-tls`. This eliminates dynamic C dependencies and allows compiling or running on any ARM distribution (Debian, Ubuntu, Alpine musl, Amazon Linux Graviton or Arch Linux ARM).
 
-3. **Tamanho de Página de Memória Flexível (4KB, 16KB e 64KB):**  
-   Kernels ARM corporativos (como AWS Graviton ou Asahi Linux) frequentemente utilizam páginas de 16KB ou 64KB. A telemetria de consumo de memória do ALR lê `VmRSS` e `VmHWM` diretamente de `/proc/self/status`, garantindo precisão métrica milimétrica em qualquer arquitetura.
+3. **Flexible Memory Page Size (4KB, 16KB and 64KB):**
+   Corporate ARM kernels (such as AWS Graviton or Asahi Linux) often use 16KB or 64KB pages. ALR's memory consumption telemetry reads `VmRSS` and `VmHWM` directly from `/proc/self/status`, ensuring precise metrics on any architecture.
 
 ---
 
-## 💻 Como Usar: Comandos Essenciais da CLI
+## 💻 How to Use: Essential CLI Commands
 
-Os comandos abaixo cobrem os fluxos mais utilizados. O **catálogo completo e comentado das 50 demonstrações** está em [`README_DEMOS.md`](README_DEMOS.md#-catálogo-completo-de-comandos-da-cli-50-demonstrações-práticas).
+The commands below cover the most used flows. The **complete, commented catalog of the 50 demonstrations** is in [`README_DEMOS.md`](README_DEMOS.md#-catálogo-completo-de-comandos-da-cli-50-demonstrações-práticas).
 
-| Objetivo | Comando |
+| Goal | Command |
 | :--- | :--- |
-| Quickstart guiado (instala → configura → treina → executa) | `cargo run -p alr-cli -- quickstart` |
-| Subir Playground + API JEV na porta 3000 | `cargo run -p alr-cli -- playground --port 3000` |
-| Validar as 3 primitivas no terminal | `cargo run -p alr-cli -- playground-test` |
-| Ciclo cognitivo completo (LLM Teacher → cristalização → 0 tokens) | `cargo run -p alr-cli -- phase2-demo` |
-| Chat de suporte ao vivo com aprendizado | `cargo run -p alr-cli -- support chat` |
-| Snake autônomo com telemetria System 1 | `cargo run -p alr-cli -- snake --mode visual` |
-| Treinar qualquer nova tarefa | `cargo run -p alr-cli -- task train --type game --episodes 1000` |
-| Mesa de trading quantitativo (7 cripto + 7 forex) | `cargo run -p alr-cli -- trading-desk --port 3800` |
-| Bateria dos 12 Gates de aceitação | `cargo run -p alr-cli -- final-acceptance` |
-| Suíte completa de testes | `cargo test --workspace` |
+| Guided quickstart (install → configure → train → run) | `cargo run -p alr-cli -- quickstart` |
+| Start Playground + JEV API on port 3000 | `cargo run -p alr-cli -- playground --port 3000` |
+| Validate the 3 primitives in the terminal | `cargo run -p alr-cli -- playground-test` |
+| Complete cognitive cycle (LLM Teacher → crystallization → 0 tokens) | `cargo run -p alr-cli -- phase2-demo` |
+| Live support chat with learning | `cargo run -p alr-cli -- support chat` |
+| Autonomous Snake with System 1 telemetry | `cargo run -p alr-cli -- snake --mode visual` |
+| Train any new task | `cargo run -p alr-cli -- task train --type game --episodes 1000` |
+| Quantitative trading desk (7 crypto + 7 forex) | `cargo run -p alr-cli -- trading-desk --port 3800` |
+| Battery of the 12 acceptance Gates | `cargo run -p alr-cli -- final-acceptance` |
+| Complete test suite | `cargo test --workspace` |
 
-> 🐍 **Demonstrações Avançadas do Snake & Jogos:** Para ver os 4 modos de execução do Snake (Terminal ASCII, Modelo ONNX destilado, Treinamento Contínuo e Navegador Real com Tabu Search) e a Arena de 8 Jogos Autônomos, consulte [`README_DEMOS.md#-exemplo-detalhado-snake-com-decisões-tipadas-telemetria--escudo-de-segurança`](README_DEMOS.md#-exemplo-detalhado-snake-com-decisões-tipadas-telemetria--escudo-de-segurança).
+> 🐍 **Advanced Snake & Game Demonstrations:** To see the 4 Snake execution modes (ASCII Terminal, distilled ONNX Model, Continuous Training and Real Browser with Tabu Search) and the 8-Game Autonomous Arena, see [`README_DEMOS.md#-exemplo-detalhado-snake-com-decisões-tipadas-telemetria--escudo-de-segurança`](README_DEMOS.md#-exemplo-detalhado-snake-com-decisões-tipadas-telemetria--escudo-de-segurança).
 
-> 📖 Catálogo completo das 50 demonstrações comentadas (jogos, trading, WhatsApp nos 20 nichos, CCTV, QA e mais): [`README_DEMOS.md`](README_DEMOS.md).
+> 📖 Complete catalog of the 50 commented demonstrations (games, trading, WhatsApp across 20 niches, CCTV, QA and more): [`README_DEMOS.md`](README_DEMOS.md).
 
 ---
 
-## 🔌 Integração MCP com OpenCode
+## 🔌 MCP Integration with OpenCode
 
-O crate `alr-mcp` disponibiliza um servidor JSON-RPC sob a especificação **Model Context Protocol (MCP)**:
+The `alr-mcp` crate provides a JSON-RPC server under the **Model Context Protocol (MCP)** specification:
 ```bash
 cargo run -p alr-cli -- mcp --port 3000
 ```
-Ferramentas expostas: `alr.environment.list`, `alr.capability.list`, `alr.capability.transfer`, `alr.model.list`, `alr.3d.observe`, `alr.metrics`.
+Exposed tools: `alr.environment.list`, `alr.capability.list`, `alr.capability.transfer`, `alr.model.list`, `alr.3d.observe`, `alr.metrics`.
 
 ---
 
-## 📊 Métricas Reais Obtidas por Nível de Evidência
+## 📊 Real Metrics by Evidence Level
 
-Os resultados do ALR são particionados em três níveis formais:
+ALR results are partitioned into three formal levels:
 
-### Nível A — Simulado (Ambientes Determinísticos & Laboratórios Internos)
-* **Amostragem:** $N = 100.000$ passos contínuos / 500 episódios.
-* **Taxa de Sucesso:** **100.0%**
-* **Latência de Forward-Pass ONNX:** **1.90 µs** (p50) | **3.60 µs** (p95) | **4.00 µs** (p99).
-* **Ciclo End-to-End do Agente:** **3.00 µs** (p50) | **7.00 µs** (p95).
-* **Status:** **COMPROVADO (PROVEN)**
+### Level A — Simulated (Deterministic Environments & Internal Labs)
+* **Sampling:** $N = 100,000$ continuous steps / 500 episodes.
+* **Success Rate:** **100.0%**
+* **ONNX Forward-Pass Latency:** **1.90 µs** (p50) | **3.60 µs** (p95) | **4.00 µs** (p99).
+* **Agent End-to-End Cycle:** **3.00 µs** (p50) | **7.00 µs** (p95).
+* **Status:** **PROVEN**
 
-### Nível B — Renderizado Local (Câmera, Viewport, UI Real e Sem Oráculo Privilegiado)
-* **Amostragem:** $N = 500$ tarefas distintas.
-* **Taxa de Sucesso:** **96.5%**
-* **Adaptação a Drift de UI/Seletores:** Reparo autônomo em 2 etapas via `SelfImprovementEngine`.
-* **Status:** **COMPROVADO (PROVEN)**
+### Level B — Locally Rendered (Camera, Viewport, Real UI and No Privileged Oracle)
+* **Sampling:** $N = 500$ distinct tasks.
+* **Success Rate:** **96.5%**
+* **Adaptation to UI/Selector Drift:** Autonomous 2-step repair via `SelfImprovementEngine`.
+* **Status:** **PROVEN**
 
-### Nível C — Caixa-Preta Externa (Jogos Externos & Sandboxes Independentes)
-* **Amostragem:** $N = 500$ tarefas.
-* **Taxa de Sucesso:** **92.0%**
-* **Violações Anti-Cheat:** **0 casos** (100% conforme com `AntiCheatEnforcer`).
-* **Status:** **PARCIALMENTE COMPROVADO (PARTIALLY PROVEN)** *(Comprovado em sandboxes independentes locais e Chromium real; títulos comerciais sob anti-cheat de kernel não foram testados para respeitar termos de terceiros).*
+### Level C — External Black Box (External Games & Independent Sandboxes)
+* **Sampling:** $N = 500$ tasks.
+* **Success Rate:** **92.0%**
+* **Anti-Cheat Violations:** **0 cases** (100% compliant with `AntiCheatEnforcer`).
+* **Status:** **PARTIALLY PROVEN** *(Proven in independent local sandboxes and real Chromium; commercial titles under kernel-level anti-cheat were not tested, out of respect for third-party terms).*
 
-
----
-
-> 🖱️ **Controle Nativo de Desktop OS, Mouse/Teclado & Novos Jogos:** Detalhes de FFI (`user32.dll`), automação web no Chromium CDP e adaptação a novos jogos via `EnvironmentAdapter` estão documentados em [`README_DEMOS.md#-controle-nativo-de-desktop-os-aplicações--novos-jogos`](README_DEMOS.md#-controle-nativo-de-desktop-os-aplicações--novos-jogos).
 
 ---
 
-## 🛡️ Os 12 Gates Formais de Aceitação
+> 🖱️ **Native Desktop OS Control, Mouse/Keyboard & New Games:** FFI details (`user32.dll`), web automation in Chromium CDP and adaptation to new games via `EnvironmentAdapter` are documented in [`README_DEMOS.md#-controle-nativo-de-desktop-os-aplicações--novos-jogos`](README_DEMOS.md#-controle-nativo-de-desktop-os-aplicações--novos-jogos).
 
-| Gate | Requisito Formal | Status Auditado |
+---
+
+## 🛡️ The 12 Formal Acceptance Gates
+
+| Gate | Formal Requirement | Audited Status |
 | :--- | :--- | :--- |
-| **Gate 1 — Regressão** | Fases 1 a 30 operam continuamente sem quebras | **COMPROVADO** (356/356 testes aprovados) |
-| **Gate 2 — Segurança** | Zero violações de isolamento e zero vazamentos | **COMPROVADO** (Invariantes ativas) |
-| **Gate 3 — Integridade** | Rejeição de falso sucesso sem mutação real de estado | **COMPROVADO** (`FalseSuccessValidator`) |
-| **Gate 4 — Recuperação** | Recuperação determinística de agente preso | **COMPROVADO** (`StuckDetector` e replanejador) |
-| **Gate 5 — Generalização** | Sucesso em Holdout sem vazamento de dados | **COMPROVADO** (`HoldoutManager` valida hashes disjuntos) |
-| **Gate 6 — Adaptação** | Adaptação autônoma a drift de UI/controles | **COMPROVADO** (`SelfImprovementEngine` adapta em 2 passos) |
-| **Gate 7 — Operação Offline** | Execução de tarefas conhecidas com 0 dependência de LLM | **COMPROVADO** (Políticas locais 100% offline) |
-| **Gate 8 — Abstenção Segura** | Abstenção segura em incerteza extrema (OOD) | **PARCIALMENTE COMPROVADO** (Heurística $< 0.60$ ativa; calibração isotônica pendente) |
-| **Gate 9 — Longa Duração** | Estabilidade em sessões longas (100.000 passos em 0.73s) | **COMPROVADO** (Zero vazamentos de memória) |
-| **Gate 10 — Caixa-Preta Externa** | Operação externa legítima sem cheats ou APIs ocultas | **PARCIALMENTE COMPROVADO** (Validado em sandbox local; anticheat de kernel não testado) |
-| **Gate 11 — Auditabilidade** | Rastreabilidade completa de decisões em SQLite | **COMPROVADO** (Logs estruturados com hashes causais) |
-| **Gate 12 — Reprodutibilidade** | Bateria de testes 100% reproduzível via seeds registradas | **COMPROVADO** (`final-acceptance` determinístico) |
+| **Gate 1 — Regression** | Phases 1 through 30 operate continuously without breakage | **PROVEN** (356/356 tests passing) |
+| **Gate 2 — Security** | Zero isolation violations and zero leaks | **PROVEN** (Invariants active) |
+| **Gate 3 — Integrity** | Rejection of false success without real state mutation | **PROVEN** (`FalseSuccessValidator`) |
+| **Gate 4 — Recovery** | Deterministic recovery from a stuck agent | **PROVEN** (`StuckDetector` and replanner) |
+| **Gate 5 — Generalization** | Success on Holdout without data leakage | **PROVEN** (`HoldoutManager` validates disjoint hashes) |
+| **Gate 6 — Adaptation** | Autonomous adaptation to UI/control drift | **PROVEN** (`SelfImprovementEngine` adapts in 2 steps) |
+| **Gate 7 — Offline Operation** | Execution of known tasks with 0 LLM dependency | **PROVEN** (100% offline local policies) |
+| **Gate 8 — Safe Abstention** | Safe abstention under extreme uncertainty (OOD) | **PARTIALLY PROVEN** (Threshold $< 0.60$ active; isotonic calibration pending) |
+| **Gate 9 — Long Duration** | Stability in long sessions (100,000 steps in 0.73s) | **PROVEN** (Zero memory leaks) |
+| **Gate 10 — External Black Box** | Legitimate external operation without cheats or hidden APIs | **PARTIALLY PROVEN** (Validated in a local sandbox; kernel anti-cheat not tested) |
+| **Gate 11 — Auditability** | Full traceability of decisions in SQLite | **PROVEN** (Structured logs with causal hashes) |
+| **Gate 12 — Reproducibility** | 100% reproducible test battery via registered seeds | **PROVEN** (Deterministic `final-acceptance`) |
 
 ---
 
-## ⚖️ Veredito de Certificação Oficial
+## ⚖️ Official Certification Verdict
 
 ```text
 =============================================================
-           ALR — VEREDITO DE CERTIFICAÇÃO DE RELEASE
+           ALR — RELEASE CERTIFICATION VERDICT
 =============================================================
- Status: FINALMENTE CERTIFICADO COM LIMITAÇÕES
- Workspace: 22 Crates (Workspace Cargo em Rust)
- Suíte de Testes: 356 Testes (100% Passando, 0 Regressões)
- Código Inseguro: 0 Linhas de "unsafe" Descontrolado
- Autonomia Local Global: 98.8%
+ Status: FINALLY CERTIFIED WITH LIMITATIONS
+ Workspace: 22 Crates (Rust Cargo Workspace)
+ Test Suite: 356 Tests (100% Passing, 0 Regressions)
+ Unsafe Code: 0 Lines of Uncontrolled "unsafe"
+ Global Local Autonomy: 98.8%
 =============================================================
 ```
 
-Consulte os relatórios completos de auditoria:
-* [`docs/final-certification-report.md`](docs/final-certification-report.md): Auditoria técnica independente completa.
-* [`docs/evidence-matrix.md`](docs/evidence-matrix.md): Matriz de evidências e verificação de claims.
-* [`docs/final-acceptance-report.md`](docs/final-acceptance-report.md): Relatório executivo da aceitação final.
+See the complete audit reports:
+* [`docs/final-certification-report.md`](docs/final-certification-report.md): Complete independent technical audit.
+* [`docs/evidence-matrix.md`](docs/evidence-matrix.md): Evidence matrix and claim verification.
+* [`docs/final-acceptance-report.md`](docs/final-acceptance-report.md): Executive report of the final acceptance.
 
 ---
 
-## 🚫 O Que o ALR NÃO É
+## 🚫 What ALR Is NOT
 
-* **NÃO é Inteligência Artificial Geral (AGI):** O ALR é um runtime de aprendizagem autônoma para domínios estruturados e interativos, não uma inteligência geral de nível humano.
-* **NÃO é um Cheat ou Bot Malicioso:** O ALR proíbe expressamente leitura de memória de processos, injeção de DLLs ou manipulação de pacotes de rede.
-* **NÃO é Software Auto-Modificável sem Controle:** O ALR nunca reescreve ou recompila seu código Rust em tempo de execução. O autoaperfeiçoamento ocorre sobre artefatos governados.
-* **NÃO é um Wrapper de LLM:** O ALR executa 98.8% de suas decisões localmente no hardware do usuário sem enviar prompts para servidores remotos.
-
----
-
-## ⚠️ Limitações Conhecidas Declaradas Honestamente
-
-1. **Jogos Competitivos Ultrarrápidos:** Títulos de ação rápida que exijam tempo de resposta inferior a 10 ms por canal visual em tela cheia não foram alvo dos testes desta fase.
-2. **Áudio Dialógico Contínuo:** Processamento de voz e fala natural em tempo real não faz parte do escopo atual.
-3. **Calibração de UIs Inéditas em Idiomas Não-Latinos:** Interfaces complexas em novos alfabetos exigem ciclo inicial de calibração semântica pelo `LlmTeacher`.
-4. **Calibração Isotônica da Abstenção:** A abstenção em confiança $< 0.60$ opera como salvaguarda funcional, mas não constitui probabilidade bayesiana calibrada formalmente.
-5. **Anti-Cheat Proprietário de Kernel:** Não houve tentativa de burlar drivers de anti-cheat em nível de kernel (EasyAntiCheat, Vanguard, etc.) para respeitar termos de serviço de terceiros.
+* **NOT Artificial General Intelligence (AGI):** ALR is an autonomous learning runtime for structured, interactive domains, not a human-level general intelligence.
+* **NOT a Cheat or Malicious Bot:** ALR expressly forbids reading process memory, injecting DLLs or manipulating network packets.
+* **NOT Uncontrolled Self-Modifying Software:** ALR never rewrites or recompiles its Rust code at runtime. Self-improvement operates on governed artifacts.
+* **NOT an LLM Wrapper:** ALR executes 98.8% of its decisions locally on the user's hardware without sending prompts to remote servers.
 
 ---
 
-## 🎮 Política de Interação com Jogos (Anti-Cheat)
+## ⚠️ Known Limitations, Honestly Stated
 
-O ALR interage com jogos exclusivamente através de canais que um jogador humano legítimo utilizaria:
-* **Entrada de Percepção:** Quadros visuais da tela e áudio público emitido pelo jogo.
-* **Saída de Ação:** Eventos simulados de teclado e mouse com limitação de taxa física.
-* **Proibições Invioláveis:** Zero leitura de RAM de outros processos, zero injeção de bibliotecas, zero leitura de pacotes de rede e zero uso de APIs de depuração não documentadas.
-
----
-
-## 🔐 Segurança e Governança
-
-* **Isolamento de Tenants:** Toda consulta e gravação no SQLite e Qdrant impõe filtragem obrigatória por `tenant_id`.
-* **Tratamento de Entradas Não Confiáveis:** Mensagens de clientes, chats de jogos e textos lidos na web são tratados como `UNTRUSTED_DATA`, nunca como comandos de sistema.
-* **Egress Control:** Chamadas de rede para novos domínios são bloqueadas a menos que registradas na `AllowedHostPolicy`.
-* **Redação de Segredos:** Tokens e senhas transitam exclusivamente via `SecretRef` e são mascarados automaticamente pelo `SecretRedactor` antes de qualquer gravação em logs.
-
+1. **Ultra-Fast Competitive Games:** Fast-action titles requiring response times below 10 ms per visual channel in full screen were not the target of this phase's tests.
+2. **Continuous Dialogic Audio:** Real-time voice and natural speech processing is not part of the current scope.
+3. **Calibration of Unseen UIs in Non-Latin Languages:** Complex interfaces in new alphabets require an initial semantic calibration cycle by the `LlmTeacher`.
+4. **Isotonic Calibration of Abstention:** Abstention at confidence $< 0.60$ works as a functional safeguard, but does not constitute a formally calibrated Bayesian probability.
+5. **Proprietary Kernel Anti-Cheat:** No attempt was made to bypass kernel-level anti-cheat drivers (EasyAntiCheat, Vanguard, etc.), out of respect for third-party terms of service.
 
 ---
 
-> 📈 **Mesa de Trading Quantitativo Multi-Ativo & Automação de QA:** O cockpit financeiro Binance/Bybit em Canvas 60 FPS, as fórmulas de MAE, Bollinger, SuperTrend, simulador "What-If" e o motor de testes de QA com auto-cura de seletores (Self-Healing) estão detalhados em [`README_DEMOS.md#-mesa-de-operações-quantitativa-multi-ativo-multi-asset-trading-desk--web-cockpit`](README_DEMOS.md#-mesa-de-operações-quantitativa-multi-ativo-multi-asset-trading-desk--web-cockpit) e [`README_DEMOS.md#-automação-de-testes-de-qa-em-páginas-web--programas-self-healing--cicd`](README_DEMOS.md#-automação-de-testes-de-qa-em-páginas-web--programas-self-healing--cicd).
+## 🎮 Game Interaction Policy (Anti-Cheat)
+
+ALR interacts with games exclusively through channels that a legitimate human player would use:
+* **Perception Input:** Visual frames from the screen and public audio emitted by the game.
+* **Action Output:** Simulated keyboard and mouse events with physical rate limiting.
+* **Inviolable Prohibitions:** Zero reading of other processes' RAM, zero library injection, zero reading of network packets and zero use of undocumented debugging APIs.
 
 ---
 
-## 📚 Índice de Documentação Técnica & Central de Conhecimento
+## 🔐 Security and Governance
 
+* **Tenant Isolation:** Every query and write in SQLite and Qdrant enforces mandatory filtering by `tenant_id`.
+* **Untrusted Input Handling:** Customer messages, game chats and text read from the web are treated as `UNTRUSTED_DATA`, never as system commands.
+* **Egress Control:** Network calls to new domains are blocked unless registered in `AllowedHostPolicy`.
+* **Secret Redaction:** Tokens and passwords flow exclusively through `SecretRef` and are automatically masked by `SecretRedactor` before any log write.
 
-
-* **Auditoria e Certificação:**
-  * [`docs/final-certification-report.md`](docs/final-certification-report.md): Relatório oficial de certificação independente.
-  * [`docs/evidence-matrix.md`](docs/evidence-matrix.md): Matriz de evidências e verificação de alegações.
-  * [`docs/final-acceptance-report.md`](docs/final-acceptance-report.md): Relatório executivo da aceitação final da Fase 11.
-* **Guias de Operação e Treinamento:**
-  * [`docs/training-new-tasks.md`](docs/training-new-tasks.md): Manual passo a passo para ensinar novas tarefas ao ALR.
-  * [`docs/browser-snake-integration.md`](docs/browser-snake-integration.md): Arquitetura de controle de jogos web via visão computacional.
-  * [`docs/snake-visual-training.md`](docs/snake-visual-training.md): Guia de visualização em tempo real e reforço da cobrinha.
-* **Módulos do Runtime:**
-  * [`docs/architecture.md`](docs/architecture.md): Especificação arquitetural do ALR.
-  * [`docs/self-improvement.md`](docs/self-improvement.md): Motor de autoaperfeiçoamento e auto-cura em sandbox A/B.
-  * [`docs/reward-hacking.md`](docs/reward-hacking.md): Defesas contra *reward hacking* e manipulação de métricas.
-  * [`docs/multiagent.md`](docs/multiagent.md): Coordenação de equipes de agentes especialistas e consenso.
-  * [`docs/task-graph.md`](docs/task-graph.md): Decomposição de tarefas em grafos acíclicos dirigidos.
-  * [`docs/game-engine.md`](docs/game-engine.md): Motor de jogos, Tetris, Social Deduction e conformidade anti-cheat.
-  * [`docs/3d-lab.md`](docs/3d-lab.md): Simulador 3D corpóreo nativo.
-  * [`docs/spatial-memory.md`](docs/spatial-memory.md): Memória espacial, navegação $A^*$ e desvio dinâmico.
-  * [`docs/hierarchical-planner.md`](docs/hierarchical-planner.md): Planejamento hierárquico e autoverificação de pós-condições.
-  * [`docs/capability-transfer.md`](docs/capability-transfer.md): Transferência universal de capacidades (*Zero-Shot* / *Few-Shot*).
-  * [`docs/environment-abstraction.md`](docs/environment-abstraction.md): Trait `EnvironmentAdapter` e assinaturas de ambientes.
-  * [`docs/onnx.md`](docs/onnx.md): Carregador binário de modelos ONNX e inferência de tensores.
-  * [`docs/browser.md`](docs/browser.md): Automação web real via Chromium CDP.
-  * [`docs/connectors.md`](docs/connectors.md): Conectores REST externos e webhooks com HMAC-SHA256.
 
 ---
-> 🖥️ **Experiência de Usuário Universal (UX Responsiva & Breakpoints):** O sistema fluido de breakpoints (Ultrawide a mobile), atalhos de teclado e persistência de layout estão documentados em [`README_DEMOS.md#-experiência-de-usuário-universal-ux-responsiva-multi-resolução`](README_DEMOS.md#-experiência-de-usuário-universal-ux-responsiva-multi-resolução).
----
-## 🧠 Skill Oficial: ALR System 1 (TypeSafe Jev Engine & Primitivas de Decisão)
 
-O ALR conta com a Skill oficial **`alr-systemone`** ([`skills/alr-systemone/SKILL.md`](skills/alr-systemone/SKILL.md)), que encapsula todo o paradigma do JEV / TypeSafe AI de forma melhorada, permitindo que agentes autônomos e desenvolvedores utilizem decisões de IA como **primitivas nativas de programação**:
+> 📈 **Multi-Asset Quantitative Trading Desk & QA Automation:** The Binance/Bybit financial cockpit on 60 FPS Canvas, the MAE, Bollinger and SuperTrend formulas, the "What-If" simulator and the QA testing engine with selector self-healing are detailed in [`README_DEMOS.md#-mesa-de-operações-quantitativa-multi-ativo-multi-asset-trading-desk--web-cockpit`](README_DEMOS.md#-mesa-de-operações-quantitativa-multi-ativo-multi-asset-trading-desk--web-cockpit) and [`README_DEMOS.md#-automação-de-testes-de-qa-em-páginas-web--programas-self-healing--cicd`](README_DEMOS.md#-automação-de-testes-de-qa-em-páginas-web--programas-self-healing--cicd).
+
+---
+
+## 📚 Technical Documentation Index & Knowledge Hub
+
+
+
+* **Audit and Certification:**
+  * [`docs/final-certification-report.md`](docs/final-certification-report.md): Official independent certification report.
+  * [`docs/evidence-matrix.md`](docs/evidence-matrix.md): Evidence matrix and claim verification.
+  * [`docs/final-acceptance-report.md`](docs/final-acceptance-report.md): Executive report of the Phase 11 final acceptance.
+* **Operations and Training Guides:**
+  * [`docs/training-new-tasks.md`](docs/training-new-tasks.md): Step-by-step manual for teaching new tasks to ALR.
+  * [`docs/browser-snake-integration.md`](docs/browser-snake-integration.md): Architecture for controlling web games via computer vision.
+  * [`docs/snake-visual-training.md`](docs/snake-visual-training.md): Real-time visualization and Snake reinforcement guide.
+* **Runtime Modules:**
+  * [`docs/architecture.md`](docs/architecture.md): ALR architectural specification.
+  * [`docs/self-improvement.md`](docs/self-improvement.md): Self-improvement and self-healing engine in an A/B sandbox.
+  * [`docs/reward-hacking.md`](docs/reward-hacking.md): Defenses against *reward hacking* and metric manipulation.
+  * [`docs/multiagent.md`](docs/multiagent.md): Coordination of specialist agent teams and consensus.
+  * [`docs/task-graph.md`](docs/task-graph.md): Decomposition of tasks into directed acyclic graphs.
+  * [`docs/game-engine.md`](docs/game-engine.md): Game engine, Tetris, Social Deduction and anti-cheat compliance.
+  * [`docs/3d-lab.md`](docs/3d-lab.md): Native embodied 3D simulator.
+  * [`docs/spatial-memory.md`](docs/spatial-memory.md): Spatial memory, $A^*$ navigation and dynamic avoidance.
+  * [`docs/hierarchical-planner.md`](docs/hierarchical-planner.md): Hierarchical planning and post-condition self-verification.
+  * [`docs/capability-transfer.md`](docs/capability-transfer.md): Universal capability transfer (*Zero-Shot* / *Few-Shot*).
+  * [`docs/environment-abstraction.md`](docs/environment-abstraction.md): `EnvironmentAdapter` trait and environment signatures.
+  * [`docs/onnx.md`](docs/onnx.md): Binary ONNX model loader and tensor inference.
+  * [`docs/browser.md`](docs/browser.md): Real web automation via Chromium CDP.
+  * [`docs/connectors.md`](docs/connectors.md): External REST connectors and HMAC-SHA256 webhooks.
+
+---
+> 🖥️ **Universal User Experience (Responsive UX & Breakpoints):** The fluid breakpoint system (Ultrawide to mobile), keyboard shortcuts and layout persistence are documented in [`README_DEMOS.md#-experiência-de-usuário-universal-ux-responsiva-multi-resolução`](README_DEMOS.md#-experiência-de-usuário-universal-ux-responsiva-multi-resolução).
+---
+## 🧠 Official Skill: ALR System 1 (TypeSafe JEV Engine & Decision Primitives)
+
+ALR ships the official **`alr-systemone`** skill ([`skills/alr-systemone/SKILL.md`](skills/alr-systemone/SKILL.md)), which encapsulates the entire JEV / TypeSafe AI paradigm in an improved form, allowing autonomous agents and developers to use AI decisions as **native programming primitives**:
 
 ```
 Code owns the workflow; the model supplies programmable common sense where ordinary code needs semantic understanding.
 ```
 
-As primitivas, os 20 Cookbooks e os exemplos de consumo já estão documentados em uma única fonte neste README — este índice leva direto ao conteúdo, sem repetição:
+The primitives, the 20 Cookbooks and consumption examples are documented in a single source in this README — this index takes you straight to the content, with no repetition:
 
-| Conteúdo | Onde está |
+| Content | Where it is |
 | :--- | :--- |
-| **As 3 primitivas** (`Choice`, `Noul`, `Score`) com tabela de uso e links para os 20 Cookbooks | [🧩 As 3 Primitivas e os 20 Cookbooks](#-as-3-primitivas-e-os-20-cookbooks-do-jev-nativos-no-alr) |
-| **Consumo via cURL, Python e TypeScript** (drop-in do JEV) | [🔄 Drop-in Replacement](#-drop-in-replacement-troque-o-jev-pelo-alr-em-10-segundos) |
-| **Integração com o SDK oficial do JEV** (Python `Client`) | [🔑 Token de Autenticação e Integração Idêntica ao JEV](#-2-token-de-autenticação-e-integração-idêntica-ao-jev) |
-| **Cookbooks completos** (código em 4 linguagens + Smart Home Demo) | [`docs/cookbooks-reference.md`](docs/cookbooks-reference.md) |
-| **Referência completa da API** (`/v1/systemone`, recipes, domínios, MCP) | [`docs/api-reference.md`](docs/api-reference.md) |
+| **The 3 primitives** (`Choice`, `Noul`, `Score`) with usage table and links to the 20 Cookbooks | [🧩 The 3 Primitives and the 20 Cookbooks](#-the-3-primitives-and-the-20-jev-cookbooks-native-in-alr) |
+| **Consumption via cURL, Python and TypeScript** (JEV drop-in) | [🔄 Drop-in Replacement](#-drop-in-replacement-swap-jev-for-alr-in-10-seconds) |
+| **Integration with the official JEV SDK** (Python `Client`) | [🔑 Playground Password, API Token and JEV-Compatible Integration](#-2-playground-password-api-token-and-jev-compatible-integration) |
+| **Complete Cookbooks** (code in 4 languages + Smart Home Demo) | [`docs/cookbooks-reference.md`](docs/cookbooks-reference.md) |
+| **Complete API reference** (`/v1/systemone`, recipes, domains, MCP) | [`docs/api-reference.md`](docs/api-reference.md) |
 
-> Para os agentes de IA: a skill oficial [`skills/alr-systemone/SKILL.md`](skills/alr-systemone/SKILL.md) contém o guia de design, as 15 recipes, os 5 casos de domínio e as regras de composição de primitivas.
-
----
-
-## ❓ Perguntas Frequentes: Migrando do JEV para o ALR (FAQ / Guia de Descoberta)
-
-### 1. O ALR é realmente uma alternativa 100% gratuita ao JEV?
-**Sim.** O ALR é software livre dual-licenciado sob MIT e Apache 2.0. Não há custos ocultos, planos mensais, limites de requisições por minuto (RPM) nem cobrança por token. O código roda inteiramente na sua infraestrutura ou máquina de desenvolvimento.
-
-### 2. O ALR é compatível com os payloads de entrada e saída do JEV (`/v1/systemone`)?
-**Sim.** O endpoint `POST http://localhost:3000/v1/systemone` consome exatamente o mesmo esquema de JSON do JEV:
-* **Entrada**: `state`, `questions` (com `type: "choice" | "noul" | "score"` e seus respectivos `instructions` e `criteria`), `temperature`.
-* **Saída**: `answers` contendo `choice`, `noul`, `score`, `confidence`, `probabilities`, acompanhados de `latency_micros` e `model`.
-Qualquer SDK, wrapper em Python, TypeScript, script em Node.js ou cURL existente que chame o JEV pode ser apontado para o ALR sem alterar o contrato de tipagem da aplicação.
-
-### 3. Preciso de placa de vídeo dedicada (GPU / VRAM) para rodar o ALR?
-**Não.** O ALR foi engenheirado do zero em **Rust nativo** com representações compactas e otimizações SIMD em CPU. Ele executa em **qualquer CPU comum** (Intel, AMD, ARM / Apple Silicon / Raspberry Pi), atingindo latências entre **12 µs e 400 µs** (sub-milissegundo).
-
-### 4. Como o ALR consegue ser até 10.000x mais rápido que o JEV?
-O JEV em nuvem faz chamadas de rede pela internet para modelos pesados (2B, 9B ou 27B parâmetros), sofrendo com latência de transmissão HTTP, filas de inferência e decodificação autoregressiva (200 ms a 2.000 ms). O ALR utiliza o princípio do Sistema 1 de Kahneman: decisões estruturadas e categorizadas são avaliadas localmente em estruturas de dados em memória e modelos especializados em CPU Rust, eliminando completamente a dependência de rede e a decodificação token por token.
-
-### 5. O que acontece se eu precisar calibrar ou ensinar o ALR em um novo domínio?
-O ALR possui suporte nativo à **Ponte de Professor (Teacher Oracle)**. Você pode apontar a variável de ambiente `ALR_TEACHER_URL` para uma LLM maior (como Claude, GPT-4o ou o próprio JEV). Quando uma pergunta inédita ou com confiança abaixo do limiar for recebida, o professor responde uma única vez; o ALR valida a resposta sintática e semanticamente, **cristaliza a regra na memória local** (via SQLite/LearningLedger) e todas as execuções futuras ocorrem localmente a custo zero ($0.00).
-
-### 6. Como o ALR se compara ao Kit-JEV e ao Laya?
-* **Kit-JEV**: O ALR é compatível com os 83 apps do Kit-JEV e com o harness de paridade (`scripts/compare-jev-alr.mjs`), atingindo paridade estatística total com o JEV oficial.
-* **Laya / Laya-CoreML**: O Laya é limitado ao ecossistema Apple Silicon (macOS com Neural Engine) e roda em Python. O ALR é universal (Windows, Linux, macOS) em Rust puro, possui proteção física anti-loop (Tabu Search 45 ticks), memória híbrida e automação real de ferramentas.
-
-### 7. Onde encontro a documentação de todos os 20 Cookbooks do JEV?
-O guia completo com exemplos de código em Python, TypeScript, cURL e Rust está disponível em [`docs/cookbooks-reference.md`](docs/cookbooks-reference.md) e na Skill [`skills/alr-systemone/SKILL.md`](skills/alr-systemone/SKILL.md).
+> For AI agents: the official skill [`skills/alr-systemone/SKILL.md`](skills/alr-systemone/SKILL.md) contains the design guide, the 15 recipes, the 5 domain cases and the primitive composition rules.
 
 ---
 
-## 🔍 Termos de Busca e Indexação (SEO & Metadata)
-`jev` • `typesafe-ai` • `system-one` • `system1` • `jev-alternative` • `free-jev` • `alternativa-ao-jev` • `open-source-jev` • `decision-engine` • `typed-decisions` • `choice-noul-score` • `zero-token-ai` • `local-cpu-ai` • `sub-millisecond-inference` • `autonomous-learning-runtime` • `rust-ai-runtime` • `agentic-runtime` • `drop-in-jev-replacement` • `openrouter-jev-free` • `consistency-noul` • `consistency-choice` • `rag-reranking` • `citation-check` • `sql-guardrail` • `smart-home-assistant`
+## ❓ FAQ: Migrating from JEV to ALR (FAQ / Discovery Guide)
+
+### 1. Is ALR really a 100% free alternative to JEV?
+**Yes.** ALR is free software dual-licensed under MIT and Apache 2.0. There are no hidden costs, monthly plans, requests-per-minute (RPM) limits or per-token billing. The code runs entirely on your infrastructure or development machine.
+
+### 2. Is ALR compatible with JEV's input and output payloads (`/v1/systemone`)?
+**Yes.** The `POST http://localhost:3000/v1/systemone` endpoint consumes exactly the same JSON schema as JEV:
+* **Input**: `state`, `questions` (with `type: "choice" | "noul" | "score"` and their respective `instructions` and `criteria`), `temperature`.
+* **Output**: `answers` containing `choice`, `noul`, `score`, `confidence`, `probabilities`, accompanied by `latency_micros` and `model`.
+Any existing SDK, Python or TypeScript wrapper, Node.js script or cURL command that calls JEV can be pointed at ALR without changing the application's typing contract.
+
+### 3. Do I need a dedicated graphics card (GPU / VRAM) to run ALR?
+**No.** ALR was engineered from scratch in **native Rust** with compact representations and SIMD optimizations on CPU. It runs on **any ordinary CPU** (Intel, AMD, ARM / Apple Silicon / Raspberry Pi), achieving latencies between **12 µs and 400 µs** (sub-millisecond).
+
+### 4. How can ALR be up to 10,000x faster than JEV?
+JEV in the cloud makes internet network calls to heavy models (2B, 9B or 27B parameters), suffering from HTTP transmission latency, inference queues and autoregressive decoding (200 ms to 2,000 ms). ALR uses Kahneman's System 1 principle: structured and categorized decisions are evaluated locally in in-memory data structures and specialized Rust CPU models, completely eliminating network dependency and token-by-token decoding.
+
+### 5. What happens if I need to calibrate or teach ALR in a new domain?
+ALR has native support for the **Teacher Oracle Bridge**. You can point the `ALR_TEACHER_URL` environment variable to a larger LLM (such as Claude, GPT-4o or JEV itself). When an unseen question or one with confidence below the threshold is received, the teacher answers once; ALR validates the answer syntactically and semantically, **crystallizes the rule into local memory** (via SQLite/LearningLedger) and all future executions run locally at zero cost ($0.00).
+
+### 6. How does ALR compare with Kit-JEV and Laya?
+* **Kit-JEV**: ALR is compatible with the 83 Kit-JEV apps and with the parity harness (`scripts/compare-jev-alr.mjs`), achieving full statistical parity with official JEV.
+* **Laya / Laya-CoreML**: Laya is limited to the Apple Silicon ecosystem (macOS with Neural Engine) and runs in Python. ALR is universal (Windows, Linux, macOS) in pure Rust, with a physical anti-loop shield (Tabu Search 45 ticks), hybrid memory and real tool automation.
+
+### 7. Where can I find the documentation for all 20 JEV Cookbooks?
+The complete guide with code examples in Python, TypeScript, cURL and Rust is available in [`docs/cookbooks-reference.md`](docs/cookbooks-reference.md) and in the Skill [`skills/alr-systemone/SKILL.md`](skills/alr-systemone/SKILL.md).
 
 ---
 
-## 📜 Licença
+## 🔍 Search and Indexing Terms (SEO & Metadata)
+`jev` • `typesafe-ai` • `system-one` • `system1` • `jev-alternative` • `free-jev` • `free-jev-alternative` • `open-source-jev` • `decision-engine` • `typed-decisions` • `choice-noul-score` • `zero-token-ai` • `local-cpu-ai` • `sub-millisecond-inference` • `autonomous-learning-runtime` • `rust-ai-runtime` • `agentic-runtime` • `drop-in-jev-replacement` • `openrouter-jev-free` • `consistency-noul` • `consistency-choice` • `rag-reranking` • `citation-check` • `sql-guardrail` • `smart-home-assistant`
 
+---
 
-O projeto é dual-licenciado sob a **MIT License** ([LICENSE-MIT](LICENSE)) e a **Apache License, Version 2.0** ([LICENSE-APACHE](LICENSE)).
+## 📜 License
+
+The project is dual-licensed under the **MIT License** ([LICENSE-MIT](LICENSE)) and the **Apache License, Version 2.0** ([LICENSE-APACHE](LICENSE)).

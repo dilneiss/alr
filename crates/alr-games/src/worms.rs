@@ -233,14 +233,20 @@ impl WormsGameEnvironment {
         let min_x = ((cx - radius).floor() as isize).max(0) as usize;
         let max_x = ((cx + radius).ceil() as isize).min(self.width as isize - 1) as usize;
 
-        for x in min_x..=max_x {
+        for (x, height) in self
+            .terrain_heights
+            .iter_mut()
+            .enumerate()
+            .take(max_x + 1)
+            .skip(min_x)
+        {
             let dx = x as f32 - cx;
             let dy_sq = radius * radius - dx * dx;
             if dy_sq >= 0.0 {
                 let dy = dy_sq.sqrt();
                 let crater_bottom = (cy - dy).max(1.0);
-                if self.terrain_heights[x] > crater_bottom {
-                    self.terrain_heights[x] = crater_bottom;
+                if *height > crater_bottom {
+                    *height = crater_bottom;
                 }
             }
         }
