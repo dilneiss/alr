@@ -48,15 +48,19 @@ Execute rigorosamente as 7 etapas a seguir:
    - Em máquinas padrão / potentes: compile com `cargo build --release -p alr-cli`.
    - Confirme a existência do binário em `./target/release/alr` (ou `./target/release/alr.exe` no Windows).
 
-3. CONFIGURAÇÃO DA CHAVE DE API (AUTENTICAÇÃO DROP-IN COMPATÍVEL COM JEV):
-   - Defina um token de autenticação seguro para a API (exemplo: `alr_secret_key_2026`).
-   - Configure a variável de ambiente `ALR_API_KEY=alr_secret_key_2026` para que o serviço valide o cabeçalho `Authorization: Bearer alr_secret_key_2026`.
+3. GERAÇÃO DE CREDENCIAIS ALEATÓRIAS NO ARQUIVO .env (NADA FIXO NO CÓDIGO):
+   - Gere uma SENHA aleatória para o Playground Web e um TOKEN aleatório para a API, exclusivos desta máquina: `openssl rand -hex 24` para a senha e `openssl rand -hex 32` para o token (ou `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`). NUNCA reutilize valores de exemplo desta documentação, NUNCA grave credenciais no código-fonte e NUNCA versione o arquivo .env (ele já está no .gitignore).
+   - Crie/atualize o arquivo `.env` na raiz do repositório com as duas linhas:
+     ALR_PLAYGROUND_PASSWORD=<senha_aleatoria_gerada>
+     ALR_API_KEY=<token_aleatorio_gerado>
+   - A senha protege a interface web do Playground (login em http://localhost:3000/login); o token protege a API `/v1/systemone` via `Authorization: Bearer <ALR_API_KEY>`.
+   - Nunca imprima os valores das credenciais no relatório final; apenas confirme que as variáveis existem no .env.
 
 4. CONFIGURAÇÃO DO SERVIÇO COM AUTOSTART NO BOOT:
-   - Configure o serviço do ALR para escutar na porta 3000 (`PORT=3000`) com a chave de API e iniciar automaticamente ao ligar o computador:
+   - Configure o serviço do ALR para escutar na porta 3000 (`PORT=3000`), iniciar automaticamente ao ligar o computador e rodar com o diretório de trabalho na raiz do repositório (é de lá que o binário carrega o arquivo `.env`):
      * Linux (Ubuntu, Debian, Fedora, Arch, Raspberry Pi OS): Crie a unidade systemd de usuário em `~/.config/systemd/user/alr.service`, faça o reload (`systemctl --user daemon-reload`), ative com `systemctl --user enable --now alr.service` e habilite `loginctl enable-linger $USER` se disponível.
-     * macOS: Crie um LaunchAgent em `~/Library/LaunchAgents/com.alr.playground.plist` apontando para o binário com `playground --port 3000`, e carregue com `launchctl load -w ~/Library/LaunchAgents/com.alr.playground.plist`.
-     * Windows: Crie uma tarefa agendada de logon via `schtasks /Create /TN "ALR_Playground" /TR "\"<caminho_completo_alr.exe>\" playground --port 3000" /SC ONLOGON /F` e inicie o processo imediatamente em background.
+     * macOS: Crie um LaunchAgent em `~/Library/LaunchAgents/com.alr.playground.plist` com `WorkingDirectory` na raiz do repositório e `ProgramArguments` `playground --port 3000`, e carregue com `launchctl load -w ~/Library/LaunchAgents/com.alr.playground.plist`.
+     * Windows: Crie uma tarefa agendada de logon via `schtasks /Create /TN "ALR_Playground" /TR "cmd /c cd /d <raiz_do_repositorio> && <caminho_completo_alr.exe> playground --port 3000" /SC ONLOGON /F` e inicie o processo imediatamente em background.
    - Aguarde até a porta 3000 responder (faça polling com timeout de 15s em `http://127.0.0.1:3000/` confirmando HTTP 200).
 
 5. PROGRAMAÇÃO DA ROTINA DE ATUALIZAÇÃO AUTOMÁTICA DIÁRIA (1X AO DIA):
@@ -66,10 +70,12 @@ Execute rigorosamente as 7 etapas a seguir:
      * Windows: Registre uma tarefa diária no Task Scheduler via `schtasks /Create /TN "ALR_Daily_Update" /SC DAILY /ST 04:00 /TR "powershell -ExecutionPolicy Bypass -Command \"cd '<caminho_repositorio>'; git pull origin main; cargo build --release -p alr-cli\"" /F`.
 
 6. EXECUÇÃO DE TESTE REAL DA API COM AS 3 PRIMITIVAS (CHOICE, NOUL, SCORE):
-   - Faça uma requisição HTTP POST para `http://localhost:3000/v1/systemone` enviando o cabeçalho `Authorization: Bearer alr_secret_key_2026` com um payload contendo as 3 primitivas tipadas:
+   - Confirme que o Playground exige a senha: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` retorna 200 com a tela de login, e que a API sem token retorna 401.
+   - Autentique-se no Playground e valide a sessão: `curl -s -c /tmp/alr-cookies.txt -X POST http://localhost:3000/api/auth/login -H "Content-Type: application/json" -d "{\"password\": \"$ALR_PLAYGROUND_PASSWORD\"}"` deve retornar `{"success":true}`.
+   - Faça uma requisição HTTP POST para `http://localhost:3000/v1/systemone` enviando o cabeçalho `Authorization: Bearer $ALR_API_KEY` com um payload contendo as 3 primitivas tipadas:
      curl -s -X POST http://localhost:3000/v1/systemone \
        -H "Content-Type: application/json" \
-       -H "Authorization: Bearer alr_secret_key_2026" \
+       -H "Authorization: Bearer $ALR_API_KEY" \
        -d '{
          "state": "Ticket de Suporte #9042: Meu Pix de R$ 3.850 foi debitado mas o saldo não entrou no app. O suporte não responde e vou abrir reclamação no Procon hoje!",
          "questions": {
@@ -102,11 +108,12 @@ Execute rigorosamente as 7 etapas a seguir:
    ===================================================================
    • Plataforma & CPU        : <SO detectado> (<Arquitetura detectada>)
    • Caminho do Binário      : <Caminho absoluto do executável alr>
-   • Chave de API Configurada: ALR_API_KEY=alr_secret_key_2026
+   • Token de API           : ALR_API_KEY definida no .env (valor omitido)
+   • Senha do Playground    : ALR_PLAYGROUND_PASSWORD definida no .env (valor omitido)
    • Status do Serviço       : ATIVO na porta 3000 (Inicialização no Boot configurada)
    • Atualização Automática  : ATIVA (Verificação diária às 04:00 AM)
    • Endpoint Local JEV      : http://localhost:3000/v1/systemone (e /api/v1/systemone)
-   • Playground Web UI       : http://localhost:3000
+   • Playground Web UI       : http://localhost:3000/login (senha obrigatória)
    -------------------------------------------------------------------
    📊 RESULTADO DO TESTE REAL DE DECISÃO TIPADA:
    • Status da Requisição    : 200 OK (Autenticação Bearer validada)
@@ -119,7 +126,8 @@ Execute rigorosamente as 7 etapas a seguir:
    🛠️ COMANDOS ÚTEIS PARA O USUÁRIO:
    • Ver logs em tempo real  : journalctl --user -u alr.service -f (ou logs equivalentes)
    • Parar / Reiniciar       : systemctl --user restart alr.service
-   • Teste cURL              : curl -H "Authorization: Bearer alr_secret_key_2026" -X POST http://localhost:3000/v1/systemone ...
+   • Teste cURL              : curl -H "Authorization: Bearer $ALR_API_KEY" -X POST http://localhost:3000/v1/systemone ...
+   • Login no Playground     : acesse http://localhost:3000/login e informe a senha do .env
    ===================================================================
 ```
 
@@ -143,20 +151,28 @@ cargo run --release -p alr-cli -- playground --port 3000
 # Opção C: Script automatizado no Linux & Linux ARM (instala ferramentas, compila e ativa no boot):
 bash scripts/install-linux.sh
 ```
-*A API estará imediatamente ativa e pronta para receber requisições em `http://localhost:3000/v1/systemone`.*
+*A API estará imediatamente ativa em `http://localhost:3000/v1/systemone`. A interface do Playground em `http://localhost:3000` exige a senha do `.env` (tela de login); se `ALR_PLAYGROUND_PASSWORD` não existir, o servidor gera uma senha aleatória no boot e a exibe uma única vez no terminal.*
 
 ---
 
-### 🔑 2. Token de Autenticação e Integração Idêntica ao JEV
+### 🔑 2. Senha do Playground, Token da API e Integração Idêntica ao JEV
 
-A autenticação no ALR segue o mesmo padrão `Authorization: Bearer <token>` do JEV:
+O ALR carrega as credenciais do arquivo `.env` na raiz do repositório (já ignorado pelo Git). Nenhum segredo é fixado no código ou na documentação — gere os seus:
 
-* **Modo Aberto / Local (Padrão):** Se nenhuma chave for definida no ambiente, a API aceita requisições com qualquer token enviado pelo SDK do JEV (ou sem token), permitindo integração e testes imediatos em desenvolvimento.
-* **Modo Protegido (Produção):** Para proteger o endpoint em produção, basta definir a variável de ambiente `ALR_API_KEY`:
+```bash
+# Gere uma senha aleatória para o Playground e um token aleatório para a API
+printf 'ALR_PLAYGROUND_PASSWORD=%s\nALR_API_KEY=%s\n' \
+  "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" >> .env
+```
+
+* **Playground Web (senha obrigatória):** acesse `http://localhost:3000/login` e informe `ALR_PLAYGROUND_PASSWORD`. Sem essa variável, o servidor gera uma senha aleatória no boot e a exibe no terminal (defina-a no `.env` para manter a mesma senha entre reinícios).
+* **Clientes de API:** o cabeçalho `Authorization: Bearer <ALR_API_KEY>` libera tanto a API quanto o Playground, sem passar pela tela de login.
+* **Modo Aberto / Local (Padrão da API):** Se nenhuma chave for definida no ambiente, a API aceita requisições com qualquer token enviado pelo SDK do JEV (ou sem token), permitindo integração e testes imediatos em desenvolvimento. O Playground Web continua protegido pela senha.
+* **Modo Protegido (Produção):** Para proteger o endpoint da API em produção, basta definir a variável `ALR_API_KEY` no `.env` (ou no ambiente):
   ```bash
-  export ALR_API_KEY="meu_token_secreto_alr"
+  export ALR_API_KEY="<token_aleatorio_gerado>"
   ```
-  O ALR validará automaticamente o cabeçalho `Authorization: Bearer meu_token_secreto_alr`, retornando `401 Unauthorized` se o token for omitido ou incorreto.
+  O ALR validará automaticamente o cabeçalho `Authorization: Bearer <token_aleatorio_gerado>`, retornando `401 Unauthorized` se o token for omitido ou incorreto.
 
 #### Integração Direta no SDK Oficial do JEV (Python)
 ```python
@@ -164,7 +180,7 @@ from jev.client import Client
 
 # Aponte o cliente oficial do JEV diretamente para o seu runtime ALR local:
 client = Client(
-    api_key="meu_token_secreto_alr",  # ou qualquer string no modo padrão
+    api_key="<token_aleatorio_gerado>",  # use o ALR_API_KEY gerado no .env
     base_url="http://localhost:3000"
 )
 
@@ -410,7 +426,11 @@ Execute todos os passos de forma autônoma:
    - Se já estiver no diretório do ALR, use a pasta atual. Senão, clone: `git clone https://github.com/dilneiss/alr.git && cd alr`.
    - Em máquinas com 2GB a 4GB de RAM (ex: Raspberry Pi), compile limitando o paralelismo para evitar OOM: `cargo build --release -p alr-cli -j 2`.
    - Em servidores ARM potentes (AWS Graviton, Oracle Ampere A1, Mac com Linux): `cargo build --release -p alr-cli`.
-5. CONFIGURAÇÃO DE AUTOSTART (SYSTEMD USER SERVICE):
+5. GERAÇÃO DE CREDENCIAIS ALEATÓRIAS NO ARQUIVO .env (NADA FIXO NO CÓDIGO):
+   - Gere uma senha aleatória para o Playground (`openssl rand -hex 24`) e um token aleatório para a API (`openssl rand -hex 32`). Nunca reutilize valores de exemplo e nunca versione o .env (ele já está no .gitignore).
+   - Crie/atualize o arquivo .env na raiz do repositório com `ALR_PLAYGROUND_PASSWORD=<senha_gerada>` e `ALR_API_KEY=<token_gerado>`.
+   - O Playground Web exige a senha em http://localhost:3000/login; a API exige `Authorization: Bearer <ALR_API_KEY>`. Nunca imprima os valores das credenciais no relatório final.
+6. CONFIGURAÇÃO DE AUTOSTART (SYSTEMD USER SERVICE):
    - Crie a unidade systemd de usuário em `~/.config/systemd/user/alr.service`:
      [Unit]
      Description=Autonomous Learning Runtime (ALR) - Playground & JEV System 1 Engine
@@ -429,10 +449,11 @@ Execute todos os passos de forma autônoma:
      WantedBy=default.target
    - Recarregue e ative o serviço: `systemctl --user daemon-reload && systemctl --user enable --now alr.service`.
    - Habilite o linger para manter o serviço rodando mesmo sem sessão SSH ativa: `loginctl enable-linger $USER` (se disponível).
-6. VALIDAÇÃO E RELATÓRIO:
-   - Teste a resposta HTTP local: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` confirmando 200.
-   - Se houver interface gráfica de desktop (ex: Raspberry Pi Desktop), abra o navegador: `xdg-open http://localhost:3000`.
-   - Imprima no terminal: Arquitetura ARM confirmada, status do serviço systemd, consumo de RAM (RSS) e o link para o Playground.
+7. VALIDAÇÃO E RELATÓRIO:
+   - Confirme o portão de senha: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` retorna 200 com a tela de login, `/health` retorna 200 e `/api/presets` sem credencial retorna 401.
+   - Valide o login: `curl -s -c /tmp/alr-cookies.txt -X POST http://127.0.0.1:3000/api/auth/login -H "Content-Type: application/json" -d "{\"password\": \"$ALR_PLAYGROUND_PASSWORD\"}"` deve retornar `{"success":true}`.
+   - Se houver interface gráfica de desktop (ex: Raspberry Pi Desktop), abra o navegador: `xdg-open http://localhost:3000/login`.
+   - Imprima no terminal: Arquitetura ARM confirmada, status do serviço systemd, consumo de RAM (RSS) e o link para o Playground (sem expor as credenciais).
 ```
 
 ### 🔄 2. Atualizar o ALR Manualmente Agora
@@ -451,7 +472,8 @@ Execute os seguintes passos com segurança:
    - Recompile o binário atualizado: `cargo build --release -p alr-cli`.
    - Reinicie o serviço ou processo que mantém o Playground ativo (via `systemctl --user restart alr` no Linux, `launchctl` no macOS, ou reiniciando a tarefa/processo no Windows).
 4. VALIDAÇÃO:
-   - Teste a resposta em http://127.0.0.1:3000/ confirmando HTTP 200.
+   - Teste `http://127.0.0.1:3000/health` confirmando HTTP 200 e `http://127.0.0.1:3000/api/presets` sem credencial confirmando HTTP 401 (proteção por senha ativa).
+   - Preserve o arquivo `.env` com `ALR_PLAYGROUND_PASSWORD` e `ALR_API_KEY`; não regenere credenciais durante a atualização.
    - Imprima o novo hash do commit (`git rev-parse --short HEAD`), a confirmação de que o serviço está rodando e que as tabelas de estado/dados foram preservadas.
 ```
 

@@ -999,12 +999,23 @@ impl JevPlaygroundServer {
             )
             .route("/health", get(handle_health))
             .route("/api/docs", get(handle_api_docs))
+            .route("/login", get(handle_login_page))
+            .route("/api/auth/login", post(handle_login))
+            .route("/api/auth/logout", post(handle_logout))
+            .layer(axum::middleware::from_fn(require_playground_password))
             .layer(axum::middleware::from_fn(add_security_headers))
             .layer(axum::extract::DefaultBodyLimit::max(4 * 1024 * 1024))
     }
 
     /// Inicia o servidor HTTP e escuta requisições
     pub async fn run(&self) -> Result<()> {
+        load_dotenv();
+        let mut generated_password = None;
+        if configured_playground_password().is_none() {
+            let generated = generate_random_password(24);
+            std::env::set_var(PLAYGROUND_PASSWORD_ENV, &generated);
+            generated_password = Some(generated);
+        }
         let app = self.create_router();
         let addr = SocketAddr::from(([0, 0, 0, 0], self.port));
         let listener = TcpListener::bind(addr).await?;
@@ -1014,6 +1025,30 @@ impl JevPlaygroundServer {
         println!("========================================================================");
         println!("  - URL Local:     http://localhost:{}", self.port);
         println!("  - URL Rede:      http://127.0.0.1:{}", self.port);
+        println!(
+            "  - Login:         http://localhost:{}/login (senha obrigatória)",
+            self.port
+        );
+        match &generated_password {
+            Some(password) => println!(
+                "  - Senha gerada:  {}  (defina ALR_PLAYGROUND_PASSWORD no .env para fixar)",
+                password
+            ),
+            None => println!(
+                "  - Autenticação:  senha carregada de ALR_PLAYGROUND_PASSWORD (.env)"
+            ),
+        }
+        println!(
+            "  - Token de API:  {}",
+            if std::env::var("ALR_API_KEY")
+                .map(|value| !value.trim().is_empty())
+                .unwrap_or(false)
+            {
+                "ALR_API_KEY configurada (Bearer aceito)"
+            } else {
+                "ALR_API_KEY ausente (apenas a senha do Playground protege a API)"
+            }
+        );
         println!("  - Módulos:       Decisões Tipadas, Arena 8 Jogos, Mouse/Teclado OS, Web CDP,");
         println!("                   Marketing Ops, Segurança CCTV/OOD, Trading, WhatsApp Desk");
         println!("========================================================================\n");
@@ -1167,6 +1202,322 @@ async fn add_security_headers(
     );
     resp
 }
+
+// ==========================================================================
+// ACESSO AO PLAYGROUND: SENHA CONFIGURADA NO .ENV + SESSÃO VIA COOKIE
+// ==========================================================================
+
+/// Variável de ambiente (carregada do `.env`) com a senha de acesso ao Playground.
+pub const PLAYGROUND_PASSWORD_ENV: &str = "ALR_PLAYGROUND_PASSWORD";
+/// Cookie de sessão emitido após o login na tela de senha do Playground.
+const PLAYGROUND_SESSION_COOKIE: &str = "alr_playground_session";
+
+/// Lê o `.env` da raiz do projeto sem sobrescrever variáveis já definidas no
+/// ambiente do processo. Nenhuma credencial fica fixada no código-fonte.
+pub fn load_dotenv() {
+    let Ok(raw) = std::fs::read_to_string(".env") else {
+        return;
+    };
+    for raw_line in raw.lines() {
+        let line = raw_line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let line = line.strip_prefix("export ").unwrap_or(line).trim();
+        let Some((key, value)) = line.split_once('=') else {
+            continue;
+        };
+        let key = key.trim();
+        if key.is_empty() || std::env::var_os(key).is_some() {
+            continue;
+        }
+        let mut value = value.trim();
+        if value.len() >= 2
+            && ((value.starts_with('"') && value.ends_with('"'))
+                || (value.starts_with('\'') && value.ends_with('\'')))
+        {
+            value = &value[1..value.len() - 1];
+        }
+        std::env::set_var(key, value);
+    }
+}
+
+fn configured_playground_password() -> Option<String> {
+    std::env::var(PLAYGROUND_PASSWORD_ENV)
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+}
+
+fn playground_sessions() -> &'static parking_lot::Mutex<std::collections::HashSet<String>> {
+    static SESSIONS: std::sync::OnceLock<parking_lot::Mutex<std::collections::HashSet<String>>> =
+        std::sync::OnceLock::new();
+    SESSIONS.get_or_init(|| parking_lot::Mutex::new(std::collections::HashSet::new()))
+}
+
+fn generate_random_password(length: usize) -> String {
+    use nrand::distributions::Alphanumeric;
+    use nrand::Rng;
+    nrand::thread_rng()
+        .sample_iter(&Alphanumeric)
+        .take(length)
+        .map(char::from)
+        .collect()
+}
+
+fn session_token_from_headers(headers: &axum::http::HeaderMap) -> Option<String> {
+    headers
+        .get(axum::http::header::COOKIE)?
+        .to_str()
+        .ok()?
+        .split(';')
+        .filter_map(|part| part.trim().split_once('='))
+        .find(|(name, _)| name.trim() == PLAYGROUND_SESSION_COOKIE)
+        .map(|(_, value)| value.trim().to_string())
+}
+
+fn has_playground_session(headers: &axum::http::HeaderMap) -> bool {
+    session_token_from_headers(headers)
+        .is_some_and(|token| playground_sessions().lock().contains(&token))
+}
+
+/// Aceita o token de API (`ALR_API_KEY`) em clientes programáticos: o Copiloto
+/// e integrações continuam acessando o playground sem a senha da tela de login.
+fn has_valid_api_key(headers: &axum::http::HeaderMap) -> bool {
+    let Ok(expected) = std::env::var("ALR_API_KEY") else {
+        return false;
+    };
+    let expected = expected.trim();
+    if expected.is_empty() {
+        return false;
+    }
+    let auth_header = headers
+        .get(axum::http::header::AUTHORIZATION)
+        .and_then(|h| h.to_str().ok())
+        .unwrap_or("");
+    let token = auth_header
+        .strip_prefix("Bearer ")
+        .unwrap_or(auth_header)
+        .trim();
+    constant_time_eq(token.as_bytes(), expected.as_bytes())
+}
+
+/// Portão de acesso: sem sessão válida (ou token de API), só a tela de senha é
+/// servida. `/health` permanece público para monitoramento.
+async fn require_playground_password(
+    req: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    use axum::http::StatusCode;
+    if configured_playground_password().is_none() {
+        return next.run(req).await;
+    }
+
+    let path = req.uri().path().to_string();
+    if matches!(
+        path.as_str(),
+        "/health" | "/login" | "/api/auth/login" | "/api/auth/logout"
+    ) {
+        return next.run(req).await;
+    }
+
+    if has_playground_session(req.headers()) || has_valid_api_key(req.headers()) {
+        return next.run(req).await;
+    }
+
+    if (path == "/" || path == "/index.html") && req.method() == axum::http::Method::GET {
+        return Html(login_page_html()).into_response();
+    }
+
+    (
+        StatusCode::UNAUTHORIZED,
+        Json(serde_json::json!({
+            "error": "Playground protegido: faça login em /login com a senha definida em ALR_PLAYGROUND_PASSWORD (arquivo .env). Clientes de API podem usar o cabeçalho 'Authorization: Bearer <ALR_API_KEY>'."
+        })),
+    )
+        .into_response()
+}
+
+async fn handle_login_page() -> Html<&'static str> {
+    Html(login_page_html())
+}
+
+async fn handle_login(Json(payload): Json<serde_json::Value>) -> axum::response::Response {
+    use axum::http::StatusCode;
+    let Some(expected) = configured_playground_password() else {
+        return (StatusCode::OK, Json(serde_json::json!({ "success": true }))).into_response();
+    };
+
+    let provided = payload
+        .get("password")
+        .and_then(|value| value.as_str())
+        .unwrap_or("")
+        .trim();
+    if !constant_time_eq(provided.as_bytes(), expected.as_bytes()) {
+        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+        return (
+            StatusCode::UNAUTHORIZED,
+            Json(serde_json::json!({ "success": false, "error": "Senha incorreta." })),
+        )
+            .into_response();
+    }
+
+    let token = format!(
+        "{}{}",
+        uuid::Uuid::new_v4().simple(),
+        uuid::Uuid::new_v4().simple()
+    );
+    playground_sessions().lock().insert(token.clone());
+    let cookie = format!(
+        "{PLAYGROUND_SESSION_COOKIE}={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200"
+    );
+    (
+        StatusCode::OK,
+        [(axum::http::header::SET_COOKIE, cookie)],
+        Json(serde_json::json!({ "success": true })),
+    )
+        .into_response()
+}
+
+async fn handle_logout(headers: axum::http::HeaderMap) -> axum::response::Response {
+    use axum::http::StatusCode;
+    if let Some(token) = session_token_from_headers(&headers) {
+        playground_sessions().lock().remove(&token);
+    }
+    let cookie = format!(
+        "{PLAYGROUND_SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
+    );
+    (
+        StatusCode::OK,
+        [(axum::http::header::SET_COOKIE, cookie)],
+        Json(serde_json::json!({ "success": true })),
+    )
+        .into_response()
+}
+
+/// Tela de login do Playground, servida em `/` e `/login` enquanto não autenticado.
+fn login_page_html() -> &'static str {
+    LOGIN_PAGE
+}
+
+const LOGIN_PAGE: &str = r#####"<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | ALR Playground</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #05080a;
+            color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            padding: 24px;
+        }
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: #0b0f14;
+            border: 1px solid #19202a;
+            border-radius: 16px;
+            padding: 32px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #bbfb00;
+            color: #05080a;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+        h1 { margin: 0 0 8px; font-size: 22px; }
+        .sub, .hint { color: #8b9bb4; font-size: 13px; line-height: 1.5; margin: 0; }
+        form { margin: 24px 0 16px; }
+        label { display: block; font-size: 12px; color: #8b9bb4; margin-bottom: 8px; }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #2b3644;
+            background: #0e1318;
+            color: #f1f5f9;
+            font-size: 15px;
+            outline: none;
+        }
+        input:focus { border-color: #bbfb00; }
+        button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px 14px;
+            border: 0;
+            border-radius: 10px;
+            background: #bbfb00;
+            color: #05080a;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:disabled { opacity: 0.6; cursor: progress; }
+        .erro { min-height: 18px; margin: 12px 0 0; color: #f87171; font-size: 13px; }
+        code { color: #38bdf8; font-size: 12px; }
+        .hint { margin-top: 20px; padding-top: 16px; border-top: 1px solid #19202a; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="badge">ALR</div>
+        <h1>Playground protegido</h1>
+        <p class="sub">Informe a senha definida em <code>ALR_PLAYGROUND_PASSWORD</code> no arquivo <code>.env</code> para acessar o Playground Universal.</p>
+        <form id="form-login">
+            <label for="senha">Senha de acesso</label>
+            <input id="senha" type="password" autocomplete="current-password" autofocus required>
+            <button type="submit">Entrar no Playground</button>
+        </form>
+        <p id="erro" class="erro" role="alert"></p>
+        <p class="hint">Clientes de API usam <code>Authorization: Bearer &lt;ALR_API_KEY&gt;</code>.</p>
+    </main>
+    <script>
+        const form = document.getElementById('form-login');
+        const campo = document.getElementById('senha');
+        const erro = document.getElementById('erro');
+        const botao = form.querySelector('button');
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            erro.textContent = '';
+            botao.disabled = true;
+            try {
+                const resposta = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: campo.value })
+                });
+                if (resposta.ok) {
+                    window.location.href = '/';
+                    return;
+                }
+                const dados = await resposta.json().catch(() => ({}));
+                erro.textContent = dados.error || 'Senha incorreta.';
+                campo.select();
+            } catch (_) {
+                erro.textContent = 'Falha de conexão com o Playground.';
+            } finally {
+                botao.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
+"#####;
 
 async fn handle_decision(
     engine: Arc<JevTypedJudgeEngine>,
