@@ -1,7 +1,7 @@
 # Evolution Tracker
 
-Last updated: 2026-11-27
-Revision: `8044762` + uncommitted cognitive-evolution worktree
+Last updated: 2026-11-27 (V3)
+Revision: `ac76463` + uncommitted V3 worktree · engine `alr-semantic-v3`
 
 Status vocabulary: **validated** (implemented and checked), **partial**,
 **not implemented**, **not tested**, **blocked**, **rejected** (measured and
@@ -43,6 +43,34 @@ reverted), **hypothesis**.
 | 30 | Cognitive red-team (memory/teacher poisoning) | **not tested** | `docs/reports/cognitive-security.md` §3 |
 | 44 | Shared `true`/`false` criteria tokens dropped | **validated** | `phase28_typed_judge_playground_tests`, dev 507 → 511 |
 | 45 | English-only policy for code, tests and docs | **in progress** | `AGENTS.md` §2.1; new artifacts comply, legacy comments migrated when a file is edited |
+
+## 1b. V3 round — calibrated semantic intelligence
+
+| # | Work | Status | Evidence |
+| :--- | :--- | :--- | :--- |
+| 46 | 1,287 vs 1,291 reconciled (two engine builds) | **validated** | `docs/reports/v3-metric-integrity.md` §1 |
+| 47 | Metric invariants enforced in code + tests | **validated** | `SplitEvaluation::check_invariants`, `evaluation_invariants_hold` |
+| 48 | Canonical run artifact (run_id, SHA, dataset hash, toolchain) | **validated** | `examples/v3_runner.rs` |
+| 49 | Score MAE scored against `0.0` on array keys | **validated (fixed)** | MAE 1.327 → 0.797, Spearman 0.165 → 0.233 |
+| 50 | Transfer "100% accuracy" claim corrected to 66.7% | **validated** | `retention-and-transfer.md` §2 |
+| 51 | V2 partitions dev/calibration/validation/sealed | **validated** | `data/splits/kit-jev-v2.json`, integrity `78b2d844…` |
+| 52 | Sealed holdout guard + access log | **validated (procedural)** | `ALR_ALLOW_SEALED`, `data/audit/sealed-access.log` |
+| 53 | Calibration module (5 methods, monotonicity guard) | **validated** | `alr-models/src/calibration.rs`, 8 unit tests |
+| 54 | Fitted, versioned calibration artifacts | **validated** | `models/calibration/{manifest,noul,choice,score}-v1.json` |
+| 55 | ECE reduction measured on three partitions | **validated** | 22.6→11.5 / 17.7→14.7 / 18.6→13.2 |
+| 56 | ECE below 10% target | **not met** | best 11.5% (dev) |
+| 57 | Bounded memory with 4 eviction policies | **validated** | `BoundedExampleStore`, `v3-bounded-memory.json` |
+| 58 | Real forgetting under capacity pressure | **validated** | cap 32: FIFO 40% forgetting vs diversity 0% |
+| 59 | Cognitive-security tests (7) | **validated** | `tests/v3_semantic_integrity_tests.rs` |
+| 60 | HTTP benchmark re-run (c=1/10/50/100) | **validated** | `data/audit/v3-http-c*.json`, 0 failures |
+| 61 | Entity dominance in prototype learning | **validated (finding)** | `v3-bounded-memory.md` §5 |
+| 62 | Embeddings / NLI / reranker ablation | **blocked** | no local model artifact, no registry access |
+| 63 | Learning on licensed real-world corpus | **not implemented** | synthetic only |
+| 64 | Calibration wired into decision gates | **not implemented** | reporting only, by design |
+| 65 | Learning Lab UI | **not implemented** | — |
+| 66 | Binaries, GHCR image, SBOM, checksums | **blocked / not implemented** | no daemon, no CI release workflow |
+| 67 | `cargo audit` / `cargo deny` | **blocked** | tools unavailable |
+| 68 | Rate limiting / TLS / request size caps | **not implemented** | `v3-release-readiness.md` §2 |
 
 ## 2. Carried over from the previous audit (unchanged)
 

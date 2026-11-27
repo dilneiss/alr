@@ -156,25 +156,25 @@ Examples in Python, TypeScript and the JEV SDK are in the [compatibility guide](
 - **Date:** 2026-11-27 · **Rust:** 1.100.0 · **Profile:** release
 - **Hardware:** 13th Gen Intel Core i7-13650HX (14C/20T), 63.7 GB RAM, Windows 11 Pro 10.0.26300, loopback only
 - **Commit:** worktree on top of `8044762` (the measured tree also contains the cognitive-evolution changes reported in `docs/reports/cognitive-evolution-final.md`)
-- **Raw artifacts:** `data/audit/` (`latency-profile.json`, `http-c1.json`, `http-c50.json`, `kit-dev-final.json`, `kit-holdout-final.json`, `kit-all-final.json`, `learning-benchmark.json`)
+- **Raw artifacts:** `data/audit/` (`v3-latency.json`, `v3-http-c{1,10,50,100}.json`, `v3-dev.json`, `v3-validation.json`, `v3-historical-holdout.json`, `v3-bounded-memory.json`, `learning-benchmark.json`) and `models/calibration/` for the fitted calibrators
 
 | Measurement | Path | Result |
 | :--- | :--- | :--- |
 | Deterministic rule/Q-table decision (`benchmark-vlm --iterations 1000`) | Snake policy | **2.0 µs p50** (mean 2.1 µs over 3 runs) |
-| Typed `noul` question, Kit catalog | `/v1/systemone` engine | **32 µs p50**, 107 µs p95 |
-| Typed `choice` question, Kit catalog | `/v1/systemone` engine | **93 µs p50**, 239 µs p95 |
+| Typed `noul` question, Kit catalog | `/v1/systemone` engine | **25 µs p50**, 72 µs p95 |
+| Typed `choice` question, Kit catalog | `/v1/systemone` engine | **78 µs p50**, 150 µs p95 |
 | Typed `score` question, Kit catalog | `/v1/systemone` engine | **21 µs p50**, 49 µs p95 |
-| Multi-question request, Kit catalog | `/v1/systemone` engine | **555 µs p50**, 1.79 ms p95 |
-| Cold start (first evaluation) | `/v1/systemone` engine | **298 µs** |
-| HTTP `/v1/systemone`, 10,000 requests, concurrency 1 | end to end | **0.35 ms p50**, 0.50 ms p95, 0.66 ms p99, 2,720.9 req/s |
-| HTTP `/v1/systemone`, 10,000 requests, concurrency 50 | end to end | **10.03 ms p50**, 15.98 ms p95, 19.62 ms p99, 4,660.7 req/s |
+| Multi-question request, Kit catalog | `/v1/systemone` engine | **478 µs p50**, 1.15 ms p95 |
+| Cold start (first evaluation) | `/v1/systemone` engine | **219 µs** |
+| HTTP `/v1/systemone`, 3,000 requests, concurrency 1 | end to end | **0.43 ms p50**, 0.62 ms p95, 0.86 ms p99, 2,166 req/s |
+| HTTP `/v1/systemone`, 5,000 requests, concurrency 50 | end to end | **11.24 ms p50**, 17.39 ms p95, 20.78 ms p99, 4,159 req/s |
 | Engine time reported by `latency_micros` | HTTP response | **17–21 µs p50**, 30–33 µs p95 |
 | Vector retrieval, mock store, 384d, 30 docs | memory | Hit@1 **91.7%**, Hit@3 **100%**, MRR **0.958**, p50 **120 µs** |
 | Failed requests | HTTP | **0 / 20,000** across both HTTP runs |
 
 **The 2 µs figure is the deterministic Snake rule/Q-table path, not semantic inference.** The typed engine that reads instructions, extracts predicates and ranks options costs tens of microseconds per question and hundreds of microseconds per multi-question request. Treating those as the same number would be misleading.
 
-The two HTTP rows were measured on the pre-change engine (commit `8044762`) and were **not** re-run after the cognitive-evolution changes, which added work per `Noul` question. They are an upper bound on the old behaviour, not a measurement of the current tree.
+All rows were measured on the current tree on 2026-11-27, 0 failed requests. Throughput at concurrency 1 fell from 2,720 to 2,166 req/s because `Noul` now extracts predicates instead of matching a fixed vocabulary; saturated throughput fell 10.7%. The server, not the engine, is the bottleneck under concurrency (engine p50 stays at 18 µs while wall p50 is 11 ms). Full detail in `docs/reports/v3-performance.md`.
 
 ```bash
 # Typed engine latency per primitive (release)
@@ -251,7 +251,7 @@ The repository includes a local run of the 100-app Kit-JEV catalog (`examples/ki
 
 By primitive: `choice` 390/724 (53.9%), `noul` 290/615 with 77.2% coverage (61.1% on decided), `score` 78/92 (84.8%).
 
-This is **agreement with the answer key bundled in the kit**, not a parity score against JEV Cloud, and not independent evidence of generalization: the Kit is the public compatibility reference and its questions were used to develop the predicate extraction. The independent number is the frozen holdout in the next table.
+This is **agreement with the answer key bundled in the kit**, not a parity score against JEV Cloud, and not independent evidence of generalization: the Kit is the public compatibility reference and its questions were used to develop the predicate extraction. The independent-looking number is the **historical holdout** in the next table, which has already been consulted once during a previous round and is labelled that way.
 
 | Frozen split (SHA-256 manifest, `data/splits/kit-jev-v1.json`) | Baseline | After cognitive evolution |
 | :--- | ---: | ---: |
@@ -323,7 +323,7 @@ The Cargo workspace has 22 crates. The main layers are `alr-core` (types), `alr-
 ## Known Limitations
 
 - **Semantic accuracy is not JEV parity.** Kit agreement is 58.7% on decided answers with 90.2% coverage, and 59.4% on the independent frozen holdout; the 75%/85%/95% accuracy targets were **not** met. Production domains need their own evaluation.
-- **Confidence is not calibrated yet.** Expected calibration error on decided answers is 20.2% overall (worse than the 14.1% pre-change holdout baseline), so a 0.9 answer is not right 90% of the time.
+- **Confidence is calibrated, not fixed.** Raw ECE on decided answers was 22.6% (dev); the versioned temperature calibrators in `models/calibration/` bring it to **11.5% dev, 14.7% validation, 13.2% historical holdout**. Errors above 0.80 confidence fall from 205/547 to 44/169 on dev. That is better, not solved: the 10% target was missed, `choice` remains at 53% accuracy, and calibration changes reliability, not correctness.
 - **No controlled JEV comparison.** Cloud pricing and latency are not benchmarked here.
 - **Confidence is not a formal posterior.** Abstention below the threshold is a safeguard, not calibrated Bayesian certainty.
 - **Fast competitive games and continuous audio** are outside the tested scope.

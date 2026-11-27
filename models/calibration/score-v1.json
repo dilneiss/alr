@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "primitive": "score",
+  "engine_version": "alr-semantic-v3",
+  "method": "identity",
+  "params": {
+    "kind": "identity"
+  },
+  "dataset": "kit-jev-v2/calibration",
+  "data_sha256": "efce977ca9e87d68758a62f3de4dde5f93424c1d6ef46bc6cb308962cfb6043d",
+  "examples": 14,
+  "created": "2026-11-27",
+  "metrics_before": {
+    "examples": 14,
+    "accuracy_on_decided": 0.9285714285714286,
+    "coverage": 1.0,
+    "ece": 0.2709408487592424,
+    "brier": 0.15854715673534261,
+    "nll": 0.4834917462389346,
+    "high_confidence_errors": 0,
+    "high_confidence_total": 2
+  },
+  "metrics_after": {
+    "examples": 14,
+    "accuracy_on_decided": 0.9285714285714286,
+    "coverage": 1.0,
+    "ece": 0.2709408487592424,
+    "brier": 0.15854715673534261,
+    "nll": 0.4834917462389346,
+    "high_confidence_errors": 0,
+    "high_confidence_total": 2
+  },
+  "limitations": [
+    "selected on 6 validation examples, refit never re-run on validation",
+    "score primitive: no calibrator improves ordinal error; only confidence moves"
+  ],
+  "calibrator": {
+    "kind": "identity"
+  }
+}

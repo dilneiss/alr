@@ -39,8 +39,14 @@ a single-class learner cannot name a class it never saw.
 | Detected as billing | **18 (recall 100%)** |
 | Unrelated texts (`acesso_conta`, `entrega_atraso`) | 36 |
 | Wrongly flagged as billing | **18 (false-positive rate 50%)** |
-| Accuracy on decided | 100% (it never abstains) |
-| Overall correctness of the binary decision | 66.7% (36/54) |
+| Precision | **50%** |
+| F1 (relatedness) | 0.667 |
+| Overall correctness of the binary decision | **66.7%** (36/54) |
+
+The earlier version of this table reported "accuracy on decided 100%", which was
+wrong: in a binary relatedness decision the 18 false positives are decided and are
+incorrect, so accuracy is 36/54 = 66.7%. The 100% figure was recall. Corrected
+2026-11-27 in the same round that added precision/recall/FPR to the harness.
 
 The first version of this experiment was invalid: it trained a single-class
 learner and scored it with top-1 label equality against a different label, which

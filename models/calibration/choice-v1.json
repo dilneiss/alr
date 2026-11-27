@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "primitive": "choice",
+  "engine_version": "alr-semantic-v3",
+  "method": "temperature",
+  "params": {
+    "kind": "temperature",
+    "t": 3.5206956951704855
+  },
+  "dataset": "kit-jev-v2/calibration",
+  "data_sha256": "efce977ca9e87d68758a62f3de4dde5f93424c1d6ef46bc6cb308962cfb6043d",
+  "examples": 134,
+  "created": "2026-11-27",
+  "metrics_before": {
+    "examples": 134,
+    "accuracy_on_decided": 0.6119402985074627,
+    "coverage": 1.0,
+    "ece": 0.19537313660578942,
+    "brier": 0.24530596973469024,
+    "nll": 0.8552746990923406,
+    "high_confidence_errors": 20,
+    "high_confidence_total": 85
+  },
+  "metrics_after": {
+    "examples": 134,
+    "accuracy_on_decided": 0.6119402985074627,
+    "coverage": 1.0,
+    "ece": 0.08456381999763728,
+    "brier": 0.21235470991653826,
+    "nll": 0.6140437397356103,
+    "high_confidence_errors": 0,
+    "high_confidence_total": 0
+  },
+  "limitations": [
+    "selected on 70 validation examples, refit never re-run on validation",
+    "score primitive: no calibrator improves ordinal error; only confidence moves"
+  ],
+  "calibrator": {
+    "kind": "temperature",
+    "t": 3.5206956951704855
+  }
+}

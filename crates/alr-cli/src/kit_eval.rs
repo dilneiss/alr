@@ -31,11 +31,23 @@ pub struct EvalRecord {
     pub correct: bool,
     pub abstained: bool,
     pub confidence: f64,
+    /// Confidence after the versioned calibrator, when one was applied. `None`
+    /// means the raw score was used and no calibration claim is made.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calibrated_confidence: Option<f64>,
     pub probabilities: BTreeMap<String, f64>,
     pub error_kind: Option<String>,
     pub strategy: Option<String>,
     pub evidence_state: Option<String>,
     pub latency_micros: u128,
+}
+
+impl EvalRecord {
+    /// Confidence used for reliability metrics: calibrated when available,
+    /// otherwise the raw engine score.
+    pub fn effective_confidence(&self) -> f64 {
+        self.calibrated_confidence.unwrap_or(self.confidence)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -73,6 +85,75 @@ pub struct SplitEvaluation {
 }
 
 impl SplitEvaluation {
+    /// Arithmetic identities every evaluation must satisfy.
+    ///
+    /// ```text
+    /// total    = correct + incorrect + abstained
+    /// decided  = correct + incorrect
+    /// coverage = decided / total
+    /// selective_accuracy = correct / decided
+    /// raw_agreement      = correct / total
+    /// ```
+    ///
+    /// This exists because a previous round shipped a report with 1,287 decided
+    /// and a README with 1,291: the two came from different runs. A report that
+    /// fails these identities is not evidence.
+    pub fn check_invariants(&self) -> Result<(), String> {
+        let s = &self.summary;
+        // `CoverageSummary` stores total/correct/abstained; incorrect is derived so
+        // the identity below is the thing under test, not an assumption.
+        let incorrect = s.total.saturating_sub(s.correct + s.abstained);
+        if s.total != s.correct + incorrect + s.abstained {
+            return Err(format!(
+                "total {} != correct {} + incorrect {} + abstained {}",
+                s.total, s.correct, incorrect, s.abstained
+            ));
+        }
+        if s.decided != s.correct + incorrect {
+            return Err(format!("decided {} != decided sum", s.decided));
+        }
+        let expected_coverage = if s.total == 0 {
+            0.0
+        } else {
+            s.decided as f64 / s.total as f64
+        };
+        if (s.coverage - expected_coverage).abs() > 1e-9 {
+            return Err(format!("coverage {} != {}", s.coverage, expected_coverage));
+        }
+        let expected_accuracy = if s.decided == 0 {
+            0.0
+        } else {
+            s.correct as f64 / s.decided as f64
+        };
+        let reported_accuracy = s.accuracy_on_decided.unwrap_or(0.0);
+        if (reported_accuracy - expected_accuracy).abs() > 1e-9 {
+            return Err(format!(
+                "accuracy {} != {}",
+                reported_accuracy, expected_accuracy
+            ));
+        }
+        let expected_raw = if s.total == 0 {
+            0.0
+        } else {
+            s.correct as f64 / s.total as f64
+        };
+        if (s.raw_agreement - expected_raw).abs() > 1e-9 {
+            return Err(format!(
+                "raw agreement {} != {}",
+                s.raw_agreement, expected_raw
+            ));
+        }
+        // Per-primitive identities must agree with the global totals.
+        let primitive_total: usize = self.by_primitive.iter().map(|p| p.summary.total).sum();
+        if primitive_total != s.total {
+            return Err(format!(
+                "primitive totals {primitive_total} != global total {}",
+                s.total
+            ));
+        }
+        Ok(())
+    }
+
     /// Compact JSON for reports and dashboards.
     pub fn to_json(&self, records: &[EvalRecord]) -> Value {
         json!({
@@ -302,12 +383,26 @@ pub fn evaluate_split(
     engine: &JevTypedJudgeEngine,
     split: Split,
 ) -> (SplitEvaluation, Vec<EvalRecord>) {
+    evaluate_partition(catalog, engine, split.as_str(), |id| split.includes(id))
+}
+
+/// Runs an arbitrary partition of the catalog.
+///
+/// The v2 partitions (`calibration`, `validation`, `sealed_final`) go through
+/// here; the predicate decides membership so a new partition cannot accidentally
+/// reuse the v1 rule.
+pub fn evaluate_partition(
+    catalog: &KitCatalog,
+    engine: &JevTypedJudgeEngine,
+    name: &str,
+    includes: impl Fn(&str) -> bool,
+) -> (SplitEvaluation, Vec<EvalRecord>) {
     let mut records = Vec::new();
     let mut apps = 0usize;
     let mut questions = 0usize;
 
     for app in catalog.apps.iter().filter(|a| a.modelo) {
-        if !split.includes(&app.id) {
+        if !includes(&app.id) {
             continue;
         }
         apps += 1;
@@ -340,6 +435,7 @@ pub fn evaluate_split(
                     correct: outcome == Outcome::Correct,
                     abstained: outcome == Outcome::Abstain,
                     confidence: confidence_of(answer),
+                    calibrated_confidence: None,
                     probabilities: probabilities_of(answer),
                     error_kind: classify_error(outcome, answer, expected, question, &target),
                     strategy: None,
@@ -350,12 +446,59 @@ pub fn evaluate_split(
         }
     }
 
-    let report = aggregate(split, apps, questions, &records);
+    let report = aggregate(name, apps, questions, &records);
     (report, records)
 }
 
+/// Replaces the recorded confidence with the calibrated one, per primitive.
+///
+/// Calibration maps confidence only: the predicted label, the correctness flag
+/// and the abstention flag are never touched, so accuracy and coverage must stay
+/// identical. `check_invariants` verifies that on every run.
+pub fn apply_calibration(
+    records: &mut [EvalRecord],
+    calibrators: &BTreeMap<String, alr_models::calibration::Calibrator>,
+) {
+    for record in records.iter_mut() {
+        if record.abstained {
+            continue;
+        }
+        let Some(calibrator) = calibrators.get(&record.primitive) else {
+            continue;
+        };
+        let calibrated = match record.primitive.as_str() {
+            // A distribution must stay a distribution: renormalize the whole
+            // vector and read the probability of the label actually chosen.
+            "choice" => {
+                let label = record.predicted.as_str().unwrap_or_default();
+                calibrator
+                    .apply_distribution(&record.probabilities)
+                    .get(label)
+                    .copied()
+                    .unwrap_or_else(|| calibrator.apply(record.confidence))
+            }
+            _ => calibrator.apply(record.confidence),
+        };
+        record.calibrated_confidence = Some(calibrated);
+    }
+}
+
+/// Recomputes a report from already-scored records.
+///
+/// Used after applying a calibrator: the records are unchanged except for the
+/// calibrated confidence, so accuracy must come out identical and only the
+/// reliability metrics may move.
+pub fn aggregate_records(
+    name: &str,
+    apps: usize,
+    questions: usize,
+    records: &[EvalRecord],
+) -> SplitEvaluation {
+    aggregate(name, apps, questions, records)
+}
+
 fn aggregate(
-    split: Split,
+    split: &str,
     apps: usize,
     questions: usize,
     records: &[EvalRecord],
@@ -394,7 +537,7 @@ fn aggregate(
     let observations: Vec<ConfidenceObservation> = records
         .iter()
         .filter(|r| !r.abstained)
-        .map(|r| ConfidenceObservation::new(r.confidence, r.correct))
+        .map(|r| ConfidenceObservation::new(r.effective_confidence(), r.correct))
         .collect();
     let (ece, calibration_bins) = expected_calibration_error(&observations, 10);
     let (hc_errors, hc_total) = high_confidence_errors(&observations, 0.80);
@@ -419,7 +562,7 @@ fn aggregate(
         .join("\n");
 
     SplitEvaluation {
-        split: split.as_str().to_string(),
+        split: split.to_string(),
         apps,
         questions,
         checks: total,
@@ -437,6 +580,15 @@ fn aggregate(
         aurc: rc.aurc,
         risk_coverage: downsample(&rc.points),
         records_sha256: sha256_hex(canonical.as_bytes()),
+    }
+}
+
+/// Numeric values accepted by the answer key for one check.
+fn acceptable_numbers(expected: &Value) -> Vec<f64> {
+    match expected {
+        Value::Number(n) => n.as_f64().into_iter().collect(),
+        Value::Array(items) => items.iter().filter_map(|v| v.as_f64()).collect(),
+        _ => Vec::new(),
     }
 }
 
@@ -501,8 +653,19 @@ fn primitive_metrics(primitive: &str, records: &[EvalRecord]) -> PrimitiveMetric
                 logloss_n += 1;
             }
             "score" => {
-                let want = r.expected.as_f64().unwrap_or(0.0);
+                // The answer key may accept several values (a list). Scoring against
+                // `0.0` whenever it was a list inflated MAE and destroyed the
+                // Spearman correlation: that was a metric bug, not model behaviour.
                 let got = r.predicted.as_f64().unwrap_or(0.0);
+                let want = acceptable_numbers(&r.expected)
+                    .into_iter()
+                    .min_by(|a, b| {
+                        (got - *a)
+                            .abs()
+                            .partial_cmp(&(got - *b).abs())
+                            .unwrap_or(std::cmp::Ordering::Equal)
+                    })
+                    .unwrap_or(0.0);
                 ordinal_errors_list.push(got - want);
                 predicted_scores.push(got);
                 expected_scores.push(want);

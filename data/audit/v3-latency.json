@@ -1,0 +1,38 @@
+{
+  "cold_start_micros": 219,
+  "engine": "JevTypedJudgeEngine::new",
+  "iterations": 20,
+  "per_primitive": {
+    "choice": {
+      "mean_micros": 83.32355875831486,
+      "p50_micros": 78,
+      "p95_micros": 150,
+      "p99_micros": 216,
+      "samples": 18040
+    },
+    "noul": {
+      "mean_micros": 32.37967032967033,
+      "p50_micros": 25,
+      "p95_micros": 72,
+      "p99_micros": 119,
+      "samples": 16380
+    },
+    "score": {
+      "mean_micros": 20.772748815165876,
+      "p50_micros": 18,
+      "p95_micros": 35,
+      "p99_micros": 74,
+      "samples": 4220
+    }
+  },
+  "per_request": {
+    "mean_micros": 521.8018617021277,
+    "p50_micros": 478,
+    "p95_micros": 1146,
+    "p99_micros": 1950,
+    "samples": 3760
+  },
+  "profile": "release",
+  "requests": 188,
+  "split_measured": "all"
+}

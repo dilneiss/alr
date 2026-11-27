@@ -1,0 +1,83 @@
+{
+  "artifacts": [
+    {
+      "examples_fit": 81,
+      "examples_validated": 61,
+      "method": "temperature",
+      "path": "noul-v1.json",
+      "primitive": "noul",
+      "sha256": "fddc12767e0726e2430263e658aaad08a5b57b5decb3b6109ff652a3d2900d38"
+    },
+    {
+      "examples_fit": 134,
+      "examples_validated": 70,
+      "method": "temperature",
+      "path": "choice-v1.json",
+      "primitive": "choice",
+      "sha256": "d645cc1612b48818c7b23be073201774a0868e2c888fd7b34ca7665792041111"
+    },
+    {
+      "examples_fit": 14,
+      "examples_validated": 6,
+      "method": "identity",
+      "path": "score-v1.json",
+      "primitive": "score",
+      "sha256": "90e7a640a23cf0184b95807711f6e15c6c4f17434f9d57453acc1560ec9b2489"
+    }
+  ],
+  "calibration_partition": "kit-jev-v2/calibration",
+  "created": "2026-11-27",
+  "dataset_sha256": "efce977ca9e87d68758a62f3de4dde5f93424c1d6ef46bc6cb308962cfb6043d",
+  "engine_version": "alr-semantic-v3",
+  "git_sha": "ac76463c3a59a1754ad86f86e0cbf67c3baee8eb",
+  "results": {
+    "choice": {
+      "brier_after_validation": 0.22746099811595943,
+      "brier_before_validation": 0.25985286234515076,
+      "ece_after_validation": 0.17219246586937717,
+      "ece_before_validation": 0.2664285821574075,
+      "fit_examples": 134,
+      "high_confidence_errors_after": 0,
+      "high_confidence_errors_before": 8,
+      "in_sample_ece_after": 0.08456381999763728,
+      "in_sample_ece_before": 0.19537313660578942,
+      "method": "temperature",
+      "nll_after_validation": 0.6448909329481693,
+      "nll_before_validation": 0.7960561524526577,
+      "validation_examples": 70
+    },
+    "noul": {
+      "brier_after_validation": 0.2517051609347599,
+      "brier_before_validation": 0.2997672106664693,
+      "ece_after_validation": 0.11097660031622852,
+      "ece_before_validation": 0.16885244064643737,
+      "fit_examples": 81,
+      "high_confidence_errors_after": 0,
+      "high_confidence_errors_before": 14,
+      "in_sample_ece_after": 0.1219591135527438,
+      "in_sample_ece_before": 0.15432097072954531,
+      "method": "temperature",
+      "nll_after_validation": 0.6969186690729023,
+      "nll_before_validation": 0.8452432744874493,
+      "validation_examples": 61
+    },
+    "score": {
+      "brier_after_validation": 0.028991808606149288,
+      "brier_before_validation": 0.028991808606149288,
+      "ece_after_validation": 0.16552827755610147,
+      "ece_before_validation": 0.16552827755610147,
+      "fit_examples": 14,
+      "high_confidence_errors_after": 0,
+      "high_confidence_errors_before": 0,
+      "in_sample_ece_after": 0.2709408487592424,
+      "in_sample_ece_before": 0.2709408487592424,
+      "method": "identity",
+      "nll_after_validation": 0.1820395464057378,
+      "nll_before_validation": 0.1820395464057378,
+      "validation_examples": 6
+    }
+  },
+  "schema": 1,
+  "selection": "lowest validation ECE among identity/temperature/platt/beta/isotonic",
+  "validation_partition": "kit-jev-v2/validation"
+}

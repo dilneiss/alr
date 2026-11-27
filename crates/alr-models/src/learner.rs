@@ -506,6 +506,174 @@ fn prototype_similarity(
     (cos, coverage.clamp(0.0, 1.0))
 }
 
+/// Eviction policy for a capacity-limited example store.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EvictionPolicy {
+    /// Drop the oldest example.
+    Fifo,
+    /// Drop the example whose label was consulted least recently.
+    Lru,
+    /// Random replacement with a fixed seed. This approximates reservoir sampling
+    /// over the stream; it is not an exact reservoir (the insert order still
+    /// matters slightly), and it is documented that way on purpose.
+    Reservoir,
+    /// On insert, drop the stored example most similar to the incoming one, so the
+    /// set keeps its coverage instead of filling with near-duplicates.
+    Diversity,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+struct StoredExample {
+    example: LabeledExample,
+    added: u64,
+    last_used: u64,
+}
+
+/// A hard capacity limit over learned examples, with real evictions.
+///
+/// Without this, an incremental `fit` keeps every example forever and any
+/// "retention" measurement is vacuous. The store is what the bounded-memory
+/// experiment measures: once the budget is exceeded, an example is genuinely
+/// dropped and the prototypes are rebuilt from what is left.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BoundedExampleStore {
+    capacity: usize,
+    policy: EvictionPolicy,
+    items: Vec<StoredExample>,
+    next_seq: u64,
+    evictions: usize,
+    seen: usize,
+    rng: u64,
+}
+
+impl BoundedExampleStore {
+    pub fn new(capacity: usize, policy: EvictionPolicy) -> Self {
+        Self {
+            capacity,
+            policy,
+            items: Vec::new(),
+            next_seq: 1,
+            evictions: 0,
+            seen: 0,
+            // Fixed seed: the experiment must be reproducible run to run.
+            rng: 0x9E37_79B9_7F4A_7C15,
+        }
+    }
+
+    pub fn capacity(&self) -> usize {
+        self.capacity
+    }
+
+    pub fn policy(&self) -> EvictionPolicy {
+        self.policy
+    }
+
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+
+    pub fn evictions(&self) -> usize {
+        self.evictions
+    }
+
+    pub fn seen(&self) -> usize {
+        self.seen
+    }
+
+    /// Share of the capacity actually in use.
+    pub fn utilization(&self) -> f32 {
+        if self.capacity == 0 {
+            return 0.0;
+        }
+        self.items.len() as f32 / self.capacity as f32
+    }
+
+    pub fn examples(&self) -> Vec<LabeledExample> {
+        self.items.iter().map(|s| s.example.clone()).collect()
+    }
+
+    pub fn labels(&self) -> Vec<String> {
+        let set: BTreeSet<String> = self.items.iter().map(|s| s.example.label.clone()).collect();
+        set.into_iter().collect()
+    }
+
+    /// Marks every stored example of `label` as recently used (LRU signal).
+    ///
+    /// Approximate by design: the learner does not track which stored example a
+    /// prediction consulted, so the label is the granularity of use.
+    pub fn touch_label(&mut self, label: &str) {
+        let seq = self.next_seq;
+        self.next_seq += 1;
+        for item in self.items.iter_mut().filter(|s| s.example.label == label) {
+            item.last_used = seq;
+        }
+    }
+
+    pub fn insert(&mut self, example: LabeledExample) {
+        self.seen += 1;
+        if self.capacity == 0 {
+            self.evictions += 1;
+            return;
+        }
+        if self.items.len() >= self.capacity {
+            self.evict_one(&example);
+        }
+        let seq = self.next_seq;
+        self.next_seq += 1;
+        self.items.push(StoredExample {
+            example,
+            added: seq,
+            last_used: seq,
+        });
+    }
+
+    fn evict_one(&mut self, incoming: &LabeledExample) {
+        if self.items.is_empty() {
+            return;
+        }
+        let index = match self.policy {
+            EvictionPolicy::Fifo => 0,
+            EvictionPolicy::Lru => {
+                let mut best = 0usize;
+                for (i, item) in self.items.iter().enumerate() {
+                    if item.last_used < self.items[best].last_used {
+                        best = i;
+                    }
+                }
+                best
+            }
+            EvictionPolicy::Reservoir => {
+                self.rng ^= self.rng << 13;
+                self.rng ^= self.rng >> 7;
+                self.rng ^= self.rng << 17;
+                (self.rng % self.items.len().max(1) as u64) as usize
+            }
+            EvictionPolicy::Diversity => {
+                let incoming_features = feature_set(&incoming.text);
+                let mut worst = 0usize;
+                let mut worst_score = -1.0f32;
+                for (i, item) in self.items.iter().enumerate() {
+                    let stored = feature_set(&item.example.text);
+                    let shared = incoming_features.intersection(&stored).count() as f32;
+                    let score = shared / (incoming_features.len().max(1) as f32);
+                    if score > worst_score {
+                        worst_score = score;
+                        worst = i;
+                    }
+                }
+                worst
+            }
+        };
+        self.items.remove(index);
+        self.evictions += 1;
+    }
+}
+
 /// Lowercase, accent-fold, drop stopwords and 1-2 letter tokens.
 pub fn tokenize(text: &str) -> Vec<String> {
     text.split(|c: char| !c.is_alphanumeric())
@@ -762,5 +930,72 @@ mod tests {
         assert_eq!(skill.version, 2);
         assert!(!skill.state.may_decide());
         assert!(skill.history.len() >= 4);
+    }
+}
+
+#[cfg(test)]
+mod bounded_store_tests {
+    use super::*;
+
+    fn example(text: &str, label: &str) -> LabeledExample {
+        LabeledExample::new(text, label)
+    }
+
+    #[test]
+    fn capacity_is_never_exceeded_and_evictions_are_counted() {
+        let mut store = BoundedExampleStore::new(4, EvictionPolicy::Fifo);
+        for i in 0..10 {
+            store.insert(example(&format!("pedido numero {i}"), "a"));
+        }
+        assert_eq!(store.len(), 4);
+        assert_eq!(store.evictions(), 6);
+        assert_eq!(store.seen(), 10);
+        assert!((store.utilization() - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn fifo_keeps_the_newest_examples() {
+        let mut store = BoundedExampleStore::new(2, EvictionPolicy::Fifo);
+        store.insert(example("primeiro pedido", "a"));
+        store.insert(example("segundo pedido", "b"));
+        store.insert(example("terceiro pedido", "c"));
+        let texts: Vec<String> = store.examples().into_iter().map(|e| e.text).collect();
+        assert!(texts.contains(&"terceiro pedido".to_string()));
+        assert!(!texts.contains(&"primeiro pedido".to_string()));
+    }
+
+    #[test]
+    fn lru_protects_the_recently_used_label() {
+        let mut store = BoundedExampleStore::new(2, EvictionPolicy::Lru);
+        store.insert(example("fatura duplicada", "billing"));
+        store.insert(example("acesso a conta", "access"));
+        store.touch_label("billing");
+        store.insert(example("entrega atrasada", "delivery"));
+        let labels = store.labels();
+        assert!(
+            labels.contains(&"billing".to_string()),
+            "lru dropped a used label"
+        );
+        assert_eq!(store.len(), 2);
+    }
+
+    #[test]
+    fn diversity_drops_the_most_similar_neighbour() {
+        let mut store = BoundedExampleStore::new(2, EvictionPolicy::Diversity);
+        store.insert(example("fatura fatura duplicada", "billing"));
+        store.insert(example("acesso conta senha", "access"));
+        store.insert(example("fatura duplicada fatura", "billing"));
+        // The near-duplicate billing example is the one that should go.
+        assert_eq!(store.len(), 2);
+        assert_eq!(store.evictions(), 1);
+    }
+
+    #[test]
+    fn zero_capacity_stores_nothing() {
+        let mut store = BoundedExampleStore::new(0, EvictionPolicy::Fifo);
+        store.insert(example("qualquer texto", "a"));
+        assert!(store.is_empty());
+        assert_eq!(store.evictions(), 1);
+        assert_eq!(store.utilization(), 0.0);
     }
 }

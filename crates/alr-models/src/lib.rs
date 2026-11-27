@@ -1,4 +1,5 @@
 pub mod artifact;
+pub mod calibration;
 pub mod cognitive;
 pub mod dataset;
 pub mod distillation;

@@ -23,6 +23,10 @@ name = "test_combos"
 path = "../../scripts/test_validator_combos.rs"
 
 [[test]]
+name = "v3_semantic_integrity_tests"
+path = "../../tests/v3_semantic_integrity_tests.rs"
+
+[[test]]
 name = "fundamental_tests"
 path = "../../tests/fundamental_tests.rs"
 
