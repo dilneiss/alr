@@ -6,6 +6,8 @@ Cargo.lock
 *.db-wal
 *.db-shm
 data/playground_learning.json
+data/*.token
+data/test-*.txt
 .env
 .env.local
 node_modules/

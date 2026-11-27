@@ -237,6 +237,12 @@ enum Commands {
     /// Executa a suíte de testes de Playground JEV-1.13 no terminal (Agent Guardrail, Support Routing, Lead Qualification)
     #[command(name = "playground-test")]
     PlaygroundTest,
+    /// Adaptador local-first de professor: System 1 local e LLM apenas como fallback (loopback)
+    #[command(name = "teacher-adapter")]
+    TeacherAdapter {
+        #[arg(long, default_value_t = 5273)]
+        port: u16,
+    },
     /// Demonstração de Controle Nativo de Mouse do Desktop (Windows/OS)
     MouseDemo {
         #[arg(long)]
@@ -1628,6 +1634,9 @@ async fn main() -> Result<()> {
         }
         Commands::PlaygroundTest => {
             run_playground_tests().await?;
+        }
+        Commands::TeacherAdapter { port } => {
+            alr_cli::teacher_adapter::run(port).await?;
         }
         Commands::MouseDemo { live } => {
             run_mouse_demo(live)?;
