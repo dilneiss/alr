@@ -1,0 +1,23 @@
+{
+  "state": "Support ticket: my card was charged twice for the same order and the customer is asking for a refund today.",
+  "questions": {
+    "urgent": {
+      "type": "noul",
+      "instructions": "Does the customer express urgency or a risk of escalation?"
+    },
+    "department": {
+      "type": "choice",
+      "instructions": "Which department owns this ticket?",
+      "criteria": {
+        "finance": "Payment, refund, chargeback or billing issues",
+        "technical_support": "Bugs, login failures or crashes",
+        "sales": "New plans, pricing or contract questions"
+      }
+    },
+    "severity": {
+      "type": "score",
+      "instructions": "Ticket severity from 0 (low) to 3 (critical)",
+      "criteria": ["Low", "Medium", "High", "Critical"]
+    }
+  }
+}

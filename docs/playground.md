@@ -1,0 +1,52 @@
+# Playground and Guided Onboarding
+
+The three-minute onboarding path, guided tutorials and the local web cockpit.
+
+## ⚡ 3-Minute Quickstart: From Zero to an Operational Agent
+
+Want to see the runtime working on your machine right now? In 3 simple steps you install, configure and start your first agent in autonomous execution with **0 tokens consumed and microsecond latency**:
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/dilneiss/alr.git
+cd alr
+
+# 2. Run the Automated Quickstart (Install -> Configure -> Train -> Execute)
+cargo run -p alr-cli -- quickstart
+```
+
+### 📚 Guided Tutorials & Interactive Visual Interfaces
+
+| Resource | Type | Description | How to Access / Run |
+| :--- | :---: | :--- | :--- |
+| [`docs/quickstart-3-minutos.md`](quickstart-3-minutos.md) | 📄 Document | 180s step-by-step tutorial: Install $\to$ Configure $\to$ Train | Read directly on GitHub / Markdown |
+| [`docs/api-reference.md`](api-reference.md) | 📡 API Reference | Complete documentation of all REST endpoints, `/v1/systemone`, 15 Recipes, Domains, Trading Desk and MCP | Read directly or in the **📡 API Docs** tab of the Playground (`http://localhost:3000`) |
+| [`docs/cookbooks-reference.md`](cookbooks-reference.md) | 📖 Cookbooks | Exhaustive guide to the 20 official TypeSafe JEV Cookbooks + Smart Home Demo adapted for ALR System 1 | Read directly on GitHub / Markdown |
+| [`static/install_and_usage.html`](../static/install_and_usage.html) | 🖥️ Interactive Web | Visual installation guide with OS selector (Win/Linux/Mac) and CLI simulator | `cargo run -p alr-cli -- install-guide` |
+| [`static/showcase.html`](../static/showcase.html) | 🌟 Web Showcase | Complete animated demo: cognitive cycle, 20 niches, games and ROI calculator | `cargo run -p alr-cli -- showcase` |
+| [`static/whatsapp_support.html`](../static/whatsapp_support.html) | 📱 WhatsApp Desk | Omnichannel hub across 20 niches with live chat and dynamic self-learning | `cargo run -p alr-cli -- whatsapp` |
+| [`static/alr_cockpit.html`](../static/alr_cockpit.html) | 📊 Web Cockpit | High-performance observability panel: SIMD, WASM sandbox and telemetry | `cargo run -p alr-cli -- cockpit` |
+| [`ALR Official Playground`](http://localhost:3000) | ⚗️ Interactive Web | Main Hub for Testing and Typed Decisions (PT-BR/EN selector, Timeline & HUD) | `cargo run -p alr-cli -- playground` |
+| [`extensions/alr-voz/`](../extensions/alr-voz/README.md) | 🎙️ Chrome Extension | ALR Voice: real-time browser control by voice connected to ALR System 1 | Load in Chrome (`chrome://extensions`) |
+| [`Sales Call Copilot`](../README_COPILOTO.md) | 💼 Web Copilot | Real-time copilot for Google Meet with instant objection handling via ALR System 1 | `node server.js` (`http://localhost:3001`) |
+| [`skills/alr-systemone/SKILL.md`](../skills/alr-systemone/SKILL.md) | 🧠 Official Skill | System 1 Typed Decision Engine (Choice, Noul, Score) on local CPU at $0.00 cost | Primitives for agents in Oh My Pi, Claude Code and the JEV SDK |
+
+### ⚗️ Universal Playground & Web Cockpit
+
+ALR ships an **interactive Universal Playground** on port `3000` (`cargo run -p alr-cli -- playground --port 3000`), combining typed decisions in sub-milliseconds, calibrated probability visualization with a DAG Timeline, a Canvas game arena, a SQLite/Qdrant database explorer and token savings telemetry ($0.00 vs $0.0025 Cloud LLM). The UI is available in **Portuguese and English** through the **PT | EN selector at the top right** (or `?lang=en`); the choice is stored in the browser.
+
+The Playground also exposes the **JEV Kit 100** at `http://localhost:3000/kit`: the 100 kit apps (`examples/kit-jev`) with the 83 decision models built by the kit's own `lib/decidir.mjs` and executed on the local ALR engine, including the 42 models with a declared answer key. Run `node scripts/build_kit_jev_100.mjs` to regenerate the catalog after changing the kit.
+
+> 📖 **Complete Playground Visual Guide:** To see the Canvas-style Dual-Sidebar layout, high-resolution screenshots, details of the 6 operational modules and the responsive UX architecture, see the [Official Demo Catalog (README_DEMOS.md#-guia-visual-do-playground-universal-do-alr)](../README_DEMOS.md#-guia-visual-do-playground-universal-do-alr).
+
+```bash
+# Start the Universal Playground locally (default port 3000)
+cargo run -p alr-cli -- playground --port 3000
+
+# Validate the automated Playground tests in the terminal
+cargo run -p alr-cli -- playground-test
+
+# Test the 83 JEV Kit 100 models on the ALR engine (2 dedicated tests)
+cargo test -p alr-cli --test kit_jev_100_tests
+```
+---

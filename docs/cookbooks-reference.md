@@ -261,6 +261,8 @@ pub fn moderate_content_safe(comment: &str) -> anyhow::Result<(String, f32, bool
 
 ---
 
+<a id="03-parallel-questions"></a>
+
 ## 03. Parallel Questions (Batching em 1 Requisição)
 
 ### Conceito e Motivação
@@ -412,6 +414,8 @@ pub fn execute_parallel_batch(state: &str) -> anyhow::Result<()> {
 
 ---
 
+<a id="04-reranking"></a>
+
 ## 04. Reranking
 
 ### Conceito e Motivação
@@ -516,6 +520,8 @@ pub fn rerank_with_native_recipe(query: &str, candidates: Vec<(String, String)>)
 ```
 
 ---
+
+<a id="05-semantic-find"></a>
 
 ## 05. Semantic Find (Busca Linha por Linha)
 
@@ -631,6 +637,8 @@ pub fn find_exact_line(query: &str, lines: &[&str]) -> anyhow::Result<Option<usi
 
 ---
 
+<a id="06-autoformat"></a>
+
 ## 06. Autoformat (Recuperação de Estrutura Markdown)
 
 ### Conceito e Motivação
@@ -745,6 +753,8 @@ pub fn restore_document_markdown(raw_blocks: &[&str]) -> anyhow::Result<String> 
 ```
 
 ---
+
+<a id="07-function-calling"></a>
 
 ## 07. Function Calling
 
@@ -869,6 +879,8 @@ pub fn pick_and_validate_tool(prompt: &str) -> anyhow::Result<()> {
 
 ---
 
+<a id="08-skill-suggestion"></a>
+
 ## 08. Skill Suggestion
 
 ### Conceito e Motivação
@@ -972,6 +984,8 @@ pub fn suggest_best_skill(prompt: &str) -> anyhow::Result<Option<String>> {
 
 ---
 
+<a id="09-entity-alignment"></a>
+
 ## 09. Entity Alignment
 
 ### Conceito e Motivação
@@ -1073,6 +1087,8 @@ pub fn align_database_schemas(source_fields: &[(&str, &str)], target_fields: &[&
 
 ---
 
+<a id="10-classifying-rag-passages"></a>
+
 ## 10. Classifying RAG Passages
 
 ### Conceito e Motivação
@@ -1171,6 +1187,8 @@ pub fn filter_passages_native(query: &str, passages: &[&str]) -> anyhow::Result<
 
 ---
 
+<a id="11-citation-check"></a>
+
 ## 11. Citation Check (Detecção Formal de Alucinações)
 
 ### Conceito e Motivação
@@ -1257,6 +1275,8 @@ pub fn check_claim_against_evidence(evidence: &str, claim: &str) -> anyhow::Resu
 ```
 
 ---
+
+<a id="12-llm-guardrails"></a>
 
 ## 12. LLM Guardrails (Barreiras de Segurança)
 
@@ -1345,6 +1365,8 @@ pub fn audit_sql_query(query: &str) -> anyhow::Result<bool> {
 ```
 
 ---
+
+<a id="13-sde-cascade"></a>
 
 ## 13. SDE Cascade (Extração de Dados Estruturados em Cascata)
 
@@ -1450,6 +1472,8 @@ pub fn run_sde_cascade_native(msg: &str) -> anyhow::Result<()> {
 
 ---
 
+<a id="14-date-extraction"></a>
+
 ## 14. Date Extraction (Normalização para ISO 8601)
 
 ### Conceito e Motivação
@@ -1549,6 +1573,8 @@ pub fn extract_and_format_date_native(text: &str) -> anyhow::Result<String> {
 
 ---
 
+<a id="15-pre-parsed-value-extraction"></a>
+
 ## 15. Pre-parsed Value Extraction (Extração de Spans)
 
 ### Conceito e Motivação
@@ -1639,6 +1665,8 @@ pub fn extract_exact_values_native(text: &str) -> anyhow::Result<()> {
 ```
 
 ---
+
+<a id="16-hierarchical-classification"></a>
 
 ## 16. Hierarchical Classification (Classificação em Árvore)
 
@@ -1746,6 +1774,8 @@ pub fn classify_in_tree_native(text: &str) -> anyhow::Result<String> {
 
 ---
 
+<a id="17-autoresearch-feature-discovery"></a>
+
 ## 17. Autoresearch Feature Discovery (Pontuação Composta)
 
 ### Conceito e Motivação
@@ -1844,6 +1874,8 @@ pub fn extract_customer_features(text: &str) -> anyhow::Result<f32> {
 
 ---
 
+<a id="18-classification-using-confidence"></a>
+
 ## 18. Classification Using Confidence (Portão de Abstração)
 
 ### Conceito e Motivação
@@ -1938,6 +1970,8 @@ pub fn execute_with_confidence_gate(state: &str) -> anyhow::Result<bool> {
 ```
 
 ---
+
+<a id="19-speculative-fan-out"></a>
 
 ## 19. Speculative Fan-out (Perguntas Especulativas)
 
@@ -2067,6 +2101,8 @@ pub fn execute_fan_out_speculation(state: &str) -> anyhow::Result<()> {
 
 ---
 
+<a id="20-intent-routing"></a>
+
 ## 20. Intent Routing (Roteamento Multi-Ramo)
 
 ### Conceito e Motivação
@@ -2182,6 +2218,8 @@ pub fn route_incoming_message(msg: &str) -> anyhow::Result<String> {
 ```
 
 ---
+
+<a id="21-smart-home-assistant-demo"></a>
 
 ## 21. Smart Home Assistant Demo
 
