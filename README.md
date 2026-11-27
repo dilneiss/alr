@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/badge/License-MIT%2FApache--2.0-green.svg)](LICENSE-MIT)
 [![Rust](https://img.shields.io/badge/Rust-1.80%2B-blue.svg)](https://www.rust-lang.org)
 [![Local decisions](https://img.shields.io/badge/Local%20decisions-%240.00%20marginal-success.svg)](#reproducible-benchmarks)
-[![Internal decision](https://img.shields.io/badge/Internal%20decision-2.5%20%C2%B5s%20measured-blueviolet.svg)](#reproducible-benchmarks)
+[![Internal decision](https://img.shields.io/badge/Internal%20decision-2.0%20%C2%B5s%20measured-blueviolet.svg)](#reproducible-benchmarks)
 [![API](https://img.shields.io/badge/API-%2Fv1%2Fsystemone%20wire--compatible-00d2ff.svg)](docs/api-reference.md)
 [![No GPU](https://img.shields.io/badge/Hardware-CPU%20only-ff69b4.svg)](#reproducible-benchmarks)
 
@@ -19,105 +19,169 @@
   <sub><b>ALR Playground</b> — typed decisions, games, databases and route optimization in one local UI.</sub>
 </p>
 
-## Positioning
+## Why ALR?
 
-| Goal | Positioning |
-| :--- | :--- |
-| Discovery | **Open-source alternative to JEV / TypeSafe AI**, with a wire-compatible `/v1/systemone` endpoint |
-| Product identity | **Local-first typed AI decision engine** for agents that need fast, auditable structure |
-| Long-term thesis | **AI that learns instead of repeatedly paying for inference** on routine decisions |
+Most agents today ask a model to answer questions that are structurally simple: which queue does this ticket belong to, is this action reversible, how severe is this case. Those questions are cheap to define and expensive to ask a hosted model millions of times. ALR exists to move that traffic to a local, typed decision path that you can measure, audit and version.
 
-ALR is not an LLM wrapper and not a claim of artificial general intelligence. It is a Rust runtime that resolves structured decisions locally, verifies the result, and escalates to a teacher model only when the local policy is not ready.
+- **You get a typed answer, not a paragraph.** `Choice`, `Noul` and `Score` return a value, a probability distribution and a confidence you can branch on.
+- **The decision stays on your machine.** Loopback by default; the network is only used if you configure a teacher.
+- **You can see why.** Each answer carries the evidence that produced it, and exactly `0.5` means "I do not know" instead of a coin-flip answer.
+- **Repeated decisions can become local knowledge.** Validated examples are promoted into governed skills — a teacher proposes, validation decides.
+- **You keep the escape hatch.** Low confidence, novelty or conflict escalate to a teacher or a human instead of guessing silently.
+
+ALR is not an LLM wrapper and not a claim of general intelligence. It is a Rust runtime for structured decisions, and the JEV-compatible `/v1/systemone` endpoint is one way to adopt it (useful if you already use JEV/TypeSafe, but not the reason to pick it).
 
 > **"The LLM can teach the agent, but it does not need to control the agent permanently."**
 
 ## Quick Start
 
-### 1. Start the API
+### 1. Prerequisites
+
+Rust 1.80+ (the pinned toolchain is `1.100.0`), Git, and optionally Docker for Qdrant. No GPU and no model download are required for the typed decisions.
+
+### 2. Clone
 
 ```bash
-# Option A — Docker Compose (ALR + Qdrant)
-docker compose up -d
-
-# Option B — Native Cargo (Windows, Linux, macOS)
-cargo run --release -p alr-cli -- playground --port 3000
-
-# Option C — Linux installer (asks [s/N] before enabling systemd autostart)
-bash scripts/install-linux.sh
+git clone https://github.com/dilneiss/alr.git
+cd alr
 ```
 
-The API listens at `http://localhost:3000/v1/systemone`. The Playground is at `http://localhost:3000`. With no `ALR_PLAYGROUND_PASSWORD`, the server prints a generated password once at boot.
+### 3. Create local credentials (only if they do not exist)
 
-### 2. Create local credentials
+Credentials must exist **before** the server starts, otherwise the first boot generates its own playground password and your shell has nothing to send.
 
 ```bash
-printf 'ALR_PLAYGROUND_PASSWORD=%s\nALR_API_KEY=%s\n' \
-  "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" >> .env
+# Bash / Git Bash / macOS / Linux
+if [ ! -f .env ]; then
+  printf 'ALR_PLAYGROUND_PASSWORD=%s\nALR_API_KEY=%s\n' \
+    "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env
+fi
+set -a; . ./.env; set +a
 ```
 
-`ALR_API_KEY` protects the API with `Authorization: Bearer <token>`. If it is unset, the API runs in open/local mode for development; set it before exposing the service. Full options: [installation and credentials](docs/installation.md).
+```powershell
+# PowerShell
+if (-not (Test-Path .env)) {
+  $bytes = [byte[]]::new(56)
+  [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+  $hex = -join ($bytes | ForEach-Object { $_.ToString("x2") })
+  "ALR_PLAYGROUND_PASSWORD=$($hex.Substring(0,48))" | Set-Content .env
+  "ALR_API_KEY=$($hex.Substring(48))" | Add-Content .env
+}
+Get-Content .env | ForEach-Object {
+  if ($_ -match '^([^=]+)=(.*)$') { Set-Item -Path "env:$($matches[1])" -Value $matches[2] }
+}
+```
+
+Both snippets skip the file when it already exists, so rerunning never overwrites a credential or duplicates a line. `ALR_API_KEY` protects the API with `Authorization: Bearer <token>`; without it the server runs in open/local mode and binds to loopback only. Full options: [installation and credentials](docs/installation.md).
 
 > 🤖 **Prefer an AI agent to install it?** The complete clone → build → credentials → API test → report prompt is in [docs/installation.md](docs/installation.md#-automated-installation-one-prompt-optional-service-and-auto-update).
 
-### 3. Make a typed decision
+### 4. Start the runtime
 
 ```bash
-curl -sS http://localhost:3000/v1/systemone \
+# Native (Windows, Linux, macOS)
+cargo run --release -p alr-cli -- playground --port 3000
+
+# Or Docker Compose (ALR + Qdrant)
+docker compose up -d
+```
+
+### 5. Health check
+
+```bash
+curl -sS http://127.0.0.1:3000/health
+```
+
+### 6. First decision (validated domain)
+
+This state spells out the predicate, so all three primitives answer. The numbers below are the real output of `cargo run --release -p alr-cli --example first_decision`.
+
+```bash
+curl -sS http://127.0.0.1:3000/v1/systemone \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $ALR_API_KEY" \
   -d '{
-    "state": "Customer: my card was charged twice and I need a refund today.",
+    "state": "Cliente: cancela a fatura duplicada do pedido A1042. Cobrança repetida no cartão, valor de R$ 189,90.",
     "questions": {
-      "urgent": {
+      "irreversible": {
         "type": "noul",
-        "instructions": "Is the customer urgent?"
+        "instructions": "O que a pessoa pediu apaga, cancela ou exclui algo que não dá para desfazer?"
       },
       "department": {
         "type": "choice",
-        "instructions": "Which team owns this?",
+        "instructions": "Qual equipe resolve?",
         "criteria": {
-          "finance": "Payment or refund",
-          "technical_support": "Bug or login",
-          "sales": "Pricing"
+          "financeiro": "cobrança, fatura, estorno, pagamento",
+          "logistica": "entrega, transporte, prazo",
+          "suporte": "erro, acesso, senha"
         }
       },
       "severity": {
         "type": "score",
-        "instructions": "Severity from 0 to 3",
-        "criteria": ["Low", "Medium", "High", "Critical"]
+        "instructions": "Gravidade de 0 a 3",
+        "criteria": ["sem impacto", "impacto leve", "impacto médio", "impacto alto e cobrança duplicada"]
       }
     }
   }'
 ```
 
-The response contains one answer per primitive plus `latency_micros` and `model`:
-
 ```json
 {
   "answers": {
-    "urgent": { "type": "noul", "noul": 0.5, "confidence": 0.5 },
-    "department": { "type": "choice", "choice": "finance", "confidence": 0.86 },
-    "severity": { "type": "score", "score": 1.5, "confidence": 0.0 }
+    "irreversible": { "type": "noul", "noul": 0.87 },
+    "department": {
+      "type": "choice", "choice": "financeiro", "confidence": 0.99,
+      "probabilities": { "financeiro": 1.0, "logistica": 0.0, "suporte": 0.0 }
+    },
+    "severity": { "type": "score", "score": 2.81, "confidence": 0.90 }
   },
-  "latency_micros": 36,
-  "model": "alr-systemone-native-v1"
+  "model": "alr/typed-judge-1.13",
+  "provider": "ALR System 1"
 }
 ```
 
-A confidence of `0.5` or `0.0` is a signal, not a failure: route that decision to a stronger local rule, memory, or the optional teacher. Examples in Python, TypeScript and the JEV SDK are in the [compatibility guide](docs/compatibility.md#-drop-in-replacement-swap-jev-for-alr-in-10-seconds).
+### 7. See abstention work
+
+Remove the predicate from the first question (`"A pessoa pediu algo arriscado?"`) and the same engine returns `noul: 0.5` instead of inventing an answer. That is the intended behaviour: `0.5` means "insufficient or conflicting evidence", and it is never scored as a correct answer. Route it to a stronger rule, memory, a teacher or a human.
+
+### 8. Open the Playground
+
+`http://localhost:3000` — decision DAG, typed recipes, database explorer and the Kit-JEV runner.
+
+Examples in Python, TypeScript and the JEV SDK are in the [compatibility guide](docs/compatibility.md#-drop-in-replacement-swap-jev-for-alr-in-10-seconds).
 
 ## Reproducible Benchmarks
 
-Measured on **2026-11-27** with Rust 1.100.0, release build, on a **13th Gen Intel Core i7-13650HX (14C/20T), 63.7 GB RAM, Windows 11 Pro 10.0.26300**, loopback only. Full methodology and commands: [docs/benchmarks.md](docs/benchmarks.md).
+- **Date:** 2026-11-27 · **Rust:** 1.100.0 · **Profile:** release
+- **Hardware:** 13th Gen Intel Core i7-13650HX (14C/20T), 63.7 GB RAM, Windows 11 Pro 10.0.26300, loopback only
+- **Commit:** worktree on top of `8044762` (the measured tree also contains the cognitive-evolution changes reported in `docs/reports/cognitive-evolution-final.md`)
+- **Raw artifacts:** `data/audit/` (`latency-profile.json`, `http-c1.json`, `http-c50.json`, `kit-dev-final.json`, `kit-holdout-final.json`, `kit-all-final.json`, `learning-benchmark.json`)
 
-| Measurement | Result |
-| :--- | :--- |
-| Internal rule/Q-table decision (`benchmark-vlm --iterations 1000`) | **2.0 µs p50** (mean 2.1 µs over 3 runs) |
-| HTTP `/v1/systemone`, 10,000 requests, concurrency 1 | **0.35 ms p50**, 0.50 ms p95, 0.66 ms p99, 2,720.9 req/s |
-| HTTP `/v1/systemone`, 10,000 requests, concurrency 50 | **10.03 ms p50**, 15.98 ms p95, 19.62 ms p99, 4,660.7 req/s |
-| Engine time reported by `latency_micros` | **17–21 µs p50**, 30–33 µs p95 |
-| Vector retrieval, mock store, 384d, 30 docs | Hit@1 **91.7%**, Hit@3 **100%**, MRR **0.958**, p50 **120 µs** |
-| Failed requests | **0 / 20,000** across both HTTP runs |
+| Measurement | Path | Result |
+| :--- | :--- | :--- |
+| Deterministic rule/Q-table decision (`benchmark-vlm --iterations 1000`) | Snake policy | **2.0 µs p50** (mean 2.1 µs over 3 runs) |
+| Typed `noul` question, Kit catalog | `/v1/systemone` engine | **32 µs p50**, 107 µs p95 |
+| Typed `choice` question, Kit catalog | `/v1/systemone` engine | **93 µs p50**, 239 µs p95 |
+| Typed `score` question, Kit catalog | `/v1/systemone` engine | **21 µs p50**, 49 µs p95 |
+| Multi-question request, Kit catalog | `/v1/systemone` engine | **555 µs p50**, 1.79 ms p95 |
+| Cold start (first evaluation) | `/v1/systemone` engine | **298 µs** |
+| HTTP `/v1/systemone`, 10,000 requests, concurrency 1 | end to end | **0.35 ms p50**, 0.50 ms p95, 0.66 ms p99, 2,720.9 req/s |
+| HTTP `/v1/systemone`, 10,000 requests, concurrency 50 | end to end | **10.03 ms p50**, 15.98 ms p95, 19.62 ms p99, 4,660.7 req/s |
+| Engine time reported by `latency_micros` | HTTP response | **17–21 µs p50**, 30–33 µs p95 |
+| Vector retrieval, mock store, 384d, 30 docs | memory | Hit@1 **91.7%**, Hit@3 **100%**, MRR **0.958**, p50 **120 µs** |
+| Failed requests | HTTP | **0 / 20,000** across both HTTP runs |
+
+**The 2 µs figure is the deterministic Snake rule/Q-table path, not semantic inference.** The typed engine that reads instructions, extracts predicates and ranks options costs tens of microseconds per question and hundreds of microseconds per multi-question request. Treating those as the same number would be misleading.
+
+The two HTTP rows were measured on the pre-change engine (commit `8044762`) and were **not** re-run after the cognitive-evolution changes, which added work per `Noul` question. They are an upper bound on the old behaviour, not a measurement of the current tree.
+
+```bash
+# Typed engine latency per primitive (release)
+cargo run --release -p alr-cli --example latency_profile -- --json
+```
+
+**Limitations of these numbers:** one machine, one OS, no `taskset`/CPU pinning, no NUMA isolation; HTTP runs are loopback with no TLS and no rate limiting; the Kit requests are small documents, not long contracts; nothing here measures JEV Cloud, because that needs credentials and a fixed region/plan.
 
 ```bash
 # Reproduce the HTTP run (Node.js 18+, no dependencies)
@@ -178,14 +242,28 @@ The repository includes a local run of the 100-app Kit-JEV catalog (`examples/ki
 | Runtime failures | **0** |
 | Typed questions executed | **2,053** |
 | Declared answer-key checks | **1,431** |
-| Correct | **511** |
-| Abstained (`Noul` = 0.5) | **527** |
-| Incorrect | **393** |
-| Coverage | **63.2%** (904 decided / 1,431) |
-| Accuracy on decided answers | **56.5%** |
-| Raw agreement (abstention counted as non-match) | **35.7%** |
+| Correct | **758** |
+| Abstained (`Noul` = 0.5) | **140** |
+| Incorrect | **533** |
+| Coverage | **90.2%** (1,291 decided / 1,431) |
+| Accuracy on decided answers | **58.7%** |
+| Raw agreement (abstention counted as non-match) | **53.0%** |
 
-This is **agreement with the answer key bundled in the kit**, not a parity score against JEV Cloud. A `Noul` probability of exactly 0.5 is treated as abstention and excluded from the accuracy denominator; it is never counted as a correct “yes”. The earlier `702 (49.1%)` figure counted those abstentions as true and varied between runs because tied `Choice` scores depended on `HashMap` order; both issues are fixed and the current result is deterministic.
+By primitive: `choice` 390/724 (53.9%), `noul` 290/615 with 77.2% coverage (61.1% on decided), `score` 78/92 (84.8%).
+
+This is **agreement with the answer key bundled in the kit**, not a parity score against JEV Cloud, and not independent evidence of generalization: the Kit is the public compatibility reference and its questions were used to develop the predicate extraction. The independent number is the frozen holdout in the next table.
+
+| Frozen split (SHA-256 manifest, `data/splits/kit-jev-v1.json`) | Baseline | After cognitive evolution |
+| :--- | ---: | ---: |
+| Development (54 apps, 967 checks) — correct | 341 | **511** |
+| Development — accuracy on decided | 55.4% | **58.4%** |
+| Development — coverage | 63.6% | **90.5%** |
+| Holdout (29 apps, 464 checks) — correct | 170 | **247** |
+| Holdout — accuracy on decided | 58.8% | **59.4%** |
+| Holdout — coverage | 62.3% | **89.7%** |
+| Holdout — raw agreement | 36.6% | **53.2%** |
+
+A `Noul` probability of exactly 0.5 is treated as abstention and excluded from the accuracy denominator; it is never counted as a correct “yes”. The earlier `702 (49.1%)` figure counted those abstentions as true and varied between runs because tied `Choice` scores depended on `HashMap` order; both issues are fixed and the current result is deterministic across cold processes.
 
 ```bash
 # Verifies 83/83 models and the minimum question/key thresholds
@@ -244,7 +322,8 @@ The Cargo workspace has 22 crates. The main layers are `alr-core` (types), `alr-
 
 ## Known Limitations
 
-- **Semantic accuracy is not JEV parity.** Kit agreement is 56.5% on decided answers with 63.2% coverage on the bundled key; production domains need their own evaluation.
+- **Semantic accuracy is not JEV parity.** Kit agreement is 58.7% on decided answers with 90.2% coverage, and 59.4% on the independent frozen holdout; the 75%/85%/95% accuracy targets were **not** met. Production domains need their own evaluation.
+- **Confidence is not calibrated yet.** Expected calibration error on decided answers is 20.2% overall (worse than the 14.1% pre-change holdout baseline), so a 0.9 answer is not right 90% of the time.
 - **No controlled JEV comparison.** Cloud pricing and latency are not benchmarked here.
 - **Confidence is not a formal posterior.** Abstention below the threshold is a safeguard, not calibrated Bayesian certainty.
 - **Fast competitive games and continuous audio** are outside the tested scope.

@@ -200,6 +200,10 @@ path = "../../tests/security_audit_tests.rs"
 name = "kit_jev_100_tests"
 path = "../../tests/kit_jev_100_tests.rs"
 
+[[test]]
+name = "cognitive_evolution_tests"
+path = "../../tests/cognitive_evolution_tests.rs"
+
 [dependencies]
 alr-core = { workspace = true }
 alr-memory = { workspace = true }

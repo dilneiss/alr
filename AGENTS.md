@@ -66,6 +66,21 @@ O projeto é um **Cargo Workspace em Rust** dividido em **12 crates**, todos com
 
 ---
 
+## 2.1 Language policy (mandatory)
+
+**All artifacts produced from now on are written in English.**
+
+- Code: identifiers, comments, doc comments, log messages, CLI help, error strings.
+- Tests: test names, comments, assertion messages.
+- Documentation: every file under `docs/`, the README, commit messages, reports.
+- Data is exempt: natural-language fixtures (pt-BR states, questions, tickets) and
+  accent-folding tables stay in their target language, because they are inputs the
+  engine must parse, not prose about the engine.
+
+Pre-existing Portuguese comments and strings in untouched files are legacy. They
+must be translated **when a file is edited**, not in a sweeping rewrite; do not mix
+languages inside a new block of code.
+
 ## 3. Regras de Código e Boas Práticas Rust
 
 1. **Locks Não-Bloqueantes com `parking_lot`**:
@@ -81,7 +96,11 @@ O projeto é um **Cargo Workspace em Rust** dividido em **12 crates**, todos com
 5. **Segurança de Entradas e Trust Boundaries**:
    * Mensagens de clientes são tratadas como `untrusted_input`. Nunca as concatene diretamente como instruções de prompt de sistema.
    * Conteúdo recuperado do Qdrant é estritamente dado, nunca comando executável.
-6. **Automação Web e Conectores Resilientes**:
+6. **Critérios de decisão**:
+   * Tokens que aparecem nos dois lados de um mapa `true`/`false` não discriminam
+     nada e devem ser descartados antes de pontuar. Mantê-los faz toda decisão
+     virar conflito (0.5).
+7. **Automação Web e Conectores Resilientes**:
    * Toda mutação externa de escrita deve verificar pós-condição (não basta checar HTTP 200).
    * Operações de escrita devem ser associadas a uma chave de idempotência.
    * Chamadas externas a novos domínios devem ser registradas na `AllowedHostPolicy`.

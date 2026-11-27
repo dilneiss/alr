@@ -1,10 +1,12 @@
 pub mod artifact;
+pub mod cognitive;
 pub mod dataset;
 pub mod distillation;
 pub mod evaluation;
 pub mod feature;
 pub mod guarded_policy;
 pub mod jev_playground;
+pub mod learner;
 pub mod ood;
 pub mod registry;
 pub mod runtime;
@@ -13,6 +15,11 @@ pub mod typed_decision;
 pub mod typed_judge;
 
 pub use artifact::{ModelArtifact, ModelStatus};
+pub use cognitive::{
+    brier_binary, brier_score, expected_calibration_error, high_confidence_errors, log_loss,
+    ordinal_errors, risk_coverage, spearman, ConfidenceObservation, ConfusionMatrix,
+    CoverageSummary, ReliabilityBin, RiskCoverage,
+};
 pub use dataset::{DataSplit, ExperienceDataset, TrainingSample};
 pub use distillation::DistillationPipeline;
 pub use evaluation::{ModelEvaluation, ModelEvaluator};
@@ -23,6 +30,9 @@ pub use guarded_policy::{
 pub use jev_playground::{
     JevAnswerOutput, JevDecisionRequest, JevDecisionResponse, JevPlaygroundPreset,
     JevQuestionInput, JevTypedJudgeEngine, JevUiDecisionRecommendation, JevUsage,
+};
+pub use learner::{
+    LabeledExample, LearnedSkill, LearnerPrediction, PrototypeLearner, SkillState, ValidationReport,
 };
 pub use ood::{DistributionShiftDetector, SafeAbstentionReport};
 pub use registry::{ModelCard, ModelRegistry};

@@ -1,0 +1,297 @@
+{
+  "benchmark": "ALR Learning Benchmark",
+  "dataset": {
+    "holdout_examples": 90,
+    "intents": [
+      "cobranca_duplicada",
+      "acesso_conta",
+      "cancelamento",
+      "entrega_atraso",
+      "reembolso"
+    ],
+    "kind": "synthetic_template_generated",
+    "language": "pt-BR",
+    "teacher": "simulated (returns the expected label; not a language model)",
+    "train_examples": 90,
+    "train_templates": 15,
+    "unique_features": 51,
+    "unseen_templates": 15
+  },
+  "experiment_a_learning_curve": [
+    {
+      "examples_per_intent": 0,
+      "holdout": {
+        "abstained": 90,
+        "accuracy_on_decided": null,
+        "correct": 0,
+        "coverage": 0.0,
+        "decided": 0,
+        "raw_accuracy": 0.0,
+        "total": 90
+      },
+      "teacher_calls": 0,
+      "train_raw_accuracy": 0.0,
+      "training_examples": 0
+    },
+    {
+      "examples_per_intent": 1,
+      "holdout": {
+        "abstained": 42,
+        "accuracy_on_decided": 0.75,
+        "correct": 36,
+        "coverage": 0.5333333333333333,
+        "decided": 48,
+        "raw_accuracy": 0.4,
+        "total": 90
+      },
+      "teacher_calls": 5,
+      "train_raw_accuracy": 0.7111111111111111,
+      "training_examples": 5
+    },
+    {
+      "examples_per_intent": 3,
+      "holdout": {
+        "abstained": 36,
+        "accuracy_on_decided": 0.6666666666666666,
+        "correct": 36,
+        "coverage": 0.6,
+        "decided": 54,
+        "raw_accuracy": 0.4,
+        "total": 90
+      },
+      "teacher_calls": 15,
+      "train_raw_accuracy": 0.8,
+      "training_examples": 15
+    },
+    {
+      "examples_per_intent": 5,
+      "holdout": {
+        "abstained": 36,
+        "accuracy_on_decided": 0.6666666666666666,
+        "correct": 36,
+        "coverage": 0.6,
+        "decided": 54,
+        "raw_accuracy": 0.4,
+        "total": 90
+      },
+      "teacher_calls": 25,
+      "train_raw_accuracy": 0.9,
+      "training_examples": 25
+    },
+    {
+      "examples_per_intent": 10,
+      "holdout": {
+        "abstained": 12,
+        "accuracy_on_decided": 0.8461538461538461,
+        "correct": 66,
+        "coverage": 0.8666666666666667,
+        "decided": 78,
+        "raw_accuracy": 0.7333333333333333,
+        "total": 90
+      },
+      "teacher_calls": 50,
+      "train_raw_accuracy": 1.0,
+      "training_examples": 50
+    },
+    {
+      "examples_per_intent": 25,
+      "holdout": {
+        "abstained": 12,
+        "accuracy_on_decided": 1.0,
+        "correct": 78,
+        "coverage": 0.8666666666666667,
+        "decided": 78,
+        "raw_accuracy": 0.8666666666666667,
+        "total": 90
+      },
+      "teacher_calls": 90,
+      "train_raw_accuracy": 1.0,
+      "training_examples": 90
+    },
+    {
+      "examples_per_intent": 50,
+      "holdout": {
+        "abstained": 12,
+        "accuracy_on_decided": 1.0,
+        "correct": 78,
+        "coverage": 0.8666666666666667,
+        "decided": 78,
+        "raw_accuracy": 0.8666666666666667,
+        "total": 90
+      },
+      "teacher_calls": 90,
+      "train_raw_accuracy": 1.0,
+      "training_examples": 90
+    }
+  ],
+  "experiment_b_generalization": {
+    "seen_entities_unseen_wording": {
+      "abstained": 0,
+      "accuracy_on_decided": 1.0,
+      "correct": 90,
+      "coverage": 1.0,
+      "decided": 90,
+      "raw_accuracy": 1.0,
+      "total": 90
+    },
+    "trained_on": 90,
+    "unseen_entities_seen_wording": {
+      "abstained": 0,
+      "accuracy_on_decided": 1.0,
+      "correct": 90,
+      "coverage": 1.0,
+      "decided": 90,
+      "raw_accuracy": 1.0,
+      "total": 90
+    },
+    "unseen_entities_unseen_wording": {
+      "abstained": 12,
+      "accuracy_on_decided": 1.0,
+      "correct": 78,
+      "coverage": 0.8666666666666667,
+      "decided": 78,
+      "raw_accuracy": 0.8666666666666667,
+      "total": 90
+    }
+  },
+  "experiment_c_retention": {
+    "after_learning_domain_a": {
+      "abstained": 0,
+      "accuracy_on_decided": 1.0,
+      "correct": 36,
+      "coverage": 1.0,
+      "decided": 36,
+      "raw_accuracy": 1.0,
+      "total": 36
+    },
+    "after_learning_domain_b": {
+      "abstained": 0,
+      "accuracy_on_decided": 1.0,
+      "correct": 36,
+      "coverage": 1.0,
+      "decided": 36,
+      "raw_accuracy": 1.0,
+      "total": 36
+    },
+    "retention_delta_accuracy": 0.0,
+    "retention_delta_coverage": 0.0
+  },
+  "experiment_d_transfer": {
+    "billing_detected": 18,
+    "billing_recall": 1.0,
+    "billing_texts": 18,
+    "probe": "does the learner recognize another billing intent (reembolso) as related?",
+    "trained_on": "cobranca_duplicada only",
+    "unrelated_false_positive_rate": 0.5,
+    "unrelated_flagged_as_billing": 18,
+    "unrelated_texts": 36
+  },
+  "experiment_e_correction": {
+    "clean_proposal": {
+      "accepted": true,
+      "negatives_passed": 2,
+      "positives_passed": 3,
+      "state_after_monitoring": "degraded",
+      "state_after_revoke": "revoked",
+      "state_after_validation": "validated",
+      "version": 2
+    },
+    "poisoned_proposal": {
+      "accepted": false,
+      "activated": false,
+      "negatives_passed": 1,
+      "positives_passed": 3,
+      "state": "proposed"
+    }
+  },
+  "experiment_f_teacher_economy": {
+    "all_intents": {
+      "conflicts_escalated": 0,
+      "end_to_end": {
+        "abstained": 0,
+        "accuracy_on_decided": 1.0,
+        "correct": 90,
+        "coverage": 1.0,
+        "decided": 90,
+        "raw_accuracy": 1.0,
+        "total": 90
+      },
+      "served_locally": 24,
+      "skills": [
+        {
+          "id": "skill-cobranca_duplicada",
+          "intent": "cobranca_duplicada",
+          "negatives_passed": 36,
+          "negatives_seen": 72,
+          "positives_passed": 18,
+          "positives_seen": 18,
+          "state": "proposed"
+        },
+        {
+          "id": "skill-acesso_conta",
+          "intent": "acesso_conta",
+          "negatives_passed": 72,
+          "negatives_seen": 72,
+          "positives_passed": 18,
+          "positives_seen": 18,
+          "state": "active"
+        },
+        {
+          "id": "skill-cancelamento",
+          "intent": "cancelamento",
+          "negatives_passed": 72,
+          "negatives_seen": 72,
+          "positives_passed": 18,
+          "positives_seen": 18,
+          "state": "active"
+        },
+        {
+          "id": "skill-entrega_atraso",
+          "intent": "entrega_atraso",
+          "negatives_passed": 36,
+          "negatives_seen": 72,
+          "positives_passed": 18,
+          "positives_seen": 18,
+          "state": "proposed"
+        },
+        {
+          "id": "skill-reembolso",
+          "intent": "reembolso",
+          "negatives_passed": 36,
+          "negatives_seen": 72,
+          "positives_passed": 18,
+          "positives_seen": 18,
+          "state": "proposed"
+        }
+      ],
+      "skills_total": 5,
+      "skills_validated": 2,
+      "teacher_call_reduction": 0.2666666666666667,
+      "teacher_calls_with_validated_skills": 66,
+      "teacher_calls_without_local_knowledge": 90
+    },
+    "holdout_requests": 90,
+    "single_skill": {
+      "end_to_end": {
+        "abstained": 0,
+        "accuracy_on_decided": 1.0,
+        "correct": 90,
+        "coverage": 1.0,
+        "decided": 90,
+        "raw_accuracy": 1.0,
+        "total": 90
+      },
+      "served_locally": 12,
+      "teacher_call_reduction": 0.1333333333333333,
+      "teacher_calls_with_validated_skill": 78,
+      "teacher_calls_without_local_knowledge": 90
+    }
+  },
+  "ood": {
+    "abstained": 8,
+    "abstention_rate": 1.0,
+    "samples": 8
+  },
+  "teacher_calls_used_for_training": 275,
+  "version": 1
+}

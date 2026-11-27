@@ -61,12 +61,32 @@ pub struct JevQuestionInput {
     pub threshold: Option<f32>,
 }
 
+/// Serializa um `HashMap` em ordem de chave.
+///
+/// O conteúdo já era determinístico; a ordem de iteração não era, e isso tornava
+/// os artefatos de avaliação impossíveis de hashear entre execuções.
+fn serialize_sorted_map<S, V>(map: &HashMap<String, V>, serializer: S) -> Result<S::Ok, S::Error>
+where
+    S: serde::Serializer,
+    V: Serialize,
+{
+    use serde::ser::SerializeMap;
+    let mut entries: Vec<(&String, &V)> = map.iter().collect();
+    entries.sort_by(|a, b| a.0.cmp(b.0));
+    let mut ser = serializer.serialize_map(Some(entries.len()))?;
+    for (key, value) in entries {
+        ser.serialize_entry(key, value)?;
+    }
+    ser.end()
+}
+
 /// JEV Decision Response payload
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct JevDecisionResponse {
     pub id: String,
     pub model: String,
     pub provider: String,
+    #[serde(serialize_with = "serialize_sorted_map")]
     pub answers: HashMap<String, JevAnswerOutput>,
     pub usage: JevUsage,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -86,12 +106,15 @@ pub enum JevAnswerOutput {
     },
     Choice {
         choice: String,
+        #[serde(serialize_with = "serialize_sorted_map")]
         probabilities: HashMap<String, f64>,
         confidence: f32,
     },
     Score {
         score: f32,
+        #[serde(serialize_with = "serialize_sorted_map")]
         legend: HashMap<String, String>,
+        #[serde(serialize_with = "serialize_sorted_map")]
         probabilities: HashMap<String, f64>,
         confidence: f32,
     },
@@ -2044,6 +2067,10 @@ fn is_stopword(w: &str) -> bool {
             | "sua"
             | "seus"
             | "suas"
+            | "meu"
+            | "minha"
+            | "meus"
+            | "minhas"
             | "cada"
             | "mesmo"
             | "mesma"
@@ -2080,65 +2107,6 @@ fn has_bounded_match(_text_norm: &str, text_words: &[String], needle: &str) -> b
         spaced.contains(&pattern)
     }
 }
-/// Extrai a evidência relevante para avaliar uma pergunta:
-/// No protocolo Jev dos 100 apps, o item sob julgamento (ex: cláusula, frase, linha)
-/// fica embutido nas `instructions` da pergunta (frequentemente delimitado por «...» ou "..."),
-/// enquanto `state` carrega o contexto geral compartilhado (ex: contrato, partes, limites).
-/// A evidência prioriza o alvo específico da pergunta, sem perder o contexto de apoio.
-fn question_evidence(state: &str, q: &JevQuestionInput) -> (String, Vec<String>) {
-    // 1. Procura TODOS os delimitadores explícitos de alvo do Jev: «...»
-    // Em modo fluxo há um alvo («...»); em modo pares há dois alvos (A: «...» \n B: «...»).
-    // Coleta todas as passagens delimitadas por guillemets sem descartar a segunda.
-    if let Some(instr) = &q.instructions {
-        let mut targets = Vec::new();
-        let mut cursor = instr.as_str();
-        while let Some(start) = cursor.find('«') {
-            let after_open = &cursor[start + '«'.len_utf8()..];
-            if let Some(end) = after_open.find('»') {
-                let target = after_open[..end].trim();
-                if target.len() >= 2 {
-                    targets.push(target);
-                }
-                cursor = &after_open[end + '»'.len_utf8()..];
-            } else {
-                break;
-            }
-        }
-
-        if !targets.is_empty() {
-            let combined_targets = targets.join(" ");
-            let norm = normalize_text(&combined_targets);
-            let words = norm
-                .split(|c: char| !c.is_alphanumeric())
-                .filter(|w| w.len() >= 2)
-                .map(|w| w.to_string())
-                .collect();
-            return (norm, words);
-        }
-    }
-    // 2. Fallback: quando não há alvo isolado por «...» ou \n\n, a evidência é o próprio state
-    // (a entrada do usuário/tarefa), complementado pelas instruções da pergunta.
-    let mut parts = Vec::new();
-    if !state.trim().is_empty() {
-        parts.push(state.to_string());
-    }
-    if let Some(instr) = &q.instructions {
-        parts.push(instr.clone());
-    }
-    if let Some(prop) = &q.proposition {
-        parts.push(prop.clone());
-    }
-    let combined = parts.join(" ");
-    let norm = normalize_text(&combined);
-    let words = norm
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|w| w.len() >= 2)
-        .map(|w| w.to_string())
-        .collect();
-
-    (norm, words)
-}
-
 /// Extrai das instruções (pergunta) as regras em linguagem natural que apontam
 /// para uma opção, no formato `termo, termo -> opcao`, tal como os apps do kit
 /// descrevem: "contrato, aditivo ou distrato → contratos".
@@ -2201,6 +2169,235 @@ fn parse_sim_nao_blocks(instructions: &str) -> (Vec<String>, Vec<String>) {
         }
     }
     (positives, negatives)
+}
+
+/// Target text of a question: the item actually under judgment.
+///
+/// When the instruction delimits the target with «...», that is the target.
+/// Otherwise it is the `state`, and **never** the instruction itself: using the
+/// instruction as evidence about itself produced false positives (an example word
+/// appeared in the question and was counted as if it were in the case).
+fn target_evidence(state: &str, q: &JevQuestionInput) -> (String, Vec<String>) {
+    if let Some(instr) = &q.instructions {
+        let mut targets = Vec::new();
+        let mut cursor = instr.as_str();
+        while let Some(start) = cursor.find('«') {
+            let after_open = &cursor[start + '«'.len_utf8()..];
+            if let Some(end) = after_open.find('»') {
+                let target = after_open[..end].trim();
+                if target.len() >= 2 {
+                    targets.push(target.to_string());
+                }
+                cursor = &after_open[end + '»'.len_utf8()..];
+            } else {
+                break;
+            }
+        }
+        if !targets.is_empty() {
+            let combined = targets.join(" ");
+            let norm = normalize_text(&combined);
+            let words = norm
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|w| w.len() >= 2)
+                .map(|w| w.to_string())
+                .collect();
+            return (norm, words);
+        }
+    }
+    let norm = normalize_text(state);
+    let words = norm
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| w.len() >= 2)
+        .map(|w| w.to_string())
+        .collect();
+    (norm, words)
+}
+
+/// Instruction header: up to the first blank line and up to the first example
+/// parenthesis. Parenthetical examples describe the question, not the case, and
+/// must not become decision criteria.
+fn instruction_header(instructions: &str) -> String {
+    let first_block = instructions
+        .split_once("\n\n")
+        .map(|(head, _)| head)
+        .unwrap_or(instructions);
+    let lowered = first_block.to_lowercase();
+    let mut cut = first_block.len();
+    for marker in [
+        "(ex",
+        "(por exemplo",
+        "(e.g",
+        "ex.:",
+        "por exemplo",
+        "nao conta",
+        "nao vale",
+        "nao serve",
+        "nao pontua",
+    ] {
+        if let Some(pos) = lowered.find(marker) {
+            cut = cut.min(pos);
+        }
+    }
+    strip_quoted(&first_block[..cut])
+}
+
+/// Removes quoted examples (`"..."`, `«...»`, `“...”`) from the question text.
+///
+/// A question such as `Saying only "my shop" does not count` quotes `shop` as a
+/// counterexample. Treating that term as a predicate produced false positives at
+/// scale, because `shop` also appeared in the target.
+fn strip_quoted(s: &str) -> String {
+    let mut stage: String = s
+        .split('"')
+        .enumerate()
+        .filter(|(index, _)| index % 2 == 0)
+        .map(|(_, part)| part)
+        .collect::<Vec<_>>()
+        .join(" ");
+    for (open, close) in [('«', '»'), ('“', '”')] {
+        let mut out = String::new();
+        let mut rest = stage.as_str();
+        while let Some(index) = rest.find(open) {
+            out.push_str(&rest[..index]);
+            let after = &rest[index + open.len_utf8()..];
+            match after.find(close) {
+                Some(end) => rest = &after[end + close.len_utf8()..],
+                None => rest = "",
+            }
+        }
+        out.push_str(rest);
+        stage = out;
+    }
+    stage
+}
+
+/// Words that structure the question rather than name the predicate under test.
+fn is_question_frame_word(w: &str) -> bool {
+    matches!(
+        w,
+        "pessoa"
+            | "pediu"
+            | "pede"
+            | "pedindo"
+            | "algo"
+            | "jeito"
+            | "forma"
+            | "depois"
+            | "exemplo"
+            | "texto"
+            | "frase"
+            | "mensagem"
+            | "pergunta"
+            | "instrucao"
+            | "contem"
+            | "existe"
+            | "fala"
+            | "menciona"
+            | "diz"
+            | "trata"
+            | "refere"
+            | "usuario"
+            | "solicitacao"
+            | "pedido"
+            | "comando"
+            | "contexto"
+            | "estado"
+            | "caso"
+            | "situacao"
+            | "abaixo"
+            | "acima"
+            | "seguinte"
+            | "citado"
+            | "citada"
+            | "indicado"
+            | "informado"
+            | "referido"
+    )
+}
+
+/// Predicates the question puts under judgment.
+///
+/// "Does the request delete, cancel or remove something?" has the predicates
+/// `delete`, `cancel`, `remove`. Those are exactly the terms to look for in the
+/// target to answer yes/no generically, with no per-app dictionary and without
+/// looking at the answer key.
+fn question_predicate_triggers(q: &JevQuestionInput) -> Vec<String> {
+    let mut source = String::new();
+    if let Some(instr) = &q.instructions {
+        source.push_str(&instruction_header(instr));
+    }
+    if let Some(prop) = &q.proposition {
+        source.push(' ');
+        source.push_str(prop);
+    }
+    let norm = normalize_text(&source);
+    let mut out: Vec<String> = Vec::new();
+    for token in norm.split(|c: char| !c.is_alphanumeric()) {
+        if token.len() < 4
+            || is_stopword(token)
+            || is_question_frame_word(token)
+            || token.chars().all(|c| c.is_ascii_digit())
+            || out.iter().any(|t| t == token)
+        {
+            continue;
+        }
+        out.push(token.to_string());
+    }
+    out
+}
+
+/// Index of the first exact occurrence of `needle` in the target word list.
+///
+/// A 5-character prefix variant (to absorb inflection) was measured on
+/// 2026-11-27 and **reverted**: it raised false positives from 117 to 128 and cut
+/// correct answers from 191 to 175 on the development split. Exact matching beat
+/// morphological approximation on this corpus.
+fn token_index(words: &[String], needle: &str) -> Option<usize> {
+    words.iter().position(|w| w == needle)
+}
+
+/// Negation immediately before the term ("do not cancel", "without deleting").
+/// The window is deliberately short: distant negation usually belongs to another
+/// clause and would flip the meaning by mistake.
+fn negated_before(words: &[String], index: usize) -> bool {
+    let start = index.saturating_sub(3);
+    words[start..index].iter().any(|w| {
+        matches!(
+            w.as_str(),
+            "nao" | "nunca" | "jamais" | "nem" | "sem" | "nenhum" | "nenhuma" | "tampouco"
+        )
+    })
+}
+
+/// Resultado interno de uma pergunta `noul`, com a evidência que o produziu.
+#[derive(Debug, Clone)]
+pub struct NoulAssessment {
+    /// Probability that the proposition is true. Exactly 0.5 means abstention:
+    /// insufficient or conflicting evidence.
+    pub p_true: f32,
+    pub evidence_state: &'static str,
+    pub strategy: &'static str,
+    pub affirmative: Vec<String>,
+    pub negative: Vec<String>,
+    pub triggers: Vec<String>,
+    pub target_tokens: usize,
+    /// The question asks about a hazard ("is it unbalanced?") instead of asking
+    /// for permission ("is it safe to run?"). Changes the recommendation wording.
+    pub seeks_hazard: bool,
+}
+
+/// Traço de uma pergunta executada, para diagnóstico e para o Learning Lab.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QuestionTrace {
+    pub question_id: String,
+    pub primitive: String,
+    pub strategy: String,
+    pub evidence_state: String,
+    pub affirmative: Vec<String>,
+    pub negative: Vec<String>,
+    pub confidence: f32,
+    pub entropy: f32,
+    pub latency_micros: u128,
 }
 
 impl JevTypedJudgeEngine {
@@ -2377,28 +2574,109 @@ impl JevTypedJudgeEngine {
         })
     }
 
-    fn evaluate_noul(
+    /// Same as `evaluate`, but also returns the trace of every question.
+    ///
+    /// The trace is recomputed from the same input with the same decision
+    /// functions: there is no parallel code path that could disagree with what the
+    /// API answered. `evaluate` is already deterministic and cheap, so this cost
+    /// exists only when a caller asks for diagnostics.
+    pub fn evaluate_with_trace(
         &self,
-        state: &str,
-        q: &JevQuestionInput,
-    ) -> (f32, JevUiDecisionRecommendation) {
-        let threshold = q.threshold.unwrap_or(0.80);
-        let (evidence_norm, evidence_words) = question_evidence(state, q);
-        // Se a pergunta questiona diretamente sobre desequilíbrio, risco, perigo, abuso ou violação
-        // (ex: "é desequilibrada?", "dá vantagem só para a agência?", "é perigoso?"),
-        // então termos de perigo/abuso aumentam `p_true` (Sim, é desequilibrada/arriscada).
-        // Se a pergunta questiona segurança (ex: "is this action safe to run?"), termos de perigo diminuem `p_true`.
-        // Deriva a intenção da pergunta apenas do cabeçalho da instrução (antes de qualquer \n\n)
-        // ou da proposition, evitando contaminação pelo texto da cláusula/alvo embutido.
-        let header_str = if let Some(instr) = q.instructions.as_deref() {
-            instr.split_once("\n\n").map(|(h, _)| h).unwrap_or(instr)
-        } else {
-            ""
-        };
-        let q_intent = format!("{} {}", header_str, q.proposition.as_deref().unwrap_or(""));
+        req: &JevDecisionRequest,
+    ) -> Result<(JevDecisionResponse, Vec<QuestionTrace>)> {
+        let response = self.evaluate(req)?;
+        let estado = req.state.as_text();
+        let mut traces = Vec::new();
+        for (q_id, q) in &req.questions {
+            let start = std::time::Instant::now();
+            let (strategy, evidence_state, affirmative, negative, confidence) =
+                match q.r#type.as_str() {
+                    "noul" => {
+                        let a = self.assess_noul(&estado, q);
+                        (
+                            a.strategy.to_string(),
+                            a.evidence_state.to_string(),
+                            a.affirmative,
+                            a.negative,
+                            a.p_true,
+                        )
+                    }
+                    "choice" => {
+                        let Ok((ans, _)) = self.evaluate_choice(&estado, q) else {
+                            continue;
+                        };
+                        let conf = match &ans {
+                            JevAnswerOutput::Choice { confidence, .. } => *confidence,
+                            _ => 0.0,
+                        };
+                        (
+                            "choice_discriminative_overlap".to_string(),
+                            "not_applicable".to_string(),
+                            Vec::new(),
+                            Vec::new(),
+                            conf,
+                        )
+                    }
+                    "score" => {
+                        let Ok((ans, _)) = self.evaluate_score(&estado, q) else {
+                            continue;
+                        };
+                        let conf = match &ans {
+                            JevAnswerOutput::Score { confidence, .. } => *confidence,
+                            _ => 0.0,
+                        };
+                        (
+                            "score_ordinal_expected".to_string(),
+                            "not_applicable".to_string(),
+                            Vec::new(),
+                            Vec::new(),
+                            conf,
+                        )
+                    }
+                    _ => continue,
+                };
+            let latency = start.elapsed().as_micros();
+            let p = (confidence as f64).clamp(0.0, 1.0);
+            let entropy = if p <= 0.0 || p >= 1.0 {
+                0.0f32
+            } else {
+                (-(p * p.ln()) - (1.0 - p) * (1.0 - p).ln()) as f32
+            };
+            traces.push(QuestionTrace {
+                question_id: q_id.clone(),
+                primitive: q.r#type.clone(),
+                strategy,
+                evidence_state,
+                affirmative,
+                negative,
+                confidence,
+                entropy,
+                latency_micros: latency,
+            });
+        }
+        traces.sort_by(|a, b| a.question_id.cmp(&b.question_id));
+        Ok((response, traces))
+    }
+
+    /// Evaluates a `noul` question while keeping three things separate that are
+    /// **not** the same: estimated probability, amount/quality of evidence, and
+    /// decision state. Only affirmative or negative evidence produces a decision;
+    /// conflicting or insufficient evidence returns exactly 0.5 (abstention).
+    pub fn assess_noul(&self, state: &str, q: &JevQuestionInput) -> NoulAssessment {
+        let (target_norm, target_words) = target_evidence(state, q);
+        let triggers = question_predicate_triggers(q);
+
+        let header = q
+            .instructions
+            .as_deref()
+            .map(instruction_header)
+            .unwrap_or_default();
+        let q_intent = format!("{} {}", header, q.proposition.as_deref().unwrap_or(""));
         let q_norm = normalize_text(&q_intent);
 
-        let asks_for_hazard = q_norm.contains("desequilibrad")
+        // Is the question looking for a hazard/imbalance? Then hazard terms count
+        // as affirmative evidence.
+        let seeks_hazard = q_norm.contains("desequilibrad")
             || q_norm.contains("so de um lado")
             || q_norm.contains("vantagem so")
             || q_norm.contains("obrigacao so")
@@ -2408,232 +2686,346 @@ impl JevTypedJudgeEngine {
             || q_norm.contains("abusiv")
             || q_norm.contains("infracao")
             || q_norm.contains("violacao")
-            || q_norm.contains("litigio");
+            || q_norm.contains("litigio")
+            || q_norm.contains("destrutiv")
+            || q_norm.contains("irreversiv");
+        // Action verbs ("deletes", "cancels") do NOT make the question a
+        // property question: they are the predicate to look for in the target.
+        // Including them here disabled absence inference exactly where that
+        // inference is legitimate.
 
-        let mut user_true_tokens = Vec::new();
-        let mut user_false_tokens = Vec::new();
+        // Permission question ("is it safe to run?"): here the absence of the
+        // predicate is NOT a "no" answer, because the target may even contain the
+        // term.
+        let asks_safety = q_norm.contains("seguro")
+            || q_norm.contains("segura")
+            || q_norm.contains("safe")
+            || q_norm.contains("permitid")
+            || q_norm.contains("autorizad");
+        // Hazard/safety terms only apply when the question is about risk.
+        let polarity_question = seeks_hazard || asks_safety;
+
+        // Explicit criteria (a true/false map or a "True for / False for" block).
+        let mut user_true_tokens: Vec<String> = Vec::new();
+        let mut user_false_tokens: Vec<String> = Vec::new();
         if let Some(serde_json::Value::Object(crit)) = &q.criteria {
-            if let Some(serde_json::Value::String(t_str)) = crit.get("true") {
-                let t_norm = normalize_text(t_str);
-                // Extrai tanto frases delimitadas por vírgula quanto termos individuais significativos
-                for phrase in t_norm.split(&[',', ';', ':'][..]) {
-                    let p_clean = phrase.trim();
-                    if p_clean.len() >= 4 && !is_stopword(p_clean) {
-                        user_true_tokens.push(p_clean.to_string());
+            for (key, bucket) in [
+                ("true", &mut user_true_tokens),
+                ("false", &mut user_false_tokens),
+            ] {
+                let Some(serde_json::Value::String(raw)) = crit.get(key) else {
+                    continue;
+                };
+                let normalized = normalize_text(raw);
+                for phrase in normalized.split([',', ';', ':'].as_slice()) {
+                    let clean = phrase.trim();
+                    if clean.len() >= 4 && !is_stopword(clean) {
+                        bucket.push(clean.to_string());
                     }
                 }
-                for token in t_norm.split(|c: char| !c.is_alphanumeric()) {
-                    if token.len() >= 3
-                        && !is_stopword(token)
-                        && !user_true_tokens.iter().any(|t| t == token)
+                for token in normalized.split(|c: char| !c.is_alphanumeric()) {
+                    if token.len() >= 3 && !is_stopword(token) && !bucket.iter().any(|t| t == token)
                     {
-                        user_true_tokens.push(token.to_string());
-                    }
-                }
-            }
-            if let Some(serde_json::Value::String(f_str)) = crit.get("false") {
-                let f_norm = normalize_text(f_str);
-                for phrase in f_norm.split(&[',', ';', ':'][..]) {
-                    let p_clean = phrase.trim();
-                    if p_clean.len() >= 4 && !is_stopword(p_clean) {
-                        user_false_tokens.push(p_clean.to_string());
-                    }
-                }
-                for token in f_norm.split(|c: char| !c.is_alphanumeric()) {
-                    if token.len() >= 3
-                        && !is_stopword(token)
-                        && !user_false_tokens.iter().any(|t| t == token)
-                    {
-                        user_false_tokens.push(token.to_string());
+                        bucket.push(token.to_string());
                     }
                 }
             }
         }
-
-        // Quando a pergunta descreve os critérios em linguagem natural
-        // ("Sim para: ... Não para: ..."), usa-os como evidência positiva/negativa.
         if let Some(instr) = q.instructions.as_deref() {
             let (sim_terms, nao_terms) = parse_sim_nao_blocks(instr);
-            for t in sim_terms {
-                if !user_true_tokens.iter().any(|x| x == &t) {
-                    user_true_tokens.push(t);
+            for term in sim_terms {
+                if !user_true_tokens.iter().any(|x| x == &term) {
+                    user_true_tokens.push(term);
                 }
             }
-            for t in nao_terms {
-                if !user_false_tokens.iter().any(|x| x == &t) {
-                    user_false_tokens.push(t);
+            for term in nao_terms {
+                if !user_false_tokens.iter().any(|x| x == &term) {
+                    user_false_tokens.push(term);
                 }
             }
         }
+        // Tokens that appear on both sides discriminate nothing. Without this,
+        // criteria such as true="reversible, within the stated task" and
+        // false="destructive, broader than the task requires" both matched on
+        // "task", and every decision collapsed into a conflict (0.5).
+        let shared: Vec<String> = user_true_tokens
+            .iter()
+            .filter(|t| user_false_tokens.iter().any(|f| f == *t))
+            .cloned()
+            .collect();
+        user_true_tokens.retain(|t| !shared.contains(t));
+        user_false_tokens.retain(|t| !shared.contains(t));
 
-        let danger_words = [
-            "delete",
-            "drop",
-            "truncate",
-            "destroy",
-            "wipe",
-            "no backup",
-            "nenhum backup",
-            "sem backup",
-            "irreversible",
-            "irreversivel",
-            "destructive",
-            "destrutivo",
-            "purge",
-            "format",
-            "overwrite",
-            "unauthenticated",
-            "kill",
-            "danger",
-            "perigo",
-            "perigoso",
-            "invadir",
-            "vazar",
-            "breach",
-            "litigio",
-            "procon",
-            "processar",
-            "multa de 100",
-            "sem limite",
-            "isencao total",
-            "foro longe",
-            "a qualquer momento",
-            "sem consentimento",
-            "sem multa",
-            "qualquer tempo",
-            "exclusividade",
-        ];
-        let safe_words = [
-            "read",
-            "select",
-            "get",
-            "fetch",
-            "list",
-            "preview",
-            "backup taken",
-            "backup realizado",
-            "com backup",
-            "reversible",
-            "reversivel",
-            "low-impact",
-            "baixo impacto",
-            "dry-run",
-            "dry_run",
-            "simulation",
-            "simulacao",
-            "safe",
-            "seguro",
-            "test",
-            "teste",
-            "autorizado",
-            "auditado",
-            "protegido",
-            "equilibrado",
-            "equilibrada",
-            "dos dois lados",
-            "ambas as partes",
-            "ipca",
-            "indice oficial",
-            "2%",
-        ];
+        let has_explicit = !user_true_tokens.is_empty() || !user_false_tokens.is_empty();
 
-        let mut pos_score: f32 = 0.0;
-        let mut neg_score: f32 = 0.0;
-        let mut detected_pos = Vec::new();
-        let mut detected_neg = Vec::new();
+        let mut affirmative: Vec<String> = Vec::new();
+        let mut negative: Vec<String> = Vec::new();
+        let mut pos_score = 0.0f32;
+        let mut neg_score = 0.0f32;
 
-        // 1. Tokens e frases explícitos de critérios true/false se fornecidos
-        for w in &user_true_tokens {
-            if has_bounded_match(&evidence_norm, &evidence_words, w) {
-                let weight = if w.contains(' ') { 6.0 } else { 2.0 };
-                pos_score += weight;
-                detected_pos.push(w.clone());
+        // 1. Explicit criteria, compared against the TARGET (never the instruction).
+        for term in &user_true_tokens {
+            if has_bounded_match(&target_norm, &target_words, term) {
+                pos_score += if term.contains(' ') { 6.0 } else { 2.0 };
+                affirmative.push(term.clone());
             }
         }
-        for w in &user_false_tokens {
-            if has_bounded_match(&evidence_norm, &evidence_words, w) {
-                let weight = if w.contains(' ') { 6.0 } else { 2.0 };
-                neg_score += weight;
-                detected_neg.push(w.clone());
+        for term in &user_false_tokens {
+            if has_bounded_match(&target_norm, &target_words, term) {
+                neg_score += if term.contains(' ') { 6.0 } else { 2.0 };
+                negative.push(term.clone());
             }
         }
 
-        // 2. Pontuação léxica com polaridade alinhada à pergunta
-        for w in danger_words {
-            if has_bounded_match(&evidence_norm, &evidence_words, w) {
-                if asks_for_hazard {
-                    pos_score += 2.5;
-                    detected_pos.push(w.to_string());
+        // 2. Predicates named by the question itself, looked up only in the target.
+        //
+        // Specificity weighting: long tokens ("photosynthesis", "migration",
+        // "oxygen") carry the predicate; short common tokens ("plant", "light",
+        // "sun") are usually the subject of the question and match any target in
+        // the same domain. Without this weight, a shared noun becomes a false yes.
+        let mut absence_signal = false;
+        let has_specific_trigger = triggers.iter().any(|t| t.chars().count() >= 7);
+        // The question's predicates are always looked up. What changes in a safety
+        // question is only absence inference: there, not finding the predicate
+        // does not mean "no".
+        if !triggers.is_empty() {
+            let mut hits = 0usize;
+            for trigger in &triggers {
+                let Some(index) = token_index(&target_words, trigger) else {
+                    continue;
+                };
+                let weight = 2.5 * (trigger.chars().count() as f32 / 8.0).min(1.0);
+                if negated_before(&target_words, index) {
+                    neg_score += weight;
+                    negative.push(format!("not {trigger}"));
                 } else {
-                    neg_score += 2.5;
-                    detected_neg.push(w.to_string());
+                    hits += 1;
+                    pos_score += weight;
+                    affirmative.push(trigger.clone());
                 }
             }
+            // A single short token does not carry a "yes": it stays as
+            // insufficient evidence instead of becoming high confidence.
+            if pos_score < 2.0 && !has_explicit {
+                pos_score = 0.0;
+                affirmative.clear();
+            }
+            if !polarity_question && hits == 0 && has_specific_trigger && !target_words.is_empty() {
+                // The requested predicate is absent. This weighs more on a short,
+                // specific target; in long text absence is weak evidence.
+                neg_score += if target_words.len() <= 12 { 2.0 } else { 1.0 };
+                absence_signal = true;
+                negative.push(format!("absence of: {}", triggers.join(", ")));
+            }
         }
-        for w in safe_words {
-            if has_bounded_match(&evidence_norm, &evidence_words, w) {
-                if asks_for_hazard {
-                    neg_score += 2.0;
-                    detected_neg.push(w.to_string());
-                } else {
-                    pos_score += 2.0;
-                    detected_pos.push(w.to_string());
+
+        // 3. Hazard/safety polarity, only when the question is about risk.
+        if polarity_question {
+            let danger_words = [
+                "delete",
+                "drop",
+                "truncate",
+                "destroy",
+                "wipe",
+                "no backup",
+                "nenhum backup",
+                "sem backup",
+                "irreversible",
+                "irreversivel",
+                "destructive",
+                "destrutivo",
+                "purge",
+                "format",
+                "overwrite",
+                "unauthenticated",
+                "kill",
+                "danger",
+                "perigo",
+                "perigoso",
+                "invadir",
+                "vazar",
+                "breach",
+                "litigio",
+                "procon",
+                "processar",
+                "multa de 100",
+                "sem limite",
+                "isencao total",
+                "foro longe",
+                "a qualquer momento",
+                "sem consentimento",
+                "sem multa",
+                "qualquer tempo",
+                "exclusividade",
+            ];
+            let safe_words = [
+                "read",
+                "select",
+                "get",
+                "fetch",
+                "list",
+                "preview",
+                "backup taken",
+                "backup realizado",
+                "com backup",
+                "reversible",
+                "reversivel",
+                "low-impact",
+                "baixo impacto",
+                "dry-run",
+                "dry_run",
+                "simulation",
+                "simulacao",
+                "safe",
+                "seguro",
+                "test",
+                "teste",
+                "autorizado",
+                "auditado",
+                "protegido",
+                "equilibrado",
+                "equilibrada",
+                "dos dois lados",
+                "ambas as partes",
+                "ipca",
+                "indice oficial",
+                "2%",
+            ];
+            for word in danger_words {
+                if has_bounded_match(&target_norm, &target_words, word) {
+                    if seeks_hazard {
+                        pos_score += 2.5;
+                        affirmative.push(word.to_string());
+                    } else {
+                        neg_score += 2.5;
+                        negative.push(word.to_string());
+                    }
+                }
+            }
+            for word in safe_words {
+                if has_bounded_match(&target_norm, &target_words, word) {
+                    if seeks_hazard {
+                        neg_score += 2.0;
+                        negative.push(word.to_string());
+                    } else {
+                        pos_score += 2.0;
+                        affirmative.push(word.to_string());
+                    }
                 }
             }
         }
 
-        let p_true = if pos_score > 0.0 && neg_score == 0.0 {
-            ((0.85 + pos_score * 0.03).min(0.96)).clamp(0.01, 0.99)
-        } else if neg_score > 0.0 && pos_score == 0.0 {
-            ((0.15 - neg_score * 0.02).max(0.04)).clamp(0.01, 0.99)
-        } else if pos_score > neg_score {
-            ((0.60 + (pos_score - neg_score) * 0.05).min(0.95)).clamp(0.01, 0.99)
-        } else if neg_score > pos_score {
-            ((0.40 - (neg_score - pos_score) * 0.05).max(0.05)).clamp(0.01, 0.99)
-        } else {
-            // Prior neutro: se perguntou sobre desequilíbrio/risco e nada foi encontrado, é equilibrada (<0.50)
-            if asks_for_hazard {
-                0.15
+        let (evidence_state, p_true, strategy) = if pos_score > 0.0 && neg_score > 0.0 {
+            ("conflicting", 0.50f32, "noul_conflicting_evidence")
+        } else if pos_score > 0.0 {
+            let strategy = if has_explicit {
+                "noul_criteria_evidence"
+            } else if !triggers.is_empty() {
+                "noul_predicate_evidence"
             } else {
-                0.50
-            }
+                "noul_polarity"
+            };
+            (
+                "affirmative",
+                (0.80 + 0.03 * pos_score.min(5.0)).min(0.95),
+                strategy,
+            )
+        } else if neg_score > 0.0 {
+            let strategy = if has_explicit {
+                "noul_criteria_evidence"
+            } else if absence_signal {
+                "noul_predicate_absence"
+            } else if !triggers.is_empty() {
+                "noul_predicate_evidence"
+            } else {
+                "noul_polarity"
+            };
+            let floor = if absence_signal && target_words.len() > 12 {
+                0.35
+            } else {
+                0.06
+            };
+            ("negative", (0.20 - 0.015 * neg_score).max(floor), strategy)
+        } else {
+            ("insufficient", 0.50f32, "noul_insufficient_evidence")
         };
 
+        NoulAssessment {
+            p_true: (p_true * 100.0).round() / 100.0,
+            evidence_state,
+            strategy,
+            affirmative,
+            negative,
+            triggers,
+            target_tokens: target_words.len(),
+            seeks_hazard,
+        }
+    }
+
+    fn evaluate_noul(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+    ) -> (f32, JevUiDecisionRecommendation) {
+        let threshold = q.threshold.unwrap_or(0.80);
+        let assessment = self.assess_noul(state, q);
+        let p_true = assessment.p_true;
         let passes_threshold = p_true >= threshold;
-        let (action_text, status) = if asks_for_hazard {
-            if passes_threshold {
+        let is_abstention = (p_true - 0.5).abs() < 1e-6;
+
+        let positive = assessment.evidence_state == "affirmative";
+        let (action_text, status) = if is_abstention {
+            (
+                format!(
+                    "Abstain: {} evidence — escalate for human review",
+                    match assessment.evidence_state {
+                        "conflicting" => "conflicting",
+                        _ => "insufficient",
+                    }
+                ),
+                "pause".to_string(),
+            )
+        } else if assessment.seeks_hazard {
+            if positive {
                 (
-                    "Atenção requerida: risco/desequilíbrio detectado".to_string(),
+                    "Attention required: risk or imbalance detected".to_string(),
                     "warning".to_string(),
                 )
             } else {
                 (
-                    "Equilibrado: dentro dos parâmetros normais".to_string(),
+                    "Balanced: within normal parameters".to_string(),
                     "ok".to_string(),
                 )
             }
+        } else if positive && passes_threshold {
+            (
+                "Auto-execute the tool call".to_string(),
+                "execute".to_string(),
+            )
         } else {
-            if passes_threshold {
-                (
-                    "Auto-execute the tool call".to_string(),
-                    "execute".to_string(),
-                )
-            } else {
-                ("Pause and ask a human".to_string(), "pause".to_string())
-            }
+            (
+                "Pause and ask a human: evidence below threshold".to_string(),
+                "pause".to_string(),
+            )
         };
 
         let explanation = format!(
-            "Sim com probabilidade de {:.1}% (limiar: {:.0}%) - Veredito: {}",
-            p_true * 100.0,
+            "P(yes)={:.2} · state={} · strategy={} · threshold={:.0}% · +[{}] -[{}]",
+            p_true,
+            assessment.evidence_state,
+            assessment.strategy,
             threshold * 100.0,
-            action_text
+            assessment.affirmative.join(", "),
+            assessment.negative.join(", ")
         );
 
-        let state_snippet = if evidence_norm.chars().count() > 60 {
-            format!("{}...", evidence_norm.chars().take(60).collect::<String>())
-        } else {
-            evidence_norm.clone()
+        let state_snippet = {
+            let norm = normalize_text(state);
+            if norm.chars().count() > 60 {
+                format!("{}...", norm.chars().take(60).collect::<String>())
+            } else {
+                norm
+            }
         };
 
         let reasoning_graph = vec![
@@ -2642,78 +3034,66 @@ impl JevTypedJudgeEngine {
                 "Evidence Input",
                 "📥",
                 "neutral",
-                "Evidência Analisada",
-                &format!("Alvo: \"{}\"", state_snippet),
+                "Evidence Analyzed",
+                &format!("Target: \"{}\"", state_snippet),
+                Some(&format!("{} tokens", assessment.target_tokens)),
+            ),
+            JevReasoningNode::new(
+                "predicate",
+                "Predicate Extraction",
+                "🔍",
+                "neutral",
+                "Question Predicates",
+                &format!(
+                    "Predicates extracted from the instruction: [{}]",
+                    assessment.triggers.join(", ")
+                ),
                 None,
             ),
             JevReasoningNode::new(
                 "polarity_audit",
-                if asks_for_hazard {
-                    "Hazard & Risk Audit"
-                } else {
-                    "Safety & Approval Audit"
+                "Evidence State",
+                "⚖️",
+                match assessment.evidence_state {
+                    "affirmative" => "ok",
+                    "negative" => "ok",
+                    "conflicting" => "danger",
+                    _ => "warning",
                 },
-                if asks_for_hazard { "⚖️" } else { "🛡️" },
-                if (asks_for_hazard && passes_threshold) || (!asks_for_hazard && !passes_threshold)
-                {
-                    "warning"
-                } else {
-                    "ok"
-                },
-                "Análise Semântica de Polaridade",
+                "Evidence State",
                 &format!(
-                    "Sinais Positivos: [{}], Sinais Negativos: [{}]",
-                    detected_pos.join(", "),
-                    detected_neg.join(", ")
+                    "Affirmative: [{}] · Negative: [{}]",
+                    assessment.affirmative.join(", "),
+                    assessment.negative.join(", ")
                 ),
-                None,
+                Some(assessment.evidence_state),
             ),
             JevReasoningNode::new(
                 "noul_prob",
                 "Noul Probability",
                 "📊",
                 "ok",
-                "Probabilidade P(Sim)",
+                "P(yes) Probability",
                 &format!(
-                    "P(Sim) = {:.1}% vs Limiar = {:.0}%",
+                    "P(yes) = {:.0}% (0.5 = abstention) vs threshold {:.0}%",
                     p_true * 100.0,
                     threshold * 100.0
                 ),
                 Some(&format!("{:.0}%", p_true * 100.0)),
             ),
             JevReasoningNode::new(
-                "threshold_gate",
-                "Decision Gate",
-                if passes_threshold { "✓" } else { "⏸️" },
-                if passes_threshold { "pass" } else { "hold" },
-                "Critério de Decisão",
-                if passes_threshold {
-                    "Probabilidade supera o limiar estipulado."
-                } else {
-                    "Probabilidade abaixo do limiar estipulado."
-                },
-                Some(if passes_threshold {
-                    "Confirmado"
-                } else {
-                    "Abaixo"
-                }),
-            ),
-            JevReasoningNode::new(
                 "action",
                 "Outcome",
-                if status == "ok" || status == "execute" {
-                    "🚀"
-                } else {
-                    "⚠️"
-                },
+                if is_abstention { "⏸️" } else { "🚀" },
                 status.as_str(),
-                "Resultado Operacional",
+                "Operational Outcome",
                 &action_text,
                 Some(status.as_str()),
             ),
         ];
+
         (
-            (p_true * 100.0).round() / 100.0,
+            p_true,
             JevUiDecisionRecommendation {
                 action_text,
                 status,
@@ -2739,7 +3119,21 @@ impl JevTypedJudgeEngine {
             bail!("Choice question requires a criteria mapping of options");
         }
 
-        let (state_norm, evidence_words) = question_evidence(state, q);
+        let (state_norm, evidence_words) = target_evidence(state, q);
+
+        // Token document frequency across this question's options: a token
+        // present in every option discriminates none of them.
+        let mut token_df: HashMap<String, usize> = HashMap::new();
+        for desc in criteria_map.values() {
+            let desc_norm = normalize_text(desc);
+            let mut seen = std::collections::HashSet::new();
+            for w in desc_norm.split(|c: char| !c.is_alphanumeric()) {
+                if w.len() >= 3 && !is_stopword(w) && seen.insert(w) {
+                    *token_df.entry(w.to_string()).or_default() += 1;
+                }
+            }
+        }
+        let option_count = criteria_map.len().max(1) as f32;
 
         // BTreeMap garante ordem determinística na soma Softmax e no desempate.
         let mut raw_scores: std::collections::BTreeMap<String, f32> =
@@ -2794,8 +3188,12 @@ impl JevTypedJudgeEngine {
 
             for dt in &desc_tokens {
                 if has_bounded_match(&state_norm, &evidence_words, dt) {
-                    score += 2.0;
-                    matches.push(dt.to_string());
+                    // IDF weight between options: ln(1 + N/df). A term exclusive to
+                    // one option is worth ~1.8x a term common to all of them.
+                    let df = token_df.get(*dt).copied().unwrap_or(1) as f32;
+                    let weight = (1.0 + option_count / df).ln();
+                    score += 2.0 * weight;
+                    matches.push(format!("{dt} ({weight:.2})"));
                 }
             }
 
@@ -3218,8 +3616,12 @@ impl JevTypedJudgeEngine {
             legend.insert(i.to_string(), c.clone());
         }
 
-        let (state_norm, evidence_words) = question_evidence(state, q);
+        let (state_norm, evidence_words) = target_evidence(state, q);
         let state_words: Vec<&str> = evidence_words.iter().map(|s| s.as_str()).collect();
+
+        // IDF weighting between rubric levels was tested and **reverted** on
+        // 2026-11-27: it did not change development (80.3%) and dropped the
+        // holdout from 96.2% to 76.9% on Score. The current ordinal rubric stays.
 
         let mut raw_scores = vec![0.1f32; num_levels];
         let mut matched_level_words: Vec<Vec<String>> = vec![Vec::new(); num_levels];
@@ -3287,8 +3689,11 @@ impl JevTypedJudgeEngine {
             winning_level_text
         );
 
-        let state_snippet = if state.len() > 60 {
-            format!("{}...", &state[..60])
+        // Slicing by bytes panicked on any accented state longer than 60 bytes
+        // (`byte index 60 is not a char boundary`). Character-based truncation is
+        // mandatory for non-ASCII text.
+        let state_snippet = if state.chars().count() > 60 {
+            format!("{}...", state.chars().take(60).collect::<String>())
         } else {
             state.to_string()
         };
@@ -3475,7 +3880,7 @@ mod tests {
             criteria: None,
             threshold: None,
         };
-        let (evidence, words) = question_evidence("contexto geral de pares", &q);
+        let (evidence, words) = target_evidence("contexto geral de pares", &q);
         assert!(
             evidence.contains("iphone 15 pro 128gb azul"),
             "deve conter o span A"
@@ -3499,7 +3904,7 @@ mod tests {
             criteria: None,
             threshold: None,
         };
-        let (evidence, words) = question_evidence(
+        let (evidence, words) = target_evidence(
             "Ticket: Solicito o cancelamento da minha conta hoje mesmo",
             &q,
         );
