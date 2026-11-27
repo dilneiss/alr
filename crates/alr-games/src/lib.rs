@@ -164,8 +164,8 @@ impl TetrisBoard {
         let mut holes = 0;
         for c in 0..self.width {
             let mut block_found = false;
-            for r in 0..self.height {
-                if self.grid[r][c] {
+            for row in &self.grid {
+                if row[c] {
                     block_found = true;
                 } else if block_found {
                     holes += 1;

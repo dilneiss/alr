@@ -845,6 +845,36 @@ impl JevPlaygroundServer {
             )
             // Assets Estáticos
             .route(
+                "/static/alr-i18n.js",
+                get(|| async {
+                    let bytes = std::fs::read("static/alr-i18n.js")
+                        .or_else(|_| std::fs::read("../../static/alr-i18n.js"))
+                        .unwrap_or_default();
+                    (
+                        [(
+                            axum::http::header::CONTENT_TYPE,
+                            "application/javascript; charset=utf-8",
+                        )],
+                        bytes,
+                    )
+                }),
+            )
+            .route(
+                "/static/alr-i18n-en.json",
+                get(|| async {
+                    let bytes = std::fs::read("static/alr-i18n-en.json")
+                        .or_else(|_| std::fs::read("../../static/alr-i18n-en.json"))
+                        .unwrap_or_default();
+                    (
+                        [(
+                            axum::http::header::CONTENT_TYPE,
+                            "application/json; charset=utf-8",
+                        )],
+                        bytes,
+                    )
+                }),
+            )
+            .route(
                 "/static/alr-logo.webp",
                 get(|| async {
                     let bytes = std::fs::read("static/alr-logo.webp")
@@ -1360,7 +1390,12 @@ async fn require_playground_password(
     let path = req.uri().path().to_string();
     if matches!(
         path.as_str(),
-        "/health" | "/login" | "/api/auth/login" | "/api/auth/logout"
+        "/health"
+            | "/login"
+            | "/api/auth/login"
+            | "/api/auth/logout"
+            | "/static/alr-i18n.js"
+            | "/static/alr-i18n-en.json"
     ) {
         return next.run(req).await;
     }
@@ -1559,6 +1594,7 @@ const LOGIN_PAGE: &str = r#####"<!DOCTYPE html>
             }
         });
     </script>
+    <script src="/static/alr-i18n.js" defer></script>
 </body>
 </html>
 "#####;
@@ -20990,6 +21026,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
         selectCategory('decisions');
         loadPreset('agent_guardrail');
     </script>
+    <script src="/static/alr-i18n.js" defer></script>
 </body>
 </html>
 "#####

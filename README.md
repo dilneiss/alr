@@ -21,129 +21,21 @@
 [![Docker Qdrant](https://img.shields.io/badge/Qdrant-v1.12.1-red.svg)](https://qdrant.tech)
 [![API Documentation](https://img.shields.io/badge/API%20Reference-%2Fv1%2Fsystemone%20%7C%20REST%20%7C%20MCP-00d2ff.svg)](docs/api-reference.md)
 
-> 💡 **Looking for a free, open and 100% local alternative to JEV Cloud (TypeSafe AI / System 1)?**
-> **ALR (Autonomous Learning Runtime)** is the high-performance typed-decision engine that replaces **JEV Cloud**, eliminating 100% of cloud API costs ($0.00), running directly on the local CPU in microseconds (~12 µs to 400 µs), with no internet connection and no expensive hardware. It natively implements the canonical `/v1/systemone` protocol, supports the 3 fundamental primitives (`Choice`, `Noul`, `Score`), all **20 official JEV Cookbooks**, and ships a complete **interactive Playground** with a real-time comparative savings estimate in dollars.
+> 💡 **Looking for a free, local-first alternative to JEV Cloud (TypeSafe AI / System 1)?**  
+> **ALR (Autonomous Learning Runtime)** is a typed-decision engine that runs on your own CPU, removing per-token charges for local decisions ($0.00) and avoiding a network round-trip for them. Engine time is microseconds; a full local HTTP request is milliseconds (see the reproducible benchmarks below). It implements the canonical `/v1/systemone` protocol, supports the 3 fundamental primitives (`Choice`, `Noul`, `Score`), all **20 official JEV Cookbooks**, and ships an **interactive Playground**. Cloud LLM teachers are optional and, when configured, are billed by their provider.
 >
 > **"The LLM can teach the agent, but it does not need to control the agent permanently."**
 > *A local-first runtime for autonomous learning, typed decisions, hybrid memory, planning, tools and skill reuse.*
 
----
-
-## 🤖 1. One Prompt: Your AI Agent Does Everything (Copy and Paste)
-
-> ⚡ **Installation, API Key Configuration, Boot Autostart, Daily Auto-Update and One-Click Test:**
-> Copy the text block below and send it directly to your AI agent (**Oh My Pi, Claude Code, Cursor, Windsurf, Roo, etc.**). It will take care of **absolutely everything** fully autonomously: clone the repository, compile in native release mode, start Docker + Qdrant, generate a random password and token in `.env`, enable the service at boot, schedule the daily auto-update routine, run a real test against the `/v1/systemone` API with the 3 primitives, and display all results, metrics and data on screen.
-
-```text
-You are the senior software engineer responsible for the complete, autonomous deployment of ALR (Autonomous Learning Runtime) on this machine. Your mission is to execute the entire installation cycle end to end without any human intervention: clone the repository, compile the optimized release binary, start Docker + Qdrant, generate a random Playground password and API token in .env, start the service with boot autostart, schedule the daily auto-update routine, run a real typed-decision test (Choice, Noul, Score) through the API, and display a detailed final report with all data and metrics on screen.
-
-Strictly execute the following 8 steps:
-
-1. ENVIRONMENT DETECTION AND CLONE:
-   - Identify the operating system (Windows, Linux or macOS) and the CPU architecture (x86_64 or ARM64/aarch64).
-   - If you are already inside the ALR directory, use the current folder. Otherwise, clone https://github.com/dilneiss/alr.git and enter the folder.
-
-2. DEPENDENCY CHECK AND RELEASE BUILD:
-   - Check the required tools: git, curl, build-essential (gcc/clang) and the Rust compiler (rustc/cargo 1.80+). If Rust is missing, install it with `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y` and load the environment (`source "$HOME/.cargo/env"`).
-   - On Linux ARM machines or low-memory devices (<= 4GB RAM), check for swap (create a temporary 2GB swapfile if missing) and build with `cargo build --release -p alr-cli -j 2`.
-   - On standard / powerful machines: build with `cargo build --release -p alr-cli`.
-   - Confirm the binary exists at `./target/release/alr` (or `./target/release/alr.exe` on Windows).
-
-3. SERVICE INFRASTRUCTURE (DOCKER + QDRANT):
-   - ALR uses local SQLite for state/audit and Qdrant (http://localhost:6333) for vector semantic memory. Start Qdrant before starting the service.
-   - Check `docker --version` and `docker compose version`. On Linux, if missing, install Docker Engine + the Compose plugin from the official repository and enable the service (`sudo systemctl enable --now docker`); on macOS/Windows, install Docker Desktop and confirm the daemon is running (`docker info`).
-   - From the repository root, run `docker compose up -d qdrant` (or `docker compose up -d --build` to start ALR + Qdrant together).
-   - Wait for readiness with polling for up to 60s: `curl -fsS http://localhost:6333/readyz` must return `healthz check passed`. Confirm with `docker compose ps` that the container is `running`/`healthy`.
-   - Set `QDRANT_URL=http://localhost:6333` in the ALR service environment and keep the `qdrant_storage` volume (vector persistence).
-   - If the machine cannot run Docker, note in the report that Qdrant semantic memory will be unavailable; SQLite and the decision engine keep working.
-
-4. RANDOM CREDENTIALS IN THE .env FILE (NOTHING HARDCODED):
-   - Generate a random PASSWORD for the Web Playground and a random TOKEN for the API, unique to this machine: `openssl rand -hex 24` for the password and `openssl rand -hex 32` for the token (or `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`). NEVER reuse example values from this documentation, NEVER write credentials into source code and NEVER commit the .env file (it is already in .gitignore).
-   - Create/update the `.env` file at the repository root with the two lines:
-     ALR_PLAYGROUND_PASSWORD=<generated_random_password>
-     ALR_API_KEY=<generated_random_token>
-   - The password protects the Playground web interface (login at http://localhost:3000/login); the token protects the `/v1/systemone` API via `Authorization: Bearer <ALR_API_KEY>`.
-   - Never print the credential values in the final report; only confirm that the variables exist in .env.
-
-5. SERVICE CONFIGURATION WITH BOOT AUTOSTART:
-   - Configure the ALR service to listen on port 3000 (`PORT=3000`), start automatically when the computer boots, and run with its working directory at the repository root (that is where the binary loads the `.env` file):
-     * Linux (Ubuntu, Debian, Fedora, Arch, Raspberry Pi OS): Create the user systemd unit at `~/.config/systemd/user/alr.service` with `WorkingDirectory` at the repository root and `Environment=QDRANT_URL=http://localhost:6333`, reload (`systemctl --user daemon-reload`), enable it with `systemctl --user enable --now alr.service` and enable `loginctl enable-linger $USER` if available.
-     * macOS: Create a LaunchAgent at `~/Library/LaunchAgents/com.alr.playground.plist` with `WorkingDirectory` at the repository root and `ProgramArguments` set to `playground --port 3000`, then load it with `launchctl load -w ~/Library/LaunchAgents/com.alr.playground.plist`.
-     * Windows: Create a logon scheduled task via `schtasks /Create /TN "ALR_Playground" /TR "cmd /c cd /d <repository_root> && <full_path_to_alr.exe> playground --port 3000" /SC ONLOGON /F` and start the process immediately in the background.
-   - Wait until port 3000 responds (poll `http://127.0.0.1:3000/` with a 15s timeout, expecting HTTP 200).
-
-6. SCHEDULE THE DAILY AUTO-UPDATE ROUTINE (ONCE A DAY):
-   - Configure an idempotent daily schedule (at 04:00 AM or on the first login of the day) to check for new git commits, apply updates, rebuild in release mode and restart the service silently without manual intervention:
-     * Linux: Configure cron by running `(crontab -l 2>/dev/null; echo "0 4 * * * cd $(pwd) && git pull origin main && cargo build --release -p alr-cli && systemctl --user restart alr") | crontab -` (or create the systemd timer unit at `~/.config/systemd/user/alr-daily-update.timer`).
-     * macOS: Create a LaunchAgent with a daily `StartCalendarInterval` at 04:00.
-     * Windows: Register a daily Task Scheduler task via `schtasks /Create /TN "ALR_Daily_Update" /SC DAILY /ST 04:00 /TR "powershell -ExecutionPolicy Bypass -Command \"cd '<repository_path>'; git pull origin main; cargo build --release -p alr-cli\"" /F`.
-
-7. REAL API TEST WITH THE 3 PRIMITIVES (CHOICE, NOUL, SCORE):
-   - Confirm that the Playground requires the password: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` returns 200 with the login page, and that the API without a token returns 401.
-   - Log in to the Playground and validate the session: `curl -s -c /tmp/alr-cookies.txt -X POST http://localhost:3000/api/auth/login -H "Content-Type: application/json" -d "{\"password\": \"$ALR_PLAYGROUND_PASSWORD\"}"` must return `{"success":true}`.
-   - Send an HTTP POST request to `http://localhost:3000/v1/systemone` with the `Authorization: Bearer $ALR_API_KEY` header and a payload containing the 3 typed primitives:
-     curl -s -X POST http://localhost:3000/v1/systemone \
-       -H "Content-Type: application/json" \
-       -H "Authorization: Bearer $ALR_API_KEY" \
-       -d '{
-         "state": "Support Ticket #9042: My R$ 3,850 Pix was debited but the balance never arrived in the app. Support is not answering and I will file a complaint with Procon today!",
-         "questions": {
-           "urgent": {
-             "type": "noul",
-             "instructions": "Does the customer express critical urgency or risk of litigation/Procon?"
-           },
-           "department": {
-             "type": "choice",
-             "instructions": "Which department owns this ticket?",
-             "criteria": {
-               "finance": "Payment, Pix, refund or billing issues",
-               "technical_support": "App bugs, login or crashes",
-               "sales": "New plans and sales"
-             }
-           },
-           "severity": {
-             "type": "score",
-             "instructions": "Ticket severity level (0 to 3)",
-             "criteria": ["Low", "Medium", "High", "Critical"]
-           }
-         }
-       }'
-   - Validate that the returned status is HTTP 200, confirm the `answers` structure and extract the `latency_micros`.
-
-8. DISPLAY THE COMPLETE REPORT ON SCREEN:
-   - Print the structured final summary with all data:
-   ===================================================================
-   🚀 ALR RUNTIME & JEV SYSTEM 1 ENGINE - DEPLOYMENT COMPLETE
-   ===================================================================
-   • Platform & CPU          : <detected OS> (<detected architecture>)
-   • Binary Path             : <absolute path to the alr executable>
-   • API Token               : ALR_API_KEY set in .env (value omitted)
-   • Playground Password     : ALR_PLAYGROUND_PASSWORD set in .env (value omitted)
-   • Service Status          : ACTIVE on port 3000 (Boot autostart configured)
-   • Automatic Update        : ACTIVE (Daily check at 04:00 AM)
-   • Vector Memory           : Qdrant active at http://localhost:6333 (readyz OK)
-   • Local JEV Endpoint      : http://localhost:3000/v1/systemone (and /api/v1/systemone)
-   • Playground Web UI       : http://localhost:3000/login (password required)
-   -------------------------------------------------------------------
-   📊 REAL TYPED-DECISION TEST RESULT:
-   • Request Status          : 200 OK (Bearer authentication validated)
-   • Inference Latency       : <X> µs (< 0.5 ms on local CPU)
-   • Decision Cost           : $0.00 (zero cloud tokens consumed)
-   • Noul Answer (Urgent)    : <value> (P(yes): <X>%)
-   • Choice Answer (Dept.)   : <value> (Softmax confidence: <X>%)
-   • Score Answer (Severity) : <value> / 3.0
-   -------------------------------------------------------------------
-   🛠️ USEFUL COMMANDS:
-   • Live logs               : journalctl --user -u alr.service -f (or equivalent)
-   • Stop / Restart          : systemctl --user restart alr.service
-   • cURL test               : curl -H "Authorization: Bearer $ALR_API_KEY" -X POST http://localhost:3000/v1/systemone ...
-   • Playground login        : open http://localhost:3000/login and enter the password from .env
-   ===================================================================
-```
+<p align="center">
+  <img src="static/playground-demo.gif" alt="ALR Playground demo: decision console, recipes, games, database explorer and route optimizer" width="900">
+  <br/>
+  <sub><b>ALR Playground</b> — typed decisions, games, databases and route optimization in one local UI.</sub>
+</p>
 
 ---
 
-## ⚡ Quick Start: Bring the API Up in One Command and Integrate with JEV
+## ⚡ Quick Start: Bring the API Up in One Command
 
 
 > 🔑 **The ALR API behaves exactly like the JEV API (`/v1/systemone`):**
@@ -158,7 +50,7 @@ docker compose up -d
 # Option B: Native Cargo (Windows, Linux, macOS):
 cargo run --release -p alr-cli -- playground --port 3000
 
-# Option C: Automated script on Linux & Linux ARM (installs tools, builds and enables boot startup):
+# Option C: Automated script on Linux & Linux ARM (installs tools, builds and asks [s/N] before enabling systemd autostart):
 bash scripts/install-linux.sh
 ```
 **Qdrant (vector semantic memory) — part of the full ALR stack:**
@@ -239,9 +131,155 @@ git pull origin main && cargo build --release -p alr-cli && systemctl --user res
 git pull origin main && docker compose up -d --build
 ```
 
-To automate (once a day at 04:00), use the ready-made prompts: [🔄 2. Update ALR Manually Now](#-2-update-alr-manually-now) and [⏰ 3. Configure Daily Auto-Update](#-3-configure-daily-auto-update-once-a-day).
+To automate (once a day at 04:00), use the ready-made prompts: [🔄 2. Update ALR Manually Now](#-2-update-alr-manually-now) and [⏰ 3. Configure Daily Auto-Update](#-3-configure-daily-auto-update-optional-once-a-day).
 
 ---
+## 📊 Reproducible Benchmarks (Run Them Yourself)
+
+These numbers were measured on the development host (Windows, release build) on 2026-11-27. They are a reproducibility baseline, not a universal guarantee: CPU, build profile and payload size change the result.
+
+| What is measured | Command | Observed in this run |
+| :--- | :--- | :--- |
+| Internal typed-decision loop | `cargo run --release -p alr-cli -- benchmark-vlm --iterations 1000` | **2.1 µs** per local decision |
+| `/v1/systemone` engine time (reported field) | `curl` + `latency_micros` | **11–26 µs** |
+| Full HTTP request on localhost (JSON parsing, routing, auth, response) | 20 sequential `curl` requests to `/v1/systemone` | **p50 1.76 ms**, p95 1.99 ms |
+| Vector retrieval (mock store, 384d, 30 docs) | `cargo run --release -p alr-cli -- qdrant-benchmark --dimensions 384 --mock` | Hit@1 **91.7%**, Hit@3 **100%**, MRR **0.944**, p50 **161 µs** |
+| Contract and regression tests | `cargo test --workspace` | Run locally to see the current pass count |
+
+> ⚠️ **Do not compare internal engine time with an HTTP round-trip.** The 2–26 µs numbers are in-process inference on the Rust engine. A real client request also pays JSON serialization, HTTP, authentication and OS scheduling: on localhost that was ~1.8 ms in the run above. When comparing with a cloud API, compare **ALR HTTP end-to-end** with **cloud HTTP end-to-end**, or **ALR engine time** with **remote model inference time** — never one with the other.
+
+---
+
+## 🧠 When You Still Need an LLM
+
+The local System 1 engine is fast for **structured, repeated or well-specified decisions**. It is not a general reasoner and does not replace an LLM for open-ended work. An LLM (the Teacher Oracle) is still the right tool when:
+
+- the intent, policy or entity is **new** (cold start) or the state is out of distribution;
+- local confidence is **below the configured threshold**, or local candidates conflict;
+- the task requires **multi-step planning, open-ended writing, code generation or broad world knowledge**;
+- a new domain, language or UI needs an initial **semantic calibration**;
+- a local rule exists but the incoming phrasing is genuinely ambiguous.
+
+In the default local-only mode those cases return a best-effort local answer, a low-confidence result or an explicit escalation — they do **not** silently call a cloud provider. Cloud/teacher calls happen only when you configure `LLM_BASE_URL`/`LLM_API_KEY` (or `ALR_TEACHER_URL`) and the local confidence gate falls through.
+
+---
+
+## 🤖 Automated Installation: One Prompt (Optional Service and Auto-Update)
+
+> ⚡ **Automated Installation (optional service and auto-update):**
+> Copy the text block below and send it to your AI agent (**Oh My Pi, Claude Code, Cursor, Windsurf, Roo, etc.**). It will clone the repository, compile the release binary, start Docker + Qdrant, generate random credentials in `.env`, run a real test against `/v1/systemone`, and show the report. **Service autostart and daily auto-update are opt-in:** the agent must ask you first and must not enable them by default.
+
+```text
+You are the engineer responsible for installing ALR (Autonomous Learning Runtime) on this machine. First discover the environment and install the runtime: clone the repository, compile the optimized release binary, start Docker + Qdrant, generate a random Playground password and API token in .env, run a real typed-decision test (Choice, Noul, Score) through the API, and display a detailed final report with metrics. Steps 5 and 6 are OPTIONAL and require explicit user approval before changing system startup or scheduling updates.
+
+Follow these 8 steps:
+
+1. ENVIRONMENT DETECTION AND CLONE:
+   - Identify the operating system (Windows, Linux or macOS) and the CPU architecture (x86_64 or ARM64/aarch64).
+   - If you are already inside the ALR directory, use the current folder. Otherwise, clone https://github.com/dilneiss/alr.git and enter the folder.
+
+2. DEPENDENCY CHECK AND RELEASE BUILD:
+   - Check the required tools: git, curl, build-essential (gcc/clang) and the Rust compiler (rustc/cargo 1.80+). If Rust is missing, install it with `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y` and load the environment (`source "$HOME/.cargo/env"`).
+   - On Linux ARM machines or low-memory devices (<= 4GB RAM), check for swap (create a temporary 2GB swapfile if missing) and build with `cargo build --release -p alr-cli -j 2`.
+   - On standard / powerful machines: build with `cargo build --release -p alr-cli`.
+   - Confirm the binary exists at `./target/release/alr` (or `./target/release/alr.exe` on Windows).
+
+3. SERVICE INFRASTRUCTURE (DOCKER + QDRANT):
+   - ALR uses local SQLite for state/audit and Qdrant (http://localhost:6333) for vector semantic memory. Start Qdrant before starting the service.
+   - Check `docker --version` and `docker compose version`. On Linux, if missing, install Docker Engine + the Compose plugin from the official repository and enable the service (`sudo systemctl enable --now docker`); on macOS/Windows, install Docker Desktop and confirm the daemon is running (`docker info`).
+   - From the repository root, run `docker compose up -d qdrant` (or `docker compose up -d --build` to start ALR + Qdrant together).
+   - Wait for readiness with polling for up to 60s: `curl -fsS http://localhost:6333/readyz` must return `healthz check passed`. Confirm with `docker compose ps` that the container is `running`/`healthy`.
+   - Set `QDRANT_URL=http://localhost:6333` in the ALR service environment and keep the `qdrant_storage` volume (vector persistence).
+   - If the machine cannot run Docker, note in the report that Qdrant semantic memory will be unavailable; SQLite and the decision engine keep working.
+
+4. RANDOM CREDENTIALS IN THE .env FILE (NOTHING HARDCODED):
+   - Generate a random PASSWORD for the Web Playground and a random TOKEN for the API, unique to this machine: `openssl rand -hex 24` for the password and `openssl rand -hex 32` for the token (or `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`). NEVER reuse example values from this documentation, NEVER write credentials into source code and NEVER commit the .env file (it is already in .gitignore).
+   - Create/update the `.env` file at the repository root with the two lines:
+     ALR_PLAYGROUND_PASSWORD=<generated_random_password>
+     ALR_API_KEY=<generated_random_token>
+   - The password protects the Playground web interface (login at http://localhost:3000/login); the token protects the `/v1/systemone` API via `Authorization: Bearer <ALR_API_KEY>`.
+   - Never print the credential values in the final report; only confirm that the variables exist in .env.
+
+5. OPTIONAL — SERVICE AUTOSTART (ASK THE USER FIRST):
+   - Only do this step if the user explicitly authorizes it. If they do not, leave the service unconfigured and say so in the report.
+   - Configure the ALR service to listen on port 3000 (`PORT=3000`), start automatically when the computer boots, and run with its working directory at the repository root (that is where the binary loads the `.env` file):
+     * Linux (Ubuntu, Debian, Fedora, Arch, Raspberry Pi OS): Create the user systemd unit at `~/.config/systemd/user/alr.service` with `WorkingDirectory` at the repository root and `Environment=QDRANT_URL=http://localhost:6333`, reload (`systemctl --user daemon-reload`), enable it with `systemctl --user enable --now alr.service` and enable `loginctl enable-linger $USER` if available.
+     * macOS: Create a LaunchAgent at `~/Library/LaunchAgents/com.alr.playground.plist` with `WorkingDirectory` at the repository root and `ProgramArguments` set to `playground --port 3000`, then load it with `launchctl load -w ~/Library/LaunchAgents/com.alr.playground.plist`.
+     * Windows: Create a logon scheduled task via `schtasks /Create /TN "ALR_Playground" /TR "cmd /c cd /d <repository_root> && <full_path_to_alr.exe> playground --port 3000" /SC ONLOGON /F` and start the process immediately in the background.
+   - Wait until port 3000 responds (poll `http://127.0.0.1:3000/` with a 15s timeout, expecting HTTP 200).
+
+6. OPTIONAL — DAILY AUTO-UPDATE (ASK THE USER FIRST):
+   - Only do this step if the user explicitly authorizes automatic updates. If they do not, skip it and say so in the report.
+   - Configure an idempotent daily schedule (at 04:00 AM or on the first login of the day) to check for new git commits, apply updates, rebuild in release mode and restart the service:
+     * Linux: Configure cron by running `(crontab -l 2>/dev/null; echo "0 4 * * * cd $(pwd) && git pull origin main && cargo build --release -p alr-cli && systemctl --user restart alr") | crontab -` (or create the systemd timer unit at `~/.config/systemd/user/alr-daily-update.timer`).
+     * macOS: Create a LaunchAgent with a daily `StartCalendarInterval` at 04:00.
+     * Windows: Register a daily Task Scheduler task via `schtasks /Create /TN "ALR_Daily_Update" /SC DAILY /ST 04:00 /TR "powershell -ExecutionPolicy Bypass -Command \"cd '<repository_path>'; git pull origin main; cargo build --release -p alr-cli\"" /F`.
+
+7. REAL API TEST WITH THE 3 PRIMITIVES (CHOICE, NOUL, SCORE):
+   - Confirm that the Playground requires the password: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` returns 200 with the login page, and that the API without a token returns 401.
+   - Log in to the Playground and validate the session: `curl -s -c /tmp/alr-cookies.txt -X POST http://localhost:3000/api/auth/login -H "Content-Type: application/json" -d "{\"password\": \"$ALR_PLAYGROUND_PASSWORD\"}"` must return `{"success":true}`.
+   - Send an HTTP POST request to `http://localhost:3000/v1/systemone` with the `Authorization: Bearer $ALR_API_KEY` header and a payload containing the 3 typed primitives:
+     curl -s -X POST http://localhost:3000/v1/systemone \
+       -H "Content-Type: application/json" \
+       -H "Authorization: Bearer $ALR_API_KEY" \
+       -d '{
+         "state": "Support Ticket #9042: My R$ 3,850 Pix was debited but the balance never arrived in the app. Support is not answering and I will file a complaint with Procon today!",
+         "questions": {
+           "urgent": {
+             "type": "noul",
+             "instructions": "Does the customer express critical urgency or risk of litigation/Procon?"
+           },
+           "department": {
+             "type": "choice",
+             "instructions": "Which department owns this ticket?",
+             "criteria": {
+               "finance": "Payment, Pix, refund or billing issues",
+               "technical_support": "App bugs, login or crashes",
+               "sales": "New plans and sales"
+             }
+           },
+           "severity": {
+             "type": "score",
+             "instructions": "Ticket severity level (0 to 3)",
+             "criteria": ["Low", "Medium", "High", "Critical"]
+           }
+         }
+       }'
+   - Validate that the returned status is HTTP 200, confirm the `answers` structure and extract the `latency_micros`.
+
+8. DISPLAY THE COMPLETE REPORT ON SCREEN:
+   - Print the structured final summary with all data:
+   ===================================================================
+   🚀 ALR RUNTIME & JEV SYSTEM 1 ENGINE - DEPLOYMENT COMPLETE
+   ===================================================================
+   • Platform & CPU          : <detected OS> (<detected architecture>)
+   • Binary Path             : <absolute path to the alr executable>
+   • API Token               : ALR_API_KEY set in .env (value omitted)
+   • Playground Password     : ALR_PLAYGROUND_PASSWORD set in .env (value omitted)
+   • Service Status          : ACTIVE on port 3000 (or NOT CONFIGURED if not authorized)
+   • Automatic Update        : NOT CONFIGURED unless explicitly authorized
+   • Vector Memory           : Qdrant active at http://localhost:6333 (readyz OK)
+   • Local JEV Endpoint      : http://localhost:3000/v1/systemone (and /api/v1/systemone)
+   • Playground Web UI       : http://localhost:3000/login (password required)
+   -------------------------------------------------------------------
+   📊 REAL TYPED-DECISION TEST RESULT:
+   • Request Status          : 200 OK (Bearer authentication validated)
+   • Inference Latency       : <X> µs (< 0.5 ms on local CPU)
+   • Decision Cost           : $0.00 (zero cloud tokens consumed)
+   • Noul Answer (Urgent)    : <value> (P(yes): <X>%)
+   • Choice Answer (Dept.)   : <value> (Softmax confidence: <X>%)
+   • Score Answer (Severity) : <value> / 3.0
+   -------------------------------------------------------------------
+   🛠️ USEFUL COMMANDS:
+   • Live logs               : journalctl --user -u alr.service -f (only if the optional service was enabled)
+   • Stop / Restart          : systemctl --user restart alr.service (only if enabled)
+   • cURL test               : curl -H "Authorization: Bearer $ALR_API_KEY" -X POST http://localhost:3000/v1/systemone ...
+   • Playground login        : open http://localhost:3000/login and enter the password from .env
+   ===================================================================
+```
+
+---
+
 ## 🏆 Why ALR Is the Best Alternative to JEV Cloud (and Laya-CoreML)
 
 **JEV (TypeSafe AI)** introduced a revolutionary concept: instead of generating free-form text with slow LLMs and hoping the JSON comes out right, code should own the workflow (*Code owns the workflow*) and the AI should provide **typed decisions with calibrated probabilities** (`Choice`, `Noul`, `Score`).
@@ -258,10 +296,10 @@ However, **JEV operates exclusively as a closed cloud API (JEV Cloud)**, which c
 | Architectural Dimension | JEV Cloud (TypeSafe AI Cloud API) | **ALR (Autonomous Learning Runtime)** | ALR Advantage |
 | :--- | :--- | :--- | :--- |
 | **Execution Model** | Closed Cloud API (cloud-only) | **100% Local on CPU (Native Rust)** | Runs directly on your machine with no external server |
-| **Cost per Request** | Paid per token/call in dollars ($) | **$0.00 (Zero Tokens, 100% Free)** | Infinite savings at high volume and in loops |
-| **Decision Latency** | 200 ms to 2,000 ms (external network latency) | **12 µs to 400 µs (sub-millisecond on CPU)** | **Up to 10,000x faster**, enabling real time |
-| **Connection Dependency** | Requires a 100% stable, active internet connection | **Zero Connection (100% Offline / Air-Gapped)** | Full resilience against internet outages |
-| **Data Privacy** | Data travels to cloud servers | **Total Privacy: data never leaves the machine** | Strict LGPD, GDPR and SOC2 compliance |
+| **Cost per Request** | Paid per token/call in dollars ($) | **$0.00 for local decisions (no per-token charge)** | No per-call billing; an optional cloud teacher is billed separately |
+| **Decision Latency** | 200 ms to 2,000 ms (cloud API round-trip) | **12–400 µs engine time; ~1–2 ms local HTTP end-to-end** | Lower latency on the local path; compare end-to-end with end-to-end |
+| **Connection Dependency** | Requires an internet connection | **Can run offline when no cloud teacher is configured** | Local decisions keep working during outages |
+| **Data Privacy** | Data travels to cloud servers | **Local by default; data leaves only if you configure a cloud teacher** | Data residency depends on your deployment; ALR does not certify LGPD/GDPR/SOC2 |
 | **Hardware Requirement** | None locally (remote processing) | **Any ordinary CPU (x86_64 or ARM64)** | Runs smoothly even on Raspberry Pi and laptops |
 | **API Compatibility** | Canonical `/v1/systemone` protocol | **Drop-in compatible with `/v1/systemone`** | Immediate swap without changing code logic |
 | **Supported Primitives** | `Choice`, `Noul`, `Score` | **`Choice`, `Noul`, `Score` + Brier Loss & Entropy** | Same typed interface with calibration metrics |
@@ -278,7 +316,7 @@ However, **JEV operates exclusively as a closed cloud API (JEV Cloud)**, which c
 
 1. **Snake with a physical shield in microseconds** — ALR evaluates `Choice`/`Noul` in µs and applies a 45-tick `Tabu Search` plus a recency penalty, preventing the stagnation loop that freezes the Python demo.
 2. **Customer support with clarification dialogue** — JEV Cloud returns `{"refund": {"noul": 0.98}}` and stops there; ALR detects that `order_id` is missing, **pauses the tools, asks the customer**, resumes the context and completes the task **without another LLM call**.
-3. **Zero dependency on the cloud or Apple Silicon** — ALR runs *air-gapped* on Windows, Linux x86/ARM and macOS for $0.00; JEV Cloud requires internet and `laya-coreml` requires a Mac with an M-Series chip.
+3. **No mandatory cloud or Apple Silicon dependency** — ALR can run local-only on Windows, Linux x86/ARM and macOS for $0.00; JEV Cloud requires internet and `laya-coreml` requires a Mac with an M-Series chip.
 
 ---
 
@@ -417,7 +455,7 @@ Beyond the primitives, ALR ships the complete implementation of all **20 officia
 ## 🤖 Ready-Made Prompts for AI Agents (Installation and Maintenance)
 
 > **For users with AI agents (Oh My Pi, Claude Code, Cursor, Windsurf, Roo, etc.):**
-> The **complete installation** prompt (clone → build → API key → autostart → 3-primitive test → report) is at the top of this README: [🤖 1. One Prompt](#-1-one-prompt-your-ai-agent-does-everything-copy-and-paste).
+> The **complete installation** prompt (clone → build → API key → 3-primitive test → report) is later in this README: [🤖 Automated Installation](#-automated-installation-one-prompt-optional-service-and-auto-update). Service autostart and daily updates are opt-in and require your approval.
 >
 > Below are only the complementary prompts — **ARM/Raspberry Pi**, **manual update** and **daily auto-update** — to avoid repetition.
 
@@ -426,7 +464,7 @@ Beyond the primitives, ALR ships the complete implementation of all **20 officia
 Copy this prompt and send it to your agent on any Linux ARM machine:
 
 ```text
-You are the engineer responsible for installing and optimizing ALR (Autonomous Learning Runtime) on this Linux ARM machine (ARM64 / aarch64 or armv7l), ensuring it uses ARM NEON vector acceleration, builds reliably without running out of RAM, and starts automatically at boot.
+You are the engineer responsible for installing and optimizing ALR (Autonomous Learning Runtime) on this Linux ARM machine (ARM64 / aarch64 or armv7l), ensuring it uses ARM NEON vector acceleration and builds reliably without running out of RAM. Configuring autostart is optional and must be explicitly authorized by the user.
 Execute all steps autonomously:
 1. HARDWARE AND ARCHITECTURE DETECTION:
    - Identify the processor architecture by running `uname -m` (confirming aarch64, arm64 or armv7l).
@@ -451,8 +489,8 @@ Execute all steps autonomously:
    - Check `docker --version` and `docker compose version`; if missing on Linux ARM, install Docker Engine + the Compose plugin from the official repository and enable the service.
    - From the repository root, run `docker compose up -d qdrant` and wait for `curl -fsS http://localhost:6333/readyz` to return `healthz check passed` (60s timeout). Confirm with `docker compose ps`.
    - Qdrant stores vector semantic memory in the `qdrant_storage` volume; set `QDRANT_URL=http://localhost:6333` in the ALR service. Without Docker, note that vector memory will be unavailable.
-7. AUTOSTART CONFIGURATION (SYSTEMD USER SERVICE):
-   - Create the user systemd unit at `~/.config/systemd/user/alr.service`:
+7. OPTIONAL — AUTOSTART (ONLY WITH USER AUTHORIZATION):
+   - If the user explicitly authorizes autostart, create the user systemd unit at `~/.config/systemd/user/alr.service`:
      [Unit]
      Description=Autonomous Learning Runtime (ALR) - Playground & JEV System 1 Engine
      After=network.target
@@ -500,9 +538,9 @@ Execute the following steps safely:
    - Print the new commit hash (`git rev-parse --short HEAD`), confirmation that the service is running, and that state/data tables were preserved.
 ```
 
-### ⏰ 3. Configure Daily Auto-Update (Once a Day)
+### ⏰ 3. Configure Daily Auto-Update (Optional, Once a Day)
 
-Copy this prompt and send it to your agent to let updates run on their own:
+Use this prompt only if you want automatic updates; it changes your scheduler and restarts the service after rebuilds:
 
 ```text
 You are the engineer responsible for configuring an idempotent daily ALR check-and-update routine on this machine.
@@ -588,14 +626,14 @@ cargo run -p alr-cli -- quickstart
 | [`static/showcase.html`](static/showcase.html) | 🌟 Web Showcase | Complete animated demo: cognitive cycle, 20 niches, games and ROI calculator | `cargo run -p alr-cli -- showcase` |
 | [`static/whatsapp_support.html`](static/whatsapp_support.html) | 📱 WhatsApp Desk | Omnichannel hub across 20 niches with live chat and dynamic self-learning | `cargo run -p alr-cli -- whatsapp` |
 | [`static/alr_cockpit.html`](static/alr_cockpit.html) | 📊 Web Cockpit | High-performance observability panel: SIMD, WASM sandbox and telemetry | `cargo run -p alr-cli -- cockpit` |
-| [`ALR Official Playground`](http://localhost:3000) | ⚗️ Interactive Web | Main Hub for Testing and Typed Decisions (100% PT-BR, Timeline & HUD) | `cargo run -p alr-cli -- playground` |
+| [`ALR Official Playground`](http://localhost:3000) | ⚗️ Interactive Web | Main Hub for Testing and Typed Decisions (PT-BR/EN selector, Timeline & HUD) | `cargo run -p alr-cli -- playground` |
 | [`extensions/alr-voz/`](extensions/alr-voz/README.md) | 🎙️ Chrome Extension | ALR Voice: real-time browser control by voice connected to ALR System 1 | Load in Chrome (`chrome://extensions`) |
 | [`Sales Call Copilot`](README_COPILOTO.md) | 💼 Web Copilot | Real-time copilot for Google Meet with instant objection handling via ALR System 1 | `node server.js` (`http://localhost:3001`) |
 | [`skills/alr-systemone/SKILL.md`](skills/alr-systemone/SKILL.md) | 🧠 Official Skill | System 1 Typed Decision Engine (Choice, Noul, Score) on local CPU at $0.00 cost | Primitives for agents in Oh My Pi, Claude Code and the JEV SDK |
 
 ### ⚗️ Universal Playground & Web Cockpit
 
-ALR ships an **interactive Universal Playground** on port `3000` (`cargo run -p alr-cli -- playground --port 3000`), combining typed decisions in sub-milliseconds, calibrated probability visualization with a DAG Timeline, a Canvas game arena, a SQLite/Qdrant database explorer and token savings telemetry ($0.00 vs $0.0025 Cloud LLM).
+ALR ships an **interactive Universal Playground** on port `3000` (`cargo run -p alr-cli -- playground --port 3000`), combining typed decisions in sub-milliseconds, calibrated probability visualization with a DAG Timeline, a Canvas game arena, a SQLite/Qdrant database explorer and token savings telemetry ($0.00 vs $0.0025 Cloud LLM). The UI is available in **Portuguese and English** through the **PT | EN selector at the top right** (or `?lang=en`); the choice is stored in the browser.
 
 The Playground also exposes the **JEV Kit 100** at `http://localhost:3000/kit`: the 100 kit apps (`examples/kit-jev`) with the 83 decision models built by the kit's own `lib/decidir.mjs` and executed on the local ALR engine, including the 42 models with a declared answer key. Run `node scripts/build_kit_jev_100.mjs` to regenerate the catalog after changing the kit.
 
@@ -615,39 +653,41 @@ cargo test -p alr-cli --test kit_jev_100_tests
 
 ## 📑 Table of Contents
 
-1. [🤖 One Prompt: your AI agent does everything](#-1-one-prompt-your-ai-agent-does-everything-copy-and-paste)
-2. [⚡ Quick Start: one command, token and updates](#-quick-start-bring-the-api-up-in-one-command-and-integrate-with-jev)
-3. [🏆 Comparison: ALR vs JEV Cloud (and Laya-CoreML)](#-why-alr-is-the-best-alternative-to-jev-cloud-and-laya-coreml)
-4. [🔄 Drop-in Replacement (cURL, Python, TypeScript)](#-drop-in-replacement-swap-jev-for-alr-in-10-seconds)
-5. [🧩 The 3 Primitives and the 20 JEV Cookbooks](#-the-3-primitives-and-the-20-jev-cookbooks-native-in-alr)
-6. [🤖 Prompts for agents (ARM and maintenance)](#-ready-made-prompts-for-ai-agents-installation-and-maintenance)
-7. [⚡ 3-Minute Quickstart & Universal Playground](#-3-minute-quickstart-from-zero-to-an-operational-agent)
-8. [🎯 What Is the Project?](#-what-is-the-project)
-9. [🗺️ Architecture Mind Maps](#-architecture-mind-maps--operational-flows)
-10. [🔬 Central Premise](#-central-premise)
-11. [🧱 Architectural Principles](#-architectural-principles)
-12. [⚙️ What Does the System Do?](#-what-does-the-system-do)
-13. [💼 Use Case Catalog & Demonstrations](#-use-case-catalog--practical-demonstrations)
-14. [🔄 Universal Loop Detector & Evasion](#-universal-loop-detector--evasion)
-15. [🎓 Training New Tasks](#-training-new-tasks-guide--cli)
-16. [🧠 Why We Use Qdrant and an Integrated LLM](#-why-do-we-use-qdrant-and-an-integrated-llm-architecture-use-cases-and-hands-on-test)
-17. [🚦 Strict 8-Level Decision Hierarchy](#-strict-8-level-decision-hierarchy)
-18. [📦 Cargo Workspace Structure (22 Crates)](#-complete-cargo-workspace-structure-22-crates)
-19. [🔧 Prerequisites, Hardware and Manual Build](#-prerequisites-hardware-and-manual-build)
-20. [💻 Essential CLI Commands](#-how-to-use-essential-cli-commands)
-21. [🔌 MCP Integration](#-mcp-integration-with-opencode)
-22. [📊 Real Metrics by Evidence Level](#-real-metrics-by-evidence-level)
-23. [🛡️ The 12 Formal Acceptance Gates](#-the-12-formal-acceptance-gates)
-24. [⚖️ Official Certification Verdict](#-official-certification-verdict)
-25. [🚫 What ALR Is NOT](#-what-alr-is-not)
-26. [⚠️ Known Limitations](#-known-limitations-honestly-stated)
-27. [🎮 Game Interaction Policy (Anti-Cheat)](#-game-interaction-policy-anti-cheat)
-28. [🔐 Security and Governance](#-security-and-governance)
-29. [📚 Technical Documentation Index](#-technical-documentation-index--knowledge-hub)
-30. [🧠 Official Skill: ALR System 1](#-official-skill-alr-system-1-typesafe-jev-engine--decision-primitives)
-31. [❓ FAQ: Migrating from JEV to ALR](#-faq-migrating-from-jev-to-alr-faq--discovery-guide)
-32. [🔍 Search and Indexing Terms (SEO)](#-search-and-indexing-terms-seo--metadata)
-33. [📜 License](#-license)
+- [⚡ Quick Start](#-quick-start-bring-the-api-up-in-one-command)
+- [📊 Reproducible Benchmarks](#-reproducible-benchmarks-run-them-yourself)
+- [🧠 When You Still Need an LLM](#-when-you-still-need-an-llm)
+- [🤖 Automated Installation (optional service/update)](#-automated-installation-one-prompt-optional-service-and-auto-update)
+- [🏆 Comparison: ALR vs JEV Cloud](#-why-alr-is-the-best-alternative-to-jev-cloud-and-laya-coreml)
+- [🔄 Drop-in Replacement](#-drop-in-replacement-swap-jev-for-alr-in-10-seconds)
+- [🧩 The 3 Primitives and the 20 Cookbooks](#-the-3-primitives-and-the-20-jev-cookbooks-native-in-alr)
+- [🤖 Prompts for agents (ARM and maintenance)](#-ready-made-prompts-for-ai-agents-installation-and-maintenance)
+- [⚡ 3-Minute Quickstart & Playground](#-3-minute-quickstart-from-zero-to-an-operational-agent)
+- [🎯 What Is the Project?](#-what-is-the-project)
+- [🗺️ Architecture Mind Maps](#-architecture-mind-maps--operational-flows)
+- [🔬 Central Premise](#-central-premise)
+- [🧱 Architectural Principles](#-architectural-principles)
+- [⚙️ What Does the System Do?](#-what-does-the-system-do)
+- [💼 Use Cases & Demonstrations](#-use-case-catalog--practical-demonstrations)
+- [🔄 Loop Detector & Evasion](#-universal-loop-detector--evasion)
+- [🎓 Training New Tasks](#-training-new-tasks-guide--cli)
+- [🧠 Qdrant + Integrated LLM](#-why-do-we-use-qdrant-and-an-integrated-llm-architecture-use-cases-and-hands-on-test)
+- [🚦 8-Level Decision Hierarchy](#-strict-8-level-decision-hierarchy)
+- [📦 Cargo Workspace (22 Crates)](#-complete-cargo-workspace-structure-22-crates)
+- [🔧 Prerequisites, Hardware and Build](#-prerequisites-hardware-and-manual-build)
+- [💻 Essential CLI Commands](#-how-to-use-essential-cli-commands)
+- [🔌 MCP Integration](#-mcp-integration-with-opencode)
+- [📊 Metrics by Evidence Level](#-real-metrics-by-evidence-level)
+- [🛡️ The 12 Acceptance Gates](#-the-12-formal-acceptance-gates)
+- [⚖️ Certification Verdict](#-official-certification-verdict)
+- [🚫 What ALR Is NOT](#-what-alr-is-not)
+- [⚠️ Known Limitations](#-known-limitations-honestly-stated)
+- [🎮 Anti-Cheat Policy](#-game-interaction-policy-anti-cheat)
+- [🔐 Security and Governance](#-security-and-governance)
+- [📚 Documentation Index](#-technical-documentation-index--knowledge-hub)
+- [🧠 Official Skill](#-official-skill-alr-system-1-typesafe-jev-engine--decision-primitives)
+- [❓ FAQ](#-faq-migrating-from-jev-to-alr-faq--discovery-guide)
+- [🔍 SEO Terms](#-search-and-indexing-terms-seo--metadata)
+- [📜 License](#-license)
 ---
 
 ## 🎯 What Is the Project?
@@ -783,7 +823,7 @@ flowchart TD
 
 ### 3. Mind Map: Configuration (.env), LLM Access & Execution Modes
 
-> Installation and build are covered in the [Quick Start](#-quick-start-bring-the-api-up-in-one-command-and-integrate-with-jev) and [Prerequisites](#-prerequisites-hardware-and-manual-build). This map covers only **configuration** and **execution**.
+> Installation and build are covered in the [Quick Start](#-quick-start-bring-the-api-up-in-one-command) and [Prerequisites](#-prerequisites-hardware-and-manual-build). This map covers only **configuration** and **execution**.
 
 ```mermaid
 flowchart TD
@@ -1149,7 +1189,7 @@ The workspace is strictly decoupled into 22 crates:
 
 ## 🔧 Prerequisites, Hardware and Manual Build
 
-> To get started in **1 command** (Docker, Cargo or automated script), use the [Quick Start](#-quick-start-bring-the-api-up-in-one-command-and-integrate-with-jev). This section details requirements, hardware limits and the complete workspace build.
+> To get started in **1 command** (Docker, Cargo or automated script), use the [Quick Start](#-quick-start-bring-the-api-up-in-one-command). This section details requirements, hardware limits and the complete workspace build.
 
 ### 1. System Prerequisites
 * **Rust 1.80+**: Compiled and validated on Rust 1.98.1 (Windows MSVC, Linux and macOS).
@@ -1169,7 +1209,7 @@ ALR was built in **pure Rust** with a focus on extreme resource efficiency, allo
 | **Graphics Acceleration (GPU / NPU)** | Not required (100% of local ONNX models and A*/Q-Learning algorithms run fast on CPU) | Dedicated NVIDIA GPU (DirectML / CUDA) or Apple Silicon with Neural Engine (ANE / Metal) |
 | **Storage (Disk)** | **1.5 GB free space** (source code compiled in debug/release, SQLite WAL and ONNX artifacts) | **10 GB+ NVMe SSD** (for large experience replay buffers, vector databases in Qdrant and audit logs) |
 | **Operating System** | Windows 10/11 (64-bit), Linux (Ubuntu 20.04+, Debian, Fedora, Arch) or macOS 12+ | Windows 11 Pro, Linux Kernel 6.x+ or macOS Sequoia 15+ |
-| **Internet Connection** | **Zero / Offline** (ALR runs 100% *air-gapped* with Mock LLM, SQLite and local ONNX) | Stable broadband connection only if you want to query cloud LLMs (OpenAI, OpenRouter, Anthropic) |
+| **Internet Connection** | **Not required for local-only operation** (Mock LLM, SQLite and local ONNX) | Stable broadband connection only if you configure a cloud LLM teacher (OpenAI, OpenRouter, Anthropic) |
 | **Execution Permissions** | Standard user (no Administrator/Root privileges required) | Access to manage Docker services (`docker compose`) and local Chromium instances |
 
 ### 3. Clone and Build
@@ -1269,7 +1309,7 @@ ALR results are partitioned into three formal levels:
 | **Gate 4 — Recovery** | Deterministic recovery from a stuck agent | **PROVEN** (`StuckDetector` and replanner) |
 | **Gate 5 — Generalization** | Success on Holdout without data leakage | **PROVEN** (`HoldoutManager` validates disjoint hashes) |
 | **Gate 6 — Adaptation** | Autonomous adaptation to UI/control drift | **PROVEN** (`SelfImprovementEngine` adapts in 2 steps) |
-| **Gate 7 — Offline Operation** | Execution of known tasks with 0 LLM dependency | **PROVEN** (100% offline local policies) |
+| **Gate 7 — Offline Operation** | Execution of known tasks with 0 LLM dependency | **PROVEN** (local policies run without LLM access) |
 | **Gate 8 — Safe Abstention** | Safe abstention under extreme uncertainty (OOD) | **PARTIALLY PROVEN** (Threshold $< 0.60$ active; isotonic calibration pending) |
 | **Gate 9 — Long Duration** | Stability in long sessions (100,000 steps in 0.73s) | **PROVEN** (Zero memory leaks) |
 | **Gate 10 — External Black Box** | Legitimate external operation without cheats or hidden APIs | **PARTIALLY PROVEN** (Validated in a local sandbox; kernel anti-cheat not tested) |
@@ -1406,16 +1446,16 @@ The primitives, the 20 Cookbooks and consumption examples are documented in a si
 Any existing SDK, Python or TypeScript wrapper, Node.js script or cURL command that calls JEV can be pointed at ALR without changing the application's typing contract.
 
 ### 3. Do I need a dedicated graphics card (GPU / VRAM) to run ALR?
-**No.** ALR was engineered from scratch in **native Rust** with compact representations and SIMD optimizations on CPU. It runs on **any ordinary CPU** (Intel, AMD, ARM / Apple Silicon / Raspberry Pi), achieving latencies between **12 µs and 400 µs** (sub-millisecond).
+**No.** ALR is written in **native Rust** with compact representations and SIMD optimizations on CPU. It runs on ordinary CPUs (Intel, AMD, ARM / Apple Silicon / Raspberry Pi). In-process decision time was measured at **12–400 µs**; a full local HTTP request to `/v1/systemone` was **~1.8 ms p50** in our benchmark. Neither number requires a GPU.
 
-### 4. How can ALR be up to 10,000x faster than JEV?
-JEV in the cloud makes internet network calls to heavy models (2B, 9B or 27B parameters), suffering from HTTP transmission latency, inference queues and autoregressive decoding (200 ms to 2,000 ms). ALR uses Kahneman's System 1 principle: structured and categorized decisions are evaluated locally in in-memory data structures and specialized Rust CPU models, completely eliminating network dependency and token-by-token decoding.
+### 4. How much faster is ALR than JEV?
+It depends on what you measure. JEV in the cloud adds internet transmission, queueing and autoregressive decoding to model inference, so its **HTTP round-trip** is typically 200 ms to 2,000 ms. ALR evaluates structured decisions in-process in **microseconds** and answers a local HTTP request in **milliseconds**. That is a large difference, but it is not a single universal multiplier: compare ALR HTTP end-to-end with JEV HTTP end-to-end, or ALR engine time with remote inference time. The reproducible commands and measured values are in [Reproducible Benchmarks](#-reproducible-benchmarks-run-them-yourself).
 
 ### 5. What happens if I need to calibrate or teach ALR in a new domain?
 ALR has native support for the **Teacher Oracle Bridge**. You can point the `ALR_TEACHER_URL` environment variable to a larger LLM (such as Claude, GPT-4o or JEV itself). When an unseen question or one with confidence below the threshold is received, the teacher answers once; ALR validates the answer syntactically and semantically, **crystallizes the rule into local memory** (via SQLite/LearningLedger) and all future executions run locally at zero cost ($0.00).
 
 ### 6. How does ALR compare with Kit-JEV and Laya?
-* **Kit-JEV**: ALR is compatible with the 83 Kit-JEV apps and with the parity harness (`scripts/compare-jev-alr.mjs`), achieving full statistical parity with official JEV.
+* **Kit-JEV**: ALR is compatible with the 83 Kit-JEV apps and ships the parity harness (`scripts/compare-jev-alr.mjs`); run it to compare outputs on your own kit.
 * **Laya / Laya-CoreML**: Laya is limited to the Apple Silicon ecosystem (macOS with Neural Engine) and runs in Python. ALR is universal (Windows, Linux, macOS) in pure Rust, with a physical anti-loop shield (Tabu Search 45 ticks), hybrid memory and real tool automation.
 
 ### 7. Where can I find the documentation for all 20 JEV Cookbooks?
