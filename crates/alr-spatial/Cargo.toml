@@ -6,13 +6,7 @@ authors.workspace = true
 license.workspace = true
 
 [dependencies]
-alr-core = { workspace = true }
 alr-world = { workspace = true }
 serde = { workspace = true }
-serde_json = { workspace = true }
-uuid = { workspace = true }
 chrono = { workspace = true }
-thiserror = { workspace = true }
 anyhow = { workspace = true }
-tracing = { workspace = true }
-parking_lot = { workspace = true }

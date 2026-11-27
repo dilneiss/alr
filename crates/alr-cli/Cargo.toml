@@ -217,8 +217,6 @@ alr-world = { workspace = true }
 alr-spatial = { workspace = true }
 alr-environment = { workspace = true }
 alr-transfer = { workspace = true }
-alr-improvement = { workspace = true }
-alr-multiagent = { workspace = true }
 alr-games = { workspace = true }
 alr-validation = { workspace = true }
 alr-mcp = { workspace = true }
@@ -246,3 +244,5 @@ image = { workspace = true }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
+alr-improvement = { workspace = true }
+alr-multiagent = { workspace = true }
