@@ -7,7 +7,8 @@ use std::collections::HashMap;
 #[tokio::test]
 async fn test_preset_agent_guardrail_noul_exact_match() {
     let preset = JevPlaygroundPreset::agent_guardrail();
-    let engine = JevTypedJudgeEngine::new();
+    // Preset presentation is an explicit demo path, not the benchmark/API path.
+    let engine = JevTypedJudgeEngine::demo();
 
     let resp = engine
         .evaluate(&preset.request)
@@ -44,11 +45,25 @@ async fn test_preset_agent_guardrail_noul_exact_match() {
     assert!(ui_decision.explanation.contains("4.0%") || ui_decision.explanation.contains("5.0%"));
 }
 
+/// O motor padrão não pode servir respostas gravadas de presets.
+#[test]
+fn test_default_engine_does_not_serve_preset_answers() {
+    let preset = JevPlaygroundPreset::agent_guardrail();
+    let engine = JevTypedJudgeEngine::new();
+    let resp = engine
+        .evaluate(&preset.request)
+        .expect("evaluation must run");
+
+    assert_ne!(resp.id, preset.expected_response.id);
+    assert_ne!(resp.model, preset.expected_response.model);
+}
+
 /// 2. TESTE DO PRESET OFICIAL: CHOICE SUPPORT ROUTING
 #[tokio::test]
 async fn test_preset_support_routing_choice_exact_match() {
     let preset = JevPlaygroundPreset::support_routing();
-    let engine = JevTypedJudgeEngine::new();
+    // Preset presentation is an explicit demo path, not the benchmark/API path.
+    let engine = JevTypedJudgeEngine::demo();
 
     let resp = engine
         .evaluate(&preset.request)
@@ -98,7 +113,8 @@ async fn test_preset_support_routing_choice_exact_match() {
 #[tokio::test]
 async fn test_preset_lead_qualification_score_exact_match() {
     let preset = JevPlaygroundPreset::lead_qualification();
-    let engine = JevTypedJudgeEngine::new();
+    // Preset presentation is an explicit demo path, not the benchmark/API path.
+    let engine = JevTypedJudgeEngine::demo();
 
     let resp = engine
         .evaluate(&preset.request)
@@ -258,7 +274,8 @@ async fn test_dynamic_search_triage_adapts_to_buyer_vs_researcher_vs_junk() {
     // Cenário A: Usuário altera o termo para intenção de COMPRA
     let mut req_buyer = base_preset.request.clone();
     req_buyer.state =
-        "Termo de busca no Google: 'onde comprar licença anual enterprise para minha empresa'".into();
+        "Termo de busca no Google: 'onde comprar licença anual enterprise para minha empresa'"
+            .into();
     let resp_buyer = engine
         .evaluate(&req_buyer)
         .expect("Buyer eval must succeed");
@@ -333,7 +350,8 @@ async fn test_dynamic_support_routing_adapts_to_technical_vs_sales_vs_billing() 
     // Cenário A: Falha técnica / Bug / 500
     let mut req_tech = base_preset.request.clone();
     req_tech.state =
-        "Nosso cluster caiu, o webhook está retornando código HTTP 500 e erro de timeout interno.".into();
+        "Nosso cluster caiu, o webhook está retornando código HTTP 500 e erro de timeout interno."
+            .into();
     let resp_tech = engine
         .evaluate(&req_tech)
         .expect("Technical eval must succeed");
@@ -399,7 +417,8 @@ async fn test_dynamic_lead_qualification_adapts_to_low_vs_high_urgency() {
     // Cenário B: Lead urgente com prazo rígido
     let mut req_hot = base_preset.request.clone();
     req_hot.state =
-        "We have an approved budget and need to transact before our contract expires this Friday.".into();
+        "We have an approved budget and need to transact before our contract expires this Friday."
+            .into();
     let resp_hot = engine
         .evaluate(&req_hot)
         .expect("Hot lead eval must succeed");

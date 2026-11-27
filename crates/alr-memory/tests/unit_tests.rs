@@ -33,11 +33,15 @@ mod tests {
         let embedder = MockEmbeddingProvider::new(64);
         assert_eq!(embedder.dimension(), 64);
 
-        let vec = embedder.compute_vector("Solicito reembolso de compra cobrada duas vezes no cartão");
+        let vec =
+            embedder.compute_vector("Solicito reembolso de compra cobrada duas vezes no cartão");
         assert_eq!(vec.len(), 64);
 
         let norm: f32 = vec.iter().map(|x| x * x).sum::<f32>().sqrt();
-        assert!((norm - 1.0).abs() < 1e-4, "Mock embedding must be L2 normalized to unit length");
+        assert!(
+            (norm - 1.0).abs() < 1e-4,
+            "Mock embedding must be L2 normalized to unit length"
+        );
     }
 
     #[test]
@@ -66,7 +70,9 @@ mod tests {
     async fn test_mock_semantic_memory_store_insert_and_search() {
         use alr_memory::embeddings::MockEmbeddingProvider;
         use alr_memory::mock_semantic::MockSemanticMemoryStore;
-        use alr_memory::semantic::{SemanticMemory, SemanticMemoryStore, SemanticMemoryType, SemanticQuery};
+        use alr_memory::semantic::{
+            SemanticMemory, SemanticMemoryStore, SemanticMemoryType, SemanticQuery,
+        };
         use std::collections::HashMap;
 
         let embedder = MockEmbeddingProvider::new(64);

@@ -293,7 +293,10 @@ mod tests {
         });
 
         let abs_state = GroundingLayer::to_abstract_state(&world);
-        assert_eq!(abs_state.target_relative_direction, RelativeDirection::North);
+        assert_eq!(
+            abs_state.target_relative_direction,
+            RelativeDirection::North
+        );
         assert_eq!(abs_state.target_distance_category, DistanceCategory::Near);
         assert!(abs_state.obstacle_front);
 

@@ -186,16 +186,16 @@ fn test_recipe_04_citation_checker() {
     let checker = rec::CitationChecker::new();
 
     let source = "O limite diário de transferência Pix para novas contas é de R$ 1.000,00 nas primeiras 24 horas.";
-    let faithful_claim = "Nas primeiras 24 horas de abertura, o Pix possui limite diário de R$ 1.000,00.";
-    let hallucinated_claim = "O Pix é totalmente ilimitado desde o primeiro minuto de conta aberta sem restrições.";
+    let faithful_claim =
+        "Nas primeiras 24 horas de abertura, o Pix possui limite diário de R$ 1.000,00.";
+    let hallucinated_claim =
+        "O Pix é totalmente ilimitado desde o primeiro minuto de conta aberta sem restrições.";
 
     let v_true = checker.verify_citation(faithful_claim, source).unwrap();
     assert!(v_true.is_supported);
     assert!(v_true.faithfulness_score >= 0.70);
 
-    let v_false = checker
-        .verify_citation(hallucinated_claim, source)
-        .unwrap();
+    let v_false = checker.verify_citation(hallucinated_claim, source).unwrap();
     assert!(!v_false.is_supported);
     assert!(v_false.faithfulness_score < 0.40);
 }
@@ -263,7 +263,10 @@ fn test_recipe_07_semantic_search() {
 
     let query = "qual a porta do playground";
     let mut lines = HashMap::new();
-    lines.insert("L1".to_string(), "O ALR foi construído em Rust.".to_string());
+    lines.insert(
+        "L1".to_string(),
+        "O ALR foi construído em Rust.".to_string(),
+    );
     lines.insert(
         "L2".to_string(),
         "O Playground oficial escuta por padrão na porta 3000.".to_string(),
@@ -531,7 +534,10 @@ fn test_domain_03_drone_telemetry_risk() {
             gps_satellites: 14,
         })
         .unwrap();
-    assert_eq!(normal_flight.recommended_command, DroneCommand::ContinueMission);
+    assert_eq!(
+        normal_flight.recommended_command,
+        DroneCommand::ContinueMission
+    );
 
     // Bateria crítica (< 15%) -> Dispara ReturnToHome
     let low_battery = drone
@@ -597,7 +603,8 @@ fn test_domain_05_media_segment_classifier() {
     assert_eq!(c1.segment_type, MediaSegmentType::SponsorPaid);
 
     // Segmento de conteúdo principal
-    let content_text = "Hoje vamos analisar a arquitetura de aprendizado por reforço tabular em Rust.";
+    let content_text =
+        "Hoje vamos analisar a arquitetura de aprendizado por reforço tabular em Rust.";
     let c2 = classifier.classify_segment(content_text).unwrap();
     assert_eq!(c2.segment_type, MediaSegmentType::ContentPrimary);
 }
@@ -621,12 +628,22 @@ fn test_marketing_ops_all_9_tasks_suite() {
     );
     assert!(suite_report.landing_page_match_sample.composite_score >= 8.0);
     assert!(suite_report.internal_link_decision_sample.should_link);
-    assert!(suite_report.cannibalization_report_sample.keyword_overlap_ratio >= 0.50);
+    assert!(
+        suite_report
+            .cannibalization_report_sample
+            .keyword_overlap_ratio
+            >= 0.50
+    );
     assert_eq!(
         suite_report.thin_page_verdict_sample.status,
         mops::GateStatus::BlockedThinPage
     );
     assert!(suite_report.citation_analysis_sample.is_cited);
     assert!(suite_report.competitor_citation_sample.competitor_rankings[0].citation_rate > 0.0);
-    assert!(suite_report.converting_gap_report_sample.uncovered_gaps_count > 0);
+    assert!(
+        suite_report
+            .converting_gap_report_sample
+            .uncovered_gaps_count
+            > 0
+    );
 }

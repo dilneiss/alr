@@ -57,12 +57,20 @@ fn test_technical_indicators_rsi_bounds() {
     // Sequência de alta constante: RSI deve se aproximar de 100
     let bullish_prices: Vec<f64> = (1..=20).map(|i| 100.0 + i as f64 * 2.0).collect();
     let rsi_bull = TechnicalIndicators::calculate_rsi(&bullish_prices, 14).unwrap();
-    assert!(rsi_bull >= 90.0, "Sequência de alta deve ter RSI > 90, obteve {}", rsi_bull);
+    assert!(
+        rsi_bull >= 90.0,
+        "Sequência de alta deve ter RSI > 90, obteve {}",
+        rsi_bull
+    );
 
     // Sequência de baixa constante: RSI deve se aproximar de 0
     let bearish_prices: Vec<f64> = (1..=20).map(|i| 200.0 - i as f64 * 2.0).collect();
     let rsi_bear = TechnicalIndicators::calculate_rsi(&bearish_prices, 14).unwrap();
-    assert!(rsi_bear <= 10.0, "Sequência de baixa deve ter RSI < 10, obteve {}", rsi_bear);
+    assert!(
+        rsi_bear <= 10.0,
+        "Sequência de baixa deve ter RSI < 10, obteve {}",
+        rsi_bear
+    );
 
     // Amostra insuficiente retorna None
     assert!(TechnicalIndicators::calculate_rsi(&[10.0, 12.0], 14).is_none());
@@ -75,7 +83,10 @@ fn test_technical_indicators_macd() {
     let (macd, signal, hist) = TechnicalIndicators::calculate_macd(&prices).unwrap();
 
     assert!(macd > 0.0, "Em tendência de alta, MACD deve ser positivo");
-    assert!((macd - signal - hist).abs() < 1e-6, "Histograma deve ser exatamente macd - signal");
+    assert!(
+        (macd - signal - hist).abs() < 1e-6,
+        "Histograma deve ser exatamente macd - signal"
+    );
 }
 
 #[test]
@@ -95,7 +106,10 @@ fn test_technical_indicators_atr() {
 
     let atr = TechnicalIndicators::calculate_atr(&candles, 14).unwrap();
     assert!(atr > 0.0);
-    assert!((atr - 3.0).abs() < 1.0, "ATR deve refletir a variação de ~3 pontos");
+    assert!(
+        (atr - 3.0).abs() < 1.0,
+        "ATR deve refletir a variação de ~3 pontos"
+    );
 }
 
 #[test]

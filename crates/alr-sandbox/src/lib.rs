@@ -233,9 +233,7 @@ mod tests {
         assert!(sandbox.verify_memory_bounds(30 * 1024 * 1024, 1024).is_ok());
 
         // Excesso de memória
-        assert!(sandbox
-            .verify_memory_bounds(32 * 1024 * 1024, 1)
-            .is_err());
+        assert!(sandbox.verify_memory_bounds(32 * 1024 * 1024, 1).is_err());
 
         let alloc_res = sandbox.allocate_memory(1024);
         assert!(alloc_res.is_ok());
@@ -288,10 +286,7 @@ mod tests {
                 "args": { "ticket_id": "t1", "message": "Estorno aprovado" }
             }),
         ];
-        let available = vec![
-            "get_order".to_string(),
-            "send_ticket_reply".to_string(),
-        ];
+        let available = vec!["get_order".to_string(), "send_ticket_reply".to_string()];
 
         let outcome = sandbox
             .execute_sandboxed_skill("refund_workflow", &steps, &available)

@@ -108,8 +108,8 @@ fn test_qa_playground_presets_and_graphs() {
     assert_eq!(prog_graph[0].id, "in");
     assert_eq!(prog_graph[4].id, "cert");
 
-    // 3. Avaliação no motor tipado
-    let engine = JevTypedJudgeEngine::new();
+    // 3. Avaliação de apresentação do preset (modo demo explícito, não o caminho de benchmark)
+    let engine = JevTypedJudgeEngine::demo();
 
     let resp_web = engine
         .evaluate(&web_preset.request)

@@ -87,10 +87,14 @@ mod tests {
     #[test]
     fn test_browser_target_resolutions() {
         let css = BrowserTarget::css("#submit-btn");
-        assert!(css.resolve_query_expression().contains("document.querySelector('#submit-btn')"));
+        assert!(css
+            .resolve_query_expression()
+            .contains("document.querySelector('#submit-btn')"));
 
         let id = BrowserTarget::id("order-input");
-        assert!(id.resolve_query_expression().contains("document.getElementById('order-input')"));
+        assert!(id
+            .resolve_query_expression()
+            .contains("document.getElementById('order-input')"));
 
         let role = BrowserTarget::role("button", "Confirmar");
         let role_expr = role.resolve_query_expression();

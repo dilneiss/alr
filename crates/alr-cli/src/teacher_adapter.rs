@@ -8,9 +8,7 @@
 //!
 //! Nenhuma credencial é impressa ou gravada em log.
 
-use alr_models::jev_playground::{
-    JevAnswerOutput, JevDecisionRequest, JevTypedJudgeEngine,
-};
+use alr_models::jev_playground::{JevAnswerOutput, JevDecisionRequest, JevTypedJudgeEngine};
 use axum::{
     extract::{rejection::JsonRejection, DefaultBodyLimit, State},
     http::{HeaderMap, StatusCode},
@@ -269,7 +267,9 @@ fn validate_answers(
                 if choice.trim().is_empty()
                     || !confidence.is_finite()
                     || !(0.0..=1.0).contains(confidence)
-                    || probabilities.values().any(|p| !p.is_finite() || !(0.0..=1.0).contains(p))
+                    || probabilities
+                        .values()
+                        .any(|p| !p.is_finite() || !(0.0..=1.0).contains(p))
                 {
                     return Err(format!("invalid_choice:{qid}"));
                 }
@@ -288,7 +288,9 @@ fn validate_answers(
                 if !score.is_finite()
                     || !confidence.is_finite()
                     || !(0.0..=1.0).contains(confidence)
-                    || probabilities.values().any(|p| !p.is_finite() || !(0.0..=1.0).contains(p))
+                    || probabilities
+                        .values()
+                        .any(|p| !p.is_finite() || !(0.0..=1.0).contains(p))
                 {
                     return Err(format!("invalid_score:{qid}"));
                 }
@@ -360,8 +362,8 @@ Rules:
         .get("answers")
         .cloned()
         .ok_or_else(|| "teacher_missing_answers".to_string())?;
-    let answers: HashMap<String, JevAnswerOutput> = serde_json::from_value(answers_value)
-        .map_err(|_| "teacher_invalid_answers".to_string())?;
+    let answers: HashMap<String, JevAnswerOutput> =
+        serde_json::from_value(answers_value).map_err(|_| "teacher_invalid_answers".to_string())?;
     validate_answers(req, &answers)?;
 
     let input_tokens = parsed
@@ -456,8 +458,7 @@ async fn decide(
 
     match call_teacher_llm(&state, &req).await {
         Ok((answers, input_tokens, output_tokens)) => {
-            let cost = (input_tokens as f64 * 0.000_002_5)
-                + (output_tokens as f64 * 0.000_010);
+            let cost = (input_tokens as f64 * 0.000_002_5) + (output_tokens as f64 * 0.000_010);
             let response = json!({
                 "id": format!("alr-teacher-{}", chrono::Utc::now().timestamp_millis()),
                 "model": state
@@ -477,11 +478,7 @@ async fn decide(
             });
             (StatusCode::OK, Json(response)).into_response()
         }
-        Err(error) => (
-            StatusCode::BAD_GATEWAY,
-            Json(json!({ "error": error })),
-        )
-            .into_response(),
+        Err(error) => (StatusCode::BAD_GATEWAY, Json(json!({ "error": error }))).into_response(),
     }
 }
 
@@ -604,10 +601,7 @@ mod tests {
     #[test]
     fn validator_accepts_matching_typed_answers() {
         let req = request();
-        let answers = HashMap::from([(
-            "urgent".to_string(),
-            JevAnswerOutput::Noul { noul: 0.9 },
-        )]);
+        let answers = HashMap::from([("urgent".to_string(), JevAnswerOutput::Noul { noul: 0.9 })]);
         assert!(validate_answers(&req, &answers).is_ok());
     }
 
@@ -618,11 +612,7 @@ mod tests {
         assert!(!constant_time_eq(b"abc", b"abcd"));
     }
 
-    async fn send(
-        app: Router,
-        body: &str,
-        token: Option<&str>,
-    ) -> (StatusCode, Value) {
+    async fn send(app: Router, body: &str, token: Option<&str>) -> (StatusCode, Value) {
         use tower::ServiceExt;
 
         let mut builder = axum::http::Request::builder()
@@ -633,7 +623,11 @@ mod tests {
             builder = builder.header("authorization", format!("Bearer {token}"));
         }
         let response = app
-            .oneshot(builder.body(axum::body::Body::from(body.to_string())).unwrap())
+            .oneshot(
+                builder
+                    .body(axum::body::Body::from(body.to_string()))
+                    .unwrap(),
+            )
             .await
             .unwrap();
         let status = response.status();
@@ -663,7 +657,8 @@ mod tests {
 
     #[tokio::test]
     async fn route_rejects_malformed_json_with_controlled_error() {
-        let (status, body) = send(create_router(test_state(0.7)), "{oops", Some("test-token")).await;
+        let (status, body) =
+            send(create_router(test_state(0.7)), "{oops", Some("test-token")).await;
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert_eq!(body["error"], "invalid_payload");
     }

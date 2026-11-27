@@ -66,6 +66,19 @@ impl Default for QdrantCollectionConfig {
     }
 }
 
+/// Corpo de deleção que exige o tenant e os IDs na mesma operação.
+/// Sem o filtro de tenant, um ID conhecido de outro tenant poderia ser apagado.
+fn delete_body(tenant_id: &str, ids: Vec<String>) -> serde_json::Value {
+    json!({
+        "filter": {
+            "must": [
+                { "key": "tenant_id", "match": { "value": tenant_id } },
+                { "has_id": ids }
+            ]
+        }
+    })
+}
+
 pub struct QdrantSemanticMemoryStore {
     client: Client,
     base_url: String,
@@ -570,9 +583,9 @@ impl SemanticMemoryStore for QdrantSemanticMemoryStore {
         self.parse_points(items, query.score_threshold)
     }
 
-    async fn delete(&self, _tenant_id: &str, ids: Vec<String>) -> Result<()> {
+    async fn delete(&self, tenant_id: &str, ids: Vec<String>) -> Result<()> {
         let path = format!("collections/{}/points/delete?wait=true", self.collection);
-        let body = json!({ "points": ids });
+        let body = delete_body(tenant_id, ids);
 
         let resp = self
             .request_builder(reqwest::Method::POST, &path)
@@ -587,5 +600,27 @@ impl SemanticMemoryStore for QdrantSemanticMemoryStore {
         }
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::delete_body;
+    use serde_json::json;
+
+    #[test]
+    fn delete_filter_requires_tenant_and_ids() {
+        let body = delete_body("tenant-a", vec!["id-1".to_string(), "id-2".to_string()]);
+        assert_eq!(
+            body,
+            json!({
+                "filter": {
+                    "must": [
+                        { "key": "tenant_id", "match": { "value": "tenant-a" } },
+                        { "has_id": ["id-1", "id-2"] }
+                    ]
+                }
+            })
+        );
     }
 }

@@ -5,9 +5,7 @@
 //! Cada modelo traz requisições prontas (exemplos reais do kit) e o gabarito
 //! declarado pelo próprio app, permitindo executar e medir todos no ALR.
 
-use alr_models::jev_playground::{
-    JevAnswerOutput, JevDecisionRequest, JevTypedJudgeEngine,
-};
+use alr_models::jev_playground::{JevAnswerOutput, JevDecisionRequest, JevTypedJudgeEngine};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::time::Instant;
@@ -72,9 +70,8 @@ pub fn load_catalog() -> Result<KitCatalog, String> {
         return serde_json::from_str(&raw)
             .map_err(|e| format!("data/kit_jev_100.json inválido: {e}"));
     }
-    ultimo_erro.push_str(
-        " — gere com `node scripts/build_kit_jev_100.mjs` (fonte: examples/kit-jev)",
-    );
+    ultimo_erro
+        .push_str(" — gere com `node scripts/build_kit_jev_100.mjs` (fonte: examples/kit-jev)");
     Err(ultimo_erro)
 }
 
@@ -156,6 +153,8 @@ pub struct KitTestReport {
     pub casos: usize,
     pub gabarito_total: usize,
     pub gabarito_acertos: usize,
+    pub gabarito_abstencoes: usize,
+    pub gabarito_cobertura: f64,
     pub gabarito_pct: f64,
     pub latencia_total_ms: u64,
     pub apps: Vec<KitAppResult>,
@@ -175,6 +174,8 @@ pub struct KitAppResult {
     pub casos: usize,
     pub gabarito_total: usize,
     pub gabarito_acertos: usize,
+    pub gabarito_abstencoes: usize,
+    pub gabarito_cobertura: Option<f64>,
     pub gabarito_pct: Option<f64>,
     pub latencia_us: u64,
     pub erro: Option<String>,
@@ -193,6 +194,7 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
     let mut casos = 0usize;
     let mut gabarito_total = 0usize;
     let mut gabarito_acertos = 0usize;
+    let mut gabarito_abstencoes = 0usize;
     let mut executados = 0usize;
     let mut falhas = 0usize;
     let mut sem_exemplo = 0usize;
@@ -204,16 +206,15 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
             titulo: app.titulo.clone(),
             categoria: app.categoria.clone(),
             motor: app.motor.clone(),
-            origem: app
-                .origem
-                .clone()
-                .unwrap_or_else(|| "schema".to_string()),
+            origem: app.origem.clone().unwrap_or_else(|| "schema".to_string()),
             status: "ok".to_string(),
             decisoes: app.decisoes,
             perguntas: 0,
             casos: 0,
             gabarito_total: 0,
             gabarito_acertos: 0,
+            gabarito_abstencoes: 0,
+            gabarito_cobertura: None,
             gabarito_pct: None,
             latencia_us: 0,
             erro: None,
@@ -257,9 +258,16 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
                             let Some(ans) = resposta.answers.get(chave) else {
                                 continue;
                             };
-                            if confere(ans, esperado, &pergunta.r#type) {
-                                res.gabarito_acertos += 1;
-                                gabarito_acertos += 1;
+                            match confere(ans, esperado, &pergunta.r#type) {
+                                KitMatch::Correct => {
+                                    res.gabarito_acertos += 1;
+                                    gabarito_acertos += 1;
+                                }
+                                KitMatch::Abstain => {
+                                    res.gabarito_abstencoes += 1;
+                                    gabarito_abstencoes += 1;
+                                }
+                                KitMatch::Incorrect => {}
                             }
                         }
                     }
@@ -279,8 +287,13 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
             falhas += 1;
         }
         if res.gabarito_total > 0 {
-            res.gabarito_pct =
-                Some((res.gabarito_acertos as f64 / res.gabarito_total as f64) * 100.0);
+            let decididos = res.gabarito_total - res.gabarito_abstencoes;
+            res.gabarito_cobertura = Some((decididos as f64 / res.gabarito_total as f64) * 100.0);
+            res.gabarito_pct = if decididos > 0 {
+                Some((res.gabarito_acertos as f64 / decididos as f64) * 100.0)
+            } else {
+                None
+            };
         }
         res.latencia_us = app_inicio.elapsed().as_micros() as u64;
         resultados.push(res);
@@ -297,8 +310,14 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
         casos,
         gabarito_total,
         gabarito_acertos,
-        gabarito_pct: if gabarito_total > 0 {
-            (gabarito_acertos as f64 / gabarito_total as f64) * 100.0
+        gabarito_abstencoes,
+        gabarito_cobertura: if gabarito_total > 0 {
+            ((gabarito_total - gabarito_abstencoes) as f64 / gabarito_total as f64) * 100.0
+        } else {
+            0.0
+        },
+        gabarito_pct: if gabarito_total > gabarito_abstencoes {
+            (gabarito_acertos as f64 / (gabarito_total - gabarito_abstencoes) as f64) * 100.0
         } else {
             0.0
         },
@@ -307,31 +326,69 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
     }
 }
 
-fn confere(answer: &JevAnswerOutput, esperado: &serde_json::Value, tipo: &str) -> bool {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum KitMatch {
+    Correct,
+    Incorrect,
+    Abstain,
+}
+
+/// Compara uma resposta com o gabarito. `Noul` exatamente 0,5 é abstenção
+/// (não é “sim” nem “não”) e por isso fica fora da acurácia condicionada à cobertura.
+fn confere(answer: &JevAnswerOutput, esperado: &serde_json::Value, tipo: &str) -> KitMatch {
     if let serde_json::Value::Array(alternativas) = esperado {
-        return alternativas
+        if alternativas
             .iter()
-            .any(|alt| confere(answer, alt, tipo));
+            .any(|alt| confere(answer, alt, tipo) == KitMatch::Correct)
+        {
+            return KitMatch::Correct;
+        }
+        if alternativas
+            .iter()
+            .any(|alt| confere(answer, alt, tipo) == KitMatch::Abstain)
+        {
+            return KitMatch::Abstain;
+        }
+        return KitMatch::Incorrect;
     }
     match tipo {
         "choice" => {
             let want = esperado.as_str().unwrap_or_default();
-            matches!(answer, JevAnswerOutput::Choice { choice, .. } if choice == want)
+            if matches!(answer, JevAnswerOutput::Choice { choice, .. } if choice == want) {
+                KitMatch::Correct
+            } else {
+                KitMatch::Incorrect
+            }
         }
         "noul" => {
+            let JevAnswerOutput::Noul { noul } = answer else {
+                return KitMatch::Incorrect;
+            };
+            if (*noul - 0.5).abs() < 1e-6 {
+                return KitMatch::Abstain;
+            }
             let want = esperado
                 .as_bool()
                 .or_else(|| esperado.as_i64().map(|n| n != 0))
                 .unwrap_or(false);
-            matches!(answer, JevAnswerOutput::Noul { noul } if (*noul >= 0.5) == want)
+            if (*noul >= 0.5) == want {
+                KitMatch::Correct
+            } else {
+                KitMatch::Incorrect
+            }
         }
         "score" => {
             let Some(want) = esperado.as_f64() else {
-                return false;
+                return KitMatch::Incorrect;
             };
-            matches!(answer, JevAnswerOutput::Score { score, .. } if ((*score as f64).round() - want).abs() <= 1.0)
+            if matches!(answer, JevAnswerOutput::Score { score, .. } if ((*score as f64).round() - want).abs() <= 1.0)
+            {
+                KitMatch::Correct
+            } else {
+                KitMatch::Incorrect
+            }
         }
-        _ => false,
+        _ => KitMatch::Incorrect,
     }
 }
 
@@ -506,7 +563,9 @@ function card(app) {
         if (res.status === 'ok') {
             let texto = `ALR ok · ${res.perguntas} perguntas em ${res.latencia_us} µs`;
             if (res.gabarito_total) {
-                texto += ` · gabarito ${res.gabarito_acertos}/${res.gabarito_total} (${(res.gabarito_pct ?? 0).toFixed(1)}%)`;
+                const decididos = res.gabarito_total - (res.gabarito_abstencoes || 0);
+                texto += ` · gabarito ${res.gabarito_acertos}/${decididos} decididos (${(res.gabarito_pct ?? 0).toFixed(1)}%)`;
+                if (res.gabarito_abstencoes) texto += `, ${res.gabarito_abstencoes} abstenções`;
             }
             linha.textContent = texto;
         } else if (res.status === 'sem_exemplo') {
@@ -554,8 +613,9 @@ async function testarTodos() {
         status.textContent =
             `${dados.executados}/${dados.modelos} modelos executados · ` +
             `${dados.perguntas} perguntas · ${dados.casos} lotes · ` +
-            `${dados.gabarito_acertos}/${dados.gabarito_total} acertos de gabarito ` +
-            `(${dados.gabarito_pct.toFixed(1)}%) · ${dados.latencia_total_ms} ms no total` +
+            `${dados.gabarito_acertos}/${dados.gabarito_total - dados.gabarito_abstencoes} decididos ` +
+            `(${dados.gabarito_pct.toFixed(1)}%) · cobertura ${dados.gabarito_cobertura.toFixed(1)}% · ` +
+            `${dados.gabarito_abstencoes} abstenções · ${dados.latencia_total_ms} ms no total` +
             (dados.falhas ? ` · ${dados.falhas} falhas` : '');
         if (dados.falhas) status.className = 'status-linha erro';
         render();

@@ -148,7 +148,11 @@ mod tests {
 
     #[test]
     fn test_choice_outcome_creation_and_calibration() {
-        let opts = vec!["opt_a".to_string(), "opt_b".to_string(), "opt_c".to_string()];
+        let opts = vec![
+            "opt_a".to_string(),
+            "opt_b".to_string(),
+            "opt_c".to_string(),
+        ];
         let probs = vec![0.70, 0.20, 0.10];
 
         let outcome = TypedDecisionOutcome::new_choice(&opts, &probs, 15).unwrap();

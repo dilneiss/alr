@@ -38,7 +38,10 @@ async fn test_sql_injection_defense_database_explorer() {
 
     // 1. Injeção direta com ponto e vírgula
     let res_inj1 = db.get_table_data("sqlite_memory", "skills; DROP TABLE skills;", 10, 0, None);
-    assert!(res_inj1.is_err(), "Deve rejeitar caracteres não-alfanuméricos na tabela");
+    assert!(
+        res_inj1.is_err(),
+        "Deve rejeitar caracteres não-alfanuméricos na tabela"
+    );
 
     // 2. Injeção com UNION SELECT e aspas
     let res_inj2 = db.get_table_data(
@@ -56,9 +59,15 @@ async fn test_sql_injection_defense_database_explorer() {
 
     // 4. Tabela legítima autorizada
     let res_ok = db.get_table_data("sqlite_memory", "skills", 10, 0, None);
-    assert!(res_ok.is_ok(), "Tabela da whitelist deve carregar com sucesso");
+    assert!(
+        res_ok.is_ok(),
+        "Tabela da whitelist deve carregar com sucesso"
+    );
     let data = res_ok.unwrap();
-    assert!(data.limit <= 500, "Limite deve ser contido para prevenir DoS");
+    assert!(
+        data.limit <= 500,
+        "Limite deve ser contido para prevenir DoS"
+    );
 
     let _ = std::fs::remove_dir_all(&tmp);
 }
@@ -175,7 +184,9 @@ async fn test_security_headers_present() {
 
     let headers = resp.headers();
     assert_eq!(
-        headers.get("x-content-type-options").and_then(|v| v.to_str().ok()),
+        headers
+            .get("x-content-type-options")
+            .and_then(|v| v.to_str().ok()),
         Some("nosniff"),
         "Deve conter cabeçalho X-Content-Type-Options: nosniff"
     );

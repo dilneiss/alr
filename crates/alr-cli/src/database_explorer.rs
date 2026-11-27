@@ -639,7 +639,9 @@ impl DatabaseExplorerEngine {
 
         // Validação estrita de segurança contra SQL Injection
         if table_name.is_empty()
-            || !table_name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+            || !table_name
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '_')
         {
             bail!("Identificador de tabela inválido.");
         }
@@ -652,7 +654,11 @@ impl DatabaseExplorerEngine {
 
         let valid_tables = self.get_tables(store_id)?;
         if !valid_tables.iter().any(|t| t.name == table_name) {
-            bail!("Tabela '{}' não autorizada ou inexistente no store '{}'.", table_name, store_id);
+            bail!(
+                "Tabela '{}' não autorizada ou inexistente no store '{}'.",
+                table_name,
+                store_id
+            );
         }
 
         let safe_limit = limit.clamp(1, 500);

@@ -220,6 +220,8 @@ enum Commands {
         #[arg(long, default_value = "auto")]
         target: String,
     },
+    /// Diagnostica ambiente, ports, SQLite, credenciais e serviços opcionais
+    Doctor,
     Showcase {
         #[arg(long, default_value_t = 3600)]
         port: u16,
@@ -1608,7 +1610,9 @@ async fn main() -> Result<()> {
                 transfer_engine: transfer_engine.clone(),
             };
             let app = McpServer::create_router(mcp_ctx);
-            let addr = format!("0.0.0.0:{}", port);
+            let ip = alr_cli::playground_server::resolve_bind_ip()?;
+            alr_cli::playground_server::warn_if_remote_without_api_key(ip);
+            let addr = format!("{}:{}", ip, port);
             let listener = tokio::net::TcpListener::bind(&addr).await?;
             println!("ALR MCP endpoint ready at http://{}/mcp", addr);
             axum::serve(listener, app).await?;
@@ -1621,6 +1625,9 @@ async fn main() -> Result<()> {
         }
         Commands::Quickstart { target } => {
             run_quickstart_tutorial(&store, &target).await?;
+        }
+        Commands::Doctor => {
+            run_doctor().await?;
         }
         Commands::Showcase { port } => {
             run_showcase_server(port).await?;
@@ -4385,6 +4392,104 @@ async fn run_cockpit_server(port: u16) -> Result<()> {
     Ok(())
 }
 
+async fn run_doctor() -> Result<()> {
+    println!("{}", "ALR DOCTOR".bold().cyan());
+    println!(
+        "  Plataforma: {} / {} · alr {}",
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        env!("CARGO_PKG_VERSION")
+    );
+
+    let mut critical = 0usize;
+
+    match rusqlite::Connection::open_in_memory() {
+        Ok(_) => println!("  [ok] SQLite em memória"),
+        Err(err) => {
+            critical += 1;
+            println!("  [falha] SQLite: {err}");
+        }
+    }
+
+    let probe = std::env::current_dir()?.join(".alr-doctor-write-test");
+    match std::fs::write(&probe, b"ok").and_then(|_| std::fs::remove_file(&probe)) {
+        Ok(()) => println!("  [ok] Escrita no diretório atual"),
+        Err(err) => {
+            critical += 1;
+            println!("  [falha] Sem escrita em {}: {err}", probe.display());
+        }
+    }
+
+    for port in [3000u16, 4000, 5273, 6333] {
+        let livre = std::net::TcpListener::bind(("127.0.0.1", port)).is_ok();
+        println!(
+            "  [{}] Porta {port} em 127.0.0.1: {}",
+            if livre { "ok" } else { "info" },
+            if livre { "livre" } else { "em uso" }
+        );
+    }
+
+    let key_set = std::env::var("ALR_API_KEY")
+        .map(|value| !value.trim().is_empty())
+        .unwrap_or(false);
+    let password_set = std::env::var(alr_cli::playground_server::PLAYGROUND_PASSWORD_ENV)
+        .map(|value| !value.trim().is_empty())
+        .unwrap_or(false);
+    println!(
+        "  [{}] ALR_API_KEY · [{}] ALR_PLAYGROUND_PASSWORD",
+        if key_set { "ok" } else { "aviso" },
+        if password_set { "ok" } else { "aviso" }
+    );
+    if !key_set || !password_set {
+        println!(
+            "        Gere credenciais antes de iniciar: openssl rand -hex 24 e openssl rand -hex 32 em .env"
+        );
+    }
+
+    let qdrant_url =
+        std::env::var("QDRANT_URL").unwrap_or_else(|_| "http://127.0.0.1:6333".to_string());
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_millis(1500))
+        .build()?;
+    let qdrant_ok = client
+        .get(format!("{}/readyz", qdrant_url.trim_end_matches('/')))
+        .send()
+        .await
+        .map(|response| response.status().is_success())
+        .unwrap_or(false);
+    println!(
+        "  [{}] Qdrant ({qdrant_url}): {}",
+        if qdrant_ok { "ok" } else { "opcional" },
+        if qdrant_ok {
+            "disponível"
+        } else {
+            "offline; o modo minimal continua funcionando"
+        }
+    );
+
+    let teacher = std::env::var("ALR_TEACHER_URL").ok();
+    println!(
+        "  [{}] Professor remoto: {}",
+        if teacher.is_some() { "ok" } else { "opcional" },
+        teacher
+            .as_deref()
+            .unwrap_or("não configurado (LLM não é obrigatória)")
+    );
+
+    let catalogo = std::path::Path::new("data/kit_jev_100.json").exists()
+        || std::path::Path::new("../../data/kit_jev_100.json").exists();
+    println!(
+        "  [{}] Catálogo Kit-JEV",
+        if catalogo { "ok" } else { "aviso" }
+    );
+
+    if critical > 0 {
+        anyhow::bail!("doctor encontrou {critical} problema(s) crítico(s)");
+    }
+    println!("{}", "Ambiente pronto para o modo minimal.".green());
+    Ok(())
+}
+
 async fn run_quickstart_tutorial(store: &SqliteMemoryStore, _target: &str) -> Result<()> {
     println!(
         "{}",
@@ -4656,7 +4761,10 @@ async fn run_playground_tests() -> Result<()> {
     assert_eq!(resp_1.usage.output_tokens, 22);
     assert_eq!(resp_1.usage.cost, 0.0, "Custo local ALR deve ser zero");
     if let Some(comp) = &resp_1.cost_comparison {
-        assert!((comp.jev_cost - 0.000016128).abs() < 1e-7, "Custo simulado JEV deve ser 0.000016128");
+        assert!(
+            (comp.jev_cost - 0.000016128).abs() < 1e-7,
+            "Custo simulado JEV deve ser 0.000016128"
+        );
     }
     if let Some(ui) = &resp_1.ui_decision {
         println!(
@@ -4727,7 +4835,10 @@ async fn run_playground_tests() -> Result<()> {
     assert_eq!(resp_2.usage.output_tokens, 38);
     assert_eq!(resp_2.usage.cost, 0.0, "Custo local ALR deve ser zero");
     if let Some(comp) = &resp_2.cost_comparison {
-        assert!((comp.jev_cost - 0.000015288).abs() < 1e-7, "Custo simulado JEV deve ser 0.000015288");
+        assert!(
+            (comp.jev_cost - 0.000015288).abs() < 1e-7,
+            "Custo simulado JEV deve ser 0.000015288"
+        );
     }
     if let Some(ui) = &resp_2.ui_decision {
         println!(
@@ -4800,7 +4911,10 @@ async fn run_playground_tests() -> Result<()> {
     assert_eq!(resp_3.usage.output_tokens, 20);
     assert_eq!(resp_3.usage.cost, 0.0, "Custo local ALR deve ser zero");
     if let Some(comp) = &resp_3.cost_comparison {
-        assert!((comp.jev_cost - 0.000017346).abs() < 1e-7, "Custo simulado JEV deve ser 0.000017346");
+        assert!(
+            (comp.jev_cost - 0.000017346).abs() < 1e-7,
+            "Custo simulado JEV deve ser 0.000017346"
+        );
     }
     if let Some(ui) = &resp_3.ui_decision {
         println!(
@@ -5067,85 +5181,15 @@ fn run_benchmark_vlm(iterations: usize) -> Result<()> {
     );
     println!();
 
-    // VLM Baselines
-    let gpt4o_ms = 1545.0;
-    let claude_ms = 2100.0;
-    let gemini_ms = 1335.0;
-    let vlm_avg_ms = (gpt4o_ms + claude_ms + gemini_ms) / 3.0;
-    let vlm_avg_us = vlm_avg_ms * 1000.0;
-    let speedup = if mean_us > 0.0 {
-        vlm_avg_us / mean_us
-    } else {
-        100000.0
-    };
-
     println!(
         "{}",
         "=================================================================================="
             .bold()
             .blue()
     );
-    println!(
-        "{}",
-        "   TABELA COMPARATIVA: ALR LOCAL vs MODELOS DE VISÃO EM NUVEM (VLMs)             "
-            .bold()
-            .cyan()
-    );
-    println!(
-        "{}",
-        "=================================================================================="
-            .bold()
-            .blue()
-    );
-    println!(
-        "{:<22} | {:<14} | {:<12} | {:<15} | {:<12}",
-        "Motor / Modelo",
-        "Latência Decisão",
-        "Cadência FPS",
-        "Custo 1M Decisões",
-        "Banda de Upload"
-    );
-    println!(
-        "-----------------------+----------------+--------------+-----------------+--------------"
-    );
-    println!(
-        "{:<22} | {:<14} | {:<12} | {:<15} | {:<12}",
-        "ALR Local (System 1)".bold().green(),
-        format!("{:.1} µs", mean_us).bold().green(),
-        format!("> {:.0} FPS", throughput_ops).bold().green(),
-        "$0.00 USD".bold().green(),
-        "0 MB (Zero)".bold().green()
-    );
-    println!(
-        "{:<22} | {:<14} | {:<12} | {:<15} | {:<12}",
-        "GPT-4o Vision (Cloud)".yellow(),
-        "1.545 ms (1.5s)".yellow(),
-        "~0.65 FPS".yellow(),
-        "$7.500 USD".yellow(),
-        "~600 GB".yellow()
-    );
-    println!(
-        "{:<22} | {:<14} | {:<12} | {:<15} | {:<12}",
-        "Claude 3.5 Sonnet Vis.".yellow(),
-        "2.100 ms (2.1s)".yellow(),
-        "~0.48 FPS".yellow(),
-        "$9.000 USD".yellow(),
-        "~800 GB".yellow()
-    );
-    println!(
-        "{:<22} | {:<14} | {:<12} | {:<15} | {:<12}",
-        "Gemini 1.5 Pro Vision".yellow(),
-        "1.335 ms (1.3s)".yellow(),
-        "~0.75 FPS".yellow(),
-        "$4.500 USD".yellow(),
-        "~500 GB".yellow()
-    );
-    println!(
-        "{}",
-        "=================================================================================="
-            .bold()
-            .blue()
-    );
+    println!("Escopo: medição in-process do caminho de regra/Q-table do ALR.");
+    println!("Nenhum serviço externo (GPT-4o, Claude, Gemini) foi chamado nesta execução.");
+    println!("Por isso este comando não calcula speedup, custo ou banda comparativos.");
     println!();
 
     println!(
@@ -5155,93 +5199,11 @@ fn run_benchmark_vlm(iterations: usize) -> Result<()> {
             .blue()
     );
     println!(
-        "{}",
-        "                 GRÁFICO DE LATÊNCIA (ESCALA LOGARÍTMICA)                         "
-            .bold()
-            .cyan()
+        "ALR Local (Regra/Q-Table): {:.1} µs/decision · {:.0} ops/s",
+        mean_us, throughput_ops
     );
     println!(
-        "{}",
-        "=================================================================================="
-            .bold()
-            .blue()
-    );
-    println!(
-        "ALR Local (Regra/Q-Table): [{}] {:.1} µs (100% On-Premise)",
-        "■■".green().bold(),
-        mean_us
-    );
-    println!(
-        "Human Reaction Time     : [{}] 150.000 µs (150 ms)",
-        "■■■■■■■■■■■■■■■■".yellow()
-    );
-    println!(
-        "Gemini 1.5 Pro Vision   : [{}] 1.335.000 µs (1.33 s)",
-        "■■■■■■■■■■■■■■■■■■■■■■■■".red()
-    );
-    println!(
-        "GPT-4o Vision (Cloud)   : [{}] 1.545.000 µs (1.54 s)",
-        "■■■■■■■■■■■■■■■■■■■■■■■■■■".red()
-    );
-    println!(
-        "Claude 3.5 Sonnet Vision: [{}] 2.100.000 µs (2.10 s)",
-        "■■■■■■■■■■■■■■■■■■■■■■■■■■■■".red()
-    );
-    println!(
-        "{}",
-        "=================================================================================="
-            .bold()
-            .blue()
-    );
-    println!();
-
-    println!(
-        "{}",
-        "=================================================================================="
-            .bold()
-            .blue()
-    );
-    println!(
-        "{}",
-        "                VEREDITO TÉCNICO & FATOR DE ACELERAÇÃO (SPEEDUP)                  "
-            .bold()
-            .green()
-    );
-    println!(
-        "{}",
-        "=================================================================================="
-            .bold()
-            .blue()
-    );
-    println!(
-        "Fator Real de Aceleração : {}",
-        format!("{:.0}x MAIS RÁPIDO QUE VLM", speedup)
-            .bold()
-            .green()
-    );
-    println!(
-        "Economia Financeira (1M) : {}",
-        "$7.000,00 a $9.000,00 USD economizados por milhão de frames"
-            .bold()
-            .green()
-    );
-    println!(
-        "Economia de Rede (1M)    : {}",
-        "500 GB a 800 GB de banda WAN economizados".bold().green()
-    );
-    println!(
-        "Privacidade e Segurança  : {}",
-        "100% LOCAL (Zero exfiltração de imagem / LGPD & GDPR Compliant)"
-            .bold()
-            .green()
-    );
-    println!("Inviabilidade de VLM     : {}", "Jogos em tempo real (< 15ms como FPS, Bomberman, Dino, Snake) são FISICAMENTE INVIÁVEIS com VLM".bold().yellow());
-    println!("Relatório Completo       : docs/benchmark-alr-vs-vlm.md");
-    println!(
-        "{}",
-        "=================================================================================="
-            .bold()
-            .blue()
+        "Referência humana (~150 ms) é mostrada apenas como escala; não é um baseline executado."
     );
     println!();
 

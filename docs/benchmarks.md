@@ -14,7 +14,7 @@ For the short table, see the [README](../README.md#reproducible-benchmarks). The
 | OS | Windows 11 Pro 10.0.26300 |
 | Rust | `rustc 1.100.0 (0ef1bc386 2026-11-09)` |
 | Build | `cargo build --release -p alr-cli` (default release profile) |
-| Server | `alr playground --port 3100`, loopback only |
+| Server | `alr playground --port 3000`, loopback only |
 | Client | Node.js v24.21.0, global `fetch` (undici connection pool) |
 | Network | localhost loopback; no TLS, proxy or external network |
 | Endpoint | `POST /v1/systemone` with the 3 primitives (`noul`, `choice`, `score`) |
@@ -28,17 +28,17 @@ No CPU pinning, process priority change or OS tuning was applied. The machine wa
 
 | Concurrency | Throughput | p50 | p95 | p99 | Non-2xx |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1,744.8 req/s | **0.52 ms** | 0.86 ms | 1.57 ms | 0 |
-| 50 | 4,647.4 req/s | **10.05 ms** | 16.16 ms | 19.01 ms | 0 |
+| 1 | 2,720.9 req/s | **0.35 ms** | 0.50 ms | 0.66 ms | 0 |
+| 50 | 4,660.7 req/s | **10.03 ms** | 15.98 ms | 19.62 ms | 0 |
 
-The concurrency-50 run trades per-request latency for throughput: requests queue behind the shared server process. Both runs completed 10,000 requests with zero failures. Each run was preceded by a warmup (200 requests at concurrency 1; 1,000 at concurrency 50).
+The concurrency-50 run trades per-request latency for throughput: requests queue behind the shared server process. Both runs completed 10,000 requests with zero failures. Each run was preceded by a 1,000-request warmup at the same concurrency.
 
 ### Engine time reported by `latency_micros`
 
 | Concurrency | p50 | p95 | p99 |
 | ---: | ---: | ---: | ---: |
-| 1 | 29 µs | 47 µs | 89 µs |
-| 50 | 26 µs | 43 µs | 99 µs |
+| 1 | 21 µs | 30 µs | 41 µs |
+| 50 | 17 µs | 33 µs | 47 µs |
 
 `latency_micros` is the in-process typed-decision time reported by ALR. It excludes JSON parsing, HTTP routing, authentication, response serialization and OS scheduling. Do not compare it with an HTTP round-trip.
 
@@ -48,7 +48,7 @@ The concurrency-50 run trades per-request latency for throughput: requests queue
 ./target/release/alr benchmark-vlm --iterations 1000
 ```
 
-Observed: **2.5 µs per local decision** in this run. The command prints the median in-process latency; its visual comparison against cloud VLMs is illustrative and not a controlled head-to-head benchmark.
+Observed: **2.0 µs p50 per local decision** (mean 2.1 µs across 3 runs of 1,000 iterations). The command prints the median in-process latency; its visual comparison against cloud VLMs is illustrative and not a controlled head-to-head benchmark.
 
 ### Vector retrieval (mock store)
 

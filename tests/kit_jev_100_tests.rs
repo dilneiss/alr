@@ -26,7 +26,10 @@ fn test_all_83_kit_models_run_on_alr_engine() {
 
     assert_eq!(relatorio.modelos, 83);
     assert_eq!(relatorio.executados, 83, "todos os modelos devem executar");
-    assert_eq!(relatorio.falhas, 0, "nenhum modelo pode falhar no motor do ALR");
+    assert_eq!(
+        relatorio.falhas, 0,
+        "nenhum modelo pode falhar no motor do ALR"
+    );
     assert_eq!(relatorio.sem_exemplo, 0);
     assert!(
         relatorio.perguntas >= 2000,
@@ -41,6 +44,37 @@ fn test_all_83_kit_models_run_on_alr_engine() {
 
     for app in &relatorio.apps {
         assert_eq!(app.status, "ok", "modelo {} falhou: {:?}", app.id, app.erro);
-        assert!(app.perguntas > 0, "modelo {} sem perguntas executadas", app.id);
+        assert!(
+            app.perguntas > 0,
+            "modelo {} sem perguntas executadas",
+            app.id
+        );
     }
+}
+
+#[test]
+fn test_kit_metrics_are_deterministic_and_separate_abstention() {
+    let catalogo = load_catalog().expect("catálogo do Kit JEV deve carregar");
+    let engine = JevTypedJudgeEngine::new();
+    let first = run_all(&catalogo, &engine);
+    let second = run_all(&catalogo, &engine);
+
+    assert_eq!(first.gabarito_total, second.gabarito_total);
+    assert_eq!(first.gabarito_acertos, second.gabarito_acertos);
+    assert_eq!(
+        first.gabarito_abstencoes, second.gabarito_abstencoes,
+        "respostas Noul 0,5 devem ser contadas como abstenção de forma estável"
+    );
+    assert_eq!(first.gabarito_pct, second.gabarito_pct);
+    assert!(first.gabarito_abstencoes > 0);
+    assert!(first.gabarito_abstencoes <= first.gabarito_total);
+    assert!(
+        (0.0..=100.0).contains(&first.gabarito_cobertura),
+        "cobertura fora do intervalo: {}",
+        first.gabarito_cobertura
+    );
+    assert!(
+        first.gabarito_acertos <= first.gabarito_total - first.gabarito_abstencoes,
+        "acertos não podem exceder as decisões efetivas"
+    );
 }

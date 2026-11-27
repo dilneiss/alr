@@ -2,7 +2,7 @@ use crate::database_explorer::DatabaseExplorerEngine;
 use crate::real_engines::PlaygroundRealEngines;
 use alr_models::jev_playground::{JevDecisionRequest, JevPlaygroundPreset, JevTypedJudgeEngine};
 use alr_spatial::city_routing::RouteOptimizationParams;
-use anyhow::Result;
+use anyhow::{bail, Result};
 use axum::{
     extract::{Json, Query},
     response::{Html, IntoResponse},
@@ -10,7 +10,7 @@ use axum::{
     Router,
 };
 use std::collections::HashMap;
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use tokio::net::TcpListener;
 
@@ -436,6 +436,35 @@ pub struct JevPlaygroundServer {
     learning: Arc<LearningLedger>,
 }
 
+/// Host de bind do Playground e do MCP. O padrão é loopback; use
+/// `ALR_BIND_HOST=0.0.0.0` apenas quando a exposição externa for intencional.
+pub fn resolve_bind_ip() -> Result<IpAddr> {
+    let raw = std::env::var("ALR_BIND_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
+    let raw = raw.trim();
+    if raw.is_empty() {
+        bail!("ALR_BIND_HOST não pode ser vazio");
+    }
+    raw.parse::<IpAddr>()
+        .map_err(|_| anyhow::anyhow!("ALR_BIND_HOST inválido: '{}'", raw))
+}
+
+/// Avisa quando o processo escuta fora do loopback sem token de API.
+pub fn warn_if_remote_without_api_key(ip: IpAddr) {
+    if ip.is_loopback() {
+        return;
+    }
+    let has_api_key = std::env::var("ALR_API_KEY")
+        .map(|value| !value.trim().is_empty())
+        .unwrap_or(false);
+    if !has_api_key {
+        eprintln!(
+            "AVISO DE SEGURANÇA: ALR_BIND_HOST={} expõe o serviço fora do loopback sem ALR_API_KEY.\r\n\
+             Configure ALR_API_KEY antes de expor esta porta à rede.",
+            ip
+        );
+    }
+}
+
 impl JevPlaygroundServer {
     pub fn new(port: u16) -> Self {
         Self::with_data_dir(port, "data")
@@ -493,7 +522,8 @@ impl JevPlaygroundServer {
                 "/v1/systemone",
                 post({
                     let r = self.real_engines.clone();
-                    move |headers: axum::http::HeaderMap, body: Json<alr_agent::systemone::SystemOneRequest>| {
+                    move |headers: axum::http::HeaderMap,
+                          body: Json<alr_agent::systemone::SystemOneRequest>| {
                         handle_systemone(r, headers, body)
                     }
                 }),
@@ -502,7 +532,8 @@ impl JevPlaygroundServer {
                 "/api/v1/systemone",
                 post({
                     let r = self.real_engines.clone();
-                    move |headers: axum::http::HeaderMap, body: Json<alr_agent::systemone::SystemOneRequest>| {
+                    move |headers: axum::http::HeaderMap,
+                          body: Json<alr_agent::systemone::SystemOneRequest>| {
                         handle_systemone(r, headers, body)
                     }
                 }),
@@ -519,9 +550,11 @@ impl JevPlaygroundServer {
             )
             .route(
                 "/api/v1/os/keyboard",
-                post(|headers: axum::http::HeaderMap, body: Json<serde_json::Value>| {
-                    handle_os_keyboard(headers, body)
-                }),
+                post(
+                    |headers: axum::http::HeaderMap, body: Json<serde_json::Value>| {
+                        handle_os_keyboard(headers, body)
+                    },
+                ),
             )
             .route(
                 "/api/v1/os/emergency",
@@ -826,21 +859,27 @@ impl JevPlaygroundServer {
                 "/api/v1/db/tables",
                 get({
                     let db = self.db_explorer.clone();
-                    move |headers: axum::http::HeaderMap, q: Query<HashMap<String, String>>| handle_db_tables(db, headers, q)
+                    move |headers: axum::http::HeaderMap, q: Query<HashMap<String, String>>| {
+                        handle_db_tables(db, headers, q)
+                    }
                 }),
             )
             .route(
                 "/api/v1/db/data",
                 get({
                     let db = self.db_explorer.clone();
-                    move |headers: axum::http::HeaderMap, q: Query<HashMap<String, String>>| handle_db_data(db, headers, q)
+                    move |headers: axum::http::HeaderMap, q: Query<HashMap<String, String>>| {
+                        handle_db_data(db, headers, q)
+                    }
                 }),
             )
             .route(
                 "/api/v1/db/query",
                 post({
                     let db = self.db_explorer.clone();
-                    move |headers: axum::http::HeaderMap, body: Json<serde_json::Value>| handle_db_query(db, headers, body)
+                    move |headers: axum::http::HeaderMap, body: Json<serde_json::Value>| {
+                        handle_db_query(db, headers, body)
+                    }
                 }),
             )
             // Assets Estáticos
@@ -1059,14 +1098,16 @@ impl JevPlaygroundServer {
             generated_password = Some(generated);
         }
         let app = self.create_router();
-        let addr = SocketAddr::from(([0, 0, 0, 0], self.port));
+        let ip = resolve_bind_ip()?;
+        warn_if_remote_without_api_key(ip);
+        let addr = SocketAddr::new(ip, self.port);
         let listener = TcpListener::bind(addr).await?;
 
         println!("\n========================================================================");
         println!("  ALR UNIVERSAL PLAYGROUND & DEMO HUB ONLINE (SYSTEM 1 ENGINE)");
         println!("========================================================================");
         println!("  - URL Local:     http://localhost:{}", self.port);
-        println!("  - URL Rede:      http://127.0.0.1:{}", self.port);
+        println!("  - Bind:          {}", addr);
         println!(
             "  - Login:         http://localhost:{}/login (senha obrigatória)",
             self.port
@@ -1076,9 +1117,9 @@ impl JevPlaygroundServer {
                 "  - Senha gerada:  {}  (defina ALR_PLAYGROUND_PASSWORD no .env para fixar)",
                 password
             ),
-            None => println!(
-                "  - Autenticação:  senha carregada de ALR_PLAYGROUND_PASSWORD (.env)"
-            ),
+            None => {
+                println!("  - Autenticação:  senha carregada de ALR_PLAYGROUND_PASSWORD (.env)")
+            }
         }
         println!(
             "  - Token de API:  {}",
@@ -1175,7 +1216,11 @@ fn teacher_log(msg: &str) {
     let caminho = std::env::var("ALR_TEACHER_LOG")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|_| std::env::temp_dir().join("alr-teacher.log"));
-    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(caminho) {
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(caminho)
+    {
         let _ = writeln!(f, "{}", msg);
     }
 }
@@ -1183,7 +1228,10 @@ fn teacher_log(msg: &str) {
 async fn professor_remoto(req: &JevDecisionRequest) -> Option<serde_json::Value> {
     let url = match std::env::var("ALR_TEACHER_URL") {
         Ok(u) if !u.trim().is_empty() => u,
-        _ => { teacher_log("[teacher] sem ALR_TEACHER_URL"); return None; }
+        _ => {
+            teacher_log("[teacher] sem ALR_TEACHER_URL");
+            return None;
+        }
     };
     let key = std::env::var("ALR_TEACHER_KEY").unwrap_or_default();
     let corpo = serde_json::json!({
@@ -1201,7 +1249,10 @@ async fn professor_remoto(req: &JevDecisionRequest) -> Option<serde_json::Value>
         .await
     {
         Ok(r) => r,
-        Err(e) => { teacher_log(&format!("[teacher] erro de rede: {}", e)); return None; }
+        Err(e) => {
+            teacher_log(&format!("[teacher] erro de rede: {}", e));
+            return None;
+        }
     };
     if !resp.status().is_success() {
         teacher_log(&format!("[teacher] status {}", resp.status()));
@@ -1209,7 +1260,10 @@ async fn professor_remoto(req: &JevDecisionRequest) -> Option<serde_json::Value>
     }
     let json: serde_json::Value = match resp.json().await {
         Ok(j) => j,
-        Err(e) => { teacher_log(&format!("[teacher] json invalido: {}", e)); return None; }
+        Err(e) => {
+            teacher_log(&format!("[teacher] json invalido: {}", e));
+            return None;
+        }
     };
     if json.get("answers").is_some() {
         Some(json)
@@ -1241,7 +1295,10 @@ fn verify_api_key(
                 .get(axum::http::header::AUTHORIZATION)
                 .and_then(|h| h.to_str().ok())
                 .unwrap_or("");
-            let token = auth_header.strip_prefix("Bearer ").unwrap_or(auth_header).trim();
+            let token = auth_header
+                .strip_prefix("Bearer ")
+                .unwrap_or(auth_header)
+                .trim();
             if !constant_time_eq(token.as_bytes(), trimmed_expected.as_bytes()) {
                 return Err((
                     axum::http::StatusCode::UNAUTHORIZED,
@@ -1463,9 +1520,8 @@ async fn handle_logout(headers: axum::http::HeaderMap) -> axum::response::Respon
     if let Some(token) = session_token_from_headers(&headers) {
         playground_sessions().lock().remove(&token);
     }
-    let cookie = format!(
-        "{PLAYGROUND_SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
-    );
+    let cookie =
+        format!("{PLAYGROUND_SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0");
     (
         StatusCode::OK,
         [(axum::http::header::SET_COOKIE, cookie)],

@@ -45,11 +45,18 @@ Measured on 2026-11-27 with the release build:
 | Runtime failures | **0** |
 | Typed questions executed | **2,053** |
 | Declared answer-key checks | **1,431** |
-| Matching answers | **702 (49.1%)** |
+| Correct | **511** |
+| Abstained (`Noul` = 0.5) | **527** |
+| Incorrect | **393** |
+| Coverage | **63.2%** |
+| Accuracy on decided answers | **56.5%** |
+| Raw agreement (abstention counted as non-match) | **35.7%** |
 
 This is **agreement with the answer key bundled in the kit**, not a parity score against JEV Cloud.
 It shows where the local engine already agrees and where a rule, retrieval context or teacher is
-still needed. Reproduce it with:
+still needed. A `Noul` probability of exactly 0.5 is treated as abstention, not as “yes”; the previous
+`702 (49.1%)` figure counted it as true and was affected by non-deterministic `Choice` tie-breaking.
+Reproduce it with:
 
 ```bash
 # Verifies 83/83 models and the minimum question/key thresholds
@@ -239,12 +246,12 @@ At the **wire-format level, mostly yes**. The endpoint accepts `state`, `questio
 `answers` with `choice`, `noul`, `score`, `confidence`, `probabilities`, plus `latency_micros` and
 `model`. ALR returns extra fields and is not a semantic replica of JEV. Clients that only depend on
 the wire shape can usually switch; strict decoders and accuracy thresholds should be tested.
-Kit-JEV agreement is 702/1,431 declared answer-key checks (49.1%); see [Kit-JEV results](#kit-jev-results).
+Kit-JEV agreement is 56.5% on 904 decided answer-key checks, with 63.2% coverage (527 abstentions); see [Kit-JEV results](#kit-jev-results).
 
 ### 3. Do I need a dedicated graphics card (GPU / VRAM) to run ALR?
 **No.** ALR is written in native Rust with CPU SIMD optimizations. It runs on ordinary x86_64 or
-ARM64 CPUs. The internal rule/Q-table benchmark measured **2.5 µs** per decision; a full
-local HTTP request to `/v1/systemone` was **0.52 ms p50** at concurrency 1 and **10.05 ms p50** at
+ARM64 CPUs. The internal rule/Q-table benchmark measured **2.0 µs p50** per decision; a full
+local HTTP request to `/v1/systemone` was **0.35 ms p50** at concurrency 1 and **10.03 ms p50** at
 concurrency 50. See [reproducible benchmarks](benchmarks.md).
 
 ### 4. How much faster is ALR than JEV?
@@ -263,8 +270,9 @@ guarantee that every future execution avoids the teacher.
 
 ### 6. How does ALR compare with Kit-JEV and Laya?
 * **Kit-JEV**: ALR executes all 83 Kit-JEV decision models in the local catalog. The bundled test
-  runs 2,053 typed questions and compares 1,431 declared answer-key checks, with 702 matches (49.1%).
-  This is agreement with the kit's key, not parity with JEV Cloud. Run
+  runs 2,053 typed questions and compares 1,431 declared answer-key checks: 511 correct, 527
+  abstentions and 393 incorrect, i.e. 56.5% accuracy over 63.2% coverage. This is agreement with the
+  kit's key, not parity with JEV Cloud. Run
   `cargo test -p alr-cli --test kit_jev_100_tests`.
 * **Laya / Laya-CoreML**: Laya targets the Apple Silicon ecosystem (macOS with Neural Engine) and
   runs in Python. ALR targets portable CPU execution on Windows, Linux and macOS, with hybrid

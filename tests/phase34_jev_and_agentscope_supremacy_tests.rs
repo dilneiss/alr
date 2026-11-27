@@ -573,11 +573,13 @@ async fn test_background_tasks_and_wakeup_notification() {
 }
 
 #[test]
-fn test_jev_and_agentscope_superiority_benchmark() {
-    // Demonstração de velocidade System 1 do ALR:
-    // Open-Jev (Python/PyTorch 2B): ~85 ms a 1.000 ms por decisão
-    // AgentScope (LLM Externa): ~1.000 ms a 5.000 ms por decisão
-    // ALR (Rust Nativo): < 25 microssegundos por decisão (> 40.000 decisões/s por core)
+#[cfg_attr(
+    debug_assertions,
+    ignore = "wall-clock benchmark; run with --release for a meaningful threshold"
+)]
+fn test_systemone_native_decision_latency() {
+    // Mede apenas o caminho nativo do ALR. Nenhum serviço externo é executado aqui,
+    // portanto este teste não produz comparação de speedup, custo ou banda.
 
     let engine = SystemOneEngine::new();
     let mut questions = HashMap::new();
@@ -611,18 +613,12 @@ fn test_jev_and_agentscope_superiority_benchmark() {
     let throughput = iterations as f64 / total_elapsed.as_secs_f64();
 
     println!(
-        "\n🚀 BENCHMARK DE SUPREMACIA DO ALR:\n\
-         - Decisões processadas: {}\n\
-         - Tempo médio por decisão: {:.2} µs\n\
-         - Throughput: {:.0} decisões/segundo (1 core CPU)\n\
-         - Custo em tokens: $0.00 (Zero tokens consumidos)\n\
-         - Comparativo Open-Jev (2B): ~85.000 µs (ALR é {:.0}x mais rápido)\n\
-         - Comparativo AgentScope: ~2.000.000 µs (ALR é {:.0}x mais rápido)\n",
-        iterations,
-        avg_micros,
-        throughput,
-        85000.0 / avg_micros.max(1.0),
-        2000000.0 / avg_micros.max(1.0),
+        "\nALR System 1 native decision latency:\n\
+         - Decisions: {}\n\
+         - Mean per decision: {:.2} µs\n\
+         - Throughput: {:.0} decisions/second (single core)\n\
+         - External services called: none\n",
+        iterations, avg_micros, throughput,
     );
 
     assert!(

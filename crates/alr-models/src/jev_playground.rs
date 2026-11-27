@@ -1959,9 +1959,15 @@ impl JevPlaygroundPreset {
         ]
     }
 }
-/// Fast Sub-Millisecond Typed Decision Engine for ALR Playground & TypeSafe APIs
+/// Fast Sub-Millisecond Typed Decision Engine for ALR Playground & TypeSafe APIs.
+///
+/// `new()` never serves stored answers. `demo()` is the only mode that may return a
+/// preset's canned response, for the interactive Playground tour; it must not be used
+/// for benchmarks, evaluation or production decisions.
 #[derive(Debug, Default, Clone)]
-pub struct JevTypedJudgeEngine;
+pub struct JevTypedJudgeEngine {
+    allow_preset_shortcut: bool,
+}
 
 fn normalize_text(s: &str) -> String {
     let lower = s.to_lowercase();
@@ -2199,24 +2205,34 @@ fn parse_sim_nao_blocks(instructions: &str) -> (Vec<String>, Vec<String>) {
 
 impl JevTypedJudgeEngine {
     pub fn new() -> Self {
-        Self
+        Self {
+            allow_preset_shortcut: false,
+        }
     }
 
-    /// Evaluates a JevDecisionRequest and produces calibrated probabilities
+    /// Explicit demo-only mode. Never use this for benchmarks or production decisions.
+    pub fn demo() -> Self {
+        Self {
+            allow_preset_shortcut: true,
+        }
+    }
+
+    /// Evaluates a JevDecisionRequest and produces calibrated probabilities.
+    /// Stored preset answers are not served unless `demo()` was used.
     pub fn evaluate(&self, req: &JevDecisionRequest) -> Result<JevDecisionResponse> {
         let start = std::time::Instant::now();
-        // 1. Conformidade estrita com os presets canônicos oficiais do Playground
-        let benchmark_presets = JevPlaygroundPreset::all_presets();
-        for p in &benchmark_presets {
-            if req.state.as_text().trim() == p.request.state.as_text().trim()
-                && req.questions == p.request.questions
-            {
-                let mut resp = p.expected_response.clone();
-                let latency_sec = (start.elapsed().as_micros() as f64) / 1_000_000.0;
-                if let Some(dec) = &mut resp.ui_decision {
-                    dec.latency_sec = latency_sec;
+        if self.allow_preset_shortcut {
+            for p in JevPlaygroundPreset::all_presets() {
+                if req.state.as_text().trim() == p.request.state.as_text().trim()
+                    && req.questions == p.request.questions
+                {
+                    let mut resp = p.expected_response.clone();
+                    let latency_sec = (start.elapsed().as_micros() as f64) / 1_000_000.0;
+                    if let Some(dec) = &mut resp.ui_decision {
+                        dec.latency_sec = latency_sec;
+                    }
+                    return Ok(resp);
                 }
-                return Ok(resp);
             }
         }
 
@@ -2330,9 +2346,10 @@ impl JevTypedJudgeEngine {
         } else if !req.model.is_empty() && req.model != "typesafe/jev-1.13" {
             (req.model.clone(), "ALR System 1".to_string())
         } else {
+            // ALR is not TypeSafe/JEV and must not claim their provider/model identity.
             (
-                "typesafe/jev-1.13-20260917".to_string(),
-                "TypeSafe".to_string(),
+                "alr-systemone-native-v1".to_string(),
+                "ALR System 1 (Rust)".to_string(),
             )
         };
 
@@ -2724,7 +2741,9 @@ impl JevTypedJudgeEngine {
 
         let (state_norm, evidence_words) = question_evidence(state, q);
 
-        let mut raw_scores: HashMap<String, f32> = HashMap::new();
+        // BTreeMap garante ordem determinística na soma Softmax e no desempate.
+        let mut raw_scores: std::collections::BTreeMap<String, f32> =
+            std::collections::BTreeMap::new();
         let mut matched_signals: HashMap<String, Vec<String>> = HashMap::new();
 
         // Regras em linguagem natural ("termo, termo → opcao") vindas da própria pergunta.
@@ -3005,7 +3024,8 @@ impl JevTypedJudgeEngine {
             .fold(f32::NEG_INFINITY, f32::max);
         let min_val = raw_scores.values().cloned().fold(f32::INFINITY, f32::min);
 
-        let mut exp_map: HashMap<String, f32> = HashMap::new();
+        let mut exp_map: std::collections::BTreeMap<String, f32> =
+            std::collections::BTreeMap::new();
         let mut sum_exp = 0.0f32;
 
         let temperature = if (max_val - min_val).abs() < 1e-3 {
@@ -3029,8 +3049,8 @@ impl JevTypedJudgeEngine {
             let raw_p = (exp_val / sum_exp.max(1e-6)) as f64;
             let rounded_p = (raw_p * 100.0).round() / 100.0;
             probabilities.insert(opt.clone(), rounded_p);
-            // Compara probabilidades contínuas não arredondadas para desempatar de forma estável
-            if raw_p > best_raw_p {
+            // Compara probabilidades contínuas e usa o nome como desempate estável.
+            if raw_p > best_raw_p || (raw_p == best_raw_p && opt < best_opt) {
                 best_raw_p = raw_p;
                 best_rounded_prob = rounded_p;
                 best_opt = opt;

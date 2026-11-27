@@ -5,7 +5,7 @@
 # ==============================================================================
 
 # Build Stage
-FROM rust:1.80-slim-bookworm AS builder
+FROM rust:1.100-slim-bookworm AS builder
 
 WORKDIR /usr/src/alr
 
@@ -17,12 +17,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy full repository source
-COPY Cargo.toml ./
+# Copy workspace manifest, lockfile and sources
+COPY Cargo.toml Cargo.lock ./
 COPY crates/ crates/
 
-# Build ALR release binary
-RUN cargo build --release -p alr-cli
+# Build ALR release binary against the committed lockfile
+RUN cargo build --release --locked -p alr-cli
 
 # Runtime Stage
 FROM debian:bookworm-slim
@@ -34,16 +34,25 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
+# Run as an unprivileged user; /app must stay writable for the SQLite state file.
+RUN useradd --system --create-home --uid 10001 alr \
+    && mkdir -p /app/data \
+    && chown -R alr:alr /app
+
 # Copy binary from builder stage
 COPY --from=builder /usr/src/alr/target/release/alr /usr/local/bin/alr
 
 # Copy static frontend assets and documentation
-COPY static/ ./static/
-COPY docs/ ./docs/
+COPY --chown=alr:alr static/ ./static/
+COPY --chown=alr:alr docs/ ./docs/
+
+USER alr
 
 # Default environment configuration
 ENV PORT=3000
 ENV RUST_LOG=info
+# Dentro do container o bind precisa ser 0.0.0.0; o compose publica apenas em 127.0.0.1.
+ENV ALR_BIND_HOST=0.0.0.0
 
 # Expose ports:
 # 3000: Playground & JEV System 1 API (/v1/systemone)
@@ -54,7 +63,7 @@ EXPOSE 3000 3001 3800 4000
 
 # Healthcheck targeting the Playground / System 1 API
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:3000/ || exit 1
+  CMD curl -f http://127.0.0.1:3000/health || exit 1
 
 # Default execution: run the Universal Playground and TypeSafe JEV System 1 API
 CMD ["alr", "playground", "--port", "3000"]

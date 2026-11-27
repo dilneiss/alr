@@ -112,10 +112,10 @@ Measured on **2026-11-27** with Rust 1.100.0, release build, on a **13th Gen Int
 
 | Measurement | Result |
 | :--- | :--- |
-| Internal rule/Q-table decision (`benchmark-vlm --iterations 1000`) | **2.5 µs** per decision |
-| HTTP `/v1/systemone`, 10,000 requests, concurrency 1 | **0.52 ms p50**, 0.86 ms p95, 1.57 ms p99, 1,744.8 req/s |
-| HTTP `/v1/systemone`, 10,000 requests, concurrency 50 | **10.05 ms p50**, 16.16 ms p95, 19.01 ms p99, 4,647.4 req/s |
-| Engine time reported by `latency_micros` | **26–29 µs p50**, 43–47 µs p95 |
+| Internal rule/Q-table decision (`benchmark-vlm --iterations 1000`) | **2.0 µs p50** (mean 2.1 µs over 3 runs) |
+| HTTP `/v1/systemone`, 10,000 requests, concurrency 1 | **0.35 ms p50**, 0.50 ms p95, 0.66 ms p99, 2,720.9 req/s |
+| HTTP `/v1/systemone`, 10,000 requests, concurrency 50 | **10.03 ms p50**, 15.98 ms p95, 19.62 ms p99, 4,660.7 req/s |
+| Engine time reported by `latency_micros` | **17–21 µs p50**, 30–33 µs p95 |
 | Vector retrieval, mock store, 384d, 30 docs | Hit@1 **91.7%**, Hit@3 **100%**, MRR **0.958**, p50 **120 µs** |
 | Failed requests | **0 / 20,000** across both HTTP runs |
 
@@ -178,9 +178,14 @@ The repository includes a local run of the 100-app Kit-JEV catalog (`examples/ki
 | Runtime failures | **0** |
 | Typed questions executed | **2,053** |
 | Declared answer-key checks | **1,431** |
-| Matching answers | **702 (49.1%)** |
+| Correct | **511** |
+| Abstained (`Noul` = 0.5) | **527** |
+| Incorrect | **393** |
+| Coverage | **63.2%** (904 decided / 1,431) |
+| Accuracy on decided answers | **56.5%** |
+| Raw agreement (abstention counted as non-match) | **35.7%** |
 
-This is **agreement with the answer key bundled in the kit**, not a parity score against JEV Cloud. It shows where the local engine already agrees and where a rule, retrieval context or teacher is still needed.
+This is **agreement with the answer key bundled in the kit**, not a parity score against JEV Cloud. A `Noul` probability of exactly 0.5 is treated as abstention and excluded from the accuracy denominator; it is never counted as a correct “yes”. The earlier `702 (49.1%)` figure counted those abstentions as true and varied between runs because tied `Choice` scores depended on `HashMap` order; both issues are fixed and the current result is deterministic.
 
 ```bash
 # Verifies 83/83 models and the minimum question/key thresholds
@@ -239,7 +244,7 @@ The Cargo workspace has 22 crates. The main layers are `alr-core` (types), `alr-
 
 ## Known Limitations
 
-- **Semantic accuracy is not JEV parity.** Kit agreement is 49.1% on the bundled key; production domains need their own evaluation.
+- **Semantic accuracy is not JEV parity.** Kit agreement is 56.5% on decided answers with 63.2% coverage on the bundled key; production domains need their own evaluation.
 - **No controlled JEV comparison.** Cloud pricing and latency are not benchmarked here.
 - **Confidence is not a formal posterior.** Abstention below the threshold is a safeguard, not calibrated Bayesian certainty.
 - **Fast competitive games and continuous audio** are outside the tested scope.
