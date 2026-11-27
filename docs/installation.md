@@ -225,7 +225,7 @@ Follow these 8 steps:
 ## 🤖 Ready-Made Prompts for AI Agents (Installation and Maintenance)
 
 > **For users with AI agents (Oh My Pi, Claude Code, Cursor, Windsurf, Roo, etc.):**
-> The **complete installation** prompt (clone → build → API key → 3-primitive test → report) is later in this README: [🤖 Automated Installation](#-automated-installation-one-prompt-optional-service-and-auto-update). Service autostart and daily updates are opt-in and require your approval.
+> The **complete installation** prompt (clone → build → API key → 3-primitive test → report) is later in this guide: [🤖 Automated Installation](#-automated-installation-one-prompt-optional-service-and-auto-update). Service autostart and daily updates are opt-in and require your approval.
 >
 > Below are only the complementary prompts — **ARM/Raspberry Pi**, **manual update** and **daily auto-update** — to avoid repetition.
 

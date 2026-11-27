@@ -57,6 +57,8 @@ printf 'ALR_PLAYGROUND_PASSWORD=%s\nALR_API_KEY=%s\n' \
 
 `ALR_API_KEY` protects the API with `Authorization: Bearer <token>`. If it is unset, the API runs in open/local mode for development; set it before exposing the service. Full options: [installation and credentials](docs/installation.md).
 
+> 🤖 **Prefer an AI agent to install it?** The complete clone → build → credentials → API test → report prompt is in [docs/installation.md](docs/installation.md#-automated-installation-one-prompt-optional-service-and-auto-update).
+
 ### 3. Make a typed decision
 
 ```bash
