@@ -999,6 +999,18 @@ impl JevPlaygroundServer {
             )
             .route("/health", get(handle_health))
             .route("/api/docs", get(handle_api_docs))
+            .route("/kit", get(handle_kit_page))
+            .route("/api/v1/kit/catalog", get(handle_kit_catalog))
+            .route(
+                "/api/v1/kit/test-all",
+                post({
+                    let engine = self.engine.clone();
+                    move |headers: axum::http::HeaderMap| {
+                        let engine = engine.clone();
+                        async move { handle_kit_test_all(engine, headers).await }
+                    }
+                }),
+            )
             .route("/login", get(handle_login_page))
             .route("/api/auth/login", post(handle_login))
             .route("/api/auth/logout", post(handle_logout))
@@ -1055,6 +1067,38 @@ impl JevPlaygroundServer {
 
         axum::serve(listener, app).await?;
         Ok(())
+    }
+}
+
+async fn handle_kit_page() -> Html<&'static str> {
+    Html(crate::kit_jev::render_kit_page())
+}
+
+async fn handle_kit_catalog() -> axum::response::Response {
+    match crate::kit_jev::load_catalog() {
+        Ok(catalogo) => Json(catalogo.resumo()).into_response(),
+        Err(erro) => (
+            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({ "error": erro })),
+        )
+            .into_response(),
+    }
+}
+
+async fn handle_kit_test_all(
+    engine: Arc<JevTypedJudgeEngine>,
+    headers: axum::http::HeaderMap,
+) -> axum::response::Response {
+    if let Err(unauth) = verify_api_key(&headers) {
+        return unauth.into_response();
+    }
+    match crate::kit_jev::load_catalog() {
+        Ok(catalogo) => Json(crate::kit_jev::run_all(&catalogo, &engine)).into_response(),
+        Err(erro) => (
+            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({ "error": erro })),
+        )
+            .into_response(),
     }
 }
 
@@ -8781,6 +8825,10 @@ pub fn render_playground_html() -> String {
                     <span class="badge-type">fan-out</span>
                     <span>Smart Home Assistant</span>
                 </button>
+                <a class="subnav-tab" href="/kit" style="text-decoration: none;">
+                    <span class="badge-type">100</span>
+                    <span>Kit JEV 100 Apps</span>
+                </a>
             </div>
             <div class="subnav-counter" id="decisions-subnav-counter">
                 <span class="subnav-counter-dot">●</span>

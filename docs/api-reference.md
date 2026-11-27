@@ -147,6 +147,10 @@ Endpoints voltados à tomada de decisão enriquecida com **Linha do Tempo Vertic
 | `POST` | `/api/v1/decisions` | Avalia uma requisição `JevDecisionRequest` e retorna as probabilidades calibradas junto com a árvore visual de nós DAG (`JevReasoningNode`) explicando cada etapa pela qual a decisão passou. |
 | `POST` | `/api/decision` | Alias direto para `/api/v1/decisions`. |
 | `POST` | `/v1/chat/completions` | Endpoint de compatibilidade para clientes que enviam requisições no caminho padrão OpenAI. |
+| `GET` | `/api/v1/kit/catalog` | Catálogo dos 100 apps do Kit JEV (`examples/kit-jev`): 83 modelos com decisões, exemplos reais e gabarito, além das 17 obras interativas. Requer sessão do Playground ou `Authorization: Bearer <ALR_API_KEY>`. |
+| `POST` | `/api/v1/kit/test-all` | Executa os 83 modelos do kit no motor local do ALR (2.000+ perguntas tipadas), compara com o gabarito declarado e devolve latência, acertos e falhas por app. |
+
+> 🧪 **Página `/kit`:** o catálogo também pode ser explorado visualmente em `http://localhost:3000/kit`, com o botão **Testar os 83 modelos com o ALR**. O catálogo é gerado por `node scripts/build_kit_jev_100.mjs` e salvo em `data/kit_jev_100.json`.
 
 #### Exemplo de Requisição (`POST /api/v1/decisions`)
 ```bash

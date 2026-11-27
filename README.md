@@ -31,12 +31,12 @@
 ## 🤖 1. Prompt Único: Seu Agente de IA Faz Tudo (Copie e Cole)
 
 > ⚡ **Instalação, Configuração de Chave API, Autostart no Boot, Atualização Automática Diária e Teste em 1 Clique:**  
-> Copie o bloco de texto abaixo e envie diretamente para o seu agente de IA (**Oh My Pi, Claude Code, Cursor, Windsurf, Roo, etc.**). Ele cuidará de **absolutamente tudo** de forma 100% autônoma: clonar o repositório, compilar em modo release nativo, configurar a chave de autenticação da API, ativar o serviço no boot, agendar a rotina diária de atualização automática, disparar um teste real na API `/v1/systemone` com as 3 primitivas e exibir todos os resultados, métricas e dados na tela.
+> Copie o bloco de texto abaixo e envie diretamente para o seu agente de IA (**Oh My Pi, Claude Code, Cursor, Windsurf, Roo, etc.**). Ele cuidará de **absolutamente tudo** de forma 100% autônoma: clonar o repositório, compilar em modo release nativo, subir Docker + Qdrant, gerar senha e token aleatórios no `.env`, ativar o serviço no boot, agendar a rotina diária de atualização automática, disparar um teste real na API `/v1/systemone` com as 3 primitivas e exibir todos os resultados, métricas e dados na tela.
 
 ```text
 Você é o engenheiro de software sênior responsável pela implantação completa e autônoma do ALR (Autonomous Learning Runtime) nesta máquina. Sua missão é executar todo o ciclo de instalação de ponta a ponta sem qualquer intervenção humana: clonar o repositório, compilar o binário release otimizado, configurar a chave de API segura, iniciar o serviço com autostart no boot, programar a rotina diária de atualização automática, disparar um teste real de decisão tipada (Choice, Noul, Score) via API e exibir um relatório final detalhado com todos os dados e métricas na tela.
 
-Execute rigorosamente as 7 etapas a seguir:
+Execute rigorosamente as 8 etapas a seguir:
 
 1. DETECÇÃO DE AMBIENTE E CLONE:
    - Identifique o sistema operacional (Windows, Linux ou macOS) e a arquitetura da CPU (x86_64 ou ARM64/aarch64).
@@ -48,7 +48,15 @@ Execute rigorosamente as 7 etapas a seguir:
    - Em máquinas padrão / potentes: compile com `cargo build --release -p alr-cli`.
    - Confirme a existência do binário em `./target/release/alr` (ou `./target/release/alr.exe` no Windows).
 
-3. GERAÇÃO DE CREDENCIAIS ALEATÓRIAS NO ARQUIVO .env (NADA FIXO NO CÓDIGO):
+3. INFRAESTRUTURA DE SERVIÇOS (DOCKER + QDRANT):
+   - O ALR usa SQLite local para estado/auditoria e Qdrant (http://localhost:6333) para a memória semântica vetorial. Suba o Qdrant antes de iniciar o serviço.
+   - Verifique `docker --version` e `docker compose version`. No Linux, se faltar, instale Docker Engine + Compose plugin pelo repositório oficial e habilite o serviço (`sudo systemctl enable --now docker`); no macOS/Windows, instale o Docker Desktop e confirme que o daemon está ativo (`docker info`).
+   - Na raiz do repositório, execute `docker compose up -d qdrant` (ou `docker compose up -d --build` para subir ALR + Qdrant juntos).
+   - Aguarde o readiness com polling de até 60s: `curl -fsS http://localhost:6333/readyz` deve responder `healthz check passed`. Confirme com `docker compose ps` que o container está `running`/`healthy`.
+   - Configure `QDRANT_URL=http://localhost:6333` no ambiente do serviço do ALR e preserve o volume `qdrant_storage` (persistência dos vetores).
+   - Se a máquina não puder rodar Docker, registre no relatório que a memória semântica Qdrant ficará indisponível; SQLite e o motor de decisão continuam funcionando.
+
+4. GERAÇÃO DE CREDENCIAIS ALEATÓRIAS NO ARQUIVO .env (NADA FIXO NO CÓDIGO):
    - Gere uma SENHA aleatória para o Playground Web e um TOKEN aleatório para a API, exclusivos desta máquina: `openssl rand -hex 24` para a senha e `openssl rand -hex 32` para o token (ou `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`). NUNCA reutilize valores de exemplo desta documentação, NUNCA grave credenciais no código-fonte e NUNCA versione o arquivo .env (ele já está no .gitignore).
    - Crie/atualize o arquivo `.env` na raiz do repositório com as duas linhas:
      ALR_PLAYGROUND_PASSWORD=<senha_aleatoria_gerada>
@@ -56,20 +64,20 @@ Execute rigorosamente as 7 etapas a seguir:
    - A senha protege a interface web do Playground (login em http://localhost:3000/login); o token protege a API `/v1/systemone` via `Authorization: Bearer <ALR_API_KEY>`.
    - Nunca imprima os valores das credenciais no relatório final; apenas confirme que as variáveis existem no .env.
 
-4. CONFIGURAÇÃO DO SERVIÇO COM AUTOSTART NO BOOT:
+5. CONFIGURAÇÃO DO SERVIÇO COM AUTOSTART NO BOOT:
    - Configure o serviço do ALR para escutar na porta 3000 (`PORT=3000`), iniciar automaticamente ao ligar o computador e rodar com o diretório de trabalho na raiz do repositório (é de lá que o binário carrega o arquivo `.env`):
-     * Linux (Ubuntu, Debian, Fedora, Arch, Raspberry Pi OS): Crie a unidade systemd de usuário em `~/.config/systemd/user/alr.service`, faça o reload (`systemctl --user daemon-reload`), ative com `systemctl --user enable --now alr.service` e habilite `loginctl enable-linger $USER` se disponível.
+     * Linux (Ubuntu, Debian, Fedora, Arch, Raspberry Pi OS): Crie a unidade systemd de usuário em `~/.config/systemd/user/alr.service` com `WorkingDirectory` na raiz do repositório e `Environment=QDRANT_URL=http://localhost:6333`, faça o reload (`systemctl --user daemon-reload`), ative com `systemctl --user enable --now alr.service` e habilite `loginctl enable-linger $USER` se disponível.
      * macOS: Crie um LaunchAgent em `~/Library/LaunchAgents/com.alr.playground.plist` com `WorkingDirectory` na raiz do repositório e `ProgramArguments` `playground --port 3000`, e carregue com `launchctl load -w ~/Library/LaunchAgents/com.alr.playground.plist`.
      * Windows: Crie uma tarefa agendada de logon via `schtasks /Create /TN "ALR_Playground" /TR "cmd /c cd /d <raiz_do_repositorio> && <caminho_completo_alr.exe> playground --port 3000" /SC ONLOGON /F` e inicie o processo imediatamente em background.
    - Aguarde até a porta 3000 responder (faça polling com timeout de 15s em `http://127.0.0.1:3000/` confirmando HTTP 200).
 
-5. PROGRAMAÇÃO DA ROTINA DE ATUALIZAÇÃO AUTOMÁTICA DIÁRIA (1X AO DIA):
+6. PROGRAMAÇÃO DA ROTINA DE ATUALIZAÇÃO AUTOMÁTICA DIÁRIA (1X AO DIA):
    - Configure um agendamento diário e idempotente (às 04:00 da manhã ou no primeiro login do dia) para verificar novos commits no git, aplicar atualizações, recompilar em release e reiniciar o serviço silenciosamente sem intervenção manual:
      * Linux: Configure via cron executando `(crontab -l 2>/dev/null; echo "0 4 * * * cd $(pwd) && git pull origin main && cargo build --release -p alr-cli && systemctl --user restart alr") | crontab -` (ou crie a unidade de timer systemd em `~/.config/systemd/user/alr-daily-update.timer`).
      * macOS: Crie um LaunchAgent com `StartCalendarInterval` diário às 04:00.
      * Windows: Registre uma tarefa diária no Task Scheduler via `schtasks /Create /TN "ALR_Daily_Update" /SC DAILY /ST 04:00 /TR "powershell -ExecutionPolicy Bypass -Command \"cd '<caminho_repositorio>'; git pull origin main; cargo build --release -p alr-cli\"" /F`.
 
-6. EXECUÇÃO DE TESTE REAL DA API COM AS 3 PRIMITIVAS (CHOICE, NOUL, SCORE):
+7. EXECUÇÃO DE TESTE REAL DA API COM AS 3 PRIMITIVAS (CHOICE, NOUL, SCORE):
    - Confirme que o Playground exige a senha: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` retorna 200 com a tela de login, e que a API sem token retorna 401.
    - Autentique-se no Playground e valide a sessão: `curl -s -c /tmp/alr-cookies.txt -X POST http://localhost:3000/api/auth/login -H "Content-Type: application/json" -d "{\"password\": \"$ALR_PLAYGROUND_PASSWORD\"}"` deve retornar `{"success":true}`.
    - Faça uma requisição HTTP POST para `http://localhost:3000/v1/systemone` enviando o cabeçalho `Authorization: Bearer $ALR_API_KEY` com um payload contendo as 3 primitivas tipadas:
@@ -101,7 +109,7 @@ Execute rigorosamente as 7 etapas a seguir:
        }'
    - Valide que o status retornado é HTTP 200, confirme a estrutura de `answers` e extraia a `latency_micros`.
 
-7. EXIBIÇÃO DO RELATÓRIO COMPLETO NA TELA:
+8. EXIBIÇÃO DO RELATÓRIO COMPLETO NA TELA:
    - Exiba no terminal o resumo final estruturado com todos os dados:
    ===================================================================
    🚀 ALR RUNTIME & JEV SYSTEM 1 ENGINE - IMPLANTAÇÃO CONCLUÍDA
@@ -112,6 +120,7 @@ Execute rigorosamente as 7 etapas a seguir:
    • Senha do Playground    : ALR_PLAYGROUND_PASSWORD definida no .env (valor omitido)
    • Status do Serviço       : ATIVO na porta 3000 (Inicialização no Boot configurada)
    • Atualização Automática  : ATIVA (Verificação diária às 04:00 AM)
+   • Memória Vetorial        : Qdrant ativo em http://localhost:6333 (readyz OK)
    • Endpoint Local JEV      : http://localhost:3000/v1/systemone (e /api/v1/systemone)
    • Playground Web UI       : http://localhost:3000/login (senha obrigatória)
    -------------------------------------------------------------------
@@ -151,6 +160,13 @@ cargo run --release -p alr-cli -- playground --port 3000
 # Opção C: Script automatizado no Linux & Linux ARM (instala ferramentas, compila e ativa no boot):
 bash scripts/install-linux.sh
 ```
+**Qdrant (memória semântica vetorial) — parte da stack completa do ALR:**
+```bash
+docker compose up -d qdrant            # ou docker compose up -d --build para subir ALR + Qdrant
+curl -fsS http://localhost:6333/readyz # deve responder: healthz check passed
+export QDRANT_URL=http://localhost:6333
+```
+
 *A API estará imediatamente ativa em `http://localhost:3000/v1/systemone`. A interface do Playground em `http://localhost:3000` exige a senha do `.env` (tela de login); se `ALR_PLAYGROUND_PASSWORD` não existir, o servidor gera uma senha aleatória no boot e a exibe uma única vez no terminal.*
 
 ---
@@ -430,7 +446,11 @@ Execute todos os passos de forma autônoma:
    - Gere uma senha aleatória para o Playground (`openssl rand -hex 24`) e um token aleatório para a API (`openssl rand -hex 32`). Nunca reutilize valores de exemplo e nunca versione o .env (ele já está no .gitignore).
    - Crie/atualize o arquivo .env na raiz do repositório com `ALR_PLAYGROUND_PASSWORD=<senha_gerada>` e `ALR_API_KEY=<token_gerado>`.
    - O Playground Web exige a senha em http://localhost:3000/login; a API exige `Authorization: Bearer <ALR_API_KEY>`. Nunca imprima os valores das credenciais no relatório final.
-6. CONFIGURAÇÃO DE AUTOSTART (SYSTEMD USER SERVICE):
+6. INFRAESTRUTURA DE SERVIÇOS (DOCKER + QDRANT):
+   - Verifique `docker --version` e `docker compose version`; se faltar no Linux ARM, instale Docker Engine + Compose plugin pelo repositório oficial e habilite o serviço.
+   - Na raiz do repositório, execute `docker compose up -d qdrant` e aguarde `curl -fsS http://localhost:6333/readyz` responder `healthz check passed` (timeout de 60s). Confirme com `docker compose ps`.
+   - O Qdrant guarda a memória semântica vetorial no volume `qdrant_storage`; configure `QDRANT_URL=http://localhost:6333` no serviço do ALR. Sem Docker, registre que a memória vetorial fica indisponível.
+7. CONFIGURAÇÃO DE AUTOSTART (SYSTEMD USER SERVICE):
    - Crie a unidade systemd de usuário em `~/.config/systemd/user/alr.service`:
      [Unit]
      Description=Autonomous Learning Runtime (ALR) - Playground & JEV System 1 Engine
@@ -444,12 +464,14 @@ Execute todos os passos de forma autônoma:
      RestartSec=5
      Environment=PORT=3000
      Environment=RUST_LOG=info
+     Environment=QDRANT_URL=http://localhost:6333
 
      [Install]
      WantedBy=default.target
    - Recarregue e ative o serviço: `systemctl --user daemon-reload && systemctl --user enable --now alr.service`.
    - Habilite o linger para manter o serviço rodando mesmo sem sessão SSH ativa: `loginctl enable-linger $USER` (se disponível).
-7. VALIDAÇÃO E RELATÓRIO:
+8. VALIDAÇÃO E RELATÓRIO:
+   - Confirme a infraestrutura: `docker compose ps` com o Qdrant `running/healthy` e `curl -fsS http://localhost:6333/readyz` retornando `healthz check passed`.
    - Confirme o portão de senha: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/` retorna 200 com a tela de login, `/health` retorna 200 e `/api/presets` sem credencial retorna 401.
    - Valide o login: `curl -s -c /tmp/alr-cookies.txt -X POST http://127.0.0.1:3000/api/auth/login -H "Content-Type: application/json" -d "{\"password\": \"$ALR_PLAYGROUND_PASSWORD\"}"` deve retornar `{"success":true}`.
    - Se houver interface gráfica de desktop (ex: Raspberry Pi Desktop), abra o navegador: `xdg-open http://localhost:3000/login`.
@@ -574,6 +596,8 @@ cargo run -p alr-cli -- quickstart
 
 O ALR conta com um **Playground Universal interativo** na porta `3000` (`cargo run -p alr-cli -- playground --port 3000`), reunindo decisões tipadas em sub-milissegundos, visualização de probabilidades calibradas com Linha do Tempo DAG, arena de jogos em Canvas, explorador de bancos de dados SQLite/Qdrant e telemetria de economia de tokens ($0.00 vs $0.0025 Cloud LLM).
 
+O Playground também expõe o **Kit JEV 100** em `http://localhost:3000/kit`: os 100 apps do kit (`examples/kit-jev`) com os 83 modelos de decisão montados pelo próprio `lib/decidir.mjs` e executados no motor local do ALR, incluindo os 42 modelos com gabarito declarado. Rode `node scripts/build_kit_jev_100.mjs` para regerar o catálogo após alterar o kit.
+
 > 📖 **Guia Visual Completo do Playground:** Para ver o layout Dual-Sidebar em estilo Canvas, capturas de tela em alta resolução, o detalhamento dos 6 módulos operacionais e a arquitetura de UX responsiva, consulte o [Catálogo Oficial de Demonstrações (README_DEMOS.md#-guia-visual-do-playground-universal-do-alr)](README_DEMOS.md#-guia-visual-do-playground-universal-do-alr).
 
 ```bash
@@ -582,6 +606,9 @@ cargo run -p alr-cli -- playground --port 3000
 
 # Validar os testes automatizados do Playground no terminal
 cargo run -p alr-cli -- playground-test
+
+# Testar os 83 modelos do Kit JEV 100 no motor do ALR (2 testes dedicados)
+cargo test -p alr-cli --test kit_jev_100_tests
 ```
 ---
 

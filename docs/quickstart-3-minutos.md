@@ -28,8 +28,17 @@ Ao contrário da maioria dos frameworks de agentes que exigem chaves de API paga
 
 * **Zero Chaves de API Obrigatórias:** O runtime traz modelos de inferência local, banco SQLite em modo WAL e vetorizadores SIMD pré-embutidos.
 * **Memória Híbrida Pronta:** A persistência local em `alr_state.db` é inicializada automaticamente na primeira execução.
+* **Qdrant (memória semântica vetorial):** parte da stack completa, roda via Docker Compose e persiste no volume `qdrant_storage`.
 
-Você não precisa criar arquivos `.env` nem subir servidores externos para começar.
+Para o Playground Web e a stack completa, crie o `.env` com credenciais aleatórias e suba o Qdrant:
+
+```bash
+[ -f .env ] || printf 'ALR_PLAYGROUND_PASSWORD=%s\nALR_API_KEY=%s\n' \
+  "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env
+docker compose up -d qdrant
+curl -fsS http://localhost:6333/readyz   # healthz check passed
+export QDRANT_URL=http://localhost:6333
+```
 
 ---
 
