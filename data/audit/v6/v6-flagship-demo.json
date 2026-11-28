@@ -1,0 +1,14 @@
+{
+  "action_authorized": false,
+  "cold_start_abstained": true,
+  "compressed_int8_binary_bytes": 25951,
+  "demo": "alr_v6_learn_once_decide_locally",
+  "onnx_calls_at_serving": 0,
+  "ood_rejected": true,
+  "raw_student_bytes": 11544,
+  "reloaded_skills_count": 2,
+  "repeat_p50_us": 64,
+  "repeat_query_intent": "card_fraud_freeze",
+  "repeat_query_matched": true,
+  "train_ms": 5.9623
+}

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "candidate_id": "clinc150_v5_sparse_kd",
+  "dataset_id": "clinc150",
+  "fitted_on_split": "calibration[0..1050] / selected[1050..1500]",
+  "selection_basis": "lowest_held_out_cal_select_nll_with_monotonicity_guard",
+  "calibrator": {
+    "kind": "platt",
+    "a": 1.40079345489865,
+    "b": 2.714886689748682
+  },
+  "cal_samples": 1500,
+  "cal_nll": 0.16887668234778544,
+  "cal_ece": 0.02040941785423631
+}

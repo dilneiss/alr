@@ -1,0 +1,84 @@
+{
+  "breakeven_by_volume": [
+    {
+      "adaptive_breaks_even_vs_always_e5": false,
+      "adaptive_cached_total_cpu_s": 237.23055888888888,
+      "adaptive_cold_total_cpu_s": 237.3518777777778,
+      "always_local_e5_total_cpu_s": 1.5399,
+      "cloud_frontier_ref_usd": 0.08750000000000001,
+      "cloud_small_ref_usd": 0.00525,
+      "cloud_small_ref_wall_s_at_10conc": 3.5,
+      "distillation_breaks_even_vs_always_e5": false,
+      "local_api_token_usd": 0.0,
+      "local_sparse_total_cpu_s": 237.00816833333334,
+      "query_volume": 100
+    },
+    {
+      "adaptive_breaks_even_vs_always_e5": false,
+      "adaptive_cached_total_cpu_s": 239.30558888888888,
+      "adaptive_cold_total_cpu_s": 240.51877777777779,
+      "always_local_e5_total_cpu_s": 6.399,
+      "cloud_frontier_ref_usd": 0.875,
+      "cloud_small_ref_usd": 0.052500000000000005,
+      "cloud_small_ref_wall_s_at_10conc": 35.0,
+      "distillation_breaks_even_vs_always_e5": false,
+      "local_api_token_usd": 0.0,
+      "local_sparse_total_cpu_s": 237.08168333333333,
+      "query_volume": 1000
+    },
+    {
+      "adaptive_breaks_even_vs_always_e5": false,
+      "adaptive_cached_total_cpu_s": 260.0558888888889,
+      "adaptive_cold_total_cpu_s": 272.1877777777778,
+      "always_local_e5_total_cpu_s": 54.99,
+      "cloud_frontier_ref_usd": 8.75,
+      "cloud_small_ref_usd": 0.525,
+      "cloud_small_ref_wall_s_at_10conc": 350.0,
+      "distillation_breaks_even_vs_always_e5": false,
+      "local_api_token_usd": 0.0,
+      "local_sparse_total_cpu_s": 237.81683333333334,
+      "query_volume": 10000
+    },
+    {
+      "adaptive_breaks_even_vs_always_e5": false,
+      "adaptive_cached_total_cpu_s": 467.5588888888889,
+      "adaptive_cold_total_cpu_s": 588.8777777777777,
+      "always_local_e5_total_cpu_s": 540.9,
+      "cloud_frontier_ref_usd": 87.5,
+      "cloud_small_ref_usd": 5.25,
+      "cloud_small_ref_wall_s_at_10conc": 3500.0,
+      "distillation_breaks_even_vs_always_e5": true,
+      "local_api_token_usd": 0.0,
+      "local_sparse_total_cpu_s": 245.16833333333332,
+      "query_volume": 100000
+    },
+    {
+      "adaptive_breaks_even_vs_always_e5": true,
+      "adaptive_cached_total_cpu_s": 2542.588888888889,
+      "adaptive_cold_total_cpu_s": 3755.777777777778,
+      "always_local_e5_total_cpu_s": 5400.0,
+      "cloud_frontier_ref_usd": 875.0,
+      "cloud_small_ref_usd": 52.5,
+      "cloud_small_ref_wall_s_at_10conc": 35000.0,
+      "distillation_breaks_even_vs_always_e5": true,
+      "local_api_token_usd": 0.0,
+      "local_sparse_total_cpu_s": 318.68333333333334,
+      "query_volume": 1000000
+    }
+  ],
+  "experiment": "v6_p2_teacher_economics_breakeven",
+  "external_cloud_reference_rates_disclosed": {
+    "frontier_teacher": "$2.50 per 1M tokens @ 350 tokens (reference benchmark model, not executed)",
+    "small_teacher": "$0.15 per 1M input+output tokens @ 350 tokens, 350ms HTTP RTT (reference benchmark model, not executed)"
+  },
+  "measured_inputs": {
+    "adaptive_escalation_rate": 0.6333333333333333,
+    "clinc150_adaptive_cached_mean_ms": 2.305588888888889,
+    "clinc150_adaptive_mean_ms": 3.518777777777778,
+    "clinc150_e5_onnx_single_mean_ms": 5.399,
+    "clinc150_sparse_mean_us": 81.68333333333334,
+    "distillation_upfront_cpu_sec": 237.0,
+    "onnx_disk_footprint_mb": 932.0
+  },
+  "when_local_only_wins": "Pure sparse (<0.12ms, $0, 7-26MB) breaks even on CPU compute vs always-E5 around ~16k queries and beats on latency/tail from query #1 without 932MB model downloads; narrow deterministic tasks never require an external or ONNX teacher."
+}

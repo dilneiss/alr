@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "candidate_id": "banking77_v5_sparse_kd",
+  "dataset_id": "banking77",
+  "fitted_on_split": "calibration[0..1024] / selected[1024..1464]",
+  "selection_basis": "lowest_held_out_cal_select_nll_with_monotonicity_guard",
+  "calibrator": {
+    "kind": "platt",
+    "a": 1.5190318054353729,
+    "b": 2.540085136026056
+  },
+  "cal_samples": 1464,
+  "cal_nll": 0.28100732110771565,
+  "cal_ece": 0.046147629566028414
+}

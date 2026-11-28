@@ -1,0 +1,150 @@
+{
+  "assin2_real_sts_ordinal_5level": {
+    "ordinal_cumulative_link": {
+      "bias": 0.1088290922140464,
+      "count": 500,
+      "exact_agreement": 0.742,
+      "mae": 0.3848633100080969,
+      "rmse": 0.554944004719127,
+      "spearman_rho": 0.8066604927942508,
+      "within_one_agreement": 0.96
+    },
+    "rubric_baseline": {
+      "bias": -1.845899958419798,
+      "count": 500,
+      "exact_agreement": 0.066,
+      "mae": 1.9224799623107882,
+      "rmse": 2.0943226457448154,
+      "spearman_rho": -0.053793885400527264,
+      "within_one_agreement": 0.27
+    },
+    "train_examples": 5498,
+    "val_examples": 500
+  },
+  "domain_ordinal_tasks": [
+    {
+      "levels": 5,
+      "monotonic_pairs_ok": 3,
+      "monotonic_pairs_total": 4,
+      "ordinal_cumulative_link": {
+        "bias": 0.3517466198517961,
+        "count": 5,
+        "exact_agreement": 0.8,
+        "mae": 0.3519390842857983,
+        "rmse": 0.770508667123901,
+        "spearman_rho": 0.8999999999999998,
+        "within_one_agreement": 0.8
+      },
+      "rubric_baseline": {
+        "bias": 0.16999998092651367,
+        "count": 5,
+        "exact_agreement": 0.8,
+        "mae": 0.2619999885559082,
+        "rmse": 0.4762142199194413,
+        "spearman_rho": 0.8999999999999998,
+        "within_one_agreement": 1.0
+      },
+      "spearman_rho": 0.8999999999999998,
+      "task": "incident_severity_5_level"
+    },
+    {
+      "levels": 5,
+      "monotonic_pairs_ok": 4,
+      "monotonic_pairs_total": 4,
+      "ordinal_cumulative_link": {
+        "bias": 0.05232597971187143,
+        "count": 5,
+        "exact_agreement": 1.0,
+        "mae": 0.05288231179659888,
+        "rmse": 0.11604264983577917,
+        "spearman_rho": 0.9999999999999998,
+        "within_one_agreement": 1.0
+      },
+      "rubric_baseline": {
+        "bias": -0.006000004708766937,
+        "count": 5,
+        "exact_agreement": 1.0,
+        "mae": 0.09799999147653579,
+        "rmse": 0.1364551128905306,
+        "spearman_rho": 0.9999999999999998,
+        "within_one_agreement": 1.0
+      },
+      "spearman_rho": 0.9999999999999998,
+      "task": "financial_risk_5_level"
+    },
+    {
+      "levels": 4,
+      "monotonic_pairs_ok": 3,
+      "monotonic_pairs_total": 3,
+      "ordinal_cumulative_link": {
+        "bias": 0.16032821356127516,
+        "count": 4,
+        "exact_agreement": 0.75,
+        "mae": 0.16196182872409562,
+        "rmse": 0.31643368431615426,
+        "spearman_rho": 0.9999999999999998,
+        "within_one_agreement": 1.0
+      },
+      "rubric_baseline": {
+        "bias": 0.012499997392296791,
+        "count": 4,
+        "exact_agreement": 1.0,
+        "mae": 0.01749999262392521,
+        "rmse": 0.021794491025658926,
+        "spearman_rho": 0.9999999999999998,
+        "within_one_agreement": 1.0
+      },
+      "spearman_rho": 0.9999999999999998,
+      "task": "ticket_priority_4_level"
+    }
+  ],
+  "experiment": "v6_p2_ordinal_monotonic_score",
+  "kit_jev_v2_score": {
+    "dev": {
+      "balanced_accuracy": null,
+      "bias": 0.43757575976126123,
+      "brier": null,
+      "log_loss": null,
+      "macro_f1": null,
+      "mae": 0.7969696995886889,
+      "primitive": "score",
+      "rmse": 0.9542711091145192,
+      "spearman": 0.23319634934977873,
+      "summary": {
+        "abstained": 0,
+        "accuracy_on_decided": 0.803030303030303,
+        "correct": 53,
+        "coverage": 1.0,
+        "decided": 66,
+        "raw_agreement": 0.803030303030303,
+        "total": 66
+      }
+    },
+    "sealed_final_executed": false,
+    "validation": {
+      "balanced_accuracy": null,
+      "bias": 0.28333332141240436,
+      "brier": null,
+      "log_loss": null,
+      "macro_f1": null,
+      "mae": 0.8633333245913187,
+      "primitive": "score",
+      "rmse": 0.9297849118358249,
+      "spearman": 0.4242640687119285,
+      "summary": {
+        "abstained": 0,
+        "accuracy_on_decided": 1.0,
+        "correct": 6,
+        "coverage": 1.0,
+        "decided": 6,
+        "raw_agreement": 1.0,
+        "total": 6
+      }
+    }
+  },
+  "monotonicity_summary": {
+    "pairs_ok": 10,
+    "pairs_total": 11,
+    "pass_rate": 0.9090909090909091
+  }
+}

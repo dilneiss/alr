@@ -1,12 +1,13 @@
-//! V5 Learning Lab MVP Backend (§22).
+//! ALR Learning Lab V2 Backend (§23).
 //!
 //! Provides an isolated, persistent learning playground under a dedicated demo
 //! namespace (`<data_dir>/learning_lab_demo`), separated from production tenants
-//! and sealed final evaluations. Supports the complete V5 workflow:
-//! `baseline -> add-example -> train -> compile -> activate -> evaluate -> reload -> reset`.
+//! and sealed final evaluations. Supports the complete continuous learning workflow:
+//! `baseline -> add-example -> train -> compress preview -> compile -> activate -> evaluate -> inspect -> reload -> reset`.
 
 use alr_models::classifiers::{LinearTrainConfig, SparseFeatureConfig, SparseLinearClassifier};
 use alr_models::compiled_store::{hash_examples_hex, CompiledSkillStore, MultiSkillExecutor};
+use alr_models::compression::{CompressedSparseClassifier, CompressionPrecision, CompressionSpec};
 use alr_models::decision_runtime::{DecisionBudgetProfile, RiskClass, UnifiedDecisionService};
 use alr_models::external_datasets::IntentExample;
 use alr_models::knowledge::CompiledSkill;
@@ -23,6 +24,13 @@ const DEMO_TENANT: &str = "learning-lab-demo";
 const DEMO_DOMAIN: &str = "support";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+struct LabTimelineEvent {
+    timestamp: String,
+    step: String,
+    detail: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 struct PersistedLabData {
     train: Vec<IntentExample>,
     calibration: Vec<IntentExample>,
@@ -34,6 +42,26 @@ struct PersistedLabData {
     last_train_ms: Option<f64>,
     compiled_count: usize,
     active_count: usize,
+    #[serde(default)]
+    last_p50_us: Option<u128>,
+    #[serde(default)]
+    last_weight_bytes: Option<usize>,
+    #[serde(default)]
+    last_compressed_bytes: Option<usize>,
+    #[serde(default)]
+    timeline: Vec<LabTimelineEvent>,
+}
+
+fn push_event(data: &mut PersistedLabData, step: &str, detail: String) {
+    data.timeline.push(LabTimelineEvent {
+        timestamp: chrono::Utc::now().to_rfc3339(),
+        step: step.to_string(),
+        detail,
+    });
+    if data.timeline.len() > 64 {
+        let excess = data.timeline.len() - 64;
+        data.timeline.drain(0..excess);
+    }
 }
 
 fn seed_demo_corpus() -> PersistedLabData {
@@ -255,6 +283,14 @@ fn seed_demo_corpus() -> PersistedLabData {
         last_train_ms: None,
         compiled_count: 0,
         active_count: 0,
+        last_p50_us: None,
+        last_weight_bytes: None,
+        last_compressed_bytes: None,
+        timeline: vec![LabTimelineEvent {
+            timestamp: chrono::Utc::now().to_rfc3339(),
+            step: "seeded".to_string(),
+            detail: "Initialized isolated learning-lab-demo namespace".to_string(),
+        }],
     }
 }
 
@@ -349,6 +385,7 @@ impl LearningLabEngine {
             })
             .collect();
         json!({
+            "lab_version": "v2",
             "namespace": DEMO_TENANT,
             "domain": DEMO_DOMAIN,
             "isolation": "isolated_demo_namespace_no_sealed_final",
@@ -366,7 +403,57 @@ impl LearningLabEngine {
                 "trained_val_acc": guard.data.last_trained_acc,
                 "oos_false_accept_rate": guard.data.last_oos_far,
                 "last_train_ms": guard.data.last_train_ms,
-            }
+                "last_p50_us": guard.data.last_p50_us,
+                "weight_bytes": guard.data.last_weight_bytes,
+                "compressed_int8_bytes": guard.data.last_compressed_bytes,
+                "onnx_calls": 0,
+            },
+            "timeline": guard.data.timeline,
+        })
+    }
+
+    pub fn inspect(&self) -> Value {
+        let guard = self.inner.read();
+        let disk_student_bytes = std::fs::metadata(Self::student_path(&self.root))
+            .map(|m| m.len())
+            .unwrap_or(0);
+        let skills_meta: Vec<Value> = guard
+            .active_skills
+            .iter()
+            .map(|s| {
+                json!({
+                    "skill_id": s.skill_id,
+                    "intent": s.intent,
+                    "version": s.version,
+                    "lifecycle": s.lifecycle_state,
+                    "domain": s.domain,
+                    "val_accuracy": s.validation.accuracy,
+                    "sha256": s.artifact_sha256,
+                })
+            })
+            .collect();
+        json!({
+            "lab_version": "v2",
+            "namespace": DEMO_TENANT,
+            "before_after": {
+                "cold_baseline_acc": guard.data.last_baseline_acc,
+                "trained_val_acc": guard.data.last_trained_acc,
+                "oos_false_accept_rate": guard.data.last_oos_far,
+                "accuracy_gain": match (guard.data.last_baseline_acc, guard.data.last_trained_acc) {
+                    (Some(b), Some(t)) => Some(t - b),
+                    _ => None,
+                },
+            },
+            "resources": {
+                "disk_student_json_bytes": disk_student_bytes,
+                "student_weight_bytes": guard.data.last_weight_bytes,
+                "compressed_int8_binary_bytes": guard.data.last_compressed_bytes,
+                "last_p50_us": guard.data.last_p50_us,
+                "onnx_calls": 0,
+                "action_authorized": false,
+            },
+            "knowledge_inspector": skills_meta,
+            "timeline": guard.data.timeline,
         })
     }
 
@@ -395,6 +482,11 @@ impl LearningLabEngine {
         }
         let acc = hits as f64 / guard.data.validation.len().max(1) as f64;
         guard.data.last_baseline_acc = Some(acc);
+        push_event(
+            &mut guard.data,
+            "baseline",
+            format!("Cold prototype baseline accuracy {:.1}%", acc * 100.0),
+        );
         let _ = Self::persist_data(&self.root, &guard.data);
         json!({
             "baseline_model": "PrototypeLearner(min_similarity=0.30)",
@@ -423,6 +515,11 @@ impl LearningLabEngine {
             domain: Some(DEMO_DOMAIN.to_string()),
             is_oos: clean_label == "__background__",
         });
+        push_event(
+            &mut guard.data,
+            "add_example",
+            format!("Added example {id} for `{clean_label}`"),
+        );
         Self::persist_data(&self.root, &guard.data)?;
         Ok(json!({
             "added_id": id,
@@ -449,11 +546,30 @@ impl LearningLabEngine {
         );
         let train_ms = t0.elapsed().as_secs_f64() * 1000.0;
         let bytes = student.weight_bytes();
+        let comp_bytes = CompressedSparseClassifier::from_sparse_linear(
+            &student,
+            &CompressionSpec {
+                vocab_keep_fraction: 0.75,
+                weight_rel_prune: 0.02,
+                weight_abs_prune: 1e-4,
+                precision: CompressionPrecision::SparseInt8,
+            },
+        )
+        .to_binary_bytes()
+        .map(|b| b.len())
+        .unwrap_or(bytes);
         std::fs::write(
             Self::student_path(&self.root),
             serde_json::to_string_pretty(&student)?,
         )?;
         guard.data.last_train_ms = Some(train_ms);
+        guard.data.last_weight_bytes = Some(bytes);
+        guard.data.last_compressed_bytes = Some(comp_bytes);
+        push_event(
+            &mut guard.data,
+            "train_student",
+            format!("Trained sparse student in {train_ms:.1}ms ({bytes}B RAM -> {comp_bytes}B SparseInt8 binary, 0 ONNX)"),
+        );
         guard.student = Some(student);
         Self::persist_data(&self.root, &guard.data)?;
         Ok(json!({
@@ -461,6 +577,7 @@ impl LearningLabEngine {
             "train_examples": guard.data.train.len(),
             "train_ms": train_ms,
             "weight_bytes": bytes,
+            "compressed_int8_bytes": comp_bytes,
             "onnx_calls": 0,
         }))
     }
@@ -532,6 +649,11 @@ impl LearningLabEngine {
             }
         }
         guard.data.compiled_count = compiled.len();
+        push_event(
+            &mut guard.data,
+            "compile",
+            format!("Compiled & validated {} SHA-256 skills", compiled.len()),
+        );
         Self::persist_data(&self.root, &guard.data)?;
         Ok(json!({
             "compiled_skills": compiled.len(),
@@ -565,8 +687,14 @@ impl LearningLabEngine {
             }
         }
         let active = store.list_active_skills(DEMO_TENANT, Some(DEMO_DOMAIN))?;
+        let active_count = active.len();
         guard.active_skills = active;
-        guard.data.active_count = guard.active_skills.len();
+        guard.data.active_count = active_count;
+        push_event(
+            &mut guard.data,
+            "activate",
+            format!("Activated {active_count} compiled skills"),
+        );
         Self::persist_data(&self.root, &guard.data)?;
         Ok(json!({
             "activated": activated,
@@ -616,7 +744,9 @@ impl LearningLabEngine {
 
         let mut val_hits = 0usize;
         let mut val_abstains = 0usize;
+        let mut val_lats = Vec::with_capacity(guard.data.validation.len());
         for ex in &guard.data.validation {
+            let t_ev = Instant::now();
             let dec = MultiSkillExecutor::evaluate_loaded(
                 &guard.active_skills,
                 DEMO_DOMAIN,
@@ -625,12 +755,15 @@ impl LearningLabEngine {
                 svc.calibration.as_ref(),
                 RiskClass::Financial,
             );
+            val_lats.push(t_ev.elapsed().as_micros());
             if dec.abstained {
                 val_abstains += 1;
             } else if dec.intent.as_deref() == Some(ex.label.as_str()) {
                 val_hits += 1;
             }
         }
+        val_lats.sort_unstable();
+        let p50_us = val_lats.get(val_lats.len() / 2).copied().unwrap_or(0);
         let mut oos_fa = 0usize;
         for ex in &guard.data.oos_probes {
             let dec = MultiSkillExecutor::evaluate_loaded(
@@ -646,10 +779,21 @@ impl LearningLabEngine {
             }
         }
 
-        let acc = val_hits as f64 / guard.data.validation.len().max(1) as f64;
+        let val_total = guard.data.validation.len();
+        let acc = val_hits as f64 / val_total.max(1) as f64;
         let far = oos_fa as f64 / guard.data.oos_probes.len().max(1) as f64;
         guard.data.last_trained_acc = Some(acc);
         guard.data.last_oos_far = Some(far);
+        guard.data.last_p50_us = Some(p50_us);
+        push_event(
+            &mut guard.data,
+            "evaluate",
+            format!(
+                "Held-out Val={:.1}% ({val_hits}/{val_total}), OOS FAR={:.1}%, p50={p50_us}µs",
+                acc * 100.0,
+                far * 100.0
+            ),
+        );
         let _ = Self::persist_data(&self.root, &guard.data);
 
         json!({
@@ -663,6 +807,8 @@ impl LearningLabEngine {
             "oos_false_accepts": oos_fa,
             "oos_false_accept_rate": far,
             "baseline_accuracy": guard.data.last_baseline_acc,
+            "p50_us": p50_us,
+            "onnx_calls": 0,
             "action_authorized": false,
         })
     }

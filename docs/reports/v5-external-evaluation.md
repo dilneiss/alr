@@ -7,8 +7,8 @@
 
 ## 1. Imported External Benchmarks & Provenance (§5)
 
-Dataset manager: [`external_datasets.rs`](file:///D:/herd/alr/crates/alr-models/src/external_datasets.rs) | CLI: `alr datasets {list,inspect,download,import,verify}`  
-All raw archives were verified against pinned SHA-256 digests and byte sizes in [`data/datasets/manifests/`](file:///D:/herd/alr/data/datasets/manifests/):
+Dataset manager: [`external_datasets.rs`](../../crates/alr-models/src/external_datasets.rs) | CLI: `alr datasets {list,inspect,download,import,verify}`  
+All raw archives were verified against pinned SHA-256 digests and byte sizes in [`data/datasets/manifests/`](../../data/datasets/manifests/):
 
 | Dataset | Upstream Source & Pinned Revision | License | Verified Raw Files | Dev Export Splits (`train` / `cal` / `val`) | Sealed Final Split | Language |
 |---|---|---|---|---:|---:|---|
@@ -22,7 +22,7 @@ All raw archives were verified against pinned SHA-256 digests and byte sizes in 
 
 ## 2. Structural Evaluation Isolation (§6)
 
-Development runners only receive [`DevDatasetBundle`](file:///D:/herd/alr/crates/alr-models/src/external_datasets.rs#L150) or [`Assin2DevBundle`](file:///D:/herd/alr/crates/alr-models/src/external_datasets.rs#L229), which lack any field, path, or method to read `final_test`. Verified by [`v5_dataset_isolation_tests.rs`](file:///D:/herd/alr/crates/alr-models/tests/v5_dataset_isolation_tests.rs) (3/3 passing):
+Development runners only receive [`DevDatasetBundle`](../../crates/alr-models/src/external_datasets.rs#L150) or [`Assin2DevBundle`](../../crates/alr-models/src/external_datasets.rs#L229), which lack any field, path, or method to read `final_test`. Verified by [`v5_dataset_isolation_tests.rs`](../../crates/alr-models/tests/v5_dataset_isolation_tests.rs) (3/3 passing):
 - `DevDatasetBundle` errors if `final_test.jsonl`, `test.jsonl`, `test.csv`, or `test.xml` appears inside `data/datasets/dev_export/`.
 - `FinalEvalHandle::open` refuses any root directory containing `dev_export`.
 - `unlabeled_intent_inputs` and `unlabeled_assin2_inputs` omit ground-truth labels, entailment classes, and similarity targets.
@@ -33,8 +33,8 @@ Development runners only receive [`DevDatasetBundle`](file:///D:/herd/alr/crates
 
 ## 3. Multi-Seed Baselines B0–B9 & Learning Curves (§7, §10)
 
-Protocol: [`baselines-protocol.json`](file:///D:/herd/alr/data/audit/v5/baselines-protocol.json) (5 seeds `[11, 23, 37, 53, 71]`, SHA-256 deterministic balanced subsets)  
-Runner: [`v5_intent_suite.rs`](file:///D:/herd/alr/crates/alr-cli/examples/v5_intent_suite.rs) | Audit: [`v5-baselines-curves.json`](file:///D:/herd/alr/data/audit/v5/v5-baselines-curves.json)
+Protocol: [`baselines-protocol.json`](../../data/audit/v5/baselines-protocol.json) (5 seeds `[11, 23, 37, 53, 71]`, SHA-256 deterministic balanced subsets)  
+Runner: [`v5_intent_suite.rs`](../../crates/alr-cli/examples/v5_intent_suite.rs) | Audit: [`v5-baselines-curves.json`](../../data/audit/v5/v5-baselines-curves.json)
 
 ### 3.1 Banking77 (77 Intents, `val = 1,572`, Min Support = `24`/class)
 
@@ -69,7 +69,7 @@ Zero-shot (`0` labeled examples): `B0_uniform = 0.67%` (OOS FAR `100%`), `B1_lex
 
 ## 4. Supervised Semantic Experiments A–D (§8)
 
-Audit artifact: [`v5-semantic-ablations.json`](file:///D:/herd/alr/data/audit/v5/v5-semantic-ablations.json)
+Audit artifact: [`v5-semantic-ablations.json`](../../data/audit/v5/v5-semantic-ablations.json)
 
 - **Exp A (k-NN with abstention gates)**: Without abstention, `k = 5` wins (`90.14%` on Banking77, `92.07%` on CLINC150 at `1.0–2.6 ms` search time). Enforcing `min_sim=0.83, min_margin=0.10` drops CLINC150 OOS false acceptance from **`100% -> 54%–56%`** at `95–96%` in-scope coverage (`89.7%–90.3%` ID accuracy).
 - **Exp B (Multi-Prototype)**: Splitting classes up to `k=2..3` (`merge_cos=0.94`) beats single centroid (`80.53% -> 81.11%` on Banking77; `93.00% -> 93.33%` on CLINC150) at `28–96 µs`.
@@ -82,7 +82,7 @@ Audit artifact: [`v5-semantic-ablations.json`](file:///D:/herd/alr/data/audit/v5
 
 ## 5. ASSIN 2 Portuguese & Kit-JEV Noul Task Routing (§13)
 
-Runner: [`v5_noul_assin2.rs`](file:///D:/herd/alr/crates/alr-cli/examples/v5_noul_assin2.rs) | Audit: [`v5-noul-assin2.json`](file:///D:/herd/alr/data/audit/v5/v5-noul-assin2.json)
+Runner: [`v5_noul_assin2.rs`](../../crates/alr-cli/examples/v5_noul_assin2.rs) | Audit: [`v5-noul-assin2.json`](../../data/audit/v5/v5-noul-assin2.json)
 
 ### 5.1 ASSIN 2 Brazilian Portuguese (`Entailment` vs `None`, zero synthetic contradictions)
 
@@ -99,5 +99,5 @@ For **ASSIN 2 Semantic Similarity (`1.0 .. 5.0`)**, rescaled `e5-small` cosine r
 ### 5.2 Kit-JEV Noul Task Routing & Formulations (`615` checks, `sealed_final` excluded)
 
 - **V4 field-omission delta confirmed**: Full lexical inputs (`proposition` + `criteria` intact) decided **`475/615` (`77.24%`)** vs **`468/615` (`76.10%`)** when omitting those fields (`7` check difference).
-- **Per-task-type lexical breakdown** ([`noul_router.rs`](file:///D:/herd/alr/crates/alr-models/src/noul_router.rs)): `authorization_risk` (`n=39`) achieved `100.0%` affirmative precision (`AUC 0.926`), and `textual_entailment` (`n=163`) reached `AUC 0.723`; by contrast `numeric_predicate` (`n=190`, `AUC 0.510`) and `general_policy` (`n=57`, `AUC 0.476`) confirm deterministic numeric/temporal evaluators and trained policy rules must be separated from generic text matching.
+- **Per-task-type lexical breakdown** ([`noul_router.rs`](../../crates/alr-models/src/noul_router.rs)): `authorization_risk` (`n=39`) achieved `100.0%` affirmative precision (`AUC 0.926`), and `textual_entailment` (`n=163`) reached `AUC 0.723`; by contrast `numeric_predicate` (`n=190`, `AUC 0.510`) and `general_policy` (`n=57`, `AUC 0.476`) confirm deterministic numeric/temporal evaluators and trained policy rules must be separated from generic text matching.
 - **Hypothesis formulations with `minilmv2-l6-mnli`** across all 615 checks remained weak (`raw 55.3%` / `AUC 0.574`, `declarative 56.9%` / `AUC 0.562`, `spo 53.0%` / `AUC 0.581`, `multi_clause 57.4%` / `AUC 0.562`, `pos_neg_pair 27.2%` / `AUC 0.557`), while **`TaskRoutedHybrid` on `Val+Holdout (199 checks)` improved accuracy from `42.7%` -> `60.8%` and AUC from `0.487` -> `0.613`**.

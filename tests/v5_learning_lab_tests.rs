@@ -146,6 +146,29 @@ async fn learning_lab_complete_lifecycle_and_restart_reload() {
         Some(false)
     );
 
+    // 5b. V6 Learning Lab V2 inspect endpoint exposes timeline, compression bytes, and resources.
+    let inspect_res: Value = client
+        .get(format!("{base}/api/v1/learning-lab/inspect"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(inspect_res["lab_version"].as_str(), Some("v2"));
+    assert_eq!(
+        inspect_res["resources"]["action_authorized"].as_bool(),
+        Some(false)
+    );
+    assert_eq!(inspect_res["resources"]["onnx_calls"].as_u64(), Some(0));
+    assert!(
+        inspect_res["resources"]["compressed_int8_binary_bytes"]
+            .as_u64()
+            .unwrap()
+            > 0
+    );
+    assert!(inspect_res["timeline"].as_array().unwrap().len() >= 5);
+
     // 6. Reset clears compiled artifacts cleanly back to cold-start seed.
     let reset_res: Value = client
         .post(format!("{base}/api/v1/learning-lab/reset"))

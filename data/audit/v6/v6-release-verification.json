@@ -1,0 +1,16 @@
+{
+  "experiment": "v6_p2_release_engineering",
+  "crate_count_in_sbom": 391,
+  "cyclonedx_path": "data\\audit\\v6\\release\\alr-v6.cdx.json",
+  "spdx_path": "data\\audit\\v6\\release\\alr-v6.spdx.json",
+  "minimal_tree_onnx_deps": [],
+  "onnx_free_verified": true,
+  "minimal_binary_path": "target\\minimal-release\\release\\alr.exe",
+  "smoke": {
+    "installed_sha256": "dce39f06600b9e3cbcb3f6d3cf88a5665793d3ceda2f82bb391e75c06461e142",
+    "binary_bytes": 24521216,
+    "decide_offline_ok": true,
+    "upgrade_rollback_verified": true,
+    "uninstall_clean": true
+  }
+}

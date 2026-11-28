@@ -117,6 +117,24 @@ reverted), **hypothesis**.
 | 102 | Learning Lab MVP, flagship example, polyglot clients & CI release matrix | **validated** | `v5_learning_lab_tests.rs`, `customer_support_intelligence.rs`, `.github/workflows/release.yml` |
 | 103 | Paired HTTP benchmarks (ON vs OFF) & optional `--no-default-features` ONNX gate | **validated** | `v5-http-paired-summary.json`, `cargo check -p alr-semantic --no-default-features` |
 
+## 1d. V6 round (continuous intelligence, knowledge consolidation, and production certification)
+
+| # | Work | Status | Evidence |
+| :--- | :--- | :--- | :--- |
+| 104 | Reconstructed V5 baseline freeze & comparability audit + isolation guard tests | **validated** | `models/frozen/v5/submission-manifest.json`, `data/audit/v6/v5-comparability-audit.json`, `v6_final_eval_isolation_tests.rs` |
+| 105 | Maintainer single-shot `final_test` execution (`3,080` / `5,500` / `2,448`) | **pending maintainer** | `cargo run -p alr-cli --release -- final-eval --manifest models/frozen/v5/submission-manifest.json` |
+| 106 | Open-world quantile rejection (`24.36% -> 3.01%/5.37%` near-topic FAR; CLINC `20% -> 10%` FAR, `0.968` AUROC) & 10-cat stress suite | **validated** | `v6_open_world_and_hierarchy.rs`, `data/audit/v6/v6-open-world.json` (40% ambig / 25% neg FAR disclosed) |
+| 107 | Flat vs hierarchical routing (`3.76x` RAM savings, `59x` local domain update vs flat `90.87%` ID winner) | **validated** | `v6-hierarchical-routing.json` |
+| 108 | Low-shot selective curriculum KD (`1..50` shots x 3 seeds, `0` CLINC neg runs vs `-9.5%` unfiltered KD) | **validated** | `v6_low_shot_suite.rs`, `data/audit/v6/v6-low-shot-distillation.json` |
+| 109 | Longitudinal 5-batch CLINC150 continuous learning (shadow governance, `-26.9%` oracle calls, sharpened KD `79.2%` vs collapsed `55.5%`) | **validated** | `v6_continuous_learning.rs`, `data/audit/v6/v6-continuous-learning.json` |
+| 110 | `ALRCS1` binary compression (`f16 75%` `7.1 MB / 90.52% / 10x load`; `int8 50%` `3.6 MB / 12.9 MB`) & shared-head revocation | **validated** | `compression.rs`, `v6-knowledge-compression.json`, `v6-knowledge-composition.json` |
+| 111 | Strict total-memory retention (`store+model+meta <= 64KB..16MB`, 70/70 fwd/rev runs, `86.5%` @ 4MB) & 8-scenario drift self-correction (`0` false alarms, auto rollback) | **validated** | `drift.rs`, `v6-retention-budgets.json`, `v6-drift-self-correction.json` |
+| 112 | Deterministic Kleene `Noul` (`18/18`, `4/4` abstentions) & PAVA ordinal `Score` on ASSIN2 STS (`MAE 0.385, rho 0.807, Exact 74.2%`) | **validated** | `noul_predicates.rs`, `v6-noul-deterministic.json`, `v6-score-ordinal.json` |
+| 113 | Real CPU `e5-small` ONNX vs sparse/cache cascade (`p50 115–140 us`, `0%` CLINC OOS FAR) & compute break-even (`~100k` queries) | **validated** | `decision_runtime.rs`, `v6-adaptive-runtime.json`, `v6-teacher-economics.json` |
+| 114 | Column-CSR `IndexedSharedSkillBank` (`216 -> 88 -> 36 us` p50, `21,367 req/s`) & disjoint stress calibration (`multiclass_temp` ECE `0.0099–0.0204`) | **validated** | `v6-performance-certification.json`, `v6-calibration-robustness.json` |
+| 115 | Concurrency, crash `.part`, tampering & HTTP hardening (`413`/`429`/timeout) + Learning Lab V2 | **validated** | `tests/v6_security_certification_tests.rs`, `tests/v5_learning_lab_tests.rs`, `learning_lab.rs` |
+| 116 | Minimal `--no-default-features` binary (`23.39 MB`, `0` ONNX crates), CycloneDX/SPDX SBOMs (`391` crates), live polyglot+Laravel SDKs & flagship demo | **validated** | `v6-release-verification.json`, `v6-polyglot-verification.json`, `v6-flagship-demo.json`, `alr-v6.{cdx,spdx}.json` |
+
 ## 2. Carried over from the previous audit (unchanged)
 
 | # | Work | Status | Evidence |

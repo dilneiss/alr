@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "round": "v5_frozen_e5_reference_reconstructed",
+  "git_revision": "ce6038369e27eb8d5bb5e2a4f144ba2addf6bf86",
+  "snapshot_id": "ce6038369e27-8a694ae915030716510c97cf",
+  "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "hardware": {
+    "arch": "x86_64",
+    "logical_cpus": 20,
+    "os": "windows"
+  },
+  "created_at": "2026-11-28T04:02:48.814543200+00:00",
+  "reconstruction_note": "Dense E5 linear reference reconstructed from `dev_export` for maintainer comparison against the zero-ONNX SparseKD primary submission.",
+  "maintainer_eval_command": "cargo run -p alr-cli --release -- final-eval --manifest models/frozen/v5/reference-e5-manifest.json --out data/audit/v6/v5-final-eval-e5-maintainer.json --allow-rerun",
+  "candidates": [
+    {
+      "candidate_id": "clinc150_v5_e5_linear_c16",
+      "dataset_id": "clinc150",
+      "status": "reconstructed_from_v5_protocol",
+      "artifact_kind": "dense_e5_linear",
+      "artifact_path": "artifacts/clinc150_v5_e5_linear_c16.artifact.json",
+      "artifact_sha256": "ff2a4cc9c4604781aabc622831ecc770c98f59fe17da97573afeae4ff954b22c",
+      "artifact_bytes": 620925,
+      "weight_ram_bytes": 231000,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/clinc150_v5_e5_linear.cal.json",
+      "calibrator_sha256": "1d4d3ae861f1938ab1ce92f31bfc5e485cdfe7d1ff67d6839285cef1c8f78e1a",
+      "calibrator_method": "isotonic",
+      "thresholds": {
+        "oos_threshold": 0.65
+      },
+      "training_config": {
+        "batch_size": 128,
+        "c_reg": 16.0,
+        "epochs": 45,
+        "learning_rate": 0.03,
+        "seed": 11
+      },
+      "feature_config": {
+        "dim": 384,
+        "encoder": "e5-small",
+        "model_manifest_sha256": "f21840302e8cdb9b3b21cf8e224104ce5c712a437f292e90c2731e28fc2f7cf9"
+      },
+      "model_revision": "alr-v5-e5-linear-c16",
+      "dataset_manifest_sha256": "a23cc06e3dae699a2e79fc8cf7f8c79e9f7e1d23c75efaebed7da8b4c628a764",
+      "dev_split_sha256": "69fdceb3250510c5515f83350454c1d17915919f30d6d51e4bb50fe03c0bf9d3",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "closed_world_top1": {
+          "calibrated_ece": 0.007524841324995521,
+          "coverage": 1.0,
+          "in_scope_correct": 1454,
+          "in_scope_decided": 1500,
+          "in_scope_total": 1500,
+          "macro_f1": 0.9688946370680113,
+          "oos_false_accepts": 50,
+          "oos_far": 1.0,
+          "oos_total": 50,
+          "raw_agreement": 0.9693333333333334,
+          "selective_accuracy": 0.9693333333333334,
+          "top_label_brier": 0.024477505710617155
+        }
+      }
+    }
+  ],
+  "manifest_sha256": "0018f98df108593eeb2fcdd6f9d67afbadeee8ae2e0c363c1dbe3e97592dd103"
+}

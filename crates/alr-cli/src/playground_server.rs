@@ -1106,6 +1106,16 @@ impl JevPlaygroundServer {
                 }),
             )
             .route(
+                "/api/v1/learning-lab/inspect",
+                get({
+                    let lab = self.learning_lab.clone();
+                    move || {
+                        let lab = lab.clone();
+                        async move { Json(lab.inspect()) }
+                    }
+                }),
+            )
+            .route(
                 "/api/v1/learning-lab/baseline",
                 post({
                     let lab = self.learning_lab.clone();
@@ -11226,33 +11236,59 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
             <div class="info-guide-widget">
                 <div class="info-guide-header">
                     <div class="info-guide-title-wrap">
-                        <span class="info-guide-badge">ALR V5 LEARNING LAB</span>
-                        <span class="info-guide-title">Acquire, Train, Compile, Validate &amp; Persist Local Skills (Isolated Demo Namespace)</span>
+                        <span class="info-guide-badge">ALR V6 LEARNING LAB V2</span>
+                        <span class="info-guide-title">Learn Once, Decide Locally: Acquire, Train, Compress, Validate &amp; Inspect</span>
                     </div>
                 </div>
-                <p class="info-box-text">End-to-end runtime workflow over isolated <code>learning-lab-demo</code> storage (zero final-eval access, zero ONNX dependency at serving time, deterministic authorization guard always enforced).</p>
+                <p class="info-box-text">Live runtime workflow over isolated <code>learning-lab-demo</code> storage (zero sealed-eval access, zero ONNX serving cost, SHA-256 verified skills, deterministic authorization guard always enforced).</p>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-top:10px;">
+                    <div class="info-guide-box"><div class="info-box-title">Cold Baseline</div><div id="ll-kpi-base" style="font-size:18px;font-weight:700;">—</div></div>
+                    <div class="info-guide-box"><div class="info-box-title">Trained Val Acc</div><div id="ll-kpi-val" style="font-size:18px;font-weight:700;">—</div></div>
+                    <div class="info-guide-box"><div class="info-box-title">OOS False Accept</div><div id="ll-kpi-oos" style="font-size:18px;font-weight:700;">—</div></div>
+                    <div class="info-guide-box"><div class="info-box-title">Latency p50 / ONNX</div><div id="ll-kpi-lat" style="font-size:18px;font-weight:700;">—</div></div>
+                    <div class="info-guide-box"><div class="info-box-title">RAM -> Int8 Binary</div><div id="ll-kpi-ram" style="font-size:18px;font-weight:700;">—</div></div>
+                </div>
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
                     <button class="btn-primary" onclick="llCall('GET','/api/v1/learning-lab/status')">1. Refresh Status</button>
-                    <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/baseline')">2. Run Cold Baseline</button>
+                    <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/baseline')">2. Cold Baseline</button>
                     <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/train')">3. Train Sparse Student</button>
                     <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/compile')">4. Compile &amp; Validate</button>
                     <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/activate')">5. Activate Skills</button>
-                    <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/evaluate',{})">6. Evaluate Unseen Val</button>
-                    <button class="btn-secondary" onclick="llCall('POST','/api/v1/learning-lab/reload')">7. Reload Disk Handle</button>
+                    <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/evaluate',{})">6. Eval Held-Out + OOS</button>
+                    <button class="btn-secondary" onclick="llCall('GET','/api/v1/learning-lab/inspect')">Inspect Knowledge</button>
+                    <button class="btn-secondary" onclick="llCall('POST','/api/v1/learning-lab/reload')">7. Reload Disk</button>
                     <button class="btn-secondary" onclick="llCall('POST','/api/v1/learning-lab/reset')">Reset Demo</button>
                 </div>
                 <div style="display:grid; grid-template-columns: 2fr 1fr auto; gap:8px; margin-top:12px;">
                     <input id="ll-example-text" class="text-input" placeholder="Add new labeled ticket example (e.g. 'My card refund still did not show up')" />
                     <input id="ll-example-label" class="text-input" value="Refund_not_showing_up" placeholder="Intent label" />
-                    <button class="btn-secondary" onclick="llAddExample()">+ Add Example</button>
+                    <button class="btn-secondary" onclick="llAddExample()">+ Teach Example</button>
                 </div>
-                <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-top:8px;">
-                    <input id="ll-probe-text" class="text-input" placeholder="Test compiled multi-skill inference on a custom unseen query..." value="Please cancel my wire transfer right away" />
-                    <button class="btn-secondary" onclick="llProbeQuery()">Evaluate Query</button>
+                <div style="display:grid; grid-template-columns: 1fr auto auto; gap:8px; margin-top:8px;">
+                    <input id="ll-probe-text" class="text-input" placeholder="Test compiled multi-skill inference or an OOD probe..." value="Please cancel my wire transfer right away" />
+                    <button class="btn-secondary" onclick="llProbeQuery()">Probe Query</button>
+                    <button class="btn-secondary" onclick="llProbeOod()">Test OOD Probe</button>
                 </div>
-                <pre id="ll-output" class="cli-code-block" style="margin-top:12px; min-height:180px; white-space:pre-wrap;">Click "1. Refresh Status" or step sequentially through buttons 2 -> 7 to observe before/after accuracy, compiled SHA-256 skills, and restart persistence.</pre>
+                <pre id="ll-output" class="cli-code-block" style="margin-top:12px; min-height:220px; white-space:pre-wrap;">Click "1. Refresh Status" or run steps 2 -> 7 to observe before/after accuracy, SparseInt8 resource compression, SHA-256 artifacts, OOS abstention, and restart persistence.</pre>
             </div>
             <script>
+                async function llRefreshKpis() {
+                    try {
+                        const r = await fetch('/api/v1/learning-lab/inspect');
+                        if (!r.ok) return;
+                        const d = await r.json();
+                        const ba = d.before_after || {};
+                        const res = d.resources || {};
+                        const pct = v => v === null || v === undefined ? '—' : (v * 100).toFixed(1) + '%';
+                        document.getElementById('ll-kpi-base').textContent = pct(ba.cold_baseline_acc);
+                        document.getElementById('ll-kpi-val').textContent = pct(ba.trained_val_acc);
+                        document.getElementById('ll-kpi-oos').textContent = pct(ba.oos_false_accept_rate);
+                        document.getElementById('ll-kpi-lat').textContent = (res.last_p50_us ?? '—') + ' µs / 0 ONNX';
+                        const wb = res.student_weight_bytes ? (res.student_weight_bytes / 1024).toFixed(1) + ' KB' : '—';
+                        const cb = res.compressed_int8_binary_bytes ? (res.compressed_int8_binary_bytes / 1024).toFixed(1) + ' KB' : '—';
+                        document.getElementById('ll-kpi-ram').textContent = wb + ' -> ' + cb;
+                    } catch (_) {}
+                }
                 async function llCall(method, path, body) {
                     const out = document.getElementById('ll-output');
                     out.textContent = 'Running ' + method + ' ' + path + ' ...';
@@ -11261,6 +11297,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                     const res = await fetch(path, opts);
                     const data = await res.json();
                     out.textContent = JSON.stringify(data, null, 2);
+                    await llRefreshKpis();
                 }
                 function llAddExample() {
                     const text = document.getElementById('ll-example-text').value;
@@ -11270,6 +11307,10 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                 function llProbeQuery() {
                     const text = document.getElementById('ll-probe-text').value;
                     llCall('POST', '/api/v1/learning-lab/evaluate', { text });
+                }
+                function llProbeOod() {
+                    document.getElementById('ll-probe-text').value = 'Translate this paragraph into Japanese hiragana';
+                    llCall('POST', '/api/v1/learning-lab/evaluate', { text: 'Translate this paragraph into Japanese hiragana' });
                 }
             </script>
             <div class="page-bottom-spacer"></div>
@@ -12363,7 +12404,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 desc: "Motor de inferência System 1 em Rust com probabilidade calibrada",
                 items: [
                     { id: "decisions", view: "decisions", title: "Decisões Tipadas", sub: "noul/bool/choice/score com reasoning DAG", icon: "⚗️", badge: "< 20 µs" },
-                    { id: "learning_lab", view: "learning_lab", title: "Learning Lab (V5)", sub: "Cold start -> train -> compile -> reload", icon: "🧪", badge: "V5 MVP" },
+                    { id: "learning_lab", view: "learning_lab", title: "Learning Lab V2", sub: "Acquire -> compile -> compress -> inspect -> reload", icon: "🧪", badge: "V6" },
                     { id: "workbench", view: "workbench", title: "Workbench CSV", sub: "Classificação em lote em CPU (> 50k/s)", icon: "📊", badge: "50k/s" },
                     { id: "ecommerce", view: "ecommerce", title: "E-Commerce Categorizer", sub: "Descoberta de categorias e taxonomia", icon: "🏷️", badge: "Zero GPU" },
                     { id: "recipes", view: "recipes", title: "Recipes Especializadas JEV", sub: "15 recipes cognitivas reutilizáveis", icon: "🔬", badge: "15 Casos" },

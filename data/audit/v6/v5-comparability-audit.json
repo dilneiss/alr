@@ -1,0 +1,200 @@
+{
+  "assin2_v5_sparse_binary": {
+    "accuracy": 0.878,
+    "affirmative_precision": 0.8436363636363636,
+    "calibrated_ece": 0.03259481486038745,
+    "cutoff_cal_tuned": 0.26,
+    "p50_us": 374,
+    "val_n": 500
+  },
+  "audit": "v6_p0_v5_evidence_comparability",
+  "datasets": {
+    "banking77": {
+      "cal_in_scope_count": 1464,
+      "dev_cache_extra_non_dev_keys": 77,
+      "sparse_kd_word_and_char": {
+        "artifact_disk_bytes": 27575655,
+        "benchmark": {
+          "classes": 77,
+          "implied_qps_from_p50": 11363.636363636364,
+          "mean_us": 111.45801526717557,
+          "n": 1572,
+          "p50_us": 88,
+          "p95_us": 256,
+          "p99_us": 386,
+          "throughput_qps_mean": 8971.988219984933,
+          "vocab_features": 30722,
+          "weight_ram_bytes": 9462684,
+          "weight_ram_mb": 9.02431869506836
+        },
+        "fit_ms": 16330.331900000001,
+        "validation_top1": {
+          "calibrated_ece": 0.019304751174289023,
+          "coverage": 1.0,
+          "in_scope_correct": 1426,
+          "in_scope_decided": 1572,
+          "in_scope_total": 1572,
+          "macro_f1": 0.9068277705727942,
+          "oos_false_accepts": 0,
+          "oos_far": null,
+          "oos_total": 0,
+          "raw_agreement": 0.9071246819338422,
+          "selective_accuracy": 0.9071246819338422,
+          "top_label_brier": 0.061565702413690124
+        },
+        "validation_with_frozen_gate": {
+          "calibrated_ece": 0.019304751174289023,
+          "coverage": 1.0,
+          "in_scope_correct": 1426,
+          "in_scope_decided": 1572,
+          "in_scope_total": 1572,
+          "macro_f1": 0.9068277705727942,
+          "oos_false_accepts": 0,
+          "oos_far": null,
+          "oos_total": 0,
+          "raw_agreement": 0.9071246819338422,
+          "selective_accuracy": 0.9071246819338422,
+          "top_label_brier": 0.061565702413690124
+        }
+      },
+      "sup_hybrid_sparse_masked_v5_perf_config": {
+        "artifact_disk_bytes": 43437946,
+        "benchmark": {
+          "classes": 77,
+          "implied_qps_from_p50": 7874.0157480314965,
+          "mean_us": 169.42239185750637,
+          "n": 1572,
+          "p50_us": 127,
+          "p95_us": 404,
+          "p99_us": 628,
+          "throughput_qps_mean": 5902.407521439406,
+          "vocab_features": 48613,
+          "weight_ram_bytes": 14973112,
+          "weight_ram_mb": 14.279472351074219
+        },
+        "fit_ms": 25521.2311,
+        "validation_top1": {
+          "calibrated_ece": 0.038140307980571525,
+          "coverage": 1.0,
+          "in_scope_correct": 1407,
+          "in_scope_decided": 1572,
+          "in_scope_total": 1572,
+          "macro_f1": 0.8970587107730865,
+          "oos_false_accepts": 0,
+          "oos_far": null,
+          "oos_total": 0,
+          "raw_agreement": 0.8950381679389313,
+          "selective_accuracy": 0.8950381679389313,
+          "top_label_brier": 0.06668385353470829
+        }
+      },
+      "train_in_scope_count": 6967,
+      "validation_total_count": 1572
+    },
+    "clinc150": {
+      "cal_in_scope_count": 1500,
+      "dev_cache_extra_non_dev_keys": 150,
+      "sparse_kd_word_and_char": {
+        "artifact_disk_bytes": 102637787,
+        "benchmark": {
+          "classes": 150,
+          "implied_qps_from_p50": 9174.311926605504,
+          "mean_us": 122.16903225806452,
+          "n": 1550,
+          "p50_us": 109,
+          "p95_us": 227,
+          "p99_us": 299,
+          "throughput_qps_mean": 8185.3803825477125,
+          "vocab_features": 59559,
+          "weight_ram_bytes": 35736000,
+          "weight_ram_mb": 34.08050537109375
+        },
+        "fit_ms": 50905.4559,
+        "validation_top1": {
+          "calibrated_ece": 0.013234063867622874,
+          "coverage": 1.0,
+          "in_scope_correct": 1420,
+          "in_scope_decided": 1500,
+          "in_scope_total": 1500,
+          "macro_f1": 0.946154915434495,
+          "oos_false_accepts": 50,
+          "oos_far": 1.0,
+          "oos_total": 50,
+          "raw_agreement": 0.9466666666666667,
+          "selective_accuracy": 0.9466666666666667,
+          "top_label_brier": 0.04124659468006095
+        },
+        "validation_with_frozen_gate": {
+          "calibrated_ece": 0.0070178787938715605,
+          "coverage": 0.9493333333333334,
+          "in_scope_correct": 1374,
+          "in_scope_decided": 1424,
+          "in_scope_total": 1500,
+          "macro_f1": 0.964486751810281,
+          "oos_false_accepts": 8,
+          "oos_far": 0.16,
+          "oos_total": 50,
+          "raw_agreement": 0.916,
+          "selective_accuracy": 0.9648876404494382,
+          "top_label_brier": 0.031048155292223985
+        }
+      },
+      "sup_hybrid_sparse_masked_v5_perf_config": {
+        "artifact_disk_bytes": 103896097,
+        "benchmark": {
+          "classes": 150,
+          "implied_qps_from_p50": 7407.407407407408,
+          "mean_us": 150.95870967741936,
+          "n": 1550,
+          "p50_us": 135,
+          "p95_us": 277,
+          "p99_us": 373,
+          "throughput_qps_mean": 6624.327951244946,
+          "vocab_features": 60000,
+          "weight_ram_bytes": 36000600,
+          "weight_ram_mb": 34.332847595214844
+        },
+        "fit_ms": 39220.3815,
+        "validation_top1": {
+          "calibrated_ece": 0.0371670642358172,
+          "coverage": 1.0,
+          "in_scope_correct": 1380,
+          "in_scope_decided": 1500,
+          "in_scope_total": 1500,
+          "macro_f1": 0.9191786188266191,
+          "oos_false_accepts": 50,
+          "oos_far": 1.0,
+          "oos_total": 50,
+          "raw_agreement": 0.92,
+          "selective_accuracy": 0.92,
+          "top_label_brier": 0.055792202599091234
+        }
+      },
+      "train_in_scope_count": 15000,
+      "validation_total_count": 1550
+    }
+  },
+  "e5_small_onnx_cpu_audit": {
+    "batch32_ms_per_text": 19.223912499999997,
+    "batch64_ms_per_text": 45.236882812500006,
+    "intra_threads": 4,
+    "n_texts": 64,
+    "single_query_mean_ms": 15.751984375,
+    "single_query_p50_ms": 14.495,
+    "single_query_p95_ms": 24.39
+  },
+  "findings": [
+    "V5 `v5_perf_bench.rs` and `v5_calibration_eval.rs` evaluated supervised `SparseFeatureConfig::hybrid_sparse_masked` (epochs=40, lr=0.10, `word_char_masked_numeric`) under the label `sparse_student`, whereas `v5_intent_suite.rs` distilled `SparseKD` with `SparseFeatureConfig::word_and_char_student` (epochs=45, lr=0.12, alpha=0.5, T=1.5).",
+    "V6 reconstructs both and freezes the exact `SparseKD` artifacts in `models/frozen/v5/submission-manifest.json` with calibrators fitted strictly inside `calibration` (70/30 fit/select), zero `validation` selection leakage, and zero `final_test` exposure.",
+    "Throughput (`1e6 / mean_us`) vs reciprocal median (`1e6 / p50_us`) differ whenever latency distributions are right-skewed; both are reported separately below."
+  ],
+  "git_revision": "ce6038369e27eb8d5bb5e2a4f144ba2addf6bf86",
+  "hardware": {
+    "arch": "x86_64",
+    "logical_cpus": 20,
+    "os": "windows"
+  },
+  "snapshot_id": "ce6038369e27-8a694ae915030716510c97cf",
+  "submission_manifest_sha256": "ee73c03116e6da2937149787a4011a204c87de9936888f796ecc3a6270e29238",
+  "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)"
+}

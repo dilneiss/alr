@@ -1,0 +1,213 @@
+{
+  "comparisons": {
+    "banking77": [
+      {
+        "architecture": "flat",
+        "domain_accuracy": 0.960559796437659,
+        "domain_error_rate": 0.039440203562341014,
+        "error_propagation_frac": 0.34444444444444444,
+        "id_accuracy": 0.8854961832061069,
+        "macro_f1": 0.8865710666283586,
+        "oos_auroc": null,
+        "p50_us": 50,
+        "p95_us": 150,
+        "unknown_domain_auroc": null,
+        "weight_ram_bytes": 9462684
+      },
+      {
+        "architecture": "domain_first",
+        "domain_accuracy": 0.94529262086514,
+        "domain_error_rate": 0.05470737913486001,
+        "error_propagation_frac": 0.41148325358851673,
+        "id_accuracy": 0.8670483460559797,
+        "macro_f1": 0.8668615544437359,
+        "oos_auroc": null,
+        "p50_us": 79,
+        "p95_us": 242,
+        "unknown_domain_auroc": null,
+        "weight_ram_bytes": 4313928
+      },
+      {
+        "architecture": "hierarchical_bayes_top2",
+        "domain_accuracy": 0.94529262086514,
+        "domain_error_rate": 0.05470737913486001,
+        "error_propagation_frac": 0.41346153846153844,
+        "id_accuracy": 0.8676844783715013,
+        "macro_f1": 0.867628480996349,
+        "oos_auroc": null,
+        "p50_us": 133,
+        "p95_us": 377,
+        "unknown_domain_auroc": null,
+        "weight_ram_bytes": 4313928
+      },
+      {
+        "architecture": "multistage_3level",
+        "domain_accuracy": 0.9338422391857506,
+        "domain_error_rate": 0.0661577608142494,
+        "error_propagation_frac": 0.46017699115044247,
+        "id_accuracy": 0.8562340966921119,
+        "macro_f1": 0.8566352087217927,
+        "oos_auroc": null,
+        "p50_us": 235,
+        "p95_us": 660,
+        "unknown_domain_auroc": null,
+        "weight_ram_bytes": 4348456
+      },
+      {
+        "architecture": "independent_per_domain",
+        "domain_accuracy": 0.9427480916030534,
+        "domain_error_rate": 0.057251908396946605,
+        "error_propagation_frac": 0.43478260869565216,
+        "id_accuracy": 0.8683206106870229,
+        "macro_f1": 0.8671371910995812,
+        "oos_auroc": null,
+        "p50_us": 855,
+        "p95_us": 2661,
+        "unknown_domain_auroc": null,
+        "weight_ram_bytes": 4651328
+      }
+    ],
+    "clinc150_8dom_2dom_heldout": [
+      {
+        "architecture": "flat",
+        "domain_accuracy": 0.9641666666666666,
+        "domain_error_rate": 0.035833333333333384,
+        "error_propagation_frac": 0.42574257425742573,
+        "id_accuracy": 0.9158333333333334,
+        "macro_f1": 0.9150376715996241,
+        "oos_auroc": 0.93165,
+        "p50_us": 88,
+        "p95_us": 199,
+        "unknown_domain_auroc": 0.8935388888888889,
+        "weight_ram_bytes": 22439040
+      },
+      {
+        "architecture": "domain_first",
+        "domain_accuracy": 0.9633333333333334,
+        "domain_error_rate": 0.036666666666666625,
+        "error_propagation_frac": 0.4074074074074074,
+        "id_accuracy": 0.91,
+        "macro_f1": 0.9092151626385696,
+        "oos_auroc": 0.9004833333333333,
+        "p50_us": 107,
+        "p95_us": 265,
+        "unknown_domain_auroc": 0.8809333333333333,
+        "weight_ram_bytes": 6757396
+      },
+      {
+        "architecture": "hierarchical_bayes_top2",
+        "domain_accuracy": 0.9641666666666666,
+        "domain_error_rate": 0.035833333333333384,
+        "error_propagation_frac": 0.4056603773584906,
+        "id_accuracy": 0.9116666666666666,
+        "macro_f1": 0.9108398903559746,
+        "oos_auroc": 0.9008833333333334,
+        "p50_us": 184,
+        "p95_us": 404,
+        "unknown_domain_auroc": 0.8810555555555556,
+        "weight_ram_bytes": 6757396
+      },
+      {
+        "architecture": "multistage_3level",
+        "domain_accuracy": 0.9591666666666666,
+        "domain_error_rate": 0.04083333333333339,
+        "error_propagation_frac": 0.44545454545454544,
+        "id_accuracy": 0.9083333333333333,
+        "macro_f1": 0.9075991309197314,
+        "oos_auroc": 0.9189,
+        "p50_us": 318,
+        "p95_us": 640,
+        "unknown_domain_auroc": 0.8897305555555556,
+        "weight_ram_bytes": 6652504
+      },
+      {
+        "architecture": "independent_per_domain",
+        "domain_accuracy": 0.9625,
+        "domain_error_rate": 0.03749999999999998,
+        "error_propagation_frac": 0.42452830188679247,
+        "id_accuracy": 0.9116666666666666,
+        "macro_f1": 0.91110889136414,
+        "oos_auroc": 0.92005,
+        "p50_us": 1303,
+        "p95_us": 2734,
+        "unknown_domain_auroc": 0.8937027777777777,
+        "weight_ram_bytes": 7023668
+      }
+    ],
+    "clinc150_full_10dom": [
+      {
+        "architecture": "flat",
+        "domain_accuracy": 0.9613333333333334,
+        "domain_error_rate": 0.03866666666666663,
+        "error_propagation_frac": 0.4233576642335766,
+        "id_accuracy": 0.9086666666666666,
+        "macro_f1": 0.9076281478003102,
+        "oos_auroc": 0.9181866666666667,
+        "p50_us": 109,
+        "p95_us": 253,
+        "unknown_domain_auroc": null,
+        "weight_ram_bytes": 35736000
+      },
+      {
+        "architecture": "domain_first",
+        "domain_accuracy": 0.96,
+        "domain_error_rate": 0.040000000000000036,
+        "error_propagation_frac": 0.4166666666666667,
+        "id_accuracy": 0.904,
+        "macro_f1": 0.9032237872306514,
+        "oos_auroc": 0.9040533333333334,
+        "p50_us": 115,
+        "p95_us": 256,
+        "unknown_domain_auroc": null,
+        "weight_ram_bytes": 9514180
+      },
+      {
+        "architecture": "hierarchical_bayes_top2",
+        "domain_accuracy": 0.9613333333333334,
+        "domain_error_rate": 0.03866666666666663,
+        "error_propagation_frac": 0.41134751773049644,
+        "id_accuracy": 0.906,
+        "macro_f1": 0.9048618868206961,
+        "oos_auroc": 0.9043066666666667,
+        "p50_us": 211,
+        "p95_us": 487,
+        "unknown_domain_auroc": null,
+        "weight_ram_bytes": 9514180
+      },
+      {
+        "architecture": "multistage_3level",
+        "domain_accuracy": 0.9566666666666667,
+        "domain_error_rate": 0.043333333333333335,
+        "error_propagation_frac": 0.4391891891891892,
+        "id_accuracy": 0.9013333333333333,
+        "macro_f1": 0.9003225686086089,
+        "oos_auroc": 0.9202933333333333,
+        "p50_us": 364,
+        "p95_us": 774,
+        "unknown_domain_auroc": null,
+        "weight_ram_bytes": 8995380
+      },
+      {
+        "architecture": "independent_per_domain",
+        "domain_accuracy": 0.9566666666666667,
+        "domain_error_rate": 0.043333333333333335,
+        "error_propagation_frac": 0.4391891891891892,
+        "id_accuracy": 0.9013333333333333,
+        "macro_f1": 0.9010437105906207,
+        "oos_auroc": 0.8976933333333333,
+        "p50_us": 1710,
+        "p95_us": 3493,
+        "unknown_domain_auroc": null,
+        "weight_ram_bytes": 9667172
+      }
+    ]
+  },
+  "experiment": "v6_p1_hierarchical_knowledge_routing",
+  "incremental_update_clinc_banking": {
+    "flat_retrain_ms": 56621.300599999995,
+    "flat_weight_ram_bytes": 35736000,
+    "local_domain_head_retrain_ms": 960.154,
+    "local_domain_weight_ram_bytes": 677220,
+    "speedup": 58.97106151721494
+  }
+}

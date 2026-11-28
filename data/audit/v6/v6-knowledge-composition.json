@@ -1,0 +1,33 @@
+{
+  "experiment": "v6_p1_knowledge_composition",
+  "independent_per_skill_ovr": {
+    "coverage": 0.9318181818181818,
+    "fit_ms": 1795.743,
+    "near_topic_far": 0.11246418338108882,
+    "oos_far": 0.06,
+    "p50_us": 317,
+    "ram_bytes": 603920,
+    "raw_accuracy": 0.8977272727272727
+  },
+  "persisted_compiled_store_7_skills": {
+    "coverage": 0.8352272727272727,
+    "near_topic_far": 0.032234957020057305,
+    "oos_far": 0.04,
+    "p50_us": 319,
+    "raw_accuracy": 0.8068181818181818,
+    "reload_ms": 204.1365,
+    "weight_duplication_ratio": 7.0
+  },
+  "shared_features_specialized_heads": {
+    "action_authorized_violations": 0,
+    "coverage": 0.8579545454545454,
+    "near_topic_far": 0.045845272206303724,
+    "oos_far": 0.0,
+    "p50_us": 319,
+    "ram_bytes": 3368205,
+    "raw_accuracy": 0.8295454545454546,
+    "revoked_capability_removed": true,
+    "revoked_intent_blocked": true,
+    "sibling_accuracy_after_revoke": 0.8278145695364238
+  }
+}

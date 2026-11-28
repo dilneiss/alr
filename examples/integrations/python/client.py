@@ -78,10 +78,15 @@ if __name__ == "__main__":
         },
     }
     base = os.environ.get("ALR_BASE_URL", "http://127.0.0.1:3000")
+    mcp_base = os.environ.get("ALR_MCP_URL", base)
     key = os.environ.get("ALR_API_KEY", "")
     if "--dry-run" in sys.argv:
         import json
 
         print(json.dumps({"endpoint": f"{base}/v1/systemone", "payload": sample}, indent=2))
+    elif "--live-both" in sys.argv:
+        import json
+
+        print(json.dumps({"rest": decide_rest(base, sample, key), "mcp": decide_mcp(mcp_base, sample)}))
     else:
         print(decide_rest(base, sample, key))

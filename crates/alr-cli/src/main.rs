@@ -224,6 +224,18 @@ enum Commands {
         #[arg(long, default_value = "informational")]
         risk: String,
     },
+    /// Execute read-only single-shot final evaluation against a maintainer-controlled submission manifest.
+    #[command(name = "final-eval")]
+    FinalEval {
+        #[arg(long)]
+        manifest: std::path::PathBuf,
+        #[arg(long)]
+        out: std::path::PathBuf,
+        #[arg(long)]
+        final_eval_dir: Option<std::path::PathBuf>,
+        #[arg(long, default_value_t = false)]
+        allow_rerun: bool,
+    },
     Mcp {
         #[arg(long, default_value_t = 3000)]
         port: u16,
@@ -1645,6 +1657,68 @@ async fn main() -> Result<()> {
                 alr_agent::systemone::SystemOneEngine::new().ask(&sys_req)?
             };
             println!("{}", serde_json::to_string_pretty(&resp)?);
+        }
+        Commands::FinalEval {
+            manifest,
+            out,
+            final_eval_dir,
+            allow_rerun,
+        } => {
+            let root = final_eval_dir
+                .unwrap_or_else(alr_models::external_datasets::default_final_eval_dir);
+            let handle =
+                alr_models::external_datasets::sealed_final_eval::FinalEvalHandle::open(&root)?;
+            #[cfg(feature = "onnx")]
+            let encode_cb = |texts: &[String],
+                             model_slug: &str,
+                             expected_sha: &str|
+             -> anyhow::Result<Vec<Vec<f32>>> {
+                let store = alr_semantic::ModelStore::from_env();
+                let slug = if store.manifest(model_slug).is_ok() {
+                    model_slug
+                } else {
+                    "e5-small"
+                };
+                let mm = store.manifest(slug)?;
+                if mm.compute_sha256() != expected_sha {
+                    anyhow::bail!(
+                        "model manifest SHA-256 mismatch for `{slug}`: expected `{expected_sha}`, got `{}`",
+                        mm.compute_sha256()
+                    );
+                }
+                let encoder = alr_semantic::E5OnnxEncoder::load(&store, slug, 4)?;
+                let mut all = Vec::with_capacity(texts.len());
+                for chunk in texts.chunks(64) {
+                    let v = encoder
+                        .encode_batch_mode(chunk, alr_semantic::encoder::EncodeMode::Query)?;
+                    all.extend(v);
+                }
+                Ok(all)
+            };
+            #[cfg(feature = "onnx")]
+            let cb_opt: Option<alr_models::frozen_candidate::E5EncodeBatchFn<'_>> =
+                Some(&encode_cb);
+            #[cfg(not(feature = "onnx"))]
+            let cb_opt: Option<alr_models::frozen_candidate::E5EncodeBatchFn<'_>> = None;
+            let reports = alr_models::frozen_candidate::evaluate_submission_manifest(
+                &manifest,
+                &handle,
+                allow_rerun,
+                cb_opt,
+            )?;
+            if let Some(parent) = out.parent() {
+                if !parent.as_os_str().is_empty() {
+                    std::fs::create_dir_all(parent)?;
+                }
+            }
+            let payload = serde_json::json!({
+                "schema": 1,
+                "submission_manifest": manifest.display().to_string(),
+                "final_eval_root": root.display().to_string(),
+                "reports": reports,
+            });
+            std::fs::write(&out, serde_json::to_vec_pretty(&payload)?)?;
+            println!("wrote {}", out.display());
         }
         Commands::Replay { episode } => {
             let exps = store.get_experiences_for_episode(&episode)?;

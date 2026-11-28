@@ -6,6 +6,10 @@ edition.workspace = true
 authors.workspace = true
 license.workspace = true
 
+[features]
+default = ["onnx"]
+onnx = ["alr-semantic/onnx"]
+
 [lib]
 name = "alr_cli"
 path = "src/lib.rs"
@@ -223,6 +227,10 @@ path = "../../tests/v5_http_security_tests.rs"
 [[test]]
 name = "v5_learning_lab_tests"
 path = "../../tests/v5_learning_lab_tests.rs"
+
+[[test]]
+name = "v6_security_certification_tests"
+path = "../../tests/v6_security_certification_tests.rs"
 
 [dependencies]
 alr-core = { workspace = true }

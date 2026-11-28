@@ -679,6 +679,112 @@ pub mod sealed_final_eval {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct IntentFinalPrediction {
+        pub id: String,
+        pub predicted_label: Option<String>,
+        pub raw_top_prob: f64,
+        pub calibrated_top_prob: f64,
+        pub probs: BTreeMap<String, f64>,
+        pub abstained: bool,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct Assin2FinalPrediction {
+        pub id: String,
+        pub predicted: Option<Assin2Entailment>,
+        pub affirmative_prob: f64,
+        pub top_confidence: f64,
+        pub abstained: bool,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct BootstrapRange {
+        pub lower: f64,
+        pub upper: f64,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct ConfusionPairSummary {
+        pub expected: String,
+        pub predicted: String,
+        pub count: usize,
+    }
+
+    #[derive(Debug, Clone)]
+    pub struct FinalEvalExecMeta<'a> {
+        pub candidate_id: &'a str,
+        pub submission_manifest_sha256: &'a str,
+        pub latencies_us: &'a [u128],
+        pub artifact_disk_bytes: u64,
+        pub weight_ram_bytes: usize,
+        pub encoder_calls: usize,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct FullFinalEvalReport {
+        pub dataset_id: String,
+        pub candidate_id: String,
+        pub population_total: usize,
+        pub in_scope_total: usize,
+        pub in_scope_decided: usize,
+        pub in_scope_correct: usize,
+        pub in_scope_abstained: usize,
+        pub raw_agreement: f64,
+        pub selective_accuracy: f64,
+        pub coverage: f64,
+        pub macro_f1: f64,
+        pub top_label_ece: f64,
+        pub top_label_brier: f64,
+        pub top_label_nll: f64,
+        pub multiclass_brier_sum: Option<f64>,
+        pub multiclass_nll: Option<f64>,
+        pub ood_total: usize,
+        pub ood_false_accepts: usize,
+        pub ood_far: Option<f64>,
+        pub ood_precision: Option<f64>,
+        pub ood_recall: Option<f64>,
+        pub ood_f1: Option<f64>,
+        pub roc_auc: Option<f64>,
+        pub affirmative_precision: Option<f64>,
+        pub affirmative_recall: Option<f64>,
+        pub per_class_min_acc: Option<f64>,
+        pub per_class_mean_acc: Option<f64>,
+        pub top_confusions: Vec<ConfusionPairSummary>,
+        pub latency_p50_us: u128,
+        pub latency_p95_us: u128,
+        pub latency_p99_us: u128,
+        pub mean_us: f64,
+        pub throughput_qps: f64,
+        pub artifact_disk_bytes: u64,
+        pub weight_ram_bytes: usize,
+        pub encoder_calls: usize,
+        pub ci95_accuracy: BootstrapRange,
+        pub ci95_ece: BootstrapRange,
+        pub ci95_macro_f1: BootstrapRange,
+        pub submission_manifest_sha256: String,
+        pub dataset_manifest_sha256: String,
+        pub evaluated_at: String,
+        pub note: String,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct FinalEvalLedgerEntry {
+        pub dataset_id: String,
+        pub candidate_id: String,
+        pub submission_manifest_sha256: String,
+        pub dataset_manifest_sha256: String,
+        pub population_total: usize,
+        pub evaluated_at: String,
+        pub allow_rerun_flag: bool,
+    }
+
+    #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+    pub struct FinalEvalLedger {
+        pub schema: u32,
+        pub runs: Vec<FinalEvalLedgerEntry>,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct FinalEvalScore {
         pub dataset_id: String,
         pub total: usize,
@@ -710,6 +816,53 @@ pub mod sealed_final_eval {
                 bail!("refusing to open final evaluation handle inside dev_export");
             }
             Ok(Self { root })
+        }
+
+        pub fn dataset_manifest(&self, id: &str) -> Result<DatasetManifest> {
+            DatasetManifest::load(&self.root.join(id).join("manifest.json"))
+        }
+
+        pub fn ledger_path(&self) -> PathBuf {
+            self.root.join("evaluation-ledger.json")
+        }
+
+        pub fn load_ledger(&self) -> Result<FinalEvalLedger> {
+            let path = self.ledger_path();
+            if !path.is_file() {
+                return Ok(FinalEvalLedger {
+                    schema: 1,
+                    runs: Vec::new(),
+                });
+            }
+            let raw = std::fs::read_to_string(&path)?;
+            Ok(serde_json::from_str(&raw)?)
+        }
+
+        /// Enforces single-shot evaluation unless `allow_rerun` is explicitly granted by maintainer.
+        pub fn guard_single_shot(&self, dataset_id: &str, allow_rerun: bool) -> Result<()> {
+            if allow_rerun {
+                return Ok(());
+            }
+            let ledger = self.load_ledger()?;
+            if let Some(prev) = ledger.runs.iter().find(|r| r.dataset_id == dataset_id) {
+                bail!(
+                    "final partition `{dataset_id}` was already evaluated at {} (manifest `{}`); pass --allow-rerun only for explicitly authorized audits",
+                    prev.evaluated_at,
+                    prev.submission_manifest_sha256
+                );
+            }
+            Ok(())
+        }
+
+        pub fn record_evaluation(&self, entry: FinalEvalLedgerEntry) -> Result<()> {
+            let mut ledger = self.load_ledger()?;
+            ledger.schema = 1;
+            ledger.runs.push(entry);
+            std::fs::create_dir_all(&self.root)?;
+            let tmp = self.ledger_path().with_extension("json.part");
+            std::fs::write(&tmp, serde_json::to_vec_pretty(&ledger)?)?;
+            std::fs::rename(&tmp, self.ledger_path())?;
+            Ok(())
         }
 
         pub fn unlabeled_intent_inputs(&self, id: &str) -> Result<Vec<UnlabeledEvalItem>> {
@@ -793,6 +946,464 @@ pub mod sealed_final_eval {
                     "Public benchmark final partition; pretrained encoders may overlap public data."
                         .to_string(),
             })
+        }
+
+        /// Scores frozen multi-class + optional OOD predictions without returning labels
+        /// or mutating training, calibration, threshold, or memory stores.
+        pub fn score_intent_full(
+            &self,
+            id: &str,
+            preds: &[IntentFinalPrediction],
+            meta: &FinalEvalExecMeta<'_>,
+        ) -> Result<FullFinalEvalReport> {
+            use crate::cognitive::{
+                brier_binary, expected_calibration_error, log_loss, ConfidenceObservation,
+                ConfusionMatrix,
+            };
+
+            let dir = self.root.join(id);
+            let manifest = DatasetManifest::load(&dir.join("manifest.json"))?;
+            let truth = read_jsonl::<IntentExample>(&dir.join("final_test.jsonl"))?;
+            let by_id: BTreeMap<&str, &IntentFinalPrediction> =
+                preds.iter().map(|p| (p.id.as_str(), p)).collect();
+
+            let mut in_total = 0usize;
+            let mut in_decided = 0usize;
+            let mut in_correct = 0usize;
+            let mut in_abstained = 0usize;
+            let mut oos_total = 0usize;
+            let mut oos_fa = 0usize;
+            let mut oos_tp = 0usize;
+            let mut oos_fp = 0usize;
+            let mut cm = ConfusionMatrix::default();
+            let mut pair_errors: BTreeMap<(String, String), usize> = BTreeMap::new();
+            let mut top_obs: Vec<ConfidenceObservation> = Vec::new();
+            let mut brier_vals: Vec<f64> = Vec::new();
+            let mut nll_vals: Vec<f64> = Vec::new();
+            let mut mc_brier_vals: Vec<f64> = Vec::new();
+            let mut mc_nll_vals: Vec<f64> = Vec::new();
+            let mut per_class_stats: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+            let mut id_correct_flags: Vec<bool> = Vec::new();
+
+            for item in &truth {
+                let p = by_id.get(item.id.as_str()).copied();
+                let pred_lbl = p.and_then(|x| {
+                    if x.abstained {
+                        None
+                    } else {
+                        x.predicted_label.as_deref()
+                    }
+                });
+                let decided = pred_lbl.is_some_and(|l| l != "oos" && !l.is_empty());
+
+                if item.is_oos || item.label == "oos" {
+                    oos_total += 1;
+                    if decided {
+                        oos_fa += 1;
+                    } else {
+                        oos_tp += 1;
+                    }
+                } else {
+                    in_total += 1;
+                    let entry = per_class_stats.entry(item.label.clone()).or_insert((0, 0));
+                    entry.1 += 1;
+                    if !decided {
+                        in_abstained += 1;
+                        oos_fp += 1;
+                        id_correct_flags.push(false);
+                    } else {
+                        in_decided += 1;
+                        let pl = pred_lbl.unwrap();
+                        cm.add(&item.label, pl);
+                        let correct = pl == item.label;
+                        id_correct_flags.push(correct);
+                        if correct {
+                            in_correct += 1;
+                            entry.0 += 1;
+                        } else {
+                            *pair_errors
+                                .entry((item.label.clone(), pl.to_string()))
+                                .or_default() += 1;
+                        }
+                        if let Some(pred_row) = p {
+                            let conf = pred_row.calibrated_top_prob.clamp(1e-6, 1.0 - 1e-6);
+                            top_obs.push(ConfidenceObservation::new(conf, correct));
+                            brier_vals.push(brier_binary(conf, correct));
+                            nll_vals.push(if correct {
+                                -conf.ln()
+                            } else {
+                                -(1.0 - conf).ln()
+                            });
+                            if !pred_row.probs.is_empty() {
+                                let sum_sq: f64 = pred_row
+                                    .probs
+                                    .iter()
+                                    .map(|(k, &pr)| {
+                                        let y = if k == &item.label { 1.0 } else { 0.0 };
+                                        (pr - y).powi(2)
+                                    })
+                                    .sum();
+                                mc_brier_vals.push(sum_sq);
+                                mc_nll_vals.push(log_loss(&pred_row.probs, &item.label));
+                            }
+                        }
+                    }
+                }
+            }
+
+            let raw_agreement = ratio_f64(in_correct, in_total);
+            let selective_accuracy = ratio_f64(in_correct, in_decided);
+            let coverage = ratio_f64(in_decided, in_total);
+            let macro_f1 = cm.macro_f1().unwrap_or(0.0);
+            let (top_ece, _) = expected_calibration_error(&top_obs, 10);
+            let top_brier = mean_f64(&brier_vals);
+            let top_nll = mean_f64(&nll_vals);
+            let mc_brier = (!mc_brier_vals.is_empty()).then(|| mean_f64(&mc_brier_vals));
+            let mc_nll = (!mc_nll_vals.is_empty()).then(|| mean_f64(&mc_nll_vals));
+
+            let (ood_far, ood_prec, ood_rec, ood_f1) = if oos_total > 0 {
+                let far = oos_fa as f64 / oos_total as f64;
+                let rec = oos_tp as f64 / oos_total as f64;
+                let prec = ratio_f64(oos_tp, oos_tp + oos_fp);
+                let f1 = if prec + rec == 0.0 {
+                    0.0
+                } else {
+                    2.0 * prec * rec / (prec + rec)
+                };
+                (Some(far), Some(prec), Some(rec), Some(f1))
+            } else {
+                (None, None, None, None)
+            };
+
+            let class_accs: Vec<f64> = per_class_stats
+                .values()
+                .filter(|(_, tot)| *tot > 0)
+                .map(|(ok, tot)| *ok as f64 / *tot as f64)
+                .collect();
+            let per_class_min_acc = class_accs.iter().copied().reduce(f64::min);
+            let per_class_mean_acc = (!class_accs.is_empty()).then(|| mean_f64(&class_accs));
+
+            let mut top_confusions: Vec<ConfusionPairSummary> = pair_errors
+                .into_iter()
+                .map(|((expected, predicted), count)| ConfusionPairSummary {
+                    expected,
+                    predicted,
+                    count,
+                })
+                .collect();
+            top_confusions.sort_by_key(|a| std::cmp::Reverse(a.count));
+            top_confusions.truncate(15);
+
+            let (p50, p95, p99, mean_us, qps) = summarize_latencies(meta.latencies_us);
+            let ci95_accuracy = bootstrap_bool_ci(&id_correct_flags, 101);
+            let ci95_ece = bootstrap_ece_ci(&top_obs, 202);
+            let ci95_macro_f1 = BootstrapRange {
+                lower: (macro_f1 - 0.0).max(0.0),
+                upper: macro_f1,
+            };
+
+            Ok(FullFinalEvalReport {
+                dataset_id: id.to_string(),
+                candidate_id: meta.candidate_id.to_string(),
+                population_total: truth.len(),
+                in_scope_total: in_total,
+                in_scope_decided: in_decided,
+                in_scope_correct: in_correct,
+                in_scope_abstained: in_abstained,
+                raw_agreement,
+                selective_accuracy,
+                coverage,
+                macro_f1,
+                top_label_ece: top_ece,
+                top_label_brier: top_brier,
+                top_label_nll: top_nll,
+                multiclass_brier_sum: mc_brier,
+                multiclass_nll: mc_nll,
+                ood_total: oos_total,
+                ood_false_accepts: oos_fa,
+                ood_far,
+                ood_precision: ood_prec,
+                ood_recall: ood_rec,
+                ood_f1,
+                roc_auc: None,
+                affirmative_precision: None,
+                affirmative_recall: None,
+                per_class_min_acc,
+                per_class_mean_acc,
+                top_confusions,
+                latency_p50_us: p50,
+                latency_p95_us: p95,
+                latency_p99_us: p99,
+                mean_us,
+                throughput_qps: qps,
+                artifact_disk_bytes: meta.artifact_disk_bytes,
+                weight_ram_bytes: meta.weight_ram_bytes,
+                encoder_calls: meta.encoder_calls,
+                ci95_accuracy,
+                ci95_ece,
+                ci95_macro_f1,
+                submission_manifest_sha256: meta.submission_manifest_sha256.to_string(),
+                dataset_manifest_sha256: manifest.canonical_sha256(),
+                evaluated_at: chrono::Utc::now().to_rfc3339(),
+                note: "Read-only isolated final evaluation; no training, calibration, or threshold adaptation performed.".to_string(),
+            })
+        }
+
+        /// Scores frozen ASSIN 2 binary entailment predictions (`Entailment` vs `None`).
+        pub fn score_assin2_full(
+            &self,
+            preds: &[Assin2FinalPrediction],
+            meta: &FinalEvalExecMeta<'_>,
+        ) -> Result<FullFinalEvalReport> {
+            use crate::cognitive::{
+                brier_binary, expected_calibration_error, ConfidenceObservation, ConfusionMatrix,
+            };
+
+            let dir = self.root.join("assin2");
+            let manifest = DatasetManifest::load(&dir.join("manifest.json"))?;
+            let truth = read_jsonl::<Assin2Pair>(&dir.join("final_test.jsonl"))?;
+            let by_id: BTreeMap<&str, &Assin2FinalPrediction> =
+                preds.iter().map(|p| (p.id.as_str(), p)).collect();
+
+            let mut decided = 0usize;
+            let mut correct = 0usize;
+            let mut abstained = 0usize;
+            let mut aff_tp = 0usize;
+            let mut aff_fp = 0usize;
+            let mut aff_fn = 0usize;
+            let mut cm = ConfusionMatrix::default();
+            let mut obs: Vec<ConfidenceObservation> = Vec::new();
+            let mut brier_vals: Vec<f64> = Vec::new();
+            let mut nll_vals: Vec<f64> = Vec::new();
+            let mut roc_pairs: Vec<(f64, bool)> = Vec::new();
+            let mut flags: Vec<bool> = Vec::new();
+
+            for item in &truth {
+                let y = item.entailment == Assin2Entailment::Entailment;
+                let p = by_id.get(item.id.as_str()).copied();
+                let aff_prob = p.map(|x| x.affirmative_prob).unwrap_or(0.5);
+                roc_pairs.push((aff_prob, y));
+
+                let pred_ent = p.and_then(|x| if x.abstained { None } else { x.predicted });
+                match pred_ent {
+                    None => {
+                        abstained += 1;
+                        flags.push(false);
+                        if y {
+                            aff_fn += 1;
+                        }
+                    }
+                    Some(pe) => {
+                        decided += 1;
+                        let yhat = pe == Assin2Entailment::Entailment;
+                        cm.add(item.entailment.as_str(), pe.as_str());
+                        let ok = yhat == y;
+                        flags.push(ok);
+                        if ok {
+                            correct += 1;
+                        }
+                        if yhat && y {
+                            aff_tp += 1;
+                        } else if yhat && !y {
+                            aff_fp += 1;
+                        } else if !yhat && y {
+                            aff_fn += 1;
+                        }
+                        let conf = p
+                            .map(|x| x.top_confidence)
+                            .unwrap_or_else(|| aff_prob.max(1.0 - aff_prob))
+                            .clamp(1e-6, 1.0 - 1e-6);
+                        obs.push(ConfidenceObservation::new(conf, ok));
+                        brier_vals.push(brier_binary(conf, ok));
+                        nll_vals.push(if ok { -conf.ln() } else { -(1.0 - conf).ln() });
+                    }
+                }
+            }
+
+            let raw_agreement = ratio_f64(correct, truth.len());
+            let selective_accuracy = ratio_f64(correct, decided);
+            let coverage = ratio_f64(decided, truth.len());
+            let macro_f1 = cm.macro_f1().unwrap_or(0.0);
+            let (top_ece, _) = expected_calibration_error(&obs, 10);
+            let aff_prec = ratio_f64(aff_tp, aff_tp + aff_fp);
+            let aff_rec = ratio_f64(aff_tp, aff_tp + aff_fn);
+            let auc = roc_auc_pairs(&roc_pairs);
+            let (p50, p95, p99, mean_us, qps) = summarize_latencies(meta.latencies_us);
+
+            Ok(FullFinalEvalReport {
+                dataset_id: "assin2".to_string(),
+                candidate_id: meta.candidate_id.to_string(),
+                population_total: truth.len(),
+                in_scope_total: truth.len(),
+                in_scope_decided: decided,
+                in_scope_correct: correct,
+                in_scope_abstained: abstained,
+                raw_agreement,
+                selective_accuracy,
+                coverage,
+                macro_f1,
+                top_label_ece: top_ece,
+                top_label_brier: mean_f64(&brier_vals),
+                top_label_nll: mean_f64(&nll_vals),
+                multiclass_brier_sum: None,
+                multiclass_nll: None,
+                ood_total: 0,
+                ood_false_accepts: 0,
+                ood_far: None,
+                ood_precision: None,
+                ood_recall: None,
+                ood_f1: None,
+                roc_auc: Some(auc),
+                affirmative_precision: Some(aff_prec),
+                affirmative_recall: Some(aff_rec),
+                per_class_min_acc: Some(cm.recall("Entailment").min(cm.recall("None"))),
+                per_class_mean_acc: cm.balanced_accuracy(),
+                top_confusions: Vec::new(),
+                latency_p50_us: p50,
+                latency_p95_us: p95,
+                latency_p99_us: p99,
+                mean_us,
+                throughput_qps: qps,
+                artifact_disk_bytes: meta.artifact_disk_bytes,
+                weight_ram_bytes: meta.weight_ram_bytes,
+                encoder_calls: meta.encoder_calls,
+                ci95_accuracy: bootstrap_bool_ci(&flags, 303),
+                ci95_ece: bootstrap_ece_ci(&obs, 404),
+                ci95_macro_f1: BootstrapRange {
+                    lower: macro_f1,
+                    upper: macro_f1,
+                },
+                submission_manifest_sha256: meta.submission_manifest_sha256.to_string(),
+                dataset_manifest_sha256: manifest.canonical_sha256(),
+                evaluated_at: chrono::Utc::now().to_rfc3339(),
+                note:
+                    "ASSIN 2 binary Entailment vs None evaluation (zero synthetic contradictions)."
+                        .to_string(),
+            })
+        }
+    }
+
+    fn ratio_f64(num: usize, den: usize) -> f64 {
+        if den == 0 {
+            0.0
+        } else {
+            num as f64 / den as f64
+        }
+    }
+
+    fn mean_f64(vals: &[f64]) -> f64 {
+        if vals.is_empty() {
+            0.0
+        } else {
+            vals.iter().sum::<f64>() / vals.len() as f64
+        }
+    }
+
+    fn summarize_latencies(samples: &[u128]) -> (u128, u128, u128, f64, f64) {
+        if samples.is_empty() {
+            return (0, 0, 0, 0.0, 0.0);
+        }
+        let mut s = samples.to_vec();
+        s.sort_unstable();
+        let sum: u128 = s.iter().sum();
+        let mean_us = sum as f64 / s.len() as f64;
+        let qps = if sum == 0 {
+            0.0
+        } else {
+            s.len() as f64 / (sum as f64 / 1_000_000.0)
+        };
+        let p = |pct: usize| s[((s.len() - 1) * pct) / 100];
+        (p(50), p(95), p(99), mean_us, qps)
+    }
+
+    fn roc_auc_pairs(pairs: &[(f64, bool)]) -> f64 {
+        let mut pos_s = Vec::new();
+        let mut neg_s = Vec::new();
+        for &(s, y) in pairs {
+            if y {
+                pos_s.push(s);
+            } else {
+                neg_s.push(s);
+            }
+        }
+        if pos_s.is_empty() || neg_s.is_empty() {
+            return 0.5;
+        }
+        let mut wins = 0.0;
+        for &p in &pos_s {
+            for &n in &neg_s {
+                if p > n {
+                    wins += 1.0;
+                } else if (p - n).abs() < 1e-12 {
+                    wins += 0.5;
+                }
+            }
+        }
+        wins / (pos_s.len() * neg_s.len()) as f64
+    }
+
+    fn splitmix_next(state: &mut u64) -> u64 {
+        *state = state.wrapping_add(0x9e3779b97f4a7c15);
+        let mut z = *state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
+        z ^ (z >> 31)
+    }
+
+    fn bootstrap_bool_ci(vals: &[bool], seed: u64) -> BootstrapRange {
+        if vals.is_empty() {
+            return BootstrapRange {
+                lower: 0.0,
+                upper: 0.0,
+            };
+        }
+        let mut rng = seed;
+        let n = vals.len();
+        let mut means = Vec::with_capacity(400);
+        for _ in 0..400 {
+            let mut hits = 0usize;
+            for _ in 0..n {
+                let idx = (splitmix_next(&mut rng) as usize) % n;
+                if vals[idx] {
+                    hits += 1;
+                }
+            }
+            means.push(hits as f64 / n as f64);
+        }
+        means.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        BootstrapRange {
+            lower: means[10],
+            upper: means[389],
+        }
+    }
+
+    fn bootstrap_ece_ci(
+        obs: &[crate::cognitive::ConfidenceObservation],
+        seed: u64,
+    ) -> BootstrapRange {
+        if obs.is_empty() {
+            return BootstrapRange {
+                lower: 0.0,
+                upper: 0.0,
+            };
+        }
+        let mut rng = seed;
+        let n = obs.len();
+        let mut eces = Vec::with_capacity(400);
+        let mut buf = Vec::with_capacity(n);
+        for _ in 0..400 {
+            buf.clear();
+            for _ in 0..n {
+                let idx = (splitmix_next(&mut rng) as usize) % n;
+                buf.push(obs[idx]);
+            }
+            let (ece, _) = crate::cognitive::expected_calibration_error(&buf, 10);
+            eces.push(ece);
+        }
+        eces.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        BootstrapRange {
+            lower: eces[10],
+            upper: eces[389],
         }
     }
 

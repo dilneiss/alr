@@ -8,11 +8,11 @@
 ## 1. Persistent Compiled Skill Architecture (§11)
 
 Implementation:
-- [`knowledge.rs`](file:///D:/herd/alr/crates/alr-models/src/knowledge.rs): Schema V2 (`tenant_id`, `artifact_type`, `feature_schema_version`, `model_revision`, `training_dataset_hash`, `validation_dataset_hash`, `risk_policy`, `revocation_state`, `artifact_sha256`, `sparse_student`) and strict recursive JSON allowlisting for teacher proposals.
-- [`compiled_store.rs`](file:///D:/herd/alr/crates/alr-models/src/compiled_store.rs): `CompiledSkillStore` with atomic persistence (`write_json_atomic`), per-tenant directory isolation, explicit lifecycle (`Validated -> Active -> Rollback / Revoked`), SHA-256 tamper verification on load, JSONL audit log, and `MultiSkillExecutor` (`evaluate` + `evaluate_loaded`).
+- [`knowledge.rs`](../../crates/alr-models/src/knowledge.rs): Schema V2 (`tenant_id`, `artifact_type`, `feature_schema_version`, `model_revision`, `training_dataset_hash`, `validation_dataset_hash`, `risk_policy`, `revocation_state`, `artifact_sha256`, `sparse_student`) and strict recursive JSON allowlisting for teacher proposals.
+- [`compiled_store.rs`](../../crates/alr-models/src/compiled_store.rs): `CompiledSkillStore` with atomic persistence (`write_json_atomic`), per-tenant directory isolation, explicit lifecycle (`Validated -> Active -> Rollback / Revoked`), SHA-256 tamper verification on load, JSONL audit log, and `MultiSkillExecutor` (`evaluate` + `evaluate_loaded`).
 
 ### Safety Guarantees Verified by Regression Tests
-Test suite: [`v5_security_and_persistence_tests.rs`](file:///D:/herd/alr/crates/alr-models/tests/v5_security_and_persistence_tests.rs) (5/5 passing)
+Test suite: [`v5_security_and_persistence_tests.rs`](../../crates/alr-models/tests/v5_security_and_persistence_tests.rs) (5/5 passing)
 
 1. Teacher JSON proposals reject nested executable keys (`script`, `command`, inline `<script>`), unknown keys at any depth, oversized payloads (`> MAX_PROPOSAL_BYTES`), and capabilities outside the allowlist or caller ceiling.
 2. Newly compiled skills start strictly in `validated` state and cannot become active without passing held-out validation gates and calling `activate()`.
@@ -24,7 +24,7 @@ Test suite: [`v5_security_and_persistence_tests.rs`](file:///D:/herd/alr/crates/
 
 ## 2. Multi-Skill Composition Safety on Banking77 + CLINC150 OOS (§12)
 
-Runner: [`v5_intent_suite.rs`](file:///D:/herd/alr/crates/alr-cli/examples/v5_intent_suite.rs) (`multiskill`) | Audit: [`v5-multiskill-banking.json`](file:///D:/herd/alr/data/audit/v5/v5-multiskill-banking.json)
+Runner: [`v5_intent_suite.rs`](../../crates/alr-cli/examples/v5_intent_suite.rs) (`multiskill`) | Audit: [`v5-multiskill-banking.json`](../../data/audit/v5/v5-multiskill-banking.json)
 
 Seven high-risk Banking77 intents (`Refund_not_showing_up`, `cancel_transfer`, `card_payment_not_recognised`, `pending_transfer`, `extra_charge_on_statement`, `declined_card_payment`, `transaction_charged_twice`) were trained, validated on calibration splits, persisted to disk, reloaded from a fresh `CompiledSkillStore` handle, and challenged with:
 - `176` in-scope target validation queries
@@ -43,10 +43,10 @@ Seven high-risk Banking77 intents (`Refund_not_showing_up`, `cancel_transfer`, `
 ## 3. Unified Calibration Parity & External Evaluation (§15)
 
 Implementation:
-- [`decision_runtime.rs`](file:///D:/herd/alr/crates/alr-models/src/decision_runtime.rs): `UnifiedDecisionService` and `DecisionBudgetProfile` (`Minimal`, `Fast`, `Balanced`, `Accurate`, `Adaptive`).
-- Unified callers: [`systemone.rs`](file:///D:/herd/alr/crates/alr-agent/src/systemone.rs), REST `/v1/systemone` ([`playground_server.rs`](file:///D:/herd/alr/crates/alr-cli/src/playground_server.rs)), MCP `alr.decide` ([`server.rs`](file:///D:/herd/alr/crates/alr-mcp/src/server.rs)), CLI `alr decide` ([`main.rs`](file:///D:/herd/alr/crates/alr-cli/src/main.rs)), and [`compiled_store.rs`](file:///D:/herd/alr/crates/alr-models/src/compiled_store.rs).
+- [`decision_runtime.rs`](../../crates/alr-models/src/decision_runtime.rs): `UnifiedDecisionService` and `DecisionBudgetProfile` (`Minimal`, `Fast`, `Balanced`, `Accurate`, `Adaptive`).
+- Unified callers: [`systemone.rs`](../../crates/alr-agent/src/systemone.rs), REST `/v1/systemone` ([`playground_server.rs`](../../crates/alr-cli/src/playground_server.rs)), MCP `alr.decide` ([`server.rs`](../../crates/alr-mcp/src/server.rs)), CLI `alr decide` ([`main.rs`](../../crates/alr-cli/src/main.rs)), and [`compiled_store.rs`](../../crates/alr-models/src/compiled_store.rs).
 
-Test proof: [`v5_rest_mcp_parity_tests.rs`](file:///D:/herd/alr/tests/v5_rest_mcp_parity_tests.rs) (2/2 passing) confirms HTTP REST `/v1/systemone` and MCP JSON-RPC `alr.decide` produce identical predictions, probabilities, `CalibrationReport` metadata, `decision_confidence`, `calibrated_probability`, `decision_status`, and `action_authorized == false`, and tampered SHA-256 artifacts degrade cleanly to `calibration_status == "rejected"`.
+Test proof: [`v5_rest_mcp_parity_tests.rs`](../../tests/v5_rest_mcp_parity_tests.rs) (2/2 passing) confirms HTTP REST `/v1/systemone` and MCP JSON-RPC `alr.decide` produce identical predictions, probabilities, `CalibrationReport` metadata, `decision_confidence`, `calibrated_probability`, `decision_status`, and `action_authorized == false`, and tampered SHA-256 artifacts degrade cleanly to `calibration_status == "rejected"`.
 
 ### Held-Out External Calibration Results (`v5-calibration-eval.json`)
 
@@ -71,6 +71,6 @@ Fitted on dedicated `calibration` splits and evaluated strictly on held-out `val
 
 ## 4. Score Regression Guard (§14), Learning Lab MVP (§22) & Flagship Integration (§23)
 
-- **Score regression** ([`v5_score_regression.rs`](file:///D:/herd/alr/crates/alr-models/tests/v5_score_regression.rs)): 3/3 passing (ordered rubric arrays `[0..3]`, `[0..2]` vs `[0..4]` cross-scale normalization, Spearman rank correlation `>= 0.85`, numeric delay boundary, and explicit error rejection for empty/unordered dict rubrics).
-- **Learning Lab MVP** ([`learning_lab.rs`](file:///D:/herd/alr/crates/alr-cli/src/learning_lab.rs), UI `#view-learning_lab`, E2E test [`v5_learning_lab_tests.rs`](file:///D:/herd/alr/tests/v5_learning_lab_tests.rs)): verified live HTTP workflow (`baseline -> add-example -> train -> compile -> activate -> evaluate -> reload -> reset`) under isolated `learning-lab-demo` namespace with restart persistence verified.
-- **Flagship & polyglot clients**: [`customer_support_intelligence.rs`](file:///D:/herd/alr/crates/alr-cli/examples/customer_support_intelligence.rs) (runs end-to-end on real Banking77 dev data: Prototype `94.9%` `167/176`, 7-intent sparse student trained in `829.5 ms`, 7 persisted skills reloaded achieving `93.2%` at `822 µs` p50, OOD abstention `true`, `action_authorized == false`) plus clients in [`examples/integrations/`](file:///D:/herd/alr/examples/integrations/).
+- **Score regression** ([`v5_score_regression.rs`](../../crates/alr-models/tests/v5_score_regression.rs)): 3/3 passing (ordered rubric arrays `[0..3]`, `[0..2]` vs `[0..4]` cross-scale normalization, Spearman rank correlation `>= 0.85`, numeric delay boundary, and explicit error rejection for empty/unordered dict rubrics).
+- **Learning Lab MVP** ([`learning_lab.rs`](../../crates/alr-cli/src/learning_lab.rs), UI `#view-learning_lab`, E2E test [`v5_learning_lab_tests.rs`](../../tests/v5_learning_lab_tests.rs)): verified live HTTP workflow (`baseline -> add-example -> train -> compile -> activate -> evaluate -> reload -> reset`) under isolated `learning-lab-demo` namespace with restart persistence verified.
+- **Flagship & polyglot clients**: [`customer_support_intelligence.rs`](../../crates/alr-cli/examples/customer_support_intelligence.rs) (runs end-to-end on real Banking77 dev data: Prototype `94.9%` `167/176`, 7-intent sparse student trained in `829.5 ms`, 7 persisted skills reloaded achieving `93.2%` at `822 µs` p50, OOD abstention `true`, `action_authorized == false`) plus clients in [`examples/integrations/`](../../examples/integrations/).

@@ -2697,6 +2697,33 @@ impl JevTypedJudgeEngine {
     /// decision state. Only affirmative or negative evidence produces a decision;
     /// conflicting or insufficient evidence returns exactly 0.5 (abstention).
     pub fn assess_noul(&self, state: &str, q: &JevQuestionInput) -> NoulAssessment {
+        if let Some(expr) = crate::noul_predicates::try_extract_predicate(
+            q.criteria.as_ref(),
+            q.instructions.as_deref(),
+            q.proposition.as_deref(),
+        ) {
+            let det = crate::noul_predicates::evaluate_predicate(&expr, state);
+            let evidence_state = match det.decision {
+                crate::noul_predicates::PredicateDecision::True => "affirmative",
+                crate::noul_predicates::PredicateDecision::False => "negative",
+                crate::noul_predicates::PredicateDecision::Abstain => "insufficient",
+            };
+            let strategy = match det.decision {
+                crate::noul_predicates::PredicateDecision::Abstain => "noul_deterministic_abstain",
+                _ => "noul_deterministic_predicate",
+            };
+            return NoulAssessment {
+                p_true: det.p_true,
+                evidence_state,
+                strategy,
+                affirmative: det.affirmative,
+                negative: det.negative,
+                triggers: vec![format!("predicate:{strategy}")],
+                target_tokens: state.split_whitespace().count(),
+                seeks_hazard: false,
+            };
+        }
+
         let (target_norm, target_words) = target_evidence(state, q);
         let triggers = question_predicate_triggers(q);
 

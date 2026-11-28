@@ -34,3 +34,5 @@ data/datasets/**/*.json
 !data/datasets/manifests/*.json
 data/compiled_skills/
 data/learning_lab_demo/
+models/frozen/*/artifacts/
+models/frozen/*/val_predictions/

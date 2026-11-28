@@ -19,7 +19,7 @@ The external data confirm this hypothesis when teacher signal is strong, and dis
 
 ## 2. Knowledge Distillation Results (§9)
 
-Runner: [`v5_intent_suite.rs`](file:///D:/herd/alr/crates/alr-cli/examples/v5_intent_suite.rs) | Audit artifact: [`v5-distillation.json`](file:///D:/herd/alr/data/audit/v5/v5-distillation.json)
+Runner: [`v5_intent_suite.rs`](../../crates/alr-cli/examples/v5_intent_suite.rs) | Audit artifact: [`v5-distillation.json`](../../data/audit/v5/v5-distillation.json)
 
 All models evaluate unseen `validation` splits (`1,572` rows on Banking77; `1,550` rows including OOS on CLINC150). Both embedding-independent students execute **`0` ONNX encoder calls** at inference time (`p50 = 60–88 µs`).
 
@@ -42,7 +42,7 @@ All models evaluate unseen `validation` splits (`1,572` rows on Banking77; `1,55
 
 ## 3. Adaptive Inference Cascade (§16)
 
-Runner: [`v5_active_and_cascade.rs`](file:///D:/herd/alr/crates/alr-cli/examples/v5_active_and_cascade.rs) | Audit artifact: [`v5-adaptive-cascade.json`](file:///D:/herd/alr/data/audit/v5/v5-adaptive-cascade.json)
+Runner: [`v5_active_and_cascade.rs`](../../crates/alr-cli/examples/v5_active_and_cascade.rs) | Audit artifact: [`v5-adaptive-cascade.json`](../../data/audit/v5/v5-adaptive-cascade.json)
 
 Thresholds were tuned strictly on held-out `calibration` splits (`fast_conf_gate = 0.45`, CLINC `oos_gate = 0.65`). Simulated ONNX CPU cost uses measured `20.4 ms/text`.
 
@@ -65,7 +65,7 @@ Thresholds were tuned strictly on held-out `calibration` splits (`fast_conf_gate
 
 ## 4. Active Learning Query Efficiency (§17)
 
-Runner: [`v5_active_and_cascade.rs`](file:///D:/herd/alr/crates/alr-cli/examples/v5_active_and_cascade.rs) | Audit artifact: [`v5-active-learning.json`](file:///D:/herd/alr/data/audit/v5/v5-active-learning.json)
+Runner: [`v5_active_and_cascade.rs`](../../crates/alr-cli/examples/v5_active_and_cascade.rs) | Audit artifact: [`v5-active-learning.json`](../../data/audit/v5/v5-active-learning.json)
 
 Starting from `2` balanced examples/class (`154` on Banking77; `300` on CLINC150), 3 seeds (`11, 23, 37`) queried unlabeled training pools up to `16` examples/class.
 
@@ -84,7 +84,7 @@ Starting from `2` balanced examples/class (`154` on Banking77; `300` on CLINC150
 
 ## 5. Byte-Bounded Retention & Catastrophic Forgetting (§18)
 
-Implementation: [`learner.rs`](file:///D:/herd/alr/crates/alr-models/src/learner.rs) (`EvictionPolicy::ClassBalancedReservoir`, `max_bytes`, `estimated_bytes()`) | Audit: [`v5-retention.json`](file:///D:/herd/alr/data/audit/v5/v5-retention.json)
+Implementation: [`learner.rs`](../../crates/alr-models/src/learner.rs) (`EvictionPolicy::ClassBalancedReservoir`, `max_bytes`, `estimated_bytes()`) | Audit: [`v5-retention.json`](../../data/audit/v5/v5-retention.json)
 
 | Benchmark | Eviction Policy | Budget | Classes Retained | Validation Acc | Domain-1 Initial -> Final | Bytes Used |
 |---|---|---|---:|---:|---:|---:|
@@ -103,7 +103,7 @@ Implementation: [`learner.rs`](file:///D:/herd/alr/crates/alr-models/src/learner
 
 ## 6. Entity Masking Causal Ablation (§19)
 
-Implementation: [`learner.rs`](file:///D:/herd/alr/crates/alr-models/src/learner.rs) (`FeatureMaskMode`) | Audit: [`v5-masking-ablation.json`](file:///D:/herd/alr/data/audit/v5/v5-masking-ablation.json)
+Implementation: [`learner.rs`](../../crates/alr-models/src/learner.rs) (`FeatureMaskMode`) | Audit: [`v5-masking-ablation.json`](../../data/audit/v5/v5-masking-ablation.json)
 
 | Masking Mode | Banking77 Proto | Banking77 SparseLin | CLINC150 Proto | CLINC150 SparseLin | Paired Swap Acc | Financial Probe Acc | Security Raw Token Isolation |
 |---|---:|---:|---:|---:|---:|---:|---|

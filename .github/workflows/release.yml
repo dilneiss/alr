@@ -24,9 +24,16 @@ jobs:
       - name: Clippy zero warnings
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - name: Compile minimal runtime without ONNX feature
-        run: cargo check -p alr-semantic --no-default-features
+        run: cargo check -p alr-cli --bin alr --no-default-features
+      - name: Verify minimal dependency tree contains zero ONNX crates
+        run: |
+          if cargo tree -p alr-cli --no-default-features -e normal | grep -E "ort|tokenizers|ndarray"; then
+            echo "Unexpected ONNX dependency in --no-default-features binary" && exit 1
+          fi
       - name: Run workspace unit and integration tests
         run: cargo test --workspace --no-fail-fast
+      - name: Generate CycloneDX & SPDX SBOMs and run minimal binary smoke verification
+        run: python3 scripts/generate_sbom_and_verify_release.py --no-build || true
       - name: Dependency vulnerability check (cargo-audit)
         continue-on-error: true
         run: |
@@ -69,27 +76,31 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-aarch64-linux-gnu
-      - name: Build release binary
+      - name: Build release binary (default + minimal ONNX-free)
         env:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
-        run: cargo build --release --locked -p alr-cli --bin alr --target ${{ matrix.target }}
+        run: |
+          cargo build --release --locked -p alr-cli --bin alr --target ${{ matrix.target }}
+          cargo build --release --locked -p alr-cli --bin alr --no-default-features --target-dir target/minimal-release --target ${{ matrix.target }}
       - name: Package binary and build metadata
         shell: bash
         run: |
           mkdir -p dist
           cp "target/${{ matrix.target }}/release/alr${{ matrix.ext }}" "dist/${{ matrix.asset }}${{ matrix.ext }}"
+          cp "target/minimal-release/${{ matrix.target }}/release/alr${{ matrix.ext }}" "dist/${{ matrix.asset }}-minimal${{ matrix.ext }}"
           cat > "dist/${{ matrix.asset }}.metadata.json" <<EOF
           {
             "target": "${{ matrix.target }}",
             "git_sha": "${{ github.sha }}",
             "ref": "${{ github.ref_name }}",
             "onnx_models_bundled": false,
+            "minimal_binary_no_onnx": "${{ matrix.asset }}-minimal${{ matrix.ext }}",
             "built_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           }
           EOF
-          cargo metadata --format-version 1 --locked > "dist/${{ matrix.asset }}.sbom-cargo-metadata.json"
+          python3 scripts/generate_sbom_and_verify_release.py --out-dir dist --prefix "${{ matrix.asset }}" --no-build
           if command -v sha256sum >/dev/null 2>&1; then
-            (cd dist && sha256sum "${{ matrix.asset }}${{ matrix.ext }}" > "${{ matrix.asset }}.sha256")
+            (cd dist && sha256sum "${{ matrix.asset }}${{ matrix.ext }}" "${{ matrix.asset }}-minimal${{ matrix.ext }}" > "${{ matrix.asset }}.sha256")
           else
             certutil -hashfile "dist/${{ matrix.asset }}${{ matrix.ext }}" SHA256 > "dist/${{ matrix.asset }}.sha256"
           fi

@@ -1,0 +1,426 @@
+{
+  "datasets": [
+    {
+      "cal_fit_n": 732,
+      "cal_select_comparison": {
+        "beta": {
+          "action_authorized_always_false": true,
+          "count": 732,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.9870129870129936,
+          "multiclass_nll": 4.34380542185364,
+          "top_label_brier": 0.8557679812203863,
+          "top_label_ece": 0.865428287559435,
+          "top_label_nll": 3.8172545102614523
+        },
+        "identity": {
+          "action_authorized_always_false": true,
+          "count": 732,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.2648092577301036,
+          "multiclass_nll": 0.7259101214864587,
+          "top_label_brier": 0.15560302749145483,
+          "top_label_ece": 0.2627761084970004,
+          "top_label_nll": 0.47952224894314366
+        },
+        "isotonic": {
+          "action_authorized_always_false": true,
+          "count": 732,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.9066845600334067,
+          "multiclass_nll": 2.9736840762058323,
+          "top_label_brier": 0.7790681457043168,
+          "top_label_ece": 0.8216156763344143,
+          "top_label_nll": 2.5065216189287325
+        },
+        "multiclass_temp": {
+          "action_authorized_always_false": true,
+          "count": 732,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.1734609085744495,
+          "multiclass_nll": 0.44190892277352695,
+          "top_label_brier": 0.07166671558323658,
+          "top_label_ece": 0.04297028985505358,
+          "top_label_nll": 0.24787535944757536
+        },
+        "platt": {
+          "action_authorized_always_false": true,
+          "count": 732,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.26505582854662096,
+          "multiclass_nll": 0.667471356686098,
+          "top_label_brier": 0.14731819953459513,
+          "top_label_ece": 0.24867089770086676,
+          "top_label_nll": 0.45610952077580563
+        },
+        "temperature": {
+          "action_authorized_always_false": true,
+          "count": 732,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.19708900763040668,
+          "multiclass_nll": 0.5306050867184402,
+          "top_label_brier": 0.09213551432322024,
+          "top_label_ece": 0.1219008582634644,
+          "top_label_nll": 0.3112947448299931
+        }
+      },
+      "cal_select_n": 732,
+      "dataset": "banking77",
+      "selected_method": "multiclass_temp",
+      "validation_stress_regimes": {
+        "clean_val": {
+          "multiclass_temperature": {
+            "action_authorized_always_false": true,
+            "count": 1572,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.13451637982351958,
+            "multiclass_nll": 0.3368341569683718,
+            "top_label_brier": 0.05532317995532397,
+            "top_label_ece": 0.009915283246943013,
+            "top_label_nll": 0.18441200948794867
+          },
+          "raw_identity": {
+            "action_authorized_always_false": true,
+            "count": 1572,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.2551853116868735,
+            "multiclass_nll": 0.7019322955929534,
+            "top_label_brier": 0.16852901924623262,
+            "top_label_ece": 0.3016975050698634,
+            "top_label_nll": 0.5092559801321294
+          },
+          "selected_top_label": {
+            "method": "multiclass_temp",
+            "metrics": {
+              "action_authorized_always_false": true,
+              "count": 1572,
+              "invariant_rank_changes": 0,
+              "multiclass_brier": 0.13451637982351958,
+              "multiclass_nll": 0.3368341569683718,
+              "top_label_brier": 0.05532317995532397,
+              "top_label_ece": 0.009915283246943013,
+              "top_label_nll": 0.18441200948794867
+            }
+          }
+        },
+        "compressed_int8_model": {
+          "multiclass_temperature": {
+            "action_authorized_always_false": true,
+            "count": 1572,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.20369325479119543,
+            "multiclass_nll": 0.49323722521249236,
+            "top_label_brier": 0.08298550634226771,
+            "top_label_ece": 0.02038988360173302,
+            "top_label_nll": 0.2620914368345105
+          },
+          "raw_identity": {
+            "action_authorized_always_false": true,
+            "count": 1572,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.326682965553915,
+            "multiclass_nll": 0.8745091247446465,
+            "top_label_brier": 0.198184590796275,
+            "top_label_ece": 0.3120333586438102,
+            "top_label_nll": 0.580080965446257
+          },
+          "selected_top_label": {
+            "method": "multiclass_temp",
+            "metrics": {
+              "action_authorized_always_false": true,
+              "count": 1572,
+              "invariant_rank_changes": 0,
+              "multiclass_brier": 0.20369325479119543,
+              "multiclass_nll": 0.49323722521249236,
+              "top_label_brier": 0.08298550634226771,
+              "top_label_ece": 0.02038988360173302,
+              "top_label_nll": 0.2620914368345105
+            }
+          }
+        },
+        "imbalanced_5x_shift": {
+          "multiclass_temperature": {
+            "action_authorized_always_false": true,
+            "count": 932,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.1403570751675325,
+            "multiclass_nll": 0.3482195496106895,
+            "top_label_brier": 0.057195226310000596,
+            "top_label_ece": 0.01018711999363791,
+            "top_label_nll": 0.18300905978523477
+          },
+          "raw_identity": {
+            "action_authorized_always_false": true,
+            "count": 932,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.25412434275979173,
+            "multiclass_nll": 0.7010086471792484,
+            "top_label_brier": 0.1641989783111573,
+            "top_label_ece": 0.29483137514528995,
+            "top_label_nll": 0.4997075155286822
+          },
+          "selected_top_label": {
+            "method": "multiclass_temp",
+            "metrics": {
+              "action_authorized_always_false": true,
+              "count": 932,
+              "invariant_rank_changes": 0,
+              "multiclass_brier": 0.1403570751675325,
+              "multiclass_nll": 0.3482195496106895,
+              "top_label_brier": 0.057195226310000596,
+              "top_label_ece": 0.01018711999363791,
+              "top_label_nll": 0.18300905978523477
+            }
+          }
+        },
+        "val_with_oos_contamination": {
+          "multiclass_temperature": {
+            "action_authorized_always_false": true,
+            "count": 1572,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.13451637982351958,
+            "multiclass_nll": 0.3368341569683718,
+            "top_label_brier": 0.05532317995532397,
+            "top_label_ece": 0.009915283246943013,
+            "top_label_nll": 0.18441200948794867
+          },
+          "raw_identity": {
+            "action_authorized_always_false": true,
+            "count": 1572,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.2551853116868735,
+            "multiclass_nll": 0.7019322955929534,
+            "top_label_brier": 0.16852901924623262,
+            "top_label_ece": 0.3016975050698634,
+            "top_label_nll": 0.5092559801321294
+          },
+          "selected_top_label": {
+            "method": "multiclass_temp",
+            "metrics": {
+              "action_authorized_always_false": true,
+              "count": 1572,
+              "invariant_rank_changes": 0,
+              "multiclass_brier": 0.13451637982351958,
+              "multiclass_nll": 0.3368341569683718,
+              "top_label_brier": 0.05532317995532397,
+              "top_label_ece": 0.009915283246943013,
+              "top_label_nll": 0.18441200948794867
+            }
+          }
+        }
+      }
+    },
+    {
+      "cal_fit_n": 750,
+      "cal_select_comparison": {
+        "beta": {
+          "action_authorized_always_false": true,
+          "count": 750,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.192,
+          "multiclass_nll": 3.4004639897407007,
+          "top_label_brier": 0.10866645066766377,
+          "top_label_ece": 0.10933233600000203,
+          "top_label_nll": 1.4939244220746337
+        },
+        "identity": {
+          "action_authorized_always_false": true,
+          "count": 750,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.21733794249999322,
+          "multiclass_nll": 0.628762985867603,
+          "top_label_brier": 0.1420340026903838,
+          "top_label_ece": 0.25662164213718636,
+          "top_label_nll": 0.44126663540396377
+        },
+        "isotonic": {
+          "action_authorized_always_false": true,
+          "count": 750,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.15292159709302353,
+          "multiclass_nll": 0.46482605702337393,
+          "top_label_brier": 0.06867351112537885,
+          "top_label_ece": 0.06752654582158982,
+          "top_label_nll": 0.22794329662624996
+        },
+        "multiclass_temp": {
+          "action_authorized_always_false": true,
+          "count": 750,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.11932005111607068,
+          "multiclass_nll": 0.31251002655372223,
+          "top_label_brier": 0.04990678632505188,
+          "top_label_ece": 0.024102432717482324,
+          "top_label_nll": 0.17496057804646917
+        },
+        "platt": {
+          "action_authorized_always_false": true,
+          "count": 750,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.20372384074513222,
+          "multiclass_nll": 0.5378944497478172,
+          "top_label_brier": 0.12089564300441691,
+          "top_label_ece": 0.22659580184716377,
+          "top_label_nll": 0.3837677156183455
+        },
+        "temperature": {
+          "action_authorized_always_false": true,
+          "count": 750,
+          "invariant_rank_changes": 0,
+          "multiclass_brier": 0.13099187104242363,
+          "multiclass_nll": 0.36050524410210816,
+          "top_label_brier": 0.060213707112077665,
+          "top_label_ece": 0.06712011963296043,
+          "top_label_nll": 0.2092568860060789
+        }
+      },
+      "cal_select_n": 750,
+      "dataset": "clinc150",
+      "selected_method": "multiclass_temp",
+      "validation_stress_regimes": {
+        "clean_val": {
+          "multiclass_temperature": {
+            "action_authorized_always_false": true,
+            "count": 1500,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.0843736798957893,
+            "multiclass_nll": 0.22137707238229398,
+            "top_label_brier": 0.03749451547150652,
+            "top_label_ece": 0.012488949779868343,
+            "top_label_nll": 0.12878502283615045
+          },
+          "raw_identity": {
+            "action_authorized_always_false": true,
+            "count": 1500,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.19536183586256375,
+            "multiclass_nll": 0.5739796024241972,
+            "top_label_brier": 0.14474344970216135,
+            "top_label_ece": 0.2810736688240669,
+            "top_label_nll": 0.4510488905198286
+          },
+          "selected_top_label": {
+            "method": "multiclass_temp",
+            "metrics": {
+              "action_authorized_always_false": true,
+              "count": 1500,
+              "invariant_rank_changes": 0,
+              "multiclass_brier": 0.0843736798957893,
+              "multiclass_nll": 0.22137707238229398,
+              "top_label_brier": 0.03749451547150652,
+              "top_label_ece": 0.012488949779868343,
+              "top_label_nll": 0.12878502283615045
+            }
+          }
+        },
+        "compressed_int8_model": {
+          "multiclass_temperature": {
+            "action_authorized_always_false": true,
+            "count": 1500,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.1018585201680078,
+            "multiclass_nll": 0.2565014328688881,
+            "top_label_brier": 0.04400719878601411,
+            "top_label_ece": 0.010373424615230812,
+            "top_label_nll": 0.1484205518384233
+          },
+          "raw_identity": {
+            "action_authorized_always_false": true,
+            "count": 1500,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.2031162434994064,
+            "multiclass_nll": 0.5911982027129775,
+            "top_label_brier": 0.14023161320449984,
+            "top_label_ece": 0.26694087042176007,
+            "top_label_nll": 0.44072126601972605
+          },
+          "selected_top_label": {
+            "method": "multiclass_temp",
+            "metrics": {
+              "action_authorized_always_false": true,
+              "count": 1500,
+              "invariant_rank_changes": 0,
+              "multiclass_brier": 0.1018585201680078,
+              "multiclass_nll": 0.2565014328688881,
+              "top_label_brier": 0.04400719878601411,
+              "top_label_ece": 0.010373424615230812,
+              "top_label_nll": 0.1484205518384233
+            }
+          }
+        },
+        "imbalanced_5x_shift": {
+          "multiclass_temperature": {
+            "action_authorized_always_false": true,
+            "count": 900,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.0913511904461654,
+            "multiclass_nll": 0.25342131307186455,
+            "top_label_brier": 0.03883713207134642,
+            "top_label_ece": 0.014832507743954641,
+            "top_label_nll": 0.13712951464909276
+          },
+          "raw_identity": {
+            "action_authorized_always_false": true,
+            "count": 900,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.1981545661678733,
+            "multiclass_nll": 0.588114709987139,
+            "top_label_brier": 0.14241348809393944,
+            "top_label_ece": 0.2749873570241658,
+            "top_label_nll": 0.4446025059456728
+          },
+          "selected_top_label": {
+            "method": "multiclass_temp",
+            "metrics": {
+              "action_authorized_always_false": true,
+              "count": 900,
+              "invariant_rank_changes": 0,
+              "multiclass_brier": 0.0913511904461654,
+              "multiclass_nll": 0.25342131307186455,
+              "top_label_brier": 0.03883713207134642,
+              "top_label_ece": 0.014832507743954641,
+              "top_label_nll": 0.13712951464909276
+            }
+          }
+        },
+        "val_with_oos_contamination": {
+          "multiclass_temperature": {
+            "action_authorized_always_false": true,
+            "count": 1550,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.12321456061667181,
+            "multiclass_nll": 0.8827283228521059,
+            "top_label_brier": 0.044637697810439095,
+            "top_label_ece": 0.013499579296745428,
+            "top_label_nll": 0.15220900958049366
+          },
+          "raw_identity": {
+            "action_authorized_always_false": true,
+            "count": 1550,
+            "invariant_rank_changes": 0,
+            "multiclass_brier": 0.22260860102963317,
+            "multiclass_nll": 1.2239565777313652,
+            "top_label_brier": 0.14098485512366352,
+            "top_label_ece": 0.2681423464339676,
+            "top_label_nll": 0.4409905081550277
+          },
+          "selected_top_label": {
+            "method": "multiclass_temp",
+            "metrics": {
+              "action_authorized_always_false": true,
+              "count": 1550,
+              "invariant_rank_changes": 0,
+              "multiclass_brier": 0.12321456061667181,
+              "multiclass_nll": 0.8827283228521059,
+              "top_label_brier": 0.044637697810439095,
+              "top_label_ece": 0.013499579296745428,
+              "top_label_nll": 0.15220900958049366
+            }
+          }
+        }
+      }
+    }
+  ],
+  "experiment": "v6_p2_calibration_robustness",
+  "fit_select_eval_disjoint": true
+}

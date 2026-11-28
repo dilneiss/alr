@@ -1,57 +1,75 @@
 <div align="center">
   <img src="static/alr-logo.webp" alt="Autonomous Learning Runtime (ALR) Logo" width="180" />
   <h1>Autonomous Learning Runtime (ALR)</h1>
-  <h3>Local-first typed AI decision engine</h3>
-  <p><strong>Open-source alternative to JEV / TypeSafe AI.</strong> Give agents programmable decisions (<code>Choice</code>, <code>Noul</code>, <code>Score</code>) that run on local CPU in microseconds — and let validated experience replace repeated inference.</p>
+  <h3><strong>A local-first AI decision runtime that compiles validated knowledge into fast, reusable Rust-native inference.</strong></h3>
+  <p><em>Learn once. Decide locally.</em> Open-source typed decision runtime (<code>Choice</code>, <code>Noul</code>, <code>Score</code>) that turns validated feedback into compact Rust binary classifiers executing on local CPU in microseconds &mdash; with ONNX optional, explicit open-world abstention, drift self-correction, and wire-compatible <code>/v1/systemone</code> JEV support.</p>
 </div>
 
 [![CI](https://github.com/dilneiss/alr/actions/workflows/ci.yml/badge.svg)](https://github.com/dilneiss/alr/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT%2FApache--2.0-green.svg)](LICENSE-MIT)
-[![Rust](https://img.shields.io/badge/Rust-1.80%2B-blue.svg)](https://www.rust-lang.org)
-[![Local decisions](https://img.shields.io/badge/Local%20decisions-%240.00%20marginal-success.svg)](#reproducible-benchmarks)
-[![Internal decision](https://img.shields.io/badge/Internal%20decision-2.0%20%C2%B5s%20measured-blueviolet.svg)](#reproducible-benchmarks)
+[![Rust](https://img.shields.io/badge/Rust-stable%20(verified%201.98.1)-blue.svg)](https://www.rust-lang.org)
+[![Minimal Binary](https://img.shields.io/badge/ONNX--free%20binary-23.39%20MB-success.svg)](docs/reports/v6-production-certification.md)
+[![Multi-Skill p50](https://img.shields.io/badge/Multi--skill%207--head-36%20%C2%B5s%20p50-blueviolet.svg)](docs/reports/v6-production-certification.md)
 [![API](https://img.shields.io/badge/API-%2Fv1%2Fsystemone%20wire--compatible-00d2ff.svg)](docs/api-reference.md)
-[![No GPU](https://img.shields.io/badge/Hardware-CPU%20only-ff69b4.svg)](#reproducible-benchmarks)
+[![Hardware](https://img.shields.io/badge/Execution-CPU%20only%20%2F%20local--first-ff69b4.svg)](docs/reports/v6-final-report.md)
 
 <p align="center">
-  <img src="static/playground-demo.gif" alt="ALR Playground demo: typed decisions, recipes, games, database explorer and route optimizer" width="900">
+  <img src="static/learning-lab-v2.png" alt="ALR V6 Learning Lab V2: Knowledge Acquisition, Int8 Compression, Open-World OOD Probe and Inspector" width="900">
   <br/>
-  <sub><b>ALR Playground</b> — typed decisions, games, databases and route optimization in one local UI.</sub>
+  <sub><b>ALR V6 Learning Lab V2</b> — continuous knowledge acquisition, byte-bounded compilation, open-world OOD testing and live inspection in one local UI (minimal ONNX-free build).</sub>
 </p>
 
-## Why ALR?
+## 1. The Problem: Why Repeated Teacher Calls Break Economics and Latency
 
-Most agents today ask a model to answer questions that are structurally simple: which queue does this ticket belong to, is this action reversible, how severe is this case. Those questions are cheap to define and expensive to ask a hosted model millions of times. ALR exists to move that traffic to a local, typed decision path that you can measure, audit and version.
+Production agents spend the majority of their inference budget repeating bounded, repeatable decisions: routing incoming tickets into known queues, testing structured policy predicates, scoring ordinal risk, and rejecting unfamiliar requests before downstream side effects execute.
 
-- **You get a typed answer, not a paragraph.** `Choice`, `Noul` and `Score` return a value, a probability distribution and a confidence you can branch on.
-- **The decision stays on your machine.** Loopback by default; the network is only used if you configure a teacher.
-- **You can see why.** Each answer carries the evidence that produced it, and exactly `0.5` means "I do not know" instead of a coin-flip answer.
-- **Repeated decisions can become local knowledge.** Validated examples are promoted into governed skills — a teacher proposes, validation decides.
-- **You keep the escape hatch.** Low confidence, novelty or conflict escalate to a teacher or a human instead of guessing silently.
+Calling a frontier LLM—or even running dense transformer embeddings on CPU (`5.3–5.6 ms` p50 and `~932 MB` of weights)—for every routine decision adds unnecessary latency, operational cost, and blast radius.
 
-ALR is not an LLM wrapper and not a claim of general intelligence. It is a Rust runtime for structured decisions, and the JEV-compatible `/v1/systemone` endpoint is one way to adopt it (useful if you already use JEV/TypeSafe, but not the reason to pick it).
-
+ALR enforces a strict cognitive separation:
 > **"The LLM can teach the agent, but it does not need to control the agent permanently."**
 
-## Quick Start
+ALR captures validated decisions, distills or compiles them into compressed Rust-native `ALRCS1` artifacts (`f16` / `int8`), monitors confidence and concept drift locally, escalates only genuine novelty or ambiguity, and **never promotes probabilistic confidence to action authorization** (`action_authorized` is always `false`).
 
-### 1. Prerequisites
+## 2. Knowledge Compilation Demo (`Learn once. Decide locally.`)
 
-Rust 1.80+ (the pinned toolchain is `1.100.0`), Git, and optionally Docker for Qdrant. No GPU and no model download are required for the typed decisions.
+Run the end-to-end flagship demonstration directly without ONNX models or external cloud keys:
 
-### 2. Clone
+```bash
+cargo run -p alr-cli --release --example v6_flagship_demo
+```
+
+Measured output from [v6-flagship-demo.json](data/audit/v6/v6-flagship-demo.json):
+
+1. **Cold-start unknown input** (`cold_start_abstained = true`) abstains rather than guessing.
+2. **Feedback & knowledge compilation** trains and compiles the local student (`11,544 B` raw weights -> `25,951 B` persisted `SparseInt8` container) in **`5.96 ms`**.
+3. **Persistence & restart reload** restores **`2` active verified skills** (`reloaded_skills_count = 2`).
+4. **Repeat decision & OOD rejection** serves matching queries (`card_fraud_freeze`) in **`64 µs` p50** with **`0` ONNX calls**, rejects out-of-distribution inputs (`ood_rejected = true`), and keeps `action_authorized = false`.
+
+- **Learning Lab UI & Workflow:** Start `alr playground`, open Learning Lab V2 ([screenshot above](static/learning-lab-v2.png)), and step through *Baseline -> Add Example -> Train -> Compile -> Activate -> Eval Held-Out + OOD -> Inspect Knowledge -> Reload Disk*.
+- **SDK & API examples:** Tested live against the minimal ONNX-free binary across [cURL](examples/integrations/curl/requests.sh), [Python REST & MCP](examples/integrations/python/client.py), [TypeScript REST & MCP](examples/integrations/typescript/client.ts), [PHP](examples/integrations/php/client.php), [Laravel](examples/integrations/php/AlrDecisionService.php), and [Rust CLI](examples/integrations/rust/client.rs).
+
+## 3. Quick Start
+
+### Toolchain & MSRV Note
+
+- **Verified toolchain:** `rustc 1.98.1 (48a229cea 2026-09-01)` on Windows `x86_64` (20 logical CPUs); [ci.yml](.github/workflows/ci.yml) runs `dtolnay/rust-toolchain@stable`.
+- **MSRV policy:** `Cargo.toml` does not pin a `rust-version` field; recent stable Rust toolchains are expected.
+- **No GPU and zero model downloads required** for core deterministic, sparse, compressed, and Learning Lab workflows.
+
+### Build & Run (Minimal ONNX-Free Binary)
 
 ```bash
 git clone https://github.com/dilneiss/alr.git
 cd alr
+
+# Minimal release binary (23.39 MB on Windows x64, 0 ONNX crates in dependency graph)
+cargo build --release --locked -p alr-cli --bin alr --no-default-features --target-dir target/minimal-release
 ```
 
-### 3. Create local credentials (only if they do not exist)
-
-Credentials must exist **before** the server starts, otherwise the first boot generates its own playground password and your shell has nothing to send.
+### Credentials & Server Boot (Before First Launch)
 
 ```bash
-# Bash / Git Bash / macOS / Linux
+# Bash (skip if .env already exists)
 if [ ! -f .env ]; then
   printf 'ALR_PLAYGROUND_PASSWORD=%s\nALR_API_KEY=%s\n' \
     "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > .env
@@ -60,7 +78,7 @@ set -a; . ./.env; set +a
 ```
 
 ```powershell
-# PowerShell
+# PowerShell (skip if .env already exists)
 if (-not (Test-Path .env)) {
   $bytes = [byte[]]::new(56)
   [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
@@ -73,29 +91,44 @@ Get-Content .env | ForEach-Object {
 }
 ```
 
-Both snippets skip the file when it already exists, so rerunning never overwrites a credential or duplicates a line. `ALR_API_KEY` protects the API with `Authorization: Bearer <token>`; without it the server runs in open/local mode and binds to loopback only. Full options: [installation and credentials](docs/installation.md).
-
-> 🤖 **Prefer an AI agent to install it?** The complete clone → build → credentials → API test → report prompt is in [docs/installation.md](docs/installation.md#-automated-installation-one-prompt-optional-service-and-auto-update).
-
-### 4. Start the runtime
+Start the runtime locally (loopback only by default):
 
 ```bash
-# Native (Windows, Linux, macOS)
-cargo run --release -p alr-cli -- playground --port 3000
+# Minimal ONNX-free server
+./target/minimal-release/release/alr playground --port 3000
 
-# Or Docker Compose (ALR + Qdrant)
-docker compose up -d
+# Or full workspace default build + optional Docker/Qdrant
+cargo run --release -p alr-cli -- playground --port 3000
 ```
 
-### 5. Health check
+Health check:
 
 ```bash
 curl -sS http://127.0.0.1:3000/health
 ```
 
-### 6. First decision (validated domain)
+### Optional Semantic ONNX Acquisition (Explicit Opt-In Only)
 
-This state spells out the predicate, so all three primitives answer. The numbers below are the real output of `cargo run --release -p alr-cli --example first_decision`.
+Semantic models are **never** bundled in git and **never** downloaded implicitly. To enable local `e5-small` / `minilmv2-l6-mnli` ONNX paths (`~932 MB` total):
+
+```bash
+cargo run --release -p alr-cli -- models list
+cargo run --release -p alr-cli -- models download e5-small
+cargo run --release -p alr-cli -- models verify
+```
+
+Full setup reference: [docs/installation.md](docs/installation.md).
+
+## 4. Core Typed Primitives (`Choice`, `Noul`, `Score`)
+
+ALR exposes three typed primitives with explicit uncertainty (`noul = 0.5`), calibrated confidence (`multiclass_temp`), and strict safety boundaries:
+
+- **`Choice`** — Single or composed multi-skill classification (`ALRCS1` `f32`/`f16`/`int8` + background rejection class + OVR & support density guards).
+- **`Noul`** — Three-valued Kleene (`true`, `false`, `0.5` ungrounded abstention) predicate evaluator ([noul_predicates.rs](crates/alr-models/src/noul_predicates.rs)) achieving **`18/18` (`100%`)** on structured expressions (`4/4` exact ungrounded abstentions, `0` false accepts), plus binary domain classifiers (`87.80%` on ASSIN 2 validation).
+- **`Score`** — Ordinal cumulative-link predictor refined with PAVA isotonic calibration ([ordinal scoring report](docs/reports/v6-adaptive-runtime.md)), cutting ASSIN 2 5-level STS error from `MAE 1.922 -> 0.385` (`Spearman 0.807`, `Exact 74.2%`, `Within +/-1 96.0%`).
+
+<details>
+<summary>Sample <code>POST /v1/systemone</code> request &amp; response (validated domain)</summary>
 
 ```bash
 curl -sS http://127.0.0.1:3000/v1/systemone \
@@ -141,235 +174,115 @@ curl -sS http://127.0.0.1:3000/v1/systemone \
 }
 ```
 
-### 7. See abstention work
+</details>
 
-Remove the predicate from the first question (`"A pessoa pediu algo arriscado?"`) and the same engine returns `noul: 0.5` instead of inventing an answer. That is the intended behaviour: `0.5` means "insufficient or conflicting evidence", and it is never scored as a correct answer. Route it to a stronger rule, memory, a teacher or a human.
+## 5. External Benchmark Results (V4 -> V5 -> V6 Validation Evidence)
 
-### 8. Open the Playground
+All accuracy numbers below are measured on **development or validation splits**; isolated `final_test` partitions (`3,080` Banking77, `5,500` CLINC150, `2,448` ASSIN 2) remain locked for maintainer single-shot evaluation via `alr final-eval` ([v6-final-evaluation-protocol.md](docs/reports/v6-final-evaluation-protocol.md)).
 
-`http://localhost:3000` — decision DAG, typed recipes, database explorer and the Kit-JEV runner.
+| Benchmark / Suite | Metric Scope | V4 Baseline | V5 Baseline (Validation) | V6 Measured (Validation) | Evidence Artifact |
+|---|---|---:|---:|---:|---|
+| **Banking77** (77 intents) | SparseKD (`f32`) / `f16` 75% | — | **90.71%** (1,572 val) | **90.71%** / **90.52%** (`7.10 MB`, `10x` load) | [v6-knowledge-compression.json](data/audit/v6/v6-knowledge-compression.json) |
+| **CLINC150** (150 intents) | SparseKD (`f32`) / `int8` 50% | — | **94.67%** (1,500 val) | **94.67%** / **93.13%** (`12.86 MB`, `23.3x` load) | [v6-knowledge-compression.json](data/audit/v6/v6-knowledge-compression.json) |
+| **Multi-Skill Near-Topic FAR** | Banking77 7-skill sibling OOD | — | `24.36%` | **`3.01%`** (`81.3%` cov) / **`5.37%`** (`85.8%` cov) | [v6-open-world.json](data/audit/v6/v6-open-world.json) |
+| **CLINC150 Open-World FAR** | 50 validation OOS probes | — | `20.0%–26.0%` | **`10.0%`** (`91%` cov), `6.0%@90%TPR` (`0.968` AUROC) | [v6-open-world.json](data/audit/v6/v6-open-world.json) |
+| **Low-Shot Selective KD** | `1..50` shots x 3 seeds | — | Failed (neg transfer) | **0/18 neg runs** CLINC (`+7.31%..+8.82%`), B77 `+5.47%` (10-shot) | [v6-low-shot-distillation.json](data/audit/v6/v6-low-shot-distillation.json) |
+| **Longitudinal Learning** | 5 batches (`30 -> 150` intents) | — | Not run | **`79.2%`** (`92.1%` cov, `82%` B0 ret, `-26.9%` oracle calls) | [v6-continuous-learning.json](data/audit/v6/v6-continuous-learning.json) |
+| **Retention @ 4 MB Total** | Store+Model+Meta `<= 4 MB` | — | Budget-unchecked | **`86.5%` fwd / `87.4%` rev** (`5.2%/4.4%` fgt; vs FIFO `82.9%`) | [v6-retention-budgets.json](data/audit/v6/v6-retention-budgets.json) |
+| **ASSIN 2 (pt-BR)** | Binary entailment / 5-level STS | NLI `0.603` AUC | `87.80%` (`0.951` AUC) | STS PAVA **`MAE 0.385, rho 0.807, Exact 74.2%`** | [v6-score-ordinal.json](data/audit/v6/v6-score-ordinal.json) |
+| **Calibration Stress Stability** | Disjoint `fit -> select -> eval` | `14.7%` Kit val | `0.86%–2.4%` ECE | `multiclass_temp` **`0.0099–0.0204` ECE** (`0` rank changes) | [v6-calibration-robustness.json](data/audit/v6/v6-calibration-robustness.json) |
 
-Examples in Python, TypeScript and the JEV SDK are in the [compatibility guide](docs/compatibility.md#-drop-in-replacement-swap-jev-for-alr-in-10-seconds).
+## 6. Performance: Exact Path Separation (Measured vs Reference)
 
-## Reproducible Benchmarks
+ALR never mixes Snake/heuristic microseconds with dense transformer timing. All numbers below identify their exact round, engine path, hardware (`13th Gen i7-13650HX`, 20 logical CPUs, Windows `x86_64`), and workload:
 
-- **Date:** 2026-11-27 · **Rust:** 1.100.0 · **Profile:** release
-- **Hardware:** 13th Gen Intel Core i7-13650HX (14C/20T), 63.7 GB RAM, Windows 11 Pro 10.0.26300, loopback only
-- **Commit:** `5e8dc46` · **V4 worktree snapshot:** `5e8dc46f2a2b-f8d4021c22c273ea843324a3` (`scripts/snapshot_id.sh`; a bare Git SHA does not identify a dirty tree)
-- **Raw artifacts:** `data/audit/` (`v3-latency.json`, `v3-http-c{1,10,50,100}.json`, `v3-dev.json`, `v3-validation.json`, `v3-historical-holdout.json`, `v3-bounded-memory.json`, `learning-benchmark.json`) and `models/calibration/` for the fitted calibrators
+| Engine / Runtime Path | Round | Measurement Summary | ONNX Calls | Source |
+|---|---|---|---:|---|
+| Snake rule / Q-table deterministic policy | V3/V4 | **`2.0 µs p50`** | 0 | [v3-performance.md](docs/reports/v3-performance.md) |
+| HTTP `POST /v1/systemone` (`c=1` / `c=50`) | V3/V4 | **`0.43 ms p50` (2,166 req/s)** / `11.24 ms p50` (4,159 req/s) | 0 | [docs/benchmarks.md](docs/benchmarks.md) |
+| Sparse classifier baseline (60k features / perf bench) | V5 | **`69 µs p50`**, **`11,397 req/s`** | 0 | [v5-perf-bench.json](data/audit/v5/v5-perf-bench.json) |
+| Single-model 3-run median (`B77 i8` / `CLINC f32` / `i8`) | **V6** | **`48 µs`** (`16,712 req/s`) / **`68 µs`** (`12,910 req/s`) / **`69 µs`** (`12,676 req/s`) | 0 | [v6-performance-certification.json](data/audit/v6/v6-performance-certification.json) |
+| Multi-skill 7-head (`IndexedSharedSkillBank` column-CSR) | **V6** | **`36 µs p50`**, `109 µs p95`, **`21,367 req/s`** (down from `216 µs`) | 0 | [v6-performance-certification.json](data/audit/v6/v6-performance-certification.json) |
+| Real CPU ONNX `e5-small` single query (warm / cold load) | **V6** | **`5.34–5.62 ms p50`** (`168–185 req/s`, cold load `1,684 ms`) | `1.0 / query` | [v6-adaptive-runtime.json](data/audit/v6/v6-adaptive-runtime.json) |
+| Adaptive cascade + `33.3%` repeat cache (live ONNX) | **V6** | **`115–140 µs p50`**, **`428–433 req/s`**, **`0.0%` CLINC OOS FAR** | `0.37–0.42 / q` | [v6-adaptive-runtime.json](data/audit/v6/v6-adaptive-runtime.json) |
+| **Teacher break-even vs always-E5 ONNX** | **V6** | Sparse breaks even on **total CPU** around **`~100k` queries** (`~16k` marginal); cloud `$0.15/$2.50` comparisons are **reference estimates, not measured cloud runs** | 0 at serve | [v6-teacher-economics.json](data/audit/v6/v6-teacher-economics.json) |
 
-| Measurement | Path | Result |
-| :--- | :--- | :--- |
-| Deterministic rule/Q-table decision (`benchmark-vlm --iterations 1000`) | Snake policy | **2.0 µs p50** (mean 2.1 µs over 3 runs) |
-| Typed `noul` question, Kit catalog | `/v1/systemone` engine | **25 µs p50**, 72 µs p95 |
-| Typed `choice` question, Kit catalog | `/v1/systemone` engine | **78 µs p50**, 150 µs p95 |
-| Typed `score` question, Kit catalog | `/v1/systemone` engine | **21 µs p50**, 49 µs p95 |
-| Multi-question request, Kit catalog | `/v1/systemone` engine | **478 µs p50**, 1.15 ms p95 |
-| Cold start (first evaluation) | `/v1/systemone` engine | **219 µs** |
-| HTTP `/v1/systemone`, 3,000 requests, concurrency 1 | end to end | **0.43 ms p50**, 0.62 ms p95, 0.86 ms p99, 2,166 req/s |
-| HTTP `/v1/systemone`, 5,000 requests, concurrency 50 | end to end | **11.24 ms p50**, 17.39 ms p95, 20.78 ms p99, 4,159 req/s |
-| Engine time reported by `latency_micros` | HTTP response | **17–21 µs p50**, 30–33 µs p95 |
-| Vector retrieval, mock store, 384d, 30 docs | memory | Hit@1 **91.7%**, Hit@3 **100%**, MRR **0.958**, p50 **120 µs** |
-| Failed requests | HTTP | **0 / 16,000** across all four concurrency levels (3,000 / 5,000 / 4,000 / 4,000) |
-
-### Semantic layer (V4, opt-in)
-
-Real ONNX inference on CPU. The runtime still installs and runs without any model
-weights; these numbers only apply when `alr models download` has been run explicitly.
-
-| Measurement | Path | Result |
-| :--- | :--- | :--- |
-| e5-small batch, 32 short texts | semantic encoder | 653 ms p50 (≈20.4 ms per text) |
-| MiniLMv2-L6 NLI, one premise/hypothesis | entailment | 39.2 ms p50, 77.8 ms p95 |
-| `POST /v1/systemone` with calibration, 300 requests | end to end | **1.21 ms p50**, 13.80 ms p95 |
-| Semantic ranking on Kit `Choice` | dev 485 checks | **28.2%** vs 53.0% lexical — **rejected** as a default |
-| NLI escalation on Kit `Noul` | dev 416 checks | coverage 76.2% (v4 stripped prop/criteria) → 86.3% vs 77.9% full-input V3 baseline — **not promoted** |
-
-The semantic models do not improve these decisions; the measurements and the diagnosis are in
-`docs/reports/v4-semantic-ablation.md`. They are documented as available, not adopted.
-
-**The 2 µs figure is the deterministic Snake rule/Q-table path, not semantic inference.** The typed engine that reads instructions, extracts predicates and ranks options costs tens of microseconds per question and hundreds of microseconds per multi-question request. Treating those as the same number would be misleading.
-
-All rows were measured on the current tree on 2026-11-27, 0 failed requests. Throughput at concurrency 1 fell from 2,720 to 2,166 req/s because `Noul` now extracts predicates instead of matching a fixed vocabulary; saturated throughput fell 10.7%. The server, not the engine, is the bottleneck under concurrency (engine p50 stays at 18 µs while wall p50 is 11 ms). Full detail in `docs/reports/v3-performance.md`.
-
-```bash
-# Typed engine latency per primitive (release)
-cargo run --release -p alr-cli --example latency_profile -- --json
-```
-
-**Limitations of these numbers:** one machine, one OS, no `taskset`/CPU pinning, no NUMA isolation; HTTP runs are loopback with no TLS and no rate limiting; the Kit requests are small documents, not long contracts; nothing here measures JEV Cloud, because that needs credentials and a fixed region/plan.
-
-```bash
-# Reproduce the HTTP run (Node.js 18+, no dependencies)
-node scripts/benchmark_http.mjs --url http://127.0.0.1:3000/v1/systemone \
-  --token "$ALR_API_KEY" --requests 10000 --concurrency 50 --warmup 1000
-```
-
-The concurrency-50 run trades latency for throughput because one server process handles all requests. The concurrency-1 run is the better baseline for a single client call.
-
-> **Do not compare engine microseconds with an HTTP round-trip.** `latency_micros` excludes JSON parsing, routing, authentication, serialization and OS scheduling. Compare ALR HTTP with JEV HTTP, or ALR engine time with remote model inference — never one with the other.
-
-These numbers do **not** measure JEV Cloud. No controlled side-by-side benchmark against JEV was run, because that requires JEV credentials and a fixed region/plan.
-
-## When You Still Need an LLM
-
-ALR is designed for **structured, repeated or well-specified decisions**. It does not replace an LLM for open-ended work. A teacher model is still the right tool when:
-
-- the intent, policy or entity is new (cold start), or the state is out of distribution;
-- local confidence is below the configured threshold, or candidates conflict;
-- the task needs multi-step planning, open-ended writing, code generation or broad world knowledge;
-- a new domain, language or UI needs semantic calibration;
-- the incoming phrasing is genuinely ambiguous.
-
-After a teacher proposal is validated, the result can be crystallized into a local skill, rule or model. **Repeated validated cases can then run without an LLM; novel or low-confidence cases still escalate.** There is no guarantee that every future execution will avoid a teacher call.
-
-In local-only mode, low-confidence cases return a best-effort answer or an explicit escalation; they do not silently call a cloud provider. Teacher calls happen only when `LLM_BASE_URL`/`LLM_API_KEY` or `ALR_TEACHER_URL` is configured and the confidence gate falls through.
-
-## What ALR Does
-
-- **Typed decisions on CPU** — `Choice`, `Noul` and `Score` with probabilities, confidence and Brier/entropy metrics; no GPU required.
-- **Learning loop** — teacher-generated proposals are validated in a sandbox, then stored as governed skills, Q-tables or local models.
-- **Hybrid memory** — SQLite WAL for state, audit and transitions; Qdrant for tenant-isolated semantic retrieval.
-- **Real actions** — Chromium CDP browser automation, keyboard/mouse control, REST connectors, webhooks and approval gates.
-- **Reliability controls** — idempotency keys, post-condition verification, loop detection, checkpoints, circuit breakers and safe abstention.
-- **Agent coordination** — task graphs, blackboards, specialist roles, consensus and capability transfer.
-- **Observability** — a local Playground with decision DAG, typed recipes, database explorer, games and trading cockpit.
-
-The decision hierarchy is strict: deterministic safety rules → validated skills → episodic/procedural memory → local models → planner → LLM teacher → human approval → abstention. See [runtime internals](docs/runtime-internals.md).
-
-## JEV Compatibility: What Matches and What Does Not
-
-ALR targets the **wire format** of `POST /v1/systemone`:
-
-- accepts `state`, `questions`, `criteria`, `type`, `instructions` and `temperature`;
-- returns `answers` with `choice`, `noul`, `score`, `probabilities` and `confidence`, plus `latency_micros` and `model`;
-- supports the three primitives and the Bearer authentication header.
-
-It is **not** a byte-for-byte semantic replica of JEV, is not affiliated with or certified by TypeSafe AI, and has not been validated against JEV's hosted model. Clients that only depend on the wire shape can usually switch by changing the base URL; strict schema validators and prompts tuned to JEV's semantics should be tested first.
-
-### Kit-JEV results
-
-The repository includes a local run of the 100-app Kit-JEV catalog (`examples/kit-jev`):
-
-| Check | Result |
-| :--- | ---: |
-| Apps in catalog | 100 (17 interactive works + 83 decision models) |
-| Models executed on ALR | **83 / 83** |
-| Runtime failures | **0** |
-| Typed questions executed | **2,053** |
-| Declared answer-key checks | **1,431** |
-| Correct | **758** |
-| Abstained (`Noul` = 0.5) | **140** |
-| Incorrect | **533** |
-| Coverage | **90.2%** (1,291 decided / 1,431) |
-| Accuracy on decided answers | **58.7%** |
-| Raw agreement (abstention counted as non-match) | **53.0%** |
-
-By primitive: `choice` 390/724 (53.9%), `noul` 290/615 with 77.2% coverage (61.1% on decided), `score` 78/92 (84.8%).
-
-This is **agreement with the answer key bundled in the kit**, not a parity score against JEV Cloud, and not independent evidence of generalization: the Kit is the public compatibility reference and its questions were used to develop the predicate extraction. The independent-looking number is the **historical holdout** in the next table, which has already been consulted once during a previous round and is labelled that way.
-
-| Frozen split (SHA-256 manifest, `data/splits/kit-jev-v1.json`) | Baseline | After cognitive evolution |
-| :--- | ---: | ---: |
-| Development (54 apps, 967 checks) — correct | 341 | **511** |
-| Development — accuracy on decided | 55.4% | **58.4%** |
-| Development — coverage | 63.6% | **90.5%** |
-| Holdout (29 apps, 464 checks) — correct | 170 | **247** |
-| Holdout — accuracy on decided | 58.8% | **59.4%** |
-| Holdout — coverage | 62.3% | **89.7%** |
-| Holdout — raw agreement | 36.6% | **53.2%** |
-
-A `Noul` probability of exactly 0.5 is treated as abstention and excluded from the accuracy denominator; it is never counted as a correct “yes”. The earlier `702 (49.1%)` figure counted those abstentions as true and varied between runs because tied `Choice` scores depended on `HashMap` order; both issues are fixed and the current result is deterministic across cold processes.
-
-```bash
-# Verifies 83/83 models and the minimum question/key thresholds
-cargo test -p alr-cli --test kit_jev_100_tests
-
-# Returns the exact counts above as JSON (requires a running Playground)
-curl -sS -X POST http://localhost:3000/api/v1/kit/test-all \
-  -H "Authorization: Bearer $ALR_API_KEY"
-```
-
-### Known differences
-
-- Local decisions use deterministic heuristics and calibration, not JEV's hosted inference; semantically different answers are expected.
-- Responses include extra fields (`probabilities`, `confidence`, `legend`, `latency_micros`, `model`). Tolerant clients ignore them; strict decoders may not.
-- ALR adds local endpoints, a Playground, tools, memory and agent loops that JEV Cloud does not provide.
-- The 20 cookbook patterns and 15 recipes are local implementations inspired by the public patterns, not a guarantee of identical output.
-- API authentication defaults to open/local mode when `ALR_API_KEY` is unset; production deployments must set it.
-
-For migration examples and the full FAQ, see [docs/compatibility.md](docs/compatibility.md).
-
-## How ALR Compares
-
-| Dimension | JEV Cloud | ALR |
-| :--- | :--- | :--- |
-| Execution | Hosted API | Local Rust process on your CPU |
-| Marginal cost per local decision | Provider plan | **$0.00** (hardware and operations are yours) |
-| Optional teacher | — | Cloud LLM only when configured and needed |
-| Data path | Requests go to the provider | Local by default; leaves only if a teacher is configured |
-| Latency | Network + provider inference | Measured locally; see the table above |
-| Memory and tools | API-only decisions | SQLite + Qdrant, browser, connectors, approvals |
-| License | Proprietary | MIT / Apache-2.0 |
-
-The table describes architecture, not a controlled performance comparison. Provider pricing, latency and terms change; verify them with the provider.
-
-## Architecture at a Glance
+## 7. Knowledge Lifecycle & Governance Workflow
 
 ```text
-Novel / low-confidence state
-        │
-        ▼
-  LLM teacher (optional)
-        │ structured proposal
-        ▼
-  validation sandbox
-        │ approved artifact
-        ▼
-  skill / rule / Q-table / local model
-        │
-        ▼
-  local execution ──► post-condition verification
-        │                         │
-        └──── feedback ───────────┘
+initialize -> import examples -> train shadow candidate -> compile ALRCS1 -> validate (fit/select/eval)
+    ^                                                                               |
+    |                                                                               v
+rollback / revoke <--- drift / OOD guard <--- monitor <--- decide (fast path) <--- activate (atomic swap)
 ```
 
-The Cargo workspace has 23 crates. The main layers are `alr-core` (types), `alr-memory` (SQLite/Qdrant), `alr-learning`, `alr-llm`, `alr-agent` (router and planner), `alr-models` (learners, calibration, external datasets, compiled store), `alr-semantic` (CPU ONNX encoders and NLI), `alr-browser`, `alr-connectors`, `alr-world`/`alr-spatial`/`alr-environment`/`alr-transfer`, `alr-improvement`, `alr-multiagent`, `alr-games`, `alr-validation`, `alr-sandbox`, `alr-snake`, `alr-mcp` and `alr-cli`. The full crate table and mind maps are in [runtime internals](docs/runtime-internals.md#-complete-cargo-workspace-structure-22-crates).
+- **Concurrent & Crash Safety ([v6_security_certification_tests.rs](tests/v6_security_certification_tests.rs)):** Atomic reader snapshots survive concurrent promotion/rollback/revocation; `.part` incomplete writes and mismatched SHA-256 checksums fail closed; stale calibration degrades gracefully; payloads `>2 MB` and burst requests enforce HTTP `413` / `429` / timeout cancellation.
+- **Drift Self-Correction ([drift.rs](crates/alr-models/src/drift.rs)):** Across 8 interleaved drift scenarios ([v6-drift-self-correction.json](data/audit/v6/v6-drift-self-correction.json)), `DriftDetector` records **`0` pre-shift false alarms**, flags shift within `2–15` steps, recovers holdout accuracy (`72%–94%`), and automatically **rolls back regressive or OOD-unsafe shadow candidates**.
 
-## Known Limitations
+## 8. Architecture (`23` Workspace Crates)
 
-- **Semantic accuracy is not JEV parity.** Kit agreement is 58.7% on decided answers with 90.2% coverage, and 59.4% on the independent frozen holdout; the 75%/85%/95% accuracy targets were **not** met. Production domains need their own evaluation.
-- **Confidence is calibrated, not fixed.** Raw ECE on decided answers was 22.6% (dev); the versioned temperature calibrators in `models/calibration/` bring it to **11.5% dev, 14.7% validation, 13.2% historical holdout**. Errors above 0.80 confidence fall from 205/547 to 44/169 on dev. That is better, not solved: the 10% target was missed, `choice` remains at 53% accuracy, and calibration changes reliability, not correctness.
-- **No controlled JEV comparison.** Cloud pricing and latency are not benchmarked here.
-- **Confidence is not a formal posterior.** Abstention below the threshold is a safeguard, not calibrated Bayesian certainty.
-- **Fast competitive games and continuous audio** are outside the tested scope.
-- **Kernel anti-cheat is not bypassed.** ALR uses screen, keyboard and mouse only.
-- **Local-first is not a compliance certificate.** ALR does not certify LGPD, GDPR or SOC 2; data residency depends on your deployment and teacher configuration.
+```text
+Incoming state + typed questions
+        │
+        ▼
+[ TrustBoundary & HTTP Limits ] ──► Deterministic Rules / KleeneExpr Noul (18/18 exact, 0.5 abstain)
+        │
+        ▼
+[ IndexedSharedSkillBank (CSR) ] ──► 36–69 µs local match? ──(yes, calibrated pass)──► Typed Answer ($0, 0 ONNX)
+        │ (uncertain / high background logit margin / drift warning)
+        ▼
+[ Optional ONNX (e5/MiniLM) or External Teacher ] ──► Escalation Decision (action_authorized = false)
+        │ validated feedback / replay buffer
+        ▼
+[ Hard-Negative KD + ALRCS1 Compiler ] ──► Disjoint Calibrator + Shadow Gate ──► Atomic Activate / Auto-Rollback
+```
 
-More evidence and gate status: [operations and evidence](docs/operations.md).
+The workspace contains **23 crates** (`Cargo.toml`): core & memory (`alr-core`, `alr-memory`, `alr-learning`, `alr-llm`), perception & execution (`alr-perception`, `alr-execution`, `alr-browser`, `alr-connectors`, `alr-sandbox`), cognitive runtime & compiled ML (`alr-agent`, `alr-models`, `alr-semantic`, `alr-validation`, `alr-improvement`, `alr-transfer`, `alr-multiagent`, `alr-world`, `alr-spatial`, `alr-environment`), domains & demos (`alr-games`, `alr-snake`), and interfaces (`alr-mcp`, `alr-cli`).
 
-## Documentation
+## 9. Compatibility & Live Verified Integrations
 
-| Document | Contents |
-| :--- | :--- |
-| [Installation, credentials and updates](docs/installation.md) | Docker/Cargo/ARM install, `.env`, agent prompts, autostart and update flows |
-| [Reproducible benchmarks](docs/benchmarks.md) | Hardware, commands, 10k-request results, `oha` reproduction and caveats |
-| [JEV compatibility and FAQ](docs/compatibility.md) | Wire format, Kit-JEV results, differences, migration FAQ and positioning |
-| [Runtime architecture](docs/runtime-internals.md) | Mind maps, decision hierarchy, memory, learning loop and 23 crates |
-| [Playground and onboarding](docs/playground.md) | Three-minute quickstart, guided tutorials and web cockpit |
-| [Operations and evidence](docs/operations.md) | CLI, MCP, metrics by evidence level, acceptance gates and governance |
-| [API reference](docs/api-reference.md) | REST endpoints, `/v1/systemone`, recipes, domains, trading desk and MCP |
-| [Cookbooks reference](docs/cookbooks-reference.md) | The 20 cookbook patterns and Smart Home demo |
-| [Demo catalog](README_DEMOS.md) | 35+ use cases, screenshots and 50 CLI demonstrations |
-| [System 1 skill](skills/alr-systemone/SKILL.md) | Agent-facing guide for typed decisions |
+- **JEV Wire Compatibility:** Targets `POST /v1/systemone` (`state`, `questions`, `criteria`, `type`, `instructions`, `temperature` -> `answers`, `confidence`, `probabilities`, `latency_micros`). Not affiliated with TypeSafe AI and not semantic parity ([docs/compatibility.md](docs/compatibility.md)). Kit-JEV v2 non-structured open lexical checks currently score `51.5%` raw Noul / `80.3%` dev Score.
+- **Live SDK Verification ([v6-polyglot-verification.json](data/audit/v6/v6-polyglot-verification.json)):** Executed directly against live loopback `--no-default-features` `alr playground` and `alr mcp`:
+  - Python REST + MCP ([client.py](examples/integrations/python/client.py))
+  - TypeScript REST + MCP ([client.ts](examples/integrations/typescript/client.ts))
+  - PHP & Laravel Service ([client.php](examples/integrations/php/client.php), [AlrDecisionService.php](examples/integrations/php/AlrDecisionService.php))
+  - cURL & Rust ([requests.sh](examples/integrations/curl/requests.sh), [client.rs](examples/integrations/rust/client.rs))
 
-## Contributing and License
+## 10. Known Limitations & Unverified Claims
+
+1. **`final_test` / `sealed_final` awaiting maintainer execution:** `dev` & `validation` sets cannot replace held-out final test verification (`3,080` / `5,500` / `2,448`). Run `alr final-eval` on [submission-manifest.json](models/frozen/v5/submission-manifest.json).
+2. **Platform builds & tools not locally run on Windows:** Linux `x86_64`, Linux `ARM64`, and macOS `ARM64` release artifacts are defined in [ci.yml](.github/workflows/ci.yml) and [release.yml](.github/workflows/release.yml) but only Windows `x86_64` ran locally (`23.39 MB` ONNX-free + 391-crate CycloneDX 1.5 / SPDX 2.3 SBOMs). `cargo-audit`, `cargo-deny`, and a Docker daemon container build did not execute on this host.
+3. **Open-world lexical blind spots:** Controlled short ambiguous probes (`40%` FAR) and paraphrased negations (`25%` FAR) remain brittle without NLI/teacher escalation.
+4. **Cold uncached escalation rate:** With uncalibrated raw probabilities vs strict `0.72`/`0.75` thresholds, `55%–63%` of unique cold requests escalate to `e5-small` ONNX (`~4.6 ms p50`) unless paired with repeat caching or `multiclass_temp` calibration.
+5. **Advisory confidence only:** `action_authorized` is hardcoded `false` in decision outputs; deterministic policy gates must authorize side effects independently.
+
+## 11. Documentation
+
+### V6 Research & Certification Reports
+
+| Report | Topic |
+|---|---|
+| [v6-final-report.md](docs/reports/v6-final-report.md) | Executive synthesis & explicit answers to Q1–Q10 |
+| [v6-final-evaluation-protocol.md](docs/reports/v6-final-evaluation-protocol.md) | V5 freeze manifest, comparability audit & `final_test` handoff |
+| [v6-open-world-recognition.md](docs/reports/v6-open-world-recognition.md) | Quantile OOD gating (`3.01%` near-topic FAR) & hierarchical routing |
+| [v6-continuous-learning.md](docs/reports/v6-continuous-learning.md) | `1..50` shot curriculum KD & 5-batch continuous learning |
+| [v6-knowledge-compression.md](docs/reports/v6-knowledge-compression.md) | `ALRCS1` Pareto curve (`73%–87%` reduction) & isolated revocation |
+| [v6-retention-and-drift.md](docs/reports/v6-retention-and-drift.md) | Strict `64 KB..16 MB` memory budgets & 8-scenario drift recovery |
+| [v6-adaptive-runtime.md](docs/reports/v6-adaptive-runtime.md) | Kleene `Noul`, PAVA `Score`, live ONNX cascade & break-even |
+| [v6-production-certification.md](docs/reports/v6-production-certification.md) | Disjoint calibration, `36 µs` CSR perf, security, live SDKs & SBOM release |
+
+### Reference & Operations Docs
+
+- [Evolution Tracker](docs/EVOLUTION_TRACKER.md) · [Installation & Credentials](docs/installation.md) · [API Reference](docs/api-reference.md) · [Runtime Architecture](docs/runtime-internals.md)
+- [Benchmarks](docs/benchmarks.md) · [Compatibility FAQ](docs/compatibility.md) · [Playground & Onboarding](docs/playground.md) · [Operations & Evidence](docs/operations.md)
+- Earlier rounds: [V5 Final Report](docs/reports/v5-final-report.md) · [V4 Final Report](docs/reports/v4-final-report.md) · [V3 Final Report](docs/reports/v3-final-report.md)
+
+## 12. Contributing & License
 
 ```bash
-cargo test --workspace
+cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --no-fail-fast
 ```
 
-Issues and pull requests are welcome. Please keep claims reproducible: include the command, hardware and raw result when changing benchmark or accuracy numbers.
-
-Dual-licensed under [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE).
+Dual-licensed under [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE). External datasets retain their upstream licenses documented under [data/datasets/manifests/](data/datasets/manifests/).

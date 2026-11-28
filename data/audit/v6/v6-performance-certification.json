@@ -1,0 +1,165 @@
+{
+  "experiment": "v6_p2_performance_certification",
+  "hardware": {
+    "arch": "x86_64",
+    "logical_cpus": 20,
+    "os": "windows"
+  },
+  "multi_skill_7head_investigation": {
+    "independent_persisted_7skills": {
+      "median_p50_us": 216,
+      "median_p95_us": 615,
+      "median_p99_9_us": 964,
+      "median_p99_us": 943,
+      "median_qps": 3780.8149188913017,
+      "per_run_p50_us": [
+        221,
+        216,
+        193
+      ],
+      "per_run_qps": [
+        3130.757791461916,
+        3780.8149188913017,
+        4095.026756019413
+      ],
+      "queries_per_run": 148,
+      "runs": 3
+    },
+    "indexed_shared_column_csr": {
+      "median_p50_us": 36,
+      "median_p95_us": 109,
+      "median_p99_9_us": 174,
+      "median_p99_us": 144,
+      "median_qps": 21367.21287807695,
+      "per_run_p50_us": [
+        36,
+        40,
+        30
+      ],
+      "per_run_qps": [
+        21367.21287807695,
+        19009.453349773943,
+        25426.931931416002
+      ],
+      "queries_per_run": 148,
+      "runs": 3
+    },
+    "root_cause": "MultiSkillExecutor re-runs SparseVectorizer tokenization+BTreeMap transform once per active skill (7x ~45µs), and SharedFeaturesSkillBank::evaluate linearly scanned 8 x ~15k per-head tuple vectors; IndexedSharedSkillBank compiles a column-major CSR over non-zero query columns to evaluate all active heads + background in O(nnz_query).",
+    "shared_features_row_scan": {
+      "median_p50_us": 88,
+      "median_p95_us": 204,
+      "median_p99_9_us": 317,
+      "median_p99_us": 302,
+      "median_qps": 9430.11520032623,
+      "per_run_p50_us": [
+        86,
+        88,
+        108
+      ],
+      "per_run_qps": [
+        10565.3912050257,
+        9430.11520032623,
+        7168.736558618953
+      ],
+      "queries_per_run": 148,
+      "runs": 3
+    }
+  },
+  "single_model_3run": {
+    "banking77_compressed_f16": {
+      "median_p50_us": 59,
+      "median_p95_us": 171,
+      "median_p99_9_us": 402,
+      "median_p99_us": 268,
+      "median_qps": 13051.719514230275,
+      "per_run_p50_us": [
+        59,
+        58,
+        61
+      ],
+      "per_run_qps": [
+        13051.719514230275,
+        13205.87812789036,
+        12968.467320204823
+      ],
+      "queries_per_run": 1572,
+      "runs": 3
+    },
+    "banking77_compressed_i8": {
+      "median_p50_us": 48,
+      "median_p95_us": 130,
+      "median_p99_9_us": 310,
+      "median_p99_us": 196,
+      "median_qps": 16712.398962810657,
+      "per_run_p50_us": [
+        48,
+        48,
+        47
+      ],
+      "per_run_qps": [
+        16712.398962810657,
+        16437.960814494683,
+        17191.055839217697
+      ],
+      "queries_per_run": 1572,
+      "runs": 3
+    },
+    "banking77_sparse_f32": {
+      "median_p50_us": 50,
+      "median_p95_us": 149,
+      "median_p99_9_us": 354,
+      "median_p99_us": 241,
+      "median_qps": 15155.356869126937,
+      "per_run_p50_us": [
+        52,
+        50,
+        50
+      ],
+      "per_run_qps": [
+        15155.356869126937,
+        15475.045504706008,
+        14908.330835966633
+      ],
+      "queries_per_run": 1572,
+      "runs": 3
+    },
+    "clinc150_compressed_i8": {
+      "median_p50_us": 69,
+      "median_p95_us": 146,
+      "median_p99_9_us": 416,
+      "median_p99_us": 220,
+      "median_qps": 12675.631436580012,
+      "per_run_p50_us": [
+        74,
+        69,
+        68
+      ],
+      "per_run_qps": [
+        11685.419167670963,
+        12922.75723394412,
+        12675.631436580012
+      ],
+      "queries_per_run": 1500,
+      "runs": 3
+    },
+    "clinc150_sparse_f32": {
+      "median_p50_us": 68,
+      "median_p95_us": 139,
+      "median_p99_9_us": 334,
+      "median_p99_us": 217,
+      "median_qps": 12910.38899002027,
+      "per_run_p50_us": [
+        69,
+        68,
+        67
+      ],
+      "per_run_qps": [
+        12846.326250439986,
+        12910.38899002027,
+        13072.294144047966
+      ],
+      "queries_per_run": 1500,
+      "runs": 3
+    }
+  }
+}

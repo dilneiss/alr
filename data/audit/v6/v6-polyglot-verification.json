@@ -1,0 +1,32 @@
+{
+  "experiment": "v6_p2_polyglot_live_verification",
+  "server_binary": "target\\minimal-release\\release\\alr.exe",
+  "health": {
+    "cost": "$0.0000000",
+    "engine": "ALR System 1 Rust Local Inference",
+    "idioma": "pt-BR",
+    "modules": [
+      "typed_decisions",
+      "games_arena_8",
+      "os_mouse_control",
+      "os_keyboard_control",
+      "browser_automation_cdp",
+      "marketing_ops_9",
+      "cctv_surveillance",
+      "screen_error_500",
+      "ood_safe_abstention",
+      "crypto_trading",
+      "whatsapp_20_niches"
+    ],
+    "service": "alr-universal-playground",
+    "status": "ok",
+    "version": "1.13"
+  },
+  "python_rest_ok": true,
+  "python_mcp_ok": true,
+  "php_client_ok": true,
+  "laravel_service_ok": true,
+  "typescript_rest_and_mcp_ok": true,
+  "rust_cli_decide_ok": true,
+  "note": "Executed live against minimal ONNX-free `alr playground` + `alr mcp` loopback processes."
+}

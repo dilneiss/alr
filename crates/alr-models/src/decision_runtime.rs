@@ -125,6 +125,22 @@ pub struct DecisionEnvelope {
     pub authorization_required: String,
 }
 
+/// Real instrumented execution trace emitted by the runtime cascade (§17).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DecisionExecutionTrace {
+    pub strategy_used: String,
+    pub sparse_calls: u32,
+    pub encoder_calls: u32,
+    pub nli_calls: u32,
+    pub teacher_calls: u32,
+    pub cache_hit: bool,
+    pub abstained: bool,
+    pub end_to_end_us: u128,
+    pub stage_timings_us: Vec<(String, u128)>,
+    pub calibration_version: String,
+    pub calibration_status: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CalibrationReport {
     pub version: String,

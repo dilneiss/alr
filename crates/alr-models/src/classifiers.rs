@@ -133,10 +133,18 @@ impl SparseVectorizer {
 
     /// Transform text into an L2-normalized sorted sparse `(col_idx, weight)` vector.
     pub fn transform(&self, text: &str) -> Vec<(usize, f32)> {
+        self.transform_with_support(text).0
+    }
+
+    /// Transform text and return `(sparse_vec, matched_token_fraction, total_extracted_tokens)`.
+    pub fn transform_with_support(&self, text: &str) -> (Vec<(usize, f32)>, f64, usize) {
         let tokens = extract_sparse_tokens(text, &self.config);
+        let total_tokens = tokens.len();
+        let mut matched_tokens = 0usize;
         let mut counts: HashMap<usize, f32> = HashMap::new();
         for tok in tokens {
             if let Some(&idx) = self.vocab.get(&tok) {
+                matched_tokens += 1;
                 *counts.entry(idx).or_default() += 1.0;
             }
         }
@@ -158,7 +166,12 @@ impl SparseVectorizer {
                 *v /= norm;
             }
         }
-        vec
+        let support_frac = if total_tokens == 0 {
+            0.0
+        } else {
+            matched_tokens as f64 / total_tokens as f64
+        };
+        (vec, support_frac, total_tokens)
     }
 }
 
@@ -480,17 +493,34 @@ impl SparseLinearClassifier {
     }
 
     pub fn predict_with_threshold(&self, text: &str, min_prob: f64) -> ClassifierPrediction {
+        self.predict_with_logits(text, min_prob).0
+    }
+
+    /// Predict and also return raw logits `[f64; num_classes]`, normalized sparse query vector,
+    /// in-vocab token support fraction, and extracted token count.
+    pub fn predict_with_logits(
+        &self,
+        text: &str,
+        min_prob: f64,
+    ) -> (
+        ClassifierPrediction,
+        Vec<f64>,
+        Vec<(usize, f32)>,
+        f64,
+        usize,
+    ) {
         if self.classes.is_empty() {
-            return empty_prediction();
+            return (empty_prediction(), Vec::new(), Vec::new(), 0.0, 0);
         }
-        let x = self.vectorizer.transform(text);
+        let (x, support_frac, tok_count) = self.vectorizer.transform_with_support(text);
         let logits = self.logits_for_sparse(&x);
-        prediction_from_logits(
+        let pred = prediction_from_logits(
             &self.classes,
             &logits,
             min_prob,
             if x.is_empty() { 1.0 } else { 0.0 },
-        )
+        );
+        (pred, logits, x, support_frac, tok_count)
     }
 
     pub fn predict(&self, text: &str) -> ClassifierPrediction {

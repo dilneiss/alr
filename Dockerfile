@@ -5,7 +5,7 @@
 # ==============================================================================
 
 # Build Stage
-FROM rust:1.100-slim-bookworm AS builder
+FROM rust:1.98-slim-bookworm AS builder
 
 WORKDIR /usr/src/alr
 
@@ -21,8 +21,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY Cargo.toml Cargo.lock ./
 COPY crates/ crates/
 
-# Build ALR release binary against the committed lockfile
-RUN cargo build --release --locked -p alr-cli
+# Build ALR release binary against the committed lockfile (pass --build-arg FEATURES=--no-default-features for zero-ONNX minimal image)
+ARG CARGO_FEATURE_FLAGS=""
+RUN cargo build --release --locked -p alr-cli --bin alr ${CARGO_FEATURE_FLAGS}
 
 # Runtime Stage
 FROM debian:bookworm-slim
@@ -51,7 +52,7 @@ USER alr
 # Default environment configuration
 ENV PORT=3000
 ENV RUST_LOG=info
-# Dentro do container o bind precisa ser 0.0.0.0; o compose publica apenas em 127.0.0.1.
+# Inside the container the server binds 0.0.0.0; compose exposes 127.0.0.1 only.
 ENV ALR_BIND_HOST=0.0.0.0
 
 # Expose ports:
