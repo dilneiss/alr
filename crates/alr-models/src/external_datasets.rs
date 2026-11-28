@@ -1058,7 +1058,13 @@ pub mod sealed_final_eval {
                 });
                 let decided = pred_lbl.is_some_and(|l| l != "oos" && !l.is_empty());
                 let raw_score = p
-                    .map(|x| if x.abstained { x.calibrated_top_prob * 0.5 } else { x.calibrated_top_prob })
+                    .map(|x| {
+                        if x.abstained {
+                            x.calibrated_top_prob * 0.5
+                        } else {
+                            x.calibrated_top_prob
+                        }
+                    })
                     .unwrap_or(0.0);
                 let is_oos = item.is_oos
                     || item.label == "oos"
@@ -1072,7 +1078,9 @@ pub mod sealed_final_eval {
                         *taxonomy.entry("false_accept_oos".to_string()).or_default() += 1;
                     } else {
                         oos_tp += 1;
-                        *taxonomy.entry("correct_reject_oos".to_string()).or_default() += 1;
+                        *taxonomy
+                            .entry("correct_reject_oos".to_string())
+                            .or_default() += 1;
                     }
                 } else {
                     in_total += 1;
@@ -1160,7 +1168,14 @@ pub mod sealed_final_eval {
                     .map(|&(s, is_id)| (1.0 - s, !is_id))
                     .collect();
                 let ood_aupr = pr_auc_pairs(&ood_scores);
-                (Some(far), Some(prec), Some(rec), Some(f1), Some(auc), Some(ood_aupr))
+                (
+                    Some(far),
+                    Some(prec),
+                    Some(rec),
+                    Some(f1),
+                    Some(auc),
+                    Some(ood_aupr),
+                )
             } else {
                 let corr_auc = (!rc_inputs.is_empty()).then(|| roc_auc_pairs(&rc_inputs));
                 let corr_aupr = (!rc_inputs.is_empty()).then(|| pr_auc_pairs(&rc_inputs));
@@ -1171,7 +1186,11 @@ pub mod sealed_final_eval {
             for (lbl, &(ok, tot)) in &per_class_stats {
                 let r = ratio_f64(ok, tot);
                 let p = cm.precision(lbl);
-                let f1 = if p + r == 0.0 { 0.0 } else { 2.0 * p * r / (p + r) };
+                let f1 = if p + r == 0.0 {
+                    0.0
+                } else {
+                    2.0 * p * r / (p + r)
+                };
                 per_class_metrics.insert(
                     lbl.clone(),
                     PerClassMetric {
@@ -1326,9 +1345,13 @@ pub mod sealed_final_eval {
                             correct += 1;
                             *taxonomy.entry("correct".to_string()).or_default() += 1;
                         } else if yhat {
-                            *taxonomy.entry("false_positive_entailment".to_string()).or_default() += 1;
+                            *taxonomy
+                                .entry("false_positive_entailment".to_string())
+                                .or_default() += 1;
                         } else {
-                            *taxonomy.entry("false_negative_entailment".to_string()).or_default() += 1;
+                            *taxonomy
+                                .entry("false_negative_entailment".to_string())
+                                .or_default() += 1;
                         }
                         if yhat && y {
                             aff_tp += 1;
@@ -1453,7 +1476,9 @@ pub mod sealed_final_eval {
             scale_min: f64,
             meta: &FinalEvalExecMeta<'_>,
         ) -> Result<FullFinalEvalReport> {
-            use crate::cognitive::{expected_calibration_error, ConfidenceObservation, ConfusionMatrix};
+            use crate::cognitive::{
+                expected_calibration_error, ConfidenceObservation, ConfusionMatrix,
+            };
             use crate::noul_predicates::score_ordinal_predictions;
 
             let dir = self.root.join("assin2");

@@ -461,7 +461,9 @@ pub fn inspect_structural_guard(
         "nunca exclua",
         "jamais estorne",
     ];
-    if NEG_PHRASES.iter().any(|m| lower.contains(m)) || repr.polarity == IntentPolarity::ActionNegated {
+    if NEG_PHRASES.iter().any(|m| lower.contains(m))
+        || repr.polarity == IntentPolarity::ActionNegated
+    {
         return StructuralStatus::NegatedIntent;
     }
 
@@ -478,7 +480,8 @@ pub fn inspect_structural_guard(
         || lower.contains(" also check ")
         || lower.contains(" as well as ")
         || lower.contains("; also ");
-    if (has_conj && second_prob_full >= 0.18) || (repr.is_multi_intent && second_prob_full >= 0.12) {
+    if (has_conj && second_prob_full >= 0.18) || (repr.is_multi_intent && second_prob_full >= 0.12)
+    {
         return StructuralStatus::MultiIntent;
     }
 
@@ -554,7 +557,8 @@ pub fn extract_open_world_signals(
     } else {
         text
     };
-    let (pred, logits, q_sparse, support_density, _tok_count) = clf.predict_with_logits(eval_text, 0.0);
+    let (pred, logits, q_sparse, support_density, _tok_count) =
+        clf.predict_with_logits(eval_text, 0.0);
 
     let mut bg_idx: Option<usize> = None;
     let mut bg_logit = f64::NEG_INFINITY;
@@ -760,8 +764,8 @@ pub fn score_open_world_combiner(sig: &OpenWorldSignals, gate: &OpenWorldV3Gate)
     }
     let feats = ood_feature_vector(sig);
     let mut z = gate.combiner_weights[0];
-    for i in 0..15 {
-        let norm = (feats[i] - gate.combiner_means[i]) / gate.combiner_stds[i].max(1e-4);
+    for (i, &feat) in feats.iter().enumerate() {
+        let norm = (feat - gate.combiner_means[i]) / gate.combiner_stds[i].max(1e-4);
         z += gate.combiner_weights[i + 1] * norm;
     }
     let zc = z.clamp(-40.0, 40.0);
@@ -820,7 +824,10 @@ pub fn fit_open_world_v3_on_cal(
         if ps.len() >= 10 {
             ps.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
             let q_idx = (ps.len() * 2) / 100;
-            class_min_prob.insert(cls, (ps[q_idx] * 0.75).max(base_layered.min_top_prob_with_bg));
+            class_min_prob.insert(
+                cls,
+                (ps[q_idx] * 0.75).max(base_layered.min_top_prob_with_bg),
+            );
         }
     }
 
@@ -850,7 +857,10 @@ pub fn fit_open_world_v3_combiner_on_cal(
     if cal_items.is_empty() {
         return (gate, 0.0, 1.0);
     }
-    let feats: Vec<[f64; 15]> = cal_items.iter().map(|(_, _, s)| ood_feature_vector(s)).collect();
+    let feats: Vec<[f64; 15]> = cal_items
+        .iter()
+        .map(|(_, _, s)| ood_feature_vector(s))
+        .collect();
     let n = feats.len() as f64;
     let mut means = [0.0f64; 15];
     for f in &feats {
@@ -909,7 +919,9 @@ pub fn fit_open_world_v3_combiner_on_cal(
         .iter()
         .filter(|x| !x.1)
         .map(|(_, _, s)| {
-            if s.intent_dampener < gate.min_intent_dampener || s.structural != StructuralStatus::Clear {
+            if s.intent_dampener < gate.min_intent_dampener
+                || s.structural != StructuralStatus::Clear
+            {
                 0.0
             } else {
                 score_open_world_combiner(s, &gate)
@@ -939,7 +951,10 @@ pub fn fit_open_world_v3_combiner_on_cal(
 
 /// Evaluate Open-World V3 gate combining layered checks, intent representation,
 /// class-specific floor, energy gap, prototype separation, conformal ambiguity set, and combiner.
-pub fn accept_open_world_v3(sig: &OpenWorldSignals, gate: &OpenWorldV3Gate) -> (bool, &'static str) {
+pub fn accept_open_world_v3(
+    sig: &OpenWorldSignals,
+    gate: &OpenWorldV3Gate,
+) -> (bool, &'static str) {
     if sig.intent_dampener < gate.min_intent_dampener {
         return (false, "intent_structure_blocked");
     }

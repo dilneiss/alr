@@ -19,8 +19,8 @@ use alr_models::external_datasets::{
     sha256_file, Assin2Entailment, Assin2Pair, DatasetFileSpec, DatasetManifest, IntentExample,
 };
 use alr_models::frozen_candidate::{
-    evaluate_submission_manifest, FrozenCalibratorArtifact, FrozenCandidateSpec, FrozenModelArtifact,
-    FrozenSubmissionManifest, SUBMISSION_MANIFEST_SCHEMA,
+    evaluate_submission_manifest, FrozenCalibratorArtifact, FrozenCandidateSpec,
+    FrozenModelArtifact, FrozenSubmissionManifest, SUBMISSION_MANIFEST_SCHEMA,
 };
 use alr_models::noul_predicates::OrdinalScorePredictor;
 use alr_models::open_world::{LayeredGateConfig, SparseClassCentroids, BG_LABEL};
@@ -130,7 +130,10 @@ fn v7_final_evaluator_covers_all_v6_v7_formats_and_enforces_integrity() {
             is_oos: true,
         },
     ];
-    write_jsonl(&sealed_root.join("toy_b77").join("final_test.jsonl"), &intent_final);
+    write_jsonl(
+        &sealed_root.join("toy_b77").join("final_test.jsonl"),
+        &intent_final,
+    );
     fs::write(
         sealed_root.join("toy_b77").join("manifest.json"),
         serde_json::to_vec_pretty(&ds_manifest).unwrap(),
@@ -157,7 +160,10 @@ fn v7_final_evaluator_covers_all_v6_v7_formats_and_enforces_integrity() {
             similarity: 1.2,
         },
     ];
-    write_jsonl(&sealed_root.join("assin2").join("final_test.jsonl"), &assin_final);
+    write_jsonl(
+        &sealed_root.join("assin2").join("final_test.jsonl"),
+        &assin_final,
+    );
     fs::write(
         sealed_root.join("assin2").join("manifest.json"),
         serde_json::to_vec_pretty(&assin_manifest).unwrap(),
@@ -212,8 +218,14 @@ fn v7_final_evaluator_covers_all_v6_v7_formats_and_enforces_integrity() {
     fs::write(sub_dir.join(bin_rel), &bin_bytes).unwrap();
     let (bin_sha, _) = sha256_file(&sub_dir.join(bin_rel)).unwrap();
 
-    let bank = SharedFeaturesSkillBank::from_multiclass(&clf, &centroids, RiskClass::Financial, 0.25, 0.05)
-        .compile_indexed();
+    let bank = SharedFeaturesSkillBank::from_multiclass(
+        &clf,
+        &centroids,
+        RiskClass::Financial,
+        0.25,
+        0.05,
+    )
+    .compile_indexed();
     let known: BTreeSet<String> = ["cancel_transfer", "duplicate_charge"]
         .into_iter()
         .map(String::from)
@@ -338,7 +350,11 @@ fn v7_final_evaluator_covers_all_v6_v7_formats_and_enforces_integrity() {
     };
     manifest.finalize_hash();
     let manifest_path = sub_dir.join("submission-manifest.json");
-    fs::write(&manifest_path, serde_json::to_vec_pretty(&manifest).unwrap()).unwrap();
+    fs::write(
+        &manifest_path,
+        serde_json::to_vec_pretty(&manifest).unwrap(),
+    )
+    .unwrap();
 
     // 3. First read-only run checks all V7 report fields & immutability.
     let handle = FinalEvalHandle::open(&sealed_root).unwrap();

@@ -1,0 +1,296 @@
+{
+  "phase": "P5.1",
+  "crate_matrix": {
+    "crates_verified": 23,
+    "total_passed_in_matrix": 296,
+    "total_failed": 0,
+    "total_ignored": 0,
+    "crates": [
+      {
+        "crate": "alr-core",
+        "role": "Core domain traits & I/O-free state/action types",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 3,
+        "passed": 7,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-spatial",
+        "role": "2D/3D spatial grid & coordinate primitives",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-execution",
+        "role": "Safe OS input rate-limiting & dry-run actuator",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 4,
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-sandbox",
+        "role": "Isolated sandbox policy execution constraints",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-validation",
+        "role": "Validation gates & invariant assertions",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-world",
+        "role": "Simulated 3D lab environments for embodied transfer",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-perception",
+        "role": "Raw RGBA visual parsing, attributes, CCTV & screen error detection",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 4,
+        "passed": 14,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-models",
+        "role": "Distillation, sparse linear/CSR, calibration, OOD OW-V3, ALRCS2, JEV, EWC",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 10,
+        "passed": 105,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-snake",
+        "role": "Snake physics, renderer & benchmark environment",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 3,
+        "passed": 5,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-learning",
+        "role": "Tabular Q-learning, Bellman update & experience replay",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 5,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-improvement",
+        "role": "Self-improvement hypotheses & rollback tracking",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-multiagent",
+        "role": "Multi-agent coordination & shared arbitration",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-llm",
+        "role": "LlmTeacher abstraction, MockLlmTeacher & OpenAI-compatible bridge",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-memory",
+        "role": "SQLite WAL memory, Qdrant store & retrieval evaluator",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 3,
+        "passed": 5,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-browser",
+        "role": "Chromium CDP driver, resilient targets & idempotent web actions",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-connectors",
+        "role": "HMAC webhooks, TaskQueue, SecretRedactor, approvals & trading desk",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 3,
+        "passed": 20,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-semantic",
+        "role": "Optional ONNX Runtime (e5-small encoder & NLI cross-encoder)",
+        "optional_onnx": true,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-environment",
+        "role": "Unified environment adapters (Snake, Support, 3D Lab)",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-transfer",
+        "role": "Cross-domain capability registry & skill transfer",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-games",
+        "role": "8-game local evaluation arena",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 3,
+        "passed": 25,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-agent",
+        "role": "SupportAgent, BrowserAgent, SystemOneEngine & SecurityRedTeamAuditor",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 3,
+        "passed": 41,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-mcp",
+        "role": "Axum JSON-RPC 2.0 MCP server exposing alr.decide & runtime tools",
+        "optional_onnx": false,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 2,
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "crate": "alr-cli",
+        "role": "Unified `alr` binary, Axum Playground/HTTP server & Learning Lab",
+        "optional_onnx": true,
+        "status": "passed",
+        "returncode": 0,
+        "suites": 11,
+        "passed": 47,
+        "failed": 0,
+        "ignored": 0
+      }
+    ]
+  },
+  "polyglot_sdks": {
+    "minimal_no_default_features": {
+      "tag": "minimal",
+      "binary_path": "target\\release\\alr-minimal.exe",
+      "binary_bytes": 21003264,
+      "python_rest_choice": "transaction_charged_twice",
+      "python_mcp_choice": "transaction_charged_twice",
+      "php_client_ok": true,
+      "laravel_service_choice": "cancel_transfer",
+      "laravel_lab_version": "v2",
+      "typescript_rest_choice": "transaction_charged_twice",
+      "typescript_mcp_choice": "transaction_charged_twice",
+      "rust_cli_choice": "transaction_charged_twice",
+      "rest_decisions_choice": "cancel_transfer",
+      "all_ok": true
+    },
+    "semantic_with_onnx": {
+      "tag": "semantic",
+      "binary_path": "target\\release\\alr.exe",
+      "binary_bytes": 41959936,
+      "python_rest_choice": "transaction_charged_twice",
+      "python_mcp_choice": "transaction_charged_twice",
+      "php_client_ok": true,
+      "laravel_service_choice": "cancel_transfer",
+      "laravel_lab_version": "v2",
+      "typescript_rest_choice": "transaction_charged_twice",
+      "typescript_mcp_choice": "transaction_charged_twice",
+      "rust_cli_choice": "transaction_charged_twice",
+      "rest_decisions_choice": "cancel_transfer",
+      "all_ok": true
+    }
+  }
+}

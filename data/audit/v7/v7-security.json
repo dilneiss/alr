@@ -1,0 +1,40 @@
+{
+  "binaries": {
+    "minimal_no_default_features": {
+      "lte_20_mib_target": false,
+      "path": "target/release/alr-minimal.exe",
+      "size_bytes": 21003264,
+      "size_mb": 21.0,
+      "size_mib": 20.03
+    },
+    "semantic_with_onnx": {
+      "path": "target/release/alr.exe",
+      "size_bytes": 41959936,
+      "size_mb": 41.96,
+      "size_mib": 40.02
+    }
+  },
+  "dependency_audit": {
+    "cargo_audit_tool": {
+      "installed": false,
+      "version": null
+    },
+    "cargo_deny_tool": {
+      "installed": false,
+      "version": null
+    },
+    "cargo_lock_packages": 331,
+    "deny_toml_present": true,
+    "minimal_contains_ort_tokenizers_ndarray": false,
+    "minimal_tree_lines": 634,
+    "semantic_tree_lines": 730
+  },
+  "generated_at": "2026-11-28T20:45:13.038636+00:00",
+  "phase": "P4.2",
+  "release_profile": {
+    "codegen_units": 1,
+    "lto": true,
+    "opt_level": 3,
+    "strip": "symbols"
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "ab_7_skills": {
+    "speedup_prototype_p50_x": 45.4,
+    "speedup_student_p50_x": 14.84,
+    "targets": {
+      "p50_us_lte": 25.0,
+      "p95_us_lte": 80.0,
+      "p99_us_lte": 120.0,
+      "req_per_sec_gte": 30000.0
+    },
+    "v6_indexed_shared_skill_bank": {
+      "iterations": 4440,
+      "latency": {
+        "count": 4440,
+        "max_us": 154.7,
+        "mean_us": 32.27,
+        "p50_us": 26.3,
+        "p95_us": 71.0,
+        "p99_us": 97.1,
+        "req_per_sec": 30915.8
+      },
+      "matched_fraction": 0.9932,
+      "mode": "v6_indexed_shared_skill_bank",
+      "overall_accuracy": 0.9865,
+      "ram_bytes": 1754746,
+      "selective_accuracy": 0.9932,
+      "skills": 7
+    },
+    "v6_prototype_linear": {
+      "iterations": 4440,
+      "latency": {
+        "count": 4440,
+        "max_us": 658.6,
+        "mean_us": 170.03,
+        "p50_us": 158.9,
+        "p95_us": 243.9,
+        "p99_us": 287.6,
+        "req_per_sec": 5879.19
+      },
+      "matched_fraction": 0.9595,
+      "mode": "v6_baseline_prototype_linear",
+      "overall_accuracy": 0.9392,
+      "ram_bytes": 11976,
+      "selective_accuracy": 0.9789,
+      "skills": 7
+    },
+    "v6_student_linear": {
+      "iterations": 4440,
+      "latency": {
+        "count": 4440,
+        "max_us": 1027.8,
+        "mean_us": 198.98,
+        "p50_us": 158.8,
+        "p95_us": 454.2,
+        "p99_us": 632.0,
+        "req_per_sec": 5022.17
+      },
+      "matched_fraction": 1.0,
+      "mode": "v6_baseline_student_linear",
+      "overall_accuracy": 0.9932,
+      "ram_bytes": 1490188,
+      "selective_accuracy": 0.9932,
+      "skills": 7
+    },
+    "v7_prototype_indexed": {
+      "iterations": 4440,
+      "latency": {
+        "count": 4440,
+        "max_us": 31.5,
+        "mean_us": 4.01,
+        "p50_us": 3.5,
+        "p95_us": 7.7,
+        "p99_us": 9.3,
+        "req_per_sec": 246872.39
+      },
+      "matched_fraction": 0.9595,
+      "mode": "v7_compiled_domain_index_proto",
+      "overall_accuracy": 0.9392,
+      "ram_bytes": 21521,
+      "selective_accuracy": 0.9789,
+      "skills": 7
+    },
+    "v7_student_indexed": {
+      "iterations": 4440,
+      "latency": {
+        "count": 4440,
+        "max_us": 59.2,
+        "mean_us": 12.78,
+        "p50_us": 10.7,
+        "p95_us": 27.1,
+        "p99_us": 36.1,
+        "req_per_sec": 77935.48
+      },
+      "matched_fraction": 1.0,
+      "mode": "v7_compiled_domain_index_student",
+      "overall_accuracy": 0.9932,
+      "ram_bytes": 400163,
+      "selective_accuracy": 0.9932,
+      "skills": 7
+    }
+  },
+  "e5_onnx_baseline": {
+    "model": "e5-small",
+    "p50_ms": 12.01,
+    "p95_ms": 42.67,
+    "process_peak_rss_bytes": 1169784832,
+    "stats": {
+      "count": 60,
+      "max_us": 83000.3,
+      "mean_us": 17050.27,
+      "p50_us": 12014.6,
+      "p95_us": 42669.5,
+      "p99_us": 79813.5,
+      "req_per_sec": 58.65
+    },
+    "status": "measured_live_onnx"
+  },
+  "generated_at": "2026-11-28T19:55:38.924672900+00:00",
+  "jev_and_systemone": {
+    "jev_evaluate_headless_unique": {
+      "count": 640,
+      "max_us": 253.8,
+      "mean_us": 48.81,
+      "p50_us": 40.9,
+      "p95_us": 88.0,
+      "p99_us": 191.9,
+      "req_per_sec": 20463.37
+    },
+    "service_cache_stats": {
+      "approx_bytes": 43680,
+      "entries": 65,
+      "evictions": 0,
+      "hits": 2575,
+      "invalidations": 0,
+      "max_entries": 4096,
+      "misses": 65
+    },
+    "systemone_ask_with_service_64_variants": {
+      "count": 640,
+      "max_us": 3018.6,
+      "mean_us": 51.52,
+      "p50_us": 40.7,
+      "p95_us": 81.5,
+      "p99_us": 203.2,
+      "req_per_sec": 19391.18
+    },
+    "versioned_decision_cache_warm_hit": {
+      "count": 2000,
+      "max_us": 40.0,
+      "mean_us": 0.76,
+      "p50_us": 0.7,
+      "p95_us": 0.8,
+      "p99_us": 2.3,
+      "req_per_sec": 1248439.45
+    }
+  },
+  "phase": "P3.1",
+  "process_peak_rss_bytes": 1169784832,
+  "skill_scaling": [
+    {
+      "build_ms": 0.05,
+      "index_ram_bytes": 3685,
+      "skills": 1,
+      "speedup_p50_x": 4.64,
+      "speedup_rps_x": 4.49,
+      "v6_linear_baseline": {
+        "count": 400,
+        "max_us": 44.5,
+        "mean_us": 13.49,
+        "p50_us": 13.0,
+        "p95_us": 17.2,
+        "p99_us": 23.6,
+        "req_per_sec": 73909.83
+      },
+      "v7_indexed": {
+        "count": 1500,
+        "max_us": 47.7,
+        "mean_us": 2.98,
+        "p50_us": 2.8,
+        "p95_us": 5.0,
+        "p99_us": 6.7,
+        "req_per_sec": 331564.99
+      }
+    },
+    {
+      "build_ms": 0.18,
+      "index_ram_bytes": 10269,
+      "skills": 7,
+      "speedup_p50_x": 21.79,
+      "speedup_rps_x": 19.48,
+      "v6_linear_baseline": {
+        "count": 400,
+        "max_us": 165.7,
+        "mean_us": 72.89,
+        "p50_us": 71.9,
+        "p95_us": 95.3,
+        "p99_us": 127.4,
+        "req_per_sec": 13712.91
+      },
+      "v7_indexed": {
+        "count": 1500,
+        "max_us": 144.8,
+        "mean_us": 3.7,
+        "p50_us": 3.3,
+        "p95_us": 5.8,
+        "p99_us": 9.3,
+        "req_per_sec": 267193.93
+      }
+    },
+    {
+      "build_ms": 0.67,
+      "index_ram_bytes": 31175,
+      "skills": 25,
+      "speedup_p50_x": 58.83,
+      "speedup_rps_x": 61.54,
+      "v6_linear_baseline": {
+        "count": 400,
+        "max_us": 765.8,
+        "mean_us": 311.11,
+        "p50_us": 282.4,
+        "p95_us": 477.0,
+        "p99_us": 501.5,
+        "req_per_sec": 3213.85
+      },
+      "v7_indexed": {
+        "count": 1500,
+        "max_us": 15.5,
+        "mean_us": 5.02,
+        "p50_us": 4.8,
+        "p95_us": 7.6,
+        "p99_us": 9.4,
+        "req_per_sec": 197795.24
+      }
+    },
+    {
+      "build_ms": 2.6,
+      "index_ram_bytes": 90998,
+      "skills": 100,
+      "speedup_p50_x": 137.74,
+      "speedup_rps_x": 114.76,
+      "v6_linear_baseline": {
+        "count": 120,
+        "max_us": 1828.2,
+        "mean_us": 1121.32,
+        "p50_us": 1129.5,
+        "p95_us": 1356.0,
+        "p99_us": 1802.1,
+        "req_per_sec": 891.76
+      },
+      "v7_indexed": {
+        "count": 1500,
+        "max_us": 62.8,
+        "mean_us": 9.74,
+        "p50_us": 8.2,
+        "p95_us": 17.7,
+        "p99_us": 22.7,
+        "req_per_sec": 102338.08
+      }
+    },
+    {
+      "build_ms": 5.22,
+      "index_ram_bytes": 182110,
+      "skills": 250,
+      "speedup_p50_x": 157.87,
+      "speedup_rps_x": 127.87,
+      "v6_linear_baseline": {
+        "count": 120,
+        "max_us": 4550.4,
+        "mean_us": 2577.66,
+        "p50_us": 2589.1,
+        "p95_us": 3027.5,
+        "p99_us": 4099.2,
+        "req_per_sec": 387.93
+      },
+      "v7_indexed": {
+        "count": 1500,
+        "max_us": 80.9,
+        "mean_us": 20.12,
+        "p50_us": 16.4,
+        "p95_us": 40.4,
+        "p99_us": 46.1,
+        "req_per_sec": 49602.85
+      }
+    },
+    {
+      "build_ms": 9.22,
+      "index_ram_bytes": 319794,
+      "skills": 500,
+      "speedup_p50_x": 180.75,
+      "speedup_rps_x": 159.53,
+      "v6_linear_baseline": {
+        "count": 40,
+        "max_us": 16151.3,
+        "mean_us": 10111.94,
+        "p50_us": 10122.0,
+        "p95_us": 10911.2,
+        "p99_us": 13530.7,
+        "req_per_sec": 98.89
+      },
+      "v7_indexed": {
+        "count": 600,
+        "max_us": 267.0,
+        "mean_us": 63.34,
+        "p50_us": 56.0,
+        "p95_us": 103.7,
+        "p99_us": 175.3,
+        "req_per_sec": 15775.98
+      }
+    },
+    {
+      "build_ms": 35.98,
+      "index_ram_bytes": 594057,
+      "skills": 1000,
+      "speedup_p50_x": 77.92,
+      "speedup_rps_x": 74.34,
+      "v6_linear_baseline": {
+        "count": 40,
+        "max_us": 32409.1,
+        "mean_us": 20461.62,
+        "p50_us": 20531.0,
+        "p95_us": 22603.9,
+        "p99_us": 25618.0,
+        "req_per_sec": 48.87
+      },
+      "v7_indexed": {
+        "count": 600,
+        "max_us": 1460.2,
+        "mean_us": 275.13,
+        "p50_us": 263.5,
+        "p95_us": 426.5,
+        "p99_us": 510.9,
+        "req_per_sec": 3632.93
+      }
+    }
+  ]
+}

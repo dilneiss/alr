@@ -1696,8 +1696,10 @@ fn train_sparse_continual(
                 let target = y[row_idx];
                 if let (Some(soft), true) = (soft_old_targets, has_old_distill) {
                     let soft_row = &soft[row_idx];
-                    let old_scaled: Vec<f64> =
-                        old_class_indices.iter().map(|&oc| logits[oc] / temp).collect();
+                    let old_scaled: Vec<f64> = old_class_indices
+                        .iter()
+                        .map(|&oc| logits[oc] / temp)
+                        .collect();
                     let probs_old_t = softmax_f64(&old_scaled);
                     let hard_w = 1.0 - alpha_soft;
                     for c in 0..num_classes {

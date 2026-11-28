@@ -34,7 +34,10 @@ fn temp_dir(tag: &str) -> PathBuf {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let p = std::env::temp_dir().join(format!("alr-v7-parity-{tag}-{}-{nanos}", std::process::id()));
+    let p = std::env::temp_dir().join(format!(
+        "alr-v7-parity-{tag}-{}-{nanos}",
+        std::process::id()
+    ));
     let _ = std::fs::remove_dir_all(&p);
     std::fs::create_dir_all(&p).unwrap();
     p
@@ -139,7 +142,9 @@ async fn canonical_engine_matches_across_rest_decisions_systemone_mcp_and_direct
         "conflicting_action".to_string(),
         JevQuestionInput {
             r#type: "noul".to_string(),
-            instructions: Some("Should we cancel and keep the account active at the same time?".to_string()),
+            instructions: Some(
+                "Should we cancel and keep the account active at the same time?".to_string(),
+            ),
             proposition: None,
             criteria: None,
             threshold: None,
@@ -233,8 +238,12 @@ async fn canonical_engine_matches_across_rest_decisions_systemone_mcp_and_direct
     assert!((s_dec - s_dir).abs() < 1e-4);
     assert!((s_sys1 - s_dec).abs() < 0.02);
 
-    let n_sys1 = rest_sys1["answers"]["conflicting_action"]["noul"].as_f64().unwrap();
-    let n_mcp = mcp_sys1["answers"]["conflicting_action"]["noul"].as_f64().unwrap();
+    let n_sys1 = rest_sys1["answers"]["conflicting_action"]["noul"]
+        .as_f64()
+        .unwrap();
+    let n_mcp = mcp_sys1["answers"]["conflicting_action"]["noul"]
+        .as_f64()
+        .unwrap();
     assert!((n_sys1 - n_mcp).abs() < 1e-4);
 
     let _ = std::fs::remove_dir_all(&dir);
@@ -250,7 +259,15 @@ fn versioned_cache_invalidates_across_all_epochs_and_budget_controller_bounds_ex
     let key = "refund|Check duplicate refund charge";
 
     let (_, hit0) = svc.get_or_compute_envelope(RiskClass::Financial, key, || {
-        svc.envelope("choice", 0.91, &probs, "refund", "test", RiskClass::Financial, json!({}))
+        svc.envelope(
+            "choice",
+            0.91,
+            &probs,
+            "refund",
+            "test",
+            RiskClass::Financial,
+            json!({}),
+        )
     });
     assert!(!hit0);
 
@@ -262,30 +279,69 @@ fn versioned_cache_invalidates_across_all_epochs_and_budget_controller_bounds_ex
     // Every epoch mutation must invalidate safely without serving stale entries:
     svc.bump_skill_bank_revision();
     let (_, hit_after_bank) = svc.get_or_compute_envelope(RiskClass::Financial, key, || {
-        svc.envelope("choice", 0.91, &probs, "refund", "test", RiskClass::Financial, json!({}))
+        svc.envelope(
+            "choice",
+            0.91,
+            &probs,
+            "refund",
+            "test",
+            RiskClass::Financial,
+            json!({}),
+        )
     });
     assert!(!hit_after_bank, "skill bank revision must invalidate cache");
 
     svc.record_revocation("skill_refund_v1");
     let (_, hit_after_revoke) = svc.get_or_compute_envelope(RiskClass::Financial, key, || {
-        svc.envelope("choice", 0.91, &probs, "refund", "test", RiskClass::Financial, json!({}))
+        svc.envelope(
+            "choice",
+            0.91,
+            &probs,
+            "refund",
+            "test",
+            RiskClass::Financial,
+            json!({}),
+        )
     });
     assert!(!hit_after_revoke, "revocation must invalidate cache");
 
     svc.bump_drift_generation();
     let (_, hit_after_drift) = svc.get_or_compute_envelope(RiskClass::Financial, key, || {
-        svc.envelope("choice", 0.91, &probs, "refund", "test", RiskClass::Financial, json!({}))
+        svc.envelope(
+            "choice",
+            0.91,
+            &probs,
+            "refund",
+            "test",
+            RiskClass::Financial,
+            json!({}),
+        )
     });
-    assert!(!hit_after_drift, "drift generation bump must invalidate cache");
+    assert!(
+        !hit_after_drift,
+        "drift generation bump must invalidate cache"
+    );
 
     // Cooperative cancellation and hard budget enforcement:
     let budget = ExecutionBudget::for_profile(DecisionBudgetProfile::Minimal);
     let ctrl = ExecutionBudgetController::new(budget);
-    assert!(ctrl.try_consume_semantic().is_err(), "Minimal budget blocks semantic encoder");
-    assert!(ctrl.try_consume_teacher().is_err(), "Minimal budget blocks teacher calls");
+    assert!(
+        ctrl.try_consume_semantic().is_err(),
+        "Minimal budget blocks semantic encoder"
+    );
+    assert!(
+        ctrl.try_consume_teacher().is_err(),
+        "Minimal budget blocks teacher calls"
+    );
     assert!(ctrl.try_enter_depth().is_ok());
-    assert!(ctrl.try_enter_depth().is_err(), "Minimal budget caps depth=1");
-    assert!(ctrl.check_execution_allowed(512 * 1024 * 1024).is_err(), "Memory limit triggers error");
+    assert!(
+        ctrl.try_enter_depth().is_err(),
+        "Minimal budget caps depth=1"
+    );
+    assert!(
+        ctrl.check_execution_allowed(512 * 1024 * 1024).is_err(),
+        "Memory limit triggers error"
+    );
 
     ctrl.cancel();
     let cancel_err = ctrl.check_execution_allowed(1024).unwrap_err();

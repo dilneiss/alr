@@ -4,7 +4,7 @@
 //! SHA-256 integrity checks, strict lifecycle/version governance, revocation,
 //! rollback, audit trail, and competing-boundary multi-skill classification.
 
-use crate::classifiers::SparseLinearClassifier;
+use crate::classifiers::{extract_sparse_tokens, SparseFeatureConfig, SparseLinearClassifier};
 use crate::decision_runtime::{CalibrationRuntime, DecisionEnvelope, RiskClass};
 use crate::knowledge::{
     validate_proposal_security, CompiledSkill, CompiledValidation, KnowledgeCompiler,
@@ -15,7 +15,8 @@ use anyhow::{bail, Context, Result};
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::BTreeMap;
+use std::cell::RefCell;
+use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -608,8 +609,94 @@ impl MultiSkillExecutor {
     /// Evaluate pre-loaded verified active skills in memory without repeated disk reads.
     ///
     /// Callers must obtain `skills` from [`CompiledSkillStore::list_active_skills`] and reload
-    /// after lifecycle changes (`activate`, `rollback`, `revoke`).
+    /// after lifecycle changes (`activate`, `rollback`, `revoke`). For sustained high-throughput
+    /// workloads across many queries or skills, prefer [`CompiledDomainIndex`] /
+    /// [`crate::continuous_learning::ConcurrentSkillRegistry`].
     pub fn evaluate_loaded(
+        skills: &[CompiledSkill],
+        domain: &str,
+        text: &str,
+        min_margin: f64,
+        calibration: Option<&CalibrationRuntime>,
+        risk: RiskClass,
+    ) -> MultiSkillDecision {
+        if skills.is_empty() {
+            return MultiSkillDecision {
+                matched: false,
+                skill_id: None,
+                intent: None,
+                domain: domain.to_string(),
+                positive_score: 0.0,
+                negative_score: 0.0,
+                margin: 0.0,
+                novelty: 1.0,
+                ood_rejected: true,
+                abstained: true,
+                reason: "no active compiled skills for tenant/domain".to_string(),
+                competing_scores: BTreeMap::new(),
+                envelope: None,
+            };
+        }
+
+        let mut competing: BTreeMap<String, f64> = BTreeMap::new();
+        let mut skill_details: Vec<(String, String, f64, f64, f64, f32)> =
+            Vec::with_capacity(skills.len().min(64));
+        let mut shared_q_vec: Option<BTreeMap<String, f32>> = None;
+        let mut student_cache: Vec<(&SparseLinearClassifier, BTreeMap<String, f64>)> = Vec::new();
+
+        for skill in skills {
+            if skill.revoked || skill.lifecycle_state != "active" {
+                continue;
+            }
+            let (pos, neg, conf) = if let Some(student) = &skill.sparse_student {
+                let probs = if let Some((_, cached)) = student_cache.iter().find(|(s, _)| {
+                    std::ptr::eq(*s, student)
+                        || (s.classes == student.classes
+                            && s.weights.len() == student.weights.len()
+                            && s.bias == student.bias
+                            && s.weights == student.weights)
+                }) {
+                    cached
+                } else {
+                    let pred = student.predict(text);
+                    student_cache.push((student, pred.probabilities));
+                    &student_cache.last().expect("just pushed").1
+                };
+                let pos = probs.get(&skill.intent).copied().unwrap_or(0.0);
+                let neg = probs
+                    .iter()
+                    .filter(|(k, _)| k.as_str() != skill.intent)
+                    .map(|(_, &v)| v)
+                    .fold(0.0f64, f64::max);
+                (pos, neg, pos)
+            } else {
+                let q_vec = shared_q_vec.get_or_insert_with(|| sparse_text_feature_map(text));
+                score_prototype_skill_with_query(skill, q_vec)
+            };
+            competing.insert(skill.intent.clone(), conf);
+            skill_details.push((
+                skill.skill_id.clone(),
+                skill.intent.clone(),
+                pos,
+                neg,
+                conf,
+                skill.decision_threshold,
+            ));
+        }
+
+        finalize_multiskill_decision(
+            domain,
+            min_margin,
+            calibration,
+            risk,
+            skill_details,
+            competing,
+        )
+    }
+
+    /// Unindexed V6 linear-scan reference evaluator (re-tokenizes per skill), retained for
+    /// A/B performance regressions and exact mathematical verification tests.
+    pub fn evaluate_loaded_baseline(
         skills: &[CompiledSkill],
         domain: &str,
         text: &str,
@@ -654,12 +741,685 @@ impl MultiSkillExecutor {
             ));
         }
 
-        if skill_details.is_empty() {
+        finalize_multiskill_decision(
+            domain,
+            min_margin,
+            calibration,
+            risk,
+            skill_details,
+            competing,
+        )
+    }
+}
+
+fn finalize_multiskill_decision(
+    domain: &str,
+    min_margin: f64,
+    calibration: Option<&CalibrationRuntime>,
+    risk: RiskClass,
+    mut skill_details: Vec<(String, String, f64, f64, f64, f32)>,
+    competing: BTreeMap<String, f64>,
+) -> MultiSkillDecision {
+    if skill_details.is_empty() {
+        return MultiSkillDecision {
+            matched: false,
+            skill_id: None,
+            intent: None,
+            domain: domain.to_string(),
+            positive_score: 0.0,
+            negative_score: 0.0,
+            margin: 0.0,
+            novelty: 1.0,
+            ood_rejected: true,
+            abstained: true,
+            reason: "no active non-revoked skills".to_string(),
+            competing_scores: BTreeMap::new(),
+            envelope: None,
+        };
+    }
+
+    skill_details.sort_by(|a, b| {
+        b.4.partial_cmp(&a.4)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| a.1.cmp(&b.1))
+    });
+
+    let (best_sid, best_intent, best_pos, best_neg, best_conf, best_thresh) =
+        skill_details[0].clone();
+    let second_conf = skill_details.get(1).map(|x| x.4).unwrap_or(0.0);
+    build_multiskill_outcome(
+        domain,
+        min_margin,
+        calibration,
+        risk,
+        best_sid,
+        best_intent,
+        best_pos,
+        best_neg,
+        best_conf,
+        best_thresh,
+        second_conf,
+        skill_details.len() > 1,
+        competing,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_multiskill_outcome(
+    domain: &str,
+    min_margin: f64,
+    calibration: Option<&CalibrationRuntime>,
+    risk: RiskClass,
+    best_sid: String,
+    best_intent: String,
+    best_pos: f64,
+    best_neg: f64,
+    best_conf: f64,
+    best_thresh: f32,
+    second_conf: f64,
+    has_multiple: bool,
+    competing: BTreeMap<String, f64>,
+) -> MultiSkillDecision {
+    let margin = (best_conf - second_conf).max(0.0);
+    let novelty = (1.0 - best_pos).clamp(0.0, 1.0);
+    let ood_rejected = best_pos < best_thresh as f64;
+    let boundary_failed = best_neg >= best_pos;
+    let margin_failed = has_multiple && margin < min_margin;
+    let abstained = ood_rejected || boundary_failed || margin_failed;
+
+    let reason = if ood_rejected {
+        format!("OOD/low similarity ({best_pos:.3} < threshold {best_thresh:.3})")
+    } else if boundary_failed {
+        format!("negative boundary ({best_neg:.3}) matched or exceeded positive ({best_pos:.3})")
+    } else if margin_failed {
+        format!("ambiguous margin ({margin:.3} < min_margin {min_margin:.3})")
+    } else {
+        format!("matched active skill `{best_sid}` for intent `{best_intent}`")
+    };
+
+    let envelope = calibration.map(|cal| {
+        let sum: f64 = competing.values().sum::<f64>().max(1e-9);
+        let probs_for_env: BTreeMap<String, f64> = competing
+            .iter()
+            .map(|(k, v)| (k.clone(), v / sum))
+            .collect();
+        cal.envelope(
+            "choice",
+            best_conf,
+            &probs_for_env,
+            &best_intent,
+            "compiled_skill",
+            risk,
+            serde_json::json!({
+                "intent": best_intent,
+                "skill_id": best_sid,
+                "abstained": abstained,
+                "positive_score": best_pos,
+                "negative_score": best_neg,
+                "margin": margin,
+            }),
+        )
+    });
+
+    MultiSkillDecision {
+        matched: !abstained,
+        skill_id: if abstained { None } else { Some(best_sid) },
+        intent: if abstained { None } else { Some(best_intent) },
+        domain: domain.to_string(),
+        positive_score: best_pos,
+        negative_score: best_neg,
+        margin,
+        novelty,
+        ood_rejected,
+        abstained,
+        reason,
+        competing_scores: competing,
+        envelope,
+    }
+}
+
+#[inline]
+fn fnv1a_32_bytes(bytes: &[u8]) -> u32 {
+    let mut h: u32 = 0x811c_9dc5;
+    for &b in bytes {
+        h ^= b as u32;
+        h = h.wrapping_mul(0x0100_0193);
+    }
+    h
+}
+
+#[inline]
+fn fnv1a_64_bytes(bytes: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for &b in bytes {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    h
+}
+
+/// Contiguous byte-packed vocabulary with 32-bit FNV-1a open-address lookup (zero query allocs).
+#[derive(Debug, Clone)]
+struct DomainVocabIndex {
+    vocab_blob: Vec<u8>,
+    vocab_offsets: Vec<u32>,
+    slots: Vec<u32>,
+    mask: u32,
+}
+
+impl DomainVocabIndex {
+    fn from_sorted_tokens<'a, I>(tokens: I, count_hint: usize) -> Self
+    where
+        I: IntoIterator<Item = &'a str>,
+    {
+        let mut vocab_blob = Vec::with_capacity(count_hint * 10);
+        let mut vocab_offsets = Vec::with_capacity(count_hint + 1);
+        vocab_offsets.push(0u32);
+        let mut num_tokens = 0usize;
+        for tok in tokens {
+            vocab_blob.extend_from_slice(tok.as_bytes());
+            vocab_offsets.push(vocab_blob.len() as u32);
+            num_tokens += 1;
+        }
+        let cap = (num_tokens * 2).max(16).next_power_of_two();
+        let mask = (cap - 1) as u32;
+        let mut slots = vec![u32::MAX; cap];
+        for tid in 0..num_tokens {
+            let s = vocab_offsets[tid] as usize;
+            let e = vocab_offsets[tid + 1] as usize;
+            let mut idx = (fnv1a_32_bytes(&vocab_blob[s..e]) & mask) as usize;
+            while slots[idx] != u32::MAX {
+                idx = (idx + 1) & (mask as usize);
+            }
+            slots[idx] = tid as u32;
+        }
+        Self {
+            vocab_blob,
+            vocab_offsets,
+            slots,
+            mask,
+        }
+    }
+
+    #[inline]
+    fn lookup(&self, token: &[u8]) -> Option<u32> {
+        if self.vocab_offsets.len() <= 1 || self.slots.is_empty() {
+            return None;
+        }
+        let mut idx = (fnv1a_32_bytes(token) & self.mask) as usize;
+        loop {
+            let tid = self.slots[idx];
+            if tid == u32::MAX {
+                return None;
+            }
+            let s = self.vocab_offsets[tid as usize] as usize;
+            let e = self.vocab_offsets[tid as usize + 1] as usize;
+            if &self.vocab_blob[s..e] == token {
+                return Some(tid);
+            }
+            idx = (idx + 1) & (self.mask as usize);
+        }
+    }
+
+    fn ram_bytes(&self) -> usize {
+        self.vocab_blob.len()
+            + self.vocab_offsets.len() * std::mem::size_of::<u32>()
+            + self.slots.len() * std::mem::size_of::<u32>()
+    }
+}
+
+#[derive(Debug, Clone)]
+struct ProtoSkillIndex {
+    vocab: DomainVocabIndex,
+    skill_ids: Vec<String>,
+    intents: Vec<String>,
+    thresholds: Vec<f32>,
+    sorted_skill_order: Vec<u32>,
+    pos_head: Vec<u32>,
+    pos_skill: Vec<u32>,
+    pos_weight: Vec<f32>,
+    neg_head: Vec<u32>,
+    neg_proto: Vec<u32>,
+    neg_weight: Vec<f32>,
+    neg_owner_skill: Vec<u32>,
+}
+
+impl ProtoSkillIndex {
+    fn build(skills: &[&CompiledSkill]) -> Self {
+        let n = skills.len();
+        let mut skill_ids = Vec::with_capacity(n);
+        let mut intents = Vec::with_capacity(n);
+        let mut thresholds = Vec::with_capacity(n);
+
+        let mut per_skill_pos: Vec<Vec<(String, f32)>> = Vec::with_capacity(n);
+        let mut neg_owners: Vec<u32> = Vec::new();
+        let mut per_neg: Vec<Vec<(String, f32)>> = Vec::new();
+        let mut vocab_map: BTreeMap<String, u32> = BTreeMap::new();
+
+        for (s_idx, sk) in skills.iter().enumerate() {
+            skill_ids.push(sk.skill_id.clone());
+            intents.push(sk.intent.clone());
+            thresholds.push(sk.decision_threshold);
+
+            let mut pmap: BTreeMap<&str, f32> = BTreeMap::new();
+            for (tok, w) in &sk.positive_prototype {
+                pmap.insert(tok.as_str(), *w);
+            }
+            let mut pvec = Vec::with_capacity(pmap.len());
+            for (tok, w) in pmap {
+                vocab_map.entry(tok.to_string()).or_insert(0);
+                pvec.push((tok.to_string(), w));
+            }
+            per_skill_pos.push(pvec);
+
+            for proto in sk.negative_prototypes.values() {
+                let mut nmap: BTreeMap<&str, f32> = BTreeMap::new();
+                for (tok, w) in proto {
+                    nmap.insert(tok.as_str(), *w);
+                }
+                let mut nvec = Vec::with_capacity(nmap.len());
+                for (tok, w) in nmap {
+                    vocab_map.entry(tok.to_string()).or_insert(0);
+                    nvec.push((tok.to_string(), w));
+                }
+                neg_owners.push(s_idx as u32);
+                per_neg.push(nvec);
+            }
+        }
+
+        let num_vocab = vocab_map.len();
+        for (id, slot) in vocab_map.values_mut().enumerate() {
+            *slot = id as u32;
+        }
+        let vocab =
+            DomainVocabIndex::from_sorted_tokens(vocab_map.keys().map(String::as_str), num_vocab);
+
+        let mut pos_counts = vec![0u32; num_vocab];
+        for pv in &per_skill_pos {
+            for (tok, _) in pv {
+                let tid = vocab_map[tok] as usize;
+                pos_counts[tid] += 1;
+            }
+        }
+        let mut pos_head = Vec::with_capacity(num_vocab + 1);
+        let mut p_acc = 0u32;
+        for &c in &pos_counts {
+            pos_head.push(p_acc);
+            p_acc += c;
+        }
+        pos_head.push(p_acc);
+
+        let mut pos_skill = vec![0u32; p_acc as usize];
+        let mut pos_weight = vec![0.0f32; p_acc as usize];
+        let mut pos_cur = pos_head[..num_vocab].to_vec();
+        for (s_idx, pv) in per_skill_pos.iter().enumerate() {
+            for (tok, w) in pv {
+                let tid = vocab_map[tok] as usize;
+                let dst = pos_cur[tid] as usize;
+                pos_cur[tid] += 1;
+                pos_skill[dst] = s_idx as u32;
+                pos_weight[dst] = *w;
+            }
+        }
+
+        let mut neg_counts = vec![0u32; num_vocab];
+        for nv in &per_neg {
+            for (tok, _) in nv {
+                let tid = vocab_map[tok] as usize;
+                neg_counts[tid] += 1;
+            }
+        }
+        let mut neg_head = Vec::with_capacity(num_vocab + 1);
+        let mut n_acc = 0u32;
+        for &c in &neg_counts {
+            neg_head.push(n_acc);
+            n_acc += c;
+        }
+        neg_head.push(n_acc);
+
+        let mut neg_proto = vec![0u32; n_acc as usize];
+        let mut neg_weight = vec![0.0f32; n_acc as usize];
+        let mut neg_cur = neg_head[..num_vocab].to_vec();
+        for (neg_id, nv) in per_neg.iter().enumerate() {
+            for (tok, w) in nv {
+                let tid = vocab_map[tok] as usize;
+                let dst = neg_cur[tid] as usize;
+                neg_cur[tid] += 1;
+                neg_proto[dst] = neg_id as u32;
+                neg_weight[dst] = *w;
+            }
+        }
+
+        let mut sorted_skill_order: Vec<u32> = (0..n as u32).collect();
+        sorted_skill_order.sort_by(|&a, &b| intents[a as usize].cmp(&intents[b as usize]));
+
+        Self {
+            vocab,
+            skill_ids,
+            intents,
+            thresholds,
+            sorted_skill_order,
+            pos_head,
+            pos_skill,
+            pos_weight,
+            neg_head,
+            neg_proto,
+            neg_weight,
+            neg_owner_skill: neg_owners,
+        }
+    }
+
+    fn ram_bytes(&self) -> usize {
+        self.vocab.ram_bytes()
+            + self.skill_ids.iter().map(|s| s.capacity()).sum::<usize>()
+            + self.intents.iter().map(|s| s.capacity()).sum::<usize>()
+            + self.thresholds.len() * std::mem::size_of::<f32>()
+            + self.sorted_skill_order.len() * std::mem::size_of::<u32>()
+            + (self.pos_head.len()
+                + self.pos_skill.len()
+                + self.neg_head.len()
+                + self.neg_proto.len()
+                + self.neg_owner_skill.len())
+                * std::mem::size_of::<u32>()
+            + (self.pos_weight.len() + self.neg_weight.len()) * std::mem::size_of::<f32>()
+    }
+}
+
+#[derive(Debug, Clone)]
+struct IndexedSparseStudent {
+    config: SparseFeatureConfig,
+    vocab: DomainVocabIndex,
+    idf: Vec<f32>,
+    classes: Vec<String>,
+    class_to_idx: HashMap<String, usize>,
+    weights: Vec<f32>,
+    bias: Vec<f32>,
+}
+
+impl IndexedSparseStudent {
+    fn from_classifier(clf: &SparseLinearClassifier) -> Self {
+        let mut pairs: Vec<(&str, usize)> = clf
+            .vectorizer
+            .vocab
+            .iter()
+            .map(|(k, &v)| (k.as_str(), v))
+            .collect();
+        pairs.sort_by_key(|a| a.1);
+        let num_feat = pairs.len();
+        let mut idf = Vec::with_capacity(num_feat);
+        for &(_, orig_idx) in &pairs {
+            idf.push(clf.vectorizer.idf.get(orig_idx).copied().unwrap_or(1.0));
+        }
+        let vocab = DomainVocabIndex::from_sorted_tokens(pairs.iter().map(|(k, _)| *k), num_feat);
+        let class_to_idx: HashMap<String, usize> = clf
+            .classes
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (c.clone(), i))
+            .collect();
+        Self {
+            config: clf.vectorizer.config.clone(),
+            vocab,
+            idf,
+            classes: clf.classes.clone(),
+            class_to_idx,
+            weights: clf.weights.clone(),
+            bias: clf.bias.clone(),
+        }
+    }
+
+    fn matches_classifier(&self, clf: &SparseLinearClassifier) -> bool {
+        self.classes == clf.classes
+            && self.weights.len() == clf.weights.len()
+            && self.bias == clf.bias
+            && self.config.mode == clf.vectorizer.config.mode
+            && self.config.sublinear_tf == clf.vectorizer.config.sublinear_tf
+            && self.weights == clf.weights
+    }
+
+    fn predict_probs_into(
+        &self,
+        text: &str,
+        probs_out: &mut Vec<f64>,
+        idx_scratch: &mut Vec<usize>,
+    ) {
+        let k = self.classes.len();
+        probs_out.clear();
+        if k == 0 {
+            return;
+        }
+        let tokens = extract_sparse_tokens(text, &self.config);
+        idx_scratch.clear();
+        for tok in tokens {
+            if let Some(tid) = self.vocab.lookup(tok.as_bytes()) {
+                idx_scratch.push(tid as usize);
+            }
+        }
+        idx_scratch.sort_unstable();
+
+        probs_out.reserve(k);
+        for &b in &self.bias {
+            probs_out.push(b as f64);
+        }
+
+        // Accumulate L2-normalized TF-IDF into logits without HashMap allocation.
+        let mut active: Vec<(usize, f32)> = Vec::with_capacity(idx_scratch.len());
+        let mut norm_sq = 0.0f32;
+        let mut i = 0usize;
+        while i < idx_scratch.len() {
+            let tid = idx_scratch[i];
+            let mut count = 1usize;
+            while i + count < idx_scratch.len() && idx_scratch[i + count] == tid {
+                count += 1;
+            }
+            let tf = count as f32;
+            let tf_w = if self.config.sublinear_tf {
+                1.0 + tf.ln()
+            } else {
+                tf
+            };
+            let w = tf_w * self.idf[tid];
+            norm_sq += w * w;
+            active.push((tid, w));
+            i += count;
+        }
+        let norm = norm_sq.sqrt();
+        if norm > 1e-12 {
+            let inv_norm = 1.0f64 / norm as f64;
+            for &(col, val) in &active {
+                let offset = col * k;
+                let vf = val as f64 * inv_norm;
+                for (slot, &w) in probs_out.iter_mut().zip(&self.weights[offset..offset + k]) {
+                    *slot += (w as f64) * vf;
+                }
+            }
+        }
+
+        let max_l = probs_out.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let mut sum = 0.0f64;
+        for z in probs_out.iter_mut() {
+            let e = (*z - max_l).exp();
+            *z = e;
+            sum += e;
+        }
+        let denom = sum.max(1e-15);
+        for z in probs_out.iter_mut() {
+            *z /= denom;
+        }
+    }
+
+    fn ram_bytes(&self) -> usize {
+        self.vocab.ram_bytes()
+            + self.idf.len() * std::mem::size_of::<f32>()
+            + self.classes.iter().map(|s| s.capacity()).sum::<usize>()
+            + self.weights.len() * std::mem::size_of::<f32>()
+            + self.bias.len() * std::mem::size_of::<f32>()
+    }
+}
+
+#[derive(Debug, Clone)]
+struct StudentSkillRef {
+    group_idx: usize,
+    class_idx: Option<usize>,
+    skill_id: String,
+    intent: String,
+    threshold: f32,
+}
+
+#[derive(Default)]
+struct DomainEvalScratch {
+    q_blob: Vec<u8>,
+    q_terms: Vec<(u64, u32, u16, f32)>,
+    q_resolved: Vec<(u32, f32)>,
+    pos_cos: Vec<f32>,
+    pos_shared: Vec<f32>,
+    pos_seen: Vec<u32>,
+    touched_pos: Vec<u32>,
+    neg_cos: Vec<f32>,
+    neg_shared: Vec<f32>,
+    neg_seen: Vec<u32>,
+    touched_neg: Vec<u32>,
+    neg_max: Vec<f32>,
+    neg_max_seen: Vec<u32>,
+    touched_neg_skills: Vec<u32>,
+    stamp: u32,
+    student_probs: Vec<f64>,
+    student_tids: Vec<usize>,
+}
+
+impl DomainEvalScratch {
+    fn prepare(&mut self, num_skills: usize, num_negs: usize) {
+        self.stamp = self.stamp.wrapping_add(1);
+        if self.stamp == 0 {
+            self.pos_seen.fill(0);
+            self.neg_seen.fill(0);
+            self.neg_max_seen.fill(0);
+            self.stamp = 1;
+        }
+        if self.pos_seen.len() < num_skills {
+            self.pos_cos.resize(num_skills, 0.0);
+            self.pos_shared.resize(num_skills, 0.0);
+            self.pos_seen.resize(num_skills, 0);
+            self.neg_max.resize(num_skills, 0.0);
+            self.neg_max_seen.resize(num_skills, 0);
+        }
+        if self.neg_seen.len() < num_negs {
+            self.neg_cos.resize(num_negs, 0.0);
+            self.neg_shared.resize(num_negs, 0.0);
+            self.neg_seen.resize(num_negs, 0);
+        }
+        self.touched_pos.clear();
+        self.touched_neg.clear();
+        self.touched_neg_skills.clear();
+    }
+
+    #[inline]
+    fn push_raw_feature(&mut self, prefix: &[u8], token: &[u8], weight: f32) {
+        let start = self.q_blob.len() as u32;
+        if !prefix.is_empty() {
+            self.q_blob.extend_from_slice(prefix);
+        }
+        self.q_blob.extend_from_slice(token);
+        let len = (self.q_blob.len() - start as usize) as u16;
+        let h = fnv1a_64_bytes(&self.q_blob[start as usize..start as usize + len as usize]);
+        self.q_terms.push((h, start, len, weight));
+    }
+}
+
+thread_local! {
+    static DOMAIN_EVAL_SCRATCH: RefCell<DomainEvalScratch> = RefCell::new(DomainEvalScratch::default());
+}
+
+/// Pre-indexed column-major CSR domain skill evaluator eliminating per-query
+/// `BTreeMap` allocations and redundant tokenization across `1..1,000+` compiled skills (V7 P3).
+#[derive(Debug, Clone)]
+pub struct CompiledDomainIndex {
+    domain: String,
+    total_active: usize,
+    proto: Option<ProtoSkillIndex>,
+    student_groups: Vec<IndexedSparseStudent>,
+    student_skills: Vec<StudentSkillRef>,
+}
+
+impl CompiledDomainIndex {
+    pub fn build(domain: impl Into<String>, skills: &[CompiledSkill]) -> Self {
+        let domain = domain.into();
+        let mut active_proto: Vec<&CompiledSkill> = Vec::new();
+        let mut student_groups: Vec<IndexedSparseStudent> = Vec::new();
+        let mut student_skills: Vec<StudentSkillRef> = Vec::new();
+
+        for sk in skills {
+            if sk.revoked || sk.lifecycle_state != "active" {
+                continue;
+            }
+            if let Some(student) = &sk.sparse_student {
+                let g_idx = if let Some(existing) = student_groups
+                    .iter()
+                    .position(|g| g.matches_classifier(student))
+                {
+                    existing
+                } else {
+                    student_groups.push(IndexedSparseStudent::from_classifier(student));
+                    student_groups.len() - 1
+                };
+                let c_idx = student_groups[g_idx].class_to_idx.get(&sk.intent).copied();
+                student_skills.push(StudentSkillRef {
+                    group_idx: g_idx,
+                    class_idx: c_idx,
+                    skill_id: sk.skill_id.clone(),
+                    intent: sk.intent.clone(),
+                    threshold: sk.decision_threshold,
+                });
+            } else {
+                active_proto.push(sk);
+            }
+        }
+
+        let total_active = active_proto.len() + student_skills.len();
+        let proto = if active_proto.is_empty() {
+            None
+        } else {
+            Some(ProtoSkillIndex::build(&active_proto))
+        };
+
+        Self {
+            domain,
+            total_active,
+            proto,
+            student_groups,
+            student_skills,
+        }
+    }
+
+    pub fn active_len(&self) -> usize {
+        self.total_active
+    }
+
+    pub fn total_ram_bytes(&self) -> usize {
+        self.domain.capacity()
+            + self.proto.as_ref().map(|p| p.ram_bytes()).unwrap_or(0)
+            + self
+                .student_groups
+                .iter()
+                .map(|g| g.ram_bytes())
+                .sum::<usize>()
+            + self.student_skills.len() * std::mem::size_of::<StudentSkillRef>()
+    }
+
+    /// High-throughput zero-allocation query evaluation across all active indexed skills.
+    pub fn evaluate(
+        &self,
+        text: &str,
+        min_margin: f64,
+        calibration: Option<&CalibrationRuntime>,
+        risk: RiskClass,
+    ) -> MultiSkillDecision {
+        if self.total_active == 0 {
             return MultiSkillDecision {
                 matched: false,
                 skill_id: None,
                 intent: None,
-                domain: domain.to_string(),
+                domain: self.domain.clone(),
                 positive_score: 0.0,
                 negative_score: 0.0,
                 margin: 0.0,
@@ -672,76 +1432,347 @@ impl MultiSkillExecutor {
             };
         }
 
-        skill_details.sort_by(|a, b| {
-            b.4.partial_cmp(&a.4)
-                .unwrap_or(std::cmp::Ordering::Equal)
-                .then_with(|| a.1.cmp(&b.1))
-        });
+        DOMAIN_EVAL_SCRATCH.with(|cell| {
+            let mut scratch = cell.borrow_mut();
+            let scratch = &mut *scratch;
+            let include_all_competing = self.total_active <= 32;
+            let mut competing: BTreeMap<String, f64> = BTreeMap::new();
 
-        let (best_sid, best_intent, best_pos, best_neg, best_conf, best_thresh) =
-            skill_details[0].clone();
-        let second_conf = skill_details.get(1).map(|x| x.4).unwrap_or(0.0);
-        let margin = (best_conf - second_conf).max(0.0);
-        let novelty = (1.0 - best_pos).clamp(0.0, 1.0);
-        let ood_rejected = best_pos < best_thresh as f64;
-        let boundary_failed = best_neg >= best_pos;
-        let margin_failed = skill_details.len() > 1 && margin < min_margin;
-        let abstained = ood_rejected || boundary_failed || margin_failed;
+            let mut best_sid = String::new();
+            let mut best_intent = String::new();
+            let mut best_pos = 0.0f64;
+            let mut best_neg = 0.0f64;
+            let mut best_conf = -1.0f64;
+            let mut best_thresh = 0.0f32;
+            let mut second_conf = -1.0f64;
 
-        let reason = if ood_rejected {
-            format!("OOD/low similarity ({best_pos:.3} < threshold {best_thresh:.3})")
-        } else if boundary_failed {
-            format!(
-                "negative boundary ({best_neg:.3}) matched or exceeded positive ({best_pos:.3})"
-            )
-        } else if margin_failed {
-            format!("ambiguous margin ({margin:.3} < min_margin {min_margin:.3})")
-        } else {
-            format!("matched active skill `{best_sid}` for intent `{best_intent}`")
-        };
+            let update_top2 = |sid: &str,
+                               intent: &str,
+                               pos: f64,
+                               neg: f64,
+                               conf: f64,
+                               thresh: f32,
+                               best_sid: &mut String,
+                               best_intent: &mut String,
+                               best_pos: &mut f64,
+                               best_neg: &mut f64,
+                               best_conf: &mut f64,
+                               best_thresh: &mut f32,
+                               second_conf: &mut f64| {
+                let beats_best = conf > *best_conf
+                    || ((conf - *best_conf).abs() == 0.0
+                        && (*best_conf < 0.0 || intent < best_intent.as_str()));
+                if beats_best {
+                    if *best_conf >= 0.0 {
+                        *second_conf = *best_conf;
+                    }
+                    *best_sid = sid.to_string();
+                    *best_intent = intent.to_string();
+                    *best_pos = pos;
+                    *best_neg = neg;
+                    *best_conf = conf;
+                    *best_thresh = thresh;
+                } else if conf > *second_conf {
+                    *second_conf = conf;
+                }
+            };
 
-        let probs_for_env: BTreeMap<String, f64> = {
-            let sum: f64 = competing.values().sum::<f64>().max(1e-9);
-            competing
-                .iter()
-                .map(|(k, v)| (k.clone(), v / sum))
-                .collect()
-        };
-        let envelope = calibration.map(|cal| {
-            cal.envelope(
-                "choice",
-                best_conf,
-                &probs_for_env,
-                &best_intent,
-                "compiled_skill",
+            if let Some(proto) = &self.proto {
+                let num_skills = proto.skill_ids.len();
+                let num_negs = proto.neg_owner_skill.len();
+                scratch.prepare(num_skills, num_negs);
+                scratch.q_blob.clear();
+                scratch.q_terms.clear();
+                scratch.q_resolved.clear();
+
+                let masked = mask_entities(text);
+                for token in crate::learner::tokenize(&masked) {
+                    if token.chars().count() >= 6 {
+                        let end_byte = token
+                            .char_indices()
+                            .nth(5)
+                            .map(|(i, _)| i)
+                            .unwrap_or(token.len());
+                        scratch.push_raw_feature(b"#", &token.as_bytes()[..end_byte], 0.6);
+                    }
+                    scratch.push_raw_feature(b"", token.as_bytes(), 1.0);
+                }
+
+                let mut total_q = 0.0f32;
+                if !scratch.q_terms.is_empty() {
+                    let blob = &scratch.q_blob;
+                    scratch.q_terms.sort_unstable_by(|a, b| {
+                        a.0.cmp(&b.0).then_with(|| {
+                            let sa = &blob[a.1 as usize..a.1 as usize + a.2 as usize];
+                            let sb = &blob[b.1 as usize..b.1 as usize + b.2 as usize];
+                            sa.cmp(sb)
+                        })
+                    });
+
+                    // Collapse identical features in-place and compute L2 norm.
+                    let mut write_idx = 0usize;
+                    let mut norm_sq = 0.0f32;
+                    let mut read_idx = 0usize;
+                    while read_idx < scratch.q_terms.len() {
+                        let base = scratch.q_terms[read_idx];
+                        let mut sum_w = base.3;
+                        let base_slice =
+                            &scratch.q_blob[base.1 as usize..base.1 as usize + base.2 as usize];
+                        let mut next = read_idx + 1;
+                        while next < scratch.q_terms.len() && scratch.q_terms[next].0 == base.0 {
+                            let cand = scratch.q_terms[next];
+                            let cand_slice =
+                                &scratch.q_blob[cand.1 as usize..cand.1 as usize + cand.2 as usize];
+                            if cand_slice == base_slice {
+                                sum_w += cand.3;
+                                next += 1;
+                            } else {
+                                break;
+                            }
+                        }
+                        norm_sq += sum_w * sum_w;
+                        scratch.q_terms[write_idx] = (base.0, base.1, base.2, sum_w);
+                        write_idx += 1;
+                        read_idx = next;
+                    }
+                    scratch.q_terms.truncate(write_idx);
+
+                    let norm = norm_sq.sqrt();
+                    let inv_norm = if norm > 1e-12 { 1.0 / norm } else { 1.0 };
+                    for &(_h, start, len, raw_w) in &scratch.q_terms {
+                        let qw = raw_w * inv_norm;
+                        total_q += qw;
+                        if let Some(tid) = proto
+                            .vocab
+                            .lookup(&scratch.q_blob[start as usize..start as usize + len as usize])
+                        {
+                            scratch.q_resolved.push((tid, qw));
+                        }
+                    }
+                }
+
+                let stamp = scratch.stamp;
+                if total_q > 1e-12 {
+                    for &(tid, qw) in &scratch.q_resolved {
+                        let t_idx = tid as usize;
+                        let p_start = proto.pos_head[t_idx] as usize;
+                        let p_end = proto.pos_head[t_idx + 1] as usize;
+                        for idx in p_start..p_end {
+                            let s_idx = proto.pos_skill[idx] as usize;
+                            if scratch.pos_seen[s_idx] != stamp {
+                                scratch.pos_seen[s_idx] = stamp;
+                                scratch.pos_cos[s_idx] = 0.0;
+                                scratch.pos_shared[s_idx] = 0.0;
+                                scratch.touched_pos.push(s_idx as u32);
+                            }
+                            scratch.pos_cos[s_idx] += qw * proto.pos_weight[idx];
+                            scratch.pos_shared[s_idx] += qw;
+                        }
+
+                        let n_start = proto.neg_head[t_idx] as usize;
+                        let n_end = proto.neg_head[t_idx + 1] as usize;
+                        for idx in n_start..n_end {
+                            let n_id = proto.neg_proto[idx] as usize;
+                            if scratch.neg_seen[n_id] != stamp {
+                                scratch.neg_seen[n_id] = stamp;
+                                scratch.neg_cos[n_id] = 0.0;
+                                scratch.neg_shared[n_id] = 0.0;
+                                scratch.touched_neg.push(n_id as u32);
+                            }
+                            scratch.neg_cos[n_id] += qw * proto.neg_weight[idx];
+                            scratch.neg_shared[n_id] += qw;
+                        }
+                    }
+
+                    for &n_id_u32 in &scratch.touched_neg {
+                        let n_id = n_id_u32 as usize;
+                        let cos = scratch.neg_cos[n_id].clamp(0.0, 1.0);
+                        let cov = (scratch.neg_shared[n_id] / total_q).clamp(0.0, 1.0);
+                        let sim = (0.55 * cos + 0.45 * cov).clamp(0.0, 1.0);
+                        let owner = proto.neg_owner_skill[n_id] as usize;
+                        if scratch.neg_max_seen[owner] != stamp {
+                            scratch.neg_max_seen[owner] = stamp;
+                            scratch.neg_max[owner] = sim;
+                            scratch.touched_neg_skills.push(owner as u32);
+                        } else if sim > scratch.neg_max[owner] {
+                            scratch.neg_max[owner] = sim;
+                        }
+                    }
+                }
+
+                for &s_idx_u32 in &scratch.touched_pos {
+                    let s_idx = s_idx_u32 as usize;
+                    let cos = scratch.pos_cos[s_idx].clamp(0.0, 1.0);
+                    let cov = if total_q <= 1e-12 {
+                        0.0
+                    } else {
+                        (scratch.pos_shared[s_idx] / total_q).clamp(0.0, 1.0)
+                    };
+                    let pos = (0.55 * cos + 0.45 * cov).clamp(0.0, 1.0) as f64;
+                    let neg = if scratch.neg_max_seen[s_idx] == stamp {
+                        scratch.neg_max[s_idx] as f64
+                    } else {
+                        0.0
+                    };
+                    let conf = (pos - 0.5 * neg).clamp(0.0, 1.0);
+                    let intent = &proto.intents[s_idx];
+                    competing.insert(intent.clone(), conf);
+                    update_top2(
+                        &proto.skill_ids[s_idx],
+                        intent,
+                        pos,
+                        neg,
+                        conf,
+                        proto.thresholds[s_idx],
+                        &mut best_sid,
+                        &mut best_intent,
+                        &mut best_pos,
+                        &mut best_neg,
+                        &mut best_conf,
+                        &mut best_thresh,
+                        &mut second_conf,
+                    );
+                }
+
+                // Untouched prototype skills have `pos = 0.0`, hence `conf = 0.0`.
+                // Preserve exact tie-breaking order and `competing_scores` parity for small banks.
+                if include_all_competing {
+                    for s_idx in 0..num_skills {
+                        if scratch.pos_seen[s_idx] != stamp {
+                            let intent = &proto.intents[s_idx];
+                            competing.entry(intent.clone()).or_insert(0.0);
+                            update_top2(
+                                &proto.skill_ids[s_idx],
+                                intent,
+                                0.0,
+                                0.0,
+                                0.0,
+                                proto.thresholds[s_idx],
+                                &mut best_sid,
+                                &mut best_intent,
+                                &mut best_pos,
+                                &mut best_neg,
+                                &mut best_conf,
+                                &mut best_thresh,
+                                &mut second_conf,
+                            );
+                        }
+                    }
+                } else {
+                    for &ord_idx_u32 in proto.sorted_skill_order.iter().take(2) {
+                        let s_idx = ord_idx_u32 as usize;
+                        if scratch.pos_seen[s_idx] != stamp {
+                            let intent = &proto.intents[s_idx];
+                            update_top2(
+                                &proto.skill_ids[s_idx],
+                                intent,
+                                0.0,
+                                0.0,
+                                0.0,
+                                proto.thresholds[s_idx],
+                                &mut best_sid,
+                                &mut best_intent,
+                                &mut best_pos,
+                                &mut best_neg,
+                                &mut best_conf,
+                                &mut best_thresh,
+                                &mut second_conf,
+                            );
+                        }
+                    }
+                }
+            }
+
+            if !self.student_skills.is_empty() {
+                let mut group_probs: Vec<(Vec<f64>, f64, usize, f64)> =
+                    Vec::with_capacity(self.student_groups.len());
+                for grp in &self.student_groups {
+                    let mut tids = std::mem::take(&mut scratch.student_tids);
+                    let mut probs = std::mem::take(&mut scratch.student_probs);
+                    grp.predict_probs_into(text, &mut probs, &mut tids);
+                    scratch.student_tids = tids;
+                    let mut max1 = 0.0f64;
+                    let mut max1_idx = 0usize;
+                    let mut max2 = 0.0f64;
+                    for (ci, &p) in probs.iter().enumerate() {
+                        if p > max1 {
+                            max2 = max1;
+                            max1 = p;
+                            max1_idx = ci;
+                        } else if p > max2 {
+                            max2 = p;
+                        }
+                    }
+                    group_probs.push((probs, max1, max1_idx, max2));
+                }
+
+                for sk in &self.student_skills {
+                    let (probs, max1, max1_idx, max2) = &group_probs[sk.group_idx];
+                    let (pos, neg) = match sk.class_idx {
+                        Some(ci) => {
+                            let p = probs[ci];
+                            let n = if ci == *max1_idx { *max2 } else { *max1 };
+                            (p, n)
+                        }
+                        None => (0.0, *max1),
+                    };
+                    if include_all_competing || pos > 1e-4 {
+                        competing.insert(sk.intent.clone(), pos);
+                    }
+                    update_top2(
+                        &sk.skill_id,
+                        &sk.intent,
+                        pos,
+                        neg,
+                        pos,
+                        sk.threshold,
+                        &mut best_sid,
+                        &mut best_intent,
+                        &mut best_pos,
+                        &mut best_neg,
+                        &mut best_conf,
+                        &mut best_thresh,
+                        &mut second_conf,
+                    );
+                }
+            }
+
+            let second_val = if second_conf < 0.0 { 0.0 } else { second_conf };
+            build_multiskill_outcome(
+                &self.domain,
+                min_margin,
+                calibration,
                 risk,
-                serde_json::json!({
-                    "intent": best_intent,
-                    "skill_id": best_sid,
-                    "abstained": abstained,
-                    "positive_score": best_pos,
-                    "negative_score": best_neg,
-                    "margin": margin,
-                }),
+                best_sid,
+                best_intent,
+                best_pos,
+                best_neg,
+                best_conf.max(0.0),
+                best_thresh,
+                second_val,
+                self.total_active > 1,
+                competing,
             )
-        });
+        })
+    }
+}
 
-        MultiSkillDecision {
-            matched: !abstained,
-            skill_id: if abstained { None } else { Some(best_sid) },
-            intent: if abstained { None } else { Some(best_intent) },
-            domain: domain.to_string(),
-            positive_score: best_pos,
-            negative_score: best_neg,
-            margin,
-            novelty,
-            ood_rejected,
-            abstained,
-            reason,
-            competing_scores: competing,
-            envelope,
+fn score_prototype_skill_with_query(
+    skill: &CompiledSkill,
+    q_vec: &BTreeMap<String, f32>,
+) -> (f64, f64, f64) {
+    let pos_map: BTreeMap<String, f32> = skill.positive_prototype.iter().cloned().collect();
+    let pos = proto_sim(q_vec, &pos_map) as f64;
+    let mut neg = 0.0f64;
+    for proto in skill.negative_prototypes.values() {
+        let nmap: BTreeMap<String, f32> = proto.iter().cloned().collect();
+        let s = proto_sim(q_vec, &nmap) as f64;
+        if s > neg {
+            neg = s;
         }
     }
+    let net = (pos - 0.5 * neg).clamp(0.0, 1.0);
+    (pos, neg, net)
 }
 
 /// Score a single compiled skill (supporting both prototype artifacts and distilled sparse students).
@@ -1026,6 +2057,139 @@ mod tests {
         std::fs::write(&vpath, serde_json::to_vec_pretty(&altered).unwrap()).unwrap();
 
         assert!(store.load_active("t1", "skill-a").is_err());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn compiled_domain_index_matches_baseline_across_prototype_and_student_skills() {
+        let root = temp_store("domain-index-parity");
+        let store = CompiledSkillStore::new(&root);
+        let compiler = KnowledgeCompiler::default();
+
+        let examples = [
+            ("cancel invoice 1001", "cancel_invoice"),
+            ("cancel billing invoice now", "cancel_invoice"),
+            ("refund double charge 2200", "refund_charge"),
+            ("refund duplicate payment order", "refund_charge"),
+            ("update shipping address tomorrow", "update_address"),
+            ("change delivery street address", "update_address"),
+        ];
+
+        for (sid, intent, pos_chk, neg_chk) in [
+            (
+                "sk-cancel",
+                "cancel_invoice",
+                "cancel invoice 99",
+                "refund double charge",
+            ),
+            (
+                "sk-refund",
+                "refund_charge",
+                "refund duplicate charge",
+                "update delivery address",
+            ),
+            (
+                "sk-addr",
+                "update_address",
+                "update shipping address",
+                "cancel invoice 99",
+            ),
+        ] {
+            let mut prop = KnowledgeProposal::from_examples(
+                sid,
+                intent,
+                "billing",
+                examples
+                    .iter()
+                    .map(|(t, l)| LabeledExample::new(*t, *l))
+                    .collect(),
+            );
+            prop.tenant_id = "t1".into();
+            prop.positive_checks = vec![pos_chk.into()];
+            prop.negative_checks = vec![neg_chk.into()];
+            let c = store
+                .compile_and_save(&compiler, &prop, DEFAULT_ALLOWLISTED_CAPABILITIES)
+                .unwrap();
+            store.activate("t1", sid, c.version).unwrap();
+        }
+
+        // Also compile a shared SparseLinearClassifier student skill in the same domain.
+        let tr_x: Vec<&str> = examples.iter().map(|(t, _)| *t).collect();
+        let tr_y: Vec<&str> = examples.iter().map(|(_, l)| *l).collect();
+        let student = SparseLinearClassifier::fit(
+            &tr_x,
+            &tr_y,
+            SparseFeatureConfig::word_and_char_student(),
+            &crate::classifiers::LinearTrainConfig::default(),
+        );
+        let s_cancel = store
+            .compile_sparse_student(
+                "t1",
+                "sk-student-refund",
+                "billing",
+                "refund_charge",
+                student,
+                &["refund duplicate payment order"],
+                &["update shipping address tomorrow"],
+                0.5,
+                0.2,
+                RiskClass::Informational,
+                "h1",
+                "h2",
+                "test",
+                &["classify_intent"],
+                vec!["classify_intent".into()],
+            )
+            .unwrap();
+        store
+            .activate("t1", "sk-student-refund", s_cancel.version)
+            .unwrap();
+
+        let active = store.list_active_skills("t1", Some("billing")).unwrap();
+        let index = CompiledDomainIndex::build("billing", &active);
+        assert_eq!(index.active_len(), 4);
+
+        for query in [
+            "please cancel invoice ORD-7781",
+            "I need refund for duplicate charge",
+            "update shipping address to 5th street",
+            "totally unrelated quantum astrophysics banana",
+            "",
+        ] {
+            let base = MultiSkillExecutor::evaluate_loaded_baseline(
+                &active,
+                "billing",
+                query,
+                0.05,
+                None,
+                RiskClass::Informational,
+            );
+            let fast = index.evaluate(query, 0.05, None, RiskClass::Informational);
+            assert_eq!(fast.matched, base.matched, "query={query}");
+            assert_eq!(fast.intent, base.intent, "query={query}");
+            assert_eq!(fast.skill_id, base.skill_id, "query={query}");
+            assert_eq!(fast.ood_rejected, base.ood_rejected, "query={query}");
+            assert_eq!(fast.abstained, base.abstained, "query={query}");
+            assert!(
+                (fast.positive_score - base.positive_score).abs() < 1e-5,
+                "query={query} pos {} vs {}",
+                fast.positive_score,
+                base.positive_score
+            );
+            assert!(
+                (fast.negative_score - base.negative_score).abs() < 1e-5,
+                "query={query} neg {} vs {}",
+                fast.negative_score,
+                base.negative_score
+            );
+            assert!(
+                (fast.margin - base.margin).abs() < 1e-5,
+                "query={query} margin {} vs {}",
+                fast.margin,
+                base.margin
+            );
+        }
+
         let _ = std::fs::remove_dir_all(&root);
     }
 }

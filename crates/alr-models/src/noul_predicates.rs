@@ -604,13 +604,20 @@ pub fn try_extract_predicate(
             }
         }
     }
-    let combined = format!(
-        "{} {}",
-        instructions.unwrap_or(""),
-        proposition.unwrap_or("")
-    )
-    .trim()
-    .to_ascii_lowercase();
+    let instr = instructions.unwrap_or("");
+    let prop = proposition.unwrap_or("");
+    let might_have_op = [instr, prop].into_iter().any(|s| {
+        s.contains('>')
+            || s.contains('<')
+            || s.contains("==")
+            || s.as_bytes()
+                .windows(7)
+                .any(|w| w.eq_ignore_ascii_case(b"between"))
+    });
+    if !might_have_op {
+        return None;
+    }
+    let combined = format!("{instr} {prop}").trim().to_ascii_lowercase();
     if combined.is_empty() {
         return None;
     }

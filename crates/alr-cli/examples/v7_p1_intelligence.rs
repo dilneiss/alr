@@ -9,16 +9,13 @@ use alr_models::classifiers::{
     SparseLinearClassifier,
 };
 use alr_models::cognitive::{
-    brier_binary, expected_calibration_error, risk_coverage, ConfidenceObservation,
-    ConfusionMatrix,
+    brier_binary, expected_calibration_error, risk_coverage, ConfidenceObservation, ConfusionMatrix,
 };
 use alr_models::decision_runtime::{
     DecisionBudgetProfile, ExecutionBudget, ExecutionBudgetController, UnifiedDecisionService,
 };
 use alr_models::external_datasets::{Assin2Entailment, DatasetStore, IntentExample};
-use alr_models::intent_representation::{
-    extract_intent_representation, IntentPolarity,
-};
+use alr_models::intent_representation::{extract_intent_representation, IntentPolarity};
 use alr_models::jev_playground::{
     JevAnswerOutput, JevDecisionRequest, JevQuestionInput, JevState, JevTypedJudgeEngine,
     NoulDecisionState,
@@ -65,27 +62,32 @@ fn build_normalized_centroid_list(items: &[Vec<f32>]) -> Vec<f32> {
 }
 
 #[cfg(feature = "onnx")]
+struct E5CascadeContext<'a> {
+    target_set: &'a BTreeSet<&'a str>,
+    e5_dense: &'a DenseLinearClassifier,
+    pos_centroids: &'a [(String, Vec<f32>)],
+    sib_centroids: &'a [Vec<f32>],
+    oos_centroids: &'a [Vec<f32>],
+}
+
+#[cfg(feature = "onnx")]
 fn e5_cascade_features(
     sig: &OpenWorldSignals,
     sparse_comb_sc: f64,
     emb: &[f32],
-    target_set: &BTreeSet<&str>,
-    e5_dense: &DenseLinearClassifier,
-    pos_centroids: &[(String, Vec<f32>)],
-    sib_centroids: &[Vec<f32>],
-    oos_centroids: &[Vec<f32>],
+    ctx: &E5CascadeContext<'_>,
 ) -> (String, [f64; 8]) {
     let mut qn = emb.to_vec();
     SimdFeatureVectorizer::normalize_l2(&mut qn);
-    let logits = e5_dense.logits(&qn);
+    let logits = ctx.e5_dense.logits(&qn);
     let probs = softmax_f64(&logits);
     let mut best_target = String::new();
     let mut best_target_p = 0.0f64;
     let mut second_target_p = 0.0f64;
     let mut bg_p = 0.0f64;
-    for (ci, cls) in e5_dense.classes.iter().enumerate() {
+    for (ci, cls) in ctx.e5_dense.classes.iter().enumerate() {
         let p = probs[ci];
-        if target_set.contains(cls.as_str()) {
+        if ctx.target_set.contains(cls.as_str()) {
             if p > best_target_p {
                 second_target_p = best_target_p;
                 best_target_p = p;
@@ -97,19 +99,26 @@ fn e5_cascade_features(
             bg_p += p;
         }
     }
-    let pos_sim = pos_centroids
+    let pos_sim = ctx
+        .pos_centroids
         .iter()
         .map(|(_, c)| SimdFeatureVectorizer::dot_product(&qn, c) as f64)
         .fold(0.0f64, f64::max);
-    let sib_sim = sib_centroids
+    let sib_sim = ctx
+        .sib_centroids
         .iter()
         .map(|c| SimdFeatureVectorizer::dot_product(&qn, c) as f64)
         .fold(0.0f64, f64::max);
-    let oos_sim = oos_centroids
+    let oos_sim = ctx
+        .oos_centroids
         .iter()
         .map(|c| SimdFeatureVectorizer::dot_product(&qn, c) as f64)
         .fold(0.0f64, f64::max);
-    let agree = if sig.predicted_intent == best_target { 1.0 } else { 0.0 };
+    let agree = if sig.predicted_intent == best_target {
+        1.0
+    } else {
+        0.0
+    };
     (
         best_target,
         [
@@ -191,7 +200,9 @@ struct AmbiguityNegationCase {
     expected_choice: String,
 }
 
-fn load_ambiguity_negation_suite(path: &Path) -> Result<Vec<AmbiguityNegationCase>, Box<dyn std::error::Error>> {
+fn load_ambiguity_negation_suite(
+    path: &Path,
+) -> Result<Vec<AmbiguityNegationCase>, Box<dyn std::error::Error>> {
     let raw = std::fs::read_to_string(path)?;
     let mut out = Vec::new();
     for line in raw.lines() {
@@ -311,10 +322,8 @@ fn eval_ambiguity_negation_suite(
         // Predict V7 state using IntentRepresentation + canonical engine:
         let v7_noul_pred = if noul_state == NoulDecisionState::ConflictingEvidence {
             "conflicting_evidence"
-        } else if matches!(
-            repr.polarity,
-            IntentPolarity::ConditionalOrHypothetical
-        ) || repr.is_quoted_or_hypothetical
+        } else if matches!(repr.polarity, IntentPolarity::ConditionalOrHypothetical)
+            || repr.is_quoted_or_hypothetical
             || !repr.uncertainty_signals.is_empty()
             || repr.is_multi_intent
         {
@@ -493,7 +502,9 @@ fn eval_cascade_profiles(
             if plan.escalate_to_semantic && ctrl.try_consume_semantic().is_ok() {
                 semantic_esc += 1;
             }
-            if plan.force_abstain || (prof == DecisionBudgetProfile::HighAssurance && sig.p_top_with_bg < 0.55) {
+            if plan.force_abstain
+                || (prof == DecisionBudgetProfile::HighAssurance && sig.p_top_with_bg < 0.55)
+            {
                 abstained_id += 1;
             } else {
                 accepted_id += 1;
@@ -546,7 +557,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let svc = UnifiedDecisionService::from_env("alr-v7-canonical");
 
     println!("=== V7 Phase 1.2: Ambiguity, Negation & Linguistic Reliability ===");
-    let suite = load_ambiguity_negation_suite(Path::new("data/benchmarks/v7_ambiguity_negation.jsonl"))?;
+    let suite =
+        load_ambiguity_negation_suite(Path::new("data/benchmarks/v7_ambiguity_negation.jsonl"))?;
     let sem_report = eval_ambiguity_negation_suite(&engine, &suite);
     std::fs::write(
         "data/audit/v7/v7-semantic-reliability.json",
@@ -581,14 +593,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for ex in &b77.validation {
         let p = b77_clf.predict(&ex.text);
         b77_cm.add(&ex.label, &p.label);
-        b77_obs.push(ConfidenceObservation::new(p.confidence, p.label == ex.label));
+        b77_obs.push(ConfidenceObservation::new(
+            p.confidence,
+            p.label == ex.label,
+        ));
     }
     let b77_acc = b77_obs.iter().filter(|o| o.correct).count() as f64 / b77_obs.len().max(1) as f64;
     let b77_ece = expected_calibration_error(&b77_obs, 10).0;
     let b77_aurc = risk_coverage(&b77_obs).aurc;
 
     // CLINC150 ID Choice
-    let clinc_id_tr: Vec<&IntentExample> = clinc.train.iter().filter(|e| !e.is_oos && e.label != "oos").collect();
+    let clinc_id_tr: Vec<&IntentExample> = clinc
+        .train
+        .iter()
+        .filter(|e| !e.is_oos && e.label != "oos")
+        .collect();
     let clinc_tr_t: Vec<&str> = clinc_id_tr.iter().map(|e| e.text.as_str()).collect();
     let clinc_tr_l: Vec<&str> = clinc_id_tr.iter().map(|e| e.label.as_str()).collect();
     let clinc_clf = SparseLinearClassifier::fit(
@@ -604,11 +623,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
     );
     let mut clinc_obs = Vec::new();
-    for ex in clinc.validation.iter().filter(|e| !e.is_oos && e.label != "oos") {
+    for ex in clinc
+        .validation
+        .iter()
+        .filter(|e| !e.is_oos && e.label != "oos")
+    {
         let p = clinc_clf.predict(&ex.text);
-        clinc_obs.push(ConfidenceObservation::new(p.confidence, p.label == ex.label));
+        clinc_obs.push(ConfidenceObservation::new(
+            p.confidence,
+            p.label == ex.label,
+        ));
     }
-    let clinc_acc = clinc_obs.iter().filter(|o| o.correct).count() as f64 / clinc_obs.len().max(1) as f64;
+    let clinc_acc =
+        clinc_obs.iter().filter(|o| o.correct).count() as f64 / clinc_obs.len().max(1) as f64;
 
     // ASSIN 2 Noul Binary Entailment + Ordinal 5-level STS Score with Kendall Tau
     let assin_noul_tr_t: Vec<String> = assin2
@@ -644,11 +671,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let pr = assin_noul_clf.predict(&txt);
         let gold = p.entailment == Assin2Entailment::Entailment;
         let pred = pr.label == "entails";
-        assin_cm.add(if gold { "entails" } else { "neutral" }, if pred { "entails" } else { "neutral" });
-        if gold == pred { assin_ok += 1; }
-        if gold && pred { assin_tp += 1; }
-        if !gold && pred { assin_fp += 1; }
-        assin_noul_brier.push((pr.probabilities.get("entails").copied().unwrap_or(0.5), gold));
+        assin_cm.add(
+            if gold { "entails" } else { "neutral" },
+            if pred { "entails" } else { "neutral" },
+        );
+        if gold == pred {
+            assin_ok += 1;
+        }
+        if gold && pred {
+            assin_tp += 1;
+        }
+        if !gold && pred {
+            assin_fp += 1;
+        }
+        assin_noul_brier.push((
+            pr.probabilities.get("entails").copied().unwrap_or(0.5),
+            gold,
+        ));
     }
     let assin_noul_acc = assin_ok as f64 / assin2.validation.len().max(1) as f64;
     let assin_aff_prec = assin_tp as f64 / (assin_tp + assin_fp).max(1) as f64;
@@ -674,14 +713,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let ord_metrics = score_ordinal_predictions(&ord_preds, &ord_gold);
 
-    println!("  Banking77 Choice Val Acc={:.2}% (macroF1={:.3}, ECE={:.2}%, AURC={:.4})",
-        b77_acc * 100.0, b77_cm.macro_f1().unwrap_or(0.0), b77_ece * 100.0, b77_aurc);
+    println!(
+        "  Banking77 Choice Val Acc={:.2}% (macroF1={:.3}, ECE={:.2}%, AURC={:.4})",
+        b77_acc * 100.0,
+        b77_cm.macro_f1().unwrap_or(0.0),
+        b77_ece * 100.0,
+        b77_aurc
+    );
     println!("  CLINC150 ID Val Acc={:.2}%", clinc_acc * 100.0);
     println!("  ASSIN2 Noul Val Acc={:.2}% AffPrec={:.2}% Brier={:.4} | Ordinal MAE={:.4} RMSE={:.4} rho={:.4} tau={:.4}",
         assin_noul_acc * 100.0, assin_aff_prec * 100.0, assin_brier,
         ord_metrics.mae, ord_metrics.rmse, ord_metrics.spearman_rho, ord_metrics.kendall_tau);
 
-    println!("\n=== V7 Phase 1.4: Open-World V3 (7-Skill + Sibling + OOS + Ambiguous + Negated) ===");
+    println!(
+        "\n=== V7 Phase 1.4: Open-World V3 (7-Skill + Sibling + OOS + Ambiguous + Negated) ==="
+    );
     let target_intents = [
         "card_payment_not_recognised",
         "pending_transfer",
@@ -708,7 +754,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .collect();
     // Sub-cluster unlabeled __background__ into 48 k-means neighborhoods inside train alone,
     // preventing 70 diverse sibling intents from averaging out into a single background vector.
-    let b77_sub_labels_owned = build_subclustered_background_labels(&b77_bg_texts, &b77_bg_labels, 48);
+    let b77_sub_labels_owned =
+        build_subclustered_background_labels(&b77_bg_texts, &b77_bg_labels, 48);
     let b77_sub_labels: Vec<&str> = b77_sub_labels_owned.iter().map(String::as_str).collect();
     let b77_ow_clf = SparseLinearClassifier::fit(
         &b77_bg_texts,
@@ -722,14 +769,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             seed: 11,
         },
     );
-    let b77_centroids = SparseClassCentroids::fit(&b77_ow_clf.vectorizer, &b77_bg_texts, &b77_bg_labels);
-    let ovr_bank = PerIntentOvrBank::fit_targets(
-        &target_intents,
-        &b77_tr_t,
-        &b77_tr_l,
-        4,
-        11,
-    );
+    let b77_centroids =
+        SparseClassCentroids::fit(&b77_ow_clf.vectorizer, &b77_bg_texts, &b77_bg_labels);
+    let ovr_bank = PerIntentOvrBank::fit_targets(&target_intents, &b77_tr_t, &b77_tr_l, 4, 11);
     let empty_revoked = BTreeSet::new();
 
     // Build strict calibration rows for Banking77 7-skill Open-World V3 + 15-feature logistic combiner.
@@ -737,22 +779,42 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut b77_cal_rows = Vec::new();
     for ex in &b77.calibration {
         let is_ood = !target_set.contains(ex.label.as_str());
-        let sig = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &ex.text);
+        let sig = extract_open_world_signals(
+            &b77_ow_clf,
+            &b77_centroids,
+            Some(&ovr_bank),
+            &empty_revoked,
+            &ex.text,
+        );
         b77_cal_rows.push((ex.label.as_str(), is_ood, sig));
     }
     for _ in 0..4 {
         for ex in clinc.calibration.iter().filter(|e| e.is_oos).take(50) {
-            let sig = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &ex.text);
+            let sig = extract_open_world_signals(
+                &b77_ow_clf,
+                &b77_centroids,
+                Some(&ovr_bank),
+                &empty_revoked,
+                &ex.text,
+            );
             b77_cal_rows.push((ex.label.as_str(), true, sig));
         }
     }
-    let b77_cal_refs: Vec<(&str, bool, &OpenWorldSignals)> = b77_cal_rows.iter().map(|(l, o, s)| (*l, *o, s)).collect();
-    let mut b77_base_gate = fit_open_world_v3_on_cal(&b77_cal_refs, LayeredGateConfig {
-        use_structural_guard: true,
-        ..LayeredGateConfig::disabled()
-    }, 0.08, f64::NEG_INFINITY, f64::NEG_INFINITY);
+    let b77_cal_refs: Vec<(&str, bool, &OpenWorldSignals)> =
+        b77_cal_rows.iter().map(|(l, o, s)| (*l, *o, s)).collect();
+    let mut b77_base_gate = fit_open_world_v3_on_cal(
+        &b77_cal_refs,
+        LayeredGateConfig {
+            use_structural_guard: true,
+            ..LayeredGateConfig::disabled()
+        },
+        0.08,
+        f64::NEG_INFINITY,
+        f64::NEG_INFINITY,
+    );
     b77_base_gate.layered.use_structural_guard = true;
-    let (b77_v3_gate, b77_cal_cov, b77_cal_far) = fit_open_world_v3_combiner_on_cal(&b77_cal_refs, b77_base_gate, 0.895);
+    let (b77_v3_gate, b77_cal_cov, b77_cal_far) =
+        fit_open_world_v3_combiner_on_cal(&b77_cal_refs, b77_base_gate, 0.895);
     let b77_v3_cal_meta = json!({
         "cal_target_id_cov": 0.895,
         "cal_selected_cov": b77_cal_cov,
@@ -764,7 +826,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut val_siblings = Vec::new();
     let mut val_clinc_oos = Vec::new();
     for ex in &b77.validation {
-        let sig = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &ex.text);
+        let sig = extract_open_world_signals(
+            &b77_ow_clf,
+            &b77_centroids,
+            Some(&ovr_bank),
+            &empty_revoked,
+            &ex.text,
+        );
         if target_set.contains(ex.label.as_str()) {
             val_targets.push((ex, sig));
         } else {
@@ -772,7 +840,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     for ex in clinc.validation.iter().filter(|e| e.is_oos) {
-        let sig = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &ex.text);
+        let sig = extract_open_world_signals(
+            &b77_ow_clf,
+            &b77_centroids,
+            Some(&ovr_bank),
+            &empty_revoked,
+            &ex.text,
+        );
         val_clinc_oos.push((ex, sig));
     }
 
@@ -812,17 +886,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?;
 
     // Count any remaining blocked ID items cleanly without noisy per-item spam
-    let cal_blocked = b77.calibration.iter()
+    let cal_blocked = b77
+        .calibration
+        .iter()
         .filter(|e| target_set.contains(e.label.as_str()))
         .filter(|ex| {
-            let sig = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &ex.text);
+            let sig = extract_open_world_signals(
+                &b77_ow_clf,
+                &b77_centroids,
+                Some(&ovr_bank),
+                &empty_revoked,
+                &ex.text,
+            );
             sig.intent_dampener < 0.5 || sig.structural != StructuralStatus::Clear
         })
         .count();
-    let val_blocked = val_targets.iter()
+    let val_blocked = val_targets
+        .iter()
         .filter(|(_, sig)| sig.intent_dampener < 0.5 || sig.structural != StructuralStatus::Clear)
         .count();
-    println!("  [Open-World Struct Guards] cal_id_blocked={} val_id_blocked={}/{}", cal_blocked, val_blocked, val_targets.len());
+    println!(
+        "  [Open-World Struct Guards] cal_id_blocked={} val_id_blocked={}/{}",
+        cal_blocked,
+        val_blocked,
+        val_targets.len()
+    );
 
     // Score Open-World V3 on Banking77 validation
     let mut b77_combined = Vec::new();
@@ -832,20 +920,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for (ex, sig) in &val_targets {
         let (acc, _) = accept_open_world_v3(sig, &b77_v3_gate);
         let sc = score_open_world_combiner(sig, &b77_v3_gate);
-        b77_combined.push((ex.label.as_str(), false, sig.predicted_intent.as_str(), sc, acc));
+        b77_combined.push((
+            ex.label.as_str(),
+            false,
+            sig.predicted_intent.as_str(),
+            sc,
+            acc,
+        ));
         sep_pairs.push((sc, true));
     }
     for (ex, sig) in &val_siblings {
         let (acc, _) = accept_open_world_v3(sig, &b77_v3_gate);
         let sc = score_open_world_combiner(sig, &b77_v3_gate);
-        if acc { sib_fa += 1; }
-        b77_combined.push((ex.label.as_str(), true, sig.predicted_intent.as_str(), sc, acc));
+        if acc {
+            sib_fa += 1;
+        }
+        b77_combined.push((
+            ex.label.as_str(),
+            true,
+            sig.predicted_intent.as_str(),
+            sc,
+            acc,
+        ));
         sep_pairs.push((sc, false));
     }
     for (_ex, sig) in &val_clinc_oos {
         let (acc, _) = accept_open_world_v3(sig, &b77_v3_gate);
         let sc = score_open_world_combiner(sig, &b77_v3_gate);
-        if acc { unrelated_fa += 1; }
+        if acc {
+            unrelated_fa += 1;
+        }
         b77_combined.push(("oos", true, sig.predicted_intent.as_str(), sc, acc));
         sep_pairs.push((sc, false));
     }
@@ -853,20 +957,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let b77_sep = evaluate_ood_separation(&sep_pairs);
 
     // Near-topic subset (transfer/declined/reverted sibling intents)
-    let near_topic_total = val_siblings.iter().filter(|(e, _)| {
-        e.label.contains("transfer") || e.label.contains("declined") || e.label.contains("charge") || e.label.contains("reverted")
-    }).count();
-    let near_topic_fa = val_siblings.iter().filter(|(e, sig)| {
-        (e.label.contains("transfer") || e.label.contains("declined") || e.label.contains("charge") || e.label.contains("reverted"))
-            && accept_open_world_v3(sig, &b77_v3_gate).0
-    }).count();
+    let near_topic_total = val_siblings
+        .iter()
+        .filter(|(e, _)| {
+            e.label.contains("transfer")
+                || e.label.contains("declined")
+                || e.label.contains("charge")
+                || e.label.contains("reverted")
+        })
+        .count();
+    let near_topic_fa = val_siblings
+        .iter()
+        .filter(|(e, sig)| {
+            (e.label.contains("transfer")
+                || e.label.contains("declined")
+                || e.label.contains("charge")
+                || e.label.contains("reverted"))
+                && accept_open_world_v3(sig, &b77_v3_gate).0
+        })
+        .count();
 
     // Setting B: Full CLINC150 Open-World V3 (all 150 ID classes + natural OOS + 15-feature logistic combiner)
     let clinc_full_t: Vec<&str> = clinc.train.iter().map(|e| e.text.as_str()).collect();
     let clinc_full_l: Vec<&str> = clinc
         .train
         .iter()
-        .map(|e| if e.is_oos || e.label == "oos" { BG_LABEL } else { e.label.as_str() })
+        .map(|e| {
+            if e.is_oos || e.label == "oos" {
+                BG_LABEL
+            } else {
+                e.label.as_str()
+            }
+        })
         .collect();
     let clinc_ow_clf = SparseLinearClassifier::fit(
         &clinc_full_t,
@@ -880,20 +1002,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             seed: 11,
         },
     );
-    let clinc_centroids = SparseClassCentroids::fit(&clinc_ow_clf.vectorizer, &clinc_full_t, &clinc_full_l);
+    let clinc_centroids =
+        SparseClassCentroids::fit(&clinc_ow_clf.vectorizer, &clinc_full_t, &clinc_full_l);
     let mut cal_clinc = Vec::new();
     for ex in &clinc.calibration {
         let is_ood = ex.is_oos || ex.label == "oos";
-        let sig = extract_open_world_signals(&clinc_ow_clf, &clinc_centroids, None, &empty_revoked, &ex.text);
+        let sig = extract_open_world_signals(
+            &clinc_ow_clf,
+            &clinc_centroids,
+            None,
+            &empty_revoked,
+            &ex.text,
+        );
         cal_clinc.push((ex.label.as_str(), is_ood, sig));
     }
-    let clinc_cal_refs: Vec<(&str, bool, &OpenWorldSignals)> = cal_clinc.iter().map(|(l, o, s)| (*l, *o, s)).collect();
-    let mut clinc_base_gate = fit_open_world_v3_on_cal(&clinc_cal_refs, LayeredGateConfig {
-        use_structural_guard: true,
-        ..LayeredGateConfig::disabled()
-    }, 0.10, f64::NEG_INFINITY, f64::NEG_INFINITY);
+    let clinc_cal_refs: Vec<(&str, bool, &OpenWorldSignals)> =
+        cal_clinc.iter().map(|(l, o, s)| (*l, *o, s)).collect();
+    let mut clinc_base_gate = fit_open_world_v3_on_cal(
+        &clinc_cal_refs,
+        LayeredGateConfig {
+            use_structural_guard: true,
+            ..LayeredGateConfig::disabled()
+        },
+        0.10,
+        f64::NEG_INFINITY,
+        f64::NEG_INFINITY,
+    );
     clinc_base_gate.layered.use_structural_guard = true;
-    let (clinc_v3_gate, clinc_cal_cov, clinc_cal_far) = fit_open_world_v3_combiner_on_cal(&clinc_cal_refs, clinc_base_gate, 0.87);
+    let (clinc_v3_gate, clinc_cal_cov, clinc_cal_far) =
+        fit_open_world_v3_combiner_on_cal(&clinc_cal_refs, clinc_base_gate, 0.87);
     let clinc_v3_cal_meta = json!({
         "cal_target_id_cov": 0.87,
         "cal_selected_cov": clinc_cal_cov,
@@ -904,10 +1041,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut clinc_sep_pairs = Vec::new();
     for ex in &clinc.validation {
         let is_ood = ex.is_oos || ex.label == "oos";
-        let sig = extract_open_world_signals(&clinc_ow_clf, &clinc_centroids, None, &empty_revoked, &ex.text);
+        let sig = extract_open_world_signals(
+            &clinc_ow_clf,
+            &clinc_centroids,
+            None,
+            &empty_revoked,
+            &ex.text,
+        );
         let (acc, _) = accept_open_world_v3(&sig, &clinc_v3_gate);
         let sc = score_open_world_combiner(&sig, &clinc_v3_gate);
-        val_clinc_rows.push((ex.label.as_str(), is_ood, sig.predicted_intent.clone(), sc, acc));
+        val_clinc_rows.push((
+            ex.label.as_str(),
+            is_ood,
+            sig.predicted_intent.clone(),
+            sc,
+            acc,
+        ));
         clinc_sep_pairs.push((sc, !is_ood));
     }
     let clinc_row_refs: Vec<(&str, bool, &str, f64, bool)> = val_clinc_rows
@@ -918,16 +1067,40 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let clinc_sep = evaluate_ood_separation(&clinc_sep_pairs);
 
     // Controlled linguistics on Banking77 Open-World V3 gate:
-    let neg_suite: Vec<&AmbiguityNegationCase> = suite.iter().filter(|c| c.category == "negated_command").collect();
-    let amb_suite: Vec<&AmbiguityNegationCase> = suite.iter().filter(|c| c.category == "ambiguous_hedging").collect();
-    let neg_fa_b77 = neg_suite.iter().filter(|c| {
-        let s = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &c.text);
-        accept_open_world_v3(&s, &b77_v3_gate).0
-    }).count();
-    let amb_fa_b77 = amb_suite.iter().filter(|c| {
-        let s = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &c.text);
-        accept_open_world_v3(&s, &b77_v3_gate).0
-    }).count();
+    let neg_suite: Vec<&AmbiguityNegationCase> = suite
+        .iter()
+        .filter(|c| c.category == "negated_command")
+        .collect();
+    let amb_suite: Vec<&AmbiguityNegationCase> = suite
+        .iter()
+        .filter(|c| c.category == "ambiguous_hedging")
+        .collect();
+    let neg_fa_b77 = neg_suite
+        .iter()
+        .filter(|c| {
+            let s = extract_open_world_signals(
+                &b77_ow_clf,
+                &b77_centroids,
+                Some(&ovr_bank),
+                &empty_revoked,
+                &c.text,
+            );
+            accept_open_world_v3(&s, &b77_v3_gate).0
+        })
+        .count();
+    let amb_fa_b77 = amb_suite
+        .iter()
+        .filter(|c| {
+            let s = extract_open_world_signals(
+                &b77_ow_clf,
+                &b77_centroids,
+                Some(&ovr_bank),
+                &empty_revoked,
+                &c.text,
+            );
+            accept_open_world_v3(&s, &b77_v3_gate).0
+        })
+        .count();
 
     println!(
         "  Banking77 OW-V3: SelAcc={:.2}% IDCov={:.2}% | NearTopicFAR={:.2}% SibFAR={:.2}% UnrelFAR={:.2}% NegFAR={:.2}% AmbigFAR={:.2}% | AUROC={:.3}",
@@ -953,12 +1126,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(feature = "onnx")]
     let cascade_ow_json: Option<Value> = {
         let b77_cache: EmbeddingCache = serde_json::from_str(&std::fs::read_to_string(
-            ds.dev_export_dir("banking77").join("e5_small_dev_cache.json"),
+            ds.dev_export_dir("banking77")
+                .join("e5_small_dev_cache.json"),
         )?)?;
         let clinc_cache: EmbeddingCache = serde_json::from_str(&std::fs::read_to_string(
-            ds.dev_export_dir("clinc150").join("e5_small_dev_cache.json"),
+            ds.dev_export_dir("clinc150")
+                .join("e5_small_dev_cache.json"),
         )?)?;
-        if b77_cache.split_sha256 != b77.split_sha256 || clinc_cache.split_sha256 != clinc.split_sha256 {
+        if b77_cache.split_sha256 != b77.split_sha256
+            || clinc_cache.split_sha256 != clinc.split_sha256
+        {
             return Err("E5 cache split hash mismatch".into());
         }
 
@@ -970,15 +1147,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for (ex, sub_lbl) in b77.train.iter().zip(b77_sub_labels_owned.iter()) {
             let emb = b77_cache.vectors[&ex.id].clone();
             if target_set.contains(ex.label.as_str()) {
-                by_target.entry(ex.label.clone()).or_default().push(emb.clone());
+                by_target
+                    .entry(ex.label.clone())
+                    .or_default()
+                    .push(emb.clone());
             } else {
-                by_sib.entry(ex.label.clone()).or_default().push(emb.clone());
+                by_sib
+                    .entry(ex.label.clone())
+                    .or_default()
+                    .push(emb.clone());
             }
             e5_tr_embs.push(emb);
             e5_tr_labels.push(sub_lbl.clone());
         }
         let mut oos_tr_embs = Vec::new();
-        for ex in clinc.train.iter().filter(|e| e.is_oos || e.label == "oos").take(120) {
+        for ex in clinc
+            .train
+            .iter()
+            .filter(|e| e.is_oos || e.label == "oos")
+            .take(120)
+        {
             let emb = clinc_cache.vectors[&ex.id].clone();
             oos_tr_embs.push(emb.clone());
             e5_tr_embs.push(emb);
@@ -1008,33 +1196,60 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for chunk in oos_tr_embs.chunks(15) {
             oos_centroids.push(build_normalized_centroid_list(chunk));
         }
+        let e5_ctx = E5CascadeContext {
+            target_set: &target_set,
+            e5_dense: &e5_dense,
+            pos_centroids: &pos_centroids,
+            sib_centroids: &sib_centroids,
+            oos_centroids: &oos_centroids,
+        };
 
         // Fit 8-feature Sparse+E5 Cascade Verifier STRICTLY on calibration split
         let mut cal_feats: Vec<([f64; 8], bool, f64, f64, bool)> = Vec::new();
         for ex in &b77.calibration {
             let is_ood = !target_set.contains(ex.label.as_str());
-            let sig = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &ex.text);
+            let sig = extract_open_world_signals(
+                &b77_ow_clf,
+                &b77_centroids,
+                Some(&ovr_bank),
+                &empty_revoked,
+                &ex.text,
+            );
             let sc = score_open_world_combiner(&sig, &b77_v3_gate);
             let emb = &b77_cache.vectors[&ex.id];
-            let (_, feats) = e5_cascade_features(&sig, sc, emb, &target_set, &e5_dense, &pos_centroids, &sib_centroids, &oos_centroids);
-            let blocked = sig.intent_dampener < b77_v3_gate.min_intent_dampener || sig.structural != StructuralStatus::Clear;
+            let (_, feats) = e5_cascade_features(&sig, sc, emb, &e5_ctx);
+            let blocked = sig.intent_dampener < b77_v3_gate.min_intent_dampener
+                || sig.structural != StructuralStatus::Clear;
             cal_feats.push((feats, !is_ood, 1.0, sc, blocked));
         }
         for ex in clinc.calibration.iter().filter(|e| e.is_oos).take(50) {
-            let sig = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &ex.text);
+            let sig = extract_open_world_signals(
+                &b77_ow_clf,
+                &b77_centroids,
+                Some(&ovr_bank),
+                &empty_revoked,
+                &ex.text,
+            );
             let sc = score_open_world_combiner(&sig, &b77_v3_gate);
             let emb = &clinc_cache.vectors[&ex.id];
-            let (_, feats) = e5_cascade_features(&sig, sc, emb, &target_set, &e5_dense, &pos_centroids, &sib_centroids, &oos_centroids);
-            let blocked = sig.intent_dampener < b77_v3_gate.min_intent_dampener || sig.structural != StructuralStatus::Clear;
+            let (_, feats) = e5_cascade_features(&sig, sc, emb, &e5_ctx);
+            let blocked = sig.intent_dampener < b77_v3_gate.min_intent_dampener
+                || sig.structural != StructuralStatus::Clear;
             cal_feats.push((feats, false, 6.0, sc, blocked));
         }
-        let fit_rows: Vec<([f64; 8], bool, f64)> = cal_feats.iter().map(|&(f, id, w, _, _)| (f, id, w)).collect();
+        let fit_rows: Vec<([f64; 8], bool, f64)> = cal_feats
+            .iter()
+            .map(|&(f, id, w, _, _)| (f, id, w))
+            .collect();
         let (cw, cmean, cstd) = fit_logistic_8(&fit_rows);
 
         // Choose tau_lo & tau_hi on calibration to avoid unnecessary ONNX while maintaining safety
         let mut tau_lo = 0.04f64;
         for &cand in &[0.14f64, 0.10, 0.06, 0.04, 0.02] {
-            let dropped = cal_feats.iter().filter(|&&(_, is_id, _, sc, blk)| is_id && !blk && sc < cand).count();
+            let dropped = cal_feats
+                .iter()
+                .filter(|&&(_, is_id, _, sc, blk)| is_id && !blk && sc < cand)
+                .count();
             if dropped <= 1 {
                 tau_lo = cand;
                 break;
@@ -1043,7 +1258,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut tau_hi = 0.995f64;
         let cal_ood_total = cal_feats.iter().filter(|x| !x.1).count().max(1);
         for &cand in &[0.86f64, 0.90, 0.93, 0.96, 0.985, 0.995] {
-            let fa = cal_feats.iter().filter(|&&(_, is_id, _, sc, blk)| !is_id && !blk && sc >= cand).count();
+            let fa = cal_feats
+                .iter()
+                .filter(|&&(_, is_id, _, sc, blk)| !is_id && !blk && sc >= cand)
+                .count();
             if (fa as f64 / cal_ood_total as f64) <= 0.004 {
                 tau_hi = cand;
                 break;
@@ -1081,82 +1299,142 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut cas_sib_fa = 0usize;
         let mut cas_unrel_fa = 0usize;
 
-        let mut eval_cascade_one = |text: &str, truth: &str, is_ood: bool, is_near: bool, is_sib: bool, is_unrel: bool| -> Result<(), Box<dyn std::error::Error>> {
-            let qt0 = Instant::now();
-            total_q += 1;
-            let sig = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, text);
-            let sc = score_open_world_combiner(&sig, &b77_v3_gate);
-            let blocked = sig.intent_dampener < b77_v3_gate.min_intent_dampener
-                || (b77_v3_gate.layered.use_structural_guard && sig.structural != StructuralStatus::Clear);
-            let (pred, conf, acc) = if blocked || sc < tau_lo {
-                (sig.predicted_intent.clone(), 0.0, false)
-            } else if sc >= tau_hi {
-                (sig.predicted_intent.clone(), sc, true)
-            } else {
-                enc_calls += 1;
-                let emb = e5_live.encode_query(text)?;
-                let (e5_lbl, feats) = e5_cascade_features(
-                    &sig, sc, &emb, &target_set, &e5_dense, &pos_centroids, &sib_centroids, &oos_centroids,
+        {
+            let mut eval_cascade_one = |text: &str,
+                                        truth: &str,
+                                        is_ood: bool,
+                                        is_near: bool,
+                                        is_sib: bool,
+                                        is_unrel: bool|
+             -> Result<(), Box<dyn std::error::Error>> {
+                let qt0 = Instant::now();
+                total_q += 1;
+                let sig = extract_open_world_signals(
+                    &b77_ow_clf,
+                    &b77_centroids,
+                    Some(&ovr_bank),
+                    &empty_revoked,
+                    text,
                 );
-                let cp = score_logistic_8(&feats, &cw, &cmean, &cstd);
-                let final_lbl = if feats[1] >= sig.p_top_with_bg { e5_lbl } else { sig.predicted_intent.clone() };
-                (final_lbl, cp, cp >= cascade_min_prob)
+                let sc = score_open_world_combiner(&sig, &b77_v3_gate);
+                let blocked = sig.intent_dampener < b77_v3_gate.min_intent_dampener
+                    || (b77_v3_gate.layered.use_structural_guard
+                        && sig.structural != StructuralStatus::Clear);
+                let (pred, conf, acc) = if blocked || sc < tau_lo {
+                    (sig.predicted_intent.clone(), 0.0, false)
+                } else if sc >= tau_hi {
+                    (sig.predicted_intent.clone(), sc, true)
+                } else {
+                    enc_calls += 1;
+                    let emb = e5_live.encode_query(text)?;
+                    let (e5_lbl, feats) = e5_cascade_features(&sig, sc, &emb, &e5_ctx);
+                    let cp = score_logistic_8(&feats, &cw, &cmean, &cstd);
+                    let final_lbl = if feats[1] >= sig.p_top_with_bg {
+                        e5_lbl
+                    } else {
+                        sig.predicted_intent.clone()
+                    };
+                    (final_lbl, cp, cp >= cascade_min_prob)
+                };
+                cas_lats_us.push(qt0.elapsed().as_micros());
+                if is_sib && acc {
+                    cas_sib_fa += 1;
+                }
+                if is_near && acc {
+                    cas_near_fa += 1;
+                }
+                if is_unrel && acc {
+                    cas_unrel_fa += 1;
+                }
+                cas_rows.push((truth.to_string(), is_ood, pred, conf, acc));
+                cas_sep.push((conf, !is_ood));
+                Ok(())
             };
-            cas_lats_us.push(qt0.elapsed().as_micros());
-            if is_sib && acc { cas_sib_fa += 1; }
-            if is_near && acc { cas_near_fa += 1; }
-            if is_unrel && acc { cas_unrel_fa += 1; }
-            cas_rows.push((truth.to_string(), is_ood, pred, conf, acc));
-            cas_sep.push((conf, !is_ood));
-            Ok(())
-        };
 
-        for (ex, _) in &val_targets {
-            eval_cascade_one(&ex.text, &ex.label, false, false, false, false)?;
+            for (ex, _) in &val_targets {
+                eval_cascade_one(&ex.text, &ex.label, false, false, false, false)?;
+            }
+            for (ex, _) in &val_siblings {
+                let is_near = ex.label.contains("transfer")
+                    || ex.label.contains("declined")
+                    || ex.label.contains("charge")
+                    || ex.label.contains("reverted");
+                eval_cascade_one(&ex.text, &ex.label, true, is_near, true, false)?;
+            }
+            for (ex, _) in &val_clinc_oos {
+                eval_cascade_one(&ex.text, "oos", true, false, false, true)?;
+            }
         }
-        for (ex, _) in &val_siblings {
-            let is_near = ex.label.contains("transfer") || ex.label.contains("declined") || ex.label.contains("charge") || ex.label.contains("reverted");
-            eval_cascade_one(&ex.text, &ex.label, true, is_near, true, false)?;
-        }
-        for (ex, _) in &val_clinc_oos {
-            eval_cascade_one(&ex.text, "oos", true, false, false, true)?;
-        }
-        drop(eval_cascade_one);
         let mut neg_fa_cas = 0usize;
         for c in &neg_suite {
-            let sig = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &c.text);
+            let sig = extract_open_world_signals(
+                &b77_ow_clf,
+                &b77_centroids,
+                Some(&ovr_bank),
+                &empty_revoked,
+                &c.text,
+            );
             let sc = score_open_world_combiner(&sig, &b77_v3_gate);
-            let blocked = sig.intent_dampener < b77_v3_gate.min_intent_dampener || sig.structural != StructuralStatus::Clear;
-            let acc = if blocked || sc < tau_lo { false } else if sc >= tau_hi { true } else {
+            let blocked = sig.intent_dampener < b77_v3_gate.min_intent_dampener
+                || sig.structural != StructuralStatus::Clear;
+            let acc = if blocked || sc < tau_lo {
+                false
+            } else if sc >= tau_hi {
+                true
+            } else {
                 let emb = e5_live.encode_query(&c.text)?;
-                let (_, feats) = e5_cascade_features(&sig, sc, &emb, &target_set, &e5_dense, &pos_centroids, &sib_centroids, &oos_centroids);
+                let (_, feats) = e5_cascade_features(&sig, sc, &emb, &e5_ctx);
                 score_logistic_8(&feats, &cw, &cmean, &cstd) >= cascade_min_prob
             };
-            if acc { neg_fa_cas += 1; }
+            if acc {
+                neg_fa_cas += 1;
+            }
         }
         let mut amb_fa_cas = 0usize;
         for c in &amb_suite {
-            let sig = extract_open_world_signals(&b77_ow_clf, &b77_centroids, Some(&ovr_bank), &empty_revoked, &c.text);
+            let sig = extract_open_world_signals(
+                &b77_ow_clf,
+                &b77_centroids,
+                Some(&ovr_bank),
+                &empty_revoked,
+                &c.text,
+            );
             let sc = score_open_world_combiner(&sig, &b77_v3_gate);
-            let blocked = sig.intent_dampener < b77_v3_gate.min_intent_dampener || sig.structural != StructuralStatus::Clear;
-            let acc = if blocked || sc < tau_lo { false } else if sc >= tau_hi { true } else {
+            let blocked = sig.intent_dampener < b77_v3_gate.min_intent_dampener
+                || sig.structural != StructuralStatus::Clear;
+            let acc = if blocked || sc < tau_lo {
+                false
+            } else if sc >= tau_hi {
+                true
+            } else {
                 let emb = e5_live.encode_query(&c.text)?;
-                let (_, feats) = e5_cascade_features(&sig, sc, &emb, &target_set, &e5_dense, &pos_centroids, &sib_centroids, &oos_centroids);
+                let (_, feats) = e5_cascade_features(&sig, sc, &emb, &e5_ctx);
                 score_logistic_8(&feats, &cw, &cmean, &cstd) >= cascade_min_prob
             };
-            if acc { amb_fa_cas += 1; }
+            if acc {
+                amb_fa_cas += 1;
+            }
         }
 
-        let cas_refs: Vec<(&str, bool, &str, f64, bool)> = cas_rows.iter()
+        let cas_refs: Vec<(&str, bool, &str, f64, bool)> = cas_rows
+            .iter()
             .map(|(t, o, p, c, a)| (t.as_str(), *o, p.as_str(), *c, *a))
             .collect();
         let cas_rep = score_open_world_predictions("banking77_7skill_cascade_v2_e5", &cas_refs);
         let cas_sep_rep = evaluate_ood_separation(&cas_sep);
         cas_lats_us.sort_unstable();
         let p50_us = cas_lats_us.get(cas_lats_us.len() / 2).copied().unwrap_or(0);
-        let p95_us = cas_lats_us.get(cas_lats_us.len() * 95 / 100).copied().unwrap_or(0);
-        let p99_us = cas_lats_us.get(cas_lats_us.len() * 99 / 100).copied().unwrap_or(0);
-        let mean_ms = cas_lats_us.iter().map(|&x| x as f64).sum::<f64>() / cas_lats_us.len().max(1) as f64 / 1000.0;
+        let p95_us = cas_lats_us
+            .get(cas_lats_us.len() * 95 / 100)
+            .copied()
+            .unwrap_or(0);
+        let p99_us = cas_lats_us
+            .get(cas_lats_us.len() * 99 / 100)
+            .copied()
+            .unwrap_or(0);
+        let mean_ms = cas_lats_us.iter().map(|&x| x as f64).sum::<f64>()
+            / cas_lats_us.len().max(1) as f64
+            / 1000.0;
         let avoidance = 1.0 - (enc_calls as f64 / total_q.max(1) as f64);
 
         println!(

@@ -11,7 +11,8 @@ use axum::{routing::post, Json, Router};
 use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, OnceLock};
 use tokio::sync::Mutex;
 
 #[derive(Clone)]
@@ -252,16 +253,7 @@ impl McpServer {
                     .get("engine_version")
                     .and_then(|v| v.as_str())
                     .unwrap_or("alr-semantic-v4");
-                let cal_runtime =
-                    if let Some(dir) = args.get("calibration_dir").and_then(|v| v.as_str()) {
-                        alr_models::decision_runtime::CalibrationRuntime::load(
-                            std::path::Path::new(dir),
-                            engine_ver,
-                        )
-                        .ok()
-                    } else {
-                        alr_models::decision_runtime::CalibrationRuntime::from_env(engine_ver)
-                    };
+                let cal_dir = args.get("calibration_dir").and_then(|v| v.as_str());
                 let risk = match args
                     .get("risk_class")
                     .and_then(|v| v.as_str())
@@ -274,15 +266,69 @@ impl McpServer {
                     "irreversible" => alr_models::decision_runtime::RiskClass::Irreversible,
                     _ => alr_models::decision_runtime::RiskClass::Informational,
                 };
-                let svc = alr_models::decision_runtime::UnifiedDecisionService::with_calibration(
-                    engine_ver,
-                    cal_runtime,
-                );
-                let resp = if svc.calibration.is_some() {
-                    alr_agent::systemone::SystemOneEngine::new()
-                        .ask_with_service(&sys_req, &svc, risk)?
+
+                type ServiceCacheMap = parking_lot::Mutex<
+                    HashMap<
+                        (String, Option<String>),
+                        Arc<alr_models::decision_runtime::UnifiedDecisionService>,
+                    >,
+                >;
+                static ENGINE: OnceLock<alr_agent::systemone::SystemOneEngine> = OnceLock::new();
+                static DEFAULT_SVC: OnceLock<
+                    Arc<alr_models::decision_runtime::UnifiedDecisionService>,
+                > = OnceLock::new();
+                static CUSTOM_SVCS: OnceLock<ServiceCacheMap> = OnceLock::new();
+
+                let svc = if engine_ver == "alr-semantic-v4" && cal_dir.is_none() {
+                    DEFAULT_SVC
+                        .get_or_init(|| {
+                            let cal =
+                                alr_models::decision_runtime::CalibrationRuntime::from_env(
+                                    "alr-semantic-v4",
+                                );
+                            Arc::new(
+                                alr_models::decision_runtime::UnifiedDecisionService::with_calibration(
+                                    "alr-semantic-v4",
+                                    cal,
+                                ),
+                            )
+                        })
+                        .clone()
                 } else {
-                    alr_agent::systemone::SystemOneEngine::new().ask(&sys_req)?
+                    let cache = CUSTOM_SVCS.get_or_init(|| parking_lot::Mutex::new(HashMap::new()));
+                    let key = (engine_ver.to_string(), cal_dir.map(str::to_string));
+                    if let Some(existing) = cache.lock().get(&key).cloned() {
+                        existing
+                    } else {
+                        let cal_runtime = if let Some(dir) = cal_dir {
+                            alr_models::decision_runtime::CalibrationRuntime::load(
+                                std::path::Path::new(dir),
+                                engine_ver,
+                            )
+                            .ok()
+                        } else {
+                            alr_models::decision_runtime::CalibrationRuntime::from_env(engine_ver)
+                        };
+                        let built = Arc::new(
+                            alr_models::decision_runtime::UnifiedDecisionService::with_calibration(
+                                engine_ver,
+                                cal_runtime,
+                            ),
+                        );
+                        let mut guard = cache.lock();
+                        if guard.len() >= 32 {
+                            guard.clear();
+                        }
+                        guard.insert(key, built.clone());
+                        built
+                    }
+                };
+
+                let engine = ENGINE.get_or_init(alr_agent::systemone::SystemOneEngine::new);
+                let resp = if svc.calibration.is_some() {
+                    engine.ask_with_service(&sys_req, &svc, risk)?
+                } else {
+                    engine.ask(&sys_req)?
                 };
                 Ok(serde_json::to_value(resp)?)
             }

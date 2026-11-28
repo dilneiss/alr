@@ -8,7 +8,7 @@ use crate::classifiers::{
     LinearTrainConfig, SparseDistillSpec, SparseFeatureConfig, SparseLinearClassifier,
 };
 use crate::compiled_store::{
-    hash_examples_hex, CompiledSkillStore, MultiSkillDecision, MultiSkillExecutor,
+    hash_examples_hex, CompiledDomainIndex, CompiledSkillStore, MultiSkillDecision,
 };
 use crate::decision_runtime::{CalibrationRuntime, RiskClass};
 use crate::knowledge::CompiledSkill;
@@ -243,6 +243,7 @@ pub struct ConcurrentSkillRegistry {
     domain: String,
     write_lock: Mutex<()>,
     snapshot: RwLock<Arc<Vec<CompiledSkill>>>,
+    index: RwLock<Arc<CompiledDomainIndex>>,
     history: RwLock<Vec<EvolutionTimelineEvent>>,
 }
 
@@ -264,17 +265,19 @@ impl ConcurrentSkillRegistry {
         let tenant_id = tenant_id.into();
         let domain = domain.into();
         let loaded = store.list_active_skills(&tenant_id, Some(&domain))?;
+        let built_index = Arc::new(CompiledDomainIndex::build(&domain, &loaded));
         Ok(Self {
             store,
             tenant_id,
             domain,
             write_lock: Mutex::new(()),
             snapshot: RwLock::new(Arc::new(loaded)),
+            index: RwLock::new(built_index),
             history: RwLock::new(Vec::new()),
         })
     }
 
-    /// Lock-free-style fast read of the currently active verified immutable snapshot.
+    /// Lock-free-style fast read of the currently active pre-indexed immutable snapshot.
     pub fn evaluate(
         &self,
         text: &str,
@@ -282,15 +285,12 @@ impl ConcurrentSkillRegistry {
         calibration: Option<&CalibrationRuntime>,
         risk: RiskClass,
     ) -> MultiSkillDecision {
-        let snap = self.snapshot.read().clone();
-        MultiSkillExecutor::evaluate_loaded(
-            &snap,
-            &self.domain,
-            text,
-            min_margin,
-            calibration,
-            risk,
-        )
+        let idx = self.index.read().clone();
+        idx.evaluate(text, min_margin, calibration, risk)
+    }
+
+    pub fn index_ram_bytes(&self) -> usize {
+        self.index.read().total_ram_bytes()
     }
 
     pub fn active_count(&self) -> usize {
@@ -301,14 +301,20 @@ impl ConcurrentSkillRegistry {
         self.history.read().clone()
     }
 
+    fn swap_snapshot_and_index(&self, fresh: Vec<CompiledSkill>) -> usize {
+        let n = fresh.len();
+        let fresh_idx = Arc::new(CompiledDomainIndex::build(&self.domain, &fresh));
+        *self.snapshot.write() = Arc::new(fresh);
+        *self.index.write() = fresh_idx;
+        n
+    }
+
     pub fn reload_snapshot(&self) -> Result<usize> {
         let _guard = self.write_lock.lock();
         let fresh = self
             .store
             .list_active_skills(&self.tenant_id, Some(&self.domain))?;
-        let n = fresh.len();
-        *self.snapshot.write() = Arc::new(fresh);
-        Ok(n)
+        Ok(self.swap_snapshot_and_index(fresh))
     }
 
     /// Train/compile a candidate version strictly in `Validated` shadow state without touching active inference.
@@ -379,7 +385,7 @@ impl ConcurrentSkillRegistry {
         let fresh = self
             .store
             .list_active_skills(&self.tenant_id, Some(&self.domain))?;
-        *self.snapshot.write() = Arc::new(fresh);
+        self.swap_snapshot_and_index(fresh);
         self.record_event(
             "shadow_promoted_active",
             skill_id,
@@ -396,7 +402,7 @@ impl ConcurrentSkillRegistry {
         let fresh = self
             .store
             .list_active_skills(&self.tenant_id, Some(&self.domain))?;
-        *self.snapshot.write() = Arc::new(fresh);
+        self.swap_snapshot_and_index(fresh);
         self.record_event(
             "rollback",
             skill_id,
@@ -412,7 +418,7 @@ impl ConcurrentSkillRegistry {
         let fresh = self
             .store
             .list_active_skills(&self.tenant_id, Some(&self.domain))?;
-        *self.snapshot.write() = Arc::new(fresh);
+        self.swap_snapshot_and_index(fresh);
         self.record_event("revoked", skill_id, None, reason.to_string());
         Ok(())
     }

@@ -1,0 +1,31 @@
+{
+  "phase": "P5.2",
+  "host": "windows_x86_64",
+  "docker_desktop_version": "29.4.0 (linux/x86_64 engine)",
+  "dockerfile_fixes_verified": [
+    "Added COPY static/ static/ to builder stage for compile-time include_bytes!/include_str! in crates/alr-connectors/src/trading_desk.rs",
+    "Added libssl-dev to builder stage for openssl-sys build under default ONNX features"
+  ],
+  "alr_minimal": {
+    "status": "built_and_elf_inspected",
+    "build_command": "docker build --build-arg CARGO_FEATURE_FLAGS=\"--no-default-features\" -t alr:minimal .",
+    "image_bytes": 118312412,
+    "image_mib": 112.83,
+    "elf_binary_bytes": 17967120,
+    "elf_binary_mib": 17.13,
+    "elf_lte_20_mib": true,
+    "libstdc_plus_plus_6_present": true,
+    "live_container_rest_mcp_restart_verified": false,
+    "blocker": "Host WSL2 VM wedged (vmmem WorkingSet=0) during subsequent alr:semantic C++ build and Docker Desktop daemon remained stopped after host restart"
+  },
+  "alr_semantic": {
+    "status": "blocked_by_host_wsl2_and_stopped_daemon",
+    "build_command": "docker build -t alr:semantic .",
+    "prior_failure_diagnosed": "Missing libssl-dev in Dockerfile builder (fixed); subsequent build passed openssl-sys/onig_sys start before host WSL2 VM stalled and Docker daemon stopped across restart"
+  },
+  "cross_compile_aarch64_linux_gnu": {
+    "rustup_target_installed": true,
+    "pure_rust_12_crates_check": "passed",
+    "full_workspace_check": "blocked_missing_aarch64_linux_gnu_gcc_for_ring_v0_17_14"
+  }
+}

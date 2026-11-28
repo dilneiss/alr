@@ -1394,10 +1394,7 @@ fn teacher_log(msg: &str) {
 async fn professor_remoto(req: &JevDecisionRequest) -> Option<serde_json::Value> {
     let url = match std::env::var("ALR_TEACHER_URL") {
         Ok(u) if !u.trim().is_empty() => u,
-        _ => {
-            teacher_log("[teacher] sem ALR_TEACHER_URL");
-            return None;
-        }
+        _ => return None,
     };
     let key = std::env::var("ALR_TEACHER_KEY").unwrap_or_default();
     let corpo = serde_json::json!({
@@ -1849,8 +1846,9 @@ async fn handle_decision(
         });
         return (axum::http::StatusCode::OK, Json(resp)).into_response();
     }
-    static CANONICAL_DEC_SVC: std::sync::OnceLock<alr_models::decision_runtime::UnifiedDecisionService> =
-        std::sync::OnceLock::new();
+    static CANONICAL_DEC_SVC: std::sync::OnceLock<
+        alr_models::decision_runtime::UnifiedDecisionService,
+    > = std::sync::OnceLock::new();
     let svc = CANONICAL_DEC_SVC.get_or_init(|| {
         alr_models::decision_runtime::UnifiedDecisionService::from_env(
             alr_semantic::SEMANTIC_ENGINE_VERSION,

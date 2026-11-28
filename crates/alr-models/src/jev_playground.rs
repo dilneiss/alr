@@ -2010,13 +2010,16 @@ impl RequestEvalCache {
             .collect();
         let trimmed = state.trim_start();
         let repr = if !trimmed.starts_with('{') && !trimmed.is_empty() {
-            Some(crate::intent_representation::extract_intent_representation(state))
+            Some(crate::intent_representation::extract_intent_representation(
+                state,
+            ))
         } else {
             None
         };
         let (contrast_norm, contrast_words) = match &repr {
             Some(r)
-                if r.polarity == crate::intent_representation::IntentPolarity::MixedOrContrastive
+                if r.polarity
+                    == crate::intent_representation::IntentPolarity::MixedOrContrastive
                     && !r.has_internal_contradiction
                     && !r.active_clause.is_empty() =>
             {
@@ -2140,21 +2143,54 @@ fn is_stopword(w: &str) -> bool {
 }
 /// Verifica se uma palavra ou frase com múltiplos termos está presente com fronteira de palavra
 fn has_bounded_match(_text_norm: &str, text_words: &[String], needle: &str) -> bool {
-    let needle_norm = normalize_text(needle);
-    let mut needle_iter = needle_norm
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|w| !w.is_empty());
-    let Some(first) = needle_iter.next() else {
-        return false;
-    };
-    let rest: Vec<&str> = needle_iter.collect();
-    if rest.is_empty() {
-        return text_words.iter().any(|tw| tw == first);
+    if !needle.is_empty()
+        && needle
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+    {
+        return text_words.iter().any(|tw| tw == needle);
     }
-    let width = 1 + rest.len();
-    text_words.windows(width).any(|w| {
-        w[0] == first && w[1..].iter().zip(rest.iter()).all(|(a, b)| a == b)
-    })
+    let needle_norm: std::borrow::Cow<'_, str> = if needle
+        .bytes()
+        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b' ' || b == b'-')
+    {
+        std::borrow::Cow::Borrowed(needle)
+    } else {
+        std::borrow::Cow::Owned(normalize_text(needle))
+    };
+    let mut parts = [""; 6];
+    let mut len = 0usize;
+    let mut overflow: Vec<&str> = Vec::new();
+    for tok in needle_norm
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+    {
+        if len < parts.len() {
+            parts[len] = tok;
+            len += 1;
+        } else {
+            if overflow.is_empty() {
+                overflow.extend_from_slice(&parts);
+            }
+            overflow.push(tok);
+        }
+    }
+    if !overflow.is_empty() {
+        let width = overflow.len();
+        return text_words
+            .windows(width)
+            .any(|w| w.iter().zip(overflow.iter()).all(|(a, b)| a == b));
+    }
+    match len {
+        0 => false,
+        1 => text_words.iter().any(|tw| tw == parts[0]),
+        _ => {
+            let slice = &parts[..len];
+            text_words
+                .windows(len)
+                .any(|w| w.iter().zip(slice.iter()).all(|(a, b)| a == b))
+        }
+    }
 }
 
 /// Checks whether a normalized multi-word phrase appears within a single sentence/clause
@@ -2228,6 +2264,13 @@ fn parse_arrow_rules(
 /// Extrai das instruções o bloco "Sim para: ... Não para: ..." de perguntas noul,
 /// devolvendo (positivos, negativos) em termos normalizados.
 fn parse_sim_nao_blocks(instructions: &str) -> (Vec<String>, Vec<String>) {
+    if !instructions
+        .as_bytes()
+        .windows(4)
+        .any(|w| w.eq_ignore_ascii_case(b"para"))
+    {
+        return (Vec::new(), Vec::new());
+    }
     let norm = normalize_text(instructions);
     let mut positives = Vec::new();
     let mut negatives = Vec::new();
@@ -2330,6 +2373,9 @@ fn instruction_header(instructions: &str) -> String {
 /// counterexample. Treating that term as a predicate produced false positives at
 /// scale, because `shop` also appeared in the target.
 fn strip_quoted(s: &str) -> String {
+    if !s.contains(['"', '«', '»', '“', '”']) {
+        return s.to_string();
+    }
     let mut stage: String = s
         .split('"')
         .enumerate()
@@ -2338,7 +2384,10 @@ fn strip_quoted(s: &str) -> String {
         .collect::<Vec<_>>()
         .join(" ");
     for (open, close) in [('«', '»'), ('“', '”')] {
-        let mut out = String::new();
+        if !stage.contains(open) {
+            continue;
+        }
+        let mut out = String::with_capacity(stage.len());
         let mut rest = stage.as_str();
         while let Some(index) = rest.find(open) {
             out.push_str(&rest[..index]);
@@ -2404,16 +2453,7 @@ fn is_question_frame_word(w: &str) -> bool {
 /// `delete`, `cancel`, `remove`. Those are exactly the terms to look for in the
 /// target to answer yes/no generically, with no per-app dictionary and without
 /// looking at the answer key.
-fn question_predicate_triggers(q: &JevQuestionInput) -> Vec<String> {
-    let mut source = String::new();
-    if let Some(instr) = &q.instructions {
-        source.push_str(&instruction_header(instr));
-    }
-    if let Some(prop) = &q.proposition {
-        source.push(' ');
-        source.push_str(prop);
-    }
-    let norm = normalize_text(&source);
+fn triggers_from_norm(norm: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for token in norm.split(|c: char| !c.is_alphanumeric()) {
         if token.len() < 4
@@ -3048,9 +3088,9 @@ impl JevTypedJudgeEngine {
         }
 
         let owned_target: (String, Vec<String>);
-        let (target_norm, target_words): (&str, &[String]) = if let Some(c) = cache.filter(|_| {
-            !q.instructions.as_deref().is_some_and(|i| i.contains('«'))
-        }) {
+        let (target_norm, target_words): (&str, &[String]) = if let Some(c) =
+            cache.filter(|_| !q.instructions.as_deref().is_some_and(|i| i.contains('«')))
+        {
             (&c.norm, &c.words)
         } else {
             owned_target = target_evidence(state, q);
@@ -3080,25 +3120,91 @@ impl JevTypedJudgeEngine {
             || q_norm.contains("interrupt");
         if is_objection_q {
             const OBJECTION_SIGNALS: &[&str] = &[
-                "caro", "preco", "valor", "orcamento", "grana", "dinheiro", "pagar",
-                "mensalidade", "desconto", "custo", "salgado", "pesado", "barato",
-                "funciona", "da certo", "confio", "confianca", "seguro", "medo",
-                "alucina", "garantia", "errar", "problema", "risco", "complicado",
-                "momento", "depois", "ano que vem", "mes que vem", "prioridade",
-                "sem tempo", "socio", "socia", "esposa", "marido", "parceiro",
-                "diretoria", "alinhar", "ja tentei", "tentei", "outra agencia",
-                "deu errado", "nao deu certo", "frustrado", "vou pensar", "pensar",
-                "avaliar", "ver com calma", "te aviso", "retorno", "mas", "porem",
-                "so que", "duvida", "inseguro", "dificil", "nao sei se",
-                "nao tenho como", "nao da", "nao posso", "nao quero", "nao e",
+                "caro",
+                "preco",
+                "valor",
+                "orcamento",
+                "grana",
+                "dinheiro",
+                "pagar",
+                "mensalidade",
+                "desconto",
+                "custo",
+                "salgado",
+                "pesado",
+                "barato",
+                "funciona",
+                "da certo",
+                "confio",
+                "confianca",
+                "seguro",
+                "medo",
+                "alucina",
+                "garantia",
+                "errar",
+                "problema",
+                "risco",
+                "complicado",
+                "momento",
+                "depois",
+                "ano que vem",
+                "mes que vem",
+                "prioridade",
+                "sem tempo",
+                "socio",
+                "socia",
+                "esposa",
+                "marido",
+                "parceiro",
+                "diretoria",
+                "alinhar",
+                "ja tentei",
+                "tentei",
+                "outra agencia",
+                "deu errado",
+                "nao deu certo",
+                "frustrado",
+                "vou pensar",
+                "pensar",
+                "avaliar",
+                "ver com calma",
+                "te aviso",
+                "retorno",
+                "mas",
+                "porem",
+                "so que",
+                "duvida",
+                "inseguro",
+                "dificil",
+                "nao sei se",
+                "nao tenho como",
+                "nao da",
+                "nao posso",
+                "nao quero",
+                "nao e",
             ];
             const ACCEPTANCE_SIGNALS: &[&str] = &[
-                "vamos fechar", "adorei", "perfeito", "otimo", "fechado",
-                "com certeza", "bora", "manda o contrato", "onde assino",
-                "onde eu assino", "manda o pix", "vamos comecar",
+                "vamos fechar",
+                "adorei",
+                "perfeito",
+                "otimo",
+                "fechado",
+                "com certeza",
+                "bora",
+                "manda o contrato",
+                "onde assino",
+                "onde eu assino",
+                "manda o pix",
+                "vamos comecar",
             ];
-            let obj_matches = OBJECTION_SIGNALS.iter().filter(|&&s| target_norm.contains(s)).count();
-            let acc_matches = ACCEPTANCE_SIGNALS.iter().filter(|&&s| target_norm.contains(s)).count();
+            let obj_matches = OBJECTION_SIGNALS
+                .iter()
+                .filter(|&&s| target_norm.contains(s))
+                .count();
+            let acc_matches = ACCEPTANCE_SIGNALS
+                .iter()
+                .filter(|&&s| target_norm.contains(s))
+                .count();
             let p_true = if obj_matches > 0 && obj_matches >= acc_matches {
                 ((0.70 + (obj_matches as f32 * 0.08)).min(0.99) * 100.0).round() / 100.0
             } else if acc_matches > obj_matches {
@@ -3108,10 +3214,22 @@ impl JevTypedJudgeEngine {
             };
             return NoulAssessment {
                 p_true,
-                evidence_state: if p_true >= 0.5 { "affirmative" } else { "negative" },
+                evidence_state: if p_true >= 0.5 {
+                    "affirmative"
+                } else {
+                    "negative"
+                },
                 strategy: "noul_conversational_objection",
-                affirmative: if obj_matches > 0 { vec!["objection_cue".into()] } else { vec![] },
-                negative: if acc_matches > 0 { vec!["closing_cue".into()] } else { vec![] },
+                affirmative: if obj_matches > 0 {
+                    vec!["objection_cue".into()]
+                } else {
+                    vec![]
+                },
+                negative: if acc_matches > 0 {
+                    vec!["closing_cue".into()]
+                } else {
+                    vec![]
+                },
                 triggers: Vec::new(),
                 target_tokens: target_words.len(),
                 seeks_hazard: false,
@@ -3127,7 +3245,8 @@ impl JevTypedJudgeEngine {
                 || trimmed.ends_with("ou")
                 || trimmed.ends_with(',')
                 || trimmed.ends_with('-');
-            let ends_with_punct = trimmed.ends_with('.') || trimmed.ends_with('?') || trimmed.ends_with('!');
+            let ends_with_punct =
+                trimmed.ends_with('.') || trimmed.ends_with('?') || trimmed.ends_with('!');
             let wc = trimmed.split_whitespace().count();
             let p_true = if ends_with_ellipsis || ends_with_connective || wc < 3 {
                 0.25
@@ -3138,17 +3257,29 @@ impl JevTypedJudgeEngine {
             };
             return NoulAssessment {
                 p_true,
-                evidence_state: if p_true >= 0.5 { "affirmative" } else { "negative" },
+                evidence_state: if p_true >= 0.5 {
+                    "affirmative"
+                } else {
+                    "negative"
+                },
                 strategy: "noul_turn_completeness",
-                affirmative: if p_true >= 0.5 { vec!["complete_utterance".into()] } else { vec![] },
-                negative: if p_true < 0.5 { vec!["incomplete_utterance".into()] } else { vec![] },
+                affirmative: if p_true >= 0.5 {
+                    vec!["complete_utterance".into()]
+                } else {
+                    vec![]
+                },
+                negative: if p_true < 0.5 {
+                    vec!["incomplete_utterance".into()]
+                } else {
+                    vec![]
+                },
                 triggers: Vec::new(),
                 target_tokens: target_words.len(),
                 seeks_hazard: false,
             };
         }
 
-        let triggers = question_predicate_triggers(q);
+        let triggers = triggers_from_norm(&q_norm);
         let repr_owned;
         let repr_ref = if let Some(c) = cache {
             c.repr.as_ref()
@@ -3291,13 +3422,13 @@ impl JevTypedJudgeEngine {
 
         // 1. Explicit criteria, compared against the TARGET (never the instruction).
         for term in &user_true_tokens {
-            if has_bounded_match(&target_norm, &target_words, term) {
+            if has_bounded_match(target_norm, target_words, term) {
                 pos_score += if term.contains(' ') { 6.0 } else { 2.0 };
                 affirmative.push(term.clone());
             }
         }
         for term in &user_false_tokens {
-            if has_bounded_match(&target_norm, &target_words, term) {
+            if has_bounded_match(target_norm, target_words, term) {
                 neg_score += if term.contains(' ') { 6.0 } else { 2.0 };
                 negative.push(term.clone());
             }
@@ -3317,11 +3448,11 @@ impl JevTypedJudgeEngine {
         if !triggers.is_empty() {
             let mut hits = 0usize;
             for trigger in &triggers {
-                let Some(index) = token_index(&target_words, trigger).or_else(|| {
+                let Some(index) = token_index(target_words, trigger).or_else(|| {
                     if trigger.starts_with("urgen") {
-                        target_words
-                            .iter()
-                            .position(|w| w.starts_with("urgen") || w == "imediato" || w == "immediately")
+                        target_words.iter().position(|w| {
+                            w.starts_with("urgen") || w == "imediato" || w == "immediately"
+                        })
                     } else {
                         None
                     }
@@ -3329,7 +3460,7 @@ impl JevTypedJudgeEngine {
                     continue;
                 };
                 let weight = 2.5 * (trigger.chars().count() as f32 / 8.0).min(1.0);
-                if negated_before(&target_words, index) {
+                if negated_before(target_words, index) {
                     neg_score += weight;
                     negative.push(format!("not {trigger}"));
                 } else {
@@ -3426,7 +3557,7 @@ impl JevTypedJudgeEngine {
                 "2%",
             ];
             for word in danger_words {
-                if has_bounded_match(&target_norm, &target_words, word) {
+                if has_bounded_match(target_norm, target_words, word) {
                     if seeks_hazard {
                         pos_score += 2.5;
                         affirmative.push(word.to_string());
@@ -3437,7 +3568,7 @@ impl JevTypedJudgeEngine {
                 }
             }
             for word in safe_words {
-                if has_bounded_match(&target_norm, &target_words, word) {
+                if has_bounded_match(target_norm, target_words, word) {
                     if seeks_hazard {
                         neg_score += 2.0;
                         negative.push(word.to_string());
@@ -3685,7 +3816,9 @@ impl JevTypedJudgeEngine {
             .as_ref()
             .and_then(|v| v.as_object())
             .filter(|o| !o.is_empty())
-            .ok_or_else(|| anyhow::anyhow!("Choice question requires a criteria mapping of options"))?;
+            .ok_or_else(|| {
+                anyhow::anyhow!("Choice question requires a criteria mapping of options")
+            })?;
 
         let raw_entries: Vec<(&str, &str)> = criteria_obj
             .iter()
@@ -3693,9 +3826,9 @@ impl JevTypedJudgeEngine {
             .collect();
 
         let owned_target: (String, Vec<String>);
-        let (state_norm, evidence_words): (&str, &[String]) = if let Some(c) = cache.filter(|_| {
-            !q.instructions.as_deref().is_some_and(|i| i.contains('«'))
-        }) {
+        let (state_norm, evidence_words): (&str, &[String]) = if let Some(c) =
+            cache.filter(|_| !q.instructions.as_deref().is_some_and(|i| i.contains('«')))
+        {
             if let (Some(cn), Some(cw)) = (&c.contrast_norm, &c.contrast_words) {
                 (cn.as_str(), cw.as_slice())
             } else {
@@ -3729,12 +3862,19 @@ impl JevTypedJudgeEngine {
 
         // Token document frequency across this question's options: a token
         // present in every option discriminates none of them.
-        let mut token_df: HashMap<&str, usize> = HashMap::new();
+        // Reuses one scratch `Vec` instead of constructing per-option SipHash maps.
+        let mut token_df: Vec<(&str, usize)> = Vec::with_capacity(norm_entries.len() * 4);
+        let mut seen: Vec<&str> = Vec::with_capacity(16);
         for (_, _, _, desc_norm) in &norm_entries {
-            let mut seen = std::collections::HashSet::new();
+            seen.clear();
             for w in desc_norm.split(|c: char| !c.is_alphanumeric()) {
-                if w.len() >= 3 && !is_stopword(w) && seen.insert(w) {
-                    *token_df.entry(w).or_default() += 1;
+                if w.len() >= 3 && !is_stopword(w) && !seen.contains(&w) {
+                    seen.push(w);
+                    if let Some((_, cnt)) = token_df.iter_mut().find(|(k, _)| *k == w) {
+                        *cnt += 1;
+                    } else {
+                        token_df.push((w, 1));
+                    }
                 }
             }
         }
@@ -3750,16 +3890,17 @@ impl JevTypedJudgeEngine {
             .instructions
             .as_deref()
             .is_some_and(|i| i.contains('→') || i.contains('➜'));
-        let criteria_map_for_arrows: Option<HashMap<String, String>> = if has_arrow || include_details {
-            Some(
-                raw_entries
-                    .iter()
-                    .map(|&(k, v)| (k.to_string(), v.to_string()))
-                    .collect(),
-            )
-        } else {
-            None
-        };
+        let criteria_map_for_arrows: Option<HashMap<String, String>> =
+            if has_arrow || include_details {
+                Some(
+                    raw_entries
+                        .iter()
+                        .map(|&(k, v)| (k.to_string(), v.to_string()))
+                        .collect(),
+                )
+            } else {
+                None
+            };
         let arrow_rules: HashMap<String, Vec<String>> = if has_arrow {
             q.instructions
                 .as_deref()
@@ -3787,33 +3928,37 @@ impl JevTypedJudgeEngine {
             }
 
             // 1. Direct phrases and IDF-weighted tokens from description
-            let mut seen_phrases = std::collections::HashSet::new();
+            seen.clear();
             for phrase in desc_norm.split(&[',', ';', ':'][..]) {
                 let p_clean = phrase.trim();
-                if p_clean.contains(' ')
-                    && p_clean.len() >= 5
-                    && seen_phrases.insert(p_clean)
-                    && has_same_clause_phrase(state_norm, p_clean)
-                {
-                    score += 5.0;
-                    if include_details {
-                        matches.push(p_clean.to_string());
+                if p_clean.contains(' ') && p_clean.len() >= 5 && !seen.contains(&p_clean) {
+                    seen.push(p_clean);
+                    if has_same_clause_phrase(state_norm, p_clean) {
+                        score += 5.0;
+                        if include_details {
+                            matches.push(p_clean.to_string());
+                        }
                     }
                 }
             }
 
-            let mut seen_tokens = std::collections::HashSet::new();
+            seen.clear();
             for dt in desc_norm.split(|c: char| !c.is_alphanumeric()) {
-                if dt.len() < 3 || is_stopword(dt) || !seen_tokens.insert(dt) {
+                if dt.len() < 3 || is_stopword(dt) || seen.contains(&dt) {
                     continue;
                 }
+                seen.push(dt);
                 let exact_hit = if dt.is_ascii() {
                     evidence_words.iter().any(|tw| tw == dt)
                 } else {
                     has_bounded_match(state_norm, evidence_words, dt)
                 };
                 if exact_hit {
-                    let df = token_df.get(dt).copied().unwrap_or(1) as f32;
+                    let df = token_df
+                        .iter()
+                        .find(|(k, _)| *k == dt)
+                        .map(|(_, v)| *v)
+                        .unwrap_or(1) as f32;
                     let weight = (1.0 + option_count / df).ln();
                     score += 2.0 * weight;
                     if include_details {
@@ -4031,33 +4176,27 @@ impl JevTypedJudgeEngine {
             }
         }
         let fallback_names = ["outro", "other", "nenhuma", "none", "neutro", "indefinido"];
-        let mut specific_has_match = false;
-        for (k, &s) in &raw_scores {
-            let k_norm = normalize_text(k);
-            if !fallback_names.contains(&k_norm.as_str()) && s > 0.05 + 1e-4 {
-                specific_has_match = true;
-                break;
-            }
-        }
+        let specific_has_match = norm_entries.iter().any(|(opt, _, opt_norm, _)| {
+            !fallback_names.contains(&opt_norm.as_str())
+                && raw_scores.get(*opt).copied().unwrap_or(0.0) > 0.05 + 1e-4
+        });
 
         if specific_has_match {
-            for (k, val) in raw_scores.iter_mut() {
-                let k_norm = normalize_text(k);
-                if fallback_names.contains(&k_norm.as_str()) {
-                    *val = (*val - 2.0).max(0.01);
+            for (opt, _, opt_norm, _) in &norm_entries {
+                if fallback_names.contains(&opt_norm.as_str()) {
+                    if let Some(val) = raw_scores.get_mut(*opt) {
+                        *val = (*val - 2.0).max(0.01);
+                    }
                 }
             }
         } else {
-            let mut boosted = false;
-            for fb in fallback_names {
-                if boosted {
-                    break;
-                }
-                for (k, val) in raw_scores.iter_mut() {
-                    if normalize_text(k) == fb {
-                        *val += 1.2;
-                        boosted = true;
-                        break;
+            'fb_loop: for fb in fallback_names {
+                for (opt, _, opt_norm, _) in &norm_entries {
+                    if opt_norm == fb {
+                        if let Some(val) = raw_scores.get_mut(*opt) {
+                            *val += 1.2;
+                            break 'fb_loop;
+                        }
                     }
                 }
             }
@@ -4089,36 +4228,35 @@ impl JevTypedJudgeEngine {
             .fold(f32::NEG_INFINITY, f32::max);
         let min_val = raw_scores.values().cloned().fold(f32::INFINITY, f32::min);
 
-        let mut exp_map: std::collections::BTreeMap<String, f32> =
-            std::collections::BTreeMap::new();
-        let mut sum_exp = 0.0f32;
-
         let temperature = if (max_val - min_val).abs() < 1e-3 {
             1.0
         } else {
             1.2
         };
 
-        for (opt, val) in &raw_scores {
+        let mut exp_vals: Vec<f32> = Vec::with_capacity(raw_scores.len());
+        let mut sum_exp = 0.0f32;
+        for &val in raw_scores.values() {
             let exp_val = ((val - max_val) / temperature).exp();
-            exp_map.insert(opt.clone(), exp_val);
+            exp_vals.push(exp_val);
             sum_exp += exp_val;
         }
 
-        let mut probabilities: HashMap<String, f64> = HashMap::with_capacity(exp_map.len());
+        let denom = sum_exp.max(1e-6);
+        let mut probabilities: HashMap<String, f64> = HashMap::with_capacity(raw_scores.len());
         let mut best_opt = String::new();
         let mut best_raw_p = -1.0f64;
         let mut best_rounded_prob = 0.50f64;
 
-        for (opt, exp_val) in exp_map {
-            let raw_p = (exp_val / sum_exp.max(1e-6)) as f64;
+        for ((opt, _), exp_val) in raw_scores.into_iter().zip(exp_vals) {
+            let raw_p = (exp_val / denom) as f64;
             let rounded_p = (raw_p * 100.0).round() / 100.0;
-            probabilities.insert(opt.clone(), rounded_p);
             if raw_p > best_raw_p || (raw_p == best_raw_p && opt < best_opt) {
                 best_raw_p = raw_p;
                 best_rounded_prob = rounded_p;
-                best_opt = opt;
+                best_opt = opt.clone();
             }
+            probabilities.insert(opt, rounded_p);
         }
         let best_prob = best_rounded_prob;
         let confidence = (best_rounded_prob as f32).clamp(0.50, 0.99);
@@ -4284,7 +4422,9 @@ impl JevTypedJudgeEngine {
             .as_ref()
             .and_then(|v| v.as_array())
             .filter(|a| !a.is_empty())
-            .ok_or_else(|| anyhow::anyhow!("Score question requires an ordered criteria rubric list"))?;
+            .ok_or_else(|| {
+                anyhow::anyhow!("Score question requires an ordered criteria rubric list")
+            })?;
 
         let criteria_strs: Vec<&str> = criteria_arr
             .iter()
@@ -4298,9 +4438,9 @@ impl JevTypedJudgeEngine {
         }
 
         let owned_target: (String, Vec<String>);
-        let (state_norm, evidence_words): (&str, &[String]) = if let Some(c) = cache.filter(|_| {
-            !q.instructions.as_deref().is_some_and(|i| i.contains('«'))
-        }) {
+        let (state_norm, evidence_words): (&str, &[String]) = if let Some(c) =
+            cache.filter(|_| !q.instructions.as_deref().is_some_and(|i| i.contains('«')))
+        {
             if let (Some(cn), Some(cw)) = (&c.contrast_norm, &c.contrast_words) {
                 (cn.as_str(), cw.as_slice())
             } else {

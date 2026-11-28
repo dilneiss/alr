@@ -98,8 +98,7 @@ fn tune_cal_gate(
     min_id_tpr: f64,
     use_ovr: bool,
 ) -> LayeredGateConfig {
-    let id_sigs: Vec<&OpenWorldSignals> =
-        cal_rows.iter().filter(|x| !x.0).map(|x| &x.1).collect();
+    let id_sigs: Vec<&OpenWorldSignals> = cal_rows.iter().filter(|x| !x.0).map(|x| &x.1).collect();
     let qgrid = |vals: Vec<f64>| -> Vec<f64> {
         if vals.is_empty() {
             return vec![0.0];
@@ -181,9 +180,7 @@ fn write_val_jsonl(path: &Path, rows: &[ValidationPredictionRecord]) -> std::io:
         buf.push('\n');
     }
     std::fs::write(path, buf)?;
-    Ok(sha256_file(path)
-        .map(|x| x.0)
-        .unwrap_or_default())
+    Ok(sha256_file(path).map(|x| x.0).unwrap_or_default())
 }
 
 fn load_or_train_v6_sparse(
@@ -241,20 +238,38 @@ fn write_cal_artifact(
     Ok((rel, sha256_file(&abs)?.0))
 }
 
-fn eval_sparse_and_record(
-    root: &Path,
-    cid: &str,
-    ds: &str,
+struct SparseEvalRequest<'a> {
+    root: &'a Path,
+    cid: &'a str,
+    ds: &'a str,
     art: FrozenModelArtifact,
     oos_threshold: Option<f64>,
-    cal_items: &[&IntentExample],
-    val_id: &[&IntentExample],
-    val_oos: &[&IntentExample],
-    ds_manifest_sha: &str,
-    dev_split_sha: &str,
-    artifact_kind: &str,
+    cal_items: &'a [&'a IntentExample],
+    val_id: &'a [&'a IntentExample],
+    val_oos: &'a [&'a IntentExample],
+    ds_manifest_sha: &'a str,
+    dev_split_sha: &'a str,
+    artifact_kind: &'a str,
     extra_meta: Value,
+}
+
+fn eval_sparse_and_record(
+    req: SparseEvalRequest<'_>,
 ) -> Result<(FrozenCandidateSpec, Value), Box<dyn std::error::Error>> {
+    let SparseEvalRequest {
+        root,
+        cid,
+        ds,
+        art,
+        oos_threshold,
+        cal_items,
+        val_id,
+        val_oos,
+        ds_manifest_sha,
+        dev_split_sha,
+        artifact_kind,
+        extra_meta,
+    } = req;
     let preloaded_raw = match &art {
         FrozenModelArtifact::CompressedBinaryRef { binary_path, .. } => Some(
             CompressedSparseClassifier::from_binary_bytes(&std::fs::read(root.join(binary_path))?)?,
@@ -276,8 +291,7 @@ fn eval_sparse_and_record(
         })
         .collect();
     let (cal, cnll, cece) = fit_cal_strict(&cal_pairs);
-    let (cal_rel, cal_sha) =
-        write_cal_artifact(root, cid, ds, &cal, cal_pairs.len(), cnll, cece)?;
+    let (cal_rel, cal_sha) = write_cal_artifact(root, cid, ds, &cal, cal_pairs.len(), cnll, cece)?;
 
     let art_rel = format!("candidates/{cid}.artifact.json");
     let art_abs = root.join(&art_rel);
@@ -435,7 +449,13 @@ fn eval_sparse_and_record(
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("=== V7 P0.2: Freezing All 10 V6 Baseline Candidates under models/frozen/v6/ ===");
     let root = Path::new("models/frozen/v6");
-    for sub in ["candidates", "compression", "calibration", "routing", "evidence"] {
+    for sub in [
+        "candidates",
+        "compression",
+        "calibration",
+        "routing",
+        "evidence",
+    ] {
         std::fs::create_dir_all(root.join(sub))?;
     }
 
@@ -445,8 +465,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let assin2 = ds_store.load_dev_assin2_bundle()?;
 
     let (git_rev, snapshot_id) = compute_worktree_snapshot_id(Path::new("."))?;
-    let rustc_out = std::process::Command::new("rustc").arg("--version").output()?;
-    let toolchain = String::from_utf8_lossy(&rustc_out.stdout).trim().to_string();
+    let rustc_out = std::process::Command::new("rustc")
+        .arg("--version")
+        .output()?;
+    let toolchain = String::from_utf8_lossy(&rustc_out.stdout)
+        .trim()
+        .to_string();
     let hardware = json!({
         "os": std::env::consts::OS,
         "arch": std::env::consts::ARCH,
@@ -468,26 +492,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "banking77",
     )?;
 
-    let (spec1, sum1) = eval_sparse_and_record(
+    let (spec1, sum1) = eval_sparse_and_record(SparseEvalRequest {
         root,
-        "banking77_v6_sparse_kd",
-        "banking77",
-        FrozenModelArtifact::SparseLinear {
+        cid: "banking77_v6_sparse_kd",
+        ds: "banking77",
+        art: FrozenModelArtifact::SparseLinear {
             dataset_id: "banking77".into(),
             feature_label: "word_and_char_student".into(),
             oos_threshold: None,
             classifier: b77_sparse.clone(),
         },
-        None,
-        &b77_cal,
-        &b77_val,
-        &[],
-        &b77.manifest.canonical_sha256(),
-        &b77.split_sha256,
-        "sparse_linear",
-        json!({"source": "v6_sparse_kd"}),
-    )?;
-    println!("  [1/10] banking77_v6_sparse_kd: acc={:.2}% ram={}B", sum1["raw_accuracy"].as_f64().unwrap()*100.0, spec1.weight_ram_bytes);
+        oos_threshold: None,
+        cal_items: &b77_cal,
+        val_id: &b77_val,
+        val_oos: &[],
+        ds_manifest_sha: &b77.manifest.canonical_sha256(),
+        dev_split_sha: &b77.split_sha256,
+        artifact_kind: "sparse_linear",
+        extra_meta: json!({"source": "v6_sparse_kd"}),
+    })?;
+    println!(
+        "  [1/10] banking77_v6_sparse_kd: acc={:.2}% ram={}B",
+        sum1["raw_accuracy"].as_f64().unwrap() * 100.0,
+        spec1.weight_ram_bytes
+    );
     candidates.push(spec1);
     summaries.insert("banking77_v6_sparse_kd", sum1);
 
@@ -520,11 +548,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let bin_bytes = comp.to_binary_bytes()?;
         std::fs::write(root.join(&bin_rel), &bin_bytes)?;
         let (bin_sha, bin_len) = sha256_file(&root.join(&bin_rel))?;
-        let (spec, sum) = eval_sparse_and_record(
+        let (spec, sum) = eval_sparse_and_record(SparseEvalRequest {
             root,
             cid,
-            "banking77",
-            FrozenModelArtifact::CompressedBinaryRef {
+            ds: "banking77",
+            art: FrozenModelArtifact::CompressedBinaryRef {
                 dataset_id: "banking77".into(),
                 precision: prec_str.into(),
                 binary_path: bin_rel,
@@ -532,16 +560,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 oos_threshold: None,
                 ram_bytes: comp.total_ram_bytes(),
             },
-            None,
-            &b77_cal,
-            &b77_val,
-            &[],
-            &b77.manifest.canonical_sha256(),
-            &b77.split_sha256,
-            "compressed_binary_ref",
-            json!({"binary_bytes": bin_len, "nnz": comp.nnz()}),
-        )?;
-        println!("  [{idx}/10] {cid}: acc={:.2}% bin={}B ram={}B p50={}us", sum["raw_accuracy"].as_f64().unwrap()*100.0, bin_len, spec.weight_ram_bytes, sum["p50_us"]);
+            oos_threshold: None,
+            cal_items: &b77_cal,
+            val_id: &b77_val,
+            val_oos: &[],
+            ds_manifest_sha: &b77.manifest.canonical_sha256(),
+            dev_split_sha: &b77.split_sha256,
+            artifact_kind: "compressed_binary_ref",
+            extra_meta: json!({"binary_bytes": bin_len, "nnz": comp.nnz()}),
+        })?;
+        println!(
+            "  [{idx}/10] {cid}: acc={:.2}% bin={}B ram={}B p50={}us",
+            sum["raw_accuracy"].as_f64().unwrap() * 100.0,
+            bin_len,
+            spec.weight_ram_bytes,
+            sum["p50_us"]
+        );
         candidates.push(spec);
         summaries.insert(cid, sum);
     }
@@ -551,8 +585,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // -------------------------------------------------------------------------
     let target_set: BTreeSet<&str> = TARGET_SEVEN.iter().copied().collect();
     let known_seven: BTreeSet<String> = TARGET_SEVEN.iter().map(|s| s.to_string()).collect();
-    let pos_tr: Vec<&IntentExample> = b77.train.iter().filter(|e| target_set.contains(e.label.as_str())).collect();
-    let other_b77: Vec<&IntentExample> = b77.train.iter().filter(|e| !target_set.contains(e.label.as_str()) && !e.is_oos).collect();
+    let pos_tr: Vec<&IntentExample> = b77
+        .train
+        .iter()
+        .filter(|e| target_set.contains(e.label.as_str()))
+        .collect();
+    let other_b77: Vec<&IntentExample> = b77
+        .train
+        .iter()
+        .filter(|e| !target_set.contains(e.label.as_str()) && !e.is_oos)
+        .collect();
     let clinc_neg: Vec<&IntentExample> = clinc.train.iter().take(4000).collect();
 
     let mut neg_texts = Vec::new();
@@ -600,11 +642,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut cal_ow7 = Vec::new();
     for ex in &b77.calibration {
         let is_ood = !target_set.contains(ex.label.as_str());
-        let sig = extract_open_world_signals(&ow7_clf, &ow7_cent, Some(&ovr_bank), &empty_revoked, &ex.text);
+        let sig = extract_open_world_signals(
+            &ow7_clf,
+            &ow7_cent,
+            Some(&ovr_bank),
+            &empty_revoked,
+            &ex.text,
+        );
         cal_ow7.push((is_ood, sig));
     }
     for ex in clinc.calibration.iter().filter(|e| e.is_oos) {
-        let sig = extract_open_world_signals(&ow7_clf, &ow7_cent, Some(&ovr_bank), &empty_revoked, &ex.text);
+        let sig = extract_open_world_signals(
+            &ow7_clf,
+            &ow7_cent,
+            Some(&ovr_bank),
+            &empty_revoked,
+            &ex.text,
+        );
         cal_ow7.push((true, sig));
     }
     let b77_gate = tune_cal_gate(&cal_ow7, 0.85, true);
@@ -616,12 +670,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Candidate 4: banking77_v6_open_world_7skill
     {
         let cid = "banking77_v6_open_world_7skill";
-        let cal_pairs: Vec<(f64, bool)> = b77.calibration.iter().filter(|e| target_set.contains(e.label.as_str())).map(|e| {
-            let sig = extract_open_world_signals(&ow7_clf, &ow7_cent, Some(&ovr_bank), &empty_revoked, &e.text);
-            (sig.p_top_with_bg, sig.predicted_intent == e.label)
-        }).collect();
+        let cal_pairs: Vec<(f64, bool)> = b77
+            .calibration
+            .iter()
+            .filter(|e| target_set.contains(e.label.as_str()))
+            .map(|e| {
+                let sig = extract_open_world_signals(
+                    &ow7_clf,
+                    &ow7_cent,
+                    Some(&ovr_bank),
+                    &empty_revoked,
+                    &e.text,
+                );
+                (sig.p_top_with_bg, sig.predicted_intent == e.label)
+            })
+            .collect();
         let (cal, cnll, cece) = fit_cal_strict(&cal_pairs);
-        let (cal_rel, cal_sha) = write_cal_artifact(root, cid, "banking77", &cal, cal_pairs.len(), cnll, cece)?;
+        let (cal_rel, cal_sha) =
+            write_cal_artifact(root, cid, "banking77", &cal, cal_pairs.len(), cnll, cece)?;
 
         let mut id_tot = 0usize;
         let mut id_dec = 0usize;
@@ -632,7 +698,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for ex in &b77.validation {
             let is_target = target_set.contains(ex.label.as_str());
             let t0 = Instant::now();
-            let sig = extract_open_world_signals(&ow7_clf, &ow7_cent, Some(&ovr_bank), &empty_revoked, &ex.text);
+            let sig = extract_open_world_signals(
+                &ow7_clf,
+                &ow7_cent,
+                Some(&ovr_bank),
+                &empty_revoked,
+                &ex.text,
+            );
             let (acc, _) = accept_layered(&sig, &b77_gate);
             if is_target {
                 lats.push(t0.elapsed().as_micros());
@@ -669,7 +741,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "near_topic_sibling_far": sib_fa as f64 / sib_tot.max(1) as f64,
             "p50_us": pct_u128(&lats, 50),
         });
-        println!("  [4/10] {cid}: sel_acc={:.2}% cov={:.2}% sib_far={:.2}%", vm["id_selective_accuracy"].as_f64().unwrap()*100.0, vm["id_coverage"].as_f64().unwrap()*100.0, vm["near_topic_sibling_far"].as_f64().unwrap()*100.0);
+        println!(
+            "  [4/10] {cid}: sel_acc={:.2}% cov={:.2}% sib_far={:.2}%",
+            vm["id_selective_accuracy"].as_f64().unwrap() * 100.0,
+            vm["id_coverage"].as_f64().unwrap() * 100.0,
+            vm["near_topic_sibling_far"].as_f64().unwrap() * 100.0
+        );
         candidates.push(FrozenCandidateSpec {
             candidate_id: cid.into(),
             dataset_id: "banking77".into(),
@@ -710,14 +787,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .compile_indexed();
         std::fs::write(
             root.join("routing/banking77_v6_indexed_routing.json"),
-            serde_json::to_vec_pretty(&json!({"risk_class": "financial", "min_prob_with_bg": 0.25, "min_proto_sim": 0.08, "heads": TARGET_SEVEN}))?,
+            serde_json::to_vec_pretty(
+                &json!({"risk_class": "financial", "min_prob_with_bg": 0.25, "min_proto_sim": 0.08, "heads": TARGET_SEVEN}),
+            )?,
         )?;
-        let cal_pairs: Vec<(f64, bool)> = b77.calibration.iter().filter(|e| target_set.contains(e.label.as_str())).map(|e| {
-            let d = indexed_bank.evaluate(&e.text);
-            (d.prob_with_bg, d.intent.as_deref() == Some(e.label.as_str()))
-        }).collect();
+        let cal_pairs: Vec<(f64, bool)> = b77
+            .calibration
+            .iter()
+            .filter(|e| target_set.contains(e.label.as_str()))
+            .map(|e| {
+                let d = indexed_bank.evaluate(&e.text);
+                (
+                    d.prob_with_bg,
+                    d.intent.as_deref() == Some(e.label.as_str()),
+                )
+            })
+            .collect();
         let (cal, cnll, cece) = fit_cal_strict(&cal_pairs);
-        let (cal_rel, cal_sha) = write_cal_artifact(root, cid, "banking77", &cal, cal_pairs.len(), cnll, cece)?;
+        let (cal_rel, cal_sha) =
+            write_cal_artifact(root, cid, "banking77", &cal, cal_pairs.len(), cnll, cece)?;
         let art = FrozenModelArtifact::IndexedSkillBank {
             dataset_id: "banking77".into(),
             bank: indexed_bank.clone(),
@@ -754,7 +842,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "p95_us": pct_u128(&lats, 95),
             "ram_bytes": indexed_bank.total_ram_bytes(),
         });
-        println!("  [5/10] {cid}: sel_acc={:.2}% cov={:.2}% p50={}us ram={}B", vm["id_selective_accuracy"].as_f64().unwrap()*100.0, vm["id_coverage"].as_f64().unwrap()*100.0, vm["p50_us"], indexed_bank.total_ram_bytes());
+        println!(
+            "  [5/10] {cid}: sel_acc={:.2}% cov={:.2}% p50={}us ram={}B",
+            vm["id_selective_accuracy"].as_f64().unwrap() * 100.0,
+            vm["id_coverage"].as_f64().unwrap() * 100.0,
+            vm["p50_us"],
+            indexed_bank.total_ram_bytes()
+        );
         candidates.push(FrozenCandidateSpec {
             candidate_id: cid.into(),
             dataset_id: "banking77".into(),
@@ -785,36 +879,57 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // -------------------------------------------------------------------------
     // 6-8: CLINC150 Sparse KD + Compressed Int8 + Open-World Layered
     // -------------------------------------------------------------------------
-    let cl_tr: Vec<&IntentExample> = clinc.train.iter().filter(|e| !e.is_oos && e.label != "oos").collect();
-    let cl_cal: Vec<&IntentExample> = clinc.calibration.iter().filter(|e| !e.is_oos && e.label != "oos").collect();
-    let cl_val_id: Vec<&IntentExample> = clinc.validation.iter().filter(|e| !e.is_oos && e.label != "oos").collect();
-    let cl_val_oos: Vec<&IntentExample> = clinc.validation.iter().filter(|e| e.is_oos || e.label == "oos").collect();
+    let cl_tr: Vec<&IntentExample> = clinc
+        .train
+        .iter()
+        .filter(|e| !e.is_oos && e.label != "oos")
+        .collect();
+    let cl_cal: Vec<&IntentExample> = clinc
+        .calibration
+        .iter()
+        .filter(|e| !e.is_oos && e.label != "oos")
+        .collect();
+    let cl_val_id: Vec<&IntentExample> = clinc
+        .validation
+        .iter()
+        .filter(|e| !e.is_oos && e.label != "oos")
+        .collect();
+    let cl_val_oos: Vec<&IntentExample> = clinc
+        .validation
+        .iter()
+        .filter(|e| e.is_oos || e.label == "oos")
+        .collect();
     let cl_sparse = load_or_train_v6_sparse(
         Path::new("models/frozen/v5/artifacts/clinc150_v5_sparse_kd.artifact.json"),
         &cl_tr,
         "clinc150",
     )?;
 
-    let (spec6, sum6) = eval_sparse_and_record(
+    let (spec6, sum6) = eval_sparse_and_record(SparseEvalRequest {
         root,
-        "clinc150_v6_sparse_kd",
-        "clinc150",
-        FrozenModelArtifact::SparseLinear {
+        cid: "clinc150_v6_sparse_kd",
+        ds: "clinc150",
+        art: FrozenModelArtifact::SparseLinear {
             dataset_id: "clinc150".into(),
             feature_label: "word_and_char_student".into(),
             oos_threshold: Some(0.55),
             classifier: cl_sparse.clone(),
         },
-        Some(0.55),
-        &cl_cal,
-        &cl_val_id,
-        &cl_val_oos,
-        &clinc.manifest.canonical_sha256(),
-        &clinc.split_sha256,
-        "sparse_linear",
-        json!({"source": "v6_sparse_kd", "oos_threshold": 0.55}),
-    )?;
-    println!("  [6/10] clinc150_v6_sparse_kd: sel_acc={:.2}% cov={:.2}% oos_far={:?}", sum6["selective_accuracy"].as_f64().unwrap()*100.0, sum6["coverage"].as_f64().unwrap()*100.0, sum6["oos_far"]);
+        oos_threshold: Some(0.55),
+        cal_items: &cl_cal,
+        val_id: &cl_val_id,
+        val_oos: &cl_val_oos,
+        ds_manifest_sha: &clinc.manifest.canonical_sha256(),
+        dev_split_sha: &clinc.split_sha256,
+        artifact_kind: "sparse_linear",
+        extra_meta: json!({"source": "v6_sparse_kd", "oos_threshold": 0.55}),
+    })?;
+    println!(
+        "  [6/10] clinc150_v6_sparse_kd: sel_acc={:.2}% cov={:.2}% oos_far={:?}",
+        sum6["selective_accuracy"].as_f64().unwrap() * 100.0,
+        sum6["coverage"].as_f64().unwrap() * 100.0,
+        sum6["oos_far"]
+    );
     candidates.push(spec6);
     summaries.insert("clinc150_v6_sparse_kd", sum6);
 
@@ -832,11 +947,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let bin_rel = format!("compression/{cid}.alrcs1");
         std::fs::write(root.join(&bin_rel), comp.to_binary_bytes()?)?;
         let (bin_sha, bin_len) = sha256_file(&root.join(&bin_rel))?;
-        let (spec7, sum7) = eval_sparse_and_record(
+        let (spec7, sum7) = eval_sparse_and_record(SparseEvalRequest {
             root,
             cid,
-            "clinc150",
-            FrozenModelArtifact::CompressedBinaryRef {
+            ds: "clinc150",
+            art: FrozenModelArtifact::CompressedBinaryRef {
                 dataset_id: "clinc150".into(),
                 precision: "sparse_i8".into(),
                 binary_path: bin_rel,
@@ -844,16 +959,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 oos_threshold: None,
                 ram_bytes: comp.total_ram_bytes(),
             },
-            None,
-            &cl_cal,
-            &cl_val_id,
-            &[],
-            &clinc.manifest.canonical_sha256(),
-            &clinc.split_sha256,
-            "compressed_binary_ref",
-            json!({"binary_bytes": bin_len, "nnz": comp.nnz()}),
-        )?;
-        println!("  [7/10] {cid}: acc={:.2}% bin={}B p50={}us", sum7["raw_accuracy"].as_f64().unwrap()*100.0, bin_len, sum7["p50_us"]);
+            oos_threshold: None,
+            cal_items: &cl_cal,
+            val_id: &cl_val_id,
+            val_oos: &[],
+            ds_manifest_sha: &clinc.manifest.canonical_sha256(),
+            dev_split_sha: &clinc.split_sha256,
+            artifact_kind: "compressed_binary_ref",
+            extra_meta: json!({"binary_bytes": bin_len, "nnz": comp.nnz()}),
+        })?;
+        println!(
+            "  [7/10] {cid}: acc={:.2}% bin={}B p50={}us",
+            sum7["raw_accuracy"].as_f64().unwrap() * 100.0,
+            bin_len,
+            sum7["p50_us"]
+        );
         candidates.push(spec7);
         summaries.insert(cid, sum7);
     }
@@ -865,7 +985,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut ctr_l: Vec<&str> = Vec::with_capacity(clinc.train.len());
         for ex in &clinc.train {
             ctr_t.push(ex.text.as_str());
-            ctr_l.push(if ex.is_oos || ex.label == "oos" { BG_LABEL } else { ex.label.as_str() });
+            ctr_l.push(if ex.is_oos || ex.label == "oos" {
+                BG_LABEL
+            } else {
+                ex.label.as_str()
+            });
         }
         let cl_ow_clf = SparseLinearClassifier::fit(
             &ctr_t,
@@ -883,7 +1007,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut cal_rows = Vec::with_capacity(clinc.calibration.len());
         for ex in &clinc.calibration {
             let is_ood = ex.is_oos || ex.label == "oos";
-            let sig = extract_open_world_signals(&cl_ow_clf, &cl_cent, None, &empty_revoked, &ex.text);
+            let sig =
+                extract_open_world_signals(&cl_ow_clf, &cl_cent, None, &empty_revoked, &ex.text);
             cal_rows.push((is_ood, sig));
         }
         let cl_gate = tune_cal_gate(&cal_rows, 0.85, false);
@@ -891,12 +1016,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             root.join("routing/clinc150_v6_open_world_gate.json"),
             serde_json::to_vec_pretty(&cl_gate)?,
         )?;
-        let cal_pairs: Vec<(f64, bool)> = cl_cal.iter().map(|e| {
-            let sig = extract_open_world_signals(&cl_ow_clf, &cl_cent, None, &empty_revoked, &e.text);
-            (sig.p_top_with_bg, sig.predicted_intent == e.label)
-        }).collect();
+        let cal_pairs: Vec<(f64, bool)> = cl_cal
+            .iter()
+            .map(|e| {
+                let sig =
+                    extract_open_world_signals(&cl_ow_clf, &cl_cent, None, &empty_revoked, &e.text);
+                (sig.p_top_with_bg, sig.predicted_intent == e.label)
+            })
+            .collect();
         let (cal, cnll, cece) = fit_cal_strict(&cal_pairs);
-        let (cal_rel, cal_sha) = write_cal_artifact(root, cid, "clinc150", &cal, cal_pairs.len(), cnll, cece)?;
+        let (cal_rel, cal_sha) =
+            write_cal_artifact(root, cid, "clinc150", &cal, cal_pairs.len(), cnll, cece)?;
         let art = FrozenModelArtifact::OpenWorldLayeredSparse {
             dataset_id: "clinc150".into(),
             classifier: cl_ow_clf.clone(),
@@ -916,7 +1046,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut lats = Vec::with_capacity(cl_val_id.len());
         for ex in &cl_val_id {
             let t0 = Instant::now();
-            let sig = extract_open_world_signals(&cl_ow_clf, &cl_cent, None, &empty_revoked, &ex.text);
+            let sig =
+                extract_open_world_signals(&cl_ow_clf, &cl_cent, None, &empty_revoked, &ex.text);
             let (acc, _) = accept_layered(&sig, &cl_gate);
             lats.push(t0.elapsed().as_micros());
             if acc {
@@ -927,7 +1058,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         for ex in &cl_val_oos {
-            let sig = extract_open_world_signals(&cl_ow_clf, &cl_cent, None, &empty_revoked, &ex.text);
+            let sig =
+                extract_open_world_signals(&cl_ow_clf, &cl_cent, None, &empty_revoked, &ex.text);
             if accept_layered(&sig, &cl_gate).0 {
                 oos_fa += 1;
             }
@@ -939,7 +1071,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "oos_far": oos_fa as f64 / cl_val_oos.len().max(1) as f64,
             "p50_us": pct_u128(&lats, 50),
         });
-        println!("  [8/10] {cid}: sel_acc={:.2}% cov={:.2}% oos_far={:.2}%", vm["id_selective_accuracy"].as_f64().unwrap()*100.0, vm["id_coverage"].as_f64().unwrap()*100.0, vm["oos_far"].as_f64().unwrap()*100.0);
+        println!(
+            "  [8/10] {cid}: sel_acc={:.2}% cov={:.2}% oos_far={:.2}%",
+            vm["id_selective_accuracy"].as_f64().unwrap() * 100.0,
+            vm["id_coverage"].as_f64().unwrap() * 100.0,
+            vm["oos_far"].as_f64().unwrap() * 100.0
+        );
         candidates.push(FrozenCandidateSpec {
             candidate_id: cid.into(),
             dataset_id: "clinc150".into(),
@@ -972,7 +1109,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // -------------------------------------------------------------------------
     {
         let cid = "assin2_v6_noul_binary";
-        let v5_assin = Path::new("models/frozen/v5/artifacts/assin2_v5_sparse_binary.artifact.json");
+        let v5_assin =
+            Path::new("models/frozen/v5/artifacts/assin2_v5_sparse_binary.artifact.json");
         let (noul_clf, cutoff) = if v5_assin.is_file() {
             if let Ok(FrozenModelArtifact::NoulBinarySparse {
                 classifier, cutoff, ..
@@ -997,14 +1135,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .collect();
             (NoulBinaryDomainClassifier::fit(&pairs, 0.5, 11), 0.50)
         };
-        let cal_pairs: Vec<(f64, bool)> = assin2.calibration.iter().map(|p| {
-            let (py, _) = noul_clf.predict_proba(&p.premise, &p.hypothesis, None);
-            let yhat = py >= cutoff;
-            let y = p.entailment == Assin2Entailment::Entailment;
-            (py.max(1.0 - py), yhat == y)
-        }).collect();
+        let cal_pairs: Vec<(f64, bool)> = assin2
+            .calibration
+            .iter()
+            .map(|p| {
+                let (py, _) = noul_clf.predict_proba(&p.premise, &p.hypothesis, None);
+                let yhat = py >= cutoff;
+                let y = p.entailment == Assin2Entailment::Entailment;
+                (py.max(1.0 - py), yhat == y)
+            })
+            .collect();
         let (cal, cnll, cece) = fit_cal_strict(&cal_pairs);
-        let (cal_rel, cal_sha) = write_cal_artifact(root, cid, "assin2", &cal, cal_pairs.len(), cnll, cece)?;
+        let (cal_rel, cal_sha) =
+            write_cal_artifact(root, cid, "assin2", &cal, cal_pairs.len(), cnll, cece)?;
         let art = FrozenModelArtifact::NoulBinarySparse {
             dataset_id: "assin2".into(),
             cutoff,
@@ -1030,7 +1173,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "cutoff": cutoff,
             "p50_us": pct_u128(&lats, 50),
         });
-        println!("  [9/10] {cid}: acc={:.2}% p50={}us", vm["accuracy"].as_f64().unwrap()*100.0, vm["p50_us"]);
+        println!(
+            "  [9/10] {cid}: acc={:.2}% p50={}us",
+            vm["accuracy"].as_f64().unwrap() * 100.0,
+            vm["p50_us"]
+        );
         candidates.push(FrozenCandidateSpec {
             candidate_id: cid.into(),
             dataset_id: "assin2".into(),
@@ -1119,7 +1266,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "within_one_agreement": om.within_one_agreement,
             "p50_us": pct_u128(&lats, 50),
         });
-        println!("  [10/10] {cid}: mae={:.4} rho={:.4} tau={:.4} exact={:.1}%", om.mae, om.spearman_rho, om.kendall_tau, om.exact_agreement*100.0);
+        println!(
+            "  [10/10] {cid}: mae={:.4} rho={:.4} tau={:.4} exact={:.1}%",
+            om.mae,
+            om.spearman_rho,
+            om.kendall_tau,
+            om.exact_agreement * 100.0
+        );
         candidates.push(FrozenCandidateSpec {
             candidate_id: cid.into(),
             dataset_id: "assin2".into(),
@@ -1282,6 +1435,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "reports": dry_reports,
         }))?,
     )?;
-    println!("Froze {} V6 baseline candidates -> {} (dry-run verified {})", manifest.candidates.len(), root.display(), dry_out.display());
+    println!(
+        "Froze {} V6 baseline candidates -> {} (dry-run verified {})",
+        manifest.candidates.len(),
+        root.display(),
+        dry_out.display()
+    );
     Ok(())
 }

@@ -1,6 +1,7 @@
-//! V7 Compression V2: Discrimination-weighted vocab selection, per-feature top-K
-//! row sparsification, zero-padding CSC Int8 storage, single-allocation FNV-1a vocab
-//! hash lookup, SHA-256 verified ALRCS2 binary serialization, and real process RSS telemetry.
+//! V7 Compression V2 (`ALRCS2`): Discrimination-weighted vocab selection, zero-overhead
+//! row-quantized Dense Int8 / packed Dense Int4 / CSC Int8 storage, single-allocation FNV-1a
+//! vocab hash lookup (32-bit hash + 32-bit slot), SHA-256 verified binary serialization,
+//! and live OS Peak RSS telemetry.
 
 use crate::classifiers::{
     extract_sparse_tokens, prediction_from_logits, ClassifierPrediction, SparseFeatureConfig,
@@ -12,8 +13,17 @@ use sha2::{Digest, Sha256};
 
 const MAGIC_V2: &[u8; 8] = b"ALRCS2\0\0";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum QuantModeV2 {
+    SparseCscInt8,
+    DenseRowInt8,
+    DenseRowInt4,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CompressionV2Spec {
+    pub quant_mode: QuantModeV2,
     pub vocab_keep_fraction: f32,
     pub max_nnz_per_feature: usize,
     pub row_rel_prune: f32,
@@ -23,10 +33,11 @@ pub struct CompressionV2Spec {
 impl Default for CompressionV2Spec {
     fn default() -> Self {
         Self {
-            vocab_keep_fraction: 0.70,
-            max_nnz_per_feature: 16,
-            row_rel_prune: 0.06,
-            weight_abs_prune: 1e-4,
+            quant_mode: QuantModeV2::DenseRowInt8,
+            vocab_keep_fraction: 0.75,
+            max_nnz_per_feature: usize::MAX,
+            row_rel_prune: 0.01,
+            weight_abs_prune: 1e-5,
         }
     }
 }
@@ -45,10 +56,29 @@ pub struct MemoryBreakdown {
     pub disk_mb_decimal: f64,
 }
 
-/// Compact CSC Int8 sparse linear classifier with contiguous byte-packed vocabulary
-/// and open-addressed FNV-1a index lookup (zero per-token String heap allocations).
+#[derive(Debug, Clone)]
+enum StoredWeights {
+    SparseCscInt8 {
+        row_ptr: Vec<u32>,
+        col_classes: Vec<u16>,
+        col_vals: Vec<i8>,
+    },
+    DenseRowInt8 {
+        num_classes: usize,
+        data: Vec<i8>,
+    },
+    DenseRowInt4 {
+        num_classes: usize,
+        packed_stride: usize,
+        data: Vec<u8>,
+    },
+}
+
+/// Compact quantized sparse-input linear classifier with contiguous byte-packed vocabulary
+/// and open-addressed FNV-1a index lookup (zero per-token `String` heap allocations).
 #[derive(Debug, Clone)]
 pub struct CompressedSparseV2 {
+    pub quant_mode: QuantModeV2,
     pub config: SparseFeatureConfig,
     pub classes: Vec<String>,
     pub bias: Vec<f32>,
@@ -56,32 +86,32 @@ pub struct CompressedSparseV2 {
     pub vocab_blob: Vec<u8>,
     pub vocab_offsets: Vec<u32>,
     pub row_scales: Vec<f32>,
-    pub row_ptr: Vec<u32>,
-    pub col_classes: Vec<u16>,
-    pub col_vals: Vec<i8>,
-    hash_hashes: Vec<u64>,
+    weights: StoredWeights,
+    hash_hashes: Vec<u32>,
     hash_slots: Vec<u32>,
 }
 
-fn fnv1a_bytes(bytes: &[u8]) -> u64 {
-    let mut h = 0xcbf2_9ce4_8422_2325u64;
+#[inline]
+fn fnv1a_32(bytes: &[u8]) -> u32 {
+    let mut h = 0x811c_9dc5u32;
     for &b in bytes {
-        h ^= b as u64;
-        h = h.wrapping_mul(0x0100_0000_01b3);
+        h ^= b as u32;
+        h = h.wrapping_mul(0x0100_0193);
     }
     h
 }
 
-fn build_hash_index(blob: &[u8], offsets: &[u32]) -> (Vec<u64>, Vec<u32>) {
+fn build_hash_index(blob: &[u8], offsets: &[u32]) -> (Vec<u32>, Vec<u32>) {
     let n = offsets.len().saturating_sub(1);
-    let cap = (n * 2).max(16).next_power_of_two();
+    let min_cap = ((n * 10) / 7).max(16);
+    let cap = min_cap.next_power_of_two();
     let mask = cap - 1;
-    let mut hashes = vec![0u64; cap];
+    let mut hashes = vec![0u32; cap];
     let mut slots = vec![u32::MAX; cap];
     for id in 0..n {
         let s = offsets[id] as usize;
         let e = offsets[id + 1] as usize;
-        let h = fnv1a_bytes(&blob[s..e]);
+        let h = fnv1a_32(&blob[s..e]);
         let mut pos = (h as usize) & mask;
         while slots[pos] != u32::MAX {
             pos = (pos + 1) & mask;
@@ -107,7 +137,7 @@ impl CompressedSparseV2 {
             .collect();
         old_tokens.sort_by_key(|x| x.1);
 
-        // Score every feature by margin-weighted class discrimination rather than naive L2 norm.
+        // Rank vocabulary features by class-separating discrimination energy + IDF weighting.
         let mut scored: Vec<(usize, f32)> = Vec::with_capacity(num_f);
         for (_, old_col) in &old_tokens {
             let off = *old_col * num_c;
@@ -115,10 +145,10 @@ impl CompressedSparseV2 {
             let mut max_pos = 0.0f32;
             let mut second_pos = 0.0f32;
             let mut max_abs = 0.0f32;
-            let mut min_v = 0.0f32;
+            let mut l2_sq = 0.0f32;
             for &w in row {
                 max_abs = max_abs.max(w.abs());
-                min_v = min_v.min(w);
+                l2_sq += w * w;
                 if w > max_pos {
                     second_pos = max_pos;
                     max_pos = w;
@@ -127,9 +157,9 @@ impl CompressedSparseV2 {
                 }
             }
             let margin_bonus = (max_pos - second_pos).max(0.0);
-            let span = (max_pos - min_v).max(0.0);
+            let l2 = l2_sq.sqrt();
             let idf_w = 1.0 + 0.25 * src.vectorizer.idf[*old_col];
-            let score = (max_abs + 0.8 * margin_bonus + 0.5 * span) * idf_w;
+            let score = (l2 + 0.8 * max_abs + 0.6 * margin_bonus) * idf_w;
             scored.push((*old_col, score));
         }
         scored.sort_by(|a, b| {
@@ -138,7 +168,6 @@ impl CompressedSparseV2 {
                 .then_with(|| a.0.cmp(&b.0))
         });
         scored.truncate(keep_f);
-        // Sort back deterministically by original column index (lexicographic vocab order).
         scored.sort_by_key(|x| x.0);
 
         let mut vocab_blob = Vec::with_capacity(keep_f * 8);
@@ -146,67 +175,127 @@ impl CompressedSparseV2 {
         vocab_offsets.push(0u32);
         let mut idf = Vec::with_capacity(keep_f);
         let mut row_scales = Vec::with_capacity(keep_f);
-        let mut row_ptr = Vec::with_capacity(keep_f + 1);
-        row_ptr.push(0u32);
-        let mut col_classes: Vec<u16> = Vec::new();
-        let mut col_vals: Vec<i8> = Vec::new();
-        let mut selected_tmp: Vec<(usize, f32)> = Vec::with_capacity(num_c);
 
-        let max_k = spec.max_nnz_per_feature.max(1).min(num_c.max(1));
-        for (old_col, _) in scored {
+        for &(old_col, _) in &scored {
             let (tok, _) = old_tokens[old_col];
             vocab_blob.extend_from_slice(tok.as_bytes());
             vocab_offsets.push(vocab_blob.len() as u32);
             idf.push(src.vectorizer.idf[old_col]);
-
-            let off = old_col * num_c;
-            let row = &src.weights[off..off + num_c];
-            let row_max = row.iter().map(|w| w.abs()).fold(0.0f32, f32::max);
-            let thr = spec.weight_abs_prune.max(row_max * spec.row_rel_prune);
-            selected_tmp.clear();
-            for (c, &w) in row.iter().enumerate() {
-                if w.abs() >= thr {
-                    selected_tmp.push((c, w));
-                }
-            }
-            if selected_tmp.len() > max_k {
-                selected_tmp.sort_by(|a, b| {
-                    b.1.abs()
-                        .partial_cmp(&a.1.abs())
-                        .unwrap_or(std::cmp::Ordering::Equal)
-                        .then_with(|| a.0.cmp(&b.0))
-                });
-                selected_tmp.truncate(max_k);
-                selected_tmp.sort_by_key(|x| x.0);
-            }
-            let scale = if row_max > 1e-12 {
-                row_max / 127.0
-            } else {
-                1.0
-            };
-            row_scales.push(scale);
-            for &(c, w) in &selected_tmp {
-                let q = (w / scale).round().clamp(-127.0, 127.0) as i8;
-                if q != 0 {
-                    col_classes.push(c as u16);
-                    col_vals.push(q);
-                }
-            }
-            row_ptr.push(col_classes.len() as u32);
         }
+
+        let weights = match spec.quant_mode {
+            QuantModeV2::DenseRowInt8 => {
+                let mut data = Vec::with_capacity(keep_f * num_c);
+                for &(old_col, _) in &scored {
+                    let row = &src.weights[old_col * num_c..(old_col + 1) * num_c];
+                    let row_max = row.iter().map(|w| w.abs()).fold(0.0f32, f32::max);
+                    let scale = if row_max > 1e-12 {
+                        row_max / 127.0
+                    } else {
+                        1.0
+                    };
+                    row_scales.push(scale);
+                    let thr = spec.weight_abs_prune.max(row_max * spec.row_rel_prune);
+                    for &w in row {
+                        let q = if w.abs() < thr {
+                            0i8
+                        } else {
+                            (w / scale).round().clamp(-127.0, 127.0) as i8
+                        };
+                        data.push(q);
+                    }
+                }
+                StoredWeights::DenseRowInt8 {
+                    num_classes: num_c,
+                    data,
+                }
+            }
+            QuantModeV2::DenseRowInt4 => {
+                let stride = num_c.div_ceil(2);
+                let mut data = vec![0u8; keep_f * stride];
+                for (r_idx, &(old_col, _)) in scored.iter().enumerate() {
+                    let row = &src.weights[old_col * num_c..(old_col + 1) * num_c];
+                    let row_max = row.iter().map(|w| w.abs()).fold(0.0f32, f32::max);
+                    let scale = if row_max > 1e-12 { row_max / 7.0 } else { 1.0 };
+                    row_scales.push(scale);
+                    let base = r_idx * stride;
+                    for (c, &w) in row.iter().enumerate().take(num_c) {
+                        let q = ((w / scale).round().clamp(-7.0, 7.0) as i8) + 8; // 1..=15
+                        let byte_idx = base + (c >> 1);
+                        if (c & 1) == 0 {
+                            data[byte_idx] |= (q as u8) & 0x0F;
+                        } else {
+                            data[byte_idx] |= ((q as u8) & 0x0F) << 4;
+                        }
+                    }
+                }
+                StoredWeights::DenseRowInt4 {
+                    num_classes: num_c,
+                    packed_stride: stride,
+                    data,
+                }
+            }
+            QuantModeV2::SparseCscInt8 => {
+                let mut row_ptr = Vec::with_capacity(keep_f + 1);
+                row_ptr.push(0u32);
+                let mut col_classes = Vec::new();
+                let mut col_vals = Vec::new();
+                let mut tmp: Vec<(usize, f32)> = Vec::with_capacity(num_c);
+                let max_k = spec.max_nnz_per_feature.max(1).min(num_c.max(1));
+                for &(old_col, _) in &scored {
+                    let row = &src.weights[old_col * num_c..(old_col + 1) * num_c];
+                    let row_max = row.iter().map(|w| w.abs()).fold(0.0f32, f32::max);
+                    let thr = spec.weight_abs_prune.max(row_max * spec.row_rel_prune);
+                    tmp.clear();
+                    for (c, &w) in row.iter().enumerate() {
+                        if w.abs() >= thr {
+                            tmp.push((c, w));
+                        }
+                    }
+                    if tmp.len() > max_k {
+                        tmp.sort_by(|a, b| {
+                            b.1.abs()
+                                .partial_cmp(&a.1.abs())
+                                .unwrap_or(std::cmp::Ordering::Equal)
+                                .then_with(|| a.0.cmp(&b.0))
+                        });
+                        tmp.truncate(max_k);
+                        tmp.sort_by_key(|x| x.0);
+                    }
+                    let scale = if row_max > 1e-12 {
+                        row_max / 127.0
+                    } else {
+                        1.0
+                    };
+                    row_scales.push(scale);
+                    for &(c, w) in &tmp {
+                        let q = (w / scale).round().clamp(-127.0, 127.0) as i8;
+                        if q != 0 {
+                            col_classes.push(c as u16);
+                            col_vals.push(q);
+                        }
+                    }
+                    row_ptr.push(col_classes.len() as u32);
+                }
+                StoredWeights::SparseCscInt8 {
+                    row_ptr,
+                    col_classes,
+                    col_vals,
+                }
+            }
+        };
 
         let (hash_hashes, hash_slots) = build_hash_index(&vocab_blob, &vocab_offsets);
         Self {
-            config: src.config_clone_or_vectorizer(),
+            quant_mode: spec.quant_mode,
+            config: src.vectorizer.config.clone(),
             classes: src.classes.clone(),
             bias: src.bias.clone(),
             idf,
             vocab_blob,
             vocab_offsets,
             row_scales,
-            row_ptr,
-            col_classes,
-            col_vals,
+            weights,
             hash_hashes,
             hash_slots,
         }
@@ -217,13 +306,17 @@ impl CompressedSparseV2 {
     }
 
     pub fn nnz(&self) -> usize {
-        self.col_vals.len()
+        match &self.weights {
+            StoredWeights::SparseCscInt8 { col_vals, .. } => col_vals.len(),
+            StoredWeights::DenseRowInt8 { data, .. } => data.iter().filter(|&&v| v != 0).count(),
+            StoredWeights::DenseRowInt4 { num_classes, .. } => self.idf.len() * (*num_classes),
+        }
     }
 
     #[inline]
     fn lookup(&self, token: &[u8]) -> Option<usize> {
         let mask = self.hash_slots.len().checked_sub(1)?;
-        let h = fnv1a_bytes(token);
+        let h = fnv1a_32(token);
         let mut pos = (h as usize) & mask;
         loop {
             let slot = self.hash_slots[pos];
@@ -243,7 +336,8 @@ impl CompressedSparseV2 {
     }
 
     pub fn predict(&self, text: &str) -> ClassifierPrediction {
-        if self.classes.is_empty() || self.idf.is_empty() {
+        let num_c = self.classes.len();
+        if num_c == 0 || self.idf.is_empty() {
             return ClassifierPrediction {
                 label: String::new(),
                 confidence: 0.0,
@@ -276,22 +370,58 @@ impl CompressedSparseV2 {
             *w = v;
             sq += v * v;
         }
-        let inv_n = if sq > 1e-12 {
-            1.0 / sq.sqrt()
-        } else {
-            1.0
-        };
+        let inv_n = if sq > 1e-12 { 1.0 / sq.sqrt() } else { 1.0 };
 
         let mut logits: Vec<f64> = self.bias.iter().map(|&b| b as f64).collect();
-        for &(col, raw_val) in &feat_tf {
-            let x_val = (raw_val * inv_n) as f64;
-            let scale = self.row_scales[col] as f64;
-            let s = self.row_ptr[col] as usize;
-            let e = self.row_ptr[col + 1] as usize;
-            for k in s..e {
-                let c = self.col_classes[k] as usize;
-                let w = (self.col_vals[k] as f64) * scale;
-                logits[c] += w * x_val;
+        match &self.weights {
+            StoredWeights::DenseRowInt8 { num_classes, data } => {
+                let k = *num_classes;
+                for &(col, raw_val) in &feat_tf {
+                    let x_scaled = (raw_val * inv_n * self.row_scales[col]) as f64;
+                    let row = &data[col * k..(col + 1) * k];
+                    for (slot, &q) in logits.iter_mut().zip(row.iter()) {
+                        *slot += (q as f64) * x_scaled;
+                    }
+                }
+            }
+            StoredWeights::DenseRowInt4 {
+                num_classes,
+                packed_stride,
+                data,
+            } => {
+                let k = *num_classes;
+                let s = *packed_stride;
+                for &(col, raw_val) in &feat_tf {
+                    let x_scaled = (raw_val * inv_n * self.row_scales[col]) as f64;
+                    let row = &data[col * s..(col + 1) * s];
+                    let pairs = k / 2;
+                    for p in 0..pairs {
+                        let b = row[p];
+                        let q0 = ((b & 0x0F) as i8) - 8;
+                        let q1 = (((b >> 4) & 0x0F) as i8) - 8;
+                        logits[p * 2] += (q0 as f64) * x_scaled;
+                        logits[p * 2 + 1] += (q1 as f64) * x_scaled;
+                    }
+                    if (k & 1) == 1 {
+                        let q_last = ((row[pairs] & 0x0F) as i8) - 8;
+                        logits[k - 1] += (q_last as f64) * x_scaled;
+                    }
+                }
+            }
+            StoredWeights::SparseCscInt8 {
+                row_ptr,
+                col_classes,
+                col_vals,
+            } => {
+                for &(col, raw_val) in &feat_tf {
+                    let x_scaled = (raw_val * inv_n * self.row_scales[col]) as f64;
+                    let s = row_ptr[col] as usize;
+                    let e = row_ptr[col + 1] as usize;
+                    for idx in s..e {
+                        let c = col_classes[idx] as usize;
+                        logits[c] += (col_vals[idx] as f64) * x_scaled;
+                    }
+                }
             }
         }
 
@@ -304,19 +434,29 @@ impl CompressedSparseV2 {
     }
 
     pub fn memory_breakdown(&self, disk_bytes: usize) -> MemoryBreakdown {
-        let weights_bytes = self.col_classes.len() * std::mem::size_of::<u16>()
-            + self.col_vals.len() * std::mem::size_of::<i8>()
-            + self.row_ptr.len() * std::mem::size_of::<u32>()
+        let w_core = match &self.weights {
+            StoredWeights::SparseCscInt8 {
+                row_ptr,
+                col_classes,
+                col_vals,
+            } => {
+                row_ptr.len() * std::mem::size_of::<u32>()
+                    + col_classes.len() * std::mem::size_of::<u16>()
+                    + col_vals.len()
+            }
+            StoredWeights::DenseRowInt8 { data, .. } => data.len(),
+            StoredWeights::DenseRowInt4 { data, .. } => data.len(),
+        };
+        let weights_bytes = w_core
             + self.row_scales.len() * std::mem::size_of::<f32>()
             + self.bias.len() * std::mem::size_of::<f32>();
         let vocab_and_idf_bytes = self.vocab_blob.len()
             + self.vocab_offsets.len() * std::mem::size_of::<u32>()
             + self.idf.len() * std::mem::size_of::<f32>();
-        let hash_index_bytes = self.hash_hashes.len() * std::mem::size_of::<u64>()
+        let hash_index_bytes = self.hash_hashes.len() * std::mem::size_of::<u32>()
             + self.hash_slots.len() * std::mem::size_of::<u32>();
         let meta_bytes: usize = self.classes.iter().map(|c| c.len() + 24).sum();
-        let total_ram_bytes =
-            weights_bytes + vocab_and_idf_bytes + hash_index_bytes + meta_bytes;
+        let total_ram_bytes = weights_bytes + vocab_and_idf_bytes + hash_index_bytes + meta_bytes;
         MemoryBreakdown {
             weights_bytes,
             vocab_and_idf_bytes,
@@ -339,12 +479,16 @@ impl CompressedSparseV2 {
                 + cls_bytes.len()
                 + self.vocab_blob.len()
                 + self.vocab_offsets.len() * 4
-                + self.idf.len() * 8
-                + self.row_ptr.len() * 4
-                + self.col_classes.len() * 3,
+                + self.idf.len() * 8,
         );
         out.extend_from_slice(MAGIC_V2);
-        out.extend_from_slice(&2u32.to_le_bytes());
+        out.extend_from_slice(&3u32.to_le_bytes());
+        let mode_id: u32 = match self.quant_mode {
+            QuantModeV2::SparseCscInt8 => 0,
+            QuantModeV2::DenseRowInt8 => 1,
+            QuantModeV2::DenseRowInt4 => 2,
+        };
+        out.extend_from_slice(&mode_id.to_le_bytes());
         out.extend_from_slice(&(cfg_bytes.len() as u32).to_le_bytes());
         out.extend_from_slice(&cfg_bytes);
         out.extend_from_slice(&(cls_bytes.len() as u32).to_le_bytes());
@@ -365,15 +509,40 @@ impl CompressedSparseV2 {
         for &s in &self.row_scales {
             out.extend_from_slice(&s.to_le_bytes());
         }
-        for &p in &self.row_ptr {
-            out.extend_from_slice(&p.to_le_bytes());
-        }
-        out.extend_from_slice(&(self.col_vals.len() as u32).to_le_bytes());
-        for &c in &self.col_classes {
-            out.extend_from_slice(&c.to_le_bytes());
-        }
-        for &v in &self.col_vals {
-            out.push(v as u8);
+        match &self.weights {
+            StoredWeights::SparseCscInt8 {
+                row_ptr,
+                col_classes,
+                col_vals,
+            } => {
+                for &p in row_ptr {
+                    out.extend_from_slice(&p.to_le_bytes());
+                }
+                out.extend_from_slice(&(col_vals.len() as u32).to_le_bytes());
+                for &c in col_classes {
+                    out.extend_from_slice(&c.to_le_bytes());
+                }
+                for &v in col_vals {
+                    out.push(v as u8);
+                }
+            }
+            StoredWeights::DenseRowInt8 { num_classes, data } => {
+                out.extend_from_slice(&(*num_classes as u32).to_le_bytes());
+                out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+                for &v in data {
+                    out.push(v as u8);
+                }
+            }
+            StoredWeights::DenseRowInt4 {
+                num_classes,
+                packed_stride,
+                data,
+            } => {
+                out.extend_from_slice(&(*num_classes as u32).to_le_bytes());
+                out.extend_from_slice(&(*packed_stride as u32).to_le_bytes());
+                out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+                out.extend_from_slice(data);
+            }
         }
         let digest = Sha256::digest(&out);
         out.extend_from_slice(&digest);
@@ -381,12 +550,11 @@ impl CompressedSparseV2 {
     }
 
     pub fn from_binary_bytes(raw: &[u8]) -> Result<Self> {
-        if raw.len() < 44 || &raw[..8] != MAGIC_V2 {
+        if raw.len() < 48 || &raw[..8] != MAGIC_V2 {
             bail!("invalid ALRCS2 artifact header");
         }
         let payload_len = raw.len() - 32;
-        let expected_hash = Sha256::digest(&raw[..payload_len]);
-        if expected_hash.as_slice() != &raw[payload_len..] {
+        if Sha256::digest(&raw[..payload_len]).as_slice() != &raw[payload_len..] {
             bail!("ALRCS2 artifact SHA-256 verification failed");
         }
         let p = &raw[..payload_len];
@@ -400,9 +568,16 @@ impl CompressedSparseV2 {
             Ok(v)
         };
         let ver = read_u32(p, &mut cur)?;
-        if ver != 2 {
-            bail!("unsupported ALRCS version {ver}");
+        if ver != 3 {
+            bail!("unsupported ALRCS2 version {ver}");
         }
+        let mode_id = read_u32(p, &mut cur)?;
+        let quant_mode = match mode_id {
+            0 => QuantModeV2::SparseCscInt8,
+            1 => QuantModeV2::DenseRowInt8,
+            2 => QuantModeV2::DenseRowInt4,
+            _ => bail!("invalid quant mode {mode_id}"),
+        };
         let cfg_len = read_u32(p, &mut cur)? as usize;
         let config: SparseFeatureConfig = serde_json::from_slice(&p[cur..cur + cfg_len])?;
         cur += cfg_len;
@@ -417,7 +592,6 @@ impl CompressedSparseV2 {
             cur += 4;
             bias.push(b);
         }
-
         let feat_n = read_u32(p, &mut cur)? as usize;
         let mut idf = Vec::with_capacity(feat_n);
         for _ in 0..feat_n {
@@ -438,20 +612,49 @@ impl CompressedSparseV2 {
             cur += 4;
             row_scales.push(s);
         }
-        let mut row_ptr = Vec::with_capacity(feat_n + 1);
-        for _ in 0..=feat_n {
-            row_ptr.push(read_u32(p, &mut cur)?);
-        }
-        let nnz = read_u32(p, &mut cur)? as usize;
-        let mut col_classes = Vec::with_capacity(nnz);
-        for _ in 0..nnz {
-            let c = u16::from_le_bytes(p[cur..cur + 2].try_into()?);
-            cur += 2;
-            col_classes.push(c);
-        }
-        let col_vals: Vec<i8> = p[cur..cur + nnz].iter().map(|&b| b as i8).collect();
+
+        let weights = match quant_mode {
+            QuantModeV2::SparseCscInt8 => {
+                let mut row_ptr = Vec::with_capacity(feat_n + 1);
+                for _ in 0..=feat_n {
+                    row_ptr.push(read_u32(p, &mut cur)?);
+                }
+                let nnz = read_u32(p, &mut cur)? as usize;
+                let mut col_classes = Vec::with_capacity(nnz);
+                for _ in 0..nnz {
+                    let c = u16::from_le_bytes(p[cur..cur + 2].try_into()?);
+                    cur += 2;
+                    col_classes.push(c);
+                }
+                let col_vals: Vec<i8> = p[cur..cur + nnz].iter().map(|&b| b as i8).collect();
+                StoredWeights::SparseCscInt8 {
+                    row_ptr,
+                    col_classes,
+                    col_vals,
+                }
+            }
+            QuantModeV2::DenseRowInt8 => {
+                let num_classes = read_u32(p, &mut cur)? as usize;
+                let nbytes = read_u32(p, &mut cur)? as usize;
+                let data: Vec<i8> = p[cur..cur + nbytes].iter().map(|&b| b as i8).collect();
+                StoredWeights::DenseRowInt8 { num_classes, data }
+            }
+            QuantModeV2::DenseRowInt4 => {
+                let num_classes = read_u32(p, &mut cur)? as usize;
+                let packed_stride = read_u32(p, &mut cur)? as usize;
+                let nbytes = read_u32(p, &mut cur)? as usize;
+                let data = p[cur..cur + nbytes].to_vec();
+                StoredWeights::DenseRowInt4 {
+                    num_classes,
+                    packed_stride,
+                    data,
+                }
+            }
+        };
+
         let (hash_hashes, hash_slots) = build_hash_index(&vocab_blob, &vocab_offsets);
         Ok(Self {
+            quant_mode,
             config,
             classes,
             bias,
@@ -459,22 +662,10 @@ impl CompressedSparseV2 {
             vocab_blob,
             vocab_offsets,
             row_scales,
-            row_ptr,
-            col_classes,
-            col_vals,
+            weights,
             hash_hashes,
             hash_slots,
         })
-    }
-}
-
-trait VectorizerConfigAccess {
-    fn config_clone_or_vectorizer(&self) -> SparseFeatureConfig;
-}
-
-impl VectorizerConfigAccess for SparseLinearClassifier {
-    fn config_clone_or_vectorizer(&self) -> SparseFeatureConfig {
-        self.vectorizer.config.clone()
     }
 }
 
@@ -543,7 +734,7 @@ mod tests {
     use crate::classifiers::LinearTrainConfig;
 
     #[test]
-    fn alrcs2_roundtrip_and_tamper_detection() {
+    fn alrcs2_roundtrip_dense_int8_int4_and_tamper_detection() {
         let texts = [
             "my card has not arrived yet",
             "waiting for card delivery in the mail",
@@ -563,15 +754,34 @@ mod tests {
                 seed: 11,
             },
         );
-        let comp = CompressedSparseV2::from_sparse_linear(&base, &CompressionV2Spec::default());
-        let bytes = comp.to_binary_bytes().expect("encode ALRCS2");
-        let loaded = CompressedSparseV2::from_binary_bytes(&bytes).expect("decode ALRCS2");
-        assert_eq!(loaded.predict("card delivery delayed").label, "card_arrival");
-        assert_eq!(loaded.predict("forgot login password").label, "pin_reset");
+        for spec in [
+            CompressionV2Spec::default(),
+            CompressionV2Spec {
+                quant_mode: QuantModeV2::DenseRowInt4,
+                ..CompressionV2Spec::default()
+            },
+            CompressionV2Spec {
+                quant_mode: QuantModeV2::SparseCscInt8,
+                max_nnz_per_feature: 2,
+                ..CompressionV2Spec::default()
+            },
+        ] {
+            let comp = CompressedSparseV2::from_sparse_linear(&base, &spec);
+            let bytes = comp.to_binary_bytes().expect("encode ALRCS2");
+            let loaded = CompressedSparseV2::from_binary_bytes(&bytes).expect("decode ALRCS2");
+            assert_eq!(
+                loaded.predict("card delivery delayed").label,
+                "card_arrival"
+            );
+            assert_eq!(loaded.predict("forgot login password").label, "pin_reset");
 
-        let mut corrupted = bytes.clone();
-        corrupted[30] ^= 0xAA;
-        assert!(CompressedSparseV2::from_binary_bytes(&corrupted).is_err());
-        assert!(process_peak_rss_bytes() > 0 || cfg!(not(any(target_os = "windows", target_os = "linux"))));
+            let mut corrupted = bytes.clone();
+            corrupted[40] ^= 0xAA;
+            assert!(CompressedSparseV2::from_binary_bytes(&corrupted).is_err());
+        }
+        assert!(
+            process_peak_rss_bytes() > 0
+                || cfg!(not(any(target_os = "windows", target_os = "linux")))
+        );
     }
 }

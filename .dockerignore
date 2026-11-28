@@ -1,0 +1,11 @@
+target/
+.git/
+models/
+data/
+.github/
+tests/
+examples/
+**/__pycache__/
+**/*.db
+**/*.db-wal
+**/*.db-shm

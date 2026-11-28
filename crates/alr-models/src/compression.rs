@@ -975,7 +975,10 @@ impl IndexedSharedSkillBank {
             .map(|h| {
                 h.skill_id.len()
                     + h.intent.len()
-                    + h.required_capabilities.iter().map(|a| a.len() + 24).sum::<usize>()
+                    + h.required_capabilities
+                        .iter()
+                        .map(|a| a.len() + 24)
+                        .sum::<usize>()
                     + h.sparse_weights.len() * std::mem::size_of::<(usize, f32)>()
                     + h.centroid.len() * std::mem::size_of::<(usize, f32)>()
                     + 64

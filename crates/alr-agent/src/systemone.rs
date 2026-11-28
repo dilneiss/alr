@@ -143,7 +143,9 @@ impl SystemOneEngine {
                         .criteria
                         .as_ref()
                         .and_then(|c| c.as_array())
-                        .ok_or_else(|| anyhow::anyhow!("Score questions require a 'criteria' array."))?;
+                        .ok_or_else(|| {
+                            anyhow::anyhow!("Score questions require a 'criteria' array.")
+                        })?;
                     if !(2..=10).contains(&criteria_arr.len()) {
                         bail!("Score questions require between 2 and 10 descriptive levels.");
                     }
@@ -255,7 +257,11 @@ impl SystemOneEngine {
         let t0 = Instant::now();
         let jev_req = Self::to_jev_request(req)?;
         let jev_resp = JevTypedJudgeEngine::new().evaluate_headless(&jev_req)?;
-        Ok(Self::from_jev_response(jev_resp, t0.elapsed().as_micros(), None))
+        Ok(Self::from_jev_response(
+            jev_resp,
+            t0.elapsed().as_micros(),
+            None,
+        ))
     }
 
     /// Same canonical decision path, with the versioned calibrator applied and reported.
@@ -292,7 +298,6 @@ impl SystemOneEngine {
         ))
     }
 }
-
 
 /// Fórmula canônica oficial de confiança do TypeSafe Jev para Choice:
 /// `(max(p) - uniform) / (1.0 - uniform)`

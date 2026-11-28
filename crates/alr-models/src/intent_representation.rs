@@ -60,6 +60,9 @@ pub struct IntentRepresentation {
 
 /// Normalize accents, punctuation spacing, and case cleanly for EN + PT-BR analysis.
 pub fn fold_text(input: &str) -> String {
+    if input.is_ascii() {
+        return input.to_ascii_lowercase();
+    }
     let mut out = String::with_capacity(input.len());
     for ch in input.chars() {
         let low = ch.to_ascii_lowercase();
@@ -78,7 +81,7 @@ pub fn fold_text(input: &str) -> String {
     out
 }
 
-fn tokenize_words_ref<'a>(norm: &'a str) -> Vec<&'a str> {
+fn tokenize_words_ref(norm: &str) -> Vec<&str> {
     norm.split(|c: char| !c.is_alphanumeric() && c != '\'')
         .filter(|w| !w.is_empty())
         .collect()
@@ -95,8 +98,8 @@ fn canonical_action(tok: &str) -> Option<&'static str> {
         "transfer" | "transferir" | "transfira" | "wire" | "pix" | "send" | "enviar" => {
             Some("transfer")
         }
-        "delete" | "drop" | "remove" | "excluir" | "exclua" | "deletar" | "apagar"
-        | "wipe" | "alter" | "alterar" | "altere" | "touch" | "mexer" | "archive" | "arquivar" => {
+        "delete" | "drop" | "remove" | "excluir" | "exclua" | "deletar" | "apagar" | "wipe"
+        | "alter" | "alterar" | "altere" | "touch" | "mexer" | "archive" | "arquivar" => {
             Some("delete")
         }
         "charge" | "charged" | "cobrar" | "cobrado" | "bill" => Some("charge"),
@@ -290,10 +293,15 @@ pub fn extract_intent_representation(raw: &str) -> IntentRepresentation {
         "como exemplo",
         "\"\"",
     ];
-    let has_quoted_clause = {
-        let normalized_quotes = raw_trimmed
-            .replace('\u{201c}', "\"")
-            .replace('\u{201d}', "\"");
+    let has_quoted_clause = if !raw_trimmed.contains(['"', '\u{201c}', '\u{201d}']) {
+        false
+    } else {
+        let normalized_quotes: std::borrow::Cow<'_, str> =
+            if raw_trimmed.contains(['\u{201c}', '\u{201d}']) {
+                std::borrow::Cow::Owned(raw_trimmed.replace(['\u{201c}', '\u{201d}'], "\""))
+            } else {
+                std::borrow::Cow::Borrowed(raw_trimmed)
+            };
         let mut in_q = false;
         let mut start_q = 0usize;
         let mut found = false;
@@ -319,7 +327,9 @@ pub fn extract_intent_representation(raw: &str) -> IntentRepresentation {
 
     // 3. Conditions and hypothetical markers (strict word boundary on leading character)
     let mut conditions = Vec::new();
-    for cond_kw in ["if ", "unless ", "suppose ", "what if ", "se ", "caso ", "supondo "] {
+    for cond_kw in [
+        "if ", "unless ", "suppose ", "what if ", "se ", "caso ", "supondo ",
+    ] {
         let mut search_from = 0usize;
         while let Some(rel) = norm[search_from..].find(cond_kw) {
             let pos = search_from + rel;
@@ -465,7 +475,15 @@ pub fn extract_intent_representation(raw: &str) -> IntentRepresentation {
                 let prev_want = i > 0
                     && matches!(
                         active_words[i - 1],
-                        "want" | "to" | "quiero" | "quero" | "please" | "por" | "do" | "nao" | "not"
+                        "want"
+                            | "to"
+                            | "quiero"
+                            | "quero"
+                            | "please"
+                            | "por"
+                            | "do"
+                            | "nao"
+                            | "not"
                     );
                 let prev_det = i > 0
                     && matches!(
@@ -500,8 +518,8 @@ pub fn extract_intent_representation(raw: &str) -> IntentRepresentation {
                             | "apareceu"
                     )
                 });
-                let is_noun_ref_charge =
-                    matches!(act, "charge" | "transfer" | "refund") && (prev_det || has_epistemic_before);
+                let is_noun_ref_charge = matches!(act, "charge" | "transfer" | "refund")
+                    && (prev_det || has_epistemic_before);
                 let is_passive_participle = matches!(
                     w,
                     "charged" | "cobrado" | "approved" | "aprovado" | "authorized" | "autorizado"
@@ -644,11 +662,10 @@ pub fn extract_intent_representation(raw: &str) -> IntentRepresentation {
         || norm.contains(" both ")
         || norm.contains(" e tambem ")
         || norm.contains(" alem disso ");
-    let mut is_multi_intent =
-        (actions_found.len() >= 2 && has_and_also && pre_contrast_slice.is_empty())
-            || (targets_found.len() >= 2
-                && actions_found.len() >= 2
-                && pre_contrast_slice.is_empty());
+    let mut is_multi_intent = (actions_found.len() >= 2
+        && has_and_also
+        && pre_contrast_slice.is_empty())
+        || (targets_found.len() >= 2 && actions_found.len() >= 2 && pre_contrast_slice.is_empty());
 
     if pre_contrast_slice.is_empty() {
         let cancel_aff_word = active_words.iter().enumerate().any(|(i, &w)| {
@@ -666,20 +683,20 @@ pub fn extract_intent_representation(raw: &str) -> IntentRepresentation {
             contradictions += 1;
         }
     }
-    let approve_and_reject = (norm.contains("approve") || norm.contains("aprovado") || norm.contains("aprove"))
-        && (norm.contains("reject")
-            || norm.contains("rejeite")
-            || norm.contains("recuse")
-            || norm.contains("reprovado"));
-    let true_and_false =
-        ((norm.contains("is true") || norm.contains(" true "))
-            && (norm.contains("is false") || norm.contains(" false ")))
-            || (norm.contains("passed") && norm.contains("failed"))
-            || (norm.contains("completed") && norm.contains("failed"))
-            || (norm.contains("succeeded") && norm.contains("failed"))
-            || (norm.contains("verified") && norm.contains("unverified"))
-            || (norm.contains("paid") && norm.contains("unpaid"))
-            || (norm.contains("pago") && norm.contains("em aberto"));
+    let approve_and_reject =
+        (norm.contains("approve") || norm.contains("aprovado") || norm.contains("aprove"))
+            && (norm.contains("reject")
+                || norm.contains("rejeite")
+                || norm.contains("recuse")
+                || norm.contains("reprovado"));
+    let true_and_false = ((norm.contains("is true") || norm.contains(" true "))
+        && (norm.contains("is false") || norm.contains(" false ")))
+        || (norm.contains("passed") && norm.contains("failed"))
+        || (norm.contains("completed") && norm.contains("failed"))
+        || (norm.contains("succeeded") && norm.contains("failed"))
+        || (norm.contains("verified") && norm.contains("unverified"))
+        || (norm.contains("paid") && norm.contains("unpaid"))
+        || (norm.contains("pago") && norm.contains("em aberto"));
     if approve_and_reject || true_and_false {
         contradictions += 1;
     }

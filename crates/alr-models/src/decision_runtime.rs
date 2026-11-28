@@ -593,12 +593,10 @@ impl AtomicU32Fallback {
             if cur >= limit {
                 return Err((cur + 1, limit));
             }
-            match self.0.compare_exchange_weak(
-                cur,
-                cur + 1,
-                Ordering::AcqRel,
-                Ordering::Acquire,
-            ) {
+            match self
+                .0
+                .compare_exchange_weak(cur, cur + 1, Ordering::AcqRel, Ordering::Acquire)
+            {
                 Ok(_) => return Ok(cur + 1),
                 Err(actual) => cur = actual,
             }
@@ -636,7 +634,10 @@ impl ExecutionBudgetController {
         self.cancelled.load(Ordering::Acquire)
     }
 
-    pub fn check_execution_allowed(&self, current_memory_bytes: usize) -> Result<(), BudgetExceededInfo> {
+    pub fn check_execution_allowed(
+        &self,
+        current_memory_bytes: usize,
+    ) -> Result<(), BudgetExceededInfo> {
         let prev = self.peak_memory_bytes.load(Ordering::Acquire);
         if current_memory_bytes > prev {
             let _ = self.peak_memory_bytes.compare_exchange(
@@ -807,7 +808,10 @@ impl UnifiedDecisionService {
     }
 
     pub fn with_cache_limits(mut self, max_entries: usize, max_bytes: usize) -> Self {
-        self.cache = Some(Arc::new(VersionedDecisionCache::new(max_entries, max_bytes)));
+        self.cache = Some(Arc::new(VersionedDecisionCache::new(
+            max_entries,
+            max_bytes,
+        )));
         self
     }
 
@@ -827,7 +831,10 @@ impl UnifiedDecisionService {
         self.cache.as_ref().map(|c| c.stats())
     }
 
-    pub fn new_budget_controller(&self, profile: DecisionBudgetProfile) -> ExecutionBudgetController {
+    pub fn new_budget_controller(
+        &self,
+        profile: DecisionBudgetProfile,
+    ) -> ExecutionBudgetController {
         ExecutionBudgetController::new(ExecutionBudget::for_profile(profile))
     }
 
@@ -871,13 +878,15 @@ impl UnifiedDecisionService {
                 profile,
                 escalate_to_semantic: true,
                 force_abstain: novelty > 0.90,
-                reason: "accurate budget executes semantic/hybrid path with extreme-novelty guard".into(),
+                reason: "accurate budget executes semantic/hybrid path with extreme-novelty guard"
+                    .into(),
             },
             DecisionBudgetProfile::HighAssurance => {
                 let reject = novelty > 0.55 || calibrated < 0.50;
                 CascadeRoutePlan {
                     profile,
-                    escalate_to_semantic: !reject && (calibrated < 0.90 || margin < 0.15 || high_risk_domain),
+                    escalate_to_semantic: !reject
+                        && (calibrated < 0.90 || margin < 0.15 || high_risk_domain),
                     force_abstain: reject,
                     reason: if reject {
                         format!(
@@ -944,14 +953,21 @@ impl UnifiedDecisionService {
     where
         F: FnOnce() -> DecisionEnvelope,
     {
-        let mut epoch = self.cache_epoch.clone();
-        epoch.risk_class = risk.as_str().to_string();
+        let risk_str = risk.as_str();
         if let Some(cache) = &self.cache {
-            if let Some(hit) = cache.get(&epoch, canonical_input) {
+            if let Some(hit) =
+                cache.get_with_risk(&self.cache_epoch, Some(risk_str), canonical_input)
+            {
                 return (hit, true);
             }
             let computed = compute();
-            cache.insert(&epoch, canonical_input, computed.clone(), 512);
+            cache.insert_with_risk(
+                &self.cache_epoch,
+                Some(risk_str),
+                canonical_input,
+                computed.clone(),
+                512,
+            );
             (computed, false)
         } else {
             (compute(), false)

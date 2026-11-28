@@ -40,38 +40,84 @@ impl Default for DecisionCacheEpoch {
     }
 }
 
-impl DecisionCacheEpoch {
-    pub fn epoch_digest(&self) -> String {
-        let mut h = Sha256::new();
-        for part in [
-            self.tenant_id.as_str(),
-            self.model_revision.as_str(),
-            &self.skill_bank_revision.to_string(),
-            self.calibration_version.as_str(),
-            self.risk_class.as_str(),
-            self.policy_version.as_str(),
-            &self.drift_generation.to_string(),
-            self.budget_profile.as_str(),
-        ] {
-            h.update((part.len() as u64).to_le_bytes());
-            h.update(part.as_bytes());
+const HEX_LOWER: &[u8; 16] = b"0123456789abcdef";
+
+#[inline]
+fn hash_len_prefixed_part(h: &mut Sha256, bytes: &[u8]) {
+    h.update((bytes.len() as u64).to_le_bytes());
+    h.update(bytes);
+}
+
+#[inline]
+fn hash_u64_ascii_part(h: &mut Sha256, mut v: u64) {
+    let mut buf = [0u8; 20];
+    let mut pos = buf.len();
+    if v == 0 {
+        pos -= 1;
+        buf[pos] = b'0';
+    } else {
+        while v > 0 {
+            pos -= 1;
+            buf[pos] = b'0' + (v % 10) as u8;
+            v /= 10;
         }
+    }
+    hash_len_prefixed_part(h, &buf[pos..]);
+}
+
+#[inline]
+fn encode_hex_stack(digest: &[u8; 32]) -> [u8; 64] {
+    let mut out = [0u8; 64];
+    for (i, &b) in digest.iter().enumerate() {
+        out[i * 2] = HEX_LOWER[(b >> 4) as usize];
+        out[i * 2 + 1] = HEX_LOWER[(b & 0x0f) as usize];
+    }
+    out
+}
+
+impl DecisionCacheEpoch {
+    fn epoch_digest_bytes_with_risk(&self, risk_override: Option<&str>) -> [u8; 32] {
+        let mut h = Sha256::new();
+        hash_len_prefixed_part(&mut h, self.tenant_id.as_bytes());
+        hash_len_prefixed_part(&mut h, self.model_revision.as_bytes());
+        hash_u64_ascii_part(&mut h, self.skill_bank_revision);
+        hash_len_prefixed_part(&mut h, self.calibration_version.as_bytes());
+        hash_len_prefixed_part(
+            &mut h,
+            risk_override.unwrap_or(self.risk_class.as_str()).as_bytes(),
+        );
+        hash_len_prefixed_part(&mut h, self.policy_version.as_bytes());
+        hash_u64_ascii_part(&mut h, self.drift_generation);
+        hash_len_prefixed_part(&mut h, self.budget_profile.as_bytes());
         h.update((self.revoked_skills.len() as u64).to_le_bytes());
         for r in &self.revoked_skills {
-            h.update((r.len() as u64).to_le_bytes());
-            h.update(r.as_bytes());
+            hash_len_prefixed_part(&mut h, r.as_bytes());
         }
-        hex::encode(h.finalize())
+        h.finalize().into()
+    }
+
+    pub fn epoch_digest(&self) -> String {
+        let digest = self.epoch_digest_bytes_with_risk(None);
+        hex::encode(digest)
+    }
+
+    /// Allocation-minimal 32-byte key hash over the full epoch + canonical input payload.
+    pub fn key_bytes_with_risk(
+        &self,
+        risk_override: Option<&str>,
+        canonical_input: &str,
+    ) -> [u8; 32] {
+        let ep_digest = self.epoch_digest_bytes_with_risk(risk_override);
+        let ep_hex = encode_hex_stack(&ep_digest);
+        let mut h = Sha256::new();
+        hash_len_prefixed_part(&mut h, &ep_hex);
+        hash_len_prefixed_part(&mut h, canonical_input.as_bytes());
+        h.finalize().into()
     }
 
     pub fn key_for_input(&self, canonical_input: &str) -> String {
-        let mut h = Sha256::new();
-        let ep = self.epoch_digest();
-        h.update((ep.len() as u64).to_le_bytes());
-        h.update(ep.as_bytes());
-        h.update((canonical_input.len() as u64).to_le_bytes());
-        h.update(canonical_input.as_bytes());
-        hex::encode(h.finalize())
+        let key = self.key_bytes_with_risk(None, canonical_input);
+        hex::encode(key)
     }
 }
 
@@ -88,9 +134,9 @@ pub struct DecisionCacheStats {
 
 #[derive(Debug)]
 struct InnerCache<V> {
-    epoch_prefix: BTreeSet<String>,
-    map: HashMap<String, (String, V, usize)>,
-    order: VecDeque<String>,
+    epoch_prefix: BTreeSet<[u8; 32]>,
+    map: HashMap<[u8; 32], (String, V, usize)>,
+    order: VecDeque<[u8; 32]>,
     max_entries: usize,
     max_bytes: usize,
     cur_bytes: usize,
@@ -125,20 +171,56 @@ impl<V: Clone> VersionedDecisionCache<V> {
     }
 
     pub fn get(&self, epoch: &DecisionCacheEpoch, canonical_input: &str) -> Option<V> {
-        let key = epoch.key_for_input(canonical_input);
+        self.get_with_risk(epoch, None, canonical_input)
+    }
+
+    /// Allocation-minimal cache lookup allowing an in-place risk class override without cloning `epoch`.
+    pub fn get_with_risk(
+        &self,
+        epoch: &DecisionCacheEpoch,
+        risk_override: Option<&str>,
+        canonical_input: &str,
+    ) -> Option<V> {
+        let key = epoch.key_bytes_with_risk(risk_override, canonical_input);
         let mut guard = self.inner.lock();
-        if let Some((_, val, _)) = guard.map.get(&key).cloned() {
+        if let Some((_, val, _)) = guard.map.get(&key) {
+            let out = val.clone();
             guard.hits += 1;
-            Some(val)
+            Some(out)
         } else {
             guard.misses += 1;
             None
         }
     }
 
-    pub fn insert(&self, epoch: &DecisionCacheEpoch, canonical_input: &str, value: V, est_bytes: usize) {
-        let ep_digest = epoch.epoch_digest();
-        let key = epoch.key_for_input(canonical_input);
+    pub fn insert(
+        &self,
+        epoch: &DecisionCacheEpoch,
+        canonical_input: &str,
+        value: V,
+        est_bytes: usize,
+    ) {
+        self.insert_with_risk(epoch, None, canonical_input, value, est_bytes);
+    }
+
+    /// Bounded insertion allowing an in-place risk class override without cloning `epoch`.
+    pub fn insert_with_risk(
+        &self,
+        epoch: &DecisionCacheEpoch,
+        risk_override: Option<&str>,
+        canonical_input: &str,
+        value: V,
+        est_bytes: usize,
+    ) {
+        let ep_digest = epoch.epoch_digest_bytes_with_risk(risk_override);
+        let key = {
+            let ep_hex = encode_hex_stack(&ep_digest);
+            let mut h = Sha256::new();
+            hash_len_prefixed_part(&mut h, &ep_hex);
+            hash_len_prefixed_part(&mut h, canonical_input.as_bytes());
+            let arr: [u8; 32] = h.finalize().into();
+            arr
+        };
         let entry_bytes = est_bytes.saturating_add(160);
         let mut guard = self.inner.lock();
         let inner = &mut *guard;
@@ -147,10 +229,14 @@ impl<V: Clone> VersionedDecisionCache<V> {
             let old_b = *prev_b;
             *prev_val = value;
             *prev_b = entry_bytes;
-            inner.cur_bytes = inner.cur_bytes.saturating_sub(old_b).saturating_add(entry_bytes);
+            inner.cur_bytes = inner
+                .cur_bytes
+                .saturating_sub(old_b)
+                .saturating_add(entry_bytes);
             return;
         }
-        while (inner.map.len() >= inner.max_entries || inner.cur_bytes + entry_bytes > inner.max_bytes)
+        while (inner.map.len() >= inner.max_entries
+            || inner.cur_bytes + entry_bytes > inner.max_bytes)
             && !inner.order.is_empty()
         {
             if let Some(old_k) = inner.order.pop_front() {
@@ -160,8 +246,10 @@ impl<V: Clone> VersionedDecisionCache<V> {
                 }
             }
         }
-        inner.order.push_back(key.clone());
-        inner.map.insert(key, (epoch.tenant_id.clone(), value, entry_bytes));
+        inner.order.push_back(key);
+        inner
+            .map
+            .insert(key, (epoch.tenant_id.clone(), value, entry_bytes));
         inner.cur_bytes = inner.cur_bytes.saturating_add(entry_bytes);
     }
 
@@ -178,11 +266,11 @@ impl<V: Clone> VersionedDecisionCache<V> {
     /// Invalidate all entries belonging to a specific tenant without disturbing other tenants.
     pub fn invalidate_tenant(&self, tenant_id: &str) {
         let mut guard = self.inner.lock();
-        let to_drop: Vec<String> = guard
+        let to_drop: Vec<[u8; 32]> = guard
             .map
             .iter()
             .filter(|(_, (tid, _, _))| tid == tenant_id)
-            .map(|(k, _)| k.clone())
+            .map(|(k, _)| *k)
             .collect();
         for k in &to_drop {
             if let Some((_, _, b)) = guard.map.remove(k) {
@@ -191,7 +279,7 @@ impl<V: Clone> VersionedDecisionCache<V> {
             }
         }
         if !to_drop.is_empty() {
-            let drop_set: BTreeSet<&String> = to_drop.iter().collect();
+            let drop_set: BTreeSet<[u8; 32]> = to_drop.into_iter().collect();
             guard.order.retain(|k| !drop_set.contains(k));
         }
     }
@@ -219,7 +307,10 @@ mod tests {
         let cache = VersionedDecisionCache::<String>::new(64, 65536);
         let base = DecisionCacheEpoch::default();
         cache.insert(&base, "cancel transfer", "cancel_transfer".into(), 64);
-        assert_eq!(cache.get(&base, "cancel transfer").as_deref(), Some("cancel_transfer"));
+        assert_eq!(
+            cache.get(&base, "cancel transfer").as_deref(),
+            Some("cancel_transfer")
+        );
 
         // Different tenant -> miss
         let mut e_tenant = base.clone();
@@ -264,6 +355,9 @@ mod tests {
         cache.insert(&e_tenant, "cancel transfer", "tenant_b_ans".into(), 64);
         cache.invalidate_tenant("default");
         assert!(cache.get(&base, "cancel transfer").is_none());
-        assert_eq!(cache.get(&e_tenant, "cancel transfer").as_deref(), Some("tenant_b_ans"));
+        assert_eq!(
+            cache.get(&e_tenant, "cancel transfer").as_deref(),
+            Some("tenant_b_ans")
+        );
     }
 }

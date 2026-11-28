@@ -13,6 +13,7 @@ WORKDIR /usr/src/alr
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     pkg-config \
+    libssl-dev \
     git \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -20,8 +21,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy workspace manifest, lockfile and sources
 COPY Cargo.toml Cargo.lock ./
 COPY crates/ crates/
+COPY static/ static/
 
-# Build ALR release binary against the committed lockfile (pass --build-arg FEATURES=--no-default-features for zero-ONNX minimal image)
+# Build ALR release binary against the committed lockfile (pass --build-arg CARGO_FEATURE_FLAGS="--no-default-features" for zero-ONNX minimal image)
 ARG CARGO_FEATURE_FLAGS=""
 RUN cargo build --release --locked -p alr-cli --bin alr ${CARGO_FEATURE_FLAGS}
 
