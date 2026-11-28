@@ -2785,7 +2785,22 @@ async fn handle_systemone(
         return unauth.into_response();
     }
 
-    match engines.ask_systemone(&req) {
+    // Verified calibration artifacts are applied in the serving path, not only
+    // in the benchmark runner. When none are configured the response is served
+    // uncalibrated and says so through the absence of the `calibration` field.
+    static CALIBRATION: std::sync::OnceLock<
+        Option<alr_models::decision_runtime::CalibrationRuntime>,
+    > = std::sync::OnceLock::new();
+    let runtime = CALIBRATION.get_or_init(|| {
+        alr_models::decision_runtime::CalibrationRuntime::from_env(
+            alr_semantic::SEMANTIC_ENGINE_VERSION,
+        )
+    });
+
+    match engines
+        .systemone_engine
+        .ask_calibrated(&req, runtime.as_ref())
+    {
         Ok(res) => (axum::http::StatusCode::OK, Json(res)).into_response(),
         Err(e) => (
             axum::http::StatusCode::BAD_REQUEST,

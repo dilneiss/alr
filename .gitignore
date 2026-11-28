@@ -18,3 +18,8 @@ logs/
 *.log
 **/logs/
 outros
+
+# Semantic model weights are installed explicitly, never committed.
+models/semantic/*/model.onnx
+models/semantic/*/*.part
+data/audit/v4-*.log

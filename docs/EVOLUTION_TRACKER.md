@@ -1,7 +1,7 @@
 # Evolution Tracker
 
-Last updated: 2026-11-27 (V3)
-Revision: `ac76463` + uncommitted V3 worktree · engine `alr-semantic-v3`
+Last updated: 2026-11-27 (V4)
+Revision: `5e8dc46` · V4 worktree snapshot `5e8dc46f2a2b-f8d4021c22c273ea843324a3` · engine `alr-semantic-v4`
 
 Status vocabulary: **validated** (implemented and checked), **partial**,
 **not implemented**, **not tested**, **blocked**, **rejected** (measured and
@@ -71,6 +71,32 @@ reverted), **hypothesis**.
 | 66 | Binaries, GHCR image, SBOM, checksums | **blocked / not implemented** | no daemon, no CI release workflow |
 | 67 | `cargo audit` / `cargo deny` | **blocked** | tools unavailable |
 | 68 | Rate limiting / TLS / request size caps | **not implemented** | `v3-release-readiness.md` §2 |
+
+## 1b. V4 round (semantic intelligence and production calibration)
+
+| # | Work | Status | Evidence |
+| :--- | :--- | :--- | :--- |
+| 69 | Snapshot reconciliation + deterministic dirty-tree id | **validated** | `scripts/snapshot_id.sh`, README, `v4-final-report.md` |
+| 70 | README benchmark consistency (16,000 vs 20,000 requests) | **validated** | README §Reproducible Benchmarks |
+| 71 | e5-small + MiniLMv2 NLI acquired, pinned, SHA-256 verified | **validated** | `models/semantic/*/manifest.json`, `alr models verify` |
+| 72 | Model manager (`list/inspect/verify/download/import/remove`) | **validated** | `crates/alr-semantic/src/store.rs`, `alr models` |
+| 73 | Native CPU ONNX encoder + NLI backend | **validated** | `crates/alr-semantic`, `examples/smoke.rs` |
+| 74 | Numerical equivalence with Python reference | **validated** | 3e-8 embeddings, 7e-8 NLI, `v4-model-artifacts.md` |
+| 75 | Choice: all-option semantic ranking | **rejected** | dev 28.2% vs 53.0% lexical |
+| 76 | Choice: hybrid lexical+semantic | **rejected** | dev +0.8 pt, validation −1.4 pt |
+| 77 | Choice: NLI rerank of lexical top-3 | **rejected** | dev 27.0%, log loss 4.96 |
+| 78 | Choice candidate recall (R@1/3/5/10) measured | **validated** | 51.1 / 83.7 / 94.6 / 100% |
+| 79 | Noul: NLI escalation on lexical abstentions | **partial** | coverage 76→86% dev, accuracy flat; 75% target **not met** |
+| 80 | mDeBERTa reference model comparison | **validated (negative)** | AUC 0.532 vs 0.603 — not adopted |
+| 81 | Calibration applied in the serving path | **validated** | `/v1/systemone` envelope, `decision_runtime` tests |
+| 82 | Calibration artifact integrity + engine compatibility | **validated** | reject on corrupt/incompatible/monotone failure |
+| 83 | Entity-independent learning (masking) | **validated** | 7 tests in `tests/v4_entity_learning.rs` |
+| 84 | Knowledge compiler slice | **partial** | `crates/alr-models/src/knowledge.rs`, 5 tests, no end-to-end eval |
+| 85 | Cognitive security regressions (deletion authorization) | **validated** | `tests/v4_security_and_semantics.rs` (10 tests) |
+| 86 | External datasets (Banking77/CLINC150/MASSIVE) | **blocked** | licenses read, not imported — `v4-independent-evaluation.md` |
+| 87 | Sealed final partition | **spent** | executed once by the v4_noul runner (19/60 checks, no tuning used it); runners now skip it — `v4-independent-evaluation.md` §3.1 |
+| 88 | Learning Lab MVP | **not implemented** | — |
+| 89 | Distribution (multiarch release, SBOM) | **not implemented** | unchanged from V3 |
 
 ## 2. Carried over from the previous audit (unchanged)
 

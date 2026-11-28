@@ -79,5 +79,10 @@
   },
   "schema": 1,
   "selection": "lowest validation ECE among identity/temperature/platt/beta/isotonic",
-  "validation_partition": "kit-jev-v2/validation"
+  "validation_partition": "kit-jev-v2/validation",
+  "compatible_engines": [
+    "alr-semantic-v3",
+    "alr-semantic-v4"
+  ],
+  "compatibility_note": "The V4 round did not change the lexical decision path; choice_scores is the same code the artifacts were fitted on (verified by identical accuracy/coverage in the V4 evaluation)."
 }

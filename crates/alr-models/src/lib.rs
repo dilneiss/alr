@@ -2,11 +2,13 @@ pub mod artifact;
 pub mod calibration;
 pub mod cognitive;
 pub mod dataset;
+pub mod decision_runtime;
 pub mod distillation;
 pub mod evaluation;
 pub mod feature;
 pub mod guarded_policy;
 pub mod jev_playground;
+pub mod knowledge;
 pub mod learner;
 pub mod ood;
 pub mod registry;
@@ -22,6 +24,10 @@ pub use cognitive::{
     CoverageSummary, ReliabilityBin, RiskCoverage,
 };
 pub use dataset::{DataSplit, ExperienceDataset, TrainingSample};
+pub use decision_runtime::{
+    CalibrationReport, CalibrationRuntime, CalibrationStatus, DecisionEnvelope, DecisionPolicy,
+    DecisionStatus, RiskClass,
+};
 pub use distillation::DistillationPipeline;
 pub use evaluation::{ModelEvaluation, ModelEvaluator};
 pub use feature::{FeatureSchema, FeatureVectorizer};
@@ -32,6 +38,7 @@ pub use jev_playground::{
     JevAnswerOutput, JevDecisionRequest, JevDecisionResponse, JevPlaygroundPreset,
     JevQuestionInput, JevTypedJudgeEngine, JevUiDecisionRecommendation, JevUsage,
 };
+pub use knowledge::{CompileError, CompiledSkill, KnowledgeCompiler, KnowledgeProposal};
 pub use learner::{
     LabeledExample, LearnedSkill, LearnerPrediction, PrototypeLearner, SkillState, ValidationReport,
 };

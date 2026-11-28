@@ -269,8 +269,9 @@ pub fn fit_beta(observations: &[(f64, bool)]) -> Calibrator {
             rhs.swap(col, pivot);
             for row in col + 1..3 {
                 let factor = m[row][col] / m[col][col];
-                for k in col..3 {
-                    m[row][k] -= factor * m[col][k];
+                let pivot_row = m[col];
+                for (k, pivot) in pivot_row.iter().enumerate().skip(col) {
+                    m[row][k] -= factor * pivot;
                 }
                 rhs[row] -= factor * rhs[col];
             }

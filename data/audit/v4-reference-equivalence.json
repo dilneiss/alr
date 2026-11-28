@@ -1,0 +1,66 @@
+{
+  "encoder_model": "intfloat/multilingual-e5-small@614241f622f5",
+  "nli_model": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli@0a71e92a985b",
+  "tokenizer_equivalence": {
+    "query_tokens": [
+      "<s>",
+      "\u2581que",
+      "ry",
+      ":",
+      "\u2581The",
+      "\u2581customer",
+      "\u2581wants",
+      "\u2581a",
+      "\u2581refund",
+      "\u2581for",
+      "\u2581the",
+      "\u2581last",
+      "\u2581order",
+      "</s>"
+    ],
+    "reference_token_count": 14
+  },
+  "embedding": {
+    "max_abs_component_delta": 2.9802322387695312e-08,
+    "max_abs_component_delta_passages": 4.470348358154297e-08,
+    "cosine_identity_delta": 5.960464477539063e-08,
+    "l2_norm_reference": 0.9999999403953552
+  },
+  "nli": [
+    {
+      "hypothesis": "The customer requested a refund.",
+      "rust_label": "contradiction",
+      "reference_label": "contradiction",
+      "agrees": true,
+      "max_abs_probability_delta": 2.781673447138644e-08
+    },
+    {
+      "hypothesis": "The customer was billed twice.",
+      "rust_label": "entailment",
+      "reference_label": "entailment",
+      "agrees": true,
+      "max_abs_probability_delta": 6.14377195784499e-08
+    },
+    {
+      "hypothesis": "The customer wants to cancel the subscription.",
+      "rust_label": "contradiction",
+      "reference_label": "contradiction",
+      "agrees": true,
+      "max_abs_probability_delta": 6.526364659809047e-08
+    },
+    {
+      "hypothesis": "O cliente pediu um reembolso.",
+      "rust_label": "entailment",
+      "reference_label": "entailment",
+      "agrees": true,
+      "max_abs_probability_delta": 4.7479262299532365e-08
+    }
+  ],
+  "nli_all_labels_agree": true,
+  "tolerance": {
+    "embedding_component": 0.001,
+    "nli_probability": 0.001
+  },
+  "embedding_within_tolerance": true,
+  "nli_within_tolerance": true
+}

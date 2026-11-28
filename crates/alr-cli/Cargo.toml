@@ -27,6 +27,10 @@ name = "v3_semantic_integrity_tests"
 path = "../../tests/v3_semantic_integrity_tests.rs"
 
 [[test]]
+name = "v4_security_and_semantics_tests"
+path = "../../tests/v4_security_and_semantics.rs"
+
+[[test]]
 name = "fundamental_tests"
 path = "../../tests/fundamental_tests.rs"
 
@@ -221,6 +225,7 @@ alr-agent = { workspace = true }
 alr-browser = { workspace = true }
 alr-connectors = { workspace = true }
 alr-models = { workspace = true }
+alr-semantic = { workspace = true }
 alr-world = { workspace = true }
 alr-spatial = { workspace = true }
 alr-environment = { workspace = true }

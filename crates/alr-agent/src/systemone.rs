@@ -164,6 +164,10 @@ pub struct SystemOneResponse {
     pub answers: HashMap<String, SystemOneAnswer>,
     pub latency_micros: u128,
     pub model: String,
+    /// Present only when a verified calibration artifact set was applied. The
+    /// field is additive so existing clients keep working unchanged.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calibration: Option<alr_models::decision_runtime::CalibrationReport>,
 }
 
 /// Motor Analítico Nativo de Inferência System One do ALR
@@ -224,7 +228,83 @@ impl SystemOneEngine {
             answers,
             latency_micros: latency,
             model: "alr-systemone-native-v1".to_string(),
+            calibration: None,
         })
+    }
+
+    /// Same decision path, with the versioned calibrator applied and reported.
+    ///
+    /// Calibration never changes the chosen answer: it only replaces the
+    /// confidence a caller is allowed to compare against a threshold, and every
+    /// answer records which artifact produced that number.
+    pub fn ask_calibrated(
+        &self,
+        req: &SystemOneRequest,
+        runtime: Option<&alr_models::decision_runtime::CalibrationRuntime>,
+    ) -> Result<SystemOneResponse> {
+        let mut response = self.ask(req)?;
+        let Some(runtime) = runtime else {
+            return Ok(response);
+        };
+        let mut envelopes = std::collections::BTreeMap::new();
+        for (qid, answer) in &response.answers {
+            let (primitive, raw_confidence, probabilities, predicted, raw_output) = match answer {
+                SystemOneAnswer::Choice(a) => (
+                    "choice",
+                    a.confidence as f64,
+                    a.probabilities
+                        .iter()
+                        .map(|(k, v)| (k.clone(), *v as f64))
+                        .collect::<std::collections::BTreeMap<_, _>>(),
+                    a.choice.clone(),
+                    serde_json::to_value(a)?,
+                ),
+                SystemOneAnswer::Noul(a) => (
+                    "noul",
+                    (a.noul.max(1.0 - a.noul)) as f64,
+                    a.probabilities
+                        .iter()
+                        .map(|(k, v)| (k.clone(), *v as f64))
+                        .collect::<std::collections::BTreeMap<_, _>>(),
+                    if a.noul >= 0.5 {
+                        "true".to_string()
+                    } else {
+                        "false".to_string()
+                    },
+                    serde_json::to_value(a)?,
+                ),
+                SystemOneAnswer::Score(a) => (
+                    "score",
+                    a.confidence as f64,
+                    a.probabilities
+                        .iter()
+                        .map(|(k, v)| (k.clone(), *v as f64))
+                        .collect::<std::collections::BTreeMap<_, _>>(),
+                    a.score.round().to_string(),
+                    serde_json::to_value(a)?,
+                ),
+            };
+            envelopes.insert(
+                qid.clone(),
+                runtime.envelope(
+                    primitive,
+                    raw_confidence,
+                    &probabilities,
+                    &predicted,
+                    "lexical",
+                    alr_models::decision_runtime::RiskClass::Informational,
+                    raw_output,
+                ),
+            );
+        }
+        response.calibration = Some(alr_models::decision_runtime::CalibrationReport {
+            version: runtime.version.clone(),
+            status: runtime.overall_status().as_str().to_string(),
+            engine: "alr-systemone-native-v1".to_string(),
+            artifacts: runtime.artifact_descriptions(),
+            answers: envelopes,
+        });
+        Ok(response)
     }
 
     fn evaluate_choice(

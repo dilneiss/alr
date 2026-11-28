@@ -156,6 +156,12 @@ enum Commands {
         #[command(subcommand)]
         action: ModelCommands,
     },
+
+    /// Semantic model artifacts: pinned ONNX encoders and NLI models.
+    Models {
+        #[command(subcommand)]
+        action: SemanticModelCommands,
+    },
     Train {
         #[command(subcommand)]
         action: TrainCommands,
@@ -594,6 +600,29 @@ enum ModelCommands {
     SupportDemo,
     AbstentionDemo,
     AutonomyDemo,
+}
+
+#[derive(Subcommand)]
+enum SemanticModelCommands {
+    /// List installed model artifacts and their pinned revisions.
+    List,
+    /// Show the manifest, license, files and verification state of one model.
+    Inspect { slug: String },
+    /// Verify SHA-256 and byte size of installed artifacts.
+    Verify {
+        /// Optional: verify only this slug instead of every installed model.
+        slug: Option<String>,
+    },
+    /// Explicitly download the pinned revision declared in the manifest.
+    Download { slug: String },
+    /// Import artifacts from a directory (air-gapped machines).
+    Import {
+        source: String,
+        #[arg(long)]
+        slug: Option<String>,
+    },
+    /// Remove an installed model directory.
+    Remove { slug: String },
 }
 
 #[derive(Subcommand)]
@@ -1229,6 +1258,9 @@ async fn main() -> Result<()> {
                 println!("{}", format!("Request '{}' rejected.", request_id).yellow());
             }
         },
+        Commands::Models { action } => {
+            run_semantic_models(action).await?;
+        }
         Commands::Model { action } => match action {
             ModelCommands::List => {
                 let models = model_registry.list_all();
@@ -11133,5 +11165,122 @@ async fn run_qa_demo(target: &str) -> Result<()> {
     println!("  💡 Para testar visualmente e ver os grafos de decisão interativos, execute:");
     println!("     cargo run -p alr-cli -- playground --port 3000\n");
 
+    Ok(())
+}
+
+/// `alr models` — semantic model manager.
+///
+/// Never downloads implicitly: `download` is the only subcommand that touches
+/// the network, and it only fetches the exact revision declared in the local
+/// manifest, verifying size and SHA-256 before a file replaces anything.
+async fn run_semantic_models(action: SemanticModelCommands) -> Result<()> {
+    use alr_semantic::{store::directory_bytes, ModelStore};
+
+    let store = ModelStore::from_env();
+    match action {
+        SemanticModelCommands::List => {
+            println!("model store: {}", store.root().display());
+            let models = store.list()?;
+            if models.is_empty() {
+                println!("no semantic models installed (run `alr models download <slug>`)");
+                return Ok(());
+            }
+            println!(
+                "{:<24} {:<12} {:<44} {:>12}",
+                "SLUG", "FAMILY", "REVISION", "BYTES"
+            );
+            for manifest in models {
+                let bytes = directory_bytes(&store.model_dir(&manifest.slug));
+                println!(
+                    "{:<24} {:<12} {:<44} {:>12}",
+                    manifest.slug,
+                    manifest.family.as_str(),
+                    manifest.revision,
+                    bytes
+                );
+            }
+        }
+        SemanticModelCommands::Inspect { slug } => {
+            let manifest = store.manifest(&slug)?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&serde_json::json!({
+                    "slug": manifest.slug,
+                    "family": manifest.family,
+                    "repo": manifest.repo,
+                    "revision": manifest.revision,
+                    "license": manifest.license,
+                    "architecture": manifest.architecture,
+                    "files": manifest.files,
+                    "encoder": manifest.encoder,
+                    "labels": manifest.labels,
+                    "manifest_sha256": manifest.compute_sha256(),
+                    "model_dir": store.model_dir(&slug).display().to_string(),
+                    "notes": manifest.notes,
+                }))?
+            );
+        }
+        SemanticModelCommands::Verify { slug } => {
+            let slugs = match slug {
+                Some(slug) => vec![slug],
+                None => store
+                    .list()?
+                    .into_iter()
+                    .map(|m| m.slug)
+                    .collect::<Vec<_>>(),
+            };
+            if slugs.is_empty() {
+                println!("no semantic models installed");
+                return Ok(());
+            }
+            let mut failed = Vec::new();
+            for slug in slugs {
+                let verification = store.verify(&slug)?;
+                println!("{}", verification.summary());
+                for file in &verification.files {
+                    println!(
+                        "  {:<28} {:>10} bytes  {}",
+                        file.path,
+                        file.actual_bytes.unwrap_or(0),
+                        if file.ok {
+                            "ok".to_string()
+                        } else {
+                            file.detail.clone()
+                        }
+                    );
+                }
+                println!("  manifest sha256: {}", verification.manifest_sha256);
+                if !verification.ok {
+                    failed.push(slug);
+                }
+            }
+            if !failed.is_empty() {
+                anyhow::bail!("verification failed for: {}", failed.join(", "));
+            }
+        }
+        SemanticModelCommands::Download { slug } => {
+            println!("downloading {slug} at the pinned revision and verifying SHA-256...");
+            let verification = store.download(&slug).await?;
+            println!("{}", verification.summary());
+            if !verification.ok {
+                anyhow::bail!("artifact verification failed after download");
+            }
+        }
+        SemanticModelCommands::Import { source, slug } => {
+            let source_path = std::path::PathBuf::from(&source);
+            let manifest_path = source_path.join("manifest.json");
+            let manifest = alr_semantic::ModelManifest::load(&manifest_path)?;
+            let slug = slug.unwrap_or(manifest.slug);
+            let verification = store.import(&source_path, &slug)?;
+            println!("{}", verification.summary());
+            if !verification.ok {
+                anyhow::bail!("imported artifacts did not verify");
+            }
+        }
+        SemanticModelCommands::Remove { slug } => {
+            store.remove(&slug)?;
+            println!("removed {slug}");
+        }
+    }
     Ok(())
 }

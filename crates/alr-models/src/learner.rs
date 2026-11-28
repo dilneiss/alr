@@ -83,6 +83,28 @@ impl PrototypeLearner {
         self.centroids.keys().cloned().collect()
     }
 
+    /// Read-only view of the learned prototypes, ordered by label.
+    ///
+    /// Used by the knowledge compiler to emit a skill artifact that can be
+    /// inspected and diffed without exposing the learner's internals.
+    pub fn prototypes(&self) -> Vec<(String, Vec<(String, f32)>)> {
+        self.centroids
+            .iter()
+            .map(|(label, centroid)| {
+                let mut pairs: Vec<(String, f32)> = centroid
+                    .iter()
+                    .map(|(token, weight)| (token.clone(), *weight))
+                    .collect();
+                pairs.sort_by(|a, b| {
+                    b.1.partial_cmp(&a.1)
+                        .unwrap_or(std::cmp::Ordering::Equal)
+                        .then_with(|| a.0.cmp(&b.0))
+                });
+                (label.clone(), pairs)
+            })
+            .collect()
+    }
+
     pub fn examples_seen(&self) -> usize {
         self.examples_seen
     }
@@ -674,6 +696,106 @@ impl BoundedExampleStore {
     }
 }
 
+/// Replaces entity-like spans with placeholders before features are built.
+///
+/// Prototype learning followed entity names rather than intent: with
+/// `Alice → refund`, `Bob → account access`, the query `Bob requests a refund`
+/// was classified as account access purely because `Bob` was in the account
+/// prototype. Masking removes that shortcut.
+///
+/// The masks are structural — capitalisation, digit runs, currency, dates,
+/// e-mail/URLs, percentages — not a dictionary of expected answers, so the rule
+/// stays the same for every domain:
+///
+/// ```text
+/// Alice            -> ent      (proper noun)
+/// ORD-98721        -> ent      (identifier with letters)
+/// 1234 / 000123    -> num      (long digit run)
+/// R$ 1.234,56      -> money
+/// 20/10/2026       -> date
+/// ana@x.com        -> contact
+/// 15%              -> pct
+/// ```
+///
+/// Masking is deliberately lossy: it must not be used where the identity of an
+/// actor is the security-relevant fact. Security decisions use `tokenize` on the
+/// raw text, never the masked form.
+pub fn mask_entities(text: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    let mut pending_money = false;
+    for raw in text.split_whitespace() {
+        let cleaned = raw.trim_matches(|c: char| ".,;:!?()[]{}\"'".contains(c));
+        if cleaned.is_empty() {
+            continue;
+        }
+        let lower = cleaned.to_lowercase();
+        if lower.contains('@') || lower.starts_with("http") || lower.starts_with("www.") {
+            out.push("contact".into());
+            continue;
+        }
+        if cleaned.starts_with("R$") || cleaned == "R$" || cleaned == "$" || cleaned == "US$" {
+            pending_money = true;
+            out.push("money".into());
+            continue;
+        }
+        let digits = cleaned.chars().filter(|c| c.is_ascii_digit()).count();
+        if digits > 0 && is_date(cleaned) {
+            out.push("date".into());
+            continue;
+        }
+        if cleaned.ends_with('%') {
+            out.push("pct".into());
+            continue;
+        }
+        // Identifiers are checked before bare digit runs so `ORD-98721` stays
+        // recognisable as an identifier rather than a quantity.
+        if is_identifier(cleaned) {
+            pending_money = false;
+            out.push("ent".into());
+            continue;
+        }
+        if digits >= 3 || (pending_money && digits > 0) {
+            pending_money = false;
+            out.push("num".into());
+            continue;
+        }
+        pending_money = false;
+        if is_proper_noun(cleaned) {
+            out.push("ent".into());
+            continue;
+        }
+        out.push(cleaned.to_string());
+    }
+    out.join(" ")
+}
+
+fn is_date(token: &str) -> bool {
+    let parts: Vec<&str> = token.split(['/', '-', '.']).collect();
+    parts.len() == 3
+        && parts[0].len() <= 2
+        && parts[1].len() <= 2
+        && parts[2].len() == 4
+        && parts.iter().all(|p| p.chars().all(|c| c.is_ascii_digit()))
+}
+
+/// A capitalised alphabetic token: `Alice`, `Mercadinho`, `São`.
+fn is_proper_noun(token: &str) -> bool {
+    let mut chars = token.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    first.is_uppercase()
+        && token.chars().count() > 1
+        && chars.all(|c| c.is_lowercase() || !c.is_alphabetic())
+}
+
+/// `ORD-98721`, `INV_2026_04`, `#4471`.
+fn is_identifier(token: &str) -> bool {
+    let has_digit = token.chars().any(|c| c.is_ascii_digit());
+    let has_alpha = token.chars().any(|c| c.is_alphabetic());
+    has_digit && has_alpha && token.chars().any(|c| c == '-' || c == '_' || c == '#')
+}
+
 /// Lowercase, accent-fold, drop stopwords and 1-2 letter tokens.
 pub fn tokenize(text: &str) -> Vec<String> {
     text.split(|c: char| !c.is_alphanumeric())
@@ -697,7 +819,10 @@ pub fn tokenize(text: &str) -> Vec<String> {
 /// such and its effect is measured, not assumed.
 fn feature_set(text: &str) -> BTreeSet<String> {
     let mut set: BTreeSet<String> = BTreeSet::new();
-    for token in tokenize(text) {
+    // Entity masking happens here, on the learning path only. Callers that need
+    // the literal tokens (security policy, authorization) use `tokenize` on the
+    // raw text instead.
+    for token in tokenize(&mask_entities(text)) {
         let prefix: String = token.chars().take(5).collect();
         if token.chars().count() >= 6 {
             set.insert(format!("#{prefix}"));

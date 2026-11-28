@@ -2400,6 +2400,40 @@ pub struct QuestionTrace {
     pub latency_micros: u128,
 }
 
+/// Raw lexical evidence per Choice option.
+///
+/// Exposed so experiments can measure candidate recall (whether the correct
+/// option is inside the lexical shortlist at all) instead of guessing it from
+/// rounded probabilities. It is the exact signal the production decision uses.
+#[derive(Debug, Clone)]
+pub struct ChoiceScoreDetail {
+    pub scores: std::collections::BTreeMap<String, f32>,
+    pub matched: HashMap<String, Vec<String>>,
+    pub options: HashMap<String, String>,
+}
+
+impl ChoiceScoreDetail {
+    /// Options ordered by lexical evidence, strongest first. Ties are broken by
+    /// name so the ranking is reproducible.
+    pub fn ranking(&self) -> Vec<(String, f32)> {
+        let mut ranked: Vec<(String, f32)> =
+            self.scores.iter().map(|(k, v)| (k.clone(), *v)).collect();
+        ranked.sort_by(|a, b| {
+            b.1.partial_cmp(&a.1)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| a.0.cmp(&b.0))
+        });
+        ranked
+    }
+
+    pub fn rank_of(&self, option: &str) -> Option<usize> {
+        self.ranking()
+            .iter()
+            .position(|(name, _)| name == option)
+            .map(|i| i + 1)
+    }
+}
+
 impl JevTypedJudgeEngine {
     pub fn new() -> Self {
         Self {
@@ -3104,11 +3138,12 @@ impl JevTypedJudgeEngine {
         )
     }
 
-    fn evaluate_choice(
-        &self,
-        state: &str,
-        q: &JevQuestionInput,
-    ) -> Result<(JevAnswerOutput, JevUiDecisionRecommendation)> {
+    /// Lexical baseline for Choice: phrase, token and (hardcoded) synonym
+    /// overlap between the target evidence and each option description.
+    ///
+    /// Kept exactly as it was so Strategy A of the V4 experiments is the
+    /// production behaviour, not a reimplementation of it.
+    pub fn choice_scores(&self, state: &str, q: &JevQuestionInput) -> Result<ChoiceScoreDetail> {
         let criteria_map: HashMap<String, String> = if let Some(val) = &q.criteria {
             serde_json::from_value(val.clone()).unwrap_or_default()
         } else {
@@ -3415,6 +3450,24 @@ impl JevTypedJudgeEngine {
                 }
             }
         }
+
+        Ok(ChoiceScoreDetail {
+            scores: raw_scores,
+            matched: matched_signals,
+            options: criteria_map,
+        })
+    }
+
+    fn evaluate_choice(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+    ) -> Result<(JevAnswerOutput, JevUiDecisionRecommendation)> {
+        let ChoiceScoreDetail {
+            scores: raw_scores,
+            matched: matched_signals,
+            options: criteria_map,
+        } = self.choice_scores(state, q)?;
 
         let max_val = raw_scores
             .values()

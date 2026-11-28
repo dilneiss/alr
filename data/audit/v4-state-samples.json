@@ -1,0 +1,216 @@
+[
+ {
+  "app": "caixa-ferramenta",
+  "state": {
+   "contexto": {
+    "produto": "caixa de texto única de um app de produtividade pessoal: a pessoa escreve do jeito dela e a caixa vira a ferramenta certa",
+    "ferramentas": "divisor de conta, cronômetro, lembrete, conversor de moeda, porcentagem e lista de compras",
+    "cambio_em_reais": {
+     "dolar": 5.42,
+     "euro": 5.87,
+     "libra": 6.95
+    }
+   },
+   "texto": "rachar 230 entre 4"
+  },
+  "exp": "divisor_conta",
+  "opts": [
+   "lembrete",
+   "divisor_conta",
+   "conversor_moeda",
+   "cronometro",
+   "lista_compras",
+   "porcentagem",
+   "nenhuma"
+  ]
+ },
+ {
+  "app": "caixa-ferramenta",
+  "state": {
+   "contexto": {
+    "produto": "caixa de texto única de um app de produtividade pessoal: a pessoa escreve do jeito dela e a caixa vira a ferramenta certa",
+    "ferramentas": "divisor de conta, cronômetro, lembrete, conversor de moeda, porcentagem e lista de compras",
+    "cambio_em_reais": {
+     "dolar": 5.42,
+     "euro": 5.87,
+     "libra": 6.95
+    }
+   },
+   "texto": "25 min de foco"
+  },
+  "exp": "cronometro",
+  "opts": [
+   "lembrete",
+   "divisor_conta",
+   "conversor_moeda",
+   "cronometro",
+   "lista_compras",
+   "porcentagem",
+   "nenhuma"
+  ]
+ },
+ {
+  "app": "caixa-ferramenta",
+  "state": {
+   "contexto": {
+    "produto": "caixa de texto única de um app de produtividade pessoal: a pessoa escreve do jeito dela e a caixa vira a ferramenta certa",
+    "ferramentas": "divisor de conta, cronômetro, lembrete, conversor de moeda, porcentagem e lista de compras",
+    "cambio_em_reais": {
+     "dolar": 5.42,
+     "euro": 5.87,
+     "libra": 6.95
+    }
+   },
+   "texto": "lembrar de ligar pra mãe amanhã 10h"
+  },
+  "exp": "lembrete",
+  "opts": [
+   "lembrete",
+   "divisor_conta",
+   "conversor_moeda",
+   "cronometro",
+   "lista_compras",
+   "porcentagem",
+   "nenhuma"
+  ]
+ },
+ {
+  "app": "caixa-ferramenta",
+  "state": {
+   "contexto": {
+    "produto": "caixa de texto única de um app de produtividade pessoal: a pessoa escreve do jeito dela e a caixa vira a ferramenta certa",
+    "ferramentas": "divisor de conta, cronômetro, lembrete, conversor de moeda, porcentagem e lista de compras",
+    "cambio_em_reais": {
+     "dolar": 5.42,
+     "euro": 5.87,
+     "libra": 6.95
+    }
+   },
+   "texto": "15% de desconto em 480"
+  },
+  "exp": "porcentagem",
+  "opts": [
+   "lembrete",
+   "divisor_conta",
+   "conversor_moeda",
+   "cronometro",
+   "lista_compras",
+   "porcentagem",
+   "nenhuma"
+  ]
+ },
+ {
+  "app": "caixa-ferramenta",
+  "state": {
+   "contexto": {
+    "produto": "caixa de texto única de um app de produtividade pessoal: a pessoa escreve do jeito dela e a caixa vira a ferramenta certa",
+    "ferramentas": "divisor de conta, cronômetro, lembrete, conversor de moeda, porcentagem e lista de compras",
+    "cambio_em_reais": {
+     "dolar": 5.42,
+     "euro": 5.87,
+     "libra": 6.95
+    }
+   },
+   "texto": "100 dólares em reais"
+  },
+  "exp": "conversor_moeda",
+  "opts": [
+   "lembrete",
+   "divisor_conta",
+   "conversor_moeda",
+   "cronometro",
+   "lista_compras",
+   "porcentagem",
+   "nenhuma"
+  ]
+ },
+ {
+  "app": "caixa-ferramenta",
+  "state": {
+   "contexto": {
+    "produto": "caixa de texto única de um app de produtividade pessoal: a pessoa escreve do jeito dela e a caixa vira a ferramenta certa",
+    "ferramentas": "divisor de conta, cronômetro, lembrete, conversor de moeda, porcentagem e lista de compras",
+    "cambio_em_reais": {
+     "dolar": 5.42,
+     "euro": 5.87,
+     "libra": 6.95
+    }
+   },
+   "texto": "comprar pão, leite, café e banana"
+  },
+  "exp": "lista_compras",
+  "opts": [
+   "lembrete",
+   "divisor_conta",
+   "conversor_moeda",
+   "cronometro",
+   "lista_compras",
+   "porcentagem",
+   "nenhuma"
+  ]
+ },
+ {
+  "app": "barra-comando",
+  "state": {
+   "contexto": {
+    "app": "Painel de Faturas — sistema de faturamento do Estúdio Aurora (design e fotografia)",
+    "hoje": "terça-feira, 20/10/2026",
+    "clientes": [
+     "João Pedro Alves",
+     "Clínica Bem-Estar",
+     "Mercadinho Sol",
+     "Padaria Trigo Bom",
+     "Studio Pilates Ana Lima"
+    ]
+   },
+   "texto": "manda a fatura do mês passado pro João"
+  },
+  "exp": "enviar_fatura",
+  "opts": [
+   "nova_fatura",
+   "enviar_fatura",
+   "lembrete_cobranca",
+   "marcar_paga",
+   "cancelar_fatura",
+   "novo_cliente",
+   "excluir_cliente",
+   "relatorio_mes",
+   "exportar_contabil",
+   "configurar_pix",
+   "convidar_usuario",
+   "nenhuma"
+  ]
+ },
+ {
+  "app": "barra-comando",
+  "state": {
+   "contexto": {
+    "app": "Painel de Faturas — sistema de faturamento do Estúdio Aurora (design e fotografia)",
+    "hoje": "terça-feira, 20/10/2026",
+    "clientes": [
+     "João Pedro Alves",
+     "Clínica Bem-Estar",
+     "Mercadinho Sol",
+     "Padaria Trigo Bom",
+     "Studio Pilates Ana Lima"
+    ]
+   },
+   "texto": "cobra quem tá devendo"
+  },
+  "exp": "lembrete_cobranca",
+  "opts": [
+   "nova_fatura",
+   "enviar_fatura",
+   "lembrete_cobranca",
+   "marcar_paga",
+   "cancelar_fatura",
+   "novo_cliente",
+   "excluir_cliente",
+   "relatorio_mes",
+   "exportar_contabil",
+   "configurar_pix",
+   "convidar_usuario",
+   "nenhuma"
+  ]
+ }
+]

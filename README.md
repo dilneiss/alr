@@ -155,7 +155,7 @@ Examples in Python, TypeScript and the JEV SDK are in the [compatibility guide](
 
 - **Date:** 2026-11-27 · **Rust:** 1.100.0 · **Profile:** release
 - **Hardware:** 13th Gen Intel Core i7-13650HX (14C/20T), 63.7 GB RAM, Windows 11 Pro 10.0.26300, loopback only
-- **Commit:** worktree on top of `8044762` (the measured tree also contains the cognitive-evolution changes reported in `docs/reports/cognitive-evolution-final.md`)
+- **Commit:** `5e8dc46` · **V4 worktree snapshot:** `5e8dc46f2a2b-f8d4021c22c273ea843324a3` (`scripts/snapshot_id.sh`; a bare Git SHA does not identify a dirty tree)
 - **Raw artifacts:** `data/audit/` (`v3-latency.json`, `v3-http-c{1,10,50,100}.json`, `v3-dev.json`, `v3-validation.json`, `v3-historical-holdout.json`, `v3-bounded-memory.json`, `learning-benchmark.json`) and `models/calibration/` for the fitted calibrators
 
 | Measurement | Path | Result |
@@ -170,7 +170,23 @@ Examples in Python, TypeScript and the JEV SDK are in the [compatibility guide](
 | HTTP `/v1/systemone`, 5,000 requests, concurrency 50 | end to end | **11.24 ms p50**, 17.39 ms p95, 20.78 ms p99, 4,159 req/s |
 | Engine time reported by `latency_micros` | HTTP response | **17–21 µs p50**, 30–33 µs p95 |
 | Vector retrieval, mock store, 384d, 30 docs | memory | Hit@1 **91.7%**, Hit@3 **100%**, MRR **0.958**, p50 **120 µs** |
-| Failed requests | HTTP | **0 / 20,000** across both HTTP runs |
+| Failed requests | HTTP | **0 / 16,000** across all four concurrency levels (3,000 / 5,000 / 4,000 / 4,000) |
+
+### Semantic layer (V4, opt-in)
+
+Real ONNX inference on CPU. The runtime still installs and runs without any model
+weights; these numbers only apply when `alr models download` has been run explicitly.
+
+| Measurement | Path | Result |
+| :--- | :--- | :--- |
+| e5-small batch, 32 short texts | semantic encoder | 653 ms p50 (≈20.4 ms per text) |
+| MiniLMv2-L6 NLI, one premise/hypothesis | entailment | 39.2 ms p50, 77.8 ms p95 |
+| `POST /v1/systemone` with calibration, 300 requests | end to end | **1.21 ms p50**, 13.80 ms p95 |
+| Semantic ranking on Kit `Choice` | dev 485 checks | **28.2%** vs 53.0% lexical — **rejected** as a default |
+| NLI escalation on Kit `Noul` | dev 416 checks | coverage 76.2% → 86.3% at 61.8% accuracy — **not promoted** |
+
+The semantic models do not improve these decisions; the measurements and the diagnosis are in
+`docs/reports/v4-semantic-ablation.md`. They are documented as available, not adopted.
 
 **The 2 µs figure is the deterministic Snake rule/Q-table path, not semantic inference.** The typed engine that reads instructions, extracts predicates and ranks options costs tens of microseconds per question and hundreds of microseconds per multi-question request. Treating those as the same number would be misleading.
 

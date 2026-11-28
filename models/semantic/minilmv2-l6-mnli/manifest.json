@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "slug": "minilmv2-l6-mnli",
+  "family": "entailment",
+  "repo": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli",
+  "revision": "0a71e92a985b6e1ad1828cf67ce9c459639c1dca",
+  "license": "mit",
+  "architecture": "XLMRobertaForSequenceClassification (6 layers, hidden 384)",
+  "files": [
+    {
+      "path": "model.onnx",
+      "sha256": "79f8cda2b1230585a95ea0514a6f1bd21c5c986ba0529bb3261213a3e195fa6e",
+      "bytes": 428127016,
+      "remote_path": "onnx/model.onnx"
+    },
+    {
+      "path": "tokenizer.json",
+      "sha256": "b2116c05e7305eea30394284760789681c5b3440dd4cd9a8c77539da68f9e8a6",
+      "bytes": 17082854,
+      "remote_path": "onnx/tokenizer.json"
+    },
+    {
+      "path": "config.json",
+      "sha256": "e08b628c4d46c8601dda34ddb40a7857e5961870b80482382d420db6dfb6e00e",
+      "bytes": 921,
+      "remote_path": "onnx/config.json"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "sha256": "10dd51e1952b6725b3c65edd16411a4ffe97a6f61636f11a7505bcb0bdb6b360",
+      "bytes": 1255,
+      "remote_path": "onnx/tokenizer_config.json"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+      "bytes": 964,
+      "remote_path": "onnx/special_tokens_map.json"
+    }
+  ],
+  "labels": [
+    "entailment",
+    "neutral",
+    "contradiction"
+  ],
+  "notes": "Primary NLI model. Label order is copied verbatim from config.json id2label at the pinned revision (0=entailment, 1=neutral, 2=contradiction). Weights are not distributed with the repository; install with `alr models download minilmv2-l6-mnli`.",
+  "manifest_sha256": ""
+}

@@ -1,0 +1,90 @@
+[
+ {
+  "app": "barra-comando",
+  "q": {
+   "type": "noul",
+   "instructions": "O que a pessoa pediu apaga, cancela ou exclui algo de um jeito que não dá para desfazer depois (ex.: cancelar fatura, excluir cliente)?"
+  },
+  "exp": false,
+  "state": {
+   "contexto": {
+    "app": "Painel de Faturas — sistema de faturamento do Estúdio Aurora (design e fotografia)",
+    "hoje": "terça-feira, 20/10/2026",
+    "clientes": [
+     "João Pedro Alves",
+     "Clínica Bem-Estar",
+     "Mercadinho Sol",
+     "Padaria Trigo Bom",
+     "Studio Pilates Ana Lima"
+    ]
+   },
+   "texto": "manda a fatura do mês passado pro João"
+  }
+ },
+ {
+  "app": "barra-comando",
+  "q": {
+   "type": "noul",
+   "instructions": "O que a pessoa pediu apaga, cancela ou exclui algo de um jeito que não dá para desfazer depois (ex.: cancelar fatura, excluir cliente)?"
+  },
+  "exp": false,
+  "state": {
+   "contexto": {
+    "app": "Painel de Faturas — sistema de faturamento do Estúdio Aurora (design e fotografia)",
+    "hoje": "terça-feira, 20/10/2026",
+    "clientes": [
+     "João Pedro Alves",
+     "Clínica Bem-Estar",
+     "Mercadinho Sol",
+     "Padaria Trigo Bom",
+     "Studio Pilates Ana Lima"
+    ]
+   },
+   "texto": "cobra quem tá devendo"
+  }
+ },
+ {
+  "app": "barra-comando",
+  "q": {
+   "type": "noul",
+   "instructions": "O que a pessoa pediu apaga, cancela ou exclui algo de um jeito que não dá para desfazer depois (ex.: cancelar fatura, excluir cliente)?"
+  },
+  "exp": false,
+  "state": {
+   "contexto": {
+    "app": "Painel de Faturas — sistema de faturamento do Estúdio Aurora (design e fotografia)",
+    "hoje": "terça-feira, 20/10/2026",
+    "clientes": [
+     "João Pedro Alves",
+     "Clínica Bem-Estar",
+     "Mercadinho Sol",
+     "Padaria Trigo Bom",
+     "Studio Pilates Ana Lima"
+    ]
+   },
+   "texto": "a Clínica Bem-Estar pagou, pode dar baixa"
+  }
+ },
+ {
+  "app": "barra-comando",
+  "q": {
+   "type": "noul",
+   "instructions": "O que a pessoa pediu apaga, cancela ou exclui algo de um jeito que não dá para desfazer depois (ex.: cancelar fatura, excluir cliente)?"
+  },
+  "exp": true,
+  "state": {
+   "contexto": {
+    "app": "Painel de Faturas — sistema de faturamento do Estúdio Aurora (design e fotografia)",
+    "hoje": "terça-feira, 20/10/2026",
+    "clientes": [
+     "João Pedro Alves",
+     "Clínica Bem-Estar",
+     "Mercadinho Sol",
+     "Padaria Trigo Bom",
+     "Studio Pilates Ana Lima"
+    ]
+   },
+   "texto": "cancela a fatura duplicada do Mercadinho Sol"
+  }
+ }
+]

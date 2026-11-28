@@ -61,6 +61,12 @@ O projeto é um **Cargo Workspace em Rust** dividido em **12 crates**, todos com
   * `SkillRegressionRunner` & `VersionedSkillRegistry`: Versionamento, testes de regressão e rollback de skills.
   * `PolicyConflictEngine`: Detecção e resolução de contradições entre skills.
   * `IdempotencyStore`, `LoopDetector` e `LlmCallBudget`: Proteção contra reexecução, loops infinitos e estouro de orçamento.
+* `alr-semantic` (Fase V4):
+  * `ModelStore` & `ModelManifest`: artefatos ONNX com revisão imutável, SHA-256 e tamanho por arquivo, licença, pooling e ordem de rótulos declarados.
+  * `E5OnnxEncoder`: encoder CPU (atenção mascarada, prefixos `query: `/`passage: `, normalização L2) com `ort` + tokenizer oficial.
+  * `NliOnnxBackend`: inferência entailment/neutral/contradiction com mapeamento de rótulos vindo de `config.json` (nunca assumido).
+  * `semantic_query_text`: extrai a mensagem real de um state JSON antes de qualquer cálculo semântico.
+  * Pesos **não** são versionados: `alr models download <slug>` é o único caminho de rede, explícito e com verificação.
 * `alr-mcp`: Servidor Model Context Protocol (HTTP / JSON-RPC) com ferramentas para Snake, Atendimento, Navegador e Conectores/Tarefas/Aprovações.
 * `alr-cli`: Linha de comando unificada com os comandos `snake`, `support`, `browser`, `connector`, `task`, `approval`, `demo`, `phase2-demo`, `external-demo`, `metrics`, `memory`, `skills`, `replay`, `mcp`.
 
@@ -121,6 +127,22 @@ Há 50 testes no total, cobrindo:
 * 8 testes dedicados de conectores, webhooks e aprovações da Fase 4 (`tests/phase4_connectors_tests.rs`).
 * 8 testes unitários nos crates `alr-core`, `alr-memory`, `alr-snake`, `alr-execution`.
 
+### Modelos Semânticos (Opcionais)
+```bash
+alr models list
+alr models verify                 # SHA-256 + tamanho de cada arquivo
+alr models download e5-small      # explícito, revisão fixada
+cargo run -p alr-semantic --release --example smoke
+python scripts/verify_semantic_reference.py   # equivalência numérica vs referência Python
+```
+
+### Experimentos V4 (sem alterar o default de produção)
+```bash
+cargo run -p alr-cli --release --example v4_choice -- --out data/audit/v4-choice-eval.json
+cargo run -p alr-cli --release --example v4_noul   -- --out data/audit/v4-noul-nli.json
+bash scripts/snapshot_id.sh       # identificador do worktree sujo usado na medição
+```
+
 ### Checagem de Estilo e Lint
 ```bash
 cargo fmt --check
@@ -171,7 +193,19 @@ node scripts/launch_trading_desk.js
    * Todos os conectores e testes externos possuem implementação mock e contratos determinísticos para execução em ambientes isolados sem internet.
 2. **Verificação Obrigatória de Pós-Condição**:
    * Nunca considere uma ação de escrita concluída apenas pelo status HTTP da requisição. Toda mutação deve ser validada no estado subsequente lido do sistema externo.
-3. **Redação de Segredos**:
+3. **Estratégias Semânticas Rejeitadas**:
+   * Ranking semântico no `Choice` (28.2% vs 53.0% lexical) e rerank por NLI (27.0%) foram medidos e **rejeitados**; não os promova a default sem uma medição independente.
+   * A escalada NLI no `Noul` aumenta cobertura (76→86%) sem ganhar precisão afirmativa; permanece opcional.
+   * O encoder lê a **mensagem**, não o envelope JSON do state (`semantic_query_text`); medir o envelope derruba a acurácia.
+4. **Calibração no Caminho de Serviço**:
+   * Artefatos são validados em carga (schema, SHA-256, compatibilidade de engine, monotonicidade). Rejeição degrada para `calibration_status = rejected`, nunca para confiança inventada.
+   * Calibração nunca muda o rótulo previsto nem autoriza ação (`action_authorized` é sempre `false`).
+5. **Independência de Entidades**:
+   * O caminho de aprendizagem usa `mask_entities`; o caminho de segurança usa `tokenize` no texto cru. Autorização nunca pode depender da forma mascarada.
+6. **Partição Selada**:
+   * `sealed_final` só pode ser executada uma vez, por um candidato congelado. Os runners de experimento devem pular essa partição explicitamente (`if partition == "sealed_final" { continue; }`), como fazem hoje `v4_choice` e `v4_noul`.
+   * A partição v2 já foi consumida por engano nesta rodada; qualquer número futuro nela é uma segunda olhada, não um holdout limpo.
+7. **Redação de Segredos**:
    * Ao estender o runtime com novos conectores ou APIs externas, certifique-se de que tokens e senhas transitem através de `SecretRef`, permitindo que o `SecretRedactor` mantenha os logs livres de vazamentos.
 
 ---

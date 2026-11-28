@@ -1,0 +1,723 @@
+{
+  "benchmark": "ALR bounded-memory retention",
+  "capacities": [
+    32,
+    64,
+    128,
+    4096
+  ],
+  "dataset": "synthetic, 5 intents, template-generated, pt-BR",
+  "note": "measuring the storage policy, not language understanding",
+  "policies": [
+    "fifo",
+    "lru",
+    "reservoir",
+    "diversity"
+  ],
+  "runs": [
+    {
+      "average_forgetting": 0.4,
+      "backward_transfer": -0.4,
+      "capacity": 32,
+      "evictions": 28,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.9166666666666666,
+          "correct": 11,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "fifo",
+      "retained_accuracy": 0.5833333333333333,
+      "retained_examples": 32,
+      "seen": 60,
+      "utilization": 1.0
+    },
+    {
+      "average_forgetting": 0.4,
+      "backward_transfer": -0.4,
+      "capacity": 32,
+      "evictions": 28,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 0.0,
+          "correct": 0,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.9166666666666666,
+          "correct": 11,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "lru",
+      "retained_accuracy": 0.5833333333333333,
+      "retained_examples": 32,
+      "seen": 60,
+      "utilization": 1.0
+    },
+    {
+      "average_forgetting": 0.16666666666666669,
+      "backward_transfer": -0.16666666666666669,
+      "capacity": 32,
+      "evictions": 28,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 0.5,
+          "correct": 6,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 0.9166666666666666,
+          "correct": 11,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.9166666666666666,
+          "correct": 11,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 0.75,
+          "correct": 9,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "reservoir",
+      "retained_accuracy": 0.8166666666666667,
+      "retained_examples": 32,
+      "seen": 60,
+      "utilization": 1.0
+    },
+    {
+      "average_forgetting": 0.18333333333333335,
+      "backward_transfer": -0.18333333333333335,
+      "capacity": 32,
+      "evictions": 28,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 0.16666666666666666,
+          "correct": 2,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.9166666666666666,
+          "correct": 11,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 0.9166666666666666,
+          "correct": 11,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 0.9166666666666666,
+          "correct": 11,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "diversity",
+      "retained_accuracy": 0.7833333333333333,
+      "retained_examples": 32,
+      "seen": 60,
+      "utilization": 1.0
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 64,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "fifo",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.9375
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 64,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "lru",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.9375
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 64,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "reservoir",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.9375
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 64,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "diversity",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.9375
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 128,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "fifo",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.46875
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 128,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "lru",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.46875
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 128,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "reservoir",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.46875
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 128,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "diversity",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.46875
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 4096,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "fifo",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.0146484375
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 4096,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "lru",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.0146484375
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 4096,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "reservoir",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.0146484375
+    },
+    {
+      "average_forgetting": 0.016666666666666653,
+      "backward_transfer": -0.016666666666666653,
+      "capacity": 4096,
+      "evictions": 0,
+      "mean_coverage": 1.0,
+      "per_domain": {
+        "account_access": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "billing_duplicate": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "cancellation": {
+          "accuracy": 0.8333333333333334,
+          "correct": 10,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "delivery_delay": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        },
+        "refund_request": {
+          "accuracy": 1.0,
+          "correct": 12,
+          "coverage": 1.0,
+          "total": 12
+        }
+      },
+      "policy": "diversity",
+      "retained_accuracy": 0.9666666666666668,
+      "retained_examples": 60,
+      "seen": 60,
+      "utilization": 0.0146484375
+    }
+  ]
+}

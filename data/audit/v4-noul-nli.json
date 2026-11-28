@@ -1,0 +1,212 @@
+{
+  "baseline_lexical": {
+    "calibration": {
+      "abstained": 31,
+      "accuracy_on_decided": 0.6049382716049383,
+      "correct": 49,
+      "coverage": 0.7232142857142857,
+      "decided": 81,
+      "false_negatives": 17,
+      "false_positives": 15,
+      "no_precision": 0.6666666666666666,
+      "raw_agreement": 0.4375,
+      "recall_no": 0.6938775510204082,
+      "recall_yes": 0.46875,
+      "total": 112,
+      "yes_precision": 0.5
+    },
+    "dev": {
+      "abstained": 99,
+      "accuracy_on_decided": 0.61198738170347,
+      "correct": 194,
+      "coverage": 0.7620192307692307,
+      "decided": 317,
+      "false_negatives": 36,
+      "false_positives": 87,
+      "no_precision": 0.7631578947368421,
+      "raw_agreement": 0.46634615384615385,
+      "recall_no": 0.5714285714285714,
+      "recall_yes": 0.6842105263157895,
+      "total": 416,
+      "yes_precision": 0.4727272727272727
+    },
+    "validation": {
+      "abstained": 7,
+      "accuracy_on_decided": 0.5737704918032787,
+      "correct": 35,
+      "coverage": 0.8970588235294118,
+      "decided": 61,
+      "false_negatives": 19,
+      "false_positives": 7,
+      "no_precision": 0.6274509803921569,
+      "raw_agreement": 0.5147058823529411,
+      "recall_no": 0.8205128205128205,
+      "recall_yes": 0.13636363636363635,
+      "total": 68,
+      "yes_precision": 0.3
+    }
+  },
+  "cascade_with_nli": {
+    "calibration": {
+      "abstained": 15,
+      "accuracy_on_decided": 0.6288659793814433,
+      "correct": 61,
+      "coverage": 0.8660714285714286,
+      "decided": 97,
+      "false_negatives": 21,
+      "false_positives": 15,
+      "no_precision": 0.6865671641791045,
+      "raw_agreement": 0.5446428571428571,
+      "recall_no": 0.7540983606557377,
+      "recall_yes": 0.4166666666666667,
+      "total": 112,
+      "yes_precision": 0.5
+    },
+    "dev": {
+      "abstained": 57,
+      "accuracy_on_decided": 0.6183844011142061,
+      "correct": 222,
+      "coverage": 0.8629807692307693,
+      "decided": 359,
+      "false_negatives": 50,
+      "false_positives": 87,
+      "no_precision": 0.7422680412371134,
+      "raw_agreement": 0.5336538461538461,
+      "recall_no": 0.6233766233766234,
+      "recall_yes": 0.609375,
+      "total": 416,
+      "yes_precision": 0.4727272727272727
+    },
+    "validation": {
+      "abstained": 3,
+      "accuracy_on_decided": 0.5692307692307692,
+      "correct": 37,
+      "coverage": 0.9558823529411765,
+      "decided": 65,
+      "false_negatives": 21,
+      "false_positives": 7,
+      "no_precision": 0.6111111111111112,
+      "raw_agreement": 0.5441176470588235,
+      "recall_no": 0.825,
+      "recall_yes": 0.16,
+      "total": 68,
+      "yes_precision": 0.36363636363636365
+    }
+  },
+  "checks": 596,
+  "dataset": "data/kit_jev_100.json",
+  "engine": "alr-semantic-v4",
+  "escalated_cases": 137,
+  "escalated_subset": {
+    "calibration": {
+      "abstained": 15,
+      "accuracy_on_decided": 0.75,
+      "correct": 12,
+      "coverage": 0.5161290322580645,
+      "decided": 16,
+      "false_negatives": 4,
+      "false_positives": 0,
+      "no_precision": 0.75,
+      "raw_agreement": 0.3870967741935484,
+      "recall_no": 1.0,
+      "recall_yes": 0.0,
+      "total": 31,
+      "yes_precision": 0.0
+    },
+    "dev": {
+      "abstained": 57,
+      "accuracy_on_decided": 0.6666666666666666,
+      "correct": 28,
+      "coverage": 0.42424242424242425,
+      "decided": 42,
+      "false_negatives": 14,
+      "false_positives": 0,
+      "no_precision": 0.6666666666666666,
+      "raw_agreement": 0.2828282828282828,
+      "recall_no": 1.0,
+      "recall_yes": 0.0,
+      "total": 99,
+      "yes_precision": 0.0
+    },
+    "validation": {
+      "abstained": 3,
+      "accuracy_on_decided": 0.5,
+      "correct": 2,
+      "coverage": 0.5714285714285714,
+      "decided": 4,
+      "false_negatives": 2,
+      "false_positives": 0,
+      "no_precision": 0.3333333333333333,
+      "raw_agreement": 0.2857142857142857,
+      "recall_no": 1.0,
+      "recall_yes": 0.3333333333333333,
+      "total": 7,
+      "yes_precision": 1.0
+    }
+  },
+  "nli_manifest_sha256": "34a14add944ebada82df05c067787bceb73891d6b441bc924f25cc79be3ceb89",
+  "nli_model": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli@0a71e92a985b",
+  "partitions": {
+    "calibration": 112,
+    "dev": 416,
+    "validation": 68
+  },
+  "runner": "v4_noul",
+  "threshold_grid_dev": [
+    {
+      "escalated_decisions": 98,
+      "escalated_no_precision": 0.6721311475409836,
+      "escalated_yes_precision": 0.40540540540540543,
+      "threshold": 0.1
+    },
+    {
+      "escalated_decisions": 98,
+      "escalated_no_precision": 0.6721311475409836,
+      "escalated_yes_precision": 0.40540540540540543,
+      "threshold": 0.2
+    },
+    {
+      "escalated_decisions": 98,
+      "escalated_no_precision": 0.6721311475409836,
+      "escalated_yes_precision": 0.40540540540540543,
+      "threshold": 0.3
+    },
+    {
+      "escalated_decisions": 98,
+      "escalated_no_precision": 0.6721311475409836,
+      "escalated_yes_precision": 0.40540540540540543,
+      "threshold": 0.4
+    },
+    {
+      "escalated_decisions": 93,
+      "escalated_no_precision": 0.6721311475409836,
+      "escalated_yes_precision": 0.4375,
+      "threshold": 0.5
+    },
+    {
+      "escalated_decisions": 81,
+      "escalated_no_precision": 0.6721311475409836,
+      "escalated_yes_precision": 0.45,
+      "threshold": 0.6
+    },
+    {
+      "escalated_decisions": 73,
+      "escalated_no_precision": 0.6721311475409836,
+      "escalated_yes_precision": 0.3333333333333333,
+      "threshold": 0.7
+    },
+    {
+      "escalated_decisions": 62,
+      "escalated_no_precision": 0.6721311475409836,
+      "escalated_yes_precision": 1.0,
+      "threshold": 0.8
+    },
+    {
+      "escalated_decisions": 61,
+      "escalated_no_precision": 0.6721311475409836,
+      "escalated_yes_precision": 0.0,
+      "threshold": 0.9
+    }
+  ],
+  "threshold_selected": 0.8
+}

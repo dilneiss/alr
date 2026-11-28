@@ -1,0 +1,56 @@
+[
+ {
+  "app": "caixa-ferramenta",
+  "qid": "ferramenta",
+  "q": {
+   "type": "choice",
+   "instructions": "Qual ferramenta o texto digitado pede? Decida pela intenção, mesmo com gíria ou frase pela metade. Regras: dividir um valor entre pessoas → divisor de conta; contar um tempo a partir de agora → cronômetro; lembrar de algo num dia ou horário marcado → lembrete; converter um valor entre moedas → conversor de moeda; calcular porcentagem, desconto, juros ou aumento → porcentagem; itens para comprar → lista de compras; nada disso → nenhuma.",
+   "criteria": {
+    "lembrete": "lembrar de uma tarefa num dia ou horário marcado: \"lembrar de ligar pra mãe amanhã 10h\", \"não esquecer o boleto sexta\"",
+    "divisor_conta": "dividir uma conta ou valor entre pessoas: \"rachar\", \"dividir\", \"cada um paga\", \"por cabeça\"",
+    "conversor_moeda": "converter um valor de uma moeda para outra: dólar, euro, libra, real",
+    "cronometro": "contar um tempo a partir de agora: timer, \"25 min de foco\", pomodoro, tempo de forno",
+    "lista_compras": "itens para comprar no mercado ou na farmácia: \"comprar pão, leite e café\"",
+    "porcentagem": "calcular uma porcentagem de um valor: desconto, juros, aumento, \"15% de 480\"",
+    "nenhuma": "conversa, anotação solta ou pedido que nenhuma das ferramentas resolve"
+   }
+  },
+  "exp": "divisor_conta"
+ },
+ {
+  "app": "caixa-ferramenta",
+  "qid": "ferramenta",
+  "q": {
+   "type": "choice",
+   "instructions": "Qual ferramenta o texto digitado pede? Decida pela intenção, mesmo com gíria ou frase pela metade. Regras: dividir um valor entre pessoas → divisor de conta; contar um tempo a partir de agora → cronômetro; lembrar de algo num dia ou horário marcado → lembrete; converter um valor entre moedas → conversor de moeda; calcular porcentagem, desconto, juros ou aumento → porcentagem; itens para comprar → lista de compras; nada disso → nenhuma.",
+   "criteria": {
+    "lembrete": "lembrar de uma tarefa num dia ou horário marcado: \"lembrar de ligar pra mãe amanhã 10h\", \"não esquecer o boleto sexta\"",
+    "divisor_conta": "dividir uma conta ou valor entre pessoas: \"rachar\", \"dividir\", \"cada um paga\", \"por cabeça\"",
+    "conversor_moeda": "converter um valor de uma moeda para outra: dólar, euro, libra, real",
+    "cronometro": "contar um tempo a partir de agora: timer, \"25 min de foco\", pomodoro, tempo de forno",
+    "lista_compras": "itens para comprar no mercado ou na farmácia: \"comprar pão, leite e café\"",
+    "porcentagem": "calcular uma porcentagem de um valor: desconto, juros, aumento, \"15% de 480\"",
+    "nenhuma": "conversa, anotação solta ou pedido que nenhuma das ferramentas resolve"
+   }
+  },
+  "exp": "cronometro"
+ },
+ {
+  "app": "caixa-ferramenta",
+  "qid": "ferramenta",
+  "q": {
+   "type": "choice",
+   "instructions": "Qual ferramenta o texto digitado pede? Decida pela intenção, mesmo com gíria ou frase pela metade. Regras: dividir um valor entre pessoas → divisor de conta; contar um tempo a partir de agora → cronômetro; lembrar de algo num dia ou horário marcado → lembrete; converter um valor entre moedas → conversor de moeda; calcular porcentagem, desconto, juros ou aumento → porcentagem; itens para comprar → lista de compras; nada disso → nenhuma.",
+   "criteria": {
+    "lembrete": "lembrar de uma tarefa num dia ou horário marcado: \"lembrar de ligar pra mãe amanhã 10h\", \"não esquecer o boleto sexta\"",
+    "divisor_conta": "dividir uma conta ou valor entre pessoas: \"rachar\", \"dividir\", \"cada um paga\", \"por cabeça\"",
+    "conversor_moeda": "converter um valor de uma moeda para outra: dólar, euro, libra, real",
+    "cronometro": "contar um tempo a partir de agora: timer, \"25 min de foco\", pomodoro, tempo de forno",
+    "lista_compras": "itens para comprar no mercado ou na farmácia: \"comprar pão, leite e café\"",
+    "porcentagem": "calcular uma porcentagem de um valor: desconto, juros, aumento, \"15% de 480\"",
+    "nenhuma": "conversa, anotação solta ou pedido que nenhuma das ferramentas resolve"
+   }
+  },
+  "exp": "lembrete"
+ }
+]
