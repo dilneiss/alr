@@ -1,0 +1,129 @@
+{
+  "phase": "v8-p0-evidence-reconciliation",
+  "generated_at": "2026-11-28T20:30:00+00:00",
+  "source_revision": "72aeaf9fdc783e4de5079fa46bb5699bf07a186f",
+  "worktree_snapshot": "72aeaf9fdc78-447935f3512b0219b430bb50",
+  "method": "Every reported V7 number below was re-read from the machine-readable artifact it cites. No artifact was rewritten; discrepancies are recorded, not corrected in place.",
+  "entries": [
+    {
+      "id": "REC-01",
+      "claim": "V6 oracle-call reduction was 26.9% in one V6 report and 0.93% in another.",
+      "artifacts": ["data/audit/v6/v6-continuous-learning.json", "data/audit/v7/v7-learning.json"],
+      "verified_interpretation": "v6-continuous-learning.json contains only absolute counters (oracle requests 3000 per 3000-arrival batch, and a per-seed total of 14861 queries for 15000 arrivals). 14861/15000 = 0.93% saved. No V6 artifact in data/audit/v6 expresses a 26.9% reduction.",
+      "root_cause": "26.9% is an unattributed figure; it does not correspond to any query-count field in the V6 continuous-learning artifact. The two numbers describe the same experiment and are not different strategies.",
+      "corrected_measurement": "0.93% (14861/15000) is the artifact-backed V6 value. 26.9% is unsupported.",
+      "remaining_uncertainty": "v6-teacher-economics.json reports adaptive routing as MORE expensive than always-on local e5 at every tested volume (237s vs 1.5s CPU at 100 queries), so any V6 'teacher saving' narrative conflicts with its own economics artifact.",
+      "status": "resolved_discrepancy"
+    },
+    {
+      "id": "REC-02",
+      "claim": "Compression table rows such as 'B77 i8: 3.10 MiB' and 'CLINC i8: 7.28 MiB' are artifact sizes.",
+      "artifacts": ["data/audit/v7/v7-compression.json"],
+      "verified_interpretation": "Those numbers are `memory.ram_mib` (loaded resident model). The serialized sizes are `memory.disk_mib`: B77 int8 2.60 MiB, B77 int4 1.69 MiB, CLINC int8 6.78 MiB, CLINC int4 4.62 MiB.",
+      "root_cause": "The V7 final-report table reported RAM footprint without labelling the unit, so RAM was read as disk size.",
+      "corrected_measurement": "B77 int8 disk 2.60 MiB / RAM 3.10 MiB / accuracy 88.55%; CLINC int8 disk 6.78 MiB / RAM 7.28 MiB / accuracy 90.53%.",
+      "remaining_uncertainty": "None for the load/disk split; the accuracy values are development-split numbers.",
+      "status": "resolved_discrepancy"
+    },
+    {
+      "id": "REC-03",
+      "claim": "Knowledge is bounded within a small budget (single-digit MiB).",
+      "artifacts": ["data/audit/v7/v7-compression.json", "data/audit/v7/v7-performance.json"],
+      "verified_interpretation": "True for the model accounting (`memory.total_ram_bytes`), false for the process: the compression run peaked at 553,963,520 B (528 MiB) and the semantic run at 1,169,784,832 B (1.09 GiB). Model bytes are a small fraction of process RSS.",
+      "root_cause": "Logical artifact accounting was reported in the same table as empirical process measurements without distinguishing the two.",
+      "corrected_measurement": "Seven distinct budgets must be reported separately: serialized artifact, loaded knowledge, cache, replay, training allocation, semantic model, complete process RSS.",
+      "remaining_uncertainty": "No per-component RSS breakdown exists in any V7 artifact.",
+      "status": "resolved_discrepancy"
+    },
+    {
+      "id": "REC-04",
+      "claim": "A 12-second run demonstrates production stability.",
+      "artifacts": ["data/audit/v7/v7-stability-soak.json"],
+      "verified_interpretation": "duration_secs = 12, time_series has 12 one-second samples, 332,533 successful HTTP/MCP requests, 0 errors, MCP peak RSS 14,499,840 B (13.83 MiB). This is a correct load test; it is not a soak test.",
+      "root_cause": "Label collision: 'soak' named a 12-second load test.",
+      "corrected_measurement": "12 s load test at 16 HTTP workers. No 10-minute, 1-hour, 6-hour or 24-hour stage was executed in V7.",
+      "remaining_uncertainty": "Long-horizon leak behaviour (fd growth, cache growth, DB growth) is unmeasured.",
+      "status": "resolved_discrepancy"
+    },
+    {
+      "id": "REC-05",
+      "claim": "The semantic suite covers 18 linguistic phenomena.",
+      "artifacts": ["data/audit/v7/v7-semantic-reliability.json", "docs/V7_EVOLUTION_TRACKER.md"],
+      "verified_interpretation": "`by_category` contains 12 categories totalling 156 cases (80 EN + 76 PT-BR), all scoring 1.0. The tracker's '18 linguistic phenomena' is not represented in the artifact.",
+      "root_cause": "Tracker wording described the planned phenomenon list, while the executed suite has 12 categories.",
+      "corrected_measurement": "156 cases across 12 categories; 100% accuracy on both languages in the artifact.",
+      "remaining_uncertainty": "156 hand-built cases cannot establish general semantic robustness; V8 Track G remains unexecuted.",
+      "status": "resolved_discrepancy"
+    },
+    {
+      "id": "REC-06",
+      "claim": "Noul/Score/Choice primitive figures for V7 (SystemOne 8.67 us mean, 115,287 decisions/s).",
+      "artifacts": ["data/audit/v7/v7-performance.json"],
+      "verified_interpretation": "The artifact's SystemOne measurement is `systemone_ask_with_service_64_variants`: 640 samples, p50 40.7 us, mean 51.52 us, 19,391 req/s. The cache figure (0.7 us p50, 1,248,439 req/s) and per-request JEV figure (40.9 us p50, 20,463 req/s) are both reproduced exactly.",
+      "root_cause": "The 8.67 us / 115,287 rps figure is not present in the V7 performance artifact; it appears to come from an earlier or differently-scoped run.",
+      "corrected_measurement": "SystemOne full 3-primitive request: mean 51.52 us, p50 40.7 us, 19,391 req/s in v7-performance.json.",
+      "remaining_uncertainty": "A different scene (e.g. primitive-only evaluation without request conversion) may legitimately reach 8.67 us, but no artifact in the repository supports it.",
+      "status": "resolved_discrepancy"
+    },
+    {
+      "id": "REC-07",
+      "claim": "All 23 workspace crates have verified functional coverage (296 matrix tests, 23/23 crates).",
+      "artifacts": ["data/audit/v7/v7-functional-matrix.json"],
+      "verified_interpretation": "23 crates are listed, but 7 report `passed: 0` direct tests: alr-validation, alr-world, alr-improvement, alr-multiagent, alr-llm, alr-transfer, alr-mcp. Their functionality is only exercised indirectly by other crates' integration tests.",
+      "root_cause": "\"crate listed as passed\" was reported as equivalent to \"crate has functional coverage\".",
+      "corrected_measurement": "16 of 23 crates have direct tests (296 passing); 7 of 23 have zero direct tests.",
+      "remaining_uncertainty": "Indirect coverage of those 7 crates by integration suites is real but unquantified.",
+      "status": "resolved_discrepancy"
+    },
+    {
+      "id": "REC-08",
+      "claim": "Compressed artifacts without Open-World V3 accept 44%-50% of out-of-scope inputs.",
+      "artifacts": ["data/audit/v7/v7-compression.json"],
+      "verified_interpretation": "`oos_far_at_065` takes the values 0.38, 0.44, 0.50, 0.54 and null across the Pareto entries. The quoted 44-50% covers some candidates but not the whole artifact.",
+      "root_cause": "A range was quoted from the middle of the Pareto frontier and presented as the whole frontier.",
+      "corrected_measurement": "Standalone retained-configuration OOS FAR spans 38%-54% at 0.65; several entries report null (not measured).",
+      "remaining_uncertainty": "The null entries mean the rejection behaviour of those configurations is unknown.",
+      "status": "resolved_discrepancy"
+    },
+    {
+      "id": "REC-09",
+      "claim": "'85.71% contrast routing' and `by_category.contrast_clause.accuracy = 1.0` describe the same measurement.",
+      "artifacts": ["data/audit/v7/v7-semantic-reliability.json"],
+      "verified_interpretation": "Two fields share a name but not a denominator: top-level `contrast_clause_accuracy` = 0.857 (12/14) and `by_category.contrast_clause` = 1.0 (14/14).",
+      "root_cause": "A strict routing sub-metric and the category accuracy metric were both called 'contrast clause'.",
+      "corrected_measurement": "Both are real but measure different things; the report should quote 12/14 for strict routing and 14/14 for category accuracy.",
+      "remaining_uncertainty": "The artifact does not document which 2 of 14 cases failed strict routing.",
+      "status": "open_documentation_gap"
+    },
+    {
+      "id": "REC-10",
+      "claim": "Docker verification of the runtime succeeded.",
+      "artifacts": ["data/audit/v7/v7-docker-verify.json"],
+      "verified_interpretation": "Partially true and self-declared: `alr:minimal` built and its ELF was inspected (17,967,120 B = 17.13 MiB), while `live_container_rest_mcp_restart_verified` is false and `alr:semantic` is marked blocked_by_host_wsl2.",
+      "root_cause": "Not a discrepancy; the V7 report already disclosed both gaps.",
+      "corrected_measurement": "Image build: verified. Container runtime behaviour: never executed.",
+      "remaining_uncertainty": "Whether the built image actually serves REST/MCP, persists knowledge and shuts down gracefully is unknown.",
+      "status": "verified_as_disclosed"
+    },
+    {
+      "id": "REC-11",
+      "claim": "V7 optimizations are connected to production execution paths.",
+      "artifacts": ["crates/alr-models/src/compiled_store.rs", "data/audit/v7/v7-performance.json"],
+      "verified_interpretation": "Partially true. `CompiledDomainIndex` is reachable from production code, but the 1..1,000-skill scaling sweep in v7-performance.json was measured through a benchmark-only construction path with unweighted synthetic prototypes, so the reported scaling curve is a benchmark of the index, not of trained knowledge.",
+      "root_cause": "Benchmark-only synthetic skills were presented alongside trained-skill numbers without separation.",
+      "corrected_measurement": "V8 re-measures the same index on four explicitly labelled families (real classes, unique-token synthetic, shared-vocabulary synthetic, all-shared worst case).",
+      "remaining_uncertainty": "No V7 artifact measures 1,000 real trained skills, because no such bank exists in the repository.",
+      "status": "resolved_discrepancy"
+    },
+    {
+      "id": "REC-12",
+      "claim": "The final evaluator supports every V7 artifact type.",
+      "artifacts": ["docs/reports/v7-final-evaluation-protocol.md", "data/audit/v7/v7-final-eval-dryrun.json"],
+      "verified_interpretation": "A dry run exists, but this session did not verify per-format support (ALRCS1/ALRCS2, CompressedSparseV2, CompiledDomainIndex, Open-World V3, calibration bundles, cascade v2, continual checkpoints, ordinal predictors, structured predicates).",
+      "root_cause": "Not investigated in V8 P0 within this session.",
+      "corrected_measurement": null,
+      "remaining_uncertainty": "Evaluator format coverage remains unverified and is carried forward as V8 P0.5 (blocked).",
+      "status": "blocked_not_investigated"
+    }
+  ]
+}

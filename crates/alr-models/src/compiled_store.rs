@@ -1339,10 +1339,25 @@ pub struct CompiledDomainIndex {
     proto: Option<ProtoSkillIndex>,
     student_groups: Vec<IndexedSparseStudent>,
     student_skills: Vec<StudentSkillRef>,
+    /// V8 massive index: adaptive retrieval for large prototype banks.
+    massive: Option<MassiveProtoIndex>,
+    retrieval_mode: RetrievalMode,
 }
 
 impl CompiledDomainIndex {
+    /// Build with the default adaptive retrieval policy ([`RetrievalMode::Auto`]).
     pub fn build(domain: impl Into<String>, skills: &[CompiledSkill]) -> Self {
+        Self::build_with_retrieval(domain, skills, RetrievalMode::Auto)
+    }
+
+    /// Build with an explicit retrieval policy. `ExactScan` reproduces the
+    /// V7 exhaustive evaluation; `MassiveApproximate` forces the V8 two-stage
+    /// path even for small banks (used for differential testing).
+    pub fn build_with_retrieval(
+        domain: impl Into<String>,
+        skills: &[CompiledSkill],
+        mode: RetrievalMode,
+    ) -> Self {
         let domain = domain.into();
         let mut active_proto: Vec<&CompiledSkill> = Vec::new();
         let mut student_groups: Vec<IndexedSparseStudent> = Vec::new();
@@ -1382,17 +1397,73 @@ impl CompiledDomainIndex {
             Some(ProtoSkillIndex::build(&active_proto))
         };
 
+        let massive = if active_proto.is_empty() || !student_skills.is_empty() {
+            None
+        } else {
+            let engage = match mode {
+                RetrievalMode::ExactScan => false,
+                RetrievalMode::Auto => total_active >= MASSIVE_INDEX_MIN_SKILLS,
+                RetrievalMode::MassiveApproximate => true,
+            };
+            if engage {
+                Some(MassiveProtoIndex::build(domain.clone(), &active_proto))
+            } else {
+                None
+            }
+        };
+
         Self {
             domain,
             total_active,
             proto,
             student_groups,
             student_skills,
+            massive,
+            retrieval_mode: mode,
         }
     }
 
     pub fn active_len(&self) -> usize {
         self.total_active
+    }
+
+    /// Retrieval policy actually in force for this index.
+    pub fn retrieval_mode(&self) -> &'static str {
+        if self.massive.is_some() {
+            "massive_retrieval_v2"
+        } else {
+            self.retrieval_mode.as_str()
+        }
+    }
+
+    /// `true` when this index answers queries through the two-stage V8 path.
+    pub fn massive_index_active(&self) -> bool {
+        self.massive.is_some()
+    }
+
+    /// Inspect the candidate shortlist produced for `text` by stage 1 of the
+    /// massive index (diagnostics and differential evaluation only).
+    pub fn probe_retrieval(&self, text: &str) -> Option<RetrievalProbe> {
+        let massive = self.massive.as_ref()?;
+        let mut candidates = Vec::new();
+        let (_, stats) = massive.evaluate_with_stats(
+            text,
+            0.05,
+            None,
+            RiskClass::Informational,
+            Some(&mut candidates),
+        );
+        Some(RetrievalProbe { stats, candidates })
+    }
+
+    /// Index position of an active skill id (`None` for unknown/revoked ids).
+    pub fn skill_index_of(&self, skill_id: &str) -> Option<u32> {
+        let massive = self.massive.as_ref()?;
+        massive
+            .skill_ids
+            .iter()
+            .position(|s| s == skill_id)
+            .map(|i| i as u32)
     }
 
     pub fn total_ram_bytes(&self) -> usize {
@@ -1404,6 +1475,7 @@ impl CompiledDomainIndex {
                 .map(|g| g.ram_bytes())
                 .sum::<usize>()
             + self.student_skills.len() * std::mem::size_of::<StudentSkillRef>()
+            + self.massive.as_ref().map(|m| m.ram_bytes()).unwrap_or(0)
     }
 
     /// High-throughput zero-allocation query evaluation across all active indexed skills.
@@ -1430,6 +1502,10 @@ impl CompiledDomainIndex {
                 competing_scores: BTreeMap::new(),
                 envelope: None,
             };
+        }
+
+        if let Some(massive) = &self.massive {
+            return massive.evaluate(text, min_margin, calibration, risk);
         }
 
         DOMAIN_EVAL_SCRATCH.with(|cell| {
@@ -1755,6 +1831,698 @@ impl CompiledDomainIndex {
             )
         })
     }
+}
+
+// ============================================================================
+// V8 — Massive Skill Index V2
+//
+// Two-stage evaluation for large prototype banks:
+//   1. candidate generation over impact-ordered, term-major postings, visiting
+//      the most selective query terms first under a bounded posting budget;
+//   2. exact reranking of every candidate through a skill-major merge join,
+//      including all negative prototypes of those candidates.
+//
+// Stage 1 is approximate by construction (it may omit low-selectivity skills
+// from the candidate set); stage 2 is exact for whatever stage 1 returns. The
+// exhaustive V7 scan remains available as `RetrievalMode::ExactScan` and is
+// used automatically for small banks, so differential tests can measure the
+// quality cost of retrieval instead of assuming it away.
+// ============================================================================
+
+/// Active prototype-skill count above which adaptive retrieval engages.
+pub const MASSIVE_INDEX_MIN_SKILLS: usize = 512;
+
+/// Bounded number of competing skills retained as decision evidence for large banks.
+pub const COMPETING_EVIDENCE_LIMIT: usize = 8;
+
+/// Retrieval policy for [`CompiledDomainIndex`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RetrievalMode {
+    /// Exact scan for small banks, retrieval + exact rerank for large ones.
+    Auto,
+    /// Always evaluate every active skill (V7 behaviour, exhaustive).
+    ExactScan,
+    /// Force retrieval + exact rerank regardless of bank size.
+    MassiveApproximate,
+}
+
+impl RetrievalMode {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            RetrievalMode::Auto => "auto",
+            RetrievalMode::ExactScan => "exact_scan",
+            RetrievalMode::MassiveApproximate => "massive_approximate",
+        }
+    }
+}
+
+/// Per-query diagnostics for the adaptive retrieval stage.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct RetrievalStats {
+    pub skill_count: u32,
+    pub posting_budget: u32,
+    pub terms_available: u32,
+    pub terms_used: u32,
+    pub terms_skipped: u32,
+    pub postings_traversed: u32,
+    pub candidates: u32,
+}
+
+/// Result of inspecting the stage-1 candidate shortlist for one query.
+#[derive(Debug, Clone, Default)]
+pub struct RetrievalProbe {
+    pub stats: RetrievalStats,
+    pub candidates: Vec<u32>,
+}
+
+#[derive(Default)]
+struct MassiveScratch {
+    q_blob: Vec<u8>,
+    q_terms: Vec<(u64, u32, u16, f32)>,
+    q_resolved: Vec<(u32, f32)>,
+    order: Vec<(u32, u32, f32)>,
+    cand_stamp: Vec<u32>,
+    candidates: Vec<u32>,
+    evidence: Vec<(f64, u32)>,
+    stamp: u32,
+}
+
+thread_local! {
+    static MASSIVE_EVAL_SCRATCH: RefCell<MassiveScratch> = RefCell::new(MassiveScratch::default());
+}
+
+#[inline]
+fn push_query_feature(
+    blob: &mut Vec<u8>,
+    terms: &mut Vec<(u64, u32, u16, f32)>,
+    prefix: &[u8],
+    token: &[u8],
+    weight: f32,
+) {
+    let start = blob.len() as u32;
+    if !prefix.is_empty() {
+        blob.extend_from_slice(prefix);
+    }
+    blob.extend_from_slice(token);
+    let len = (blob.len() - start as usize) as u16;
+    let h = fnv1a_64_bytes(&blob[start as usize..start as usize + len as usize]);
+    terms.push((h, start, len, weight));
+}
+
+/// Impact-ordered term-major postings + skill-major postings for exact reranking.
+#[derive(Debug, Clone)]
+struct MassiveProtoIndex {
+    domain: String,
+    vocab: DomainVocabIndex,
+    skill_ids: Vec<String>,
+    intents: Vec<String>,
+    thresholds: Vec<f32>,
+    sorted_skill_order: Vec<u32>,
+    term_fanout: Vec<u32>,
+    term_max_weight: Vec<f32>,
+    term_head: Vec<u32>,
+    term_skill: Vec<u32>,
+    term_weight: Vec<f32>,
+    skill_head: Vec<u32>,
+    skill_term: Vec<u32>,
+    skill_weight: Vec<f32>,
+    skill_neg_head: Vec<u32>,
+    neg_proto_head: Vec<u32>,
+    neg_term: Vec<u32>,
+    neg_weight: Vec<f32>,
+    posting_budget: usize,
+}
+
+impl MassiveProtoIndex {
+    fn build(domain: String, skills: &[&CompiledSkill]) -> Self {
+        let n = skills.len();
+        let mut vocab_map: BTreeMap<String, u32> = BTreeMap::new();
+        let mut skill_ids = Vec::with_capacity(n);
+        let mut intents = Vec::with_capacity(n);
+        let mut thresholds = Vec::with_capacity(n);
+        let mut pos_tokens: Vec<Vec<(String, f32)>> = Vec::with_capacity(n);
+        let mut neg_protos: Vec<Vec<(String, f32)>> = Vec::new();
+        let mut skill_neg_head: Vec<u32> = Vec::with_capacity(n + 1);
+        skill_neg_head.push(0);
+
+        for sk in skills {
+            skill_ids.push(sk.skill_id.clone());
+            intents.push(sk.intent.clone());
+            thresholds.push(sk.decision_threshold);
+
+            let mut pmap: BTreeMap<&str, f32> = BTreeMap::new();
+            for (tok, w) in &sk.positive_prototype {
+                pmap.insert(tok.as_str(), *w);
+            }
+            let mut pv: Vec<(String, f32)> = Vec::with_capacity(pmap.len());
+            for (tok, w) in pmap {
+                vocab_map.entry(tok.to_string()).or_insert(0);
+                pv.push((tok.to_string(), w));
+            }
+            pos_tokens.push(pv);
+
+            for proto in sk.negative_prototypes.values() {
+                let mut nmap: BTreeMap<&str, f32> = BTreeMap::new();
+                for (tok, w) in proto {
+                    nmap.insert(tok.as_str(), *w);
+                }
+                let mut nv: Vec<(String, f32)> = Vec::with_capacity(nmap.len());
+                for (tok, w) in nmap {
+                    vocab_map.entry(tok.to_string()).or_insert(0);
+                    nv.push((tok.to_string(), w));
+                }
+                neg_protos.push(nv);
+            }
+            skill_neg_head.push(neg_protos.len() as u32);
+        }
+
+        let num_vocab = vocab_map.len();
+        for (id, slot) in vocab_map.values_mut().enumerate() {
+            *slot = id as u32;
+        }
+        let vocab =
+            DomainVocabIndex::from_sorted_tokens(vocab_map.keys().map(String::as_str), num_vocab);
+
+        // Term-major positive postings (impact-ordered within each term).
+        let mut term_fanout = vec![0u32; num_vocab];
+        for pv in &pos_tokens {
+            for (tok, _) in pv {
+                term_fanout[vocab_map[tok] as usize] += 1;
+            }
+        }
+        let mut term_head = Vec::with_capacity(num_vocab + 1);
+        let mut acc = 0u32;
+        for &c in &term_fanout {
+            term_head.push(acc);
+            acc += c;
+        }
+        term_head.push(acc);
+
+        let mut term_skill = vec![0u32; acc as usize];
+        let mut term_weight = vec![0.0f32; acc as usize];
+        let mut cur = term_head[..num_vocab].to_vec();
+        for (s_idx, pv) in pos_tokens.iter().enumerate() {
+            for (tok, w) in pv {
+                let tid = vocab_map[tok] as usize;
+                let dst = cur[tid] as usize;
+                cur[tid] += 1;
+                term_skill[dst] = s_idx as u32;
+                term_weight[dst] = *w;
+            }
+        }
+
+        // Sort each posting list by descending impact so the candidate budget
+        // preferentially keeps the strongest lexical evidence.
+        let mut pair_buf: Vec<(f32, u32, f32)> = Vec::new();
+        for tid in 0..num_vocab {
+            let s = term_head[tid] as usize;
+            let e = term_head[tid + 1] as usize;
+            if e - s <= 1 {
+                continue;
+            }
+            pair_buf.clear();
+            pair_buf.extend((s..e).map(|i| (term_weight[i], term_skill[i], 0.0)));
+            pair_buf.sort_by(|a, b| {
+                b.0.partial_cmp(&a.0)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| a.1.cmp(&b.1))
+            });
+            for (offset, &(w, sk, _)) in pair_buf.iter().enumerate() {
+                term_weight[s + offset] = w;
+                term_skill[s + offset] = sk;
+            }
+        }
+
+        // Per-term maximum prototype weight: the sound upper bound used to
+        // score skills that stage 1 never visited.
+        let mut term_max_weight = vec![0.0f32; num_vocab];
+        for (tid, slot) in term_max_weight.iter_mut().enumerate() {
+            let s = term_head[tid] as usize;
+            let e = term_head[tid + 1] as usize;
+            *slot = term_weight[s..e].iter().copied().fold(0.0f32, f32::max);
+        }
+
+        // Skill-major postings for exact reranking (term ids ascending).
+        let mut skill_head = Vec::with_capacity(n + 1);
+        let mut s_acc = 0u32;
+        for pv in &pos_tokens {
+            skill_head.push(s_acc);
+            s_acc += pv.len() as u32;
+        }
+        skill_head.push(s_acc);
+
+        let mut skill_term = vec![0u32; s_acc as usize];
+        let mut skill_weight = vec![0.0f32; s_acc as usize];
+        for (s_idx, pv) in pos_tokens.iter().enumerate() {
+            let mut entries: Vec<(u32, f32)> =
+                pv.iter().map(|(tok, w)| (vocab_map[tok], *w)).collect();
+            entries.sort_unstable_by_key(|e| e.0);
+            let dst = skill_head[s_idx] as usize;
+            for (offset, &(tid, w)) in entries.iter().enumerate() {
+                skill_term[dst + offset] = tid;
+                skill_weight[dst + offset] = w;
+            }
+        }
+
+        // Negative prototypes, flattened and term-sorted per prototype.
+        let mut neg_proto_head = Vec::with_capacity(neg_protos.len() + 1);
+        let mut n_acc = 0u32;
+        for nv in &neg_protos {
+            neg_proto_head.push(n_acc);
+            n_acc += nv.len() as u32;
+        }
+        neg_proto_head.push(n_acc);
+
+        let mut neg_term = vec![0u32; n_acc as usize];
+        let mut neg_weight = vec![0.0f32; n_acc as usize];
+        for (p_idx, nv) in neg_protos.iter().enumerate() {
+            let mut entries: Vec<(u32, f32)> =
+                nv.iter().map(|(tok, w)| (vocab_map[tok], *w)).collect();
+            entries.sort_unstable_by_key(|e| e.0);
+            let dst = neg_proto_head[p_idx] as usize;
+            for (offset, &(tid, w)) in entries.iter().enumerate() {
+                neg_term[dst + offset] = tid;
+                neg_weight[dst + offset] = w;
+            }
+        }
+
+        let mut sorted_skill_order: Vec<u32> = (0..n as u32).collect();
+        sorted_skill_order.sort_by(|&a, &b| intents[a as usize].cmp(&intents[b as usize]));
+
+        let posting_budget = (96 + n / 16).clamp(128, 8192);
+
+        Self {
+            domain,
+            vocab,
+            skill_ids,
+            intents,
+            thresholds,
+            sorted_skill_order,
+            term_fanout,
+            term_max_weight,
+            term_head,
+            term_skill,
+            term_weight,
+            skill_head,
+            skill_term,
+            skill_weight,
+            skill_neg_head,
+            neg_proto_head,
+            neg_term,
+            neg_weight,
+            posting_budget,
+        }
+    }
+
+    fn ram_bytes(&self) -> usize {
+        self.domain.capacity()
+            + self.vocab.ram_bytes()
+            + self.skill_ids.iter().map(|s| s.capacity()).sum::<usize>()
+            + self.intents.iter().map(|s| s.capacity()).sum::<usize>()
+            + (self.thresholds.len() + self.term_fanout.len() + self.term_max_weight.len())
+                * std::mem::size_of::<f32>()
+            + (self.sorted_skill_order.len()
+                + self.term_head.len()
+                + self.term_skill.len()
+                + self.skill_head.len()
+                + self.skill_term.len()
+                + self.skill_neg_head.len()
+                + self.neg_proto_head.len()
+                + self.neg_term.len())
+                * std::mem::size_of::<u32>()
+            + (self.term_weight.len() + self.skill_weight.len() + self.neg_weight.len())
+                * std::mem::size_of::<f32>()
+    }
+
+    fn evaluate(
+        &self,
+        text: &str,
+        min_margin: f64,
+        calibration: Option<&CalibrationRuntime>,
+        risk: RiskClass,
+    ) -> MultiSkillDecision {
+        self.evaluate_with_stats(text, min_margin, calibration, risk, None)
+            .0
+    }
+
+    fn evaluate_with_stats(
+        &self,
+        text: &str,
+        min_margin: f64,
+        calibration: Option<&CalibrationRuntime>,
+        risk: RiskClass,
+        cand_out: Option<&mut Vec<u32>>,
+    ) -> (MultiSkillDecision, RetrievalStats) {
+        let mut stats = RetrievalStats {
+            skill_count: self.skill_ids.len() as u32,
+            posting_budget: self.posting_budget as u32,
+            ..Default::default()
+        };
+
+        let decision = MASSIVE_EVAL_SCRATCH.with(|cell| {
+            let mut scratch_ref = cell.borrow_mut();
+            let scratch = &mut *scratch_ref;
+            let num_skills = self.skill_ids.len();
+
+            scratch.stamp = scratch.stamp.wrapping_add(1);
+            if scratch.stamp == 0 {
+                scratch.cand_stamp.fill(0);
+                scratch.stamp = 1;
+            }
+            if scratch.cand_stamp.len() < num_skills {
+                scratch.cand_stamp.resize(num_skills, 0);
+            }
+
+            scratch.q_blob.clear();
+            scratch.q_terms.clear();
+            scratch.q_resolved.clear();
+            scratch.order.clear();
+            scratch.candidates.clear();
+            scratch.evidence.clear();
+
+            // --- Stage 0: shared feature extraction (identical to the V7 scan).
+            let masked = mask_entities(text);
+            for token in crate::learner::tokenize(&masked) {
+                if token.chars().count() >= 6 {
+                    let end_byte = token
+                        .char_indices()
+                        .nth(5)
+                        .map(|(i, _)| i)
+                        .unwrap_or(token.len());
+                    push_query_feature(
+                        &mut scratch.q_blob,
+                        &mut scratch.q_terms,
+                        b"#",
+                        &token.as_bytes()[..end_byte],
+                        0.6,
+                    );
+                }
+                push_query_feature(
+                    &mut scratch.q_blob,
+                    &mut scratch.q_terms,
+                    b"",
+                    token.as_bytes(),
+                    1.0,
+                );
+            }
+
+            let mut total_q = 0.0f32;
+            if !scratch.q_terms.is_empty() {
+                let blob = &scratch.q_blob;
+                scratch.q_terms.sort_unstable_by(|a, b| {
+                    a.0.cmp(&b.0).then_with(|| {
+                        let sa = &blob[a.1 as usize..a.1 as usize + a.2 as usize];
+                        let sb = &blob[b.1 as usize..b.1 as usize + b.2 as usize];
+                        sa.cmp(sb)
+                    })
+                });
+
+                let mut write_idx = 0usize;
+                let mut norm_sq = 0.0f32;
+                let mut read_idx = 0usize;
+                while read_idx < scratch.q_terms.len() {
+                    let base = scratch.q_terms[read_idx];
+                    let mut sum_w = base.3;
+                    let base_slice =
+                        &scratch.q_blob[base.1 as usize..base.1 as usize + base.2 as usize];
+                    let mut next = read_idx + 1;
+                    while next < scratch.q_terms.len() && scratch.q_terms[next].0 == base.0 {
+                        let cand = scratch.q_terms[next];
+                        let cand_slice =
+                            &scratch.q_blob[cand.1 as usize..cand.1 as usize + cand.2 as usize];
+                        if cand_slice == base_slice {
+                            sum_w += cand.3;
+                            next += 1;
+                        } else {
+                            break;
+                        }
+                    }
+                    norm_sq += sum_w * sum_w;
+                    scratch.q_terms[write_idx] = (base.0, base.1, base.2, sum_w);
+                    write_idx += 1;
+                    read_idx = next;
+                }
+                scratch.q_terms.truncate(write_idx);
+
+                let norm = norm_sq.sqrt();
+                let inv_norm = if norm > 1e-12 { 1.0 / norm } else { 1.0 };
+                for &(_h, start, len, raw_w) in &scratch.q_terms {
+                    let qw = raw_w * inv_norm;
+                    total_q += qw;
+                    if let Some(tid) = self
+                        .vocab
+                        .lookup(&scratch.q_blob[start as usize..start as usize + len as usize])
+                    {
+                        scratch.q_resolved.push((tid, qw));
+                    }
+                }
+                scratch.q_resolved.sort_unstable_by_key(|e| e.0);
+            }
+
+            stats.terms_available = scratch.q_resolved.len() as u32;
+            let mut unseen_pos_bound = 0.0f64;
+
+            // --- Stage 1: bounded candidate generation, most selective terms first.
+            if total_q > 1e-12 {
+                scratch.order.extend(
+                    scratch
+                        .q_resolved
+                        .iter()
+                        .map(|&(tid, qw)| (self.term_fanout[tid as usize], tid, qw)),
+                );
+                scratch.order.sort_unstable_by_key(|e| (e.0, e.1));
+
+                let stamp = scratch.stamp;
+                let mut used = 0usize;
+                let mut terms_used = 0u32;
+                let mut terms_skipped = 0u32;
+                let mut skipped_qw = 0.0f32;
+                let mut skipped_cos_bound = 0.0f32;
+                for &(fanout, tid, qw) in &scratch.order {
+                    let f = fanout as usize;
+                    if used > 0 && used + f > self.posting_budget {
+                        terms_skipped += 1;
+                        skipped_qw += qw;
+                        skipped_cos_bound += qw * self.term_max_weight[tid as usize];
+                        continue;
+                    }
+                    let start = self.term_head[tid as usize] as usize;
+                    let end = self.term_head[tid as usize + 1] as usize;
+                    for idx in start..end {
+                        let s = self.term_skill[idx] as usize;
+                        if scratch.cand_stamp[s] != stamp {
+                            scratch.cand_stamp[s] = stamp;
+                            scratch.candidates.push(s as u32);
+                        }
+                    }
+                    used += f;
+                    terms_used += 1;
+                }
+                stats.terms_used = terms_used;
+                stats.terms_skipped = terms_skipped;
+                stats.postings_traversed = used as u32;
+                // Sound upper bound on the positive score of every skill that
+                // stage 1 never visited: such a skill contributes nothing from
+                // the considered terms, so only the skipped terms can lift it.
+                if terms_skipped > 0 && total_q > 1e-12 {
+                    let ub_cov = (skipped_qw / total_q).clamp(0.0, 1.0);
+                    let ub_cos = skipped_cos_bound.clamp(0.0, 1.0);
+                    unseen_pos_bound = (0.55 * ub_cos + 0.45 * ub_cov).clamp(0.0, 1.0) as f64;
+                }
+            }
+
+            // An empty shortlist cannot decide anything: fall back to the
+            // exhaustive evaluation rather than returning a silent abstention
+            // caused by retrieval. This keeps unknown inputs honest.
+            if scratch.candidates.is_empty() && total_q > 1e-12 {
+                scratch.candidates.extend(0..num_skills as u32);
+                stats.terms_skipped = 0;
+                stats.postings_traversed = self.term_skill.len() as u32;
+            }
+            stats.candidates = scratch.candidates.len() as u32;
+
+            if let Some(sink) = cand_out {
+                sink.clear();
+                sink.extend_from_slice(&scratch.candidates);
+            }
+
+            // --- Stage 2: exact reranking of candidates via merge join.
+            let mut best_sid = String::new();
+            let mut best_intent = String::new();
+            let mut best_pos = 0.0f64;
+            let mut best_neg = 0.0f64;
+            let mut best_conf = -1.0f64;
+            let mut best_thresh = 0.0f32;
+            let mut second_conf = -1.0f64;
+            let mut evidence: Vec<(f64, u32)> = std::mem::take(&mut scratch.evidence);
+            let candidates = std::mem::take(&mut scratch.candidates);
+            let q_terms = std::mem::take(&mut scratch.q_resolved);
+
+            for &s_u32 in &candidates {
+                let s = s_u32 as usize;
+                let (cos, shared) = merge_join_dot(
+                    &self.skill_term[self.skill_head[s] as usize..self.skill_head[s + 1] as usize],
+                    &self.skill_weight
+                        [self.skill_head[s] as usize..self.skill_head[s + 1] as usize],
+                    &q_terms,
+                );
+                let cos = cos.clamp(0.0, 1.0);
+                let cov = if total_q <= 1e-12 {
+                    0.0
+                } else {
+                    (shared / total_q).clamp(0.0, 1.0)
+                };
+                let pos = (0.55 * cos + 0.45 * cov).clamp(0.0, 1.0) as f64;
+
+                // Every negative prototype of a candidate is evaluated: the
+                // boundary check must never be skipped for retrieval reasons.
+                let mut neg = 0.0f64;
+                let np_start = self.skill_neg_head[s] as usize;
+                let np_end = self.skill_neg_head[s + 1] as usize;
+                for p in np_start..np_end {
+                    let (ncos, nshared) = merge_join_dot(
+                        &self.neg_term
+                            [self.neg_proto_head[p] as usize..self.neg_proto_head[p + 1] as usize],
+                        &self.neg_weight
+                            [self.neg_proto_head[p] as usize..self.neg_proto_head[p + 1] as usize],
+                        &q_terms,
+                    );
+                    let ncos = ncos.clamp(0.0, 1.0);
+                    let ncov = if total_q <= 1e-12 {
+                        0.0
+                    } else {
+                        (nshared / total_q).clamp(0.0, 1.0)
+                    };
+                    let sim = (0.55 * ncos + 0.45 * ncov).clamp(0.0, 1.0) as f64;
+                    if sim > neg {
+                        neg = sim;
+                    }
+                }
+
+                let conf = (pos - 0.5 * neg).clamp(0.0, 1.0);
+                let intent = &self.intents[s];
+                if conf > 0.0 {
+                    evidence.push((conf, s_u32));
+                    if evidence.len() >= 2 * COMPETING_EVIDENCE_LIMIT {
+                        evidence.sort_by(|a, b| {
+                            b.0.partial_cmp(&a.0)
+                                .unwrap_or(std::cmp::Ordering::Equal)
+                                .then_with(|| a.1.cmp(&b.1))
+                        });
+                        evidence.truncate(COMPETING_EVIDENCE_LIMIT);
+                    }
+                }
+
+                let beats_best = conf > best_conf
+                    || ((conf - best_conf).abs() == 0.0
+                        && (best_conf < 0.0 || intent.as_str() < best_intent.as_str()));
+                if beats_best {
+                    if best_conf >= 0.0 {
+                        second_conf = best_conf;
+                    }
+                    best_sid = self.skill_ids[s].clone();
+                    best_intent = intent.clone();
+                    best_pos = pos;
+                    best_neg = neg;
+                    best_conf = conf;
+                    best_thresh = self.thresholds[s];
+                } else if conf > second_conf {
+                    second_conf = conf;
+                }
+            }
+
+            // Skills outside the shortlist are bounded, not ignored: the margin
+            // test must not gain power merely because fewer competitors were
+            // materialised. `unseen_pos_bound` is an upper bound on their
+            // positive score, and `conf <= pos`, so it also bounds confidence.
+            if unseen_pos_bound > second_conf {
+                second_conf = unseen_pos_bound;
+            }
+
+            // Untouched skills score zero; seed the alphabetical head so an
+            // evidence-free query still resolves deterministically, exactly as
+            // the exhaustive path does for banks above the evidence threshold.
+            for &ord in self.sorted_skill_order.iter().take(2) {
+                let s = ord as usize;
+                if best_conf >= 0.0 && second_conf >= 0.0 {
+                    break;
+                }
+                let beats_best = 0.0f64 > best_conf
+                    || ((0.0f64 - best_conf).abs() == 0.0
+                        && (best_conf < 0.0 || self.intents[s].as_str() < best_intent.as_str()));
+                if beats_best {
+                    if best_conf >= 0.0 {
+                        second_conf = best_conf;
+                    }
+                    best_sid = self.skill_ids[s].clone();
+                    best_intent = self.intents[s].clone();
+                    best_pos = 0.0;
+                    best_neg = 0.0;
+                    best_conf = 0.0;
+                    best_thresh = self.thresholds[s];
+                } else if 0.0f64 > second_conf {
+                    second_conf = 0.0;
+                }
+            }
+
+            evidence.sort_by(|a, b| {
+                b.0.partial_cmp(&a.0)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| a.1.cmp(&b.1))
+            });
+            evidence.truncate(COMPETING_EVIDENCE_LIMIT);
+            let mut competing: BTreeMap<String, f64> = BTreeMap::new();
+            for &(c, s_u32) in &evidence {
+                competing.insert(self.intents[s_u32 as usize].clone(), c);
+            }
+
+            scratch.candidates = candidates;
+            scratch.q_resolved = q_terms;
+            scratch.evidence = evidence;
+
+            let second_val = if second_conf < 0.0 { 0.0 } else { second_conf };
+            build_multiskill_outcome(
+                &self.domain,
+                min_margin,
+                calibration,
+                risk,
+                best_sid,
+                best_intent,
+                best_pos,
+                best_neg,
+                best_conf.max(0.0),
+                best_thresh,
+                second_val,
+                num_skills > 1,
+                competing,
+            )
+        });
+
+        (decision, stats)
+    }
+}
+
+/// Exact sparse dot product + shared-mass accumulation between a term-sorted
+/// posting list and a term-sorted query, in one merge pass.
+#[inline]
+fn merge_join_dot(terms: &[u32], weights: &[f32], q: &[(u32, f32)]) -> (f32, f32) {
+    let mut cos = 0.0f32;
+    let mut shared = 0.0f32;
+    let mut i = 0usize;
+    let mut j = 0usize;
+    while i < terms.len() && j < q.len() {
+        match terms[i].cmp(&q[j].0) {
+            std::cmp::Ordering::Less => i += 1,
+            std::cmp::Ordering::Greater => j += 1,
+            std::cmp::Ordering::Equal => {
+                cos += q[j].1 * weights[i];
+                shared += q[j].1;
+                i += 1;
+                j += 1;
+            }
+        }
+    }
+    (cos, shared)
 }
 
 fn score_prototype_skill_with_query(
@@ -2191,5 +2959,221 @@ mod tests {
         }
 
         let _ = std::fs::remove_dir_all(&root);
+    }
+}
+
+#[cfg(test)]
+mod v8_retrieval_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn synth_skill(
+        skill_id: &str,
+        intent: &str,
+        tokens: &[String],
+        revoked: bool,
+        threshold: f32,
+    ) -> CompiledSkill {
+        let pos: Vec<(String, f32)> = tokens.iter().map(|t| (t.clone(), 1.0f32)).collect();
+        serde_json::from_value(json!({
+            "schema": 1,
+            "skill_id": skill_id,
+            "tenant_id": "v8-tests",
+            "intent": intent,
+            "domain": "v8-tests",
+            "version": 1,
+            "artifact_type": "compiled_skill",
+            "positive_prototype": pos,
+            "negative_prototypes": {},
+            "decision_threshold": threshold,
+            "risk_policy": "advisory",
+            "lifecycle_state": "active",
+            "validation": {
+                "min_accuracy": 0.0,
+                "accuracy": 1.0,
+                "positives_passed": 1,
+                "positives_total": 1,
+                "negatives_passed": 1,
+                "negatives_total": 1
+            },
+            "provenance": "v8-retrieval-tests",
+            "required_capabilities": [],
+            "model_dependencies": [],
+            "calibration_artifact": null,
+            "revoked": revoked,
+            "revocation_state": if revoked { "revoked" } else { "none" }
+        }))
+        .expect("synthetic skill")
+    }
+
+    /// Prototype token set produced by the same pipeline the query uses
+    /// (entity masking + truncated-token prefix features), so a synthetic
+    /// prototype is comparable to a query instead of being a lexical subset.
+    fn proto_tokens(text: &str) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        let masked = crate::learner::mask_entities(text);
+        for tok in crate::learner::tokenize(&masked) {
+            if tok.chars().count() >= 6 {
+                let end = tok
+                    .char_indices()
+                    .nth(5)
+                    .map(|(i, _)| i)
+                    .unwrap_or(tok.len());
+                let prefixed = format!("#{}", &tok[..end]);
+                if !out.contains(&prefixed) {
+                    out.push(prefixed);
+                }
+            }
+            if !out.contains(&tok) {
+                out.push(tok);
+            }
+        }
+        out
+    }
+
+    /// Alphabetic-only code: identifiers containing digits are masked to `ent`
+    /// by the production feature pipeline, so a synthetic discriminant must be
+    /// a word.
+    fn alpha_code(i: usize) -> String {
+        let mut n = i;
+        let mut s = String::from("zq");
+        for _ in 0..4 {
+            s.push((b'a' + (n % 26) as u8) as char);
+            n /= 26;
+        }
+        s
+    }
+
+    fn unique_bank(n: usize) -> Vec<CompiledSkill> {
+        (0..n)
+            .map(|i| {
+                let text = format!(
+                    "please reconcile the ledger ticket {} immediately",
+                    alpha_code(i)
+                );
+                synth_skill(
+                    &format!("sk-{i:04}"),
+                    &format!("intent_{i:04}"),
+                    &proto_tokens(&text),
+                    false,
+                    0.08,
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn massive_retrieval_agrees_with_exhaustive_scan() {
+        let skills = unique_bank(120);
+        let exact =
+            CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::ExactScan);
+        let massive = CompiledDomainIndex::build_with_retrieval(
+            "ops",
+            &skills,
+            RetrievalMode::MassiveApproximate,
+        );
+        assert!(!exact.massive_index_active());
+        assert!(massive.massive_index_active());
+
+        for i in 0..120 {
+            let q = format!(
+                "please reconcile the ledger ticket {} immediately",
+                alpha_code(i)
+            );
+            let a = exact.evaluate(&q, 0.05, None, RiskClass::Informational);
+            let b = massive.evaluate(&q, 0.05, None, RiskClass::Informational);
+            assert_eq!(a.matched, b.matched, "query={q}");
+            assert_eq!(a.intent, b.intent, "query={q}");
+            assert_eq!(a.skill_id, b.skill_id, "query={q}");
+            assert_eq!(a.intent.as_deref(), Some(format!("intent_{i:04}").as_str()));
+        }
+
+        // Unknown input must abstain in both modes: retrieval cannot manufacture
+        // a match out of nothing.
+        let oos = "my quantum astrophysics banana is orbiting jupiter";
+        let a = exact.evaluate(oos, 0.05, None, RiskClass::Informational);
+        let b = massive.evaluate(oos, 0.05, None, RiskClass::Informational);
+        assert_eq!(a.matched, b.matched);
+        assert_eq!(a.intent, b.intent);
+        assert!(!b.matched, "unrelated input must abstain");
+    }
+
+    #[test]
+    fn high_fanout_bank_falls_back_to_exhaustive_evaluation() {
+        let shared = proto_tokens("shared template phrase for every single skill in this bank");
+        let skills: Vec<CompiledSkill> = (0..96)
+            .map(|i| {
+                synth_skill(
+                    &format!("sk-h-{i:03}"),
+                    &format!("shared_{i:03}"),
+                    &shared,
+                    false,
+                    0.08,
+                )
+            })
+            .collect();
+        let exact =
+            CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::ExactScan);
+        let massive = CompiledDomainIndex::build_with_retrieval(
+            "ops",
+            &skills,
+            RetrievalMode::MassiveApproximate,
+        );
+
+        let probe = massive.probe_retrieval(&shared.join(" ")).unwrap();
+        assert_eq!(
+            probe.candidates.len(),
+            skills.len(),
+            "no selective term: stage 1 must keep every skill"
+        );
+
+        let a = exact.evaluate(&shared.join(" "), 0.05, None, RiskClass::Informational);
+        let b = massive.evaluate(&shared.join(" "), 0.05, None, RiskClass::Informational);
+        assert_eq!(a.matched, b.matched);
+        assert_eq!(a.intent, b.intent);
+        assert_eq!(a.skill_id, b.skill_id);
+    }
+
+    #[test]
+    fn revoked_skill_is_never_returned_by_retrieval() {
+        let mut skills = unique_bank(80);
+        skills[7].revoked = true;
+        skills[7].lifecycle_state = "revoked".to_string();
+        let massive = CompiledDomainIndex::build_with_retrieval(
+            "ops",
+            &skills,
+            RetrievalMode::MassiveApproximate,
+        );
+        assert_eq!(massive.active_len(), 79);
+
+        let q = format!(
+            "please reconcile the ledger ticket {} immediately",
+            alpha_code(7)
+        );
+        let d = massive.evaluate(&q, 0.05, None, RiskClass::Informational);
+        assert_ne!(d.skill_id.as_deref(), Some("sk-0007"));
+        assert_ne!(d.intent.as_deref(), Some("intent_0007"));
+    }
+
+    #[test]
+    fn small_banks_keep_the_exhaustive_path() {
+        let skills = unique_bank(7);
+        let auto = CompiledDomainIndex::build("ops", &skills);
+        assert!(!auto.massive_index_active());
+        let forced = CompiledDomainIndex::build_with_retrieval(
+            "ops",
+            &skills,
+            RetrievalMode::MassiveApproximate,
+        );
+        assert!(forced.massive_index_active());
+        for i in 0..7 {
+            let q = format!(
+                "please reconcile the ledger ticket {} immediately",
+                alpha_code(i)
+            );
+            let a = auto.evaluate(&q, 0.05, None, RiskClass::Informational);
+            let b = forced.evaluate(&q, 0.05, None, RiskClass::Informational);
+            assert_eq!(a.intent, b.intent, "query={q}");
+        }
     }
 }
