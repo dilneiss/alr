@@ -1,6 +1,5 @@
 /target
 **/*.rs.bk
-Cargo.lock
 *.db
 *.db-journal
 *.db-wal
