@@ -98,6 +98,25 @@ reverted), **hypothesis**.
 | 88 | Learning Lab MVP | **not implemented** | — |
 | 89 | Distribution (multiarch release, SBOM) | **not implemented** | unchanged from V3 |
 
+## 1c. V5 round (distillation, external evaluation, compiled skills, and hardening)
+
+| # | Work | Status | Evidence |
+| :--- | :--- | :--- | :--- |
+| 90 | External datasets (Banking77, CLINC150, ASSIN 2) SHA-256 verified | **validated** | `alr datasets verify`, `data/datasets/manifests/*.json` |
+| 91 | Structural evaluation isolation (`DevDatasetBundle` vs `FinalEvalHandle`) | **validated** | `crates/alr-models/tests/v5_dataset_isolation_tests.rs` (3/3 pass) |
+| 92 | Baselines B0–B9 & 5-seed learning curves (Banking77 + CLINC150) | **validated** | `v5_intent_suite.rs`, `data/audit/v5/v5-baselines-curves.json` |
+| 93 | Supervised semantics (k-NN, multi-proto, C-tuned LogReg, E5+Sparse hybrid) | **validated** | Hybrid `92.4%` Banking77 / `96.7%` CLINC150 (`v5-semantic-ablations.json`) |
+| 94 | Knowledge distillation (full E5 teacher -> `0`-ONNX sparse student) | **validated** | `+1.8%` B77 (`90.7%`), `+3.5%` CLINC (`94.7%`); negative 10-shot noisy KD disclosed (`v5-distillation.json`) |
+| 95 | ASSIN 2 Brazilian Portuguese entailment & similarity | **validated** | `NoulBinaryDomainClassifier` `87.8%` (`AUC 0.951`, `189 us`) vs NLI `80.4%` (`v5-noul-assin2.json`) |
+| 96 | Kit-JEV Noul task routing & hypothesis formulations | **validated** | `TaskRoutedHybrid` Val+Holdout `42.7%->60.8%` (`AUC 0.613`), `NoulTaskType` router |
+| 97 | Persistent `CompiledSkillStore` (V2 schema, SHA-256, rollback, revocation) | **validated** | `v5_security_and_persistence_tests.rs` (5/5 pass), `v5-multiskill-banking.json` |
+| 98 | Unified calibration (`UnifiedDecisionService`), REST/MCP/CLI parity & external CIs | **validated** | `v5_rest_mcp_parity_tests.rs` (2/2 pass), `v5-calibration-eval.json` |
+| 99 | Adaptive cascade (`DecisionBudgetProfile`) & active learning | **validated** | `v5-adaptive-cascade.json` (`97%` E5 saved B77; `-80 pts` OOS FAR CLINC), `v5-active-learning.json` |
+| 100 | Byte-bounded retention (`ClassBalancedReservoir`) & masking ablation | **validated** | `v5-retention.json` (`150/150` CLINC classes retained), `v5-masking-ablation.json` |
+| 101 | Score regression & HTTP hardening (`413`, `429`, `503`, `408`) | **validated** | `v5_score_regression.rs` (3/3 pass), `v5_http_security_tests.rs` (3/3 pass) |
+| 102 | Learning Lab MVP, flagship example, polyglot clients & CI release matrix | **validated** | `v5_learning_lab_tests.rs`, `customer_support_intelligence.rs`, `.github/workflows/release.yml` |
+| 103 | Paired HTTP benchmarks (ON vs OFF) & optional `--no-default-features` ONNX gate | **validated** | `v5-http-paired-summary.json`, `cargo check -p alr-semantic --no-default-features` |
+
 ## 2. Carried over from the previous audit (unchanged)
 
 | # | Work | Status | Evidence |

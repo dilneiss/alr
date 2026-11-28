@@ -1,0 +1,17 @@
+{
+  "id": "v5-external-intents-1",
+  "hypothesis": "Matched supervision improves validation macro-F1 above a label-name-only lexical scorer. The native ALR prototype and gated learner must be compared to regularized word and character classifiers, not just majority voting.",
+  "datasets": ["banking77", "clinc150"],
+  "input_capability": "development export only; fixed train/calibration/validation files; no final evaluator or teacher access",
+  "validation": "All validation examples in source export order for every budget and seed. OOS excluded from closed-set accuracy and macro-F1, retained separately for false acceptance. No validation example used to fit any classifier, calibrator or activation gate.",
+  "seeds": [11, 23, 37, 53, 71],
+  "requested_per_class": [0, 1, 3, 5, 10, 20, 50, 100],
+  "sample": "Nested prefixes of in-scope training examples per label sorted by SHA256(UTF8(str(seed)+NUL+text)); cap each class at the least-supported class. Fixed taxonomy from training. Zero-shot rows only for taxonomy-informed B1 and uniform-prior B0 (alphabetical tie). Supervised B0 majority uses the same balanced training subset and reports labels consumed.",
+  "models": {"B1": "Production Choice scorer, raw text and descriptions from underscored label names, no examples.", "B2": "Word unigram/bigram sublinear TF-IDF, L2 logistic regression C=4.", "B3": "Character within-word 3-5 gram sublinear TF-IDF, L2 logistic regression C=4.", "B8": "Production PrototypeLearner, unchanged default threshold.", "B9": "Production LearnedSkill per predicted intent, same multiclass fit. Validate/activate against separate calibration positives and equally many deterministic highest-scoring competing negatives; both pass rates >=0.80. Abstain if predicted intent has no active skill. Report gate count separately. No prediction-time writes or deployment."},
+  "calibration": "For B2/B3 fit a separate correctness logistic calibrator on top-1 logit margin using calibration labels including OOS (OOS acceptance is an error); never treat raw margins as calibrated. Gate at probability >=0.80, or abstain if unavailable. B0/B1/B8/B9 scores not treated as calibrated.",
+  "primary_metric": "Validation in-scope macro-F1, fixed training taxonomy; abstentions are misses. Compare seed-paired differences against B1 and B2.",
+  "secondary_metrics": ["ID accuracy", "ID recall/coverage", "OOD false acceptance", "training count", "gate count", "risk-coverage", "calibration of top-label correctness", "time", "model coefficient storage"],
+  "resource_budget": "CPU only, single BLAS thread; shared moderate-size sparse features, five seeds, 7 nonzero budgets per dataset. Evaluate repeated capped budgets once per seed. No model weights or network required by these strategies.",
+  "acceptance": "Report improvement only when paired mean validation gain is positive and disclosed across seeds. No production promotion on public validation or based on accuracy alone; consider 85% ID accuracy and OOS acceptance <=20% with ID coverage >=50% exploratory targets, not stopping rules.",
+  "safety": "Offline informational labels only. No actions authorized. No final labels, user state changes, external teachers, paid calls or weight downloads. Public benchmark performance is not blind generalization."
+}

@@ -1,0 +1,48 @@
+{
+  "background_aware_7way": {
+    "action_authorized_violations": 0,
+    "active_skills_persisted": 7,
+    "decision_threshold": 0.44999998807907104,
+    "in_scope_abstained": 5,
+    "in_scope_accuracy": 0.9318181818181818,
+    "in_scope_correct": 164,
+    "in_scope_coverage": 0.9715909090909091,
+    "in_scope_total": 176,
+    "mode": "background_aware_7way",
+    "near_topic_false_accepts": 340,
+    "near_topic_fpr": 0.24355300859598855,
+    "near_topic_negatives_total": 1396,
+    "oos_false_accepts": 13,
+    "oos_fpr": 0.26,
+    "oos_total": 50,
+    "revoked_blocked": true
+  },
+  "closed_world_7way": {
+    "action_authorized_violations": 0,
+    "active_skills_persisted": 7,
+    "decision_threshold": 0.44999998807907104,
+    "in_scope_abstained": 1,
+    "in_scope_accuracy": 0.9545454545454546,
+    "in_scope_correct": 168,
+    "in_scope_coverage": 0.9943181818181818,
+    "in_scope_total": 176,
+    "mode": "closed_world_7way",
+    "near_topic_false_accepts": 1215,
+    "near_topic_fpr": 0.8703438395415473,
+    "near_topic_negatives_total": 1396,
+    "oos_false_accepts": 37,
+    "oos_fpr": 0.74,
+    "oos_total": 50,
+    "revoked_blocked": true
+  },
+  "experiment": "v5_multiskill_persistent_banking",
+  "target_intents": [
+    "Refund_not_showing_up",
+    "cancel_transfer",
+    "card_payment_not_recognised",
+    "pending_transfer",
+    "extra_charge_on_statement",
+    "declined_card_payment",
+    "transaction_charged_twice"
+  ]
+}

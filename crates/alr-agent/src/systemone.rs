@@ -242,10 +242,28 @@ impl SystemOneEngine {
         req: &SystemOneRequest,
         runtime: Option<&alr_models::decision_runtime::CalibrationRuntime>,
     ) -> Result<SystemOneResponse> {
-        let mut response = self.ask(req)?;
         let Some(runtime) = runtime else {
-            return Ok(response);
+            return self.ask(req);
         };
+        let svc = alr_models::decision_runtime::UnifiedDecisionService::with_calibration(
+            "alr-systemone-native-v1",
+            Some(runtime.clone()),
+        );
+        self.ask_with_service(
+            req,
+            &svc,
+            alr_models::decision_runtime::RiskClass::Informational,
+        )
+    }
+
+    /// Canonical `/v1/systemone` + MCP + CLI decision handler backed by [`UnifiedDecisionService`].
+    pub fn ask_with_service(
+        &self,
+        req: &SystemOneRequest,
+        service: &alr_models::decision_runtime::UnifiedDecisionService,
+        risk: alr_models::decision_runtime::RiskClass,
+    ) -> Result<SystemOneResponse> {
+        let mut response = self.ask(req)?;
         let mut envelopes = std::collections::BTreeMap::new();
         for (qid, answer) in &response.answers {
             let (primitive, raw_confidence, probabilities, predicted, raw_output) = match answer {
@@ -286,24 +304,18 @@ impl SystemOneEngine {
             };
             envelopes.insert(
                 qid.clone(),
-                runtime.envelope(
+                service.envelope(
                     primitive,
                     raw_confidence,
                     &probabilities,
                     &predicted,
                     "lexical",
-                    alr_models::decision_runtime::RiskClass::Informational,
+                    risk,
                     raw_output,
                 ),
             );
         }
-        response.calibration = Some(alr_models::decision_runtime::CalibrationReport {
-            version: runtime.version.clone(),
-            status: runtime.overall_status().as_str().to_string(),
-            engine: "alr-systemone-native-v1".to_string(),
-            artifacts: runtime.artifact_descriptions(),
-            answers: envelopes,
-        });
+        response.calibration = Some(service.build_report(envelopes));
         Ok(response)
     }
 

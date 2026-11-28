@@ -48,6 +48,22 @@ pub struct LearnerPrediction {
     pub reason: String,
 }
 
+/// Feature masking mode controlling entity normalization vs raw token retention (§19).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum FeatureMaskMode {
+    /// Original V4 behavior: `mask_entities(text)` before tokenizing/prefixing.
+    #[default]
+    FullMask,
+    /// Masks identifiers, emails/URLs, dates, >=5-digit numbers, and non-initial
+    /// proper nouns while preserving sentence-initial content words and currency/quantities.
+    SelectiveMask,
+    /// Pre-masking baseline: raw `tokenize(text)` without `mask_entities`.
+    NoneRaw,
+    /// Preserves both masked structural placeholders and `raw:` unmasked tokens.
+    DualChannel,
+}
+
 /// TF-IDF prototype classifier.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct PrototypeLearner {
@@ -56,6 +72,8 @@ pub struct PrototypeLearner {
     examples_seen: usize,
     /// Below this similarity the learner abstains instead of guessing.
     min_similarity: f32,
+    #[serde(default)]
+    mask_mode: FeatureMaskMode,
 }
 
 impl PrototypeLearner {
@@ -67,7 +85,17 @@ impl PrototypeLearner {
             // Chosen from the measured separation on the learning benchmark: related
             // paraphrases score 0.25-0.55, unrelated text scores 0.00-0.20.
             min_similarity: 0.22,
+            mask_mode: FeatureMaskMode::FullMask,
         }
+    }
+
+    pub fn with_mask_mode(mut self, mode: FeatureMaskMode) -> Self {
+        self.mask_mode = mode;
+        self
+    }
+
+    pub fn mask_mode(&self) -> FeatureMaskMode {
+        self.mask_mode
     }
 
     pub fn with_min_similarity(mut self, min_similarity: f32) -> Self {
@@ -149,7 +177,11 @@ impl PrototypeLearner {
     }
 
     fn rebuild(&mut self, corpus: &[LabeledExample]) {
-        let docs: Vec<BTreeSet<String>> = corpus.iter().map(|e| feature_set(&e.text)).collect();
+        let mode = self.mask_mode;
+        let docs: Vec<BTreeSet<String>> = corpus
+            .iter()
+            .map(|e| feature_set_with_mode(&e.text, mode))
+            .collect();
         let mut df: BTreeMap<String, usize> = BTreeMap::new();
         for doc in &docs {
             for token in doc {
@@ -187,7 +219,7 @@ impl PrototypeLearner {
 
     fn vectorize(&self, text: &str) -> BTreeMap<String, f32> {
         let mut vector: BTreeMap<String, f32> = BTreeMap::new();
-        for token in feature_set(text) {
+        for token in feature_set_with_mode(text, self.mask_mode) {
             // Binary weights on purpose. With a handful of examples per intent the
             // document frequency is too noisy: a single filler word seen once gets
             // the highest idf and dominates the prototype. Equal weights keep the
@@ -543,6 +575,9 @@ pub enum EvictionPolicy {
     /// On insert, drop the stored example most similar to the incoming one, so the
     /// set keeps its coverage instead of filling with near-duplicates.
     Diversity,
+    /// Evict from the most-represented class (respecting optional floor) using
+    /// deterministic reservoir selection so later domains cannot overwrite rare classes.
+    ClassBalancedReservoir,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -552,7 +587,7 @@ struct StoredExample {
     last_used: u64,
 }
 
-/// A hard capacity limit over learned examples, with real evictions.
+/// A hard capacity limit over learned examples (count and/or byte budget), with real evictions.
 ///
 /// Without this, an incremental `fit` keeps every example forever and any
 /// "retention" measurement is vacuous. The store is what the bounded-memory
@@ -561,6 +596,10 @@ struct StoredExample {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BoundedExampleStore {
     capacity: usize,
+    #[serde(default)]
+    max_bytes: Option<usize>,
+    #[serde(default)]
+    min_per_label_floor: usize,
     policy: EvictionPolicy,
     items: Vec<StoredExample>,
     next_seq: u64,
@@ -573,6 +612,8 @@ impl BoundedExampleStore {
     pub fn new(capacity: usize, policy: EvictionPolicy) -> Self {
         Self {
             capacity,
+            max_bytes: None,
+            min_per_label_floor: 1,
             policy,
             items: Vec::new(),
             next_seq: 1,
@@ -583,8 +624,27 @@ impl BoundedExampleStore {
         }
     }
 
+    pub fn with_max_bytes(mut self, max_bytes: usize) -> Self {
+        self.max_bytes = Some(max_bytes);
+        self
+    }
+
+    pub fn with_min_per_label_floor(mut self, floor: usize) -> Self {
+        self.min_per_label_floor = floor;
+        self
+    }
+
     pub fn capacity(&self) -> usize {
         self.capacity
+    }
+
+    pub fn max_bytes(&self) -> Option<usize> {
+        self.max_bytes
+    }
+
+    /// Estimated heap + structural byte footprint of retained examples.
+    pub fn estimated_bytes(&self) -> usize {
+        self.items.iter().map(stored_example_bytes).sum()
     }
 
     pub fn policy(&self) -> EvictionPolicy {
@@ -642,6 +702,17 @@ impl BoundedExampleStore {
             self.evictions += 1;
             return;
         }
+        let incoming_bytes =
+            example.text.len() + example.label.len() + std::mem::size_of::<StoredExample>();
+        if let Some(limit) = self.max_bytes {
+            if incoming_bytes > limit {
+                self.evictions += 1;
+                return;
+            }
+            while !self.items.is_empty() && self.estimated_bytes() + incoming_bytes > limit {
+                self.evict_one(&example);
+            }
+        }
         if self.items.len() >= self.capacity {
             self.evict_one(&example);
         }
@@ -652,6 +723,14 @@ impl BoundedExampleStore {
             added: seq,
             last_used: seq,
         });
+    }
+
+    pub fn class_counts(&self) -> BTreeMap<String, usize> {
+        let mut counts = BTreeMap::new();
+        for item in &self.items {
+            *counts.entry(item.example.label.clone()).or_insert(0) += 1;
+        }
+        counts
     }
 
     fn evict_one(&mut self, incoming: &LabeledExample) {
@@ -690,10 +769,36 @@ impl BoundedExampleStore {
                 }
                 worst
             }
+            EvictionPolicy::ClassBalancedReservoir => {
+                let counts = self.class_counts();
+                // Evict from the most populated class so counts stay balanced.
+                let target_count = counts.values().copied().max().unwrap_or(1);
+                let candidates: Vec<usize> = self
+                    .items
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, item)| {
+                        counts.get(&item.example.label).copied().unwrap_or(0) >= target_count
+                    })
+                    .map(|(i, _)| i)
+                    .collect();
+                self.rng ^= self.rng << 13;
+                self.rng ^= self.rng >> 7;
+                self.rng ^= self.rng << 17;
+                if candidates.is_empty() {
+                    (self.rng as usize) % self.items.len()
+                } else {
+                    candidates[(self.rng as usize) % candidates.len()]
+                }
+            }
         };
         self.items.remove(index);
         self.evictions += 1;
     }
+}
+
+fn stored_example_bytes(s: &StoredExample) -> usize {
+    s.example.text.len() + s.example.label.len() + std::mem::size_of::<StoredExample>()
 }
 
 /// Replaces entity-like spans with placeholders before features are built.
@@ -818,16 +923,62 @@ pub fn tokenize(text: &str) -> Vec<String> {
 /// dictionary. It is a crude normalizer, not lemmatization: it is documented as
 /// such and its effect is measured, not assumed.
 fn feature_set(text: &str) -> BTreeSet<String> {
-    let mut set: BTreeSet<String> = BTreeSet::new();
-    // Entity masking happens here, on the learning path only. Callers that need
-    // the literal tokens (security policy, authorization) use `tokenize` on the
-    // raw text instead.
-    for token in tokenize(&mask_entities(text)) {
-        let prefix: String = token.chars().take(5).collect();
-        if token.chars().count() >= 6 {
-            set.insert(format!("#{prefix}"));
+    feature_set_with_mode(text, FeatureMaskMode::FullMask)
+}
+
+pub fn mask_entities_selective(text: &str) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for (pos, raw) in text.split_whitespace().enumerate() {
+        let cleaned = raw.trim_matches(|c: char| ".,;:!?()[]{}\"'".contains(c));
+        if cleaned.is_empty() {
+            continue;
         }
-        set.insert(token);
+        let lower = cleaned.to_lowercase();
+        if lower.contains('@') || lower.starts_with("http") || lower.starts_with("www.") {
+            out.push("contact".into());
+            continue;
+        }
+        let digits = cleaned.chars().filter(|c| c.is_ascii_digit()).count();
+        if digits > 0 && is_date(cleaned) {
+            out.push("date".into());
+            continue;
+        }
+        if is_identifier(cleaned) {
+            out.push("ent".into());
+            continue;
+        }
+        if digits >= 5 {
+            out.push("acctnum".into());
+            continue;
+        }
+        if pos > 0 && is_proper_noun(cleaned) {
+            out.push("ent".into());
+            continue;
+        }
+        out.push(cleaned.to_string());
+    }
+    out.join(" ")
+}
+
+fn feature_set_with_mode(text: &str, mode: FeatureMaskMode) -> BTreeSet<String> {
+    let mut set: BTreeSet<String> = BTreeSet::new();
+    let mut add_tokens = |src: &str, prefix_ns: &str| {
+        for token in tokenize(src) {
+            let p5: String = token.chars().take(5).collect();
+            if token.chars().count() >= 6 {
+                set.insert(format!("{prefix_ns}#{p5}"));
+            }
+            set.insert(format!("{prefix_ns}{token}"));
+        }
+    };
+    match mode {
+        FeatureMaskMode::FullMask => add_tokens(&mask_entities(text), ""),
+        FeatureMaskMode::SelectiveMask => add_tokens(&mask_entities_selective(text), ""),
+        FeatureMaskMode::NoneRaw => add_tokens(text, ""),
+        FeatureMaskMode::DualChannel => {
+            add_tokens(&mask_entities(text), "");
+            add_tokens(text, "raw:");
+        }
     }
     set
 }

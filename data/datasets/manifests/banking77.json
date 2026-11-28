@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "dataset_id": "banking77",
+  "original_author": "PolyAI-LDN (Iñigo Casanueva, Tadas Temčinas, Daniela Gerz, Matthew Henderson, Ivan Vulić)",
+  "source_url": "https://github.com/PolyAI-LDN/task-specific-datasets/tree/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data",
+  "revision": "57ec275d8078af65b7731c2a98be812d844a6d6b",
+  "license": "CC-BY-4.0",
+  "attribution": "Casanueva et al. (2020), Efficient Intent Detection with Dual Sentence Encoders, NLP4ConvAI / arXiv:2003.04807",
+  "language": "en",
+  "task": "single_intent_classification",
+  "files": [
+    {
+      "path": "train.csv",
+      "url": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data/train.csv",
+      "sha256": "b06e26ac675513959a63135f11b94ea7786ed02da65db93a5650d8838cbc664b",
+      "bytes": 839073
+    },
+    {
+      "path": "test.csv",
+      "url": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data/test.csv",
+      "sha256": "d12d6e3bc4c3103966ae786dc435913c0c563dfa328f5a3646d0e62cfeeb474d",
+      "bytes": 239961
+    },
+    {
+      "path": "categories.json",
+      "url": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data/categories.json",
+      "sha256": "53261da888122daf2d120d925458631d9619e15d82e56052e7a42e535ce32b63",
+      "bytes": 2036
+    }
+  ],
+  "partitions": ["train", "calibration", "validation", "final_test"],
+  "sample_counts": {
+    "upstream_train": 10003,
+    "upstream_test": 3080,
+    "upstream_total": 13083,
+    "classes": 77,
+    "min_upstream_train_per_class": 35,
+    "max_upstream_train_per_class": 187
+  },
+  "label_mapping": {
+    "source": "categories.json (77 banking intent slugs)",
+    "oos_label": null
+  },
+  "provenance": "Downloaded directly from PolyAI-LDN/task-specific-datasets at immutable commit 57ec275d8078af65b7731c2a98be812d844a6d6b. Upstream train.csv is deterministically split stratified per intent into dev_export train/calibration/validation; upstream test.csv is routed exclusively to the external final evaluation store.",
+  "known_contamination_risks": [
+    "Public benchmark released in 2020; pretrained encoders (e5-small, MiniLMv2, mDeBERTa) may have seen banking77 vocabulary or paraphrases during pretraining or downstream fine-tuning. Report results as public benchmark performance, not unseen generalization.",
+    "Do not redistribute raw dataset files in this repository without explicit CC-BY-4.0 attribution notice."
+  ]
+}

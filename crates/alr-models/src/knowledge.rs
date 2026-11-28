@@ -14,15 +14,66 @@
 //! * **A skill is not active because it compiled.** Compilation can only reach
 //!   `Validated`; promotion is a separate, explicit act.
 
+use crate::classifiers::SparseLinearClassifier;
 use crate::learner::{
     LabeledExample, LearnedSkill, PrototypeLearner, SkillState, ValidationReport,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
 pub const COMPILED_SCHEMA: u32 = 1;
+pub const COMPILED_SCHEMA_V2: u32 = 2;
 pub const DEFAULT_MIN_ACCURACY: f32 = 0.80;
+pub const MAX_PROPOSAL_BYTES: usize = 2 * 1024 * 1024;
+pub const MAX_TEXT_FIELD_BYTES: usize = 16 * 1024;
+
+pub const DEFAULT_ALLOWLISTED_CAPABILITIES: &[&str] = &[
+    "read_ticket",
+    "classify_intent",
+    "route_queue",
+    "draft_reply",
+    "tag_record",
+    "score_lead",
+];
+
+const FORBIDDEN_EXECUTABLE_KEYS: &[&str] = &[
+    "code",
+    "script",
+    "shell",
+    "command",
+    "exec",
+    "eval",
+    "cmd",
+    "bash",
+    "powershell",
+    "python",
+    "wasm",
+    "binary",
+    "syscall",
+    "sql",
+];
+
+const ALLOWED_TOP_LEVEL_KEYS: &[&str] = &[
+    "schema",
+    "skill_id",
+    "tenant_id",
+    "intent",
+    "domain",
+    "origin",
+    "examples",
+    "positive_checks",
+    "negative_checks",
+    "required_capabilities",
+    "model_dependencies",
+    "risk_policy",
+    "artifact_type",
+    "metadata",
+];
+
+const ALLOWED_EXAMPLE_KEYS: &[&str] = &["text", "label"];
+const ALLOWED_METADATA_KEYS: &[&str] = &["notes", "source", "author", "rationale", "language"];
 
 #[derive(Debug, Clone)]
 pub enum CompileError {
@@ -46,6 +97,8 @@ impl std::error::Error for CompileError {}
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct KnowledgeProposal {
     pub skill_id: String,
+    #[serde(default = "default_tenant")]
+    pub tenant_id: String,
     pub intent: String,
     pub domain: String,
     pub origin: String,
@@ -59,6 +112,30 @@ pub struct KnowledgeProposal {
     pub required_capabilities: Vec<String>,
     #[serde(default)]
     pub model_dependencies: Vec<String>,
+    #[serde(default = "default_risk_policy")]
+    pub risk_policy: String,
+    #[serde(default = "default_artifact_type")]
+    pub artifact_type: String,
+    #[serde(default)]
+    pub training_dataset_hash: String,
+    #[serde(default)]
+    pub validation_dataset_hash: String,
+    #[serde(default)]
+    pub model_revision: String,
+    #[serde(default)]
+    pub feature_schema_version: String,
+}
+
+fn default_tenant() -> String {
+    "default".to_string()
+}
+
+fn default_risk_policy() -> String {
+    "informational".to_string()
+}
+
+fn default_artifact_type() -> String {
+    "prototype".to_string()
 }
 
 impl KnowledgeProposal {
@@ -70,6 +147,7 @@ impl KnowledgeProposal {
     ) -> Self {
         Self {
             skill_id: skill_id.into(),
+            tenant_id: default_tenant(),
             intent: intent.into(),
             domain: domain.into(),
             origin: "runtime".to_string(),
@@ -78,24 +156,36 @@ impl KnowledgeProposal {
             negative_checks: Vec::new(),
             required_capabilities: Vec::new(),
             model_dependencies: Vec::new(),
+            risk_policy: default_risk_policy(),
+            artifact_type: default_artifact_type(),
+            training_dataset_hash: String::new(),
+            validation_dataset_hash: String::new(),
+            model_revision: "local-prototype-v1".to_string(),
+            feature_schema_version: "token-prefix-v1".to_string(),
         }
     }
 
-    /// Parse a teacher proposal from JSON, rejecting executable-looking fields.
+    /// Parse a teacher proposal from JSON using strict schema allowlisting.
     ///
-    /// Only text is extracted. Anything that could be executed is an error, not
-    /// something to sanitize silently.
+    /// Rejects oversized payloads, unknown keys, nested objects outside the
+    /// allowlisted structure, executable-looking keys at any depth, and
+    /// capabilities outside the allowlist.
     pub fn from_teacher_json(value: &Value) -> Result<Self, CompileError> {
-        for forbidden in ["code", "script", "shell", "command", "exec", "eval"] {
-            if let Some(field) = value.get(forbidden) {
-                if !field.is_null() && field.as_str().map(|s| !s.trim().is_empty()).unwrap_or(true)
-                {
-                    return Err(CompileError::Rejected(format!(
-                        "teacher proposal contains an executable field `{forbidden}`"
-                    )));
-                }
-            }
+        let serialized_bytes = serde_json::to_vec(value)
+            .map(|v| v.len())
+            .unwrap_or(usize::MAX);
+        if serialized_bytes > MAX_PROPOSAL_BYTES {
+            return Err(CompileError::Rejected(format!(
+                "proposal size {serialized_bytes} exceeds limit {MAX_PROPOSAL_BYTES}"
+            )));
         }
+        let Some(obj) = value.as_object() else {
+            return Err(CompileError::Rejected(
+                "teacher proposal root must be a JSON object".into(),
+            ));
+        };
+        validate_json_tree_allowlist(obj)?;
+
         let text = |key: &str| -> Result<String, CompileError> {
             value
                 .get(key)
@@ -118,11 +208,16 @@ impl KnowledgeProposal {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        Ok(Self {
+        let proposal = Self {
             skill_id: value
                 .get("skill_id")
                 .and_then(|v| v.as_str())
                 .unwrap_or("compiled-skill")
+                .to_string(),
+            tenant_id: value
+                .get("tenant_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or("default")
                 .to_string(),
             domain: value
                 .get("domain")
@@ -136,8 +231,152 @@ impl KnowledgeProposal {
             negative_checks: string_list(value, "negative_checks"),
             required_capabilities: string_list(value, "required_capabilities"),
             model_dependencies: string_list(value, "model_dependencies"),
-        })
+            risk_policy: value
+                .get("risk_policy")
+                .and_then(|v| v.as_str())
+                .unwrap_or("informational")
+                .to_string(),
+            artifact_type: value
+                .get("artifact_type")
+                .and_then(|v| v.as_str())
+                .unwrap_or("prototype")
+                .to_string(),
+            training_dataset_hash: String::new(),
+            validation_dataset_hash: String::new(),
+            model_revision: "teacher-distilled-v1".to_string(),
+            feature_schema_version: "token-prefix-v1".to_string(),
+        };
+        validate_proposal_security(&proposal, DEFAULT_ALLOWLISTED_CAPABILITIES)?;
+        Ok(proposal)
     }
+}
+
+fn validate_json_tree_allowlist(obj: &serde_json::Map<String, Value>) -> Result<(), CompileError> {
+    for (k, v) in obj {
+        let lower = k.to_ascii_lowercase();
+        if FORBIDDEN_EXECUTABLE_KEYS.contains(&lower.as_str()) {
+            return Err(CompileError::Rejected(format!(
+                "teacher proposal contains forbidden executable field `{k}`"
+            )));
+        }
+        if !ALLOWED_TOP_LEVEL_KEYS.contains(&k.as_str()) {
+            return Err(CompileError::Rejected(format!(
+                "unknown field `{k}` rejected by allowlist schema"
+            )));
+        }
+        check_no_nested_executables(k, v)?;
+    }
+    if let Some(examples) = obj.get("examples") {
+        let Some(arr) = examples.as_array() else {
+            return Err(CompileError::Rejected("`examples` must be an array".into()));
+        };
+        for item in arr {
+            let Some(m) = item.as_object() else {
+                return Err(CompileError::Rejected(
+                    "every item in `examples` must be an object".into(),
+                ));
+            };
+            for key in m.keys() {
+                if !ALLOWED_EXAMPLE_KEYS.contains(&key.as_str()) {
+                    return Err(CompileError::Rejected(format!(
+                        "unknown example field `{key}`"
+                    )));
+                }
+            }
+        }
+    }
+    if let Some(meta) = obj.get("metadata") {
+        let Some(m) = meta.as_object() else {
+            return Err(CompileError::Rejected(
+                "`metadata` must be an object".into(),
+            ));
+        };
+        for (key, val) in m {
+            if !ALLOWED_METADATA_KEYS.contains(&key.as_str()) {
+                return Err(CompileError::Rejected(format!(
+                    "unknown metadata field `{key}`"
+                )));
+            }
+            if val.is_object() || val.is_array() {
+                return Err(CompileError::Rejected(format!(
+                    "nested structure in metadata `{key}` is not permitted"
+                )));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn check_no_nested_executables(path: &str, v: &Value) -> Result<(), CompileError> {
+    match v {
+        Value::String(s) => {
+            if s.len() > MAX_TEXT_FIELD_BYTES {
+                return Err(CompileError::Rejected(format!(
+                    "string at `{path}` exceeds {MAX_TEXT_FIELD_BYTES} bytes"
+                )));
+            }
+            let lower = s.to_ascii_lowercase();
+            if lower.contains("<script")
+                || lower.contains("powershell -enc")
+                || lower.starts_with("#!/bin/")
+            {
+                return Err(CompileError::Rejected(format!(
+                    "executable/script payload detected in `{path}`"
+                )));
+            }
+        }
+        Value::Array(items) => {
+            for (idx, item) in items.iter().enumerate() {
+                check_no_nested_executables(&format!("{path}[{idx}]"), item)?;
+            }
+        }
+        Value::Object(map) => {
+            for (k, val) in map {
+                if FORBIDDEN_EXECUTABLE_KEYS.contains(&k.to_ascii_lowercase().as_str()) {
+                    return Err(CompileError::Rejected(format!(
+                        "nested executable field `{path}.{k}` rejected"
+                    )));
+                }
+                check_no_nested_executables(&format!("{path}.{k}"), val)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+pub fn validate_proposal_security(
+    proposal: &KnowledgeProposal,
+    allowed_capabilities: &[&str],
+) -> Result<(), CompileError> {
+    for (name, id) in [
+        ("skill_id", proposal.skill_id.as_str()),
+        ("tenant_id", proposal.tenant_id.as_str()),
+    ] {
+        if id.is_empty()
+            || id.len() > 96
+            || !id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        {
+            return Err(CompileError::Rejected(format!("invalid `{name}` `{id}`")));
+        }
+    }
+    if proposal.intent.trim().is_empty() || proposal.domain.trim().is_empty() {
+        return Err(CompileError::Rejected(
+            "intent and domain must be non-empty".into(),
+        ));
+    }
+    for cap in &proposal.required_capabilities {
+        if !DEFAULT_ALLOWLISTED_CAPABILITIES.contains(&cap.as_str())
+            || !allowed_capabilities.contains(&cap.as_str())
+        {
+            return Err(CompileError::Rejected(format!(
+                "capability `{cap}` is outside allowlisted ceiling"
+            )));
+        }
+    }
+    Ok(())
 }
 
 fn string_list(value: &Value, key: &str) -> Vec<String> {
@@ -157,14 +396,32 @@ fn string_list(value: &Value, key: &str) -> Vec<String> {
 pub struct CompiledSkill {
     pub schema: u32,
     pub skill_id: String,
+    #[serde(default = "default_tenant")]
+    pub tenant_id: String,
     pub intent: String,
     pub domain: String,
     pub version: u32,
+    #[serde(default = "default_artifact_type")]
+    pub artifact_type: String,
+    #[serde(default)]
+    pub feature_schema_version: String,
+    #[serde(default)]
+    pub model_revision: String,
+    #[serde(default)]
+    pub training_dataset_hash: String,
+    #[serde(default)]
+    pub validation_dataset_hash: String,
+    #[serde(default)]
+    pub calibration_version: Option<String>,
     /// Positive prototype: tokens and weights of the intent centroid.
     pub positive_prototype: Vec<(String, f32)>,
     /// Every other learned centroid, kept as an explicit boundary.
     pub negative_prototypes: BTreeMap<String, Vec<(String, f32)>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sparse_student: Option<SparseLinearClassifier>,
     pub decision_threshold: f32,
+    #[serde(default = "default_risk_policy")]
+    pub risk_policy: String,
     pub lifecycle_state: String,
     pub validation: CompiledValidation,
     pub provenance: String,
@@ -172,6 +429,23 @@ pub struct CompiledSkill {
     pub model_dependencies: Vec<String>,
     pub calibration_artifact: Option<String>,
     pub revoked: bool,
+    #[serde(default)]
+    pub revocation_state: String,
+    #[serde(default)]
+    pub artifact_sha256: String,
+}
+
+impl CompiledSkill {
+    /// Compute deterministic SHA-256 over immutable artifact parameters & provenance.
+    pub fn compute_artifact_sha256(&self) -> String {
+        let mut copy = self.clone();
+        copy.artifact_sha256 = String::new();
+        copy.lifecycle_state = "canonical".to_string();
+        copy.revoked = false;
+        copy.revocation_state = String::new();
+        let bytes = serde_json::to_vec(&copy).unwrap_or_default();
+        hex::encode(Sha256::digest(&bytes))
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -252,15 +526,24 @@ impl KnowledgeCompiler {
             .filter(|(label, _)| label != &proposal.intent)
             .collect::<BTreeMap<_, _>>();
 
-        Ok(CompiledSkill {
-            schema: COMPILED_SCHEMA,
+        let mut compiled = CompiledSkill {
+            schema: COMPILED_SCHEMA_V2,
             skill_id: proposal.skill_id.clone(),
+            tenant_id: proposal.tenant_id.clone(),
             intent: proposal.intent.clone(),
             domain: proposal.domain.clone(),
             version: skill.version,
+            artifact_type: proposal.artifact_type.clone(),
+            feature_schema_version: proposal.feature_schema_version.clone(),
+            model_revision: proposal.model_revision.clone(),
+            training_dataset_hash: proposal.training_dataset_hash.clone(),
+            validation_dataset_hash: proposal.validation_dataset_hash.clone(),
+            calibration_version: None,
             positive_prototype: positive,
             negative_prototypes: negative,
+            sparse_student: None,
             decision_threshold: learner.min_similarity(),
+            risk_policy: proposal.risk_policy.clone(),
             lifecycle_state: state,
             validation: CompiledValidation {
                 min_accuracy: self.min_accuracy,
@@ -280,7 +563,11 @@ impl KnowledgeCompiler {
             model_dependencies: proposal.model_dependencies.clone(),
             calibration_artifact: None,
             revoked: false,
-        })
+            revocation_state: "none".to_string(),
+            artifact_sha256: String::new(),
+        };
+        compiled.artifact_sha256 = compiled.compute_artifact_sha256();
+        Ok(compiled)
     }
 }
 

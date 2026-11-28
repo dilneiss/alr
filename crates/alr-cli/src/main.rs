@@ -162,6 +162,11 @@ enum Commands {
         #[command(subcommand)]
         action: SemanticModelCommands,
     },
+    /// External benchmark datasets with capability-isolated development and final splits.
+    Datasets {
+        #[command(subcommand)]
+        action: alr_cli::datasets_cmd::DatasetCommands,
+    },
     Train {
         #[command(subcommand)]
         action: TrainCommands,
@@ -209,6 +214,15 @@ enum Commands {
     Replay {
         #[arg(long)]
         episode: String,
+    },
+    /// Evaluate a System 1 Choice/Noul/Score decision JSON via UnifiedDecisionService.
+    Decide {
+        #[arg(long)]
+        input: String,
+        #[arg(long, default_value = "balanced")]
+        profile: String,
+        #[arg(long, default_value = "informational")]
+        risk: String,
     },
     Mcp {
         #[arg(long, default_value_t = 3000)]
@@ -1261,6 +1275,9 @@ async fn main() -> Result<()> {
         Commands::Models { action } => {
             run_semantic_models(action).await?;
         }
+        Commands::Datasets { action } => {
+            alr_cli::datasets_cmd::run_datasets_command(action).await?;
+        }
         Commands::Model { action } => match action {
             ModelCommands::List => {
                 let models = model_registry.list_all();
@@ -1592,6 +1609,42 @@ async fn main() -> Result<()> {
         }
         Commands::Demo => {
             run_demo(&store, mock_llm).await?;
+        }
+        Commands::Decide {
+            input,
+            profile,
+            risk,
+        } => {
+            let raw = if std::path::Path::new(&input).is_file() {
+                std::fs::read_to_string(&input)?
+            } else {
+                input
+            };
+            let sys_req: alr_agent::systemone::SystemOneRequest = serde_json::from_str(&raw)?;
+            let parsed_profile =
+                alr_models::decision_runtime::DecisionBudgetProfile::parse(&profile);
+            let parsed_risk = match risk.trim().to_ascii_lowercase().as_str() {
+                "reversible" => alr_models::decision_runtime::RiskClass::Reversible,
+                "external_action" => alr_models::decision_runtime::RiskClass::ExternalAction,
+                "sensitive" => alr_models::decision_runtime::RiskClass::Sensitive,
+                "financial" => alr_models::decision_runtime::RiskClass::Financial,
+                "irreversible" => alr_models::decision_runtime::RiskClass::Irreversible,
+                _ => alr_models::decision_runtime::RiskClass::Informational,
+            };
+            let svc = alr_models::decision_runtime::UnifiedDecisionService::from_env(
+                alr_semantic::SEMANTIC_ENGINE_VERSION,
+            )
+            .with_profile(parsed_profile);
+            let resp = if svc.calibration.is_some() {
+                alr_agent::systemone::SystemOneEngine::new().ask_with_service(
+                    &sys_req,
+                    &svc,
+                    parsed_risk,
+                )?
+            } else {
+                alr_agent::systemone::SystemOneEngine::new().ask(&sys_req)?
+            };
+            println!("{}", serde_json::to_string_pretty(&resp)?);
         }
         Commands::Replay { episode } => {
             let exps = store.get_experiences_for_episode(&episode)?;

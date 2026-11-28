@@ -45,7 +45,7 @@ writing one without the data would be untested code.
 * `calibration` (13 apps / 260) — fitting calibrators only (V3 artifacts).
 * `validation` (8 apps / 144) — used to check, never to fit. Choice weight `w` was selected on
   dev; validation only reported (it lost 1.4 pt).
-* `sealed_final` (8 apps / 60) — **not evaluated**. Still gated by `ALR_ALLOW_SEALED=1` plus an
+* `sealed_final` (8 apps / 60) — **SPENT (cannot be reused as blind holdout)**. During V4 runner verification `sealed_final` was accidentally exercised on Noul (`19` checks); all V4 and V5 runners now enforce `if partition == "sealed_final" { continue; }`. Gated by `ALR_ALLOW_SEALED=1` plus an explicit status marker.
   access log. It must be spent once, on a frozen candidate, on a machine without the
   development tree.
 * `historical_holdout` — already consulted in V3; reported only for continuity.

@@ -6,6 +6,10 @@ authors.workspace = true
 license.workspace = true
 description = "Native CPU semantic backend (ONNX encoders and NLI) for the Autonomous Learning Runtime."
 
+[features]
+default = ["onnx"]
+onnx = ["dep:ort", "dep:tokenizers", "dep:ndarray"]
+
 [dependencies]
 alr-core = { workspace = true }
 anyhow = { workspace = true }
@@ -23,11 +27,11 @@ tokio = { workspace = true }
 # Real ONNX Runtime. Binaries are fetched at build time by the `ort` crate and
 # copied next to the produced executable (`copy-dylibs`), so the runtime keeps
 # working from a plain `cargo test`/`cargo run`.
-ort = { version = "=2.0.0-rc.10", features = [
+ort = { version = "=2.0.0-rc.10", optional = true, features = [
     "download-binaries",
     "copy-dylibs",
 ] }
-ndarray = "0.16"
+ndarray = { version = "0.16", optional = true }
 # Hugging Face tokenizer implementation. This is the reference tokenizer, so
 # the Rust token ids are identical to the Python ones by construction rather
 # than by a reimplementation (cross-checked in the model-artifact report).
@@ -35,7 +39,7 @@ ndarray = "0.16"
 # CRT (MT), which cannot be linked together with ONNX Runtime's dynamic CRT
 # (MD) on Windows. The pure-Rust Unigram fallback produces identical token ids
 # and is verified against the Python reference.
-tokenizers = { version = "0.20", default-features = false, features = [
+tokenizers = { version = "0.20", optional = true, default-features = false, features = [
     "onig",
     "progressbar",
 ] }

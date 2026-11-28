@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "dataset_id": "assin2",
+  "original_author": "Livy Real, Erick Fonseca, Hugo Gonçalo Oliveira (ASSIN 2 / STIL 2019 Shared Task)",
+  "source_url": "https://sites.google.com/view/assin2/english",
+  "revision": "assin2-stil2019-tfds-v1.0.0-sha256-pinned",
+  "license": "academic-research-unspecified (official ASSIN 2 shared task release; raw XML files not redistributed in git)",
+  "attribution": "Real, Fonseca & Oliveira (2020), The ASSIN 2 Shared Task: A Quick Overview, PROPOR 2020",
+  "language": "pt-BR",
+  "task": "textual_entailment_and_semantic_similarity",
+  "files": [
+    {
+      "path": "train.xml",
+      "url": "https://drive.usercontent.google.com/download?id=1Q9j1a83CuKzsHCGaNulSkNxBm7Dkn7Ln&export=download&confirm=t",
+      "sha256": "0909e113e30f53a64ee7ef28b3287e78790ca06e45011caf07d38777877e367f",
+      "bytes": 1505084
+    },
+    {
+      "path": "validation.xml",
+      "url": "https://drive.usercontent.google.com/download?id=1kb7xq6Mb3eaqe9cOAo70BaG9ypwkIqEU&export=download&confirm=t",
+      "sha256": "b6639e7fb562325fe847b249d96f14d7d4fab0d5fe5aa542c19089d0d0c9081c",
+      "bytes": 115698
+    },
+    {
+      "path": "test.xml",
+      "url": "https://drive.usercontent.google.com/download?id=1J3FpQaHxpM-FDfBUyooh-sZF-B-bM_lU&export=download&confirm=t",
+      "sha256": "246fbaa0a5f8120b00baee4c9d64bf6f0c6669fbdbcb9fab5563114699f3890c",
+      "bytes": 492864
+    }
+  ],
+  "partitions": ["train", "calibration", "validation", "final_test"],
+  "sample_counts": {
+    "upstream_train": 6500,
+    "upstream_validation": 500,
+    "upstream_test": 2448,
+    "upstream_total": 9448,
+    "classes": 2
+  },
+  "label_mapping": {
+    "source": "XML entailment attribute: Entailment | None; similarity attribute: float in [1.0, 5.0]",
+    "original_labels": ["Entailment", "None"],
+    "semantic_note": "ASSIN 2 provides two entailment labels only (Entailment and None). Contradiction labels are never synthesized from None."
+  },
+  "provenance": "Downloaded from the official ASSIN 2 / TFDS canonical Google Drive XML exports verified by SHA-256. Upstream train.xml is split stratified by label into dev_export train (5500) and calibration (1000); upstream validation.xml (500) maps to dev_export validation; upstream test.xml (2448) is routed exclusively to the external final evaluation store.",
+  "known_contamination_risks": [
+    "Public pt-BR shared task corpus from 2019/2020; multilingual pretrained models (e5-small, MiniLMv2-L6-mnli-xnli, mDeBERTa) may overlap with Portuguese captioning corpora.",
+    "Upstream license terms are not explicitly declared in a standard SPDX header on the task website; raw files are kept local and never redistributed."
+  ]
+}

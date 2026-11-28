@@ -183,7 +183,7 @@ weights; these numbers only apply when `alr models download` has been run explic
 | MiniLMv2-L6 NLI, one premise/hypothesis | entailment | 39.2 ms p50, 77.8 ms p95 |
 | `POST /v1/systemone` with calibration, 300 requests | end to end | **1.21 ms p50**, 13.80 ms p95 |
 | Semantic ranking on Kit `Choice` | dev 485 checks | **28.2%** vs 53.0% lexical — **rejected** as a default |
-| NLI escalation on Kit `Noul` | dev 416 checks | coverage 76.2% → 86.3% at 61.8% accuracy — **not promoted** |
+| NLI escalation on Kit `Noul` | dev 416 checks | coverage 76.2% (v4 stripped prop/criteria) → 86.3% vs 77.9% full-input V3 baseline — **not promoted** |
 
 The semantic models do not improve these decisions; the measurements and the diagnosis are in
 `docs/reports/v4-semantic-ablation.md`. They are documented as available, not adopted.
@@ -334,7 +334,7 @@ Novel / low-confidence state
         └──── feedback ───────────┘
 ```
 
-The Cargo workspace has 22 crates. The main layers are `alr-core` (types), `alr-memory` (SQLite/Qdrant), `alr-learning`, `alr-llm`, `alr-agent` (router and planner), `alr-models` (ONNX), `alr-browser`, `alr-connectors`, `alr-world`/`alr-spatial`/`alr-environment`/`alr-transfer`, `alr-improvement`, `alr-multiagent`, `alr-games`, `alr-validation`, `alr-sandbox`, `alr-snake`, `alr-mcp` and `alr-cli`. The full crate table and mind maps are in [runtime internals](docs/runtime-internals.md#-complete-cargo-workspace-structure-22-crates).
+The Cargo workspace has 23 crates. The main layers are `alr-core` (types), `alr-memory` (SQLite/Qdrant), `alr-learning`, `alr-llm`, `alr-agent` (router and planner), `alr-models` (learners, calibration, external datasets, compiled store), `alr-semantic` (CPU ONNX encoders and NLI), `alr-browser`, `alr-connectors`, `alr-world`/`alr-spatial`/`alr-environment`/`alr-transfer`, `alr-improvement`, `alr-multiagent`, `alr-games`, `alr-validation`, `alr-sandbox`, `alr-snake`, `alr-mcp` and `alr-cli`. The full crate table and mind maps are in [runtime internals](docs/runtime-internals.md#-complete-cargo-workspace-structure-22-crates).
 
 ## Known Limitations
 
@@ -355,7 +355,7 @@ More evidence and gate status: [operations and evidence](docs/operations.md).
 | [Installation, credentials and updates](docs/installation.md) | Docker/Cargo/ARM install, `.env`, agent prompts, autostart and update flows |
 | [Reproducible benchmarks](docs/benchmarks.md) | Hardware, commands, 10k-request results, `oha` reproduction and caveats |
 | [JEV compatibility and FAQ](docs/compatibility.md) | Wire format, Kit-JEV results, differences, migration FAQ and positioning |
-| [Runtime architecture](docs/runtime-internals.md) | Mind maps, decision hierarchy, memory, learning loop and 22 crates |
+| [Runtime architecture](docs/runtime-internals.md) | Mind maps, decision hierarchy, memory, learning loop and 23 crates |
 | [Playground and onboarding](docs/playground.md) | Three-minute quickstart, guided tutorials and web cockpit |
 | [Operations and evidence](docs/operations.md) | CLI, MCP, metrics by evidence level, acceptance gates and governance |
 | [API reference](docs/api-reference.md) | REST endpoints, `/v1/systemone`, recipes, domains, trading desk and MCP |

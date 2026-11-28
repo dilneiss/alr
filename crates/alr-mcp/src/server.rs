@@ -50,19 +50,36 @@ pub struct McpServer;
 
 impl McpServer {
     pub fn create_router(ctx: McpContext) -> Router {
-        Router::new().route(
-            "/mcp",
-            post(move |body: Json<JsonRpcRequest>| {
-                let ctx = ctx.clone();
-                async move {
-                    let res = Self::handle_request(ctx, body.0).await;
-                    Json(res)
-                }
-            }),
-        )
+        Router::new()
+            .route(
+                "/mcp",
+                post(move |body: Json<JsonRpcRequest>| {
+                    let ctx = ctx.clone();
+                    async move {
+                        let res = match tokio::time::timeout(
+                            std::time::Duration::from_secs(25),
+                            Self::handle_request(ctx, body.0),
+                        )
+                        .await
+                        {
+                            Ok(r) => r,
+                            Err(_) => JsonRpcResponse {
+                                jsonrpc: "2.0".to_string(),
+                                id: Value::Null,
+                                result: None,
+                                error: Some(
+                                    json!({ "code": -32000, "message": "request timed out" }),
+                                ),
+                            },
+                        };
+                        Json(res)
+                    }
+                }),
+            )
+            .layer(axum::extract::DefaultBodyLimit::max(1024 * 1024))
     }
 
-    async fn handle_request(ctx: McpContext, req: JsonRpcRequest) -> JsonRpcResponse {
+    pub async fn handle_request(ctx: McpContext, req: JsonRpcRequest) -> JsonRpcResponse {
         match req.method.as_str() {
             "tools/list" => JsonRpcResponse {
                 jsonrpc: "2.0".to_string(),
@@ -100,6 +117,20 @@ impl McpServer {
                             "name": "alr.metrics",
                             "description": "Returns global ALR runtime metrics.",
                             "inputSchema": { "type": "object", "properties": {} }
+                        },
+                        {
+                            "name": "alr.decide",
+                            "description": "Evaluates structured Choice/Noul/Score decisions through the canonical UnifiedDecisionService and CalibrationRuntime.",
+                            "inputSchema": {
+                                "type": "object",
+                                "properties": {
+                                    "request": { "type": "object" },
+                                    "risk_class": { "type": "string" },
+                                    "calibration_dir": { "type": "string" },
+                                    "engine_version": { "type": "string" }
+                                },
+                                "required": ["request"]
+                            }
                         }
                     ]
                 })),
@@ -212,6 +243,48 @@ impl McpServer {
                     "zero_shot_success_rate": z_rate,
                     "general_capabilities_registered": ctx.capability_registry.list().len()
                 }))
+            }
+            "alr.decide" => {
+                let req_val = args.get("request").cloned().unwrap_or_else(|| args.clone());
+                let sys_req: alr_agent::systemone::SystemOneRequest =
+                    serde_json::from_value(req_val)?;
+                let engine_ver = args
+                    .get("engine_version")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("alr-semantic-v4");
+                let cal_runtime =
+                    if let Some(dir) = args.get("calibration_dir").and_then(|v| v.as_str()) {
+                        alr_models::decision_runtime::CalibrationRuntime::load(
+                            std::path::Path::new(dir),
+                            engine_ver,
+                        )
+                        .ok()
+                    } else {
+                        alr_models::decision_runtime::CalibrationRuntime::from_env(engine_ver)
+                    };
+                let risk = match args
+                    .get("risk_class")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("informational")
+                {
+                    "reversible" => alr_models::decision_runtime::RiskClass::Reversible,
+                    "external_action" => alr_models::decision_runtime::RiskClass::ExternalAction,
+                    "sensitive" => alr_models::decision_runtime::RiskClass::Sensitive,
+                    "financial" => alr_models::decision_runtime::RiskClass::Financial,
+                    "irreversible" => alr_models::decision_runtime::RiskClass::Irreversible,
+                    _ => alr_models::decision_runtime::RiskClass::Informational,
+                };
+                let svc = alr_models::decision_runtime::UnifiedDecisionService::with_calibration(
+                    engine_ver,
+                    cal_runtime,
+                );
+                let resp = if svc.calibration.is_some() {
+                    alr_agent::systemone::SystemOneEngine::new()
+                        .ask_with_service(&sys_req, &svc, risk)?
+                } else {
+                    alr_agent::systemone::SystemOneEngine::new().ask(&sys_req)?
+                };
+                Ok(serde_json::to_value(resp)?)
             }
             _ => Ok(json!({ "status": "executed" })),
         }

@@ -1,0 +1,481 @@
+{
+  "datasets": {
+    "banking77": {
+      "seeds": [
+        11,
+        23,
+        37
+      ],
+      "strategies": {
+        "diversity": [
+          {
+            "macro_f1_mean": 0.43093554624684854,
+            "mean_per_class": 2.0,
+            "total_labels": 154,
+            "val_accuracy_mean": 0.4376590330788804
+          },
+          {
+            "macro_f1_mean": 0.2255260979950692,
+            "mean_per_class": 4.0,
+            "total_labels": 308,
+            "val_accuracy_mean": 0.29304495335029684
+          },
+          {
+            "macro_f1_mean": 0.32476064962711915,
+            "mean_per_class": 6.0,
+            "total_labels": 462,
+            "val_accuracy_mean": 0.39864291772688715
+          },
+          {
+            "macro_f1_mean": 0.4155731312352515,
+            "mean_per_class": 8.0,
+            "total_labels": 616,
+            "val_accuracy_mean": 0.48812553011026294
+          },
+          {
+            "macro_f1_mean": 0.5431342119088617,
+            "mean_per_class": 12.0,
+            "total_labels": 924,
+            "val_accuracy_mean": 0.6125954198473282
+          },
+          {
+            "macro_f1_mean": 0.6409756293652175,
+            "mean_per_class": 16.0,
+            "total_labels": 1232,
+            "val_accuracy_mean": 0.691687871077184
+          }
+        ],
+        "hybrid_uncertainty_diversity": [
+          {
+            "macro_f1_mean": 0.43093554624684854,
+            "mean_per_class": 2.0,
+            "total_labels": 154,
+            "val_accuracy_mean": 0.4376590330788804
+          },
+          {
+            "macro_f1_mean": 0.2185647471888852,
+            "mean_per_class": 4.0,
+            "total_labels": 308,
+            "val_accuracy_mean": 0.28880407124681934
+          },
+          {
+            "macro_f1_mean": 0.3761814593175874,
+            "mean_per_class": 6.0,
+            "total_labels": 462,
+            "val_accuracy_mean": 0.4431721798134012
+          },
+          {
+            "macro_f1_mean": 0.48810250023672097,
+            "mean_per_class": 8.0,
+            "total_labels": 616,
+            "val_accuracy_mean": 0.5447413061916878
+          },
+          {
+            "macro_f1_mean": 0.6192830354954221,
+            "mean_per_class": 12.0,
+            "total_labels": 924,
+            "val_accuracy_mean": 0.6645462256149279
+          },
+          {
+            "macro_f1_mean": 0.7292689845196131,
+            "mean_per_class": 16.0,
+            "total_labels": 1232,
+            "val_accuracy_mean": 0.7527565733672604
+          }
+        ],
+        "margin": [
+          {
+            "macro_f1_mean": 0.43093554624684854,
+            "mean_per_class": 2.0,
+            "total_labels": 154,
+            "val_accuracy_mean": 0.4376590330788804
+          },
+          {
+            "macro_f1_mean": 0.19323558876136163,
+            "mean_per_class": 4.0,
+            "total_labels": 308,
+            "val_accuracy_mean": 0.27608142493638677
+          },
+          {
+            "macro_f1_mean": 0.3928898365962495,
+            "mean_per_class": 6.0,
+            "total_labels": 462,
+            "val_accuracy_mean": 0.4654368108566582
+          },
+          {
+            "macro_f1_mean": 0.558741533811166,
+            "mean_per_class": 8.0,
+            "total_labels": 616,
+            "val_accuracy_mean": 0.6108990670059372
+          },
+          {
+            "macro_f1_mean": 0.641047265058967,
+            "mean_per_class": 12.0,
+            "total_labels": 924,
+            "val_accuracy_mean": 0.6647582697201018
+          },
+          {
+            "macro_f1_mean": 0.7431057658383521,
+            "mean_per_class": 16.0,
+            "total_labels": 1232,
+            "val_accuracy_mean": 0.7606022052586937
+          }
+        ],
+        "random": [
+          {
+            "macro_f1_mean": 0.43093554624684854,
+            "mean_per_class": 2.0,
+            "total_labels": 154,
+            "val_accuracy_mean": 0.4376590330788804
+          },
+          {
+            "macro_f1_mean": 0.2507752709739011,
+            "mean_per_class": 4.0,
+            "total_labels": 308,
+            "val_accuracy_mean": 0.311704834605598
+          },
+          {
+            "macro_f1_mean": 0.3478393279626324,
+            "mean_per_class": 6.0,
+            "total_labels": 462,
+            "val_accuracy_mean": 0.42663273960983883
+          },
+          {
+            "macro_f1_mean": 0.44188785316229895,
+            "mean_per_class": 8.0,
+            "total_labels": 616,
+            "val_accuracy_mean": 0.5175996607294318
+          },
+          {
+            "macro_f1_mean": 0.5867105250747064,
+            "mean_per_class": 12.0,
+            "total_labels": 924,
+            "val_accuracy_mean": 0.6450381679389313
+          },
+          {
+            "macro_f1_mean": 0.6630241992853829,
+            "mean_per_class": 16.0,
+            "total_labels": 1232,
+            "val_accuracy_mean": 0.7075911789652247
+          }
+        ],
+        "representative_cluster": [
+          {
+            "macro_f1_mean": 0.43093554624684854,
+            "mean_per_class": 2.0,
+            "total_labels": 154,
+            "val_accuracy_mean": 0.4376590330788804
+          },
+          {
+            "macro_f1_mean": 0.29810716803142606,
+            "mean_per_class": 4.0,
+            "total_labels": 308,
+            "val_accuracy_mean": 0.3623833757421544
+          },
+          {
+            "macro_f1_mean": 0.41272485258158226,
+            "mean_per_class": 6.0,
+            "total_labels": 462,
+            "val_accuracy_mean": 0.4817642069550467
+          },
+          {
+            "macro_f1_mean": 0.522490559218155,
+            "mean_per_class": 8.0,
+            "total_labels": 616,
+            "val_accuracy_mean": 0.5860899067005937
+          },
+          {
+            "macro_f1_mean": 0.5822793340047938,
+            "mean_per_class": 12.0,
+            "total_labels": 924,
+            "val_accuracy_mean": 0.6418575063613232
+          },
+          {
+            "macro_f1_mean": 0.6514258218679333,
+            "mean_per_class": 16.0,
+            "total_labels": 1232,
+            "val_accuracy_mean": 0.6986853265479219
+          }
+        ],
+        "uncertainty": [
+          {
+            "macro_f1_mean": 0.43093554624684854,
+            "mean_per_class": 2.0,
+            "total_labels": 154,
+            "val_accuracy_mean": 0.4376590330788804
+          },
+          {
+            "macro_f1_mean": 0.10898051570339028,
+            "mean_per_class": 4.0,
+            "total_labels": 308,
+            "val_accuracy_mean": 0.16772688719253603
+          },
+          {
+            "macro_f1_mean": 0.16044495337027112,
+            "mean_per_class": 6.0,
+            "total_labels": 462,
+            "val_accuracy_mean": 0.22858354537743852
+          },
+          {
+            "macro_f1_mean": 0.24790834612974322,
+            "mean_per_class": 8.0,
+            "total_labels": 616,
+            "val_accuracy_mean": 0.3000424088210348
+          },
+          {
+            "macro_f1_mean": 0.38602589297411827,
+            "mean_per_class": 12.0,
+            "total_labels": 924,
+            "val_accuracy_mean": 0.4414758269720102
+          },
+          {
+            "macro_f1_mean": 0.522309205332848,
+            "mean_per_class": 16.0,
+            "total_labels": 1232,
+            "val_accuracy_mean": 0.5706106870229007
+          }
+        ]
+      },
+      "taxonomy_size": 77
+    },
+    "clinc150": {
+      "seeds": [
+        11,
+        23,
+        37
+      ],
+      "strategies": {
+        "diversity": [
+          {
+            "macro_f1_mean": 0.6910471929662,
+            "mean_per_class": 2.0,
+            "total_labels": 300,
+            "val_accuracy_mean": 0.71
+          },
+          {
+            "macro_f1_mean": 0.11803323175410874,
+            "mean_per_class": 4.0,
+            "total_labels": 600,
+            "val_accuracy_mean": 0.18600000000000003
+          },
+          {
+            "macro_f1_mean": 0.2283519611453133,
+            "mean_per_class": 6.0,
+            "total_labels": 900,
+            "val_accuracy_mean": 0.3055555555555555
+          },
+          {
+            "macro_f1_mean": 0.3171646421486815,
+            "mean_per_class": 8.0,
+            "total_labels": 1200,
+            "val_accuracy_mean": 0.4046666666666667
+          },
+          {
+            "macro_f1_mean": 0.5188380142936199,
+            "mean_per_class": 12.0,
+            "total_labels": 1800,
+            "val_accuracy_mean": 0.5815555555555556
+          },
+          {
+            "macro_f1_mean": 0.6660674674555923,
+            "mean_per_class": 16.0,
+            "total_labels": 2400,
+            "val_accuracy_mean": 0.7148888888888889
+          }
+        ],
+        "hybrid_uncertainty_diversity": [
+          {
+            "macro_f1_mean": 0.6910471929662,
+            "mean_per_class": 2.0,
+            "total_labels": 300,
+            "val_accuracy_mean": 0.71
+          },
+          {
+            "macro_f1_mean": 0.1193713087469932,
+            "mean_per_class": 4.0,
+            "total_labels": 600,
+            "val_accuracy_mean": 0.18511111111111112
+          },
+          {
+            "macro_f1_mean": 0.29647592546588775,
+            "mean_per_class": 6.0,
+            "total_labels": 900,
+            "val_accuracy_mean": 0.37377777777777776
+          },
+          {
+            "macro_f1_mean": 0.48952954164939505,
+            "mean_per_class": 8.0,
+            "total_labels": 1200,
+            "val_accuracy_mean": 0.5493333333333333
+          },
+          {
+            "macro_f1_mean": 0.7134340491656695,
+            "mean_per_class": 12.0,
+            "total_labels": 1800,
+            "val_accuracy_mean": 0.7482222222222222
+          },
+          {
+            "macro_f1_mean": 0.837705017315061,
+            "mean_per_class": 16.0,
+            "total_labels": 2400,
+            "val_accuracy_mean": 0.8553333333333333
+          }
+        ],
+        "margin": [
+          {
+            "macro_f1_mean": 0.6910471929662,
+            "mean_per_class": 2.0,
+            "total_labels": 300,
+            "val_accuracy_mean": 0.71
+          },
+          {
+            "macro_f1_mean": 0.19624979477556714,
+            "mean_per_class": 4.0,
+            "total_labels": 600,
+            "val_accuracy_mean": 0.2737777777777778
+          },
+          {
+            "macro_f1_mean": 0.4767375394910555,
+            "mean_per_class": 6.0,
+            "total_labels": 900,
+            "val_accuracy_mean": 0.5413333333333333
+          },
+          {
+            "macro_f1_mean": 0.6717678435235251,
+            "mean_per_class": 8.0,
+            "total_labels": 1200,
+            "val_accuracy_mean": 0.7126666666666667
+          },
+          {
+            "macro_f1_mean": 0.751221534812336,
+            "mean_per_class": 12.0,
+            "total_labels": 1800,
+            "val_accuracy_mean": 0.7731111111111111
+          },
+          {
+            "macro_f1_mean": 0.8508161888056023,
+            "mean_per_class": 16.0,
+            "total_labels": 2400,
+            "val_accuracy_mean": 0.8593333333333333
+          }
+        ],
+        "random": [
+          {
+            "macro_f1_mean": 0.6910471929662,
+            "mean_per_class": 2.0,
+            "total_labels": 300,
+            "val_accuracy_mean": 0.71
+          },
+          {
+            "macro_f1_mean": 0.37315888761484795,
+            "mean_per_class": 4.0,
+            "total_labels": 600,
+            "val_accuracy_mean": 0.43622222222222223
+          },
+          {
+            "macro_f1_mean": 0.5048567329888537,
+            "mean_per_class": 6.0,
+            "total_labels": 900,
+            "val_accuracy_mean": 0.5695555555555556
+          },
+          {
+            "macro_f1_mean": 0.6331620104939625,
+            "mean_per_class": 8.0,
+            "total_labels": 1200,
+            "val_accuracy_mean": 0.6775555555555556
+          },
+          {
+            "macro_f1_mean": 0.7846806340240083,
+            "mean_per_class": 12.0,
+            "total_labels": 1800,
+            "val_accuracy_mean": 0.8082222222222222
+          },
+          {
+            "macro_f1_mean": 0.8600334202836363,
+            "mean_per_class": 16.0,
+            "total_labels": 2400,
+            "val_accuracy_mean": 0.8708888888888889
+          }
+        ],
+        "representative_cluster": [
+          {
+            "macro_f1_mean": 0.6910471929662,
+            "mean_per_class": 2.0,
+            "total_labels": 300,
+            "val_accuracy_mean": 0.71
+          },
+          {
+            "macro_f1_mean": 0.31891595276059714,
+            "mean_per_class": 4.0,
+            "total_labels": 600,
+            "val_accuracy_mean": 0.3791111111111111
+          },
+          {
+            "macro_f1_mean": 0.3973636432819041,
+            "mean_per_class": 6.0,
+            "total_labels": 900,
+            "val_accuracy_mean": 0.47022222222222226
+          },
+          {
+            "macro_f1_mean": 0.4868649114084029,
+            "mean_per_class": 8.0,
+            "total_labels": 1200,
+            "val_accuracy_mean": 0.5582222222222222
+          },
+          {
+            "macro_f1_mean": 0.5910047251139824,
+            "mean_per_class": 12.0,
+            "total_labels": 1800,
+            "val_accuracy_mean": 0.644888888888889
+          },
+          {
+            "macro_f1_mean": 0.6454231162962087,
+            "mean_per_class": 16.0,
+            "total_labels": 2400,
+            "val_accuracy_mean": 0.6926666666666667
+          }
+        ],
+        "uncertainty": [
+          {
+            "macro_f1_mean": 0.6910471929662,
+            "mean_per_class": 2.0,
+            "total_labels": 300,
+            "val_accuracy_mean": 0.71
+          },
+          {
+            "macro_f1_mean": 0.09085252159626366,
+            "mean_per_class": 4.0,
+            "total_labels": 600,
+            "val_accuracy_mean": 0.14155555555555557
+          },
+          {
+            "macro_f1_mean": 0.2156338946287121,
+            "mean_per_class": 6.0,
+            "total_labels": 900,
+            "val_accuracy_mean": 0.27911111111111114
+          },
+          {
+            "macro_f1_mean": 0.37051389354852887,
+            "mean_per_class": 8.0,
+            "total_labels": 1200,
+            "val_accuracy_mean": 0.44222222222222224
+          },
+          {
+            "macro_f1_mean": 0.5824647843842304,
+            "mean_per_class": 12.0,
+            "total_labels": 1800,
+            "val_accuracy_mean": 0.636888888888889
+          },
+          {
+            "macro_f1_mean": 0.7465625327308975,
+            "mean_per_class": 16.0,
+            "total_labels": 2400,
+            "val_accuracy_mean": 0.778
+          }
+        ]
+      },
+      "taxonomy_size": 150
+    }
+  },
+  "experiment": "v5_active_learning"
+}

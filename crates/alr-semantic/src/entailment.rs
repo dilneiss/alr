@@ -5,14 +5,19 @@
 //! a mapping for it. Index 0 is *not* assumed to be entailment: the order comes
 //! from the model configuration and is stored in the manifest.
 
+#[cfg(feature = "onnx")]
 use crate::encoder::build_session;
 use crate::error::SemanticError;
+#[cfg(feature = "onnx")]
 use crate::store::ModelStore;
+#[cfg(feature = "onnx")]
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
+#[cfg(feature = "onnx")]
 use std::time::Instant;
+#[cfg(feature = "onnx")]
 use tokenizers::Tokenizer;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -61,6 +66,7 @@ pub trait EntailmentBackend: Send + Sync {
     ) -> Result<Vec<EntailmentResult>, SemanticError>;
 }
 
+#[cfg(feature = "onnx")]
 pub struct NliOnnxBackend {
     model_id: String,
     tokenizer: Tokenizer,
@@ -69,6 +75,7 @@ pub struct NliOnnxBackend {
     max_tokens: usize,
 }
 
+#[cfg(feature = "onnx")]
 impl NliOnnxBackend {
     pub fn load(store: &ModelStore, slug: &str, threads: usize) -> Result<Self, SemanticError> {
         let manifest = store.require_verified(slug)?;
@@ -191,6 +198,7 @@ impl NliOnnxBackend {
     }
 }
 
+#[cfg(feature = "onnx")]
 impl EntailmentBackend for NliOnnxBackend {
     fn model_id(&self) -> &str {
         &self.model_id

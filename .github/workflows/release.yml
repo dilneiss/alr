@@ -1,0 +1,118 @@
+name: Release Artifacts
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Gate (Format, Clippy, Minimal & Default Tests, Security Scan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy zero warnings
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: Compile minimal runtime without ONNX feature
+        run: cargo check -p alr-semantic --no-default-features
+      - name: Run workspace unit and integration tests
+        run: cargo test --workspace --no-fail-fast
+      - name: Dependency vulnerability check (cargo-audit)
+        continue-on-error: true
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit
+
+  build-matrix:
+    name: Build (${{ matrix.target }})
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset: alr-linux-x86_64
+            ext: ""
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+            asset: alr-linux-aarch64
+            ext: ""
+            cross: true
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: alr-windows-x86_64
+            ext: ".exe"
+          - os: macos-14
+            target: aarch64-apple-darwin
+            asset: alr-macos-aarch64
+            ext: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cross-linker for Linux ARM64
+        if: matrix.cross == true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Build release binary
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+        run: cargo build --release --locked -p alr-cli --bin alr --target ${{ matrix.target }}
+      - name: Package binary and build metadata
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/alr${{ matrix.ext }}" "dist/${{ matrix.asset }}${{ matrix.ext }}"
+          cat > "dist/${{ matrix.asset }}.metadata.json" <<EOF
+          {
+            "target": "${{ matrix.target }}",
+            "git_sha": "${{ github.sha }}",
+            "ref": "${{ github.ref_name }}",
+            "onnx_models_bundled": false,
+            "built_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+          cargo metadata --format-version 1 --locked > "dist/${{ matrix.asset }}.sbom-cargo-metadata.json"
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd dist && sha256sum "${{ matrix.asset }}${{ matrix.ext }}" > "${{ matrix.asset }}.sha256")
+          else
+            certutil -hashfile "dist/${{ matrix.asset }}${{ matrix.ext }}" SHA256 > "dist/${{ matrix.asset }}.sha256"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/*
+
+  publish-release:
+    name: Publish Checksums & Release
+    needs: build-matrix
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Consolidate SHA256SUMS
+        run: |
+          mkdir -p release-files
+          find artifacts -type f -exec cp {} release-files/ \;
+          (cd release-files && rm -f SHA256SUMS.txt && sha256sum alr-* | grep -v '\.sha256$' | grep -v '\.json$' > SHA256SUMS.txt)
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release-files/*
+          generate_release_notes: true

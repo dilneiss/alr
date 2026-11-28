@@ -1,0 +1,14 @@
+{
+  "state": "Customer says: my card payment was charged twice on my bank statement.",
+  "questions": {
+    "intent": {
+      "type": "choice",
+      "instructions": "Classify the banking support intent",
+      "criteria": {
+        "transaction_charged_twice": "duplicate card transaction charged twice",
+        "cancel_transfer": "cancel pending bank transfer",
+        "Refund_not_showing_up": "missing refund after return"
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "experiment": "v5_entity_masking_causal_ablation",
+  "external_datasets": {
+    "banking77": [
+      {
+        "mode": "none_raw_pre_masking",
+        "prototype_val_acc": 0.8479643765903307,
+        "sparse_linear_val_acc": 0.888676844783715
+      },
+      {
+        "mode": "full_mask_v4_default",
+        "prototype_val_acc": 0.8212468193384224,
+        "sparse_linear_val_acc": 0.8816793893129771
+      },
+      {
+        "mode": "selective_mask",
+        "prototype_val_acc": 0.839058524173028,
+        "sparse_linear_val_acc": 0.8823155216284987
+      },
+      {
+        "mode": "dual_channel",
+        "prototype_val_acc": 0.8371501272264631,
+        "sparse_linear_val_acc": 0.8924936386768448
+      }
+    ],
+    "clinc150": [
+      {
+        "mode": "none_raw_pre_masking",
+        "prototype_val_acc": 0.8526666666666667,
+        "sparse_linear_val_acc": 0.9113333333333333
+      },
+      {
+        "mode": "full_mask_v4_default",
+        "prototype_val_acc": 0.8533333333333334,
+        "sparse_linear_val_acc": 0.9106666666666666
+      },
+      {
+        "mode": "selective_mask",
+        "prototype_val_acc": 0.8526666666666667,
+        "sparse_linear_val_acc": 0.9113333333333333
+      },
+      {
+        "mode": "dual_channel",
+        "prototype_val_acc": 0.8526666666666667,
+        "sparse_linear_val_acc": 0.914
+      }
+    ]
+  },
+  "paired_causal_probes": [
+    {
+      "entity_irrelevant_accuracy": 1.0,
+      "financial_value_accuracy": 1.0,
+      "masked_collapses_actor": true,
+      "mode": "none_raw_pre_masking",
+      "security_raw_tokens_distinguish_actor": true
+    },
+    {
+      "entity_irrelevant_accuracy": 1.0,
+      "financial_value_accuracy": 1.0,
+      "masked_collapses_actor": true,
+      "mode": "full_mask_v4_default",
+      "security_raw_tokens_distinguish_actor": true
+    },
+    {
+      "entity_irrelevant_accuracy": 1.0,
+      "financial_value_accuracy": 1.0,
+      "masked_collapses_actor": true,
+      "mode": "selective_mask",
+      "security_raw_tokens_distinguish_actor": true
+    },
+    {
+      "entity_irrelevant_accuracy": 1.0,
+      "financial_value_accuracy": 1.0,
+      "masked_collapses_actor": true,
+      "mode": "dual_channel",
+      "security_raw_tokens_distinguish_actor": true
+    }
+  ]
+}

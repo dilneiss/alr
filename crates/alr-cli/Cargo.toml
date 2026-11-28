@@ -212,6 +212,18 @@ path = "../../tests/kit_jev_100_tests.rs"
 name = "cognitive_evolution_tests"
 path = "../../tests/cognitive_evolution_tests.rs"
 
+[[test]]
+name = "v5_rest_mcp_parity_tests"
+path = "../../tests/v5_rest_mcp_parity_tests.rs"
+
+[[test]]
+name = "v5_http_security_tests"
+path = "../../tests/v5_http_security_tests.rs"
+
+[[test]]
+name = "v5_learning_lab_tests"
+path = "../../tests/v5_learning_lab_tests.rs"
+
 [dependencies]
 alr-core = { workspace = true }
 alr-memory = { workspace = true }

@@ -22,8 +22,12 @@ pub mod manifest;
 pub mod store;
 pub mod text;
 
-pub use encoder::{E5OnnxEncoder, SemanticEncoder};
-pub use entailment::{EntailmentBackend, EntailmentLabel, EntailmentResult, NliOnnxBackend};
+#[cfg(feature = "onnx")]
+pub use encoder::E5OnnxEncoder;
+pub use encoder::SemanticEncoder;
+#[cfg(feature = "onnx")]
+pub use entailment::NliOnnxBackend;
+pub use entailment::{EntailmentBackend, EntailmentLabel, EntailmentResult};
 pub use error::SemanticError;
 pub use manifest::{EncoderSpec, Family, FileCheck, ModelFile, ModelManifest, Verification};
 pub use store::ModelStore;

@@ -423,6 +423,246 @@ impl CalibrationRuntime {
     }
 }
 
+/// Execution budget profile controlling cascade routing between fast local
+/// classifiers, semantic encoders, and conservative abstention (§16).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum DecisionBudgetProfile {
+    Minimal,
+    Fast,
+    #[default]
+    Balanced,
+    Accurate,
+    Adaptive,
+}
+
+impl DecisionBudgetProfile {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Minimal => "minimal",
+            Self::Fast => "fast",
+            Self::Balanced => "balanced",
+            Self::Accurate => "accurate",
+            Self::Adaptive => "adaptive",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Self {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "minimal" => Self::Minimal,
+            "fast" => Self::Fast,
+            "balanced" => Self::Balanced,
+            "accurate" => Self::Accurate,
+            "adaptive" => Self::Adaptive,
+            _ => Self::Balanced,
+        }
+    }
+}
+
+/// Cascade routing recommendation returned by [`UnifiedDecisionService`].
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CascadeRoutePlan {
+    pub profile: DecisionBudgetProfile,
+    pub escalate_to_semantic: bool,
+    pub force_abstain: bool,
+    pub reason: String,
+}
+
+/// Canonical decision & calibration coordinator shared across REST, MCP, CLI,
+/// Playground, and persisted compiled skills (§15, §16).
+#[derive(Debug, Clone)]
+pub struct UnifiedDecisionService {
+    pub engine_version: String,
+    pub calibration: Option<CalibrationRuntime>,
+    pub default_profile: DecisionBudgetProfile,
+}
+
+impl UnifiedDecisionService {
+    pub fn from_env(engine_version: impl Into<String>) -> Self {
+        let engine_version = engine_version.into();
+        let calibration = CalibrationRuntime::from_env(&engine_version);
+        Self {
+            engine_version,
+            calibration,
+            default_profile: DecisionBudgetProfile::Balanced,
+        }
+    }
+
+    pub fn with_calibration(
+        engine_version: impl Into<String>,
+        calibration: Option<CalibrationRuntime>,
+    ) -> Self {
+        Self {
+            engine_version: engine_version.into(),
+            calibration,
+            default_profile: DecisionBudgetProfile::Balanced,
+        }
+    }
+
+    pub fn with_profile(mut self, profile: DecisionBudgetProfile) -> Self {
+        self.default_profile = profile;
+        self
+    }
+
+    pub fn overall_status(&self) -> CalibrationStatus {
+        match &self.calibration {
+            Some(rt) => rt.overall_status(),
+            None => CalibrationStatus::Uncalibrated,
+        }
+    }
+
+    /// Evaluate whether a fast decision should accept locally, escalate to a
+    /// semantic encoder, or abstain under the requested budget profile.
+    pub fn plan_cascade(
+        &self,
+        profile: DecisionBudgetProfile,
+        fast_confidence: f64,
+        margin: f64,
+        novelty: f64,
+        high_risk_domain: bool,
+    ) -> CascadeRoutePlan {
+        let calibrated = self
+            .calibration
+            .as_ref()
+            .and_then(|rt| rt.calibrator("choice"))
+            .map(|c| c.apply(fast_confidence))
+            .unwrap_or(fast_confidence);
+        match profile {
+            DecisionBudgetProfile::Minimal => CascadeRoutePlan {
+                profile,
+                escalate_to_semantic: false,
+                force_abstain: novelty > 0.75,
+                reason: "minimal budget stays strictly on deterministic/fast local path".into(),
+            },
+            DecisionBudgetProfile::Fast => CascadeRoutePlan {
+                profile,
+                escalate_to_semantic: false,
+                force_abstain: calibrated < 0.25 && novelty > 0.70,
+                reason: "fast budget disables encoder escalation for sub-millisecond SLA".into(),
+            },
+            DecisionBudgetProfile::Accurate => CascadeRoutePlan {
+                profile,
+                escalate_to_semantic: true,
+                force_abstain: false,
+                reason: "accurate budget always executes semantic/hybrid path".into(),
+            },
+            DecisionBudgetProfile::Balanced => {
+                let uncertain = calibrated < 0.72 || margin < 0.08;
+                CascadeRoutePlan {
+                    profile,
+                    escalate_to_semantic: uncertain,
+                    force_abstain: false,
+                    reason: if uncertain {
+                        format!(
+                            "balanced escalation: calibrated={calibrated:.3}, margin={margin:.3}"
+                        )
+                    } else {
+                        "fast path satisfied balanced confidence & margin gates".into()
+                    },
+                }
+            }
+            DecisionBudgetProfile::Adaptive => {
+                let nov_gate = if high_risk_domain { 0.35 } else { 0.50 };
+                let conf_gate = if high_risk_domain { 0.78 } else { 0.70 };
+                if novelty > 0.80 {
+                    CascadeRoutePlan {
+                        profile,
+                        escalate_to_semantic: false,
+                        force_abstain: true,
+                        reason: format!("adaptive novel-input abstention (novelty={novelty:.3})"),
+                    }
+                } else if calibrated < conf_gate || margin < 0.08 || novelty > nov_gate {
+                    CascadeRoutePlan {
+                        profile,
+                        escalate_to_semantic: true,
+                        force_abstain: false,
+                        reason: format!(
+                            "adaptive escalation (cal={calibrated:.3}, margin={margin:.3}, nov={novelty:.3})"
+                        ),
+                    }
+                } else {
+                    CascadeRoutePlan {
+                        profile,
+                        escalate_to_semantic: false,
+                        force_abstain: false,
+                        reason: "adaptive fast-exit accepted".into(),
+                    }
+                }
+            }
+        }
+    }
+
+    /// Build a canonical [`DecisionEnvelope`] ensuring calibration parity across all surfaces.
+    #[allow(clippy::too_many_arguments)]
+    pub fn envelope(
+        &self,
+        primitive: &str,
+        raw_confidence: f64,
+        probabilities: &BTreeMap<String, f64>,
+        predicted: &str,
+        strategy: &str,
+        risk: RiskClass,
+        raw_output: Value,
+    ) -> DecisionEnvelope {
+        match &self.calibration {
+            Some(rt) => rt.envelope(
+                primitive,
+                raw_confidence,
+                probabilities,
+                predicted,
+                strategy,
+                risk,
+                raw_output,
+            ),
+            None => {
+                let authorization_required = if risk.allows_probabilistic_action() {
+                    "none (informational decision)".to_string()
+                } else {
+                    "deterministic_policy + human approval".to_string()
+                };
+                let policy = DecisionPolicy::default();
+                let status = if raw_confidence >= policy.confident_at {
+                    DecisionStatus::Confident
+                } else if raw_confidence >= policy.review_at {
+                    DecisionStatus::Review
+                } else {
+                    DecisionStatus::Abstain
+                };
+                DecisionEnvelope {
+                    raw_model_output: raw_output,
+                    raw_evidence_score: raw_confidence,
+                    calibrated_probability: None,
+                    decision_confidence: raw_confidence,
+                    decision_status: status.as_str().to_string(),
+                    decision_strategy: strategy.to_string(),
+                    risk_class: risk.as_str().to_string(),
+                    calibration_version: "none".to_string(),
+                    calibration_status: CalibrationStatus::Uncalibrated.as_str().to_string(),
+                    action_authorized: false,
+                    authorization_required,
+                }
+            }
+        }
+    }
+
+    pub fn build_report(&self, answers: BTreeMap<String, DecisionEnvelope>) -> CalibrationReport {
+        match &self.calibration {
+            Some(rt) => CalibrationReport {
+                version: rt.version.clone(),
+                status: rt.overall_status().as_str().to_string(),
+                engine: self.engine_version.clone(),
+                artifacts: rt.artifact_descriptions(),
+                answers,
+            },
+            None => {
+                let mut report = uncalibrated_report(&self.engine_version);
+                report.answers = answers;
+                report
+            }
+        }
+    }
+}
+
 /// An uncalibrated runtime used when no artifacts are configured. It refuses to
 /// claim any calibration.
 pub fn uncalibrated_report(engine: &str) -> CalibrationReport {

@@ -23,3 +23,14 @@ outros
 models/semantic/*/model.onnx
 models/semantic/*/*.part
 data/audit/v4-*.log
+
+# External benchmark datasets are downloaded/imported explicitly, never redistributed in git.
+data/datasets/raw/
+data/datasets/dev_export/
+data/datasets/**/*.csv
+data/datasets/**/*.xml
+data/datasets/**/*.jsonl
+data/datasets/**/*.json
+!data/datasets/manifests/*.json
+data/compiled_skills/
+data/learning_lab_demo/

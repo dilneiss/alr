@@ -434,6 +434,8 @@ pub struct JevPlaygroundServer {
     db_explorer: Arc<DatabaseExplorerEngine>,
     real_engines: Arc<PlaygroundRealEngines>,
     learning: Arc<LearningLedger>,
+    learning_lab: Arc<crate::learning_lab::LearningLabEngine>,
+    http_security: crate::http_security::HttpSecurityConfig,
 }
 
 /// Host de bind do Playground e do MCP. O padrão é loopback; use
@@ -478,7 +480,17 @@ impl JevPlaygroundServer {
             db_explorer: Arc::new(DatabaseExplorerEngine::new(&dir)),
             real_engines: Arc::new(PlaygroundRealEngines::new()),
             learning: Arc::new(LearningLedger::new(&dir)),
+            learning_lab: crate::learning_lab::LearningLabEngine::open(&dir),
+            http_security: crate::http_security::HttpSecurityConfig::from_env(),
         }
+    }
+
+    pub fn with_security_config(
+        mut self,
+        config: crate::http_security::HttpSecurityConfig,
+    ) -> Self {
+        self.http_security = config;
+        self
     }
 
     /// Cria as rotas HTTP Axum cobrindo todas as capacidades do ALR
@@ -1083,9 +1095,153 @@ impl JevPlaygroundServer {
             .route("/login", get(handle_login_page))
             .route("/api/auth/login", post(handle_login))
             .route("/api/auth/logout", post(handle_logout))
+            .route(
+                "/api/v1/learning-lab/status",
+                get({
+                    let lab = self.learning_lab.clone();
+                    move || {
+                        let lab = lab.clone();
+                        async move { Json(lab.status()) }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/learning-lab/baseline",
+                post({
+                    let lab = self.learning_lab.clone();
+                    move || {
+                        let lab = lab.clone();
+                        async move { Json(lab.run_baseline()) }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/learning-lab/add-example",
+                post({
+                    let lab = self.learning_lab.clone();
+                    move |Json(body): Json<serde_json::Value>| {
+                        let lab = lab.clone();
+                        async move {
+                            let text = body["text"].as_str().unwrap_or("");
+                            let label = body["label"].as_str().unwrap_or("");
+                            match lab.add_example(text, label) {
+                                Ok(v) => (axum::http::StatusCode::OK, Json(v)),
+                                Err(e) => (
+                                    axum::http::StatusCode::BAD_REQUEST,
+                                    Json(serde_json::json!({ "error": e.to_string() })),
+                                ),
+                            }
+                        }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/learning-lab/train",
+                post({
+                    let lab = self.learning_lab.clone();
+                    move || {
+                        let lab = lab.clone();
+                        async move {
+                            match lab.train_student() {
+                                Ok(v) => (axum::http::StatusCode::OK, Json(v)),
+                                Err(e) => (
+                                    axum::http::StatusCode::BAD_REQUEST,
+                                    Json(serde_json::json!({ "error": e.to_string() })),
+                                ),
+                            }
+                        }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/learning-lab/compile",
+                post({
+                    let lab = self.learning_lab.clone();
+                    move || {
+                        let lab = lab.clone();
+                        async move {
+                            match lab.compile_and_validate() {
+                                Ok(v) => (axum::http::StatusCode::OK, Json(v)),
+                                Err(e) => (
+                                    axum::http::StatusCode::BAD_REQUEST,
+                                    Json(serde_json::json!({ "error": e.to_string() })),
+                                ),
+                            }
+                        }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/learning-lab/activate",
+                post({
+                    let lab = self.learning_lab.clone();
+                    move || {
+                        let lab = lab.clone();
+                        async move {
+                            match lab.activate_latest() {
+                                Ok(v) => (axum::http::StatusCode::OK, Json(v)),
+                                Err(e) => (
+                                    axum::http::StatusCode::BAD_REQUEST,
+                                    Json(serde_json::json!({ "error": e.to_string() })),
+                                ),
+                            }
+                        }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/learning-lab/evaluate",
+                post({
+                    let lab = self.learning_lab.clone();
+                    move |body: Option<Json<serde_json::Value>>| {
+                        let lab = lab.clone();
+                        async move {
+                            let q = body
+                                .as_ref()
+                                .and_then(|b| b.0.get("text"))
+                                .and_then(|v| v.as_str());
+                            Json(lab.evaluate(q))
+                        }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/learning-lab/reload",
+                post({
+                    let lab = self.learning_lab.clone();
+                    move || {
+                        let lab = lab.clone();
+                        async move { Json(lab.reload_from_disk()) }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/learning-lab/reset",
+                post({
+                    let lab = self.learning_lab.clone();
+                    move || {
+                        let lab = lab.clone();
+                        async move {
+                            match lab.reset() {
+                                Ok(v) => (axum::http::StatusCode::OK, Json(v)),
+                                Err(e) => (
+                                    axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+                                    Json(serde_json::json!({ "error": e.to_string() })),
+                                ),
+                            }
+                        }
+                    }
+                }),
+            )
             .layer(axum::middleware::from_fn(require_playground_password))
             .layer(axum::middleware::from_fn(add_security_headers))
-            .layer(axum::extract::DefaultBodyLimit::max(4 * 1024 * 1024))
+            .layer(axum::middleware::from_fn_with_state(
+                crate::http_security::HttpSecurityState::new(self.http_security.clone()),
+                crate::http_security::enforce_limits,
+            ))
+            .layer(axum::extract::DefaultBodyLimit::max(
+                self.http_security.max_body_bytes,
+            ))
     }
 
     /// Inicia o servidor HTTP e escuta requisições
@@ -11065,6 +11221,60 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
             <div class="page-bottom-spacer"></div>
         </div>
 
+        <!-- VIEW: LEARNING LAB (V5 KNOWLEDGE COMPILATION & ADAPTATION WORKSPACE) -->
+        <div class="view-section" id="view-learning_lab">
+            <div class="info-guide-widget">
+                <div class="info-guide-header">
+                    <div class="info-guide-title-wrap">
+                        <span class="info-guide-badge">ALR V5 LEARNING LAB</span>
+                        <span class="info-guide-title">Acquire, Train, Compile, Validate &amp; Persist Local Skills (Isolated Demo Namespace)</span>
+                    </div>
+                </div>
+                <p class="info-box-text">End-to-end runtime workflow over isolated <code>learning-lab-demo</code> storage (zero final-eval access, zero ONNX dependency at serving time, deterministic authorization guard always enforced).</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+                    <button class="btn-primary" onclick="llCall('GET','/api/v1/learning-lab/status')">1. Refresh Status</button>
+                    <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/baseline')">2. Run Cold Baseline</button>
+                    <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/train')">3. Train Sparse Student</button>
+                    <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/compile')">4. Compile &amp; Validate</button>
+                    <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/activate')">5. Activate Skills</button>
+                    <button class="btn-primary" onclick="llCall('POST','/api/v1/learning-lab/evaluate',{})">6. Evaluate Unseen Val</button>
+                    <button class="btn-secondary" onclick="llCall('POST','/api/v1/learning-lab/reload')">7. Reload Disk Handle</button>
+                    <button class="btn-secondary" onclick="llCall('POST','/api/v1/learning-lab/reset')">Reset Demo</button>
+                </div>
+                <div style="display:grid; grid-template-columns: 2fr 1fr auto; gap:8px; margin-top:12px;">
+                    <input id="ll-example-text" class="text-input" placeholder="Add new labeled ticket example (e.g. 'My card refund still did not show up')" />
+                    <input id="ll-example-label" class="text-input" value="Refund_not_showing_up" placeholder="Intent label" />
+                    <button class="btn-secondary" onclick="llAddExample()">+ Add Example</button>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; margin-top:8px;">
+                    <input id="ll-probe-text" class="text-input" placeholder="Test compiled multi-skill inference on a custom unseen query..." value="Please cancel my wire transfer right away" />
+                    <button class="btn-secondary" onclick="llProbeQuery()">Evaluate Query</button>
+                </div>
+                <pre id="ll-output" class="cli-code-block" style="margin-top:12px; min-height:180px; white-space:pre-wrap;">Click "1. Refresh Status" or step sequentially through buttons 2 -> 7 to observe before/after accuracy, compiled SHA-256 skills, and restart persistence.</pre>
+            </div>
+            <script>
+                async function llCall(method, path, body) {
+                    const out = document.getElementById('ll-output');
+                    out.textContent = 'Running ' + method + ' ' + path + ' ...';
+                    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+                    if (body !== undefined) opts.body = JSON.stringify(body);
+                    const res = await fetch(path, opts);
+                    const data = await res.json();
+                    out.textContent = JSON.stringify(data, null, 2);
+                }
+                function llAddExample() {
+                    const text = document.getElementById('ll-example-text').value;
+                    const label = document.getElementById('ll-example-label').value;
+                    llCall('POST', '/api/v1/learning-lab/add-example', { text, label });
+                }
+                function llProbeQuery() {
+                    const text = document.getElementById('ll-probe-text').value;
+                    llCall('POST', '/api/v1/learning-lab/evaluate', { text });
+                }
+            </script>
+            <div class="page-bottom-spacer"></div>
+        </div>
+
         <!-- VIEW: WORKBENCH CSV & BATCH DECISOR EM CPU -->
         <div class="view-section" id="view-workbench">
             <div class="info-guide-widget">
@@ -12153,6 +12363,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 desc: "Motor de inferência System 1 em Rust com probabilidade calibrada",
                 items: [
                     { id: "decisions", view: "decisions", title: "Decisões Tipadas", sub: "noul/bool/choice/score com reasoning DAG", icon: "⚗️", badge: "< 20 µs" },
+                    { id: "learning_lab", view: "learning_lab", title: "Learning Lab (V5)", sub: "Cold start -> train -> compile -> reload", icon: "🧪", badge: "V5 MVP" },
                     { id: "workbench", view: "workbench", title: "Workbench CSV", sub: "Classificação em lote em CPU (> 50k/s)", icon: "📊", badge: "50k/s" },
                     { id: "ecommerce", view: "ecommerce", title: "E-Commerce Categorizer", sub: "Descoberta de categorias e taxonomia", icon: "🏷️", badge: "Zero GPU" },
                     { id: "recipes", view: "recipes", title: "Recipes Especializadas JEV", sub: "15 recipes cognitivas reutilizáveis", icon: "🔬", badge: "15 Casos" },

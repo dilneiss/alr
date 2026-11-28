@@ -22,10 +22,10 @@ rule-based negation. That is measured, diagnosed and kept.
 | Choice accuracy (lexical) | 53.0% | 53.0% | 0 | Kit dev (485) | `v4-choice-eval.json` |
 | Choice accuracy (all-option semantic) | blocked | **28.2%** | measured | Kit dev (485) | same |
 | Choice accuracy (hybrid, w=0.8) | — | **53.8%** dev / 52.9% val | +0.8 / −1.4 | dev 485 / val 70 | same |
-| Choice log loss | 6.91 | **2.06** lexical / **1.25** hybrid / 4.96 NLI rerank | −4.85 | Kit dev | same |
+| Choice log loss | 6.91 (2-decimal V3 rounding) | **2.06** lexical (unrounded f64) / **1.25** hybrid / 4.96 NLI rerank | metric-formula delta | Kit dev | `v4_choice.rs` |
 | Lexical candidate recall@1 / @3 | not measured | **51.1% / 83.7%** | new | Kit (724) | same |
 | Noul affirmative precision | 47.9% | **47.3%** dev / 36.4% val (cascade) | −0.6 | dev 416 / val 68 | `v4-noul-nli.json` |
-| Noul coverage (with NLI escalation) | 77.9% | **86.3%** dev / 95.6% val | +8.4 / +5.9 | same | same |
+| Noul coverage (with NLI escalation) | 77.9% (324/416, full inputs) | **86.3%** dev vs 76.2% (317/416, `v4_noul` omitted `proposition`/`criteria`) | formula/input delta | same | same |
 | Validation calibrated ECE | 14.7% | 14.7% (artifact unchanged) | 0 | validation | `models/calibration/` |
 | Historical holdout ECE | 13.2% | 13.2% (not re-run) | 0 | historical | V3 artifact |
 | Production calibration | missing | **integrated** | new | `/v1/systemone` | `v4-api-calibration.json` |

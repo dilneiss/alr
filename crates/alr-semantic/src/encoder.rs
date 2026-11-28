@@ -11,10 +11,15 @@
 //! reference implementation instead of being left to a default.
 
 use crate::error::SemanticError;
+#[cfg(feature = "onnx")]
 use crate::manifest::{EncoderSpec, Pooling};
+#[cfg(feature = "onnx")]
 use crate::store::ModelStore;
+#[cfg(feature = "onnx")]
 use parking_lot::Mutex;
+#[cfg(feature = "onnx")]
 use std::path::Path;
+#[cfg(feature = "onnx")]
 use tokenizers::Tokenizer;
 
 /// Semantic encoder abstraction. `encode` is the per-text form from the
@@ -33,6 +38,7 @@ pub enum EncodeMode {
     Passage,
 }
 
+#[cfg(feature = "onnx")]
 pub struct E5OnnxEncoder {
     model_id: String,
     dimension: usize,
@@ -43,6 +49,7 @@ pub struct E5OnnxEncoder {
     threads: usize,
 }
 
+#[cfg(feature = "onnx")]
 impl E5OnnxEncoder {
     /// Load from a verified model store entry. Refuses unverified bytes.
     pub fn load(store: &ModelStore, slug: &str, threads: usize) -> Result<Self, SemanticError> {
@@ -237,6 +244,7 @@ impl E5OnnxEncoder {
     }
 }
 
+#[cfg(feature = "onnx")]
 impl SemanticEncoder for E5OnnxEncoder {
     fn model_id(&self) -> &str {
         &self.model_id
@@ -255,6 +263,7 @@ impl SemanticEncoder for E5OnnxEncoder {
     }
 }
 
+#[cfg(feature = "onnx")]
 pub(crate) fn build_session(
     path: &Path,
     threads: usize,
