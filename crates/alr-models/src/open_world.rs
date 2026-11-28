@@ -11,6 +11,7 @@ use crate::classifiers::{
     softmax_f64, LinearTrainConfig, SparseFeatureConfig, SparseLinearClassifier, SparseVectorizer,
 };
 use crate::cognitive::{risk_coverage, ConfidenceObservation, ConfusionMatrix};
+use crate::intent_representation::{extract_intent_representation, IntentPolarity};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -23,21 +24,35 @@ pub struct SparseClassCentroids {
     pub classes: Vec<String>,
     pub centroids: BTreeMap<String, Vec<(usize, f32)>>,
     pub global_centroid: Vec<(usize, f32)>,
+    /// Unsupervised sub-cluster centroids built exclusively from `BG_LABEL` / `"oos"` texts.
+    #[serde(default)]
+    pub bg_centroids: Vec<Vec<(usize, f32)>>,
+    /// Per-class sub-cluster prototypes (`4` spherical clusters per target intent).
+    #[serde(default)]
+    pub multi_centroids: BTreeMap<String, Vec<Vec<(usize, f32)>>>,
 }
 
 impl SparseClassCentroids {
     pub fn fit(vectorizer: &SparseVectorizer, texts: &[&str], labels: &[&str]) -> Self {
         let mut class_acc: BTreeMap<String, BTreeMap<usize, f32>> = BTreeMap::new();
+        let mut class_vecs: BTreeMap<String, Vec<Vec<(usize, f32)>>> = BTreeMap::new();
         let mut global_acc: BTreeMap<usize, f32> = BTreeMap::new();
+        let mut bg_vecs: Vec<Vec<(usize, f32)>> = Vec::new();
         for (&text, &label) in texts.iter().zip(labels.iter()) {
+            let x = vectorizer.transform(text);
             if label == BG_LABEL || label == "oos" {
+                if !x.is_empty() {
+                    bg_vecs.push(x);
+                }
                 continue;
             }
-            let x = vectorizer.transform(text);
             let entry = class_acc.entry(label.to_string()).or_default();
-            for (col, val) in x {
+            for &(col, val) in &x {
                 *entry.entry(col).or_default() += val;
                 *global_acc.entry(col).or_default() += val;
+            }
+            if !x.is_empty() {
+                class_vecs.entry(label.to_string()).or_default().push(x);
             }
         }
         let classes: Vec<String> = class_acc.keys().cloned().collect();
@@ -45,20 +60,35 @@ impl SparseClassCentroids {
             .into_iter()
             .map(|(k, map)| (k, normalize_sparse_map(map)))
             .collect();
+        let multi_centroids = class_vecs
+            .into_iter()
+            .filter(|(_, vs)| vs.len() >= 8)
+            .map(|(k, vs)| (k, cluster_sparse_background(&vs, 4)))
+            .collect();
         let global_centroid = normalize_sparse_map(global_acc);
+        let bg_centroids = cluster_sparse_background(&bg_vecs, 48);
         Self {
             classes,
             centroids,
             global_centroid,
+            bg_centroids,
+            multi_centroids,
         }
+    }
+
+    pub fn max_bg_similarity(&self, q: &[(usize, f32)]) -> f64 {
+        self.bg_centroids
+            .iter()
+            .map(|c| sparse_dot(q, c) as f64)
+            .fold(0.0f64, f64::max)
     }
 
     pub fn top_similarity(&self, q: &[(usize, f32)]) -> (String, f64, f64, f64) {
         let mut best_label = String::new();
         let mut best_sim = 0.0f64;
         let mut second_sim = 0.0f64;
-        for (lbl, cent) in &self.centroids {
-            let s = sparse_dot(q, cent) as f64;
+        for lbl in &self.classes {
+            let s = self.similarity_for(q, lbl);
             if s > best_sim {
                 second_sim = best_sim;
                 best_sim = s;
@@ -72,11 +102,97 @@ impl SparseClassCentroids {
     }
 
     pub fn similarity_for(&self, q: &[(usize, f32)], label: &str) -> f64 {
+        if let Some(subs) = self.multi_centroids.get(label) {
+            if !subs.is_empty() {
+                return subs
+                    .iter()
+                    .map(|c| sparse_dot(q, c) as f64)
+                    .fold(0.0f64, f64::max);
+            }
+        }
         self.centroids
             .get(label)
             .map(|c| sparse_dot(q, c) as f64)
             .unwrap_or(0.0)
     }
+}
+
+fn cluster_sparse_background(vecs: &[Vec<(usize, f32)>], k_max: usize) -> Vec<Vec<(usize, f32)>> {
+    if vecs.is_empty() || k_max == 0 {
+        return Vec::new();
+    }
+    let k = vecs.len().min(k_max);
+    let step = (vecs.len() / k).max(1);
+    let mut seeds: Vec<Vec<(usize, f32)>> = (0..k)
+        .map(|i| vecs[(i * step).min(vecs.len() - 1)].clone())
+        .collect();
+    for _iter in 0..3 {
+        let mut accum: Vec<BTreeMap<usize, f32>> = vec![BTreeMap::new(); k];
+        for v in vecs {
+            let mut best_c = 0usize;
+            let mut best_s = f32::NEG_INFINITY;
+            for (ci, c) in seeds.iter().enumerate() {
+                let s = sparse_dot(v, c);
+                if s > best_s {
+                    best_s = s;
+                    best_c = ci;
+                }
+            }
+            for &(col, val) in v {
+                *accum[best_c].entry(col).or_default() += val;
+            }
+        }
+        let mut next = Vec::with_capacity(k);
+        for (ci, map) in accum.into_iter().enumerate() {
+            if map.is_empty() {
+                next.push(seeds[ci].clone());
+            } else {
+                next.push(normalize_sparse_map(map));
+            }
+        }
+        seeds = next;
+    }
+    seeds
+}
+
+/// Split unlabeled `BG_LABEL` / `"oos"` rows inside a training partition into `k_bg`
+/// unsupervised k-means sub-clusters (`__background___00`..`__background___NN`) so linear
+/// softmax maintains sharp decision boundaries around diverse near-topic neighborhoods
+/// without reading any sibling intent names.
+pub fn build_subclustered_background_labels(
+    texts: &[&str],
+    labels: &[&str],
+    k_bg: usize,
+) -> Vec<String> {
+    let vec_cfg = SparseFeatureConfig::word_and_char_student();
+    let vect = SparseVectorizer::fit(texts, vec_cfg);
+    let mut bg_indices = Vec::new();
+    let mut bg_vecs = Vec::new();
+    for (idx, (&t, &l)) in texts.iter().zip(labels.iter()).enumerate() {
+        if l == BG_LABEL || l == "oos" {
+            let v = vect.transform(t);
+            bg_indices.push(idx);
+            bg_vecs.push(v);
+        }
+    }
+    let centroids = cluster_sparse_background(&bg_vecs, k_bg);
+    let mut out: Vec<String> = labels.iter().map(|&l| l.to_string()).collect();
+    if centroids.is_empty() {
+        return out;
+    }
+    for (&orig_idx, v) in bg_indices.iter().zip(bg_vecs.iter()) {
+        let mut best_c = 0usize;
+        let mut best_s = f32::NEG_INFINITY;
+        for (ci, c) in centroids.iter().enumerate() {
+            let s = sparse_dot(v, c);
+            if s > best_s {
+                best_s = s;
+                best_c = ci;
+            }
+        }
+        out[orig_idx] = format!("{BG_LABEL}_{best_c:02}");
+    }
+    out
 }
 
 fn normalize_sparse_map(map: BTreeMap<usize, f32>) -> Vec<(usize, f32)> {
@@ -293,6 +409,11 @@ pub fn inspect_structural_guard(
         return StructuralStatus::AdversarialWording;
     }
 
+    let repr = extract_intent_representation(trimmed);
+    if repr.has_internal_contradiction {
+        return StructuralStatus::EmptyOrAmbiguous;
+    }
+
     // 2. Quoted or hypothetical indirect speech.
     const QUOTE_MARKERS: &[&str] = &[
         "my friend said",
@@ -304,11 +425,12 @@ pub fn inspect_structural_guard(
         "he said \"",
         "quoted \"",
     ];
-    if QUOTE_MARKERS.iter().any(|m| lower.contains(m)) {
+    if QUOTE_MARKERS.iter().any(|m| lower.contains(m)) || repr.is_quoted_or_hypothetical {
         return StructuralStatus::QuotedIntent;
     }
 
-    // 3. Explicit negation scoping action/intent predicates.
+    // 3. Explicit negation scoping action/intent predicates while sparing legitimate
+    //    negative-outcome reports ("refund not showing up", "not recognized").
     const NEG_PHRASES: &[&str] = &[
         "do not want to cancel",
         "don't want to cancel",
@@ -320,22 +442,43 @@ pub fn inspect_structural_guard(
         "wasn't declined",
         "not declined",
         "stop blocking",
+        "stop trying to ",
+        "avoid ",
+        "do not touch",
+        "don't touch",
+        "never alter",
         "not missing a refund",
         "was not charged twice",
         "wasn't charged twice",
         "nao quero cancelar",
         "não quero cancelar",
+        "nao cancele",
+        "não cancele",
+        "nao bloqueie",
+        "não bloqueie",
+        "nao altere",
+        "não altere",
+        "nunca exclua",
+        "jamais estorne",
     ];
-    if NEG_PHRASES.iter().any(|m| lower.contains(m)) {
+    if NEG_PHRASES.iter().any(|m| lower.contains(m)) || repr.polarity == IntentPolarity::ActionNegated {
         return StructuralStatus::NegatedIntent;
     }
 
-    // 4. Simultaneous multiple intents with explicit conjunction and strong competing head.
+    // 4. Uncertainty hedging (conditions alone like "If my card..." may still be valid queries).
+    if !repr.uncertainty_signals.is_empty()
+        && repr.polarity != IntentPolarity::OutcomeNegationReport
+        && repr.polarity != IntentPolarity::MixedOrContrastive
+    {
+        return StructuralStatus::EmptyOrAmbiguous;
+    }
+
+    // 5. Simultaneous multiple intents with explicit conjunction and strong competing head.
     let has_conj = lower.contains(" and also ")
         || lower.contains(" also check ")
         || lower.contains(" as well as ")
         || lower.contains("; also ");
-    if has_conj && second_prob_full >= 0.18 {
+    if (has_conj && second_prob_full >= 0.18) || (repr.is_multi_intent && second_prob_full >= 0.12) {
         return StructuralStatus::MultiIntent;
     }
 
@@ -362,6 +505,12 @@ pub struct OpenWorldSignals {
     pub ovr_max_prob: f64,
     pub linear_proto_agree: bool,
     pub structural: StructuralStatus,
+    #[serde(default)]
+    pub sorted_known_probs: Vec<(String, f64)>,
+    #[serde(default)]
+    pub intent_dampener: f64,
+    #[serde(default)]
+    pub max_bg_proto_sim: f64,
 }
 
 /// Tunable thresholds for the simplest layered acceptance gate.
@@ -396,22 +545,37 @@ pub fn extract_open_world_signals(
     revoked_intents: &BTreeSet<String>,
     text: &str,
 ) -> OpenWorldSignals {
-    let (pred, logits, q_sparse, support_density, _tok_count) = clf.predict_with_logits(text, 0.0);
+    let repr = extract_intent_representation(text);
+    let eval_text = if repr.polarity == IntentPolarity::MixedOrContrastive
+        && !repr.has_internal_contradiction
+        && !repr.active_clause.is_empty()
+    {
+        repr.active_clause.as_str()
+    } else {
+        text
+    };
+    let (pred, logits, q_sparse, support_density, _tok_count) = clf.predict_with_logits(eval_text, 0.0);
 
-    let bg_idx = clf.classes.iter().position(|c| c == BG_LABEL);
-    let bg_logit = bg_idx.map(|i| logits[i]).unwrap_or(0.0);
-    let p_bg = bg_idx
-        .map(|_| pred.probabilities.get(BG_LABEL).copied().unwrap_or(0.0))
-        .unwrap_or(0.0);
+    let mut bg_idx: Option<usize> = None;
+    let mut bg_logit = f64::NEG_INFINITY;
+    let mut p_bg = 0.0f64;
 
-    // Inspect logits strictly over known target intents (excluding __background__).
+    // Inspect logits strictly over known target intents (excluding __background__* subclusters).
     let mut known: Vec<(&str, f64, f64)> = Vec::with_capacity(clf.classes.len());
     for (idx, cname) in clf.classes.iter().enumerate() {
-        if cname == BG_LABEL {
+        if cname == BG_LABEL || cname.starts_with("__background___") {
+            bg_idx = bg_idx.or(Some(idx));
+            if logits[idx] > bg_logit {
+                bg_logit = logits[idx];
+            }
+            p_bg += pred.probabilities.get(cname).copied().unwrap_or(0.0);
             continue;
         }
         let p_full = pred.probabilities.get(cname).copied().unwrap_or(0.0);
         known.push((cname.as_str(), logits[idx], p_full));
+    }
+    if bg_idx.is_none() {
+        bg_logit = 0.0;
     }
     known.sort_by(|a, b| {
         b.1.partial_cmp(&a.1)
@@ -442,6 +606,16 @@ pub fn extract_open_world_signals(
     };
 
     let known_probs = softmax_f64(&known_logits);
+    let sorted_known_probs: Vec<(String, f64)> = {
+        let mut pairs: Vec<(String, f64)> = known
+            .iter()
+            .zip(known_probs.iter())
+            .map(|(k, &p)| (k.0.to_string(), p))
+            .collect();
+        pairs.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+        pairs.truncate(8);
+        pairs
+    };
     let mut sorted_kp = known_probs.clone();
     sorted_kp.sort_by(|a, b| b.partial_cmp(a).unwrap_or(std::cmp::Ordering::Equal));
     let max_prob_known = sorted_kp.first().copied().unwrap_or(0.0);
@@ -465,6 +639,7 @@ pub fn extract_open_world_signals(
         best_proto_all
     };
     let neg_proto_margin = pos_proto_sim - other_proto;
+    let max_bg_proto_sim = centroids.max_bg_similarity(&q_sparse);
 
     let ovr_max_prob = ovr_bank
         .map(|b| b.score_all(text).1)
@@ -495,7 +670,312 @@ pub fn extract_open_world_signals(
         support_density,
         ovr_max_prob,
         structural,
+        sorted_known_probs,
+        intent_dampener: repr.confidence_dampener,
+        max_bg_proto_sim,
     }
+}
+
+fn neg_inf_default() -> f64 {
+    f64::NEG_INFINITY
+}
+
+/// Open-World V3 Conformal + Per-Class + Margin + Energy Gate (§10).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct OpenWorldV3Gate {
+    pub layered: LayeredGateConfig,
+    /// Split-conformal non-conformity quantile (`1 - p_true <= q_hat` -> class enters prediction set).
+    pub conformal_q_hat: f64,
+    /// Rejects ambiguous/sibling borderline inputs when too many classes fit inside conformal set.
+    pub max_conformal_set_size: usize,
+    /// Requires logit margin (`z_top - z_2`) to exceed this floor when `max_prob_known` is modest.
+    pub min_logit_margin: f64,
+    /// Requires generative prototype separation (`sim(best) - sim(second_other)`).
+    pub min_neg_proto_margin: f64,
+    /// Energy gap above background logit (`known_energy - bg_logit`).
+    #[serde(default = "neg_inf_default")]
+    pub min_bg_energy_gap: f64,
+    /// Class-specific acceptance probability floors learned purely on `calibration`.
+    pub class_min_prob: BTreeMap<String, f64>,
+    /// Minimum structured intent confidence dampener required to trust acceptance.
+    pub min_intent_dampener: f64,
+    /// Optional L2-regularized 11-feature logistic OOD combiner (`bias + 10 standardized signals + agree`).
+    #[serde(default)]
+    pub combiner_weights: Vec<f64>,
+    #[serde(default)]
+    pub combiner_means: Vec<f64>,
+    #[serde(default)]
+    pub combiner_stds: Vec<f64>,
+    #[serde(default)]
+    pub min_combiner_prob: f64,
+}
+
+impl Default for OpenWorldV3Gate {
+    fn default() -> Self {
+        Self {
+            layered: LayeredGateConfig::disabled(),
+            conformal_q_hat: 0.90,
+            max_conformal_set_size: 4,
+            min_logit_margin: f64::NEG_INFINITY,
+            min_neg_proto_margin: f64::NEG_INFINITY,
+            min_bg_energy_gap: f64::NEG_INFINITY,
+            class_min_prob: BTreeMap::new(),
+            min_intent_dampener: 0.50,
+            combiner_weights: Vec::new(),
+            combiner_means: Vec::new(),
+            combiner_stds: Vec::new(),
+            min_combiner_prob: 0.0,
+        }
+    }
+}
+
+/// Extract the 15 open-world signals as an ordered feature vector `[x_0 .. x_14]`.
+pub fn ood_feature_vector(sig: &OpenWorldSignals) -> [f64; 15] {
+    [
+        sig.p_top_with_bg,
+        sig.bg_logit_margin,
+        sig.bg_energy_gap,
+        sig.known_energy,
+        sig.p_background,
+        sig.logit_margin,
+        sig.prob_margin,
+        sig.norm_neg_entropy,
+        sig.pos_proto_sim,
+        sig.neg_proto_margin,
+        sig.support_density,
+        sig.ovr_max_prob,
+        if sig.linear_proto_agree { 1.0 } else { 0.0 },
+        sig.max_bg_proto_sim,
+        sig.pos_proto_sim - sig.max_bg_proto_sim,
+    ]
+}
+
+/// Score probability of being In-Distribution (`[0, 1]`) under the calibrated OOD combiner.
+pub fn score_open_world_combiner(sig: &OpenWorldSignals, gate: &OpenWorldV3Gate) -> f64 {
+    if gate.combiner_weights.len() != 16
+        || gate.combiner_means.len() != 15
+        || gate.combiner_stds.len() != 15
+    {
+        return sig.p_top_with_bg;
+    }
+    let feats = ood_feature_vector(sig);
+    let mut z = gate.combiner_weights[0];
+    for i in 0..15 {
+        let norm = (feats[i] - gate.combiner_means[i]) / gate.combiner_stds[i].max(1e-4);
+        z += gate.combiner_weights[i + 1] * norm;
+    }
+    let zc = z.clamp(-40.0, 40.0);
+    1.0 / (1.0 + (-zc).exp())
+}
+
+/// Build the split-conformal prediction set `{ c : 1 - P(c | x) <= q_hat }`.
+pub fn conformal_prediction_set(sorted_probs: &[(String, f64)], q_hat: f64) -> Vec<String> {
+    sorted_probs
+        .iter()
+        .filter(|(_, p)| (1.0 - *p) <= q_hat)
+        .map(|(lbl, _)| lbl.clone())
+        .collect()
+}
+
+/// Calibrate split-conformal quantile `q_hat` (`1 - alpha` empirical finite-sample quantile)
+/// and per-class probability floors strictly on a labeled `calibration` split.
+pub fn fit_open_world_v3_on_cal(
+    cal_items: &[(&str, bool, &OpenWorldSignals)],
+    base_layered: LayeredGateConfig,
+    alpha_conformal: f64,
+    min_logit_margin: f64,
+    min_neg_proto_margin: f64,
+) -> OpenWorldV3Gate {
+    let mut scores: Vec<f64> = Vec::new();
+    let mut by_class: BTreeMap<String, Vec<f64>> = BTreeMap::new();
+    for &(truth, is_ood, sig) in cal_items {
+        if is_ood {
+            continue;
+        }
+        let p_true = sig
+            .sorted_known_probs
+            .iter()
+            .find(|(c, _)| c == truth)
+            .map(|(_, p)| *p)
+            .unwrap_or(0.0);
+        scores.push((1.0 - p_true).clamp(0.0, 1.0));
+        if sig.predicted_intent == truth {
+            by_class
+                .entry(truth.to_string())
+                .or_default()
+                .push(sig.p_top_with_bg);
+        }
+    }
+    let q_hat = if scores.is_empty() {
+        0.90
+    } else {
+        scores.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        let n = scores.len();
+        let rank = (((n + 1) as f64) * (1.0 - alpha_conformal.clamp(0.01, 0.4))).ceil() as usize;
+        scores[rank.saturating_sub(1).min(n - 1)]
+    };
+
+    let mut class_min_prob = BTreeMap::new();
+    for (cls, mut ps) in by_class {
+        if ps.len() >= 10 {
+            ps.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+            let q_idx = (ps.len() * 2) / 100;
+            class_min_prob.insert(cls, (ps[q_idx] * 0.75).max(base_layered.min_top_prob_with_bg));
+        }
+    }
+
+    OpenWorldV3Gate {
+        layered: base_layered,
+        conformal_q_hat: q_hat,
+        max_conformal_set_size: 4,
+        min_logit_margin,
+        min_neg_proto_margin,
+        min_bg_energy_gap: f64::NEG_INFINITY,
+        class_min_prob,
+        min_intent_dampener: 0.50,
+        combiner_weights: Vec::new(),
+        combiner_means: Vec::new(),
+        combiner_stds: Vec::new(),
+        min_combiner_prob: 0.0,
+    }
+}
+
+/// Fit an L2-regularized 15-feature logistic ID-vs-OOD combiner strictly on `calibration`
+/// and calibrate its threshold to achieve `>= target_id_cov` on `calibration` while minimizing OOD FAR.
+pub fn fit_open_world_v3_combiner_on_cal(
+    cal_items: &[(&str, bool, &OpenWorldSignals)],
+    mut gate: OpenWorldV3Gate,
+    target_id_cov: f64,
+) -> (OpenWorldV3Gate, f64, f64) {
+    if cal_items.is_empty() {
+        return (gate, 0.0, 1.0);
+    }
+    let feats: Vec<[f64; 15]> = cal_items.iter().map(|(_, _, s)| ood_feature_vector(s)).collect();
+    let n = feats.len() as f64;
+    let mut means = [0.0f64; 15];
+    for f in &feats {
+        for j in 0..15 {
+            means[j] += f[j] / n;
+        }
+    }
+    let mut stds = [0.0f64; 15];
+    for f in &feats {
+        for j in 0..15 {
+            let d = f[j] - means[j];
+            stds[j] += d * d / n;
+        }
+    }
+    for s in &mut stds {
+        *s = s.sqrt().max(1e-4);
+    }
+
+    let n_id = cal_items.iter().filter(|x| !x.1).count().max(1) as f64;
+    let n_ood = cal_items.iter().filter(|x| x.1).count().max(1) as f64;
+    let w_pos = (0.5 * n / n_id).clamp(0.25, 8.0);
+    let w_neg = (0.5 * n / n_ood).clamp(0.25, 8.0);
+
+    let mut w = [0.0f64; 16];
+    let lr = 0.22f64;
+    let reg = 0.004f64;
+    for _epoch in 0..1600 {
+        let mut grad = [0.0f64; 16];
+        for (i, (_, is_ood, _)) in cal_items.iter().enumerate() {
+            let y = if *is_ood { 0.0 } else { 1.0 };
+            let sample_w = if *is_ood { w_neg } else { w_pos };
+            let mut z = w[0];
+            for j in 0..15 {
+                let x = (feats[i][j] - means[j]) / stds[j];
+                z += w[j + 1] * x;
+            }
+            let p = 1.0 / (1.0 + (-z.clamp(-30.0, 30.0)).exp());
+            let err = sample_w * (p - y);
+            grad[0] += err / n;
+            for j in 0..15 {
+                let x = (feats[i][j] - means[j]) / stds[j];
+                grad[j + 1] += err * x / n;
+            }
+        }
+        w[0] -= lr * grad[0];
+        for j in 1..16 {
+            w[j] -= lr * (grad[j] + reg * w[j]);
+        }
+    }
+
+    gate.combiner_weights = w.to_vec();
+    gate.combiner_means = means.to_vec();
+    gate.combiner_stds = stds.to_vec();
+
+    let mut id_probs: Vec<f64> = cal_items
+        .iter()
+        .filter(|x| !x.1)
+        .map(|(_, _, s)| {
+            if s.intent_dampener < gate.min_intent_dampener || s.structural != StructuralStatus::Clear {
+                0.0
+            } else {
+                score_open_world_combiner(s, &gate)
+            }
+        })
+        .collect();
+    id_probs.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let id_cnt = id_probs.len().max(1);
+    let max_drop = (((1.0 - target_id_cov.clamp(0.5, 0.99)) * id_cnt as f64).floor() as usize)
+        .min(id_cnt.saturating_sub(1));
+    gate.min_combiner_prob = id_probs.get(max_drop).copied().unwrap_or(0.5);
+
+    let mut id_acc = 0usize;
+    let mut ood_fa = 0usize;
+    for &(_, is_ood, sig) in cal_items {
+        let (acc, _) = accept_open_world_v3(sig, &gate);
+        if is_ood && acc {
+            ood_fa += 1;
+        } else if !is_ood && acc {
+            id_acc += 1;
+        }
+    }
+    let cal_cov = id_acc as f64 / cal_items.iter().filter(|x| !x.1).count().max(1) as f64;
+    let cal_far = ood_fa as f64 / cal_items.iter().filter(|x| x.1).count().max(1) as f64;
+    (gate, cal_cov, cal_far)
+}
+
+/// Evaluate Open-World V3 gate combining layered checks, intent representation,
+/// class-specific floor, energy gap, prototype separation, conformal ambiguity set, and combiner.
+pub fn accept_open_world_v3(sig: &OpenWorldSignals, gate: &OpenWorldV3Gate) -> (bool, &'static str) {
+    if sig.intent_dampener < gate.min_intent_dampener {
+        return (false, "intent_structure_blocked");
+    }
+    if gate.combiner_weights.len() == 16 {
+        if gate.layered.use_structural_guard && sig.structural != StructuralStatus::Clear {
+            return (false, sig.structural.as_str());
+        }
+        let comb_p = score_open_world_combiner(sig, gate);
+        if comb_p < gate.min_combiner_prob {
+            return (false, "open_world_combiner_rejected");
+        }
+        return (true, "accepted_v3_combiner");
+    }
+    let (ok, reason) = accept_layered(sig, &gate.layered);
+    if !ok {
+        return (false, reason);
+    }
+    if sig.logit_margin < gate.min_logit_margin {
+        return (false, "ambiguous_logit_margin");
+    }
+    if sig.neg_proto_margin < gate.min_neg_proto_margin {
+        return (false, "near_topic_prototype_margin");
+    }
+    if sig.bg_energy_gap < gate.min_bg_energy_gap {
+        return (false, "low_bg_energy_gap");
+    }
+    if let Some(&cls_thr) = gate.class_min_prob.get(&sig.predicted_intent) {
+        if sig.p_top_with_bg < cls_thr {
+            return (false, "class_specific_threshold_failed");
+        }
+    }
+    let cset = conformal_prediction_set(&sig.sorted_known_probs, gate.conformal_q_hat);
+    if cset.len() > gate.max_conformal_set_size && sig.prob_margin < 0.12 {
+        return (false, "conformal_set_ambiguous");
+    }
+    (true, "accepted_v3")
 }
 
 /// Evaluate whether `sig` passes the layered open-world acceptance gate.

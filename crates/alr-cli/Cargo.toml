@@ -232,6 +232,10 @@ path = "../../tests/v5_learning_lab_tests.rs"
 name = "v6_security_certification_tests"
 path = "../../tests/v6_security_certification_tests.rs"
 
+[[test]]
+name = "v7_transport_parity_tests"
+path = "../../tests/v7_transport_parity_tests.rs"
+
 [dependencies]
 alr-core = { workspace = true }
 alr-memory = { workspace = true }

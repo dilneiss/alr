@@ -691,6 +691,25 @@ pub fn project_monotone_non_increasing(cum_probs: &[f64]) -> Vec<f64> {
     out
 }
 
+/// Canonical text pair representation for ASSIN 2 5-level ordinal STS regression,
+/// matching exact token-overlap normalization between training and read-only final evaluation.
+pub fn format_assin2_ordinal_pair(premise: &str, hypothesis: &str) -> String {
+    let p_toks: std::collections::BTreeSet<String> = premise
+        .to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| w.len() >= 3)
+        .map(str::to_string)
+        .collect();
+    let h_toks: std::collections::BTreeSet<String> = hypothesis
+        .to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| w.len() >= 3)
+        .map(str::to_string)
+        .collect();
+    let overlap = p_toks.intersection(&h_toks).count();
+    format!("{premise} [SEP] {hypothesis} [overlap={overlap}]")
+}
+
 /// Ordinal cumulative-link linear sparse classifier enforcing strict ordinal probability simplex (§16).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OrdinalScorePredictor {
@@ -794,8 +813,50 @@ pub struct OrdinalMetricsSummary {
     pub rmse: f64,
     pub bias: f64,
     pub spearman_rho: f64,
+    #[serde(default)]
+    pub kendall_tau: f64,
     pub exact_agreement: f64,
     pub within_one_agreement: f64,
+}
+
+/// Deterministic Kendall's tau-b rank correlation handling ties cleanly.
+pub fn kendall_tau_b(preds: &[f64], gold: &[f64]) -> f64 {
+    let n = preds.len().min(gold.len());
+    if n < 2 {
+        return 0.0;
+    }
+    let eps = 1e-9;
+    let mut concordant = 0.0f64;
+    let mut discordant = 0.0f64;
+    let mut pairs_x = 0.0f64;
+    let mut pairs_y = 0.0f64;
+    for i in 0..n {
+        for j in (i + 1)..n {
+            let dx = preds[i] - preds[j];
+            let dy = gold[i] - gold[j];
+            let tx = dx.abs() <= eps;
+            let ty = dy.abs() <= eps;
+            if !tx {
+                pairs_x += 1.0;
+            }
+            if !ty {
+                pairs_y += 1.0;
+            }
+            if !tx && !ty {
+                if dx * dy > 0.0 {
+                    concordant += 1.0;
+                } else {
+                    discordant += 1.0;
+                }
+            }
+        }
+    }
+    let denom = (pairs_x * pairs_y).sqrt();
+    if denom <= 1e-12 {
+        0.0
+    } else {
+        (concordant - discordant) / denom
+    }
 }
 
 pub fn score_ordinal_predictions(preds: &[(f64, usize)], gold: &[f64]) -> OrdinalMetricsSummary {
@@ -807,6 +868,7 @@ pub fn score_ordinal_predictions(preds: &[(f64, usize)], gold: &[f64]) -> Ordina
             rmse: 0.0,
             bias: 0.0,
             spearman_rho: 0.0,
+            kendall_tau: 0.0,
             exact_agreement: 0.0,
             within_one_agreement: 0.0,
         };
@@ -840,6 +902,7 @@ pub fn score_ordinal_predictions(preds: &[(f64, usize)], gold: &[f64]) -> Ordina
         rmse: (sq_sum / nf).sqrt(),
         bias: err_sum / nf,
         spearman_rho: spearman(&pred_scores, &gold[..n]).unwrap_or(0.0),
+        kendall_tau: kendall_tau_b(&pred_scores, &gold[..n]),
         exact_agreement: exact as f64 / nf,
         within_one_agreement: within_one as f64 / nf,
     }

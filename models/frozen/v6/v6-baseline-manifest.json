@@ -1,0 +1,438 @@
+{
+  "schema": 1,
+  "round": "v6_frozen_baseline_complete",
+  "git_revision": "5c1e5d1cdd3181ea28f4feb5fcae0324e920226c",
+  "snapshot_id": "5c1e5d1cdd31-20ee13b4b7470f3f8284c1f2",
+  "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "hardware": {
+    "arch": "x86_64",
+    "logical_cpus": 20,
+    "os": "windows"
+  },
+  "created_at": "2026-11-28T12:46:10.332589900+00:00",
+  "reconstruction_note": "All 10 V6 baseline candidates frozen cleanly under models/frozen/v6/ across candidates/, compression/, calibration/, routing/, and evidence/ strictly from dev_export with zero sealed_final access.",
+  "maintainer_eval_command": "cargo run -p alr-cli --release -- final-eval --manifest models/frozen/v6/submission-manifest.json --out data/audit/v7/v6-final-eval-maintainer.json",
+  "candidates": [
+    {
+      "candidate_id": "banking77_v6_sparse_kd",
+      "dataset_id": "banking77",
+      "status": "frozen_v6_baseline",
+      "artifact_kind": "sparse_linear",
+      "artifact_path": "candidates/banking77_v6_sparse_kd.artifact.json",
+      "artifact_sha256": "9e4b88bb1e12f0db361bb13a14328a392bdb3352d07d2b98fa0913e7365a8fd0",
+      "artifact_bytes": 27575655,
+      "weight_ram_bytes": 9462684,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibration/banking77_v6_sparse_kd.cal.json",
+      "calibrator_sha256": "98ce097422d45404ba63e529b3c8acbb8f792532148bcaab3a8c1d95348e3c5f",
+      "calibrator_method": "platt",
+      "thresholds": {
+        "oos_threshold": null
+      },
+      "training_config": {
+        "source": "v6_sparse_kd"
+      },
+      "feature_config": {
+        "config": "word_and_char_student"
+      },
+      "model_revision": "alr-v6-banking77_v6_sparse_kd",
+      "dataset_manifest_sha256": "c1b92f08609c0061512eae72d48b02ca685d6b4d37d455102b5b117f4478ba03",
+      "dev_split_sha256": "785343902b16d3921fd1a15e24b9e9fd9beeaf84a250e3d8dd1a9e8bed368660",
+      "val_predictions_path": "evidence/banking77_v6_sparse_kd.val.jsonl",
+      "val_predictions_sha256": "825e27569e8316c57f252ce176decf33944cab0616a362662488238d4b2d83c2",
+      "validation_metrics": {
+        "calibrated_ece": 0.019304751174289023,
+        "coverage": 1.0,
+        "extra": {
+          "source": "v6_sparse_kd"
+        },
+        "macro_f1": 0.9068277705727942,
+        "oos_far": null,
+        "p50_us": 56,
+        "p95_us": 154,
+        "p99_us": 241,
+        "raw_accuracy": 0.9071246819338422,
+        "selective_accuracy": 0.9071246819338422,
+        "weight_ram_bytes": 9462684
+      }
+    },
+    {
+      "candidate_id": "banking77_v6_compressed_f16",
+      "dataset_id": "banking77",
+      "status": "frozen_v6_baseline",
+      "artifact_kind": "compressed_binary_ref",
+      "artifact_path": "candidates/banking77_v6_compressed_f16.artifact.json",
+      "artifact_sha256": "e0caa779dfef4dbcc3732d46c4339eb64bd89858d5498b0e3a4de31b25ee20c3",
+      "artifact_bytes": 269,
+      "weight_ram_bytes": 7994400,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibration/banking77_v6_compressed_f16.cal.json",
+      "calibrator_sha256": "88058774a480b01d34148d7a1e09c5762069af0c81cab0a49c5c599c4bbec839",
+      "calibrator_method": "platt",
+      "thresholds": {
+        "oos_threshold": null
+      },
+      "training_config": {
+        "binary_bytes": 7440057,
+        "nnz": 1709348
+      },
+      "feature_config": {
+        "config": "word_and_char_student"
+      },
+      "model_revision": "alr-v6-banking77_v6_compressed_f16",
+      "dataset_manifest_sha256": "c1b92f08609c0061512eae72d48b02ca685d6b4d37d455102b5b117f4478ba03",
+      "dev_split_sha256": "785343902b16d3921fd1a15e24b9e9fd9beeaf84a250e3d8dd1a9e8bed368660",
+      "val_predictions_path": "evidence/banking77_v6_compressed_f16.val.jsonl",
+      "val_predictions_sha256": "fc6b513457eb13eb2df1095671fb987e8427a5ad01451a3bde61c46dd89a0a7c",
+      "validation_metrics": {
+        "calibrated_ece": 0.02069392858584024,
+        "coverage": 1.0,
+        "extra": {
+          "binary_bytes": 7440057,
+          "nnz": 1709348
+        },
+        "macro_f1": 0.904540268296094,
+        "oos_far": null,
+        "p50_us": 61,
+        "p95_us": 194,
+        "p99_us": 336,
+        "raw_accuracy": 0.9052162849872774,
+        "selective_accuracy": 0.9052162849872774,
+        "weight_ram_bytes": 7994400
+      }
+    },
+    {
+      "candidate_id": "banking77_v6_compressed_i8",
+      "dataset_id": "banking77",
+      "status": "frozen_v6_baseline",
+      "artifact_kind": "compressed_binary_ref",
+      "artifact_path": "candidates/banking77_v6_compressed_i8.artifact.json",
+      "artifact_sha256": "3315bd36e6fd1414456c50213bf259dfdc07c3dee741aca7b68c84a3fe8026de",
+      "artifact_bytes": 267,
+      "weight_ram_bytes": 4184908,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibration/banking77_v6_compressed_i8.cal.json",
+      "calibrator_sha256": "0922bcaa2a0656cce050d14160440ee1ed73db52c7d7159fdf89bec174e28ca9",
+      "calibrator_method": "platt",
+      "thresholds": {
+        "oos_threshold": null
+      },
+      "training_config": {
+        "binary_bytes": 3814913,
+        "nnz": 1113198
+      },
+      "feature_config": {
+        "config": "word_and_char_student"
+      },
+      "model_revision": "alr-v6-banking77_v6_compressed_i8",
+      "dataset_manifest_sha256": "c1b92f08609c0061512eae72d48b02ca685d6b4d37d455102b5b117f4478ba03",
+      "dev_split_sha256": "785343902b16d3921fd1a15e24b9e9fd9beeaf84a250e3d8dd1a9e8bed368660",
+      "val_predictions_path": "evidence/banking77_v6_compressed_i8.val.jsonl",
+      "val_predictions_sha256": "39fc469e043f3b3aa8de77dd5544a186b9224fa416b47f7e16fb1ac1880a9c67",
+      "validation_metrics": {
+        "calibrated_ece": 0.035084861861528864,
+        "coverage": 1.0,
+        "extra": {
+          "binary_bytes": 3814913,
+          "nnz": 1113198
+        },
+        "macro_f1": 0.8576006971829472,
+        "oos_far": null,
+        "p50_us": 46,
+        "p95_us": 120,
+        "p99_us": 191,
+        "raw_accuracy": 0.8581424936386769,
+        "selective_accuracy": 0.8581424936386769,
+        "weight_ram_bytes": 4184908
+      }
+    },
+    {
+      "candidate_id": "banking77_v6_open_world_7skill",
+      "dataset_id": "banking77",
+      "status": "frozen_v6_baseline",
+      "artifact_kind": "open_world_layered_sparse",
+      "artifact_path": "candidates/banking77_v6_open_world_7skill.artifact.json",
+      "artifact_sha256": "fa111ec49d75296126b0bea27c2028b94fc2438a971cebaaa49386930ee69e50",
+      "artifact_bytes": 7031335,
+      "weight_ram_bytes": 808640,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibration/banking77_v6_open_world_7skill.cal.json",
+      "calibrator_sha256": "ea18f1ed7757c76359861324d5ee3431df365399b48587fcecc31b9128b203f0",
+      "calibrator_method": "temperature",
+      "thresholds": {
+        "min_bg_logit_margin": -1.574116108558728,
+        "min_ovr_prob": 0.9443406351561308,
+        "min_pos_proto_sim": 0.08495966345071793,
+        "min_support_density": 0.8865979381443299,
+        "min_top_prob_with_bg": 0.000049931232499930495,
+        "use_structural_guard": true
+      },
+      "training_config": {
+        "target_skills": 7
+      },
+      "feature_config": {
+        "config": "word_and_char_student + centroids + ovr"
+      },
+      "model_revision": "alr-v6-banking77_v6_open_world_7skill",
+      "dataset_manifest_sha256": "c1b92f08609c0061512eae72d48b02ca685d6b4d37d455102b5b117f4478ba03",
+      "dev_split_sha256": "785343902b16d3921fd1a15e24b9e9fd9beeaf84a250e3d8dd1a9e8bed368660",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "id_coverage": 0.7954545454545454,
+        "id_selective_accuracy": 0.9642857142857144,
+        "near_topic_sibling_far": 0.022922636103151865,
+        "p50_us": 440
+      }
+    },
+    {
+      "candidate_id": "banking77_v6_indexed_7skill",
+      "dataset_id": "banking77",
+      "status": "frozen_v6_baseline",
+      "artifact_kind": "indexed_skill_bank",
+      "artifact_path": "candidates/banking77_v6_indexed_7skill.artifact.json",
+      "artifact_sha256": "db7d5c0bbdb35cea7a6299829825330dd9eeb09270d519a223439fa1e2cf8b26",
+      "artifact_bytes": 7120896,
+      "weight_ram_bytes": 5610200,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibration/banking77_v6_indexed_7skill.cal.json",
+      "calibrator_sha256": "133af348d14f5f1245733831b76535579b7527e793ef059f5f5b3790faecd6c5",
+      "calibrator_method": "identity",
+      "thresholds": {
+        "min_prob_with_bg": 0.25,
+        "min_proto_sim": 0.08
+      },
+      "training_config": {
+        "heads": 7
+      },
+      "feature_config": {
+        "layout": "column_indexed_csr"
+      },
+      "model_revision": "alr-v6-banking77_v6_indexed_7skill",
+      "dataset_manifest_sha256": "c1b92f08609c0061512eae72d48b02ca685d6b4d37d455102b5b117f4478ba03",
+      "dev_split_sha256": "785343902b16d3921fd1a15e24b9e9fd9beeaf84a250e3d8dd1a9e8bed368660",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "id_coverage": 0.8579545454545454,
+        "id_selective_accuracy": 0.9668874172185432,
+        "p50_us": 40,
+        "p95_us": 153,
+        "ram_bytes": 5610200
+      }
+    },
+    {
+      "candidate_id": "clinc150_v6_sparse_kd",
+      "dataset_id": "clinc150",
+      "status": "frozen_v6_baseline",
+      "artifact_kind": "sparse_linear",
+      "artifact_path": "candidates/clinc150_v6_sparse_kd.artifact.json",
+      "artifact_sha256": "b05860f5f497ae967171e889903d58c15d0907ca807374ff30582a8f9b717c44",
+      "artifact_bytes": 102637787,
+      "weight_ram_bytes": 35736000,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibration/clinc150_v6_sparse_kd.cal.json",
+      "calibrator_sha256": "4d08520f77fd0d86491bf5d1158103f481d8e52a4c5a220d02a4f5164c13a84f",
+      "calibrator_method": "platt",
+      "thresholds": {
+        "oos_threshold": 0.55
+      },
+      "training_config": {
+        "oos_threshold": 0.55,
+        "source": "v6_sparse_kd"
+      },
+      "feature_config": {
+        "config": "word_and_char_student"
+      },
+      "model_revision": "alr-v6-clinc150_v6_sparse_kd",
+      "dataset_manifest_sha256": "a23cc06e3dae699a2e79fc8cf7f8c79e9f7e1d23c75efaebed7da8b4c628a764",
+      "dev_split_sha256": "69fdceb3250510c5515f83350454c1d17915919f30d6d51e4bb50fe03c0bf9d3",
+      "val_predictions_path": "evidence/clinc150_v6_sparse_kd.val.jsonl",
+      "val_predictions_sha256": "7ba66df4e651c8cdf170383038c2aa55a9077064f34d6ce8eaaec4d7f21157cb",
+      "validation_metrics": {
+        "calibrated_ece": 0.008611043824476996,
+        "coverage": 0.9706666666666668,
+        "extra": {
+          "oos_threshold": 0.55,
+          "source": "v6_sparse_kd"
+        },
+        "macro_f1": 0.9586232987011688,
+        "oos_far": 0.22,
+        "p50_us": 62,
+        "p95_us": 119,
+        "p99_us": 164,
+        "raw_accuracy": 0.9306666666666666,
+        "selective_accuracy": 0.9587912087912088,
+        "weight_ram_bytes": 35736000
+      }
+    },
+    {
+      "candidate_id": "clinc150_v6_compressed_i8",
+      "dataset_id": "clinc150",
+      "status": "frozen_v6_baseline",
+      "artifact_kind": "compressed_binary_ref",
+      "artifact_path": "candidates/clinc150_v6_compressed_i8.artifact.json",
+      "artifact_sha256": "93f2a533d5b011fb237748c977b58ca7c0e083078985777e4ea68da98e80c4c0",
+      "artifact_bytes": 266,
+      "weight_ram_bytes": 14200633,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibration/clinc150_v6_compressed_i8.cal.json",
+      "calibrator_sha256": "c1337500fc7eeed2723e4639cb287af824a96311c17dcac79e20f80aad9c9686",
+      "calibrator_method": "platt",
+      "thresholds": {
+        "oos_threshold": null
+      },
+      "training_config": {
+        "binary_bytes": 13483122,
+        "nnz": 4195551
+      },
+      "feature_config": {
+        "config": "word_and_char_student"
+      },
+      "model_revision": "alr-v6-clinc150_v6_compressed_i8",
+      "dataset_manifest_sha256": "a23cc06e3dae699a2e79fc8cf7f8c79e9f7e1d23c75efaebed7da8b4c628a764",
+      "dev_split_sha256": "69fdceb3250510c5515f83350454c1d17915919f30d6d51e4bb50fe03c0bf9d3",
+      "val_predictions_path": "evidence/clinc150_v6_compressed_i8.val.jsonl",
+      "val_predictions_sha256": "e555caa7cf33b098eab553e913a701ac5ee52cc04fb34a43a32a45560181cbf1",
+      "validation_metrics": {
+        "calibrated_ece": 0.01144301170301626,
+        "coverage": 1.0,
+        "extra": {
+          "binary_bytes": 13483122,
+          "nnz": 4195551
+        },
+        "macro_f1": 0.9304582303623886,
+        "oos_far": null,
+        "p50_us": 69,
+        "p95_us": 146,
+        "p99_us": 197,
+        "raw_accuracy": 0.9313333333333332,
+        "selective_accuracy": 0.9313333333333332,
+        "weight_ram_bytes": 14200633
+      }
+    },
+    {
+      "candidate_id": "clinc150_v6_open_world",
+      "dataset_id": "clinc150",
+      "status": "frozen_v6_baseline",
+      "artifact_kind": "open_world_layered_sparse",
+      "artifact_path": "candidates/clinc150_v6_open_world.artifact.json",
+      "artifact_sha256": "8ea19e4ca6b2c6d4f82d5dfe0c9f5c94e815cbaefe026a2228c207f64203167e",
+      "artifact_bytes": 112161186,
+      "weight_ram_bytes": 36240604,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibration/clinc150_v6_open_world.cal.json",
+      "calibrator_sha256": "c37eb1633eed6bb9356479e1cee40b6065b326b37cd178272e6e8bf7163cf631",
+      "calibrator_method": "temperature",
+      "thresholds": {
+        "min_bg_logit_margin": 7.944187202156876,
+        "min_ovr_prob": 0.0,
+        "min_pos_proto_sim": 0.13949768245220184,
+        "min_support_density": 0.5,
+        "min_top_prob_with_bg": 0.0005888039046810202,
+        "use_structural_guard": true
+      },
+      "training_config": {
+        "epochs": 40,
+        "includes_bg": true
+      },
+      "feature_config": {
+        "config": "word_and_char_student + centroids"
+      },
+      "model_revision": "alr-v6-clinc150_v6_open_world",
+      "dataset_manifest_sha256": "a23cc06e3dae699a2e79fc8cf7f8c79e9f7e1d23c75efaebed7da8b4c628a764",
+      "dev_split_sha256": "69fdceb3250510c5515f83350454c1d17915919f30d6d51e4bb50fe03c0bf9d3",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "id_coverage": 0.904,
+        "id_selective_accuracy": 0.943952802359882,
+        "oos_far": 0.1,
+        "p50_us": 578
+      }
+    },
+    {
+      "candidate_id": "assin2_v6_noul_binary",
+      "dataset_id": "assin2",
+      "status": "frozen_v6_baseline",
+      "artifact_kind": "noul_binary_sparse",
+      "artifact_path": "candidates/assin2_v6_noul_binary.artifact.json",
+      "artifact_sha256": "96684313063ef4974062cecccc2d2a85f374950a7886180699a97f6c185a7b2b",
+      "artifact_bytes": 2424675,
+      "weight_ram_bytes": 379072,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibration/assin2_v6_noul_binary.cal.json",
+      "calibrator_sha256": "b67f774b5571ca55a4b079bd711a22d36fe572b0888073ecc1c68e88acbf8a03",
+      "calibrator_method": "temperature",
+      "thresholds": {
+        "cutoff": 0.26
+      },
+      "training_config": {
+        "seed": 11
+      },
+      "feature_config": {
+        "format": "noul_pair_masked"
+      },
+      "model_revision": "alr-v6-assin2_v6_noul_binary",
+      "dataset_manifest_sha256": "0f85cb3cb6b9740bebb05af7a6c873cd2d38cff70b1240e13451bb64c0767942",
+      "dev_split_sha256": "9d7771594529932d4181056d0c94cf83f0b3e3761842b1147bb7a7e202c1f960",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "accuracy": 0.878,
+        "cutoff": 0.26,
+        "p50_us": 185
+      }
+    },
+    {
+      "candidate_id": "assin2_v6_ordinal_score",
+      "dataset_id": "assin2",
+      "status": "frozen_v6_baseline",
+      "artifact_kind": "ordinal_score",
+      "artifact_path": "candidates/assin2_v6_ordinal_score.artifact.json",
+      "artifact_sha256": "6e8b7157f7268b0567fbb9abe35eabd5749120c9b52108b99d5b336a903e6770",
+      "artifact_bytes": 5212752,
+      "weight_ram_bytes": 859808,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibration/assin2_v6_ordinal_score.cal.json",
+      "calibrator_sha256": "cc77030b681c62a7677f4684996e28009ff3a2c8ff0fde8a1ced6cfc82d4cd1c",
+      "calibrator_method": "isotonic",
+      "thresholds": {
+        "scale_max": 5.0,
+        "scale_min": 1.0
+      },
+      "training_config": {
+        "levels": 5,
+        "seed": 42
+      },
+      "feature_config": {
+        "format": "format_assin2_ordinal_pair"
+      },
+      "model_revision": "alr-v6-assin2_v6_ordinal_score",
+      "dataset_manifest_sha256": "0f85cb3cb6b9740bebb05af7a6c873cd2d38cff70b1240e13451bb64c0767942",
+      "dev_split_sha256": "9d7771594529932d4181056d0c94cf83f0b3e3761842b1147bb7a7e202c1f960",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "exact_agreement": 0.742,
+        "kendall_tau": 0.6257924415899336,
+        "mae": 0.3848633100080969,
+        "p50_us": 331,
+        "rmse": 0.554944004719127,
+        "spearman_rho": 0.8066604927942508,
+        "within_one_agreement": 0.96
+      }
+    }
+  ],
+  "manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87"
+}

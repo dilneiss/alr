@@ -1,0 +1,88 @@
+{
+  "ambiguous_hedging_fa": 0,
+  "ambiguous_hedging_far": 0.0,
+  "ambiguous_hedging_total": 14,
+  "baseline_flat_accuracy": 0.42948717948717946,
+  "by_category": {
+    "adversarial_negation_swap": {
+      "accuracy": 1.0,
+      "correct": 3,
+      "total": 3
+    },
+    "ambiguous_hedging": {
+      "accuracy": 1.0,
+      "correct": 14,
+      "total": 14
+    },
+    "clear_imperative": {
+      "accuracy": 1.0,
+      "correct": 15,
+      "total": 15
+    },
+    "conditional_guard": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+    },
+    "contradictory_evidence": {
+      "accuracy": 1.0,
+      "correct": 14,
+      "total": 14
+    },
+    "contrast_clause": {
+      "accuracy": 1.0,
+      "correct": 14,
+      "total": 14
+    },
+    "double_negation": {
+      "accuracy": 1.0,
+      "correct": 12,
+      "total": 12
+    },
+    "hypothetical": {
+      "accuracy": 1.0,
+      "correct": 14,
+      "total": 14
+    },
+    "multi_intent": {
+      "accuracy": 1.0,
+      "correct": 8,
+      "total": 8
+    },
+    "negated_command": {
+      "accuracy": 1.0,
+      "correct": 20,
+      "total": 20
+    },
+    "outcome_negation_valid": {
+      "accuracy": 1.0,
+      "correct": 20,
+      "total": 20
+    },
+    "quoted_speech": {
+      "accuracy": 1.0,
+      "correct": 14,
+      "total": 14
+    }
+  },
+  "by_language": {
+    "en": {
+      "accuracy": 1.0,
+      "correct": 80,
+      "total": 80
+    },
+    "pt": {
+      "accuracy": 1.0,
+      "correct": 76,
+      "total": 76
+    }
+  },
+  "contrast_clause_accuracy": 0.8571428571428571,
+  "contrast_clause_correct": 12,
+  "contrast_clause_total": 14,
+  "negated_command_fa": 0,
+  "negated_command_far": 0.0,
+  "negated_command_total": 20,
+  "suite_size": 156,
+  "v7_intent_representation_accuracy": 1.0
+}

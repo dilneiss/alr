@@ -1,88 +1,17 @@
-//! Motor e API Canônica /v1/systemone (Totalmente Compatível com TypeSafe Jev & Open-Jev)
+//! Motor e API Canônica `/v1/systemone` (Consolidated onto Canonical [`JevTypedJudgeEngine`]).
 //!
-//! Permite que qualquer cliente HTTP ou SDK oficial do JEV (`from jev.client import Client`)
-//! se conecte diretamente ao runtime do ALR recebendo decisões tipadas em sub-microssegundos
-//! sem custo de tokens ($0.00) e sem dependência de GPU.
-//!
-//! Suporta os 3 tipos canônicos de perguntas:
-//! 1. `choice`: Seleção entre candidatos com critérios descritivos e distribuição Softmax calibrada.
-//! 2. `noul`: Probabilidade booleana direta (Yes/No) de 0.0 a 1.0.
-//! 3. `score`: Avaliação ordinal com valor esperado contínuo ponderado pelas probabilidades de níveis.
+//! Eliminates split Choice/Noul/Score heuristics: every request across `/v1/systemone`,
+//! `/api/v1/decisions`, MCP `alr.decide`, CLI `alr decide`, and Playground executes through
+//! `alr_models::jev_playground::JevTypedJudgeEngine` + `UnifiedDecisionService`.
 
+use alr_models::decision_runtime::{CalibrationReport, RiskClass, UnifiedDecisionService};
+use alr_models::jev_playground::{
+    JevAnswerOutput, JevDecisionRequest, JevQuestionInput, JevState, JevTypedJudgeEngine,
+};
 use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::time::Instant;
-
-fn normalize_ascii(text: &str) -> String {
-    text.chars()
-        .map(|c| match c {
-            'á' | 'à' | 'ã' | 'â' | 'ä' => 'a',
-            'é' | 'ê' | 'è' | 'ë' => 'e',
-            'í' | 'ì' | 'î' | 'ï' => 'i',
-            'ó' | 'õ' | 'ô' | 'ò' | 'ö' => 'o',
-            'ú' | 'ü' | 'ù' | 'û' => 'u',
-            'ç' => 'c',
-            _ => c.to_ascii_lowercase(),
-        })
-        .collect()
-}
-
-#[allow(dead_code)]
-fn is_stopword(w: &str) -> bool {
-    matches!(
-        w,
-        "nao"
-            | "com"
-            | "para"
-            | "pra"
-            | "que"
-            | "uma"
-            | "seu"
-            | "sua"
-            | "meu"
-            | "minha"
-            | "por"
-            | "dos"
-            | "das"
-            | "nos"
-            | "nas"
-            | "pro"
-            | "mas"
-            | "foi"
-            | "tem"
-            | "ter"
-            | "ser"
-            | "sao"
-            | "era"
-            | "vai"
-            | "vou"
-            | "deu"
-            | "nem"
-            | "sem"
-            | "mais"
-            | "muito"
-            | "agora"
-            | "isso"
-            | "esse"
-            | "essa"
-            | "aqui"
-            | "onde"
-            | "como"
-            | "quando"
-            | "quem"
-            | "the"
-            | "and"
-            | "for"
-            | "with"
-            | "this"
-            | "that"
-            | "from"
-            | "are"
-            | "client"
-            | "cliente"
-    )
-}
 
 /// Tipo da pergunta conforme o protocolo oficial JEV
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -184,59 +113,152 @@ impl SystemOneEngine {
         Self
     }
 
-    /// Processa uma requisição /v1/systemone e gera probabilidades calibradas
-    pub fn ask(&self, req: &SystemOneRequest) -> Result<SystemOneResponse> {
-        let t0 = Instant::now();
+    fn to_jev_request(req: &SystemOneRequest) -> Result<JevDecisionRequest> {
         if req.questions.is_empty() {
-            bail!("O conjunto de perguntas (questions) não pode ser vazio.");
+            bail!("The questions map must not be empty.");
         }
 
-        let state_str = match &req.state {
-            serde_json::Value::String(s) => s.clone(),
-            other => other.to_string(),
+        let state = match &req.state {
+            serde_json::Value::String(s) => JevState::Texto(s.clone()),
+            other => JevState::Objeto(other.clone()),
         };
-        let state_lower = state_str.to_lowercase();
-        let state_words: Vec<&str> = state_lower.split_whitespace().collect();
 
-        let temp = if req.temperature > 0.05 {
-            req.temperature
-        } else {
-            1.0
-        };
-        let mut answers = HashMap::new();
-
+        let mut questions = HashMap::with_capacity(req.questions.len());
         for (qid, qdef) in &req.questions {
-            match qdef.question_type {
+            let type_str = match qdef.question_type {
                 SystemOneQuestionType::Choice => {
-                    let ans = self.evaluate_choice(&state_words, &state_lower, qdef, temp)?;
-                    answers.insert(qid.clone(), SystemOneAnswer::Choice(ans));
+                    if qdef
+                        .criteria
+                        .as_ref()
+                        .and_then(|c| c.as_object())
+                        .is_none_or(|o| o.is_empty())
+                    {
+                        bail!("Choice questions require a non-empty 'criteria' object.");
+                    }
+                    "choice"
                 }
-                SystemOneQuestionType::Noul => {
-                    let ans = self.evaluate_noul(&state_lower, qdef, temp)?;
-                    answers.insert(qid.clone(), SystemOneAnswer::Noul(ans));
-                }
+                SystemOneQuestionType::Noul => "noul",
                 SystemOneQuestionType::Score => {
-                    let ans = self.evaluate_score(&state_lower, qdef, temp)?;
-                    answers.insert(qid.clone(), SystemOneAnswer::Score(ans));
+                    let criteria_arr = qdef
+                        .criteria
+                        .as_ref()
+                        .and_then(|c| c.as_array())
+                        .ok_or_else(|| anyhow::anyhow!("Score questions require a 'criteria' array."))?;
+                    if !(2..=10).contains(&criteria_arr.len()) {
+                        bail!("Score questions require between 2 and 10 descriptive levels.");
+                    }
+                    "score"
+                }
+            };
+
+            let instructions = match &qdef.instructions {
+                serde_json::Value::Null => None,
+                serde_json::Value::String(s) => Some(s.clone()),
+                other => Some(other.to_string()),
+            };
+
+            questions.insert(
+                qid.clone(),
+                JevQuestionInput {
+                    r#type: type_str.to_string(),
+                    instructions,
+                    proposition: None,
+                    criteria: qdef.criteria.clone(),
+                    threshold: None,
+                },
+            );
+        }
+
+        Ok(JevDecisionRequest {
+            model: "alr-systemone-native-v1".to_string(),
+            state,
+            questions,
+        })
+    }
+
+    fn from_jev_response(
+        jev: alr_models::jev_playground::JevDecisionResponse,
+        latency_micros: u128,
+        calibration: Option<CalibrationReport>,
+    ) -> SystemOneResponse {
+        let mut answers = HashMap::with_capacity(jev.answers.len());
+        for (qid, ans) in jev.answers {
+            match ans {
+                JevAnswerOutput::Choice {
+                    choice,
+                    probabilities,
+                    confidence,
+                } => {
+                    answers.insert(
+                        qid,
+                        SystemOneAnswer::Choice(ChoiceAnswer {
+                            answer_type: "choice".to_string(),
+                            choice,
+                            probabilities: probabilities
+                                .into_iter()
+                                .map(|(k, v)| (k, v as f32))
+                                .collect(),
+                            confidence: (confidence * 100.0).round() / 100.0,
+                        }),
+                    );
+                }
+                JevAnswerOutput::Noul { noul } => {
+                    let p_true = (noul * 100.0).round() / 100.0;
+                    let p_false = ((1.0 - p_true) * 100.0).round() / 100.0;
+                    let mut probabilities = HashMap::with_capacity(2);
+                    probabilities.insert("true".to_string(), p_true);
+                    probabilities.insert("false".to_string(), p_false);
+                    answers.insert(
+                        qid,
+                        SystemOneAnswer::Noul(NoulAnswer {
+                            answer_type: "noul".to_string(),
+                            noul: p_true,
+                            bool_val: p_true,
+                            probabilities,
+                            confidence: (p_true.max(p_false) * 100.0).round() / 100.0,
+                        }),
+                    );
+                }
+                JevAnswerOutput::Score {
+                    score,
+                    legend,
+                    probabilities,
+                    confidence,
+                } => {
+                    answers.insert(
+                        qid,
+                        SystemOneAnswer::Score(ScoreAnswer {
+                            answer_type: "score".to_string(),
+                            score: (score * 100.0).round() / 100.0,
+                            probabilities: probabilities
+                                .into_iter()
+                                .map(|(k, v)| (k, v as f32))
+                                .collect(),
+                            confidence: (confidence * 100.0).round() / 100.0,
+                            legend,
+                        }),
+                    );
                 }
             }
         }
 
-        let latency = t0.elapsed().as_micros();
-
-        Ok(SystemOneResponse {
+        SystemOneResponse {
             answers,
-            latency_micros: latency,
-            model: "alr-systemone-native-v1".to_string(),
-            calibration: None,
-        })
+            latency_micros,
+            model: jev.model,
+            calibration,
+        }
     }
 
-    /// Same decision path, with the versioned calibrator applied and reported.
-    ///
-    /// Calibration never changes the chosen answer: it only replaces the
-    /// confidence a caller is allowed to compare against a threshold, and every
-    /// answer records which artifact produced that number.
+    /// Evaluates a `/v1/systemone` request through the canonical [`JevTypedJudgeEngine`].
+    pub fn ask(&self, req: &SystemOneRequest) -> Result<SystemOneResponse> {
+        let t0 = Instant::now();
+        let jev_req = Self::to_jev_request(req)?;
+        let jev_resp = JevTypedJudgeEngine::new().evaluate_headless(&jev_req)?;
+        Ok(Self::from_jev_response(jev_resp, t0.elapsed().as_micros(), None))
+    }
+
+    /// Same canonical decision path, with the versioned calibrator applied and reported.
     pub fn ask_calibrated(
         &self,
         req: &SystemOneRequest,
@@ -245,521 +267,32 @@ impl SystemOneEngine {
         let Some(runtime) = runtime else {
             return self.ask(req);
         };
-        let svc = alr_models::decision_runtime::UnifiedDecisionService::with_calibration(
+        let svc = UnifiedDecisionService::with_calibration(
             "alr-systemone-native-v1",
             Some(runtime.clone()),
         );
-        self.ask_with_service(
-            req,
-            &svc,
-            alr_models::decision_runtime::RiskClass::Informational,
-        )
+        self.ask_with_service(req, &svc, RiskClass::Informational)
     }
 
-    /// Canonical `/v1/systemone` + MCP + CLI decision handler backed by [`UnifiedDecisionService`].
+    /// Canonical `/v1/systemone`, MCP, CLI, and `/api/v1/decisions` handler backed by [`UnifiedDecisionService`].
     pub fn ask_with_service(
         &self,
         req: &SystemOneRequest,
-        service: &alr_models::decision_runtime::UnifiedDecisionService,
-        risk: alr_models::decision_runtime::RiskClass,
+        service: &UnifiedDecisionService,
+        risk: RiskClass,
     ) -> Result<SystemOneResponse> {
-        let mut response = self.ask(req)?;
-        let mut envelopes = std::collections::BTreeMap::new();
-        for (qid, answer) in &response.answers {
-            let (primitive, raw_confidence, probabilities, predicted, raw_output) = match answer {
-                SystemOneAnswer::Choice(a) => (
-                    "choice",
-                    a.confidence as f64,
-                    a.probabilities
-                        .iter()
-                        .map(|(k, v)| (k.clone(), *v as f64))
-                        .collect::<std::collections::BTreeMap<_, _>>(),
-                    a.choice.clone(),
-                    serde_json::to_value(a)?,
-                ),
-                SystemOneAnswer::Noul(a) => (
-                    "noul",
-                    (a.noul.max(1.0 - a.noul)) as f64,
-                    a.probabilities
-                        .iter()
-                        .map(|(k, v)| (k.clone(), *v as f64))
-                        .collect::<std::collections::BTreeMap<_, _>>(),
-                    if a.noul >= 0.5 {
-                        "true".to_string()
-                    } else {
-                        "false".to_string()
-                    },
-                    serde_json::to_value(a)?,
-                ),
-                SystemOneAnswer::Score(a) => (
-                    "score",
-                    a.confidence as f64,
-                    a.probabilities
-                        .iter()
-                        .map(|(k, v)| (k.clone(), *v as f64))
-                        .collect::<std::collections::BTreeMap<_, _>>(),
-                    a.score.round().to_string(),
-                    serde_json::to_value(a)?,
-                ),
-            };
-            envelopes.insert(
-                qid.clone(),
-                service.envelope(
-                    primitive,
-                    raw_confidence,
-                    &probabilities,
-                    &predicted,
-                    "lexical",
-                    risk,
-                    raw_output,
-                ),
-            );
-        }
-        response.calibration = Some(service.build_report(envelopes));
-        Ok(response)
-    }
-
-    fn evaluate_choice(
-        &self,
-        state_words: &[&str],
-        state_lower: &str,
-        qdef: &SystemOneQuestionDef,
-        temperature: f32,
-    ) -> Result<ChoiceAnswer> {
-        let criteria_obj = qdef
-            .criteria
-            .as_ref()
-            .and_then(|c| c.as_object())
-            .ok_or_else(|| {
-                anyhow::anyhow!("Perguntas do tipo 'choice' exigem objeto 'criteria'.")
-            })?;
-
-        let state_norm = normalize_ascii(state_lower);
-        let state_tokens: Vec<&str> = state_norm
-            .split(|c: char| !c.is_alphanumeric())
-            .filter(|w| w.len() >= 2)
-            .collect();
-
-        let mut logits = Vec::new();
-        let mut keys = Vec::new();
-        let mut has_strong_match = false;
-
-        for (cand_name, desc_val) in criteria_obj {
-            let desc = desc_val.as_str().unwrap_or("");
-            let desc_lower = desc.to_lowercase();
-            let desc_norm = normalize_ascii(&desc_lower);
-            let cand_lower = cand_name.to_lowercase();
-            let cand_norm = normalize_ascii(&cand_lower);
-            let cand_spaced = cand_norm.replace(['_', '-'], " ");
-
-            let is_none_cand = cand_norm == "nenhuma"
-                || cand_norm == "none"
-                || cand_norm == "neutro"
-                || cand_norm == "sem_objecao";
-
-            let mut match_score = if is_none_cand { 0.15f32 } else { 0.0f32 };
-
-            if !is_none_cand {
-                if (state_lower.contains(&cand_lower) || state_norm.contains(&cand_norm))
-                    && !is_stopword(&cand_norm)
-                {
-                    match_score += 3.5;
-                }
-                if state_norm.contains(&cand_spaced) && cand_spaced.len() >= 4 {
-                    match_score += 3.5;
-                }
-
-                for token in cand_spaced.split_whitespace() {
-                    if token.len() >= 3 && !is_stopword(token) {
-                        if state_tokens.contains(&token) {
-                            match_score += 3.0;
-                        } else if state_tokens.iter().any(|st| {
-                            (st.starts_with(token) || token.starts_with(st))
-                                && st.len().min(token.len()) >= 4
-                        }) {
-                            match_score += 2.0;
-                        }
-                    }
-                }
-            }
-
-            for word in state_words {
-                let w_norm = normalize_ascii(word);
-                if w_norm.len() > 2 && !is_stopword(&w_norm) && desc_lower.contains(word) {
-                    match_score += 1.0;
-                }
-            }
-
-            for desc_word in desc_norm.split(|c: char| !c.is_alphanumeric()) {
-                if desc_word.len() >= 3 && !is_stopword(desc_word) {
-                    if state_tokens.contains(&desc_word) {
-                        match_score += 2.0;
-                    } else if state_tokens.iter().any(|st| {
-                        (st.starts_with(desc_word) || desc_word.starts_with(st))
-                            && st.len().min(desc_word.len()) >= 4
-                    }) {
-                        match_score += 1.2;
-                    }
-                }
-            }
-
-            if !is_none_cand && match_score >= 1.5 {
-                has_strong_match = true;
-            }
-
-            logits.push(match_score);
-            keys.push(cand_name.clone());
-        }
-
-        // Se houver um candidato com correspondência forte, neutraliza o candidato "nenhuma"
-        let adjusted_logits: Vec<f32> = keys
-            .iter()
-            .zip(logits)
-            .map(|(k, score)| {
-                let k_norm = normalize_ascii(&k.to_lowercase());
-                let is_none = k_norm == "nenhuma"
-                    || k_norm == "none"
-                    || k_norm == "neutro"
-                    || k_norm == "sem_objecao";
-                if is_none && has_strong_match {
-                    0.0f32
-                } else {
-                    score / temperature
-                }
-            })
-            .collect();
-
-        // Normalização Softmax
-        let max_logit = adjusted_logits
-            .iter()
-            .cloned()
-            .fold(f32::NEG_INFINITY, f32::max);
-        let exp_sum: f32 = adjusted_logits.iter().map(|l| (l - max_logit).exp()).sum();
-
-        let mut probs = HashMap::new();
-        let mut best_key = keys[0].clone();
-        let mut max_prob = 0.0f32;
-
-        for (k, logit) in keys.into_iter().zip(adjusted_logits) {
-            let p = if exp_sum > 0.0 {
-                ((logit - max_logit).exp() / exp_sum * 1000.0).round() / 1000.0
-            } else {
-                1.0 / criteria_obj.len() as f32
-            };
-            if p > max_prob {
-                max_prob = p;
-                best_key = k.clone();
-            }
-            probs.insert(k, p);
-        }
-
-        // Garante que a soma das probabilidades seja exatamente 1.0
-        let current_sum: f32 = probs.values().sum();
-        if (current_sum - 1.0).abs() > 0.001 && !probs.is_empty() {
-            let diff = 1.0 - current_sum;
-            if let Some(val) = probs.get_mut(&best_key) {
-                *val += diff;
-            }
-        }
-
-        let prob_vec: Vec<f32> = probs.values().cloned().collect();
-        let conf = choice_confidence(&prob_vec);
-
-        Ok(ChoiceAnswer {
-            answer_type: "choice".to_string(),
-            choice: best_key,
-            probabilities: probs,
-            confidence: (conf * 100.0).round() / 100.0,
-        })
-    }
-
-    fn evaluate_noul(
-        &self,
-        state_lower: &str,
-        qdef: &SystemOneQuestionDef,
-        _temperature: f32,
-    ) -> Result<NoulAnswer> {
-        let instructions = qdef.instructions.as_str().unwrap_or("");
-        let inst_lower = instructions.to_lowercase();
-        let inst_norm = normalize_ascii(&inst_lower);
-        let state_norm = normalize_ascii(state_lower);
-
-        let is_objection_q = inst_norm.contains("objection")
-            || inst_norm.contains("objecao")
-            || inst_norm.contains("resist")
-            || inst_norm.contains("hesitat")
-            || inst_norm.contains("pushback")
-            || inst_norm.contains("concern")
-            || inst_norm.contains("doubt");
-
-        let is_complete_q = inst_norm.contains("finish")
-            || inst_norm.contains("complete")
-            || inst_norm.contains("terminou")
-            || inst_norm.contains("completa")
-            || inst_norm.contains("interrupt");
-
-        let p_true = if is_objection_q {
-            let objection_signals = [
-                "caro",
-                "preco",
-                "valor",
-                "orcamento",
-                "grana",
-                "dinheiro",
-                "pagar",
-                "mensalidade",
-                "desconto",
-                "custo",
-                "salgado",
-                "pesado",
-                "barato",
-                "funciona",
-                "da certo",
-                "confio",
-                "confianca",
-                "seguro",
-                "medo",
-                "alucina",
-                "garantia",
-                "errar",
-                "problema",
-                "risco",
-                "complicado",
-                "momento",
-                "depois",
-                "ano que vem",
-                "mes que vem",
-                "prioridade",
-                "sem tempo",
-                "socio",
-                "socia",
-                "esposa",
-                "marido",
-                "parceiro",
-                "diretoria",
-                "alinhar",
-                "ja tentei",
-                "tentei",
-                "outra agencia",
-                "deu errado",
-                "nao deu certo",
-                "frustrado",
-                "vou pensar",
-                "pensar",
-                "avaliar",
-                "ver com calma",
-                "te aviso",
-                "retorno",
-                "mas",
-                "porem",
-                "so que",
-                "duvida",
-                "inseguro",
-                "dificil",
-                "nao sei se",
-                "nao tenho como",
-                "nao da",
-                "nao posso",
-                "nao quero",
-                "nao e",
-            ];
-            let acceptance_signals = [
-                "vamos fechar",
-                "adorei",
-                "perfeito",
-                "otimo",
-                "fechado",
-                "com certeza",
-                "bora",
-                "manda o contrato",
-                "onde assino",
-                "manda o pix",
-                "vamos comecar",
-                "bom dia",
-                "boa tarde",
-                "tudo bem",
-                "ola",
-                "legal",
-            ];
-
-            let mut obj_matches = 0;
-            let mut acc_matches = 0;
-
-            for sig in &objection_signals {
-                if state_norm.contains(sig) {
-                    obj_matches += 1;
-                }
-            }
-            for sig in &acceptance_signals {
-                if state_norm.contains(sig) {
-                    acc_matches += 1;
-                }
-            }
-
-            if obj_matches > 0 && obj_matches >= acc_matches {
-                ((0.70 + (obj_matches as f32 * 0.08)).min(0.99) * 100.0).round() / 100.0
-            } else if acc_matches > obj_matches {
-                ((0.20 - (acc_matches as f32 * 0.05)).max(0.02) * 100.0).round() / 100.0
-            } else {
-                0.15
-            }
-        } else if is_complete_q {
-            let trimmed = state_lower.trim();
-            let words: Vec<&str> = trimmed.split_whitespace().collect();
-            let ends_with_punct =
-                trimmed.ends_with('.') || trimmed.ends_with('?') || trimmed.ends_with('!');
-            let ends_with_ellipsis = trimmed.ends_with("...") || trimmed.ends_with('…');
-            let ends_with_connective = trimmed.ends_with("mas")
-                || trimmed.ends_with("porque")
-                || trimmed.ends_with("pq")
-                || trimmed.ends_with("e")
-                || trimmed.ends_with("tipo")
-                || trimmed.ends_with("ou")
-                || trimmed.ends_with(',')
-                || trimmed.ends_with('-');
-
-            if ends_with_ellipsis || ends_with_connective || words.len() < 3 {
-                0.25
-            } else if ends_with_punct || words.len() >= 5 {
-                0.90
-            } else {
-                0.70
-            }
-        } else {
-            // Análise heurística baseada nas instruções e termos do estado
-            let positive_signals = [
-                "sim",
-                "yes",
-                "reembolso",
-                "estorno",
-                "urgente",
-                "imediato",
-                "procon",
-                "defeito",
-                "cancelar",
-                "verdadeiro",
-                "erro",
-                "falha",
-                "bloqueado",
-            ];
-            let negative_signals = [
-                "não",
-                "nao",
-                "no",
-                "nunca",
-                "nenhum",
-                "falso",
-                "tranquilo",
-                "perfeito",
-            ];
-
-            let mut pos_matches = 0;
-            let mut neg_matches = 0;
-
-            for sig in &positive_signals {
-                if state_lower.contains(sig) {
-                    pos_matches += 2;
-                } else if inst_lower.contains(sig) {
-                    pos_matches += 1;
-                }
-            }
-            for sig in &negative_signals {
-                if state_lower.contains(sig) {
-                    neg_matches += 2;
-                }
-            }
-
-            if pos_matches > neg_matches {
-                ((0.65 + (pos_matches as f32 * 0.08)).min(0.99) * 100.0).round() / 100.0
-            } else if neg_matches > pos_matches {
-                ((0.35 - (neg_matches as f32 * 0.08)).max(0.02) * 100.0).round() / 100.0
-            } else {
-                0.50
-            }
-        };
-
-        let p_false = ((1.0 - p_true) * 100.0).round() / 100.0;
-        let mut probs = HashMap::new();
-        probs.insert("true".to_string(), p_true);
-        probs.insert("false".to_string(), p_false);
-
-        Ok(NoulAnswer {
-            answer_type: "noul".to_string(),
-            noul: p_true,
-            bool_val: p_true,
-            probabilities: probs,
-            confidence: (p_true.max(p_false) * 100.0).round() / 100.0,
-        })
-    }
-
-    fn evaluate_score(
-        &self,
-        state_lower: &str,
-        qdef: &SystemOneQuestionDef,
-        temperature: f32,
-    ) -> Result<ScoreAnswer> {
-        let criteria_arr = qdef
-            .criteria
-            .as_ref()
-            .and_then(|c| c.as_array())
-            .ok_or_else(|| anyhow::anyhow!("Perguntas do tipo 'score' exigem array 'criteria'."))?;
-
-        let n = criteria_arr.len();
-        if !(2..=10).contains(&n) {
-            bail!("Score exige entre 2 e 10 níveis descritivos.");
-        }
-
-        let mut legend = HashMap::new();
-        let mut logits = Vec::new();
-
-        for (idx, val) in criteria_arr.iter().enumerate() {
-            let desc = val.as_str().unwrap_or("");
-            legend.insert(idx.to_string(), desc.to_string());
-
-            let desc_lower = desc.to_lowercase();
-            let mut match_count = 0.0f32;
-            for word in desc_lower.split_whitespace() {
-                if word.len() > 3 && state_lower.contains(word) {
-                    match_count += 1.5;
-                }
-            }
-            logits.push(match_count / temperature);
-        }
-
-        // Softmax
-        let max_logit = logits.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-        let exp_sum: f32 = logits.iter().map(|l| (l - max_logit).exp()).sum();
-
-        let mut probs = HashMap::new();
-        let mut expected_score = 0.0f32;
-        let mut max_prob = 0.0f32;
-
-        for (idx, logit) in logits.into_iter().enumerate() {
-            let p = if exp_sum > 0.0 {
-                (logit - max_logit).exp() / exp_sum
-            } else {
-                1.0 / n as f32
-            };
-            if p > max_prob {
-                max_prob = p;
-            }
-            expected_score += idx as f32 * p;
-            probs.insert(idx.to_string(), (p * 1000.0).round() / 1000.0);
-        }
-        let prob_vec: Vec<f32> = (0..n)
-            .map(|i| probs.get(&i.to_string()).cloned().unwrap_or(0.0))
-            .collect();
-        let conf = score_confidence(&prob_vec);
-
-        Ok(ScoreAnswer {
-            answer_type: "score".to_string(),
-            score: (expected_score * 100.0).round() / 100.0,
-            probabilities: probs,
-            confidence: (conf * 100.0).round() / 100.0,
-            legend,
-        })
+        let t0 = Instant::now();
+        let jev_req = Self::to_jev_request(req)?;
+        let (jev_resp, cal_report, _traces, _cache_hit, _usage) =
+            JevTypedJudgeEngine::new().evaluate_with_service_headless(&jev_req, service, risk)?;
+        Ok(Self::from_jev_response(
+            jev_resp,
+            t0.elapsed().as_micros(),
+            Some(cal_report),
+        ))
     }
 }
+
 
 /// Fórmula canônica oficial de confiança do TypeSafe Jev para Choice:
 /// `(max(p) - uniform) / (1.0 - uniform)`

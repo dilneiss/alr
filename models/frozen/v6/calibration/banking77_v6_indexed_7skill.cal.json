@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "banking77_v6_indexed_7skill",
+  "dataset_id": "banking77",
+  "fitted_on_split": "calibration_70_30_split",
+  "selection_basis": "lowest_held_out_cal_select_nll_with_monotonicity_guard",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 166,
+  "cal_nll": 0.1721307455175673,
+  "cal_ece": 0.0899725472540747
+}

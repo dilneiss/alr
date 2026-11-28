@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "candidate_id": "clinc150_v6_open_world",
+  "dataset_id": "clinc150",
+  "fitted_on_split": "calibration_70_30_split",
+  "selection_basis": "lowest_held_out_cal_select_nll_with_monotonicity_guard",
+  "calibrator": {
+    "kind": "temperature",
+    "t": 2.238072797677815
+  },
+  "cal_samples": 1500,
+  "cal_nll": 0.20453906141343245,
+  "cal_ece": 0.014812581852903666
+}

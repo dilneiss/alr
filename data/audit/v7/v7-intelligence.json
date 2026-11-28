@@ -1,0 +1,123 @@
+{
+  "choice": {
+    "banking77_aurc": 0.01851505457905332,
+    "banking77_ece": 0.04722601092673833,
+    "banking77_macro_f1": 0.8881472523589552,
+    "banking77_val_accuracy": 0.8880407124681934,
+    "clinc150_id_val_accuracy": 0.9086666666666666
+  },
+  "execution_cascade_v2": [
+    {
+      "elapsed_micros": 17,
+      "id_abstained": 34,
+      "id_accepted": 102,
+      "id_coverage": 0.75,
+      "id_selective_accuracy": 0.9901960784313726,
+      "id_total": 136,
+      "max_latency_us": 250,
+      "max_semantic_calls": 0,
+      "max_teacher_calls": 0,
+      "ood_fa": 0,
+      "ood_far": 0.0,
+      "ood_total": 200,
+      "profile": "minimal",
+      "semantic_escalations": 0
+    },
+    {
+      "elapsed_micros": 11,
+      "id_abstained": 16,
+      "id_accepted": 120,
+      "id_coverage": 0.8823529411764706,
+      "id_selective_accuracy": 0.9916666666666667,
+      "id_total": 136,
+      "max_latency_us": 1000,
+      "max_semantic_calls": 0,
+      "max_teacher_calls": 0,
+      "ood_fa": 0,
+      "ood_far": 0.0,
+      "ood_total": 200,
+      "profile": "fast",
+      "semantic_escalations": 0
+    },
+    {
+      "elapsed_micros": 61,
+      "id_abstained": 3,
+      "id_accepted": 133,
+      "id_coverage": 0.9779411764705882,
+      "id_selective_accuracy": 0.9774436090225563,
+      "id_total": 136,
+      "max_latency_us": 25000,
+      "max_semantic_calls": 1,
+      "max_teacher_calls": 0,
+      "ood_fa": 2,
+      "ood_far": 0.01,
+      "ood_total": 200,
+      "profile": "balanced",
+      "semantic_escalations": 1
+    },
+    {
+      "elapsed_micros": 24,
+      "id_abstained": 2,
+      "id_accepted": 134,
+      "id_coverage": 0.9852941176470589,
+      "id_selective_accuracy": 0.9776119402985075,
+      "id_total": 136,
+      "max_latency_us": 100000,
+      "max_semantic_calls": 2,
+      "max_teacher_calls": 1,
+      "ood_fa": 2,
+      "ood_far": 0.01,
+      "ood_total": 200,
+      "profile": "accurate",
+      "semantic_escalations": 2
+    },
+    {
+      "elapsed_micros": 63,
+      "id_abstained": 61,
+      "id_accepted": 75,
+      "id_coverage": 0.5514705882352942,
+      "id_selective_accuracy": 1.0,
+      "id_total": 136,
+      "max_latency_us": 250000,
+      "max_semantic_calls": 4,
+      "max_teacher_calls": 2,
+      "ood_fa": 0,
+      "ood_far": 0.0,
+      "ood_total": 200,
+      "profile": "high_assurance",
+      "semantic_escalations": 4
+    },
+    {
+      "elapsed_micros": 57,
+      "id_abstained": 10,
+      "id_accepted": 126,
+      "id_coverage": 0.9264705882352942,
+      "id_selective_accuracy": 0.9841269841269841,
+      "id_total": 136,
+      "max_latency_us": 50000,
+      "max_semantic_calls": 1,
+      "max_teacher_calls": 1,
+      "ood_fa": 0,
+      "ood_far": 0.0,
+      "ood_total": 200,
+      "profile": "adaptive",
+      "semantic_escalations": 1
+    }
+  ],
+  "noul": {
+    "assin2_affirmative_precision": 0.8968253968253969,
+    "assin2_brier": 0.08626549258806775,
+    "assin2_macro_f1": 0.8999983999743996,
+    "assin2_val_accuracy": 0.9
+  },
+  "score_ordinal": {
+    "bias": 0.10736558776729085,
+    "count": 500,
+    "exact_agreement": 0.742,
+    "kendall_tau": 0.6283660663840979,
+    "mae": 0.3830414942433557,
+    "rmse": 0.5507007613739878,
+    "spearman_rho": 0.8091507886557685,
+    "within_one_agreement": 0.96
+  }
+}

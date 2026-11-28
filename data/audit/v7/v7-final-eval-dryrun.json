@@ -1,0 +1,1621 @@
+{
+  "candidate_count": 10,
+  "note": "Synthetic isolated dry-run over real frozen V6 submission-manifest.json (zero real final_test access)",
+  "reports": [
+    {
+      "affirmative_precision": null,
+      "affirmative_recall": null,
+      "artifact_disk_bytes": 27575655,
+      "aupr": 1.0,
+      "auroc": 1.0,
+      "candidate_id": "banking77_v6_sparse_kd",
+      "ci95_accuracy": {
+        "lower": 0.375,
+        "upper": 1.0
+      },
+      "ci95_ece": {
+        "lower": 0.05025138037997949,
+        "upper": 0.29263613629921814
+      },
+      "ci95_macro_f1": {
+        "lower": 0.7083333333333333,
+        "upper": 0.7083333333333333
+      },
+      "coverage": 1.0,
+      "dataset_id": "banking77",
+      "dataset_manifest_sha256": "019bc5233287e63cd66d91842719dc664a6b1805fdcc9fa5cbc43b1d7dd0e8de",
+      "encoder_calls": 0,
+      "evaluated_at": "2026-11-28T12:46:12.390110700+00:00",
+      "failure_taxonomy": {
+        "correct_id": 6,
+        "wrong_label_id": 2
+      },
+      "frr": 0.0,
+      "immutable_read_only": true,
+      "in_scope_abstained": 0,
+      "in_scope_correct": 6,
+      "in_scope_decided": 8,
+      "in_scope_total": 8,
+      "latency_p50_us": 59,
+      "latency_p95_us": 75,
+      "latency_p99_us": 75,
+      "macro_f1": 0.7083333333333333,
+      "mean_us": 70.75,
+      "micro_f1": 0.75,
+      "multiclass_brier_sum": 0.39094377647885137,
+      "multiclass_nll": 1.3165945889017399,
+      "note": "Read-only isolated final evaluation; no training, calibration, or threshold adaptation performed.",
+      "ood_f1": null,
+      "ood_false_accepts": 0,
+      "ood_far": null,
+      "ood_precision": null,
+      "ood_recall": null,
+      "ood_total": 0,
+      "ordinal_metrics": null,
+      "per_class_mean_acc": 0.75,
+      "per_class_metrics": {
+        "Refund_not_showing_up": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "cancel_transfer": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "card_payment_not_recognised": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "declined_card_payment": {
+          "f1": 0.6666666666666666,
+          "precision": 0.5,
+          "recall": 1.0,
+          "support": 1
+        },
+        "extra_charge_on_statement": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "pending_transfer": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "top_up_reverted": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "transaction_charged_twice": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        }
+      },
+      "per_class_min_acc": 0.0,
+      "population_total": 8,
+      "raw_agreement": 0.75,
+      "report_sha256": "0504e79fb70eb899e8fe8a1a6fd2216015c30b1ad4f172a2a823d4c3169f65ee",
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.125,
+          "decided": 1,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9821644426341029
+        },
+        {
+          "coverage": 0.25,
+          "decided": 2,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9819140881909524
+        },
+        {
+          "coverage": 0.375,
+          "decided": 3,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9581224864765252
+        },
+        {
+          "coverage": 0.5,
+          "decided": 4,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9531798467217362
+        },
+        {
+          "coverage": 0.625,
+          "decided": 5,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9104418826395049
+        },
+        {
+          "coverage": 0.75,
+          "decided": 6,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.838063920847996
+        },
+        {
+          "coverage": 0.875,
+          "decided": 7,
+          "risk": 0.1428571428571429,
+          "selective_accuracy": 0.8571428571428571,
+          "threshold": 0.6401523707010807
+        },
+        {
+          "coverage": 1.0,
+          "decided": 8,
+          "risk": 0.25,
+          "selective_accuracy": 0.75,
+          "threshold": 0.18089691644007944
+        }
+      ],
+      "roc_auc": 1.0,
+      "selective_accuracy": 0.75,
+      "submission_manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87",
+      "throughput_qps": 14134.275618374559,
+      "top_confusions": [
+        {
+          "count": 1,
+          "expected": "card_payment_not_recognised",
+          "predicted": "declined_card_payment"
+        },
+        {
+          "count": 1,
+          "expected": "top_up_reverted",
+          "predicted": "request_refund"
+        }
+      ],
+      "top_label_brier": 0.06016922030155614,
+      "top_label_ece": 0.1496453274537928,
+      "top_label_nll": 0.20238567010258013,
+      "weight_ram_bytes": 9462684
+    },
+    {
+      "affirmative_precision": null,
+      "affirmative_recall": null,
+      "artifact_disk_bytes": 7440057,
+      "aupr": 1.0,
+      "auroc": 1.0,
+      "candidate_id": "banking77_v6_compressed_f16",
+      "ci95_accuracy": {
+        "lower": 0.375,
+        "upper": 1.0
+      },
+      "ci95_ece": {
+        "lower": 0.05870039280228441,
+        "upper": 0.3748715676368416
+      },
+      "ci95_macro_f1": {
+        "lower": 0.7083333333333333,
+        "upper": 0.7083333333333333
+      },
+      "coverage": 1.0,
+      "dataset_id": "banking77",
+      "dataset_manifest_sha256": "019bc5233287e63cd66d91842719dc664a6b1805fdcc9fa5cbc43b1d7dd0e8de",
+      "encoder_calls": 0,
+      "evaluated_at": "2026-11-28T12:46:12.418678100+00:00",
+      "failure_taxonomy": {
+        "correct_id": 6,
+        "wrong_label_id": 2
+      },
+      "frr": 0.0,
+      "immutable_read_only": true,
+      "in_scope_abstained": 0,
+      "in_scope_correct": 6,
+      "in_scope_decided": 8,
+      "in_scope_total": 8,
+      "latency_p50_us": 103,
+      "latency_p95_us": 368,
+      "latency_p99_us": 368,
+      "macro_f1": 0.7083333333333333,
+      "mean_us": 210.0,
+      "micro_f1": 0.75,
+      "multiclass_brier_sum": 0.42129186782918443,
+      "multiclass_nll": 1.4343236817918505,
+      "note": "Read-only isolated final evaluation; no training, calibration, or threshold adaptation performed.",
+      "ood_f1": null,
+      "ood_false_accepts": 0,
+      "ood_far": null,
+      "ood_precision": null,
+      "ood_recall": null,
+      "ood_total": 0,
+      "ordinal_metrics": null,
+      "per_class_mean_acc": 0.75,
+      "per_class_metrics": {
+        "Refund_not_showing_up": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "cancel_transfer": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "card_payment_not_recognised": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "declined_card_payment": {
+          "f1": 0.6666666666666666,
+          "precision": 0.5,
+          "recall": 1.0,
+          "support": 1
+        },
+        "extra_charge_on_statement": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "pending_transfer": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "top_up_reverted": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "transaction_charged_twice": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        }
+      },
+      "per_class_min_acc": 0.0,
+      "population_total": 8,
+      "raw_agreement": 0.75,
+      "report_sha256": "2061290d243336fc08772f56965d6399105177bfa04626b895833f4c15b13f45",
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.125,
+          "decided": 1,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9809569047800171
+        },
+        {
+          "coverage": 0.25,
+          "decided": 2,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9807080559936978
+        },
+        {
+          "coverage": 0.375,
+          "decided": 3,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9564578254596835
+        },
+        {
+          "coverage": 0.5,
+          "decided": 4,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9087655677364387
+        },
+        {
+          "coverage": 0.625,
+          "decided": 5,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9039042889760659
+        },
+        {
+          "coverage": 0.75,
+          "decided": 6,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.8376904050757874
+        },
+        {
+          "coverage": 0.875,
+          "decided": 7,
+          "risk": 0.1428571428571429,
+          "selective_accuracy": 0.8571428571428571,
+          "threshold": 0.809191310736731
+        },
+        {
+          "coverage": 1.0,
+          "decided": 8,
+          "risk": 0.25,
+          "selective_accuracy": 0.75,
+          "threshold": 0.5273349653012738
+        }
+      ],
+      "roc_auc": 1.0,
+      "selective_accuracy": 0.75,
+      "submission_manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87",
+      "throughput_qps": 4761.9047619047615,
+      "top_confusions": [
+        {
+          "count": 1,
+          "expected": "card_payment_not_recognised",
+          "predicted": "declined_card_payment"
+        },
+        {
+          "count": 1,
+          "expected": "top_up_reverted",
+          "predicted": "request_refund"
+        }
+      ],
+      "top_label_brier": 0.1224257493070044,
+      "top_label_ece": 0.18042800477098608,
+      "top_label_nll": 0.3578605874225685,
+      "weight_ram_bytes": 7994400
+    },
+    {
+      "affirmative_precision": null,
+      "affirmative_recall": null,
+      "artifact_disk_bytes": 3814913,
+      "aupr": 0.9666666666666667,
+      "auroc": 0.9333333333333333,
+      "candidate_id": "banking77_v6_compressed_i8",
+      "ci95_accuracy": {
+        "lower": 0.25,
+        "upper": 0.875
+      },
+      "ci95_ece": {
+        "lower": 0.06691614902549162,
+        "upper": 0.4521553886032985
+      },
+      "ci95_macro_f1": {
+        "lower": 0.5416666666666666,
+        "upper": 0.5416666666666666
+      },
+      "coverage": 1.0,
+      "dataset_id": "banking77",
+      "dataset_manifest_sha256": "019bc5233287e63cd66d91842719dc664a6b1805fdcc9fa5cbc43b1d7dd0e8de",
+      "encoder_calls": 0,
+      "evaluated_at": "2026-11-28T12:46:12.432066200+00:00",
+      "failure_taxonomy": {
+        "correct_id": 5,
+        "wrong_label_id": 3
+      },
+      "frr": 0.0,
+      "immutable_read_only": true,
+      "in_scope_abstained": 0,
+      "in_scope_correct": 5,
+      "in_scope_decided": 8,
+      "in_scope_total": 8,
+      "latency_p50_us": 39,
+      "latency_p95_us": 50,
+      "latency_p99_us": 50,
+      "macro_f1": 0.5416666666666666,
+      "mean_us": 45.875,
+      "micro_f1": 0.625,
+      "multiclass_brier_sum": 0.47920564801362414,
+      "multiclass_nll": 1.5422187737033788,
+      "note": "Read-only isolated final evaluation; no training, calibration, or threshold adaptation performed.",
+      "ood_f1": null,
+      "ood_false_accepts": 0,
+      "ood_far": null,
+      "ood_precision": null,
+      "ood_recall": null,
+      "ood_total": 0,
+      "ordinal_metrics": null,
+      "per_class_mean_acc": 0.625,
+      "per_class_metrics": {
+        "Refund_not_showing_up": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "cancel_transfer": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "card_payment_not_recognised": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "declined_card_payment": {
+          "f1": 0.6666666666666666,
+          "precision": 0.5,
+          "recall": 1.0,
+          "support": 1
+        },
+        "extra_charge_on_statement": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "pending_transfer": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "top_up_reverted": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "transaction_charged_twice": {
+          "f1": 0.6666666666666666,
+          "precision": 0.5,
+          "recall": 1.0,
+          "support": 1
+        }
+      },
+      "per_class_min_acc": 0.0,
+      "population_total": 8,
+      "raw_agreement": 0.625,
+      "report_sha256": "2ba85657cbc9977f1c8c9d7af24442ff3f7d88bff9652c8cf33a0d87518049ae",
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.125,
+          "decided": 1,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9691569180957893
+        },
+        {
+          "coverage": 0.25,
+          "decided": 2,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9676905143215285
+        },
+        {
+          "coverage": 0.375,
+          "decided": 3,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9525814656982728
+        },
+        {
+          "coverage": 0.5,
+          "decided": 4,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.8951610462690501
+        },
+        {
+          "coverage": 0.625,
+          "decided": 5,
+          "risk": 0.19999999999999996,
+          "selective_accuracy": 0.8,
+          "threshold": 0.8809222778769898
+        },
+        {
+          "coverage": 0.75,
+          "decided": 6,
+          "risk": 0.16666666666666663,
+          "selective_accuracy": 0.8333333333333334,
+          "threshold": 0.8791712398086822
+        },
+        {
+          "coverage": 0.875,
+          "decided": 7,
+          "risk": 0.2857142857142857,
+          "selective_accuracy": 0.7142857142857143,
+          "threshold": 0.5901545578276158
+        },
+        {
+          "coverage": 1.0,
+          "decided": 8,
+          "risk": 0.375,
+          "selective_accuracy": 0.625,
+          "threshold": 0.45125442325254633
+        }
+      ],
+      "roc_auc": 0.9333333333333333,
+      "selective_accuracy": 0.625,
+      "submission_manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87",
+      "throughput_qps": 21798.365122615804,
+      "top_confusions": [
+        {
+          "count": 1,
+          "expected": "card_payment_not_recognised",
+          "predicted": "declined_card_payment"
+        },
+        {
+          "count": 1,
+          "expected": "extra_charge_on_statement",
+          "predicted": "transaction_charged_twice"
+        },
+        {
+          "count": 1,
+          "expected": "top_up_reverted",
+          "predicted": "request_refund"
+        }
+      ],
+      "top_label_brier": 0.16972144096999175,
+      "top_label_ece": 0.22590433086491168,
+      "top_label_nll": 0.49654412272560233,
+      "weight_ram_bytes": 4184908
+    },
+    {
+      "affirmative_precision": null,
+      "affirmative_recall": null,
+      "artifact_disk_bytes": 7031335,
+      "aupr": 1.0,
+      "auroc": 1.0,
+      "candidate_id": "banking77_v6_open_world_7skill",
+      "ci95_accuracy": {
+        "lower": 0.42857142857142855,
+        "upper": 1.0
+      },
+      "ci95_ece": {
+        "lower": 0.07188673108249544,
+        "upper": 0.38009216140709434
+      },
+      "ci95_macro_f1": {
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "coverage": 0.7142857142857143,
+      "dataset_id": "banking77",
+      "dataset_manifest_sha256": "019bc5233287e63cd66d91842719dc664a6b1805fdcc9fa5cbc43b1d7dd0e8de",
+      "encoder_calls": 0,
+      "evaluated_at": "2026-11-28T12:46:12.501228200+00:00",
+      "failure_taxonomy": {
+        "correct_id": 5,
+        "correct_reject_oos": 1,
+        "false_reject_id": 2
+      },
+      "frr": 0.2857142857142857,
+      "immutable_read_only": true,
+      "in_scope_abstained": 2,
+      "in_scope_correct": 5,
+      "in_scope_decided": 5,
+      "in_scope_total": 7,
+      "latency_p50_us": 304,
+      "latency_p95_us": 454,
+      "latency_p99_us": 454,
+      "macro_f1": 1.0,
+      "mean_us": 338.125,
+      "micro_f1": 0.8333333333333334,
+      "multiclass_brier_sum": null,
+      "multiclass_nll": null,
+      "note": "Read-only isolated final evaluation; no training, calibration, or threshold adaptation performed.",
+      "ood_f1": 0.5,
+      "ood_false_accepts": 0,
+      "ood_far": 0.0,
+      "ood_precision": 0.3333333333333333,
+      "ood_recall": 1.0,
+      "ood_total": 1,
+      "ordinal_metrics": null,
+      "per_class_mean_acc": 0.7142857142857143,
+      "per_class_metrics": {
+        "Refund_not_showing_up": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "cancel_transfer": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "card_payment_not_recognised": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "declined_card_payment": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "extra_charge_on_statement": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "pending_transfer": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "transaction_charged_twice": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        }
+      },
+      "per_class_min_acc": 0.0,
+      "population_total": 8,
+      "raw_agreement": 0.7142857142857143,
+      "report_sha256": "5a0bdc614027cc6e49cdd1bb9cb6ebde6a7e141fab2334971632edc0aad41cc5",
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.14285714285714285,
+          "decided": 1,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9651649211501395
+        },
+        {
+          "coverage": 0.2857142857142857,
+          "decided": 2,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9188503558593458
+        },
+        {
+          "coverage": 0.42857142857142855,
+          "decided": 3,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.8531101507246196
+        },
+        {
+          "coverage": 0.5714285714285714,
+          "decided": 4,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.8161938386987018
+        },
+        {
+          "coverage": 0.7142857142857143,
+          "decided": 5,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.46443963050509646
+        }
+      ],
+      "roc_auc": 1.0,
+      "selective_accuracy": 1.0,
+      "submission_manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87",
+      "throughput_qps": 2957.486136783734,
+      "top_confusions": [],
+      "top_label_brier": 0.06999699791772226,
+      "top_label_ece": 0.1964482206124194,
+      "top_label_nll": 0.24979640003079778,
+      "weight_ram_bytes": 808640
+    },
+    {
+      "affirmative_precision": null,
+      "affirmative_recall": null,
+      "artifact_disk_bytes": 7120896,
+      "aupr": 1.0,
+      "auroc": 1.0,
+      "candidate_id": "banking77_v6_indexed_7skill",
+      "ci95_accuracy": {
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "ci95_ece": {
+        "lower": 0.006476380577906005,
+        "upper": 0.277579251994586
+      },
+      "ci95_macro_f1": {
+        "lower": 1.0,
+        "upper": 1.0
+      },
+      "coverage": 1.0,
+      "dataset_id": "banking77",
+      "dataset_manifest_sha256": "019bc5233287e63cd66d91842719dc664a6b1805fdcc9fa5cbc43b1d7dd0e8de",
+      "encoder_calls": 0,
+      "evaluated_at": "2026-11-28T12:46:12.581815700+00:00",
+      "failure_taxonomy": {
+        "correct_id": 7,
+        "correct_reject_oos": 1
+      },
+      "frr": 0.0,
+      "immutable_read_only": true,
+      "in_scope_abstained": 0,
+      "in_scope_correct": 7,
+      "in_scope_decided": 7,
+      "in_scope_total": 7,
+      "latency_p50_us": 42,
+      "latency_p95_us": 51,
+      "latency_p99_us": 51,
+      "macro_f1": 1.0,
+      "mean_us": 50.125,
+      "micro_f1": 1.0,
+      "multiclass_brier_sum": null,
+      "multiclass_nll": null,
+      "note": "Read-only isolated final evaluation; no training, calibration, or threshold adaptation performed.",
+      "ood_f1": 1.0,
+      "ood_false_accepts": 0,
+      "ood_far": 0.0,
+      "ood_precision": 1.0,
+      "ood_recall": 1.0,
+      "ood_total": 1,
+      "ordinal_metrics": null,
+      "per_class_mean_acc": 1.0,
+      "per_class_metrics": {
+        "Refund_not_showing_up": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "cancel_transfer": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "card_payment_not_recognised": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "declined_card_payment": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "extra_charge_on_statement": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "pending_transfer": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        },
+        "transaction_charged_twice": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        }
+      },
+      "per_class_min_acc": 1.0,
+      "population_total": 8,
+      "raw_agreement": 1.0,
+      "report_sha256": "4ab601d95229bf63298eb2a8e0b83f5af371c7a8e3e6ea7eb0d1704e548ec48b",
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.14285714285714285,
+          "decided": 1,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.999835938498216
+        },
+        {
+          "coverage": 0.2857142857142857,
+          "decided": 2,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9982861379538189
+        },
+        {
+          "coverage": 0.42857142857142855,
+          "decided": 3,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.991198076888754
+        },
+        {
+          "coverage": 0.5714285714285714,
+          "decided": 4,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9902011514032099
+        },
+        {
+          "coverage": 0.7142857142857143,
+          "decided": 5,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9803791487460407
+        },
+        {
+          "coverage": 0.8571428571428571,
+          "decided": 6,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9215322738287243
+        },
+        {
+          "coverage": 1.0,
+          "decided": 7,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.4076155576644933
+        }
+      ],
+      "roc_auc": 1.0,
+      "selective_accuracy": 1.0,
+      "submission_manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87",
+      "throughput_qps": 19950.124688279302,
+      "top_confusions": [],
+      "top_label_brier": 0.05109113498559119,
+      "top_label_ece": 0.1015645307166776,
+      "top_label_nll": 0.14564737912486742,
+      "weight_ram_bytes": 5610200
+    },
+    {
+      "affirmative_precision": null,
+      "affirmative_recall": null,
+      "artifact_disk_bytes": 102637787,
+      "aupr": 0.0,
+      "auroc": 0.5,
+      "candidate_id": "clinc150_v6_sparse_kd",
+      "ci95_accuracy": {
+        "lower": 0.0,
+        "upper": 0.0
+      },
+      "ci95_ece": {
+        "lower": 0.712686794479715,
+        "upper": 0.9121749816699737
+      },
+      "ci95_macro_f1": {
+        "lower": 0.0,
+        "upper": 0.0
+      },
+      "coverage": 0.625,
+      "dataset_id": "clinc150",
+      "dataset_manifest_sha256": "751ca0df1ec5adb18511b527626eeb394c0d6ef4c28b1bff39a1ce222d980d77",
+      "encoder_calls": 0,
+      "evaluated_at": "2026-11-28T12:46:13.167509100+00:00",
+      "failure_taxonomy": {
+        "false_reject_id": 3,
+        "wrong_label_id": 5
+      },
+      "frr": 0.375,
+      "immutable_read_only": true,
+      "in_scope_abstained": 3,
+      "in_scope_correct": 0,
+      "in_scope_decided": 5,
+      "in_scope_total": 8,
+      "latency_p50_us": 92,
+      "latency_p95_us": 123,
+      "latency_p99_us": 123,
+      "macro_f1": 0.0,
+      "mean_us": 102.875,
+      "micro_f1": 0.0,
+      "multiclass_brier_sum": 0.15679702693176045,
+      "multiclass_nll": 34.538776394910684,
+      "note": "Read-only isolated final evaluation; no training, calibration, or threshold adaptation performed.",
+      "ood_f1": null,
+      "ood_false_accepts": 0,
+      "ood_far": null,
+      "ood_precision": null,
+      "ood_recall": null,
+      "ood_total": 0,
+      "ordinal_metrics": null,
+      "per_class_mean_acc": 0.0,
+      "per_class_metrics": {
+        "Refund_not_showing_up": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "cancel_transfer": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "card_payment_not_recognised": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "declined_card_payment": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "extra_charge_on_statement": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "pending_transfer": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "top_up_reverted": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "transaction_charged_twice": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "per_class_min_acc": 0.0,
+      "population_total": 8,
+      "raw_agreement": 0.0,
+      "report_sha256": "da26f1b32091164da3c18b3965ab78b4ced40485adf495fd736b9d2b2a4cc5a9",
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.125,
+          "decided": 1,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.9404694923426136
+        },
+        {
+          "coverage": 0.25,
+          "decided": 2,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.9188351686190273
+        },
+        {
+          "coverage": 0.375,
+          "decided": 3,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.8422655864265863
+        },
+        {
+          "coverage": 0.5,
+          "decided": 4,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.7838414468118791
+        },
+        {
+          "coverage": 0.625,
+          "decided": 5,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.6263009331818007
+        }
+      ],
+      "roc_auc": 0.5,
+      "selective_accuracy": 0.0,
+      "submission_manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87",
+      "throughput_qps": 9720.534629404618,
+      "top_confusions": [
+        {
+          "count": 1,
+          "expected": "cancel_transfer",
+          "predicted": "transfer"
+        },
+        {
+          "count": 1,
+          "expected": "declined_card_payment",
+          "predicted": "card_declined"
+        },
+        {
+          "count": 1,
+          "expected": "pending_transfer",
+          "predicted": "transfer"
+        },
+        {
+          "count": 1,
+          "expected": "top_up_reverted",
+          "predicted": "meal_suggestion"
+        },
+        {
+          "count": 1,
+          "expected": "transaction_charged_twice",
+          "predicted": "transactions"
+        }
+      ],
+      "top_label_brier": 0.688962504768277,
+      "top_label_ece": 0.8223425254763814,
+      "top_label_nll": 1.9390859451046818,
+      "weight_ram_bytes": 35736000
+    },
+    {
+      "affirmative_precision": null,
+      "affirmative_recall": null,
+      "artifact_disk_bytes": 13483122,
+      "aupr": 0.0,
+      "auroc": 0.5,
+      "candidate_id": "clinc150_v6_compressed_i8",
+      "ci95_accuracy": {
+        "lower": 0.0,
+        "upper": 0.0
+      },
+      "ci95_ece": {
+        "lower": 0.3430672050003408,
+        "upper": 0.7288290876118434
+      },
+      "ci95_macro_f1": {
+        "lower": 0.0,
+        "upper": 0.0
+      },
+      "coverage": 1.0,
+      "dataset_id": "clinc150",
+      "dataset_manifest_sha256": "751ca0df1ec5adb18511b527626eeb394c0d6ef4c28b1bff39a1ce222d980d77",
+      "encoder_calls": 0,
+      "evaluated_at": "2026-11-28T12:46:13.200940600+00:00",
+      "failure_taxonomy": {
+        "wrong_label_id": 8
+      },
+      "frr": 0.0,
+      "immutable_read_only": true,
+      "in_scope_abstained": 0,
+      "in_scope_correct": 0,
+      "in_scope_decided": 8,
+      "in_scope_total": 8,
+      "latency_p50_us": 60,
+      "latency_p95_us": 70,
+      "latency_p99_us": 70,
+      "macro_f1": 0.0,
+      "mean_us": 66.25,
+      "micro_f1": 0.0,
+      "multiclass_brier_sum": 0.11283206502457097,
+      "multiclass_nll": 34.538776394910684,
+      "note": "Read-only isolated final evaluation; no training, calibration, or threshold adaptation performed.",
+      "ood_f1": null,
+      "ood_false_accepts": 0,
+      "ood_far": null,
+      "ood_precision": null,
+      "ood_recall": null,
+      "ood_total": 0,
+      "ordinal_metrics": null,
+      "per_class_mean_acc": 0.0,
+      "per_class_metrics": {
+        "Refund_not_showing_up": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "cancel_transfer": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "card_payment_not_recognised": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "declined_card_payment": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "extra_charge_on_statement": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "pending_transfer": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "top_up_reverted": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "transaction_charged_twice": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "per_class_min_acc": 0.0,
+      "population_total": 8,
+      "raw_agreement": 0.0,
+      "report_sha256": "df9d2c9f659cf8d49dff2a8471ec1ced22936a5c451ddd97391bcf1efeca57e4",
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.125,
+          "decided": 1,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.9781805842051444
+        },
+        {
+          "coverage": 0.25,
+          "decided": 2,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.8614058485470931
+        },
+        {
+          "coverage": 0.375,
+          "decided": 3,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.6249653806957776
+        },
+        {
+          "coverage": 0.5,
+          "decided": 4,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.5967403300585569
+        },
+        {
+          "coverage": 0.625,
+          "decided": 5,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.507052183466585
+        },
+        {
+          "coverage": 0.75,
+          "decided": 6,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.42270194116935317
+        },
+        {
+          "coverage": 0.875,
+          "decided": 7,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.2477274371511805
+        },
+        {
+          "coverage": 1.0,
+          "decided": 8,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.10342466088752965
+        }
+      ],
+      "roc_auc": 0.5,
+      "selective_accuracy": 0.0,
+      "submission_manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87",
+      "throughput_qps": 15094.33962264151,
+      "top_confusions": [
+        {
+          "count": 1,
+          "expected": "Refund_not_showing_up",
+          "predicted": "no"
+        },
+        {
+          "count": 1,
+          "expected": "cancel_transfer",
+          "predicted": "transfer"
+        },
+        {
+          "count": 1,
+          "expected": "card_payment_not_recognised",
+          "predicted": "damaged_card"
+        },
+        {
+          "count": 1,
+          "expected": "declined_card_payment",
+          "predicted": "card_declined"
+        },
+        {
+          "count": 1,
+          "expected": "extra_charge_on_statement",
+          "predicted": "international_fees"
+        },
+        {
+          "count": 1,
+          "expected": "pending_transfer",
+          "predicted": "transfer"
+        },
+        {
+          "count": 1,
+          "expected": "top_up_reverted",
+          "predicted": "meal_suggestion"
+        },
+        {
+          "count": 1,
+          "expected": "transaction_charged_twice",
+          "predicted": "transactions"
+        }
+      ],
+      "top_label_brier": 0.369172803904679,
+      "top_label_ece": 0.5427747957726525,
+      "top_label_nll": 1.167581255748717,
+      "weight_ram_bytes": 14200633
+    },
+    {
+      "affirmative_precision": null,
+      "affirmative_recall": null,
+      "artifact_disk_bytes": 112161186,
+      "aupr": 0.0,
+      "auroc": 0.5,
+      "candidate_id": "clinc150_v6_open_world",
+      "ci95_accuracy": {
+        "lower": 0.0,
+        "upper": 0.0
+      },
+      "ci95_ece": {
+        "lower": 0.567284440648695,
+        "upper": 0.5846368167323128
+      },
+      "ci95_macro_f1": {
+        "lower": 0.0,
+        "upper": 0.0
+      },
+      "coverage": 0.375,
+      "dataset_id": "clinc150",
+      "dataset_manifest_sha256": "751ca0df1ec5adb18511b527626eeb394c0d6ef4c28b1bff39a1ce222d980d77",
+      "encoder_calls": 0,
+      "evaluated_at": "2026-11-28T12:46:13.873813100+00:00",
+      "failure_taxonomy": {
+        "false_reject_id": 5,
+        "wrong_label_id": 3
+      },
+      "frr": 0.625,
+      "immutable_read_only": true,
+      "in_scope_abstained": 5,
+      "in_scope_correct": 0,
+      "in_scope_decided": 3,
+      "in_scope_total": 8,
+      "latency_p50_us": 515,
+      "latency_p95_us": 683,
+      "latency_p99_us": 683,
+      "macro_f1": 0.0,
+      "mean_us": 573.125,
+      "micro_f1": 0.0,
+      "multiclass_brier_sum": null,
+      "multiclass_nll": null,
+      "note": "Read-only isolated final evaluation; no training, calibration, or threshold adaptation performed.",
+      "ood_f1": null,
+      "ood_false_accepts": 0,
+      "ood_far": null,
+      "ood_precision": null,
+      "ood_recall": null,
+      "ood_total": 0,
+      "ordinal_metrics": null,
+      "per_class_mean_acc": 0.0,
+      "per_class_metrics": {
+        "Refund_not_showing_up": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "cancel_transfer": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "card_payment_not_recognised": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "declined_card_payment": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "extra_charge_on_statement": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "pending_transfer": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "top_up_reverted": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "transaction_charged_twice": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "per_class_min_acc": 0.0,
+      "population_total": 8,
+      "raw_agreement": 0.0,
+      "report_sha256": "b56c28e440ad181a273693ce8c32f61fa5b1a9f9bc01b2311a31c64e962f0285",
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.125,
+          "decided": 1,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.5846368167323128
+        },
+        {
+          "coverage": 0.25,
+          "decided": 2,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.5831542542084148
+        },
+        {
+          "coverage": 0.375,
+          "decided": 3,
+          "risk": 1.0,
+          "selective_accuracy": 0.0,
+          "threshold": 0.567284440648695
+        }
+      ],
+      "roc_auc": 0.5,
+      "selective_accuracy": 0.0,
+      "submission_manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87",
+      "throughput_qps": 1744.8200654307525,
+      "top_confusions": [
+        {
+          "count": 1,
+          "expected": "cancel_transfer",
+          "predicted": "rollover_401k"
+        },
+        {
+          "count": 1,
+          "expected": "declined_card_payment",
+          "predicted": "card_declined"
+        },
+        {
+          "count": 1,
+          "expected": "transaction_charged_twice",
+          "predicted": "international_fees"
+        }
+      ],
+      "top_label_brier": 0.33456024276078905,
+      "top_label_ece": 0.5783585038631409,
+      "top_label_nll": 0.8637719048313901,
+      "weight_ram_bytes": 36240604
+    },
+    {
+      "affirmative_precision": 0.5,
+      "affirmative_recall": 1.0,
+      "artifact_disk_bytes": 2424675,
+      "aupr": 1.0,
+      "auroc": 1.0,
+      "candidate_id": "assin2_v6_noul_binary",
+      "ci95_accuracy": {
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      "ci95_ece": {
+        "lower": 0.13304670932605334,
+        "upper": 0.6916078024869907
+      },
+      "ci95_macro_f1": {
+        "lower": 0.3333333333333333,
+        "upper": 0.3333333333333333
+      },
+      "coverage": 1.0,
+      "dataset_id": "assin2",
+      "dataset_manifest_sha256": "977706370606607d2897e9082691caabf8caab6541889c75e9c47d7f08f019a9",
+      "encoder_calls": 0,
+      "evaluated_at": "2026-11-28T12:46:13.907203600+00:00",
+      "failure_taxonomy": {
+        "correct": 1,
+        "false_positive_entailment": 1
+      },
+      "frr": 0.0,
+      "immutable_read_only": true,
+      "in_scope_abstained": 0,
+      "in_scope_correct": 1,
+      "in_scope_decided": 2,
+      "in_scope_total": 2,
+      "latency_p50_us": 138,
+      "latency_p95_us": 138,
+      "latency_p99_us": 138,
+      "macro_f1": 0.3333333333333333,
+      "mean_us": 178.5,
+      "micro_f1": 0.5,
+      "multiclass_brier_sum": null,
+      "multiclass_nll": null,
+      "note": "ASSIN 2 binary Entailment vs None evaluation (zero synthetic contradictions).",
+      "ood_f1": null,
+      "ood_false_accepts": 0,
+      "ood_far": null,
+      "ood_precision": null,
+      "ood_recall": null,
+      "ood_total": 0,
+      "ordinal_metrics": null,
+      "per_class_mean_acc": 0.5,
+      "per_class_metrics": {
+        "Entailment": {
+          "f1": 0.6666666666666666,
+          "precision": 0.5,
+          "recall": 1.0,
+          "support": 1
+        },
+        "None": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        }
+      },
+      "per_class_min_acc": 0.0,
+      "population_total": 2,
+      "raw_agreement": 0.5,
+      "report_sha256": "d4a9fa22919b0e8c31c45675240caa9775beba020d7a9966d52af32672f440e5",
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.5,
+          "decided": 1,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.8669532906739467
+        },
+        {
+          "coverage": 1.0,
+          "decided": 2,
+          "risk": 0.5,
+          "selective_accuracy": 0.5,
+          "threshold": 0.6916078024869907
+        }
+      ],
+      "roc_auc": 1.0,
+      "selective_accuracy": 0.5,
+      "submission_manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87",
+      "throughput_qps": 5602.240896358543,
+      "top_confusions": [],
+      "top_label_brier": 0.24801138966168784,
+      "top_label_ece": 0.412327255906522,
+      "top_label_nll": 0.6595765579070285,
+      "weight_ram_bytes": 379072
+    },
+    {
+      "affirmative_precision": null,
+      "affirmative_recall": null,
+      "artifact_disk_bytes": 5212752,
+      "aupr": null,
+      "auroc": null,
+      "candidate_id": "assin2_v6_ordinal_score",
+      "ci95_accuracy": {
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      "ci95_ece": {
+        "lower": 0.0004634378273244977,
+        "upper": 0.08024839145566898
+      },
+      "ci95_macro_f1": {
+        "lower": 0.5,
+        "upper": 0.5
+      },
+      "coverage": 1.0,
+      "dataset_id": "assin2",
+      "dataset_manifest_sha256": "977706370606607d2897e9082691caabf8caab6541889c75e9c47d7f08f019a9",
+      "encoder_calls": 0,
+      "evaluated_at": "2026-11-28T12:46:13.959069300+00:00",
+      "failure_taxonomy": {
+        "exact_bin": 1,
+        "off_by_2_or_more": 1
+      },
+      "frr": 0.0,
+      "immutable_read_only": true,
+      "in_scope_abstained": 0,
+      "in_scope_correct": 1,
+      "in_scope_decided": 2,
+      "in_scope_total": 2,
+      "latency_p50_us": 268,
+      "latency_p95_us": 268,
+      "latency_p99_us": 268,
+      "macro_f1": 0.5,
+      "mean_us": 301.0,
+      "micro_f1": 0.5,
+      "multiclass_brier_sum": null,
+      "multiclass_nll": null,
+      "note": "ASSIN 2 5-level ordinal STS regression evaluation (MAE, RMSE, Spearman, Kendall tau, exact/within-1).",
+      "ood_f1": null,
+      "ood_false_accepts": 0,
+      "ood_far": null,
+      "ood_precision": null,
+      "ood_recall": null,
+      "ood_total": 0,
+      "ordinal_metrics": {
+        "bias": 1.7033641137359394,
+        "count": 2,
+        "exact_agreement": 0.5,
+        "kendall_tau": 1.0,
+        "mae": 1.7033641137359394,
+        "rmse": 2.085557926185891,
+        "spearman_rho": 0.9999999999999998,
+        "within_one_agreement": 0.5
+      },
+      "per_class_mean_acc": 0.3333333333333333,
+      "per_class_metrics": {
+        "level_0": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 1
+        },
+        "level_3": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 0
+        },
+        "level_4": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 1
+        }
+      },
+      "per_class_min_acc": 0.3333333333333333,
+      "population_total": 2,
+      "raw_agreement": 0.5,
+      "report_sha256": "1920d67ce68d34996d40bb1f2b19b7ac604ebb9f0e827cf6535b5279cdcd36ad",
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.5,
+          "decided": 1,
+          "risk": 0.0,
+          "selective_accuracy": 1.0,
+          "threshold": 0.9995365621726755
+        },
+        {
+          "coverage": 1.0,
+          "decided": 2,
+          "risk": 0.5,
+          "selective_accuracy": 0.5,
+          "threshold": 0.08024839145566898
+        }
+      ],
+      "roc_auc": null,
+      "selective_accuracy": 0.5,
+      "submission_manifest_sha256": "67553410b4bf75397bf95e79de413ca1a60f7c008987ac0e660a1545560b7c87",
+      "throughput_qps": 3322.2591362126245,
+      "top_confusions": [],
+      "top_label_brier": 0.0,
+      "top_label_ece": 0.04035591464149674,
+      "top_label_nll": 0.0,
+      "weight_ram_bytes": 859808
+    }
+  ],
+  "schema": 1
+}

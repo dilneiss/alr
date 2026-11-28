@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "candidate_id": "assin2_v6_noul_binary",
+  "dataset_id": "assin2",
+  "fitted_on_split": "calibration_70_30_split",
+  "selection_basis": "lowest_held_out_cal_select_nll_with_monotonicity_guard",
+  "calibrator": {
+    "kind": "temperature",
+    "t": 3.4971685315382466
+  },
+  "cal_samples": 1002,
+  "cal_nll": 0.3040664454227499,
+  "cal_ece": 0.04940862677809235
+}

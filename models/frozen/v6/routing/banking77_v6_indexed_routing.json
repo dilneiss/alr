@@ -1,0 +1,14 @@
+{
+  "heads": [
+    "Refund_not_showing_up",
+    "cancel_transfer",
+    "card_payment_not_recognised",
+    "pending_transfer",
+    "extra_charge_on_statement",
+    "declined_card_payment",
+    "transaction_charged_twice"
+  ],
+  "min_prob_with_bg": 0.25,
+  "min_proto_sim": 0.08,
+  "risk_class": "financial"
+}

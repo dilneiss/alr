@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "candidate_id": "banking77_v6_compressed_i8",
+  "dataset_id": "banking77",
+  "fitted_on_split": "calibration_70_30_split",
+  "selection_basis": "lowest_held_out_cal_select_nll_with_monotonicity_guard",
+  "calibrator": {
+    "kind": "platt",
+    "a": 1.2451555206075724,
+    "b": 2.2794601617130716
+  },
+  "cal_samples": 1464,
+  "cal_nll": 0.3657887361527569,
+  "cal_ece": 0.042725647326204416
+}

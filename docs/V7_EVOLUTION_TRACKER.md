@@ -1,47 +1,60 @@
-# ALR V7 Evolution Tracker — Independent Validation, Reliable Intelligence, Production Readiness & Global Adoption
+# ALR V7 Evolution Tracker — Core Excellence: Intelligence, Extreme Performance, Reliability & Architectural Perfection
 
-**Started:** 2026-11-28  
-**Base Commit:** `2e5e1ffe0b83ea55698723f77aa9b7c9678491dc` (`v6`)  
-**Base Snapshot (`scripts/snapshot_id.sh`):** `2e5e1ffe0b83-10cc43e88aa76bff4a2dec84`  
+**Mission Override Applied:** 2026-11-28 (excludes website, SEO, marketing, ALR Studio, billing, and promotional directory tasks — tracked explicitly below as `deferred_by_maintainer`).  
+**Repository:** `https://github.com/dilneiss/alr`  
+**Base Commit Verified:** inspected live in P0.1 (see §0 below)  
 **Toolchain:** `rustc 1.98.1 (48a229cea 2026-09-01)` (`x86_64-pc-windows-msvc`, `aarch64-unknown-linux-gnu` target installed)  
-**Verified Local Tools:** `docker 29.4.0` (Linux daemon running), `node v24.21.0` (`npm` under NodeJS), `python 3.11.9`, `php` / `composer` (`C:\Users\dilne\.config\herd\bin`), `gh 2.85.0`  
-**Absent Local Scanners:** `cargo-audit`, `cargo-deny`, `cross`, `n8n` CLI (explicitly tracked; never reported as passed)
-
-Status vocabulary: **pending**, **in_progress**, **validated**, **partial**, **negative**, **blocked** (missing credentials/platform/scanner), **rejected**.
+**Status Vocabulary:** `validated` | `partial` | `negative` | `blocked` | `rejected` | `deferred_by_maintainer` | `pending` | `in_progress`
 
 ---
 
-## 0. Phase 0 Audit: Architecture, Duplication & Technical Debt Register
+## 0. Verified Repository State & Phase 0 Audit
 
-| Area | Audit Finding | Resolution Strategy in V7 |
-|---|---|---|
-| **Monolithic files** | `playground_server.rs` (`21,357` LOC), `main.rs` (`11,413` LOC), `trading.rs` (`10,873` LOC), `jev_playground.rs` (`4,215` LOC) concentrate routes, HTML UIs, and engine code. | Do not expand monoliths cleanly; isolate new V7 modules into dedicated files (`intent_representation.rs`, `cache_policy.rs`, `v7_cli.rs`, `website/`, `sdk/`, `integrations/`) and keep existing CLI/API surfaces backward compatible. |
-| **Parallel decision engines** | `alr-agent::systemone::SystemOneEngine` maintains older duplicate `Choice`/`Noul`/`Score` heuristics alongside `alr-models::jev_playground` (`noul_predicates.rs` + `OrdinalScorePredictor`). | Audit and document divergence in §16 JEV Compatibility Audit; wire structured intent/cascade/cache guarantees consistently across `UnifiedDecisionService` without breaking existing contract tests. |
-| **Cache invalidation gap** | `LearningLedger` (`FNV-1a`) in `playground_server.rs` and ad-hoc `decision_cache` lack version, calibration, tenant, revocation-epoch, and drift-generation invalidation. | Implement unified `VersionedDecisionCache` (`cache_policy.rs`) enforcing invalidation on promotion, calibration update, threshold change, revocation, rollback, domain/tenant/policy switches, and drift alarms (§14). |
-| **Unit precision (MB vs MiB)** | V6 JSONs (`v6-knowledge-compression.json`) divided binary bytes by `1,048,576` (`MiB`) while printing `MB`. | Standardize canonical `bytes` alongside explicit `MiB` (`1,048,576 B`) and `MB` (`1,000,000 B`) plus process peak RSS (§3, §12). |
-| **Final-eval completeness & types** | `evaluate_submission_manifest` only supports V5 types (`SparseLinear`, `DenseE5Linear`, `NoulBinarySparse`); `FullFinalEvalReport` omits `micro_f1`, `frr`, `aupr`, full per-class P/R, risk-coverage curve points, failure taxonomy, and report integrity hash. | Extend read-only final evaluator (`frozen_candidate.rs` + `external_datasets.rs`) for all V6 frozen artifact variants and full §5 metric suite while keeping `final_test` isolated for maintainer single-shot execution. |
-| **Repository clutter** | Legacy `.log` files in root `data/audit/` and root ad-hoc `.ps1`/`.js` helpers in `scripts/`. | Leave historical audit records intact for provenance; keep all V7 machine-readable evidence organized strictly under `data/audit/v7/`. |
+- **Initial V6 verification baseline** (`data/audit/v6/*.json` & `cargo test --workspace` from `2e5e1ff`):
+  - `657 passed, 0 failed, 1 ignored` tests across 81 suites (`clippy -D warnings` clean, `cargo fmt --check` clean).
+  - Multi-skill 7-head `IndexedSharedSkillBank`: `36 µs` p50, `109 µs` p95, `144 µs` p99, `21,367 req/s`.
+  - Near-topic FAR: `3.01%` (`81.25%` cov) / `5.37%` (`85.80%` cov); Ambiguous FAR: `40.0%` (`4/10`); Negation FAR: `25.0%` (`2/8`); Sibling FAR: `12.0%` (`6/50`); CLINC OOS FAR: `10.0%` (`5/50`).
+  - Banking77 SparseKD val: `90.71%`; CLINC150 SparseKD val: `94.67%`; Continual learning (5-batch CLINC150): `79.2%` acc (`92.1%` cov, `82.0%` B0 ret, `26.9%` fewer oracle calls, `90.4%` cumulative upper bound).
+  - `ALRCS1` compressed size (note V6 printed `MiB` labeled `MB`): B77 `keep_75pct_f16` `7,444,890 B` (`7.10 MiB` / `7.44 MB`), CLINC `keep_50pct_i8` `13,483,122 B` (`12.86 MiB` / `13.48 MB`).
+  - Minimal `--no-default-features` Windows x64 binary: `24,521,216 B` (`23.39 MiB` / `24.52 MB`).
+  - Final protected `final_test` partitions (`3,080` / `5,500` / `2,448`): **Not executed**.
 
 ---
 
-## 1. Phase Acceptance Matrix (P0 – P4)
+## 1. Execution Matrix (P0 – P6 Core Excellence)
 
-| Phase | Scope & Section Refs | Explicit Acceptance Criteria | Status | Evidence / Target Artifact |
+| ID | Phase & Deliverable | Acceptance Criteria | Status | Evidence |
 |---|---|---|---|---|
-| **P0.1** | Repo Audit & Tracker (§1–§3) | Full workspace/module/duplication audit completed; V6 reference baseline verified; `V7_EVOLUTION_TRACKER.md` created. | **validated** | This tracker, commit `2e5e1ff` |
-| **P0.2** | Freeze V6 Models (§4) | `models/frozen/v6/` populated with exact serialized V6 candidates (B77/CLINC sparse+compressed, ASSIN2 binary+ordinal, 7-skill bank, OOD config, adaptive runtime, CL checkpoint), full SHA-256 digests, provenance, and direct no-retrain evaluation verified on dev/val. | **pending** | `models/frozen/v6/submission-manifest.json` |
-| **P0.3** | Standalone Final Evaluator & Handoff (§5) | `FullFinalEvalReport` & `alr final-eval` support all V6 artifacts + all §5 metrics + integrity hash; regression tests pass on mock/isolated temp fixture; protected `final_test` **never touched** by dev agent; handoff command ready. | **pending** | `data/audit/v7/v7-final-eval-dryrun.json`, `v7_final_eval_tests.rs` |
-| **P1.1** | Ambiguity, Negation & Compositional Benchmark (§6) | Frozen dev/cal/eval splits across 21 §6 phenomena (EN + PT-BR), separating licensed real vs controlled synthetic vs independent patterns; evaluated across baselines -> V7 cascade. | **pending** | `data/audit/v7/v7-ambiguity-negation.json` |
-| **P1.2** | `IntentRepresentation` & Semantic Verifier (§7) | Action-target binding, negation scope, modality, temporal, conditions, quote/hypothetical, multi-intent, contradiction & explicit uncertainty; ablation proves whether structure improves rejection/routing without fabricating slots. | **pending** | `crates/alr-models/src/intent_representation.rs`, `v7-semantic-reliability.json` |
-| **P1.3** | Adaptive Verification Cascade V2 (§8) | Profiles `minimal`, `fast`, `balanced`, `accurate`, `high_assurance`, `adaptive`; risk-aware fail-closed on high risk; `minimal` ONNX-free. | **pending** | `crates/alr-models/src/decision_runtime.rs`, `v7-cascade-v2.json` |
-| **P1.4** | Open-World Recognition V2 (§9) | Conformal sets (class-conditional vs marginal documented), background margin, energy, class-specific gates, prototype disagreement; paired comparison across 12 categories targeting FAR targets without collapsing coverage. | **pending** | `data/audit/v7/v7-open-world-v2.json` |
-| **P1.5** | Knowledge Distillation V7 & Continual Learning V2 (§10–§11) | 5-seed B0–B8 distillation suite (mean/std/CI); CL V2 reducing gap vs cumulative retraining (79.2% -> >=85% target, oracle call reduction). Negative outcomes retained cleanly. | **pending** | `v7-distillation-v7.json`, `v7-continual-v2.json` |
-| **P1.6** | Semantic Knowledge Compression (§12) | Pareto curves (`64 KiB..16 MiB`) with disk bytes, weight bytes, load time, and measured peak RSS; Banking77 <=5 MiB & CLINC150 <=8 MiB investigation. | **pending** | `data/audit/v7/v7-compression-v2.json` |
-| **P2.1** | Production Perf & Cache Consistency (§13–§14) | Concurrency sweep (`c=1,10,25,50,100,250,500`) w/ REST + MCP + peak RSS + warmup; `VersionedDecisionCache` passing tenant/revocation/rollback/poisoning tests. | **pending** | `v7-perf-v2.json`, `v7_cache_safety_tests.rs` |
-| **P2.2** | Realistic Economic Benchmark (§15) | Analytical `N_break_even`, TCO model across `1k..100M` queries handling zero/neg denominator cleanly; UI calculator live. | **pending** | `data/audit/v7/v7-economics.json` |
-| **P2.3** | Security, Cross-Platform, Docker & Release (§19–§22) | Actual `docker build` + live container REST/MCP/restart tests (`alr:minimal` / `alr:semantic`); Linux x64 via container + Windows x64 verified; `deny.toml` + SBOMs + SHA256SUMS; `cargo-audit`/`cargo-deny`/macOS honestly reported as host-absent. | **pending** | `data/audit/v7/release/`, `v7-docker-verify.json` |
-| **P3.1** | JEV Audit, Fair Benchmark & Migration Toolkit (§16–§18) | Full schema/semantics compatibility matrix, contract tests, credential-blocked Cloud runner disclosed, `docs/migration/*`, `examples/migration/*`, `alr migrate-check`. | **pending** | `v7-jev-compatibility.json`, `docs/migration/` |
-| **P3.2** | Installer, MCP Registry, Official SDKs & n8n (§23–§27) | `alr init`/`serve`/`doctor` UX; MCP Registry metadata + protocol tests; Composer PHP/Laravel, Python Pydantic, TS/JS, Rust, `n8n-nodes-alr` package tested live; ecosystem matrix. | **pending** | `sdk/`, `integrations/n8n-nodes-alr/`, `v7-sdk-verification.json` |
-| **P3.3** | Learning Lab V3 & 14-Step Flagship Demo (§28–§29) | Responsive accessible Learning Lab V3 + interactive 4-way compare + cost calculator + 14-step customer support flagship flow (restart + revoke verified) + screenshots. | **pending** | `v7-flagship-demo.json`, `static/` |
-| **P4.1** | Website, SEO, Launch Kit, Feedback & Studio (§30–§34) | Multi-route static site (`website/`) + 19 SEO topics + cost calc + JSON-LD/sitemap; `marketing/` kit; opt-in telemetry OFF + issue templates; `alr-studio-proposal.md`. | **pending** | `website/`, `marketing/`, `docs/architecture/` |
-| **P4.2** | Final Verification, 13 V7 Reports & README (§35–§39) | All 13 `docs/reports/v7-*.md`, overhauled `README.md`, clean `fmt`, `clippy -D warnings`, `cargo test --workspace`, zero broken links. | **pending** | `docs/reports/v7-*.md`, `README.md` |
+| **P0.1** | Git state, tracker reset & repo audit (§4, §41) | Verified current HEAD/status, dependency/execution map, unused/duplicated code & bottlenecks cataloged. | **validated** | `docs/reports/v7-architecture.md` |
+| **P0.2** | Freeze exact V6 + historical baselines (§4, §32) | `models/frozen/v6/` persisted (10 candidate classes/artifacts + calibration/routing/compression/evidence) runnable directly without retraining. | **validated** | `models/frozen/v6/submission-manifest.json` |
+| **P0.3** | Complete read-only Final Evaluator & Handoff (§5, §33) | Supports all frozen V6+V7 artifact types + full metrics (micro/macro F1, per-class, FRR, AUROC, AUPR, ECE, Brier, NLL, RC curve, taxonomy, CIs, integrity SHA-256). Tested on mock/isolated dev fixtures; `final_test` never touched. | **validated** | `data/audit/v7/v7-final-eval-dryrun.json` |
+| **P1.1** | Canonical Decision Service & transport parity (§5) | Single canonical decision path across REST, MCP, CLI, Playground with transport-parity tests & eliminated divergent heuristics. | **validated** | `tests/v7_transport_parity_tests.rs` |
+| **P1.2** | Substantial Ambiguity & Negation Suite + NLU (§6, §7) | Frozen dev/cal/eval splits across 18 linguistic phenomena (EN+PT-BR); lightweight `IntentRepresentation`; target Amb FAR `<=5%`, Neg FAR `<=3%` without collapsing coverage. | **validated** | `data/audit/v7/v7-semantic-reliability.json`, `docs/reports/v7-semantic-reliability.md` |
+| **P1.3** | Choice, Noul & Score Intelligence (§7, §8, §9) | Context-aware Choice + OOD discrimination; Noul `TRUE/FALSE/UNKNOWN/CONFLICTING_EVIDENCE` + JEV wire parity; Score monotonic ordinal regression (MAE, RMSE, Spearman, Kendall). | **validated** | `data/audit/v7/v7-intelligence.json`, `docs/reports/v7-intelligence.md` |
+| **P1.4** | Open-World V3 + Execution Cascade V2 & Budgets (§10–§12) | Conformal sets, class-specific thresholds, `6` profiles (`minimal..adaptive`), explicit latency/CPU/encoder/teacher/memory/depth budget controller with cancellation. | **validated** | `data/audit/v7/v7-open-world.json`, `docs/reports/v7-open-world.md` |
+| **P2.1** | Continual Learning V2, Distillation & Drift (§13–§15) | 5-seed B0-B8 comparison; CL >=85% / <=5pp gap / <=5% forgetting / >=30% oracle reduction targets investigated; governed non-blocking shadow lifecycle verified. | **in_progress** | `data/audit/v7/v7-learning.json` |
+| **P2.2** | Memory-Bounded Retention & Compression V2 (§16, §21) | Budgets `64 KiB..64 MiB` enforced counting weights+dicts+replay+proto+meta+cal+cache+RSS; Pareto curves targeting `B77 <=5 MiB`, `CLINC <=8 MiB` preserving accuracy/OOD. | **pending** | `data/audit/v7/v7-compression.json` |
+| **P3.1** | Profiling, Hot-Path & 1..1000 Skill Scaling (§17–§20) | Baseline profile ranked; optimize hot CSR/tokenization/clones safely; benchmark 1..1000 skills (`<=25µs` / `>=30k/s` 7-skill targets) + REST/MCP `c=1..500` w/ Peak RSS. | **pending** | `data/audit/v7/v7-performance.json` |
+| **P3.2** | VersionedDecisionCache & Concurrency Hardening (§22–§23) | Keyed by tenant, model/cal/policy/drift/revocation epochs; full invalidation, no stale auth/revocation, bounded memory, zero deadlocks under concurrent load. | **pending** | `data/audit/v7/v7-concurrency.json` |
+| **P4.1** | Fault Tolerance, Persistence & Stability Soak (§24–§25) | Simulated disk-full/readonly/corrupt/.part/network failures & timed multi-client stability soak with RSS/FD/latency drift logging. | **pending** | `data/audit/v7/v7-stability-soak.json` |
+| **P4.2** | Security Review, Fuzz/Proptests & Dep Audit (§26–§28) | Property/fuzz tests across parsers/AST/`ALRCS1`/REST/MCP; dep trim & `cargo-audit`/`cargo-deny` check (`deny.toml` + honest availability). | **pending** | `data/audit/v7/v7-security.json` |
+| **P5.1** | JEV Contracts, SDK Parity & Functional Matrix (§29–§31) | Contract tests across Python/PHP/Laravel/TS/JS/Rust/REST/MCP + full 23-crate functional status matrix. | **pending** | `data/audit/v7/v7-functional-matrix.json` |
+| **P5.2** | Cross-Platform, Live Docker & Minimal Binary (`<=20 MiB`) (§34–§36) | Real Docker `alr:minimal` & `alr:semantic` build+run (REST, MCP, health, persistence, restart, rollback, RSS); Windows + Linux x64 live + ARM64 cross-check; LTO/strip minimal binary size check. | **pending** | `data/audit/v7/v7-docker-verify.json` |
+| **P6.1** | 12 Core Reports, Final Tracker, README & Gates (§37–§44) | Clean `fmt`, `clippy -D warnings`, `cargo test --workspace`, all 12 `docs/reports/v7-*.md`, verified README & V6 vs V7 comparison + top-5 bottlenecks. | **pending** | `docs/reports/v7-final-report.md` |
+
+---
+
+## 2. Explicitly Excluded Scope (`deferred_by_maintainer`)
+
+Per maintainer Mission Override (§2), the following non-core commercial and promotional items are **deferred cleanly** and not worked on during V7 Core Excellence:
+
+| Item | Status | Notes |
+|---|---|---|
+| Official website, landing pages & static site routes | `deferred_by_maintainer` | Suspended per V7 override §2 |
+| Search Engine Optimization (SEO routes, sitemaps, JSON-LD) | `deferred_by_maintainer` | Suspended per V7 override §2 |
+| Commercial launch kit, Product Hunt / DevHunt / social campaigns | `deferred_by_maintainer` | Suspended per V7 override §2 |
+| Directory submissions (AlternativeTo, MCP directories, newsletters) | `deferred_by_maintainer` | Suspended per V7 override §2 |
+| ALR Studio architecture / SaaS / billing / monetization tiers | `deferred_by_maintainer` | Suspended per V7 override §2 |
+| New third-party workflow integrations (n8n, LangChain, Dify, Flowise) | `deferred_by_maintainer` | Existing REST/MCP/SDK integrations maintained only |
+| Public package / container marketplace publication | `deferred_by_maintainer` | Local build & verification only |
+| Decorative Playground / UI redesigns | `deferred_by_maintainer` | Functional runtime & engineering tools preserved |

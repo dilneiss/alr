@@ -225,7 +225,7 @@ fn push_char_wb_ngrams(text: &str, min_n: usize, max_n: usize, out: &mut Vec<Str
     }
 }
 
-fn extract_sparse_tokens(text: &str, config: &SparseFeatureConfig) -> Vec<String> {
+pub fn extract_sparse_tokens(text: &str, config: &SparseFeatureConfig) -> Vec<String> {
     let mut tokens = Vec::new();
     let raw_or_masked = if config.use_entity_masking && !config.dual_raw_and_masked {
         mask_entities(text)
@@ -529,6 +529,194 @@ impl SparseLinearClassifier {
 
     pub fn weight_bytes(&self) -> usize {
         (self.weights.len() + self.bias.len()) * std::mem::size_of::<f32>()
+    }
+
+    /// Fit continually onto an expanding label set with warm-started weights, diagonal Fisher EWC
+    /// retention against the previous model, LwF soft targets on previously seen classes, and
+    /// inverse-frequency balanced class weighting so replay-constrained old intents do not collapse.
+    pub fn fit_continual_ewc(
+        texts: &[&str],
+        labels: &[&str],
+        feat_config: SparseFeatureConfig,
+        train_config: &LinearTrainConfig,
+        continual: &ContinualTrainSpec<'_>,
+    ) -> Self {
+        let vectorizer = SparseVectorizer::fit(texts, feat_config);
+        let sparse_x: Vec<Vec<(usize, f32)>> =
+            texts.iter().map(|t| vectorizer.transform(t)).collect();
+        let mut class_set = BTreeSet::new();
+        if let Some(prev) = continual.prev_model {
+            for c in &prev.classes {
+                class_set.insert(c.clone());
+            }
+        }
+        for &l in labels {
+            class_set.insert(l.to_string());
+        }
+        let classes: Vec<String> = class_set.into_iter().collect();
+        let class_idx: HashMap<&str, usize> = classes
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (c.as_str(), i))
+            .collect();
+        let y: Vec<usize> = labels.iter().map(|l| class_idx[*l]).collect();
+        let num_features = vectorizer.num_features();
+        let num_classes = classes.len();
+
+        let mut init_weights = vec![0.0f32; num_features * num_classes];
+        let mut init_bias = vec![0.0f32; num_classes];
+        let mut fisher = vec![0.0f32; num_features * num_classes];
+        let mut soft_old_targets: Option<Vec<Vec<f64>>> = None;
+        let mut old_class_indices: Vec<usize> = Vec::new();
+
+        if let Some(prev) = continual.prev_model {
+            let prev_k = prev.classes.len().max(1);
+            let old_cls_to_new: Vec<Option<usize>> = prev
+                .classes
+                .iter()
+                .map(|c| class_idx.get(c.as_str()).copied())
+                .collect();
+            for nc in old_cls_to_new.iter().flatten().copied() {
+                old_class_indices.push(nc);
+            }
+            old_class_indices.sort_unstable();
+            for (oc, nc_opt) in old_cls_to_new.iter().enumerate() {
+                if let Some(nc) = nc_opt {
+                    init_bias[*nc] = prev.bias[oc];
+                }
+            }
+            for (tok, &new_col) in &vectorizer.vocab {
+                if let Some(&old_col) = prev.vectorizer.vocab.get(tok) {
+                    let old_off = old_col * prev_k;
+                    let new_off = new_col * num_classes;
+                    for (oc, nc_opt) in old_cls_to_new.iter().enumerate() {
+                        if let Some(nc) = nc_opt {
+                            init_weights[new_off + *nc] = prev.weights[old_off + oc];
+                        }
+                    }
+                }
+            }
+
+            // Compute exact diagonal empirical Fisher information on old-class samples.
+            let old_set: HashMap<&str, usize> = prev
+                .classes
+                .iter()
+                .enumerate()
+                .map(|(i, c)| (c.as_str(), i))
+                .collect();
+            let mut old_count = 0usize;
+            for (i, &text) in texts.iter().enumerate() {
+                if !old_set.contains_key(labels[i]) {
+                    continue;
+                }
+                old_count += 1;
+                let (px, _, _) = prev.vectorizer.transform_with_support(text);
+                let prev_logits = prev.logits_for_sparse(&px);
+                let prev_probs = softmax_f64(&prev_logits);
+                for &(new_col, new_val) in &sparse_x[i] {
+                    let v2 = new_val * new_val;
+                    let off = new_col * num_classes;
+                    for (oc, nc_opt) in old_cls_to_new.iter().enumerate() {
+                        if let Some(nc) = nc_opt {
+                            let p_oc = prev_probs[oc];
+                            if p_oc >= 0.002 {
+                                fisher[off + *nc] += (p_oc * (1.0 - p_oc)) as f32 * v2;
+                            }
+                        }
+                    }
+                }
+            }
+            if old_count > 0 {
+                let scale = 1.0 / old_count as f32;
+                for f in &mut fisher {
+                    *f = (*f * scale).clamp(0.0, 4.0);
+                }
+            }
+
+            if continual.soft_alpha > 0.0 {
+                let temp = continual.temperature.max(1.0);
+                let mut rows = Vec::with_capacity(texts.len());
+                for &text in texts {
+                    let (px, _, _) = prev.vectorizer.transform_with_support(text);
+                    let scaled: Vec<f64> = prev
+                        .logits_for_sparse(&px)
+                        .into_iter()
+                        .map(|z| z / temp)
+                        .collect();
+                    let probs = softmax_f64(&scaled);
+                    let mut row = vec![0.0f64; num_classes];
+                    for (oc, nc_opt) in old_cls_to_new.iter().enumerate() {
+                        if let Some(nc) = nc_opt {
+                            row[*nc] = probs[oc];
+                        }
+                    }
+                    rows.push(row);
+                }
+                soft_old_targets = Some(rows);
+            }
+        }
+
+        // Balance sample weights smoothly by inverse class frequency so small replay classes match new tasks.
+        let mut cls_counts = vec![0usize; num_classes];
+        for &yc in &y {
+            cls_counts[yc] += 1;
+        }
+        let non_empty_c = cls_counts.iter().filter(|&&c| c > 0).count().max(1);
+        let mean_cnt = texts.len().max(1) as f64 / non_empty_c as f64;
+        let balanced_w: Vec<f64> = (0..texts.len())
+            .map(|i| {
+                let c_w = (mean_cnt / cls_counts[y[i]].max(1) as f64)
+                    .sqrt()
+                    .clamp(0.75, 2.2);
+                let base = continual
+                    .sample_weights
+                    .and_then(|s| s.get(i).copied())
+                    .unwrap_or(1.0);
+                c_w * base
+            })
+            .collect();
+
+        let (weights, bias) = train_sparse_continual(
+            &sparse_x,
+            &y,
+            &balanced_w,
+            soft_old_targets.as_deref(),
+            &old_class_indices,
+            init_weights,
+            init_bias,
+            &fisher,
+            num_features,
+            num_classes,
+            train_config,
+            continual,
+        );
+        Self {
+            vectorizer,
+            classes,
+            weights,
+            bias,
+        }
+    }
+}
+
+/// Configuration for EWC + LwF continual sparse updates.
+pub struct ContinualTrainSpec<'a> {
+    pub prev_model: Option<&'a SparseLinearClassifier>,
+    pub ewc_lambda: f64,
+    pub soft_alpha: f64,
+    pub temperature: f64,
+    pub sample_weights: Option<&'a [f64]>,
+}
+
+impl Default for ContinualTrainSpec<'_> {
+    fn default() -> Self {
+        Self {
+            prev_model: None,
+            ewc_lambda: 0.35,
+            soft_alpha: 0.20,
+            temperature: 2.0,
+            sample_weights: None,
+        }
     }
 }
 
@@ -1426,6 +1614,145 @@ fn train_sparse_multinomial(
                 let off = col * num_classes;
                 for (c, &g) in g_vec.iter().enumerate().take(num_classes) {
                     let idx = off + c;
+                    m_w[idx] = beta1 * m_w[idx] + (1.0 - beta1) * g;
+                    v_w[idx] = beta2 * v_w[idx] + (1.0 - beta2) * g * g;
+                    let m_hat = m_w[idx] / b1_corr;
+                    let v_hat = v_w[idx] / b2_corr;
+                    weights[idx] =
+                        weights[idx] * (1.0 - lr_decay) - lr * m_hat / (v_hat.sqrt() + eps);
+                }
+            }
+        }
+    }
+
+    (weights, bias)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn train_sparse_continual(
+    x_rows: &[Vec<(usize, f32)>],
+    y: &[usize],
+    sample_weights: &[f64],
+    soft_old_targets: Option<&[Vec<f64>]>,
+    old_class_indices: &[usize],
+    mut weights: Vec<f32>,
+    mut bias: Vec<f32>,
+    fisher: &[f32],
+    num_features: usize,
+    num_classes: usize,
+    cfg: &LinearTrainConfig,
+    continual: &ContinualTrainSpec<'_>,
+) -> (Vec<f32>, Vec<f32>) {
+    if x_rows.is_empty() || num_features == 0 || num_classes == 0 {
+        return (weights, bias);
+    }
+    let anchor_weights = weights.clone();
+    let n = x_rows.len();
+    let lambda = (1.0 / (cfg.c_reg.max(1e-4) * n as f64)) as f32;
+    let ewc_lam = continual.ewc_lambda.max(0.0) as f32;
+    let batch_size = cfg.batch_size.min(n).max(1);
+    let has_old_distill = soft_old_targets.is_some() && !old_class_indices.is_empty();
+
+    let mut m_w = vec![0.0f32; weights.len()];
+    let mut v_w = vec![0.0f32; weights.len()];
+    let mut m_b = vec![0.0f32; num_classes];
+    let mut v_b = vec![0.0f32; num_classes];
+    let mut order: Vec<usize> = (0..n).collect();
+    let mut rng = SplitMix64::new(cfg.seed);
+    let mut step = 0usize;
+    let mut grad_rows: HashMap<usize, Vec<f32>> = HashMap::new();
+    let temp = continual.temperature.max(1.0);
+    let alpha_soft = continual.soft_alpha.clamp(0.0, 0.8);
+
+    for epoch in 0..cfg.epochs {
+        rng.shuffle(&mut order);
+        let lr = (cfg.learning_rate
+            * 0.5
+            * (1.0 + (std::f64::consts::PI * epoch as f64 / cfg.epochs.max(1) as f64).cos()))
+        .max(cfg.learning_rate * 0.05) as f32;
+
+        for chunk in order.chunks(batch_size) {
+            step += 1;
+            let bs = chunk.len() as f32;
+            grad_rows.clear();
+            let mut g_b = vec![0.0f32; num_classes];
+
+            for &row_idx in chunk {
+                let x = &x_rows[row_idx];
+                let sw = sample_weights.get(row_idx).copied().unwrap_or(1.0);
+                let mut logits = vec![0.0f64; num_classes];
+                for c in 0..num_classes {
+                    logits[c] = bias[c] as f64;
+                }
+                for &(col, val) in x {
+                    let off = col * num_classes;
+                    let vf = val as f64;
+                    for c in 0..num_classes {
+                        logits[c] += (weights[off + c] as f64) * vf;
+                    }
+                }
+                let probs = softmax_f64(&logits);
+                let mut d_logit = vec![0.0f32; num_classes];
+                let target = y[row_idx];
+                if let (Some(soft), true) = (soft_old_targets, has_old_distill) {
+                    let soft_row = &soft[row_idx];
+                    let old_scaled: Vec<f64> =
+                        old_class_indices.iter().map(|&oc| logits[oc] / temp).collect();
+                    let probs_old_t = softmax_f64(&old_scaled);
+                    let hard_w = 1.0 - alpha_soft;
+                    for c in 0..num_classes {
+                        let hard_g = probs[c] - if c == target { 1.0 } else { 0.0 };
+                        d_logit[c] = ((sw * hard_w * hard_g) as f32) / bs;
+                    }
+                    for (pos, &oc) in old_class_indices.iter().enumerate() {
+                        let soft_g = (probs_old_t[pos] - soft_row[oc]) * temp;
+                        d_logit[oc] += ((sw * alpha_soft * soft_g) as f32) / bs;
+                    }
+                    for c in 0..num_classes {
+                        g_b[c] += d_logit[c];
+                    }
+                } else {
+                    for c in 0..num_classes {
+                        d_logit[c] =
+                            ((sw * (probs[c] - if c == target { 1.0 } else { 0.0 })) as f32) / bs;
+                        g_b[c] += d_logit[c];
+                    }
+                }
+
+                for &(col, val) in x {
+                    let entry = grad_rows
+                        .entry(col)
+                        .or_insert_with(|| vec![0.0f32; num_classes]);
+                    for c in 0..num_classes {
+                        entry[c] += d_logit[c] * val;
+                    }
+                }
+            }
+
+            let beta1 = 0.9f32;
+            let beta2 = 0.999f32;
+            let b1_corr = 1.0 - beta1.powi(step as i32);
+            let b2_corr = 1.0 - beta2.powi(step as i32);
+            let eps = 1e-8f32;
+            let lr_decay = lr * lambda;
+
+            for c in 0..num_classes {
+                m_b[c] = beta1 * m_b[c] + (1.0 - beta1) * g_b[c];
+                v_b[c] = beta2 * v_b[c] + (1.0 - beta2) * g_b[c] * g_b[c];
+                let m_hat = m_b[c] / b1_corr;
+                let v_hat = v_b[c] / b2_corr;
+                bias[c] -= lr * m_hat / (v_hat.sqrt() + eps);
+            }
+            for (col, g_vec) in &grad_rows {
+                let off = col * num_classes;
+                for (c, &g_raw) in g_vec.iter().enumerate().take(num_classes) {
+                    let idx = off + c;
+                    let ewc_g = if ewc_lam > 0.0 && fisher[idx] > 0.0 {
+                        ewc_lam * fisher[idx] * (weights[idx] - anchor_weights[idx])
+                    } else {
+                        0.0
+                    };
+                    let g = g_raw + ewc_g;
                     m_w[idx] = beta1 * m_w[idx] + (1.0 - beta1) * g;
                     v_w[idx] = beta2 * v_w[idx] + (1.0 - beta2) * g * g;
                     let m_hat = m_w[idx] / b1_corr;

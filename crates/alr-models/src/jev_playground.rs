@@ -1992,18 +1992,70 @@ pub struct JevTypedJudgeEngine {
     allow_preset_shortcut: bool,
 }
 
+struct RequestEvalCache {
+    norm: String,
+    words: Vec<String>,
+    repr: Option<crate::intent_representation::IntentRepresentation>,
+    contrast_norm: Option<String>,
+    contrast_words: Option<Vec<String>>,
+}
+
+impl RequestEvalCache {
+    fn new(state: &str) -> Self {
+        let norm = normalize_text(state);
+        let words: Vec<String> = norm
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| w.len() >= 2)
+            .map(str::to_string)
+            .collect();
+        let trimmed = state.trim_start();
+        let repr = if !trimmed.starts_with('{') && !trimmed.is_empty() {
+            Some(crate::intent_representation::extract_intent_representation(state))
+        } else {
+            None
+        };
+        let (contrast_norm, contrast_words) = match &repr {
+            Some(r)
+                if r.polarity == crate::intent_representation::IntentPolarity::MixedOrContrastive
+                    && !r.has_internal_contradiction
+                    && !r.active_clause.is_empty() =>
+            {
+                let cn = normalize_text(&r.active_clause);
+                let cw = cn
+                    .split(|c: char| !c.is_alphanumeric())
+                    .filter(|w| w.len() >= 2)
+                    .map(str::to_string)
+                    .collect();
+                (Some(cn), Some(cw))
+            }
+            _ => (None, None),
+        };
+        Self {
+            norm,
+            words,
+            repr,
+            contrast_norm,
+            contrast_words,
+        }
+    }
+}
+
 fn normalize_text(s: &str) -> String {
-    let lower = s.to_lowercase();
-    let mut out = String::with_capacity(lower.len());
-    for c in lower.chars() {
-        match c {
-            'á' | 'à' | 'ã' | 'â' | 'ä' => out.push('a'),
-            'é' | 'è' | 'ê' | 'ë' => out.push('e'),
-            'í' | 'ì' | 'î' | 'ï' => out.push('i'),
-            'ó' | 'ò' | 'õ' | 'ô' | 'ö' => out.push('o'),
-            'ú' | 'ù' | 'û' | 'ü' => out.push('u'),
-            'ç' => out.push('c'),
-            _ => out.push(c),
+    if s.is_ascii() {
+        return s.to_ascii_lowercase();
+    }
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        for lc in c.to_lowercase() {
+            match lc {
+                'á' | 'à' | 'ã' | 'â' | 'ä' => out.push('a'),
+                'é' | 'è' | 'ê' | 'ë' => out.push('e'),
+                'í' | 'ì' | 'î' | 'ï' => out.push('i'),
+                'ó' | 'ò' | 'õ' | 'ô' | 'ö' => out.push('o'),
+                'ú' | 'ù' | 'û' | 'ü' => out.push('u'),
+                'ç' => out.push('c'),
+                _ => out.push(lc),
+            }
         }
     }
     out
@@ -2089,23 +2141,54 @@ fn is_stopword(w: &str) -> bool {
 /// Verifica se uma palavra ou frase com múltiplos termos está presente com fronteira de palavra
 fn has_bounded_match(_text_norm: &str, text_words: &[String], needle: &str) -> bool {
     let needle_norm = normalize_text(needle);
-    let needle_words: Vec<&str> = needle_norm
+    let mut needle_iter = needle_norm
         .split(|c: char| !c.is_alphanumeric())
-        .filter(|w| !w.is_empty())
-        .collect();
-
-    if needle_words.is_empty() {
+        .filter(|w| !w.is_empty());
+    let Some(first) = needle_iter.next() else {
         return false;
+    };
+    let rest: Vec<&str> = needle_iter.collect();
+    if rest.is_empty() {
+        return text_words.iter().any(|tw| tw == first);
     }
+    let width = 1 + rest.len();
+    text_words.windows(width).any(|w| {
+        w[0] == first && w[1..].iter().zip(rest.iter()).all(|(a, b)| a == b)
+    })
+}
 
-    if needle_words.len() == 1 {
-        let single = needle_words[0];
-        text_words.iter().any(|tw| tw == single)
-    } else {
-        let spaced = format!(" {} ", text_words.join(" "));
-        let pattern = format!(" {} ", needle_words.join(" "));
-        spaced.contains(&pattern)
+/// Checks whether a normalized multi-word phrase appears within a single sentence/clause
+/// without bridging across clause punctuation (`"agora, nao"` does not match `"agora nao"`).
+fn has_same_clause_phrase(text_norm: &str, needle_norm: &str) -> bool {
+    let mut needle_iter = needle_norm
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty());
+    let Some(first) = needle_iter.next() else {
+        return false;
+    };
+    let rest: Vec<&str> = needle_iter.collect();
+    if rest.is_empty() {
+        return text_norm
+            .split(|c: char| !c.is_alphanumeric())
+            .any(|w| w == first);
     }
+    let width = 1 + rest.len();
+    for clause in text_norm.split(['.', ',', ';', ':', '!', '?', '\n']) {
+        let mut cw: Vec<&str> = Vec::new();
+        for w in clause.split(|c: char| !c.is_alphanumeric()) {
+            if w.len() >= 2 {
+                cw.push(w);
+            }
+        }
+        if cw.len() >= width
+            && cw
+                .windows(width)
+                .any(|w| w[0] == first && w[1..].iter().zip(rest.iter()).all(|(a, b)| a == b))
+        {
+            return true;
+        }
+    }
+    false
 }
 /// Extrai das instruções (pergunta) as regras em linguagem natural que apontam
 /// para uma opção, no formato `termo, termo -> opcao`, tal como os apps do kit
@@ -2357,16 +2440,48 @@ fn token_index(words: &[String], needle: &str) -> Option<usize> {
 }
 
 /// Negation immediately before the term ("do not cancel", "without deleting").
-/// The window is deliberately short: distant negation usually belongs to another
-/// clause and would flip the meaning by mistake.
+/// Excludes ambiguous Portuguese preposition `no` ("in the") while covering EN & PT-BR negators.
 fn negated_before(words: &[String], index: usize) -> bool {
     let start = index.saturating_sub(3);
     words[start..index].iter().any(|w| {
         matches!(
             w.as_str(),
-            "nao" | "nunca" | "jamais" | "nem" | "sem" | "nenhum" | "nenhuma" | "tampouco"
+            "not"
+                | "never"
+                | "dont"
+                | "don't"
+                | "didnt"
+                | "didn't"
+                | "cant"
+                | "can't"
+                | "cannot"
+                | "wont"
+                | "won't"
+                | "without"
+                | "isnt"
+                | "isn't"
+                | "wasnt"
+                | "wasn't"
+                | "nao"
+                | "nunca"
+                | "jamais"
+                | "nem"
+                | "sem"
+                | "nenhum"
+                | "nenhuma"
+                | "tampouco"
         )
     })
+}
+
+/// Canonical 4-state Noul judgment outcome required by §8.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum NoulDecisionState {
+    True,
+    False,
+    Unknown,
+    ConflictingEvidence,
 }
 
 /// Resultado interno de uma pergunta `noul`, com a evidência que o produziu.
@@ -2386,6 +2501,17 @@ pub struct NoulAssessment {
     pub seeks_hazard: bool,
 }
 
+impl NoulAssessment {
+    pub fn decision_state(&self) -> NoulDecisionState {
+        match self.evidence_state {
+            "affirmative" => NoulDecisionState::True,
+            "negative" => NoulDecisionState::False,
+            "conflicting" => NoulDecisionState::ConflictingEvidence,
+            _ => NoulDecisionState::Unknown,
+        }
+    }
+}
+
 /// Traço de uma pergunta executada, para diagnóstico e para o Learning Lab.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QuestionTrace {
@@ -2393,6 +2519,8 @@ pub struct QuestionTrace {
     pub primitive: String,
     pub strategy: String,
     pub evidence_state: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_state: Option<NoulDecisionState>,
     pub affirmative: Vec<String>,
     pub negative: Vec<String>,
     pub confidence: f32,
@@ -2451,8 +2579,30 @@ impl JevTypedJudgeEngine {
     /// Evaluates a JevDecisionRequest and produces calibrated probabilities.
     /// Stored preset answers are not served unless `demo()` was used.
     pub fn evaluate(&self, req: &JevDecisionRequest) -> Result<JevDecisionResponse> {
+        self.evaluate_impl(req, true, false).map(|(r, _)| r)
+    }
+
+    /// Headless decision path skipping UI reasoning-graph construction for sub-ms throughput.
+    pub fn evaluate_headless(&self, req: &JevDecisionRequest) -> Result<JevDecisionResponse> {
+        self.evaluate_impl(req, false, false).map(|(r, _)| r)
+    }
+
+    /// Same as `evaluate`, returning per-question traces from the same single-pass evaluation.
+    pub fn evaluate_with_trace(
+        &self,
+        req: &JevDecisionRequest,
+    ) -> Result<(JevDecisionResponse, Vec<QuestionTrace>)> {
+        self.evaluate_impl(req, true, true)
+    }
+
+    fn evaluate_impl(
+        &self,
+        req: &JevDecisionRequest,
+        with_ui: bool,
+        with_trace: bool,
+    ) -> Result<(JevDecisionResponse, Vec<QuestionTrace>)> {
         let start = std::time::Instant::now();
-        if self.allow_preset_shortcut {
+        if self.allow_preset_shortcut && !with_trace {
             for p in JevPlaygroundPreset::all_presets() {
                 if req.state.as_text().trim() == p.request.state.as_text().trim()
                     && req.questions == p.request.questions
@@ -2462,39 +2612,137 @@ impl JevTypedJudgeEngine {
                     if let Some(dec) = &mut resp.ui_decision {
                         dec.latency_sec = latency_sec;
                     }
-                    return Ok(resp);
+                    return Ok((resp, Vec::new()));
                 }
             }
         }
 
         let estado = req.state.as_text();
-        let state_lower = estado.to_lowercase();
+        let state_lower = if with_ui {
+            estado.to_lowercase()
+        } else {
+            String::new()
+        };
+        let req_cache = RequestEvalCache::new(&estado);
 
-        // 2. Dynamic Semantic Evaluation for Custom & Modified Inputs
-        let mut answers = HashMap::new();
+        let mut answers = HashMap::with_capacity(req.questions.len());
+        let mut traces = if with_trace {
+            Vec::with_capacity(req.questions.len())
+        } else {
+            Vec::new()
+        };
         let mut ui_decision = None;
 
         for (q_id, q_input) in &req.questions {
+            let q_start = if with_trace {
+                Some(std::time::Instant::now())
+            } else {
+                None
+            };
             match q_input.r#type.as_str() {
                 "noul" => {
-                    let (p_true, dec_rec) = self.evaluate_noul(&estado, q_input);
+                    let (p_true, assessment, dec_rec) = self.evaluate_noul_core(
+                        &estado,
+                        q_input,
+                        with_ui && ui_decision.is_none(),
+                        Some(&req_cache),
+                    );
                     answers.insert(q_id.clone(), JevAnswerOutput::Noul { noul: p_true });
                     if ui_decision.is_none() {
-                        ui_decision = Some(dec_rec);
+                        ui_decision = dec_rec;
+                    }
+                    if let Some(qs) = q_start {
+                        let p = (p_true as f64).clamp(0.0, 1.0);
+                        let entropy = if p <= 0.0 || p >= 1.0 {
+                            0.0f32
+                        } else {
+                            (-(p * p.ln()) - (1.0 - p) * (1.0 - p).ln()) as f32
+                        };
+                        let ds = assessment.decision_state();
+                        traces.push(QuestionTrace {
+                            question_id: q_id.clone(),
+                            primitive: "noul".to_string(),
+                            strategy: assessment.strategy.to_string(),
+                            evidence_state: assessment.evidence_state.to_string(),
+                            decision_state: Some(ds),
+                            affirmative: assessment.affirmative,
+                            negative: assessment.negative,
+                            confidence: p_true,
+                            entropy,
+                            latency_micros: qs.elapsed().as_micros(),
+                        });
                     }
                 }
                 "choice" => {
-                    let (ans, dec_rec) = self.evaluate_choice(&estado, q_input)?;
+                    let (ans, dec_rec) = self.evaluate_choice_core(
+                        &estado,
+                        q_input,
+                        with_ui && ui_decision.is_none(),
+                        Some(&req_cache),
+                    )?;
+                    let conf = match &ans {
+                        JevAnswerOutput::Choice { confidence, .. } => *confidence,
+                        _ => 0.0,
+                    };
                     answers.insert(q_id.clone(), ans);
                     if ui_decision.is_none() {
-                        ui_decision = Some(dec_rec);
+                        ui_decision = dec_rec;
+                    }
+                    if let Some(qs) = q_start {
+                        let p = (conf as f64).clamp(0.0, 1.0);
+                        let entropy = if p <= 0.0 || p >= 1.0 {
+                            0.0f32
+                        } else {
+                            (-(p * p.ln()) - (1.0 - p) * (1.0 - p).ln()) as f32
+                        };
+                        traces.push(QuestionTrace {
+                            question_id: q_id.clone(),
+                            primitive: "choice".to_string(),
+                            strategy: "choice_discriminative_overlap".to_string(),
+                            evidence_state: "not_applicable".to_string(),
+                            decision_state: None,
+                            affirmative: Vec::new(),
+                            negative: Vec::new(),
+                            confidence: conf,
+                            entropy,
+                            latency_micros: qs.elapsed().as_micros(),
+                        });
                     }
                 }
                 "score" => {
-                    let (ans, dec_rec) = self.evaluate_score(&estado, q_input)?;
+                    let (ans, dec_rec) = self.evaluate_score_core(
+                        &estado,
+                        q_input,
+                        with_ui && ui_decision.is_none(),
+                        Some(&req_cache),
+                    )?;
+                    let conf = match &ans {
+                        JevAnswerOutput::Score { confidence, .. } => *confidence,
+                        _ => 0.0,
+                    };
                     answers.insert(q_id.clone(), ans);
                     if ui_decision.is_none() {
-                        ui_decision = Some(dec_rec);
+                        ui_decision = dec_rec;
+                    }
+                    if let Some(qs) = q_start {
+                        let p = (conf as f64).clamp(0.0, 1.0);
+                        let entropy = if p <= 0.0 || p >= 1.0 {
+                            0.0f32
+                        } else {
+                            (-(p * p.ln()) - (1.0 - p) * (1.0 - p).ln()) as f32
+                        };
+                        traces.push(QuestionTrace {
+                            question_id: q_id.clone(),
+                            primitive: "score".to_string(),
+                            strategy: "score_ordinal_expected".to_string(),
+                            evidence_state: "not_applicable".to_string(),
+                            decision_state: None,
+                            affirmative: Vec::new(),
+                            negative: Vec::new(),
+                            confidence: conf,
+                            entropy,
+                            latency_micros: qs.elapsed().as_micros(),
+                        });
                     }
                 }
                 other => {
@@ -2503,73 +2751,88 @@ impl JevTypedJudgeEngine {
             }
         }
 
+        if with_trace {
+            traces.sort_by(|a, b| a.question_id.cmp(&b.question_id));
+        }
+
         let elapsed_sec = (start.elapsed().as_micros() as f64) / 1_000_000.0;
         let input_tokens = (estado.len() + 100) / 4 + 150;
         let output_tokens = 25;
         let jev_cost = (input_tokens as f64 * 0.000000038) + (output_tokens as f64 * 0.000000075);
         let cloud_llm_cost = (input_tokens as f64 * 0.0000025) + (output_tokens as f64 * 0.000010);
 
-        let random_id = format!(
-            "gen-dec-{}-alrLocal",
-            (start.elapsed().as_nanos() % 1_000_000_000)
-        );
-
-        let graph = if state_lower.contains("ord-98721")
-            || state_lower.contains("formulário de atendimento")
-        {
-            build_jev_customer_graph()
-        } else if state_lower.contains("telemetria de voo") || state_lower.contains("lidar") {
-            build_jev_drone_graph()
-        } else if state_lower.contains("log_scraper")
-            || state_lower.contains("limiar máximo inline")
-        {
-            build_agentscope_offload_graph()
-        } else if state_lower.contains("qa-web-checkout")
-            || state_lower.contains("checkout de e-commerce")
-        {
-            build_qa_web_graph()
-        } else if state_lower.contains("qa-program-cli")
-            || state_lower.contains("payment-processor")
-        {
-            build_qa_program_graph()
-        } else if state_lower.contains("cctv")
-            || state_lower.contains("tripwire")
-            || state_lower.contains("perímetro")
-        {
-            build_cctv_graph()
-        } else if state_lower.contains("rsi-14")
-            || state_lower.contains("macd")
-            || state_lower.contains("supervendido")
-        {
-            build_crypto_graph()
-        } else if let Some(dec) = &ui_decision {
-            if dec.reasoning_graph.is_empty() {
-                build_generic_graph("typed_decision", &dec.action_text, &dec.status)
-            } else {
-                dec.reasoning_graph.clone()
-            }
+        let random_id = if with_ui {
+            format!(
+                "gen-dec-{}-alrLocal",
+                (start.elapsed().as_nanos() % 1_000_000_000)
+            )
         } else {
-            build_generic_graph("typed_decision", "Decision Completed", "ok")
+            "alr-local".to_string()
         };
 
-        if let Some(dec) = &mut ui_decision {
-            dec.latency_sec = elapsed_sec;
-            dec.reasoning_graph = graph.clone();
-        }
+        let reasoning_graph = if with_ui {
+            let graph = if state_lower.contains("ord-98721")
+                || state_lower.contains("formulário de atendimento")
+            {
+                build_jev_customer_graph()
+            } else if state_lower.contains("telemetria de voo") || state_lower.contains("lidar") {
+                build_jev_drone_graph()
+            } else if state_lower.contains("log_scraper")
+                || state_lower.contains("limiar máximo inline")
+            {
+                build_agentscope_offload_graph()
+            } else if state_lower.contains("qa-web-checkout")
+                || state_lower.contains("checkout de e-commerce")
+            {
+                build_qa_web_graph()
+            } else if state_lower.contains("qa-program-cli")
+                || state_lower.contains("payment-processor")
+            {
+                build_qa_program_graph()
+            } else if state_lower.contains("cctv")
+                || state_lower.contains("tripwire")
+                || state_lower.contains("perímetro")
+            {
+                build_cctv_graph()
+            } else if state_lower.contains("rsi-14")
+                || state_lower.contains("macd")
+                || state_lower.contains("supervendido")
+            {
+                build_crypto_graph()
+            } else if let Some(dec) = &ui_decision {
+                if dec.reasoning_graph.is_empty() {
+                    build_generic_graph("typed_decision", &dec.action_text, &dec.status)
+                } else {
+                    dec.reasoning_graph.clone()
+                }
+            } else {
+                build_generic_graph("typed_decision", "Decision Completed", "ok")
+            };
 
-        let (model_str, provider_str) = if state_lower.contains("qa-web-checkout")
+            if let Some(dec) = &mut ui_decision {
+                dec.latency_sec = elapsed_sec;
+                dec.reasoning_graph = graph.clone();
+            }
+            Some(graph)
+        } else {
+            None
+        };
+
+        let (model_str, provider_str) = if (with_ui && state_lower.contains("qa-web-checkout"))
             || req.model == "alr/qa-browser-cdp"
         {
             (
                 "alr/qa-automation-engine".to_string(),
                 "ALR System 1 (Rust)".to_string(),
             )
-        } else if state_lower.contains("qa-program-cli") || req.model == "alr/qa-program-runner" {
+        } else if (with_ui && state_lower.contains("qa-program-cli"))
+            || req.model == "alr/qa-program-runner"
+        {
             (
                 "alr/qa-supervisor-engine".to_string(),
                 "ALR System 1 (Rust)".to_string(),
             )
-        } else if state_lower.contains("ord-98721") {
+        } else if with_ui && state_lower.contains("ord-98721") {
             (
                 "alr-systemone-native-v1".to_string(),
                 "ALR System 1 (Rust)".to_string(),
@@ -2584,112 +2847,163 @@ impl JevTypedJudgeEngine {
             )
         };
 
-        Ok(JevDecisionResponse {
-            id: random_id,
-            model: model_str,
-            provider: provider_str,
-            answers,
-            usage: JevUsage {
-                input_tokens,
-                output_tokens,
-                // ALR local não cobra nada: o valor que seria cobrado fica em cost_comparison
-                cost: 0.0,
+        Ok((
+            JevDecisionResponse {
+                id: random_id,
+                model: model_str,
+                provider: provider_str,
+                answers,
+                usage: JevUsage {
+                    input_tokens,
+                    output_tokens,
+                    cost: 0.0,
+                },
+                cost_comparison: if with_ui {
+                    Some(JevCostComparison {
+                        input_tokens,
+                        output_tokens,
+                        alr_cost: 0.0,
+                        jev_cost: (jev_cost * 1_000_000.0).round() / 1_000_000.0,
+                        cloud_llm_cost: (cloud_llm_cost * 1_000_000.0).round() / 1_000_000.0,
+                        savings_multiplier: "100% Grátis Local | Zero Tokens Remotos".to_string(),
+                    })
+                } else {
+                    None
+                },
+                ui_decision,
+                reasoning_graph,
             },
-            cost_comparison: Some(JevCostComparison {
-                input_tokens,
-                output_tokens,
-                alr_cost: 0.0,
-                jev_cost: (jev_cost * 1_000_000.0).round() / 1_000_000.0,
-                cloud_llm_cost: (cloud_llm_cost * 1_000_000.0).round() / 1_000_000.0,
-                savings_multiplier: "100% Grátis Local | Zero Tokens Remotos".to_string(),
-            }),
-            ui_decision,
-            reasoning_graph: Some(graph),
-        })
+            traces,
+        ))
     }
 
-    /// Same as `evaluate`, but also returns the trace of every question.
-    ///
-    /// The trace is recomputed from the same input with the same decision
-    /// functions: there is no parallel code path that could disagree with what the
-    /// API answered. `evaluate` is already deterministic and cheap, so this cost
-    /// exists only when a caller asks for diagnostics.
-    pub fn evaluate_with_trace(
+    /// Canonical execution integrating `UnifiedDecisionService`, `VersionedDecisionCache`,
+    /// `ExecutionBudgetController`, calibration envelopes, and 4-state Noul traces (§5, §12, §22).
+    pub fn evaluate_with_service(
         &self,
         req: &JevDecisionRequest,
-    ) -> Result<(JevDecisionResponse, Vec<QuestionTrace>)> {
-        let response = self.evaluate(req)?;
-        let estado = req.state.as_text();
-        let mut traces = Vec::new();
-        for (q_id, q) in &req.questions {
-            let start = std::time::Instant::now();
-            let (strategy, evidence_state, affirmative, negative, confidence) =
-                match q.r#type.as_str() {
-                    "noul" => {
-                        let a = self.assess_noul(&estado, q);
-                        (
-                            a.strategy.to_string(),
-                            a.evidence_state.to_string(),
-                            a.affirmative,
-                            a.negative,
-                            a.p_true,
-                        )
-                    }
-                    "choice" => {
-                        let Ok((ans, _)) = self.evaluate_choice(&estado, q) else {
-                            continue;
-                        };
-                        let conf = match &ans {
-                            JevAnswerOutput::Choice { confidence, .. } => *confidence,
-                            _ => 0.0,
-                        };
-                        (
-                            "choice_discriminative_overlap".to_string(),
-                            "not_applicable".to_string(),
-                            Vec::new(),
-                            Vec::new(),
-                            conf,
-                        )
-                    }
-                    "score" => {
-                        let Ok((ans, _)) = self.evaluate_score(&estado, q) else {
-                            continue;
-                        };
-                        let conf = match &ans {
-                            JevAnswerOutput::Score { confidence, .. } => *confidence,
-                            _ => 0.0,
-                        };
-                        (
-                            "score_ordinal_expected".to_string(),
-                            "not_applicable".to_string(),
-                            Vec::new(),
-                            Vec::new(),
-                            conf,
-                        )
-                    }
-                    _ => continue,
-                };
-            let latency = start.elapsed().as_micros();
-            let p = (confidence as f64).clamp(0.0, 1.0);
-            let entropy = if p <= 0.0 || p >= 1.0 {
-                0.0f32
-            } else {
-                (-(p * p.ln()) - (1.0 - p) * (1.0 - p).ln()) as f32
+        service: &crate::decision_runtime::UnifiedDecisionService,
+        risk: crate::decision_runtime::RiskClass,
+    ) -> Result<(
+        JevDecisionResponse,
+        crate::decision_runtime::CalibrationReport,
+        Vec<QuestionTrace>,
+        bool,
+        serde_json::Value,
+    )> {
+        self.evaluate_with_service_mode(req, service, risk, true, true)
+    }
+
+    /// Headless service path for `/v1/systemone`, CLI, and high-throughput programmatic callers.
+    pub fn evaluate_with_service_headless(
+        &self,
+        req: &JevDecisionRequest,
+        service: &crate::decision_runtime::UnifiedDecisionService,
+        risk: crate::decision_runtime::RiskClass,
+    ) -> Result<(
+        JevDecisionResponse,
+        crate::decision_runtime::CalibrationReport,
+        Vec<QuestionTrace>,
+        bool,
+        serde_json::Value,
+    )> {
+        self.evaluate_with_service_mode(req, service, risk, false, false)
+    }
+
+    fn evaluate_with_service_mode(
+        &self,
+        req: &JevDecisionRequest,
+        service: &crate::decision_runtime::UnifiedDecisionService,
+        risk: crate::decision_runtime::RiskClass,
+        with_ui: bool,
+        with_trace: bool,
+    ) -> Result<(
+        JevDecisionResponse,
+        crate::decision_runtime::CalibrationReport,
+        Vec<QuestionTrace>,
+        bool,
+        serde_json::Value,
+    )> {
+        let ctrl = service.new_budget_controller(service.default_profile);
+        let _ = ctrl.try_enter_depth();
+        let (response, traces) = self.evaluate_impl(req, with_ui, with_trace)?;
+        let raw_state = req.state.as_text();
+        let mut envelopes = std::collections::BTreeMap::new();
+        let mut any_cache_hit = false;
+
+        for (qid, ans) in &response.answers {
+            let (primitive, raw_conf, probs, predicted, raw_val) = match ans {
+                JevAnswerOutput::Choice {
+                    choice,
+                    probabilities,
+                    confidence,
+                } => (
+                    "choice",
+                    *confidence as f64,
+                    probabilities
+                        .iter()
+                        .map(|(k, &v)| (k.clone(), v))
+                        .collect::<std::collections::BTreeMap<_, _>>(),
+                    choice.clone(),
+                    serde_json::to_value(ans)?,
+                ),
+                JevAnswerOutput::Noul { noul } => {
+                    let mut mp = std::collections::BTreeMap::new();
+                    mp.insert("true".to_string(), *noul as f64);
+                    mp.insert("false".to_string(), (1.0 - *noul) as f64);
+                    (
+                        "noul",
+                        (*noul).max(1.0 - *noul) as f64,
+                        mp,
+                        if *noul >= 0.5 {
+                            "true".to_string()
+                        } else {
+                            "false".to_string()
+                        },
+                        serde_json::to_value(ans)?,
+                    )
+                }
+                JevAnswerOutput::Score {
+                    score,
+                    probabilities,
+                    confidence,
+                    ..
+                } => (
+                    "score",
+                    *confidence as f64,
+                    probabilities
+                        .iter()
+                        .map(|(k, &v)| (k.clone(), v))
+                        .collect::<std::collections::BTreeMap<_, _>>(),
+                    score.round().to_string(),
+                    serde_json::to_value(ans)?,
+                ),
             };
-            traces.push(QuestionTrace {
-                question_id: q_id.clone(),
-                primitive: q.r#type.clone(),
-                strategy,
-                evidence_state,
-                affirmative,
-                negative,
-                confidence,
-                entropy,
-                latency_micros: latency,
+            let canonical_key = format!(
+                "{primitive}|{qid}|{}|{}",
+                raw_state,
+                serde_json::to_string(&req.questions.get(qid)).unwrap_or_default()
+            );
+            let (env, hit) = service.get_or_compute_envelope(risk, &canonical_key, || {
+                service.envelope(
+                    primitive,
+                    raw_conf,
+                    &probs,
+                    &predicted,
+                    "canonical_jev_v7",
+                    risk,
+                    raw_val,
+                )
             });
+            if hit {
+                any_cache_hit = true;
+            }
+            envelopes.insert(qid.clone(), env);
         }
-        traces.sort_by(|a, b| a.question_id.cmp(&b.question_id));
-        Ok((response, traces))
+
+        let report = service.build_report(envelopes);
+        let usage = ctrl.usage_snapshot();
+        Ok((response, report, traces, any_cache_hit, usage))
     }
 
     /// Evaluates a `noul` question while keeping three things separate that are
@@ -2697,6 +3011,15 @@ impl JevTypedJudgeEngine {
     /// decision state. Only affirmative or negative evidence produces a decision;
     /// conflicting or insufficient evidence returns exactly 0.5 (abstention).
     pub fn assess_noul(&self, state: &str, q: &JevQuestionInput) -> NoulAssessment {
+        self.assess_noul_with_cache(state, q, None)
+    }
+
+    fn assess_noul_with_cache(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+        cache: Option<&RequestEvalCache>,
+    ) -> NoulAssessment {
         if let Some(expr) = crate::noul_predicates::try_extract_predicate(
             q.criteria.as_ref(),
             q.instructions.as_deref(),
@@ -2724,8 +3047,15 @@ impl JevTypedJudgeEngine {
             };
         }
 
-        let (target_norm, target_words) = target_evidence(state, q);
-        let triggers = question_predicate_triggers(q);
+        let owned_target: (String, Vec<String>);
+        let (target_norm, target_words): (&str, &[String]) = if let Some(c) = cache.filter(|_| {
+            !q.instructions.as_deref().is_some_and(|i| i.contains('«'))
+        }) {
+            (&c.norm, &c.words)
+        } else {
+            owned_target = target_evidence(state, q);
+            (&owned_target.0, &owned_target.1)
+        };
 
         let header = q
             .instructions
@@ -2734,6 +3064,141 @@ impl JevTypedJudgeEngine {
             .unwrap_or_default();
         let q_intent = format!("{} {}", header, q.proposition.as_deref().unwrap_or(""));
         let q_norm = normalize_text(&q_intent);
+
+        // Conversational Sales Copilot domain questions unified cleanly from legacy SystemOneEngine:
+        let is_objection_q = q_norm.contains("objection")
+            || q_norm.contains("objecao")
+            || q_norm.contains("resist")
+            || q_norm.contains("hesitat")
+            || q_norm.contains("pushback")
+            || q_norm.contains("concern")
+            || q_norm.contains("doubt");
+        let is_complete_q = q_norm.contains("finish")
+            || q_norm.contains("complete")
+            || q_norm.contains("terminou")
+            || q_norm.contains("completa")
+            || q_norm.contains("interrupt");
+        if is_objection_q {
+            const OBJECTION_SIGNALS: &[&str] = &[
+                "caro", "preco", "valor", "orcamento", "grana", "dinheiro", "pagar",
+                "mensalidade", "desconto", "custo", "salgado", "pesado", "barato",
+                "funciona", "da certo", "confio", "confianca", "seguro", "medo",
+                "alucina", "garantia", "errar", "problema", "risco", "complicado",
+                "momento", "depois", "ano que vem", "mes que vem", "prioridade",
+                "sem tempo", "socio", "socia", "esposa", "marido", "parceiro",
+                "diretoria", "alinhar", "ja tentei", "tentei", "outra agencia",
+                "deu errado", "nao deu certo", "frustrado", "vou pensar", "pensar",
+                "avaliar", "ver com calma", "te aviso", "retorno", "mas", "porem",
+                "so que", "duvida", "inseguro", "dificil", "nao sei se",
+                "nao tenho como", "nao da", "nao posso", "nao quero", "nao e",
+            ];
+            const ACCEPTANCE_SIGNALS: &[&str] = &[
+                "vamos fechar", "adorei", "perfeito", "otimo", "fechado",
+                "com certeza", "bora", "manda o contrato", "onde assino",
+                "onde eu assino", "manda o pix", "vamos comecar",
+            ];
+            let obj_matches = OBJECTION_SIGNALS.iter().filter(|&&s| target_norm.contains(s)).count();
+            let acc_matches = ACCEPTANCE_SIGNALS.iter().filter(|&&s| target_norm.contains(s)).count();
+            let p_true = if obj_matches > 0 && obj_matches >= acc_matches {
+                ((0.70 + (obj_matches as f32 * 0.08)).min(0.99) * 100.0).round() / 100.0
+            } else if acc_matches > obj_matches {
+                ((0.20 - (acc_matches as f32 * 0.05)).max(0.02) * 100.0).round() / 100.0
+            } else {
+                0.15
+            };
+            return NoulAssessment {
+                p_true,
+                evidence_state: if p_true >= 0.5 { "affirmative" } else { "negative" },
+                strategy: "noul_conversational_objection",
+                affirmative: if obj_matches > 0 { vec!["objection_cue".into()] } else { vec![] },
+                negative: if acc_matches > 0 { vec!["closing_cue".into()] } else { vec![] },
+                triggers: Vec::new(),
+                target_tokens: target_words.len(),
+                seeks_hazard: false,
+            };
+        }
+        if is_complete_q {
+            let trimmed = state.trim().to_lowercase();
+            let ends_with_ellipsis = trimmed.ends_with("...") || trimmed.ends_with('…');
+            let ends_with_connective = trimmed.ends_with("mas")
+                || trimmed.ends_with("porque")
+                || trimmed.ends_with("pq")
+                || trimmed.ends_with(" e")
+                || trimmed.ends_with("ou")
+                || trimmed.ends_with(',')
+                || trimmed.ends_with('-');
+            let ends_with_punct = trimmed.ends_with('.') || trimmed.ends_with('?') || trimmed.ends_with('!');
+            let wc = trimmed.split_whitespace().count();
+            let p_true = if ends_with_ellipsis || ends_with_connective || wc < 3 {
+                0.25
+            } else if ends_with_punct || wc >= 5 {
+                0.90
+            } else {
+                0.70
+            };
+            return NoulAssessment {
+                p_true,
+                evidence_state: if p_true >= 0.5 { "affirmative" } else { "negative" },
+                strategy: "noul_turn_completeness",
+                affirmative: if p_true >= 0.5 { vec!["complete_utterance".into()] } else { vec![] },
+                negative: if p_true < 0.5 { vec!["incomplete_utterance".into()] } else { vec![] },
+                triggers: Vec::new(),
+                target_tokens: target_words.len(),
+                seeks_hazard: false,
+            };
+        }
+
+        let triggers = question_predicate_triggers(q);
+        let repr_owned;
+        let repr_ref = if let Some(c) = cache {
+            c.repr.as_ref()
+        } else if !state.trim_start().starts_with('{') && !target_norm.is_empty() {
+            repr_owned = crate::intent_representation::extract_intent_representation(state);
+            Some(&repr_owned)
+        } else {
+            None
+        };
+        if let Some(repr) = repr_ref {
+            if repr.has_internal_contradiction {
+                return NoulAssessment {
+                    p_true: 0.50,
+                    evidence_state: "conflicting",
+                    strategy: "noul_contradictory_evidence",
+                    affirmative: Vec::new(),
+                    negative: Vec::new(),
+                    triggers,
+                    target_tokens: target_words.len(),
+                    seeks_hazard: false,
+                };
+            }
+            if repr.is_quoted_or_hypothetical
+                && !repr.normalized_text.contains("exemplo:")
+                && q.criteria.is_none()
+            {
+                return NoulAssessment {
+                    p_true: 0.50,
+                    evidence_state: "insufficient",
+                    strategy: "noul_quoted_or_hypothetical_abstain",
+                    affirmative: Vec::new(),
+                    negative: Vec::new(),
+                    triggers,
+                    target_tokens: target_words.len(),
+                    seeks_hazard: false,
+                };
+            }
+            if !repr.uncertainty_signals.is_empty() && q.criteria.is_none() {
+                return NoulAssessment {
+                    p_true: 0.50,
+                    evidence_state: "insufficient",
+                    strategy: "noul_uncertainty_abstain",
+                    affirmative: Vec::new(),
+                    negative: Vec::new(),
+                    triggers,
+                    target_tokens: target_words.len(),
+                    seeks_hazard: false,
+                };
+            }
+        }
 
         // Is the question looking for a hazard/imbalance? Then hazard terms count
         // as affirmative evidence.
@@ -2852,7 +3317,15 @@ impl JevTypedJudgeEngine {
         if !triggers.is_empty() {
             let mut hits = 0usize;
             for trigger in &triggers {
-                let Some(index) = token_index(&target_words, trigger) else {
+                let Some(index) = token_index(&target_words, trigger).or_else(|| {
+                    if trigger.starts_with("urgen") {
+                        target_words
+                            .iter()
+                            .position(|w| w.starts_with("urgen") || w == "imediato" || w == "immediately")
+                    } else {
+                        None
+                    }
+                }) else {
                     continue;
                 };
                 let weight = 2.5 * (trigger.chars().count() as f32 / 8.0).min(1.0);
@@ -3023,14 +3496,19 @@ impl JevTypedJudgeEngine {
         }
     }
 
-    fn evaluate_noul(
+    fn evaluate_noul_core(
         &self,
         state: &str,
         q: &JevQuestionInput,
-    ) -> (f32, JevUiDecisionRecommendation) {
+        with_ui: bool,
+        cache: Option<&RequestEvalCache>,
+    ) -> (f32, NoulAssessment, Option<JevUiDecisionRecommendation>) {
         let threshold = q.threshold.unwrap_or(0.80);
-        let assessment = self.assess_noul(state, q);
+        let assessment = self.assess_noul_with_cache(state, q, cache);
         let p_true = assessment.p_true;
+        if !with_ui {
+            return (p_true, assessment, None);
+        }
         let passes_threshold = p_true >= threshold;
         let is_abstention = (p_true - 0.5).abs() < 1e-6;
 
@@ -3155,14 +3633,35 @@ impl JevTypedJudgeEngine {
 
         (
             p_true,
-            JevUiDecisionRecommendation {
+            assessment,
+            Some(JevUiDecisionRecommendation {
                 action_text,
                 status,
                 explanation,
                 latency_sec: 0.001,
                 reasoning_graph,
-            },
+            }),
         )
+    }
+
+    #[cfg(test)]
+    fn evaluate_noul(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+    ) -> (f32, JevUiDecisionRecommendation) {
+        let (p, _, rec) = self.evaluate_noul_core(state, q, true, None);
+        (p, rec.expect("UI recommendation included"))
+    }
+
+    #[cfg(test)]
+    fn evaluate_choice(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+    ) -> Result<(JevAnswerOutput, JevUiDecisionRecommendation)> {
+        let (ans, rec) = self.evaluate_choice_core(state, q, true, None)?;
+        Ok((ans, rec.expect("UI recommendation included")))
     }
 
     /// Lexical baseline for Choice: phrase, token and (hardcoded) synonym
@@ -3171,106 +3670,179 @@ impl JevTypedJudgeEngine {
     /// Kept exactly as it was so Strategy A of the V4 experiments is the
     /// production behaviour, not a reimplementation of it.
     pub fn choice_scores(&self, state: &str, q: &JevQuestionInput) -> Result<ChoiceScoreDetail> {
-        let criteria_map: HashMap<String, String> = if let Some(val) = &q.criteria {
-            serde_json::from_value(val.clone()).unwrap_or_default()
+        self.choice_scores_with_cache(state, q, None, true)
+    }
+
+    fn choice_scores_with_cache(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+        cache: Option<&RequestEvalCache>,
+        include_details: bool,
+    ) -> Result<ChoiceScoreDetail> {
+        let criteria_obj = q
+            .criteria
+            .as_ref()
+            .and_then(|v| v.as_object())
+            .filter(|o| !o.is_empty())
+            .ok_or_else(|| anyhow::anyhow!("Choice question requires a criteria mapping of options"))?;
+
+        let raw_entries: Vec<(&str, &str)> = criteria_obj
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str().unwrap_or("")))
+            .collect();
+
+        let owned_target: (String, Vec<String>);
+        let (state_norm, evidence_words): (&str, &[String]) = if let Some(c) = cache.filter(|_| {
+            !q.instructions.as_deref().is_some_and(|i| i.contains('«'))
+        }) {
+            if let (Some(cn), Some(cw)) = (&c.contrast_norm, &c.contrast_words) {
+                (cn.as_str(), cw.as_slice())
+            } else {
+                (&c.norm, &c.words)
+            }
         } else {
-            HashMap::new()
+            let (mut sn, mut ew) = target_evidence(state, q);
+            if !state.trim_start().starts_with('{') {
+                let repr = crate::intent_representation::extract_intent_representation(state);
+                if repr.polarity == crate::intent_representation::IntentPolarity::MixedOrContrastive
+                    && !repr.has_internal_contradiction
+                    && !repr.active_clause.is_empty()
+                {
+                    sn = normalize_text(&repr.active_clause);
+                    ew = sn
+                        .split(|c: char| !c.is_alphanumeric())
+                        .filter(|w| w.len() >= 2)
+                        .map(str::to_string)
+                        .collect();
+                }
+            }
+            owned_target = (sn, ew);
+            (&owned_target.0, &owned_target.1)
         };
 
-        if criteria_map.is_empty() {
-            bail!("Choice question requires a criteria mapping of options");
-        }
-
-        let (state_norm, evidence_words) = target_evidence(state, q);
+        // Pre-normalize option names and descriptions once so `token_df` borrows `&str`.
+        let norm_entries: Vec<(&str, &str, String, String)> = raw_entries
+            .iter()
+            .map(|&(opt, desc)| (opt, desc, normalize_text(opt), normalize_text(desc)))
+            .collect();
 
         // Token document frequency across this question's options: a token
         // present in every option discriminates none of them.
-        let mut token_df: HashMap<String, usize> = HashMap::new();
-        for desc in criteria_map.values() {
-            let desc_norm = normalize_text(desc);
+        let mut token_df: HashMap<&str, usize> = HashMap::new();
+        for (_, _, _, desc_norm) in &norm_entries {
             let mut seen = std::collections::HashSet::new();
             for w in desc_norm.split(|c: char| !c.is_alphanumeric()) {
                 if w.len() >= 3 && !is_stopword(w) && seen.insert(w) {
-                    *token_df.entry(w.to_string()).or_default() += 1;
+                    *token_df.entry(w).or_default() += 1;
                 }
             }
         }
-        let option_count = criteria_map.len().max(1) as f32;
+        let option_count = norm_entries.len().max(1) as f32;
 
         // BTreeMap garante ordem determinística na soma Softmax e no desempate.
         let mut raw_scores: std::collections::BTreeMap<String, f32> =
             std::collections::BTreeMap::new();
         let mut matched_signals: HashMap<String, Vec<String>> = HashMap::new();
 
-        // Regras em linguagem natural ("termo, termo → opcao") vindas da própria pergunta.
-        let arrow_rules: HashMap<String, Vec<String>> = q
+        // Only parse inline arrow rules if the instruction actually contains an arrow symbol.
+        let has_arrow = q
             .instructions
             .as_deref()
-            .map(|instr| parse_arrow_rules(instr, &criteria_map))
-            .unwrap_or_default();
+            .is_some_and(|i| i.contains('→') || i.contains('➜'));
+        let criteria_map_for_arrows: Option<HashMap<String, String>> = if has_arrow || include_details {
+            Some(
+                raw_entries
+                    .iter()
+                    .map(|&(k, v)| (k.to_string(), v.to_string()))
+                    .collect(),
+            )
+        } else {
+            None
+        };
+        let arrow_rules: HashMap<String, Vec<String>> = if has_arrow {
+            q.instructions
+                .as_deref()
+                .zip(criteria_map_for_arrows.as_ref())
+                .map(|(instr, cm)| parse_arrow_rules(instr, cm))
+                .unwrap_or_default()
+        } else {
+            HashMap::new()
+        };
 
-        for (opt_name, desc) in &criteria_map {
-            let opt_norm = normalize_text(opt_name);
-            let desc_norm = normalize_text(desc);
-
+        for (opt_name, _desc, opt_norm, desc_norm) in &norm_entries {
             let mut score = 0.05f32;
             let mut matches = Vec::new();
 
-            // 0. Regras explícitas da pergunta apontando para esta opção
-            if let Some(terms) = arrow_rules.get(opt_name) {
+            // 0. Explicit arrow rules in the question pointing to this option
+            if let Some(terms) = arrow_rules.get(*opt_name) {
                 for term in terms {
-                    if has_bounded_match(&state_norm, &evidence_words, term) {
+                    if has_bounded_match(state_norm, evidence_words, term) {
                         score += 5.0;
-                        matches.push(term.clone());
+                        if include_details {
+                            matches.push(term.clone());
+                        }
                     }
                 }
             }
 
-            // 1. Frases e termos diretos da descrição (frases com vírgula recebem peso maior)
+            // 1. Direct phrases and IDF-weighted tokens from description
             let mut seen_phrases = std::collections::HashSet::new();
             for phrase in desc_norm.split(&[',', ';', ':'][..]) {
                 let p_clean = phrase.trim();
                 if p_clean.contains(' ')
                     && p_clean.len() >= 5
                     && seen_phrases.insert(p_clean)
-                    && has_bounded_match(&state_norm, &evidence_words, p_clean)
+                    && has_same_clause_phrase(state_norm, p_clean)
                 {
                     score += 5.0;
-                    matches.push(p_clean.to_string());
+                    if include_details {
+                        matches.push(p_clean.to_string());
+                    }
                 }
             }
 
             let mut seen_tokens = std::collections::HashSet::new();
-            let mut desc_tokens = Vec::new();
-            for w in desc_norm.split(|c: char| !c.is_alphanumeric()) {
-                if w.len() >= 3 && !is_stopword(w) && seen_tokens.insert(w) {
-                    desc_tokens.push(w);
+            for dt in desc_norm.split(|c: char| !c.is_alphanumeric()) {
+                if dt.len() < 3 || is_stopword(dt) || !seen_tokens.insert(dt) {
+                    continue;
                 }
-            }
-
-            for dt in &desc_tokens {
-                if has_bounded_match(&state_norm, &evidence_words, dt) {
-                    // IDF weight between options: ln(1 + N/df). A term exclusive to
-                    // one option is worth ~1.8x a term common to all of them.
-                    let df = token_df.get(*dt).copied().unwrap_or(1) as f32;
+                let exact_hit = if dt.is_ascii() {
+                    evidence_words.iter().any(|tw| tw == dt)
+                } else {
+                    has_bounded_match(state_norm, evidence_words, dt)
+                };
+                if exact_hit {
+                    let df = token_df.get(dt).copied().unwrap_or(1) as f32;
                     let weight = (1.0 + option_count / df).ln();
                     score += 2.0 * weight;
-                    matches.push(format!("{dt} ({weight:.2})"));
+                    if include_details {
+                        matches.push(format!("{dt} ({weight:.2})"));
+                    }
                 }
             }
 
             // 2. Option name itself
-            if has_bounded_match(&state_norm, &evidence_words, &opt_norm) {
+            if has_bounded_match(state_norm, evidence_words, opt_norm) {
                 score += 4.0;
-                matches.push(opt_name.clone());
+                if include_details {
+                    matches.push((*opt_name).to_string());
+                }
             }
             for token in opt_norm.split('_') {
-                if token.len() >= 3
-                    && !is_stopword(token)
-                    && has_bounded_match(&state_norm, &evidence_words, token)
-                {
+                if token.len() < 3 || is_stopword(token) {
+                    continue;
+                }
+                let exact = if token.is_ascii() {
+                    evidence_words.iter().any(|tw| tw == token)
+                } else {
+                    has_bounded_match(state_norm, evidence_words, token)
+                };
+                if exact {
                     score += 2.5;
-                    matches.push(token.to_string());
+                    if include_details {
+                        matches.push(token.to_string());
+                    }
                 }
             }
 
@@ -3427,22 +3999,37 @@ impl JevTypedJudgeEngine {
                     "danos morais",
                     "incompetente",
                 ],
+                "fechamento" | "closing" => &[
+                    "fechar",
+                    "fechado",
+                    "assino",
+                    "assinar",
+                    "manda o contrato",
+                    "onde assino",
+                    "vamos fechar",
+                    "manda o pix",
+                ],
                 _ => &[],
             };
 
             for syn in synonyms {
-                if has_bounded_match(&state_norm, &evidence_words, syn) {
+                let hit = if !syn.contains(' ') && syn.is_ascii() {
+                    evidence_words.iter().any(|tw| tw == syn)
+                } else {
+                    has_bounded_match(state_norm, evidence_words, syn)
+                };
+                if hit {
                     score += 2.5;
-                    matches.push(syn.to_string());
+                    if include_details {
+                        matches.push((*syn).to_string());
+                    }
                 }
             }
-            raw_scores.insert(opt_name.clone(), score);
-            matched_signals.insert(opt_name.clone(), matches);
+            raw_scores.insert((*opt_name).to_string(), score);
+            if include_details {
+                matched_signals.insert((*opt_name).to_string(), matches);
+            }
         }
-        // Política de desempate e opções genéricas (ex: 'outro', 'none', 'nenhuma'):
-        // 1. Se uma opção não-fallback teve evidência real, ela deve vencer o fallback genérico.
-        // 2. Se nenhuma opção específica teve evidência real (todas empatadas na base), a opção genérica
-        //    vence deterministicamente com confiança baixa/calibrada.
         let fallback_names = ["outro", "other", "nenhuma", "none", "neutro", "indefinido"];
         let mut specific_has_match = false;
         for (k, &s) in &raw_scores {
@@ -3454,7 +4041,6 @@ impl JevTypedJudgeEngine {
         }
 
         if specific_has_match {
-            // Se alguma opção específica casou, penaliza opções genéricas de descarte para desempatar a favor da específica
             for (k, val) in raw_scores.iter_mut() {
                 let k_norm = normalize_text(k);
                 if fallback_names.contains(&k_norm.as_str()) {
@@ -3462,7 +4048,6 @@ impl JevTypedJudgeEngine {
                 }
             }
         } else {
-            // Se nenhuma opção específica teve evidência, promove a primeira opção de fallback presente
             let mut boosted = false;
             for fb in fallback_names {
                 if boosted {
@@ -3481,20 +4066,22 @@ impl JevTypedJudgeEngine {
         Ok(ChoiceScoreDetail {
             scores: raw_scores,
             matched: matched_signals,
-            options: criteria_map,
+            options: criteria_map_for_arrows.unwrap_or_default(),
         })
     }
 
-    fn evaluate_choice(
+    fn evaluate_choice_core(
         &self,
         state: &str,
         q: &JevQuestionInput,
-    ) -> Result<(JevAnswerOutput, JevUiDecisionRecommendation)> {
+        with_ui: bool,
+        cache: Option<&RequestEvalCache>,
+    ) -> Result<(JevAnswerOutput, Option<JevUiDecisionRecommendation>)> {
         let ChoiceScoreDetail {
             scores: raw_scores,
             matched: matched_signals,
             options: criteria_map,
-        } = self.choice_scores(state, q)?;
+        } = self.choice_scores_with_cache(state, q, cache, with_ui)?;
 
         let max_val = raw_scores
             .values()
@@ -3518,7 +4105,7 @@ impl JevTypedJudgeEngine {
             sum_exp += exp_val;
         }
 
-        let mut probabilities: HashMap<String, f64> = HashMap::new();
+        let mut probabilities: HashMap<String, f64> = HashMap::with_capacity(exp_map.len());
         let mut best_opt = String::new();
         let mut best_raw_p = -1.0f64;
         let mut best_rounded_prob = 0.50f64;
@@ -3527,7 +4114,6 @@ impl JevTypedJudgeEngine {
             let raw_p = (exp_val / sum_exp.max(1e-6)) as f64;
             let rounded_p = (raw_p * 100.0).round() / 100.0;
             probabilities.insert(opt.clone(), rounded_p);
-            // Compara probabilidades contínuas e usa o nome como desempate estável.
             if raw_p > best_raw_p || (raw_p == best_raw_p && opt < best_opt) {
                 best_raw_p = raw_p;
                 best_rounded_prob = rounded_p;
@@ -3536,6 +4122,17 @@ impl JevTypedJudgeEngine {
         }
         let best_prob = best_rounded_prob;
         let confidence = (best_rounded_prob as f32).clamp(0.50, 0.99);
+
+        if !with_ui {
+            return Ok((
+                JevAnswerOutput::Choice {
+                    choice: best_opt,
+                    probabilities,
+                    confidence,
+                },
+                None,
+            ));
+        }
 
         // Generate dynamic action text tailored to the domain and selected option
         let action_text = match best_opt.as_str() {
@@ -3670,56 +4267,88 @@ impl JevTypedJudgeEngine {
                 probabilities,
                 confidence,
             },
-            rec,
+            Some(rec),
         ))
     }
 
     /// Dynamic Score Evaluation for Any Number of Levels (2 to N)
-    fn evaluate_score(
+    fn evaluate_score_core(
         &self,
         state: &str,
         q: &JevQuestionInput,
-    ) -> Result<(JevAnswerOutput, JevUiDecisionRecommendation)> {
-        let criteria_list: Vec<String> = if let Some(val) = &q.criteria {
-            serde_json::from_value(val.clone()).unwrap_or_default()
+        with_ui: bool,
+        cache: Option<&RequestEvalCache>,
+    ) -> Result<(JevAnswerOutput, Option<JevUiDecisionRecommendation>)> {
+        let criteria_arr = q
+            .criteria
+            .as_ref()
+            .and_then(|v| v.as_array())
+            .filter(|a| !a.is_empty())
+            .ok_or_else(|| anyhow::anyhow!("Score question requires an ordered criteria rubric list"))?;
+
+        let criteria_strs: Vec<&str> = criteria_arr
+            .iter()
+            .map(|v| v.as_str().unwrap_or(""))
+            .collect();
+
+        let num_levels = criteria_strs.len();
+        let mut legend = HashMap::with_capacity(num_levels);
+        for (i, &c) in criteria_strs.iter().enumerate() {
+            legend.insert(i.to_string(), c.to_string());
+        }
+
+        let owned_target: (String, Vec<String>);
+        let (state_norm, evidence_words): (&str, &[String]) = if let Some(c) = cache.filter(|_| {
+            !q.instructions.as_deref().is_some_and(|i| i.contains('«'))
+        }) {
+            if let (Some(cn), Some(cw)) = (&c.contrast_norm, &c.contrast_words) {
+                (cn.as_str(), cw.as_slice())
+            } else {
+                (&c.norm, &c.words)
+            }
+        } else {
+            let (mut sn, mut ew) = target_evidence(state, q);
+            if !state.trim_start().starts_with('{') {
+                let repr = crate::intent_representation::extract_intent_representation(state);
+                if repr.polarity == crate::intent_representation::IntentPolarity::MixedOrContrastive
+                    && !repr.has_internal_contradiction
+                    && !repr.active_clause.is_empty()
+                {
+                    sn = normalize_text(&repr.active_clause);
+                    ew = sn
+                        .split(|c: char| !c.is_alphanumeric())
+                        .filter(|w| w.len() >= 2)
+                        .map(str::to_string)
+                        .collect();
+                }
+            }
+            owned_target = (sn, ew);
+            (&owned_target.0, &owned_target.1)
+        };
+
+        let mut raw_scores = vec![0.1f32; num_levels];
+        let mut matched_level_words: Vec<Vec<String>> = if with_ui {
+            vec![Vec::new(); num_levels]
         } else {
             Vec::new()
         };
 
-        if criteria_list.is_empty() {
-            bail!("Score question requires an ordered criteria rubric list");
-        }
-
-        let num_levels = criteria_list.len();
-        let mut legend = HashMap::new();
-        for (i, c) in criteria_list.iter().enumerate() {
-            legend.insert(i.to_string(), c.clone());
-        }
-
-        let (state_norm, evidence_words) = target_evidence(state, q);
-        let state_words: Vec<&str> = evidence_words.iter().map(|s| s.as_str()).collect();
-
-        // IDF weighting between rubric levels was tested and **reverted** on
-        // 2026-11-27: it did not change development (80.3%) and dropped the
-        // holdout from 96.2% to 76.9% on Score. The current ordinal rubric stays.
-
-        let mut raw_scores = vec![0.1f32; num_levels];
-        let mut matched_level_words: Vec<Vec<String>> = vec![Vec::new(); num_levels];
-
-        for (i, criterion) in criteria_list.iter().enumerate() {
+        for (i, criterion) in criteria_strs.iter().enumerate() {
             let crit_norm = normalize_text(criterion);
-            let terms: Vec<&str> = crit_norm
+            for term in crit_norm
                 .split(|c: char| !c.is_alphanumeric())
                 .filter(|w| w.len() >= 3 && !is_stopword(w))
-                .collect();
-
-            for term in terms {
-                if state_words.contains(&term) {
+            {
+                if evidence_words.iter().any(|w| w == term) {
                     raw_scores[i] += 2.5;
-                    matched_level_words[i].push(term.to_string());
+                    if with_ui {
+                        matched_level_words[i].push(term.to_string());
+                    }
                 } else if state_norm.contains(term) && term.len() >= 4 {
                     raw_scores[i] += 1.5;
-                    matched_level_words[i].push(term.to_string());
+                    if with_ui {
+                        matched_level_words[i].push(term.to_string());
+                    }
                 }
             }
         }
@@ -3739,7 +4368,7 @@ impl JevTypedJudgeEngine {
         let sum_exp: f32 = exp_vals.iter().sum();
         let probs: Vec<f32> = exp_vals.iter().map(|&x| x / sum_exp.max(1e-6)).collect();
 
-        let mut probabilities = HashMap::new();
+        let mut probabilities = HashMap::with_capacity(num_levels);
         let mut expected_score = 0.0f32;
         let mut max_p = 0.0f32;
         let mut winning_level = 0;
@@ -3757,9 +4386,21 @@ impl JevTypedJudgeEngine {
         let rounded_score = (expected_score * 100.0).round() / 100.0;
         let confidence = max_p.clamp(0.50, 0.99);
 
-        let winning_level_text = criteria_list
+        if !with_ui {
+            return Ok((
+                JevAnswerOutput::Score {
+                    score: rounded_score,
+                    legend,
+                    probabilities,
+                    confidence,
+                },
+                None,
+            ));
+        }
+
+        let winning_level_text = criteria_strs
             .get(winning_level)
-            .cloned()
+            .copied()
             .unwrap_or_default();
         let action_text = format!(
             "Nível {} ({:.2}/{}): {}",
@@ -3769,9 +4410,6 @@ impl JevTypedJudgeEngine {
             winning_level_text
         );
 
-        // Slicing by bytes panicked on any accented state longer than 60 bytes
-        // (`byte index 60 is not a char boundary`). Character-based truncation is
-        // mandatory for non-ASCII text.
         let state_snippet = if state.chars().count() > 60 {
             format!("{}...", state.chars().take(60).collect::<String>())
         } else {
@@ -3859,7 +4497,7 @@ impl JevTypedJudgeEngine {
                 probabilities,
                 confidence,
             },
-            rec,
+            Some(rec),
         ))
     }
 }

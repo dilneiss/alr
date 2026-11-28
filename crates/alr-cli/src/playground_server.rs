@@ -1849,8 +1849,21 @@ async fn handle_decision(
         });
         return (axum::http::StatusCode::OK, Json(resp)).into_response();
     }
-    match engine.evaluate(&body.0) {
-        Ok(resp) => (axum::http::StatusCode::OK, Json(resp)).into_response(),
+    static CANONICAL_DEC_SVC: std::sync::OnceLock<alr_models::decision_runtime::UnifiedDecisionService> =
+        std::sync::OnceLock::new();
+    let svc = CANONICAL_DEC_SVC.get_or_init(|| {
+        alr_models::decision_runtime::UnifiedDecisionService::from_env(
+            alr_semantic::SEMANTIC_ENGINE_VERSION,
+        )
+    });
+    match engine.evaluate_with_service(
+        &body.0,
+        svc,
+        alr_models::decision_runtime::RiskClass::Informational,
+    ) {
+        Ok((resp, _cal, _traces, _cache_hit, _usage)) => {
+            (axum::http::StatusCode::OK, Json(resp)).into_response()
+        }
         Err(e) => (
             axum::http::StatusCode::BAD_REQUEST,
             Json(serde_json::json!({
@@ -2954,19 +2967,19 @@ async fn handle_systemone(
     // Verified calibration artifacts are applied in the serving path, not only
     // in the benchmark runner. When none are configured the response is served
     // uncalibrated and says so through the absence of the `calibration` field.
-    static CALIBRATION: std::sync::OnceLock<
-        Option<alr_models::decision_runtime::CalibrationRuntime>,
-    > = std::sync::OnceLock::new();
-    let runtime = CALIBRATION.get_or_init(|| {
-        alr_models::decision_runtime::CalibrationRuntime::from_env(
+    static SERVICE: std::sync::OnceLock<alr_models::decision_runtime::UnifiedDecisionService> =
+        std::sync::OnceLock::new();
+    let svc = SERVICE.get_or_init(|| {
+        alr_models::decision_runtime::UnifiedDecisionService::from_env(
             alr_semantic::SEMANTIC_ENGINE_VERSION,
         )
     });
 
-    match engines
-        .systemone_engine
-        .ask_calibrated(&req, runtime.as_ref())
-    {
+    match engines.systemone_engine.ask_with_service(
+        &req,
+        svc,
+        alr_models::decision_runtime::RiskClass::Informational,
+    ) {
         Ok(res) => (axum::http::StatusCode::OK, Json(res)).into_response(),
         Err(e) => (
             axum::http::StatusCode::BAD_REQUEST,

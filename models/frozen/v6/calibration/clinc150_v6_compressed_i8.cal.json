@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "candidate_id": "clinc150_v6_compressed_i8",
+  "dataset_id": "clinc150",
+  "fitted_on_split": "calibration_70_30_split",
+  "selection_basis": "lowest_held_out_cal_select_nll_with_monotonicity_guard",
+  "calibrator": {
+    "kind": "platt",
+    "a": 1.5386712597478525,
+    "b": 2.675186978129964
+  },
+  "cal_samples": 1500,
+  "cal_nll": 0.19242408843601577,
+  "cal_ece": 0.026324126836885495
+}

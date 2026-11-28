@@ -8,16 +8,23 @@
 //!   recording evaluations in an append-only ledger so each partition stays single-shot.
 
 use crate::calibration::Calibrator;
-use crate::classifiers::{DenseLinearClassifier, SparseLinearClassifier};
+use crate::classifiers::{ClassifierPrediction, DenseLinearClassifier, SparseLinearClassifier};
+use crate::compression::{CompressedSparseClassifier, IndexedSharedSkillBank};
 use crate::external_datasets::sealed_final_eval::{
     Assin2FinalPrediction, FinalEvalExecMeta, FinalEvalHandle, FinalEvalLedgerEntry,
-    FullFinalEvalReport, IntentFinalPrediction,
+    FullFinalEvalReport, IntentFinalPrediction, OrdinalFinalPrediction,
 };
 use crate::external_datasets::{sha256_file, sha256_hex, Assin2Entailment};
+use crate::noul_predicates::{format_assin2_ordinal_pair, OrdinalScorePredictor};
 use crate::noul_router::NoulBinaryDomainClassifier;
+use crate::open_world::{
+    accept_layered, extract_open_world_signals, LayeredGateConfig, PerIntentOvrBank,
+    SparseClassCentroids,
+};
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::time::Instant;
 
@@ -44,6 +51,43 @@ pub enum FrozenModelArtifact {
         cutoff: f64,
         classifier: NoulBinaryDomainClassifier,
     },
+    CompressedSparse {
+        dataset_id: String,
+        precision: String,
+        oos_threshold: Option<f64>,
+        classifier: CompressedSparseClassifier,
+    },
+    CompressedBinaryRef {
+        dataset_id: String,
+        precision: String,
+        binary_path: String,
+        binary_sha256: String,
+        oos_threshold: Option<f64>,
+        ram_bytes: usize,
+    },
+    OpenWorldLayeredSparse {
+        dataset_id: String,
+        classifier: SparseLinearClassifier,
+        centroids: SparseClassCentroids,
+        ovr_bank: Option<PerIntentOvrBank>,
+        gate: LayeredGateConfig,
+        #[serde(default)]
+        revoked_intents: BTreeSet<String>,
+        #[serde(default)]
+        known_intents: Option<BTreeSet<String>>,
+    },
+    IndexedSkillBank {
+        dataset_id: String,
+        bank: IndexedSharedSkillBank,
+        #[serde(default)]
+        known_intents: Option<BTreeSet<String>>,
+    },
+    OrdinalScore {
+        dataset_id: String,
+        scale_min: f64,
+        scale_max: f64,
+        predictor: OrdinalScorePredictor,
+    },
 }
 
 impl FrozenModelArtifact {
@@ -52,6 +96,15 @@ impl FrozenModelArtifact {
             Self::SparseLinear { classifier, .. } => classifier.weight_bytes(),
             Self::DenseE5Linear { classifier, .. } => classifier.weight_bytes(),
             Self::NoulBinarySparse { classifier, .. } => classifier.classifier.weight_bytes(),
+            Self::CompressedSparse { classifier, .. } => classifier.total_ram_bytes(),
+            Self::CompressedBinaryRef { ram_bytes, .. } => *ram_bytes,
+            Self::OpenWorldLayeredSparse { classifier, .. } => classifier.weight_bytes(),
+            Self::IndexedSkillBank { bank, .. } => bank.total_ram_bytes(),
+            Self::OrdinalScore { predictor, .. } => predictor
+                .cumulative_heads
+                .iter()
+                .map(|c| c.weight_bytes())
+                .sum(),
         }
     }
 }
@@ -130,6 +183,12 @@ impl FrozenSubmissionManifest {
     }
 
     pub fn finalize_hash(&mut self) {
+        self.manifest_sha256.clear();
+        if let Ok(bytes) = serde_json::to_vec(self) {
+            if let Ok(normalized) = serde_json::from_slice::<Self>(&bytes) {
+                *self = normalized;
+            }
+        }
         self.manifest_sha256 = self.compute_manifest_sha256();
     }
 
@@ -176,6 +235,29 @@ impl FrozenSubmissionManifest {
                     digest,
                     bytes
                 );
+            }
+            let art_bytes = std::fs::read(&art_path)?;
+            if let Ok(FrozenModelArtifact::CompressedBinaryRef {
+                binary_path,
+                binary_sha256,
+                ..
+            }) = serde_json::from_slice::<FrozenModelArtifact>(&art_bytes)
+            {
+                verify_safe_rel_path(&binary_path)?;
+                let bin_abs = base_dir.join(&binary_path);
+                let (bin_dig, _) = sha256_file(&bin_abs).with_context(|| {
+                    format!(
+                        "missing compressed binary `{}` for `{}`",
+                        bin_abs.display(),
+                        cand.candidate_id
+                    )
+                })?;
+                if bin_dig != binary_sha256 {
+                    bail!(
+                        "compressed binary SHA-256 mismatch for `{}`: expected `{binary_sha256}`, got `{bin_dig}`",
+                        cand.candidate_id
+                    );
+                }
             }
             let cal_path = base_dir.join(&cand.calibrator_path);
             let (cal_digest, _) = sha256_file(&cal_path)?;
@@ -261,6 +343,35 @@ pub fn compute_worktree_snapshot_id(repo_root: &Path) -> Result<(String, String)
     Ok((head, snap))
 }
 
+fn run_intent_classifier_eval<F>(
+    items: &[crate::external_datasets::sealed_final_eval::UnlabeledEvalItem],
+    calibrator: &Calibrator,
+    oos_threshold: Option<f64>,
+    mut predict_fn: F,
+) -> (Vec<IntentFinalPrediction>, Vec<u128>)
+where
+    F: FnMut(&str) -> ClassifierPrediction,
+{
+    let mut preds = Vec::with_capacity(items.len());
+    let mut lats = Vec::with_capacity(items.len());
+    for item in items {
+        let t0 = Instant::now();
+        let p = predict_fn(&item.text);
+        lats.push(t0.elapsed().as_micros());
+        let cal_p = calibrator.apply(p.confidence);
+        let abstained = oos_threshold.is_some_and(|thr| cal_p < thr);
+        preds.push(IntentFinalPrediction {
+            id: item.id.clone(),
+            predicted_label: if abstained { None } else { Some(p.label) },
+            raw_top_prob: p.confidence,
+            calibrated_top_prob: cal_p,
+            probs: p.probabilities,
+            abstained,
+        });
+    }
+    (preds, lats)
+}
+
 /// Optional callback signature for encoding texts with E5 when evaluating a frozen DenseE5Linear candidate.
 pub type E5EncodeBatchFn<'a> = &'a dyn Fn(&[String], &str, &str) -> Result<Vec<Vec<f32>>>;
 
@@ -280,8 +391,11 @@ pub fn evaluate_submission_manifest(
     let base_dir = manifest_path.parent().unwrap_or_else(|| Path::new("."));
     manifest.verify_files(base_dir)?;
 
+    let mut unique_datasets = BTreeSet::new();
     for cand in &manifest.candidates {
-        handle.guard_single_shot(&cand.dataset_id, allow_rerun)?;
+        if unique_datasets.insert(cand.dataset_id.clone()) {
+            handle.guard_single_shot(&cand.dataset_id, allow_rerun)?;
+        }
     }
 
     let mut pending_ledger = Vec::with_capacity(manifest.candidates.len());
@@ -301,21 +415,117 @@ pub fn evaluate_submission_manifest(
                 ..
             } => {
                 let items = handle.unlabeled_intent_inputs(&cand.dataset_id)?;
+                let (preds, lats) = run_intent_classifier_eval(
+                    &items,
+                    &cal_file.calibrator,
+                    oos_threshold,
+                    |text| classifier.predict(text),
+                );
+                let meta = FinalEvalExecMeta {
+                    candidate_id: &cand.candidate_id,
+                    submission_manifest_sha256: &manifest.manifest_sha256,
+                    latencies_us: &lats,
+                    artifact_disk_bytes: cand.artifact_bytes,
+                    weight_ram_bytes: classifier.weight_bytes(),
+                    encoder_calls: 0,
+                };
+                handle.score_intent_full(&cand.dataset_id, &preds, &meta)?
+            }
+            FrozenModelArtifact::CompressedSparse {
+                classifier,
+                oos_threshold,
+                ..
+            } => {
+                let items = handle.unlabeled_intent_inputs(&cand.dataset_id)?;
+                let ram = classifier.total_ram_bytes();
+                let (preds, lats) = run_intent_classifier_eval(
+                    &items,
+                    &cal_file.calibrator,
+                    oos_threshold,
+                    |text| classifier.predict(text),
+                );
+                let meta = FinalEvalExecMeta {
+                    candidate_id: &cand.candidate_id,
+                    submission_manifest_sha256: &manifest.manifest_sha256,
+                    latencies_us: &lats,
+                    artifact_disk_bytes: cand.artifact_bytes,
+                    weight_ram_bytes: ram,
+                    encoder_calls: 0,
+                };
+                handle.score_intent_full(&cand.dataset_id, &preds, &meta)?
+            }
+            FrozenModelArtifact::CompressedBinaryRef {
+                binary_path,
+                binary_sha256,
+                oos_threshold,
+                ..
+            } => {
+                verify_safe_rel_path(&binary_path)?;
+                let bin_abs = base_dir.join(&binary_path);
+                let (actual_sha, bin_size) = sha256_file(&bin_abs).with_context(|| {
+                    format!(
+                        "missing compressed binary `{}` for `{}`",
+                        bin_abs.display(),
+                        cand.candidate_id
+                    )
+                })?;
+                if actual_sha != binary_sha256 {
+                    bail!(
+                        "compressed binary SHA-256 mismatch for `{}`: expected `{binary_sha256}`, got `{actual_sha}`",
+                        cand.candidate_id
+                    );
+                }
+                let raw = std::fs::read(&bin_abs)?;
+                let classifier = CompressedSparseClassifier::from_binary_bytes(&raw)?;
+                let ram = classifier.total_ram_bytes();
+                let items = handle.unlabeled_intent_inputs(&cand.dataset_id)?;
+                let (preds, lats) = run_intent_classifier_eval(
+                    &items,
+                    &cal_file.calibrator,
+                    oos_threshold,
+                    |text| classifier.predict(text),
+                );
+                let meta = FinalEvalExecMeta {
+                    candidate_id: &cand.candidate_id,
+                    submission_manifest_sha256: &manifest.manifest_sha256,
+                    latencies_us: &lats,
+                    artifact_disk_bytes: bin_size,
+                    weight_ram_bytes: ram,
+                    encoder_calls: 0,
+                };
+                handle.score_intent_full(&cand.dataset_id, &preds, &meta)?
+            }
+            FrozenModelArtifact::OpenWorldLayeredSparse {
+                classifier,
+                centroids,
+                ovr_bank,
+                gate,
+                revoked_intents,
+                known_intents,
+                ..
+            } => {
+                let items = handle.unlabeled_intent_inputs(&cand.dataset_id)?;
                 let mut preds = Vec::with_capacity(items.len());
                 let mut lats = Vec::with_capacity(items.len());
                 for item in &items {
                     let t0 = Instant::now();
-                    let p = classifier.predict(&item.text);
+                    let sig = extract_open_world_signals(
+                        &classifier,
+                        &centroids,
+                        ovr_bank.as_ref(),
+                        &revoked_intents,
+                        &item.text,
+                    );
+                    let (accepted, _) = accept_layered(&sig, &gate);
                     lats.push(t0.elapsed().as_micros());
-                    let cal_p = cal_file.calibrator.apply(p.confidence);
-                    let abstained = oos_threshold.is_some_and(|thr| cal_p < thr);
+                    let cal_p = cal_file.calibrator.apply(sig.p_top_with_bg);
                     preds.push(IntentFinalPrediction {
                         id: item.id.clone(),
-                        predicted_label: if abstained { None } else { Some(p.label) },
-                        raw_top_prob: p.confidence,
+                        predicted_label: accepted.then(|| sig.predicted_intent.clone()),
+                        raw_top_prob: sig.p_top_with_bg,
                         calibrated_top_prob: cal_p,
-                        probs: p.probabilities,
-                        abstained,
+                        probs: BTreeMap::new(),
+                        abstained: !accepted,
                     });
                 }
                 let meta = FinalEvalExecMeta {
@@ -326,7 +536,49 @@ pub fn evaluate_submission_manifest(
                     weight_ram_bytes: classifier.weight_bytes(),
                     encoder_calls: 0,
                 };
-                handle.score_intent_full(&cand.dataset_id, &preds, &meta)?
+                handle.score_intent_full_with_scope(
+                    &cand.dataset_id,
+                    &preds,
+                    known_intents.as_ref(),
+                    &meta,
+                )?
+            }
+            FrozenModelArtifact::IndexedSkillBank {
+                bank,
+                known_intents,
+                ..
+            } => {
+                let items = handle.unlabeled_intent_inputs(&cand.dataset_id)?;
+                let mut preds = Vec::with_capacity(items.len());
+                let mut lats = Vec::with_capacity(items.len());
+                for item in &items {
+                    let t0 = Instant::now();
+                    let dec = bank.evaluate(&item.text);
+                    lats.push(t0.elapsed().as_micros());
+                    let cal_p = cal_file.calibrator.apply(dec.prob_with_bg);
+                    preds.push(IntentFinalPrediction {
+                        id: item.id.clone(),
+                        predicted_label: if dec.matched { dec.intent } else { None },
+                        raw_top_prob: dec.prob_with_bg,
+                        calibrated_top_prob: cal_p,
+                        probs: BTreeMap::new(),
+                        abstained: !dec.matched,
+                    });
+                }
+                let meta = FinalEvalExecMeta {
+                    candidate_id: &cand.candidate_id,
+                    submission_manifest_sha256: &manifest.manifest_sha256,
+                    latencies_us: &lats,
+                    artifact_disk_bytes: cand.artifact_bytes,
+                    weight_ram_bytes: bank.total_ram_bytes(),
+                    encoder_calls: 0,
+                };
+                handle.score_intent_full_with_scope(
+                    &cand.dataset_id,
+                    &preds,
+                    known_intents.as_ref(),
+                    &meta,
+                )?
             }
             FrozenModelArtifact::DenseE5Linear {
                 classifier,
@@ -410,6 +662,43 @@ pub fn evaluate_submission_manifest(
                     encoder_calls: 0,
                 };
                 handle.score_assin2_full(&preds, &meta)?
+            }
+            FrozenModelArtifact::OrdinalScore {
+                scale_min,
+                predictor,
+                ..
+            } => {
+                let items = handle.unlabeled_assin2_inputs()?;
+                let mut preds = Vec::with_capacity(items.len());
+                let mut lats = Vec::with_capacity(items.len());
+                for item in &items {
+                    let paired = format_assin2_ordinal_pair(&item.premise, &item.hypothesis);
+                    let t0 = Instant::now();
+                    let op = predictor.predict(&paired);
+                    lats.push(t0.elapsed().as_micros());
+                    let cal_conf = cal_file.calibrator.apply(op.confidence);
+                    preds.push(OrdinalFinalPrediction {
+                        id: item.id.clone(),
+                        expected_score: op.expected_score,
+                        predicted_level: op.predicted_level,
+                        top_confidence: cal_conf,
+                        abstained: false,
+                    });
+                }
+                let ram = predictor
+                    .cumulative_heads
+                    .iter()
+                    .map(|c| c.weight_bytes())
+                    .sum();
+                let meta = FinalEvalExecMeta {
+                    candidate_id: &cand.candidate_id,
+                    submission_manifest_sha256: &manifest.manifest_sha256,
+                    latencies_us: &lats,
+                    artifact_disk_bytes: cand.artifact_bytes,
+                    weight_ram_bytes: ram,
+                    encoder_calls: 0,
+                };
+                handle.score_assin2_ordinal_full(&preds, scale_min, &meta)?
             }
         };
 

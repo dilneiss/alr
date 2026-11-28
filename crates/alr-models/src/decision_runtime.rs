@@ -23,12 +23,16 @@
 //!    false; privileged operations require a deterministic policy plus, for
 //!    high risk classes, mandatory human approval.
 
+use crate::cache_policy::{DecisionCacheEpoch, DecisionCacheStats, VersionedDecisionCache};
 use crate::calibration::Calibrator;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::Arc;
+use std::time::Instant;
 
 pub const CALIBRATION_MANIFEST: &str = "manifest.json";
 pub const ENV_CALIBRATION_DIR: &str = "ALR_CALIBRATION_DIR";
@@ -440,7 +444,7 @@ impl CalibrationRuntime {
 }
 
 /// Execution budget profile controlling cascade routing between fast local
-/// classifiers, semantic encoders, and conservative abstention (§16).
+/// classifiers, semantic encoders, and conservative abstention (§16, V7 §12).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum DecisionBudgetProfile {
@@ -449,6 +453,7 @@ pub enum DecisionBudgetProfile {
     #[default]
     Balanced,
     Accurate,
+    HighAssurance,
     Adaptive,
 }
 
@@ -459,6 +464,7 @@ impl DecisionBudgetProfile {
             Self::Fast => "fast",
             Self::Balanced => "balanced",
             Self::Accurate => "accurate",
+            Self::HighAssurance => "high_assurance",
             Self::Adaptive => "adaptive",
         }
     }
@@ -469,9 +475,262 @@ impl DecisionBudgetProfile {
             "fast" => Self::Fast,
             "balanced" => Self::Balanced,
             "accurate" => Self::Accurate,
+            "high_assurance" | "high-assurance" => Self::HighAssurance,
             "adaptive" => Self::Adaptive,
             _ => Self::Balanced,
         }
+    }
+}
+
+/// Hard execution resource envelope enforced per decision request (§12).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExecutionBudget {
+    pub profile: DecisionBudgetProfile,
+    pub max_latency_us: u64,
+    pub max_cpu_us: u64,
+    pub max_semantic_calls: u32,
+    pub max_teacher_calls: u32,
+    pub max_memory_bytes: usize,
+    pub max_retries: u32,
+    pub max_depth: u32,
+}
+
+impl ExecutionBudget {
+    pub fn for_profile(profile: DecisionBudgetProfile) -> Self {
+        match profile {
+            DecisionBudgetProfile::Minimal => Self {
+                profile,
+                max_latency_us: 250,
+                max_cpu_us: 250,
+                max_semantic_calls: 0,
+                max_teacher_calls: 0,
+                max_memory_bytes: 2 * 1024 * 1024,
+                max_retries: 0,
+                max_depth: 1,
+            },
+            DecisionBudgetProfile::Fast => Self {
+                profile,
+                max_latency_us: 1_000,
+                max_cpu_us: 1_000,
+                max_semantic_calls: 0,
+                max_teacher_calls: 0,
+                max_memory_bytes: 16 * 1024 * 1024,
+                max_retries: 1,
+                max_depth: 2,
+            },
+            DecisionBudgetProfile::Balanced => Self {
+                profile,
+                max_latency_us: 25_000,
+                max_cpu_us: 20_000,
+                max_semantic_calls: 1,
+                max_teacher_calls: 0,
+                max_memory_bytes: 64 * 1024 * 1024,
+                max_retries: 1,
+                max_depth: 3,
+            },
+            DecisionBudgetProfile::Accurate => Self {
+                profile,
+                max_latency_us: 100_000,
+                max_cpu_us: 90_000,
+                max_semantic_calls: 2,
+                max_teacher_calls: 1,
+                max_memory_bytes: 256 * 1024 * 1024,
+                max_retries: 2,
+                max_depth: 4,
+            },
+            DecisionBudgetProfile::HighAssurance => Self {
+                profile,
+                max_latency_us: 250_000,
+                max_cpu_us: 200_000,
+                max_semantic_calls: 4,
+                max_teacher_calls: 2,
+                max_memory_bytes: 512 * 1024 * 1024,
+                max_retries: 3,
+                max_depth: 6,
+            },
+            DecisionBudgetProfile::Adaptive => Self {
+                profile,
+                max_latency_us: 50_000,
+                max_cpu_us: 40_000,
+                max_semantic_calls: 1,
+                max_teacher_calls: 1,
+                max_memory_bytes: 128 * 1024 * 1024,
+                max_retries: 2,
+                max_depth: 4,
+            },
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BudgetExceededInfo {
+    pub limit_name: String,
+    pub observed: u64,
+    pub limit: u64,
+    pub fallback_mode: String,
+}
+
+/// Cooperative async/sync cancellation and resource budget tracker (§12).
+#[derive(Debug)]
+pub struct ExecutionBudgetController {
+    pub budget: ExecutionBudget,
+    started_at: Instant,
+    cancelled: Arc<AtomicBool>,
+    semantic_calls: AtomicU32Fallback,
+    teacher_calls: AtomicU32Fallback,
+    retries: AtomicU32Fallback,
+    depth: AtomicU32Fallback,
+    peak_memory_bytes: AtomicUsize,
+}
+
+#[derive(Debug, Default)]
+struct AtomicU32Fallback(AtomicU64);
+
+impl AtomicU32Fallback {
+    fn fetch_add_bounded(&self, limit: u64) -> Result<u64, (u64, u64)> {
+        let mut cur = self.0.load(Ordering::Acquire);
+        loop {
+            if cur >= limit {
+                return Err((cur + 1, limit));
+            }
+            match self.0.compare_exchange_weak(
+                cur,
+                cur + 1,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ) {
+                Ok(_) => return Ok(cur + 1),
+                Err(actual) => cur = actual,
+            }
+        }
+    }
+
+    fn load(&self) -> u64 {
+        self.0.load(Ordering::Acquire)
+    }
+}
+
+impl ExecutionBudgetController {
+    pub fn new(budget: ExecutionBudget) -> Self {
+        Self {
+            budget,
+            started_at: Instant::now(),
+            cancelled: Arc::new(AtomicBool::new(false)),
+            semantic_calls: AtomicU32Fallback::default(),
+            teacher_calls: AtomicU32Fallback::default(),
+            retries: AtomicU32Fallback::default(),
+            depth: AtomicU32Fallback::default(),
+            peak_memory_bytes: AtomicUsize::new(0),
+        }
+    }
+
+    pub fn cancel_handle(&self) -> Arc<AtomicBool> {
+        self.cancelled.clone()
+    }
+
+    pub fn cancel(&self) {
+        self.cancelled.store(true, Ordering::Release);
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.cancelled.load(Ordering::Acquire)
+    }
+
+    pub fn check_execution_allowed(&self, current_memory_bytes: usize) -> Result<(), BudgetExceededInfo> {
+        let prev = self.peak_memory_bytes.load(Ordering::Acquire);
+        if current_memory_bytes > prev {
+            let _ = self.peak_memory_bytes.compare_exchange(
+                prev,
+                current_memory_bytes,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            );
+        }
+        if self.is_cancelled() {
+            return Err(BudgetExceededInfo {
+                limit_name: "cancelled".into(),
+                observed: 1,
+                limit: 0,
+                fallback_mode: "abstain_cancelled".into(),
+            });
+        }
+        let elapsed_us = self.started_at.elapsed().as_micros() as u64;
+        if elapsed_us > self.budget.max_latency_us {
+            return Err(BudgetExceededInfo {
+                limit_name: "max_latency_us".into(),
+                observed: elapsed_us,
+                limit: self.budget.max_latency_us,
+                fallback_mode: "fast_local_or_abstain".into(),
+            });
+        }
+        if current_memory_bytes > self.budget.max_memory_bytes {
+            return Err(BudgetExceededInfo {
+                limit_name: "max_memory_bytes".into(),
+                observed: current_memory_bytes as u64,
+                limit: self.budget.max_memory_bytes as u64,
+                fallback_mode: "abstain_memory_cap".into(),
+            });
+        }
+        Ok(())
+    }
+
+    pub fn try_consume_semantic(&self) -> Result<u64, BudgetExceededInfo> {
+        self.check_execution_allowed(self.peak_memory_bytes.load(Ordering::Acquire))?;
+        self.semantic_calls
+            .fetch_add_bounded(self.budget.max_semantic_calls as u64)
+            .map_err(|(obs, lim)| BudgetExceededInfo {
+                limit_name: "max_semantic_calls".into(),
+                observed: obs,
+                limit: lim,
+                fallback_mode: "skip_semantic_stay_fast".into(),
+            })
+    }
+
+    pub fn try_consume_teacher(&self) -> Result<u64, BudgetExceededInfo> {
+        self.check_execution_allowed(self.peak_memory_bytes.load(Ordering::Acquire))?;
+        self.teacher_calls
+            .fetch_add_bounded(self.budget.max_teacher_calls as u64)
+            .map_err(|(obs, lim)| BudgetExceededInfo {
+                limit_name: "max_teacher_calls".into(),
+                observed: obs,
+                limit: lim,
+                fallback_mode: "abstain_or_review".into(),
+            })
+    }
+
+    pub fn try_consume_retry(&self) -> Result<u64, BudgetExceededInfo> {
+        self.retries
+            .fetch_add_bounded(self.budget.max_retries as u64)
+            .map_err(|(obs, lim)| BudgetExceededInfo {
+                limit_name: "max_retries".into(),
+                observed: obs,
+                limit: lim,
+                fallback_mode: "abort_retries".into(),
+            })
+    }
+
+    pub fn try_enter_depth(&self) -> Result<u64, BudgetExceededInfo> {
+        self.depth
+            .fetch_add_bounded(self.budget.max_depth as u64)
+            .map_err(|(obs, lim)| BudgetExceededInfo {
+                limit_name: "max_depth".into(),
+                observed: obs,
+                limit: lim,
+                fallback_mode: "stop_cascade_depth".into(),
+            })
+    }
+
+    pub fn usage_snapshot(&self) -> serde_json::Value {
+        serde_json::json!({
+            "profile": self.budget.profile.as_str(),
+            "elapsed_us": self.started_at.elapsed().as_micros(),
+            "cancelled": self.is_cancelled(),
+            "semantic_calls": self.semantic_calls.load(),
+            "teacher_calls": self.teacher_calls.load(),
+            "retries": self.retries.load(),
+            "depth": self.depth.load(),
+            "peak_memory_bytes": self.peak_memory_bytes.load(Ordering::Acquire),
+        })
     }
 }
 
@@ -485,22 +744,33 @@ pub struct CascadeRoutePlan {
 }
 
 /// Canonical decision & calibration coordinator shared across REST, MCP, CLI,
-/// Playground, and persisted compiled skills (§15, §16).
+/// Playground, and persisted compiled skills (§15, §16, V7 §5 & §12 & §22).
 #[derive(Debug, Clone)]
 pub struct UnifiedDecisionService {
     pub engine_version: String,
     pub calibration: Option<CalibrationRuntime>,
     pub default_profile: DecisionBudgetProfile,
+    pub cache_epoch: DecisionCacheEpoch,
+    cache: Option<Arc<VersionedDecisionCache<DecisionEnvelope>>>,
 }
 
 impl UnifiedDecisionService {
     pub fn from_env(engine_version: impl Into<String>) -> Self {
         let engine_version = engine_version.into();
         let calibration = CalibrationRuntime::from_env(&engine_version);
+        let mut epoch = DecisionCacheEpoch {
+            model_revision: engine_version.clone(),
+            ..Default::default()
+        };
+        if let Some(ref rt) = calibration {
+            epoch.calibration_version = rt.version.clone();
+        }
         Self {
             engine_version,
             calibration,
             default_profile: DecisionBudgetProfile::Balanced,
+            cache_epoch: epoch,
+            cache: Some(Arc::new(VersionedDecisionCache::new(4096, 8 * 1024 * 1024))),
         }
     }
 
@@ -508,16 +778,57 @@ impl UnifiedDecisionService {
         engine_version: impl Into<String>,
         calibration: Option<CalibrationRuntime>,
     ) -> Self {
+        let ver = engine_version.into();
+        let mut epoch = DecisionCacheEpoch {
+            model_revision: ver.clone(),
+            ..Default::default()
+        };
+        if let Some(ref rt) = calibration {
+            epoch.calibration_version = rt.version.clone();
+        }
         Self {
-            engine_version: engine_version.into(),
+            engine_version: ver,
             calibration,
             default_profile: DecisionBudgetProfile::Balanced,
+            cache_epoch: epoch,
+            cache: Some(Arc::new(VersionedDecisionCache::new(4096, 8 * 1024 * 1024))),
         }
     }
 
     pub fn with_profile(mut self, profile: DecisionBudgetProfile) -> Self {
         self.default_profile = profile;
+        self.cache_epoch.budget_profile = profile.as_str().to_string();
         self
+    }
+
+    pub fn with_tenant(mut self, tenant_id: impl Into<String>) -> Self {
+        self.cache_epoch.tenant_id = tenant_id.into();
+        self
+    }
+
+    pub fn with_cache_limits(mut self, max_entries: usize, max_bytes: usize) -> Self {
+        self.cache = Some(Arc::new(VersionedDecisionCache::new(max_entries, max_bytes)));
+        self
+    }
+
+    pub fn bump_skill_bank_revision(&mut self) {
+        self.cache_epoch.skill_bank_revision += 1;
+    }
+
+    pub fn record_revocation(&mut self, skill_id: impl Into<String>) {
+        self.cache_epoch.revoked_skills.insert(skill_id.into());
+    }
+
+    pub fn bump_drift_generation(&mut self) {
+        self.cache_epoch.drift_generation += 1;
+    }
+
+    pub fn cache_stats(&self) -> Option<DecisionCacheStats> {
+        self.cache.as_ref().map(|c| c.stats())
+    }
+
+    pub fn new_budget_controller(&self, profile: DecisionBudgetProfile) -> ExecutionBudgetController {
+        ExecutionBudgetController::new(ExecutionBudget::for_profile(profile))
     }
 
     pub fn overall_status(&self) -> CalibrationStatus {
@@ -528,7 +839,7 @@ impl UnifiedDecisionService {
     }
 
     /// Evaluate whether a fast decision should accept locally, escalate to a
-    /// semantic encoder, or abstain under the requested budget profile.
+    /// semantic encoder, escalate for confirmation, or abstain under all 6 profiles.
     pub fn plan_cascade(
         &self,
         profile: DecisionBudgetProfile,
@@ -547,27 +858,42 @@ impl UnifiedDecisionService {
             DecisionBudgetProfile::Minimal => CascadeRoutePlan {
                 profile,
                 escalate_to_semantic: false,
-                force_abstain: novelty > 0.75,
+                force_abstain: novelty > 0.72 || calibrated < 0.30,
                 reason: "minimal budget stays strictly on deterministic/fast local path".into(),
             },
             DecisionBudgetProfile::Fast => CascadeRoutePlan {
                 profile,
                 escalate_to_semantic: false,
-                force_abstain: calibrated < 0.25 && novelty > 0.70,
+                force_abstain: (calibrated < 0.35 && novelty > 0.65) || novelty > 0.78,
                 reason: "fast budget disables encoder escalation for sub-millisecond SLA".into(),
             },
             DecisionBudgetProfile::Accurate => CascadeRoutePlan {
                 profile,
                 escalate_to_semantic: true,
-                force_abstain: false,
-                reason: "accurate budget always executes semantic/hybrid path".into(),
+                force_abstain: novelty > 0.90,
+                reason: "accurate budget executes semantic/hybrid path with extreme-novelty guard".into(),
             },
+            DecisionBudgetProfile::HighAssurance => {
+                let reject = novelty > 0.55 || calibrated < 0.50;
+                CascadeRoutePlan {
+                    profile,
+                    escalate_to_semantic: !reject && (calibrated < 0.90 || margin < 0.15 || high_risk_domain),
+                    force_abstain: reject,
+                    reason: if reject {
+                        format!(
+                            "high_assurance conservative abstention (cal={calibrated:.3}, nov={novelty:.3})"
+                        )
+                    } else {
+                        "high_assurance mandates multi-signal verification".into()
+                    },
+                }
+            }
             DecisionBudgetProfile::Balanced => {
                 let uncertain = calibrated < 0.72 || margin < 0.08;
                 CascadeRoutePlan {
                     profile,
                     escalate_to_semantic: uncertain,
-                    force_abstain: false,
+                    force_abstain: novelty > 0.85,
                     reason: if uncertain {
                         format!(
                             "balanced escalation: calibrated={calibrated:.3}, margin={margin:.3}"
@@ -580,7 +906,7 @@ impl UnifiedDecisionService {
             DecisionBudgetProfile::Adaptive => {
                 let nov_gate = if high_risk_domain { 0.35 } else { 0.50 };
                 let conf_gate = if high_risk_domain { 0.78 } else { 0.70 };
-                if novelty > 0.80 {
+                if novelty > 0.76 {
                     CascadeRoutePlan {
                         profile,
                         escalate_to_semantic: false,
@@ -605,6 +931,30 @@ impl UnifiedDecisionService {
                     }
                 }
             }
+        }
+    }
+
+    /// Epoch-safe lookup or compute for canonical envelopes.
+    pub fn get_or_compute_envelope<F>(
+        &self,
+        risk: RiskClass,
+        canonical_input: &str,
+        compute: F,
+    ) -> (DecisionEnvelope, bool)
+    where
+        F: FnOnce() -> DecisionEnvelope,
+    {
+        let mut epoch = self.cache_epoch.clone();
+        epoch.risk_class = risk.as_str().to_string();
+        if let Some(cache) = &self.cache {
+            if let Some(hit) = cache.get(&epoch, canonical_input) {
+                return (hit, true);
+            }
+            let computed = compute();
+            cache.insert(&epoch, canonical_input, computed.clone(), 512);
+            (computed, false)
+        } else {
+            (compute(), false)
         }
     }
 

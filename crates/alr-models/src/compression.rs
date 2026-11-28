@@ -959,6 +959,35 @@ impl IndexedSharedSkillBank {
             action_authorized: false,
         }
     }
+
+    /// Exact estimated resident RAM footprint of shared vectorizer, heads, and CSR tables.
+    pub fn total_ram_bytes(&self) -> usize {
+        let vocab_bytes: usize = self
+            .vectorizer
+            .vocab
+            .keys()
+            .map(|k| k.len() + std::mem::size_of::<usize>() + 24)
+            .sum();
+        let idf_bytes = self.vectorizer.idf.len() * 4;
+        let head_bytes: usize = self
+            .heads
+            .iter()
+            .map(|h| {
+                h.skill_id.len()
+                    + h.intent.len()
+                    + h.required_capabilities.iter().map(|a| a.len() + 24).sum::<usize>()
+                    + h.sparse_weights.len() * std::mem::size_of::<(usize, f32)>()
+                    + h.centroid.len() * std::mem::size_of::<(usize, f32)>()
+                    + 64
+            })
+            .sum();
+        vocab_bytes
+            + idf_bytes
+            + head_bytes
+            + self.offsets.len() * 4
+            + self.slot_idx.len() * 2
+            + self.weights.len() * 4
+    }
 }
 
 #[cfg(test)]

@@ -698,6 +698,32 @@ pub mod sealed_final_eval {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct OrdinalFinalPrediction {
+        pub id: String,
+        pub expected_score: f64,
+        pub predicted_level: usize,
+        pub top_confidence: f64,
+        pub abstained: bool,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct PerClassMetric {
+        pub precision: f64,
+        pub recall: f64,
+        pub f1: f64,
+        pub support: usize,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct RiskCoveragePoint {
+        pub threshold: f64,
+        pub decided: usize,
+        pub coverage: f64,
+        pub selective_accuracy: f64,
+        pub risk: f64,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct BootstrapRange {
         pub lower: f64,
         pub upper: f64,
@@ -733,6 +759,14 @@ pub mod sealed_final_eval {
         pub selective_accuracy: f64,
         pub coverage: f64,
         pub macro_f1: f64,
+        #[serde(default)]
+        pub micro_f1: f64,
+        #[serde(default)]
+        pub frr: Option<f64>,
+        #[serde(default)]
+        pub auroc: Option<f64>,
+        #[serde(default)]
+        pub aupr: Option<f64>,
         pub top_label_ece: f64,
         pub top_label_brier: f64,
         pub top_label_nll: f64,
@@ -749,6 +783,14 @@ pub mod sealed_final_eval {
         pub affirmative_recall: Option<f64>,
         pub per_class_min_acc: Option<f64>,
         pub per_class_mean_acc: Option<f64>,
+        #[serde(default)]
+        pub per_class_metrics: BTreeMap<String, PerClassMetric>,
+        #[serde(default)]
+        pub risk_coverage_curve: Vec<RiskCoveragePoint>,
+        #[serde(default)]
+        pub failure_taxonomy: BTreeMap<String, usize>,
+        #[serde(default)]
+        pub ordinal_metrics: Option<crate::noul_predicates::OrdinalMetricsSummary>,
         pub top_confusions: Vec<ConfusionPairSummary>,
         pub latency_p50_us: u128,
         pub latency_p95_us: u128,
@@ -764,6 +806,10 @@ pub mod sealed_final_eval {
         pub submission_manifest_sha256: String,
         pub dataset_manifest_sha256: String,
         pub evaluated_at: String,
+        #[serde(default)]
+        pub report_sha256: String,
+        #[serde(default)]
+        pub immutable_read_only: bool,
         pub note: String,
     }
 
@@ -956,6 +1002,19 @@ pub mod sealed_final_eval {
             preds: &[IntentFinalPrediction],
             meta: &FinalEvalExecMeta<'_>,
         ) -> Result<FullFinalEvalReport> {
+            self.score_intent_full_with_scope(id, preds, None, meta)
+        }
+
+        /// Scores frozen multi-class + open-world predictions, treating labels outside
+        /// `known_scope` (when provided, e.g. 7-skill closed subset vs sibling unknown intents)
+        /// as out-of-scope unknowns strictly at evaluation time.
+        pub fn score_intent_full_with_scope(
+            &self,
+            id: &str,
+            preds: &[IntentFinalPrediction],
+            known_scope: Option<&BTreeSet<String>>,
+            meta: &FinalEvalExecMeta<'_>,
+        ) -> Result<FullFinalEvalReport> {
             use crate::cognitive::{
                 brier_binary, expected_calibration_error, log_loss, ConfidenceObservation,
                 ConfusionMatrix,
@@ -984,6 +1043,9 @@ pub mod sealed_final_eval {
             let mut mc_nll_vals: Vec<f64> = Vec::new();
             let mut per_class_stats: BTreeMap<String, (usize, usize)> = BTreeMap::new();
             let mut id_correct_flags: Vec<bool> = Vec::new();
+            let mut id_vs_oos_scores: Vec<(f64, bool)> = Vec::with_capacity(truth.len());
+            let mut rc_inputs: Vec<(f64, bool)> = Vec::with_capacity(truth.len());
+            let mut taxonomy: BTreeMap<String, usize> = BTreeMap::new();
 
             for item in &truth {
                 let p = by_id.get(item.id.as_str()).copied();
@@ -995,13 +1057,22 @@ pub mod sealed_final_eval {
                     }
                 });
                 let decided = pred_lbl.is_some_and(|l| l != "oos" && !l.is_empty());
+                let raw_score = p
+                    .map(|x| if x.abstained { x.calibrated_top_prob * 0.5 } else { x.calibrated_top_prob })
+                    .unwrap_or(0.0);
+                let is_oos = item.is_oos
+                    || item.label == "oos"
+                    || known_scope.is_some_and(|scope| !scope.contains(&item.label));
+                id_vs_oos_scores.push((raw_score, !is_oos));
 
-                if item.is_oos || item.label == "oos" {
+                if is_oos {
                     oos_total += 1;
                     if decided {
                         oos_fa += 1;
+                        *taxonomy.entry("false_accept_oos".to_string()).or_default() += 1;
                     } else {
                         oos_tp += 1;
+                        *taxonomy.entry("correct_reject_oos".to_string()).or_default() += 1;
                     }
                 } else {
                     in_total += 1;
@@ -1011,6 +1082,7 @@ pub mod sealed_final_eval {
                         in_abstained += 1;
                         oos_fp += 1;
                         id_correct_flags.push(false);
+                        *taxonomy.entry("false_reject_id".to_string()).or_default() += 1;
                     } else {
                         in_decided += 1;
                         let pl = pred_lbl.unwrap();
@@ -1020,13 +1092,16 @@ pub mod sealed_final_eval {
                         if correct {
                             in_correct += 1;
                             entry.0 += 1;
+                            *taxonomy.entry("correct_id".to_string()).or_default() += 1;
                         } else {
+                            *taxonomy.entry("wrong_label_id".to_string()).or_default() += 1;
                             *pair_errors
                                 .entry((item.label.clone(), pl.to_string()))
                                 .or_default() += 1;
                         }
                         if let Some(pred_row) = p {
                             let conf = pred_row.calibrated_top_prob.clamp(1e-6, 1.0 - 1e-6);
+                            rc_inputs.push((conf, correct));
                             top_obs.push(ConfidenceObservation::new(conf, correct));
                             brier_vals.push(brier_binary(conf, correct));
                             nll_vals.push(if correct {
@@ -1054,14 +1129,23 @@ pub mod sealed_final_eval {
             let raw_agreement = ratio_f64(in_correct, in_total);
             let selective_accuracy = ratio_f64(in_correct, in_decided);
             let coverage = ratio_f64(in_decided, in_total);
+            let frr = ratio_f64(in_abstained, in_total);
             let macro_f1 = cm.macro_f1().unwrap_or(0.0);
+            let tp_micro = in_correct as f64;
+            let fp_micro = (in_decided.saturating_sub(in_correct) + oos_fa) as f64;
+            let fn_micro = in_total.saturating_sub(in_correct) as f64;
+            let micro_f1 = if 2.0 * tp_micro + fp_micro + fn_micro <= 0.0 {
+                0.0
+            } else {
+                (2.0 * tp_micro) / (2.0 * tp_micro + fp_micro + fn_micro)
+            };
             let (top_ece, _) = expected_calibration_error(&top_obs, 10);
             let top_brier = mean_f64(&brier_vals);
             let top_nll = mean_f64(&nll_vals);
             let mc_brier = (!mc_brier_vals.is_empty()).then(|| mean_f64(&mc_brier_vals));
             let mc_nll = (!mc_nll_vals.is_empty()).then(|| mean_f64(&mc_nll_vals));
 
-            let (ood_far, ood_prec, ood_rec, ood_f1) = if oos_total > 0 {
+            let (ood_far, ood_prec, ood_rec, ood_f1, auroc, aupr) = if oos_total > 0 {
                 let far = oos_fa as f64 / oos_total as f64;
                 let rec = oos_tp as f64 / oos_total as f64;
                 let prec = ratio_f64(oos_tp, oos_tp + oos_fp);
@@ -1070,10 +1154,34 @@ pub mod sealed_final_eval {
                 } else {
                     2.0 * prec * rec / (prec + rec)
                 };
-                (Some(far), Some(prec), Some(rec), Some(f1))
+                let auc = roc_auc_pairs(&id_vs_oos_scores);
+                let ood_scores: Vec<(f64, bool)> = id_vs_oos_scores
+                    .iter()
+                    .map(|&(s, is_id)| (1.0 - s, !is_id))
+                    .collect();
+                let ood_aupr = pr_auc_pairs(&ood_scores);
+                (Some(far), Some(prec), Some(rec), Some(f1), Some(auc), Some(ood_aupr))
             } else {
-                (None, None, None, None)
+                let corr_auc = (!rc_inputs.is_empty()).then(|| roc_auc_pairs(&rc_inputs));
+                let corr_aupr = (!rc_inputs.is_empty()).then(|| pr_auc_pairs(&rc_inputs));
+                (None, None, None, None, corr_auc, corr_aupr)
             };
+
+            let mut per_class_metrics = BTreeMap::new();
+            for (lbl, &(ok, tot)) in &per_class_stats {
+                let r = ratio_f64(ok, tot);
+                let p = cm.precision(lbl);
+                let f1 = if p + r == 0.0 { 0.0 } else { 2.0 * p * r / (p + r) };
+                per_class_metrics.insert(
+                    lbl.clone(),
+                    PerClassMetric {
+                        precision: p,
+                        recall: r,
+                        f1,
+                        support: tot,
+                    },
+                );
+            }
 
             let class_accs: Vec<f64> = per_class_stats
                 .values()
@@ -1082,6 +1190,8 @@ pub mod sealed_final_eval {
                 .collect();
             let per_class_min_acc = class_accs.iter().copied().reduce(f64::min);
             let per_class_mean_acc = (!class_accs.is_empty()).then(|| mean_f64(&class_accs));
+
+            let risk_coverage_curve = sampled_risk_coverage_curve(&rc_inputs, in_total, 20);
 
             let mut top_confusions: Vec<ConfusionPairSummary> = pair_errors
                 .into_iter()
@@ -1102,7 +1212,7 @@ pub mod sealed_final_eval {
                 upper: macro_f1,
             };
 
-            Ok(FullFinalEvalReport {
+            Ok(finalize_report_sha256(FullFinalEvalReport {
                 dataset_id: id.to_string(),
                 candidate_id: meta.candidate_id.to_string(),
                 population_total: truth.len(),
@@ -1114,6 +1224,10 @@ pub mod sealed_final_eval {
                 selective_accuracy,
                 coverage,
                 macro_f1,
+                micro_f1,
+                frr: Some(frr),
+                auroc,
+                aupr,
                 top_label_ece: top_ece,
                 top_label_brier: top_brier,
                 top_label_nll: top_nll,
@@ -1125,11 +1239,15 @@ pub mod sealed_final_eval {
                 ood_precision: ood_prec,
                 ood_recall: ood_rec,
                 ood_f1,
-                roc_auc: None,
+                roc_auc: auroc,
                 affirmative_precision: None,
                 affirmative_recall: None,
                 per_class_min_acc,
                 per_class_mean_acc,
+                per_class_metrics,
+                risk_coverage_curve,
+                failure_taxonomy: taxonomy,
+                ordinal_metrics: None,
                 top_confusions,
                 latency_p50_us: p50,
                 latency_p95_us: p95,
@@ -1145,8 +1263,10 @@ pub mod sealed_final_eval {
                 submission_manifest_sha256: meta.submission_manifest_sha256.to_string(),
                 dataset_manifest_sha256: manifest.canonical_sha256(),
                 evaluated_at: chrono::Utc::now().to_rfc3339(),
+                report_sha256: String::new(),
+                immutable_read_only: true,
                 note: "Read-only isolated final evaluation; no training, calibration, or threshold adaptation performed.".to_string(),
-            })
+            }))
         }
 
         /// Scores frozen ASSIN 2 binary entailment predictions (`Entailment` vs `None`).
@@ -1173,10 +1293,12 @@ pub mod sealed_final_eval {
             let mut aff_fn = 0usize;
             let mut cm = ConfusionMatrix::default();
             let mut obs: Vec<ConfidenceObservation> = Vec::new();
+            let mut rc_inputs: Vec<(f64, bool)> = Vec::with_capacity(truth.len());
             let mut brier_vals: Vec<f64> = Vec::new();
             let mut nll_vals: Vec<f64> = Vec::new();
             let mut roc_pairs: Vec<(f64, bool)> = Vec::new();
             let mut flags: Vec<bool> = Vec::new();
+            let mut taxonomy: BTreeMap<String, usize> = BTreeMap::new();
 
             for item in &truth {
                 let y = item.entailment == Assin2Entailment::Entailment;
@@ -1189,6 +1311,7 @@ pub mod sealed_final_eval {
                     None => {
                         abstained += 1;
                         flags.push(false);
+                        *taxonomy.entry("abstained".to_string()).or_default() += 1;
                         if y {
                             aff_fn += 1;
                         }
@@ -1201,6 +1324,11 @@ pub mod sealed_final_eval {
                         flags.push(ok);
                         if ok {
                             correct += 1;
+                            *taxonomy.entry("correct".to_string()).or_default() += 1;
+                        } else if yhat {
+                            *taxonomy.entry("false_positive_entailment".to_string()).or_default() += 1;
+                        } else {
+                            *taxonomy.entry("false_negative_entailment".to_string()).or_default() += 1;
                         }
                         if yhat && y {
                             aff_tp += 1;
@@ -1213,6 +1341,7 @@ pub mod sealed_final_eval {
                             .map(|x| x.top_confidence)
                             .unwrap_or_else(|| aff_prob.max(1.0 - aff_prob))
                             .clamp(1e-6, 1.0 - 1e-6);
+                        rc_inputs.push((conf, ok));
                         obs.push(ConfidenceObservation::new(conf, ok));
                         brier_vals.push(brier_binary(conf, ok));
                         nll_vals.push(if ok { -conf.ln() } else { -(1.0 - conf).ln() });
@@ -1223,14 +1352,39 @@ pub mod sealed_final_eval {
             let raw_agreement = ratio_f64(correct, truth.len());
             let selective_accuracy = ratio_f64(correct, decided);
             let coverage = ratio_f64(decided, truth.len());
+            let frr = ratio_f64(abstained, truth.len());
             let macro_f1 = cm.macro_f1().unwrap_or(0.0);
+            let tp_m = correct as f64;
+            let fp_m = decided.saturating_sub(correct) as f64;
+            let fn_m = truth.len().saturating_sub(correct) as f64;
+            let micro_f1 = if 2.0 * tp_m + fp_m + fn_m <= 0.0 {
+                0.0
+            } else {
+                (2.0 * tp_m) / (2.0 * tp_m + fp_m + fn_m)
+            };
             let (top_ece, _) = expected_calibration_error(&obs, 10);
             let aff_prec = ratio_f64(aff_tp, aff_tp + aff_fp);
             let aff_rec = ratio_f64(aff_tp, aff_tp + aff_fn);
             let auc = roc_auc_pairs(&roc_pairs);
+            let aupr = pr_auc_pairs(&roc_pairs);
+            let mut per_class_metrics = BTreeMap::new();
+            for lbl in ["Entailment", "None"] {
+                per_class_metrics.insert(
+                    lbl.to_string(),
+                    PerClassMetric {
+                        precision: cm.precision(lbl),
+                        recall: cm.recall(lbl),
+                        f1: cm.f1(lbl),
+                        support: truth
+                            .iter()
+                            .filter(|t| t.entailment.as_str() == lbl)
+                            .count(),
+                    },
+                );
+            }
             let (p50, p95, p99, mean_us, qps) = summarize_latencies(meta.latencies_us);
 
-            Ok(FullFinalEvalReport {
+            Ok(finalize_report_sha256(FullFinalEvalReport {
                 dataset_id: "assin2".to_string(),
                 candidate_id: meta.candidate_id.to_string(),
                 population_total: truth.len(),
@@ -1242,6 +1396,10 @@ pub mod sealed_final_eval {
                 selective_accuracy,
                 coverage,
                 macro_f1,
+                micro_f1,
+                frr: Some(frr),
+                auroc: Some(auc),
+                aupr: Some(aupr),
                 top_label_ece: top_ece,
                 top_label_brier: mean_f64(&brier_vals),
                 top_label_nll: mean_f64(&nll_vals),
@@ -1258,6 +1416,10 @@ pub mod sealed_final_eval {
                 affirmative_recall: Some(aff_rec),
                 per_class_min_acc: Some(cm.recall("Entailment").min(cm.recall("None"))),
                 per_class_mean_acc: cm.balanced_accuracy(),
+                per_class_metrics,
+                risk_coverage_curve: sampled_risk_coverage_curve(&rc_inputs, truth.len(), 20),
+                failure_taxonomy: taxonomy,
+                ordinal_metrics: None,
                 top_confusions: Vec::new(),
                 latency_p50_us: p50,
                 latency_p95_us: p95,
@@ -1276,10 +1438,154 @@ pub mod sealed_final_eval {
                 submission_manifest_sha256: meta.submission_manifest_sha256.to_string(),
                 dataset_manifest_sha256: manifest.canonical_sha256(),
                 evaluated_at: chrono::Utc::now().to_rfc3339(),
+                report_sha256: String::new(),
+                immutable_read_only: true,
                 note:
                     "ASSIN 2 binary Entailment vs None evaluation (zero synthetic contradictions)."
                         .to_string(),
-            })
+            }))
+        }
+
+        /// Scores frozen ordinal similarity predictions against ASSIN 2 5-level gold similarity (`[1.0, 5.0]`).
+        pub fn score_assin2_ordinal_full(
+            &self,
+            preds: &[OrdinalFinalPrediction],
+            scale_min: f64,
+            meta: &FinalEvalExecMeta<'_>,
+        ) -> Result<FullFinalEvalReport> {
+            use crate::cognitive::{expected_calibration_error, ConfidenceObservation, ConfusionMatrix};
+            use crate::noul_predicates::score_ordinal_predictions;
+
+            let dir = self.root.join("assin2");
+            let manifest = DatasetManifest::load(&dir.join("manifest.json"))?;
+            let truth = read_jsonl::<Assin2Pair>(&dir.join("final_test.jsonl"))?;
+            let by_id: BTreeMap<&str, &OrdinalFinalPrediction> =
+                preds.iter().map(|p| (p.id.as_str(), p)).collect();
+
+            let mut pairs = Vec::with_capacity(truth.len());
+            let mut golds = Vec::with_capacity(truth.len());
+            let mut cm = ConfusionMatrix::default();
+            let mut obs = Vec::with_capacity(truth.len());
+            let mut rc_inputs = Vec::with_capacity(truth.len());
+            let mut flags = Vec::with_capacity(truth.len());
+            let mut taxonomy: BTreeMap<String, usize> = BTreeMap::new();
+            let mut decided = 0usize;
+            let mut abstained = 0usize;
+            let mut exact_ok = 0usize;
+
+            for item in &truth {
+                let g_val = item.similarity;
+                let g_lvl = (g_val - scale_min).round().clamp(0.0, 4.0) as usize;
+                let p_opt = by_id.get(item.id.as_str()).copied();
+                let is_abs = p_opt.is_none_or(|p| p.abstained);
+                if is_abs {
+                    abstained += 1;
+                    flags.push(false);
+                    *taxonomy.entry("abstained".to_string()).or_default() += 1;
+                    continue;
+                }
+                decided += 1;
+                let p = p_opt.unwrap();
+                let pred_score = scale_min + p.expected_score;
+                let pred_lvl = (pred_score - scale_min).round().clamp(0.0, 4.0) as usize;
+                cm.add(&format!("level_{g_lvl}"), &format!("level_{pred_lvl}"));
+                let ok = pred_lvl == g_lvl;
+                flags.push(ok);
+                if ok {
+                    exact_ok += 1;
+                    *taxonomy.entry("exact_bin".to_string()).or_default() += 1;
+                } else if (pred_lvl as isize - g_lvl as isize).abs() <= 1 {
+                    *taxonomy.entry("within_one_bin".to_string()).or_default() += 1;
+                } else {
+                    *taxonomy.entry("off_by_2_or_more".to_string()).or_default() += 1;
+                }
+                let conf = p.top_confidence.clamp(1e-6, 1.0 - 1e-6);
+                obs.push(ConfidenceObservation::new(conf, ok));
+                rc_inputs.push((conf, ok));
+                pairs.push((pred_score, pred_lvl));
+                golds.push(g_val);
+            }
+
+            let ord = score_ordinal_predictions(&pairs, &golds);
+            let (ece, _) = expected_calibration_error(&obs, 10);
+            let macro_f1 = cm.macro_f1().unwrap_or(0.0);
+            let raw_acc = ratio_f64(exact_ok, truth.len());
+            let sel_acc = ratio_f64(exact_ok, decided);
+            let coverage = ratio_f64(decided, truth.len());
+            let frr = ratio_f64(abstained, truth.len());
+            let (p50, p95, p99, mean_us, qps) = summarize_latencies(meta.latencies_us);
+
+            let mut per_class_metrics = BTreeMap::new();
+            for lbl in cm.labels() {
+                per_class_metrics.insert(
+                    lbl.clone(),
+                    PerClassMetric {
+                        precision: cm.precision(&lbl),
+                        recall: cm.recall(&lbl),
+                        f1: cm.f1(&lbl),
+                        support: cm.support(&lbl),
+                    },
+                );
+            }
+
+            Ok(finalize_report_sha256(FullFinalEvalReport {
+                dataset_id: "assin2".to_string(),
+                candidate_id: meta.candidate_id.to_string(),
+                population_total: truth.len(),
+                in_scope_total: truth.len(),
+                in_scope_decided: decided,
+                in_scope_correct: exact_ok,
+                in_scope_abstained: abstained,
+                raw_agreement: raw_acc,
+                selective_accuracy: sel_acc,
+                coverage,
+                macro_f1,
+                micro_f1: raw_acc,
+                frr: Some(frr),
+                auroc: None,
+                aupr: None,
+                top_label_ece: ece,
+                top_label_brier: 0.0,
+                top_label_nll: 0.0,
+                multiclass_brier_sum: None,
+                multiclass_nll: None,
+                ood_total: 0,
+                ood_false_accepts: 0,
+                ood_far: None,
+                ood_precision: None,
+                ood_recall: None,
+                ood_f1: None,
+                roc_auc: None,
+                affirmative_precision: None,
+                affirmative_recall: None,
+                per_class_min_acc: cm.balanced_accuracy(),
+                per_class_mean_acc: cm.balanced_accuracy(),
+                per_class_metrics,
+                risk_coverage_curve: sampled_risk_coverage_curve(&rc_inputs, truth.len(), 20),
+                failure_taxonomy: taxonomy,
+                ordinal_metrics: Some(ord),
+                top_confusions: Vec::new(),
+                latency_p50_us: p50,
+                latency_p95_us: p95,
+                latency_p99_us: p99,
+                mean_us,
+                throughput_qps: qps,
+                artifact_disk_bytes: meta.artifact_disk_bytes,
+                weight_ram_bytes: meta.weight_ram_bytes,
+                encoder_calls: meta.encoder_calls,
+                ci95_accuracy: bootstrap_bool_ci(&flags, 505),
+                ci95_ece: bootstrap_ece_ci(&obs, 606),
+                ci95_macro_f1: BootstrapRange {
+                    lower: macro_f1,
+                    upper: macro_f1,
+                },
+                submission_manifest_sha256: meta.submission_manifest_sha256.to_string(),
+                dataset_manifest_sha256: manifest.canonical_sha256(),
+                evaluated_at: chrono::Utc::now().to_rfc3339(),
+                report_sha256: String::new(),
+                immutable_read_only: true,
+                note: "ASSIN 2 5-level ordinal STS regression evaluation (MAE, RMSE, Spearman, Kendall tau, exact/within-1).".to_string(),
+            }))
         }
     }
 
@@ -1340,6 +1646,70 @@ pub mod sealed_final_eval {
             }
         }
         wins / (pos_s.len() * neg_s.len()) as f64
+    }
+
+    fn pr_auc_pairs(pairs: &[(f64, bool)]) -> f64 {
+        let mut sorted = pairs.to_vec();
+        sorted.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+        let pos_total = sorted.iter().filter(|x| x.1).count();
+        if pos_total == 0 || sorted.is_empty() {
+            return 0.0;
+        }
+        let mut tp = 0usize;
+        let mut prev_rec = 0.0;
+        let mut aupr = 0.0;
+        for (idx, &(_, is_pos)) in sorted.iter().enumerate() {
+            if is_pos {
+                tp += 1;
+                let rec = tp as f64 / pos_total as f64;
+                let prec = tp as f64 / (idx + 1) as f64;
+                aupr += prec * (rec - prev_rec);
+                prev_rec = rec;
+            }
+        }
+        aupr
+    }
+
+    fn sampled_risk_coverage_curve(
+        inputs: &[(f64, bool)],
+        total_population: usize,
+        max_points: usize,
+    ) -> Vec<sealed_final_eval::RiskCoveragePoint> {
+        if inputs.is_empty() || total_population == 0 {
+            return Vec::new();
+        }
+        let mut sorted = inputs.to_vec();
+        sorted.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+        let n = sorted.len();
+        let step = (n / max_points.max(1)).max(1);
+        let mut correct_so_far = 0usize;
+        let mut out = Vec::new();
+        for (idx, &(thr, ok)) in sorted.iter().enumerate() {
+            if ok {
+                correct_so_far += 1;
+            }
+            let decided = idx + 1;
+            if decided % step == 0 || decided == n {
+                let sel_acc = correct_so_far as f64 / decided as f64;
+                out.push(sealed_final_eval::RiskCoveragePoint {
+                    threshold: thr,
+                    decided,
+                    coverage: decided as f64 / total_population as f64,
+                    selective_accuracy: sel_acc,
+                    risk: 1.0 - sel_acc,
+                });
+            }
+        }
+        out
+    }
+
+    fn finalize_report_sha256(
+        mut report: sealed_final_eval::FullFinalEvalReport,
+    ) -> sealed_final_eval::FullFinalEvalReport {
+        report.report_sha256.clear();
+        let bytes = serde_json::to_vec(&report).unwrap_or_default();
+        report.report_sha256 = sha256_hex(&bytes);
+        report
     }
 
     fn splitmix_next(state: &mut u64) -> u64 {

@@ -1,0 +1,8 @@
+{
+  "min_top_prob_with_bg": 0.0005888039046810202,
+  "min_bg_logit_margin": 7.944187202156876,
+  "min_pos_proto_sim": 0.13949768245220184,
+  "min_support_density": 0.5,
+  "min_ovr_prob": 0.0,
+  "use_structural_guard": true
+}
