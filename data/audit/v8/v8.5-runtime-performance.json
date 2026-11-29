@@ -1,0 +1,95 @@
+{
+  "evidence": "v8.5-runtime-performance",
+  "binary_bytes": 6571008,
+  "binary_mib": 6.2666015625,
+  "dependencies": {
+    "unique_crates": 98
+  },
+  "minimal_build_links_onnx": "no (default features)",
+  "phases": {
+    "idle_rest": {
+      "samples": 200,
+      "mean_ms": 10.593679999929009,
+      "p50_ms": 14.77099999829079,
+      "p95_ms": 15.950000000884756,
+      "p99_ms": 16.266700000414858,
+      "max_ms": 24.19459999873652,
+      "rss": {
+        "working_set_bytes": 7602176,
+        "peak_working_set_bytes": 7667712
+      }
+    },
+    "teacher_consultation": {
+      "samples": 120,
+      "mean_ms": 21.03029749993463,
+      "p50_ms": 20.722299999761162,
+      "p95_ms": 36.44960000019637,
+      "p99_ms": 39.41080000004149,
+      "max_ms": 40.447700001095654,
+      "rss": {
+        "working_set_bytes": 9637888,
+        "peak_working_set_bytes": 9732096
+      }
+    },
+    "serving_during_compile": {
+      "samples": 3,
+      "mean_ms": 9.769199999330644,
+      "p50_ms": 12.405900000885595,
+      "p95_ms": 16.05329999802052,
+      "p99_ms": 16.05329999802052,
+      "max_ms": 16.05329999802052,
+      "rss": {
+        "working_set_bytes": 9756672,
+        "peak_working_set_bytes": 9756672
+      },
+      "candidate_build_ms": 14.591200000722893
+    },
+    "candidate_build": {
+      "duration_ms": 113.23149999952875,
+      "status": 200,
+      "error": null,
+      "validated": true,
+      "artifact_bytes": 81136,
+      "train_rows": 630
+    },
+    "promotion": {
+      "status": 200,
+      "duration_ms": 8.154600000125356,
+      "rss": {
+        "working_set_bytes": 13426688,
+        "peak_working_set_bytes": 15835136
+      }
+    },
+    "cascade_after_promotion": {
+      "samples": 100,
+      "mean_ms": 10.282264000088617,
+      "p50_ms": 14.642300000559771,
+      "p95_ms": 16.22930000303313,
+      "p99_ms": 25.751299999683397,
+      "max_ms": 26.47890000298503,
+      "accepted": 100
+    },
+    "revocation": {
+      "status": 200,
+      "duration_ms": 25.52300000024843,
+      "rss": {
+        "working_set_bytes": 14458880,
+        "peak_working_set_bytes": 15835136
+      }
+    },
+    "rollback": {
+      "status": 409,
+      "duration_ms": 20.753799999511102
+    }
+  },
+  "environment": {
+    "os": "nt",
+    "note": "RSS is Windows working set for this process; latency is end-to-end HTTP"
+  },
+  "targets": {
+    "minimal_executable_below_6_mib": false,
+    "minimal_dependencies_at_most_98": true,
+    "serving_p99_during_compile_below_50ms": true
+  },
+  "generated_at": "2026-11-29T06:33:00Z"
+}

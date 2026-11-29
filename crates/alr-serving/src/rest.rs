@@ -73,6 +73,12 @@ impl From<crate::artifacts::ArtifactError> for ApiError {
     }
 }
 
+impl From<crate::learning::LearningServiceError> for ApiError {
+    fn from(value: crate::learning::LearningServiceError) -> Self {
+        Self::new(value.status(), value.to_string())
+    }
+}
+
 type ApiResult = Result<Json<Value>, ApiError>;
 
 /// Build the complete HTTP surface (REST + MCP on `/mcp`).
@@ -105,6 +111,20 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/artifacts/revoke", post(artifacts_revoke))
         .route("/v1/cascade/decide", post(cascade_decide))
         .route("/v1/cascade/status", get(cascade_status))
+        .route("/v1/learning/status", get(learning_status))
+        .route("/v1/learning/observe", post(learning_observe))
+        .route("/v1/learning/observations", get(learning_observations))
+        .route("/v1/learning/feedback", post(learning_feedback))
+        .route("/v1/learning/candidates", post(learning_candidates))
+        .route(
+            "/v1/learning/candidates/status",
+            get(learning_candidates_status),
+        )
+        .route("/v1/learning/promote", post(learning_promote))
+        .route("/v1/learning/rollback", post(learning_rollback))
+        .route("/v1/learning/revoke", post(learning_revoke))
+        .route("/v1/learning/ledger", get(learning_ledger))
+        .route("/v1/teacher/status", get(teacher_status))
         .route("/mcp", post(crate::mcp::rpc_endpoint));
 
     // The semantic surface exists only in the `semantic` build. It never changes
@@ -447,6 +467,193 @@ async fn cascade_status(State(state): State<Arc<AppState>>, headers: HeaderMap) 
     let _principal = state.auth.authenticate(&headers)?;
     state.count_request();
     Ok(Json(state.cascade.status()))
+}
+
+async fn learning_status(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.learning.status()))
+}
+
+async fn teacher_status(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    let mut status = state.teacher.status();
+    if let Some(object) = status.as_object_mut() {
+        object.insert(
+            "permission_required".to_string(),
+            json!(crate::Permission::Teach.as_str()),
+        );
+    }
+    Ok(Json(status))
+}
+
+async fn learning_observations(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.learning.observations(None, 200)))
+}
+
+async fn learning_observe(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Learn)?;
+    state.count_request();
+    let text = body
+        .get("text")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`text` is required"))?;
+    if text.trim().is_empty() {
+        return Err(ApiError::new(
+            StatusCode::BAD_REQUEST,
+            "`text` must not be empty",
+        ));
+    }
+    let domain = body.get("domain").and_then(|value| value.as_str());
+    let confidence = body
+        .get("local_confidence")
+        .and_then(|value| value.as_f64())
+        .unwrap_or(0.0);
+    let candidates: Vec<String> = state
+        .artifacts
+        .active_artifact()
+        .map(|artifact| {
+            artifact
+                .classifier
+                .classes
+                .iter()
+                .filter(|label| !label.starts_with("__background__"))
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default();
+    let summary = state.learning.observe(
+        text,
+        domain.unwrap_or(&state.config.learning.domain),
+        None,
+        confidence,
+        candidates,
+    );
+    let _ = principal;
+    Ok(Json(summary))
+}
+
+async fn learning_feedback(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Learn)?;
+    state.count_request();
+    Ok(Json(state.learning.feedback(&body, &principal.actor)?))
+}
+
+async fn learning_candidates(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Propose)?;
+    // A candidate is only meaningful if an independent validator exists.
+    let validator = body
+        .get("validator")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`validator` is required"))?;
+    if validator == principal.actor {
+        return Err(ApiError::new(
+            StatusCode::FORBIDDEN,
+            "the proposer cannot validate its own candidate",
+        ));
+    }
+    let configured = state
+        .config
+        .principals
+        .iter()
+        .any(|configured| configured.actor == validator);
+    if !configured {
+        return Err(ApiError::new(
+            StatusCode::FORBIDDEN,
+            format!("`{validator}` is not a configured validation principal"),
+        ));
+    }
+    state.count_request();
+    let domain = body
+        .get("domain")
+        .and_then(|value| value.as_str())
+        .unwrap_or(&state.config.learning.domain);
+    Ok(Json(state.learning.build_candidate(
+        domain,
+        &principal.actor,
+        validator,
+    )?))
+}
+
+async fn learning_candidates_status(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.learning.candidates()))
+}
+
+async fn learning_promote(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Promote)?;
+    state.count_request();
+    let candidate_id = body
+        .get("candidate_id")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`candidate_id` is required"))?;
+    Ok(Json(
+        state.learning.promote(candidate_id, &principal.actor)?,
+    ))
+}
+
+async fn learning_rollback(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Admin)?;
+    state.count_request();
+    Ok(Json(state.learning.rollback(&principal.actor)?))
+}
+
+async fn learning_revoke(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Revoke)?;
+    state.count_request();
+    let reason = body
+        .get("reason")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`reason` is required"))?;
+    Ok(Json(state.learning.revoke(&principal.actor, reason)?))
+}
+
+async fn learning_ledger(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.learning.ledger(200)))
 }
 
 async fn artifacts_revoke(

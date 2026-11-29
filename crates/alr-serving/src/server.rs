@@ -19,6 +19,8 @@ pub struct AppState {
     pub decision: Arc<DecisionRuntime>,
     pub knowledge: Arc<KnowledgeService>,
     pub artifacts: Arc<crate::artifacts::ArtifactService>,
+    pub teacher: Arc<crate::teacher::TeacherService>,
+    pub learning: Arc<crate::learning::LearningService>,
     pub cascade: Arc<crate::cascade::CascadeService>,
     pub limits: HttpSecurityConfig,
     pub started: Instant,
@@ -41,13 +43,24 @@ impl AppState {
             crate::artifacts::ArtifactService::open(&config, decision.clone())
                 .map_err(|e| anyhow::anyhow!("artifact service: {e}"))?,
         );
-        let cascade = Arc::new(crate::cascade::CascadeService::new(
-            artifacts.clone(),
-            decision.clone(),
-            config.tenant.clone(),
-            config.cascade_enabled,
-            config.cascade_confident_prob,
-        ));
+        // Teacher and learning services exist even when disabled: status endpoints
+        // must be able to say *why* a tier is unavailable. Neither links an HTTP
+        // client or ONNX in the minimal build.
+        let teacher = Arc::new(crate::teacher::TeacherService::open(config.teacher.clone()));
+        let learning = Arc::new(
+            crate::learning::LearningService::open(&config, artifacts.clone(), teacher.clone())
+                .map_err(|e| anyhow::anyhow!("learning service: {e}"))?,
+        );
+        let cascade = Arc::new(
+            crate::cascade::CascadeService::new(
+                artifacts.clone(),
+                decision.clone(),
+                config.tenant.clone(),
+                config.cascade_enabled,
+                config.cascade_confident_prob,
+            )
+            .with_learning(learning.clone(), config.learning.domain.clone()),
+        );
         let limits = HttpSecurityConfig::from_serve_config(&config);
         let auth = crate::auth::Auth::new(&config);
         Ok(Self {
@@ -56,6 +69,8 @@ impl AppState {
             decision,
             knowledge,
             artifacts,
+            teacher,
+            learning,
             cascade,
             limits,
             started: Instant::now(),
@@ -92,6 +107,9 @@ pub async fn run(config: ServeConfig) -> Result<()> {
     init_tracing(&config.log_level);
     let state = Arc::new(AppState::new(config)?);
     state.warm_up()?;
+    // Bounded background teacher consultation. Compilation and promotion stay
+    // explicit governance actions, so this loop can never activate knowledge.
+    state.learning.start_worker();
 
     let addr = state.config.bind_addr();
     let listener = TcpListener::bind(addr)
@@ -118,9 +136,14 @@ pub async fn run(config: ServeConfig) -> Result<()> {
         .await
         .context("server error")?;
 
+    state.learning.shutdown();
     println!(
         "{}",
-        json!({ "event": "shutdown", "service": crate::SERVICE_NAME })
+        json!({
+            "event": "shutdown",
+            "service": crate::SERVICE_NAME,
+            "learning_shutdown": true,
+        })
     );
     Ok(())
 }

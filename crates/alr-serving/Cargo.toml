@@ -11,6 +11,9 @@ default = []
 # Optional semantic layer. Off by default: the minimal headless build must not
 # link ONNX Runtime or model tokenizers.
 semantic = ["dep:alr-semantic", "alr-semantic/onnx"]
+# External OpenAI-compatible teacher. Opt-in so the minimal runtime keeps no HTTP
+# client and no TLS stack.
+teacher-http = ["dep:reqwest"]
 
 [dependencies]
 alr-models = { workspace = true }
@@ -22,6 +25,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = "0.10"
 thiserror = { workspace = true }
+reqwest = { workspace = true, optional = true, features = ["blocking", "json"] }
 tokio = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }

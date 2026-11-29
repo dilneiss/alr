@@ -128,7 +128,7 @@ pub struct ArtifactService {
     max_far: f64,
     decision: Arc<DecisionRuntime>,
     engine_version: String,
-    datasets: Vec<EvaluationDatasetConfig>,
+    datasets: RwLock<Vec<EvaluationDatasetConfig>>,
     evaluators: Vec<EvaluatorConfig>,
     evidence_mode: EvidenceMode,
     registry: RwLock<RegistryFile>,
@@ -161,7 +161,7 @@ impl ArtifactService {
             max_far: config.artifact_max_far as f64,
             decision,
             engine_version: config.engine_version.clone(),
-            datasets: config.evaluation_datasets.clone(),
+            datasets: RwLock::new(config.evaluation_datasets.clone()),
             evaluators: config.evaluators.clone(),
             evidence_mode: config.evidence_mode,
             registry: RwLock::new(registry.clone()),
@@ -202,6 +202,53 @@ impl ArtifactService {
 
     pub fn profile(&self) -> ArtifactProfile {
         self.profile
+    }
+
+    /// Register a held-out dataset produced by the learning service. The digest
+    /// is recomputed from the file, never taken from the caller's claim, and a
+    /// training split is refused exactly as for configured datasets.
+    pub fn register_evaluation_dataset(
+        &self,
+        mut dataset: EvaluationDatasetConfig,
+    ) -> Result<(), ArtifactError> {
+        if dataset.dataset_id.trim().is_empty() {
+            return Err(ArtifactError::Invalid(
+                "a registered dataset needs a non-empty id".to_string(),
+            ));
+        }
+        if dataset.split.to_ascii_lowercase().contains("train") {
+            return Err(ArtifactError::Governance(
+                "a learning validation split cannot be a training split".to_string(),
+            ));
+        }
+        let actual = evidence::dataset_digest(&dataset.path)
+            .map_err(|error| ArtifactError::Invalid(error.to_string()))?;
+        if !dataset.sha256.is_empty() && dataset.sha256 != actual {
+            return Err(ArtifactError::Invalid(format!(
+                "dataset `{}` digest {} does not match the pinned {}",
+                dataset.dataset_id, actual, dataset.sha256
+            )));
+        }
+        dataset.sha256 = actual;
+        let mut datasets = self.datasets.write();
+        if let Some(existing) = datasets
+            .iter()
+            .find(|existing| existing.dataset_id == dataset.dataset_id)
+        {
+            if existing.sha256 != dataset.sha256 {
+                return Err(ArtifactError::Governance(format!(
+                    "dataset `{}` is already pinned to another digest",
+                    dataset.dataset_id
+                )));
+            }
+            return Ok(());
+        }
+        datasets.push(dataset);
+        Ok(())
+    }
+
+    pub fn evaluation_datasets(&self) -> Vec<EvaluationDatasetConfig> {
+        self.datasets.read().clone()
     }
 
     pub fn root(&self) -> &Path {
@@ -261,7 +308,23 @@ impl ArtifactService {
             .get("artifact_id")
             .and_then(|v| v.as_str())
             .map(str::to_string)
-            .unwrap_or_else(|| format!("{}-{}", artifact.provenance.dataset_id, &sha[..12]));
+            .unwrap_or_else(|| {
+                // Dataset ids may be namespaced (`learning:banking`), which is not a
+                // valid artifact id. Fold every disallowed character to `-`.
+                let tag: String = artifact
+                    .provenance
+                    .dataset_id
+                    .chars()
+                    .map(|ch| {
+                        if ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | '.') {
+                            ch
+                        } else {
+                            '-'
+                        }
+                    })
+                    .collect();
+                format!("{tag}-{}", &sha[..12])
+            });
         if artifact_id.is_empty()
             || artifact_id.len() > 96
             || !artifact_id
@@ -365,7 +428,7 @@ impl ArtifactService {
             &artifact,
             &recomputed,
             submitted.as_ref(),
-            &self.datasets,
+            &self.datasets.read(),
             &self.evaluators,
             self.evidence_mode,
             &policy,
@@ -541,14 +604,38 @@ impl ArtifactService {
     /// Restore the previously active artifact.
     pub fn rollback(&self, actor: &str) -> Result<Value, ArtifactError> {
         let _guard = self.access.lock();
-        let target = self
-            .registry
-            .read()
-            .previous_active
-            .clone()
-            .ok_or_else(|| {
-                ArtifactError::Governance("no previous artifact to restore".to_string())
-            })?;
+        let Some(target) = self.registry.read().previous_active.clone() else {
+            // No previous known-good generation exists. Restoring nothing is the only
+            // safe rollback: deactivate the current artifact instead of leaving it live.
+            let deactivated = {
+                let mut registry = self.registry.write();
+                let active = registry.active.clone().ok_or_else(|| {
+                    ArtifactError::Governance("no active artifact to roll back".to_string())
+                })?;
+                for entry in registry.records.iter_mut() {
+                    if entry.artifact_id == active {
+                        entry.state = ArtifactState::RolledBack;
+                    }
+                }
+                registry.active = None;
+                registry.previous_active = None;
+                registry.generation += 1;
+                active
+            };
+            self.persist()
+                .map_err(|e| ArtifactError::Io(e.to_string()))?;
+            let generation = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
+            *self.active.write() = None;
+            self.decision.bump_skill_bank();
+            return Ok(json!({
+                "tenant": self.tenant,
+                "artifact_id": Value::Null,
+                "deactivated": deactivated,
+                "rolled_back_by": actor,
+                "generation": generation,
+                "cache_invalidated": true,
+            }));
+        };
         let record = self.record(&target)?;
         let raw = std::fs::read(self.artifact_path(&record.sha256))
             .map_err(|e| ArtifactError::Io(e.to_string()))?;

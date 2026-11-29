@@ -1,0 +1,41 @@
+{
+  "note": "reliability is reported per teacher, revision, tenant, domain and decision kind",
+  "protocol": {
+    "confidence_calibrated": false,
+    "new_teacher_state": "unverified until 20 verified observations with a posterior interval above chance",
+    "scored_on": "held-out validation rows the candidate never trains on"
+  },
+  "provenance": {
+    "extra": {},
+    "generated_at": "unix:1795933670",
+    "git_revision": "e93c7c404cfc2be16c4cf718a41f61357e3523df",
+    "host_os": "windows",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_snapshot": "cd6d5839d8a4333d"
+  },
+  "reliability": [
+    {
+      "abstentions": 0,
+      "accuracy": 0.6825,
+      "correct": 273,
+      "disagreement_rate": null,
+      "drift": 0.09250000000000003,
+      "failure_signatures": {},
+      "incorrect": 127,
+      "interval": [
+        0.6361081329510597,
+        0.7270759466509303
+      ],
+      "observations": 400,
+      "recent_accuracy": 0.775,
+      "scope": {
+        "decision": "choice",
+        "domain": "banking77",
+        "teacher": "local_reference:local-reference-knn@v8.5-harness:eb92cc52a766c500",
+        "tenant": "harness"
+      },
+      "status": "verified",
+      "verified": 400
+    }
+  ]
+}

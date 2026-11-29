@@ -252,6 +252,10 @@ path = "../../tests/v8_3_artifact_lifecycle_tests.rs"
 name = "v8_4_evidence_integrity_tests"
 path = "../../tests/v8_4_evidence_integrity_tests.rs"
 
+[[test]]
+name = "v8_5_teacher_learning_tests"
+path = "../../tests/v8_5_teacher_learning_tests.rs"
+
 [dependencies]
 alr-core = { workspace = true }
 alr-memory = { workspace = true }

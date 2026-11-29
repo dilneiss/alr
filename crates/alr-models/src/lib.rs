@@ -22,7 +22,9 @@ pub mod intent_representation;
 pub mod jev_playground;
 pub mod knowledge;
 pub mod knowledge_artifact;
+pub mod knowledge_compiler;
 pub mod learner;
+pub mod learning;
 pub mod low_shot;
 pub mod noul_predicates;
 pub mod noul_router;
@@ -32,6 +34,7 @@ pub mod registry;
 pub mod runtime;
 pub mod simd;
 pub mod systemone_api;
+pub mod teacher;
 pub mod typed_decision;
 pub mod typed_judge;
 

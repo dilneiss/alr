@@ -1,0 +1,71 @@
+{
+  "provenance": {
+    "extra": {},
+    "generated_at": "unix:1795933907",
+    "git_revision": "e93c7c404cfc2be16c4cf718a41f61357e3523df",
+    "host_os": "windows",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_snapshot": "cd6d5839d8a4333d"
+  },
+  "retrieval": {
+    "datasets": {
+      "banking77": {
+        "accepted_accuracy": 0.7280927835051546,
+        "candidates_generated_by": "the runtime artifact's own class distribution",
+        "coverage": 0.8499452354874042,
+        "evaluated_rows": 913,
+        "false_acceptance_rate": 0.024752475247524754,
+        "false_rejection_rate": 0.15005476451259583,
+        "missed_correct_candidates_counted": true,
+        "operating_point": {
+          "calibration_coverage": 0.8368794326241135,
+          "calibration_far": 0.02702702702702703,
+          "target_far": 0.03
+        },
+        "oracle_diagnostic_preserved": {
+          "not_used_here": true,
+          "reason": "V8.4 injected the true label whenever retrieval missed it",
+          "v8_4_candidate_recall": 1.0
+        },
+        "recall_at_1": 0.6933187294633077,
+        "recall_at_10": 0.9605695509309967,
+        "recall_at_3": 0.8926615553121577,
+        "recall_at_5": 0.9375684556407448,
+        "true_label_injected": false,
+        "verifier_quality": {
+          "reference_v8_4": "41.2% / 50.5% verification accuracy, ~260 KiB verifier; see data/audit/v8/v8.4-compact-verifier.json",
+          "status": "not trained for learned candidates in V8.5"
+        }
+      },
+      "clinc150": {
+        "accepted_accuracy": 0.82421875,
+        "candidates_generated_by": "the runtime artifact's own class distribution",
+        "coverage": 0.9142857142857143,
+        "evaluated_rows": 840,
+        "false_acceptance_rate": 0.06291390728476821,
+        "false_rejection_rate": 0.08571428571428572,
+        "missed_correct_candidates_counted": true,
+        "operating_point": {
+          "calibration_coverage": 0.9241379310344827,
+          "calibration_far": 0.024691358024691357,
+          "target_far": 0.03
+        },
+        "oracle_diagnostic_preserved": {
+          "not_used_here": true,
+          "reason": "V8.4 injected the true label whenever retrieval missed it",
+          "v8_4_candidate_recall": 1.0
+        },
+        "recall_at_1": 0.7952380952380952,
+        "recall_at_10": 0.9714285714285714,
+        "recall_at_3": 0.9297619047619048,
+        "recall_at_5": 0.9488095238095238,
+        "true_label_injected": false,
+        "verifier_quality": {
+          "reference_v8_4": "41.2% / 50.5% verification accuracy, ~260 KiB verifier; see data/audit/v8/v8.4-compact-verifier.json",
+          "status": "not trained for learned candidates in V8.5"
+        }
+      }
+    },
+    "note": "production retrieval is measured before any label is consulted; a miss lowers recall instead of being repaired"
+  }
+}

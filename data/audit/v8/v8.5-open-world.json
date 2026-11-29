@@ -1,0 +1,79 @@
+{
+  "open_world": {
+    "datasets": {
+      "banking77": {
+        "accuracy": 0.6549835706462213,
+        "id_coverage": 0.8587075575027382,
+        "natural_far": 0.0297029702970297,
+        "near_topic_far": 0.02702702702702703,
+        "near_topic_note": "near-topic FAR is the calibration-split unknown rate at the same threshold; it is not a held-out near-topic set",
+        "objectives": {
+          "coverage_ge_85pct": true,
+          "natural_far_le_5pct": true,
+          "near_topic_far_le_3pct": true,
+          "selective_accuracy_ge_95pct": false
+        },
+        "operating_point": {
+          "calibration_coverage": 0.8557919621749409,
+          "single_point": true,
+          "target_far": 0.03,
+          "threshold": -2.8198653751499743
+        },
+        "selective_accuracy": 0.7627551020408163,
+        "v8_4_reference": {
+          "banking77": {
+            "coverage": 0.8643,
+            "natural_far": 0.06,
+            "selective_accuracy": 0.9284
+          },
+          "clinc150": {
+            "coverage": 0.8797,
+            "natural_far": 0.12,
+            "selective_accuracy": 0.9465
+          }
+        }
+      },
+      "clinc150": {
+        "accuracy": 0.7476190476190476,
+        "id_coverage": 0.9178571428571428,
+        "natural_far": 0.06456953642384106,
+        "near_topic_far": 0.024691358024691357,
+        "near_topic_note": "near-topic FAR is the calibration-split unknown rate at the same threshold; it is not a held-out near-topic set",
+        "objectives": {
+          "coverage_ge_85pct": true,
+          "natural_far_le_5pct": false,
+          "near_topic_far_le_3pct": true,
+          "selective_accuracy_ge_95pct": false
+        },
+        "operating_point": {
+          "calibration_coverage": 0.9126436781609195,
+          "single_point": true,
+          "target_far": 0.03,
+          "threshold": -2.1353468912311624
+        },
+        "selective_accuracy": 0.814526588845655,
+        "v8_4_reference": {
+          "banking77": {
+            "coverage": 0.8643,
+            "natural_far": 0.06,
+            "selective_accuracy": 0.9284
+          },
+          "clinc150": {
+            "coverage": 0.8797,
+            "natural_far": 0.12,
+            "selective_accuracy": 0.9465
+          }
+        }
+      }
+    },
+    "note": "all four objectives are measured at the single operating point shown, not cherry-picked across thresholds"
+  },
+  "provenance": {
+    "extra": {},
+    "generated_at": "unix:1795933909",
+    "git_revision": "e93c7c404cfc2be16c4cf718a41f61357e3523df",
+    "host_os": "windows",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_snapshot": "cd6d5839d8a4333d"
+  }
+}

@@ -224,6 +224,43 @@ fn call_tool(
             Ok(state.cascade.decide(text))
         }
         "alr.cascade.status" => Ok(state.cascade.status()),
+        "alr.teacher.status" => Ok(state.teacher.status()),
+        "alr.learning.status" => Ok(state.learning.status()),
+        "alr.learning.observe" => {
+            let text = args
+                .get("text")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`text` is required"))?;
+            let domain = args.get("domain").and_then(|value| value.as_str());
+            let confidence = args
+                .get("local_confidence")
+                .and_then(|value| value.as_f64())
+                .unwrap_or(0.0);
+            let candidates: Vec<String> = state
+                .artifacts
+                .active_artifact()
+                .map(|artifact| {
+                    artifact
+                        .classifier
+                        .classes
+                        .iter()
+                        .filter(|label| !label.starts_with("__background__"))
+                        .cloned()
+                        .collect()
+                })
+                .unwrap_or_default();
+            let _ = actor;
+            Ok(state.learning.observe(
+                text,
+                domain.unwrap_or(&state.config.learning.domain),
+                None,
+                confidence,
+                candidates,
+            ))
+        }
+        // Feedback inserts training labels, so it stays on the REST surface where
+        // the `learn` permission and independent validator are enforced. MCP
+        // exposes observation and read-only status only.
         "alr.knowledge.status" => {
             // Read-only, and already authenticated above: when a key is configured
             // a caller cannot reach this arm without it.
@@ -285,6 +322,29 @@ fn tool_definitions() -> Vec<Value> {
                 "properties": { "text": { "type": "string" } },
                 "required": ["text"]
             }
+        }),
+        json!({
+            "name": "alr.teacher.status",
+            "description": "Teacher identity, capabilities, budgets and scoped reliability. Teacher replies never authorize actions.",
+            "inputSchema": { "type": "object", "properties": {} }
+        }),
+        json!({
+            "name": "alr.learning.status",
+            "description": "Governed learning lifecycle status: observations by state, candidates, generation and budgets.",
+            "inputSchema": { "type": "object", "properties": {} },
+        }),
+        json!({
+            "name": "alr.learning.observe",
+            "description": "Record an uncertain request as a learning observation and, when authorized, consult the teacher. The reply is quarantined candidate data.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "text": { "type": "string" },
+                    "domain": { "type": "string" },
+                    "local_confidence": { "type": "number" }
+                },
+                "required": ["text"]
+            },
         }),
         json!({
             "name": "alr.cascade.status",

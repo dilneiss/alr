@@ -1,0 +1,1354 @@
+{
+  "datasets": {
+    "banking77": {
+      "calibration_rows": 423,
+      "dataset": "banking77",
+      "evaluation_rows": 913,
+      "initial_rows_per_seed": 1540,
+      "ood_evaluation_rows": 606,
+      "protocol": {
+        "batch_size": 150,
+        "initial_per_class": 20,
+        "ood_pool": "the other dataset's validation split",
+        "operating_point": "single combiner threshold per candidate, target FAR 0.03",
+        "replay_cap_per_class": 40,
+        "seeds": [
+          11,
+          23,
+          37,
+          51,
+          71
+        ],
+        "stream_batches": 3,
+        "validation_never_trained": true
+      },
+      "regimes": {
+        "L0_static": {
+          "artifact_bytes_mean": 1083585.6,
+          "coverage_mean": 0.8130877795567006,
+          "current_task_accuracy_mean": 0.6322226242525268,
+          "far_mean": 0.024321584896630992,
+          "final_accuracy_mean": 0.6322226242525268,
+          "final_accuracy_std": 0.0604841326743027,
+          "first_batch_retention_mean": 0.6322226242525268,
+          "forgetting_mean": 0.0,
+          "regime": "L0_static",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.778816624651696,
+          "stages": [
+            {
+              "artifact_bytes": 1076061,
+              "candidate_accepted": true,
+              "candidate_far": 0.0,
+              "metrics": {
+                "accuracy": 0.6429353778751369,
+                "coverage": 0.8324205914567361,
+                "ece": 0.31314228973616925,
+                "far": 0.0231023102310231,
+                "rows": 913,
+                "selective_accuracy": 0.7723684210526316,
+                "worst_class": 0.11764705882352941
+              },
+              "stage": 0,
+              "teacher_calls": 0,
+              "train_ms": 80.16969999999999
+            },
+            {
+              "artifact_bytes": 1076061,
+              "candidate_accepted": true,
+              "candidate_far": 0.0,
+              "metrics": {
+                "accuracy": 0.6429353778751369,
+                "coverage": 0.8324205914567361,
+                "ece": 0.31314228973616925,
+                "far": 0.0231023102310231,
+                "rows": 913,
+                "selective_accuracy": 0.7723684210526316,
+                "worst_class": 0.11764705882352941
+              },
+              "stage": 1,
+              "teacher_calls": 0,
+              "train_ms": 81.7294
+            },
+            {
+              "artifact_bytes": 1076061,
+              "candidate_accepted": true,
+              "candidate_far": 0.0,
+              "metrics": {
+                "accuracy": 0.6429353778751369,
+                "coverage": 0.8324205914567361,
+                "ece": 0.31314228973616925,
+                "far": 0.0231023102310231,
+                "rows": 913,
+                "selective_accuracy": 0.7723684210526316,
+                "worst_class": 0.11764705882352941
+              },
+              "stage": 2,
+              "teacher_calls": 0,
+              "train_ms": 83.14970000000001
+            }
+          ],
+          "teacher_calls_mean": 0.0,
+          "train_ms_mean": 243.08354,
+          "worst_class_mean": 0.16307486631016044
+        },
+        "L1_cumulative_gold": {
+          "artifact_bytes_mean": 1136120.4,
+          "coverage_mean": 0.8499982517564991,
+          "current_task_accuracy_mean": 0.6660214703096478,
+          "far_mean": 0.029676850050133874,
+          "final_accuracy_mean": 0.6660214703096478,
+          "final_accuracy_std": 0.053133594893651985,
+          "first_batch_retention_mean": 0.6660214703096478,
+          "forgetting_mean": 0.007519758828373413,
+          "regime": "L1_cumulative_gold",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.7846515005051131,
+          "stages": [
+            {
+              "artifact_bytes": 1133421,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6768893756845564,
+                "coverage": 0.8893756845564075,
+                "ece": 0.2898921736904333,
+                "far": 0.0297029702970297,
+                "rows": 913,
+                "selective_accuracy": 0.7610837438423645,
+                "worst_class": 0.14285714285714285
+              },
+              "stage": 0,
+              "teacher_calls": 0,
+              "train_ms": 266.262
+            },
+            {
+              "artifact_bytes": 1127242,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6549835706462213,
+                "coverage": 0.8619934282584885,
+                "ece": 0.2785613701287928,
+                "far": 0.024752475247524754,
+                "rows": 913,
+                "selective_accuracy": 0.7598475222363406,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 0,
+              "train_ms": 266.6467
+            },
+            {
+              "artifact_bytes": 1126619,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6987951807228916,
+                "coverage": 0.8970427163198248,
+                "ece": 0.30923956462136076,
+                "far": 0.036303630363036306,
+                "rows": 913,
+                "selective_accuracy": 0.778998778998779,
+                "worst_class": 0.0
+              },
+              "stage": 2,
+              "teacher_calls": 0,
+              "train_ms": 260.7392
+            }
+          ],
+          "teacher_calls_mean": 0.0,
+          "train_ms_mean": 814.03594,
+          "worst_class_mean": 0.12018716577540108
+        },
+        "L2_naive_incremental": {
+          "artifact_bytes_mean": 323737.2,
+          "coverage_mean": 0.7128730221369157,
+          "current_task_accuracy_mean": 0.20758500634083443,
+          "far_mean": 0.05556587514220819,
+          "final_accuracy_mean": 0.20758500634083443,
+          "final_accuracy_std": 0.02809327213097375,
+          "first_batch_retention_mean": 0.20758500634083443,
+          "forgetting_mean": 0.023993446924286434,
+          "regime": "L2_naive_incremental",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.2915871686526077,
+          "stages": [
+            {
+              "artifact_bytes": 240921,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.15005476451259583,
+                "coverage": 0.6418400876232202,
+                "ece": 0.05423807631122961,
+                "far": 0.04785478547854786,
+                "rows": 913,
+                "selective_accuracy": 0.23378839590443687,
+                "worst_class": 0.0
+              },
+              "stage": 0,
+              "teacher_calls": 0,
+              "train_ms": 124.6165
+            },
+            {
+              "artifact_bytes": 299062,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.1982475355969332,
+                "coverage": 0.7360350492880613,
+                "ece": 0.09072916184026063,
+                "far": 0.06435643564356436,
+                "rows": 913,
+                "selective_accuracy": 0.2693452380952381,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 0,
+              "train_ms": 150.2655
+            },
+            {
+              "artifact_bytes": 316713,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.23877327491785322,
+                "coverage": 0.7447973713033954,
+                "ece": 0.18553769656254557,
+                "far": 0.06930693069306931,
+                "rows": 913,
+                "selective_accuracy": 0.3205882352941177,
+                "worst_class": 0.0
+              },
+              "stage": 2,
+              "teacher_calls": 0,
+              "train_ms": 153.8519
+            }
+          ],
+          "teacher_calls_mean": 0.0,
+          "train_ms_mean": 388.88620000000003,
+          "worst_class_mean": 0.0
+        },
+        "L3_simulated_oracle": {
+          "artifact_bytes_mean": 1242298.8,
+          "coverage_mean": 0.8783526758608557,
+          "current_task_accuracy_mean": 0.6925711508545459,
+          "far_mean": 0.037123861263736,
+          "final_accuracy_mean": 0.6925711508545459,
+          "final_accuracy_std": 0.05682682854333478,
+          "first_batch_retention_mean": 0.6925711508545459,
+          "forgetting_mean": 0.0,
+          "regime": "L3_simulated_oracle",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.7895246214319366,
+          "stages": [
+            {
+              "artifact_bytes": 1133422,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6768893756845564,
+                "coverage": 0.8893756845564075,
+                "ece": 0.2898921736904333,
+                "far": 0.0297029702970297,
+                "rows": 913,
+                "selective_accuracy": 0.7610837438423645,
+                "worst_class": 0.14285714285714285
+              },
+              "stage": 0,
+              "teacher_calls": 150,
+              "train_ms": 263.20529999999997
+            },
+            {
+              "artifact_bytes": 1193753,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6692223439211391,
+                "coverage": 0.8619934282584885,
+                "ece": 0.27601351037365296,
+                "far": 0.0231023102310231,
+                "rows": 913,
+                "selective_accuracy": 0.7763659466327827,
+                "worst_class": 0.14285714285714285
+              },
+              "stage": 1,
+              "teacher_calls": 150,
+              "train_ms": 289.0859
+            },
+            {
+              "artifact_bytes": 1234252,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.7185104052573932,
+                "coverage": 0.9167579408543264,
+                "ece": 0.28148932388009035,
+                "far": 0.0462046204620462,
+                "rows": 913,
+                "selective_accuracy": 0.7837514934289128,
+                "worst_class": 0.2727272727272727
+              },
+              "stage": 2,
+              "teacher_calls": 150,
+              "train_ms": 286.9757
+            }
+          ],
+          "teacher_calls_mean": 450.0,
+          "train_ms_mean": 1006.1306000000001,
+          "worst_class_mean": 0.22045454545454546
+        },
+        "L4_real_teacher": {
+          "artifact_bytes_mean": 1241372.0,
+          "coverage_mean": 0.8549480927748145,
+          "current_task_accuracy_mean": 0.6530136128083941,
+          "far_mean": 0.031040306444746913,
+          "final_accuracy_mean": 0.6530136128083941,
+          "final_accuracy_std": 0.05473547980760297,
+          "first_batch_retention_mean": 0.6530136128083941,
+          "forgetting_mean": 0.002863436123348029,
+          "regime": "L4_real_teacher",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.7670209296543032,
+          "stages": [
+            {
+              "artifact_bytes": 1133846,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6484118291347207,
+                "coverage": 0.8707557502738226,
+                "ece": 0.2769457526737478,
+                "far": 0.0297029702970297,
+                "rows": 913,
+                "selective_accuracy": 0.7446540880503144,
+                "worst_class": 0.0
+              },
+              "stage": 0,
+              "teacher_calls": 150,
+              "train_ms": 309.3744
+            },
+            {
+              "artifact_bytes": 1188664,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6582694414019715,
+                "coverage": 0.8718510405257394,
+                "ece": 0.2776300153352443,
+                "far": 0.0231023102310231,
+                "rows": 913,
+                "selective_accuracy": 0.7550251256281407,
+                "worst_class": 0.09090909090909091
+              },
+              "stage": 1,
+              "teacher_calls": 150,
+              "train_ms": 309.1936
+            },
+            {
+              "artifact_bytes": 1233967,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6757940854326396,
+                "coverage": 0.895947426067908,
+                "ece": 0.2710360778337184,
+                "far": 0.033003300330033,
+                "rows": 913,
+                "selective_accuracy": 0.7542787286063569,
+                "worst_class": 0.18181818181818182
+              },
+              "stage": 2,
+              "teacher_calls": 150,
+              "train_ms": 331.0279
+            }
+          ],
+          "teacher_calls_mean": 450.0,
+          "train_ms_mean": 1152.80474,
+          "worst_class_mean": 0.2446969696969697
+        },
+        "L5_selective_teacher": {
+          "artifact_bytes_mean": 1219597.0,
+          "coverage_mean": 0.8521606939263009,
+          "current_task_accuracy_mean": 0.6535545256855888,
+          "far_mean": 0.027034145939455217,
+          "final_accuracy_mean": 0.6535545256855888,
+          "final_accuracy_std": 0.060072417866293866,
+          "first_batch_retention_mean": 0.6535545256855888,
+          "forgetting_mean": 0.00944120896883489,
+          "regime": "L5_selective_teacher",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.7682045053585785,
+          "stages": [
+            {
+              "artifact_bytes": 1130552,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.683461117196057,
+                "coverage": 0.904709748083242,
+                "ece": 0.3055852857258849,
+                "far": 0.0429042904290429,
+                "rows": 913,
+                "selective_accuracy": 0.7554479418886199,
+                "worst_class": 0.14285714285714285
+              },
+              "stage": 0,
+              "teacher_calls": 100,
+              "train_ms": 350.13509999999997
+            },
+            {
+              "artifact_bytes": 1175487,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6659364731653888,
+                "coverage": 0.8718510405257394,
+                "ece": 0.2953027875936781,
+                "far": 0.024752475247524754,
+                "rows": 913,
+                "selective_accuracy": 0.7638190954773869,
+                "worst_class": 0.18181818181818182
+              },
+              "stage": 1,
+              "teacher_calls": 85,
+              "train_ms": 462.65119999999996
+            },
+            {
+              "artifact_bytes": 1211043,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.656078860898138,
+                "coverage": 0.8762322015334063,
+                "ece": 0.2747050672688056,
+                "far": 0.0231023102310231,
+                "rows": 913,
+                "selective_accuracy": 0.74875,
+                "worst_class": 0.18181818181818182
+              },
+              "stage": 2,
+              "teacher_calls": 82,
+              "train_ms": 392.4989
+            }
+          ],
+          "teacher_calls_mean": 274.8,
+          "train_ms_mean": 3059.7502200000004,
+          "worst_class_mean": 0.23409090909090907
+        },
+        "L6_student_pseudo_label": {
+          "artifact_bytes_mean": 1089232.0,
+          "coverage_mean": 0.824026230543233,
+          "current_task_accuracy_mean": 0.6336020384536603,
+          "far_mean": 0.025392622755236283,
+          "final_accuracy_mean": 0.6336020384536603,
+          "final_accuracy_std": 0.06679545347938672,
+          "first_batch_retention_mean": 0.6336020384536603,
+          "forgetting_mean": 0.006790799561883909,
+          "regime": "L6_student_pseudo_label",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.7700349896920927,
+          "stages": [
+            {
+              "artifact_bytes": 1072171,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6440306681270537,
+                "coverage": 0.8466593647316539,
+                "ece": 0.3045919825565427,
+                "far": 0.028052805280528052,
+                "rows": 913,
+                "selective_accuracy": 0.7606727037516171,
+                "worst_class": 0.14285714285714285
+              },
+              "stage": 0,
+              "teacher_calls": 0,
+              "train_ms": 1057.0145
+            },
+            {
+              "artifact_bytes": 1072824,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6177437020810514,
+                "coverage": 0.7897042716319824,
+                "ece": 0.3114958813374085,
+                "far": 0.009900990099009901,
+                "rows": 913,
+                "selective_accuracy": 0.782246879334258,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 0,
+              "train_ms": 912.8081999999999
+            },
+            {
+              "artifact_bytes": 1083570,
+              "candidate_accepted": true,
+              "candidate_far": 0.02702702702702703,
+              "metrics": {
+                "accuracy": 0.6100766703176341,
+                "coverage": 0.8039430449069004,
+                "ece": 0.29532314178145047,
+                "far": 0.01485148514851485,
+                "rows": 913,
+                "selective_accuracy": 0.7588555858310627,
+                "worst_class": 0.11764705882352941
+              },
+              "stage": 2,
+              "teacher_calls": 0,
+              "train_ms": 878.3742
+            }
+          ],
+          "teacher_calls_mean": 0.0,
+          "train_ms_mean": 2272.85298,
+          "worst_class_mean": 0.18662464985994398
+        },
+        "L7_governed_hybrid": {
+          "artifact_bytes_mean": 1218651.2,
+          "coverage_mean": 0.8651074791708812,
+          "current_task_accuracy_mean": 0.6636421074968262,
+          "far_mean": 0.03031594177185301,
+          "final_accuracy_mean": 0.6636421074968262,
+          "final_accuracy_std": 0.050816059794910946,
+          "first_batch_retention_mean": 0.6636421074968262,
+          "forgetting_mean": 0.00396475770925111,
+          "regime": "L7_governed_hybrid",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.768498399153805,
+          "stages": [
+            {
+              "artifact_bytes": 1130550,
+              "candidate_accepted": true,
+              "candidate_far": 0.006666666666666667,
+              "metrics": {
+                "accuracy": 0.683461117196057,
+                "coverage": 0.904709748083242,
+                "ece": 0.3055852857258849,
+                "far": 0.0429042904290429,
+                "rows": 913,
+                "selective_accuracy": 0.7554479418886199,
+                "worst_class": 0.14285714285714285
+              },
+              "stage": 0,
+              "teacher_calls": 100,
+              "train_ms": 351.0854
+            },
+            {
+              "artifact_bytes": 1130550,
+              "candidate_accepted": false,
+              "candidate_far": 0.006666666666666667,
+              "metrics": {
+                "accuracy": 0.683461117196057,
+                "coverage": 0.904709748083242,
+                "ece": 0.3055852857258849,
+                "far": 0.0429042904290429,
+                "rows": 913,
+                "selective_accuracy": 0.7554479418886199,
+                "worst_class": 0.14285714285714285
+              },
+              "stage": 1,
+              "teacher_calls": 85,
+              "train_ms": 359.813
+            },
+            {
+              "artifact_bytes": 1216418,
+              "candidate_accepted": true,
+              "candidate_far": 0.006666666666666667,
+              "metrics": {
+                "accuracy": 0.6900328587075575,
+                "coverage": 0.9200438116100766,
+                "ece": 0.2915988259956022,
+                "far": 0.0429042904290429,
+                "rows": 913,
+                "selective_accuracy": 0.75,
+                "worst_class": 0.2
+              },
+              "stage": 2,
+              "teacher_calls": 91,
+              "train_ms": 363.3334
+            }
+          ],
+          "teacher_calls_mean": 279.8,
+          "train_ms_mean": 1085.35324,
+          "worst_class_mean": 0.1948701298701299
+        }
+      },
+      "stream_rows_per_seed": 450,
+      "targets": {
+        "first_batch_forgetting_le_1pp": true,
+        "gap_to_cumulative_le_2pp": true,
+        "real_teacher_student_ge_85": false,
+        "simulated_oracle_accuracy": 0.6925711508545459,
+        "simulated_oracle_accuracy_ge_90": false,
+        "teacher_call_reduction_ge_60": false
+      },
+      "teacher_call_reduction": {
+        "L0_static": {
+          "reduction_vs_L4": 1.0,
+          "teacher_calls_mean": 0.0
+        },
+        "L1_cumulative_gold": {
+          "reduction_vs_L4": 1.0,
+          "teacher_calls_mean": 0.0
+        },
+        "L2_naive_incremental": {
+          "reduction_vs_L4": 1.0,
+          "teacher_calls_mean": 0.0
+        },
+        "L3_simulated_oracle": {
+          "reduction_vs_L4": 0.0,
+          "teacher_calls_mean": 450.0
+        },
+        "L4_real_teacher": {
+          "reduction_vs_L4": 0.0,
+          "teacher_calls_mean": 450.0
+        },
+        "L5_selective_teacher": {
+          "reduction_vs_L4": 0.3893333333333333,
+          "teacher_calls_mean": 274.8
+        },
+        "L6_student_pseudo_label": {
+          "reduction_vs_L4": 1.0,
+          "teacher_calls_mean": 0.0
+        },
+        "L7_governed_hybrid": {
+          "reduction_vs_L4": 0.37822222222222224,
+          "teacher_calls_mean": 279.8
+        }
+      }
+    },
+    "clinc150": {
+      "calibration_rows": 435,
+      "dataset": "clinc150",
+      "evaluation_rows": 840,
+      "initial_rows_per_seed": 3000,
+      "ood_evaluation_rows": 604,
+      "protocol": {
+        "batch_size": 150,
+        "initial_per_class": 20,
+        "ood_pool": "the other dataset's validation split",
+        "operating_point": "single combiner threshold per candidate, target FAR 0.03",
+        "replay_cap_per_class": 40,
+        "seeds": [
+          11,
+          23,
+          37,
+          51,
+          71
+        ],
+        "stream_batches": 3,
+        "validation_never_trained": true
+      },
+      "regimes": {
+        "L0_static": {
+          "artifact_bytes_mean": 2572152.0,
+          "coverage_mean": 0.8200935254994922,
+          "current_task_accuracy_mean": 0.6938787830492235,
+          "far_mean": 0.03256824665583928,
+          "final_accuracy_mean": 0.6938787830492235,
+          "final_accuracy_std": 0.09252589520162056,
+          "first_batch_retention_mean": 0.6938787830492235,
+          "forgetting_mean": 0.0,
+          "regime": "L0_static",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.848325973312608,
+          "stages": [
+            {
+              "artifact_bytes": 2569435,
+              "candidate_accepted": true,
+              "candidate_far": 0.0,
+              "metrics": {
+                "accuracy": 0.7821428571428571,
+                "coverage": 0.930952380952381,
+                "ece": 0.2886352310212439,
+                "far": 0.076158940397351,
+                "rows": 840,
+                "selective_accuracy": 0.840153452685422,
+                "worst_class": 0.0
+              },
+              "stage": 0,
+              "teacher_calls": 0,
+              "train_ms": 142.5002
+            },
+            {
+              "artifact_bytes": 2569435,
+              "candidate_accepted": true,
+              "candidate_far": 0.0,
+              "metrics": {
+                "accuracy": 0.7821428571428571,
+                "coverage": 0.930952380952381,
+                "ece": 0.2886352310212439,
+                "far": 0.076158940397351,
+                "rows": 840,
+                "selective_accuracy": 0.840153452685422,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 0,
+              "train_ms": 140.15630000000002
+            },
+            {
+              "artifact_bytes": 2569435,
+              "candidate_accepted": true,
+              "candidate_far": 0.0,
+              "metrics": {
+                "accuracy": 0.7821428571428571,
+                "coverage": 0.930952380952381,
+                "ece": 0.2886352310212439,
+                "far": 0.076158940397351,
+                "rows": 840,
+                "selective_accuracy": 0.840153452685422,
+                "worst_class": 0.0
+              },
+              "stage": 2,
+              "teacher_calls": 0,
+              "train_ms": 139.0351
+            }
+          ],
+          "teacher_calls_mean": 0.0,
+          "train_ms_mean": 419.8956,
+          "worst_class_mean": 0.0
+        },
+        "L1_cumulative_gold": {
+          "artifact_bytes_mean": 2640113.6,
+          "coverage_mean": 0.8237611132564334,
+          "current_task_accuracy_mean": 0.7011951698664876,
+          "far_mean": 0.03330828460650341,
+          "final_accuracy_mean": 0.7011951698664876,
+          "final_accuracy_std": 0.08274435010577935,
+          "first_batch_retention_mean": 0.7011951698664876,
+          "forgetting_mean": 0.0073525529027825606,
+          "regime": "L1_cumulative_gold",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.852990083560532,
+          "stages": [
+            {
+              "artifact_bytes": 2638751,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7916666666666666,
+                "coverage": 0.9321428571428572,
+                "ece": 0.28981108358082897,
+                "far": 0.07119205298013245,
+                "rows": 840,
+                "selective_accuracy": 0.8492975734355045,
+                "worst_class": 0.0
+              },
+              "stage": 0,
+              "teacher_calls": 0,
+              "train_ms": 447.848
+            },
+            {
+              "artifact_bytes": 2647306,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7833333333333333,
+                "coverage": 0.9357142857142857,
+                "ece": 0.27293728549486784,
+                "far": 0.08278145695364239,
+                "rows": 840,
+                "selective_accuracy": 0.8371501272264631,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 0,
+              "train_ms": 446.46479999999997
+            },
+            {
+              "artifact_bytes": 2643468,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7976190476190477,
+                "coverage": 0.9452380952380952,
+                "ece": 0.28741089797202934,
+                "far": 0.076158940397351,
+                "rows": 840,
+                "selective_accuracy": 0.8438287153652393,
+                "worst_class": 0.0
+              },
+              "stage": 2,
+              "teacher_calls": 0,
+              "train_ms": 447.5326
+            }
+          ],
+          "teacher_calls_mean": 0.0,
+          "train_ms_mean": 1335.78788,
+          "worst_class_mean": 0.0
+        },
+        "L2_naive_incremental": {
+          "artifact_bytes_mean": 400325.8,
+          "coverage_mean": 0.616082115296841,
+          "current_task_accuracy_mean": 0.15928418644473388,
+          "far_mean": 0.03807134559448615,
+          "final_accuracy_mean": 0.15928418644473388,
+          "final_accuracy_std": 0.02184588278624058,
+          "first_batch_retention_mean": 0.15928418644473388,
+          "forgetting_mean": 0.007150627862064313,
+          "regime": "L2_naive_incremental",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.2635831081109433,
+          "stages": [
+            {
+              "artifact_bytes": 286400,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.09166666666666666,
+                "coverage": 0.6678571428571428,
+                "ece": 0.05468012084438996,
+                "far": 0.04470198675496689,
+                "rows": 840,
+                "selective_accuracy": 0.13725490196078433,
+                "worst_class": 0.0
+              },
+              "stage": 0,
+              "teacher_calls": 0,
+              "train_ms": 109.2148
+            },
+            {
+              "artifact_bytes": 370963,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.125,
+                "coverage": 0.5642857142857143,
+                "ece": 0.09773533622241423,
+                "far": 0.028145695364238412,
+                "rows": 840,
+                "selective_accuracy": 0.22151898734177214,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 0,
+              "train_ms": 129.1273
+            },
+            {
+              "artifact_bytes": 425418,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.1392857142857143,
+                "coverage": 0.6071428571428571,
+                "ece": 0.13979083145319293,
+                "far": 0.041390728476821195,
+                "rows": 840,
+                "selective_accuracy": 0.22941176470588234,
+                "worst_class": 0.0
+              },
+              "stage": 2,
+              "teacher_calls": 0,
+              "train_ms": 140.2851
+            }
+          ],
+          "teacher_calls_mean": 0.0,
+          "train_ms_mean": 382.00482,
+          "worst_class_mean": 0.0
+        },
+        "L3_simulated_oracle": {
+          "artifact_bytes_mean": 2764046.4,
+          "coverage_mean": 0.8324611132094553,
+          "current_task_accuracy_mean": 0.7101123546475281,
+          "far_mean": 0.028988622967013183,
+          "final_accuracy_mean": 0.7101123546475281,
+          "final_accuracy_std": 0.05762560675249116,
+          "first_batch_retention_mean": 0.7101123546475281,
+          "forgetting_mean": 0.00381183447469442,
+          "regime": "L3_simulated_oracle",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.8538921811841806,
+          "stages": [
+            {
+              "artifact_bytes": 2638752,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7916666666666666,
+                "coverage": 0.9321428571428572,
+                "ece": 0.28981108358082897,
+                "far": 0.07119205298013245,
+                "rows": 840,
+                "selective_accuracy": 0.8492975734355045,
+                "worst_class": 0.0
+              },
+              "stage": 0,
+              "teacher_calls": 150,
+              "train_ms": 442.8573
+            },
+            {
+              "artifact_bytes": 2708713,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7916666666666666,
+                "coverage": 0.9285714285714286,
+                "ece": 0.2824395855216003,
+                "far": 0.06291390728476821,
+                "rows": 840,
+                "selective_accuracy": 0.8525641025641025,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 150,
+              "train_ms": 451.4187
+            },
+            {
+              "artifact_bytes": 2773751,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7785714285714286,
+                "coverage": 0.9166666666666666,
+                "ece": 0.2647504167301676,
+                "far": 0.059602649006622516,
+                "rows": 840,
+                "selective_accuracy": 0.8493506493506493,
+                "worst_class": 0.0
+              },
+              "stage": 2,
+              "teacher_calls": 150,
+              "train_ms": 458.1166
+            }
+          ],
+          "teacher_calls_mean": 450.0,
+          "train_ms_mean": 1378.59528,
+          "worst_class_mean": 0.02222222222222222
+        },
+        "L4_real_teacher": {
+          "artifact_bytes_mean": 2763746.0,
+          "coverage_mean": 0.8390461482815041,
+          "current_task_accuracy_mean": 0.7046033431834516,
+          "far_mean": 0.030255593097400873,
+          "final_accuracy_mean": 0.7046033431834516,
+          "final_accuracy_std": 0.059995910690764855,
+          "first_batch_retention_mean": 0.7046033431834516,
+          "forgetting_mean": 0.005225272245527846,
+          "regime": "L4_real_teacher",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.8404606694297476,
+          "stages": [
+            {
+              "artifact_bytes": 2639681,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7797619047619048,
+                "coverage": 0.9321428571428572,
+                "ece": 0.2810488640955921,
+                "far": 0.07947019867549669,
+                "rows": 840,
+                "selective_accuracy": 0.8365261813537676,
+                "worst_class": 0.0
+              },
+              "stage": 0,
+              "teacher_calls": 150,
+              "train_ms": 506.9707
+            },
+            {
+              "artifact_bytes": 2709499,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7892857142857143,
+                "coverage": 0.9345238095238095,
+                "ece": 0.2831627487497074,
+                "far": 0.06622516556291391,
+                "rows": 840,
+                "selective_accuracy": 0.8445859872611465,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 150,
+              "train_ms": 504.826
+            },
+            {
+              "artifact_bytes": 2771940,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7869047619047619,
+                "coverage": 0.9404761904761905,
+                "ece": 0.27456189780554324,
+                "far": 0.07781456953642384,
+                "rows": 840,
+                "selective_accuracy": 0.8367088607594937,
+                "worst_class": 0.0
+              },
+              "stage": 2,
+              "teacher_calls": 150,
+              "train_ms": 512.9551
+            }
+          ],
+          "teacher_calls_mean": 450.0,
+          "train_ms_mean": 1525.0167800000002,
+          "worst_class_mean": 0.0
+        },
+        "L5_selective_teacher": {
+          "artifact_bytes_mean": 2710628.0,
+          "coverage_mean": 0.801869613992068,
+          "current_task_accuracy_mean": 0.6802520614577505,
+          "far_mean": 0.02670290170291765,
+          "final_accuracy_mean": 0.6802520614577505,
+          "final_accuracy_std": 0.08851982151357213,
+          "first_batch_retention_mean": 0.6802520614577505,
+          "forgetting_mean": 0.01612855448292161,
+          "regime": "L5_selective_teacher",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.850251520794296,
+          "stages": [
+            {
+              "artifact_bytes": 2623782,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7773809523809524,
+                "coverage": 0.9273809523809524,
+                "ece": 0.28528911708432153,
+                "far": 0.054635761589403975,
+                "rows": 840,
+                "selective_accuracy": 0.8382541720154044,
+                "worst_class": 0.0
+              },
+              "stage": 0,
+              "teacher_calls": 60,
+              "train_ms": 490.73870000000005
+            },
+            {
+              "artifact_bytes": 2673343,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7845238095238095,
+                "coverage": 0.9464285714285714,
+                "ece": 0.2833969193974123,
+                "far": 0.08112582781456953,
+                "rows": 840,
+                "selective_accuracy": 0.8289308176100629,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 55,
+              "train_ms": 492.4271
+            },
+            {
+              "artifact_bytes": 2715503,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7821428571428571,
+                "coverage": 0.9178571428571428,
+                "ece": 0.2883849060358318,
+                "far": 0.061258278145695365,
+                "rows": 840,
+                "selective_accuracy": 0.8521400778210116,
+                "worst_class": 0.0
+              },
+              "stage": 2,
+              "teacher_calls": 54,
+              "train_ms": 487.9855
+            }
+          ],
+          "teacher_calls_mean": 168.8,
+          "train_ms_mean": 1453.01312,
+          "worst_class_mean": 0.0
+        },
+        "L6_student_pseudo_label": {
+          "artifact_bytes_mean": 2617689.6,
+          "coverage_mean": 0.8177376654379893,
+          "current_task_accuracy_mean": 0.6939447166662206,
+          "far_mean": 0.026294164902965655,
+          "final_accuracy_mean": 0.6939447166662206,
+          "final_accuracy_std": 0.06286563972421992,
+          "first_batch_retention_mean": 0.6939447166662206,
+          "forgetting_mean": 0.0071092448327104265,
+          "regime": "L6_student_pseudo_label",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.849511570927497,
+          "stages": [
+            {
+              "artifact_bytes": 2591351,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7761904761904762,
+                "coverage": 0.9166666666666666,
+                "ece": 0.29155880228581615,
+                "far": 0.057947019867549666,
+                "rows": 840,
+                "selective_accuracy": 0.8467532467532467,
+                "worst_class": 0.0
+              },
+              "stage": 0,
+              "teacher_calls": 0,
+              "train_ms": 452.73109999999997
+            },
+            {
+              "artifact_bytes": 2616237,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7833333333333333,
+                "coverage": 0.9357142857142857,
+                "ece": 0.29194731490373316,
+                "far": 0.07119205298013245,
+                "rows": 840,
+                "selective_accuracy": 0.8371501272264631,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 0,
+              "train_ms": 454.2126
+            },
+            {
+              "artifact_bytes": 2619525,
+              "candidate_accepted": true,
+              "candidate_far": 0.024691358024691357,
+              "metrics": {
+                "accuracy": 0.7857142857142857,
+                "coverage": 0.930952380952381,
+                "ece": 0.29680095841752796,
+                "far": 0.06291390728476821,
+                "rows": 840,
+                "selective_accuracy": 0.8439897698209718,
+                "worst_class": 0.0
+              },
+              "stage": 2,
+              "teacher_calls": 0,
+              "train_ms": 458.776
+            }
+          ],
+          "teacher_calls_mean": 0.0,
+          "train_ms_mean": 1403.86076,
+          "worst_class_mean": 0.0
+        },
+        "L7_governed_hybrid": {
+          "artifact_bytes_mean": 2656124.8,
+          "coverage_mean": 0.8313723687112011,
+          "current_task_accuracy_mean": 0.700207952772409,
+          "far_mean": 0.031544817416593915,
+          "final_accuracy_mean": 0.700207952772409,
+          "final_accuracy_std": 0.06970236534435802,
+          "first_batch_retention_mean": 0.700207952772409,
+          "forgetting_mean": 0.00023557126030624432,
+          "regime": "L7_governed_hybrid",
+          "seeds": [
+            11,
+            23,
+            37,
+            51,
+            71
+          ],
+          "selective_accuracy_mean": 0.8436411211211604,
+          "stages": [
+            {
+              "artifact_bytes": 2623780,
+              "candidate_accepted": true,
+              "candidate_far": 0.006666666666666667,
+              "metrics": {
+                "accuracy": 0.7773809523809524,
+                "coverage": 0.9273809523809524,
+                "ece": 0.28528911708432153,
+                "far": 0.054635761589403975,
+                "rows": 840,
+                "selective_accuracy": 0.8382541720154044,
+                "worst_class": 0.0
+              },
+              "stage": 0,
+              "teacher_calls": 60,
+              "train_ms": 631.991
+            },
+            {
+              "artifact_bytes": 2673341,
+              "candidate_accepted": true,
+              "candidate_far": 0.006666666666666667,
+              "metrics": {
+                "accuracy": 0.7845238095238095,
+                "coverage": 0.9464285714285714,
+                "ece": 0.2833969193974123,
+                "far": 0.08112582781456953,
+                "rows": 840,
+                "selective_accuracy": 0.8289308176100629,
+                "worst_class": 0.0
+              },
+              "stage": 1,
+              "teacher_calls": 55,
+              "train_ms": 631.2949
+            },
+            {
+              "artifact_bytes": 2673341,
+              "candidate_accepted": false,
+              "candidate_far": 0.006666666666666667,
+              "metrics": {
+                "accuracy": 0.7845238095238095,
+                "coverage": 0.9464285714285714,
+                "ece": 0.2833969193974123,
+                "far": 0.08112582781456953,
+                "rows": 840,
+                "selective_accuracy": 0.8289308176100629,
+                "worst_class": 0.0
+              },
+              "stage": 2,
+              "teacher_calls": 54,
+              "train_ms": 633.6868
+            }
+          ],
+          "teacher_calls_mean": 169.0,
+          "train_ms_mean": 1904.89154,
+          "worst_class_mean": 0.0
+        }
+      },
+      "stream_rows_per_seed": 450,
+      "targets": {
+        "first_batch_forgetting_le_1pp": true,
+        "gap_to_cumulative_le_2pp": true,
+        "real_teacher_student_ge_85": false,
+        "simulated_oracle_accuracy": 0.7101123546475281,
+        "simulated_oracle_accuracy_ge_90": false,
+        "teacher_call_reduction_ge_60": true
+      },
+      "teacher_call_reduction": {
+        "L0_static": {
+          "reduction_vs_L4": 1.0,
+          "teacher_calls_mean": 0.0
+        },
+        "L1_cumulative_gold": {
+          "reduction_vs_L4": 1.0,
+          "teacher_calls_mean": 0.0
+        },
+        "L2_naive_incremental": {
+          "reduction_vs_L4": 1.0,
+          "teacher_calls_mean": 0.0
+        },
+        "L3_simulated_oracle": {
+          "reduction_vs_L4": 0.0,
+          "teacher_calls_mean": 450.0
+        },
+        "L4_real_teacher": {
+          "reduction_vs_L4": 0.0,
+          "teacher_calls_mean": 450.0
+        },
+        "L5_selective_teacher": {
+          "reduction_vs_L4": 0.6248888888888888,
+          "teacher_calls_mean": 168.8
+        },
+        "L6_student_pseudo_label": {
+          "reduction_vs_L4": 1.0,
+          "teacher_calls_mean": 0.0
+        },
+        "L7_governed_hybrid": {
+          "reduction_vs_L4": 0.6244444444444445,
+          "teacher_calls_mean": 169.0
+        }
+      }
+    }
+  },
+  "provenance": {
+    "extra": {},
+    "generated_at": "unix:1795933896",
+    "git_revision": "e93c7c404cfc2be16c4cf718a41f61357e3523df",
+    "host_os": "windows",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_snapshot": "cd6d5839d8a4333d"
+  },
+  "regimes": {
+    "L3_simulated_oracle": "controlled research baseline, not a real teacher",
+    "L4_real_teacher": "local reference teacher over the initial corpus only",
+    "L5_selective_teacher": "teacher only below confidence 0.45, lazy pseudo-labels above 0.80",
+    "L7_governed_hybrid": "teacher + held-out governance gate; a rejected candidate leaves the active model unchanged"
+  }
+}

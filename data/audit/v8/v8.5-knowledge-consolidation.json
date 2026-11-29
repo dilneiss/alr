@@ -1,0 +1,32 @@
+{
+  "consolidation": {
+    "artifact_bytes": 1394889,
+    "artifact_bytes_per_class": 17883.19230769231,
+    "classes": 78,
+    "compile_ms": 215.9312,
+    "duplicate_rows_dropped": 0,
+    "features": 10890,
+    "independent_artifacts_avoided": 78,
+    "negative_prototypes": 77,
+    "note": "consolidation is measured as one artifact replacing per-class skills; no knowledge is deleted to meet a memory target",
+    "prototypes": 77,
+    "registry_entries": 1,
+    "replay_budget": {
+      "configured_bound": "retention.max_replay_examples = 20000",
+      "initial_rows": 1540,
+      "max_per_class": 40
+    },
+    "single_artifact_instead_of": "78 class-local artifacts",
+    "train_rows_supplied": 2440,
+    "unique_rows_trained": 2440,
+    "zero_weight_rows_dropped": 0
+  },
+  "provenance": {
+    "extra": {},
+    "generated_at": "unix:1795933910",
+    "git_revision": "e93c7c404cfc2be16c4cf718a41f61357e3523df",
+    "host_os": "windows",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_snapshot": "cd6d5839d8a4333d"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "binaries_present": {
+    "alr": {
+      "error": "O sistema não pode encontrar o arquivo especificado. (os error 2)",
+      "path": "target/release/alr"
+    },
+    "alr-serve": {
+      "error": "O sistema não pode encontrar o arquivo especificado. (os error 2)",
+      "path": "target/release/alr-serve"
+    },
+    "alr-serve-semantic": {
+      "error": "O sistema não pode encontrar o arquivo especificado. (os error 2)",
+      "path": "target/release/alr-serve-semantic"
+    }
+  },
+  "previous_audit_files": [
+    "v8.4-baseline.json",
+    "v8.4-cascade.json",
+    "v8.4-compact-verifier.json",
+    "v8.4-evidence-integrity.json",
+    "v8.4-headless-e2e.json",
+    "v8.4-memory.json",
+    "v8.4-open-world.json",
+    "v8.4-regression.json",
+    "v8.4-semantic-profile.json"
+  ],
+  "provenance": {
+    "extra": {
+      "purpose": "V8.5 baseline"
+    },
+    "generated_at": "unix:1795933669",
+    "git_revision": "e93c7c404cfc2be16c4cf718a41f61357e3523df",
+    "host_os": "windows",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_snapshot": "cd6d5839d8a4333d"
+  },
+  "v8_4_reference": {
+    "banking77": {
+      "coverage": 0.8643,
+      "natural_far": 0.06,
+      "selective_accuracy": 0.9284
+    },
+    "cascade_local_resolution": {
+      "banking77": 0.715,
+      "clinc150": 0.714
+    },
+    "clinc150": {
+      "coverage": 0.8797,
+      "natural_far": 0.12,
+      "selective_accuracy": 0.9465
+    },
+    "live_integrated_verification": "28/28",
+    "minimal_dependencies": 98,
+    "minimal_executable_bytes": 5433856,
+    "minimal_executable_mib": 5.18,
+    "t5_real_teacher": "unavailable",
+    "test_targets": 127,
+    "tests_failed": 0,
+    "tests_ignored": 1,
+    "tests_passed": 732
+  },
+  "v8_4_regression_artifact": {
+    "gates": {
+      "clippy": {
+        "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+        "exit": 0,
+        "log": "target/v84-clippy.log",
+        "status": "pass"
+      },
+      "fmt": {
+        "command": "cargo fmt --all --check",
+        "exit": 0,
+        "status": "pass"
+      },
+      "tests": {
+        "command": "cargo test --workspace --no-fail-fast --locked",
+        "exit": 0,
+        "failed": 0,
+        "ignored": 1,
+        "passed": 732,
+        "status": "pass",
+        "targets": 127
+      }
+    },
+    "meta": {
+      "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+      "hardware": {
+        "arch": "AMD64",
+        "logical_cpus": 20,
+        "os": "Windows"
+      },
+      "log": "target/v84-tests.log",
+      "reference_v8_3": {
+        "failed": 0,
+        "ignored": 1,
+        "passed": 720,
+        "targets": 126
+      },
+      "reproduction": "cargo fmt --all --check; cargo clippy --workspace --all-targets --all-features --locked -- -D warnings; cargo test --workspace --no-fail-fast --locked",
+      "toolchain": {
+        "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+        "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+      },
+      "worktree_dirty": true,
+      "worktree_snapshot": "fc027f89ebb85d24"
+    },
+    "minimal_dependency_count": 98,
+    "new_or_updated_tests": [
+      "tests/v8_4_evidence_integrity_tests.rs: 3 tests, 12 attack classes through REST management endpoints",
+      "crates/alr-models/src/knowledge_artifact.rs: compact_verifier_only_audits_borderline_acceptances",
+      "crates/alr-models/src/compact_verifier.rs: 4 unit tests (training, quantization, section and standalone roundtrip)",
+      "crates/alr-serving/src/evidence.rs: HMAC, re-evaluation and policy-binding unit tests",
+      "tests/v8_3_artifact_lifecycle_tests.rs: unchanged assertions, trusted dataset configuration"
+    ],
+    "notes": [
+      "732 passed is 12 more than the V8.3 reference because V8.4 adds the evidence-integrity target and the verifier audit test; no assertion was weakened.",
+      "127 targets vs 126 because tests/v8_4_evidence_integrity_tests.rs is a new integration target.",
+      "Minimal dependency count stayed at 98; ONNX remains behind the semantic feature.",
+      "The release binaries are 5.18 MiB minimal / 26.70 MiB semantic; model weights are not embedded."
+    ],
+    "release_builds": {
+      "cli": {
+        "bytes": 41967104,
+        "command": "cargo build --release --locked -p alr-cli --bin alr",
+        "mib": 40.023,
+        "path": "target/release/alr.exe",
+        "sha256": "803907d864049078488c6c1b4307aeca92e3678ed4d113533a9d0cc6fe77ea79"
+      },
+      "minimal": {
+        "bytes": 5433856,
+        "command": "cargo build --release --locked -p alr-serve",
+        "mib": 5.182,
+        "path": "target/release/alr-serve-minimal.exe",
+        "sha256": "99534eef1c8ca54635a020bdb156eb86272ddeb1e336c7adc8174ff12ada8d41"
+      },
+      "semantic": {
+        "bytes": 27995136,
+        "command": "cargo build --release --locked -p alr-serve --features semantic",
+        "mib": 26.698,
+        "path": "target/release/alr-serve-semantic.exe",
+        "sha256": "296e2013c9b67f2e76c02788dab92e03dcd691a1365e76fc0f60444676036537"
+      }
+    },
+    "round": "v8.4",
+    "schema": 1
+  },
+  "verification": {
+    "historical_v7_weights": "unavailable on this host; not re-measured",
+    "protocol_warning": "V7 simulated-oracle and real-teacher numbers were produced under different protocols and are not compared here",
+    "v8_4_artifacts_are_unmodified": "checked by sha256 against models/frozen/v8.4/submission-manifest.json in the freeze step"
+  }
+}

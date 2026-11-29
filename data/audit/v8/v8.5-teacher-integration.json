@@ -1,0 +1,123 @@
+{
+  "provenance": {
+    "extra": {},
+    "generated_at": "unix:1795933670",
+    "git_revision": "e93c7c404cfc2be16c4cf718a41f61357e3523df",
+    "host_os": "windows",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_snapshot": "cd6d5839d8a4333d"
+  },
+  "teacher": {
+    "abstention_rate": 0.0,
+    "answered": 400,
+    "budget": {
+      "calls_this_month": 0,
+      "calls_today": 0,
+      "calls_total": 0,
+      "cost_micros": 0,
+      "denials": 0,
+      "inflight": 0,
+      "last_denial": null,
+      "limits": {
+        "max_calls_per_day": 50000,
+        "max_calls_per_month": 200000,
+        "max_calls_per_request": 1,
+        "max_calls_per_tenant": 200000,
+        "max_concurrent": 4,
+        "max_cost_micros": 0,
+        "max_retries": 1,
+        "timeout_ms": 5000
+      }
+    },
+    "budget_probe": {
+      "first_ok": true,
+      "second_error": "teacher budget exhausted: request already used 1 of 1 teacher calls",
+      "second_refused": true
+    },
+    "capabilities": {
+      "calibrated_confidence": false,
+      "kinds": [
+        "choice",
+        "semantic_compatibility",
+        "unknown_intent"
+      ],
+      "local": true,
+      "max_batch": 1
+    },
+    "confidence": {
+      "calibrated": false,
+      "note": "the reference teacher does not supply calibrated confidence; none is invented"
+    },
+    "correct": 273,
+    "evaluated_rows": 400,
+    "external_provider": {
+      "configured": false,
+      "reason": "no authorized external provider credentials; paid calls are never made implicitly"
+    },
+    "failure_injection": [
+      {
+        "accepted": false,
+        "error": "teacher timed out after 5000 ms",
+        "kind": "timeout",
+        "mode": "timeout",
+        "retryable": true
+      },
+      {
+        "accepted": false,
+        "error": "teacher returned an invalid confidence: teacher confidence 1.7 is outside 0..=1",
+        "mode": "invalid_confidence"
+      },
+      {
+        "accepted": true,
+        "error": null,
+        "mode": "unsupported_label"
+      }
+    ],
+    "identity": {
+      "configuration_sha256": "c01de1b2feb1682dd826a2d78799c1cf40c2edb1574c4ba40392c2a9b72daff8",
+      "model": "local-reference-knn",
+      "provider": "local_reference",
+      "revision": "integration"
+    },
+    "latency_us": {
+      "max": 345.5,
+      "p50": 216.3,
+      "p95": 266.7
+    },
+    "note": "Mock and fault-injection providers are never counted as evidence of real learning",
+    "ood_false_label_rate": 0.955,
+    "provider": "local_reference",
+    "reliability": [
+      {
+        "abstentions": 0,
+        "accuracy": 0.6825,
+        "correct": 273,
+        "disagreement_rate": null,
+        "drift": 0.09250000000000003,
+        "failure_signatures": {},
+        "incorrect": 127,
+        "interval": [
+          0.6361081329510597,
+          0.7270759466509303
+        ],
+        "observations": 400,
+        "recent_accuracy": 0.775,
+        "scope": {
+          "decision": "choice",
+          "domain": "banking77",
+          "teacher": "local_reference:local-reference-knn@v8.5-harness:eb92cc52a766c500",
+          "tenant": "harness"
+        },
+        "status": "verified",
+        "verified": 400
+      }
+    ],
+    "teacher_accuracy": 0.6825,
+    "tenant_isolation": {
+      "allowed_tenants": [
+        "harness"
+      ],
+      "other_tenant_refused": true
+    }
+  }
+}

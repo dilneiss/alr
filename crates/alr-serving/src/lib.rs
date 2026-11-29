@@ -27,11 +27,15 @@ pub mod config;
 pub mod decision;
 pub mod evidence;
 pub mod knowledge;
+pub mod learning;
 pub mod mcp;
 pub mod rest;
 pub mod security;
 pub mod semantic;
 pub mod server;
+pub mod teacher;
+#[cfg(feature = "teacher-http")]
+pub mod teacher_http;
 
 pub use artifacts::{ArtifactError, ArtifactService};
 pub use auth::{Auth, Principal, PrincipalSource};
@@ -44,8 +48,10 @@ pub use evidence::{
     VerifiedEvaluation,
 };
 pub use knowledge::KnowledgeService;
+pub use learning::{LearningService, LearningServiceError, LearningSettings};
 pub use semantic::LINKED as SEMANTIC_LINKED;
 pub use server::{run, AppState};
+pub use teacher::{TeacherConfig, TeacherService};
 
 /// Version reported by the headless serving runtime.
 pub const SERVE_VERSION: &str = env!("CARGO_PKG_VERSION");

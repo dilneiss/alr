@@ -26,6 +26,7 @@
 
 use crate::artifacts::ArtifactService;
 use crate::decision::DecisionRuntime;
+use crate::learning::LearningService;
 use alr_models::intent_representation::fold_text;
 use alr_models::knowledge_artifact::{sha256_hex, ArtifactDecision, KnowledgeArtifact};
 use alr_models::open_world::{inspect_structural_guard, StructuralStatus};
@@ -69,6 +70,11 @@ pub struct CascadeService {
     confident_prob: f64,
     cache: Mutex<HashMap<String, CachedDecision>>,
     counters: Counters,
+    /// Optional T5 teacher + learning path. Absent in the minimal build unless an
+    /// operator enables supervised learning; the cascade then abstains exactly as
+    /// it did in V8.4.
+    learning: Option<Arc<LearningService>>,
+    domain: String,
 }
 
 impl CascadeService {
@@ -87,7 +93,17 @@ impl CascadeService {
             confident_prob,
             cache: Mutex::new(HashMap::new()),
             counters: Counters::default(),
+            learning: None,
+            domain: "default".to_string(),
         }
+    }
+
+    /// Attach the governed learning service. Teacher consultation is bounded by
+    /// the teacher budget and only records candidate knowledge: T5 never accepts.
+    pub fn with_learning(mut self, learning: Arc<LearningService>, domain: String) -> Self {
+        self.learning = Some(learning);
+        self.domain = domain;
+        self
     }
 
     fn cache_key(text: &str, identity: &(String, String, u64)) -> String {
@@ -174,8 +190,14 @@ impl CascadeService {
         }
 
         let Some(artifact) = artifact else {
-            return self.abstain(
-                "t6_abstain",
+            // Cold start: with learning attached, an unknown request is exactly
+            // the observation the teacher path exists for. Without learning this
+            // remains the V8.4 abstention.
+            return self.learning_tier(
+                text,
+                None,
+                None,
+                "t2_sparse_knowledge",
                 "no active knowledge artifact",
                 started,
                 identity,
@@ -194,10 +216,12 @@ impl CascadeService {
             "reason": decision.rejection_reason,
         }));
         if !decision.accepted {
-            return self.rejected_response(
-                &artifact,
-                &decision,
+            return self.learning_tier(
+                text,
+                Some(&artifact),
+                Some(&decision),
                 "t2_sparse_knowledge",
+                "local knowledge rejected the input",
                 started,
                 identity,
                 trace,
@@ -287,7 +311,10 @@ impl CascadeService {
                     trace,
                 );
             }
-            return self.abstain(
+            return self.learning_tier(
+                text,
+                Some(&artifact),
+                Some(&decision),
                 "t3_compact_verifier",
                 "compact verifier did not confirm the borderline intent",
                 started,
@@ -316,8 +343,11 @@ impl CascadeService {
                 "outcome": "skipped",
                 "reason": "semantic escalation disabled",
             }));
-            return self.abstain(
-                "t6_abstain",
+            return self.learning_tier(
+                text,
+                Some(artifact),
+                Some(decision),
+                "t4_semantic_encoder",
                 "evidence insufficient and semantic escalation is disabled",
                 started,
                 identity,
@@ -326,8 +356,11 @@ impl CascadeService {
         }
         let labels = known_labels(artifact);
         if labels.is_empty() {
-            return self.abstain(
-                "t6_abstain",
+            return self.learning_tier(
+                text,
+                Some(artifact),
+                Some(decision),
+                "t4_semantic_encoder",
                 "artifact exposes no known labels for semantic confirmation",
                 started,
                 identity,
@@ -370,8 +403,11 @@ impl CascadeService {
                         trace,
                     );
                 }
-                self.abstain(
-                    "t6_abstain",
+                self.learning_tier(
+                    text,
+                    Some(artifact),
+                    Some(decision),
+                    "t4_semantic_encoder",
                     "semantic encoder did not confirm the borderline intent",
                     started,
                     identity,
@@ -384,8 +420,11 @@ impl CascadeService {
                     "outcome": "unavailable",
                     "reason": error,
                 }));
-                self.abstain(
-                    "t6_abstain",
+                self.learning_tier(
+                    text,
+                    Some(artifact),
+                    Some(decision),
+                    "t4_semantic_encoder",
                     "semantic tier unavailable; abstaining instead of guessing",
                     started,
                     identity,
@@ -410,13 +449,85 @@ impl CascadeService {
             "outcome": "unavailable",
             "reason": "this build does not link an ONNX encoder",
         }));
-        self.abstain(
-            "t6_abstain",
+        self.learning_tier(
+            _text,
+            Some(_artifact),
+            Some(_decision),
+            "t4_semantic_encoder",
             "evidence insufficient and no local semantic tier is linked",
             started,
             identity,
             trace,
         )
+    }
+
+    /// T5/T6 — consult an authorized teacher and record candidate knowledge.
+    ///
+    /// The reply is never served. It is quarantined, must be compiled into a
+    /// candidate and independently validated before it can influence a decision.
+    /// Without learning, this is the V8.4 abstention path unchanged.
+    #[allow(clippy::too_many_arguments)]
+    fn learning_tier(
+        &self,
+        text: &str,
+        artifact: Option<&KnowledgeArtifact>,
+        decision: Option<&ArtifactDecision>,
+        local_tier: &str,
+        reason: &str,
+        started: Instant,
+        identity: Option<(String, String, u64)>,
+        trace: Vec<Value>,
+    ) -> Value {
+        let Some(learning) = &self.learning else {
+            return match (artifact, decision) {
+                (Some(artifact), Some(decision)) => {
+                    self.rejected_response(artifact, decision, local_tier, started, identity, trace)
+                }
+                _ => self.abstain("t6_abstain", reason, started, identity, trace),
+            };
+        };
+        if !learning.enabled() {
+            return match (artifact, decision) {
+                (Some(artifact), Some(decision)) => {
+                    self.rejected_response(artifact, decision, local_tier, started, identity, trace)
+                }
+                _ => self.abstain("t6_abstain", reason, started, identity, trace),
+            };
+        }
+        let labels = artifact.map(all_known_labels).unwrap_or_default();
+        let (intent, confidence) = match decision {
+            Some(decision) => (decision.intent.as_deref(), decision.confidence),
+            None => (None, 0.0),
+        };
+        let summary = learning.observe(text, &self.domain, intent, confidence, labels);
+        self.record("t5_teacher");
+        self.counters.abstained.fetch_add(1, Ordering::Relaxed);
+        let mut trace = trace;
+        trace.push(json!({
+            "tier": "t5_teacher",
+            "outcome": "candidate_recorded",
+            "local_tier": local_tier,
+        }));
+        json!({
+            "tenant": self.tenant,
+            "tier": "t5_teacher",
+            "accepted": false,
+            "abstained": true,
+            "intent": Value::Null,
+            "confidence": 0.0,
+            "reason": reason,
+            "local_tier": local_tier,
+            "candidate": summary,
+            "cached": false,
+            "artifact": artifact_summary(identity),
+            "artifact_signals": decision.map(|decision| &decision.signals),
+            "verifier": Value::Null,
+            "semantic_used": false,
+            "tiers": trace,
+            "elapsed_us": started.elapsed().as_secs_f64() * 1e6,
+            "action_authorized": false,
+            "note": "teacher evidence is quarantined candidate data and is never a serving decision",
+        })
     }
 
     fn remember(
@@ -453,6 +564,9 @@ impl CascadeService {
     ) -> Value {
         self.record(tier);
         self.counters.resolved.fetch_add(1, Ordering::Relaxed);
+        if let Some(learning) = &self.learning {
+            learning.note_local_success();
+        }
         json!({
             "tenant": self.tenant,
             "tier": tier,
@@ -559,9 +673,37 @@ impl CascadeService {
             "abstention_rate": if total == 0 { Value::Null } else { json!(abstained as f64 / total as f64) },
             "avoidance_note": "encoder_avoidance includes abstentions; report resolution_rate at the same operating point before comparing avoidance",
             "cache_entries": self.cache.lock().len(),
-            "teacher": "unavailable (no authorized teacher configured)",
+            "teacher": self
+                .learning
+                .as_ref()
+                .map(|learning| learning.status()["teacher"].clone())
+                .unwrap_or_else(|| json!("unavailable (no learning service attached)")),
+            "learning": self
+                .learning
+                .as_ref()
+                .map(|learning| {
+                    json!({
+                        "enabled": learning.enabled(),
+                        "store": learning.store().status(),
+                    })
+                })
+                .unwrap_or(Value::Null),
         })
     }
+}
+
+/// Every known intent label, for teacher candidate lists. Background classes are
+/// excluded: a teacher must never be asked to confirm a rejection class.
+fn all_known_labels(artifact: &KnowledgeArtifact) -> Vec<String> {
+    let mut labels: Vec<String> = artifact
+        .classifier
+        .classes
+        .iter()
+        .filter(|label| !label.starts_with("__background__"))
+        .cloned()
+        .collect();
+    labels.sort();
+    labels
 }
 
 fn artifact_summary(identity: Option<(String, String, u64)>) -> Value {

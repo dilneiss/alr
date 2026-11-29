@@ -35,6 +35,10 @@ pub enum Permission {
     Propose,
     /// Run independent validation of a proposal.
     Validate,
+    /// Record verified feedback into the learning store.
+    Learn,
+    /// Configure or consult a teacher provider.
+    Teach,
     /// Promote a validated proposal to active.
     Promote,
     /// Revoke active knowledge.
@@ -44,10 +48,12 @@ pub enum Permission {
 }
 
 impl Permission {
-    pub const ALL: [Permission; 6] = [
+    pub const ALL: [Permission; 8] = [
         Permission::Infer,
         Permission::Propose,
         Permission::Validate,
+        Permission::Learn,
+        Permission::Teach,
         Permission::Promote,
         Permission::Revoke,
         Permission::Admin,
@@ -58,6 +64,8 @@ impl Permission {
             Permission::Infer => "infer",
             Permission::Propose => "propose",
             Permission::Validate => "validate",
+            Permission::Learn => "learn",
+            Permission::Teach => "teach",
             Permission::Promote => "promote",
             Permission::Revoke => "revoke",
             Permission::Admin => "admin",
@@ -69,6 +77,8 @@ impl Permission {
             "infer" => Some(Permission::Infer),
             "propose" => Some(Permission::Propose),
             "validate" => Some(Permission::Validate),
+            "learn" => Some(Permission::Learn),
+            "teach" => Some(Permission::Teach),
             "promote" => Some(Permission::Promote),
             "revoke" => Some(Permission::Revoke),
             "admin" => Some(Permission::Admin),
@@ -180,6 +190,10 @@ pub struct ServeConfig {
     /// Artifact acceptance above this probability resolves at the compiled
     /// knowledge tier without consulting a verifier or encoder.
     pub cascade_confident_prob: f64,
+    /// Teacher policy (identity, tenants, budgets, disclosure). Disabled by default.
+    pub teacher: crate::teacher::TeacherConfig,
+    /// Governed learning policy. Disabled by default.
+    pub learning: crate::learning::LearningSettings,
 }
 
 impl Default for ServeConfig {
@@ -216,6 +230,8 @@ impl Default for ServeConfig {
             evidence_mode: EvidenceMode::Reevaluate,
             cascade_enabled: true,
             cascade_confident_prob: 0.45,
+            teacher: crate::teacher::TeacherConfig::default(),
+            learning: crate::learning::LearningSettings::default(),
         }
     }
 }
@@ -623,6 +639,17 @@ impl ServeConfig {
             ));
         }
 
+        cfg.teacher = crate::teacher::TeacherConfig::from_lookup(&lookup)
+            .map_err(|message| ServeError::invalid("ALR_TEACHER", message))?;
+        cfg.learning = crate::learning::LearningSettings::from_lookup(&lookup)
+            .map_err(|message| ServeError::invalid("ALR_LEARNING", message))?;
+        if cfg.learning.enabled && !cfg.teacher.enabled {
+            // Learning without a teacher is allowed (human feedback only), but the
+            // operator must know the teacher tier will abstain.
+            tracing::warn!(
+                "ALR_LEARNING is on without ALR_TEACHER; only human feedback will supervise"
+            );
+        }
         cfg.validate()?;
         Ok(cfg)
     }
