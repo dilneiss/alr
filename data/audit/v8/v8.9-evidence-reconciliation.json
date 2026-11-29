@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T16:15:00Z",
+  "purpose": "Phase 0 reconciliation of V8.8 metrics, mixed V8.8 evidence binary revisions, frozen manifests, and stale tracker rows.",
+  "v8_8_reference_reconciliation": [
+    {
+      "metric": "Workspace tests",
+      "v8_8_reference": "823 passed, 0 failed, 1 ignored",
+      "reverified_in_v8_9_baseline": "823 passed, 0 failed, 1 ignored",
+      "test_targets_verified": 129,
+      "source": "data/audit/v8/v8.8-workspace-tests.log + fresh cargo test --workspace --no-fail-fast --locked",
+      "status": "reconciled_exact"
+    },
+    {
+      "metric": "Minimal executable size",
+      "v8_8_reference": "7,148,544 bytes (6.817 MiB)",
+      "reverified_in_v8_9_baseline": "7,148,544 bytes (6.817 MiB)",
+      "sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e",
+      "status": "reconciled_exact"
+    },
+    {
+      "metric": "Semantic executable size",
+      "v8_8_reference": "28.33 MiB",
+      "reverified_in_v8_9_baseline": "29,708,288 bytes (28.332 MiB)",
+      "sha256": "5ef0a86996735657969f02ea8350951fc4e79bbed9f5aeeacef1d896b161e80d",
+      "status": "reconciled_exact"
+    },
+    {
+      "metric": "Full CLI executable size",
+      "v8_8_reference": "40.10 MiB",
+      "reverified_in_v8_9_baseline": "42,046,464 bytes (40.099 MiB)",
+      "sha256": "52fc77150bf3356f4c0412596fca9c9bc8a93a9b537a9153040891a30d36a2fe",
+      "status": "reconciled_exact"
+    },
+    {
+      "metric": "Dependency packages, normal graph",
+      "v8_8_reference": "102 minimal / 207 semantic / 249 CLI",
+      "reverified_in_v8_9_baseline": "102 minimal / 207 semantic / 249 CLI (deduplicated lines on x86_64-pc-windows-msvc)",
+      "status": "reconciled_exact"
+    },
+    {
+      "metric": "Authorization checks",
+      "v8_8_reference": "83/83",
+      "observed_evidence_binary": "c2b144cf525f812b53a128097a29aa5b928cddff160a264fc509df33fce634e9 (7,135,744 B, earlier V8.8 build)",
+      "source": "data/audit/v8/v8.8-authorization-security.json",
+      "status": "reconciled_with_binary_drift_note"
+    },
+    {
+      "metric": "Protocol probes",
+      "v8_8_reference": "17/17",
+      "observed_evidence_binary": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e",
+      "source": "data/audit/v8/v8.8-protocol-hardening.json",
+      "status": "reconciled_exact"
+    },
+    {
+      "metric": "Dependency vulnerabilities + exception",
+      "v8_8_reference": "6 -> 0 vulnerabilities, 1 documented advisory exception",
+      "source": "data/audit/v8/v8.8-dependency-security.json (RUSTSEC-2026-0543 chrono 0.4.45 unmaintained)",
+      "status": "reconciled_exact_requires_v8_9_rerun"
+    },
+    {
+      "metric": "Deterministic parser mutations",
+      "v8_8_reference": "100,000 / 5 targets / 0 panics / 50.5s",
+      "source": "data/audit/v8/v8.8-fuzzing.json (elapsed_s=50.5285659, excludes ALRCS1/2, ALRKV1, coverage guidance)",
+      "status": "reconciled_exact_requires_v8_9_expansion"
+    },
+    {
+      "metric": "Crash recovery checks",
+      "v8_8_reference": "28/28",
+      "observed_evidence_binary": "9c02d2bda18806870fb657c147566c5900f4a234028d6ce38e1fd654e0daf9a1 (earlier V8.8 build; check 28 proves pre-revocation backup resurrection)",
+      "source": "data/audit/v8/v8.8-crash-recovery.json",
+      "status": "reconciled_defect_confirmed_for_v8_9_fix"
+    },
+    {
+      "metric": "Generation consistency checks",
+      "v8_8_reference": "9/9, 1,372 requests, 0 stale, 0 HTTP 409",
+      "observed_evidence_binary": "e50a22ca8b370550b2704b01abda7198b5cd99dd6144848db365d92d54304c2f (earlier V8.8 build; HTTP 409 path not actually forced)",
+      "source": "data/audit/v8/v8.8-generation-consistency.json",
+      "status": "reconciled_gap_confirmed_for_v8_9_deterministic_races"
+    },
+    {
+      "metric": "Integrated production demo",
+      "v8_8_reference": "17/17",
+      "observed_evidence_binary": "e50a22ca8b370550b2704b01abda7198b5cd99dd6144848db365d92d54304c2f",
+      "source": "data/audit/v8/v8.8-production-e2e.json",
+      "status": "reconciled_with_binary_drift_note"
+    },
+    {
+      "metric": "Soak",
+      "v8_8_reference": "600.2s, RSS 11,296,768 -> 13,389,824 (peak 13,717,504 B)",
+      "observed_evidence_binary": "e50a22ca8b370550b2704b01abda7198b5cd99dd6144848db365d92d54304c2f (learning/teacher/calibration off)",
+      "source": "data/audit/v8/v8.8-soak.json",
+      "status": "reconciled_with_binary_drift_note"
+    },
+    {
+      "metric": "Open-loop operating point",
+      "v8_8_reference": "~6,000 rps, p99 1.76 ms",
+      "observed_evidence_binary": "e50a22ca8b370550b2704b01abda7198b5cd99dd6144848db365d92d54304c2f (Python GIL client, never saturated)",
+      "source": "data/audit/v8/v8.8-capacity.json",
+      "status": "reconciled_requires_v8_9_saturation"
+    }
+  ],
+  "v8_8_binary_revision_drift": {
+    "summary": "V8.8 audit files on disk were produced across 4 distinct builds of alr-serve.exe as fixes landed mid-campaign.",
+    "builds": {
+      "c2b144cf525f812b53a128097a29aa5b928cddff160a264fc509df33fce634e9": [
+        "data/audit/v8/v8.8-authorization-security.json"
+      ],
+      "9c02d2bda18806870fb657c147566c5900f4a234028d6ce38e1fd654e0daf9a1": [
+        "data/audit/v8/v8.8-backup-restore.json",
+        "data/audit/v8/v8.8-crash-recovery.json"
+      ],
+      "e50a22ca8b370550b2704b01abda7198b5cd99dd6144848db365d92d54304c2f": [
+        "data/audit/v8/v8.8-capacity.json",
+        "data/audit/v8/v8.8-generation-consistency.json",
+        "data/audit/v8/v8.8-production-e2e.json",
+        "data/audit/v8/v8.8-soak.json",
+        "data/audit/v8/v8.8-startup.json",
+        "data/audit/v8/v8.8-sustained-performance.json"
+      ],
+      "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e": [
+        "data/audit/v8/v8.8-baseline.json",
+        "data/audit/v8/v8.8-evidence-manifest.json",
+        "data/audit/v8/v8.8-protocol-hardening.json",
+        "data/audit/v8/v8.8-sustained-repetitions.json",
+        "models/frozen/v8.8/MANIFEST.json"
+      ]
+    },
+    "v8_9_rule": "All V8.9 qualification gates will be run or explicitly mapped against a single immutable frozen V8.9 binary set."
+  },
+  "stale_tracker_rows_identified_in_docs": [
+    {
+      "row": "P5.1",
+      "file_line": 121,
+      "current_status": "pending (Not started)",
+      "actual_state": "Completed in V8.5 (data/audit/v8/v8.5-matched-learning.json, docs/reports/v8.5-autonomous-learning-final-report.md)",
+      "reconciled_historical_status": "validated (targets partially met, P9.7)"
+    },
+    {
+      "row": "P5.2",
+      "file_line": 122,
+      "current_status": "pending (Not started)",
+      "actual_state": "Completed in V8.5 (v8.5-teacher-reliability.json, v8.5-teacher-integration.json)",
+      "reconciled_historical_status": "validated (offline reference/mock; external HTTP blocked)"
+    },
+    {
+      "row": "P5.3",
+      "file_line": 123,
+      "current_status": "pending (Not started)",
+      "actual_state": "Completed in V8.5 (v8.5-contamination.json, P9.8)",
+      "reconciled_historical_status": "validated (bounded degradation)"
+    },
+    {
+      "row": "P5.4",
+      "file_line": 124,
+      "current_status": "pending (Not started)",
+      "actual_state": "Completed in V8.5 (v8.5-progressive-learning.json)",
+      "reconciled_historical_status": "validated (local reference teacher)"
+    },
+    {
+      "row": "P5.5",
+      "file_line": 125,
+      "current_status": "pending (Not started)",
+      "actual_state": "Completed in V8.5 (v8.5-knowledge-consolidation.json)",
+      "reconciled_historical_status": "validated"
+    },
+    {
+      "row": "P6.1",
+      "file_line": 131,
+      "current_status": "pending",
+      "actual_state": "Partially executed in V8.6 (P10.9: 496 bilingual rows, 248/language in models/frozen/v8.6/suite/)",
+      "reconciled_historical_status": "partial (496 rows vs >=2000 target)"
+    },
+    {
+      "row": "P6.2",
+      "file_line": 132,
+      "current_status": "pending (Not started)",
+      "actual_state": "Executed in V8.6 (v8.6-cross-domain-transfer.json, v8.6-cross-language-transfer.json, v8.6-generalization.json)",
+      "reconciled_historical_status": "validated (measured in V8.6)"
+    },
+    {
+      "row": "P6.4",
+      "file_line": 134,
+      "current_status": "pending (Not re-measured)",
+      "actual_state": "Re-measured in V8.6 (v8.6-calibration.json)",
+      "reconciled_historical_status": "validated (V8.6 re-measurement)"
+    },
+    {
+      "row": "P6.7",
+      "file_line": 137,
+      "current_status": "pending (Not started)",
+      "actual_state": "Profiled in V8.7 (v8.7-hot-path-profile.json)",
+      "reconciled_historical_status": "validated (V8.7)"
+    },
+    {
+      "row": "P0.5 / P3.11 / P8.5",
+      "file_line": "28 / 91 / 159",
+      "current_status": "blocked / pending / blocked",
+      "actual_state": "Target of V8.9 Track C (expanded FrozenModelArtifact adapters & final-eval dry run + handoff)",
+      "reconciled_historical_status": "open_in_v8_8 -> addressed in V8.9"
+    }
+  ],
+  "frozen_manifests_verified": {
+    "v5": {"schema": 1, "candidates": 3, "files_verified": true},
+    "v6": {"schema": 1, "candidates": 10, "files_verified": true},
+    "v8.3": {"schema": 1, "candidates": 10, "files_verified": true, "format": "raw .alrka"},
+    "v8.4": {"schema": 1, "candidates": 2, "files_verified": true, "format": ".alrka + .alrkv"},
+    "v8.5": {"schema": "custom", "candidates": 1, "files_verified": true, "format": "learned-banking.alrka"},
+    "v8.6": {"schema": "custom", "candidates": 0, "note": "governance/code/suite evidence snapshot"},
+    "v8.7": {"schema": "custom", "candidates": 0, "note": "binary/code/evidence snapshot (historical release binaries superseded)"},
+    "v8.8": {"schema": "custom", "candidates": 0, "note": "release binaries + gate manifest"}
+  }
+}

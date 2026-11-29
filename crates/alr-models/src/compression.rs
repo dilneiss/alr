@@ -557,16 +557,23 @@ impl CompressedSparseClassifier {
         }
         let mut pos = 8usize;
         let cfg_len = take_u32(raw, &mut pos)? as usize;
-        if pos + cfg_len > raw.len() {
+        if cfg_len > raw.len().saturating_sub(pos) {
             bail!("truncated feature config");
         }
         let config: SparseFeatureConfig = serde_json::from_slice(&raw[pos..pos + cfg_len])?;
         pos += cfg_len;
 
         let n_cls = take_u32(raw, &mut pos)? as usize;
+        // Each class carries at least a 4-byte string length and a 4-byte f32 bias.
+        if n_cls > raw.len().saturating_sub(pos) / 8 {
+            bail!("compressed binary declares more classes ({n_cls}) than remaining bytes allow");
+        }
         let mut classes = Vec::with_capacity(n_cls);
         for _ in 0..n_cls {
             classes.push(take_str(raw, &mut pos)?);
+        }
+        if n_cls > raw.len().saturating_sub(pos) / 4 {
+            bail!("truncated class bias array");
         }
         let mut bias = Vec::with_capacity(n_cls);
         for _ in 0..n_cls {
@@ -574,6 +581,12 @@ impl CompressedSparseClassifier {
         }
 
         let n_vocab = take_u32(raw, &mut pos)? as usize;
+        // Each vocabulary entry carries a 4-byte token length, 4-byte col index, and 4-byte IDF.
+        if n_vocab > raw.len().saturating_sub(pos) / 12 {
+            bail!(
+                "compressed binary declares larger vocabulary ({n_vocab}) than remaining bytes allow"
+            );
+        }
         let mut vocab = BTreeMap::new();
         let mut idf = vec![0.0f32; n_vocab];
         for _ in 0..n_vocab {
@@ -595,6 +608,9 @@ impl CompressedSparseClassifier {
         let nnz = cls_idx.len();
         let storage = match kind {
             0 => {
+                if nnz > raw.len().saturating_sub(pos) / 4 {
+                    bail!("truncated sparse f32 weights");
+                }
                 let mut vals = Vec::with_capacity(nnz);
                 for _ in 0..nnz {
                     vals.push(take_f32(raw, &mut pos)?);
@@ -606,6 +622,9 @@ impl CompressedSparseClassifier {
                 }
             }
             1 => {
+                if nnz > raw.len().saturating_sub(pos) / 2 {
+                    bail!("truncated sparse f16 weights");
+                }
                 let mut vals = Vec::with_capacity(nnz);
                 for _ in 0..nnz {
                     vals.push(take_u16(raw, &mut pos)?);
@@ -618,11 +637,14 @@ impl CompressedSparseClassifier {
             }
             2 => {
                 let n_scales = take_u32(raw, &mut pos)? as usize;
+                if n_scales > raw.len().saturating_sub(pos) / 4 {
+                    bail!("truncated int8 row scales");
+                }
                 let mut row_scales = Vec::with_capacity(n_scales);
                 for _ in 0..n_scales {
                     row_scales.push(take_f32(raw, &mut pos)?);
                 }
-                if pos + nnz > raw.len() {
+                if nnz > raw.len().saturating_sub(pos) {
                     bail!("truncated int8 weights");
                 }
                 let vals: Vec<i8> = raw[pos..pos + nnz].iter().map(|&b| b as i8).collect();
@@ -678,7 +700,7 @@ fn take_f32(buf: &[u8], pos: &mut usize) -> Result<f32> {
 }
 fn take_str(buf: &[u8], pos: &mut usize) -> Result<String> {
     let len = take_u32(buf, pos)? as usize;
-    if *pos + len > buf.len() {
+    if len > buf.len().saturating_sub(*pos) {
         bail!("unexpected EOF reading string");
     }
     let s = std::str::from_utf8(&buf[*pos..*pos + len])?.to_string();
@@ -697,11 +719,17 @@ fn write_offsets_and_idx(buf: &mut Vec<u8>, offsets: &[u32], cls_idx: &[u16]) {
 }
 fn read_offsets_and_idx(buf: &[u8], pos: &mut usize) -> Result<(Vec<u32>, Vec<u16>)> {
     let n_off = take_u32(buf, pos)? as usize;
+    if n_off > buf.len().saturating_sub(*pos) / 4 {
+        bail!("compressed offsets exceed remaining buffer");
+    }
     let mut offsets = Vec::with_capacity(n_off);
     for _ in 0..n_off {
         offsets.push(take_u32(buf, pos)?);
     }
     let n_idx = take_u32(buf, pos)? as usize;
+    if n_idx > buf.len().saturating_sub(*pos) / 2 {
+        bail!("compressed class indices exceed remaining buffer");
+    }
     let mut cls_idx = Vec::with_capacity(n_idx);
     for _ in 0..n_idx {
         cls_idx.push(take_u16(raw_slice(buf), pos)?);
@@ -1211,5 +1239,15 @@ mod tests {
                 .as_deref(),
             Some("declined_card")
         );
+    }
+
+    #[test]
+    fn from_binary_bytes_rejects_oversized_counts_without_oom() {
+        let mut crafted = Vec::new();
+        crafted.extend_from_slice(BINARY_MAGIC);
+        crafted.extend_from_slice(&2u32.to_le_bytes());
+        crafted.extend_from_slice(b"{}");
+        crafted.extend_from_slice(&0xFF00_0002u32.to_le_bytes());
+        assert!(CompressedSparseClassifier::from_binary_bytes(&crafted).is_err());
     }
 }

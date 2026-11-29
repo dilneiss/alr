@@ -235,6 +235,9 @@ enum Commands {
         final_eval_dir: Option<std::path::PathBuf>,
         #[arg(long, default_value_t = false)]
         allow_rerun: bool,
+        /// Verify hashes, formats, and capability compatibility without reading final partitions or recording ledger entries.
+        #[arg(long, default_value_t = false)]
+        verify_only: bool,
     },
     Mcp {
         #[arg(long, default_value_t = 3000)]
@@ -1663,11 +1666,18 @@ async fn main() -> Result<()> {
             out,
             final_eval_dir,
             allow_rerun,
+            verify_only,
         } => {
             let root = final_eval_dir
+                .clone()
                 .unwrap_or_else(alr_models::external_datasets::default_final_eval_dir);
-            let handle =
-                alr_models::external_datasets::sealed_final_eval::FinalEvalHandle::open(&root)?;
+            let handle_opt = if verify_only {
+                None
+            } else {
+                Some(
+                    alr_models::external_datasets::sealed_final_eval::FinalEvalHandle::open(&root)?,
+                )
+            };
             #[cfg(feature = "onnx")]
             let encode_cb = |texts: &[String],
                              model_slug: &str,
@@ -1700,9 +1710,9 @@ async fn main() -> Result<()> {
                 Some(&encode_cb);
             #[cfg(not(feature = "onnx"))]
             let cb_opt: Option<alr_models::frozen_candidate::E5EncodeBatchFn<'_>> = None;
-            let reports = alr_models::frozen_candidate::evaluate_submission_manifest(
+            let eval = alr_models::frozen_candidate::evaluate_submission_manifest_v2(
                 &manifest,
-                &handle,
+                handle_opt.as_ref(),
                 allow_rerun,
                 cb_opt,
             )?;
@@ -1712,10 +1722,18 @@ async fn main() -> Result<()> {
                 }
             }
             let payload = serde_json::json!({
-                "schema": 1,
+                "schema": 2,
                 "submission_manifest": manifest.display().to_string(),
-                "final_eval_root": root.display().to_string(),
-                "reports": reports,
+                "final_eval_root": (!verify_only).then(|| root.display().to_string()),
+                "verify_only": verify_only,
+                "manifest_format": eval.manifest_format,
+                "manifest_sha256": eval.manifest_sha256,
+                "ledger_recorded": eval.ledger_recorded,
+                "input_files_unchanged": eval.input_files_unchanged,
+                "evaluated_count": eval.evaluated_count,
+                "unsupported_count": eval.unsupported_count,
+                "outcomes": eval.outcomes,
+                "reports": eval.reports,
             });
             std::fs::write(&out, serde_json::to_vec_pretty(&payload)?)?;
             println!("wrote {}", out.display());

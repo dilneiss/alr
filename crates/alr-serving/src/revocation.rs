@@ -1,0 +1,1422 @@
+//! Revocation ledger, external checkpoint authority, and fail-closed restore quarantine (ALR V8.9).
+//!
+//! Guarantees that restoring a pre-revocation or stale backup cannot silently reactivate
+//! revoked artifacts, revoked digests, revoked skills, or older generations:
+//! - Monotonic revocation sequences (`revocation_seq`), explicit `restore_generation`, and
+//!   `latest_generation` are tracked across both local storage (`revocation-ledger.jsonl` +
+//!   `revocation-checkpoint.json`) and an optional external independent authority directory
+//!   (`ALR_REVOCATION_AUTHORITY_DIR`) located outside the backed-up data directory.
+//! - Local checksums/HMAC inside a backup directory cannot by themselves detect rollback of the
+//!   entire directory; `AuthorityMode` reports explicitly whether an independent authority verified
+//!   the state or whether only local tamper-evident state is present.
+//! - Any discrepancy, missing ledger for prior state, corrupt checkpoint/HMAC, tenant mismatch,
+//!   unavailable required authority, interrupted revocation/import marker, or revoked digest
+//!   triggers fail-closed `RestoreStatus::Quarantined` until an authenticated Admin executes
+//!   `POST /v1/artifacts/restore/reconcile`.
+
+use alr_models::durable::{append_line, write_atomic};
+use alr_models::knowledge_artifact::{now_iso8601, sha256_hex};
+use parking_lot::Mutex;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+
+pub const REVOCATION_LEDGER_FILE: &str = "revocation-ledger.jsonl";
+pub const REVOCATION_CHECKPOINT_FILE: &str = "revocation-checkpoint.json";
+pub const REVOCATION_PENDING_FILE: &str = "revocation-pending.json";
+pub const IMPORT_INPROGRESS_FILE: &str = "import-inprogress.json";
+pub const AUTHORITY_LEDGER_FILE: &str = "authority-ledger.jsonl";
+pub const AUTHORITY_CHECKPOINT_FILE: &str = "authority-checkpoint.json";
+pub const GENESIS_HASH: &str = "0000000000000000000000000000000000000000000000000000000000000000";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RevocationKind {
+    Artifact,
+    Skill,
+    LearningCandidate,
+    RestoreReconcile,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RevocationEntry {
+    pub schema: u32,
+    pub seq: u64,
+    pub tenant: String,
+    pub kind: RevocationKind,
+    pub target_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub artifact_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill_version: Option<u32>,
+    pub generation: u64,
+    pub restore_generation: u64,
+    pub revoked_by: String,
+    pub revoked_at: String,
+    pub reason: String,
+    pub prev_entry_hash: String,
+    pub entry_hash: String,
+}
+
+impl RevocationEntry {
+    fn compute_hash(&self) -> String {
+        let canonical = json!({
+            "schema": self.schema,
+            "seq": self.seq,
+            "tenant": self.tenant,
+            "kind": self.kind,
+            "target_id": self.target_id,
+            "artifact_id": self.artifact_id,
+            "sha256": self.sha256,
+            "skill_id": self.skill_id,
+            "skill_version": self.skill_version,
+            "generation": self.generation,
+            "restore_generation": self.restore_generation,
+            "revoked_by": self.revoked_by,
+            "revoked_at": self.revoked_at,
+            "reason": self.reason,
+            "prev_entry_hash": self.prev_entry_hash,
+        });
+        sha256_hex(canonical.to_string().as_bytes())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct RevocationCheckpoint {
+    pub schema: u32,
+    pub tenant: String,
+    pub authority_id: String,
+    pub authority_configured: bool,
+    pub revocation_seq: u64,
+    pub restore_generation: u64,
+    pub latest_generation: u64,
+    pub ledger_tip_hash: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_artifact_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_artifact_sha256: Option<String>,
+    #[serde(default)]
+    pub revoked_digests: BTreeSet<String>,
+    #[serde(default)]
+    pub revoked_artifact_ids: BTreeSet<String>,
+    #[serde(default)]
+    pub revoked_skill_ids: BTreeSet<String>,
+    #[serde(default)]
+    pub revoked_candidate_ids: BTreeSet<String>,
+    pub updated_at: String,
+    pub updated_by: String,
+    pub checkpoint_sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hmac_sha256: Option<String>,
+}
+
+impl RevocationCheckpoint {
+    fn empty(tenant: &str, authority_id: &str, authority_configured: bool) -> Self {
+        let mut cp = Self {
+            schema: 1,
+            tenant: tenant.to_string(),
+            authority_id: authority_id.to_string(),
+            authority_configured,
+            revocation_seq: 0,
+            restore_generation: 0,
+            latest_generation: 0,
+            ledger_tip_hash: GENESIS_HASH.to_string(),
+            active_artifact_id: None,
+            active_artifact_sha256: None,
+            revoked_digests: BTreeSet::new(),
+            revoked_artifact_ids: BTreeSet::new(),
+            revoked_skill_ids: BTreeSet::new(),
+            revoked_candidate_ids: BTreeSet::new(),
+            updated_at: now_iso8601(),
+            updated_by: "system".to_string(),
+            checkpoint_sha256: String::new(),
+            hmac_sha256: None,
+        };
+        cp.checkpoint_sha256 = cp.compute_sha256();
+        cp
+    }
+
+    fn compute_sha256(&self) -> String {
+        let canonical = json!({
+            "schema": self.schema,
+            "tenant": self.tenant,
+            "authority_id": self.authority_id,
+            "authority_configured": self.authority_configured,
+            "revocation_seq": self.revocation_seq,
+            "restore_generation": self.restore_generation,
+            "latest_generation": self.latest_generation,
+            "ledger_tip_hash": self.ledger_tip_hash,
+            "active_artifact_id": self.active_artifact_id,
+            "active_artifact_sha256": self.active_artifact_sha256,
+            "revoked_digests": self.revoked_digests,
+            "revoked_artifact_ids": self.revoked_artifact_ids,
+            "revoked_skill_ids": self.revoked_skill_ids,
+            "revoked_candidate_ids": self.revoked_candidate_ids,
+            "updated_at": self.updated_at,
+            "updated_by": self.updated_by,
+        });
+        sha256_hex(canonical.to_string().as_bytes())
+    }
+
+    fn seal(&mut self, hmac_key: Option<&str>) {
+        self.checkpoint_sha256 = self.compute_sha256();
+        self.hmac_sha256 =
+            hmac_key.map(|key| hmac_sha256_hex(key.as_bytes(), self.checkpoint_sha256.as_bytes()));
+    }
+
+    fn verify(&self, expected_tenant: &str, hmac_key: Option<&str>) -> Result<(), String> {
+        if self.schema != 1 {
+            return Err(format!(
+                "unsupported revocation checkpoint schema {}",
+                self.schema
+            ));
+        }
+        if self.tenant != expected_tenant {
+            return Err(format!(
+                "revocation checkpoint tenant `{}` does not match configured tenant `{expected_tenant}`",
+                self.tenant
+            ));
+        }
+        let expected_sha = self.compute_sha256();
+        if self.checkpoint_sha256 != expected_sha {
+            return Err("revocation checkpoint SHA-256 verification failed".to_string());
+        }
+        if let Some(key) = hmac_key {
+            let expected_hmac = hmac_sha256_hex(key.as_bytes(), expected_sha.as_bytes());
+            let provided = self
+                .hmac_sha256
+                .as_deref()
+                .ok_or_else(|| "revocation checkpoint missing required HMAC".to_string())?;
+            if !constant_time_eq(provided.as_bytes(), expected_hmac.as_bytes()) {
+                return Err("revocation checkpoint HMAC verification failed".to_string());
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PendingRevocationIntent {
+    pub schema: u32,
+    pub tenant: String,
+    pub kind: RevocationKind,
+    pub target_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
+    pub generation_before: u64,
+    pub started_at: String,
+    pub actor: String,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PendingImportIntent {
+    pub schema: u32,
+    pub tenant: String,
+    pub artifact_id: String,
+    pub sha256: String,
+    pub started_at: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AuthorityMode {
+    IndependentAuthority,
+    LocalOnlyNoExternalAuthority,
+    AuthorityUnavailable,
+}
+
+impl AuthorityMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::IndependentAuthority => "independent_authority",
+            Self::LocalOnlyNoExternalAuthority => "local_only_no_external_authority",
+            Self::AuthorityUnavailable => "authority_unavailable",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum RestoreStatus {
+    Verified,
+    Quarantined { reasons: Vec<String> },
+}
+
+#[derive(Debug, Clone)]
+pub struct StartupContext<'a> {
+    pub tenant: &'a str,
+    pub registry_tenant: Option<&'a str>,
+    pub registry_generation: u64,
+    pub registry_has_prior_state: bool,
+    pub active_artifact_id: Option<&'a str>,
+    pub active_artifact_sha256: Option<&'a str>,
+    pub previous_artifact_id: Option<&'a str>,
+    pub previous_artifact_sha256: Option<&'a str>,
+    pub blob_integrity_errors: &'a [String],
+    pub active_skill_ids: &'a [String],
+    pub active_learning_candidate_ids: &'a [String],
+}
+
+#[derive(Debug)]
+pub struct RevocationGuard {
+    tenant: String,
+    local_root: PathBuf,
+    authority_dir: Option<PathBuf>,
+    require_authority: bool,
+    authority_id: String,
+    hmac_key: Option<String>,
+    inner: Mutex<RevocationState>,
+}
+
+#[derive(Debug, Clone)]
+struct RevocationState {
+    authority_mode: AuthorityMode,
+    restore_status: RestoreStatus,
+    checkpoint: RevocationCheckpoint,
+    ledger: Vec<RevocationEntry>,
+    authority_checkpoint: Option<RevocationCheckpoint>,
+    authority_ledger: Vec<RevocationEntry>,
+}
+
+impl RevocationGuard {
+    pub fn open(
+        local_root: &Path,
+        authority_dir: Option<PathBuf>,
+        require_authority: bool,
+        authority_id: String,
+        hmac_key: Option<String>,
+        ctx: &StartupContext<'_>,
+    ) -> Self {
+        let local_ledger_path = local_root.join(REVOCATION_LEDGER_FILE);
+        let local_cp_path = local_root.join(REVOCATION_CHECKPOINT_FILE);
+        let pending_rev_path = local_root.join(REVOCATION_PENDING_FILE);
+        let pending_import_path = local_root.join(IMPORT_INPROGRESS_FILE);
+
+        let mut reasons: Vec<String> = Vec::new();
+        for err in ctx.blob_integrity_errors {
+            reasons.push(err.clone());
+        }
+
+        if let Some(reg_tenant) = ctx.registry_tenant {
+            if reg_tenant != ctx.tenant {
+                reasons.push(format!(
+                    "registry tenant `{reg_tenant}` does not match runtime tenant `{}`",
+                    ctx.tenant
+                ));
+            }
+        }
+
+        if pending_import_path.exists() {
+            reasons.push(
+                "incomplete artifact import marker detected (`import-inprogress.json`)".to_string(),
+            );
+        }
+        if has_stray_temp_files(local_root) || has_stray_temp_files(&local_root.join("blobs")) {
+            reasons.push(
+                "incomplete temporary blob/registry files found in artifact directory".to_string(),
+            );
+        }
+
+        let mut pending_revocation: Option<PendingRevocationIntent> = None;
+        if pending_rev_path.exists() {
+            reasons.push(
+                "interrupted revocation persistence detected (`revocation-pending.json`)"
+                    .to_string(),
+            );
+            if let Ok(raw) = std::fs::read(&pending_rev_path) {
+                if let Ok(intent) = serde_json::from_slice::<PendingRevocationIntent>(&raw) {
+                    if intent.tenant == ctx.tenant {
+                        pending_revocation = Some(intent);
+                    } else {
+                        reasons.push(format!(
+                            "pending revocation tenant `{}` mismatches `{}`",
+                            intent.tenant, ctx.tenant
+                        ));
+                    }
+                }
+            }
+        }
+
+        let local_cp_existed = local_cp_path.exists();
+        let local_ledger_existed = local_ledger_path.exists();
+        let mut local_ledger: Vec<RevocationEntry> = Vec::new();
+        let mut local_checkpoint: Option<RevocationCheckpoint> = None;
+
+        if ctx.registry_has_prior_state && (!local_cp_existed || !local_ledger_existed) {
+            reasons.push(
+                "missing local revocation ledger or checkpoint for non-empty artifact registry"
+                    .to_string(),
+            );
+        }
+
+        if local_ledger_existed {
+            match read_and_verify_ledger(&local_ledger_path, ctx.tenant) {
+                Ok(entries) => local_ledger = entries,
+                Err(err) => reasons.push(format!("local revocation ledger invalid: {err}")),
+            }
+        }
+        if local_cp_existed {
+            match read_and_verify_checkpoint(&local_cp_path, ctx.tenant, hmac_key.as_deref()) {
+                Ok(cp) => {
+                    if let Err(err) = verify_checkpoint_matches_ledger(&cp, &local_ledger) {
+                        reasons.push(format!("local checkpoint vs ledger mismatch: {err}"));
+                    }
+                    local_checkpoint = Some(cp);
+                }
+                Err(err) => reasons.push(format!("local revocation checkpoint invalid: {err}")),
+            }
+        }
+
+        let mut checkpoint = local_checkpoint.clone().unwrap_or_else(|| {
+            RevocationCheckpoint::empty(ctx.tenant, &authority_id, authority_dir.is_some())
+        });
+
+        if let Some(intent) = &pending_revocation {
+            if let Some(sha) = &intent.sha256 {
+                checkpoint.revoked_digests.insert(sha.clone());
+            }
+            match intent.kind {
+                RevocationKind::Artifact => {
+                    checkpoint
+                        .revoked_artifact_ids
+                        .insert(intent.target_id.clone());
+                }
+                RevocationKind::Skill => {
+                    checkpoint
+                        .revoked_skill_ids
+                        .insert(intent.target_id.clone());
+                }
+                RevocationKind::LearningCandidate => {
+                    checkpoint
+                        .revoked_candidate_ids
+                        .insert(intent.target_id.clone());
+                }
+                RevocationKind::RestoreReconcile => {}
+            }
+        }
+
+        // Cross-check registry generation / active identity against verified local checkpoint.
+        if local_cp_existed && ctx.registry_generation < checkpoint.latest_generation {
+            reasons.push(format!(
+                "restored registry generation {} lags local checkpoint generation {}",
+                ctx.registry_generation, checkpoint.latest_generation
+            ));
+        }
+        if let Some(active_id) = ctx.active_artifact_id {
+            if checkpoint.revoked_artifact_ids.contains(active_id) {
+                reasons.push(format!(
+                    "restored active artifact `{active_id}` is listed as revoked in local ledger"
+                ));
+            }
+        }
+        if let Some(active_sha) = ctx.active_artifact_sha256 {
+            if checkpoint.revoked_digests.contains(active_sha) {
+                reasons.push(format!(
+                    "restored active artifact digest `{active_sha}` is blacklisted as revoked"
+                ));
+            }
+        }
+        if let Some(prev_id) = ctx.previous_artifact_id {
+            if checkpoint.revoked_artifact_ids.contains(prev_id) {
+                reasons.push(format!(
+                    "restored rollback target `{prev_id}` is listed as revoked"
+                ));
+            }
+        }
+        if let Some(prev_sha) = ctx.previous_artifact_sha256 {
+            if checkpoint.revoked_digests.contains(prev_sha) {
+                reasons.push(format!(
+                    "restored rollback digest `{prev_sha}` is listed as revoked"
+                ));
+            }
+        }
+
+        // Independent authority verification.
+        let mut authority_mode = if authority_dir.is_some() {
+            AuthorityMode::IndependentAuthority
+        } else {
+            AuthorityMode::LocalOnlyNoExternalAuthority
+        };
+        let mut auth_cp: Option<RevocationCheckpoint> = None;
+        let mut auth_ledger: Vec<RevocationEntry> = Vec::new();
+
+        if require_authority && authority_dir.is_none() {
+            authority_mode = AuthorityMode::AuthorityUnavailable;
+            reasons.push(
+                "independent revocation authority is required (`ALR_REVOCATION_REQUIRE_AUTHORITY=true`) but not configured"
+                    .to_string(),
+            );
+        } else if let Some(auth_root) = &authority_dir {
+            let tenant_auth_dir = auth_root.join(ctx.tenant);
+            let auth_cp_path = tenant_auth_dir.join(AUTHORITY_CHECKPOINT_FILE);
+            let auth_ledger_path = tenant_auth_dir.join(AUTHORITY_LEDGER_FILE);
+            let prior_expected = ctx.registry_has_prior_state
+                || local_cp_existed
+                || local_ledger_existed
+                || local_checkpoint
+                    .as_ref()
+                    .is_some_and(|c| c.authority_configured);
+
+            if !auth_root.exists() {
+                authority_mode = AuthorityMode::AuthorityUnavailable;
+                if require_authority || prior_expected {
+                    reasons.push(format!(
+                        "independent revocation authority `{}` is unavailable (unverified restore)",
+                        auth_root.display()
+                    ));
+                }
+            } else if !auth_cp_path.exists() && prior_expected {
+                authority_mode = AuthorityMode::AuthorityUnavailable;
+                reasons.push(format!(
+                    "independent revocation authority checkpoint missing at `{}` for existing/restored state",
+                    auth_cp_path.display()
+                ));
+            } else if !auth_cp_path.exists() {
+                // Clean first boot against a live authority mount; genesis checkpoint is written below.
+            } else {
+                if auth_ledger_path.exists() {
+                    match read_and_verify_ledger(&auth_ledger_path, ctx.tenant) {
+                        Ok(entries) => auth_ledger = entries,
+                        Err(err) => {
+                            authority_mode = AuthorityMode::AuthorityUnavailable;
+                            reasons.push(format!("independent authority ledger corrupted: {err}"));
+                        }
+                    }
+                } else {
+                    authority_mode = AuthorityMode::AuthorityUnavailable;
+                    reasons.push("independent authority ledger file is missing".to_string());
+                }
+                match read_and_verify_checkpoint(&auth_cp_path, ctx.tenant, hmac_key.as_deref()) {
+                    Ok(cp) => {
+                        if let Err(err) = verify_checkpoint_matches_ledger(&cp, &auth_ledger) {
+                            authority_mode = AuthorityMode::AuthorityUnavailable;
+                            reasons.push(format!("authority checkpoint vs ledger mismatch: {err}"));
+                        } else {
+                            // Anti-rollback comparisons between authoritative external state and local backup.
+                            if cp.revocation_seq > checkpoint.revocation_seq {
+                                reasons.push(format!(
+                                    "restored revocation_seq ({}) lags independent authority ({}); pre-revocation backup rejected",
+                                    checkpoint.revocation_seq, cp.revocation_seq
+                                ));
+                            }
+                            if cp.restore_generation > checkpoint.restore_generation {
+                                reasons.push(format!(
+                                    "restored restore_generation ({}) is older than authority checkpoint ({})",
+                                    checkpoint.restore_generation, cp.restore_generation
+                                ));
+                            }
+                            if cp.latest_generation > checkpoint.latest_generation
+                                || cp.latest_generation > ctx.registry_generation
+                            {
+                                reasons.push(format!(
+                                    "restored generation (local={} registry={}) is older than authority generation ({})",
+                                    checkpoint.latest_generation, ctx.registry_generation, cp.latest_generation
+                                ));
+                            }
+                            if cp.ledger_tip_hash != checkpoint.ledger_tip_hash {
+                                reasons.push(format!(
+                                    "revocation ledger tip hash mismatch against independent authority (local={} authority={})",
+                                    &checkpoint.ledger_tip_hash[..12],
+                                    &cp.ledger_tip_hash[..12],
+                                ));
+                            }
+                            if let Some(active_id) = ctx.active_artifact_id {
+                                if cp.revoked_artifact_ids.contains(active_id) {
+                                    reasons.push(format!(
+                                        "restored active artifact `{active_id}` was revoked in independent authority"
+                                    ));
+                                }
+                            }
+                            if let Some(active_sha) = ctx.active_artifact_sha256 {
+                                if cp.revoked_digests.contains(active_sha) {
+                                    reasons.push(format!(
+                                        "restored active artifact digest `{active_sha}` was revoked in independent authority"
+                                    ));
+                                }
+                            }
+                            if let Some(prev_id) = ctx.previous_artifact_id {
+                                if cp.revoked_artifact_ids.contains(prev_id) {
+                                    reasons.push(format!(
+                                        "restored rollback target `{prev_id}` was revoked in independent authority"
+                                    ));
+                                }
+                            }
+                            if let Some(prev_sha) = ctx.previous_artifact_sha256 {
+                                if cp.revoked_digests.contains(prev_sha) {
+                                    reasons.push(format!(
+                                        "restored rollback digest `{prev_sha}` was revoked in independent authority"
+                                    ));
+                                }
+                            }
+                            for skill_id in ctx.active_skill_ids {
+                                if cp.revoked_skill_ids.contains(skill_id) {
+                                    reasons.push(format!(
+                                        "restored active skill `{skill_id}` was revoked in independent authority"
+                                    ));
+                                }
+                            }
+                            for cand_id in ctx.active_learning_candidate_ids {
+                                if cp.revoked_candidate_ids.contains(cand_id) {
+                                    reasons.push(format!(
+                                        "restored active learning candidate `{cand_id}` was revoked in independent authority"
+                                    ));
+                                }
+                            }
+                            auth_cp = Some(cp);
+                        }
+                    }
+                    Err(err) => {
+                        authority_mode = AuthorityMode::AuthorityUnavailable;
+                        reasons.push(format!("independent authority checkpoint invalid: {err}"));
+                    }
+                }
+            }
+        }
+
+        // Check active skills/candidates against local checkpoint too.
+        for skill_id in ctx.active_skill_ids {
+            if checkpoint.revoked_skill_ids.contains(skill_id) {
+                reasons.push(format!(
+                    "restored active skill `{skill_id}` is marked revoked in local ledger"
+                ));
+            }
+        }
+        for cand_id in ctx.active_learning_candidate_ids {
+            if checkpoint.revoked_candidate_ids.contains(cand_id) {
+                reasons.push(format!(
+                    "restored active learning candidate `{cand_id}` is marked revoked in local ledger"
+                ));
+            }
+        }
+
+        let restore_status = if reasons.is_empty() {
+            RestoreStatus::Verified
+        } else {
+            RestoreStatus::Quarantined { reasons }
+        };
+
+        // Only initialize empty local/authority files on a genuinely clean cold start.
+        if matches!(restore_status, RestoreStatus::Verified)
+            && !local_cp_existed
+            && !ctx.registry_has_prior_state
+        {
+            checkpoint.seal(hmac_key.as_deref());
+            let _ = std::fs::create_dir_all(local_root);
+            let _ = write_atomic(&local_ledger_path, b"");
+            if let Ok(bytes) = serde_json::to_vec_pretty(&checkpoint) {
+                let _ = write_atomic(&local_cp_path, &bytes);
+            }
+            if let Some(auth_root) = &authority_dir {
+                if auth_root.exists() {
+                    let tenant_auth_dir = auth_root.join(ctx.tenant);
+                    let _ = std::fs::create_dir_all(&tenant_auth_dir);
+                    let auth_cp_path = tenant_auth_dir.join(AUTHORITY_CHECKPOINT_FILE);
+                    let auth_ledger_path = tenant_auth_dir.join(AUTHORITY_LEDGER_FILE);
+                    if !auth_cp_path.exists() {
+                        let _ = write_atomic(&auth_ledger_path, b"");
+                        if let Ok(bytes) = serde_json::to_vec_pretty(&checkpoint) {
+                            let _ = write_atomic(&auth_cp_path, &bytes);
+                        }
+                        auth_cp = Some(checkpoint.clone());
+                    }
+                }
+            }
+        }
+
+        Self {
+            tenant: ctx.tenant.to_string(),
+            local_root: local_root.to_path_buf(),
+            authority_dir,
+            require_authority,
+            authority_id,
+            hmac_key,
+            inner: Mutex::new(RevocationState {
+                authority_mode,
+                restore_status,
+                checkpoint,
+                ledger: local_ledger,
+                authority_checkpoint: auth_cp,
+                authority_ledger: auth_ledger,
+            }),
+        }
+    }
+
+    pub fn is_quarantined(&self) -> bool {
+        matches!(
+            self.inner.lock().restore_status,
+            RestoreStatus::Quarantined { .. }
+        )
+    }
+
+    pub fn quarantine_reasons(&self) -> Vec<String> {
+        match &self.inner.lock().restore_status {
+            RestoreStatus::Verified => Vec::new(),
+            RestoreStatus::Quarantined { reasons } => reasons.clone(),
+        }
+    }
+
+    pub fn flag_quarantine(&self, reason: String) {
+        let mut guard = self.inner.lock();
+        match &mut guard.restore_status {
+            RestoreStatus::Verified => {
+                guard.restore_status = RestoreStatus::Quarantined {
+                    reasons: vec![reason],
+                };
+            }
+            RestoreStatus::Quarantined { reasons } => {
+                if !reasons.contains(&reason) {
+                    reasons.push(reason);
+                }
+            }
+        }
+    }
+
+    pub fn status_json(&self) -> Value {
+        let guard = self.inner.lock();
+        let (state_str, reasons) = match &guard.restore_status {
+            RestoreStatus::Verified => ("verified", Vec::new()),
+            RestoreStatus::Quarantined { reasons } => ("quarantined", reasons.clone()),
+        };
+        json!({
+            "state": state_str,
+            "reasons": reasons,
+            "authority_mode": guard.authority_mode.as_str(),
+            "authority_required": self.require_authority,
+            "authority_id": self.authority_id,
+            "revocation_seq": guard.checkpoint.revocation_seq,
+            "restore_generation": guard.checkpoint.restore_generation,
+            "latest_generation": guard.checkpoint.latest_generation,
+            "ledger_tip_hash": guard.checkpoint.ledger_tip_hash,
+            "revoked_digests_count": guard.checkpoint.revoked_digests.len(),
+            "revoked_artifacts_count": guard.checkpoint.revoked_artifact_ids.len(),
+            "revoked_skills_count": guard.checkpoint.revoked_skill_ids.len(),
+            "rollback_protection": match guard.authority_mode {
+                AuthorityMode::IndependentAuthority => "external_checkpoint_verified",
+                AuthorityMode::LocalOnlyNoExternalAuthority => "local_only_no_external_authority",
+                AuthorityMode::AuthorityUnavailable => "authority_unavailable_fail_closed",
+            }
+        })
+    }
+
+    pub fn revocation_seq(&self) -> u64 {
+        self.inner.lock().checkpoint.revocation_seq
+    }
+
+    pub fn restore_generation(&self) -> u64 {
+        self.inner.lock().checkpoint.restore_generation
+    }
+
+    pub fn check_digest_or_id_revoked(
+        &self,
+        artifact_id: Option<&str>,
+        sha256: Option<&str>,
+    ) -> Option<String> {
+        let guard = self.inner.lock();
+        if let Some(sha) = sha256 {
+            if guard.checkpoint.revoked_digests.contains(sha)
+                || guard
+                    .authority_checkpoint
+                    .as_ref()
+                    .is_some_and(|c| c.revoked_digests.contains(sha))
+            {
+                return Some(format!(
+                    "artifact digest `{sha}` was permanently revoked and cannot be imported or activated under any identifier"
+                ));
+            }
+        }
+        if let Some(id) = artifact_id {
+            if guard.checkpoint.revoked_artifact_ids.contains(id)
+                || guard
+                    .authority_checkpoint
+                    .as_ref()
+                    .is_some_and(|c| c.revoked_artifact_ids.contains(id))
+            {
+                return Some(format!(
+                    "artifact identifier `{id}` was previously revoked and cannot be reactivated"
+                ));
+            }
+        }
+        None
+    }
+
+    pub fn check_skill_revoked(&self, skill_id: &str) -> bool {
+        let guard = self.inner.lock();
+        guard.checkpoint.revoked_skill_ids.contains(skill_id)
+            || guard
+                .authority_checkpoint
+                .as_ref()
+                .is_some_and(|c| c.revoked_skill_ids.contains(skill_id))
+    }
+
+    pub fn begin_import_intent(&self, artifact_id: &str, sha256: &str) -> std::io::Result<()> {
+        let intent = PendingImportIntent {
+            schema: 1,
+            tenant: self.tenant.clone(),
+            artifact_id: artifact_id.to_string(),
+            sha256: sha256.to_string(),
+            started_at: now_iso8601(),
+        };
+        let bytes = serde_json::to_vec_pretty(&intent).map_err(std::io::Error::other)?;
+        write_atomic(&self.local_root.join(IMPORT_INPROGRESS_FILE), &bytes)
+    }
+
+    pub fn finish_import_intent(&self) {
+        let _ = std::fs::remove_file(self.local_root.join(IMPORT_INPROGRESS_FILE));
+    }
+
+    pub fn begin_revocation_intent(
+        &self,
+        kind: RevocationKind,
+        target_id: &str,
+        sha256: Option<&str>,
+        generation_before: u64,
+        actor: &str,
+        reason: &str,
+    ) -> std::io::Result<()> {
+        let intent = PendingRevocationIntent {
+            schema: 1,
+            tenant: self.tenant.clone(),
+            kind,
+            target_id: target_id.to_string(),
+            sha256: sha256.map(str::to_string),
+            generation_before,
+            started_at: now_iso8601(),
+            actor: actor.to_string(),
+            reason: reason.to_string(),
+        };
+        let bytes = serde_json::to_vec_pretty(&intent).map_err(std::io::Error::other)?;
+        write_atomic(&self.local_root.join(REVOCATION_PENDING_FILE), &bytes)
+    }
+
+    pub fn finish_revocation_intent(&self) {
+        let _ = std::fs::remove_file(self.local_root.join(REVOCATION_PENDING_FILE));
+    }
+
+    /// Record a non-revocation generation transition (`promote`, `rollback`) into checkpoints.
+    pub fn record_generation_transition(
+        &self,
+        generation: u64,
+        active_artifact_id: Option<&str>,
+        active_artifact_sha256: Option<&str>,
+        actor: &str,
+    ) -> Result<(), String> {
+        let mut guard = self.inner.lock();
+        guard.checkpoint.latest_generation = guard.checkpoint.latest_generation.max(generation);
+        guard.checkpoint.active_artifact_id = active_artifact_id.map(str::to_string);
+        guard.checkpoint.active_artifact_sha256 = active_artifact_sha256.map(str::to_string);
+        guard.checkpoint.updated_at = now_iso8601();
+        guard.checkpoint.updated_by = actor.to_string();
+        guard.checkpoint.seal(self.hmac_key.as_deref());
+        self.persist_checkpoints_locked(&guard)
+    }
+
+    /// Append a tamper-evident revocation entry to local + authority ledgers & checkpoints.
+    #[allow(clippy::too_many_arguments)]
+    pub fn record_revocation(
+        &self,
+        kind: RevocationKind,
+        target_id: &str,
+        artifact_id: Option<&str>,
+        sha256: Option<&str>,
+        skill_id: Option<&str>,
+        skill_version: Option<u32>,
+        generation: u64,
+        active_artifact_id: Option<&str>,
+        active_artifact_sha256: Option<&str>,
+        actor: &str,
+        reason: &str,
+    ) -> Result<RevocationEntry, String> {
+        let mut guard = self.inner.lock();
+        let seq = guard.checkpoint.revocation_seq + 1;
+        let prev_entry_hash = guard.checkpoint.ledger_tip_hash.clone();
+        let mut entry = RevocationEntry {
+            schema: 1,
+            seq,
+            tenant: self.tenant.clone(),
+            kind,
+            target_id: target_id.to_string(),
+            artifact_id: artifact_id.map(str::to_string),
+            sha256: sha256.map(str::to_string),
+            skill_id: skill_id.map(str::to_string),
+            skill_version,
+            generation,
+            restore_generation: guard.checkpoint.restore_generation,
+            revoked_by: actor.to_string(),
+            revoked_at: now_iso8601(),
+            reason: reason.to_string(),
+            prev_entry_hash,
+            entry_hash: String::new(),
+        };
+        entry.entry_hash = entry.compute_hash();
+
+        let line = serde_json::to_string(&entry).map_err(|e| e.to_string())?;
+        append_line(&self.local_root.join(REVOCATION_LEDGER_FILE), &line)
+            .map_err(|e| format!("persist local revocation ledger: {e}"))?;
+
+        if let Some(auth_root) = &self.authority_dir {
+            if auth_root.exists() {
+                let auth_dir = auth_root.join(&self.tenant);
+                std::fs::create_dir_all(&auth_dir)
+                    .map_err(|e| format!("create authority dir: {e}"))?;
+                append_line(&auth_dir.join(AUTHORITY_LEDGER_FILE), &line)
+                    .map_err(|e| format!("persist authority revocation ledger: {e}"))?;
+            } else if self.require_authority {
+                return Err(format!(
+                    "independent revocation authority `{}` unavailable during revocation commit",
+                    auth_root.display()
+                ));
+            }
+        }
+
+        if let Some(sha) = sha256 {
+            guard.checkpoint.revoked_digests.insert(sha.to_string());
+        }
+        if let Some(id) = artifact_id {
+            guard.checkpoint.revoked_artifact_ids.insert(id.to_string());
+        }
+        if let Some(sid) = skill_id {
+            guard.checkpoint.revoked_skill_ids.insert(sid.to_string());
+        }
+        if matches!(kind, RevocationKind::LearningCandidate) {
+            guard
+                .checkpoint
+                .revoked_candidate_ids
+                .insert(target_id.to_string());
+        }
+        guard.checkpoint.revocation_seq = seq;
+        if matches!(kind, RevocationKind::Artifact) {
+            guard.checkpoint.latest_generation = guard.checkpoint.latest_generation.max(generation);
+            guard.checkpoint.active_artifact_id = active_artifact_id.map(str::to_string);
+            guard.checkpoint.active_artifact_sha256 = active_artifact_sha256.map(str::to_string);
+        }
+        guard.checkpoint.ledger_tip_hash = entry.entry_hash.clone();
+        guard.checkpoint.updated_at = entry.revoked_at.clone();
+        guard.checkpoint.updated_by = actor.to_string();
+        guard.checkpoint.seal(self.hmac_key.as_deref());
+        guard.ledger.push(entry.clone());
+
+        self.persist_checkpoints_locked(&guard)?;
+        Ok(entry)
+    }
+
+    /// Reconcile restored or uncertain state under Admin authorization.
+    ///
+    /// Returns `(new_generation, new_restore_generation, revoked_digests, revoked_artifact_ids, revoked_skill_ids)`
+    /// so `ArtifactService` and `KnowledgeService` can purge revoked targets and clear caches atomically.
+    pub fn reconcile(
+        &self,
+        actor: &str,
+        reason: &str,
+        allow_unavailable_authority: bool,
+        current_registry_generation: u64,
+    ) -> Result<ReconcileOutcome, String> {
+        let mut guard = self.inner.lock();
+
+        let mut merged_digests = guard.checkpoint.revoked_digests.clone();
+        let mut merged_artifacts = guard.checkpoint.revoked_artifact_ids.clone();
+        let mut merged_skills = guard.checkpoint.revoked_skill_ids.clone();
+        let mut merged_candidates = guard.checkpoint.revoked_candidate_ids.clone();
+        let mut max_seq = guard.checkpoint.revocation_seq;
+        let mut max_gen = guard
+            .checkpoint
+            .latest_generation
+            .max(current_registry_generation);
+        let mut max_restore_gen = guard.checkpoint.restore_generation;
+
+        // Re-read authoritative state live in case authority came back online or advanced while running.
+        let mut authority_reachable = false;
+        if let Some(auth_root) = &self.authority_dir {
+            let tenant_auth_dir = auth_root.join(&self.tenant);
+            let auth_cp_path = tenant_auth_dir.join(AUTHORITY_CHECKPOINT_FILE);
+            if auth_root.exists() && auth_cp_path.exists() {
+                match read_and_verify_checkpoint(
+                    &auth_cp_path,
+                    &self.tenant,
+                    self.hmac_key.as_deref(),
+                ) {
+                    Ok(cp) => {
+                        authority_reachable = true;
+                        merged_digests.extend(cp.revoked_digests.iter().cloned());
+                        merged_artifacts.extend(cp.revoked_artifact_ids.iter().cloned());
+                        merged_skills.extend(cp.revoked_skill_ids.iter().cloned());
+                        merged_candidates.extend(cp.revoked_candidate_ids.iter().cloned());
+                        max_seq = max_seq.max(cp.revocation_seq);
+                        max_gen = max_gen.max(cp.latest_generation);
+                        max_restore_gen = max_restore_gen.max(cp.restore_generation);
+                        guard.authority_checkpoint = Some(cp);
+                    }
+                    Err(err) => {
+                        if !allow_unavailable_authority {
+                            return Err(format!(
+                                "cannot reconcile while independent authority checkpoint is corrupt: {err}"
+                            ));
+                        }
+                    }
+                }
+            } else if self.require_authority && !allow_unavailable_authority {
+                return Err(
+                    "cannot lift quarantine: independent revocation authority is still unavailable"
+                        .to_string(),
+                );
+            } else if auth_root.exists() && !allow_unavailable_authority && !auth_cp_path.exists() {
+                // Authority dir exists cleanly without prior checkpoint; allow operator reconcile to bootstrap authority if requested.
+                authority_reachable = true;
+            } else if !allow_unavailable_authority {
+                return Err(
+                    "independent revocation authority is unavailable; supply `allow_unavailable_authority: true` with admin authorization for break-glass local recovery"
+                        .to_string(),
+                );
+            }
+        }
+
+        // Remove any lingering incomplete import or pending revocation markers cleanly.
+        let _ = std::fs::remove_file(self.local_root.join(IMPORT_INPROGRESS_FILE));
+        let _ = std::fs::remove_file(self.local_root.join(REVOCATION_PENDING_FILE));
+        remove_temp_blobs(&self.local_root);
+        remove_temp_blobs(&self.local_root.join("blobs"));
+
+        // Ensure valid ledger chain locally (rebuild from combined verified history if corrupt).
+        let next_seq = max_seq + 1;
+        let next_gen = max_gen + 1;
+        let next_restore_gen = max_restore_gen + 1;
+
+        let mut base_entries = if guard.authority_ledger.len() >= guard.ledger.len()
+            && !guard.authority_ledger.is_empty()
+        {
+            guard.authority_ledger.clone()
+        } else {
+            guard.ledger.clone()
+        };
+        let tip_hash = base_entries
+            .last()
+            .map(|e| e.entry_hash.clone())
+            .unwrap_or_else(|| GENESIS_HASH.to_string());
+
+        let mut reconcile_entry = RevocationEntry {
+            schema: 1,
+            seq: next_seq,
+            tenant: self.tenant.clone(),
+            kind: RevocationKind::RestoreReconcile,
+            target_id: format!("restore-gen-{next_restore_gen}"),
+            artifact_id: None,
+            sha256: None,
+            skill_id: None,
+            skill_version: None,
+            generation: next_gen,
+            restore_generation: next_restore_gen,
+            revoked_by: actor.to_string(),
+            revoked_at: now_iso8601(),
+            reason: reason.to_string(),
+            prev_entry_hash: tip_hash,
+            entry_hash: String::new(),
+        };
+        // Fix seq monotonically if base_entries had fewer items than next_seq - 1.
+        reconcile_entry.seq = base_entries
+            .last()
+            .map(|e| e.seq + 1)
+            .unwrap_or(1)
+            .max(next_seq);
+        if let Some(last) = base_entries.last() {
+            if reconcile_entry.seq > last.seq + 1 {
+                // Gap cannot be broken cleanly inside hash chain; emit seq = last.seq + 1 and store max in checkpoint.
+                reconcile_entry.seq = last.seq + 1;
+            }
+        } else {
+            reconcile_entry.seq = 1;
+        }
+        reconcile_entry.entry_hash = reconcile_entry.compute_hash();
+        base_entries.push(reconcile_entry.clone());
+
+        let ledger_text = base_entries
+            .iter()
+            .filter_map(|e| serde_json::to_string(e).ok())
+            .collect::<Vec<_>>()
+            .join("\n")
+            + "\n";
+        write_atomic(
+            &self.local_root.join(REVOCATION_LEDGER_FILE),
+            ledger_text.as_bytes(),
+        )
+        .map_err(|e| format!("rewrite local revocation ledger: {e}"))?;
+
+        let mut cp = RevocationCheckpoint {
+            schema: 1,
+            tenant: self.tenant.clone(),
+            authority_id: self.authority_id.clone(),
+            authority_configured: self.authority_dir.is_some(),
+            revocation_seq: reconcile_entry.seq.max(next_seq),
+            restore_generation: next_restore_gen,
+            latest_generation: next_gen,
+            ledger_tip_hash: reconcile_entry.entry_hash.clone(),
+            active_artifact_id: None,
+            active_artifact_sha256: None,
+            revoked_digests: merged_digests.clone(),
+            revoked_artifact_ids: merged_artifacts.clone(),
+            revoked_skill_ids: merged_skills.clone(),
+            revoked_candidate_ids: merged_candidates,
+            updated_at: reconcile_entry.revoked_at.clone(),
+            updated_by: actor.to_string(),
+            checkpoint_sha256: String::new(),
+            hmac_sha256: None,
+        };
+        cp.seal(self.hmac_key.as_deref());
+        let cp_bytes = serde_json::to_vec_pretty(&cp).map_err(|e| e.to_string())?;
+        write_atomic(&self.local_root.join(REVOCATION_CHECKPOINT_FILE), &cp_bytes)
+            .map_err(|e| format!("write local revocation checkpoint: {e}"))?;
+
+        if let Some(auth_root) = &self.authority_dir {
+            if authority_reachable || (allow_unavailable_authority && auth_root.exists()) {
+                let auth_dir = auth_root.join(&self.tenant);
+                let _ = std::fs::create_dir_all(&auth_dir);
+                let _ = write_atomic(
+                    &auth_dir.join(AUTHORITY_LEDGER_FILE),
+                    ledger_text.as_bytes(),
+                );
+                let _ = write_atomic(&auth_dir.join(AUTHORITY_CHECKPOINT_FILE), &cp_bytes);
+                guard.authority_checkpoint = Some(cp.clone());
+                guard.authority_ledger = base_entries.clone();
+                guard.authority_mode = AuthorityMode::IndependentAuthority;
+            } else {
+                guard.authority_mode = AuthorityMode::AuthorityUnavailable;
+            }
+        } else {
+            guard.authority_mode = AuthorityMode::LocalOnlyNoExternalAuthority;
+        }
+
+        guard.checkpoint = cp;
+        guard.ledger = base_entries;
+        guard.restore_status = RestoreStatus::Verified;
+
+        Ok(ReconcileOutcome {
+            generation: next_gen,
+            restore_generation: next_restore_gen,
+            revocation_seq: guard.checkpoint.revocation_seq,
+            authority_mode: guard.authority_mode,
+            revoked_digests: merged_digests,
+            revoked_artifact_ids: merged_artifacts,
+            revoked_skill_ids: merged_skills,
+        })
+    }
+
+    fn persist_checkpoints_locked(&self, state: &RevocationState) -> Result<(), String> {
+        let bytes = serde_json::to_vec_pretty(&state.checkpoint).map_err(|e| e.to_string())?;
+        write_atomic(&self.local_root.join(REVOCATION_CHECKPOINT_FILE), &bytes)
+            .map_err(|e| format!("persist local revocation checkpoint: {e}"))?;
+
+        if let Some(auth_root) = &self.authority_dir {
+            if auth_root.exists() {
+                let auth_dir = auth_root.join(&self.tenant);
+                std::fs::create_dir_all(&auth_dir)
+                    .map_err(|e| format!("create authority dir: {e}"))?;
+                write_atomic(&auth_dir.join(AUTHORITY_CHECKPOINT_FILE), &bytes)
+                    .map_err(|e| format!("persist authority checkpoint: {e}"))?;
+            } else if self.require_authority {
+                return Err(format!(
+                    "independent revocation authority `{}` is unavailable",
+                    auth_root.display()
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct ReconcileOutcome {
+    pub generation: u64,
+    pub restore_generation: u64,
+    pub revocation_seq: u64,
+    pub authority_mode: AuthorityMode,
+    pub revoked_digests: BTreeSet<String>,
+    pub revoked_artifact_ids: BTreeSet<String>,
+    pub revoked_skill_ids: BTreeSet<String>,
+}
+
+fn read_and_verify_ledger(
+    path: &Path,
+    expected_tenant: &str,
+) -> Result<Vec<RevocationEntry>, String> {
+    let raw = std::fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    let mut entries = Vec::new();
+    let mut prev_hash = GENESIS_HASH.to_string();
+    let mut expected_seq = 1u64;
+    for (idx, line) in raw.lines().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let entry: RevocationEntry = serde_json::from_str(trimmed)
+            .map_err(|e| format!("corrupt ledger line {}: {e}", idx + 1))?;
+        if entry.schema != 1 {
+            return Err(format!(
+                "unsupported ledger schema {} on line {}",
+                entry.schema,
+                idx + 1
+            ));
+        }
+        if entry.tenant != expected_tenant {
+            return Err(format!(
+                "tenant mismatch on ledger line {}: expected `{expected_tenant}`, found `{}`",
+                idx + 1,
+                entry.tenant
+            ));
+        }
+        if entry.seq != expected_seq {
+            return Err(format!(
+                "non-monotonic sequence on ledger line {}: expected {expected_seq}, found {}",
+                idx + 1,
+                entry.seq
+            ));
+        }
+        if entry.prev_entry_hash != prev_hash {
+            return Err(format!("broken hash chain on ledger line {}", idx + 1));
+        }
+        if entry.entry_hash != entry.compute_hash() {
+            return Err(format!("hash digest mismatch on ledger line {}", idx + 1));
+        }
+        prev_hash = entry.entry_hash.clone();
+        expected_seq += 1;
+        entries.push(entry);
+    }
+    Ok(entries)
+}
+
+fn read_and_verify_checkpoint(
+    path: &Path,
+    expected_tenant: &str,
+    hmac_key: Option<&str>,
+) -> Result<RevocationCheckpoint, String> {
+    let raw = std::fs::read(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    let cp: RevocationCheckpoint =
+        serde_json::from_slice(&raw).map_err(|e| format!("parse {}: {e}", path.display()))?;
+    cp.verify(expected_tenant, hmac_key)?;
+    Ok(cp)
+}
+
+fn verify_checkpoint_matches_ledger(
+    cp: &RevocationCheckpoint,
+    ledger: &[RevocationEntry],
+) -> Result<(), String> {
+    let tip = ledger
+        .last()
+        .map(|e| e.entry_hash.as_str())
+        .unwrap_or(GENESIS_HASH);
+    if cp.ledger_tip_hash != tip {
+        return Err("checkpoint ledger_tip_hash does not match revocation ledger tail".to_string());
+    }
+    if let Some(last) = ledger.last() {
+        if cp.revocation_seq < last.seq {
+            return Err(format!(
+                "checkpoint revocation_seq ({}) is behind ledger tail ({})",
+                cp.revocation_seq, last.seq
+            ));
+        }
+        if cp.restore_generation < last.restore_generation {
+            return Err("checkpoint restore_generation lags ledger tail".to_string());
+        }
+    } else if cp.revocation_seq != 0 && cp.ledger_tip_hash == GENESIS_HASH {
+        // An empty ledger cannot claim revocations without entries unless reconciled cleanly with an entry.
+        return Err("checkpoint claims non-zero revocation_seq with empty ledger".to_string());
+    }
+    Ok(())
+}
+
+fn has_stray_temp_files(dir: &Path) -> bool {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return false;
+    };
+    entries.flatten().any(|entry| {
+        let name = entry.file_name();
+        let name_str = name.to_string_lossy();
+        name_str.contains(".tmp") || name_str.ends_with(".part")
+    })
+}
+
+fn remove_temp_blobs(dir: &Path) {
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            let name_str = name.to_string_lossy();
+            if name_str.contains(".tmp") || name_str.ends_with(".part") {
+                let _ = std::fs::remove_file(entry.path());
+            }
+        }
+    }
+}
+
+fn hmac_sha256_hex(key: &[u8], data: &[u8]) -> String {
+    let mut normalized_key = [0u8; 64];
+    if key.len() > 64 {
+        let digest = Sha256::digest(key);
+        normalized_key[..32].copy_from_slice(&digest);
+    } else {
+        normalized_key[..key.len()].copy_from_slice(key);
+    }
+    let mut ipad = [0x36u8; 64];
+    let mut opad = [0x5cu8; 64];
+    for i in 0..64 {
+        ipad[i] ^= normalized_key[i];
+        opad[i] ^= normalized_key[i];
+    }
+    let mut inner = Sha256::new();
+    inner.update(ipad);
+    inner.update(data);
+    let inner_hash = inner.finalize();
+
+    let mut outer = Sha256::new();
+    outer.update(opad);
+    outer.update(inner_hash);
+    hex_encode(&outer.finalize())
+}
+
+fn hex_encode(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for &b in bytes {
+        out.push(HEX[(b >> 4) as usize] as char);
+        out.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    out
+}
+
+fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp_dir(name: &str) -> PathBuf {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let dir = std::env::temp_dir().join(format!(
+            "alr-revocation-{name}-{}-{nanos}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn authority_prevents_pre_revocation_backup_resurrection_and_reconciles() {
+        let root = temp_dir("restore");
+        let auth_dir = root.join("authority");
+        let local_a = root.join("node_a");
+        std::fs::create_dir_all(&auth_dir).unwrap();
+        std::fs::create_dir_all(&local_a).unwrap();
+
+        let ctx_clean = StartupContext {
+            tenant: "t1",
+            registry_tenant: None,
+            registry_generation: 0,
+            registry_has_prior_state: false,
+            active_artifact_id: None,
+            active_artifact_sha256: None,
+            previous_artifact_id: None,
+            previous_artifact_sha256: None,
+            blob_integrity_errors: &[],
+            active_skill_ids: &[],
+            active_learning_candidate_ids: &[],
+        };
+        let guard_a = RevocationGuard::open(
+            &local_a,
+            Some(auth_dir.clone()),
+            true,
+            "auth-1".to_string(),
+            Some("secret-hmac-key".to_string()),
+            &ctx_clean,
+        );
+        assert!(!guard_a.is_quarantined());
+        guard_a
+            .record_generation_transition(1, Some("art-1"), Some("sha-1"), "promoter")
+            .unwrap();
+
+        // Take backup of local_a BEFORE revocation!
+        let backup = root.join("backup_before_revoke");
+        std::fs::create_dir_all(&backup).unwrap();
+        std::fs::copy(
+            local_a.join(REVOCATION_LEDGER_FILE),
+            backup.join(REVOCATION_LEDGER_FILE),
+        )
+        .unwrap();
+        std::fs::copy(
+            local_a.join(REVOCATION_CHECKPOINT_FILE),
+            backup.join(REVOCATION_CHECKPOINT_FILE),
+        )
+        .unwrap();
+
+        // Now revoke art-1.
+        guard_a
+            .record_revocation(
+                RevocationKind::Artifact,
+                "art-1",
+                Some("art-1"),
+                Some("sha-1"),
+                None,
+                None,
+                2,
+                None,
+                None,
+                "sec-ops",
+                "bad model",
+            )
+            .unwrap();
+        assert!(guard_a
+            .check_digest_or_id_revoked(Some("art-99"), Some("sha-1"))
+            .is_some());
+
+        // Restore pre-revocation backup pointing to the independent authority!
+        let ctx_restored = StartupContext {
+            tenant: "t1",
+            registry_tenant: Some("t1"),
+            registry_generation: 1,
+            registry_has_prior_state: true,
+            active_artifact_id: Some("art-1"),
+            active_artifact_sha256: Some("sha-1"),
+            previous_artifact_id: None,
+            previous_artifact_sha256: None,
+            blob_integrity_errors: &[],
+            active_skill_ids: &[],
+            active_learning_candidate_ids: &[],
+        };
+        let guard_restored = RevocationGuard::open(
+            &backup,
+            Some(auth_dir.clone()),
+            true,
+            "auth-1".to_string(),
+            Some("secret-hmac-key".to_string()),
+            &ctx_restored,
+        );
+        assert!(guard_restored.is_quarantined());
+
+        // Authorized reconcile replays tombstones and keeps sha-1 blacklisted.
+        let outcome = guard_restored
+            .reconcile("admin-1", "authorized restore reconciliation", false, 1)
+            .unwrap();
+        assert!(!guard_restored.is_quarantined());
+        assert!(outcome.revoked_digests.contains("sha-1"));
+        assert!(guard_restored
+            .check_digest_or_id_revoked(Some("renamed"), Some("sha-1"))
+            .is_some());
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+}

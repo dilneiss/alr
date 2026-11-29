@@ -592,7 +592,14 @@ async fn authentication_tenant_and_management_boundaries() {
 async fn governed_lifecycle_promotes_serves_survives_restart_and_revokes() {
     let dir = temp_dir("lifecycle");
     let data = dir.join("headless");
-    let addr = spawn_headless(governed_config(&data)).await.0;
+    let first_state = Arc::new(AppState::new(governed_config(&data)).expect("headless state"));
+    first_state.warm_up().expect("warm up");
+    let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel::<()>();
+    let (addr, server_handle) = server::spawn_with_shutdown(first_state, async move {
+        let _ = shutdown_rx.await;
+    })
+    .await
+    .expect("spawn headless");
     let http = client();
     let (auth_name, auth_value) = auth(PROPOSER_KEY);
     let (apr_name, apr_value) = auth(APPROVER_KEY);
@@ -723,8 +730,12 @@ async fn governed_lifecycle_promotes_serves_survives_restart_and_revokes() {
         "REST and MCP must share the published generation"
     );
 
-    // Restart recovery: a fresh process on the same data directory serves the
-    // learned knowledge.
+    // Restart recovery: stop the first writer cleanly so its directory lock releases,
+    // then start a fresh process on the same data directory to serve the learned knowledge.
+    drop(http);
+    let _ = shutdown_tx.send(());
+    let _ = server_handle.await;
+    let http = client();
     let restarted = spawn_headless(governed_config(&data)).await.0;
     let status: Value = http
         .get(format!("http://{restarted}/v1/knowledge/status"))

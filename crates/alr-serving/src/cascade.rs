@@ -24,7 +24,7 @@
 //! * A cache entry is keyed by artifact id, digest and generation, so a
 //!   replacement or revocation cannot serve a stale verified decision.
 
-use crate::artifacts::ArtifactService;
+use crate::artifacts::{ArtifactError, ArtifactService, RaceBoundary};
 use crate::decision::DecisionRuntime;
 use crate::learning::LearningService;
 use alr_models::intent_representation::fold_text;
@@ -68,7 +68,7 @@ pub struct CascadeService {
     tenant: String,
     enabled: bool,
     confident_prob: f64,
-    cache: Mutex<HashMap<String, CachedDecision>>,
+    cache: Arc<Mutex<HashMap<String, CachedDecision>>>,
     counters: Counters,
     /// Optional T5 teacher + learning path. Absent in the minimal build unless an
     /// operator enables supervised learning; the cascade then abstains exactly as
@@ -85,13 +85,18 @@ impl CascadeService {
         enabled: bool,
         confident_prob: f64,
     ) -> Self {
+        let cache = Arc::new(Mutex::new(HashMap::new()));
+        let cache_for_hook = cache.clone();
+        artifacts.register_cache_invalidator(Arc::new(move || {
+            cache_for_hook.lock().clear();
+        }));
         Self {
             artifacts,
             decision,
             tenant,
             enabled,
             confident_prob,
-            cache: Mutex::new(HashMap::new()),
+            cache,
             counters: Counters::default(),
             learning: None,
             domain: "default".to_string(),
@@ -133,10 +138,70 @@ impl CascadeService {
     }
 
     pub fn decide(&self, text: &str) -> Value {
+        match self.decide_checked(text, false) {
+            Ok(v) => v,
+            Err(err) => json!({
+                "tenant": self.tenant,
+                "accepted": false,
+                "abstained": true,
+                "tier": "quarantined",
+                "reason": err.to_string(),
+                "action_authorized": false,
+            }),
+        }
+    }
+
+    pub fn decide_checked(&self, text: &str, strong: bool) -> Result<Value, ArtifactError> {
+        if self.artifacts.is_quarantined() {
+            return Err(ArtifactError::Quarantined(format!(
+                "runtime is quarantined awaiting Admin restore reconciliation: {}",
+                self.artifacts.revocation().quarantine_reasons().join("; ")
+            )));
+        }
+        self.artifacts.fire_hook(RaceBoundary::BeforeSnapshot);
+        let snap = self.artifacts.active_snapshot();
+        if snap.is_some() {
+            self.artifacts.fire_hook(RaceBoundary::AfterSnapshot);
+        }
+        let identity = snap
+            .as_ref()
+            .map(|s| (s.artifact_id.clone(), s.sha256.clone(), s.generation));
+        let artifact = snap.as_ref().map(|s| s.artifact.clone());
+        let mut resp = self.decide_with_snapshot(text, identity.clone(), artifact);
+        if strong {
+            if let Some((ref id, ref sha, gen)) = identity {
+                self.artifacts.fire_hook(RaceBoundary::BeforeValidation);
+                if self.artifacts.is_quarantined() {
+                    return Err(ArtifactError::Quarantined(
+                        "runtime entered quarantine before cascade commit".to_string(),
+                    ));
+                }
+                if !self.artifacts.is_snapshot_current(id, sha, gen) {
+                    return Err(ArtifactError::Conflict(format!(
+                        "active knowledge generation `{gen}` changed before cascade response commit; retry against new generation"
+                    )));
+                }
+                self.artifacts
+                    .fire_hook(RaceBoundary::AfterValidationBeforeCommit);
+            }
+        }
+        if let Some(obj) = resp.as_object_mut() {
+            obj.insert(
+                "consistency".to_string(),
+                json!(if strong { "strong" } else { "snapshot" }),
+            );
+        }
+        Ok(resp)
+    }
+
+    fn decide_with_snapshot(
+        &self,
+        text: &str,
+        identity: Option<(String, String, u64)>,
+        artifact: Option<Arc<KnowledgeArtifact>>,
+    ) -> Value {
         let started = Instant::now();
         let text = text.trim();
-        let identity = self.artifacts.active_identity();
-        let artifact = self.artifacts.active_artifact();
 
         // T0 — verified cache.
         if let Some(identity) = &identity {
@@ -539,6 +604,15 @@ impl CascadeService {
         let Some(identity) = identity else {
             return;
         };
+        self.artifacts
+            .fire_hook(RaceBoundary::DuringCachePublication);
+        if !self
+            .artifacts
+            .is_snapshot_current(&identity.0, &identity.1, identity.2)
+        {
+            // Do not publish a cache entry for a generation that was revoked or superseded.
+            return;
+        }
         let mut cache = self.cache.lock();
         if cache.len() >= CACHE_CAPACITY {
             if let Some(key) = cache.keys().next().cloned() {

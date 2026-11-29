@@ -2385,8 +2385,8 @@ impl MassiveProtoIndex {
     ) -> usize {
         let start = self.term_head[tid as usize] as usize;
         let end = self.term_head[tid as usize + 1] as usize;
-        for idx in start..end {
-            let s = self.term_skill[idx] as usize;
+        for &raw_s in &self.term_skill[start..end] {
+            let s = raw_s as usize;
             if is_shadowed(shadow, s as u32) {
                 continue;
             }
@@ -3359,6 +3359,36 @@ impl IncrementalDomainIndex {
     /// Merge segments into one base. Requires exclusive access only for the
     /// publish step; readers continue on the previous snapshot meanwhile.
     pub fn compact(&self) -> UpdateReport {
+        // Build the compacted index outside the write lock up to 2 attempts; if concurrent
+        // writes advance the generation during both builds, finish atomically under write lock.
+        for _ in 0..2 {
+            let snap = match &*self.state.read() {
+                IncrementalState::Segmented(set) => Arc::clone(set),
+                IncrementalState::Legacy { generation, .. } => {
+                    return UpdateReport {
+                        generation: *generation,
+                        segments: 1,
+                        ..Default::default()
+                    };
+                }
+            };
+            let snap_gen = snap.generation();
+            let mut next = (*snap).clone();
+            let report = next.compact();
+            let mut guard = self.state.write();
+            if let IncrementalState::Segmented(current) = &*guard {
+                if current.generation() == snap_gen {
+                    *guard = IncrementalState::Segmented(Arc::new(next));
+                    return report;
+                }
+            } else {
+                return UpdateReport {
+                    generation: guard.generation(),
+                    segments: 1,
+                    ..Default::default()
+                };
+            }
+        }
         let mut guard = self.state.write();
         match &*guard {
             IncrementalState::Segmented(set) => {

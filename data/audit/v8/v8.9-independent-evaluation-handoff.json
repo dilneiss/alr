@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:04:36Z",
+  "status": "ready_for_independent_evaluation_not_executed_by_agent",
+  "sealed_partition_executed": false,
+  "independent_final_evaluation_completed": false,
+  "reason_not_executed": "Autonomous agent runs are strictly prohibited from reading or executing sealed_final / final_test partitions without explicit maintainer action.",
+  "evaluator_command": "alr final-eval --manifest <manifest.json> --out <report.json> --final-eval-dir <SEALED_EVAL_DIR>",
+  "verify_command": "alr final-eval --manifest <manifest.json> --out <verify.json> --verify-only",
+  "dryrun_validated_against": [
+    "models/frozen/v6/submission-manifest.json (on dev_export validation clone)",
+    "models/frozen/v8.3/submission-manifest.json (on dev_export validation clone)",
+    "models/frozen/v8.4/submission-manifest.json (on dev_export validation clone, including external ALRKV1 attachment)",
+    "models/frozen/v8.5/submission-manifest.json",
+    "models/frozen/v8.6..v8.8 snapshot manifests (explicit Unsupported reporting)",
+    "synthetic 4-state Noul / Predicate / DynamicChoice / DynamicScore / ALRCS2 / CascadeBundle suite"
+  ],
+  "frozen_candidate_manifests": {
+    "v6": {
+      "path": "models/frozen/v6/submission-manifest.json",
+      "sha256": "103416168f7e2b90019c194823c7611a4205b085e3f6a9b06e227b963cc47a50"
+    },
+    "v8.3": {
+      "path": "models/frozen/v8.3/submission-manifest.json",
+      "sha256": "000162deef7a30d35b1967c875659314ee910b6035a561a0c5d37dcbd7ae0be8"
+    },
+    "v8.4": {
+      "path": "models/frozen/v8.4/submission-manifest.json",
+      "sha256": "15630308f4cf263747505b6f7d41325d3a81c02af0a44c1a33ae14d5a52cad45"
+    },
+    "v8.5": {
+      "path": "models/frozen/v8.5/submission-manifest.json",
+      "sha256": "aec4243cffd992753b1b28541451b1ab287f4ebdf3707f28cba875360c3b28d1"
+    }
+  },
+  "integrity_invariants": [
+    "SHA-256 verification before loading artifacts, calibrators, and ALRKV1 verifiers",
+    "Single-shot evaluation-ledger.json guard prevents accidental repeat consumption of final_test",
+    "--verify-only mode verifies all digests and compatibility without opening final_test or mutating ledger",
+    "Input files verified byte-for-byte unchanged pre/post evaluation (input_files_unchanged=true)",
+    "All V5-V8.8 internal dev/validation numbers remain explicitly labeled INTERNAL PRE-EVALUATION ONLY"
+  ]
+}

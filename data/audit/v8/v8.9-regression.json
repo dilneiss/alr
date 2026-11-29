@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:33:44Z",
+  "all_passed": true,
+  "workspace_totals": {
+    "test_result_blocks": 131,
+    "doc_test_blocks": 24,
+    "passed": 832,
+    "failed": 0,
+    "ignored": 1
+  },
+  "release_latency_gate_totals": {
+    "test_result_blocks": 1,
+    "doc_test_blocks": 0,
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0
+  },
+  "jev_compatibility_totals": {
+    "test_result_blocks": 1,
+    "doc_test_blocks": 0,
+    "passed": 7,
+    "failed": 0,
+    "ignored": 1
+  },
+  "frozen_binaries": {
+    "alr_serve_minimal": {
+      "path": "target/v89-frozen/alr-serve-minimal.exe",
+      "bytes": 7654400,
+      "sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6"
+    },
+    "alr_serve_semantic": {
+      "path": "target/v89-frozen/alr-serve-semantic.exe",
+      "bytes": 30213632,
+      "sha256": "ca6537ec2da2281f7aaf9bd8eca8868c93a0fd8b0dba248742e7e10b5a95957f"
+    },
+    "alr_serve_default": {
+      "path": "target/v89-frozen/alr-serve-default.exe",
+      "bytes": 7654400,
+      "sha256": "0ea1ac62a422a99aa6cfbe379f605d0eddafc9590a0693e6b3c94e2432a8ba99"
+    },
+    "alr_cli": {
+      "path": "target/v89-frozen/alr.exe",
+      "bytes": 43445760,
+      "sha256": "2c4d6fba41885419f73a02db0f7bfdb818c6fb4f53a9b2829f7816d8e6a715f7"
+    }
+  },
+  "checks": [
+    {
+      "name": "cargo_fmt_check",
+      "passed": true,
+      "exit_code": 0,
+      "duration_s": 1.82
+    },
+    {
+      "name": "clippy_default",
+      "passed": true,
+      "exit_code": 0,
+      "duration_s": 30.11
+    },
+    {
+      "name": "clippy_rustc_1_100_0",
+      "passed": true,
+      "exit_code": 0,
+      "duration_s": 5.92
+    },
+    {
+      "name": "workspace_tests",
+      "passed": true,
+      "exit_code": 0,
+      "duration_s": 316.33
+    },
+    {
+      "name": "release_systemone_native_decision_latency",
+      "passed": true,
+      "exit_code": 0,
+      "duration_s": 17.76
+    },
+    {
+      "name": "jev_playground_compatibility",
+      "passed": true,
+      "exit_code": 0,
+      "duration_s": 10.89
+    }
+  ],
+  "workspace_test_tail": [
+    "",
+    "",
+    "running 0 tests",
+    "",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "",
+    "",
+    "running 0 tests",
+    "",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "",
+    "",
+    "running 0 tests",
+    "",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "",
+    "",
+    "running 0 tests",
+    "",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "",
+    "",
+    "running 0 tests",
+    "",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "release_latency_stdout": [
+    "test test_systemone_native_decision_latency ... ok",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.01s"
+  ]
+}

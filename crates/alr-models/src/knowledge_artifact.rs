@@ -1322,6 +1322,28 @@ impl KnowledgeArtifact {
             "provenance": self.provenance,
         })
     }
+
+    /// Approximate in-memory footprint in bytes for classifier weights, biases,
+    /// row scales, prototype vectors, and optional attached compact verifier.
+    pub fn weight_ram_bytes(&self) -> usize {
+        let proto_bytes: usize = self
+            .positive_prototypes
+            .iter()
+            .chain(self.negative_prototypes.iter())
+            .map(|p| p.features.len() * std::mem::size_of::<(u32, f32)>())
+            .sum();
+        let verifier_bytes = self
+            .semantic_verifier
+            .as_ref()
+            .and_then(|v| v.to_section_bytes().ok())
+            .map(|b| b.len())
+            .unwrap_or(0);
+        self.classifier.weights.len()
+            + self.classifier.bias.len() * std::mem::size_of::<f32>()
+            + self.classifier.row_scales.len() * std::mem::size_of::<f32>()
+            + proto_bytes
+            + verifier_bytes
+    }
 }
 
 pub struct Computed {

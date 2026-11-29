@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:04:36Z",
+  "alr_binary": "target\\v89-frozen\\alr.exe",
+  "alr_binary_sha256": "2c4d6fba41885419f73a02db0f7bfdb818c6fb4f53a9b2829f7816d8e6a715f7",
+  "final_test_accessed": false,
+  "sealed_final_accessed": false,
+  "dev_clone_counts": {
+    "banking77": 250,
+    "clinc150": 250,
+    "assin2": 250
+  },
+  "frozen_tree_files_checked": 164,
+  "frozen_tree_unchanged": true,
+  "all_passed": true,
+  "rust_evaluator_tests": "crates/alr-models/tests/v8_9_evaluator_support_tests.rs",
+  "dryrun_results": [
+    {
+      "name": "v8.4_alrka1_with_alrkv1_verifier_on_dev_clone",
+      "exit_code": 0,
+      "evaluated_count": 2,
+      "unsupported_count": 0,
+      "input_files_unchanged": true,
+      "single_shot_duplicate_rejected": true,
+      "candidates": [
+        {
+          "candidate_id": "banking77-v84-compact",
+          "dataset_id": "banking77",
+          "population_total": 250,
+          "selective_accuracy": 0.9271523178807947,
+          "ood_far": null,
+          "coverage": 0.604,
+          "latency_p50_us": 12,
+          "immutable_read_only": true
+        },
+        {
+          "candidate_id": "clinc150-v84-compact",
+          "dataset_id": "clinc150",
+          "population_total": 250,
+          "selective_accuracy": 0.926829268292683,
+          "ood_far": null,
+          "coverage": 0.82,
+          "latency_p50_us": 17,
+          "immutable_read_only": true
+        }
+      ]
+    },
+    {
+      "name": "v8.3_alrka1_suite_on_dev_clone",
+      "exit_code": 0,
+      "evaluated_count": 10,
+      "unsupported_count": 0,
+      "input_files_unchanged": true
+    },
+    {
+      "name": "v8.5_continual_alrka1_checkpoint_dryrun",
+      "exit_code": 0,
+      "evaluated_count": 0,
+      "unsupported_count": 1,
+      "outcomes": [
+        {
+          "candidate_id": "learned-banking-7b64c6bb",
+          "dataset_id": "learning:banking",
+          "status": "unsupported",
+          "reason": "artifact provenance dataset `learning:banking` has no matching sealed/final partition under eval root"
+        }
+      ]
+    },
+    {
+      "name": "v6_submission_manifest_on_dev_clone",
+      "exit_code": 0,
+      "evaluated_count": 10,
+      "unsupported_count": 0,
+      "input_files_unchanged": true
+    },
+    {
+      "name": "v8.6_explicit_unsupported_without_crash",
+      "exit_code": 0,
+      "evaluated_count": 0,
+      "unsupported_count": 1,
+      "ledger_recorded": false,
+      "reason": "manifest is a governance/evidence/release bundle without executable prediction artifacts"
+    },
+    {
+      "name": "v8.7_explicit_unsupported_without_crash",
+      "exit_code": 0,
+      "evaluated_count": 0,
+      "unsupported_count": 1,
+      "ledger_recorded": false,
+      "reason": "manifest is a governance/evidence/release bundle without executable prediction artifacts"
+    },
+    {
+      "name": "v8.8_explicit_unsupported_without_crash",
+      "exit_code": 0,
+      "evaluated_count": 0,
+      "unsupported_count": 1,
+      "ledger_recorded": false,
+      "reason": "manifest is a governance/evidence/release bundle without executable prediction artifacts"
+    }
+  ]
+}

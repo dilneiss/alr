@@ -53,6 +53,8 @@ pub enum KnowledgeError {
     Governance(String),
     #[error("knowledge budget exceeded: {0}")]
     BudgetExceeded(String),
+    #[error("runtime is quarantined awaiting restore reconciliation: {0}")]
+    Quarantined(String),
     #[error("{0}")]
     Internal(String),
 }
@@ -71,6 +73,7 @@ impl KnowledgeError {
             Self::Invalid(_) => StatusCode::BAD_REQUEST,
             Self::Governance(_) => StatusCode::FORBIDDEN,
             Self::BudgetExceeded(_) => StatusCode::INSUFFICIENT_STORAGE,
+            Self::Quarantined(_) => StatusCode::LOCKED,
             Self::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
@@ -136,6 +139,7 @@ pub struct KnowledgeService {
     registries: Mutex<HashMap<String, Arc<ConcurrentSkillRegistry>>>,
     records: Mutex<Vec<ProposalRecord>>,
     runtime: Arc<DecisionRuntime>,
+    revocation: Mutex<Option<Arc<crate::revocation::RevocationGuard>>>,
     max_bytes: usize,
     min_accuracy: f32,
 }
@@ -156,11 +160,86 @@ impl KnowledgeService {
             store,
             registries: Mutex::new(HashMap::new()),
             runtime,
+            revocation: Mutex::new(None),
             max_bytes: config.knowledge_max_bytes,
             min_accuracy: config.min_promotion_accuracy,
         };
         *service.records.lock() = service.load_records()?;
         Ok(service)
+    }
+
+    /// Attach the shared revocation authority guard and verify no restored active
+    /// skill was previously revoked.
+    pub fn attach_revocation(&self, rev: Arc<crate::revocation::RevocationGuard>) {
+        let domains = self.known_domains();
+        for domain in domains {
+            if let Ok(active_skills) = self.store.list_active_skills(&self.tenant, Some(&domain)) {
+                for skill in active_skills {
+                    if rev.check_skill_revoked(&skill.skill_id) {
+                        rev.flag_quarantine(format!(
+                            "restored active skill `{}` in domain `{domain}` was previously revoked",
+                            skill.skill_id
+                        ));
+                    }
+                }
+            }
+        }
+        *self.revocation.lock() = Some(rev);
+    }
+
+    pub fn reconcile_revoked_skills(&self) -> Result<usize, KnowledgeError> {
+        let Some(rev) = self.revocation.lock().clone() else {
+            return Ok(0);
+        };
+        let mut purged = 0usize;
+        for domain in self.known_domains() {
+            if let Ok(active_skills) = self.store.list_active_skills(&self.tenant, Some(&domain)) {
+                for skill in active_skills {
+                    if rev.check_skill_revoked(&skill.skill_id) {
+                        let registry = self.registry(&domain)?;
+                        let _ = registry
+                            .revoke_atomic(&skill.skill_id, "reconciled restored skill revocation");
+                        self.runtime.record_revocation(&skill.skill_id);
+                        purged += 1;
+                    }
+                }
+            }
+        }
+        Ok(purged)
+    }
+
+    fn known_domains(&self) -> Vec<String> {
+        let mut domains: Vec<String> = self
+            .records
+            .lock()
+            .iter()
+            .map(|r| r.domain.clone())
+            .collect();
+        domains.push(DEFAULT_DOMAIN.to_string());
+        let domain_dir = self.root.join("tenants").join(&self.tenant).join("domains");
+        if let Ok(entries) = std::fs::read_dir(&domain_dir) {
+            for entry in entries.flatten() {
+                if entry.path().is_dir() {
+                    if let Some(name) = entry.file_name().to_str() {
+                        domains.push(name.to_string());
+                    }
+                }
+            }
+        }
+        domains.sort();
+        domains.dedup();
+        domains
+    }
+
+    fn ensure_not_quarantined(&self) -> Result<(), KnowledgeError> {
+        if let Some(rev) = self.revocation.lock().clone() {
+            if rev.is_quarantined() {
+                return Err(KnowledgeError::Quarantined(
+                    rev.quarantine_reasons().join("; "),
+                ));
+            }
+        }
+        Ok(())
     }
 
     pub fn tenant(&self) -> &str {
@@ -193,6 +272,7 @@ impl KnowledgeService {
         min_margin: f64,
         risk: RiskClass,
     ) -> Result<Value, KnowledgeError> {
+        self.ensure_not_quarantined()?;
         if text.trim().is_empty() {
             return Err(KnowledgeError::Invalid(
                 "`text` must not be empty".to_string(),
@@ -352,6 +432,14 @@ impl KnowledgeService {
         skill_id: &str,
         version: u32,
     ) -> Result<Value, KnowledgeError> {
+        self.ensure_not_quarantined()?;
+        if let Some(rev) = self.revocation.lock().clone() {
+            if rev.check_skill_revoked(skill_id) {
+                return Err(KnowledgeError::Governance(format!(
+                    "skill `{skill_id}` was previously revoked and cannot be promoted"
+                )));
+            }
+        }
         let record = self.record(skill_id, version).ok_or_else(|| {
             KnowledgeError::Invalid(format!(
                 "no proposal record for `{skill_id}` v{version}; \
@@ -465,6 +553,14 @@ impl KnowledgeService {
         skill_id: &str,
         target_version: u32,
     ) -> Result<Value, KnowledgeError> {
+        self.ensure_not_quarantined()?;
+        if let Some(rev) = self.revocation.lock().clone() {
+            if rev.check_skill_revoked(skill_id) {
+                return Err(KnowledgeError::Governance(format!(
+                    "skill `{skill_id}` was previously revoked and cannot be rolled back to active"
+                )));
+            }
+        }
         let record = self
             .record_for_skill(skill_id)
             .ok_or_else(|| KnowledgeError::NotFound(format!("skill `{skill_id}` is unknown")))?;
@@ -489,6 +585,7 @@ impl KnowledgeService {
         skill_id: &str,
         reason: &str,
     ) -> Result<Value, KnowledgeError> {
+        self.ensure_not_quarantined()?;
         if reason.trim().is_empty() {
             return Err(KnowledgeError::Invalid(
                 "`reason` must not be empty for a revocation".to_string(),
@@ -502,13 +599,34 @@ impl KnowledgeService {
             .revoke_atomic(skill_id, reason)
             .map_err(|e| KnowledgeError::Internal(e.to_string()))?;
         self.runtime.record_revocation(skill_id);
+        let generation = registry.index_generation();
+        let mut revocation_seq = None;
+        if let Some(rev) = self.revocation.lock().clone() {
+            let entry = rev
+                .record_revocation(
+                    crate::revocation::RevocationKind::Skill,
+                    skill_id,
+                    None,
+                    None,
+                    Some(skill_id),
+                    Some(record.version),
+                    generation,
+                    None,
+                    None,
+                    actor,
+                    reason,
+                )
+                .map_err(KnowledgeError::Internal)?;
+            revocation_seq = Some(entry.seq);
+        }
         Ok(json!({
             "tenant": self.tenant,
             "skill_id": skill_id,
             "revoked": true,
             "reason": reason,
             "actor": actor,
-            "generation": registry.index_generation(),
+            "generation": generation,
+            "revocation_seq": revocation_seq,
             "active_skills": registry.active_count(),
             "cache_invalidated": true,
             "action_authorized": false,

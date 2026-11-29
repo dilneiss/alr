@@ -1,0 +1,370 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:04:11Z",
+  "binary": "target\\v89-frozen\\alr-serve-minimal.exe",
+  "binary_sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6",
+  "cases_total": 16,
+  "cases_passed": 16,
+  "cases_failed": 0,
+  "guarantee_scope": {
+    "external_authority": "monotonically tracks revocation_seq, restore_generation, latest_generation, revoked_digests, revoked_artifact_ids, revoked_skills outside backup directory",
+    "local_only_caveat": "without an external independent authority directory, local checksums/HMAC inside a directory cannot detect whole-directory rollback to an earlier clean state; status reports authority_mode=local_only_no_external_authority honestly"
+  },
+  "cases": [
+    {
+      "case": 1,
+      "name": "restore_backup_created_before_revocation_fails_closed",
+      "pass": true,
+      "detail": {
+        "ready": [
+          503,
+          "quarantined"
+        ],
+        "decide_status": 423,
+        "active": null
+      }
+    },
+    {
+      "case": 2,
+      "name": "restore_backup_created_after_revocation_starts_clean_and_inactive",
+      "pass": true,
+      "detail": {
+        "ready_status": 200,
+        "decide_status": 404,
+        "active": null
+      }
+    },
+    {
+      "case": 3,
+      "name": "restore_older_generation_over_newer_generation_quarantined",
+      "pass": true,
+      "detail": {
+        "ready": [
+          503,
+          "quarantined"
+        ],
+        "decide_status": 423
+      }
+    },
+    {
+      "case": 4,
+      "name": "restore_backup_missing_revocation_ledger_fails_closed",
+      "pass": true,
+      "detail": {
+        "ready": [
+          503,
+          {
+            "knowledge_ready": false,
+            "restore": {
+              "authority_id": "v89-restore-authority",
+              "authority_mode": "independent_authority",
+              "authority_required": true,
+              "latest_generation": 5,
+              "ledger_tip_hash": "5592c56f045466f7c2cb861d20bf9cd95b33d2b1a61ede8055c70f04a94cf26c",
+              "reasons": [
+                "missing local revocation ledger or checkpoint for non-empty artifact registry",
+                "local checkpoint vs ledger mismatch: checkpoint ledger_tip_hash does not match revocation ledger tail"
+              ],
+              "restore_generation": 0,
+              "revocation_seq": 2,
+              "revoked_artifacts_count": 2,
+              "revoked_digests_count": 2,
+              "revoked_skills_count": 0,
+              "rollback_protection": "external_checkpoint_verified",
+              "state": "quarantined"
+            },
+            "service": "alr-serve",
+            "status": "quarantined",
+            "tenant": "tenant_a"
+          }
+        ]
+      }
+    },
+    {
+      "case": 5,
+      "name": "restore_corrupted_revocation_checkpoint_quarantined",
+      "pass": true,
+      "detail": {
+        "ready": [
+          503,
+          {
+            "knowledge_ready": false,
+            "restore": {
+              "authority_id": "v89-restore-authority",
+              "authority_mode": "independent_authority",
+              "authority_required": true,
+              "latest_generation": 0,
+              "ledger_tip_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+              "reasons": [
+                "local revocation checkpoint invalid: revocation checkpoint HMAC verification failed",
+                "restored revocation_seq (0) lags independent authority (2); pre-revocation backup rejected",
+                "restored generation (local=0 registry=5) is older than authority generation (5)",
+                "revocation ledger tip hash mismatch against independent authority (local=000000000000 authority=5592c56f0454)"
+              ],
+              "restore_generation": 0,
+              "revocation_seq": 0,
+              "revoked_artifacts_count": 0,
+              "revoked_digests_count": 0,
+              "revoked_skills_count": 0,
+              "rollback_protection": "external_checkpoint_verified",
+              "state": "quarantined"
+            },
+            "service": "alr-serve",
+            "status": "quarantined",
+            "tenant": "tenant_a"
+          }
+        ]
+      }
+    },
+    {
+      "case": 6,
+      "name": "restore_with_unavailable_independent_authority_quarantines",
+      "pass": true,
+      "detail": {
+        "ready_status": 503,
+        "restore": {
+          "authority_id": "v89-restore-authority",
+          "authority_mode": "authority_unavailable",
+          "authority_required": true,
+          "latest_generation": 5,
+          "ledger_tip_hash": "5592c56f045466f7c2cb861d20bf9cd95b33d2b1a61ede8055c70f04a94cf26c",
+          "reasons": [
+            "independent revocation authority `D:\\herd\\alr\\target\\v89-restore-integrity\\offline_auth` is unavailable (unverified restore)"
+          ],
+          "restore_generation": 0,
+          "revocation_seq": 2,
+          "revoked_artifacts_count": 2,
+          "revoked_digests_count": 2,
+          "revoked_skills_count": 0,
+          "rollback_protection": "authority_unavailable_fail_closed",
+          "state": "quarantined"
+        }
+      }
+    },
+    {
+      "case": 7,
+      "name": "restore_with_inconsistent_tenant_metadata_quarantined",
+      "pass": true,
+      "detail": {
+        "ready": [
+          503,
+          {
+            "knowledge_ready": false,
+            "restore": {
+              "authority_id": "v89-restore-authority",
+              "authority_mode": "authority_unavailable",
+              "authority_required": true,
+              "latest_generation": 0,
+              "ledger_tip_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+              "reasons": [
+                "registry tenant `tenant_a` does not match runtime tenant `tenant_other`",
+                "local revocation ledger invalid: tenant mismatch on ledger line 1: expected `tenant_other`, found `tenant_a`",
+                "local revocation checkpoint invalid: revocation checkpoint tenant `tenant_a` does not match configured tenant `tenant_other`",
+                "independent revocation authority checkpoint missing at `D:\\herd\\alr\\target\\v89-restore-integrity\\auth1\\tenant_other\\authority-checkpoint.json` for existing/restored state"
+              ],
+              "restore_generation": 0,
+              "revocation_seq": 0,
+              "revoked_artifacts_count": 0,
+              "revoked_digests_count": 0,
+              "revoked_skills_count": 0,
+              "rollback_protection": "authority_unavailable_fail_closed",
+              "state": "quarantined"
+            },
+            "service": "alr-serve",
+            "status": "quarantined",
+            "tenant": "tenant_other"
+          }
+        ]
+      }
+    },
+    {
+      "case": 8,
+      "name": "reimport_revoked_digest_under_different_id_rejected",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "body": {
+          "error": "artifact digest `a6a5f1d2f47658ab71fbeb185a819dbf9d06a18bdcc987c4cff2548db38a8647` was permanently revoked and cannot be imported or activated under any identifier",
+          "status": 409
+        }
+      }
+    },
+    {
+      "case": 9,
+      "name": "rollback_to_previously_revoked_artifact_rejected",
+      "pass": true,
+      "detail": {
+        "rollback_status": 409,
+        "body": {
+          "error": "cannot roll back to revoked artifact `rb-a`",
+          "status": 409
+        }
+      }
+    },
+    {
+      "case": 10,
+      "name": "restore_after_several_promotions_and_revocations_blocks_all_revoked_digests",
+      "pass": true,
+      "detail": {
+        "quarantined_status": 503,
+        "reimport_c_after_reconcile": 409
+      }
+    },
+    {
+      "case": 11,
+      "name": "restore_after_interrupted_revocation_persistence_quarantined",
+      "pass": true,
+      "detail": {
+        "ready": [
+          503,
+          {
+            "knowledge_ready": false,
+            "restore": {
+              "authority_id": "v89-restore-authority",
+              "authority_mode": "independent_authority",
+              "authority_required": true,
+              "latest_generation": 5,
+              "ledger_tip_hash": "5592c56f045466f7c2cb861d20bf9cd95b33d2b1a61ede8055c70f04a94cf26c",
+              "reasons": [
+                "interrupted revocation persistence detected (`revocation-pending.json`)"
+              ],
+              "restore_generation": 0,
+              "revocation_seq": 2,
+              "revoked_artifacts_count": 2,
+              "revoked_digests_count": 2,
+              "revoked_skills_count": 0,
+              "rollback_protection": "external_checkpoint_verified",
+              "state": "quarantined"
+            },
+            "service": "alr-serve",
+            "status": "quarantined",
+            "tenant": "tenant_a"
+          }
+        ]
+      }
+    },
+    {
+      "case": 12,
+      "name": "restore_while_artifact_import_incomplete_quarantined",
+      "pass": true,
+      "detail": {
+        "ready": [
+          503,
+          {
+            "knowledge_ready": false,
+            "restore": {
+              "authority_id": "v89-restore-authority",
+              "authority_mode": "independent_authority",
+              "authority_required": true,
+              "latest_generation": 5,
+              "ledger_tip_hash": "5592c56f045466f7c2cb861d20bf9cd95b33d2b1a61ede8055c70f04a94cf26c",
+              "reasons": [
+                "incomplete artifact import marker detected (`import-inprogress.json`)"
+              ],
+              "restore_generation": 0,
+              "revocation_seq": 2,
+              "revoked_artifacts_count": 2,
+              "revoked_digests_count": 2,
+              "revoked_skills_count": 0,
+              "rollback_protection": "external_checkpoint_verified",
+              "state": "quarantined"
+            },
+            "service": "alr-serve",
+            "status": "quarantined",
+            "tenant": "tenant_a"
+          }
+        ]
+      }
+    },
+    {
+      "case": 13,
+      "name": "live_serving_reconciles_external_authority_revocation_without_restart",
+      "pass": true,
+      "detail": {
+        "reconcile": {
+          "action_authorized": false,
+          "active": null,
+          "authority_mode": "independent_authority",
+          "cache_invalidated": true,
+          "generation": 8,
+          "purged_revoked_skills": 0,
+          "quarantined": false,
+          "reason": "live authority revocation sync",
+          "reconciled": true,
+          "reconciled_by": "admin",
+          "restore_generation": 2,
+          "revocation_seq": 4,
+          "revoked_digests_count": 3,
+          "revoked_skills_count": 0,
+          "tenant": "tenant_a"
+        },
+        "post_live_sync_decide_status": 404
+      }
+    },
+    {
+      "case": 14,
+      "name": "restart_before_reconcile_stays_quarantined_and_after_reconcile_persists_clean",
+      "pass": true,
+      "detail": {
+        "pre_reconcile_ready": 503,
+        "post_reconcile_ready": 200,
+        "post_decide": [
+          200,
+          "art-d"
+        ]
+      }
+    },
+    {
+      "case": 15,
+      "name": "cache_invalidation_verified_across_restore_and_reconcile",
+      "pass": true,
+      "detail": {
+        "pre_backup_cache_tier": "t0_verified_cache",
+        "post_reconcile_tier": "t6_abstain",
+        "post_reconcile_accepted": false
+      }
+    },
+    {
+      "case": 16,
+      "name": "authorized_recovery_gated_by_admin_and_restores_clean_operation",
+      "pass": true,
+      "detail": {
+        "anon": 401,
+        "nonadmin": 403,
+        "reconcile": {
+          "action_authorized": false,
+          "active": null,
+          "authority_mode": "independent_authority",
+          "cache_invalidated": true,
+          "generation": 6,
+          "purged_revoked_skills": 0,
+          "quarantined": false,
+          "reason": "operator verified recovery",
+          "reconciled": true,
+          "reconciled_by": "admin",
+          "restore_generation": 1,
+          "revocation_seq": 3,
+          "revoked_digests_count": 2,
+          "revoked_skills_count": 0,
+          "tenant": "tenant_a"
+        },
+        "clean_promote": true,
+        "promote_detail": {
+          "step": "promote",
+          "status": 200,
+          "body": {
+            "action_authorized": false,
+            "approved": true,
+            "artifact_id": "art-d",
+            "cache_invalidated": true,
+            "generation": 7,
+            "previous_active": null,
+            "profile": "open_world",
+            "sha256": "400821b0c54b7dc7f9cd102012d78640ea7bfdd9d35f388e899f80828d825029",
+            "tenant": "tenant_a"
+          }
+        }
+      }
+    }
+  ]
+}

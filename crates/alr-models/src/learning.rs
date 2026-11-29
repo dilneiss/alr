@@ -403,6 +403,7 @@ pub struct LearningStore {
     retention: RetentionPolicy,
     state: RwLock<PersistedState>,
     access: Mutex<()>,
+    _writer_lock: Option<crate::writer_lock::DirWriterLock>,
 }
 
 impl LearningStore {
@@ -411,9 +412,27 @@ impl LearningStore {
         tenant: &str,
         retention: RetentionPolicy,
     ) -> Result<Self> {
+        Self::open_with_writer_locks(root, tenant, retention, &[])
+    }
+
+    pub fn open_with_writer_locks(
+        root: impl Into<PathBuf>,
+        tenant: &str,
+        retention: RetentionPolicy,
+        existing_locks: &[crate::writer_lock::DirWriterLock],
+    ) -> Result<Self> {
         retention.validate()?;
         let tenant = sanitize_component(tenant, "tenant")?;
-        let root = root.into().join("learning").join(&tenant);
+        let base_root: PathBuf = root.into();
+        let owned_lock = if existing_locks.iter().any(|lock| lock.covers(&base_root)) {
+            None
+        } else {
+            Some(
+                crate::writer_lock::DirWriterLock::acquire(&base_root, "alr-learning", "learning")
+                    .map_err(|error| anyhow::anyhow!("{error}"))?,
+            )
+        };
+        let root = base_root.join("learning").join(&tenant);
         std::fs::create_dir_all(&root)?;
         let path = root.join("state.json");
         // A corrupt or future-version state file is a startup failure. Resetting it
@@ -446,6 +465,7 @@ impl LearningStore {
             retention,
             state: RwLock::new(state),
             access: Mutex::new(()),
+            _writer_lock: owned_lock,
         };
         store.recover();
         Ok(store)

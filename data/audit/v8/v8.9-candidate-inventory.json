@@ -1,0 +1,725 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:44:28Z",
+  "final_test_accessed": false,
+  "sealed_final_accessed": false,
+  "totals": {
+    "manifests": 10,
+    "candidates_or_bundles": 31,
+    "hash_verified": 31,
+    "evaluable_v89": 27,
+    "unsupported_explicit": 4
+  },
+  "implemented_formats": [
+    {
+      "format": "FrozenSparseLinear (JSON)",
+      "v8_8": true,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "FrozenDenseE5Linear (JSON + ONNX E5)",
+      "v8_8": true,
+      "v8_9": true,
+      "status": "supported_with_onnx_feature_else_unsupported"
+    },
+    {
+      "format": "FrozenNoulBinarySparse (JSON)",
+      "v8_8": true,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "FrozenCompressedSparse / ALRCS1",
+      "v8_8": true,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "OpenWorldLayeredSparse (JSON)",
+      "v8_8": true,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "IndexedSkillBank (JSON)",
+      "v8_8": true,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "OrdinalScore (JSON)",
+      "v8_8": true,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "CompressedSparseV2 (ALRCS2)",
+      "v8_8": false,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "KnowledgeArtifact (ALRKA1: ClosedWorld/OpenWorld/Calibrated/Compressed/CompactVerification/ContinualCheckpoint)",
+      "v8_8": false,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "CompactVerifier (ALRKV1 standalone & ALRKA1-attached)",
+      "v8_8": false,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "CompiledDomainIndex (Vec<CompiledSkill>)",
+      "v8_8": false,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "DynamicChoice (dynamic_choice::decide)",
+      "v8_8": false,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "DynamicScore (dynamic_score::score)",
+      "v8_8": false,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "Noul 4-State Evidence (TRUE/FALSE/UNKNOWN/CONFLICTING_EVIDENCE)",
+      "v8_8": false,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "PredicateExpr (deterministic DSL)",
+      "v8_8": false,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "CascadeRuntimeBundle (T2 skills -> T2/T3 ALRKA1+ALRKV1)",
+      "v8_8": false,
+      "v8_9": true,
+      "status": "supported"
+    },
+    {
+      "format": "Governance/Evidence/Unknown Formats (V8.6-V8.8 bundles, unknown magic)",
+      "v8_8": false,
+      "v8_9": true,
+      "status": "explicit_unsupported"
+    }
+  ],
+  "example_producers": {
+    "alr_cli_examples": [
+      "bounded_memory.rs",
+      "customer_support_intelligence.rs",
+      "first_decision.rs",
+      "kit_diagnose.rs",
+      "kit_eval.rs",
+      "latency_profile.rs",
+      "learning_benchmark.rs",
+      "v3_runner.rs",
+      "v4_choice.rs",
+      "v4_noul.rs",
+      "v5_active_and_cascade.rs",
+      "v5_cache_embeddings.rs",
+      "v5_calibration_eval.rs",
+      "v5_intent_suite.rs",
+      "v5_noul_assin2.rs",
+      "v5_perf_bench.rs",
+      "v5_retention_and_masking.rs",
+      "v6_adaptive_runtime_and_perf.rs",
+      "v6_compression_and_composition.rs",
+      "v6_continuous_learning.rs",
+      "v6_flagship_demo.rs",
+      "v6_freeze_v5_and_audit.rs",
+      "v6_low_shot_suite.rs",
+      "v6_noul_score_eval.rs",
+      "v6_open_world_and_hierarchy.rs",
+      "v6_retention_and_drift.rs",
+      "v7_freeze_v6.rs",
+      "v7_p1_intelligence.rs",
+      "v7_p2_learning_and_compression.rs",
+      "v7_p3_perf_and_concurrency.rs",
+      "v7_p4_soak_and_audit.rs"
+    ],
+    "alr_serving_examples": [
+      "v8_2_audit.rs",
+      "v8_3_artifact_harness.rs",
+      "v8_4_semantic_harness.rs",
+      "v8_5_learning_harness.rs",
+      "v8_6_generalization_harness.rs",
+      "v8_7_hot_path_profile.rs",
+      "v8_7_noul_benchmark.rs",
+      "v8_7_verifier_diagnosis.rs",
+      "v8_9_background_compaction.rs",
+      "v8_9_capacity_bench.rs",
+      "v8_9_make_fixtures.rs",
+      "v8_9_mutation.rs"
+    ]
+  },
+  "rounds": [
+    {
+      "round_dir": "v5",
+      "manifest_file": "reference-e5-manifest.json",
+      "manifest_sha256": "2f6c1bff598e005e882c54f63a5693bf5df315bebc272c41ffceae083b99f64f",
+      "schema_kind": "v5_v6_frozen_manifest",
+      "entries": [
+        {
+          "candidate_id": "clinc150_v5_e5_linear_c16",
+          "dataset_id": "clinc150",
+          "artifact_path": "artifacts/clinc150_v5_e5_linear_c16.artifact.json",
+          "format": "frozen_json_dense_e5_linear",
+          "artifact_kind_declared": "dense_e5_linear",
+          "capabilities": [
+            "dense_e5_linear"
+          ],
+          "sha256_verified": true,
+          "bytes": 620925,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        }
+      ],
+      "verify_only_cli": null
+    },
+    {
+      "round_dir": "v5",
+      "manifest_file": "submission-manifest.json",
+      "manifest_sha256": "6dce43a8519a1b31f96b3fb6a5ee6f51fddf7fa597f6927b1346bdc84169076a",
+      "schema_kind": "v5_v6_frozen_manifest",
+      "entries": [
+        {
+          "candidate_id": "banking77_v5_sparse_kd",
+          "dataset_id": "banking77",
+          "artifact_path": "artifacts/banking77_v5_sparse_kd.artifact.json",
+          "format": "frozen_json_sparse_linear",
+          "artifact_kind_declared": "sparse_kd_word_and_char",
+          "capabilities": [
+            "sparse_linear"
+          ],
+          "sha256_verified": true,
+          "bytes": 27575655,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "clinc150_v5_sparse_kd",
+          "dataset_id": "clinc150",
+          "artifact_path": "artifacts/clinc150_v5_sparse_kd.artifact.json",
+          "format": "frozen_json_sparse_linear",
+          "artifact_kind_declared": "sparse_kd_word_and_char",
+          "capabilities": [
+            "sparse_linear"
+          ],
+          "sha256_verified": true,
+          "bytes": 102637787,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "assin2_v5_sparse_binary",
+          "dataset_id": "assin2",
+          "artifact_path": "artifacts/assin2_v5_sparse_binary.artifact.json",
+          "format": "frozen_json_noul_binary_sparse",
+          "artifact_kind_declared": "noul_binary_sparse",
+          "capabilities": [
+            "noul_binary_sparse"
+          ],
+          "sha256_verified": true,
+          "bytes": 2424675,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        }
+      ],
+      "verify_only_cli": null
+    },
+    {
+      "round_dir": "v6",
+      "manifest_file": "submission-manifest.json",
+      "manifest_sha256": "103416168f7e2b90019c194823c7611a4205b085e3f6a9b06e227b963cc47a50",
+      "schema_kind": "v5_v6_frozen_manifest",
+      "entries": [
+        {
+          "candidate_id": "banking77_v6_sparse_kd",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77_v6_sparse_kd.artifact.json",
+          "format": "frozen_json_sparse_linear",
+          "artifact_kind_declared": "sparse_linear",
+          "capabilities": [
+            "sparse_linear"
+          ],
+          "sha256_verified": true,
+          "bytes": 27575655,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "banking77_v6_compressed_f16",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77_v6_compressed_f16.artifact.json",
+          "format": "alrcs1",
+          "artifact_kind_declared": "compressed_binary_ref",
+          "capabilities": [
+            "compressed_binary_ref"
+          ],
+          "sha256_verified": true,
+          "bytes": 269,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "banking77_v6_compressed_i8",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77_v6_compressed_i8.artifact.json",
+          "format": "alrcs1",
+          "artifact_kind_declared": "compressed_binary_ref",
+          "capabilities": [
+            "compressed_binary_ref"
+          ],
+          "sha256_verified": true,
+          "bytes": 267,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "banking77_v6_open_world_7skill",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77_v6_open_world_7skill.artifact.json",
+          "format": "frozen_json_open_world_layered_sparse",
+          "artifact_kind_declared": "open_world_layered_sparse",
+          "capabilities": [
+            "open_world_layered_sparse"
+          ],
+          "sha256_verified": true,
+          "bytes": 7031335,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "banking77_v6_indexed_7skill",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77_v6_indexed_7skill.artifact.json",
+          "format": "frozen_json_indexed_skill_bank",
+          "artifact_kind_declared": "indexed_skill_bank",
+          "capabilities": [
+            "indexed_skill_bank"
+          ],
+          "sha256_verified": true,
+          "bytes": 7120896,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "clinc150_v6_sparse_kd",
+          "dataset_id": "clinc150",
+          "artifact_path": "candidates/clinc150_v6_sparse_kd.artifact.json",
+          "format": "frozen_json_sparse_linear",
+          "artifact_kind_declared": "sparse_linear",
+          "capabilities": [
+            "sparse_linear"
+          ],
+          "sha256_verified": true,
+          "bytes": 102637787,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "clinc150_v6_compressed_i8",
+          "dataset_id": "clinc150",
+          "artifact_path": "candidates/clinc150_v6_compressed_i8.artifact.json",
+          "format": "alrcs1",
+          "artifact_kind_declared": "compressed_binary_ref",
+          "capabilities": [
+            "compressed_binary_ref"
+          ],
+          "sha256_verified": true,
+          "bytes": 266,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "clinc150_v6_open_world",
+          "dataset_id": "clinc150",
+          "artifact_path": "candidates/clinc150_v6_open_world.artifact.json",
+          "format": "frozen_json_open_world_layered_sparse",
+          "artifact_kind_declared": "open_world_layered_sparse",
+          "capabilities": [
+            "open_world_layered_sparse"
+          ],
+          "sha256_verified": true,
+          "bytes": 112161186,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "assin2_v6_noul_binary",
+          "dataset_id": "assin2",
+          "artifact_path": "candidates/assin2_v6_noul_binary.artifact.json",
+          "format": "frozen_json_noul_binary_sparse",
+          "artifact_kind_declared": "noul_binary_sparse",
+          "capabilities": [
+            "noul_binary_sparse"
+          ],
+          "sha256_verified": true,
+          "bytes": 2424675,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "assin2_v6_ordinal_score",
+          "dataset_id": "assin2",
+          "artifact_path": "candidates/assin2_v6_ordinal_score.artifact.json",
+          "format": "frozen_json_ordinal_score",
+          "artifact_kind_declared": "ordinal_score",
+          "capabilities": [
+            "ordinal_score"
+          ],
+          "sha256_verified": true,
+          "bytes": 5212752,
+          "evaluable_v8_8": true,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        }
+      ],
+      "verify_only_cli": null
+    },
+    {
+      "round_dir": "v8.3",
+      "manifest_file": "submission-manifest.json",
+      "manifest_sha256": "000162deef7a30d35b1967c875659314ee910b6035a561a0c5d37dcbd7ae0be8",
+      "schema_kind": "v8_binary_manifest",
+      "entries": [
+        {
+          "candidate_id": "banking77-b3_unified_int8",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77-b3_unified_int8.alrka",
+          "verifier_path": null,
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 2249508,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "banking77-b4_unified_int4",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77-b4_unified_int4.alrka",
+          "verifier_path": null,
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 1605082,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "banking77-b5_mixed",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77-b5_mixed.alrka",
+          "verifier_path": null,
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 1277943,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "banking77-b6_best_quality",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77-b6_best_quality.alrka",
+          "verifier_path": null,
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 2252165,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "banking77-closed-world",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77-closed-world.alrka",
+          "verifier_path": null,
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 1922602,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "clinc150-b3_unified_int8",
+          "dataset_id": "clinc150",
+          "artifact_path": "candidates/clinc150-b3_unified_int8.alrka",
+          "verifier_path": null,
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 6172795,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "clinc150-b4_unified_int4",
+          "dataset_id": "clinc150",
+          "artifact_path": "candidates/clinc150-b4_unified_int4.alrka",
+          "verifier_path": null,
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 3969484,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "clinc150-b5_mixed",
+          "dataset_id": "clinc150",
+          "artifact_path": "candidates/clinc150-b5_mixed.alrka",
+          "verifier_path": null,
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 3538877,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "clinc150-b6_best_quality",
+          "dataset_id": "clinc150",
+          "artifact_path": "candidates/clinc150-b6_best_quality.alrka",
+          "verifier_path": null,
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 6176637,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "clinc150-closed-world",
+          "dataset_id": "clinc150",
+          "artifact_path": "candidates/clinc150-closed-world.alrka",
+          "verifier_path": null,
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 5473589,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        }
+      ],
+      "verify_only_cli": null
+    },
+    {
+      "round_dir": "v8.4",
+      "manifest_file": "submission-manifest.json",
+      "manifest_sha256": "15630308f4cf263747505b6f7d41325d3a81c02af0a44c1a33ae14d5a52cad45",
+      "schema_kind": "v8_binary_manifest",
+      "entries": [
+        {
+          "candidate_id": "banking77-v84-compact",
+          "dataset_id": "banking77",
+          "artifact_path": "candidates/banking77-v84-compact.alrka",
+          "verifier_path": "calibration/banking77-verifier.alrkv",
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header",
+            "compact_verification"
+          ],
+          "sha256_verified": true,
+          "bytes": 2515286,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        },
+        {
+          "candidate_id": "clinc150-v84-compact",
+          "dataset_id": "clinc150",
+          "artifact_path": "candidates/clinc150-v84-compact.alrka",
+          "verifier_path": "calibration/clinc150-verifier.alrkv",
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header",
+            "compact_verification"
+          ],
+          "sha256_verified": true,
+          "bytes": 6439564,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        }
+      ],
+      "verify_only_cli": null
+    },
+    {
+      "round_dir": "v8.5",
+      "manifest_file": "submission-manifest.json",
+      "manifest_sha256": "aec4243cffd992753b1b28541451b1ab287f4ebdf3707f28cba875360c3b28d1",
+      "schema_kind": "v8_5_continual_manifest",
+      "entries": [
+        {
+          "candidate_id": "V8.5 autonomous-learning submission",
+          "dataset_id": "provenance_from_binary",
+          "artifact_path": "models/frozen/v8.5/candidates/learned-banking.alrka",
+          "format": "alrka1",
+          "capabilities": [
+            "choice",
+            "alrka1_capabilities_in_header"
+          ],
+          "sha256_verified": true,
+          "bytes": 81136,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": true,
+          "unsupported_reason": null
+        }
+      ],
+      "verify_only_cli": null
+    },
+    {
+      "round_dir": "v8.6",
+      "manifest_file": "submission-manifest.json",
+      "manifest_sha256": "b3753a8321d1949b0833475d16322671915f4214b15a6f68876b76aae44a726b",
+      "schema_kind": "v8_snapshot_manifest",
+      "entries": [
+        {
+          "candidate_id": "V8.6 generalisation, dynamic intelligence and semantic reliability submission",
+          "dataset_id": "none",
+          "artifact_path": "models/frozen/v8.6/submission-manifest.json",
+          "format": "governance_or_evidence_bundle",
+          "capabilities": [],
+          "sha256_verified": true,
+          "files_checked": 28,
+          "files_verified": 28,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": false,
+          "unsupported_reason": "non-executable governance/evidence snapshot bundle; explicitly reported Unsupported without crash"
+        }
+      ],
+      "verify_only_cli": null
+    },
+    {
+      "round_dir": "v8.7",
+      "manifest_file": "submission-manifest.json",
+      "manifest_sha256": "7c2eafdd55beaf4d7786977b4cc5785f1604f2a55192a3b797d03128e52ee9c0",
+      "schema_kind": "v8_snapshot_manifest",
+      "entries": [
+        {
+          "candidate_id": "V8.7 intelligence refinement, canonical knowledge architecture and runtime efficiency",
+          "dataset_id": "none",
+          "artifact_path": "models/frozen/v8.7/submission-manifest.json",
+          "format": "governance_or_evidence_bundle",
+          "capabilities": [],
+          "sha256_verified": true,
+          "files_checked": 44,
+          "files_verified": 44,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": false,
+          "unsupported_reason": "non-executable governance/evidence snapshot bundle; explicitly reported Unsupported without crash"
+        }
+      ],
+      "verify_only_cli": null
+    },
+    {
+      "round_dir": "v8.8",
+      "manifest_file": "MANIFEST.json",
+      "manifest_sha256": "98b31574441ff34635b9e44ada9f329a9d5c51e906cb1c37d342b583ce6b2395",
+      "schema_kind": "v8_8_release_manifest",
+      "entries": [
+        {
+          "candidate_id": "v8.8",
+          "dataset_id": "none",
+          "artifact_path": "models/frozen/v8.8/MANIFEST.json",
+          "format": "release_evidence_manifest",
+          "capabilities": [],
+          "sha256_verified": true,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": false,
+          "unsupported_reason": "release evidence manifest contains binaries/reports rather than evaluable prediction artifacts"
+        }
+      ],
+      "verify_only_cli": null
+    },
+    {
+      "round_dir": "v8.9",
+      "manifest_file": "MANIFEST.json",
+      "manifest_sha256": "1c4f88c106a41d131181951c4d870c8fcfaf330619eb837c183df014dd2529c7",
+      "schema_kind": "v8_8_release_manifest",
+      "entries": [
+        {
+          "candidate_id": "ALR V8.9",
+          "dataset_id": "none",
+          "artifact_path": "models/frozen/v8.9/MANIFEST.json",
+          "format": "release_evidence_manifest",
+          "capabilities": [],
+          "sha256_verified": true,
+          "evaluable_v8_8": false,
+          "evaluable_v8_9": false,
+          "unsupported_reason": "release evidence manifest contains binaries/reports rather than evaluable prediction artifacts"
+        }
+      ],
+      "verify_only_cli": null
+    }
+  ]
+}

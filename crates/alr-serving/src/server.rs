@@ -35,12 +35,62 @@ pub struct AppState {
     requests: AtomicU64,
     ready: AtomicBool,
     shutting_down: AtomicBool,
+    writer_locks: Vec<alr_models::writer_lock::DirWriterLock>,
 }
 
 impl AppState {
+    /// Inspect runtime directory locks without creating files or mutating state.
+    pub fn inspect_locks_read_only(
+        config: &ServeConfig,
+    ) -> std::io::Result<Vec<(String, alr_models::writer_lock::LockInspection)>> {
+        let artifact_root = config.artifact_root();
+        let learning_root = config
+            .learning
+            .dir
+            .clone()
+            .unwrap_or_else(|| config.data_dir.join("learning-root"));
+        Ok(vec![
+            (
+                "data".to_string(),
+                alr_models::writer_lock::inspect_directory_lock(&config.data_dir)?,
+            ),
+            (
+                "artifacts".to_string(),
+                alr_models::writer_lock::inspect_directory_lock(&artifact_root)?,
+            ),
+            (
+                "learning".to_string(),
+                alr_models::writer_lock::inspect_directory_lock(&learning_root)?,
+            ),
+        ])
+    }
+
+    pub fn writer_locks(&self) -> Vec<alr_models::writer_lock::WriterOwnerInfo> {
+        self.writer_locks
+            .iter()
+            .map(|lock| lock.owner_info().clone())
+            .collect()
+    }
+
     /// Build the state without binding a port. Used by [`run`] and by tests that
     /// bind an ephemeral port themselves.
     pub fn new(config: ServeConfig) -> Result<Self> {
+        let artifact_root = config.artifact_root();
+        let learning_root = config
+            .learning
+            .dir
+            .clone()
+            .unwrap_or_else(|| config.data_dir.join("learning-root"));
+        let writer_locks = alr_models::writer_lock::acquire_writer_locks(
+            &[
+                ("data", config.data_dir.as_path()),
+                ("artifacts", artifact_root.as_path()),
+                ("learning", learning_root.as_path()),
+            ],
+            "alr-serve",
+        )
+        .map_err(|e| anyhow::anyhow!("writer lock exclusion: {e}"))?;
+
         let decision = Arc::new(
             DecisionRuntime::new(&config).map_err(|e| anyhow::anyhow!("decision service: {e}"))?,
         );
@@ -63,9 +113,27 @@ impl AppState {
         // client or ONNX in the minimal build.
         let teacher = Arc::new(crate::teacher::TeacherService::open(config.teacher.clone()));
         let learning = Arc::new(
-            crate::learning::LearningService::open(&config, artifacts.clone(), teacher.clone())
-                .map_err(|e| anyhow::anyhow!("learning service: {e}"))?,
+            crate::learning::LearningService::open_with_writer_locks(
+                &config,
+                artifacts.clone(),
+                teacher.clone(),
+                &writer_locks,
+            )
+            .map_err(|e| anyhow::anyhow!("learning service: {e}"))?,
         );
+        knowledge.attach_revocation(artifacts.revocation().clone());
+        if let Some(active_cand) = learning.store().active_candidate() {
+            if let Some(reason) = artifacts.revocation().check_digest_or_id_revoked(
+                Some(&active_cand.artifact_id),
+                Some(&active_cand.sha256),
+            ) {
+                artifacts.revocation().flag_quarantine(format!(
+                    "restored active learning candidate `{}` invalid: {reason}",
+                    active_cand.candidate_id
+                ));
+            }
+        }
+        artifacts.sync_quarantine_state();
         let cascade = Arc::new(
             crate::cascade::CascadeService::new(
                 artifacts.clone(),
@@ -96,6 +164,7 @@ impl AppState {
             requests: AtomicU64::new(0),
             ready: AtomicBool::new(false),
             shutting_down: AtomicBool::new(false),
+            writer_locks,
         })
     }
 
@@ -110,7 +179,9 @@ impl AppState {
     }
 
     pub fn is_ready(&self) -> bool {
-        self.ready.load(Ordering::SeqCst) && !self.shutting_down.load(Ordering::SeqCst)
+        self.ready.load(Ordering::SeqCst)
+            && !self.shutting_down.load(Ordering::SeqCst)
+            && !self.artifacts.is_quarantined()
     }
 
     /// Refuse readiness (and therefore new traffic) as soon as a termination signal
@@ -254,6 +325,26 @@ pub async fn spawn(state: Arc<AppState>) -> Result<(SocketAddr, tokio::task::Joi
     let app = crate::rest::router(state);
     let handle = tokio::spawn(async move {
         let _ = axum::serve(listener, app).await;
+    });
+    Ok((addr, handle))
+}
+
+/// Bind and serve with an explicit shutdown future so callers/tests can drain
+/// connections cleanly and release directory writer locks deterministically.
+pub async fn spawn_with_shutdown<F>(
+    state: Arc<AppState>,
+    shutdown: F,
+) -> Result<(SocketAddr, tokio::task::JoinHandle<()>)>
+where
+    F: std::future::Future<Output = ()> + Send + 'static,
+{
+    let listener = TcpListener::bind(state.config.bind_addr()).await?;
+    let addr = listener.local_addr()?;
+    let app = crate::rest::router(state);
+    let handle = tokio::spawn(async move {
+        let _ = axum::serve(listener, app)
+            .with_graceful_shutdown(shutdown)
+            .await;
     });
     Ok((addr, handle))
 }

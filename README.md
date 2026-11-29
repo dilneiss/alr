@@ -52,9 +52,10 @@ Measured flagship output ([v6-flagship-demo.json](data/audit/v6/v6-flagship-demo
 
 ### Toolchain & MSRV Note
 
-- **Verified toolchain:** `rustc 1.98.1` on Windows `x86_64`, plus Docker Linux `x86_64` (`alr:minimal` verified) and `aarch64-unknown-linux-gnu` check across 12 pure-Rust crates; [ci.yml](.github/workflows/ci.yml) runs `dtolnay/rust-toolchain@stable`.
+- **Verified toolchains on host (`Windows x86_64`):** `rustc 1.98.1` and `rustc 1.100.0` (both pass `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` with zero warnings); `aarch64-unknown-linux-gnu` minimal crates pass `cargo check` (`exit 0`, check-only); [ci.yml](.github/workflows/ci.yml) defines Linux CI on push/PR.
+- **Headless release candidate (`alr-serve` V8.9):** Minimal ONNX-free Windows executable **`7,654,400 B` (`7.30 MiB`, `102` packages)**, semantic ONNX executable **`30,213,632 B` (`28.81 MiB`, `207` packages)**, full CLI executable **`43,445,760 B` (`41.43 MiB`, `249` packages)**.
 - **MSRV policy:** `Cargo.toml` does not pin a `rust-version` field; recent stable Rust toolchains are expected.
-- **No GPU and zero model downloads required** for core deterministic, sparse, compressed, and Learning Lab workflows.
+- **No GPU and zero model downloads required** for core deterministic, sparse, compressed, and headless workflows.
 
 ### Build & Run (Minimal ONNX-Free Binary)
 
@@ -249,13 +250,29 @@ The workspace contains **23 crates** (`Cargo.toml`, `331` locked packages after 
 
 ## 10. Known Limitations & Honest Block Disclosure
 
-1. **`final_test` / `sealed_final` awaiting maintainer execution:** Development and validation splits never replace held-out final test verification (`3,080` / `5,500` / `2,448`). Run `cargo run -p alr-cli --release -- final-eval --manifest models/frozen/v6/submission-manifest.json --out data/audit/v7/v6-final-eval-maintainer.json`.
-2. **Docker `alr:semantic` & Live Container Runtime Blocked by Host Environment:** `alr:minimal` built cleanly (`17.13 MiB` stripped Linux ELF in `112.83 MiB` Debian image with `libstdc++.so.6`), whereas `alr:semantic` stopped after host WSL2 VM wedged and Docker Desktop remained stopped post-restart (`//./pipe/dockerDesktopLinuxEngine` unavailable). Live container REST/MCP/persistence/restart/rollback/RSS checks inside containers remain unexecuted.
-3. **Standalone Compressed `ALRCS2` OOD FAR Without OW-V3 Head:** ID-only `CompressedSparseV2` (`Int8`/`Int4`) softmax yields `oos_far@0.65 = 0.44..0.50` (`data/audit/v7/v7-compression.json`) until combined with `OW-V3` background/OVR heads.
-4. **Windows PE `alr-minimal.exe` (`20.03 MiB`) & ARM64 C-Sys Cross-Compile:** Linux stripped ELF clears `<= 20 MiB` (`17.13 MiB`), while Windows PE sits `+31.7 KiB` above `20 MiB` (`21,003,264 B`) due to static CRT, SQLite, and embedded Playground UI. `aarch64-unknown-linux-gnu` passed on **12 pure-Rust crates**; full workspace blocked at `ring` without `aarch64-linux-gnu-gcc`.
-5. **External Advisory Tools & Advisory-Only Decisions:** `deny.toml` is present, but `cargo-audit` / `cargo-deny` CLIs are absent locally. `action_authorized` is always `false`; deterministic policy gates must authorize side effects independently.
+1. **`final_test` / `sealed_final` awaiting maintainer execution:** Autonomous agent runs never read or execute held-out final test partitions (`3,080` Banking77, `5,500` CLINC150, `2,448` ASSIN 2, V8 suites). Maintainers run single-shot evaluation via `alr final-eval --manifest <path> --out <report.json> --final-eval-dir <SEALED_EVAL_DIR>` (pre-flight check via `--verify-only`).
+2. **Linux, Docker, ARM64 Runtime & macOS Blocked Locally:** On the current Windows workstation, WSL has no Linux distributions installed, Docker Desktop daemon pipe (`//./pipe/dockerDesktopLinuxEngine`) is unavailable, ARM64 passed `cargo check` only (`aarch64-unknown-linux-gnu`), and macOS was not executed locally. Linux cgroups v2 and container runs must be validated on Linux/CI hosts.
+3. **Research Accuracy Limits Unchanged:** V8.4/V8.6/V8.7 accuracy/generalization limits (`53.7%` EN / `38.1%` PT zero-shot dynamic `Choice`, `Score` Spearman `0.628`, `6.0%–12.0%` natural OOS FAR on `ALRKA1`) remain open research boundaries.
+4. **Fuzzing & Endurance Envelope:** `250,000` deterministic parser mutations ran across `10` targets (`0` panics), whereas coverage-guided `cargo-fuzz`/`clang` is unavailable on this host. Active-learning soak verified cleanly through `600.16s` (`10m` stage); `1h`, `6h`, and `24h` stages remain unexecuted, and OS writer locks cover local filesystems only (network FS excluded).
+5. **Advisory-Only Outputs:** `action_authorized` is permanently `false`; downstream deterministic gates must authorize any external action (paired with `POST /v1/artifacts/freshness` where action-time consistency revalidation is required).
 
 ## 11. Documentation
+
+### V8.9 Final Qualification Reports (Current Program Closure)
+
+| Report | Scope |
+|---|---|
+| [v8.9-final-engineering-report.md](docs/reports/v8.9-final-engineering-report.md) | V8.0–V8.9 capstone capability verdict & production gate posture |
+| [v8.9-final-qualification-audit.md](docs/reports/v8.9-final-qualification-audit.md) | V8.8 reconciliation, defects fixed in V8.9, and explicit remaining blockers |
+| [v8.9-recovery-and-revocation.md](docs/reports/v8.9-recovery-and-revocation.md) | `16/16` anti-resurrection restore, `8/8` OS writer lock, `10/10` + `2,353` linearizable HTTP concurrency |
+| [v8.9-security-final-report.md](docs/reports/v8.9-security-final-report.md) | `202/202` auth/RBAC/boundary checks, `0`-vuln audit/deny, SBOMs, `250k` parser mutations |
+| [v8.9-production-qualification.md](docs/reports/v8.9-production-qualification.md) | `S0–S5` + ONNX `e5-small`/`int8`, `72.7k` RPS saturation + `429` backpressure, `600s` learning soak, `24/24` E2E, `832` tests |
+| [v8.9-independent-evaluation-protocol.md](docs/reports/v8.9-independent-evaluation-protocol.md) | Unified V5–V8 `alr final-eval` (`27/30` evaluable, `7/7` dryruns), zero `final_test` contact |
+| [v8.9-platform-verification.md](docs/reports/v8.9-platform-verification.md) | Win32 Job Object enforcement (`6` profiles) & honest Linux/Docker/ARM64/macOS status |
+
+### Historical V7 & V8 Reports
+
+- **Trackers & Architecture:** [V8 Evolution Tracker](docs/V8_EVOLUTION_TRACKER.md) · [V8.8 Report](docs/reports/v8.8-production-hardening-final-report.md)
 
 ### V7 Core Research, Optimization & Verification Reports (12 Reports)
 

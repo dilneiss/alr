@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T16:15:00Z",
+  "phase": "v8.9_phase_0_baseline",
+  "git": {
+    "head": "848f9c671974a2d789c06f5669f803bde133a059",
+    "tag_at_head": "v8.8",
+    "branch": "main",
+    "initial_worktree_dirty": false,
+    "ci_drift_fixes_applied_for_reconciliation": [
+      "crates/alr-models/src/compiled_store.rs:2388 removed clippy::needless_range_loop failing rust-1.100.0 CI gate",
+      "crates/alr-semantic/Cargo.toml removed unused dependencies (alr-core, anyhow, async-trait) and updated Cargo.lock offline"
+    ]
+  },
+  "toolchains_verified": {
+    "active_rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "ci_clippy_rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "arm64_target_installed": "aarch64-unknown-linux-gnu",
+    "cargo_audit": "0.23.0",
+    "cargo_deny": "0.22.2",
+    "nightly_installed": "nightly-x86_64-pc-windows-msvc"
+  },
+  "ci_gate_parity_reverified": {
+    "cargo_fmt_check": "pass",
+    "cargo_plus_1_100_0_clippy_D_warnings": "pass",
+    "cargo_1_98_1_clippy_D_warnings": "pass",
+    "cargo_check_aarch64_unknown_linux_gnu": "pass",
+    "workspace_tests": {
+      "command": "cargo test --workspace --no-fail-fast --locked",
+      "test_targets": 129,
+      "passed": 823,
+      "failed": 0,
+      "ignored": 1
+    },
+    "ignored_release_test": {
+      "command": "cargo test --release -p alr-cli --locked --test phase34_jev_and_agentscope_supremacy_tests -- --include-ignored test_systemone_native_decision_latency",
+      "passed": 1,
+      "failed": 0,
+      "note": "Test uses #[cfg_attr(debug_assertions, ignore)] so in release profile --include-ignored executes it cleanly"
+    }
+  },
+  "preexisting_v8_8_release_binaries_on_disk": {
+    "alr-serve.exe": {
+      "bytes": 7148544,
+      "mib": 6.817,
+      "sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e"
+    },
+    "alr-serve-minimal.exe": {
+      "bytes": 7148544,
+      "mib": 6.817,
+      "sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e"
+    },
+    "alr-serve-semantic.exe": {
+      "bytes": 29708288,
+      "mib": 28.332,
+      "sha256": "5ef0a86996735657969f02ea8350951fc4e79bbed9f5aeeacef1d896b161e80d"
+    },
+    "alr.exe": {
+      "bytes": 42046464,
+      "mib": 40.099,
+      "sha256": "52fc77150bf3356f4c0412596fca9c9bc8a93a9b537a9153040891a30d36a2fe"
+    }
+  },
+  "normal_dependency_graph_counts": {
+    "method": "cargo tree --edges normal --prefix none --locked --target x86_64-pc-windows-msvc (deduplicated stripping (*)/(proc-macro))",
+    "minimal": 102,
+    "semantic": 207,
+    "cli": 249,
+    "unique_crate_names": {
+      "minimal": 100,
+      "semantic": 200,
+      "cli": 241
+    }
+  },
+  "local_onnx_models_verified": {
+    "command": "target\\release\\alr.exe models verify",
+    "verified_models": {
+      "e5-small": {
+        "files": 5,
+        "model_onnx_bytes": 470268510,
+        "manifest_sha256": "f21840302e8cdb9b3b21cf8e224104ce5c712a437f292e90c2731e28fc2f7cf9"
+      },
+      "e5-small-int8": {
+        "files": 5,
+        "model_onnx_bytes": 118101091,
+        "manifest_sha256": "11c298fd6d6ec2ee52ebc9e743e3858765aaedb6e2bbed6b230db905402dd7a4"
+      },
+      "minilmv2-l6-mnli": {
+        "files": 5,
+        "model_onnx_bytes": 428127016,
+        "manifest_sha256": "34a14add944ebada82df05c067787bceb73891d6b441bc924f25cc79be3ceb89"
+      }
+    },
+    "unmanifested_local_directory": "models/semantic/mdeberta-mnli (1,116,115,065 bytes, no manifest.json)",
+    "v8_8_discrepancy": "V8.8 scripts left semantic profile unmeasured despite these verified local model artifacts on disk"
+  },
+  "host_capability_constraints": {
+    "docker_daemon": "unavailable (npipe:////./pipe/dockerDesktopLinuxEngine missing)",
+    "wsl2": "unavailable (wsl -l -v exits -1 / zero distributions)",
+    "clang": "not installed locally (blocks local libFuzzer/cargo-fuzz C runtime)",
+    "external_llm_teacher": "disabled by default; no maintainer-authorized credentials",
+    "protected_final_eval": "data/datasets/raw/*/test* and external sealed final_eval partitions strictly untouched"
+  }
+}

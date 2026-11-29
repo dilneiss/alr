@@ -706,6 +706,51 @@ pub mod sealed_final_eval {
         pub abstained: bool,
     }
 
+    #[derive(Debug, Clone)]
+    pub struct UnlabeledDynamicChoiceItem {
+        pub id: String,
+        pub text: String,
+        pub candidates: Option<Vec<crate::dynamic_choice::Candidate>>,
+    }
+
+    #[derive(Debug, Clone, Deserialize)]
+    struct DynamicChoiceRawRow {
+        pub id: String,
+        pub text: String,
+        #[serde(default)]
+        pub candidates: Option<Vec<crate::dynamic_choice::Candidate>>,
+    }
+
+    #[derive(Debug, Clone)]
+    pub struct UnlabeledNoul4StateItem {
+        pub id: String,
+        pub state: String,
+        pub proposition: String,
+    }
+
+    #[derive(Debug, Clone, Deserialize)]
+    struct Noul4StateRawRow {
+        pub id: String,
+        pub state: String,
+        pub proposition: String,
+        pub expected_state: crate::jev_playground::NoulDecisionState,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct Noul4StatePrediction {
+        pub id: String,
+        pub predicted_state: crate::jev_playground::NoulDecisionState,
+        pub p_true: f64,
+        pub confidence: f64,
+    }
+
+    #[derive(Debug, Clone, Deserialize)]
+    struct OrdinalTextRawRow {
+        pub id: String,
+        pub text: String,
+        pub gold_score: f64,
+    }
+
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct PerClassMetric {
         pub precision: f64,
@@ -932,6 +977,50 @@ pub mod sealed_final_eval {
                     id: e.id,
                     premise: e.premise,
                     hypothesis: e.hypothesis,
+                })
+                .collect())
+        }
+
+        pub fn unlabeled_dynamic_choice_inputs(
+            &self,
+            id: &str,
+        ) -> Result<Vec<UnlabeledDynamicChoiceItem>> {
+            let path = self.root.join(id).join("final_test.jsonl");
+            let items = read_jsonl::<DynamicChoiceRawRow>(&path)?;
+            Ok(items
+                .into_iter()
+                .map(|e| UnlabeledDynamicChoiceItem {
+                    id: e.id,
+                    text: e.text,
+                    candidates: e.candidates,
+                })
+                .collect())
+        }
+
+        pub fn unlabeled_noul_4state_inputs(
+            &self,
+            id: &str,
+        ) -> Result<Vec<UnlabeledNoul4StateItem>> {
+            let path = self.root.join(id).join("final_test.jsonl");
+            let items = read_jsonl::<Noul4StateRawRow>(&path)?;
+            Ok(items
+                .into_iter()
+                .map(|e| UnlabeledNoul4StateItem {
+                    id: e.id,
+                    state: e.state,
+                    proposition: e.proposition,
+                })
+                .collect())
+        }
+
+        pub fn unlabeled_ordinal_text_inputs(&self, id: &str) -> Result<Vec<UnlabeledEvalItem>> {
+            let path = self.root.join(id).join("final_test.jsonl");
+            let items = read_jsonl::<OrdinalTextRawRow>(&path)?;
+            Ok(items
+                .into_iter()
+                .map(|e| UnlabeledEvalItem {
+                    id: e.id,
+                    text: e.text,
                 })
                 .collect())
         }
@@ -1476,32 +1565,80 @@ pub mod sealed_final_eval {
             scale_min: f64,
             meta: &FinalEvalExecMeta<'_>,
         ) -> Result<FullFinalEvalReport> {
+            let dir = self.root.join("assin2");
+            let manifest = DatasetManifest::load(&dir.join("manifest.json"))?;
+            let truth = read_jsonl::<Assin2Pair>(&dir.join("final_test.jsonl"))?;
+            let rows: Vec<(String, f64)> =
+                truth.into_iter().map(|t| (t.id, t.similarity)).collect();
+            self.score_ordinal_truth_rows(
+                "assin2",
+                &manifest,
+                &rows,
+                preds,
+                scale_min,
+                meta,
+                "ASSIN 2 5-level ordinal STS regression evaluation (MAE, RMSE, Spearman, Kendall tau, exact/within-1).",
+            )
+        }
+
+        /// Scores frozen ordinal rubric predictions against generic `{id, text, gold_score}` partitions.
+        pub fn score_ordinal_text_full(
+            &self,
+            id: &str,
+            preds: &[OrdinalFinalPrediction],
+            scale_min: f64,
+            meta: &FinalEvalExecMeta<'_>,
+        ) -> Result<FullFinalEvalReport> {
+            let dir = self.root.join(id);
+            let manifest = DatasetManifest::load(&dir.join("manifest.json"))?;
+            let truth = read_jsonl::<OrdinalTextRawRow>(&dir.join("final_test.jsonl"))?;
+            let rows: Vec<(String, f64)> =
+                truth.into_iter().map(|t| (t.id, t.gold_score)).collect();
+            self.score_ordinal_truth_rows(
+                id,
+                &manifest,
+                &rows,
+                preds,
+                scale_min,
+                meta,
+                "Ordinal rubric regression evaluation (MAE, RMSE, Spearman, Kendall tau, exact/within-1).",
+            )
+        }
+
+        #[allow(clippy::too_many_arguments)]
+        fn score_ordinal_truth_rows(
+            &self,
+            dataset_id: &str,
+            manifest: &DatasetManifest,
+            truth_rows: &[(String, f64)],
+            preds: &[OrdinalFinalPrediction],
+            scale_min: f64,
+            meta: &FinalEvalExecMeta<'_>,
+            note: &str,
+        ) -> Result<FullFinalEvalReport> {
             use crate::cognitive::{
                 expected_calibration_error, ConfidenceObservation, ConfusionMatrix,
             };
             use crate::noul_predicates::score_ordinal_predictions;
 
-            let dir = self.root.join("assin2");
-            let manifest = DatasetManifest::load(&dir.join("manifest.json"))?;
-            let truth = read_jsonl::<Assin2Pair>(&dir.join("final_test.jsonl"))?;
             let by_id: BTreeMap<&str, &OrdinalFinalPrediction> =
                 preds.iter().map(|p| (p.id.as_str(), p)).collect();
 
-            let mut pairs = Vec::with_capacity(truth.len());
-            let mut golds = Vec::with_capacity(truth.len());
+            let mut pairs = Vec::with_capacity(truth_rows.len());
+            let mut golds = Vec::with_capacity(truth_rows.len());
             let mut cm = ConfusionMatrix::default();
-            let mut obs = Vec::with_capacity(truth.len());
-            let mut rc_inputs = Vec::with_capacity(truth.len());
-            let mut flags = Vec::with_capacity(truth.len());
+            let mut obs = Vec::with_capacity(truth_rows.len());
+            let mut rc_inputs = Vec::with_capacity(truth_rows.len());
+            let mut flags = Vec::with_capacity(truth_rows.len());
             let mut taxonomy: BTreeMap<String, usize> = BTreeMap::new();
             let mut decided = 0usize;
             let mut abstained = 0usize;
             let mut exact_ok = 0usize;
 
-            for item in &truth {
-                let g_val = item.similarity;
+            for (row_id, g_val) in truth_rows {
+                let g_val = *g_val;
                 let g_lvl = (g_val - scale_min).round().clamp(0.0, 4.0) as usize;
-                let p_opt = by_id.get(item.id.as_str()).copied();
+                let p_opt = by_id.get(row_id.as_str()).copied();
                 let is_abs = p_opt.is_none_or(|p| p.abstained);
                 if is_abs {
                     abstained += 1;
@@ -1534,10 +1671,10 @@ pub mod sealed_final_eval {
             let ord = score_ordinal_predictions(&pairs, &golds);
             let (ece, _) = expected_calibration_error(&obs, 10);
             let macro_f1 = cm.macro_f1().unwrap_or(0.0);
-            let raw_acc = ratio_f64(exact_ok, truth.len());
+            let raw_acc = ratio_f64(exact_ok, truth_rows.len());
             let sel_acc = ratio_f64(exact_ok, decided);
-            let coverage = ratio_f64(decided, truth.len());
-            let frr = ratio_f64(abstained, truth.len());
+            let coverage = ratio_f64(decided, truth_rows.len());
+            let frr = ratio_f64(abstained, truth_rows.len());
             let (p50, p95, p99, mean_us, qps) = summarize_latencies(meta.latencies_us);
 
             let mut per_class_metrics = BTreeMap::new();
@@ -1554,10 +1691,10 @@ pub mod sealed_final_eval {
             }
 
             Ok(finalize_report_sha256(FullFinalEvalReport {
-                dataset_id: "assin2".to_string(),
+                dataset_id: dataset_id.to_string(),
                 candidate_id: meta.candidate_id.to_string(),
-                population_total: truth.len(),
-                in_scope_total: truth.len(),
+                population_total: truth_rows.len(),
+                in_scope_total: truth_rows.len(),
                 in_scope_decided: decided,
                 in_scope_correct: exact_ok,
                 in_scope_abstained: abstained,
@@ -1586,7 +1723,7 @@ pub mod sealed_final_eval {
                 per_class_min_acc: cm.balanced_accuracy(),
                 per_class_mean_acc: cm.balanced_accuracy(),
                 per_class_metrics,
-                risk_coverage_curve: sampled_risk_coverage_curve(&rc_inputs, truth.len(), 20),
+                risk_coverage_curve: sampled_risk_coverage_curve(&rc_inputs, truth_rows.len(), 20),
                 failure_taxonomy: taxonomy,
                 ordinal_metrics: Some(ord),
                 top_confusions: Vec::new(),
@@ -1609,7 +1746,202 @@ pub mod sealed_final_eval {
                 evaluated_at: chrono::Utc::now().to_rfc3339(),
                 report_sha256: String::new(),
                 immutable_read_only: true,
-                note: "ASSIN 2 5-level ordinal STS regression evaluation (MAE, RMSE, Spearman, Kendall tau, exact/within-1).".to_string(),
+                note: note.to_string(),
+            }))
+        }
+
+        /// Scores 4-state Noul evidence predictions (`TRUE`, `FALSE`, `UNKNOWN`, `CONFLICTING_EVIDENCE`).
+        pub fn score_noul_4state_full(
+            &self,
+            id: &str,
+            preds: &[Noul4StatePrediction],
+            meta: &FinalEvalExecMeta<'_>,
+        ) -> Result<FullFinalEvalReport> {
+            use crate::cognitive::{
+                brier_binary, expected_calibration_error, ConfidenceObservation, ConfusionMatrix,
+            };
+            use crate::jev_playground::NoulDecisionState;
+
+            let dir = self.root.join(id);
+            let manifest = DatasetManifest::load(&dir.join("manifest.json"))?;
+            let truth = read_jsonl::<Noul4StateRawRow>(&dir.join("final_test.jsonl"))?;
+            let by_id: BTreeMap<&str, &Noul4StatePrediction> =
+                preds.iter().map(|p| (p.id.as_str(), p)).collect();
+
+            let label_str = |s: NoulDecisionState| -> &'static str {
+                match s {
+                    NoulDecisionState::True => "TRUE",
+                    NoulDecisionState::False => "FALSE",
+                    NoulDecisionState::Unknown => "UNKNOWN",
+                    NoulDecisionState::ConflictingEvidence => "CONFLICTING_EVIDENCE",
+                }
+            };
+
+            let mut cm = ConfusionMatrix::default();
+            let mut obs: Vec<ConfidenceObservation> = Vec::with_capacity(truth.len());
+            let mut rc_inputs: Vec<(f64, bool)> = Vec::with_capacity(truth.len());
+            let mut brier_vals: Vec<f64> = Vec::with_capacity(truth.len());
+            let mut nll_vals: Vec<f64> = Vec::with_capacity(truth.len());
+            let mut flags: Vec<bool> = Vec::with_capacity(truth.len());
+            let mut taxonomy: BTreeMap<String, usize> = BTreeMap::new();
+            let mut pair_errors: BTreeMap<(String, String), usize> = BTreeMap::new();
+
+            let mut decided_boolean = 0usize;
+            let mut correct_boolean = 0usize;
+            let mut exact_4state = 0usize;
+            let mut non_commit = 0usize;
+            let mut aff_tp = 0usize;
+            let mut aff_fp = 0usize;
+            let mut aff_fn = 0usize;
+
+            for item in &truth {
+                let p_opt = by_id.get(item.id.as_str()).copied();
+                let pred_state = p_opt
+                    .map(|p| p.predicted_state)
+                    .unwrap_or(NoulDecisionState::Unknown);
+                let exp_s = label_str(item.expected_state);
+                let pred_s = label_str(pred_state);
+                cm.add(exp_s, pred_s);
+
+                let ok = pred_state == item.expected_state;
+                flags.push(ok);
+                if ok {
+                    exact_4state += 1;
+                    *taxonomy.entry("correct".to_string()).or_default() += 1;
+                } else {
+                    *pair_errors
+                        .entry((exp_s.to_string(), pred_s.to_string()))
+                        .or_default() += 1;
+                    let bucket = match (item.expected_state, pred_state) {
+                        (NoulDecisionState::ConflictingEvidence, _) => "missed_conflict",
+                        (_, NoulDecisionState::ConflictingEvidence) => "spurious_conflict",
+                        (NoulDecisionState::Unknown, _) => "false_certainty_on_unknown",
+                        (_, NoulDecisionState::Unknown) => "unjustified_unknown",
+                        _ => "polarity_inversion",
+                    };
+                    *taxonomy.entry(bucket.to_string()).or_default() += 1;
+                }
+
+                match pred_state {
+                    NoulDecisionState::True | NoulDecisionState::False => {
+                        decided_boolean += 1;
+                        if ok {
+                            correct_boolean += 1;
+                        }
+                    }
+                    NoulDecisionState::Unknown | NoulDecisionState::ConflictingEvidence => {
+                        non_commit += 1;
+                    }
+                }
+                match (item.expected_state, pred_state) {
+                    (NoulDecisionState::True, NoulDecisionState::True) => aff_tp += 1,
+                    (_, NoulDecisionState::True) => aff_fp += 1,
+                    (NoulDecisionState::True, _) => aff_fn += 1,
+                    _ => {}
+                }
+
+                let conf = p_opt
+                    .map(|p| p.confidence)
+                    .unwrap_or(0.5)
+                    .clamp(1e-6, 1.0 - 1e-6);
+                obs.push(ConfidenceObservation::new(conf, ok));
+                rc_inputs.push((conf, ok));
+                brier_vals.push(brier_binary(conf, ok));
+                nll_vals.push(if ok { -conf.ln() } else { -(1.0 - conf).ln() });
+            }
+
+            let raw_acc = ratio_f64(exact_4state, truth.len());
+            let sel_acc = ratio_f64(correct_boolean, decided_boolean);
+            let coverage = ratio_f64(decided_boolean, truth.len());
+            let frr = ratio_f64(non_commit, truth.len());
+            let (ece, _) = expected_calibration_error(&obs, 10);
+            let macro_f1 = cm.macro_f1().unwrap_or(0.0);
+            let (p50, p95, p99, mean_us, qps) = summarize_latencies(meta.latencies_us);
+
+            let mut per_class_metrics = BTreeMap::new();
+            for lbl in cm.labels() {
+                per_class_metrics.insert(
+                    lbl.clone(),
+                    PerClassMetric {
+                        precision: cm.precision(&lbl),
+                        recall: cm.recall(&lbl),
+                        f1: cm.f1(&lbl),
+                        support: cm.support(&lbl),
+                    },
+                );
+            }
+            let mut top_confusions: Vec<ConfusionPairSummary> = pair_errors
+                .into_iter()
+                .map(|((expected, predicted), count)| ConfusionPairSummary {
+                    expected,
+                    predicted,
+                    count,
+                })
+                .collect();
+            top_confusions.sort_by_key(|a| std::cmp::Reverse(a.count));
+            top_confusions.truncate(10);
+
+            let aff_prec = (aff_tp + aff_fp > 0).then(|| ratio_f64(aff_tp, aff_tp + aff_fp));
+            let aff_rec = (aff_tp + aff_fn > 0).then(|| ratio_f64(aff_tp, aff_tp + aff_fn));
+
+            Ok(finalize_report_sha256(FullFinalEvalReport {
+                dataset_id: id.to_string(),
+                candidate_id: meta.candidate_id.to_string(),
+                population_total: truth.len(),
+                in_scope_total: truth.len(),
+                in_scope_decided: decided_boolean,
+                in_scope_correct: exact_4state,
+                in_scope_abstained: non_commit,
+                raw_agreement: raw_acc,
+                selective_accuracy: sel_acc,
+                coverage,
+                macro_f1,
+                micro_f1: raw_acc,
+                frr: Some(frr),
+                auroc: None,
+                aupr: None,
+                top_label_ece: ece,
+                top_label_brier: mean_f64(&brier_vals),
+                top_label_nll: mean_f64(&nll_vals),
+                multiclass_brier_sum: None,
+                multiclass_nll: None,
+                ood_total: 0,
+                ood_false_accepts: 0,
+                ood_far: None,
+                ood_precision: None,
+                ood_recall: None,
+                ood_f1: None,
+                roc_auc: None,
+                affirmative_precision: aff_prec,
+                affirmative_recall: aff_rec,
+                per_class_min_acc: cm.balanced_accuracy(),
+                per_class_mean_acc: cm.balanced_accuracy(),
+                per_class_metrics,
+                risk_coverage_curve: sampled_risk_coverage_curve(&rc_inputs, truth.len(), 20),
+                failure_taxonomy: taxonomy,
+                ordinal_metrics: None,
+                top_confusions,
+                latency_p50_us: p50,
+                latency_p95_us: p95,
+                latency_p99_us: p99,
+                mean_us,
+                throughput_qps: qps,
+                artifact_disk_bytes: meta.artifact_disk_bytes,
+                weight_ram_bytes: meta.weight_ram_bytes,
+                encoder_calls: meta.encoder_calls,
+                ci95_accuracy: bootstrap_bool_ci(&flags, 505),
+                ci95_ece: bootstrap_ece_ci(&obs, 606),
+                ci95_macro_f1: BootstrapRange {
+                    lower: macro_f1,
+                    upper: macro_f1,
+                },
+                submission_manifest_sha256: meta.submission_manifest_sha256.to_string(),
+                dataset_manifest_sha256: manifest.canonical_sha256(),
+                evaluated_at: chrono::Utc::now().to_rfc3339(),
+                report_sha256: String::new(),
+                immutable_read_only: true,
+                note: "Dynamic 4-state Noul evidence evaluation (TRUE, FALSE, UNKNOWN, CONFLICTING_EVIDENCE)."
+                    .to_string(),
             }))
         }
     }

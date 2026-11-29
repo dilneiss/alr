@@ -51,7 +51,11 @@ enum Command {
     /// Run the headless runtime until SIGINT/SIGTERM.
     Serve,
     /// Diagnose configuration, credentials, storage, calibration and the port.
-    Doctor,
+    Doctor {
+        /// Inspect writer locks and persisted metadata without mutating files.
+        #[arg(long)]
+        read_only: bool,
+    },
 }
 
 fn main() -> Result<()> {
@@ -64,8 +68,8 @@ fn main() -> Result<()> {
 
     match cli.command.unwrap_or(Command::Serve) {
         Command::Serve => runtime.block_on(alr_serving::run(config)),
-        Command::Doctor => {
-            let report = runtime.block_on(doctor(&config));
+        Command::Doctor { read_only } => {
+            let report = runtime.block_on(doctor(&config, read_only));
             if cli.json {
                 println!("{}", serde_json::to_string_pretty(&report)?);
             } else {
@@ -102,13 +106,17 @@ fn build_config(cli: &Cli) -> Result<ServeConfig> {
     Ok(config)
 }
 
-async fn doctor(config: &ServeConfig) -> Value {
+async fn doctor(config: &ServeConfig, read_only: bool) -> Value {
     let mut checks: Vec<Value> = Vec::new();
 
     checks.push(check(
         "configuration",
         "pass",
-        "environment parsed and validated",
+        if read_only {
+            "environment parsed and validated (read-only mode)"
+        } else {
+            "environment parsed and validated"
+        },
     ));
     checks.push(check(
         "credentials",
@@ -124,22 +132,94 @@ async fn doctor(config: &ServeConfig) -> Value {
         },
     ));
 
-    let data_dir_ok = {
-        let probe = config.data_dir.join(".alr-serve-doctor");
-        let created = std::fs::create_dir_all(&config.data_dir)
-            .and_then(|_| std::fs::write(&probe, b"ok"))
-            .and_then(|_| std::fs::remove_file(&probe));
-        created.is_ok()
-    };
-    checks.push(check(
-        "storage",
-        if data_dir_ok { "pass" } else { "fail" },
-        if data_dir_ok {
-            format!("{} is writable", config.data_dir.display())
-        } else {
-            format!("{} is not writable", config.data_dir.display())
-        },
-    ));
+    let lock_inspections = AppState::inspect_locks_read_only(config);
+    let any_active_writer = lock_inspections
+        .as_ref()
+        .map(|items| {
+            items.iter().any(|(_, info)| {
+                matches!(
+                    info.status,
+                    alr_serving::DirectoryLockStatus::LockedByActiveWriter
+                        | alr_serving::DirectoryLockStatus::LockedInCurrentProcess
+                )
+            })
+        })
+        .unwrap_or(false);
+
+    match &lock_inspections {
+        Ok(items) => {
+            let summary = items
+                .iter()
+                .map(|(role, info)| {
+                    let owner = info
+                        .active_owner
+                        .as_ref()
+                        .map(|o| format!(" pid={}", o.pid))
+                        .unwrap_or_default();
+                    format!("{role}={:?}({}{owner})", info.status, info.canonical_dir)
+                })
+                .collect::<Vec<_>>()
+                .join("; ");
+            checks.push(check(
+                "writer_locks",
+                if !read_only && any_active_writer {
+                    "fail"
+                } else {
+                    "pass"
+                },
+                summary,
+            ));
+        }
+        Err(error) => {
+            checks.push(check(
+                "writer_locks",
+                "fail",
+                format!("lock inspection failed: {error}"),
+            ));
+        }
+    }
+
+    if read_only {
+        let dir_exists = config.data_dir.is_dir();
+        checks.push(check(
+            "storage",
+            if dir_exists { "pass" } else { "warn" },
+            if dir_exists {
+                format!(
+                    "{} exists (read-only inspection; no probe written)",
+                    config.data_dir.display()
+                )
+            } else {
+                format!("{} does not exist yet", config.data_dir.display())
+            },
+        ));
+    } else if any_active_writer {
+        checks.push(check(
+            "storage",
+            "fail",
+            format!(
+                "{} is locked by another writer; skipping write probe cleanly",
+                config.data_dir.display()
+            ),
+        ));
+    } else {
+        let data_dir_ok = {
+            let probe = config.data_dir.join(".alr-serve-doctor");
+            let created = std::fs::create_dir_all(&config.data_dir)
+                .and_then(|_| std::fs::write(&probe, b"ok"))
+                .and_then(|_| std::fs::remove_file(&probe));
+            created.is_ok()
+        };
+        checks.push(check(
+            "storage",
+            if data_dir_ok { "pass" } else { "fail" },
+            if data_dir_ok {
+                format!("{} is writable", config.data_dir.display())
+            } else {
+                format!("{} is not writable", config.data_dir.display())
+            },
+        ));
+    }
 
     let decision = alr_serving::DecisionRuntime::new(config);
     checks.push(match &decision {
@@ -158,41 +238,82 @@ async fn doctor(config: &ServeConfig) -> Value {
         Err(e) => check("calibration", "fail", e.clone()),
     });
 
-    let state = AppState::new(config.clone());
-    let knowledge = match &state {
-        Ok(state) => {
-            let status = state.knowledge.status(None);
-            match status {
-                Ok(status) => {
-                    let skills = status["domains"]
-                        .as_array()
-                        .map(|domains| {
-                            domains
-                                .iter()
-                                .map(|d| d["active_skills"].as_u64().unwrap_or(0))
-                                .sum::<u64>()
-                        })
-                        .unwrap_or(0);
+    if read_only {
+        let reg_path = config.artifact_root().join("registry.json");
+        let reg_summary = if reg_path.exists() {
+            match std::fs::read(&reg_path)
+                .ok()
+                .and_then(|raw| serde_json::from_slice::<Value>(&raw).ok())
+            {
+                Some(reg) => {
+                    let active = reg["active"].as_str().unwrap_or("none");
+                    let gen = reg["generation"].as_u64().unwrap_or(0);
+                    let records = reg["records"].as_array().map(|r| r.len()).unwrap_or(0);
                     check(
                         "knowledge",
                         "pass",
                         format!(
-                            "{skills} active skill(s) under {}",
-                            config.data_dir.display()
+                            "read-only artifact registry: active={active} generation={gen} records={records}"
                         ),
                     )
                 }
-                Err(e) => check("knowledge", "fail", e.to_string()),
+                None => check(
+                    "knowledge",
+                    "fail",
+                    format!("unreadable registry {}", reg_path.display()),
+                ),
             }
-        }
-        Err(e) => check("knowledge", "fail", e.to_string()),
-    };
-    checks.push(knowledge);
+        } else {
+            check(
+                "knowledge",
+                "pass",
+                "read-only mode: no artifact registry persisted yet",
+            )
+        };
+        checks.push(reg_summary);
+    } else {
+        let state = AppState::new(config.clone());
+        let knowledge = match &state {
+            Ok(state) => {
+                let status = state.knowledge.status(None);
+                match status {
+                    Ok(status) => {
+                        let skills = status["domains"]
+                            .as_array()
+                            .map(|domains| {
+                                domains
+                                    .iter()
+                                    .map(|d| d["active_skills"].as_u64().unwrap_or(0))
+                                    .sum::<u64>()
+                            })
+                            .unwrap_or(0);
+                        check(
+                            "knowledge",
+                            "pass",
+                            format!(
+                                "{skills} active skill(s) under {}",
+                                config.data_dir.display()
+                            ),
+                        )
+                    }
+                    Err(e) => check("knowledge", "fail", e.to_string()),
+                }
+            }
+            Err(e) => check("knowledge", "fail", e.to_string()),
+        };
+        checks.push(knowledge);
+    }
 
     let port_free = StdTcpListener::bind(config.bind_addr()).is_ok();
     checks.push(check(
         "port",
-        if port_free { "pass" } else { "fail" },
+        if port_free {
+            "pass"
+        } else if read_only {
+            "warn"
+        } else {
+            "fail"
+        },
         if port_free {
             format!("{} is available", config.bind_addr())
         } else {

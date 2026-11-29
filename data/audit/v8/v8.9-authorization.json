@@ -1,0 +1,1491 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:04:40Z",
+  "binary": "target\\v89-frozen\\alr-serve-minimal.exe",
+  "binary_sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6",
+  "checks_total": 202,
+  "checks_passed": 202,
+  "checks_failed": 0,
+  "categories": {
+    "tenant_isolation": {
+      "passed": 12,
+      "failed": 0
+    },
+    "public_health": {
+      "passed": 2,
+      "failed": 0
+    },
+    "auth_required": {
+      "passed": 11,
+      "failed": 0
+    },
+    "invalid_credential": {
+      "passed": 11,
+      "failed": 0
+    },
+    "authenticated_read": {
+      "passed": 11,
+      "failed": 0
+    },
+    "rbac_separation": {
+      "passed": 120,
+      "failed": 0
+    },
+    "proxy_spoof": {
+      "passed": 2,
+      "failed": 0
+    },
+    "actor_spoof": {
+      "passed": 1,
+      "failed": 0
+    },
+    "infer_auth": {
+      "passed": 5,
+      "failed": 0
+    },
+    "infer_tenant": {
+      "passed": 5,
+      "failed": 0
+    },
+    "infer_ok": {
+      "passed": 5,
+      "failed": 0
+    },
+    "v89_boundary": {
+      "passed": 8,
+      "failed": 0
+    },
+    "separation_of_duty": {
+      "passed": 1,
+      "failed": 0
+    },
+    "dos_limit": {
+      "passed": 1,
+      "failed": 0
+    },
+    "mcp_auth": {
+      "passed": 4,
+      "failed": 0
+    },
+    "v89_quarantine": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "checks": [
+    {
+      "name": "startup_rejects_mismatched_tenant_principals",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 1,
+      "expected": "nonzero"
+    },
+    {
+      "name": "public_/health",
+      "category": "public_health",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "public_/ready",
+      "category": "public_health",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "unauth_/v1/artifacts/status",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "wrongkey_/v1/artifacts/status",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "cross_tenant_/v1/artifacts/status",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "reader_read_/v1/artifacts/status",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "unauth_/v1/knowledge/status",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "wrongkey_/v1/knowledge/status",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "cross_tenant_/v1/knowledge/status",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "reader_read_/v1/knowledge/status",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "unauth_/v1/knowledge/catalog",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "wrongkey_/v1/knowledge/catalog",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "cross_tenant_/v1/knowledge/catalog",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "reader_read_/v1/knowledge/catalog",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "unauth_/v1/cascade/status",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "wrongkey_/v1/cascade/status",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "cross_tenant_/v1/cascade/status",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "reader_read_/v1/cascade/status",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "unauth_/v1/learning/status",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "wrongkey_/v1/learning/status",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "cross_tenant_/v1/learning/status",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "reader_read_/v1/learning/status",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "unauth_/v1/learning/observations",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "wrongkey_/v1/learning/observations",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "cross_tenant_/v1/learning/observations",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "reader_read_/v1/learning/observations",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "unauth_/v1/learning/datasets",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "wrongkey_/v1/learning/datasets",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "cross_tenant_/v1/learning/datasets",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "reader_read_/v1/learning/datasets",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "unauth_/v1/learning/ledger",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "wrongkey_/v1/learning/ledger",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "cross_tenant_/v1/learning/ledger",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "reader_read_/v1/learning/ledger",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "unauth_/v1/teacher/status",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "wrongkey_/v1/teacher/status",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "cross_tenant_/v1/teacher/status",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "reader_read_/v1/teacher/status",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "unauth_/v1/diagnostics",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "wrongkey_/v1/diagnostics",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "cross_tenant_/v1/diagnostics",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "reader_read_/v1/diagnostics",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "candidates_get_anon",
+      "category": "auth_required",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "candidates_get_wrong",
+      "category": "invalid_credential",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "candidates_get_tenant_b",
+      "category": "tenant_isolation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "candidates_get_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "candidates_get_proposer",
+      "category": "authenticated_read",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "proxy_headers_without_secret_rejected",
+      "category": "proxy_spoof",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "proxy_wrong_secret_rejected",
+      "category": "proxy_spoof",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "api_key_ignores_forged_actor_header",
+      "category": "actor_spoof",
+      "pass": true,
+      "status": 400,
+      "expected": "200/400 (uses key actor)"
+    },
+    {
+      "name": "infer_unauth_/v1/cascade/decide",
+      "category": "infer_auth",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "infer_cross_tenant_/v1/cascade/decide",
+      "category": "infer_tenant",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "infer_reader_ok_/v1/cascade/decide",
+      "category": "infer_ok",
+      "pass": true,
+      "status": 200,
+      "expected": "200 & action_authorized=false"
+    },
+    {
+      "name": "infer_unauth_/v1/skills/decide",
+      "category": "infer_auth",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "infer_cross_tenant_/v1/skills/decide",
+      "category": "infer_tenant",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "infer_reader_ok_/v1/skills/decide",
+      "category": "infer_ok",
+      "pass": true,
+      "status": 200,
+      "expected": "200 & action_authorized=false"
+    },
+    {
+      "name": "infer_unauth_/v1/dynamic/choice",
+      "category": "infer_auth",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "infer_cross_tenant_/v1/dynamic/choice",
+      "category": "infer_tenant",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "infer_reader_ok_/v1/dynamic/choice",
+      "category": "infer_ok",
+      "pass": true,
+      "status": 200,
+      "expected": "200 & action_authorized=false"
+    },
+    {
+      "name": "infer_unauth_/v1/dynamic/noul",
+      "category": "infer_auth",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "infer_cross_tenant_/v1/dynamic/noul",
+      "category": "infer_tenant",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "infer_reader_ok_/v1/dynamic/noul",
+      "category": "infer_ok",
+      "pass": true,
+      "status": 200,
+      "expected": "200 & action_authorized=false"
+    },
+    {
+      "name": "infer_unauth_/v1/dynamic/score",
+      "category": "infer_auth",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "infer_cross_tenant_/v1/dynamic/score",
+      "category": "infer_tenant",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "infer_reader_ok_/v1/dynamic/score",
+      "category": "infer_ok",
+      "pass": true,
+      "status": 200,
+      "expected": "200 & action_authorized=false"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/import_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/import_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/import_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/import_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/import_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/import_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/import_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/validate_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/validate_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/validate_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/validate_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/validate_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/validate_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/promote_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/promote_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/promote_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/promote_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/promote_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/promote_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/rollback_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/rollback_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/rollback_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/rollback_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/rollback_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/rollback_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/revoke_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/revoke_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/revoke_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/revoke_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/revoke_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/revoke_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/restore/reconcile_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/restore/reconcile_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/restore/reconcile_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/restore/reconcile_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/restore/reconcile_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/restore/reconcile_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/restore/reconcile_learner",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/artifacts/restore/reconcile_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/proposals_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/proposals_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/proposals_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/proposals_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/proposals_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/proposals_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/validate_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/validate_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/validate_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/validate_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/validate_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/validate_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/promote_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/promote_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/promote_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/promote_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/promote_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/promote_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/rollback_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/rollback_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/rollback_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/rollback_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/rollback_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/rollback_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/rollback_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/revoke_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/revoke_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/revoke_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/revoke_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/revoke_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/knowledge/revoke_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/observe_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/observe_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/observe_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/observe_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/observe_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/observe_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/observe_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/feedback_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/feedback_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/feedback_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/feedback_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/feedback_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/feedback_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/feedback_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/validate_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/validate_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/validate_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/validate_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/validate_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/validate_learner",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/validate_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/candidates_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/candidates_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/candidates_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/candidates_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/candidates_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/candidates_learner",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/candidates_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/promote_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/promote_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/promote_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/promote_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/promote_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/promote_learner",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/promote_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/rollback_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/rollback_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/rollback_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/rollback_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/rollback_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/rollback_revoker",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/rollback_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/revoke_anon",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/revoke_reader",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/revoke_proposer",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/revoke_validator",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/revoke_promoter",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/revoke_learner",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "rbac_deny_/v1/learning/revoke_tenant_b",
+      "category": "rbac_separation",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "artifact_import_path_traversal_rejected",
+      "category": "v89_boundary",
+      "pass": true,
+      "status": 400,
+      "expected": "400/403/404"
+    },
+    {
+      "name": "artifact_workflow_distinct_roles",
+      "category": "separation_of_duty",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "freshness_unauth_401",
+      "category": "v89_boundary",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "freshness_current_valid",
+      "category": "v89_boundary",
+      "pass": true,
+      "status": 200,
+      "expected": "200 & fresh=true & action_authorized=false"
+    },
+    {
+      "name": "freshness_stale_detected",
+      "category": "v89_boundary",
+      "pass": true,
+      "status": 200,
+      "expected": "200 & fresh=false & action_authorized=false"
+    },
+    {
+      "name": "reconcile_requires_acknowledge_true",
+      "category": "v89_boundary",
+      "pass": true,
+      "status": 400,
+      "expected": "400"
+    },
+    {
+      "name": "reconcile_requires_reason",
+      "category": "v89_boundary",
+      "pass": true,
+      "status": 400,
+      "expected": "400"
+    },
+    {
+      "name": "revoke_a_ok",
+      "category": "v89_boundary",
+      "pass": true,
+      "status": 200,
+      "expected": "200"
+    },
+    {
+      "name": "reimport_revoked_digest_409",
+      "category": "v89_boundary",
+      "pass": true,
+      "status": 409,
+      "expected": "409"
+    },
+    {
+      "name": "body_limit_413_enforced",
+      "category": "dos_limit",
+      "pass": true,
+      "status": 413,
+      "expected": "413"
+    },
+    {
+      "name": "mcp_unauth_401",
+      "category": "mcp_auth",
+      "pass": true,
+      "status": 401,
+      "expected": "401"
+    },
+    {
+      "name": "mcp_cross_tenant_403",
+      "category": "mcp_auth",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    },
+    {
+      "name": "mcp_learn_forbidden_for_reader",
+      "category": "mcp_auth",
+      "pass": true,
+      "status": 200,
+      "expected": "403 / JSON-RPC forbidden"
+    },
+    {
+      "name": "mcp_infer_reader_ok",
+      "category": "mcp_auth",
+      "pass": true,
+      "status": 200,
+      "expected": "200 & result"
+    },
+    {
+      "name": "quarantine_ready_503",
+      "category": "v89_quarantine",
+      "pass": true,
+      "status": 503,
+      "expected": "503"
+    },
+    {
+      "name": "quarantine_decide_423",
+      "category": "v89_quarantine",
+      "pass": true,
+      "status": 423,
+      "expected": "423"
+    },
+    {
+      "name": "reconcile_corrupt_authority_rejected_403",
+      "category": "v89_quarantine",
+      "pass": true,
+      "status": 403,
+      "expected": "403"
+    }
+  ]
+}

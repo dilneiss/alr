@@ -1,0 +1,61 @@
+{
+  "architecture_notes": [
+    "IncrementalDomainIndex::compact snapshots the Arc<DomainIndexSet> under read lock, builds the merged segment outside the write lock, and acquires the write lock only for generation-checked atomic Arc swap (retrying or falling back if a concurrent writer modified the bank).",
+    "Upsert auto-compaction still runs inline when segments exceed AUTO_COMPACT_SEGMENTS=64; for <=1024 skill banks compaction finishes in low milliseconds, so a permanent background daemon thread is not needed for this operating envelope and would add unnecessary thread lifecycle complexity."
+  ],
+  "decision": "unlocked_snapshot_compaction_with_short_atomic_swap_plus_auto_compact_at_64_segments",
+  "scales": [
+    {
+      "bank_size": 128,
+      "baseline_reader_p50_us": 42,
+      "baseline_reader_p99_us": 69,
+      "compact_reported_us": 570,
+      "compact_wall_us": 576,
+      "during_compact_reader_max_us": 118,
+      "during_compact_reader_p50_us": 2,
+      "during_compact_reader_p99_us": 50,
+      "during_compact_reader_samples": 16628,
+      "parity_ok": true,
+      "post_active": 171,
+      "post_segments": 1,
+      "pre_active": 170,
+      "pre_segments": 51,
+      "stale_revoked_during_compaction": 0
+    },
+    {
+      "bank_size": 512,
+      "baseline_reader_p50_us": 48,
+      "baseline_reader_p99_us": 54,
+      "compact_reported_us": 1562,
+      "compact_wall_us": 1564,
+      "during_compact_reader_max_us": 141,
+      "during_compact_reader_p50_us": 5,
+      "during_compact_reader_p99_us": 71,
+      "during_compact_reader_samples": 8456,
+      "parity_ok": true,
+      "post_active": 555,
+      "post_segments": 1,
+      "pre_active": 554,
+      "pre_segments": 51,
+      "stale_revoked_during_compaction": 0
+    },
+    {
+      "bank_size": 1024,
+      "baseline_reader_p50_us": 53,
+      "baseline_reader_p99_us": 60,
+      "compact_reported_us": 2978,
+      "compact_wall_us": 2979,
+      "during_compact_reader_max_us": 105,
+      "during_compact_reader_p50_us": 8,
+      "during_compact_reader_p99_us": 61,
+      "during_compact_reader_samples": 5489,
+      "parity_ok": true,
+      "post_active": 1067,
+      "post_segments": 1,
+      "pre_active": 1066,
+      "pre_segments": 51,
+      "stale_revoked_during_compaction": 0
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:06:36Z",
+  "dockerfile_present": true,
+  "compose_present": true,
+  "docker_cli": {
+    "command": "docker --version",
+    "exit_code": 0,
+    "stdout_tail": [
+      "Docker version 29.4.0, build 9d7ad9f"
+    ],
+    "stderr_tail": []
+  },
+  "docker_compose_cli": {
+    "command": "docker compose version",
+    "exit_code": 0,
+    "stdout_tail": [
+      "Docker Compose version v5.1.1"
+    ],
+    "stderr_tail": []
+  },
+  "docker_daemon_probe": {
+    "command": "docker info",
+    "exit_code": 1,
+    "stdout_tail": [
+      "  sandbox: Docker Sandbox (Docker Inc.)",
+      "    Version:  v0.12.0",
+      "    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-sandbox.exe",
+      "  sbom: View the packaged-based Software Bill Of Materials (SBOM) for an image (Anchore Inc.)",
+      "    Version:  0.6.0",
+      "    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-sbom.exe",
+      "  scout: Docker Scout (Docker Inc.)",
+      "    Version:  v1.20.3",
+      "    Path:     C:\\Program Files\\Docker\\cli-plugins\\docker-scout.exe",
+      "Server:"
+    ],
+    "stderr_tail": [
+      "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: O sistema n\u00e3o pode encontrar o arquivo especificado."
+    ]
+  },
+  "docker_build_executed": false,
+  "docker_run_executed": false,
+  "status": "blocked_no_docker_daemon",
+  "blocking_reason": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: O sistema n\u00e3o pode encontrar o arquivo especificado."
+}

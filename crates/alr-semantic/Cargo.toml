@@ -12,9 +12,6 @@ default = ["onnx"]
 onnx = ["dep:ort", "dep:tokenizers", "dep:ndarray"]
 
 [dependencies]
-alr-core = { workspace = true }
-anyhow = { workspace = true }
-async-trait = { workspace = true }
 parking_lot = { workspace = true }
 reqwest = { workspace = true }
 serde = { workspace = true }

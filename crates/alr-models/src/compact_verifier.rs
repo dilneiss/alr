@@ -380,7 +380,7 @@ impl CompactVerifier {
             bail!("semantic verifier section is truncated");
         }
         let meta_len = u32::from_le_bytes([body[0], body[1], body[2], body[3]]) as usize;
-        if meta_len == 0 || 4 + meta_len > body.len() {
+        if meta_len == 0 || meta_len > body.len().saturating_sub(4) {
             bail!("semantic verifier section declares an invalid metadata length");
         }
         let spec: VerifierSpec = serde_json::from_slice(&body[4..4 + meta_len])
@@ -423,7 +423,11 @@ impl CompactVerifier {
         let meta_len = u32::from_le_bytes([raw[10], raw[11], raw[12], raw[13]]) as usize;
         let weight_len = u32::from_le_bytes([raw[14], raw[15], raw[16], raw[17]]) as usize;
         let payload_end = raw.len() - 32;
-        if 18 + meta_len + weight_len != payload_end {
+        if 18usize
+            .checked_add(meta_len)
+            .and_then(|n| n.checked_add(weight_len))
+            != Some(payload_end)
+        {
             bail!("verifier length fields do not match the file");
         }
         let expected = &raw[payload_end..];

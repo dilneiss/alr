@@ -260,13 +260,27 @@ impl LearningService {
         artifacts: Arc<ArtifactService>,
         teacher: Arc<TeacherService>,
     ) -> Result<Self, LearningServiceError> {
+        Self::open_with_writer_locks(config, artifacts, teacher, &[])
+    }
+
+    pub fn open_with_writer_locks(
+        config: &ServeConfig,
+        artifacts: Arc<ArtifactService>,
+        teacher: Arc<TeacherService>,
+        writer_locks: &[alr_models::writer_lock::DirWriterLock],
+    ) -> Result<Self, LearningServiceError> {
         let settings = config.learning.clone();
         let root = settings
             .dir
             .clone()
             .unwrap_or_else(|| config.data_dir.join("learning-root"));
-        let store = LearningStore::open(&root, &config.tenant, settings.retention.clone())
-            .map_err(|error| LearningServiceError::Io(error.to_string()))?;
+        let store = LearningStore::open_with_writer_locks(
+            &root,
+            &config.tenant,
+            settings.retention.clone(),
+            writer_locks,
+        )
+        .map_err(|error| LearningServiceError::Io(error.to_string()))?;
         let dataset_root = root.join("datasets");
         std::fs::create_dir_all(&dataset_root)
             .map_err(|error| LearningServiceError::Io(error.to_string()))?;
@@ -1059,8 +1073,24 @@ impl LearningService {
     }
 
     pub fn revoke(&self, actor: &str, reason: &str) -> Result<Value, LearningServiceError> {
+        let prev_candidate = self.store.active_candidate();
         let artifact = self.artifacts.revoke(actor, reason)?;
         let generation = self.store.revoke(actor, reason)?;
+        if let Some(cand) = prev_candidate {
+            let _ = self.artifacts.revocation().record_revocation(
+                crate::revocation::RevocationKind::LearningCandidate,
+                &cand.candidate_id,
+                Some(&cand.artifact_id),
+                Some(&cand.sha256),
+                None,
+                None,
+                generation,
+                None,
+                None,
+                actor,
+                reason,
+            );
+        }
         self.counters.lock().revocations += 1;
         Ok(json!({
             "tenant": self.tenant,

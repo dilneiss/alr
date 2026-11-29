@@ -111,6 +111,11 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/artifacts/promote", post(artifacts_promote))
         .route("/v1/artifacts/rollback", post(artifacts_rollback))
         .route("/v1/artifacts/revoke", post(artifacts_revoke))
+        .route("/v1/artifacts/freshness", post(artifacts_freshness))
+        .route(
+            "/v1/artifacts/restore/reconcile",
+            post(artifacts_restore_reconcile),
+        )
         .route("/v1/cascade/decide", post(cascade_decide))
         .route("/v1/cascade/status", get(cascade_status))
         .route("/v1/dynamic/choice", post(dynamic_choice))
@@ -206,6 +211,19 @@ async fn semantic_embed(
 }
 
 async fn ready(State(state): State<Arc<AppState>>) -> Response {
+    if state.artifacts.is_quarantined() {
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(json!({
+                "status": "quarantined",
+                "service": crate::SERVICE_NAME,
+                "tenant": state.config.tenant,
+                "knowledge_ready": false,
+                "restore": state.artifacts.revocation().status_json(),
+            })),
+        )
+            .into_response();
+    }
     if state.is_ready() {
         (
             StatusCode::OK,
@@ -214,6 +232,7 @@ async fn ready(State(state): State<Arc<AppState>>) -> Response {
                 "service": crate::SERVICE_NAME,
                 "tenant": state.config.tenant,
                 "knowledge_ready": true,
+                "restore": state.artifacts.revocation().status_json(),
             })),
         )
             .into_response()
@@ -453,6 +472,7 @@ async fn diagnostics(State(state): State<Arc<AppState>>, headers: HeaderMap) -> 
             "dispatch_order": catalog.get("dispatch_order").cloned().unwrap_or(json!([])),
         },
         "learning_enabled": state.learning.enabled(),
+        "restore": state.artifacts.revocation().status_json(),
         "cascade": state.cascade.status(),
     })))
 }
@@ -528,7 +548,18 @@ async fn cascade_decide(
         .get("text")
         .and_then(|v| v.as_str())
         .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`text` is required"))?;
-    Ok(Json(state.cascade.decide(text)))
+    let strong = body
+        .get("consistency")
+        .and_then(|value| value.as_str())
+        .map(|value| value.eq_ignore_ascii_case("strong"))
+        .or_else(|| {
+            headers
+                .get("x-alr-consistency")
+                .and_then(|value| value.to_str().ok())
+                .map(|value| value.eq_ignore_ascii_case("strong"))
+        })
+        .unwrap_or(false);
+    Ok(Json(state.cascade.decide_checked(text, strong)?))
 }
 
 /// V8.6 dynamic Choice over caller-supplied candidate descriptions.
@@ -981,6 +1012,43 @@ async fn artifacts_revoke(
         .and_then(|v| v.as_str())
         .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`reason` is required"))?;
     Ok(Json(state.artifacts.revoke(&principal.actor, reason)?))
+}
+
+async fn artifacts_freshness(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    let expected_generation = body
+        .get("generation")
+        .and_then(|v| v.as_u64())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`generation` is required"))?;
+    let expected_artifact_id = body.get("artifact_id").and_then(|v| v.as_str());
+    let expected_revocation_seq = body.get("revocation_seq").and_then(|v| v.as_u64());
+    Ok(Json(state.artifacts.verify_freshness(
+        expected_artifact_id,
+        expected_generation,
+        expected_revocation_seq,
+    )))
+}
+
+async fn artifacts_restore_reconcile(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Admin)?;
+    state.count_request();
+    let mut outcome = state.artifacts.reconcile_restore(&principal.actor, &body)?;
+    let purged_skills = state.knowledge.reconcile_revoked_skills()?;
+    if let Some(obj) = outcome.as_object_mut() {
+        obj.insert("purged_revoked_skills".to_string(), json!(purged_skills));
+    }
+    Ok(Json(outcome))
 }
 
 fn skill_and_version(body: &Value) -> Result<(&str, u32), ApiError> {

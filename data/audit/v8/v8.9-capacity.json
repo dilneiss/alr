@@ -1,0 +1,340 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:06:08Z",
+  "server_binary": "target\\v89-frozen\\alr-serve-minimal.exe",
+  "server_binary_sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6",
+  "load_client": "rust_tokio_keepalive_bench (target/release/examples/v8_9_capacity_bench.exe)",
+  "default_profile_peak_200_rps": 72749.4,
+  "overload_backpressure_responses_observed": 153798,
+  "default_profile": {
+    "max_concurrent_requests": 256,
+    "rate_limit_rps": 0,
+    "rss_current_bytes": 41472000,
+    "rss_peak_bytes": 58458112,
+    "post_overload_recovery_ok": true,
+    "points": [
+      {
+        "achieved_rps_200": 72631.9,
+        "achieved_rps_all": 72631.9,
+        "elapsed_s": 4.002,
+        "latency_ms": {
+          "max": 15.183,
+          "p50": 0.211,
+          "p95": 0.3,
+          "p99": 0.375
+        },
+        "mode": "closed_loop",
+        "network_errors": {},
+        "ok_200": 290708,
+        "params": {
+          "concurrency": 16,
+          "duration_s": 4
+        },
+        "status_counts": {
+          "200": 290708
+        },
+        "total_completed": 290708
+      },
+      {
+        "achieved_rps_200": 72749.4,
+        "achieved_rps_all": 72749.4,
+        "elapsed_s": 4.004,
+        "latency_ms": {
+          "max": 7.046,
+          "p50": 0.859,
+          "p95": 1.434,
+          "p99": 1.779
+        },
+        "mode": "closed_loop",
+        "network_errors": {},
+        "ok_200": 291320,
+        "params": {
+          "concurrency": 64,
+          "duration_s": 4
+        },
+        "status_counts": {
+          "200": 291320
+        },
+        "total_completed": 291320
+      },
+      {
+        "achieved_rps_200": 71669.2,
+        "achieved_rps_all": 71669.2,
+        "elapsed_s": 4.005,
+        "latency_ms": {
+          "max": 16.259,
+          "p50": 1.742,
+          "p95": 2.946,
+          "p99": 3.548
+        },
+        "mode": "closed_loop",
+        "network_errors": {},
+        "ok_200": 287053,
+        "params": {
+          "concurrency": 128,
+          "duration_s": 4
+        },
+        "status_counts": {
+          "200": 287053
+        },
+        "total_completed": 287053
+      },
+      {
+        "achieved_rps_200": 68722.2,
+        "achieved_rps_all": 68722.2,
+        "elapsed_s": 4.008,
+        "latency_ms": {
+          "max": 30.955,
+          "p50": 3.581,
+          "p95": 6.257,
+          "p99": 7.595
+        },
+        "mode": "closed_loop",
+        "network_errors": {},
+        "ok_200": 275469,
+        "params": {
+          "concurrency": 256,
+          "duration_s": 4
+        },
+        "status_counts": {
+          "200": 275469
+        },
+        "total_completed": 275469
+      },
+      {
+        "achieved_rps_200": 67439.2,
+        "achieved_rps_all": 67439.2,
+        "elapsed_s": 4.012,
+        "latency_ms": {
+          "max": 584.938,
+          "p50": 5.007,
+          "p95": 9.599,
+          "p99": 11.482
+        },
+        "mode": "closed_loop",
+        "network_errors": {},
+        "ok_200": 270593,
+        "params": {
+          "concurrency": 384,
+          "duration_s": 4
+        },
+        "status_counts": {
+          "200": 270593
+        },
+        "total_completed": 270593
+      },
+      {
+        "achieved_rps_200": 65230.1,
+        "achieved_rps_all": 65230.1,
+        "elapsed_s": 4.015,
+        "latency_ms": {
+          "max": 690.475,
+          "p50": 6.369,
+          "p95": 14.012,
+          "p99": 18.011
+        },
+        "mode": "closed_loop",
+        "network_errors": {},
+        "ok_200": 261927,
+        "params": {
+          "concurrency": 512,
+          "duration_s": 4
+        },
+        "status_counts": {
+          "200": 261927
+        },
+        "total_completed": 261927
+      },
+      {
+        "achieved_rps_200": 9935.1,
+        "achieved_rps_all": 9935.1,
+        "elapsed_s": 4.018,
+        "latency_ms": {
+          "max": 547.629,
+          "p50": 2.504,
+          "p95": 7.126,
+          "p99": 9.396
+        },
+        "mode": "open_loop",
+        "network_errors": {},
+        "ok_200": 39922,
+        "params": {
+          "completed": 39922,
+          "completion_ratio": 1.0,
+          "scheduled": 39922,
+          "target_rps": 10000,
+          "workers": 250
+        },
+        "status_counts": {
+          "200": 39922
+        },
+        "total_completed": 39922
+      },
+      {
+        "achieved_rps_200": 24758.1,
+        "achieved_rps_all": 24758.1,
+        "elapsed_s": 4.027,
+        "latency_ms": {
+          "max": 715.97,
+          "p50": 4.532,
+          "p95": 18.877,
+          "p99": 32.847
+        },
+        "mode": "open_loop",
+        "network_errors": {},
+        "ok_200": 99689,
+        "params": {
+          "completed": 99689,
+          "completion_ratio": 1.0,
+          "scheduled": 99689,
+          "target_rps": 25000,
+          "workers": 625
+        },
+        "status_counts": {
+          "200": 99689
+        },
+        "total_completed": 99689
+      },
+      {
+        "achieved_rps_200": 39604.0,
+        "achieved_rps_all": 39604.0,
+        "elapsed_s": 4.027,
+        "latency_ms": {
+          "max": 667.432,
+          "p50": 4.975,
+          "p95": 19.672,
+          "p99": 29.843
+        },
+        "mode": "open_loop",
+        "network_errors": {},
+        "ok_200": 159476,
+        "params": {
+          "completed": 159476,
+          "completion_ratio": 1.0,
+          "scheduled": 159476,
+          "target_rps": 40000,
+          "workers": 640
+        },
+        "status_counts": {
+          "200": 159476
+        },
+        "total_completed": 159476
+      },
+      {
+        "achieved_rps_200": 59624.6,
+        "achieved_rps_all": 59624.6,
+        "elapsed_s": 4.013,
+        "latency_ms": {
+          "max": 686.547,
+          "p50": 6.992,
+          "p95": 17.697,
+          "p99": 23.375
+        },
+        "mode": "open_loop",
+        "network_errors": {},
+        "ok_200": 239289,
+        "params": {
+          "completed": 239289,
+          "completion_ratio": 1.0,
+          "scheduled": 239289,
+          "target_rps": 60000,
+          "workers": 640
+        },
+        "status_counts": {
+          "200": 239289
+        },
+        "total_completed": 239289
+      }
+    ]
+  },
+  "backpressure_saturation_profile": {
+    "max_concurrent_requests": 32,
+    "rate_limit_rps": 8000,
+    "rss_current_bytes": 16330752,
+    "rss_peak_bytes": 33832960,
+    "post_overload_recovery_ok": true,
+    "points": [
+      {
+        "achieved_rps_200": 9974.6,
+        "achieved_rps_all": 22909.8,
+        "elapsed_s": 4.01,
+        "latency_ms": {
+          "max": 21.028,
+          "p50": 0.441,
+          "p95": 0.677,
+          "p99": 0.898
+        },
+        "mode": "closed_loop",
+        "network_errors": {
+          "eof": 2825,
+          "read_err": 1766,
+          "write_err": 8603
+        },
+        "ok_200": 39995,
+        "params": {
+          "concurrency": 32,
+          "duration_s": 4
+        },
+        "status_counts": {
+          "200": 39995,
+          "429": 51866
+        },
+        "total_completed": 91861
+      },
+      {
+        "achieved_rps_200": 7986.0,
+        "achieved_rps_all": 20846.8,
+        "elapsed_s": 4.007,
+        "latency_ms": {
+          "max": 26.226,
+          "p50": 1.299,
+          "p95": 2.198,
+          "p99": 4.178
+        },
+        "mode": "closed_loop",
+        "network_errors": {
+          "eof": 2934,
+          "read_err": 1606,
+          "write_err": 8768
+        },
+        "ok_200": 32000,
+        "params": {
+          "concurrency": 96,
+          "duration_s": 4
+        },
+        "status_counts": {
+          "200": 32000,
+          "429": 51533
+        },
+        "total_completed": 83533
+      },
+      {
+        "achieved_rps_200": 7205.5,
+        "achieved_rps_all": 18536.3,
+        "elapsed_s": 4.448,
+        "latency_ms": {
+          "max": 597.472,
+          "p50": 1.967,
+          "p95": 5.411,
+          "p99": 20.315
+        },
+        "mode": "closed_loop",
+        "network_errors": {
+          "eof": 2994,
+          "read_err": 1643,
+          "write_err": 8467
+        },
+        "ok_200": 32050,
+        "params": {
+          "concurrency": 256,
+          "duration_s": 4
+        },
+        "status_counts": {
+          "200": 32050,
+          "429": 50399
+        },
+        "total_completed": 82449
+      }
+    ]
+  }
+}

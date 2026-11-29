@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:04:15Z",
+  "binary": "target\\v89-frozen\\alr-serve-minimal.exe",
+  "binary_sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6",
+  "all_passed": true,
+  "linearizable_contract": {
+    "snapshot_mode": "acquires immutable (artifact, generation, commit_epoch) atomically and completes scoring on that snapshot",
+    "strong_mode": "validates under read-commit lock before response commit and holds read-commit lock through payload commitment; any mutation that linearizes before validation returns HTTP 409 Conflict",
+    "network_boundary": "bytes already transmitted or buffered in OS/client sockets before revocation cannot be recalled by the server; callers requiring action-time verification must query POST /v1/artifacts/freshness (which keeps action_authorized=false)"
+  },
+  "deterministic_boundaries_total": 10,
+  "deterministic_boundaries_passed": 10,
+  "deterministic_boundaries": [
+    {
+      "boundary": "before_snapshot_acquisition",
+      "exercised": true,
+      "deterministic_pass": true
+    },
+    {
+      "boundary": "after_snapshot_acquisition",
+      "exercised": true,
+      "strong_409_verified": true,
+      "snapshot_old_gen_verified": true
+    },
+    {
+      "boundary": "during_inference",
+      "exercised": true,
+      "strong_409_verified": true,
+      "snapshot_old_gen_verified": true
+    },
+    {
+      "boundary": "after_inference",
+      "exercised": true,
+      "strong_409_verified": true
+    },
+    {
+      "boundary": "before_generation_validation",
+      "exercised": true,
+      "strong_409_verified": true
+    },
+    {
+      "boundary": "after_generation_validation_before_response_commit",
+      "exercised": true,
+      "linearizable_commit_lock_verified": true
+    },
+    {
+      "boundary": "during_cache_publication",
+      "exercised": true,
+      "stale_t0_cache_rejected": true,
+      "strong_409_verified": true
+    },
+    {
+      "boundary": "during_artifact_replacement",
+      "exercised": true,
+      "strong_409_verified": true
+    },
+    {
+      "boundary": "during_rollback",
+      "exercised": true,
+      "strong_409_verified": true
+    },
+    {
+      "boundary": "during_compaction",
+      "exercised": true,
+      "skill_compaction_race_verified": true
+    }
+  ],
+  "live_http_concurrency": {
+    "transitions": 3,
+    "total_completed": 2353,
+    "strong": {
+      "ok": 839,
+      "conflict_409": 3,
+      "not_found_404": 293,
+      "other_err": 0,
+      "stale_post_ack": 0
+    },
+    "snapshot": {
+      "ok": 874,
+      "not_found_404": 344,
+      "other_err": 0
+    },
+    "freshness_revalidation_passed": true
+  }
+}

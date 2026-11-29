@@ -42,6 +42,7 @@ pub mod systemone_api;
 pub mod teacher;
 pub mod typed_decision;
 pub mod typed_judge;
+pub mod writer_lock;
 
 pub use artifact::{ModelArtifact, ModelStatus};
 pub use cognitive::{

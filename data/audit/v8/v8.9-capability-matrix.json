@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:06:36Z",
+  "action_authorized_always_false": true,
+  "capabilities": [
+    {
+      "capability": "closed_world_artifact (ALRKA1 / SparseLinear / ALRCS1 / ALRCS2)",
+      "rust_library": "alr-models::{KnowledgeArtifact, CompressedSparseClassifier, CompressedSparseV2}",
+      "rest_endpoints": [
+        "/v1/artifacts/decide",
+        "/v1/cascade/decide"
+      ],
+      "mcp_tools": [
+        "alr.artifact.decide",
+        "alr.decide",
+        "alr.cascade.decide"
+      ],
+      "final_eval": "supported (v5/v6/ALRKA1/ALRCS1/ALRCS2)",
+      "consistent_behavior": true
+    },
+    {
+      "capability": "open_world_rejection_and_compact_verifier (ALRKA1 + ALRKV1)",
+      "rust_library": "alr-models::{KnowledgeArtifact, CompactVerifier}",
+      "rest_endpoints": [
+        "/v1/artifacts/decide",
+        "/v1/cascade/decide"
+      ],
+      "mcp_tools": [
+        "alr.artifact.decide",
+        "alr.cascade.decide"
+      ],
+      "final_eval": "supported (embedded or external ALRKV1 verifier attachment)",
+      "consistent_behavior": true
+    },
+    {
+      "capability": "compiled_skills_domain_index (CompiledDomainIndex)",
+      "rust_library": "alr-models::compiled_store::{CompiledDomainIndex, IncrementalDomainIndex}",
+      "rest_endpoints": [
+        "/v1/skills/decide",
+        "/v1/cascade/decide"
+      ],
+      "mcp_tools": [
+        "alr.skills.decide",
+        "alr.cascade.decide"
+      ],
+      "final_eval": "supported (CompiledDomainIndexSpec)",
+      "consistent_behavior": true
+    },
+    {
+      "capability": "dynamic_choice",
+      "rust_library": "alr-models::dynamic_choice::decide",
+      "rest_endpoints": [
+        "/v1/dynamic/choice"
+      ],
+      "mcp_tools": [
+        "alr.dynamic.choice"
+      ],
+      "final_eval": "supported (DynamicChoiceSpec, per-item or default candidates)",
+      "consistent_behavior": true
+    },
+    {
+      "capability": "dynamic_noul_4state (TRUE / FALSE / UNKNOWN / CONFLICTING_EVIDENCE)",
+      "rust_library": "alr-models::{noul_evidence::assess, jev_playground::evaluate_dynamic_noul_detailed}",
+      "rest_endpoints": [
+        "/v1/dynamic/noul"
+      ],
+      "mcp_tools": [
+        "alr.dynamic.noul"
+      ],
+      "final_eval": "supported (NoulFourStateEvidence: 4-class confusion + ASSIN2 mapping)",
+      "consistent_behavior": true
+    },
+    {
+      "capability": "dynamic_score_ordinal",
+      "rust_library": "alr-models::{dynamic_score::score, noul_predicates::OrdinalScorePredictor}",
+      "rest_endpoints": [
+        "/v1/dynamic/score"
+      ],
+      "mcp_tools": [
+        "alr.dynamic.score"
+      ],
+      "final_eval": "supported (OrdinalScore & DynamicScoreSpec)",
+      "consistent_behavior": true
+    },
+    {
+      "capability": "deterministic_predicates (PredicateExpr)",
+      "rust_library": "alr-models::noul_predicates::evaluate_predicate",
+      "rest_endpoints": [
+        "/v1/dynamic/noul (criteria DSL)"
+      ],
+      "mcp_tools": [
+        "alr.dynamic.noul"
+      ],
+      "final_eval": "supported (PredicateExprSpec)",
+      "consistent_behavior": true
+    },
+    {
+      "capability": "autonomous_continual_learning",
+      "rust_library": "alr-models::learning::LearningStore + alr-serving::learning::LearningService",
+      "rest_endpoints": [
+        "/v1/learning/observe",
+        "/v1/learning/feedback",
+        "/v1/learning/candidates",
+        "/v1/learning/validate",
+        "/v1/learning/promote",
+        "/v1/learning/rollback",
+        "/v1/learning/revoke"
+      ],
+      "mcp_tools": [
+        "alr.learning.observe",
+        "alr.learning.status"
+      ],
+      "final_eval": "supported for compiled ContinualCheckpoint ALRKA1 when partition matches provenance",
+      "consistent_behavior": true,
+      "notes": "MCP exposes observe + status only; high-risk learning compile/validate/promote/rollback remain REST-only governance gates."
+    },
+    {
+      "capability": "generation_linearizability_and_freshness",
+      "rust_library": "alr-serving::artifacts::ArtifactService",
+      "rest_endpoints": [
+        "/v1/artifacts/decide?consistency=strong",
+        "/v1/cascade/decide?consistency=strong",
+        "/v1/artifacts/freshness"
+      ],
+      "mcp_tools": [
+        "alr.cascade.decide (consistency=strong supported)"
+      ],
+      "final_eval": "n/a (static sealed run)",
+      "consistent_behavior": true
+    },
+    {
+      "capability": "restore_quarantine_and_admin_reconcile",
+      "rust_library": "alr-serving::revocation::RevocationGuard",
+      "rest_endpoints": [
+        "/ready",
+        "/v1/artifacts/restore/reconcile",
+        "/v1/diagnostics"
+      ],
+      "mcp_tools": [
+        "none (Admin REST-only recovery surface)"
+      ],
+      "final_eval": "n/a",
+      "consistent_behavior": true
+    },
+    {
+      "capability": "local_semantic_onnx (e5-small / e5-small-int8)",
+      "rust_library": "alr-semantic::E5OnnxEncoder",
+      "rest_endpoints": [
+        "/v1/semantic/status",
+        "/v1/semantic/embed",
+        "/v1/cascade/decide (T4 when ALR_SEMANTIC_ESCALATION=on)"
+      ],
+      "mcp_tools": [
+        "indirect via alr.cascade.decide on semantic build"
+      ],
+      "final_eval": "supported for DenseE5Linear with --features onnx (else explicit Unsupported)",
+      "consistent_behavior": true
+    }
+  ]
+}

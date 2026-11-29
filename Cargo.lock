@@ -348,9 +348,6 @@ dependencies = [
 name = "alr-semantic"
 version = "0.1.0"
 dependencies = [
- "alr-core",
- "anyhow",
- "async-trait",
  "hex",
  "ndarray",
  "ort",

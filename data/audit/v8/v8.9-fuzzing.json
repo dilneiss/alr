@@ -1,0 +1,84 @@
+{
+  "coverage_guided_libfuzzer": {
+    "executed": false,
+    "reason": "cargo-fuzz and clang/libFuzzer are not installed on this Windows host"
+  },
+  "duration_ms": 3273,
+  "method": "deterministic_prng_byte_and_schema_mutation_under_catch_unwind",
+  "schema": 1,
+  "targets": [
+    {
+      "duration_ms": 23,
+      "first_panic": null,
+      "iterations": 25000,
+      "panics": 0,
+      "target": "alrka1_from_bytes"
+    },
+    {
+      "duration_ms": 33,
+      "first_panic": null,
+      "iterations": 25000,
+      "panics": 0,
+      "target": "alrcs1_from_binary_bytes"
+    },
+    {
+      "duration_ms": 10,
+      "first_panic": null,
+      "iterations": 25000,
+      "panics": 0,
+      "target": "alrcs2_from_binary_bytes"
+    },
+    {
+      "duration_ms": 2081,
+      "first_panic": null,
+      "iterations": 25000,
+      "panics": 0,
+      "target": "alrkv1_from_bytes"
+    },
+    {
+      "duration_ms": 582,
+      "first_panic": null,
+      "iterations": 25000,
+      "panics": 0,
+      "target": "alrkv1_section_bytes"
+    },
+    {
+      "duration_ms": 15,
+      "first_panic": null,
+      "iterations": 25000,
+      "panics": 0,
+      "target": "revocation_entry_json"
+    },
+    {
+      "duration_ms": 36,
+      "first_panic": null,
+      "iterations": 25000,
+      "panics": 0,
+      "target": "revocation_checkpoint_and_intents_json"
+    },
+    {
+      "duration_ms": 67,
+      "first_panic": null,
+      "iterations": 25000,
+      "panics": 0,
+      "target": "predicate_expr_parse_and_eval"
+    },
+    {
+      "duration_ms": 396,
+      "first_panic": null,
+      "iterations": 25000,
+      "panics": 0,
+      "target": "noul_evidence_assess_utf8_lossy"
+    },
+    {
+      "duration_ms": 26,
+      "first_panic": null,
+      "iterations": 25000,
+      "panics": 0,
+      "target": "frozen_artifact_json_and_serving_limits"
+    }
+  ],
+  "targets_count": 10,
+  "total_mutations": 250000,
+  "total_panics": 0
+}

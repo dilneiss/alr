@@ -1,0 +1,592 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:33:44Z",
+  "binaries": {
+    "minimal": {
+      "path": "target\\v89-frozen\\alr-serve-minimal.exe",
+      "sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6"
+    },
+    "semantic": {
+      "path": "target\\v89-frozen\\alr-serve-semantic.exe",
+      "sha256": "ca6537ec2da2281f7aaf9bd8eca8868c93a0fd8b0dba248742e7e10b5a95957f"
+    },
+    "cli": {
+      "path": "target\\v89-frozen\\alr.exe",
+      "sha256": "2c4d6fba41885419f73a02db0f7bfdb818c6fb4f53a9b2829f7816d8e6a715f7"
+    }
+  },
+  "steps_total": 24,
+  "steps_passed": 24,
+  "steps_failed": 0,
+  "steps": [
+    {
+      "step": 1,
+      "name": "cli_models_verify_local_onnx_weights",
+      "pass": true,
+      "detail": {
+        "exit_code": 0
+      }
+    },
+    {
+      "step": 2,
+      "name": "minimal_doctor_readonly_clean",
+      "pass": true,
+      "detail": {
+        "exit_code": 0
+      }
+    },
+    {
+      "step": 3,
+      "name": "primary_serve_ready_with_external_authority",
+      "pass": true,
+      "detail": {
+        "knowledge_ready": true,
+        "restore": {
+          "authority_id": "v89-e2e-authority",
+          "authority_mode": "independent_authority",
+          "authority_required": true,
+          "latest_generation": 0,
+          "ledger_tip_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "reasons": [],
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "revoked_artifacts_count": 0,
+          "revoked_digests_count": 0,
+          "revoked_skills_count": 0,
+          "rollback_protection": "external_checkpoint_verified",
+          "state": "verified"
+        },
+        "service": "alr-serve",
+        "status": "ready",
+        "tenant": "tenant_a"
+      }
+    },
+    {
+      "step": 4,
+      "name": "second_writer_blocked_by_os_lock",
+      "pass": true,
+      "detail": {
+        "exit_code": 1
+      }
+    },
+    {
+      "step": 5,
+      "name": "auth_unauth_401_and_cross_tenant_403",
+      "pass": true,
+      "detail": {
+        "unauth": 401,
+        "cross_tenant": 403
+      }
+    },
+    {
+      "step": 6,
+      "name": "readonly_doctor_reports_active_writer",
+      "pass": true,
+      "detail": {
+        "exit_code": 0
+      }
+    },
+    {
+      "step": 7,
+      "name": "artifact_separation_of_duty_promote",
+      "pass": true,
+      "detail": {
+        "action_authorized": false,
+        "approved": true,
+        "artifact_id": "e2e-a",
+        "cache_invalidated": true,
+        "generation": 1,
+        "previous_active": null,
+        "profile": "open_world",
+        "sha256": "a6a5f1d2f47658ab71fbeb185a819dbf9d06a18bdcc987c4cff2548db38a8647",
+        "tenant": "tenant_a"
+      }
+    },
+    {
+      "step": 8,
+      "name": "strong_artifact_decision_non_authorizing",
+      "pass": true,
+      "detail": {
+        "action_authorized": false,
+        "artifact_id": "e2e-a",
+        "artifact_sha256": "a6a5f1d2f47658ab71fbeb185a819dbf9d06a18bdcc987c4cff2548db38a8647",
+        "commit_epoch": 1,
+        "consistency": "strong",
+        "decision": {
+          "accepted": true,
+          "calibrated": true,
+          "capabilities_used": [
+            "closed_world",
+            "calibrated",
+            "open_world"
+          ],
+          "confidence": 0.768524778727517,
+          "intent": "refund",
+          "rejection_reason": null,
+          "signals": {
+            "background_prob": 0.18796579685403644,
+            "bg_logit": 0.0,
+            "bg_logit_margin": 1.1999999731779099,
+            "bg_proto_sim": -0.0,
+            "known_energy": 1.4632824467245902,
+            "margin": 0.5370495574550339,
+            "matched_tokens": 1,
+            "pos_proto_sim": 1.0,
+            "second_prob": 0.23147522127248313,
+            "support_density": 0.3333333333333333,
+            "top_intent": "refund",
+            "top_prob": 0.768524778727517,
+            "total_tokens": 3
+          }
+        },
+        "generation": 1,
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "tenant": "tenant_a"
+      }
+    },
+    {
+      "step": 9,
+      "name": "freshness_revalidation_current_gen",
+      "pass": true,
+      "detail": {
+        "action_authorized": false,
+        "current_artifact_id": "e2e-a",
+        "current_generation": 1,
+        "current_sha256": "a6a5f1d2f47658ab71fbeb185a819dbf9d06a18bdcc987c4cff2548db38a8647",
+        "expected_generation": 1,
+        "fresh": true,
+        "quarantined": false,
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "tenant": "tenant_a"
+      }
+    },
+    {
+      "step": 10,
+      "name": "cascade_t0_verified_cache_hit",
+      "pass": true,
+      "detail": {
+        "abstained": false,
+        "accepted": true,
+        "action_authorized": false,
+        "artifact": {
+          "artifact_id": "e2e-a",
+          "generation": 1,
+          "sha256": "a6a5f1d2f47658ab71fbeb185a819dbf9d06a18bdcc987c4cff2548db38a8647"
+        },
+        "artifact_signals": null,
+        "cached": true,
+        "confidence": 0.768524778727517,
+        "consistency": "snapshot",
+        "elapsed_us": 10.1,
+        "intent": "refund",
+        "reason": "verified cache hit for the current artifact generation",
+        "semantic_used": false,
+        "tenant": "tenant_a",
+        "tier": "t0_verified_cache",
+        "tiers": [
+          {
+            "outcome": "hit",
+            "tier": "t0_verified_cache"
+          }
+        ],
+        "verifier": null
+      }
+    },
+    {
+      "step": 11,
+      "name": "dynamic_choice_in_set_and_ood_abstain",
+      "pass": true,
+      "detail": {
+        "in_set": "pin_reset",
+        "ood_abstained": true
+      }
+    },
+    {
+      "step": 12,
+      "name": "dynamic_noul_four_states_distinct",
+      "pass": true,
+      "detail": {
+        "states": [
+          "TRUE",
+          "FALSE",
+          "UNKNOWN",
+          "CONFLICTING_EVIDENCE"
+        ]
+      }
+    },
+    {
+      "step": 13,
+      "name": "dynamic_score_rubric",
+      "pass": true,
+      "detail": {
+        "abstained": false,
+        "action_authorized": false,
+        "confidence": 0.8603478165832398,
+        "dynamic": true,
+        "evidence": [
+          [],
+          [
+            "excellent",
+            "clear",
+            "helpful"
+          ]
+        ],
+        "interval_80": [
+          0.0,
+          1.0
+        ],
+        "level": 1,
+        "level_label": "good",
+        "levels": 2,
+        "monotone": true,
+        "monotone_violations": 0,
+        "normalized": 0.8603478165832398,
+        "primitive": "score",
+        "probabilities": [
+          0.1396521834167601,
+          0.8603478165832398
+        ],
+        "reason": "aligned_levels",
+        "score": 0.86
+      }
+    },
+    {
+      "step": 14,
+      "name": "knowledge_skill_lifecycle_and_decision",
+      "pass": true,
+      "detail": {
+        "action_authorized": false,
+        "active_skills": 1,
+        "calibration_status": "uncalibrated",
+        "decision": {
+          "abstained": false,
+          "competing_scores": {
+            "vip_escalation": 0.935042142868042
+          },
+          "domain": "support",
+          "envelope": null,
+          "intent": "vip_escalation",
+          "margin": 0.935042142868042,
+          "matched": true,
+          "negative_score": 0.0,
+          "novelty": 0.06495785713195801,
+          "ood_rejected": false,
+          "positive_score": 0.935042142868042,
+          "reason": "matched active skill `e2e-sk1` for intent `vip_escalation`",
+          "skill_id": "e2e-sk1"
+        },
+        "domain": "support",
+        "generation": 2,
+        "index_segment_count": 1,
+        "index_segmented": true,
+        "risk_class": "informational",
+        "tenant": "tenant_a"
+      }
+    },
+    {
+      "step": 15,
+      "name": "autonomous_learning_full_governed_loop",
+      "pass": true,
+      "detail": {
+        "compile_http": 200,
+        "compile_body": {
+          "action_authorized": false,
+          "artifact_id": "learning-banking-8da875fe1e71",
+          "candidate_id": "cand-8da875fe1e71",
+          "compile": {
+            "artifact_bytes": 53865,
+            "background_rows": 90,
+            "calibration_coverage": 1.0,
+            "calibration_far": 0.0,
+            "calibration_known": 32,
+            "calibration_selective_accuracy": 1.0,
+            "calibration_unknown": 42,
+            "classes": 4,
+            "combiner": [
+              0.9591294374481205,
+              -0.3612890579388463,
+              -5.277191397883007,
+              -1.0384962336820733,
+              -0.8750231661415758,
+              -0.9176614096981919,
+              1.5464775361942238
+            ],
+            "duplicate_rows_dropped": 0,
+            "features": 1205,
+            "min_combined": 7.0832879870091645,
+            "missing_components": [
+              "temperature calibration is not applied at inference; reported ECE is raw"
+            ],
+            "operating_point_constrained": false,
+            "train_rows": 404,
+            "zero_weight_rows_dropped": 0
+          },
+          "dataset_id": "learning:banking",
+          "dataset_trust": "self_declared",
+          "next_step": {
+            "action": "independent validation",
+            "endpoint": "POST /v1/learning/validate",
+            "requirement": "an authenticated principal holding `validate`, distinct from the proposer; its identity comes from its own credential, never from this request"
+          },
+          "sha256": "8da875fe1e71e9c76a85a69c72efb8337ffc91eaf63d1714afa380c551c4783d",
+          "state": "candidate",
+          "teacher": {
+            "enabled": true,
+            "identity": {
+              "configuration_sha256": "3d5bc3734fe9d78c90b2af2638953161fdab3048da7ca746901efc3c55d34178",
+              "model": "local-reference-knn",
+              "provider": "local_reference",
+              "revision": "v8.5"
+            },
+            "provider": "local_reference",
+            "reliability": [
+              {
+                "abstentions": 0,
+                "accuracy": null,
+                "correct": 0,
+                "disagreement_rate": null,
+                "drift": null,
+                "failure_signatures": {
+                  "unsupported_decision": 500
+                },
+                "incorrect": 0,
+                "interval": null,
+                "observations": 0,
+                "recent_accuracy": null,
+                "scope": {
+                  "decision": "choice",
+                  "domain": "banking",
+                  "teacher": "local_reference:local-reference-knn@v8.5:3d5bc3734fe9d78c",
+                  "tenant": "tenant_a"
+                },
+                "status": "unverified",
+                "verified": 0
+              }
+            ]
+          },
+          "teacher_audit": {
+            "accuracy": null,
+            "answered": 0,
+            "available": true,
+            "calls": 1,
+            "correct": 0,
+            "coverage": 0.0
+          },
+          "tenant": "tenant_a",
+          "validated": false,
+          "warnings": []
+        },
+        "candidate_id": "cand-8da875fe1e71",
+        "validate": {
+          "action_authorized": false,
+          "artifact_id": "learning-banking-8da875fe1e71",
+          "attribution": {
+            "attribution": "human_review",
+            "human_supervised": true,
+            "identity_source": "authenticated_credential",
+            "validator": "validator",
+            "validator_kind": "human"
+          },
+          "candidate_id": "cand-8da875fe1e71",
+          "dataset_trust": "operator_approved",
+          "evidence": {
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "dataset_id": "learning:banking",
+            "evaluator": "alr-serving evidence evaluator v1",
+            "evidence_digest": "6751dd9c060db66869bc9ce19fe0fc055e4a895db18daa9789a9d70d445c0004",
+            "far": 0.08333333333333333,
+            "samples": 112,
+            "selective_accuracy": 1.0,
+            "split": "learning_validation",
+            "verified_at": "unix:1795980822"
+          },
+          "metrics": {
+            "abstentions": 0,
+            "accepted": true,
+            "accuracy": 1.0,
+            "artifact_id": "learning-banking-8da875fe1e71",
+            "correct": 64,
+            "coverage": 1.0,
+            "dataset_approved_by": "admin",
+            "dataset_id": "learning:banking",
+            "dataset_registrant": "learning-service",
+            "dataset_sha256": "04bf7abf257dc1496d832d338081229c385944bdabb7a5f05a3f930a7b3a493a",
+            "dataset_trust": "operator_approved",
+            "digest_bound": true,
+            "ece": 0.0005545654884339113,
+            "evaluator_id": "alr-serving evidence evaluator v1",
+            "evaluator_revision": "v1",
+            "evidence_digest": "6751dd9c060db66869bc9ce19fe0fc055e4a895db18daa9789a9d70d445c0004",
+            "false_accepts": 4,
+            "false_rejects": 0,
+            "far": 0.08333333333333333,
+            "importer": "proposer",
+            "in_domain": 64,
+            "incorrect": 0,
+            "independent_validator": true,
+            "integrity_ok": true,
+            "max_far": 0.5,
+            "metric_source": "reevaluated",
+            "min_accuracy": 0.5,
+            "out_of_domain": 48,
+            "rejection_reason": null,
+            "samples": 112,
+            "selective_accuracy": 1.0,
+            "sha256": "8da875fe1e71e9c76a85a69c72efb8337ffc91eaf63d1714afa380c551c4783d",
+            "split_ok": true,
+            "tenant": "tenant_a",
+            "trust_ok": true,
+            "validator": "validator"
+          },
+          "promotion_required": "an authenticated principal holding `promote`, distinct from the proposer and the validator",
+          "sha256": "8da875fe1e71e9c76a85a69c72efb8337ffc91eaf63d1714afa380c551c4783d",
+          "state": "validated",
+          "tenant": "tenant_a",
+          "validated": true
+        },
+        "promote_http": 200,
+        "rollback_http": 200
+      }
+    },
+    {
+      "step": 16,
+      "name": "revocation_wipes_cache_and_invalidates_old_freshness",
+      "pass": true,
+      "detail": {
+        "tier": "t5_teacher",
+        "fresh": false
+      }
+    },
+    {
+      "step": 17,
+      "name": "revoked_digest_alias_import_rejected_409",
+      "pass": true,
+      "detail": {
+        "status": 409
+      }
+    },
+    {
+      "step": 18,
+      "name": "mcp_jsonrpc_parity_and_rbac",
+      "pass": true,
+      "detail": {
+        "noul_http": 200,
+        "learn_denied": true
+      }
+    },
+    {
+      "step": 19,
+      "name": "clean_shutdown_releases_writer_locks",
+      "pass": true,
+      "detail": {
+        "exit_code": 0
+      }
+    },
+    {
+      "step": 20,
+      "name": "restored_pre_revocation_backup_fails_closed",
+      "pass": true,
+      "detail": {
+        "ready": 503,
+        "decide": 423
+      }
+    },
+    {
+      "step": 21,
+      "name": "admin_reconcile_recovers_cleanly_while_revoked_digest_blocked",
+      "pass": true,
+      "detail": {
+        "action_authorized": false,
+        "active": null,
+        "authority_mode": "independent_authority",
+        "cache_invalidated": true,
+        "generation": 6,
+        "purged_revoked_skills": 0,
+        "quarantined": false,
+        "reason": "e2e authorized recovery",
+        "reconciled": true,
+        "reconciled_by": "admin",
+        "restore_generation": 1,
+        "revocation_seq": 2,
+        "revoked_digests_count": 1,
+        "revoked_skills_count": 0,
+        "tenant": "tenant_a"
+      }
+    },
+    {
+      "step": 22,
+      "name": "cli_final_eval_verify_only_v84_zero_mutation",
+      "pass": true,
+      "detail": {
+        "exit_code": 0,
+        "unchanged": true
+      }
+    },
+    {
+      "step": 23,
+      "name": "frozen_semantic_onnx_e5_small_int8_live",
+      "pass": true,
+      "detail": {
+        "dim": 384,
+        "status": {
+          "accept_similarity": 0.8,
+          "decision_dependency": false,
+          "encoder": {
+            "max_tokens": 512,
+            "model_id": "intfloat/multilingual-e5-small@614241f622f5",
+            "sessions": 2,
+            "threads": 2,
+            "truncated_inputs": 0
+          },
+          "encoder_loaded": true,
+          "engine": "alr-semantic-v4",
+          "escalation_enabled": true,
+          "model": "e5-small-int8",
+          "models": [
+            {
+              "dimension": 384,
+              "family": "Embedding",
+              "license": "mit",
+              "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+              "slug": "e5-small"
+            },
+            {
+              "dimension": 384,
+              "family": "Embedding",
+              "license": "mit",
+              "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+              "slug": "e5-small-int8"
+            },
+            {
+              "dimension": null,
+              "family": "Entailment",
+              "license": "mit",
+              "revision": "0a71e92a985b6e1ad1828cf67ce9c459639c1dca",
+              "slug": "minilmv2-l6-mnli"
+            }
+          ],
+          "note": "Semantic embeddings are opt-in; a failed load causes explicit abstention, not an unverified decision.",
+          "options": {
+            "max_tokens": 512,
+            "sessions": 2,
+            "threads": 2
+          },
+          "options_error": null,
+          "root": "models/semantic",
+          "status": "ready"
+        }
+      }
+    },
+    {
+      "step": 24,
+      "name": "diagnostics_and_zero_action_authorization_invariant",
+      "pass": true,
+      "detail": {
+        "action_authorized_violations": 0
+      }
+    }
+  ]
+}

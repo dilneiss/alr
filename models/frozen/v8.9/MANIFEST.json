@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "release": "ALR V8.9",
+  "generated_at": "2026-11-29T19:45:10Z",
+  "git_head": "848f9c671974a2d789c06f5669f803bde133a059",
+  "worktree_snapshot_id": "848f9c671974-9f56ae7050c0e25b1f5cc9b5",
+  "frozen_binaries": {
+    "alr_serve_minimal": {
+      "path": "target/v89-frozen/alr-serve-minimal.exe",
+      "bytes": 7654400,
+      "sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6"
+    },
+    "alr_serve_semantic": {
+      "path": "target/v89-frozen/alr-serve-semantic.exe",
+      "bytes": 30213632,
+      "sha256": "ca6537ec2da2281f7aaf9bd8eca8868c93a0fd8b0dba248742e7e10b5a95957f"
+    },
+    "alr_serve_default": {
+      "path": "target/v89-frozen/alr-serve-default.exe",
+      "bytes": 7654400,
+      "sha256": "0ea1ac62a422a99aa6cfbe379f605d0eddafc9590a0693e6b3c94e2432a8ba99"
+    },
+    "alr_cli": {
+      "path": "target/v89-frozen/alr.exe",
+      "bytes": 43445760,
+      "sha256": "2c4d6fba41885419f73a02db0f7bfdb818c6fb4f53a9b2829f7816d8e6a715f7"
+    }
+  },
+  "evidence_artifacts": {
+    "data/audit/v8/v8.9-authorization.json": {
+      "bytes": 37043,
+      "sha256": "1936e25acb3ef1bec1953a1e673232ba34304d2d215afde73feb84ec3c542feb"
+    },
+    "data/audit/v8/v8.9-background-compaction.json": {
+      "bytes": 2297,
+      "sha256": "885c1f5c5192d4195e2927ee83ffbbc6b80bf31ac875cb095bf561bcbf1d670f"
+    },
+    "data/audit/v8/v8.9-baseline.json": {
+      "bytes": 4101,
+      "sha256": "4703bbe95f4bb3b256a221e381c6409b8acc2d30e4d8fd65f6a3957111df7933"
+    },
+    "data/audit/v8/v8.9-candidate-inventory.json": {
+      "bytes": 24444,
+      "sha256": "b90ae061e1a4b5ea67c5371db97d66fa97f5acc32f1a1056b6c86460d4fdd806"
+    },
+    "data/audit/v8/v8.9-capability-matrix.json": {
+      "bytes": 5502,
+      "sha256": "f7d3b7b4180699b2e436ad582ea9ff89b3000ef1f61e8b875e538bfdf15a19b4"
+    },
+    "data/audit/v8/v8.9-capacity.json": {
+      "bytes": 8660,
+      "sha256": "2de05008a11ed5213da2ff0d47c033ca01f30cc70229cfc895cb9e382c220705"
+    },
+    "data/audit/v8/v8.9-dependency-security.json": {
+      "bytes": 2074,
+      "sha256": "0e245745df3d26ccb6a4be8175501fb83fca0dff3a0bce367dad23c7a1c13bf3"
+    },
+    "data/audit/v8/v8.9-docker.json": {
+      "bytes": 1811,
+      "sha256": "3063846ba7f395c252c42719aaf8f5ab6e276e4e3e7a79a53336763d7fc8929d"
+    },
+    "data/audit/v8/v8.9-evaluator-support.json": {
+      "bytes": 3246,
+      "sha256": "3796e8d8a982b8acc7944d00f26b8dcad9c520f78dd68a346db9fb063371e4eb"
+    },
+    "data/audit/v8/v8.9-evidence-reconciliation.json": {
+      "bytes": 9843,
+      "sha256": "51541599021696103f3c909857daba8babd88767f2be3901c432f8a067af3ce9"
+    },
+    "data/audit/v8/v8.9-fuzzing.json": {
+      "bytes": 1921,
+      "sha256": "c09bdce816321b63f1e7f44787c8c5a8afa02bbaa3cd7926ba33f576020d67fc"
+    },
+    "data/audit/v8/v8.9-generation-linearizability.json": {
+      "bytes": 2744,
+      "sha256": "37ff8518d164e28b0310eef6e04514a78d3dd267fe87e76fdf800d7d56610892"
+    },
+    "data/audit/v8/v8.9-independent-evaluation-handoff.json": {
+      "bytes": 2451,
+      "sha256": "bb6c15120661321dc1380fb97b97c2d6f39df8a790c968725518702cadd761b0"
+    },
+    "data/audit/v8/v8.9-learning-soak.json": {
+      "bytes": 45137,
+      "sha256": "01fdb37fa3bcbbb3b49c0d5404962a266d7141aabe290580ed211f71e2ff10f8"
+    },
+    "data/audit/v8/v8.9-platform-verification.json": {
+      "bytes": 3571,
+      "sha256": "e7feb63d6e4d7decebdc3c6b49e3e582908a73e07e39bbf35dafecd7857ff4d9"
+    },
+    "data/audit/v8/v8.9-regression.json": {
+      "bytes": 3145,
+      "sha256": "9af64d9231871e3439c07b791108df8a33e387da455a61b20922e419c71c1d0c"
+    },
+    "data/audit/v8/v8.9-release-e2e.json": {
+      "bytes": 18316,
+      "sha256": "cf46d719d0595b4083c3b4c006a906c37241e147eab464f8bdbc83ecc7f98aeb"
+    },
+    "data/audit/v8/v8.9-resource-limits.json": {
+      "bytes": 5180,
+      "sha256": "647852eaceb2d90a6038abdcb41a9ff6d9bb72ab12d4502aef6a7bf8f5bd2c05"
+    },
+    "data/audit/v8/v8.9-restore-integrity.json": {
+      "bytes": 13093,
+      "sha256": "cf4c745d22919b11d14d6e226baa03214e4770e83293f98a287301bde839ed12"
+    },
+    "data/audit/v8/v8.9-runtime-profiles.json": {
+      "bytes": 6706,
+      "sha256": "cc7b26c439af7cc871c64c4420a5b50ed5df23d31809fac9feb31f1a0b3f9300"
+    },
+    "data/audit/v8/v8.9-sustained-performance.json": {
+      "bytes": 711,
+      "sha256": "01fd485af74a05cf4488dd0b0ab7679bdcddc2140be1cc978a20a88f253af15a"
+    },
+    "data/audit/v8/v8.9-writer-exclusion.json": {
+      "bytes": 6253,
+      "sha256": "cc62ffb614b6391e18922486747cb3533f8eabaddb0c058f6d8caec8680f2bf9"
+    },
+    "data/audit/v8/sbom/alr-v8.9-cyclonedx.json": {
+      "bytes": 107591,
+      "sha256": "f03487f6482656f395fa2134c9fe0afc6bdf87c6ba6377312f26d6c0b3920450"
+    },
+    "data/audit/v8/sbom/alr-v8.9-spdx.json": {
+      "bytes": 176334,
+      "sha256": "d09900a3d6412b447ac5963f98f023a17564ba2037e0b764f24a64736136a7c4"
+    }
+  },
+  "gate_ledger": {
+    "track_a_restore_integrity": {
+      "status": "passed",
+      "detail": "16/16"
+    },
+    "track_a_writer_exclusion": {
+      "status": "passed",
+      "detail": "8/8"
+    },
+    "track_a_generation_linearizability": {
+      "status": "passed",
+      "detail": "10/10 deterministic + 2353 live HTTP"
+    },
+    "track_b_evidence_reconciliation": {
+      "status": "passed"
+    },
+    "track_c_candidate_inventory": {
+      "status": "passed"
+    },
+    "track_c_evaluator_dryrun": {
+      "status": "passed"
+    },
+    "track_c_independent_sealed_eval": {
+      "status": "not_executed_by_agent",
+      "detail": "ready_for_independent_evaluation_not_executed_by_agent"
+    },
+    "track_d_dependency_security": {
+      "status": "passed"
+    },
+    "track_d_deterministic_mutation": {
+      "status": "passed",
+      "detail": "250000 mutations, 0 panics"
+    },
+    "track_d_coverage_guided_fuzzing": {
+      "status": "blocked_no_clang_cargo_fuzz"
+    },
+    "track_d_authorization": {
+      "status": "passed",
+      "detail": "202/202"
+    },
+    "track_e_s0_s5_profiles_and_onnx": {
+      "status": "passed"
+    },
+    "track_e_capacity_saturation": {
+      "status": "passed"
+    },
+    "track_e_10m_learning_soak": {
+      "status": "passed"
+    },
+    "track_e_long_soak_1h_6h_24h": {
+      "status": "not_executed"
+    },
+    "track_f_win32_resource_limits": {
+      "status": "passed"
+    },
+    "track_f_docker_linux_arm64_runtime": {
+      "status": "blocked_on_windows_host_arm64_cross_check_only"
+    },
+    "track_g_compaction_and_capabilities": {
+      "status": "passed"
+    },
+    "track_h_full_regression": {
+      "status": "passed"
+    },
+    "track_h_release_e2e_24step": {
+      "status": "passed",
+      "detail": "24/24"
+    }
+  }
+}

@@ -25,7 +25,7 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 | P0.2 | Reproduce V7 baselines | partial | Verified: continual learning 88.55%/1.93%/2.39pp/48.11%, cache 0.7 µs, JEV 40.9 µs p50, compression accuracies, soak 332,533 req/0 err, Docker ELF 17.13 MiB. **Not reproduced:** SystemOne 8.67 µs mean (artifact says 51.52 µs mean, 40.7 µs p50) |
 | P0.3 | Evidence reconciliation (12 findings) | validated | [docs/reports/v8-evidence-reconciliation.md](reports/v8-evidence-reconciliation.md), [data/audit/v8/v8-evidence-reconciliation.json](../data/audit/v8/v8-evidence-reconciliation.json) |
 | P0.4 | Freeze V7 artifacts into `models/frozen/v7/` | blocked | No trained V7 classifier weights, calibration bundles, cascade configs or continual checkpoints are stored in the repository — only metrics. Freezing would require reconstructing artifacts, and reconstructed weights are not identical to the originals (explicitly disallowed to claim as such) |
-| P0.5 | Evaluator support for every artifact format (ALRCS1/ALRCS2/CompressedSparseV2/CompiledDomainIndex/OW-V3/calibration/cascade/checkpoints/ordinal/predicates) | blocked | Not investigated this session; REC-12 records it as carried forward, not as done |
+| P0.5 | Evaluator support for every artifact format (ALRCS1/ALRCS2/CompressedSparseV2/CompiledDomainIndex/OW-V3/calibration/cascade/checkpoints/ordinal/predicates) | **reconciled: resolved in V8.9** *(historical V8.0–V8.8: blocked)* | `v8.9-evaluator-support.json`, `v8.9-candidate-inventory.json`: unified V5–V8.5 loader (`27/30` evaluable, `3/30` snapshot bundles explicit `Unsupported`); `sealed_final` kept unread |
 
 ## 2. P1 — Architectural foundations (headless runtime)
 
@@ -88,7 +88,7 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 | P3.8 | Headless runtime loads and uses unified artifacts | **validated** | Real release binary: 22/22 steps including corrupted/closed-world/FAR-policy refusals, unknown rejection, REST↔MCP identity, restart persistence, replacement, rollback, revocation (`v8.3-headless-e2e.json`) |
 | P3.9 | Compatibility with the V8.1 massive knowledge index | partial | Artifact decisions use a dedicated governed path; promotion invalidates the decision cache and tenant isolation holds, but artifacts are **not** registered as skills in `CompiledSkillStore`. Default `RetrievalMode::Auto` is untouched |
 | P3.10 | Frozen candidate availability and manifest | **validated** | 10 `.alrka` candidates with SHA-256, training/calibration config, dataset revision, seeds and split identifiers; no final-test access (`submission-manifest.json`) |
-| P3.11 | Frozen final evaluator support for ALRKA1 | pending | Harness evaluates the artifact directly; the V7 evaluator was not extended, so evaluator-side Choice/Noul/Score parity is not claimed |
+| P3.11 | Frozen final evaluator support for ALRKA1 | **reconciled: resolved in V8.9** *(historical V8.3: pending)* | Upgraded `FrozenModelArtifact` (`frozen_candidate.rs`) + `alr final-eval` (`7/7` dryruns on `dev_export` clones, zero `final_test` access) |
 
 ## 5. P4 — Semantic efficiency (V8.4)
 
@@ -118,23 +118,23 @@ V8.4 status classes: **implemented** (code + tests), **experiment executed**
 
 | ID | Task | Status | Reason |
 |---|---|---|---|
-| P5.1 | Matched-protocol comparison of 8 learning regimes (§24) | pending | Not started |
-| P5.2 | Teacher reliability layer (§25) | pending | Not started |
-| P5.3 | Feedback contamination sweep 0–30% (§26) | pending | Not started |
-| P5.4 | Knowledge acquisition lifecycle demo with decreasing teacher calls (§27) | pending | Not started |
-| P5.5 | Knowledge consolidation / memory-bounded learning (§28) | pending | Not started |
+| P5.1 | Matched-protocol comparison of 8 learning regimes (§24) | **reconciled: executed in V8.5** *(stale pending row)* | See `data/audit/v8/v8.5-matched-learning.json` and `docs/reports/v8.5-autonomous-learning-final-report.md` |
+| P5.2 | Teacher reliability layer (§25) | **reconciled: executed in V8.5** *(stale pending row)* | Offline `local_reference`/mock verified (`v8.5-teacher-reliability.json`, `v8.5-teacher-integration.json`); external HTTP calls remain blocked/opt-in |
+| P5.3 | Feedback contamination sweep 0–30% (§26) | **reconciled: executed in V8.5** *(stale pending row)* | Bounded degradation verified (`v8.5-contamination.json`) |
+| P5.4 | Knowledge acquisition lifecycle demo with decreasing teacher calls (§27) | **reconciled: executed in V8.5, re-run in V8.9** *(stale pending row)* | `v8.5-progressive-learning.json`; V8.9 600s soak & 24-step E2E re-verified live teacher + budget + compile + promote |
+| P5.5 | Knowledge consolidation / memory-bounded learning (§28) | **reconciled: executed in V8.5** *(stale pending row)* | `v8.5-knowledge-consolidation.json` |
 
 ## 7. P6 — Generalization and hot path
 
 | ID | Task | Status | Reason |
 |---|---|---|---|
-| P6.1 | ≥1,000 EN + ≥1,000 PT-BR diverse semantic suite (§30) | pending | V7's 156-case suite verified but not expanded |
-| P6.2 | Cross-domain / cross-language generalization (§31) | pending | Not started |
-| P6.3 | Dynamic Choice/Noul/Score with unseen criteria (§32) | **implemented (V8.6/V8.7), accuracy limited** | Real request-time primitives with exact invariance; 53.7 % EN / 38.1 % PT Choice, Spearman 0.628 Score, 33/33 authored Noul. Research targets not met and not claimed by V8.8 |
-| P6.4 | Calibration-as-evidence (ECE/Brier/NLL/risk-coverage) (§33) | pending | Not re-measured |
-| P6.5 | Hot-path allocation elimination (`Vec<String>`, 139 substring scans, map cloning) (§34) | **partial** | The largest allocation site found in the multi-skill path was removed for large banks (bounded top-8 evidence instead of per-touched-skill `String`+`BTreeMap`): 10x at 100K skills on the work-equivalent all-shared family. Intent extraction / request maps / serialization untouched |
+| P6.1 | ≥1,000 EN + ≥1,000 PT-BR diverse semantic suite (§30) | **reconciled: partial in V8.6** *(stale pending row)* | 496 bilingual rows (248 EN / 248 PT) in `models/frozen/v8.6/suite/` (below `>=2,000` goal) |
+| P6.2 | Cross-domain / cross-language generalization (§31) | **reconciled: executed in V8.6 (targets missed)** *(stale pending row)* | `v8.6-cross-domain-transfer.json`, `v8.6-cross-language-transfer.json`, `v8.6-generalization.json` |
+| P6.3 | Dynamic Choice/Noul/Score with unseen criteria (§32) | **implemented (V8.6/V8.7), accuracy limited** | Real request-time primitives with exact invariance; 53.7 % EN / 38.1 % PT Choice, Spearman 0.628 Score, 33/33 authored Noul. Research targets not met and not claimed by V8.8/V8.9 |
+| P6.4 | Calibration-as-evidence (ECE/Brier/NLL/risk-coverage) (§33) | **reconciled: executed in V8.6** *(stale pending row)* | `v8.6-calibration.json` |
+| P6.5 | Hot-path allocation elimination (`Vec<String>`, 139 substring scans, map cloning) (§34) | **partial (V8.7 profiled further)** | Bounded top-8 evidence allocation removed for large banks; V8.7 measured `-76.6%` dynamic allocs |
 | P6.6 | Compiled structural intelligence (predicate bytecode/DAG) (§35) | pending | Not started |
-| P6.7 | End-to-end request-path profile (§36) | pending | Not started |
+| P6.7 | End-to-end request-path profile (§36) | **reconciled: executed in V8.7** *(stale pending row)* | `v8.7-hot-path-profile.json` and `docs/reports/v8.7-intelligence-performance-final-report.md` |
 
 ## 8. P7 — Operational reliability
 
@@ -156,7 +156,7 @@ V8.4 status classes: **implemented** (code + tests), **experiment executed**
 | P8.6 | One inherited flaky debug assertion fixed | **validated** | `alr-agent::categorizer::tests::test_deterministic_rule_speed_and_accuracy` asserted a single cold sample `< 50 µs` while its own message documented a sub-millisecond budget; it failed at 51 µs. Now warm-up 3 + best of 9 against the documented 1000 µs budget |
 | P8.3 | V7 vs V8 comparison | partial | Only for the knowledge-index dimension, and only on matched families |
 | P8.4 | Freeze V8 candidates | **validated through V8.8** | `models/frozen/v8.6/`, `v8.7/` and now `v8.8/MANIFEST.json` (binary SHA-256, gate statuses, evidence-manifest digest) |
-| P8.5 | Independent evaluation handoff | blocked | Depends on P0.5 and P8.4 |
+| P8.5 | Independent evaluation handoff | **reconciled: handoff ready in V8.9 (sealed run not executed by agent)** | Frozen evaluator V2 + `--verify-only` + `27/30` candidates checked; maintainer single-shot command recorded in `v8.9-independent-evaluation-handoff.json` |
 | P8.7 | V8.3 regression gate | **validated (V8.3)** | fmt exit 0; clippy exit 0; `cargo test --workspace --no-fail-fast --locked` exit 0 → **720 passed, 0 failed, 1 ignored across 126 targets** (V8.2 reference 702 / 0 / 1 / 125). Minimal binary 5,037,056 B, 98 packages, no ONNX. Evidence: `v8.3-regression.json` |
 
 ## 10. Deferred by maintainer (§2)
@@ -418,3 +418,26 @@ naive backup restore is safe. Those remain the blocking gates for V8.9
 qualification.
 
 The full analysis is in `docs/reports/v8.8-production-hardening-final-report.md`.
+
+---
+
+## 16. V8.9 — Final qualification, independent scientific preparation, recovery integrity & release gates
+
+Scope: resolve critical correctness defects found in V8.8 (`F9` backup resurrection, missing writer exclusion, strong-consistency commit window), eliminate upstream Rust `1.100.0` clippy warning & discovered parser/revocation defects, complete V8 frozen evaluator support without reading `final_test`/`sealed_final`, measure S5 local ONNX + saturation capacity + active-learning 10m soak + Win32 Job Objects, and seal one single-hash release candidate manifest (`models/frozen/v8.9/MANIFEST.json`).
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| P13.1 | Anti-resurrection restore & external revocation authority (§4–5) | **validated** | `16/16` restore integrity (`v8.9-restore-integrity.json`), external `ALR_REVOCATION_AUTHORITY_DIR`, digest blacklist (`409`), fail-closed `503`/`423` quarantine, admin reconcile; plus fixed `KnowledgeService::revoke` generation contamination on restart |
+| P13.2 | OS-backed single-writer directory exclusion (§6) | **validated (local NTFS)** | `8/8` (`v8.9-writer-exclusion.json`) across `data`/`artifacts`/`learning`, aliases, NTFS junction, split dirs, killed writer + stale PID cleanup; network FS untested |
+| P13.3 | Linearizable generation consistency & freshness (§7–8) | **validated** | `10/10` forced concurrency boundaries + `2,353` live HTTP reqs (`3` forced `409` conflicts, `0` stale post-ack, `/v1/artifacts/freshness`, `action_authorized=false`, `v8.9-generation-linearizability.json`) |
+| P13.4 | V8.8 reconciliation & tracker cleanup (§3, §9–11) | **validated** | Reconciled mixed V8.8 binary SHAs, stale `P0.5`/`P3.11`/`P5.1–P5.5`/`P6.1–P6.2`/`P6.4`/`P6.7`/`P8.5`, fixed `1.100.0` clippy failure |
+| P13.5 | Frozen candidate inventory & unified `alr final-eval` (§12–18) | **validated (sealed partition unread)** | `9` manifests / `30` entries (`27` evaluable V5–V8.5, `3` V8.6–V8.8 snapshots explicit `Unsupported`), `7/7` dryruns on `dev_export` clones (`v8.9-evaluator-support.json`), zero `final_test` access |
+| P13.6 | Comprehensive authorization & boundary matrix (§19–21) | **validated** | **`202/202` passed** across 16 categories on frozen `alr-serve-minimal.exe` (`v8.9-authorization.json`) |
+| P13.7 | Parser hardening & mutation testing (§20) | **partial (libFuzzer blocked)** | Fixed checked allocation bug in `ALRCS1` (`102.67 GB` OOM), `250,000` mutations across `10` targets in `3,176 ms`, `0` panics (`v8.9-fuzzing.json`); `cargo-fuzz`/`clang` absent |
+| P13.8 | Dependency security & SBOMs (§20) | **validated** | `0` vulns (`cargo audit`), `cargo deny` clean (`1` chrono exception), `102`/`207`/`249` deps, `335`-pkg CycloneDX + SPDX SBOMs (`v8.9-dependency-security.json`) |
+| P13.9 | Runtime profiles `S0–S5` + local ONNX + capacity saturation (§22–23) | **validated** | `7` profiles including live `e5-small-int8` (`388.5 MiB`, `384-dim`) & `e5-small` (`795.6 MiB`); Rust client `72,749.4` RPS peak, `153,798` `429` backpressure, recovery `true` |
+| P13.10 | Staged learning-enabled soak (§24–25) | **partial (10m pass; >10m unrun)** | `600.16s` active learning (`37,555` ops, `0` errors, `compile=2`, `promote=2`, `skill_cycles=9`, `280` teacher hits, `1` clean restart, peak RSS `46.62 MiB`); `1h`/`6h`/`24h` not executed |
+| P13.11 | OS resource limits, platform boundaries & unlocked compaction (§26–33) | **validated (Windows); Linux/Docker/ARM64 runtime blocked** | Win32 Job Objects (`6` profiles); `IncrementalDomainIndex::compact` unlocked merge (`2–8 µs` p50 readers); ARM64 `cargo check` pass; Linux/Docker/macOS unexecuted |
+| P13.12 | 24-step release E2E, full workspace regression & frozen manifest (§34–40) | **validated** | `24/24` E2E (`v8.9-release-e2e.json`), **`832` passed / `0` failed / `1` ignored** (`131` blocks + `24` doctests) + `--release` latency pass, `4/4` binaries & `24/24` evidence SHA-256 verified (`models/frozen/v8.9/MANIFEST.json`) |
+
+All V8.9 qualification reports live under `docs/reports/v8.9-*.md` (recovery/revocation, security, platform verification, production qualification, independent evaluation protocol, qualification audit, and final engineering report).

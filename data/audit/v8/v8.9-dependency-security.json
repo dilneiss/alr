@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:04:46Z",
+  "passed": true,
+  "cargo_audit": {
+    "exit_code": 0,
+    "vulnerabilities_count": 0,
+    "vulnerabilities": [],
+    "warnings": {
+      "unmaintained": [
+        {
+          "package": "chrono",
+          "version": "0.4.45",
+          "advisory_id": "RUSTSEC-2026-0543",
+          "title": "chrono is unmaintained"
+        },
+        {
+          "package": "number_prefix",
+          "version": "0.4.0",
+          "advisory_id": "RUSTSEC-2025-0119",
+          "title": "number_prefix crate is unmaintained"
+        },
+        {
+          "package": "paste",
+          "version": "1.0.15",
+          "advisory_id": "RUSTSEC-2024-0436",
+          "title": "paste - no longer maintained"
+        }
+      ]
+    }
+  },
+  "cargo_deny": {
+    "exit_code": 0,
+    "summary": [
+      "246 \u2502 \u2502 thiserror-impl 2.0.21 registry+https://github.com/rust-lang/crates.io-index",
+      "    \u251c thiserror-impl v1.0.69",
+      "      \u2514\u2500\u2500 thiserror v1.0.69",
+      "    \u251c thiserror-impl v2.0.21",
+      "      \u2514\u2500\u2500 thiserror v2.0.21",
+      "advisories ok, bans ok, licenses ok, sources ok"
+    ],
+    "advisory_exception": "RUSTSEC-2026-0543 (chrono 0.4.45 unmaintained; ignored explicitly in deny.toml with rationale)"
+  },
+  "normal_dependency_graphs": {
+    "minimal_alr_serve_no_default": {
+      "packages": 102,
+      "contains_onnx": false
+    },
+    "semantic_alr_serve_semantic": {
+      "packages": 207,
+      "contains_onnx": true
+    },
+    "cli_alr_default": {
+      "packages": 249,
+      "contains_onnx": true
+    }
+  },
+  "sboms": {
+    "cyclonedx_path": "data/audit/v8/sbom/alr-v8.9-cyclonedx.json",
+    "cyclonedx_sha256": "f03487f6482656f395fa2134c9fe0afc6bdf87c6ba6377312f26d6c0b3920450",
+    "cyclonedx_components": 335,
+    "spdx_path": "data/audit/v8/sbom/alr-v8.9-spdx.json",
+    "spdx_sha256": "d09900a3d6412b447ac5963f98f023a17564ba2037e0b764f24a64736136a7c4",
+    "spdx_packages": 335
+  }
+}

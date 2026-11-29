@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:06:36Z",
+  "host": {
+    "system": "Windows",
+    "release": "10",
+    "version": "10.0.26300",
+    "machine": "AMD64",
+    "os_name": "nt",
+    "toolchains": {
+      "default": {
+        "command": "rustc --version",
+        "exit_code": 0,
+        "stdout_tail": [
+          "rustc 1.98.1 (48a229cea 2026-09-01)"
+        ],
+        "stderr_tail": []
+      },
+      "rustc_1_100": {
+        "command": "rustc +1.100.0 --version",
+        "exit_code": 0,
+        "stdout_tail": [
+          "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+        ],
+        "stderr_tail": []
+      }
+    },
+    "clang": {
+      "command": "clang --version",
+      "exit_code": -1,
+      "error": "command not found"
+    },
+    "cargo_fuzz": {
+      "command": "cargo fuzz --version",
+      "exit_code": 101,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "error: no such command: `fuzz`",
+        "help: a command with a similar name exists: `fix`",
+        "help: view all installed commands with `cargo --list`",
+        "help: find a package to install `fuzz` with `cargo search cargo-fuzz`"
+      ]
+    }
+  },
+  "platforms": {
+    "windows_x86_64": {
+      "compiled": true,
+      "executed": true,
+      "status": "verified_on_host",
+      "evidence": [
+        "target/v89-frozen/alr-serve-minimal.exe",
+        "target/v89-frozen/alr-serve-semantic.exe",
+        "target/v89-frozen/alr.exe"
+      ]
+    },
+    "linux_x86_64": {
+      "compiled_on_host": false,
+      "executed_on_host": false,
+      "status": "blocked_on_host_no_linux_or_wsl_distro",
+      "wsl_probe": {
+        "command": "wsl -l -v",
+        "exit_code": 4294967295,
+        "stdout_tail": [
+          "Subsistema do Windows para Linux n\u00e3o tem distribui\u00e7\u00f5es instaladas.",
+          "Voc\u00ea pode resolve isso instalando uma distribui\u00e7\u00e3o com as instru\u00e7\u00f5es abaixo:",
+          "Use 'wsl.exe --list --online' para listar distribui\u00e7\u00f5es dispon\u00edveis",
+          "e 'wsl.exe --install <Distro>' para instalar."
+        ],
+        "stderr_tail": []
+      },
+      "ci_workflow_defined": true,
+      "ci_note": "Defined in .github/workflows/ci.yml (runs on GitHub push/PR to main; not executed for local uncommitted worktree)"
+    },
+    "linux_arm64_minimal": {
+      "cross_checked_on_host": true,
+      "cross_check_probe": {
+        "command": "cargo check --target aarch64-unknown-linux-gnu -p alr-models -p alr-serving -p alr-serve --no-default-features --locked",
+        "exit_code": 0,
+        "stdout_tail": [],
+        "stderr_tail": [
+          "Checking alr-serving v0.1.0 (D:\\herd\\alr\\crates\\alr-serving)",
+          "    Checking alr-serve v0.1.0 (D:\\herd\\alr\\crates\\alr-serve)",
+          "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.04s"
+        ]
+      },
+      "executed": false,
+      "status": "cargo_check_only_no_arm64_hardware_or_emulation"
+    },
+    "docker_linux_container": {
+      "executed": false,
+      "status": "blocked_no_docker_daemon",
+      "detail": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: O sistema n\u00e3o pode encontrar o arquivo especificado."
+    },
+    "macos_arm64": {
+      "compiled_on_host": false,
+      "executed": false,
+      "status": "not_executed_defined_in_release_yml_only"
+    }
+  }
+}

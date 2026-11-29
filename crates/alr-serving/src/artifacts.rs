@@ -29,7 +29,7 @@ use parking_lot::{Mutex, RwLock};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 /// One ledger entry preventing evidence from being replayed against another
@@ -122,6 +122,8 @@ pub struct ArtifactRecord {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 struct RegistryFile {
+    #[serde(default)]
+    tenant: Option<String>,
     generation: u64,
     active: Option<String>,
     previous_active: Option<String>,
@@ -134,7 +136,46 @@ struct RegistryFile {
 struct Active {
     artifact_id: String,
     sha256: String,
+    generation: u64,
+    commit_epoch: u64,
     artifact: Arc<KnowledgeArtifact>,
+}
+
+#[derive(Debug, Clone)]
+struct ServedState {
+    generation: u64,
+    commit_epoch: u64,
+    quarantined: bool,
+    active: Option<Active>,
+}
+
+/// Atomic immutable snapshot of the currently served artifact generation.
+#[derive(Debug, Clone)]
+pub struct ActiveArtifactSnapshot {
+    pub artifact_id: String,
+    pub sha256: String,
+    pub generation: u64,
+    pub commit_epoch: u64,
+    pub artifact: Arc<KnowledgeArtifact>,
+}
+
+/// Deterministic concurrency boundary markers used by generation-linearizability tests.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RaceBoundary {
+    BeforeSnapshot,
+    AfterSnapshot,
+    DuringInference,
+    AfterInference,
+    BeforeValidation,
+    AfterValidationBeforeCommit,
+    DuringCachePublication,
+    BeforeMutationCommit,
+}
+
+/// Test synchronization hook installed explicitly to force deterministic race interleavings.
+pub trait ConcurrencyHook: Send + Sync {
+    fn on_point(&self, point: RaceBoundary);
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -152,6 +193,10 @@ pub enum ArtifactError {
     /// generation; publishing the old answer would cross the revocation boundary.
     #[error("{0}")]
     Conflict(String),
+    /// Restore or revocation integrity verification failed closed; restored
+    /// knowledge stays inactive until an Admin runs restore reconciliation.
+    #[error("{0}")]
+    Quarantined(String),
 }
 
 impl ArtifactError {
@@ -162,6 +207,7 @@ impl ArtifactError {
             Self::Governance(_) => axum::http::StatusCode::FORBIDDEN,
             Self::Io(_) => axum::http::StatusCode::INTERNAL_SERVER_ERROR,
             Self::Conflict(_) => axum::http::StatusCode::CONFLICT,
+            Self::Quarantined(_) => axum::http::StatusCode::LOCKED,
         }
     }
 }
@@ -182,8 +228,11 @@ pub struct ArtifactService {
     evaluators: Vec<EvaluatorConfig>,
     evidence_mode: EvidenceMode,
     registry: RwLock<RegistryFile>,
-    active: RwLock<Option<Active>>,
-    generation: AtomicU64,
+    served: RwLock<ServedState>,
+    revocation: Arc<crate::revocation::RevocationGuard>,
+    cache_invalidators: RwLock<Vec<Arc<dyn Fn() + Send + Sync>>>,
+    has_hook: AtomicBool,
+    hook: RwLock<Option<Arc<dyn ConcurrencyHook>>>,
     access: Mutex<()>,
 }
 
@@ -197,7 +246,7 @@ impl ArtifactService {
         // A corrupt registry is a startup failure, not an empty registry. Silently
         // discarding it would forget revoked artifacts and the generation counter,
         // which is exactly the state a recovery must never invent.
-        let registry: RegistryFile = if registry_path.exists() {
+        let mut registry: RegistryFile = if registry_path.exists() {
             let raw = std::fs::read(&registry_path)?;
             serde_json::from_slice(&raw).with_context(|| {
                 format!(
@@ -224,6 +273,77 @@ impl ArtifactService {
                 },
             );
         }
+
+        let active_record = registry
+            .active
+            .as_ref()
+            .and_then(|active_id| {
+                registry
+                    .records
+                    .iter()
+                    .find(|r| &r.artifact_id == active_id)
+            })
+            .cloned();
+        let prev_record = registry
+            .previous_active
+            .as_ref()
+            .and_then(|prev_id| registry.records.iter().find(|r| &r.artifact_id == prev_id))
+            .cloned();
+
+        let mut blob_errors = Vec::new();
+        for rec in &registry.records {
+            if matches!(
+                rec.state,
+                ArtifactState::Candidate | ArtifactState::Validated
+            ) {
+                let blob_path = root.join(format!("{}.alrka", rec.sha256));
+                match std::fs::read(&blob_path) {
+                    Ok(bytes) => {
+                        if sha256_hex(&bytes) != rec.sha256 {
+                            blob_errors.push(format!(
+                                "incomplete or corrupted blob digest for candidate `{}`",
+                                rec.artifact_id
+                            ));
+                        }
+                    }
+                    Err(_) => {
+                        blob_errors.push(format!(
+                            "missing blob for imported artifact `{}` (`{}`)",
+                            rec.artifact_id, rec.sha256
+                        ));
+                    }
+                }
+            }
+        }
+
+        let ctx = crate::revocation::StartupContext {
+            tenant: &config.tenant,
+            registry_tenant: registry.tenant.as_deref(),
+            registry_generation: registry.generation,
+            registry_has_prior_state: registry.generation > 0 || !registry.records.is_empty(),
+            active_artifact_id: registry.active.as_deref(),
+            active_artifact_sha256: active_record.as_ref().map(|r| r.sha256.as_str()),
+            previous_artifact_id: registry.previous_active.as_deref(),
+            previous_artifact_sha256: prev_record.as_ref().map(|r| r.sha256.as_str()),
+            blob_integrity_errors: &blob_errors,
+            active_skill_ids: &[],
+            active_learning_candidate_ids: &[],
+        };
+
+        let revocation = Arc::new(crate::revocation::RevocationGuard::open(
+            &root,
+            config.revocation_authority_dir.clone(),
+            config.revocation_require_authority,
+            config.revocation_authority_id.clone(),
+            config.revocation_hmac_key.clone(),
+            &ctx,
+        ));
+        let quarantined = revocation.is_quarantined();
+        let initial_restore_gen = revocation.restore_generation();
+        if registry.tenant.is_none() && !registry_path.exists() {
+            registry.tenant = Some(config.tenant.clone());
+        }
+
         let service = Self {
             tenant: config.tenant.clone(),
             root,
@@ -232,29 +352,35 @@ impl ArtifactService {
             max_bytes: config.artifact_max_bytes,
             min_accuracy: config.artifact_min_accuracy as f64,
             max_far: config.artifact_max_far as f64,
-            decision,
+            decision: decision.clone(),
             engine_version: config.engine_version.clone(),
             datasets: RwLock::new(config.evaluation_datasets.clone()),
             dataset_trust: RwLock::new(dataset_trust),
             evaluators: config.evaluators.clone(),
             evidence_mode: config.evidence_mode,
             registry: RwLock::new(registry.clone()),
-            active: RwLock::new(None),
-            generation: AtomicU64::new(generation),
+            served: RwLock::new(ServedState {
+                generation,
+                commit_epoch: if quarantined { 1 } else { 0 },
+                quarantined,
+                active: None,
+            }),
+            revocation,
+            cache_invalidators: RwLock::new(Vec::new()),
+            has_hook: AtomicBool::new(false),
+            hook: RwLock::new(None),
             access: Mutex::new(()),
         };
+        if quarantined {
+            // Quarantine invalidates all caches and never loads any active artifact.
+            decision.bump_skill_bank();
+            return Ok(service);
+        }
+        let _ = initial_restore_gen;
         if let Some(active_id) = registry.active.clone() {
-            let record = registry
-                .records
-                .iter()
-                .find(|r| r.artifact_id == active_id)
-                .cloned();
-            // A committed active generation that cannot be loaded is a startup
-            // failure. Starting with no active artifact would silently downgrade a
-            // deployment that believes it serves that generation.
-            let record = record.ok_or_else(|| {
+            let record = active_record.ok_or_else(|| {
                 anyhow::anyhow!(
-                    "artifact registry names active artifact `{active_id}` but has no record for it; 
+                    "artifact registry names active artifact `{active_id}` but has no record for it; \
                      refusing to start"
                 )
             })?;
@@ -266,6 +392,13 @@ impl ArtifactService {
                     path.display()
                 )
             })?;
+            if sha256_hex(&raw) != record.sha256 {
+                anyhow::bail!(
+                    "active artifact {} digest mismatch at {}; refusing to start without the committed generation",
+                    record.artifact_id,
+                    path.display()
+                );
+            }
             let artifact = KnowledgeArtifact::from_bytes(&raw).with_context(|| {
                 format!(
                     "active artifact {} is corrupt at {}; refusing to start without the committed generation",
@@ -273,13 +406,73 @@ impl ArtifactService {
                     path.display()
                 )
             })?;
-            *service.active.write() = Some(Active {
+            service.served.write().active = Some(Active {
                 artifact_id: record.artifact_id,
                 sha256: record.sha256,
+                generation,
+                commit_epoch: 0,
                 artifact: Arc::new(artifact),
             });
         }
         Ok(service)
+    }
+
+    pub fn revocation(&self) -> &Arc<crate::revocation::RevocationGuard> {
+        &self.revocation
+    }
+
+    pub fn is_quarantined(&self) -> bool {
+        self.revocation.is_quarantined() || self.served.read().quarantined
+    }
+
+    /// Synchronize service quarantine state when another subsystem (e.g. Knowledge or Learning)
+    /// flags a restored revocation violation at startup, clearing active state and caches cleanly.
+    pub fn sync_quarantine_state(&self) {
+        if self.revocation.is_quarantined() {
+            let mut served = self.served.write();
+            served.quarantined = true;
+            served.active = None;
+            served.commit_epoch += 1;
+            drop(served);
+            self.invalidate_caches();
+        }
+    }
+
+    pub fn register_cache_invalidator(&self, cb: Arc<dyn Fn() + Send + Sync>) {
+        self.cache_invalidators.write().push(cb);
+    }
+
+    pub fn invalidate_caches(&self) {
+        self.decision.bump_skill_bank();
+        for cb in self.cache_invalidators.read().iter() {
+            cb();
+        }
+    }
+
+    pub fn set_concurrency_hook(&self, hook: Option<Arc<dyn ConcurrencyHook>>) {
+        let installed = hook.is_some();
+        *self.hook.write() = hook;
+        self.has_hook.store(installed, Ordering::Release);
+    }
+
+    pub fn fire_hook(&self, point: RaceBoundary) {
+        if self.has_hook.load(Ordering::Acquire) {
+            let maybe = self.hook.read().clone();
+            if let Some(hook) = maybe {
+                hook.on_point(point);
+            }
+        }
+    }
+
+    fn ensure_not_quarantined(&self) -> Result<(), ArtifactError> {
+        if self.is_quarantined() {
+            let reasons = self.revocation.quarantine_reasons();
+            return Err(ArtifactError::Quarantined(format!(
+                "runtime is quarantined awaiting Admin restore reconciliation: {}",
+                reasons.join("; ")
+            )));
+        }
+        Ok(())
     }
 
     pub fn profile(&self) -> ArtifactProfile {
@@ -428,7 +621,8 @@ impl ArtifactService {
     }
 
     fn persist(&self) -> Result<()> {
-        let snapshot = self.registry.read().clone();
+        let mut snapshot = self.registry.read().clone();
+        snapshot.tenant = Some(self.tenant.clone());
         let bytes = serde_json::to_vec_pretty(&snapshot)?;
         alr_models::durable::write_atomic(&self.registry_path(), &bytes)
             .map_err(|error| anyhow::anyhow!("persist artifact registry: {error}"))?;
@@ -438,6 +632,7 @@ impl ArtifactService {
     /// Import an artifact dropped into `artifacts/inbox/`.
     pub fn import(&self, actor: &str, body: &Value) -> Result<Value, ArtifactError> {
         let _guard = self.access.lock();
+        self.ensure_not_quarantined()?;
         let raw_path = body
             .get("path")
             .and_then(|v| v.as_str())
@@ -498,6 +693,23 @@ impl ArtifactService {
                 "`artifact_id` must be 1..=96 characters of [A-Za-z0-9-_.]".to_string(),
             ));
         }
+        if let Some(reason) = self
+            .revocation
+            .check_digest_or_id_revoked(Some(&artifact_id), Some(&sha))
+        {
+            return Err(ArtifactError::Conflict(reason));
+        }
+        let digest_previously_revoked = self
+            .registry
+            .read()
+            .records
+            .iter()
+            .any(|r| r.sha256 == sha && r.state == ArtifactState::Revoked);
+        if digest_previously_revoked {
+            return Err(ArtifactError::Conflict(format!(
+                "artifact digest `{sha}` is marked revoked in registry and cannot be re-imported"
+            )));
+        }
         if let Some(existing) = self
             .registry
             .read()
@@ -517,8 +729,13 @@ impl ArtifactService {
                 "duplicate": true,
             }));
         }
-        alr_models::durable::write_atomic(&self.artifact_path(&sha), &raw)
+        self.revocation
+            .begin_import_intent(&artifact_id, &sha)
             .map_err(|e| ArtifactError::Io(e.to_string()))?;
+        if let Err(e) = alr_models::durable::write_atomic(&self.artifact_path(&sha), &raw) {
+            self.revocation.finish_import_intent();
+            return Err(ArtifactError::Io(e.to_string()));
+        }
         let record = ArtifactRecord {
             artifact_id: artifact_id.clone(),
             sha256: sha.clone(),
@@ -542,8 +759,11 @@ impl ArtifactService {
                 .collect(),
         };
         self.registry.write().records.push(record.clone());
-        self.persist()
-            .map_err(|e| ArtifactError::Io(e.to_string()))?;
+        if let Err(e) = self.persist() {
+            self.revocation.finish_import_intent();
+            return Err(ArtifactError::Io(e.to_string()));
+        }
+        self.revocation.finish_import_intent();
         Ok(json!({
             "artifact_id": record.artifact_id,
             "sha256": record.sha256,
@@ -557,7 +777,19 @@ impl ArtifactService {
     /// Independent validation. The validator must not be the importer.
     pub fn validate(&self, actor: &str, artifact_id: &str) -> Result<Value, ArtifactError> {
         let _guard = self.access.lock();
+        self.ensure_not_quarantined()?;
         let record = self.record(artifact_id)?;
+        if record.state == ArtifactState::Revoked {
+            return Err(ArtifactError::Conflict(format!(
+                "artifact `{artifact_id}` was revoked and cannot be re-validated"
+            )));
+        }
+        if let Some(reason) = self
+            .revocation
+            .check_digest_or_id_revoked(Some(&record.artifact_id), Some(&record.sha256))
+        {
+            return Err(ArtifactError::Conflict(reason));
+        }
         if record.importer == actor {
             return Err(ArtifactError::Governance(format!(
                 "`{actor}` imported `{artifact_id}` and cannot validate it"
@@ -732,7 +964,19 @@ impl ArtifactService {
     /// Atomic activation.
     pub fn promote(&self, actor: &str, artifact_id: &str) -> Result<Value, ArtifactError> {
         let _guard = self.access.lock();
+        self.ensure_not_quarantined()?;
         let record = self.record(artifact_id)?;
+        if record.state == ArtifactState::Revoked {
+            return Err(ArtifactError::Conflict(format!(
+                "`{artifact_id}` was revoked and cannot be promoted"
+            )));
+        }
+        if let Some(reason) = self
+            .revocation
+            .check_digest_or_id_revoked(Some(&record.artifact_id), Some(&record.sha256))
+        {
+            return Err(ArtifactError::Conflict(reason));
+        }
         if record.validator.is_none() || record.state != ArtifactState::Validated {
             return Err(ArtifactError::Governance(format!(
                 "`{artifact_id}` has not been validated; promotion requires an accepted validation"
@@ -759,7 +1003,7 @@ impl ArtifactService {
             .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
         self.check_profile(&artifact, "promote")?;
 
-        let previous = {
+        let (previous, generation) = {
             let mut registry = self.registry.write();
             let previous = registry.active.clone();
             registry.previous_active = previous.clone();
@@ -772,23 +1016,35 @@ impl ArtifactService {
                     entry.state = ArtifactState::Validated;
                 }
             }
-            previous
+            registry.generation += 1;
+            (previous, registry.generation)
         };
         self.persist()
             .map_err(|e| ArtifactError::Io(e.to_string()))?;
-        let generation = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
+        self.revocation
+            .record_generation_transition(
+                generation,
+                Some(artifact_id),
+                Some(&record.sha256),
+                actor,
+            )
+            .map_err(ArtifactError::Io)?;
+        self.fire_hook(RaceBoundary::BeforeMutationCommit);
+        let arc_artifact = Arc::new(artifact);
         {
-            let mut registry = self.registry.write();
-            registry.generation = generation;
+            let mut served = self.served.write();
+            served.generation = generation;
+            served.commit_epoch += 1;
+            let commit_epoch = served.commit_epoch;
+            served.active = Some(Active {
+                artifact_id: artifact_id.to_string(),
+                sha256: record.sha256.clone(),
+                generation,
+                commit_epoch,
+                artifact: arc_artifact,
+            });
         }
-        self.persist()
-            .map_err(|e| ArtifactError::Io(e.to_string()))?;
-        *self.active.write() = Some(Active {
-            artifact_id: artifact_id.to_string(),
-            sha256: record.sha256.clone(),
-            artifact: Arc::new(artifact),
-        });
-        self.decision.bump_skill_bank();
+        self.invalidate_caches();
 
         Ok(json!({
             "tenant": self.tenant,
@@ -806,10 +1062,11 @@ impl ArtifactService {
     /// Restore the previously active artifact.
     pub fn rollback(&self, actor: &str) -> Result<Value, ArtifactError> {
         let _guard = self.access.lock();
+        self.ensure_not_quarantined()?;
         let Some(target) = self.registry.read().previous_active.clone() else {
             // No previous known-good generation exists. Restoring nothing is the only
             // safe rollback: deactivate the current artifact instead of leaving it live.
-            let deactivated = {
+            let (deactivated, generation) = {
                 let mut registry = self.registry.write();
                 let active = registry.active.clone().ok_or_else(|| {
                     ArtifactError::Governance("no active artifact to roll back".to_string())
@@ -822,13 +1079,21 @@ impl ArtifactService {
                 registry.active = None;
                 registry.previous_active = None;
                 registry.generation += 1;
-                active
+                (active, registry.generation)
             };
             self.persist()
                 .map_err(|e| ArtifactError::Io(e.to_string()))?;
-            let generation = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
-            *self.active.write() = None;
-            self.decision.bump_skill_bank();
+            self.revocation
+                .record_generation_transition(generation, None, None, actor)
+                .map_err(ArtifactError::Io)?;
+            self.fire_hook(RaceBoundary::BeforeMutationCommit);
+            {
+                let mut served = self.served.write();
+                served.generation = generation;
+                served.commit_epoch += 1;
+                served.active = None;
+            }
+            self.invalidate_caches();
             return Ok(json!({
                 "tenant": self.tenant,
                 "artifact_id": Value::Null,
@@ -839,11 +1104,27 @@ impl ArtifactService {
             }));
         };
         let record = self.record(&target)?;
+        if record.state == ArtifactState::Revoked {
+            return Err(ArtifactError::Conflict(format!(
+                "cannot roll back to revoked artifact `{target}`"
+            )));
+        }
+        if let Some(reason) = self
+            .revocation
+            .check_digest_or_id_revoked(Some(&record.artifact_id), Some(&record.sha256))
+        {
+            return Err(ArtifactError::Conflict(reason));
+        }
         let raw = std::fs::read(self.artifact_path(&record.sha256))
             .map_err(|e| ArtifactError::Io(e.to_string()))?;
+        if sha256_hex(&raw) != record.sha256 {
+            return Err(ArtifactError::Invalid(
+                "stored rollback artifact no longer matches its digest".to_string(),
+            ));
+        }
         let artifact = KnowledgeArtifact::from_bytes(&raw)
             .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
-        {
+        let generation = {
             let mut registry = self.registry.write();
             let current = registry.active.clone();
             registry.previous_active = current;
@@ -856,16 +1137,29 @@ impl ArtifactService {
                 }
             }
             registry.generation += 1;
-        }
+            registry.generation
+        };
         self.persist()
             .map_err(|e| ArtifactError::Io(e.to_string()))?;
-        let generation = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
-        *self.active.write() = Some(Active {
-            artifact_id: target.clone(),
-            sha256: record.sha256,
-            artifact: Arc::new(artifact),
-        });
-        self.decision.bump_skill_bank();
+        self.revocation
+            .record_generation_transition(generation, Some(&target), Some(&record.sha256), actor)
+            .map_err(ArtifactError::Io)?;
+        self.fire_hook(RaceBoundary::BeforeMutationCommit);
+        let arc_artifact = Arc::new(artifact);
+        {
+            let mut served = self.served.write();
+            served.generation = generation;
+            served.commit_epoch += 1;
+            let commit_epoch = served.commit_epoch;
+            served.active = Some(Active {
+                artifact_id: target.clone(),
+                sha256: record.sha256,
+                generation,
+                commit_epoch,
+                artifact: arc_artifact,
+            });
+        }
+        self.invalidate_caches();
         Ok(json!({
             "tenant": self.tenant,
             "artifact_id": target,
@@ -875,44 +1169,87 @@ impl ArtifactService {
         }))
     }
 
-    /// Revoke the active artifact. Generation-scoped, not barrier-synchronised:
-    /// a decision that already acquired the previous snapshot may complete on it.
+    /// Revoke the active artifact with a linearizable commit boundary and
+    /// external tamper-evident tombstone persistence.
     pub fn revoke(&self, actor: &str, reason: &str) -> Result<Value, ArtifactError> {
         if reason.trim().is_empty() {
             return Err(ArtifactError::Invalid("`reason` is required".to_string()));
         }
         let _guard = self.access.lock();
-        let active = self.active.write().take();
-        let Some(active) = active else {
-            return Err(ArtifactError::Governance(
-                "no active artifact to revoke".to_string(),
-            ));
-        };
-        {
+        self.ensure_not_quarantined()?;
+        let current =
+            self.served.read().active.clone().ok_or_else(|| {
+                ArtifactError::Governance("no active artifact to revoke".to_string())
+            })?;
+
+        self.revocation
+            .begin_revocation_intent(
+                crate::revocation::RevocationKind::Artifact,
+                &current.artifact_id,
+                Some(&current.sha256),
+                current.generation,
+                actor,
+                reason,
+            )
+            .map_err(|e| ArtifactError::Io(e.to_string()))?;
+
+        let new_generation = {
             let mut registry = self.registry.write();
             registry.active = None;
+            if registry.previous_active.as_deref() == Some(current.artifact_id.as_str()) {
+                registry.previous_active = None;
+            }
             for entry in registry.records.iter_mut() {
-                if entry.artifact_id == active.artifact_id {
+                if entry.artifact_id == current.artifact_id || entry.sha256 == current.sha256 {
                     entry.state = ArtifactState::Revoked;
                     entry.revoked_at = Some(alr_models::knowledge_artifact::now_iso8601());
                     entry.revoke_reason = Some(reason.to_string());
                 }
             }
             registry.generation += 1;
+            registry.generation
+        };
+        if let Err(err) = self.persist() {
+            return Err(ArtifactError::Io(err.to_string()));
         }
-        self.persist()
-            .map_err(|e| ArtifactError::Io(e.to_string()))?;
-        let generation = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
-        self.decision.bump_skill_bank();
+        let entry = self
+            .revocation
+            .record_revocation(
+                crate::revocation::RevocationKind::Artifact,
+                &current.artifact_id,
+                Some(&current.artifact_id),
+                Some(&current.sha256),
+                None,
+                None,
+                new_generation,
+                None,
+                None,
+                actor,
+                reason,
+            )
+            .map_err(ArtifactError::Io)?;
+
+        self.fire_hook(RaceBoundary::BeforeMutationCommit);
+        {
+            let mut served = self.served.write();
+            served.active = None;
+            served.generation = new_generation;
+            served.commit_epoch += 1;
+        }
+        self.invalidate_caches();
+        self.revocation.finish_revocation_intent();
         Ok(json!({
             "tenant": self.tenant,
-            "artifact_id": active.artifact_id,
+            "artifact_id": current.artifact_id,
+            "sha256": current.sha256,
             "revoked": true,
             "revoked_by": actor,
             "reason": reason,
-            "generation": generation,
+            "generation": new_generation,
+            "revocation_seq": entry.seq,
             "cache_invalidated": true,
-            "consistency": "generation_scoped_snapshot_boundary",
+            "consistency": "linearizable_commit_boundary",
+            "action_authorized": false,
         }))
     }
 
@@ -921,58 +1258,236 @@ impl ArtifactService {
         self.decide_with_consistency(text, false)
     }
 
-    /// Decide with the active artifact.
+    /// Decide with the active artifact under either `snapshot` or `strong` consistency.
     ///
-    /// `strong` re-reads the active identity and generation after the scoring
-    /// work and refuses to return a decision computed from a generation that has
-    /// since been replaced or revoked. The check is the linearization point: a
-    /// revocation that lands after it can still precede the socket write, which is
-    /// why the response reports the generation it was computed against instead of
-    /// claiming an end-to-end guarantee.
+    /// - `snapshot`: atomically acquires `(artifact, generation, commit_epoch)` together and
+    ///   finishes scoring against that consistent immutable snapshot.
+    /// - `strong`: validates under the read-commit lock that the generation is still current
+    ///   and unquarantined and holds the read-commit lock through response construction, so
+    ///   any decision committed after a revocation linearization point cannot use the revoked
+    ///   generation (returns HTTP 409 Conflict instead). Bytes already written to network
+    ///   buffers before revocation are outside server recall; callers requiring action-time
+    ///   guarantees should re-check `/v1/artifacts/freshness`.
     pub fn decide_with_consistency(
         &self,
         text: &str,
         strong: bool,
     ) -> Result<Value, ArtifactError> {
-        let active = self.active.read().clone().ok_or_else(|| {
-            ArtifactError::NotFound("no active artifact; import and promote one first".to_string())
-        })?;
-        let generation = self.generation.load(Ordering::SeqCst);
-        let decision = active.artifact.decide(text);
-        if strong {
-            let after = self.active.read().clone();
-            let after_generation = self.generation.load(Ordering::SeqCst);
-            let unchanged = after.as_ref().is_some_and(|current| {
-                current.artifact_id == active.artifact_id && current.sha256 == active.sha256
-            }) && after_generation == generation;
-            if !unchanged {
-                return Err(ArtifactError::Conflict(format!(
-                    "active knowledge generation changed from {generation} to {after_generation} 
-                     while the decision was computed; retry against the new generation"
+        self.fire_hook(RaceBoundary::BeforeSnapshot);
+        let snap = {
+            let state = self.served.read();
+            if state.quarantined || self.revocation.is_quarantined() {
+                return Err(ArtifactError::Quarantined(format!(
+                    "runtime is quarantined awaiting Admin restore reconciliation: {}",
+                    self.revocation.quarantine_reasons().join("; ")
                 )));
             }
+            state.active.clone().ok_or_else(|| {
+                ArtifactError::NotFound(
+                    "no active artifact; import and promote one first".to_string(),
+                )
+            })?
+        };
+        self.fire_hook(RaceBoundary::AfterSnapshot);
+        self.fire_hook(RaceBoundary::DuringInference);
+        let decision = snap.artifact.decide(text);
+        self.fire_hook(RaceBoundary::AfterInference);
+
+        if strong {
+            self.fire_hook(RaceBoundary::BeforeValidation);
+            let commit_guard = self.served.read();
+            if commit_guard.quarantined || self.revocation.is_quarantined() {
+                return Err(ArtifactError::Quarantined(
+                    "runtime entered restore quarantine before decision commit".to_string(),
+                ));
+            }
+            let unchanged = commit_guard.generation == snap.generation
+                && commit_guard.active.as_ref().is_some_and(|current| {
+                    current.artifact_id == snap.artifact_id
+                        && current.sha256 == snap.sha256
+                        && current.generation == snap.generation
+                });
+            if !unchanged {
+                return Err(ArtifactError::Conflict(format!(
+                    "active knowledge generation changed from {} to {} \
+                     while the decision was computed; retry against the new generation",
+                    snap.generation, commit_guard.generation
+                )));
+            }
+            self.fire_hook(RaceBoundary::AfterValidationBeforeCommit);
+            let payload = json!({
+                "tenant": self.tenant,
+                "artifact_id": snap.artifact_id,
+                "artifact_sha256": snap.sha256,
+                "generation": snap.generation,
+                "commit_epoch": commit_guard.commit_epoch,
+                "revocation_seq": self.revocation.revocation_seq(),
+                "restore_generation": self.revocation.restore_generation(),
+                "consistency": "strong",
+                "decision": decision,
+                "action_authorized": false,
+            });
+            drop(commit_guard);
+            return Ok(payload);
         }
+
         Ok(json!({
             "tenant": self.tenant,
-            "artifact_id": active.artifact_id,
-            "artifact_sha256": active.sha256,
-            "generation": generation,
-            "consistency": if strong { "strong" } else { "snapshot" },
+            "artifact_id": snap.artifact_id,
+            "artifact_sha256": snap.sha256,
+            "generation": snap.generation,
+            "commit_epoch": snap.commit_epoch,
+            "revocation_seq": self.revocation.revocation_seq(),
+            "restore_generation": self.revocation.restore_generation(),
+            "consistency": "snapshot",
             "decision": decision,
+            "action_authorized": false,
+        }))
+    }
+
+    pub fn verify_freshness(
+        &self,
+        expected_artifact_id: Option<&str>,
+        expected_generation: u64,
+        expected_revocation_seq: Option<u64>,
+    ) -> Value {
+        let served = self.served.read();
+        let quarantined = served.quarantined || self.revocation.is_quarantined();
+        let current_seq = self.revocation.revocation_seq();
+        let active_matches = served.active.as_ref().is_some_and(|active| {
+            expected_artifact_id
+                .map(|id| id == active.artifact_id)
+                .unwrap_or(true)
+        });
+        let seq_matches = expected_revocation_seq
+            .map(|seq| seq == current_seq)
+            .unwrap_or(true);
+        let fresh = !quarantined
+            && served.generation == expected_generation
+            && seq_matches
+            && (expected_artifact_id.is_none() || active_matches);
+        json!({
+            "tenant": self.tenant,
+            "fresh": fresh,
+            "quarantined": quarantined,
+            "expected_generation": expected_generation,
+            "current_generation": served.generation,
+            "current_artifact_id": served.active.as_ref().map(|a| a.artifact_id.as_str()),
+            "current_sha256": served.active.as_ref().map(|a| a.sha256.as_str()),
+            "revocation_seq": current_seq,
+            "restore_generation": self.revocation.restore_generation(),
+            "action_authorized": false,
+        })
+    }
+
+    pub fn reconcile_restore(&self, actor: &str, body: &Value) -> Result<Value, ArtifactError> {
+        let _guard = self.access.lock();
+        let acknowledge = body
+            .get("acknowledge_restore")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        if !acknowledge {
+            return Err(ArtifactError::Invalid(
+                "`acknowledge_restore: true` is required for Admin restore reconciliation"
+                    .to_string(),
+            ));
+        }
+        let reason = body
+            .get("reason")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| {
+                ArtifactError::Invalid(
+                    "non-empty `reason` is required for reconciliation".to_string(),
+                )
+            })?;
+        let allow_unavailable_authority = body
+            .get("allow_unavailable_authority")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+
+        let reg_gen = self.registry.read().generation;
+        let outcome = self
+            .revocation
+            .reconcile(actor, reason, allow_unavailable_authority, reg_gen)
+            .map_err(ArtifactError::Governance)?;
+
+        {
+            let mut registry = self.registry.write();
+            registry.tenant = Some(self.tenant.clone());
+            registry.active = None;
+            registry.generation = outcome.generation;
+            for entry in registry.records.iter_mut() {
+                if outcome.revoked_artifact_ids.contains(&entry.artifact_id)
+                    || outcome.revoked_digests.contains(&entry.sha256)
+                {
+                    entry.state = ArtifactState::Revoked;
+                    if entry.revoked_at.is_none() {
+                        entry.revoked_at = Some(alr_models::knowledge_artifact::now_iso8601());
+                    }
+                    if entry.revoke_reason.is_none() {
+                        entry.revoke_reason = Some(format!("reconciled during restore: {reason}"));
+                    }
+                } else if entry.state == ArtifactState::Active {
+                    entry.state = ArtifactState::RolledBack;
+                }
+            }
+            if let Some(prev) = registry.previous_active.clone() {
+                let prev_revoked = outcome.revoked_artifact_ids.contains(&prev)
+                    || registry.records.iter().any(|r| {
+                        r.artifact_id == prev
+                            && (r.state == ArtifactState::Revoked
+                                || outcome.revoked_digests.contains(&r.sha256))
+                    });
+                if prev_revoked {
+                    registry.previous_active = None;
+                }
+            }
+        }
+        self.persist()
+            .map_err(|e| ArtifactError::Io(e.to_string()))?;
+
+        {
+            let mut served = self.served.write();
+            served.active = None;
+            served.quarantined = false;
+            served.generation = outcome.generation;
+            served.commit_epoch += 1;
+        }
+        self.invalidate_caches();
+
+        Ok(json!({
+            "tenant": self.tenant,
+            "reconciled": true,
+            "reconciled_by": actor,
+            "reason": reason,
+            "generation": outcome.generation,
+            "restore_generation": outcome.restore_generation,
+            "revocation_seq": outcome.revocation_seq,
+            "authority_mode": outcome.authority_mode.as_str(),
+            "active": Value::Null,
+            "quarantined": false,
+            "cache_invalidated": true,
+            "revoked_digests_count": outcome.revoked_digests.len(),
+            "revoked_skills_count": outcome.revoked_skill_ids.len(),
             "action_authorized": false,
         }))
     }
 
     pub fn status(&self) -> Value {
         let registry = self.registry.read().clone();
-        let active = self.active.read().clone();
+        let served = self.served.read().clone();
         json!({
             "tenant": self.tenant,
             "profile": self.profile.as_str(),
-            "generation": self.generation.load(Ordering::SeqCst),
-            "active": active.map(|a| json!({
+            "generation": served.generation,
+            "commit_epoch": served.commit_epoch,
+            "restore": self.revocation.status_json(),
+            "active": served.active.map(|a| json!({
                 "artifact_id": a.artifact_id,
                 "sha256": a.sha256,
+                "generation": a.generation,
                 "summary": a.artifact.summary(),
             })),
             "previous_active": registry.previous_active,
@@ -985,21 +1500,50 @@ impl ArtifactService {
     }
 
     pub fn active_artifact(&self) -> Option<Arc<KnowledgeArtifact>> {
-        self.active.read().as_ref().map(|a| a.artifact.clone())
+        let served = self.served.read();
+        if served.quarantined || self.revocation.is_quarantined() {
+            return None;
+        }
+        served.active.as_ref().map(|a| a.artifact.clone())
+    }
+
+    pub fn active_snapshot(&self) -> Option<ActiveArtifactSnapshot> {
+        let served = self.served.read();
+        if served.quarantined || self.revocation.is_quarantined() {
+            return None;
+        }
+        served.active.as_ref().map(|a| ActiveArtifactSnapshot {
+            artifact_id: a.artifact_id.clone(),
+            sha256: a.sha256.clone(),
+            generation: a.generation,
+            commit_epoch: a.commit_epoch,
+            artifact: a.artifact.clone(),
+        })
+    }
+
+    pub fn is_snapshot_current(&self, artifact_id: &str, sha256: &str, generation: u64) -> bool {
+        let served = self.served.read();
+        !served.quarantined
+            && !self.revocation.is_quarantined()
+            && served.generation == generation
+            && served
+                .active
+                .as_ref()
+                .is_some_and(|a| a.artifact_id == artifact_id && a.sha256 == sha256)
     }
 
     /// `(artifact_id, sha256, generation)` of the active artifact. The generation
-    /// is part of every cascade cache key, so a replacement or revocation cannot
-    /// leave a stale verified decision behind.
+    /// is atomically bound to the active snapshot, so a replacement or revocation cannot
+    /// tear identity against generation.
     pub fn active_identity(&self) -> Option<(String, String, u64)> {
-        let active = self.active.read();
-        active.as_ref().map(|a| {
-            (
-                a.artifact_id.clone(),
-                a.sha256.clone(),
-                self.generation.load(Ordering::SeqCst),
-            )
-        })
+        let served = self.served.read();
+        if served.quarantined || self.revocation.is_quarantined() {
+            return None;
+        }
+        served
+            .active
+            .as_ref()
+            .map(|a| (a.artifact_id.clone(), a.sha256.clone(), a.generation))
     }
 
     fn record(&self, artifact_id: &str) -> Result<ArtifactRecord, ArtifactError> {

@@ -195,6 +195,14 @@ pub struct ServeConfig {
     /// Artifact acceptance above this probability resolves at the compiled
     /// knowledge tier without consulting a verifier or encoder.
     pub cascade_confident_prob: f64,
+    /// Independent external revocation checkpoint directory outside `data_dir`.
+    pub revocation_authority_dir: Option<PathBuf>,
+    /// Require an independent revocation authority to verify restores/generations.
+    pub revocation_require_authority: bool,
+    /// Stable identifier of the revocation authority.
+    pub revocation_authority_id: String,
+    /// Optional HMAC-SHA256 secret authenticating local & authority checkpoints.
+    pub revocation_hmac_key: Option<String>,
     /// Teacher policy (identity, tenants, budgets, disclosure). Disabled by default.
     pub teacher: crate::teacher::TeacherConfig,
     /// Governed learning policy. Disabled by default.
@@ -235,6 +243,10 @@ impl Default for ServeConfig {
             evidence_mode: EvidenceMode::Reevaluate,
             cascade_enabled: true,
             cascade_confident_prob: 0.45,
+            revocation_authority_dir: None,
+            revocation_require_authority: false,
+            revocation_authority_id: "local-authority".to_string(),
+            revocation_hmac_key: None,
             teacher: crate::teacher::TeacherConfig::default(),
             learning: crate::learning::LearningSettings::default(),
         }
@@ -613,6 +625,40 @@ impl ServeConfig {
             })?;
         }
 
+        if let Some(raw) = lookup("ALR_REVOCATION_AUTHORITY_DIR") {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                return Err(ServeError::invalid(
+                    "ALR_REVOCATION_AUTHORITY_DIR",
+                    "must not be empty when set",
+                ));
+            }
+            cfg.revocation_authority_dir = Some(PathBuf::from(trimmed));
+        }
+
+        if let Some(raw) = lookup("ALR_REVOCATION_REQUIRE_AUTHORITY") {
+            cfg.revocation_require_authority =
+                parse_bool("ALR_REVOCATION_REQUIRE_AUTHORITY", &raw)?;
+        }
+
+        if let Some(raw) = lookup("ALR_REVOCATION_AUTHORITY_ID") {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                return Err(ServeError::invalid(
+                    "ALR_REVOCATION_AUTHORITY_ID",
+                    "must not be empty",
+                ));
+            }
+            cfg.revocation_authority_id = trimmed.to_string();
+        }
+
+        if let Some(raw) = lookup("ALR_REVOCATION_HMAC_KEY") {
+            let trimmed = raw.trim();
+            if !trimmed.is_empty() {
+                cfg.revocation_hmac_key = Some(trimmed.to_string());
+            }
+        }
+
         if let Some(raw) = lookup("ALR_CASCADE") {
             cfg.cascade_enabled = parse_bool("ALR_CASCADE", &raw)?;
         }
@@ -899,6 +945,10 @@ impl ServeConfig {
                 }))
                 .collect::<Vec<_>>(),
             "trusted_proxy": self.trust_proxy_secret.is_some(),
+            "revocation_authority_dir": self.revocation_authority_dir.as_ref().map(|d| d.display().to_string()),
+            "revocation_require_authority": self.revocation_require_authority,
+            "revocation_authority_id": self.revocation_authority_id,
+            "revocation_hmac": self.revocation_hmac_key.as_ref().map(|_| "configured (redacted)".to_string()),
             "data_dir": self.data_dir.display().to_string(),
             "log_level": self.log_level,
             "max_concurrent_requests": self.max_concurrent_requests,

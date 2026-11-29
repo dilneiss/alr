@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:03:59Z",
+  "binary": "target\\v89-frozen\\alr-serve-minimal.exe",
+  "binary_sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6",
+  "host": {
+    "os": "nt",
+    "filesystem": "local"
+  },
+  "limitations": [
+    "Verified on local Windows NTFS filesystem using OS LockFileEx (std::fs::File::try_lock); network filesystems (NFS/SMB) are untested and excluded from guarantees."
+  ],
+  "cases_total": 8,
+  "cases_passed": 8,
+  "cases_failed": 0,
+  "cases": [
+    {
+      "case": 1,
+      "name": "two_processes_starting_simultaneously",
+      "pass": true,
+      "detail": {
+        "exited": {
+          "1": {
+            "rc": 1,
+            "stderr_tail": [
+              "Error: writer lock exclusion: single-writer exclusion: directory `\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c1_simultaneous` (roles: [\"data\"]) is already locked (OS writer lock contention at startup)"
+            ]
+          }
+        },
+        "survivors": [
+          0
+        ],
+        "winner_healthy": true
+      }
+    },
+    {
+      "case": 2,
+      "name": "equivalent_directory_path_rejected_without_mutation",
+      "pass": true,
+      "detail": {
+        "exit": 1,
+        "state_unchanged": true,
+        "stderr_tail": [
+          "Error: writer lock exclusion: single-writer exclusion: directory `\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases` (roles: [\"data\"]) is already locked by pid=50736 service=alr-serve started_at=2026-11-29T19:03:58.036995500+00:00 (held by an active external OS writer process)"
+        ]
+      }
+    },
+    {
+      "case": 3,
+      "name": "relative_vs_absolute_path_alias_rejected",
+      "pass": true,
+      "detail": {
+        "exit": 1,
+        "state_unchanged": true,
+        "stderr_tail": [
+          "Error: writer lock exclusion: single-writer exclusion: directory `\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases` (roles: [\"data\"]) is already locked by pid=50736 service=alr-serve started_at=2026-11-29T19:03:58.036995500+00:00 (held by an active external OS writer process)"
+        ]
+      }
+    },
+    {
+      "case": 4,
+      "name": "directory_junction_or_symlink_alias_rejected",
+      "pass": true,
+      "detail": {
+        "link_created": true,
+        "exit": 1,
+        "stderr_tail": [
+          "Error: writer lock exclusion: single-writer exclusion: directory `\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases` (roles: [\"data\"]) is already locked by pid=50736 service=alr-serve started_at=2026-11-29T19:03:58.036995500+00:00 (held by an active external OS writer process)"
+        ]
+      }
+    },
+    {
+      "case": 5,
+      "name": "decoupled_locked_artifact_dir_rejects_startup_before_creating_fresh_data_dir",
+      "pass": true,
+      "detail": {
+        "exit": 1,
+        "fresh_data_created": false,
+        "stderr_tail": [
+          "Error: writer lock exclusion: single-writer exclusion: directory `\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases\\artifacts` (roles: [\"artifacts\"]) is already locked by pid=50736 service=alr-serve started_at=2026-11-29T19:03:58.038008300+00:00 (held by an active external OS writer process)"
+        ]
+      }
+    },
+    {
+      "case": 6,
+      "name": "readonly_inspection_vs_blocked_write_doctor",
+      "pass": true,
+      "detail": {
+        "readonly_exit": 0,
+        "write_doctor_exit": 1,
+        "readonly_lock_detail": "data=LockedByActiveWriter(\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases pid=50736); artifacts=LockedByActiveWriter(\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases\\artifacts pid=50736); learning=LockedByActiveWriter(\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases\\learning-root pid=50736)",
+        "write_storage_detail": "D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases is locked by another writer; skipping write probe cleanly",
+        "state_unchanged": true
+      }
+    },
+    {
+      "case": 7,
+      "name": "crash_kill_releases_lock_and_stale_or_reused_pid_metadata_does_not_block_recovery",
+      "pass": true,
+      "detail": {
+        "recovered_healthy": true,
+        "stale_pid_injected": 26940,
+        "new_owner_pid": 13468
+      }
+    },
+    {
+      "case": 8,
+      "name": "clean_shutdown_unlocks_and_allows_clean_restart",
+      "pass": true,
+      "detail": {
+        "restart_healthy": true,
+        "readonly_after_stop_exit": 0,
+        "checks": [
+          {
+            "check": "configuration",
+            "detail": "environment parsed and validated (read-only mode)",
+            "status": "pass"
+          },
+          {
+            "check": "credentials",
+            "detail": "ALR_API_KEY configured (value redacted)",
+            "status": "pass"
+          },
+          {
+            "check": "writer_locks",
+            "detail": "data=Unlocked(\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases); artifacts=Unlocked(\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases\\artifacts); learning=Unlocked(\\\\?\\D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases\\learning-root)",
+            "status": "pass"
+          },
+          {
+            "check": "storage",
+            "detail": "D:\\herd\\alr\\target\\v89-writer-exclusion\\c2_aliases exists (read-only inspection; no probe written)",
+            "status": "pass"
+          },
+          {
+            "check": "calibration",
+            "detail": "status=uncalibrated engine=alr-semantic-v4 dir=none",
+            "status": "pass"
+          },
+          {
+            "check": "knowledge",
+            "detail": "read-only mode: no artifact registry persisted yet",
+            "status": "pass"
+          },
+          {
+            "check": "port",
+            "detail": "127.0.0.1:3990 is available",
+            "status": "pass"
+          },
+          {
+            "check": "semantic",
+            "detail": "minimal build: ONNX encoder and tokenizers are not linked",
+            "status": "warn"
+          }
+        ]
+      }
+    }
+  ]
+}

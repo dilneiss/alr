@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:19:02Z",
+  "profiles": [
+    {
+      "profile": "S0_cold_minimal",
+      "binary": "alr-serve-minimal.exe",
+      "rss_bytes": 7647232,
+      "decision_batch": {
+        "n": 100,
+        "ok": 100,
+        "tiers": {
+          "t6_abstain": 100
+        },
+        "p50_ms": 2.4082,
+        "p95_ms": 20.0097,
+        "p99_ms": 26.0004
+      }
+    },
+    {
+      "profile": "S1_closed_world_artifact",
+      "binary": "alr-serve-minimal.exe",
+      "rss_bytes": 8343552,
+      "decision_batch": {
+        "n": 200,
+        "ok": 200,
+        "tiers": {
+          "ok": 200
+        },
+        "p50_ms": 14.7351,
+        "p95_ms": 16.2076,
+        "p99_ms": 25.4213
+      }
+    },
+    {
+      "profile": "S2_open_world_artifact",
+      "binary": "alr-serve-minimal.exe",
+      "rss_bytes": 8630272,
+      "ood_abstained": true,
+      "decision_batch": {
+        "n": 200,
+        "ok": 200,
+        "tiers": {
+          "ok": 200
+        },
+        "p50_ms": 14.2096,
+        "p95_ms": 16.1622,
+        "p99_ms": 25.8476
+      }
+    },
+    {
+      "profile": "S3_cascade_t0_and_t2",
+      "binary": "alr-serve-minimal.exe",
+      "rss_bytes": 8630272,
+      "decision_batch": {
+        "n": 300,
+        "ok": 300,
+        "tiers": {
+          "t0_verified_cache": 300
+        },
+        "p50_ms": 13.2381,
+        "p95_ms": 20.2252,
+        "p99_ms": 26.314
+      }
+    },
+    {
+      "profile": "S4_skills_learning_teacher_minimal",
+      "binary": "alr-serve-minimal.exe",
+      "rss_bytes": 8990720,
+      "decision_batch": {
+        "n": 200,
+        "ok": 200,
+        "tiers": {
+          "t5_teacher": 200
+        },
+        "p50_ms": 14.913,
+        "p95_ms": 26.86,
+        "p99_ms": 29.4909
+      },
+      "dynamic_noul_status": 200,
+      "dynamic_noul_outcome": "CONFLICTING_EVIDENCE",
+      "dynamic_noul_ms": 13.819
+    },
+    {
+      "profile": "S5_local_onnx_e5-small-int8",
+      "binary": "alr-serve-semantic.exe",
+      "binary_sha256": "ca6537ec2da2281f7aaf9bd8eca8868c93a0fd8b0dba248742e7e10b5a95957f",
+      "model_slug": "e5-small-int8",
+      "semantic_status_http": 200,
+      "semantic_status": {
+        "accept_similarity": 0.6,
+        "decision_dependency": false,
+        "encoder": {
+          "max_tokens": 512,
+          "model_id": "intfloat/multilingual-e5-small@614241f622f5",
+          "sessions": 1,
+          "threads": 4,
+          "truncated_inputs": 0
+        },
+        "encoder_loaded": true,
+        "engine": "alr-semantic-v4",
+        "escalation_enabled": true,
+        "model": "e5-small-int8",
+        "models": [
+          {
+            "dimension": 384,
+            "family": "Embedding",
+            "license": "mit",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+            "slug": "e5-small"
+          },
+          {
+            "dimension": 384,
+            "family": "Embedding",
+            "license": "mit",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+            "slug": "e5-small-int8"
+          },
+          {
+            "dimension": null,
+            "family": "Entailment",
+            "license": "mit",
+            "revision": "0a71e92a985b6e1ad1828cf67ce9c459639c1dca",
+            "slug": "minilmv2-l6-mnli"
+          }
+        ],
+        "note": "Semantic embeddings are opt-in; a failed load causes explicit abstention, not an unverified decision.",
+        "options": {
+          "max_tokens": 512,
+          "sessions": 1,
+          "threads": 4
+        },
+        "options_error": null,
+        "root": "models/semantic",
+        "status": "ready"
+      },
+      "rss_before_load_bytes": 13524992,
+      "rss_after_load_bytes": 407580672,
+      "rss_after_load_mib": 388.699,
+      "embed_first_call_ms": 20.595,
+      "embed_second_call_ms": 3.274,
+      "embed_dim": 384,
+      "embed_15_p50_ms": 14.76,
+      "embed_15_p99_ms": 21.921,
+      "paraphrase_cascade": {
+        "http": 200,
+        "tier": "t5_teacher",
+        "accepted": false,
+        "intent": null,
+        "ms": 24.913
+      },
+      "ood_cascade": {
+        "http": 200,
+        "tier": "t5_teacher",
+        "accepted": false
+      }
+    },
+    {
+      "profile": "S5_local_onnx_e5-small",
+      "binary": "alr-serve-semantic.exe",
+      "binary_sha256": "ca6537ec2da2281f7aaf9bd8eca8868c93a0fd8b0dba248742e7e10b5a95957f",
+      "model_slug": "e5-small",
+      "semantic_status_http": 200,
+      "semantic_status": {
+        "accept_similarity": 0.6,
+        "decision_dependency": false,
+        "encoder": {
+          "max_tokens": 512,
+          "model_id": "intfloat/multilingual-e5-small@614241f622f5",
+          "sessions": 1,
+          "threads": 4,
+          "truncated_inputs": 0
+        },
+        "encoder_loaded": true,
+        "engine": "alr-semantic-v4",
+        "escalation_enabled": true,
+        "model": "e5-small",
+        "models": [
+          {
+            "dimension": 384,
+            "family": "Embedding",
+            "license": "mit",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+            "slug": "e5-small"
+          },
+          {
+            "dimension": 384,
+            "family": "Embedding",
+            "license": "mit",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+            "slug": "e5-small-int8"
+          },
+          {
+            "dimension": null,
+            "family": "Entailment",
+            "license": "mit",
+            "revision": "0a71e92a985b6e1ad1828cf67ce9c459639c1dca",
+            "slug": "minilmv2-l6-mnli"
+          }
+        ],
+        "note": "Semantic embeddings are opt-in; a failed load causes explicit abstention, not an unverified decision.",
+        "options": {
+          "max_tokens": 512,
+          "sessions": 1,
+          "threads": 4
+        },
+        "options_error": null,
+        "root": "models/semantic",
+        "status": "ready"
+      },
+      "rss_before_load_bytes": 13668352,
+      "rss_after_load_bytes": 837664768,
+      "rss_after_load_mib": 798.859,
+      "embed_first_call_ms": 17.211,
+      "embed_second_call_ms": 5.07,
+      "embed_dim": 384,
+      "embed_15_p50_ms": 5.535,
+      "embed_15_p99_ms": 26.815,
+      "paraphrase_cascade": {
+        "http": 200,
+        "tier": "t5_teacher",
+        "accepted": false,
+        "intent": null,
+        "ms": 23.662
+      },
+      "ood_cascade": {
+        "http": 200,
+        "tier": "t5_teacher",
+        "accepted": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+﻿
+Algorithm Hash                                                             Path                                                
+--------- ----                                                             ----                                                
+SHA256    0EA1AC62A422A99AA6CFBE379F605D0EDDAFC9590A0693E6B3C94E2432A8BA99 D:\herd\alr\target\v89-frozen\alr-serve-default.exe 
+SHA256    4D5F1C86B7A3AE4240C92753AAB4FCC16846762C604FA578AC6DE5C625C589A6 D:\herd\alr\target\v89-frozen\alr-serve-minimal.exe 
+SHA256    CA6537EC2DA2281F7AAF9BD8ECA8868C93A0FD8B0DBA248742E7E10B5A95957F D:\herd\alr\target\v89-frozen\alr-serve-semantic.exe
+SHA256    2C4D6FBA41885419F73A02DB0F7BFDB818C6FB4F53A9B2829F7816D8E6A715F7 D:\herd\alr\target\v89-frozen\alr.exe               
+
+

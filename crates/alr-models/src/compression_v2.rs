@@ -634,55 +634,79 @@ impl CompressedSparseV2 {
             2 => QuantModeV2::DenseRowInt4,
             _ => bail!("invalid quant mode {mode_id}"),
         };
+        fn take_slice<'a>(buf: &'a [u8], off: &mut usize, len: usize) -> Result<&'a [u8]> {
+            if len > buf.len().saturating_sub(*off) {
+                bail!("unexpected EOF reading {len}-byte slice");
+            }
+            let s = &buf[*off..*off + len];
+            *off += len;
+            Ok(s)
+        }
+
         let cfg_len = read_u32(p, &mut cur)? as usize;
-        let config: SparseFeatureConfig = serde_json::from_slice(&p[cur..cur + cfg_len])?;
-        cur += cfg_len;
+        let config: SparseFeatureConfig =
+            serde_json::from_slice(take_slice(p, &mut cur, cfg_len)?)?;
         let cls_len = read_u32(p, &mut cur)? as usize;
-        let classes: Vec<String> = serde_json::from_slice(&p[cur..cur + cls_len])?;
-        cur += cls_len;
+        let classes: Vec<String> = serde_json::from_slice(take_slice(p, &mut cur, cls_len)?)?;
 
         let bias_n = read_u32(p, &mut cur)? as usize;
+        if bias_n > p.len().saturating_sub(cur) / 4 {
+            bail!("ALRCS2 bias count exceeds remaining buffer");
+        }
         let mut bias = Vec::with_capacity(bias_n);
         for _ in 0..bias_n {
-            let b = f32::from_le_bytes(p[cur..cur + 4].try_into()?);
-            cur += 4;
+            let b = f32::from_le_bytes(take_slice(p, &mut cur, 4)?.try_into()?);
             bias.push(b);
         }
         let feat_n = read_u32(p, &mut cur)? as usize;
+        if feat_n > p.len().saturating_sub(cur) / 4 {
+            bail!("ALRCS2 feature count exceeds remaining buffer");
+        }
         let mut idf = Vec::with_capacity(feat_n);
         for _ in 0..feat_n {
-            let v = f32::from_le_bytes(p[cur..cur + 4].try_into()?);
-            cur += 4;
+            let v = f32::from_le_bytes(take_slice(p, &mut cur, 4)?.try_into()?);
             idf.push(v);
         }
         let blob_len = read_u32(p, &mut cur)? as usize;
-        let vocab_blob = p[cur..cur + blob_len].to_vec();
-        cur += blob_len;
+        let vocab_blob = take_slice(p, &mut cur, blob_len)?.to_vec();
+        if feat_n.saturating_add(1) > p.len().saturating_sub(cur) / 4 {
+            bail!("ALRCS2 vocab_offsets exceed remaining buffer");
+        }
         let mut vocab_offsets = Vec::with_capacity(feat_n + 1);
         for _ in 0..=feat_n {
             vocab_offsets.push(read_u32(p, &mut cur)?);
         }
+        if feat_n > p.len().saturating_sub(cur) / 4 {
+            bail!("ALRCS2 row_scales exceed remaining buffer");
+        }
         let mut row_scales = Vec::with_capacity(feat_n);
         for _ in 0..feat_n {
-            let s = f32::from_le_bytes(p[cur..cur + 4].try_into()?);
-            cur += 4;
+            let s = f32::from_le_bytes(take_slice(p, &mut cur, 4)?.try_into()?);
             row_scales.push(s);
         }
 
         let weights = match quant_mode {
             QuantModeV2::SparseCscInt8 => {
+                if feat_n.saturating_add(1) > p.len().saturating_sub(cur) / 4 {
+                    bail!("ALRCS2 row_ptr exceeds remaining buffer");
+                }
                 let mut row_ptr = Vec::with_capacity(feat_n + 1);
                 for _ in 0..=feat_n {
                     row_ptr.push(read_u32(p, &mut cur)?);
                 }
                 let nnz = read_u32(p, &mut cur)? as usize;
+                if nnz > p.len().saturating_sub(cur) / 3 {
+                    bail!("ALRCS2 nnz exceeds remaining buffer");
+                }
                 let mut col_classes = Vec::with_capacity(nnz);
                 for _ in 0..nnz {
-                    let c = u16::from_le_bytes(p[cur..cur + 2].try_into()?);
-                    cur += 2;
+                    let c = u16::from_le_bytes(take_slice(p, &mut cur, 2)?.try_into()?);
                     col_classes.push(c);
                 }
-                let col_vals: Vec<i8> = p[cur..cur + nnz].iter().map(|&b| b as i8).collect();
+                let col_vals: Vec<i8> = take_slice(p, &mut cur, nnz)?
+                    .iter()
+                    .map(|&b| b as i8)
+                    .collect();
                 StoredWeights::SparseCscInt8 {
                     row_ptr,
                     col_classes,
@@ -692,14 +716,17 @@ impl CompressedSparseV2 {
             QuantModeV2::DenseRowInt8 => {
                 let num_classes = read_u32(p, &mut cur)? as usize;
                 let nbytes = read_u32(p, &mut cur)? as usize;
-                let data: Vec<i8> = p[cur..cur + nbytes].iter().map(|&b| b as i8).collect();
+                let data: Vec<i8> = take_slice(p, &mut cur, nbytes)?
+                    .iter()
+                    .map(|&b| b as i8)
+                    .collect();
                 StoredWeights::DenseRowInt8 { num_classes, data }
             }
             QuantModeV2::DenseRowInt4 => {
                 let num_classes = read_u32(p, &mut cur)? as usize;
                 let packed_stride = read_u32(p, &mut cur)? as usize;
                 let nbytes = read_u32(p, &mut cur)? as usize;
-                let data = p[cur..cur + nbytes].to_vec();
+                let data = take_slice(p, &mut cur, nbytes)?.to_vec();
                 StoredWeights::DenseRowInt4 {
                     num_classes,
                     packed_stride,

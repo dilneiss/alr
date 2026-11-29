@@ -33,6 +33,7 @@ pub mod limits;
 pub mod mcp;
 pub mod metrics;
 pub mod rest;
+pub mod revocation;
 pub mod security;
 pub mod semantic;
 pub mod server;
@@ -40,7 +41,12 @@ pub mod teacher;
 #[cfg(feature = "teacher-http")]
 pub mod teacher_http;
 
-pub use artifacts::{ArtifactError, ArtifactService};
+pub use alr_models::writer_lock::{
+    DirWriterLock, DirectoryLockStatus, LockInspection, WriterLockError, WriterOwnerInfo,
+};
+pub use artifacts::{
+    ActiveArtifactSnapshot, ArtifactError, ArtifactService, ConcurrencyHook, RaceBoundary,
+};
 pub use auth::{Auth, Principal, PrincipalSource};
 pub use catalog::{KnowledgeCatalog, KnowledgeDescriptor, KnowledgeKind};
 pub use config::{
@@ -55,8 +61,9 @@ pub use knowledge::KnowledgeService;
 pub use learning::{LearningService, LearningServiceError, LearningSettings};
 pub use limits::{InputLimitError, InputLimits};
 pub use metrics::HttpMetrics;
+pub use revocation::{AuthorityMode, RestoreStatus, RevocationGuard, RevocationKind};
 pub use semantic::LINKED as SEMANTIC_LINKED;
-pub use server::{run, AppState};
+pub use server::{run, spawn, spawn_with_shutdown, AppState};
 pub use teacher::{TeacherConfig, TeacherService};
 
 /// Version reported by the headless serving runtime.

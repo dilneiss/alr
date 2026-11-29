@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-29T19:06:36Z",
+  "host_os": "nt",
+  "cgroups_tested": false,
+  "cgroups_block_reason": "Windows host does not provide Linux cgroups v2; OS resource enforcement verified via Win32 Job Objects",
+  "profiles": [
+    {
+      "profile": "minimal_128mib_cpu50",
+      "binary": "target\\v89-frozen\\alr-serve-minimal.exe",
+      "binary_sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6",
+      "mem_limit_mib": 128,
+      "mem_limit_bytes": 134217728,
+      "cpu_hard_cap_pct": 50,
+      "os_enforcement": "win32_job_object_extended_limit_and_cpu_rate_control",
+      "startup_ready": true,
+      "early_exit_rc": null,
+      "stderr_snippet": null,
+      "requests_sent": 200,
+      "requests_ok_200": 200,
+      "semantic_embed_ok": null,
+      "peak_process_memory_bytes": 2555904,
+      "peak_process_memory_mib": 2.438,
+      "peak_job_memory_bytes": 2555904,
+      "within_limit": true,
+      "latency_ms": {
+        "p50": 14.575,
+        "p99": 27.464
+      }
+    },
+    {
+      "profile": "minimal_256mib_cpu100",
+      "binary": "target\\v89-frozen\\alr-serve-minimal.exe",
+      "binary_sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6",
+      "mem_limit_mib": 256,
+      "mem_limit_bytes": 268435456,
+      "cpu_hard_cap_pct": null,
+      "os_enforcement": "win32_job_object_extended_limit_and_cpu_rate_control",
+      "startup_ready": true,
+      "early_exit_rc": null,
+      "stderr_snippet": null,
+      "requests_sent": 200,
+      "requests_ok_200": 200,
+      "semantic_embed_ok": null,
+      "peak_process_memory_bytes": 2772992,
+      "peak_process_memory_mib": 2.645,
+      "peak_job_memory_bytes": 2772992,
+      "within_limit": true,
+      "latency_ms": {
+        "p50": 14.989,
+        "p99": 28.061
+      }
+    },
+    {
+      "profile": "minimal_512mib_nominal",
+      "binary": "target\\v89-frozen\\alr-serve-minimal.exe",
+      "binary_sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6",
+      "mem_limit_mib": 512,
+      "mem_limit_bytes": 536870912,
+      "cpu_hard_cap_pct": null,
+      "os_enforcement": "win32_job_object_extended_limit_and_cpu_rate_control",
+      "startup_ready": true,
+      "early_exit_rc": null,
+      "stderr_snippet": null,
+      "requests_sent": 200,
+      "requests_ok_200": 200,
+      "semantic_embed_ok": null,
+      "peak_process_memory_bytes": 2764800,
+      "peak_process_memory_mib": 2.637,
+      "peak_job_memory_bytes": 2764800,
+      "within_limit": true,
+      "latency_ms": {
+        "p50": 14.334,
+        "p99": 26.947
+      }
+    },
+    {
+      "profile": "semantic_128mib_tight_oom_boundary",
+      "binary": "target\\v89-frozen\\alr-serve-semantic.exe",
+      "binary_sha256": "ca6537ec2da2281f7aaf9bd8eca8868c93a0fd8b0dba248742e7e10b5a95957f",
+      "mem_limit_mib": 128,
+      "mem_limit_bytes": 134217728,
+      "cpu_hard_cap_pct": null,
+      "os_enforcement": "win32_job_object_extended_limit_and_cpu_rate_control",
+      "startup_ready": true,
+      "early_exit_rc": null,
+      "stderr_snippet": null,
+      "requests_sent": 200,
+      "requests_ok_200": 200,
+      "semantic_embed_ok": false,
+      "peak_process_memory_bytes": 134217728,
+      "peak_process_memory_mib": 128.0,
+      "peak_job_memory_bytes": 134217728,
+      "within_limit": true,
+      "latency_ms": {
+        "p50": 13.414,
+        "p99": 26.339
+      }
+    },
+    {
+      "profile": "semantic_512mib_e5_small_int8",
+      "binary": "target\\v89-frozen\\alr-serve-semantic.exe",
+      "binary_sha256": "ca6537ec2da2281f7aaf9bd8eca8868c93a0fd8b0dba248742e7e10b5a95957f",
+      "mem_limit_mib": 512,
+      "mem_limit_bytes": 536870912,
+      "cpu_hard_cap_pct": 75,
+      "os_enforcement": "win32_job_object_extended_limit_and_cpu_rate_control",
+      "startup_ready": true,
+      "early_exit_rc": null,
+      "stderr_snippet": null,
+      "requests_sent": 200,
+      "requests_ok_200": 200,
+      "semantic_embed_ok": false,
+      "peak_process_memory_bytes": 534552576,
+      "peak_process_memory_mib": 509.789,
+      "peak_job_memory_bytes": 534552576,
+      "within_limit": true,
+      "latency_ms": {
+        "p50": 15.161,
+        "p99": 27.273
+      }
+    },
+    {
+      "profile": "semantic_2048mib_nominal",
+      "binary": "target\\v89-frozen\\alr-serve-semantic.exe",
+      "binary_sha256": "ca6537ec2da2281f7aaf9bd8eca8868c93a0fd8b0dba248742e7e10b5a95957f",
+      "mem_limit_mib": 2048,
+      "mem_limit_bytes": 2147483648,
+      "cpu_hard_cap_pct": null,
+      "os_enforcement": "win32_job_object_extended_limit_and_cpu_rate_control",
+      "startup_ready": true,
+      "early_exit_rc": null,
+      "stderr_snippet": null,
+      "requests_sent": 200,
+      "requests_ok_200": 200,
+      "semantic_embed_ok": true,
+      "peak_process_memory_bytes": 545136640,
+      "peak_process_memory_mib": 519.883,
+      "peak_job_memory_bytes": 545136640,
+      "within_limit": true,
+      "latency_ms": {
+        "p50": 14.046,
+        "p99": 27.812
+      }
+    }
+  ]
+}

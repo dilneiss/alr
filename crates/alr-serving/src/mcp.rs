@@ -123,6 +123,21 @@ impl RpcError {
     }
 }
 
+fn artifact_rpc_error(error: &crate::ArtifactError) -> RpcError {
+    let code = match error {
+        crate::ArtifactError::Invalid(_) => -32602,
+        crate::ArtifactError::NotFound(_) => -32004,
+        crate::ArtifactError::Governance(_) => -32003,
+        crate::ArtifactError::Conflict(_) => -32009,
+        crate::ArtifactError::Quarantined(_) => -32023,
+        crate::ArtifactError::Io(_) => -32603,
+    };
+    RpcError {
+        code,
+        message: error.to_string(),
+    }
+}
+
 fn dispatch(
     state: &Arc<AppState>,
     principal: &crate::auth::Principal,
@@ -230,7 +245,7 @@ fn call_tool(
             state
                 .artifacts
                 .decide_with_consistency(text, strong)
-                .map_err(|e| RpcError::internal(e.to_string()))
+                .map_err(|e| artifact_rpc_error(&e))
         }
         "alr.artifacts.status" => Ok(state.artifacts.status()),
         "alr.cascade.decide" => {
@@ -243,7 +258,14 @@ fn call_tool(
                     "cascade is disabled by ALR_CASCADE=off",
                 ));
             }
-            Ok(state.cascade.decide(text))
+            let strong = args
+                .get("consistency")
+                .and_then(|value| value.as_str())
+                .is_some_and(|value| value.eq_ignore_ascii_case("strong"));
+            state
+                .cascade
+                .decide_checked(text, strong)
+                .map_err(|e| artifact_rpc_error(&e))
         }
         "alr.cascade.status" => Ok(state.cascade.status()),
         "alr.teacher.status" => Ok(state.teacher.status()),
