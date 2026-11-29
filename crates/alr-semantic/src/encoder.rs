@@ -9,6 +9,13 @@
 //! Any of those three being wrong still produces plausible-looking numbers,
 //! which is why they are declared in the manifest and checked against a
 //! reference implementation instead of being left to a default.
+//!
+//! V8.4 changes, all measured in `data/audit/v8/v8.4-semantic-profile.json`:
+//! * a bounded pool of ONNX sessions instead of one mutex-serialized session, so
+//!   concurrent requests are not forced to queue behind a single inference;
+//! * explicit token truncation with a counter, so a shortened input is visible
+//!   instead of silently losing attention positions;
+//! * stage timings (tokenize / tensor / inference / pool) for the profile.
 
 use crate::error::SemanticError;
 #[cfg(feature = "onnx")]
@@ -19,6 +26,8 @@ use crate::store::ModelStore;
 use parking_lot::Mutex;
 #[cfg(feature = "onnx")]
 use std::path::Path;
+#[cfg(feature = "onnx")]
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 #[cfg(feature = "onnx")]
 use tokenizers::Tokenizer;
 
@@ -38,21 +47,79 @@ pub enum EncodeMode {
     Passage,
 }
 
+/// Bounded encoder construction options. Defaults are deliberately small: the
+/// headless-semantic profile must not consume every core just to embed one
+/// sentence.
+#[cfg(feature = "onnx")]
+#[derive(Debug, Clone, Copy)]
+pub struct EncoderOptions {
+    pub threads: usize,
+    pub sessions: usize,
+    pub max_tokens: usize,
+}
+
+#[cfg(feature = "onnx")]
+impl Default for EncoderOptions {
+    fn default() -> Self {
+        Self {
+            threads: 2,
+            sessions: 2,
+            max_tokens: 512,
+        }
+    }
+}
+
+#[cfg(feature = "onnx")]
+impl EncoderOptions {
+    pub fn new(threads: usize, sessions: usize, max_tokens: usize) -> Self {
+        Self {
+            threads: threads.clamp(1, 16),
+            sessions: sessions.clamp(1, 16),
+            max_tokens: max_tokens.clamp(8, 512),
+        }
+    }
+}
+
+/// Stage timings for one encode call. Microseconds.
+#[cfg(feature = "onnx")]
+#[derive(Debug, Clone, Copy, Default, serde::Serialize)]
+pub struct EncodeStages {
+    pub tokenize_us: f64,
+    pub tensor_us: f64,
+    pub inference_us: f64,
+    pub pooling_us: f64,
+    pub total_us: f64,
+    pub tokens: usize,
+    pub truncated_tokens: usize,
+}
+
 #[cfg(feature = "onnx")]
 pub struct E5OnnxEncoder {
     model_id: String,
     dimension: usize,
     spec: EncoderSpec,
     tokenizer: Tokenizer,
-    session: Mutex<ort::session::Session>,
+    sessions: Vec<Mutex<ort::session::Session>>,
+    next_session: AtomicUsize,
     input_names: Vec<String>,
     threads: usize,
+    max_tokens: usize,
+    truncated_inputs: AtomicU64,
 }
 
 #[cfg(feature = "onnx")]
 impl E5OnnxEncoder {
     /// Load from a verified model store entry. Refuses unverified bytes.
     pub fn load(store: &ModelStore, slug: &str, threads: usize) -> Result<Self, SemanticError> {
+        Self::load_with_options(store, slug, EncoderOptions::new(threads, 2, 512))
+    }
+
+    /// Load with an explicit pool size and truncation limit.
+    pub fn load_with_options(
+        store: &ModelStore,
+        slug: &str,
+        options: EncoderOptions,
+    ) -> Result<Self, SemanticError> {
         let manifest = store.require_verified(slug)?;
         let spec = manifest
             .encoder
@@ -66,8 +133,14 @@ impl E5OnnxEncoder {
         let tokenizer = Tokenizer::from_file(&tokenizer_path).map_err(|e| {
             SemanticError::Tokenization(format!("{}: {e}", tokenizer_path.display()))
         })?;
-        let session = build_session(&model_path, threads)?;
-        let input_names = session
+        // Loading is serialized on purpose: the first session build allocates the
+        // ORT arena and must not race other builders in the same process.
+        let mut sessions = Vec::with_capacity(options.sessions);
+        for _ in 0..options.sessions {
+            sessions.push(Mutex::new(build_session(&model_path, options.threads)?));
+        }
+        let input_names = sessions[0]
+            .lock()
             .inputs
             .iter()
             .map(|i| i.name.to_string())
@@ -77,14 +150,29 @@ impl E5OnnxEncoder {
             dimension: spec.dimension,
             spec,
             tokenizer,
-            session: Mutex::new(session),
+            sessions,
+            next_session: AtomicUsize::new(0),
             input_names,
-            threads,
+            threads: options.threads,
+            max_tokens: options.max_tokens.clamp(8, 512),
+            truncated_inputs: AtomicU64::new(0),
         })
     }
 
     pub fn threads(&self) -> usize {
         self.threads
+    }
+
+    pub fn sessions(&self) -> usize {
+        self.sessions.len()
+    }
+
+    pub fn max_tokens(&self) -> usize {
+        self.max_tokens
+    }
+
+    pub fn truncated_inputs(&self) -> u64 {
+        self.truncated_inputs.load(Ordering::Relaxed)
     }
 
     pub fn spec(&self) -> &EncoderSpec {
@@ -109,14 +197,35 @@ impl E5OnnxEncoder {
         self.encode_with_mode(texts, mode)
     }
 
+    /// Encode one passage and report where the time went.
+    pub fn encode_passage_timed(
+        &self,
+        text: &str,
+    ) -> Result<(Vec<f32>, EncodeStages), SemanticError> {
+        let mut stages = EncodeStages::default();
+        let vectors =
+            self.encode_inner(&[text.to_string()], EncodeMode::Passage, Some(&mut stages))?;
+        Ok((vectors.into_iter().next().unwrap_or_default(), stages))
+    }
+
     fn encode_with_mode(
         &self,
         texts: &[String],
         mode: EncodeMode,
     ) -> Result<Vec<Vec<f32>>, SemanticError> {
+        self.encode_inner(texts, mode, None)
+    }
+
+    fn encode_inner(
+        &self,
+        texts: &[String],
+        mode: EncodeMode,
+        mut stages: Option<&mut EncodeStages>,
+    ) -> Result<Vec<Vec<f32>>, SemanticError> {
         if texts.is_empty() {
             return Ok(Vec::new());
         }
+        let started = std::time::Instant::now();
         let prefix = match mode {
             EncodeMode::Query => self.spec.query_prefix.as_str(),
             EncodeMode::Passage => self.spec.passage_prefix.as_str(),
@@ -126,20 +235,36 @@ impl E5OnnxEncoder {
             .tokenizer
             .encode_batch(prepared, true)
             .map_err(|e| SemanticError::Tokenization(e.to_string()))?;
+        let tokenize_elapsed = started.elapsed().as_secs_f64() * 1e6;
+        if let Some(stages) = stages.as_mut() {
+            stages.tokenize_us = tokenize_elapsed;
+        }
 
-        let max_len = encoded
-            .iter()
-            .map(|e| e.get_ids().len())
-            .max()
-            .unwrap_or(0)
-            .min(self.spec.max_tokens);
+        let limit = self.max_tokens.min(self.spec.max_tokens).max(1);
+        let mut truncated = 0usize;
+        let mut max_len = 0usize;
+        for encoding in &encoded {
+            let len = encoding.get_ids().len();
+            if len > limit {
+                truncated += 1;
+            }
+            max_len = max_len.max(len.min(limit));
+        }
+        let max_len = max_len.max(1);
         let batch = encoded.len();
+        let mut tokens = 0usize;
+        if truncated > 0 {
+            self.truncated_inputs
+                .fetch_add(truncated as u64, Ordering::Relaxed);
+        }
 
+        let tensors_started = std::time::Instant::now();
         let mut ids = vec![0i64; batch * max_len];
         let mut mask = vec![0i64; batch * max_len];
         for (row, encoding) in encoded.iter().enumerate() {
-            let tokens = encoding.get_ids().len().min(max_len);
-            for col in 0..tokens {
+            let available = encoding.get_ids().len().min(max_len);
+            tokens += available;
+            for col in 0..available {
                 ids[row * max_len + col] = encoding.get_ids()[col] as i64;
                 mask[row * max_len + col] = encoding.get_attention_mask()[col] as i64;
             }
@@ -172,11 +297,26 @@ impl E5OnnxEncoder {
                 }
             }
         }
+        if let Some(stages) = stages.as_mut() {
+            stages.tensor_us = tensors_started.elapsed().as_secs_f64() * 1e6;
+            stages.tokens = tokens;
+            stages.truncated_tokens = truncated;
+        }
 
-        let mut session = self.session.lock();
+        // Round-robin over the pool. A single-session configuration is exactly
+        // the old serialized behaviour and remains available for comparison.
+        let index = self.next_session.fetch_add(1, Ordering::Relaxed) % self.sessions.len();
+        let inference_started = std::time::Instant::now();
+        let mut session = self.sessions[index].lock();
         let outputs = session
             .run(inputs)
             .map_err(|e| SemanticError::Inference(e.to_string()))?;
+        let inference_elapsed = inference_started.elapsed().as_secs_f64() * 1e6;
+        if let Some(stages) = stages.as_mut() {
+            stages.inference_us = inference_elapsed;
+        }
+
+        let pool_started = std::time::Instant::now();
         let hidden = outputs
             .get("last_hidden_state")
             .or_else(|| outputs.get("token_embeddings"))
@@ -188,6 +328,7 @@ impl E5OnnxEncoder {
             .try_extract_tensor::<f32>()
             .map_err(|e| SemanticError::Inference(format!("hidden state: {e}")))?;
         let dims: Vec<usize> = h_shape.iter().map(|d| *d as usize).collect();
+        let data = data.to_vec();
         if dims.len() != 3 || dims[0] != batch || dims[1] != max_len {
             return Err(SemanticError::UnsupportedOutput {
                 name: "last_hidden_state".into(),
@@ -239,6 +380,10 @@ impl E5OnnxEncoder {
                 l2_normalize(&mut vector);
             }
             out.push(vector);
+        }
+        if let Some(stages) = stages.as_mut() {
+            stages.pooling_us = pool_started.elapsed().as_secs_f64() * 1e6;
+            stages.total_us = started.elapsed().as_secs_f64() * 1e6;
         }
         Ok(out)
     }

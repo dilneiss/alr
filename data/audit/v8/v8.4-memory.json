@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "round": "v8.4",
+  "meta": {
+    "reproduction": "python scripts/v8_4_memory_matrix.py",
+    "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+    "binaries": {
+      "minimal": {
+        "bytes": 5433856,
+        "sha256": "99534eef1c8ca54635a020bdb156eb86272ddeb1e336c7adc8174ff12ada8d41"
+      },
+      "semantic": {
+        "bytes": 27995136,
+        "sha256": "296e2013c9b67f2e76c02788dab92e03dcd691a1365e76fc0f60444676036537"
+      }
+    },
+    "models": {
+      "e5-small-int8": {
+        "bytes": 118101091,
+        "sha256": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+        "sessions": 2,
+        "threads": 2
+      },
+      "e5-small (FP32, profile reference)": {
+        "bytes": 470268510
+      }
+    },
+    "measurement": "K32GetProcessMemoryInfo working set and peak working set",
+    "limitations": [
+      "D and E come from the FP32 profile example and already contain the encoder; NLI was never loaded in isolation.",
+      "Peak working set is high-water mark for the whole process lifetime, not instantaneous usage.",
+      "No Linux/cgroup measurement was possible on this host (Docker pipe unavailable)."
+    ],
+    "hardware": {
+      "os": "Windows",
+      "arch": "AMD64",
+      "logical_cpus": 20
+    }
+  },
+  "matrix": {
+    "A_minimal_no_knowledge": {
+      "working_set_bytes": 7032832,
+      "peak_working_set_bytes": 7032832,
+      "working_set_bytes_mib": 6.707,
+      "peak_working_set_bytes_mib": 6.707
+    },
+    "B_semantic_startup_no_encoder": {
+      "working_set_bytes": 12525568,
+      "peak_working_set_bytes": 12541952,
+      "working_set_bytes_mib": 11.945,
+      "peak_working_set_bytes_mib": 11.961
+    },
+    "F_first_inference": {
+      "status": 200,
+      "dimension": 384,
+      "latency_ms": 904.4362000022375,
+      "working_set_bytes": 564846592,
+      "peak_working_set_bytes": 633704448,
+      "working_set_bytes_mib": 538.68,
+      "peak_working_set_bytes_mib": 604.348
+    },
+    "C_encoder_loaded_idle": {
+      "status": 200,
+      "dimension": 384,
+      "latency_ms": 904.4362000022375,
+      "working_set_bytes": 564846592,
+      "peak_working_set_bytes": 633704448,
+      "note": "measured immediately after the first inference, no other request in flight",
+      "working_set_bytes_mib": 538.68,
+      "peak_working_set_bytes_mib": 604.348
+    },
+    "F_warm_single_inference": {
+      "working_set_bytes": 565108736,
+      "peak_working_set_bytes": 633704448,
+      "warm_requests": 20,
+      "working_set_bytes_mib": 538.93,
+      "peak_working_set_bytes_mib": 604.348
+    },
+    "G_concurrent_inference": {
+      "concurrency": 8,
+      "requests": 64,
+      "errors": [],
+      "seconds": 0.20556700000088313,
+      "working_set_bytes": 566087680,
+      "peak_working_set_bytes": 633704448,
+      "working_set_bytes_mib": 539.863,
+      "peak_working_set_bytes_mib": 604.348
+    },
+    "D_nli_loaded_idle": {
+      "source": "v8.4-semantic-profile.json (FP32 e5-small process; encoder also resident)",
+      "working_set_bytes": 757485568,
+      "peak_working_set_bytes": 1716547584,
+      "load_ms": 1087.3904,
+      "inference_ms": 3.7397,
+      "labels": [
+        "entailment",
+        "neutral",
+        "contradiction"
+      ],
+      "working_set_bytes_mib": 722.395,
+      "peak_working_set_bytes_mib": 1637.027
+    },
+    "E_encoder_and_nli_loaded": {
+      "source": "v8.4-semantic-profile.json (FP32 e5-small process; encoder also resident)",
+      "working_set_bytes": 757485568,
+      "peak_working_set_bytes": 1716547584,
+      "load_ms": 1087.3904,
+      "inference_ms": 3.7397,
+      "labels": [
+        "entailment",
+        "neutral",
+        "contradiction"
+      ],
+      "working_set_bytes_mib": 722.395,
+      "peak_working_set_bytes_mib": 1637.027
+    },
+    "H_unload": {
+      "supported": false,
+      "reason": "the serving runtime caches the encoder in a OnceLock for process lifetime; restart is the supported unload path"
+    }
+  }
+}

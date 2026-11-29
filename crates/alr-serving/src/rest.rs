@@ -103,6 +103,8 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/artifacts/promote", post(artifacts_promote))
         .route("/v1/artifacts/rollback", post(artifacts_rollback))
         .route("/v1/artifacts/revoke", post(artifacts_revoke))
+        .route("/v1/cascade/decide", post(cascade_decide))
+        .route("/v1/cascade/status", get(cascade_status))
         .route("/mcp", post(crate::mcp::rpc_endpoint));
 
     // The semantic surface exists only in the `semantic` build. It never changes
@@ -425,6 +427,26 @@ async fn artifacts_rollback(State(state): State<Arc<AppState>>, headers: HeaderM
         .require_management(&headers, crate::Permission::Admin)?;
     state.count_request();
     Ok(Json(state.artifacts.rollback(&principal.actor)?))
+}
+
+async fn cascade_decide(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    let text = body
+        .get("text")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`text` is required"))?;
+    Ok(Json(state.cascade.decide(text)))
+}
+
+async fn cascade_status(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.cascade.status()))
 }
 
 async fn artifacts_revoke(

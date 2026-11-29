@@ -19,6 +19,10 @@
 
 use crate::config::{ArtifactProfile, ServeConfig};
 use crate::decision::DecisionRuntime;
+use crate::evidence::{
+    self, EvaluationDatasetConfig, EvaluatorConfig, EvidenceMode, EvidencePolicy,
+    SubmittedEvidence, VerifiedEvaluation,
+};
 use alr_models::knowledge_artifact::{sha256_hex, KnowledgeArtifact};
 use anyhow::{bail, Context, Result};
 use parking_lot::{Mutex, RwLock};
@@ -28,18 +32,14 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
-/// Validation evidence produced by the offline harness.
+/// One ledger entry preventing evidence from being replayed against another
+/// artifact.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ValidationEvidence {
+pub struct EvidenceUse {
+    pub evidence_digest: String,
     pub artifact_sha256: String,
-    pub accuracy: f64,
-    pub far: f64,
-    pub coverage: f64,
-    pub samples: usize,
-    pub split: String,
-    pub evaluator: String,
-    #[serde(default)]
-    pub notes: Option<String>,
+    pub artifact_id: String,
+    pub verified_at: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -62,7 +62,13 @@ pub struct ArtifactRecord {
     pub imported_at: String,
     pub validator: Option<String>,
     pub validated_at: Option<String>,
-    pub evidence: Option<ValidationEvidence>,
+    /// Evidence supplied at import time. Untrusted: it is audited but never used
+    /// as the source of accepted metrics.
+    #[serde(default)]
+    pub submitted_evidence: Option<Value>,
+    /// Evidence produced or authenticated by the validator.
+    #[serde(default)]
+    pub verified_evidence: Option<VerifiedEvaluation>,
     pub activated_at: Option<String>,
     pub revoked_at: Option<String>,
     pub revoke_reason: Option<String>,
@@ -77,6 +83,8 @@ struct RegistryFile {
     active: Option<String>,
     previous_active: Option<String>,
     records: Vec<ArtifactRecord>,
+    #[serde(default)]
+    evidence_ledger: Vec<EvidenceUse>,
 }
 
 #[derive(Debug, Clone)]
@@ -119,6 +127,10 @@ pub struct ArtifactService {
     min_accuracy: f64,
     max_far: f64,
     decision: Arc<DecisionRuntime>,
+    engine_version: String,
+    datasets: Vec<EvaluationDatasetConfig>,
+    evaluators: Vec<EvaluatorConfig>,
+    evidence_mode: EvidenceMode,
     registry: RwLock<RegistryFile>,
     active: RwLock<Option<Active>>,
     generation: AtomicU64,
@@ -148,6 +160,10 @@ impl ArtifactService {
             min_accuracy: config.artifact_min_accuracy as f64,
             max_far: config.artifact_max_far as f64,
             decision,
+            engine_version: config.engine_version.clone(),
+            datasets: config.evaluation_datasets.clone(),
+            evaluators: config.evaluators.clone(),
+            evidence_mode: config.evidence_mode,
             registry: RwLock::new(registry.clone()),
             active: RwLock::new(None),
             generation: AtomicU64::new(generation),
@@ -216,12 +232,16 @@ impl ArtifactService {
             .get("path")
             .and_then(|v| v.as_str())
             .ok_or_else(|| ArtifactError::Invalid("`path` is required".to_string()))?;
-        let evidence: Option<ValidationEvidence> = body
-            .get("evidence")
-            .cloned()
-            .map(serde_json::from_value)
-            .transpose()
-            .map_err(|e| ArtifactError::Invalid(format!("invalid evidence: {e}")))?;
+        // Evidence is stored for audit only. A typed bundle is parsed here so a
+        // malformed one fails at import; the metrics are never trusted until the
+        // validator recomputes or authenticates them.
+        let submitted_evidence: Option<Value> = body.get("evidence").cloned();
+        if let Some(value) = &submitted_evidence {
+            if value.get("format_version").is_some() {
+                serde_json::from_value::<SubmittedEvidence>(value.clone())
+                    .map_err(|e| ArtifactError::Invalid(format!("invalid evidence bundle: {e}")))?;
+            }
+        }
         let path = self.resolve_inbox_path(raw_path)?;
         let metadata = std::fs::metadata(&path)
             .map_err(|e| ArtifactError::Invalid(format!("cannot stat `{raw_path}`: {e}")))?;
@@ -282,7 +302,8 @@ impl ArtifactService {
             imported_at: alr_models::knowledge_artifact::now_iso8601(),
             validator: None,
             validated_at: None,
-            evidence,
+            submitted_evidence,
+            verified_evidence: None,
             activated_at: None,
             revoked_at: None,
             revoke_reason: None,
@@ -322,26 +343,68 @@ impl ArtifactService {
         let artifact = KnowledgeArtifact::from_bytes(&raw)
             .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
         self.check_profile(&artifact, "validate")?;
-        let evidence = record.evidence.clone().ok_or_else(|| {
-            ArtifactError::Governance(
-                "validation requires evidence bound to the artifact digest".to_string(),
-            )
-        })?;
-        let digest_ok = evidence.artifact_sha256 == recomputed;
-        let split_ok = !evidence.split.to_ascii_lowercase().contains("train");
-        let samples_ok = evidence.samples >= 100;
-        let accuracy_ok = evidence.accuracy >= self.min_accuracy;
-        let far_ok = evidence.far <= self.max_far;
-        let accepted = digest_ok
-            && split_ok
-            && samples_ok
-            && accuracy_ok
-            && far_ok
-            && recomputed == record.sha256;
+        let policy = EvidencePolicy {
+            min_accuracy: self.min_accuracy,
+            max_far: self.max_far,
+            min_samples: evidence::MIN_EVALUATION_SAMPLES,
+            artifact_profile: self.profile.as_str().to_string(),
+            engine_version: self.engine_version.clone(),
+            tenant: self.tenant.clone(),
+        };
+        let submitted: Option<SubmittedEvidence> = record
+            .submitted_evidence
+            .clone()
+            .map(serde_json::from_value)
+            .transpose()
+            .map_err(|e| ArtifactError::Invalid(format!("invalid evidence bundle: {e}")))?;
+        // This is the trust boundary: metrics are derived from a real run over a
+        // pinned dataset, or taken from a bundle whose HMAC verifies against a
+        // configured independent evaluator. Importer-provided numbers are never
+        // promoted on their own.
+        let verified = evidence::verify_evaluation(
+            &artifact,
+            &recomputed,
+            submitted.as_ref(),
+            &self.datasets,
+            &self.evaluators,
+            self.evidence_mode,
+            &policy,
+        )
+        .map_err(|e| ArtifactError::Governance(e.to_string()))?;
+
+        let total_samples = verified.counts.in_domain + verified.counts.out_of_domain;
+        let samples_ok = total_samples >= policy.min_samples;
+        let accuracy_ok = verified.metrics.accuracy >= self.min_accuracy;
+        let far_ok = verified.metrics.far <= self.max_far;
+        let accepted = samples_ok && accuracy_ok && far_ok && recomputed == record.sha256;
+
+        let ledger_digest = submitted
+            .as_ref()
+            .map(SubmittedEvidence::digest)
+            .unwrap_or_else(|| verified.evidence_digest.clone());
         if accepted {
-            if let Some(entry) = self
-                .registry
-                .write()
+            let mut registry = self.registry.write();
+            if let Some(existing) = registry
+                .evidence_ledger
+                .iter()
+                .find(|entry| entry.evidence_digest == ledger_digest)
+            {
+                if existing.artifact_sha256 != recomputed {
+                    return Err(ArtifactError::Governance(format!(
+                        "this evidence bundle was already used for artifact `{}` and cannot be \
+                         replayed for another artifact",
+                        existing.artifact_id
+                    )));
+                }
+            } else {
+                registry.evidence_ledger.push(EvidenceUse {
+                    evidence_digest: ledger_digest.clone(),
+                    artifact_sha256: recomputed.clone(),
+                    artifact_id: artifact_id.to_string(),
+                    verified_at: alr_models::knowledge_artifact::now_iso8601(),
+                });
+            }
+            if let Some(entry) = registry
                 .records
                 .iter_mut()
                 .find(|r| r.artifact_id == artifact_id)
@@ -349,7 +412,20 @@ impl ArtifactService {
                 entry.state = ArtifactState::Validated;
                 entry.validator = Some(actor.to_string());
                 entry.validated_at = Some(alr_models::knowledge_artifact::now_iso8601());
+                entry.verified_evidence = Some(verified.clone());
             }
+            drop(registry);
+            self.persist()
+                .map_err(|e| ArtifactError::Io(e.to_string()))?;
+        } else if let Some(entry) = self
+            .registry
+            .write()
+            .records
+            .iter_mut()
+            .find(|r| r.artifact_id == artifact_id)
+        {
+            // Keep the measurement for audit even when it does not clear policy.
+            entry.verified_evidence = Some(verified.clone());
             self.persist()
                 .map_err(|e| ArtifactError::Io(e.to_string()))?;
         }
@@ -358,12 +434,27 @@ impl ArtifactService {
             "artifact_id": artifact_id,
             "sha256": recomputed,
             "integrity_ok": recomputed == record.sha256,
-            "digest_bound": digest_ok,
-            "split_ok": split_ok,
-            "samples": evidence.samples,
-            "accuracy": evidence.accuracy,
-            "far": evidence.far,
-            "coverage": evidence.coverage,
+            "digest_bound": verified.artifact_sha256 == recomputed,
+            "split_ok": !verified.split.to_ascii_lowercase().contains("train"),
+            "samples": total_samples,
+            "in_domain": verified.counts.in_domain,
+            "out_of_domain": verified.counts.out_of_domain,
+            "correct": verified.counts.correct,
+            "incorrect": verified.counts.incorrect,
+            "abstentions": verified.counts.abstentions,
+            "false_accepts": verified.counts.false_accepts,
+            "false_rejects": verified.counts.false_rejects,
+            "accuracy": verified.metrics.accuracy,
+            "far": verified.metrics.far,
+            "coverage": verified.metrics.coverage,
+            "selective_accuracy": verified.metrics.selective_accuracy,
+            "ece": verified.metrics.ece,
+            "metric_source": verified.evidence_mode,
+            "dataset_id": verified.dataset_id,
+            "dataset_sha256": verified.dataset_sha256,
+            "evaluator_id": verified.evaluator_id,
+            "evaluator_revision": verified.evaluator_revision,
+            "evidence_digest": verified.evidence_digest,
             "min_accuracy": self.min_accuracy,
             "max_far": self.max_far,
             "accepted": accepted,
@@ -576,6 +667,20 @@ impl ArtifactService {
         self.active.read().as_ref().map(|a| a.artifact.clone())
     }
 
+    /// `(artifact_id, sha256, generation)` of the active artifact. The generation
+    /// is part of every cascade cache key, so a replacement or revocation cannot
+    /// leave a stale verified decision behind.
+    pub fn active_identity(&self) -> Option<(String, String, u64)> {
+        let active = self.active.read();
+        active.as_ref().map(|a| {
+            (
+                a.artifact_id.clone(),
+                a.sha256.clone(),
+                self.generation.load(Ordering::SeqCst),
+            )
+        })
+    }
+
     fn record(&self, artifact_id: &str) -> Result<ArtifactRecord, ArtifactError> {
         self.registry
             .read()
@@ -664,13 +769,15 @@ fn _assert_send_sync() {
     check::<ArtifactService>();
 }
 
-/// Parse a validation evidence file (used by the offline harness and tests).
-pub fn parse_evidence(raw: &[u8]) -> Result<ValidationEvidence> {
-    let evidence: ValidationEvidence = serde_json::from_slice(raw)?;
-    if evidence.samples == 0 {
+/// Parse a count-based evidence bundle (used by the offline harness and tests).
+pub fn parse_evidence(raw: &[u8]) -> Result<SubmittedEvidence> {
+    let evidence: SubmittedEvidence = serde_json::from_slice(raw)?;
+    if evidence.counts.in_domain + evidence.counts.out_of_domain == 0 {
         bail!("evidence declares zero samples");
     }
-    if !(0.0..=1.0).contains(&evidence.accuracy) || !(0.0..=1.0).contains(&evidence.far) {
+    if !(0.0..=1.0).contains(&evidence.metrics.accuracy)
+        || !(0.0..=1.0).contains(&evidence.metrics.far)
+    {
         bail!("evidence metrics must be probabilities");
     }
     Ok(evidence)

@@ -1,0 +1,33 @@
+{
+  "artifact_sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+  "dataset": "banking77",
+  "fitted_on": {
+    "in_domain": 1249,
+    "natural_unknown": 150,
+    "near_topic_unknown": 215,
+    "split": "calibration"
+  },
+  "rejection_combiner": [
+    1.0419632927796842,
+    -0.6776066349048924,
+    -2.95234124701372,
+    -0.6623061601865232,
+    0.10478357162539799,
+    1.3201383006812666,
+    -1.4194016978307196
+  ],
+  "rejection_min_combined": -2.358002647364154,
+  "reported_target_id_coverage": 0.88,
+  "threshold_fit": {
+    "calibration_negatives": 365,
+    "calibration_positives": 1249,
+    "false_positive_rate": 0.052054794520547946,
+    "target": "5% false-positive rate on calibration unknown candidates",
+    "threshold": 0.5566052996831652,
+    "true_positive_rate": 0.4363490792634107
+  },
+  "verifier_min_margin": 0.02,
+  "verifier_sha256": "e71d25e91346469a96f77585a0e22ca2151df40280ca85057f52ed1efd71ad14",
+  "verifier_threshold": 0.5566052996831652,
+  "verifier_veto_below_confidence": 0.45
+}

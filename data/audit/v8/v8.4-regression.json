@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "round": "v8.4",
+  "meta": {
+    "reproduction": "cargo fmt --all --check; cargo clippy --workspace --all-targets --all-features --locked -- -D warnings; cargo test --workspace --no-fail-fast --locked",
+    "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+    "worktree_snapshot": "fc027f89ebb85d24",
+    "worktree_dirty": true,
+    "toolchain": {
+      "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+      "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)"
+    },
+    "hardware": {
+      "os": "Windows",
+      "arch": "AMD64",
+      "logical_cpus": 20
+    },
+    "reference_v8_3": {
+      "passed": 720,
+      "failed": 0,
+      "ignored": 1,
+      "targets": 126
+    },
+    "log": "target/v84-tests.log"
+  },
+  "gates": {
+    "fmt": {
+      "command": "cargo fmt --all --check",
+      "exit": 0,
+      "status": "pass"
+    },
+    "clippy": {
+      "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+      "exit": 0,
+      "status": "pass",
+      "log": "target/v84-clippy.log"
+    },
+    "tests": {
+      "command": "cargo test --workspace --no-fail-fast --locked",
+      "exit": 0,
+      "status": "pass",
+      "targets": 127,
+      "passed": 732,
+      "failed": 0,
+      "ignored": 1
+    }
+  },
+  "release_builds": {
+    "minimal": {
+      "command": "cargo build --release --locked -p alr-serve",
+      "path": "target/release/alr-serve-minimal.exe",
+      "bytes": 5433856,
+      "mib": 5.182,
+      "sha256": "99534eef1c8ca54635a020bdb156eb86272ddeb1e336c7adc8174ff12ada8d41"
+    },
+    "semantic": {
+      "command": "cargo build --release --locked -p alr-serve --features semantic",
+      "path": "target/release/alr-serve-semantic.exe",
+      "bytes": 27995136,
+      "mib": 26.698,
+      "sha256": "296e2013c9b67f2e76c02788dab92e03dcd691a1365e76fc0f60444676036537"
+    },
+    "cli": {
+      "command": "cargo build --release --locked -p alr-cli --bin alr",
+      "path": "target/release/alr.exe",
+      "bytes": 41967104,
+      "mib": 40.023,
+      "sha256": "803907d864049078488c6c1b4307aeca92e3678ed4d113533a9d0cc6fe77ea79"
+    }
+  },
+  "minimal_dependency_count": 98,
+  "new_or_updated_tests": [
+    "tests/v8_4_evidence_integrity_tests.rs: 3 tests, 12 attack classes through REST management endpoints",
+    "crates/alr-models/src/knowledge_artifact.rs: compact_verifier_only_audits_borderline_acceptances",
+    "crates/alr-models/src/compact_verifier.rs: 4 unit tests (training, quantization, section and standalone roundtrip)",
+    "crates/alr-serving/src/evidence.rs: HMAC, re-evaluation and policy-binding unit tests",
+    "tests/v8_3_artifact_lifecycle_tests.rs: unchanged assertions, trusted dataset configuration"
+  ],
+  "notes": [
+    "732 passed is 12 more than the V8.3 reference because V8.4 adds the evidence-integrity target and the verifier audit test; no assertion was weakened.",
+    "127 targets vs 126 because tests/v8_4_evidence_integrity_tests.rs is a new integration target.",
+    "Minimal dependency count stayed at 98; ONNX remains behind the semantic feature.",
+    "The release binaries are 5.18 MiB minimal / 26.70 MiB semantic; model weights are not embedded."
+  ]
+}

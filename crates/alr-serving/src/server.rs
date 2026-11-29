@@ -19,6 +19,7 @@ pub struct AppState {
     pub decision: Arc<DecisionRuntime>,
     pub knowledge: Arc<KnowledgeService>,
     pub artifacts: Arc<crate::artifacts::ArtifactService>,
+    pub cascade: Arc<crate::cascade::CascadeService>,
     pub limits: HttpSecurityConfig,
     pub started: Instant,
     requests: AtomicU64,
@@ -40,6 +41,13 @@ impl AppState {
             crate::artifacts::ArtifactService::open(&config, decision.clone())
                 .map_err(|e| anyhow::anyhow!("artifact service: {e}"))?,
         );
+        let cascade = Arc::new(crate::cascade::CascadeService::new(
+            artifacts.clone(),
+            decision.clone(),
+            config.tenant.clone(),
+            config.cascade_enabled,
+            config.cascade_confident_prob,
+        ));
         let limits = HttpSecurityConfig::from_serve_config(&config);
         let auth = crate::auth::Auth::new(&config);
         Ok(Self {
@@ -48,6 +56,7 @@ impl AppState {
             decision,
             knowledge,
             artifacts,
+            cascade,
             limits,
             started: Instant::now(),
             requests: AtomicU64::new(0),

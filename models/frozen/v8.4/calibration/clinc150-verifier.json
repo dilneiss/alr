@@ -1,0 +1,33 @@
+{
+  "artifact_sha256": "37cf79d93e39ad4f743cc865a4bcb7111267efc7d7f70a3e1e33b3fca2fc99b5",
+  "dataset": "clinc150",
+  "fitted_on": {
+    "in_domain": 1380,
+    "natural_unknown": 2114,
+    "near_topic_unknown": 120,
+    "split": "calibration"
+  },
+  "rejection_combiner": [
+    3.324398426464384,
+    -1.3278356844602803,
+    -0.6814180723822268,
+    -2.0583866094542964,
+    0.49543700386732575,
+    -1.8519257247200889,
+    -1.0765774564055433
+  ],
+  "rejection_min_combined": 0.8174305709387643,
+  "reported_target_id_coverage": 0.88,
+  "threshold_fit": {
+    "calibration_negatives": 2234,
+    "calibration_positives": 1380,
+    "false_positive_rate": 0.050581915846016116,
+    "target": "5% false-positive rate on calibration unknown candidates",
+    "threshold": 0.4983503704590157,
+    "true_positive_rate": 0.5289855072463768
+  },
+  "verifier_min_margin": 0.02,
+  "verifier_sha256": "02b9641ed70017ebded337e12587e6139d997c025b62ca6e3280f3a2daf4690a",
+  "verifier_threshold": 0.4983503704590157,
+  "verifier_veto_below_confidence": 0.45
+}

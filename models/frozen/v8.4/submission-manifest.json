@@ -1,0 +1,91 @@
+{
+  "candidates": [
+    {
+      "artifact_bytes": 2515286,
+      "artifact_path": "candidates/banking77-v84-compact.alrka",
+      "artifact_sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+      "base_artifact": "models/frozen/v8.3/candidates/banking77-b3_unified_int8.alrka",
+      "candidate_id": "banking77-v84-compact",
+      "config": "V8.4 expanded-OOD rejection refit + compact candidate-conditioned verifier",
+      "dataset_id": "banking77",
+      "operational_evidence": {
+        "counts": {
+          "abstentions": 34,
+          "correct": 255,
+          "false_accepts": 6,
+          "false_rejects": 34,
+          "in_domain": 300,
+          "incorrect": 11,
+          "out_of_domain": 100
+        },
+        "dataset_path": "models/frozen/v8.4/evidence/banking77-operational-eval.jsonl",
+        "dataset_sha256": "2013e25e5927b74575efe89c2c9baa4c1d35acc9e0c17f7743fd937c18d011f3",
+        "evidence_path": "models/frozen/v8.4/evidence/banking77-operational.json"
+      },
+      "source_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+      "training_config": {
+        "classifier": "frozen V8.3 int8 weights (not retrained)",
+        "features": "hashed token, shared-token, character 4-gram, overlap bucket, negation",
+        "rejection_refit": "logistic combiner on expanded calibration unknown families",
+        "verifier_epochs": 14,
+        "verifier_learning_rate": 0.11999999731779099,
+        "verifier_seed": 42
+      },
+      "verifier_bytes": 265733,
+      "verifier_path": "calibration/banking77-verifier.alrkv",
+      "verifier_sha256": "e71d25e91346469a96f77585a0e22ca2151df40280ca85057f52ed1efd71ad14"
+    },
+    {
+      "artifact_bytes": 6439564,
+      "artifact_path": "candidates/clinc150-v84-compact.alrka",
+      "artifact_sha256": "37cf79d93e39ad4f743cc865a4bcb7111267efc7d7f70a3e1e33b3fca2fc99b5",
+      "base_artifact": "models/frozen/v8.3/candidates/clinc150-b3_unified_int8.alrka",
+      "candidate_id": "clinc150-v84-compact",
+      "config": "V8.4 expanded-OOD rejection refit + compact candidate-conditioned verifier",
+      "dataset_id": "clinc150",
+      "operational_evidence": {
+        "counts": {
+          "abstentions": 41,
+          "correct": 245,
+          "false_accepts": 10,
+          "false_rejects": 41,
+          "in_domain": 300,
+          "incorrect": 14,
+          "out_of_domain": 100
+        },
+        "dataset_path": "models/frozen/v8.4/evidence/clinc150-operational-eval.jsonl",
+        "dataset_sha256": "9b7041a5c703f2fced15f879eb52ea601c0b6b0a02a596c8098b5678d92085d6",
+        "evidence_path": "models/frozen/v8.4/evidence/clinc150-operational.json"
+      },
+      "source_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+      "training_config": {
+        "classifier": "frozen V8.3 int8 weights (not retrained)",
+        "features": "hashed token, shared-token, character 4-gram, overlap bucket, negation",
+        "rejection_refit": "logistic combiner on expanded calibration unknown families",
+        "verifier_epochs": 14,
+        "verifier_learning_rate": 0.11999999731779099,
+        "verifier_seed": 42
+      },
+      "verifier_bytes": 266719,
+      "verifier_path": "calibration/clinc150-verifier.alrkv",
+      "verifier_sha256": "02b9641ed70017ebded337e12587e6139d997c025b62ca6e3280f3a2daf4690a"
+    }
+  ],
+  "created_at": "unix:1795928389",
+  "final_test_accessed": false,
+  "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+  "hardware": {
+    "arch": "x86_64",
+    "logical_cpus": 20,
+    "os": "windows"
+  },
+  "partitions_used": [
+    "train",
+    "calibration",
+    "validation"
+  ],
+  "round": "v8.4_semantic_efficiency",
+  "schema": 1,
+  "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "worktree_snapshot": "048fbf2bec5cdb59"
+}

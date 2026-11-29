@@ -12,7 +12,10 @@ use alr_models::knowledge_artifact::{
     RejectionConfig,
 };
 use alr_models::open_world::BG_LABEL;
-use alr_serving::{ArtifactProfile, CalibrationMode, Permission, PrincipalConfig, ServeConfig};
+use alr_serving::{
+    ArtifactProfile, CalibrationMode, EvaluationDatasetConfig, Permission, PrincipalConfig,
+    ServeConfig,
+};
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use serde_json::{json, Value};
@@ -38,8 +41,39 @@ fn temp_dir(tag: &str) -> std::path::PathBuf {
     path
 }
 
+fn evaluation_dataset(dir: &Path) -> EvaluationDatasetConfig {
+    let mut lines = Vec::new();
+    for index in 0..100 {
+        let text = if index % 2 == 0 {
+            "refund please"
+        } else {
+            "card please"
+        };
+        let label = if index % 2 == 0 { "refund" } else { "card" };
+        lines.push(json!({"text": text, "label": label, "is_oos": false}).to_string());
+    }
+    for index in 0..100 {
+        lines.push(
+            json!({"text": format!("weather forecast {index}"), "label": "oos", "is_oos": true})
+                .to_string(),
+        );
+    }
+    let body = lines.join("\n") + "\n";
+    let path = dir.join("operational-eval.jsonl");
+    std::fs::write(&path, body.as_bytes()).unwrap();
+    EvaluationDatasetConfig {
+        dataset_id: "fixture".to_string(),
+        path,
+        sha256: sha256_hex(body.as_bytes()),
+        split: "operational_eval".to_string(),
+        notes: Some("test fixture".to_string()),
+    }
+}
+
 fn config(dir: &Path) -> ServeConfig {
+    let dataset = evaluation_dataset(dir);
     ServeConfig {
+        evaluation_datasets: vec![dataset],
         port: 0,
         data_dir: dir.to_path_buf(),
         api_key: None,
@@ -215,18 +249,6 @@ fn artifact(open_world: bool, artifact_id: &str) -> KnowledgeArtifact {
     artifact
 }
 
-fn evidence(sha: &str) -> Value {
-    json!({
-        "artifact_sha256": sha,
-        "accuracy": 0.95,
-        "far": 0.01,
-        "coverage": 0.90,
-        "samples": 500,
-        "split": "validation",
-        "evaluator": "integration-test"
-    })
-}
-
 struct Harness {
     state: Arc<alr_serving::AppState>,
 }
@@ -290,7 +312,6 @@ fn write_inbox(dir: &Path, name: &str, bytes: &[u8]) -> std::path::PathBuf {
 async fn artifact_lifecycle_is_governed_and_persists_across_restart() {
     let dir = temp_dir("lifecycle");
     let bytes = artifact(true, "fixture-open").to_bytes().unwrap();
-    let sha = sha256_hex(&bytes);
     write_inbox(&dir, "fixture-open.alrka", &bytes);
 
     let harness = Harness::new(config(&dir));
@@ -313,7 +334,7 @@ async fn artifact_lifecycle_is_governed_and_persists_across_restart() {
             "POST",
             "/v1/artifacts/import",
             Some(IMPORTER_KEY),
-            Some(json!({"path": "fixture-open.alrka", "evidence": evidence(&sha)})),
+            Some(json!({"path": "fixture-open.alrka"})),
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{imported}");
@@ -435,14 +456,13 @@ async fn artifact_lifecycle_is_governed_and_persists_across_restart() {
 
     // A closed-world artifact is refused by an open-world profile.
     let closed = artifact(false, "fixture-closed").to_bytes().unwrap();
-    let closed_sha = sha256_hex(&closed);
     write_inbox(&dir, "closed.alrka", &closed);
     let (status, error) = http
         .call(
             "POST",
             "/v1/artifacts/import",
             Some(IMPORTER_KEY),
-            Some(json!({"path": "closed.alrka", "evidence": evidence(&closed_sha)})),
+            Some(json!({"path": "closed.alrka"})),
         )
         .await;
     assert_eq!(status, StatusCode::FORBIDDEN, "{error}");
@@ -512,18 +532,17 @@ async fn rollback_restores_the_previous_artifact() {
     let first = artifact(true, "first").to_bytes().unwrap();
     let second = artifact(true, "second").to_bytes().unwrap();
     let first_sha = sha256_hex(&first);
-    let second_sha = sha256_hex(&second);
     write_inbox(&dir, "first.alrka", &first);
     write_inbox(&dir, "second.alrka", &second);
 
     let harness = Harness::new(config(&dir));
-    for (id, sha) in [("first", &first_sha), ("second", &second_sha)] {
+    for id in ["first", "second"] {
         let (status, imported) = harness
             .call(
                 "POST",
                 "/v1/artifacts/import",
                 Some(IMPORTER_KEY),
-                Some(json!({"path": format!("{id}.alrka"), "artifact_id": id, "evidence": evidence(sha)})),
+                Some(json!({"path": format!("{id}.alrka"), "artifact_id": id})),
             )
             .await;
         assert_eq!(status, StatusCode::OK, "{imported}");

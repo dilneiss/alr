@@ -15,13 +15,17 @@
 //! * [`knowledge`] — governed knowledge lifecycle: propose, validate, promote,
 //!   roll back, revoke, and incremental index publication.
 //! * [`rest`] / [`mcp`] — the two transports over the same state.
+//! * [`evidence`] — independent artifact evaluation and authenticated count bundles.
+//! * [`cascade`] — the adaptive execution cascade used by the production routes.
 //! * [`semantic`] — optional local encoder surface (feature `semantic`).
 //! * [`server`] — process wiring, readiness and graceful shutdown.
 
 pub mod artifacts;
 pub mod auth;
+pub mod cascade;
 pub mod config;
 pub mod decision;
+pub mod evidence;
 pub mod knowledge;
 pub mod mcp;
 pub mod rest;
@@ -35,6 +39,10 @@ pub use config::{
     ArtifactProfile, CalibrationMode, Permission, PrincipalConfig, ServeConfig, ServeError,
 };
 pub use decision::DecisionRuntime;
+pub use evidence::{
+    EvaluationDatasetConfig, EvaluatorConfig, EvidenceMode, EvidencePolicy, SubmittedEvidence,
+    VerifiedEvaluation,
+};
 pub use knowledge::KnowledgeService;
 pub use semantic::LINKED as SEMANTIC_LINKED;
 pub use server::{run, AppState};

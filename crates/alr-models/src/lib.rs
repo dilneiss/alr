@@ -3,6 +3,7 @@ pub mod cache_policy;
 pub mod calibration;
 pub mod classifiers;
 pub mod cognitive;
+pub mod compact_verifier;
 pub mod compiled_store;
 pub mod compression;
 pub mod compression_v2;

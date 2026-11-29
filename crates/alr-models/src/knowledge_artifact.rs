@@ -25,6 +25,7 @@
 //! with no padding, and metadata is serialized from sorted containers.
 
 use crate::classifiers::{extract_sparse_tokens, SparseFeatureConfig, SparseVectorizer};
+use crate::compact_verifier::CompactVerifier;
 use crate::open_world::BG_LABEL;
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -72,6 +73,9 @@ pub enum Capability {
     SemanticVerification,
     /// Artifact is a continual-learning checkpoint.
     ContinualCheckpoint,
+    /// A compact candidate-conditioned verifier is embedded and may veto the
+    /// classifier's top intent. Requires an `open_world` rejection policy.
+    CompactVerification,
 }
 
 impl Capability {
@@ -86,6 +90,7 @@ impl Capability {
             Capability::Compressed => "compressed",
             Capability::SemanticVerification => "semantic_verification",
             Capability::ContinualCheckpoint => "continual_checkpoint",
+            Capability::CompactVerification => "compact_verification",
         }
     }
 }
@@ -298,6 +303,10 @@ pub struct KnowledgeArtifact {
     pub rejection: Option<RejectionConfig>,
     pub calibration: Option<ArtifactCalibration>,
     pub conformal: Option<ConformalConfig>,
+    /// Optional compact candidate-conditioned verifier. It is advisory: a low
+    /// alignment score can veto the top intent, a high score never authorizes
+    /// an action.
+    pub semantic_verifier: Option<CompactVerifier>,
     pub provenance: Provenance,
     vocab_index: HashMap<String, u32>,
 }
@@ -312,6 +321,9 @@ const SEC_CALIBRATION: u16 = 8;
 const SEC_REJECTION: u16 = 9;
 const SEC_CONFORMAL: u16 = 10;
 const SEC_PROVENANCE: u16 = 11;
+/// Optional forward-compatible extension. A V8.3 reader rejects an artifact
+/// carrying this section instead of ignoring it, which is the safe failure mode.
+const SEC_SEMANTIC_VERIFIER: u16 = 12;
 
 /// Optional decision components of an artifact, grouped so construction stays
 /// readable (and inside the clippy argument budget).
@@ -321,6 +333,7 @@ pub struct ArtifactOptions {
     pub rejection: Option<RejectionConfig>,
     pub calibration: Option<ArtifactCalibration>,
     pub conformal: Option<ConformalConfig>,
+    pub semantic_verifier: Option<CompactVerifier>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -360,6 +373,7 @@ impl KnowledgeArtifact {
             rejection: options.rejection,
             calibration: options.calibration,
             conformal: options.conformal,
+            semantic_verifier: options.semantic_verifier,
             provenance,
             vocab_index: HashMap::new(),
         };
@@ -587,6 +601,23 @@ impl KnowledgeArtifact {
         if self.capabilities.contains(&Capability::Calibrated) && self.calibration.is_none() {
             bail!("calibrated declared without a calibration section");
         }
+        let declares_verifier = self.capabilities.contains(&Capability::CompactVerification);
+        if declares_verifier != self.semantic_verifier.is_some() {
+            bail!(
+                "`compact_verification` and the semantic verifier section must be declared together"
+            );
+        }
+        if let Some(verifier) = &self.semantic_verifier {
+            verifier.validate()?;
+            if !self.capabilities.contains(&Capability::OpenWorld) {
+                bail!("a compact verifier veto requires an open_world rejection policy");
+            }
+            for label in verifier.spec.descriptions.keys() {
+                if !self.classifier.classes.iter().any(|class| class == label) {
+                    bail!("verifier describes unknown class `{label}`");
+                }
+            }
+        }
         if self.capabilities.contains(&Capability::Compressed) && self.classifier.quant.bits() >= 32
         {
             bail!("compressed declared without quantized weights");
@@ -639,6 +670,9 @@ impl KnowledgeArtifact {
         }
         if let Some(conformal) = &self.conformal {
             sections.push((SEC_CONFORMAL, serde_json::to_vec(conformal)?));
+        }
+        if let Some(verifier) = &self.semantic_verifier {
+            sections.push((SEC_SEMANTIC_VERIFIER, verifier.to_section_bytes()?));
         }
         sections.push((SEC_PROVENANCE, serde_json::to_vec(&self.provenance)?));
         sections.sort_by_key(|(id, _)| *id);
@@ -782,6 +816,7 @@ impl KnowledgeArtifact {
                     | SEC_REJECTION
                     | SEC_CONFORMAL
                     | SEC_PROVENANCE
+                    | SEC_SEMANTIC_VERIFIER
             ) {
                 bail!("unexpected mandatory section {id}");
             }
@@ -816,6 +851,7 @@ impl KnowledgeArtifact {
         let mut calibration = None;
         let mut rejection = None;
         let mut conformal = None;
+        let mut semantic_verifier = None;
         let mut provenance = None;
 
         for (id, offset, len, _) in &entries {
@@ -848,6 +884,9 @@ impl KnowledgeArtifact {
                 SEC_REJECTION => rejection = Some(parse_json(body, "rejection policy")?),
                 SEC_CONFORMAL => conformal = Some(parse_json(body, "conformal")?),
                 SEC_PROVENANCE => provenance = Some(parse_json(body, "provenance")?),
+                SEC_SEMANTIC_VERIFIER => {
+                    semantic_verifier = Some(CompactVerifier::from_section_bytes(body)?)
+                }
                 _ => unreachable!("validated above"),
             }
         }
@@ -864,6 +903,7 @@ impl KnowledgeArtifact {
             rejection,
             calibration,
             conformal,
+            semantic_verifier,
             provenance: provenance
                 .ok_or_else(|| anyhow::anyhow!("artifact has no provenance section"))?,
             vocab_index: HashMap::new(),
@@ -899,6 +939,18 @@ impl KnowledgeArtifact {
 
     /// Score one text. Never panics on user input: unknown tokens simply miss.
     pub fn decide(&self, text: &str) -> ArtifactDecision {
+        self.decide_internal(text, true)
+    }
+
+    /// Classifier plus the integrated rejection combiner, without the optional
+    /// compact verifier. The production cascade uses this at T2 so the verifier
+    /// remains a distinct, observable T3 decision; the artifact endpoint keeps
+    /// using [`Self::decide`], which applies both.
+    pub fn decide_base(&self, text: &str) -> ArtifactDecision {
+        self.decide_internal(text, false)
+    }
+
+    fn decide_internal(&self, text: &str, apply_verifier: bool) -> ArtifactDecision {
         let (_query, signals) = self.score(text);
         let capabilities_used = {
             let mut used = vec!["closed_world".to_string()];
@@ -907,6 +959,9 @@ impl KnowledgeArtifact {
             }
             if self.capabilities.contains(&Capability::OpenWorld) {
                 used.push("open_world".to_string());
+            }
+            if self.semantic_verifier.is_some() {
+                used.push("compact_verification".to_string());
             }
             used
         };
@@ -932,7 +987,7 @@ impl KnowledgeArtifact {
             .copied()
             .map(|class_threshold| class_threshold.max(rejection.min_top_prob))
             .unwrap_or(rejection.min_top_prob);
-        let reason = if let Some(weights) = &rejection.combiner {
+        let mut reason = if let Some(weights) = &rejection.combiner {
             // The combiner output is an "unknownness" score: higher means less
             // like a known input. Inputs at or above the threshold are refused.
             let score = combined_score(weights, &signals);
@@ -973,6 +1028,35 @@ impl KnowledgeArtifact {
             None
         };
 
+        // Compact candidate-conditioned verification. Only a *veto* is allowed
+        // here: the verifier can withdraw an acceptance the classifier and the
+        // rejection combiner produced, never turn a rejection into an acceptance.
+        // That keeps the measured FAR of the artifact from increasing silently.
+        // High-confidence decisions are left to the measured classifier and
+        // combiner; the verifier only audits the borderline band, exactly as the
+        // production T3 tier does. A verifier that vetoed every acceptance would
+        // trade most of the coverage for a FAR gain the combiner already buys.
+        if reason.is_none()
+            && apply_verifier
+            && signals.top_prob
+                < self
+                    .semantic_verifier
+                    .as_ref()
+                    .map_or(0.0, |v| v.spec.veto_below_confidence)
+        {
+            if let Some(verifier) = &self.semantic_verifier {
+                if let Some(description) = verifier.spec.descriptions.get(&signals.top_intent) {
+                    let score = verifier.score(text, description);
+                    if score < verifier.spec.accept_threshold {
+                        reason = Some(format!(
+                            "compact verifier score {score:.4} below the {:.4} threshold for `{}`",
+                            verifier.spec.accept_threshold, signals.top_intent
+                        ));
+                    }
+                }
+            }
+        }
+
         ArtifactDecision {
             accepted: reason.is_none(),
             intent: reason.is_none().then(|| signals.top_intent.clone()),
@@ -995,6 +1079,18 @@ impl KnowledgeArtifact {
             .filter(|(_, name)| !is_background_label(name))
             .map(|(idx, name)| (name.clone(), logits[idx]))
             .collect()
+    }
+
+    pub fn semantic_verifier(&self) -> Option<&CompactVerifier> {
+        self.semantic_verifier.as_ref()
+    }
+
+    /// Verify an arbitrary candidate description against the input. This is the
+    /// dynamic-criteria path: descriptions need not be known class labels.
+    pub fn verify_candidate(&self, text: &str, description: &str) -> Option<f64> {
+        self.semantic_verifier
+            .as_ref()
+            .map(|verifier| verifier.score(text, description))
     }
 
     /// Calibrated probability of every known class, for metric computation
@@ -1220,6 +1316,7 @@ impl KnowledgeArtifact {
             "quantization": format!("{:?}", self.classifier.quant).to_lowercase(),
             "has_calibration": self.calibration.is_some(),
             "has_rejection": self.rejection.is_some(),
+            "has_compact_verifier": self.semantic_verifier.is_some(),
             "rejection_profile": self.rejection.as_ref().map(|r| r.profile.clone()),
             "classifier_sha256": self.classifier_sha256(),
             "provenance": self.provenance,
@@ -1606,6 +1703,60 @@ mod tests {
         let d = loaded.decide("refund");
         assert!(d.accepted, "{d:?}");
         assert_eq!(d.intent.as_deref(), Some("refund"));
+    }
+
+    #[test]
+    fn compact_verifier_only_audits_borderline_acceptances() {
+        use crate::compact_verifier::{CompactVerifier, LabelledPair, VerifierTrainConfig};
+
+        let mut artifact = open_world();
+        let mut verifier = CompactVerifier::train(
+            &[
+                LabelledPair {
+                    query: "refund".to_string(),
+                    candidate: "refund".to_string(),
+                    positive: true,
+                },
+                LabelledPair {
+                    query: "hello".to_string(),
+                    candidate: "refund".to_string(),
+                    positive: false,
+                },
+            ],
+            &VerifierTrainConfig::default(),
+        )
+        .unwrap();
+        verifier
+            .spec
+            .descriptions
+            .insert("refund".to_string(), "refund".to_string());
+        verifier.spec.accept_threshold = 0.99;
+        verifier.spec.veto_below_confidence = 0.0;
+        artifact.semantic_verifier = Some(verifier);
+        artifact
+            .capabilities
+            .insert(Capability::CompactVerification);
+
+        assert!(
+            artifact.decide("refund").accepted,
+            "a confident acceptance must not be re-litigated by the verifier"
+        );
+
+        let mut audited = artifact.clone();
+        audited
+            .semantic_verifier
+            .as_mut()
+            .unwrap()
+            .spec
+            .veto_below_confidence = 1.0;
+        assert!(
+            !audited.decide("refund").accepted,
+            "inside the audit band the verifier can veto"
+        );
+        assert!(
+            audited.decide_base("refund").accepted,
+            "the cascade's T2 path must not apply the verifier"
+        );
     }
 
     #[test]

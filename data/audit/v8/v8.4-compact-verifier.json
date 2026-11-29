@@ -1,0 +1,1637 @@
+{
+  "candidate_conditioned": [
+    {
+      "by_k": [
+        {
+          "abstention_rate": 0.5645041014168531,
+          "abstentions": 757,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.023117076808351976,
+          "false_accepts": 31,
+          "k": 1,
+          "latency_us": {
+            "p50": 19.599999999999998,
+            "p95": 44.3
+          },
+          "rows": 1341,
+          "verification_accuracy": 0.4123788217747949
+        },
+        {
+          "abstention_rate": 0.517524235645041,
+          "abstentions": 694,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.17225950782997762,
+          "false_accepts": 231,
+          "k": 2,
+          "latency_us": {
+            "p50": 27.3,
+            "p95": 57.9
+          },
+          "rows": 1341,
+          "verification_accuracy": 0.31021625652498136
+        },
+        {
+          "abstention_rate": 0.4988814317673378,
+          "abstentions": 669,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.2371364653243848,
+          "false_accepts": 318,
+          "k": 3,
+          "latency_us": {
+            "p50": 35.800000000000004,
+            "p95": 79.4
+          },
+          "rows": 1341,
+          "verification_accuracy": 0.2639821029082774
+        },
+        {
+          "abstention_rate": 0.4735272184936615,
+          "abstentions": 635,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.2923191648023863,
+          "false_accepts": 392,
+          "k": 5,
+          "latency_us": {
+            "p50": 52.9,
+            "p95": 116.89999999999999
+          },
+          "rows": 1341,
+          "verification_accuracy": 0.23415361670395227
+        },
+        {
+          "abstention_rate": 0.4541387024608501,
+          "abstentions": 609,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.348993288590604,
+          "false_accepts": 468,
+          "k": 10,
+          "latency_us": {
+            "p50": 93.7,
+            "p95": 216.89999999999998
+          },
+          "rows": 1341,
+          "verification_accuracy": 0.19686800894854586
+        },
+        {
+          "abstention_rate": 0.42953020134228187,
+          "abstentions": 576,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.39149888143176736,
+          "false_accepts": 525,
+          "k": 20,
+          "latency_us": {
+            "p50": 178.70000000000002,
+            "p95": 408.8
+          },
+          "rows": 1341,
+          "verification_accuracy": 0.1789709172259508
+        }
+      ],
+      "dataset": "banking77",
+      "held_out_intents": [
+        "Refund_not_showing_up",
+        "atm_support",
+        "balance_not_updated_after_bank_transfer",
+        "cancel_transfer",
+        "contactless_not_working",
+        "exchange_via_app",
+        "getting_spare_card",
+        "lost_or_stolen_phone",
+        "order_physical_card",
+        "pending_transfer",
+        "verify_my_identity",
+        "verify_source_of_funds"
+      ],
+      "rows": 1341,
+      "threshold": 0.5566052996831652
+    },
+    {
+      "by_k": [
+        {
+          "abstention_rate": 0.47608695652173916,
+          "abstentions": 657,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.01884057971014493,
+          "false_accepts": 26,
+          "k": 1,
+          "latency_us": {
+            "p50": 20.7,
+            "p95": 31.2
+          },
+          "rows": 1380,
+          "verification_accuracy": 0.505072463768116
+        },
+        {
+          "abstention_rate": 0.43478260869565216,
+          "abstentions": 600,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.12753623188405797,
+          "false_accepts": 176,
+          "k": 2,
+          "latency_us": {
+            "p50": 26.7,
+            "p95": 40.2
+          },
+          "rows": 1380,
+          "verification_accuracy": 0.43768115942028984
+        },
+        {
+          "abstention_rate": 0.40869565217391307,
+          "abstentions": 564,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.18478260869565216,
+          "false_accepts": 255,
+          "k": 3,
+          "latency_us": {
+            "p50": 32.9,
+            "p95": 49.9
+          },
+          "rows": 1380,
+          "verification_accuracy": 0.40652173913043477
+        },
+        {
+          "abstention_rate": 0.3782608695652174,
+          "abstentions": 522,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.24492753623188407,
+          "false_accepts": 338,
+          "k": 5,
+          "latency_us": {
+            "p50": 46.3,
+            "p95": 72.39999999999999
+          },
+          "rows": 1380,
+          "verification_accuracy": 0.37681159420289856
+        },
+        {
+          "abstention_rate": 0.322463768115942,
+          "abstentions": 445,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.3384057971014493,
+          "false_accepts": 467,
+          "k": 10,
+          "latency_us": {
+            "p50": 77.3,
+            "p95": 123.20000000000002
+          },
+          "rows": 1380,
+          "verification_accuracy": 0.3391304347826087
+        },
+        {
+          "abstention_rate": 0.2688405797101449,
+          "abstentions": 371,
+          "candidate_recall": 1.0,
+          "false_accept_rate": 0.4260869565217391,
+          "false_accepts": 588,
+          "k": 20,
+          "latency_us": {
+            "p50": 134.7,
+            "p95": 214.9
+          },
+          "rows": 1380,
+          "verification_accuracy": 0.3050724637681159
+        }
+      ],
+      "dataset": "clinc150",
+      "held_out_intents": [
+        "account_blocked",
+        "bill_due",
+        "credit_score",
+        "fun_fact",
+        "improve_credit_score",
+        "order_status",
+        "routing",
+        "schedule_maintenance",
+        "shopping_list_update",
+        "weather",
+        "who_do_you_work_for",
+        "who_made_you"
+      ],
+      "rows": 1380,
+      "threshold": 0.4983503704590157
+    }
+  ],
+  "dynamic_criteria": [
+    {
+      "dataset": "banking77",
+      "result": {
+        "cases": 10,
+        "detail": [
+          {
+            "candidates": [
+              "Duplicate payment",
+              "Failed refund",
+              "Incorrect exchange rate"
+            ],
+            "expected": "Duplicate payment",
+            "input": "The payment was taken twice.",
+            "missing_correct_ranking": [
+              [
+                "1",
+                0.40393855899190567
+              ],
+              [
+                "2",
+                0.40324285649802477
+              ],
+              [
+                "0",
+                0.4022409117552983
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5923308823189908
+              ],
+              [
+                "2",
+                0.40393855899190567
+              ],
+              [
+                "1",
+                0.4022409117552983
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "2",
+                0.5713623250401563
+              ],
+              [
+                "1",
+                0.5694875955291494
+              ],
+              [
+                "0",
+                0.5320464770202428
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5923308823189908
+              ],
+              [
+                "0",
+                0.40393855899190567
+              ],
+              [
+                "1",
+                0.4022409117552983
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Refund not received",
+              "Duplicate payment",
+              "Card blocked"
+            ],
+            "expected": "Refund not received",
+            "input": "I never received the money back.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.40842884822231973
+              ],
+              [
+                "2",
+                0.4071765574968702
+              ],
+              [
+                "1",
+                0.40025988255719824
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5417265926042973
+              ],
+              [
+                "1",
+                0.40842884822231973
+              ],
+              [
+                "2",
+                0.40025988255719824
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5599175056932745
+              ],
+              [
+                "1",
+                0.530628189419813
+              ],
+              [
+                "2",
+                0.40052519368565376
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5417265926042973
+              ],
+              [
+                "1",
+                0.40842884822231973
+              ],
+              [
+                "0",
+                0.40025988255719824
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Blocked card",
+              "Refund not received",
+              "Declined transaction"
+            ],
+            "expected": "Blocked card",
+            "input": "My card was blocked without warning.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.41512057595645707
+              ],
+              [
+                "1",
+                0.4049009007354909
+              ],
+              [
+                "2",
+                0.40044355323662034
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5835785475040919
+              ],
+              [
+                "1",
+                0.41512057595645707
+              ],
+              [
+                "2",
+                0.4049009007354909
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5993727495622921
+              ],
+              [
+                "2",
+                0.529950622331619
+              ],
+              [
+                "1",
+                0.4019547910951096
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5835785475040919
+              ],
+              [
+                "1",
+                0.41512057595645707
+              ],
+              [
+                "0",
+                0.4049009007354909
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Incorrect exchange rate",
+              "Transfer pending",
+              "Duplicate payment"
+            ],
+            "expected": "Incorrect exchange rate",
+            "input": "The exchange rate applied to my transfer looks wrong.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.5524895139810125
+              ],
+              [
+                "2",
+                0.4141095980115229
+              ],
+              [
+                "1",
+                0.4128726518370182
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.6032651745202045
+              ],
+              [
+                "1",
+                0.5524895139810125
+              ],
+              [
+                "2",
+                0.4128726518370182
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "1",
+                0.6001685746477714
+              ],
+              [
+                "0",
+                0.4629197684944788
+              ],
+              [
+                "2",
+                0.40881914990068996
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.6032651745202045
+              ],
+              [
+                "1",
+                0.5524895139810125
+              ],
+              [
+                "0",
+                0.4128726518370182
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Unrecognised charge",
+              "Refund not received",
+              "Card blocked"
+            ],
+            "expected": "Unrecognised charge",
+            "input": "I do not recognise this charge on my statement.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.4779759731467145
+              ],
+              [
+                "2",
+                0.41239877951546955
+              ],
+              [
+                "1",
+                0.40613048459865037
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5386438578688433
+              ],
+              [
+                "1",
+                0.4779759731467145
+              ],
+              [
+                "2",
+                0.40613048459865037
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5973297841339049
+              ],
+              [
+                "2",
+                0.45519386408451074
+              ],
+              [
+                "1",
+                0.41650408922436044
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5386438578688433
+              ],
+              [
+                "1",
+                0.4779759731467145
+              ],
+              [
+                "0",
+                0.40613048459865037
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Transfer pending",
+              "Duplicate payment",
+              "Refund not received"
+            ],
+            "expected": "Transfer pending",
+            "input": "My transfer has been pending since yesterday.",
+            "missing_correct_ranking": [
+              [
+                "1",
+                0.40615098772303243
+              ],
+              [
+                "0",
+                0.40393855901630493
+              ],
+              [
+                "2",
+                0.3957993146786978
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5792339685955752
+              ],
+              [
+                "2",
+                0.40615098772303243
+              ],
+              [
+                "1",
+                0.40393855901630493
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.46723399169107876
+              ],
+              [
+                "1",
+                0.4042456095358635
+              ],
+              [
+                "2",
+                0.3999130257532968
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5792339685955752
+              ],
+              [
+                "0",
+                0.40615098772303243
+              ],
+              [
+                "1",
+                0.40393855901630493
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Cobranca duplicada",
+              "Estorno nao recebido",
+              "Taxa de cambio incorreta"
+            ],
+            "expected": "Cobranca duplicada",
+            "input": "A cobranca foi feita duas vezes.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.3949458163054924
+              ],
+              [
+                "1",
+                0.3943771728976555
+              ],
+              [
+                "2",
+                0.3943771728734517
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5157212700882439
+              ],
+              [
+                "1",
+                0.3949458163054924
+              ],
+              [
+                "2",
+                0.3943771728976555
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5432456848312082
+              ],
+              [
+                "2",
+                0.4390982327537522
+              ],
+              [
+                "1",
+                0.3934030210742436
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5157212700882439
+              ],
+              [
+                "1",
+                0.3949458163054924
+              ],
+              [
+                "0",
+                0.3943771728976555
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Cartao bloqueado",
+              "Estorno nao recebido",
+              "Transferencia pendente"
+            ],
+            "expected": "Cartao bloqueado",
+            "input": "Meu cartao foi bloqueado sem aviso.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.39824136539430477
+              ],
+              [
+                "1",
+                0.3918420915992753
+              ],
+              [
+                "2",
+                0.39084992099754773
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5395732232623203
+              ],
+              [
+                "1",
+                0.39824136539430477
+              ],
+              [
+                "2",
+                0.3918420915992753
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5568150846607611
+              ],
+              [
+                "2",
+                0.3976914575082395
+              ],
+              [
+                "1",
+                0.3908499210216747
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5395732232623203
+              ],
+              [
+                "1",
+                0.39824136539430477
+              ],
+              [
+                "0",
+                0.3918420915992753
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Estorno nao recebido",
+              "Cobranca duplicada",
+              "Cartao bloqueado"
+            ],
+            "expected": "Estorno nao recebido",
+            "input": "O estorno ainda nao apareceu na minha conta.",
+            "missing_correct_ranking": [
+              [
+                "2",
+                0.39297709568916905
+              ],
+              [
+                "0",
+                0.3929770956649954
+              ],
+              [
+                "1",
+                0.3929770956649954
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.569570959885176
+              ],
+              [
+                "1",
+                0.3929770956649954
+              ],
+              [
+                "2",
+                0.3929770956649954
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.567986373900208
+              ],
+              [
+                "2",
+                0.4398730372635004
+              ],
+              [
+                "1",
+                0.39297709568916905
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.569570959885176
+              ],
+              [
+                "0",
+                0.3929770956649954
+              ],
+              [
+                "1",
+                0.3929770956649954
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Transferencia pendente",
+              "Cobranca duplicada",
+              "Estorno nao recebido"
+            ],
+            "expected": "Transferencia pendente",
+            "input": "A transferencia esta pendente desde ontem.",
+            "missing_correct_ranking": [
+              [
+                "1",
+                0.39395087764169334
+              ],
+              [
+                "0",
+                0.39338273535860985
+              ],
+              [
+                "2",
+                0.39338273535860985
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5432456848060634
+              ],
+              [
+                "2",
+                0.39395087764169334
+              ],
+              [
+                "1",
+                0.39338273535860985
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5598965586168817
+              ],
+              [
+                "2",
+                0.5146808867407914
+              ],
+              [
+                "1",
+                0.3933827353827922
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5432456848060634
+              ],
+              [
+                "0",
+                0.39395087764169334
+              ],
+              [
+                "1",
+                0.39338273535860985
+              ]
+            ]
+          }
+        ],
+        "missing_correct_abstention_rate": 1.0,
+        "order_invariance": 1.0,
+        "original_top1_accuracy": 1.0,
+        "paraphrased_top1_accuracy": 0.8,
+        "threshold": 0.5566052996831652
+      }
+    },
+    {
+      "dataset": "clinc150",
+      "result": {
+        "cases": 10,
+        "detail": [
+          {
+            "candidates": [
+              "Duplicate payment",
+              "Failed refund",
+              "Incorrect exchange rate"
+            ],
+            "expected": "Duplicate payment",
+            "input": "The payment was taken twice.",
+            "missing_correct_ranking": [
+              [
+                "1",
+                0.4204804248607316
+              ],
+              [
+                "0",
+                0.4200015477052513
+              ],
+              [
+                "2",
+                0.4191809661762705
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5671910724863063
+              ],
+              [
+                "2",
+                0.4204804248607316
+              ],
+              [
+                "1",
+                0.4200015477052513
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "2",
+                0.5635342141469092
+              ],
+              [
+                "1",
+                0.5622215594037931
+              ],
+              [
+                "0",
+                0.5195049377797123
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5671910724863063
+              ],
+              [
+                "0",
+                0.4204804248607316
+              ],
+              [
+                "1",
+                0.4200015477052513
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Refund not received",
+              "Duplicate payment",
+              "Card blocked"
+            ],
+            "expected": "Refund not received",
+            "input": "I never received the money back.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.42905619707648934
+              ],
+              [
+                "1",
+                0.42905619707648934
+              ],
+              [
+                "2",
+                0.42905619707648934
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5409035891081688
+              ],
+              [
+                "1",
+                0.42905619707648934
+              ],
+              [
+                "2",
+                0.42905619707648934
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.540833860769719
+              ],
+              [
+                "1",
+                0.5361585586770055
+              ],
+              [
+                "2",
+                0.42130170490125063
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5409035891081688
+              ],
+              [
+                "0",
+                0.42905619707648934
+              ],
+              [
+                "1",
+                0.42905619707648934
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Blocked card",
+              "Refund not received",
+              "Declined transaction"
+            ],
+            "expected": "Blocked card",
+            "input": "My card was blocked without warning.",
+            "missing_correct_ranking": [
+              [
+                "1",
+                0.4247111945541312
+              ],
+              [
+                "2",
+                0.42447109259206656
+              ],
+              [
+                "0",
+                0.4213872801358741
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5526798573503422
+              ],
+              [
+                "2",
+                0.4247111945541312
+              ],
+              [
+                "1",
+                0.4213872801358741
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5729889059071178
+              ],
+              [
+                "2",
+                0.5314943714923582
+              ],
+              [
+                "1",
+                0.4167389821135834
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5526798573503422
+              ],
+              [
+                "0",
+                0.4247111945541312
+              ],
+              [
+                "1",
+                0.4213872801358741
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Incorrect exchange rate",
+              "Transfer pending",
+              "Duplicate payment"
+            ],
+            "expected": "Incorrect exchange rate",
+            "input": "The exchange rate applied to my transfer looks wrong.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.54998839236165
+              ],
+              [
+                "1",
+                0.4338431641185466
+              ],
+              [
+                "2",
+                0.4330157293311215
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5831415754714397
+              ],
+              [
+                "1",
+                0.54998839236165
+              ],
+              [
+                "2",
+                0.4338431641185466
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "1",
+                0.5724563855573996
+              ],
+              [
+                "0",
+                0.468767832543774
+              ],
+              [
+                "2",
+                0.4338431641185466
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5831415754714397
+              ],
+              [
+                "1",
+                0.54998839236165
+              ],
+              [
+                "0",
+                0.4338431641185466
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Unrecognised charge",
+              "Refund not received",
+              "Card blocked"
+            ],
+            "expected": "Unrecognised charge",
+            "input": "I do not recognise this charge on my statement.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.47426037634255097
+              ],
+              [
+                "2",
+                0.4341535474880878
+              ],
+              [
+                "1",
+                0.43367075128203963
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5487023922686582
+              ],
+              [
+                "1",
+                0.47426037634255097
+              ],
+              [
+                "2",
+                0.43367075128203963
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5736586102309167
+              ],
+              [
+                "2",
+                0.4655177670835473
+              ],
+              [
+                "1",
+                0.42671913980148163
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5487023922686582
+              ],
+              [
+                "1",
+                0.47426037634255097
+              ],
+              [
+                "0",
+                0.43367075128203963
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Transfer pending",
+              "Duplicate payment",
+              "Refund not received"
+            ],
+            "expected": "Transfer pending",
+            "input": "My transfer has been pending since yesterday.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.4250542590574663
+              ],
+              [
+                "2",
+                0.4250542590574663
+              ],
+              [
+                "1",
+                0.420326483703672
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5449275940973458
+              ],
+              [
+                "1",
+                0.4250542590574663
+              ],
+              [
+                "2",
+                0.420326483703672
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.4578938525649098
+              ],
+              [
+                "1",
+                0.41731922840732866
+              ],
+              [
+                "2",
+                0.41731922840732866
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5449275940973458
+              ],
+              [
+                "1",
+                0.4250542590574663
+              ],
+              [
+                "0",
+                0.420326483703672
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Cobranca duplicada",
+              "Estorno nao recebido",
+              "Taxa de cambio incorreta"
+            ],
+            "expected": "Cobranca duplicada",
+            "input": "A cobranca foi feita duas vezes.",
+            "missing_correct_ranking": [
+              [
+                "2",
+                0.4234253514498449
+              ],
+              [
+                "0",
+                0.4187024997020287
+              ],
+              [
+                "1",
+                0.41569853110089333
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5383225989367778
+              ],
+              [
+                "1",
+                0.4187024997020287
+              ],
+              [
+                "2",
+                0.41569853110089333
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5342726366203516
+              ],
+              [
+                "2",
+                0.4576324912482845
+              ],
+              [
+                "1",
+                0.4148803429523699
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5383225989367778
+              ],
+              [
+                "1",
+                0.4187024997020287
+              ],
+              [
+                "0",
+                0.41569853110089333
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Cartao bloqueado",
+              "Estorno nao recebido",
+              "Transferencia pendente"
+            ],
+            "expected": "Cartao bloqueado",
+            "input": "Meu cartao foi bloqueado sem aviso.",
+            "missing_correct_ranking": [
+              [
+                "1",
+                0.42078835371458995
+              ],
+              [
+                "2",
+                0.42078835371458995
+              ],
+              [
+                "0",
+                0.4177118779031104
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5394738432244932
+              ],
+              [
+                "2",
+                0.42078835371458995
+              ],
+              [
+                "1",
+                0.4177118779031104
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5599050293692295
+              ],
+              [
+                "2",
+                0.4138923253948851
+              ],
+              [
+                "1",
+                0.4130751790248198
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5394738432244932
+              ],
+              [
+                "0",
+                0.42078835371458995
+              ],
+              [
+                "1",
+                0.4177118779031104
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Estorno nao recebido",
+              "Cobranca duplicada",
+              "Cartao bloqueado"
+            ],
+            "expected": "Estorno nao recebido",
+            "input": "O estorno ainda nao apareceu na minha conta.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.4227399911347405
+              ],
+              [
+                "1",
+                0.4227399911347405
+              ],
+              [
+                "2",
+                0.41501667520268354
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5657429812214562
+              ],
+              [
+                "1",
+                0.4227399911347405
+              ],
+              [
+                "2",
+                0.4227399911347405
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5618759783739227
+              ],
+              [
+                "2",
+                0.4544283995654188
+              ],
+              [
+                "1",
+                0.41501667520268354
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5657429812214562
+              ],
+              [
+                "0",
+                0.4227399911347405
+              ],
+              [
+                "1",
+                0.4227399911347405
+              ]
+            ]
+          },
+          {
+            "candidates": [
+              "Transferencia pendente",
+              "Cobranca duplicada",
+              "Estorno nao recebido"
+            ],
+            "expected": "Transferencia pendente",
+            "input": "A transferencia esta pendente desde ontem.",
+            "missing_correct_ranking": [
+              [
+                "0",
+                0.42354531988169425
+              ],
+              [
+                "2",
+                0.42354531988169425
+              ],
+              [
+                "1",
+                0.41882210202077347
+              ]
+            ],
+            "original_ranking": [
+              [
+                "0",
+                0.5422803911737026
+              ],
+              [
+                "1",
+                0.42354531988169425
+              ],
+              [
+                "2",
+                0.41882210202077347
+              ]
+            ],
+            "paraphrase_ranking": [
+              [
+                "0",
+                0.5635169481168554
+              ],
+              [
+                "2",
+                0.5305503567663877
+              ],
+              [
+                "1",
+                0.4158178891466355
+              ]
+            ],
+            "reversed_ranking": [
+              [
+                "2",
+                0.5422803911737026
+              ],
+              [
+                "1",
+                0.42354531988169425
+              ],
+              [
+                "0",
+                0.41882210202077347
+              ]
+            ]
+          }
+        ],
+        "missing_correct_abstention_rate": 0.9,
+        "order_invariance": 1.0,
+        "original_top1_accuracy": 1.0,
+        "paraphrased_top1_accuracy": 0.8,
+        "threshold": 0.4983503704590157
+      }
+    }
+  ],
+  "meta": {
+    "generated_by": "crates/alr-serving/examples/v8_4_semantic_harness.rs",
+    "limitations": [
+      "Candidate descriptions are humanized class labels, not the full dynamic Choice criteria distribution.",
+      "A fixed intent classifier remains a fixed classifier; this verifier is not presented as a general reasoning model.",
+      "Noul and Score paths are unchanged; no compact component was measured to improve them."
+    ],
+    "note": "Candidate-conditioned verification is measured on held-out in-domain rows. Candidate sets include the true label when the classifier's top-K excludes it, so verification accuracy is reported separately from candidate recall.",
+    "provenance": {
+      "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+      "worktree_snapshot": "048fbf2bec5cdb59",
+      "toolchain": {
+        "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+        "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)"
+      },
+      "hardware": {
+        "os": "Windows",
+        "arch": "AMD64",
+        "logical_cpus": 20
+      },
+      "dataset_provenance": "data/datasets/dev_export/{banking77,clinc150,assin2}; train/calibration/validation only; final_test never read"
+    }
+  },
+  "verifiers": [
+    {
+      "bytes": 265733,
+      "dataset": "banking77",
+      "feature_buckets": 262144,
+      "held_out_intents": [
+        "Refund_not_showing_up",
+        "atm_support",
+        "balance_not_updated_after_bank_transfer",
+        "cancel_transfer",
+        "contactless_not_working",
+        "exchange_via_app",
+        "getting_spare_card",
+        "lost_or_stolen_phone",
+        "order_physical_card",
+        "pending_transfer",
+        "verify_my_identity",
+        "verify_source_of_funds"
+      ],
+      "spec": {
+        "epochs": 14,
+        "l2": 9.999999747378752e-06,
+        "learning_rate": 0.11999999731779099,
+        "negatives": 13953,
+        "positives": 5948,
+        "seed": 42
+      },
+      "threshold_fit": {
+        "calibration_negatives": 365,
+        "calibration_positives": 1249,
+        "false_positive_rate": 0.052054794520547946,
+        "target": "5% false-positive rate on calibration unknown candidates",
+        "threshold": 0.5566052996831652,
+        "true_positive_rate": 0.4363490792634107
+      }
+    },
+    {
+      "bytes": 266719,
+      "dataset": "clinc150",
+      "feature_buckets": 262144,
+      "held_out_intents": [
+        "account_blocked",
+        "bill_due",
+        "credit_score",
+        "fun_fact",
+        "improve_credit_score",
+        "order_status",
+        "routing",
+        "schedule_maintenance",
+        "shopping_list_update",
+        "weather",
+        "who_do_you_work_for",
+        "who_made_you"
+      ],
+      "spec": {
+        "epochs": 14,
+        "l2": 9.999999747378752e-06,
+        "learning_rate": 0.11999999731779099,
+        "negatives": 30001,
+        "positives": 13800,
+        "seed": 42
+      },
+      "threshold_fit": {
+        "calibration_negatives": 2234,
+        "calibration_positives": 1380,
+        "false_positive_rate": 0.050581915846016116,
+        "target": "5% false-positive rate on calibration unknown candidates",
+        "threshold": 0.4983503704590157,
+        "true_positive_rate": 0.5289855072463768
+      }
+    }
+  ]
+}

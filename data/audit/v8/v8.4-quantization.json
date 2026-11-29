@@ -1,0 +1,269 @@
+{
+  "meta": {
+    "generated_by": "scripts/v8_4_encoder_compare.py",
+    "reproduction": "python scripts/v8_4_quantize.py && python scripts/v8_4_encoder_compare.py",
+    "source_model": "intfloat/multilingual-e5-small@614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "source_license": "mit",
+    "partitions_used": [
+      "train",
+      "calibration",
+      "validation"
+    ],
+    "final_test_accessed": false,
+    "provenance": {
+      "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+      "worktree_snapshot": "unrecorded at conversion time",
+      "command": "python scripts/v8_4_quantize.py; python scripts/v8_4_encoder_compare.py",
+      "toolchain": {
+        "onnxruntime": "1.24.3",
+        "python": "3.11.9"
+      },
+      "hardware": {
+        "os": "Windows",
+        "arch": "x86_64",
+        "logical_cpus": 20
+      },
+      "model_hashes": {
+        "fp32": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+        "int8": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6"
+      }
+    }
+  },
+  "source": {
+    "bytes": 470268510,
+    "sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"
+  },
+  "converted": {
+    "slug": "e5-small-int8",
+    "bytes": 118101091,
+    "sha256": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+    "quantization": {
+      "method": "onnxruntime.quantization.quantize_dynamic",
+      "weight_type": "QInt8",
+      "per_channel": false,
+      "reduce_range": false,
+      "graph_optimization": "onnxruntime quantizer default",
+      "source_slug": "e5-small",
+      "source_model_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+      "source_model_bytes": 470268510,
+      "converted_model_sha256": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+      "converted_model_bytes": 118101091,
+      "tool": "onnxruntime 1.24.3",
+      "calibration_data": "none (dynamic quantization of weights; activations are quantized at runtime)",
+      "license": "mit",
+      "created_at": "2026-11-29T03:38:17.660682+00:00"
+    }
+  },
+  "size_ratio": 0.25113544387652065,
+  "embedding_agreement": {
+    "texts": 500,
+    "mean_cosine": 0.9894117712974548,
+    "min_cosine": 0.9792641997337341,
+    "p1_cosine": 0.9812394714355469,
+    "fraction_at_least_0_99": 0.476,
+    "fraction_at_least_0_95": 1.0
+  },
+  "quality_by_model": {
+    "e5-small": {
+      "slug": "e5-small",
+      "model_bytes": 470268510,
+      "model_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+      "load_ms": 512.344499999017,
+      "banking77": {
+        "dataset": "banking77",
+        "classes_known": 65,
+        "classes_held_out": [
+          "Refund_not_showing_up",
+          "atm_support",
+          "balance_not_updated_after_bank_transfer",
+          "cancel_transfer",
+          "contactless_not_working",
+          "exchange_via_app",
+          "getting_spare_card",
+          "lost_or_stolen_phone",
+          "order_physical_card",
+          "pending_transfer",
+          "verify_my_identity",
+          "verify_source_of_funds"
+        ],
+        "threshold_for_95pct_calibration_coverage": 0.9025316834449768,
+        "raw_accuracy": 0.69,
+        "coverage": 0.95,
+        "selective_accuracy": 0.7052631578947368,
+        "near_rows": 231,
+        "near_far": 0.8051948051948052,
+        "natural_rows": 50,
+        "natural_far": 0.02,
+        "centroid_agreement_with_other_model": null
+      },
+      "clinc150": {
+        "dataset": "clinc150",
+        "classes_known": 138,
+        "classes_held_out": [
+          "account_blocked",
+          "bill_due",
+          "credit_score",
+          "fun_fact",
+          "improve_credit_score",
+          "order_status",
+          "routing",
+          "schedule_maintenance",
+          "shopping_list_update",
+          "weather",
+          "who_do_you_work_for",
+          "who_made_you"
+        ],
+        "threshold_for_95pct_calibration_coverage": 0.8881286531686783,
+        "raw_accuracy": 0.7375,
+        "coverage": 0.9525,
+        "selective_accuracy": 0.7585301837270341,
+        "near_rows": 120,
+        "near_far": 0.875,
+        "natural_rows": 50,
+        "natural_far": 0.32,
+        "centroid_agreement_with_other_model": null
+      },
+      "assin2": {
+        "calibration_rows": 300,
+        "validation_rows": 250,
+        "threshold": 0.9550000000000001,
+        "calibration_accuracy": 0.8266666666666667,
+        "validation_accuracy": 0.78,
+        "positive_rows": 125,
+        "language": "pt-BR"
+      },
+      "negation": {
+        "pairs": 8,
+        "mean_paraphrase_similarity": 0.9560273885726929,
+        "mean_negation_similarity": 0.9298673272132874,
+        "separated": 8,
+        "separation_rate": 1.0,
+        "mean_margin": 0.02616005390882492
+      },
+      "latency": {
+        "short": {
+          "words": 8,
+          "repeats": 10,
+          "p50_ms": 6.8598000034398865,
+          "p95_ms": 7.01409999965108,
+          "min_ms": 6.640299998252885
+        },
+        "medium": {
+          "words": 32,
+          "repeats": 10,
+          "p50_ms": 12.10009999704198,
+          "p95_ms": 12.482400001317728,
+          "min_ms": 11.932699999306351
+        },
+        "long": {
+          "words": 128,
+          "repeats": 10,
+          "p50_ms": 34.108400002878625,
+          "p95_ms": 35.28150000056485,
+          "min_ms": 33.76159999970696
+        }
+      }
+    },
+    "e5-small-int8": {
+      "slug": "e5-small-int8",
+      "model_bytes": 118101091,
+      "model_sha256": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+      "load_ms": 178.76310000065132,
+      "banking77": {
+        "dataset": "banking77",
+        "classes_known": 65,
+        "classes_held_out": [
+          "Refund_not_showing_up",
+          "atm_support",
+          "balance_not_updated_after_bank_transfer",
+          "cancel_transfer",
+          "contactless_not_working",
+          "exchange_via_app",
+          "getting_spare_card",
+          "lost_or_stolen_phone",
+          "order_physical_card",
+          "pending_transfer",
+          "verify_my_identity",
+          "verify_source_of_funds"
+        ],
+        "threshold_for_95pct_calibration_coverage": 0.9073946237564087,
+        "raw_accuracy": 0.665,
+        "coverage": 0.945,
+        "selective_accuracy": 0.6851851851851852,
+        "near_rows": 231,
+        "near_far": 0.7922077922077922,
+        "natural_rows": 50,
+        "natural_far": 0.04,
+        "centroid_agreement_with_other_model": null
+      },
+      "clinc150": {
+        "dataset": "clinc150",
+        "classes_known": 138,
+        "classes_held_out": [
+          "account_blocked",
+          "bill_due",
+          "credit_score",
+          "fun_fact",
+          "improve_credit_score",
+          "order_status",
+          "routing",
+          "schedule_maintenance",
+          "shopping_list_update",
+          "weather",
+          "who_do_you_work_for",
+          "who_made_you"
+        ],
+        "threshold_for_95pct_calibration_coverage": 0.8972002506256104,
+        "raw_accuracy": 0.7425,
+        "coverage": 0.965,
+        "selective_accuracy": 0.7590673575129534,
+        "near_rows": 120,
+        "near_far": 0.9333333333333333,
+        "natural_rows": 50,
+        "natural_far": 0.32,
+        "centroid_agreement_with_other_model": null
+      },
+      "assin2": {
+        "calibration_rows": 300,
+        "validation_rows": 250,
+        "threshold": 0.96,
+        "calibration_accuracy": 0.82,
+        "validation_accuracy": 0.776,
+        "positive_rows": 125,
+        "language": "pt-BR"
+      },
+      "negation": {
+        "pairs": 8,
+        "mean_paraphrase_similarity": 0.9565412998199463,
+        "mean_negation_similarity": 0.9322733283042908,
+        "separated": 8,
+        "separation_rate": 1.0,
+        "mean_margin": 0.02426799386739731
+      },
+      "latency": {
+        "short": {
+          "words": 8,
+          "repeats": 10,
+          "p50_ms": 3.3407999981136527,
+          "p95_ms": 3.9866000006441027,
+          "min_ms": 3.1008999976620544
+        },
+        "medium": {
+          "words": 32,
+          "repeats": 10,
+          "p50_ms": 5.375900000217371,
+          "p95_ms": 5.427500000223517,
+          "min_ms": 5.304900001647184
+        },
+        "long": {
+          "words": 128,
+          "repeats": 10,
+          "p50_ms": 15.749900001537753,
+          "p95_ms": 17.034799999237293,
+          "min_ms": 15.420299998368137
+        }
+      }
+    }
+  },
+  "conclusion": "Dynamic INT8 preserves embeddings closely but must be judged on decision quality, not size. See quality_by_model for matched-coverage accuracy and FAR."
+}

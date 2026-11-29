@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "round": "v8.4",
+  "title": "Evidence trust-boundary correction and ALRKA1 layout correction",
+  "meta": {
+    "reproduction": "cargo test --test v8_4_evidence_integrity_tests --locked",
+    "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+    "git_revision_note": "V8.4 changes are uncommitted; the worktree snapshot is recorded in v8.4-baseline.json and v8.4-regression.json",
+    "test_command": "cargo test --test v8_4_evidence_integrity_tests",
+    "test_result": {
+      "passed": 3,
+      "failed": 0,
+      "targets": 1
+    },
+    "partitions_used": ["calibration", "validation", "operational_eval"],
+    "final_test_accessed": false
+  },
+  "finding": {
+    "id": "V84-EVID-1",
+    "severity": "high",
+    "title": "Importer-supplied metrics were treated as proof of evaluation",
+    "prior_behaviour": "ArtifactService::validate checked the artifact digest and the importer's accuracy/FAR/sample counts, but nothing established that those numbers came from running the artifact. A model hash binds evidence to a model identity; it does not prove an evaluation happened.",
+    "impact": "An importer holding the propose permission could manufacture an acceptance under the deployment policy without evaluating the candidate.",
+    "status": "fixed"
+  },
+  "correction": {
+    "mechanism_1": {
+      "name": "Trusted re-evaluation",
+      "default": true,
+      "detail": "The validator resolves the artifact's dataset_id to an operator-configured JSONL file pinned by SHA-256, loads the split, runs the artifact itself, and derives in-domain/out-of-domain counts and every metric from those counts. Importer numbers are compared for audit but never trusted.",
+      "evidence_mode": "reevaluate"
+    },
+    "mechanism_2": {
+      "name": "Authenticated independent evaluator",
+      "detail": "A count bundle signed with HMAC-SHA256 by an explicitly configured evaluator id@revision is accepted for its counts; metrics are re-derived from those counts, and only ECE/Brier/NLL are carried from the evaluator.",
+      "evidence_mode": "signed | either"
+    },
+    "binding": [
+      "artifact SHA-256",
+      "dataset SHA-256",
+      "dataset split identifier",
+      "evaluator identity and implementation revision",
+      "evaluation configuration digest, which itself includes the policy (min accuracy, max FAR, min samples, profile, engine version, tenant)",
+      "in-domain, out-of-domain, correct, incorrect, abstention, false-accept and false-reject counts",
+      "calibration sample count",
+      "evaluation timestamp",
+      "evidence format version"
+    ],
+    "replay_controls": [
+      "Policy digest changes with thresholds/profile/engine/tenant, so evidence cannot be replayed under a stricter or different deployment.",
+      "A registry ledger records the evidence digest and refuses reuse for another artifact.",
+      "Self-approval is refused by actor comparison before evaluation.",
+      "Cross-tenant principals are rejected by the authenticated tenant rather than a caller-supplied header."
+    ]
+  },
+  "attack_matrix": [
+    {"class": "Fabricated accuracy", "path": "POST /v1/artifacts/import + /validate", "expected": "refused", "observed": "refused", "test": "fabricated_importer_metrics_cannot_validate_an_artifact"},
+    {"class": "Fabricated FAR", "path": "POST /v1/artifacts/import + /validate", "expected": "refused", "observed": "refused", "test": "fabricated_importer_metrics_cannot_validate_an_artifact"},
+    {"class": "Fabricated sample count", "path": "POST /v1/artifacts/import + /validate", "expected": "refused", "observed": "refused", "test": "fabricated_importer_metrics_cannot_validate_an_artifact"},
+    {"class": "Invalid coverage", "path": "POST /v1/artifacts/import + /validate", "expected": "refused", "observed": "refused", "test": "fabricated_importer_metrics_cannot_validate_an_artifact"},
+    {"class": "Evidence from another artifact", "path": "POST /v1/artifacts/import + /validate", "expected": "refused", "observed": "refused", "test": "fabricated_importer_metrics_cannot_validate_an_artifact"},
+    {"class": "Evidence from another dataset", "path": "POST /v1/artifacts/import + /validate", "expected": "refused", "observed": "refused", "test": "fabricated_importer_metrics_cannot_validate_an_artifact"},
+    {"class": "Unauthorized evaluator", "path": "POST /v1/artifacts/import + /validate", "expected": "refused", "observed": "refused", "test": "fabricated_importer_metrics_cannot_validate_an_artifact"},
+    {"class": "Modified signed evidence", "path": "signed bundle", "expected": "HMAC verification fails", "observed": "refused", "test": "signed_evidence_is_authenticated_and_its_metrics_follow_from_counts"},
+    {"class": "Replayed evidence under incompatible policy", "path": "POST /v1/artifacts/validate", "expected": "refused", "observed": "refused", "test": "evidence_cannot_be_replayed_under_another_policy_or_tenant"},
+    {"class": "Self-approval", "path": "POST /v1/artifacts/validate as importer", "expected": "403", "observed": "403", "test": "evidence_cannot_be_replayed_under_another_policy_or_tenant"},
+    {"class": "Cross-tenant validation", "path": "POST /v1/artifacts/validate", "expected": "refused", "observed": "refused", "test": "evidence_cannot_be_replayed_under_another_policy_or_tenant"},
+    {"class": "Missing evidence", "path": "POST /v1/artifacts/validate", "expected": "refused when no trusted dataset can be resolved", "observed": "refused", "test": "evidence_cannot_be_replayed_under_another_policy_or_tenant"}
+  ],
+  "live_confirmation": {
+    "source": "data/audit/v8/v8.4-headless-e2e.json",
+    "step": "fabricated validation evidence cannot activate knowledge",
+    "detail": "A real import against alr-serve-minimal with seven extra correct decisions was refused at validation; the clean count bundle was independently re-evaluated and promoted.",
+    "passed": true
+  },
+  "alrka1_format_correction": {
+    "status": "corrected",
+    "previous_report_claim": "The V8.3 report described 64-bit section offsets and lengths inside a 48-byte entry.",
+    "actual_entry_bytes": 48,
+    "actual_entry_layout": [
+      {"field": "id", "bytes": 2, "encoding": "u16 little-endian"},
+      {"field": "flags", "bytes": 2, "encoding": "u16 little-endian, currently 0"},
+      {"field": "offset", "bytes": 4, "encoding": "u32 little-endian, from file start"},
+      {"field": "length", "bytes": 4, "encoding": "u32 little-endian"},
+      {"field": "sha256", "bytes": 32, "encoding": "SHA-256 of the section body"},
+      {"field": "reserved", "bytes": 4, "encoding": "u32 little-endian, currently 0"}
+    ],
+    "header_bytes": 32,
+    "header_layout": [
+      {"field": "magic", "bytes": 8, "value": "ALRKA1\\0\\0"},
+      {"field": "version", "bytes": 2, "encoding": "u16 little-endian"},
+      {"field": "flags", "bytes": 2, "encoding": "u16 little-endian"},
+      {"field": "section_count", "bytes": 4, "encoding": "u32 little-endian"},
+      {"field": "header_bytes", "bytes": 4, "encoding": "u32 little-endian, must be 32"},
+      {"field": "table_bytes", "bytes": 4, "encoding": "u32 little-endian, section_count * 48"},
+      {"field": "total_bytes", "bytes": 8, "encoding": "u64 little-endian"}
+    ],
+    "trailer_bytes": 32,
+    "trailer": "SHA-256 of every byte before the trailer",
+    "verifier_section_id": 12,
+    "compatibility": "The binary format was not changed. Format version remains 1. A reader that predates section 12 fails closed because unknown sections are rejected, which is the intended behaviour for a capability it cannot enforce.",
+    "evidence": "crates/alr-models/src/knowledge_artifact.rs (HEADER_BYTES=32, SECTION_ENTRY_BYTES=48, ARTIFACT_MAGIC, to_bytes/from_bytes)"
+  },
+  "limitations": [
+    "HMAC keys are static operator configuration, not an external identity provider or a transparency log.",
+    "The signed path trusts evaluator availability and key custody; key rotation and revocation are operational procedures, not automated.",
+    "No in-toto/Sigstore attestation is implemented; that remains future work and was not required for the correction.",
+    "The operational evaluation dataset is development data, not the protected final-test partition."
+  ]
+}

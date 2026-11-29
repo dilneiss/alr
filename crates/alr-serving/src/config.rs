@@ -5,6 +5,7 @@
 //! default. Binding off loopback without an API key is refused unless
 //! `ALR_ALLOW_INSECURE_REMOTE=true` is set explicitly.
 
+use crate::evidence::{EvaluationDatasetConfig, EvaluatorConfig, EvidenceMode};
 use alr_models::decision_runtime::DecisionBudgetProfile;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -167,6 +168,18 @@ pub struct ServeConfig {
     pub artifact_max_far: f32,
     pub min_promotion_accuracy: f32,
     pub allow_insecure_remote: bool,
+    /// Datasets the validator may evaluate against. Each entry is pinned by
+    /// SHA-256; an artifact's dataset id must resolve here before validation.
+    pub evaluation_datasets: Vec<EvaluationDatasetConfig>,
+    /// Independent evaluators allowed to sign evidence bundles.
+    pub evaluators: Vec<EvaluatorConfig>,
+    pub evidence_mode: EvidenceMode,
+    /// Serve the adaptive cascade. The canonical decision routes are unchanged;
+    /// this controls the production cascade endpoint behaviour.
+    pub cascade_enabled: bool,
+    /// Artifact acceptance above this probability resolves at the compiled
+    /// knowledge tier without consulting a verifier or encoder.
+    pub cascade_confident_prob: f64,
 }
 
 impl Default for ServeConfig {
@@ -198,6 +211,11 @@ impl Default for ServeConfig {
             artifact_max_far: 0.10,
             min_promotion_accuracy: 0.80,
             allow_insecure_remote: false,
+            evaluation_datasets: Vec::new(),
+            evaluators: Vec::new(),
+            evidence_mode: EvidenceMode::Reevaluate,
+            cascade_enabled: true,
+            cascade_confident_prob: 0.45,
         }
     }
 }
@@ -548,6 +566,49 @@ impl ServeConfig {
             cfg.artifact_max_far = value;
         }
 
+        if let Some(raw) = lookup("ALR_EVIDENCE_MODE") {
+            cfg.evidence_mode = EvidenceMode::parse(&raw)
+                .map_err(|e| ServeError::invalid("ALR_EVIDENCE_MODE", e.to_string()))?;
+        }
+
+        if let Some(raw) = lookup("ALR_EVALUATION_DATASETS") {
+            cfg.evaluation_datasets = serde_json::from_str(&raw).map_err(|e| {
+                ServeError::invalid(
+                    "ALR_EVALUATION_DATASETS",
+                    format!("must be a JSON array of dataset descriptors: {e}"),
+                )
+            })?;
+        }
+
+        if let Some(raw) = lookup("ALR_EVALUATORS") {
+            cfg.evaluators = serde_json::from_str(&raw).map_err(|e| {
+                ServeError::invalid(
+                    "ALR_EVALUATORS",
+                    format!("must be a JSON array of evaluator descriptors: {e}"),
+                )
+            })?;
+        }
+
+        if let Some(raw) = lookup("ALR_CASCADE") {
+            cfg.cascade_enabled = parse_bool("ALR_CASCADE", &raw)?;
+        }
+
+        if let Some(raw) = lookup("ALR_CASCADE_CONFIDENT_PROB") {
+            let value = raw.trim().parse::<f64>().map_err(|_| {
+                ServeError::invalid(
+                    "ALR_CASCADE_CONFIDENT_PROB",
+                    format!("`{}` is not a number", raw.trim()),
+                )
+            })?;
+            if !(0.05..=0.99).contains(&value) {
+                return Err(ServeError::invalid(
+                    "ALR_CASCADE_CONFIDENT_PROB",
+                    format!("{value} is outside 0.05..=0.99"),
+                ));
+            }
+            cfg.cascade_confident_prob = value;
+        }
+
         if cfg.trust_proxy_secret.is_some() {
             if cfg.trusted_tenants.is_empty() {
                 cfg.trusted_tenants = vec![cfg.tenant.clone()];
@@ -608,6 +669,79 @@ impl ServeConfig {
                 "ALR_MAX_BODY_BYTES",
                 "must be at least 1024 bytes",
             ));
+        }
+        self.validate_evidence()?;
+        Ok(())
+    }
+
+    fn validate_evidence(&self) -> Result<(), ServeError> {
+        let mut dataset_ids = BTreeSet::new();
+        for dataset in &self.evaluation_datasets {
+            if dataset.dataset_id.trim().is_empty() {
+                return Err(ServeError::invalid(
+                    "ALR_EVALUATION_DATASETS",
+                    "every dataset needs a non-empty dataset_id",
+                ));
+            }
+            if !dataset_ids.insert(dataset.dataset_id.clone()) {
+                return Err(ServeError::invalid(
+                    "ALR_EVALUATION_DATASETS",
+                    format!("dataset id `{}` is declared twice", dataset.dataset_id),
+                ));
+            }
+            if dataset.sha256.len() != 64 || !dataset.sha256.chars().all(|c| c.is_ascii_hexdigit())
+            {
+                return Err(ServeError::invalid(
+                    "ALR_EVALUATION_DATASETS",
+                    format!("dataset `{}` needs a 64-hex sha256", dataset.dataset_id),
+                ));
+            }
+            if dataset.split.to_ascii_lowercase().contains("train") {
+                return Err(ServeError::invalid(
+                    "ALR_EVALUATION_DATASETS",
+                    format!(
+                        "dataset `{}` is pinned to a training split; validation requires an independent split",
+                        dataset.dataset_id
+                    ),
+                ));
+            }
+            if !dataset.path.is_file() {
+                return Err(ServeError::invalid(
+                    "ALR_EVALUATION_DATASETS",
+                    format!(
+                        "dataset `{}` points to {}, which is not a readable file",
+                        dataset.dataset_id,
+                        dataset.path.display()
+                    ),
+                ));
+            }
+        }
+        let mut evaluator_ids = BTreeSet::new();
+        for evaluator in &self.evaluators {
+            if evaluator.evaluator_id.trim().is_empty() || evaluator.revision.trim().is_empty() {
+                return Err(ServeError::invalid(
+                    "ALR_EVALUATORS",
+                    "every evaluator needs an id and an implementation revision",
+                ));
+            }
+            if !evaluator_ids.insert(evaluator.evaluator_id.clone()) {
+                return Err(ServeError::invalid(
+                    "ALR_EVALUATORS",
+                    format!(
+                        "evaluator id `{}` is declared twice",
+                        evaluator.evaluator_id
+                    ),
+                ));
+            }
+            if evaluator.key.len() < MIN_API_KEY_LEN {
+                return Err(ServeError::invalid(
+                    "ALR_EVALUATORS",
+                    format!(
+                        "evaluator `{}` key is shorter than {MIN_API_KEY_LEN} characters",
+                        evaluator.evaluator_id
+                    ),
+                ));
+            }
         }
         Ok(())
     }
@@ -754,6 +888,26 @@ impl ServeConfig {
                 ArtifactProfile::ClosedWorld => "closed_world",
             },
             "artifact_max_bytes": self.artifact_max_bytes,
+            "evidence_mode": self.evidence_mode.as_str(),
+            "evaluation_datasets": self
+                .evaluation_datasets
+                .iter()
+                .map(|d| serde_json::json!({
+                    "dataset_id": d.dataset_id,
+                    "split": d.split,
+                    "sha256": d.sha256,
+                }))
+                .collect::<Vec<_>>(),
+            "evaluators": self
+                .evaluators
+                .iter()
+                .map(|e| serde_json::json!({
+                    "evaluator_id": e.evaluator_id,
+                    "revision": e.revision,
+                }))
+                .collect::<Vec<_>>(),
+            "cascade_enabled": self.cascade_enabled,
+            "cascade_confident_prob": self.cascade_confident_prob,
         })
     }
 }

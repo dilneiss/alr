@@ -1,0 +1,1002 @@
+{
+  "schema": 1,
+  "round": "v8.4",
+  "meta": {
+    "reproduction": "python scripts/v8_4_headless_e2e.py",
+    "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+    "worktree_status": [
+      " M crates/alr-cli/Cargo.toml",
+      " M crates/alr-models/src/knowledge_artifact.rs",
+      " M crates/alr-models/src/lib.rs",
+      " M crates/alr-semantic/src/encoder.rs",
+      " M crates/alr-serving/src/artifacts.rs",
+      " M crates/alr-serving/src/config.rs",
+      " M crates/alr-serving/src/lib.rs",
+      " M crates/alr-serving/src/mcp.rs",
+      " M crates/alr-serving/src/rest.rs",
+      " M crates/alr-serving/src/semantic.rs",
+      " M crates/alr-serving/src/server.rs",
+      " M docs/V8_EVOLUTION_TRACKER.md",
+      " M tests/v8_3_artifact_lifecycle_tests.rs",
+      "?? crates/alr-models/src/compact_verifier.rs",
+      "?? crates/alr-semantic/examples/v8_4_profile.rs",
+      "?? crates/alr-serving/examples/v8_4_semantic_harness.rs",
+      "?? crates/alr-serving/src/cascade.rs",
+      "?? crates/alr-serving/src/evidence.rs",
+      "?? data/audit/v8/v8.4-baseline.json",
+      "?? data/audit/v8/v8.4-cascade.json",
+      "?? data/audit/v8/v8.4-compact-verifier.json",
+      "?? data/audit/v8/v8.4-encoder-comparison.json",
+      "?? data/audit/v8/v8.4-evidence-integrity.json",
+      "?? data/audit/v8/v8.4-headless-e2e.json",
+      "?? data/audit/v8/v8.4-memory.json",
+      "?? data/audit/v8/v8.4-open-world.json",
+      "?? data/audit/v8/v8.4-quantization.json",
+      "?? data/audit/v8/v8.4-regression.json",
+      "?? data/audit/v8/v8.4-semantic-profile.json",
+      "?? docs/reports/v8.4-evidence-integrity.md"
+    ],
+    "binaries": {
+      "minimal": {
+        "bytes": 5433856,
+        "sha256": "99534eef1c8ca54635a020bdb156eb86272ddeb1e336c7adc8174ff12ada8d41",
+        "built": "cargo build --release --locked -p alr-serve"
+      },
+      "semantic": {
+        "bytes": 27995136,
+        "sha256": "296e2013c9b67f2e76c02788dab92e03dcd691a1365e76fc0f60444676036537",
+        "built": "cargo build --release --locked -p alr-serve --features semantic"
+      }
+    },
+    "artifact": {
+      "path": "candidates/banking77-v84-compact.alrka",
+      "sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+      "bytes": 2515286
+    },
+    "evidence": {
+      "mode": "reevaluate",
+      "dataset": "banking77-operational-eval.jsonl",
+      "dataset_sha256": "2013e25e5927b74575efe89c2c9baa4c1d35acc9e0c17f7743fd937c18d011f3"
+    },
+    "runtime_config": {
+      "profile": "open_world",
+      "tenant": "tenant_a",
+      "cascade_confident_prob": 0.45,
+      "semantic_model": "e5-small-int8",
+      "semantic_sessions": 2,
+      "semantic_threads": 2
+    },
+    "partitions_used": [
+      "train",
+      "calibration",
+      "validation"
+    ],
+    "final_test_accessed": false
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "headless-minimal runtime started",
+      "pass": true,
+      "detail": {
+        "startup_ms": 636.8484999984503,
+        "binary": "alr-serve-minimal.exe"
+      }
+    },
+    {
+      "step": 2,
+      "name": "unauthenticated request is refused",
+      "pass": true,
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "step": 3,
+      "name": "minimal runtime is independent of ONNX",
+      "pass": true,
+      "detail": {
+        "onnx_sidecars": [],
+        "semantic_status": 404
+      }
+    },
+    {
+      "step": 4,
+      "name": "fabricated validation evidence cannot activate knowledge",
+      "pass": true,
+      "detail": {
+        "import": 200,
+        "validate": 403,
+        "response": "{'error': 'submitted counts do not match re-evaluation (submitted EvaluationCounts { in_domain: 300, out_of_domain: 100, correct: 262, incorrect: 11, abstentions: 34, false_accepts: 6, false_rejects: 34 }, measured Evalu"
+      }
+    },
+    {
+      "step": 5,
+      "name": "verified compact artifact is imported, independently validated and promoted",
+      "pass": true,
+      "detail": {
+        "import": 200,
+        "validate": 200,
+        "promote": 200,
+        "validate_body": {
+          "abstentions": 34,
+          "accepted": true,
+          "accuracy": 0.85,
+          "artifact_id": "banking77-v84-compact",
+          "correct": 255,
+          "coverage": 0.8866666666666667,
+          "dataset_id": "banking77",
+          "dataset_sha256": "2013e25e5927b74575efe89c2c9baa4c1d35acc9e0c17f7743fd937c18d011f3",
+          "digest_bound": true,
+          "ece": 0.0374606525382845,
+          "evaluator_id": "v8-4-harness-evaluator",
+          "evaluator_revision": "v8.4.0",
+          "evidence_digest": "22ee602479d72796222f95b1547af49ee32d9db901d9839744cd8b95b81b74c2",
+          "false_accepts": 6,
+          "false_rejects": 34,
+          "far": 0.06,
+          "importer": "alice",
+          "in_domain": 300,
+          "incorrect": 11,
+          "independent_validator": true,
+          "integrity_ok": true,
+          "max_far": 0.10000000149011612,
+          "metric_source": "reevaluated",
+          "min_accuracy": 0.75,
+          "out_of_domain": 100,
+          "samples": 400,
+          "selective_accuracy": 0.9586466165413534,
+          "sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+          "split_ok": true,
+          "tenant": "tenant_a",
+          "validator": "bob"
+        },
+        "promote_body": {
+          "action_authorized": false,
+          "approved": true,
+          "artifact_id": "banking77-v84-compact",
+          "cache_invalidated": true,
+          "generation": 1,
+          "previous_active": null,
+          "profile": "open_world",
+          "sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+          "tenant": "tenant_a"
+        }
+      }
+    },
+    {
+      "step": 6,
+      "name": "active artifact exposes the compact verifier to the minimal runtime",
+      "pass": true,
+      "detail": {
+        "has_compact_verifier": true
+      }
+    },
+    {
+      "step": 7,
+      "name": "minimal runtime decision: familiar",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "accepted": false,
+        "intent": null,
+        "reason": "compact verifier score 0.4982 below the 0.5566 threshold for `card_linking`"
+      }
+    },
+    {
+      "step": 8,
+      "name": "minimal runtime decision: unseen_paraphrase",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "accepted": true,
+        "intent": "reverted_card_payment?",
+        "reason": null
+      }
+    },
+    {
+      "step": 9,
+      "name": "minimal runtime decision: near_topic_unknown",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "accepted": false,
+        "intent": null,
+        "reason": "combined rejection score 3.3595 at or above the -2.3580 threshold"
+      }
+    },
+    {
+      "step": 10,
+      "name": "minimal runtime decision: unrelated_unknown",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "accepted": false,
+        "intent": null,
+        "reason": "combined rejection score 1.4058 at or above the -2.3580 threshold"
+      }
+    },
+    {
+      "step": 11,
+      "name": "minimal runtime decision: ambiguous",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "accepted": false,
+        "intent": null,
+        "reason": "combined rejection score -1.2571 at or above the -2.3580 threshold"
+      }
+    },
+    {
+      "step": 12,
+      "name": "minimal runtime decision: negated",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "accepted": false,
+        "intent": null,
+        "reason": "combined rejection score -1.0805 at or above the -2.3580 threshold"
+      }
+    },
+    {
+      "step": 13,
+      "name": "minimal REST and MCP artifact decisions are identical",
+      "pass": true,
+      "detail": {
+        "compared": 3
+      }
+    },
+    {
+      "step": 14,
+      "name": "minimal cascade resolves requests without an encoder",
+      "pass": true,
+      "detail": {
+        "t3_compact_verifier": 20,
+        "t2_sparse_knowledge": 61,
+        "t1_structural": 20,
+        "t0_verified_cache": 19
+      }
+    },
+    {
+      "step": 15,
+      "name": "headless-semantic runtime started",
+      "pass": true,
+      "detail": {
+        "startup_ms": 604.4288000011875,
+        "binary": "alr-serve-semantic.exe"
+      }
+    },
+    {
+      "step": 16,
+      "name": "promoted artifact persists across restart into the semantic runtime",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef"
+      }
+    },
+    {
+      "step": 17,
+      "name": "semantic component is linked but not loaded before inference",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "linked": "ready"
+      }
+    },
+    {
+      "step": 18,
+      "name": "semantic cascade decision: familiar",
+      "pass": true,
+      "detail": {
+        "tier": "t3_compact_verifier",
+        "accepted": false,
+        "intent": null,
+        "reason": "compact verifier did not confirm the borderline intent"
+      }
+    },
+    {
+      "step": 19,
+      "name": "semantic cascade decision: unseen_paraphrase",
+      "pass": true,
+      "detail": {
+        "tier": "t2_sparse_knowledge",
+        "accepted": true,
+        "intent": "reverted_card_payment?",
+        "reason": "accepted above the 0.45 confidence floor"
+      }
+    },
+    {
+      "step": 20,
+      "name": "semantic cascade decision: near_topic_unknown",
+      "pass": true,
+      "detail": {
+        "tier": "t2_sparse_knowledge",
+        "accepted": false,
+        "intent": null,
+        "reason": "combined rejection score 3.3595 at or above the -2.3580 threshold"
+      }
+    },
+    {
+      "step": 21,
+      "name": "semantic cascade decision: unrelated_unknown",
+      "pass": true,
+      "detail": {
+        "tier": "t2_sparse_knowledge",
+        "accepted": false,
+        "intent": null,
+        "reason": "combined rejection score 1.4058 at or above the -2.3580 threshold"
+      }
+    },
+    {
+      "step": 22,
+      "name": "semantic cascade decision: ambiguous",
+      "pass": true,
+      "detail": {
+        "tier": "t2_sparse_knowledge",
+        "accepted": false,
+        "intent": null,
+        "reason": "combined rejection score -1.2571 at or above the -2.3580 threshold"
+      }
+    },
+    {
+      "step": 23,
+      "name": "semantic cascade decision: negated",
+      "pass": true,
+      "detail": {
+        "tier": "t1_structural",
+        "accepted": false,
+        "intent": null,
+        "reason": "structural guard: negated_intent"
+      }
+    },
+    {
+      "step": 24,
+      "name": "ONNX encoder executes a real localized embedding",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "dimension": 384,
+        "p50_ms": 25.142000002233544,
+        "memory": {
+          "working_set_bytes": 571777024,
+          "peak_working_set_bytes": 640471040
+        }
+      }
+    },
+    {
+      "step": 25,
+      "name": "REST and MCP cascade decisions are identical",
+      "pass": true,
+      "detail": {
+        "compared": 3
+      }
+    },
+    {
+      "step": 26,
+      "name": "a negated request ends in explicit abstention",
+      "pass": true,
+      "detail": {
+        "tier": "t1_structural",
+        "reason": "structural guard: negated_intent"
+      }
+    },
+    {
+      "step": 27,
+      "name": "cascade reports tier counters for the measured run",
+      "pass": true,
+      "detail": {
+        "t0_verified_cache": 0,
+        "t1_structural": 3,
+        "t2_sparse_knowledge": 6,
+        "t3_compact_verifier": 3,
+        "t4_semantic_encoder": 0,
+        "t5_teacher": 0,
+        "t6_abstain": 0
+      }
+    },
+    {
+      "step": 28,
+      "name": "restart preserves the active compact knowledge and cascade behavior",
+      "pass": true,
+      "detail": {
+        "tier": "t3_compact_verifier"
+      }
+    }
+  ],
+  "passed": 28,
+  "failed": 0,
+  "observations": {
+    "prompts": {
+      "familiar": "I just got my card and cannot get it to work.",
+      "unseen_paraphrase": "The money for my order never came back to my account.",
+      "near_topic_unknown": "I'm expecting a large refund from a store I returned merchandise to recently.  They say they have sent the money but I don't see it in my account, can you help.",
+      "unrelated_unknown": "how long does it take to become an architect",
+      "ambiguous": "refund",
+      "negated": "do not refund my card"
+    },
+    "decisions": {
+      "familiar": {
+        "action_authorized": false,
+        "artifact_id": "banking77-v84-compact",
+        "artifact_sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+        "decision": {
+          "accepted": false,
+          "calibrated": true,
+          "capabilities_used": [
+            "closed_world",
+            "calibrated",
+            "open_world",
+            "compact_verification"
+          ],
+          "confidence": 0.1797448373684742,
+          "intent": null,
+          "rejection_reason": "compact verifier score 0.4982 below the 0.5566 threshold for `card_linking`",
+          "signals": {
+            "background_prob": 0.03657732157900561,
+            "bg_logit": -8.702012840757769,
+            "bg_logit_margin": 2.099043194261726,
+            "bg_proto_sim": 0.10376507252500683,
+            "known_energy": -5.175121097073136,
+            "margin": 0.04611371970216485,
+            "matched_tokens": 21,
+            "pos_proto_sim": 0.1680559284744758,
+            "second_prob": 0.13363111766630933,
+            "support_density": 1.0,
+            "top_intent": "card_linking",
+            "top_prob": 0.1797448373684742,
+            "total_tokens": 21
+          }
+        },
+        "generation": 1,
+        "tenant": "tenant_a"
+      },
+      "unseen_paraphrase": {
+        "action_authorized": false,
+        "artifact_id": "banking77-v84-compact",
+        "artifact_sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+        "decision": {
+          "accepted": true,
+          "calibrated": true,
+          "capabilities_used": [
+            "closed_world",
+            "calibrated",
+            "open_world",
+            "compact_verification"
+          ],
+          "confidence": 0.9246856984123697,
+          "intent": "reverted_card_payment?",
+          "rejection_reason": null,
+          "signals": {
+            "background_prob": 0.0019304571903779408,
+            "bg_logit": -9.694413463879625,
+            "bg_logit_margin": 8.329182358875094,
+            "bg_proto_sim": 0.14913849976141497,
+            "known_energy": -1.3517639622438873,
+            "margin": 0.9074889664728218,
+            "matched_tokens": 19,
+            "pos_proto_sim": 0.15255394489566898,
+            "second_prob": 0.017196731939547828,
+            "support_density": 0.9047619047619048,
+            "top_intent": "reverted_card_payment?",
+            "top_prob": 0.9246856984123697,
+            "total_tokens": 21
+          }
+        },
+        "generation": 1,
+        "tenant": "tenant_a"
+      },
+      "near_topic_unknown": {
+        "action_authorized": false,
+        "artifact_id": "banking77-v84-compact",
+        "artifact_sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+        "decision": {
+          "accepted": false,
+          "calibrated": true,
+          "capabilities_used": [
+            "closed_world",
+            "calibrated",
+            "open_world",
+            "compact_verification"
+          ],
+          "confidence": 0.5888398254080063,
+          "intent": null,
+          "rejection_reason": "combined rejection score 3.3595 at or above the -2.3580 threshold",
+          "signals": {
+            "background_prob": 0.9981920884560003,
+            "bg_logit": -1.6681635688833496,
+            "bg_logit_margin": -9.23855553557111,
+            "bg_proto_sim": 0.1992361612195108,
+            "known_energy": -10.672742494539063,
+            "margin": 0.49347246993211813,
+            "matched_tokens": 56,
+            "pos_proto_sim": 0.19270082391827745,
+            "second_prob": 0.09536735547588814,
+            "support_density": 0.8615384615384616,
+            "top_intent": "balance_not_updated_after_cheque_or_cash_deposit",
+            "top_prob": 0.5888398254080063,
+            "total_tokens": 65
+          }
+        },
+        "generation": 1,
+        "tenant": "tenant_a"
+      },
+      "unrelated_unknown": {
+        "action_authorized": false,
+        "artifact_id": "banking77-v84-compact",
+        "artifact_sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+        "decision": {
+          "accepted": false,
+          "calibrated": true,
+          "capabilities_used": [
+            "closed_world",
+            "calibrated",
+            "open_world",
+            "compact_verification"
+          ],
+          "confidence": 0.27416544122416225,
+          "intent": null,
+          "rejection_reason": "combined rejection score 1.4058 at or above the -2.3580 threshold",
+          "signals": {
+            "background_prob": 0.7241381536691355,
+            "bg_logit": 1.5437317714017917,
+            "bg_logit_margin": -3.0497925131039016,
+            "bg_proto_sim": 0.12119795689052049,
+            "known_energy": -0.4015994877238984,
+            "margin": 0.02749545398148312,
+            "matched_tokens": 14,
+            "pos_proto_sim": 0.06329629084038393,
+            "second_prob": 0.24666998724267913,
+            "support_density": 0.8235294117647058,
+            "top_intent": "unable_to_verify_identity",
+            "top_prob": 0.27416544122416225,
+            "total_tokens": 17
+          }
+        },
+        "generation": 1,
+        "tenant": "tenant_a"
+      },
+      "ambiguous": {
+        "action_authorized": false,
+        "artifact_id": "banking77-v84-compact",
+        "artifact_sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+        "decision": {
+          "accepted": false,
+          "calibrated": true,
+          "capabilities_used": [
+            "closed_world",
+            "calibrated",
+            "open_world",
+            "compact_verification"
+          ],
+          "confidence": 0.9976878087178963,
+          "intent": null,
+          "rejection_reason": "combined rejection score -1.2571 at or above the -2.3580 threshold",
+          "signals": {
+            "background_prob": 0.2160079726910217,
+            "bg_logit": 6.429701633751392,
+            "bg_logit_margin": 1.7371376976370811,
+            "bg_proto_sim": 0.1246257871389389,
+            "known_energy": 8.166961760896424,
+            "margin": 0.9968588717192561,
+            "matched_tokens": 1,
+            "pos_proto_sim": 0.40626150369644165,
+            "second_prob": 0.0008289369986401699,
+            "support_density": 1.0,
+            "top_intent": "request_refund",
+            "top_prob": 0.9976878087178963,
+            "total_tokens": 1
+          }
+        },
+        "generation": 1,
+        "tenant": "tenant_a"
+      },
+      "negated": {
+        "action_authorized": false,
+        "artifact_id": "banking77-v84-compact",
+        "artifact_sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef",
+        "decision": {
+          "accepted": false,
+          "calibrated": true,
+          "capabilities_used": [
+            "closed_world",
+            "calibrated",
+            "open_world",
+            "compact_verification"
+          ],
+          "confidence": 0.4524797182510864,
+          "intent": null,
+          "rejection_reason": "combined rejection score -1.0805 at or above the -2.3580 threshold",
+          "signals": {
+            "background_prob": 0.21393181620716317,
+            "bg_logit": -2.07323952033183,
+            "bg_logit_margin": 0.6863046971017199,
+            "bg_proto_sim": 0.15977574887477453,
+            "known_energy": -0.9274700490059933,
+            "margin": 0.27224663376503244,
+            "matched_tokens": 8,
+            "pos_proto_sim": 0.06531492912303527,
+            "second_prob": 0.18023308448605393,
+            "support_density": 0.8888888888888888,
+            "top_intent": "direct_debit_payment_not_recognised",
+            "top_prob": 0.4524797182510864,
+            "total_tokens": 9
+          }
+        },
+        "generation": 1,
+        "tenant": "tenant_a"
+      }
+    },
+    "cascade": {
+      "minimal": {
+        "tier_counts": {
+          "t3_compact_verifier": 20,
+          "t2_sparse_knowledge": 61,
+          "t1_structural": 20,
+          "t0_verified_cache": 19
+        },
+        "latency_ms": {
+          "p50": 15.424900000652997,
+          "p95": 16.153200002008816,
+          "p99": 16.554699999687728
+        },
+        "status": {
+          "abstained": 100,
+          "abstention_rate": 0.7194244604316546,
+          "avoidance_note": "encoder_avoidance includes abstentions; report resolution_rate at the same operating point before comparing avoidance",
+          "cache_entries": 1,
+          "confident_prob": 0.45,
+          "enabled": true,
+          "encoder_avoidance": 1.0,
+          "resolution_rate": 0.2805755395683453,
+          "resolved": 39,
+          "semantic_linked": false,
+          "teacher": "unavailable (no authorized teacher configured)",
+          "tenant": "tenant_a",
+          "tiers": {
+            "t0_verified_cache": 38,
+            "t1_structural": 20,
+            "t2_sparse_knowledge": 61,
+            "t3_compact_verifier": 20,
+            "t4_semantic_encoder": 0,
+            "t5_teacher": 0,
+            "t6_abstain": 0
+          },
+          "total": 139
+        },
+        "memory": {
+          "working_set_bytes": 13647872,
+          "peak_working_set_bytes": 17485824
+        }
+      },
+      "familiar": {
+        "abstained": true,
+        "accepted": false,
+        "action_authorized": false,
+        "artifact": {
+          "artifact_id": "banking77-v84-compact",
+          "generation": 1,
+          "sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef"
+        },
+        "artifact_signals": null,
+        "cached": false,
+        "confidence": 0.0,
+        "elapsed_us": 193.7,
+        "intent": null,
+        "reason": "compact verifier did not confirm the borderline intent",
+        "semantic_used": false,
+        "tenant": "tenant_a",
+        "tier": "t3_compact_verifier",
+        "tiers": [
+          {
+            "outcome": "clear",
+            "status": "clear",
+            "tier": "t1_structural"
+          },
+          {
+            "confidence": 0.1797448373684742,
+            "intent": "card_linking",
+            "outcome": "accept",
+            "reason": null,
+            "tier": "t2_sparse_knowledge"
+          },
+          {
+            "alternative_max": 0.5742329192774787,
+            "candidates_compared": 5,
+            "margin": -0.0760393278298836,
+            "outcome": "abstain",
+            "score": 0.49819359144759506,
+            "threshold": 0.5566052996831652,
+            "tier": "t3_compact_verifier"
+          }
+        ],
+        "verifier": null
+      },
+      "unseen_paraphrase": {
+        "abstained": false,
+        "accepted": true,
+        "action_authorized": false,
+        "artifact": {
+          "artifact_id": "banking77-v84-compact",
+          "generation": 1,
+          "sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef"
+        },
+        "artifact_signals": {
+          "background_prob": 0.0019304571903779408,
+          "bg_logit": -9.694413463879625,
+          "bg_logit_margin": 8.329182358875094,
+          "bg_proto_sim": 0.14913849976141497,
+          "known_energy": -1.3517639622438873,
+          "margin": 0.9074889664728218,
+          "matched_tokens": 19,
+          "pos_proto_sim": 0.15255394489566898,
+          "second_prob": 0.017196731939547828,
+          "support_density": 0.9047619047619048,
+          "top_intent": "reverted_card_payment?",
+          "top_prob": 0.9246856984123697,
+          "total_tokens": 21
+        },
+        "cached": false,
+        "confidence": 0.9246856984123697,
+        "elapsed_us": 79.9,
+        "intent": "reverted_card_payment?",
+        "reason": "accepted above the 0.45 confidence floor",
+        "semantic_used": false,
+        "tenant": "tenant_a",
+        "tier": "t2_sparse_knowledge",
+        "tiers": [
+          {
+            "outcome": "clear",
+            "status": "clear",
+            "tier": "t1_structural"
+          },
+          {
+            "confidence": 0.9246856984123697,
+            "intent": "reverted_card_payment?",
+            "outcome": "accept",
+            "reason": null,
+            "tier": "t2_sparse_knowledge"
+          }
+        ],
+        "verifier": null
+      },
+      "near_topic_unknown": {
+        "abstained": true,
+        "accepted": false,
+        "action_authorized": false,
+        "artifact": {
+          "artifact_id": "banking77-v84-compact",
+          "generation": 1,
+          "sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef"
+        },
+        "artifact_signals": {
+          "background_prob": 0.9981920884560003,
+          "bg_logit": -1.6681635688833496,
+          "bg_logit_margin": -9.23855553557111,
+          "bg_proto_sim": 0.1992361612195108,
+          "known_energy": -10.672742494539063,
+          "margin": 0.49347246993211813,
+          "matched_tokens": 56,
+          "pos_proto_sim": 0.19270082391827745,
+          "second_prob": 0.09536735547588814,
+          "support_density": 0.8615384615384616,
+          "top_intent": "balance_not_updated_after_cheque_or_cash_deposit",
+          "top_prob": 0.5888398254080063,
+          "total_tokens": 65
+        },
+        "cached": false,
+        "capabilities": [
+          "choice",
+          "closed_world",
+          "open_world",
+          "calibrated",
+          "compressed",
+          "compact_verification"
+        ],
+        "confidence": 0.5888398254080063,
+        "elapsed_us": 82.39999999999999,
+        "intent": null,
+        "reason": "combined rejection score 3.3595 at or above the -2.3580 threshold",
+        "semantic_used": false,
+        "tenant": "tenant_a",
+        "tier": "t2_sparse_knowledge",
+        "tiers": [
+          {
+            "outcome": "clear",
+            "status": "clear",
+            "tier": "t1_structural"
+          },
+          {
+            "confidence": 0.5888398254080063,
+            "intent": null,
+            "outcome": "reject",
+            "reason": "combined rejection score 3.3595 at or above the -2.3580 threshold",
+            "tier": "t2_sparse_knowledge"
+          }
+        ],
+        "verifier": null
+      },
+      "unrelated_unknown": {
+        "abstained": true,
+        "accepted": false,
+        "action_authorized": false,
+        "artifact": {
+          "artifact_id": "banking77-v84-compact",
+          "generation": 1,
+          "sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef"
+        },
+        "artifact_signals": {
+          "background_prob": 0.7241381536691355,
+          "bg_logit": 1.5437317714017917,
+          "bg_logit_margin": -3.0497925131039016,
+          "bg_proto_sim": 0.12119795689052049,
+          "known_energy": -0.4015994877238984,
+          "margin": 0.02749545398148312,
+          "matched_tokens": 14,
+          "pos_proto_sim": 0.06329629084038393,
+          "second_prob": 0.24666998724267913,
+          "support_density": 0.8235294117647058,
+          "top_intent": "unable_to_verify_identity",
+          "top_prob": 0.27416544122416225,
+          "total_tokens": 17
+        },
+        "cached": false,
+        "capabilities": [
+          "choice",
+          "closed_world",
+          "open_world",
+          "calibrated",
+          "compressed",
+          "compact_verification"
+        ],
+        "confidence": 0.27416544122416225,
+        "elapsed_us": 48.099999999999994,
+        "intent": null,
+        "reason": "combined rejection score 1.4058 at or above the -2.3580 threshold",
+        "semantic_used": false,
+        "tenant": "tenant_a",
+        "tier": "t2_sparse_knowledge",
+        "tiers": [
+          {
+            "outcome": "clear",
+            "status": "clear",
+            "tier": "t1_structural"
+          },
+          {
+            "confidence": 0.27416544122416225,
+            "intent": null,
+            "outcome": "reject",
+            "reason": "combined rejection score 1.4058 at or above the -2.3580 threshold",
+            "tier": "t2_sparse_knowledge"
+          }
+        ],
+        "verifier": null
+      },
+      "ambiguous": {
+        "abstained": true,
+        "accepted": false,
+        "action_authorized": false,
+        "artifact": {
+          "artifact_id": "banking77-v84-compact",
+          "generation": 1,
+          "sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef"
+        },
+        "artifact_signals": {
+          "background_prob": 0.2160079726910217,
+          "bg_logit": 6.429701633751392,
+          "bg_logit_margin": 1.7371376976370811,
+          "bg_proto_sim": 0.1246257871389389,
+          "known_energy": 8.166961760896424,
+          "margin": 0.9968588717192561,
+          "matched_tokens": 1,
+          "pos_proto_sim": 0.40626150369644165,
+          "second_prob": 0.0008289369986401699,
+          "support_density": 1.0,
+          "top_intent": "request_refund",
+          "top_prob": 0.9976878087178963,
+          "total_tokens": 1
+        },
+        "cached": false,
+        "capabilities": [
+          "choice",
+          "closed_world",
+          "open_world",
+          "calibrated",
+          "compressed",
+          "compact_verification"
+        ],
+        "confidence": 0.9976878087178963,
+        "elapsed_us": 25.599999999999998,
+        "intent": null,
+        "reason": "combined rejection score -1.2571 at or above the -2.3580 threshold",
+        "semantic_used": false,
+        "tenant": "tenant_a",
+        "tier": "t2_sparse_knowledge",
+        "tiers": [
+          {
+            "outcome": "clear",
+            "status": "empty_or_ambiguous",
+            "tier": "t1_structural"
+          },
+          {
+            "confidence": 0.9976878087178963,
+            "intent": null,
+            "outcome": "reject",
+            "reason": "combined rejection score -1.2571 at or above the -2.3580 threshold",
+            "tier": "t2_sparse_knowledge"
+          }
+        ],
+        "verifier": null
+      },
+      "negated": {
+        "abstained": true,
+        "accepted": false,
+        "action_authorized": false,
+        "artifact": {
+          "artifact_id": "banking77-v84-compact",
+          "generation": 1,
+          "sha256": "caaff1c2604241d910ae39f8d6056fa83ff9307c1e604c1ac3d942937ca007ef"
+        },
+        "artifact_signals": null,
+        "cached": false,
+        "confidence": 0.0,
+        "elapsed_us": 21.1,
+        "intent": null,
+        "reason": "structural guard: negated_intent",
+        "semantic_used": false,
+        "tenant": "tenant_a",
+        "tier": "t1_structural",
+        "tiers": [
+          {
+            "outcome": "abstain",
+            "status": "negated_intent",
+            "tier": "t1_structural"
+          }
+        ],
+        "verifier": null
+      },
+      "semantic": {
+        "status": {
+          "abstained": 11,
+          "abstention_rate": 0.9166666666666666,
+          "avoidance_note": "encoder_avoidance includes abstentions; report resolution_rate at the same operating point before comparing avoidance",
+          "cache_entries": 1,
+          "confident_prob": 0.45,
+          "enabled": true,
+          "encoder_avoidance": 1.0,
+          "resolution_rate": 0.08333333333333333,
+          "resolved": 1,
+          "semantic_linked": true,
+          "teacher": "unavailable (no authorized teacher configured)",
+          "tenant": "tenant_a",
+          "tiers": {
+            "t0_verified_cache": 0,
+            "t1_structural": 3,
+            "t2_sparse_knowledge": 6,
+            "t3_compact_verifier": 3,
+            "t4_semantic_encoder": 0,
+            "t5_teacher": 0,
+            "t6_abstain": 0
+          },
+          "total": 12
+        },
+        "memory_idle": {
+          "working_set_bytes": 571813888,
+          "peak_working_set_bytes": 640471040
+        },
+        "historical_reference": {
+          "v7_semantic_escalation_p50_ms": 12.01,
+          "v7_peak_rss_gib": 1.09,
+          "note": "V7 weights/config are unavailable; no direct comparison is claimed."
+        }
+      }
+    }
+  },
+  "limitations": [
+    "REST latency includes loopback client and JSON overhead; it is not server-side latency.",
+    "RSS is the Windows working set of the serving process, not model bytes.",
+    "The cascade's T4 encoder tier is not reached while the compact verifier resolves the borderline band; the encoder is exercised directly through /v1/semantic/embed.",
+    "V7's 72.69% avoidance workload cannot be reproduced because its cascade weights and configuration are not in the repository.",
+    "Semantic model weights are gitignored; they exist on this host only and are not part of the commit."
+  ]
+}

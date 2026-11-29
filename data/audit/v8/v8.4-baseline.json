@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "round": "v8.4",
+  "generated_at": "2026-11-29T03:19:46.531678+00:00",
+  "generated_by": "scripts/v8_4_baseline.py",
+  "git": {
+    "head": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+    "branch": "main",
+    "dirty_paths": [
+      "?? scripts/v8_4_baseline.py"
+    ],
+    "recent_commits": [
+      "4b576ec 8,3",
+      "78052cc 8,2",
+      "67b1d33 v8",
+      "b1e89dc v8",
+      "72aeaf9 v7"
+    ]
+  },
+  "workspace_snapshot": {
+    "source_files": [
+      {
+        "path": "crates/alr-models/src/knowledge_artifact.rs",
+        "bytes": 65250,
+        "sha256": "593a17c829802cecaa9984850d9b8e4475efe368a9e3b7231ca0f10d38859c71"
+      },
+      {
+        "path": "crates/alr-models/src/compression.rs",
+        "bytes": 42667,
+        "sha256": "39191cf0cf90e5a22d4dd4ec603b0cc343a1a8218b1c86f1f129946202af4852"
+      },
+      {
+        "path": "crates/alr-models/src/compression_v2.rs",
+        "bytes": 31245,
+        "sha256": "0387518496ed5c0965f8def657429efab057765ef255d02740230804cf12c1a4"
+      },
+      {
+        "path": "crates/alr-models/src/classifiers.rs",
+        "bytes": 73883,
+        "sha256": "9e276bc062a1854f5b59473f9c8db8784bb1585876d57c5c96ca3da62fc3c40f"
+      },
+      {
+        "path": "crates/alr-models/src/open_world.rs",
+        "bytes": 41823,
+        "sha256": "d194bff50a2f682bdb7a3d61f38c5f3260fb4e38e0e7bd38c1548f3356574429"
+      },
+      {
+        "path": "crates/alr-models/src/intent_representation.rs",
+        "bytes": 28199,
+        "sha256": "ec700bd3ff9f5d726ed00221b94e0647b03c4d4695171e466ec71155c81ce665"
+      },
+      {
+        "path": "crates/alr-semantic/src/encoder.rs",
+        "bytes": 10706,
+        "sha256": "aa14aa3baf129031a3d7cdc5d983225a7d62853944db2f885d69671109e933cf"
+      },
+      {
+        "path": "crates/alr-semantic/src/entailment.rs",
+        "bytes": 8493,
+        "sha256": "f6dc65b9e7df90e5f53bc5500e2a157606a6f9245c895a6ce118e67232362ad0"
+      },
+      {
+        "path": "crates/alr-semantic/src/store.rs",
+        "bytes": 12021,
+        "sha256": "e774529ccd478db760b6d09b82d94044eed361323e4903e325b23297ab495243"
+      },
+      {
+        "path": "crates/alr-semantic/src/manifest.rs",
+        "bytes": 10945,
+        "sha256": "63d17c9127443e6b2e7246331bbf254a4a81dc47003bf20ac2c4707c126ef834"
+      },
+      {
+        "path": "crates/alr-serving/src/artifacts.rs",
+        "bytes": 25336,
+        "sha256": "42d5a0d5bbb34008b701e2b9a0bd26f37ee9979fb982f70c77f0488c53787396"
+      },
+      {
+        "path": "crates/alr-serving/src/decision.rs",
+        "bytes": 8453,
+        "sha256": "f16bd593de90e305626253277571c9eced3292df4be70d310ca948fed2a60aff"
+      },
+      {
+        "path": "crates/alr-serving/src/knowledge.rs",
+        "bytes": 29605,
+        "sha256": "5de3b191171420d55b6750c226f8c4db2035943b6813e2546cb0cd1bb265a178"
+      },
+      {
+        "path": "crates/alr-serving/src/semantic.rs",
+        "bytes": 3966,
+        "sha256": "e9fb21ac09de9ed8b266dd16b1a530809a0dfa90f26319336d4598f6f4aef41b"
+      },
+      {
+        "path": "crates/alr-serving/src/config.rs",
+        "bytes": 37629,
+        "sha256": "02febd373a8a4053ce8a35147001f035f683366c8611324591a31bd9567feb18"
+      },
+      {
+        "path": "crates/alr-serving/src/auth.rs",
+        "bytes": 19600,
+        "sha256": "41c9da9ed178f012d5f07fe93b9429fe7dd174fa1dba5e16628ea4033b466531"
+      },
+      {
+        "path": "crates/alr-serving/src/rest.rs",
+        "bytes": 14984,
+        "sha256": "8ae62de7c9d8f1a13b14368d65ac3fa4c98698d4057b9b155bfe944e592eacaa"
+      },
+      {
+        "path": "crates/alr-serving/src/mcp.rs",
+        "bytes": 10094,
+        "sha256": "62382d953d309e01e92b0df5029d5c13a8e8b1a7b14c63da038b410fa87a98ed"
+      },
+      {
+        "path": "crates/alr-serving/src/server.rs",
+        "bytes": 5739,
+        "sha256": "5b0016ce40f6c27d9fab24b2b51b6fac104adf9115c372c2fa3630c9a22ec64b"
+      },
+      {
+        "path": "crates/alr-serve/src/main.rs",
+        "bytes": 8652,
+        "sha256": "ce64f0f07aa952a2aba02a2446f503a7195061bf7629a375e7037c83b9ce0454"
+      }
+    ],
+    "frozen_artifacts": [
+      {
+        "path": "models/frozen/v8.3/submission-manifest.json",
+        "bytes": 6698,
+        "sha256": "000162deef7a30d35b1967c875659314ee910b6035a561a0c5d37dcbd7ae0be8"
+      },
+      {
+        "path": "models/calibration/manifest.json",
+        "bytes": 3369,
+        "sha256": "cc84420154b68a5e3d3dd63eb4cb1c3f125e75db5f5b4dc95e45ef620d8e1253"
+      },
+      {
+        "path": "models/frozen/v8.3/candidates/banking77-b3_unified_int8.alrka",
+        "bytes": 2249508,
+        "sha256": "7885e75d27894dd4a5222d19216fddc71e22a01f90fb2c4003252de9a6649bfd"
+      },
+      {
+        "path": "models/frozen/v8.3/candidates/banking77-b4_unified_int4.alrka",
+        "bytes": 1605082,
+        "sha256": "c2feabea5c522092bc8190a76b269fb9aca43fe0a1f3b92e634d8b016942ab71"
+      },
+      {
+        "path": "models/frozen/v8.3/candidates/banking77-b5_mixed.alrka",
+        "bytes": 1277943,
+        "sha256": "263089973e434f018f1e8fbf701d6dbe0cbdb92d833e0511ca8a1ab6a3452ba7"
+      },
+      {
+        "path": "models/frozen/v8.3/candidates/banking77-b6_best_quality.alrka",
+        "bytes": 2252165,
+        "sha256": "341584108445c51511ee7b944979cb42b77d029c824b9c9a797aa5e6c8c75d26"
+      },
+      {
+        "path": "models/frozen/v8.3/candidates/banking77-closed-world.alrka",
+        "bytes": 1922602,
+        "sha256": "149c9bbe542c6eca72742f9d6033872f12d76f14028bd52df2d0663009724176"
+      },
+      {
+        "path": "models/frozen/v8.3/candidates/clinc150-b3_unified_int8.alrka",
+        "bytes": 6172795,
+        "sha256": "a064209d65ba58bce990b266d6caae0f7890f7a341a6b3a7dc4f31b845ff0e6d"
+      },
+      {
+        "path": "models/frozen/v8.3/candidates/clinc150-b4_unified_int4.alrka",
+        "bytes": 3969484,
+        "sha256": "25fc6b9490f0aed576e10fd70a361be35d92701f7c0356b83cb3071be12ccf78"
+      },
+      {
+        "path": "models/frozen/v8.3/candidates/clinc150-b5_mixed.alrka",
+        "bytes": 3538877,
+        "sha256": "826817e43c643678df721f19485ce318fd0b4a80c8f8962cc40a0ea69ef0910c"
+      },
+      {
+        "path": "models/frozen/v8.3/candidates/clinc150-b6_best_quality.alrka",
+        "bytes": 6176637,
+        "sha256": "2e0e87e426a6c16eaf1a3fac342f638575f249284e0e1dacc35e6af27902c094"
+      },
+      {
+        "path": "models/frozen/v8.3/candidates/clinc150-closed-world.alrka",
+        "bytes": 5473589,
+        "sha256": "14e225e223d2436acb5005b0bef3d41047b8e9838f83edc3f2881d2bccc96fc3"
+      }
+    ],
+    "source_file_count": 20,
+    "artifact_count": 12
+  },
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "arch": "AMD64",
+    "python": "3.11.9",
+    "logical_cpus": 20,
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+    "node": "v24.21.0",
+    "docker": "Docker version 29.4.0, build 9d7ad9f",
+    "cargo_fuzz": "unavailable",
+    "git_bash": "C:\\Program Files\\Git\\usr\\bin\\bash.EXE"
+  },
+  "semantic_models": [
+    {
+      "path": "models/semantic/e5-small",
+      "bytes": 487354467,
+      "files": [
+        {
+          "path": "models/semantic/e5-small/config.json",
+          "bytes": 653,
+          "sha256": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6"
+        },
+        {
+          "path": "models/semantic/e5-small/manifest.json",
+          "bytes": 1964,
+          "sha256": "ec4fcf76021d7664931f44a1e3370a705e72b3c60c96022660ca863c83836fd5"
+        },
+        {
+          "path": "models/semantic/e5-small/model.onnx",
+          "bytes": 470268510,
+          "sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"
+        },
+        {
+          "path": "models/semantic/e5-small/special_tokens_map.json",
+          "bytes": 167,
+          "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+        },
+        {
+          "path": "models/semantic/e5-small/tokenizer.json",
+          "bytes": 17082730,
+          "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+        },
+        {
+          "path": "models/semantic/e5-small/tokenizer_config.json",
+          "bytes": 443,
+          "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+        }
+      ]
+    },
+    {
+      "path": "models/semantic/mdeberta-mnli",
+      "bytes": 1132449069,
+      "files": [
+        {
+          "path": "models/semantic/mdeberta-mnli/config.json",
+          "bytes": 1066,
+          "sha256": "4e4430c95100d613df80fa01276f231931e1b535557cf62fbb3cc50323e50cca"
+        },
+        {
+          "path": "models/semantic/mdeberta-mnli/model.onnx",
+          "bytes": 1116115065,
+          "sha256": "7d39629484bdad052176a0cff26ffe408d8c2b69c7abd242716fee320badd661"
+        },
+        {
+          "path": "models/semantic/mdeberta-mnli/special_tokens_map.json",
+          "bytes": 286,
+          "sha256": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9"
+        },
+        {
+          "path": "models/semantic/mdeberta-mnli/tokenizer.json",
+          "bytes": 16331396,
+          "sha256": "3aca3ce69a0a35aeb144a52c4f1d41c4246b8785f8f398315cc8fb6b24057810"
+        },
+        {
+          "path": "models/semantic/mdeberta-mnli/tokenizer_config.json",
+          "bytes": 1256,
+          "sha256": "df9fd3a4482cc4a866788244824573fab8e74dadd1609d4f0e5997f9e96921dc"
+        }
+      ]
+    },
+    {
+      "path": "models/semantic/minilmv2-l6-mnli",
+      "bytes": 445214712,
+      "files": [
+        {
+          "path": "models/semantic/minilmv2-l6-mnli/config.json",
+          "bytes": 921,
+          "sha256": "e08b628c4d46c8601dda34ddb40a7857e5961870b80482382d420db6dfb6e00e"
+        },
+        {
+          "path": "models/semantic/minilmv2-l6-mnli/manifest.json",
+          "bytes": 1702,
+          "sha256": "9e7ed9803bceada04529a9661abd0f5639c22b1bd7a14d01ed8d0f7e1fa198e9"
+        },
+        {
+          "path": "models/semantic/minilmv2-l6-mnli/model.onnx",
+          "bytes": 428127016,
+          "sha256": "79f8cda2b1230585a95ea0514a6f1bd21c5c986ba0529bb3261213a3e195fa6e"
+        },
+        {
+          "path": "models/semantic/minilmv2-l6-mnli/special_tokens_map.json",
+          "bytes": 964,
+          "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835"
+        },
+        {
+          "path": "models/semantic/minilmv2-l6-mnli/tokenizer.json",
+          "bytes": 17082854,
+          "sha256": "b2116c05e7305eea30394284760789681c5b3440dd4cd9a8c77539da68f9e8a6"
+        },
+        {
+          "path": "models/semantic/minilmv2-l6-mnli/tokenizer_config.json",
+          "bytes": 1255,
+          "sha256": "10dd51e1952b6725b3c65edd16411a4ffe97a6f61636f11a7505bcb0bdb6b360"
+        }
+      ]
+    }
+  ],
+  "e5_small": {
+    "present": true,
+    "bytes": 487354467,
+    "model_bytes": 470268510
+  },
+  "reported_reference": {
+    "v8.3": {
+      "minimal_executable_bytes": 5037056,
+      "minimal_dependencies": 98,
+      "workspace_tests": {
+        "passed": 720,
+        "failed": 0,
+        "ignored": 1,
+        "targets": 126
+      },
+      "banking77_unified_int8_bytes": 2249508,
+      "clinc150_unified_int8_bytes": 6172795,
+      "banking77_natural_far": 0.12,
+      "banking77_selective_accuracy": 0.911,
+      "banking77_coverage": 0.901,
+      "clinc150_int8_natural_far": 0.06,
+      "clinc150_int8_selective_accuracy": 0.959,
+      "clinc150_int8_coverage": 0.79,
+      "clinc150_int4_selective_accuracy": 0.965,
+      "clinc150_int4_coverage": 0.759,
+      "frozen_candidates": 10,
+      "headless_steps": {
+        "passed": 22,
+        "total": 22
+      },
+      "source_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+      "prior_reported_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da"
+    },
+    "v7_semantic": {
+      "e5_escalation_p50_ms": 12.01,
+      "peak_semantic_process_rss_bytes_approx": 1090000000,
+      "encoder_avoidance": 0.7269,
+      "source": "docs/reports/v7-semantic-reliability.md and the V8.4 mission brief"
+    }
+  },
+  "notes": [
+    "Model weights under models/semantic/*/model.onnx are gitignored; they are evidence inputs, not repository content.",
+    "Historical V7 weights are absent from the repository and remain unavailable, not reconstructed.",
+    "This file measures the starting snapshot only; it does not validate the reported V8.3/V7 numbers."
+  ]
+}

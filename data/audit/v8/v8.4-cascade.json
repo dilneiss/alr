@@ -1,0 +1,140 @@
+{
+  "datasets": [
+    {
+      "abstained_locally": 462,
+      "accepted_locally": 1160,
+      "confident_prob": 0.45,
+      "dataset": "banking77",
+      "encoder_avoidance": 1.0,
+      "natural_false_accepts_by_tier": {
+        "t2_sparse_knowledge": 3
+      },
+      "near_false_accepts_by_tier": {
+        "t2_sparse_knowledge": 8
+      },
+      "note": "Offline replica of CascadeService tier selection. T4 requests are counted as escalations; this harness does not run the encoder.",
+      "resolution_rate": 0.7151664611590629,
+      "tier_breakdown": [
+        {
+          "accepted": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "natural_false_accepts": 0,
+          "near_false_accepts": 0,
+          "rows": 15,
+          "tier": "t1_structural",
+          "wrong": 0
+        },
+        {
+          "accepted": 1146,
+          "accuracy": 0.6726001271455817,
+          "correct": 1058,
+          "natural_false_accepts": 3,
+          "near_false_accepts": 8,
+          "rows": 1573,
+          "tier": "t2_sparse_knowledge",
+          "wrong": 77
+        },
+        {
+          "accepted": 14,
+          "accuracy": 0.29411764705882354,
+          "correct": 10,
+          "natural_false_accepts": 0,
+          "near_false_accepts": 0,
+          "rows": 34,
+          "tier": "t3_compact_verifier",
+          "wrong": 4
+        }
+      ],
+      "tier_counts": {
+        "t1_structural": 15,
+        "t2_sparse_knowledge": 1573,
+        "t3_compact_verifier": 34
+      },
+      "total": 1622,
+      "would_escalate_to_encoder": 0
+    },
+    {
+      "abstained_locally": 501,
+      "accepted_locally": 1249,
+      "confident_prob": 0.45,
+      "dataset": "clinc150",
+      "encoder_avoidance": 1.0,
+      "natural_false_accepts_by_tier": {
+        "t2_sparse_knowledge": 30
+      },
+      "near_false_accepts_by_tier": {
+        "t2_sparse_knowledge": 6
+      },
+      "note": "Offline replica of CascadeService tier selection. T4 requests are counted as escalations; this harness does not run the encoder.",
+      "resolution_rate": 0.7137142857142857,
+      "tier_breakdown": [
+        {
+          "accepted": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "natural_false_accepts": 0,
+          "near_false_accepts": 0,
+          "rows": 8,
+          "tier": "t1_structural",
+          "wrong": 0
+        },
+        {
+          "accepted": 1248,
+          "accuracy": 0.6603339090385723,
+          "correct": 1147,
+          "natural_false_accepts": 30,
+          "near_false_accepts": 6,
+          "rows": 1737,
+          "tier": "t2_sparse_knowledge",
+          "wrong": 65
+        },
+        {
+          "accepted": 1,
+          "accuracy": 0.2,
+          "correct": 1,
+          "natural_false_accepts": 0,
+          "near_false_accepts": 0,
+          "rows": 5,
+          "tier": "t3_compact_verifier",
+          "wrong": 0
+        }
+      ],
+      "tier_counts": {
+        "t1_structural": 8,
+        "t2_sparse_knowledge": 1737,
+        "t3_compact_verifier": 5
+      },
+      "total": 1750,
+      "would_escalate_to_encoder": 0
+    }
+  ],
+  "meta": {
+    "generated_by": "crates/alr-serving/examples/v8_4_semantic_harness.rs",
+    "note": "This replica does not run the encoder; t4 counts are requests that the production cascade would escalate. V7's 72.69% number cannot be reproduced without the missing V7 cascade weights/config; no direct comparison is claimed.",
+    "production_path": "AppState.cascade -> POST /v1/cascade/decide and MCP alr.cascade.decide",
+    "tiers": [
+      "t0_verified_cache",
+      "t1_structural",
+      "t2_sparse_knowledge",
+      "t3_compact_verifier",
+      "t4_semantic_encoder",
+      "t5_teacher",
+      "t6_abstain"
+    ],
+    "provenance": {
+      "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+      "worktree_snapshot": "048fbf2bec5cdb59",
+      "toolchain": {
+        "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+        "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)"
+      },
+      "hardware": {
+        "os": "Windows",
+        "arch": "AMD64",
+        "logical_cpus": 20
+      },
+      "dataset_provenance": "data/datasets/dev_export/{banking77,clinc150,assin2}; train/calibration/validation only; final_test never read"
+    }
+  }
+}

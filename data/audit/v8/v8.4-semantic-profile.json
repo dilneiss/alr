@@ -1,0 +1,315 @@
+{
+  "cold_start_ms": 1784.7207,
+  "command": "cargo run -p alr-semantic --release --example v8_4_profile -- --out data/audit/v8/v8.4-semantic-profile.json --compare-sessions --nli",
+  "concurrency": [
+    {
+      "clients": 1,
+      "error_rate": 0.0,
+      "errors": 0,
+      "p50_us": 5497.2,
+      "p95_us": 6502.3,
+      "p99_us": 6850.9,
+      "requests": 80,
+      "requests_per_client": 80,
+      "throughput_rps": 180.2749463344019
+    },
+    {
+      "clients": 2,
+      "error_rate": 0.0,
+      "errors": 0,
+      "p50_us": 5835.599999999999,
+      "p95_us": 7407.5,
+      "p99_us": 8526.8,
+      "requests": 80,
+      "requests_per_client": 40,
+      "throughput_rps": 328.38066872260333
+    },
+    {
+      "clients": 4,
+      "error_rate": 0.0,
+      "errors": 0,
+      "p50_us": 12069.9,
+      "p95_us": 14088.4,
+      "p99_us": 14482.800000000001,
+      "requests": 80,
+      "requests_per_client": 20,
+      "throughput_rps": 325.7920615877313
+    },
+    {
+      "clients": 8,
+      "error_rate": 0.0,
+      "errors": 0,
+      "p50_us": 23465.9,
+      "p95_us": 25856.899999999998,
+      "p99_us": 26122.699999999997,
+      "requests": 80,
+      "requests_per_client": 10,
+      "throughput_rps": 336.03449058011313
+    },
+    {
+      "clients": 16,
+      "error_rate": 0.0,
+      "errors": 0,
+      "p50_us": 46258.5,
+      "p95_us": 49204.0,
+      "p99_us": 49312.9,
+      "requests": 80,
+      "requests_per_client": 5,
+      "throughput_rps": 341.8683618779171
+    },
+    {
+      "clients": 32,
+      "error_rate": 0.0,
+      "errors": 0,
+      "p50_us": 91524.09999999999,
+      "p95_us": 96544.7,
+      "p99_us": 96849.3,
+      "requests": 128,
+      "requests_per_client": 4,
+      "throughput_rps": 340.0633102240831
+    }
+  ],
+  "first_inference_ms": 6.305,
+  "first_inference_stages_us": {
+    "inference_us": 5236.9,
+    "pooling_us": 8.5,
+    "tensor_us": 442.0,
+    "tokenize_us": 612.4,
+    "tokens": 11,
+    "total_us": 6300.1,
+    "truncated_tokens": 0
+  },
+  "generated_by": "crates/alr-semantic/examples/v8_4_profile.rs",
+  "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+  "hardware": {
+    "arch": "x86_64",
+    "logical_cpus": 20,
+    "os": "windows"
+  },
+  "length_matrix": [
+    {
+      "mean_us": 5675.1100000000015,
+      "measured_tokens": 13,
+      "p50_us": 5679.9,
+      "p95_us": 6038.599999999999,
+      "p99_us": 6288.6,
+      "samples": 20,
+      "stages_median_us": {
+        "inference": 5584.900000000001,
+        "pooling": 4.199999999999999,
+        "tensors": 23.0,
+        "tokenize": 50.5
+      },
+      "target_words": 8,
+      "truncated_inputs": 0
+    },
+    {
+      "mean_us": 8231.945000000002,
+      "measured_tokens": 25,
+      "p50_us": 8045.500000000001,
+      "p95_us": 9488.2,
+      "p99_us": 10965.6,
+      "samples": 20,
+      "stages_median_us": {
+        "inference": 7929.099999999999,
+        "pooling": 6.0,
+        "tensors": 24.3,
+        "tokenize": 68.2
+      },
+      "target_words": 16,
+      "truncated_inputs": 0
+    },
+    {
+      "mean_us": 11804.46,
+      "measured_tokens": 47,
+      "p50_us": 11713.2,
+      "p95_us": 12303.1,
+      "p99_us": 12682.300000000001,
+      "samples": 20,
+      "stages_median_us": {
+        "inference": 11581.8,
+        "pooling": 9.1,
+        "tensors": 25.599999999999998,
+        "tokenize": 89.6
+      },
+      "target_words": 32,
+      "truncated_inputs": 0
+    },
+    {
+      "mean_us": 21970.34,
+      "measured_tokens": 93,
+      "p50_us": 21473.0,
+      "p95_us": 24406.1,
+      "p99_us": 31718.3,
+      "samples": 20,
+      "stages_median_us": {
+        "inference": 21313.3,
+        "pooling": 14.2,
+        "tensors": 28.5,
+        "tokenize": 123.6
+      },
+      "target_words": 64,
+      "truncated_inputs": 0
+    },
+    {
+      "mean_us": 42662.93999999999,
+      "measured_tokens": 183,
+      "p50_us": 40862.200000000004,
+      "p95_us": 49279.700000000004,
+      "p99_us": 52554.1,
+      "samples": 20,
+      "stages_median_us": {
+        "inference": 40633.299999999996,
+        "pooling": 23.900000000000002,
+        "tensors": 31.900000000000002,
+        "tokenize": 184.1
+      },
+      "target_words": 128,
+      "truncated_inputs": 0
+    },
+    {
+      "mean_us": 85825.94499999999,
+      "measured_tokens": 365,
+      "p50_us": 85506.6,
+      "p95_us": 91057.29999999999,
+      "p99_us": 91676.0,
+      "samples": 20,
+      "stages_median_us": {
+        "inference": 85103.5,
+        "pooling": 47.5,
+        "tensors": 33.800000000000004,
+        "tokenize": 309.59999999999997
+      },
+      "target_words": 256,
+      "truncated_inputs": 0
+    },
+    {
+      "mean_us": 128454.36000000002,
+      "measured_tokens": 512,
+      "p50_us": 127968.2,
+      "p95_us": 132598.9,
+      "p99_us": 133231.5,
+      "samples": 20,
+      "stages_median_us": {
+        "inference": 127318.8,
+        "pooling": 74.1,
+        "tensors": 36.1,
+        "tokenize": 532.1
+      },
+      "target_words": 512,
+      "truncated_inputs": 21
+    }
+  ],
+  "limitations": [
+    "This example links ort/tokenizers by construction; it cannot report the minimal runtime footprint.",
+    "Timings are wall-clock on a shared developer host, not a controlled benchmark machine.",
+    "The concurrency matrix spawns threads inside one process; a REST-level matrix is recorded separately by scripts/v8_4_semantic_profile.py."
+  ],
+  "memory": {
+    "after_first_inference": {
+      "peak_working_set_bytes": 1716547584,
+      "working_set_bytes": 1418907648
+    },
+    "baseline": {
+      "peak_working_set_bytes": 10403840,
+      "working_set_bytes": 10403840
+    },
+    "encoder_loaded_idle": {
+      "peak_working_set_bytes": 1716547584,
+      "working_set_bytes": 1418301440
+    },
+    "note": "Working set and peak working set of this process, measured with K32GetProcessMemoryInfo. Model bytes are not resident merely because the file exists."
+  },
+  "model": {
+    "license": "mit",
+    "max_tokens": 512,
+    "model_bytes": 470268510,
+    "model_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+    "repo": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "sessions": 2,
+    "slug": "e5-small",
+    "threads": 2,
+    "tokenizer_bytes": 17082730
+  },
+  "nli": {
+    "inference_ms": 3.7397,
+    "label": "neutral",
+    "labels": [
+      "entailment",
+      "neutral",
+      "contradiction"
+    ],
+    "load_ms": 1087.3904,
+    "model": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli@0a71e92a985b",
+    "rss_after_load_bytes": {
+      "peak": 1716547584,
+      "working_set": 757485568
+    }
+  },
+  "round": "v8.4",
+  "runtime_library": {
+    "bytes": null,
+    "path": null
+  },
+  "schema": 1,
+  "session_comparison": [
+    {
+      "concurrency_8": {
+        "clients": 8,
+        "error_rate": 0.0,
+        "errors": 0,
+        "p50_us": 23465.9,
+        "p95_us": 25856.899999999998,
+        "p99_us": 26122.699999999997,
+        "requests": 80,
+        "requests_per_client": 10,
+        "throughput_rps": 336.03449058011313
+      },
+      "sessions": 2
+    },
+    {
+      "concurrency_8": {
+        "clients": 8,
+        "error_rate": 0.0,
+        "errors": 0,
+        "p50_us": 44970.200000000004,
+        "p95_us": 48418.299999999996,
+        "p99_us": 49938.4,
+        "requests": 80,
+        "requests_per_client": 10,
+        "throughput_rps": 175.8603528110398
+      },
+      "sessions": 1
+    }
+  ],
+  "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "truncated_inputs_total": 21,
+  "provenance": {
+    "command": "cargo run -p alr-semantic --release --example v8_4_profile -- --out data/audit/v8/v8.4-semantic-profile.json --compare-sessions --nli",
+    "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+    "worktree_snapshot": "unrecorded at profile time (recorded in v8.4-baseline.json)",
+    "executable": {
+      "path": "target\\release\\examples\\v8_4_profile.exe",
+      "bytes": 23017984,
+      "sha256": "01533e9f5816c216f5ea953f940a9ca7b3f2ad2b86af1f4cf6f862deb9f7236f"
+    },
+    "model": {
+      "slug": "e5-small",
+      "sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+      "bytes": 470268510
+    },
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows"
+    },
+    "toolchain": {
+      "onnxruntime": "1.24.3",
+      "python": "3.11.9"
+    },
+    "limitations": [
+      "Timings are wall-clock on a shared developer host."
+    ]
+  }
+}

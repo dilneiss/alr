@@ -211,6 +211,19 @@ fn call_tool(
                 .map_err(|e| RpcError::internal(e.to_string()))
         }
         "alr.artifacts.status" => Ok(state.artifacts.status()),
+        "alr.cascade.decide" => {
+            let text = args
+                .get("text")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`text` is required"))?;
+            if !state.config.cascade_enabled {
+                return Err(RpcError::invalid_params(
+                    "cascade is disabled by ALR_CASCADE=off",
+                ));
+            }
+            Ok(state.cascade.decide(text))
+        }
+        "alr.cascade.status" => Ok(state.cascade.status()),
         "alr.knowledge.status" => {
             // Read-only, and already authenticated above: when a key is configured
             // a caller cannot reach this arm without it.
@@ -263,6 +276,20 @@ fn tool_definitions() -> Vec<Value> {
                 "properties": { "text": { "type": "string" } },
                 "required": ["text"]
             }
+        }),
+        json!({
+            "name": "alr.cascade.decide",
+            "description": "Runs the adaptive cascade (verified cache, structural guard, sparse knowledge, compact verifier, optional encoder) and reports which tier resolved the input. Advisory only: never authorizes an external action.",
+            "inputSchema": {
+                "type": "object",
+                "properties": { "text": { "type": "string" } },
+                "required": ["text"]
+            }
+        }),
+        json!({
+            "name": "alr.cascade.status",
+            "description": "Reports tier counts, abstentions, cache entries and encoder avoidance for the current process.",
+            "inputSchema": { "type": "object", "properties": {} }
         }),
         json!({
             "name": "alr.artifacts.status",

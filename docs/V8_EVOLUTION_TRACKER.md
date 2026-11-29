@@ -7,7 +7,9 @@
 **Toolchain:** `rustc 1.98.1`, Windows `x86_64`, 20 logical CPUs
 **Evidence root:** `data/audit/v8/` · **Reports:** `docs/reports/v8-*.md`, `docs/reports/v8.1-massive-index-final-report.md`, `docs/reports/v8.2-headless-architecture-audit.md`, `docs/reports/v8.2-headless-runtime-final-report.md`
 
-**Iterations:** V8.0 (massive index v2, evidence reconciliation) → V8.1 (index correctness, exact-preserving retrieval, incremental segments) → **V8.2** (headless runtime: dependency isolation, canonical REST/MCP, governed lifecycle over HTTP). V8.1 artifacts: `v8.1-index-correctness.json`, `v8.1-incremental-index.json`, `v8.1-scaling.json`, `v8.1-regression.json`. V8.2 artifacts: `v8.2-baseline.json`, `v8.2-dependencies.json`, `v8.2-binary-footprint.json`, `v8.2-runtime-performance.json`, `v8.2-transport-parity.json`, `v8.2-headless-e2e.json`, `v8.2-resource-limits.json`, `v8.2-docker.json`, `v8.2-regression.json`. V8.3 (unified knowledge artifact) artifacts: `v8.3-baseline.json`, `v8.3-security-preconditions.json`, `v8.3-artifact-format.json`, `v8.3-compression-pareto.json`, `v8.3-open-world.json`, `v8.3-calibration.json`, `v8.3-migration.json`, `v8.3-runtime-performance.json`, `v8.3-headless-e2e.json`, `v8.3-parser-security.json`, `v8.3-regression.json`; frozen candidates in `models/frozen/v8.3/`; report `docs/reports/v8.3-unified-knowledge-final-report.md`.
+**V8.4 baseline:** `4b576ecb06174f15b4e2c25fe890bfcb92167855` (`main`); V8.4 worktree uncommitted, snapshot `048fbf2bec5cdb59` (measurement-time) in `submission-manifest.json`
+
+**Iterations:** V8.0 (massive index v2, evidence reconciliation) → V8.1 (index correctness, exact-preserving retrieval, incremental segments) → V8.2 (headless runtime: dependency isolation, canonical REST/MCP, governed lifecycle over HTTP) → V8.3 (unified knowledge artifact) → **V8.4** (trustworthy evidence, INT8 semantic profiling, compact verifier, production cascade). V8.1 artifacts: `v8.1-index-correctness.json`, `v8.1-incremental-index.json`, `v8.1-scaling.json`, `v8.1-regression.json`. V8.2 artifacts: `v8.2-baseline.json`, `v8.2-dependencies.json`, `v8.2-binary-footprint.json`, `v8.2-runtime-performance.json`, `v8.2-transport-parity.json`, `v8.2-headless-e2e.json`, `v8.2-resource-limits.json`, `v8.2-docker.json`, `v8.2-regression.json`. V8.3 (unified knowledge artifact) artifacts: `v8.3-baseline.json`, `v8.3-security-preconditions.json`, `v8.3-artifact-format.json`, `v8.3-compression-pareto.json`, `v8.3-open-world.json`, `v8.3-calibration.json`, `v8.3-migration.json`, `v8.3-runtime-performance.json`, `v8.3-headless-e2e.json`, `v8.3-parser-security.json`, `v8.3-regression.json`; frozen candidates in `models/frozen/v8.3/`; report `docs/reports/v8.3-unified-knowledge-final-report.md`. V8.4 artifacts: `v8.4-baseline.json`, `v8.4-evidence-integrity.json`, `v8.4-semantic-profile.json`, `v8.4-quantization.json`, `v8.4-encoder-comparison.json`, `v8.4-compact-verifier.json`, `v8.4-open-world.json`, `v8.4-cascade.json`, `v8.4-memory.json`, `v8.4-headless-e2e.json`, `v8.4-regression.json`; frozen candidates in `models/frozen/v8.4/`; reports `docs/reports/v8.4-semantic-architecture-audit.md`, `docs/reports/v8.4-evidence-integrity.md`, `docs/reports/v8.4-semantic-efficiency-final-report.md`.
 
 Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` · `rejected` · `pending` · `in_progress` · `deferred_by_maintainer`.
 
@@ -88,14 +90,29 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 | P3.10 | Frozen candidate availability and manifest | **validated** | 10 `.alrka` candidates with SHA-256, training/calibration config, dataset revision, seeds and split identifiers; no final-test access (`submission-manifest.json`) |
 | P3.11 | Frozen final evaluator support for ALRKA1 | pending | Harness evaluates the artifact directly; the V7 evaluator was not extended, so evaluator-side Choice/Noul/Score parity is not claimed |
 
-## 5. P4 — Semantic efficiency
+## 5. P4 — Semantic efficiency (V8.4)
 
-| ID | Task | Status | Reason |
+V8.4 status classes: **implemented** (code + tests), **experiment executed**
+(measured artifact), **target achieved**, **target missed**, **blocked**,
+**deferred**. No row below is marked complete because a model is smaller.
+
+| ID | Task | Status | Evidence / reason |
 |---|---|---|---|
-| P4.1 | Component-wise semantic RSS/latency profiling (§19) | pending | Not started; only V7's aggregate 12.01 ms / 1.09 GiB exists |
-| P4.2 | INT8 / smaller-model / distilled-encoder evaluation | pending | Not started; no model weights were downloaded or swapped |
-| P4.3 | Semantic distillation into sparse intelligence | pending | Not started |
-| P4.4 | Candidate-conditioned verification | pending | Not started |
+| P4.1 | Component-wise semantic RSS/latency profiling (§19) | experiment executed | `v8.4-semantic-profile.json`: cold 1,784.7 ms, first inference 6.305 ms, 5.68 ms @13 tokens → 127.97 ms @512, inference dominates; 1/2/4/8/16/32 clients measured. `v8.4-memory.json`: A–H matrix |
+| P4.2 | Existing-runtime optimization (session pool, lazy load, truncation) | implemented | Bounded pool `ALR_SEMANTIC_SESSIONS` (default 2), explicit truncation counter, stage timings; 8-client throughput 176 → 336 rps at the cost of latency |
+| P4.3 | FP32 / INT8 quantization evaluation | implemented + experiment executed | INT8 118,101,091 B (25.1 % of 470,268,510), load 557 → 184 ms, cosine 0.9894 mean / 0.9793 min, decision quality close but not identical; opt-in, not default |
+| P4.4 | Alternative compact encoders | blocked | No second embedding architecture locally; two NLI graphs do not export pooled embeddings; no implicit download. Recorded in `v8.4-encoder-comparison.json` |
+| P4.5 | Compact candidate-conditioned verifier | implemented + experiment executed | 265,733 / 266,719 B ALRKV1 + ALRKA1 section 12; 19.1–20.8 µs p50 at K=1; may only veto inside the low-confidence band. Dynamic criteria 10/10 original, 8/10 paraphrases, 10/10 order invariance, 10/10 and 9/10 missing-correct abstention |
+| P4.6 | Candidate-conditioned verification at K = 1..20 | experiment executed | K=1 verification accuracy 41.2 % banking / 50.5 % CLINC with 56.5 % / 47.6 % abstention; precision among accepted 94.7 % / 96.4 %; recall is 1.0 only because the true label is injected |
+| P4.7 | Open-world rejection improvement and frontier | target missed | Banking77 12.0 → 6.0 % natural FAR at 86.4 % coverage / 92.8 % selective; CLINC150 6.0 → 12.0 % at 88.0 % coverage / 94.6 % selective. No point meets natural ≤5 %, near ≤3 %, selective ≥95 %, coverage ≥85 % simultaneously; Pareto frontier published in `v8.4-open-world.json` |
+| P4.8 | Compact verifier artifact integration (no ONNX) | implemented | Capability `compact_verification` requires `open_world`; section 12; veto-only; gated below 0.45 confidence. Minimal runtime still 98 packages |
+| P4.9 | Production adaptive cascade T0–T6 | implemented + experiment executed | Shared `CascadeService` behind REST `/v1/cascade/decide` and MCP `alr.cascade.decide`; 1,622 banking / 1,750 CLINC validation rows: 71.5 % / 71.4 % resolved locally, 0 T4 escalations, 462 / 501 abstentions. V7 72.69 % not reproducible (weights/config absent) |
+| P4.10 | Actual live runtime demonstration (§19) | implemented | `v8.4-headless-e2e.json`: 28/28 steps, minimal and semantic binaries, fabricated evidence refused, verified artifact promoted, REST/MCP parity, explicit abstention, restart persistence. Unseen paraphrase accepted as wrong intent — disclosed |
+| P4.11 | Semantic performance targets (§20) | target missed | Semantic p50 ≤3 ms not met (INT8 short 3.27 ms; FP32 5.68 ms); peak RSS ≤300 MiB not met (604 MiB INT8, 1,637 MiB FP32+NLI); avoidance 100 % but resolution only 71.5 %, so no matched avoidance claim |
+| P4.12 | Evidence trust boundary and ALRKA1 spec correction | implemented | `v8.4-evidence-integrity.json`; 12 attack classes refused through REST; 32-byte header / 48-byte entries with 32-bit offsets and lengths documented; format unchanged |
+| P4.13 | Artifact ↔ V8.1 massive index unification | deferred | Artifacts remain a separate governed registry; promotion invalidates the decision cache and tenant isolation holds, but artifacts are not registered as skills in `CompiledSkillStore` |
+| P4.14 | Linux/cgroup, Docker and fuzz verification | blocked | Docker pipe / Linux ELF unavailable; `cargo-fuzz` absent. Windows working sets only |
+| P4.15 | Static INT8 / FP16 / mixed precision | deferred | Dynamic INT8 was sufficient to test the hypothesis; no CPU evidence that FP16 helps, and static calibration data was not justified |
 
 ## 6. P5 — Autonomous learning
 

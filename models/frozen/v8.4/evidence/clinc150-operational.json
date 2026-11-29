@@ -1,0 +1,30 @@
+{
+  "artifact_sha256": "37cf79d93e39ad4f743cc865a4bcb7111267efc7d7f70a3e1e33b3fca2fc99b5",
+  "calibration_samples": 1380,
+  "configuration_sha256": "d7eb83eec3c9d65b7941ed845e43cad84bc381f70b04b2c4b3d6320c415cfd54",
+  "counts": {
+    "abstentions": 41,
+    "correct": 245,
+    "false_accepts": 10,
+    "false_rejects": 41,
+    "in_domain": 300,
+    "incorrect": 14,
+    "out_of_domain": 100
+  },
+  "dataset_sha256": "9b7041a5c703f2fced15f879eb52ea601c0b6b0a02a596c8098b5678d92085d6",
+  "evaluated_at": "unix:1795928389",
+  "evaluator_id": "v8-4-harness-evaluator",
+  "evaluator_revision": "v8.4.0",
+  "format_version": 1,
+  "metrics": {
+    "accuracy": 0.8166666666666667,
+    "brier": 0.043076282954963505,
+    "coverage": 0.8633333333333333,
+    "ece": 0.03128444048467344,
+    "false_reject_rate": 0.13666666666666666,
+    "far": 0.1,
+    "nll": 0.21856268750036384,
+    "selective_accuracy": 0.9459459459459459
+  },
+  "split": "operational_eval"
+}
