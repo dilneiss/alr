@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "reproduction": "python scripts/v8_3_headless_e2e.py",
+    "git_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+    "binary": {
+      "path": "target\\release\\alr-serve.exe",
+      "bytes": 5037056,
+      "sha256": "49878aff54d9c6c62b5a4dd477bd20a8a7977fb0bfa1e6ff139142fc57784d9c",
+      "built": "cargo build --release --locked -p alr-serve"
+    },
+    "runtime_config": {
+      "profile": "open_world",
+      "principals": "alice(propose) bob(validate) carol(promote,revoke,admin) reader(infer)",
+      "tenant": "tenant_a",
+      "calibration": "off"
+    },
+    "dataset_provenance": {
+      "known": "data/datasets/dev_export/banking77/validation.jsonl (non-OOS)",
+      "natural_unknown": "data/datasets/dev_export/clinc150/validation.jsonl (is_oos)",
+      "near_unknown": "data/datasets/dev_export/banking77/validation.jsonl (is_oos, held-out intents)"
+    },
+    "partitions_used": [
+      "validation"
+    ],
+    "final_test_accessed": false
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "headless-minimal runtime started",
+      "pass": true,
+      "detail": {
+        "startup_ms": 17.253999998501968
+      }
+    },
+    {
+      "step": 2,
+      "name": "readiness endpoint reports healthy",
+      "pass": true,
+      "detail": {
+        "auth_required": true,
+        "calibration_status": "uncalibrated",
+        "engine_version": "alr-semantic-v4",
+        "profile": "balanced",
+        "requests_served": 0,
+        "semantic_linked": false,
+        "service": "alr-serve",
+        "status": "ok",
+        "tenant": "tenant_a",
+        "uptime_ms": 33,
+        "version": "0.1.0"
+      }
+    },
+    {
+      "step": 3,
+      "name": "unauthenticated request is refused",
+      "pass": true,
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "step": 4,
+      "name": "no active artifact yields an explicit not-found",
+      "pass": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "step": 5,
+      "name": "unified artifact imported as a candidate",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "artifact_id": "clinc150-25fc6b9490f0"
+      }
+    },
+    {
+      "step": 6,
+      "name": "corrupted artifact is refused",
+      "pass": true,
+      "detail": {
+        "status": 400,
+        "error": "{'error': 'artifact rejected: artifact integrity check failed (whole-file SHA-256)', 'status': 400}"
+      }
+    },
+    {
+      "step": 7,
+      "name": "closed-world artifact refused by open-world profile",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "error": "{'error': 'import refused: ALR_ARTIFACT_PROFILE=open_world requires an artifact with a background rejection head and an open_world capability declaration', 'status': 403}"
+      }
+    },
+    {
+      "step": 8,
+      "name": "candidate above the FAR policy is not validated",
+      "pass": true,
+      "detail": {
+        "far": 0.12,
+        "max_far": 0.10000000149011612
+      }
+    },
+    {
+      "step": 9,
+      "name": "importer cannot validate its own artifact",
+      "pass": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "step": 10,
+      "name": "independent validator accepts the candidate",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "accepted": true
+      }
+    },
+    {
+      "step": 11,
+      "name": "validator cannot promote its own validation",
+      "pass": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "step": 12,
+      "name": "artifact promoted through the governed lifecycle",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "generation": 1
+      }
+    },
+    {
+      "step": 13,
+      "name": "known inputs are accepted",
+      "pass": true,
+      "detail": {
+        "rows": 40,
+        "accept_rate": 0.6
+      }
+    },
+    {
+      "step": 14,
+      "name": "unknown inputs are explicitly rejected",
+      "pass": true,
+      "detail": {
+        "rows": 30,
+        "accept_rate": 0.1
+      }
+    },
+    {
+      "step": 15,
+      "name": "ambiguous shorthand returns an explicit decision",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "decision": {
+          "accepted": false,
+          "calibrated": true,
+          "capabilities_used": [
+            "closed_world",
+            "calibrated",
+            "open_world"
+          ],
+          "confidence": 0.11445086828861689,
+          "intent": null,
+          "rejection_reason": "combined rejection score -0.0902 at or above the -2.5664 threshold",
+          "signals": {
+            "background_prob": 0.013238144050050275,
+            "bg_logit": 1.7000428438186646,
+            "bg_logit_margin": 2.7868317365646362,
+            "bg_proto_sim": -0.0,
+            "known_energy": 6.3098619141732675,
+            "margin": 0.0002488822486779174,
+            "matched_tokens": 0,
+            "pos_proto_sim": -0.0,
+            "second_prob": 0.11420198603993897,
+            "support_density": 0.0,
+            "top_intent": "greeting",
+            "top_prob": 0.11445086828861689,
+            "total_tokens": 1
+          }
+        }
+      }
+    },
+    {
+      "step": 16,
+      "name": "REST and MCP decisions are identical",
+      "pass": true,
+      "detail": {
+        "compared": 5
+      }
+    },
+    {
+      "step": 17,
+      "name": "minimal runtime runs without ONNX",
+      "pass": true,
+      "detail": {
+        "onnx_sidecars": []
+      }
+    },
+    {
+      "step": 18,
+      "name": "restart reloads the active artifact",
+      "pass": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "step": 19,
+      "name": "active artifact replaced",
+      "pass": true,
+      "detail": {
+        "generation_before": 1,
+        "generation_after": 2
+      }
+    },
+    {
+      "step": 20,
+      "name": "cache invalidated after promotion",
+      "pass": true,
+      "detail": {
+        "artifact_sha256": "a064209d65ba58bce990b266d6caae0f7890f7a341a6b3a7dc4f31b845ff0e6d"
+      }
+    },
+    {
+      "step": 21,
+      "name": "rollback restores the previous artifact",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "artifact_sha256": "25fc6b9490f0aed576e10fd70a361be35d92701f7c0356b83cb3071be12ccf78"
+      }
+    },
+    {
+      "step": 22,
+      "name": "revocation blocks new requests",
+      "pass": true,
+      "detail": {
+        "revoke_status": 200,
+        "decide_status": 404,
+        "generation": 4
+      }
+    }
+  ],
+  "passed": 22,
+  "failed": 0,
+  "limitations": [
+    "Revocation is generation-scoped; barrier-synchronized revocation is not implemented.",
+    "Evidence values (accuracy/FAR) for imported candidates come from the V8.3 harness validation split, not from a protected final partition.",
+    "The MCP tool returns structured JSON in this runtime's JSON-RPC envelope; it is not byte-identical to the REST body."
+  ]
+}

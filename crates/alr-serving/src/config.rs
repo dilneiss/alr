@@ -6,6 +6,8 @@
 //! `ALR_ALLOW_INSECURE_REMOTE=true` is set explicitly.
 
 use alr_models::decision_runtime::DecisionBudgetProfile;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -19,6 +21,92 @@ pub const DEFAULT_DATA_DIR: &str = "data/headless";
 pub const DEFAULT_ENGINE_VERSION: &str = "alr-semantic-v4";
 /// Minimum accepted API key length when a key is configured.
 pub const MIN_API_KEY_LEN: usize = 16;
+/// Minimum accepted trusted-proxy secret length.
+pub const MIN_PROXY_SECRET_LEN: usize = 16;
+
+/// Operation-level permission. `Admin` implies every other permission.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Permission {
+    /// Answer decisions and read status.
+    Infer,
+    /// Create a knowledge proposal.
+    Propose,
+    /// Run independent validation of a proposal.
+    Validate,
+    /// Promote a validated proposal to active.
+    Promote,
+    /// Revoke active knowledge.
+    Revoke,
+    /// Roll back, import or activate a knowledge artifact.
+    Admin,
+}
+
+impl Permission {
+    pub const ALL: [Permission; 6] = [
+        Permission::Infer,
+        Permission::Propose,
+        Permission::Validate,
+        Permission::Promote,
+        Permission::Revoke,
+        Permission::Admin,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Permission::Infer => "infer",
+            Permission::Propose => "propose",
+            Permission::Validate => "validate",
+            Permission::Promote => "promote",
+            Permission::Revoke => "revoke",
+            Permission::Admin => "admin",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "infer" => Some(Permission::Infer),
+            "propose" => Some(Permission::Propose),
+            "validate" => Some(Permission::Validate),
+            "promote" => Some(Permission::Promote),
+            "revoke" => Some(Permission::Revoke),
+            "admin" => Some(Permission::Admin),
+            _ => None,
+        }
+    }
+
+    /// `true` when holding `self` authorises `required`.
+    pub fn implies(self, required: Permission) -> bool {
+        self == Permission::Admin || self == required
+    }
+}
+
+/// One authenticated principal, configured out of band.
+///
+/// Exactly one of `api_key` / `key_sha256` is set. The actor name comes from the
+/// configuration, never from a request header.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PrincipalConfig {
+    pub actor: String,
+    pub tenant: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub api_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key_sha256: Option<String>,
+    #[serde(default)]
+    pub permissions: Vec<Permission>,
+}
+
+/// Which artifact profiles this process is allowed to serve.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArtifactProfile {
+    /// Accept whatever the artifact declares, as long as it validates.
+    Auto,
+    /// Refuse artifacts without an embedded background rejection head.
+    OpenWorld,
+    /// Refuse artifacts that claim open-world rejection.
+    ClosedWorld,
+}
 
 /// How calibration artifacts are resolved at startup.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,6 +144,10 @@ pub struct ServeConfig {
     pub bind_host: IpAddr,
     pub port: u16,
     pub api_key: Option<String>,
+    pub principals: Vec<PrincipalConfig>,
+    pub trust_proxy_secret: Option<String>,
+    pub trusted_tenants: Vec<String>,
+    pub proxy_permissions: Vec<Permission>,
     pub data_dir: PathBuf,
     pub log_level: String,
     pub max_concurrent_requests: usize,
@@ -68,6 +160,11 @@ pub struct ServeConfig {
     pub engine_version: String,
     pub calibration_dir: Option<PathBuf>,
     pub calibration: CalibrationMode,
+    pub artifact_dir: Option<PathBuf>,
+    pub artifact_profile: ArtifactProfile,
+    pub artifact_max_bytes: usize,
+    pub artifact_min_accuracy: f32,
+    pub artifact_max_far: f32,
     pub min_promotion_accuracy: f32,
     pub allow_insecure_remote: bool,
 }
@@ -78,6 +175,10 @@ impl Default for ServeConfig {
             bind_host: "127.0.0.1".parse().expect("loopback literal"),
             port: DEFAULT_PORT,
             api_key: None,
+            principals: Vec::new(),
+            trust_proxy_secret: None,
+            trusted_tenants: Vec::new(),
+            proxy_permissions: Permission::ALL.to_vec(),
             data_dir: PathBuf::from(DEFAULT_DATA_DIR),
             log_level: "info".to_string(),
             max_concurrent_requests: 256,
@@ -90,6 +191,11 @@ impl Default for ServeConfig {
             engine_version: DEFAULT_ENGINE_VERSION.to_string(),
             calibration_dir: None,
             calibration: CalibrationMode::Auto,
+            artifact_dir: None,
+            artifact_profile: ArtifactProfile::Auto,
+            artifact_max_bytes: 64 * 1024 * 1024,
+            artifact_min_accuracy: 0.80,
+            artifact_max_far: 0.10,
             min_promotion_accuracy: 0.80,
             allow_insecure_remote: false,
         }
@@ -319,19 +425,157 @@ impl ServeConfig {
             cfg.allow_insecure_remote = parse_bool("ALR_ALLOW_INSECURE_REMOTE", &raw)?;
         }
 
+        let principals_path = lookup("ALR_PRINCIPALS").filter(|raw| !raw.trim().is_empty());
+        if principals_path.is_some() && cfg.api_key.is_some() {
+            return Err(ServeError::invalid(
+                "ALR_PRINCIPALS",
+                "cannot be combined with ALR_API_KEY; the principals file defines every \
+                 credential and its identity",
+            ));
+        }
+        if let Some(path) = principals_path {
+            let text = std::fs::read_to_string(path.trim()).map_err(|e| {
+                ServeError::invalid(
+                    "ALR_PRINCIPALS",
+                    format!("cannot read `{}`: {e}", path.trim()),
+                )
+            })?;
+            cfg.principals = parse_principals_json(&text)?;
+        } else if cfg.api_key.is_some() {
+            // Legacy single-key mode: one principal, one fixed actor. A caller can
+            // no longer choose a different actor name to satisfy governance.
+            let actor = lookup("ALR_ACTOR")
+                .map(|raw| raw.trim().to_string())
+                .filter(|raw| !raw.is_empty())
+                .unwrap_or_else(|| "operator".to_string());
+            validate_actor("ALR_ACTOR", &actor)?;
+            cfg.principals = vec![PrincipalConfig {
+                actor,
+                tenant: cfg.tenant.clone(),
+                api_key: cfg.api_key.clone(),
+                key_sha256: None,
+                permissions: Permission::ALL.to_vec(),
+            }];
+        }
+
+        if let Some(raw) = lookup("ALR_TRUST_PROXY_SECRET") {
+            let secret = raw.trim().to_string();
+            if secret.len() < MIN_PROXY_SECRET_LEN {
+                return Err(ServeError::invalid(
+                    "ALR_TRUST_PROXY_SECRET",
+                    format!("must be at least {MIN_PROXY_SECRET_LEN} characters"),
+                ));
+            }
+            cfg.trust_proxy_secret = Some(secret);
+        }
+
+        if let Some(raw) = lookup("ALR_TRUSTED_TENANTS") {
+            let tenants = parse_tenant_list(&raw)?;
+            if !tenants.is_empty() {
+                cfg.trusted_tenants = tenants;
+            }
+        }
+
+        if let Some(raw) = lookup("ALR_PROXY_PERMISSIONS") {
+            cfg.proxy_permissions = parse_permission_list("ALR_PROXY_PERMISSIONS", &raw)?;
+        }
+
+        if let Some(raw) = lookup("ALR_ARTIFACT_DIR") {
+            let dir = raw.trim();
+            if dir.is_empty() {
+                return Err(ServeError::invalid(
+                    "ALR_ARTIFACT_DIR",
+                    "must not be empty; unset it to use <ALR_DATA_DIR>/artifacts",
+                ));
+            }
+            cfg.artifact_dir = Some(PathBuf::from(dir));
+        }
+
+        if let Some(raw) = lookup("ALR_ARTIFACT_PROFILE") {
+            cfg.artifact_profile = match raw.trim().to_ascii_lowercase().as_str() {
+                "auto" => ArtifactProfile::Auto,
+                "open_world" | "open-world" | "open" => ArtifactProfile::OpenWorld,
+                "closed_world" | "closed-world" | "closed" => ArtifactProfile::ClosedWorld,
+                other => {
+                    return Err(ServeError::invalid(
+                        "ALR_ARTIFACT_PROFILE",
+                        format!("`{other}` is not one of auto, open_world, closed_world"),
+                    ))
+                }
+            };
+        }
+
+        if let Some(raw) = lookup("ALR_ARTIFACT_MAX_BYTES") {
+            let value = parse_u64("ALR_ARTIFACT_MAX_BYTES", &raw)?;
+            if !(64 * 1024..=512 * 1024 * 1024).contains(&value) {
+                return Err(ServeError::invalid(
+                    "ALR_ARTIFACT_MAX_BYTES",
+                    format!("{value} is outside 65536..=536870912 bytes"),
+                ));
+            }
+            cfg.artifact_max_bytes = value as usize;
+        }
+
+        if let Some(raw) = lookup("ALR_ARTIFACT_MIN_ACCURACY") {
+            let value = raw.trim().parse::<f32>().map_err(|_| {
+                ServeError::invalid(
+                    "ALR_ARTIFACT_MIN_ACCURACY",
+                    format!("`{}` is not a number", raw.trim()),
+                )
+            })?;
+            if !(0.5..=1.0).contains(&value) {
+                return Err(ServeError::invalid(
+                    "ALR_ARTIFACT_MIN_ACCURACY",
+                    format!("{value} is outside 0.5..=1.0"),
+                ));
+            }
+            cfg.artifact_min_accuracy = value;
+        }
+
+        if let Some(raw) = lookup("ALR_ARTIFACT_MAX_FAR") {
+            let value = raw.trim().parse::<f32>().map_err(|_| {
+                ServeError::invalid(
+                    "ALR_ARTIFACT_MAX_FAR",
+                    format!("`{}` is not a number", raw.trim()),
+                )
+            })?;
+            if !(0.0..=1.0).contains(&value) {
+                return Err(ServeError::invalid(
+                    "ALR_ARTIFACT_MAX_FAR",
+                    format!("{value} is outside 0..=1"),
+                ));
+            }
+            cfg.artifact_max_far = value;
+        }
+
+        if cfg.trust_proxy_secret.is_some() {
+            if cfg.trusted_tenants.is_empty() {
+                cfg.trusted_tenants = vec![cfg.tenant.clone()];
+            }
+            if cfg.proxy_permissions.is_empty() {
+                cfg.proxy_permissions = Permission::ALL.to_vec();
+            }
+        } else if !cfg.trusted_tenants.is_empty() || lookup("ALR_PROXY_PERMISSIONS").is_some() {
+            return Err(ServeError::invalid(
+                "ALR_TRUSTED_TENANTS",
+                "proxy identity headers are only honoured with ALR_TRUST_PROXY_SECRET set",
+            ));
+        }
+
         cfg.validate()?;
         Ok(cfg)
     }
 
     /// Cross-field validation. Called by [`Self::from_lookup`] and by `doctor`.
     pub fn validate(&self) -> Result<(), ServeError> {
-        if !self.bind_host.is_loopback() && self.api_key.is_none() && !self.allow_insecure_remote {
+        if !self.bind_host.is_loopback() && !self.requires_auth() && !self.allow_insecure_remote {
             return Err(ServeError::invalid(
                 "ALR_BIND_HOST",
-                "refusing to bind outside loopback without ALR_API_KEY \
+                "refusing to bind outside loopback without ALR_API_KEY or ALR_PRINCIPALS \
                  (set ALR_ALLOW_INSECURE_REMOTE=true to override explicitly)",
             ));
         }
+        self.validate_principals()?;
         if self.data_dir.exists() && !self.data_dir.is_dir() {
             return Err(ServeError::invalid(
                 "ALR_DATA_DIR",
@@ -368,14 +612,102 @@ impl ServeConfig {
         Ok(())
     }
 
+    /// Directory holding imported artifacts and the activation registry.
+    pub fn artifact_root(&self) -> PathBuf {
+        self.artifact_dir
+            .clone()
+            .unwrap_or_else(|| self.data_dir.join("artifacts"))
+    }
+
     /// Socket address the server binds to.
     pub fn bind_addr(&self) -> SocketAddr {
         SocketAddr::new(self.bind_host, self.port)
     }
 
-    /// `true` when an API key is configured.
+    /// `true` when any credential is configured.
     pub fn requires_auth(&self) -> bool {
-        self.api_key.is_some()
+        !self.principals.is_empty() || self.api_key.is_some() || self.trust_proxy_secret.is_some()
+    }
+
+    /// Cross-check the principal list: one tenant per process, unique actors and
+    /// credentials, at least one permission each.
+    fn validate_principals(&self) -> Result<(), ServeError> {
+        let mut actors = BTreeSet::new();
+        let mut keys = BTreeSet::new();
+        for (idx, principal) in self.principals.iter().enumerate() {
+            validate_actor("ALR_PRINCIPALS", &principal.actor)?;
+            if !actors.insert(principal.actor.clone()) {
+                return Err(ServeError::invalid(
+                    "ALR_PRINCIPALS",
+                    format!(
+                        "actor `{}` is declared twice; each principal needs its own name",
+                        principal.actor
+                    ),
+                ));
+            }
+            if principal.tenant != self.tenant {
+                return Err(ServeError::invalid(
+                    "ALR_PRINCIPALS",
+                    format!(
+                        "principal `{}` targets tenant `{}`, but this process serves `{}`; \
+                         a tenant needs its own process",
+                        principal.actor, principal.tenant, self.tenant
+                    ),
+                ));
+            }
+            match (&principal.api_key, &principal.key_sha256) {
+                (Some(key), None) => {
+                    if key.len() < MIN_API_KEY_LEN {
+                        return Err(ServeError::invalid(
+                            "ALR_PRINCIPALS",
+                            format!(
+                                "principal `{}` has a key shorter than {MIN_API_KEY_LEN} characters",
+                                principal.actor
+                            ),
+                        ));
+                    }
+                    if !keys.insert(format!("plain:{key}")) {
+                        return Err(ServeError::invalid(
+                            "ALR_PRINCIPALS",
+                            "the same credential is assigned to more than one principal",
+                        ));
+                    }
+                }
+                (None, Some(digest)) => {
+                    if digest.len() != 64 || !digest.chars().all(|c| c.is_ascii_hexdigit()) {
+                        return Err(ServeError::invalid(
+                            "ALR_PRINCIPALS",
+                            format!(
+                                "principal `{}` has a key_sha256 that is not 64 hex characters",
+                                principal.actor
+                            ),
+                        ));
+                    }
+                    if !keys.insert(format!("sha:{}", digest.to_ascii_lowercase())) {
+                        return Err(ServeError::invalid(
+                            "ALR_PRINCIPALS",
+                            "the same credential digest is assigned to more than one principal",
+                        ));
+                    }
+                }
+                _ => {
+                    return Err(ServeError::invalid(
+                        "ALR_PRINCIPALS",
+                        format!(
+                            "principal #{} must set exactly one of api_key or key_sha256",
+                            idx + 1
+                        ),
+                    ));
+                }
+            }
+            if principal.permissions.is_empty() {
+                return Err(ServeError::invalid(
+                    "ALR_PRINCIPALS",
+                    format!("principal `{}` declares no permissions", principal.actor),
+                ));
+            }
+        }
+        Ok(())
     }
 
     /// Diagnostics that never include the API key value.
@@ -387,6 +719,17 @@ impl ServeConfig {
                 Some(key) => format!("configured ({} chars, redacted)", key.chars().count()),
                 None => "absent (loopback only)".to_string(),
             },
+            "principals": self
+                .principals
+                .iter()
+                .map(|p| serde_json::json!({
+                    "actor": p.actor,
+                    "tenant": p.tenant,
+                    "credential": if p.api_key.is_some() { "inline (redacted)" } else { "sha256" },
+                    "permissions": p.permissions.iter().map(|x| x.as_str()).collect::<Vec<_>>(),
+                }))
+                .collect::<Vec<_>>(),
+            "trusted_proxy": self.trust_proxy_secret.is_some(),
             "data_dir": self.data_dir.display().to_string(),
             "log_level": self.log_level,
             "max_concurrent_requests": self.max_concurrent_requests,
@@ -404,6 +747,13 @@ impl ServeConfig {
                 CalibrationMode::Required => "required",
             },
             "min_promotion_accuracy": self.min_promotion_accuracy,
+            "artifact_dir": self.artifact_root().display().to_string(),
+            "artifact_profile": match self.artifact_profile {
+                ArtifactProfile::Auto => "auto",
+                ArtifactProfile::OpenWorld => "open_world",
+                ArtifactProfile::ClosedWorld => "closed_world",
+            },
+            "artifact_max_bytes": self.artifact_max_bytes,
         })
     }
 }
@@ -427,6 +777,91 @@ fn parse_bool(variable: &str, raw: &str) -> Result<bool, ServeError> {
             format!("`{other}` is not a boolean (true/false)"),
         )),
     }
+}
+
+fn validate_actor(variable: &str, actor: &str) -> Result<(), ServeError> {
+    if actor.is_empty()
+        || actor.len() > 96
+        || !actor
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '@' | ':'))
+    {
+        return Err(ServeError::invalid(
+            variable,
+            "actor must be 1..=96 characters of [A-Za-z0-9-_.@:]",
+        ));
+    }
+    Ok(())
+}
+
+fn parse_permission_list(variable: &str, raw: &str) -> Result<Vec<Permission>, ServeError> {
+    let mut out = Vec::new();
+    for token in raw.split(',').map(str::trim).filter(|t| !t.is_empty()) {
+        let permission = Permission::parse(token).ok_or_else(|| {
+            ServeError::invalid(
+                variable,
+                format!("`{token}` is not one of infer, propose, validate, promote, revoke, admin"),
+            )
+        })?;
+        if !out.contains(&permission) {
+            out.push(permission);
+        }
+    }
+    if out.is_empty() {
+        return Err(ServeError::invalid(variable, "must not be empty"));
+    }
+    Ok(out)
+}
+
+fn parse_tenant_list(raw: &str) -> Result<Vec<String>, ServeError> {
+    let mut out = Vec::new();
+    for tenant in raw.split(',').map(str::trim).filter(|t| !t.is_empty()) {
+        if tenant.len() > 96
+            || !tenant
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        {
+            return Err(ServeError::invalid(
+                "ALR_TRUSTED_TENANTS",
+                format!("`{tenant}` is not a valid tenant identifier"),
+            ));
+        }
+        if !out.contains(&tenant.to_string()) {
+            out.push(tenant.to_string());
+        }
+    }
+    Ok(out)
+}
+
+fn parse_principals_json(text: &str) -> Result<Vec<PrincipalConfig>, ServeError> {
+    let value: serde_json::Value = serde_json::from_str(text).map_err(|e| {
+        ServeError::invalid("ALR_PRINCIPALS", format!("file is not valid JSON: {e}"))
+    })?;
+    let raw = match value {
+        serde_json::Value::Array(items) => serde_json::Value::Array(items),
+        serde_json::Value::Object(mut map) => map.remove("principals").ok_or_else(|| {
+            ServeError::invalid(
+                "ALR_PRINCIPALS",
+                "object form must contain a `principals` array",
+            )
+        })?,
+        _ => {
+            return Err(ServeError::invalid(
+                "ALR_PRINCIPALS",
+                "must be a JSON array or an object with `principals`",
+            ))
+        }
+    };
+    let principals: Vec<PrincipalConfig> = serde_json::from_value(raw).map_err(|e| {
+        ServeError::invalid("ALR_PRINCIPALS", format!("invalid principal entry: {e}"))
+    })?;
+    if principals.is_empty() {
+        return Err(ServeError::invalid(
+            "ALR_PRINCIPALS",
+            "must declare at least one principal",
+        ));
+    }
+    Ok(principals)
 }
 
 fn parse_duration_ms(variable: &str, raw: &str) -> Result<u64, ServeError> {

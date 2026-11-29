@@ -1,0 +1,10 @@
+{
+  "accuracy": 0.8942028985507247,
+  "artifact_sha256": "826817e43c643678df721f19485ce318fd0b4a80c8f8962cc40a0ea69ef0910c",
+  "coverage": 0.7920289855072464,
+  "evaluator": "crates/alr-serving/examples/v8_3_artifact_harness.rs",
+  "far": 0.052,
+  "notes": "temperature 1.35 (cal NLL 0.3655, 1380 rows)",
+  "samples": 1750,
+  "split": "validation"
+}

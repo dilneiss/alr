@@ -29,6 +29,48 @@ use std::time::Duration;
 use tokio::sync::Mutex;
 
 const API_KEY: &str = "v8-2-headless-test-key-0123456789";
+const PROPOSER_KEY: &str = "v8-2-proposer-key-0123456789";
+const APPROVER_KEY: &str = "v8-2-approver-key-0123456789";
+const READER_KEY: &str = "v8-2-reader-key-0123456789";
+
+/// Identity is configured, never claimed: three principals with distinct
+/// credentials and separated permissions.
+fn governed_config(dir: &Path) -> ServeConfig {
+    let mut config = uncalibrated(headless_config(dir, None));
+    config.principals = vec![
+        alr_serving::PrincipalConfig {
+            actor: "alice".to_string(),
+            tenant: "tenant_a".to_string(),
+            api_key: Some(PROPOSER_KEY.to_string()),
+            key_sha256: None,
+            permissions: vec![
+                alr_serving::Permission::Infer,
+                alr_serving::Permission::Propose,
+                alr_serving::Permission::Promote,
+            ],
+        },
+        alr_serving::PrincipalConfig {
+            actor: "bob".to_string(),
+            tenant: "tenant_a".to_string(),
+            api_key: Some(APPROVER_KEY.to_string()),
+            key_sha256: None,
+            permissions: vec![
+                alr_serving::Permission::Infer,
+                alr_serving::Permission::Validate,
+                alr_serving::Permission::Promote,
+                alr_serving::Permission::Revoke,
+            ],
+        },
+        alr_serving::PrincipalConfig {
+            actor: "reader".to_string(),
+            tenant: "tenant_a".to_string(),
+            api_key: Some(READER_KEY.to_string()),
+            key_sha256: None,
+            permissions: vec![alr_serving::Permission::Infer],
+        },
+    ];
+    config
+}
 
 fn temp_dir(tag: &str) -> std::path::PathBuf {
     let nanos = std::time::SystemTime::now()
@@ -514,6 +556,18 @@ async fn authentication_tenant_and_management_boundaries() {
 
     let res = http
         .post(format!("http://{secured}/v1/knowledge/proposals"))
+        .json(&proposal())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(
+        res.status().as_u16(),
+        401,
+        "management without credentials must be refused"
+    );
+
+    let res = http
+        .post(format!("http://{secured}/v1/knowledge/proposals"))
         .header(auth_name, &auth_value)
         .json(&proposal())
         .send()
@@ -521,8 +575,8 @@ async fn authentication_tenant_and_management_boundaries() {
         .unwrap();
     assert_eq!(
         res.status().as_u16(),
-        403,
-        "management without x-alr-actor must be refused"
+        200,
+        "a configured principal does not need to claim an actor"
     );
 
     let _ = std::fs::remove_dir_all(&dir);
@@ -532,11 +586,10 @@ async fn authentication_tenant_and_management_boundaries() {
 async fn governed_lifecycle_promotes_serves_survives_restart_and_revokes() {
     let dir = temp_dir("lifecycle");
     let data = dir.join("headless");
-    let addr = spawn_headless(uncalibrated(headless_config(&data, Some(API_KEY))))
-        .await
-        .0;
+    let addr = spawn_headless(governed_config(&data)).await.0;
     let http = client();
-    let (auth_name, auth_value) = auth(API_KEY);
+    let (auth_name, auth_value) = auth(PROPOSER_KEY);
+    let (apr_name, apr_value) = auth(APPROVER_KEY);
 
     // An unfamiliar request abstains while the bank is empty.
     let unknown = json!({"text": "refund the duplicate charge", "domain": "support"});
@@ -573,8 +626,7 @@ async fn governed_lifecycle_promotes_serves_survives_restart_and_revokes() {
     // Independent validation measures the artifact against held-out checks.
     let validated: Value = http
         .post(format!("http://{addr}/v1/knowledge/validate"))
-        .header(auth_name, &auth_value)
-        .header("x-alr-actor", "validator")
+        .header(apr_name, &apr_value)
         .json(&json!({"skill_id": "refund_duplicate_charge", "version": version}))
         .send()
         .await
@@ -601,8 +653,7 @@ async fn governed_lifecycle_promotes_serves_survives_restart_and_revokes() {
     // A different actor promotes through the governed gate.
     let promoted: Value = http
         .post(format!("http://{addr}/v1/knowledge/promote"))
-        .header(auth_name, &auth_value)
-        .header("x-alr-actor", "reviewer@ops")
+        .header(apr_name, &apr_value)
         .json(&json!({"skill_id": "refund_duplicate_charge", "version": version}))
         .send()
         .await
@@ -668,9 +719,7 @@ async fn governed_lifecycle_promotes_serves_survives_restart_and_revokes() {
 
     // Restart recovery: a fresh process on the same data directory serves the
     // learned knowledge.
-    let restarted = spawn_headless(uncalibrated(headless_config(&data, Some(API_KEY))))
-        .await
-        .0;
+    let restarted = spawn_headless(governed_config(&data)).await.0;
     let status: Value = http
         .get(format!("http://{restarted}/v1/knowledge/status"))
         .header(auth_name, &auth_value)
@@ -703,8 +752,7 @@ async fn governed_lifecycle_promotes_serves_survives_restart_and_revokes() {
     // Revocation: new-generation requests cannot use revoked knowledge.
     let revoked: Value = http
         .post(format!("http://{restarted}/v1/knowledge/revoke"))
-        .header(auth_name, &auth_value)
-        .header("x-alr-actor", "security@ops")
+        .header(apr_name, &apr_value)
         .json(&json!({
             "skill_id": "refund_duplicate_charge",
             "reason": "knowledge superseded after incident INC-42"
@@ -817,11 +865,10 @@ async fn incremental_index_matches_a_full_rebuild_through_the_serving_path() {
 
     let dir = temp_dir("incremental");
     let data = dir.join("headless");
-    let addr = spawn_headless(uncalibrated(headless_config(&data, Some(API_KEY))))
-        .await
-        .0;
+    let addr = spawn_headless(governed_config(&data)).await.0;
     let http = client();
-    let (auth_name, auth_value) = auth(API_KEY);
+    let (auth_name, auth_value) = auth(PROPOSER_KEY);
+    let (apr_name, apr_value) = auth(APPROVER_KEY);
 
     let shipping = json!({
         "skill_id": "refund_shipping_fee",
@@ -869,8 +916,7 @@ async fn incremental_index_matches_a_full_rebuild_through_the_serving_path() {
         let version = proposed["version"].as_u64().unwrap();
         let promoted: Value = http
             .post(format!("http://{addr}/v1/knowledge/promote"))
-            .header(auth_name, &auth_value)
-            .header("x-alr-actor", "reviewer@ops")
+            .header(apr_name, &apr_value)
             .json(&json!({"skill_id": skill_id, "version": version}))
             .send()
             .await

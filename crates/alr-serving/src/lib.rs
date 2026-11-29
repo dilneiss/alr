@@ -18,6 +18,7 @@
 //! * [`semantic`] — optional local encoder surface (feature `semantic`).
 //! * [`server`] — process wiring, readiness and graceful shutdown.
 
+pub mod artifacts;
 pub mod auth;
 pub mod config;
 pub mod decision;
@@ -28,8 +29,11 @@ pub mod security;
 pub mod semantic;
 pub mod server;
 
-pub use auth::Auth;
-pub use config::{CalibrationMode, ServeConfig, ServeError};
+pub use artifacts::{ArtifactError, ArtifactService};
+pub use auth::{Auth, Principal, PrincipalSource};
+pub use config::{
+    ArtifactProfile, CalibrationMode, Permission, PrincipalConfig, ServeConfig, ServeError,
+};
 pub use decision::DecisionRuntime;
 pub use knowledge::KnowledgeService;
 pub use semantic::LINKED as SEMANTIC_LINKED;

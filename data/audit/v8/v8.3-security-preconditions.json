@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "round": "v8.3",
+  "snapshot": {
+    "git_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+    "git_status_lines": [
+      " M crates/alr-cli/Cargo.toml",
+      "MM crates/alr-models/src/compression.rs",
+      "MM crates/alr-models/src/compression_v2.rs",
+      "AM crates/alr-models/src/knowledge_artifact.rs",
+      "M  crates/alr-models/src/lib.rs",
+      "MM crates/alr-serving/src/auth.rs",
+      "MM crates/alr-serving/src/config.rs",
+      "MM crates/alr-serving/src/lib.rs",
+      " M crates/alr-serving/src/mcp.rs",
+      "MM crates/alr-serving/src/rest.rs",
+      " M crates/alr-serving/src/server.rs",
+      "A  data/audit/v8/v8.3-baseline.json",
+      "A  docs/reports/v8.3-knowledge-artifact-audit.md",
+      "A  scripts/v8_3_baseline.py",
+      "MM tests/v8_2_headless_runtime_tests.rs",
+      "?? crates/alr-serving/examples/v8_3_artifact_harness.rs",
+      "?? crates/alr-serving/src/artifacts.rs",
+      "?? data/audit/v8/v8.3-artifact-format.json",
+      "?? data/audit/v8/v8.3-calibration.json",
+      "?? data/audit/v8/v8.3-compression-pareto.json"
+    ]
+  },
+  "findings": [
+    {
+      "id": "SEC-V83-1",
+      "title": "Caller-supplied x-alr-actor was trusted as identity",
+      "status": "fixed",
+      "before": {
+        "code": [
+          "\"knowledge management requires an actor identity in `x-alr-actor`\".to_string(),",
+          "let actor = header_str(headers, \"x-alr-actor\")?;",
+          "\"x-alr-actor\",",
+          ".require_management(&headers(&[(\"x-alr-actor\", \"ops\")]))",
+          "assert!(err.message().contains(\"x-alr-actor\"), \"{}\", err.message());",
+          "(\"x-alr-actor\", \"reviewer@ops\"),"
+        ],
+        "test": [
+          "\"management without x-alr-actor must be refused\"",
+          ".header(\"x-alr-actor\", \"teacher-bot\")",
+          ".header(\"x-alr-actor\", \"validator\")",
+          ".header(\"x-alr-actor\", \"teacher-bot\")",
+          ".header(\"x-alr-actor\", \"reviewer@ops\")",
+          ".header(\"x-alr-actor\", \"security@ops\")",
+          ".header(\"x-alr-actor\", \"teacher-bot\")",
+          ".header(\"x-alr-actor\", \"reviewer@ops\")"
+        ],
+        "impact": "Any holder of the shared key could act as another actor, so propose/validate/promote separation was cosmetic."
+      },
+      "after": {
+        "model": "ALR_PRINCIPALS binds actor, tenant and api_key (or key_sha256) to permissions; x-alr-actor is only honoured behind ALR_TRUST_PROXY_SECRET and remains permission-bounded.",
+        "actor_spoof_attempt": {
+          "status": 403,
+          "response": "{'error': '`alice` imported `clinc150-b4-measure` and cannot validate it', 'status': 403}"
+        },
+        "tenant_spoof_attempt": {
+          "status": 403,
+          "response": "{'error': 'tenant `tenant_b` is not served by this principal (serving `tenant_a`)', 'status': 403}"
+        }
+      }
+    },
+    {
+      "id": "SEC-V83-2",
+      "title": "Tenant header could select an unauthorized tenant",
+      "status": "fixed",
+      "after": {
+        "status": 403,
+        "rule": "a key principal may only present its own tenant; 403 otherwise"
+      }
+    },
+    {
+      "id": "SEC-V83-3",
+      "title": "Self-approval of proposed knowledge",
+      "status": "fixed",
+      "after": {
+        "rule": "import/validate/promote/revoke require distinct permissions and governance separation checks",
+        "evidence": "tests/v8_3_artifact_lifecycle_tests.rs (import validator refused, validator promotion refused) and this run"
+      }
+    },
+    {
+      "id": "SEC-V83-4",
+      "title": "Validation evidence was trusted without permission",
+      "status": "fixed",
+      "after": {
+        "rule": "evidence must name the artifact SHA-256 and is only accepted from a principal with validate permission",
+        "evidence": "crates/alr-serving/src/artifacts.rs validation path"
+      }
+    }
+  ],
+  "single_tenant_mode": "ALR_API_KEY still configures one fixed-actor principal (ALR_ACTOR, default operator) with all permissions; the actor header stays ignored in that mode.",
+  "limitations": [
+    "No external identity provider is integrated; credentials are static API keys in a JSON file.",
+    "Revocation is generation-scoped: in-flight requests that already read the old generation may complete."
+  ]
+}

@@ -200,6 +200,17 @@ fn call_tool(
                 .decide(text, domain, min_margin, risk)
                 .map_err(|e| RpcError::internal(e.to_string()))
         }
+        "alr.artifact.decide" => {
+            let text = args
+                .get("text")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`text` is required"))?;
+            state
+                .artifacts
+                .decide(text)
+                .map_err(|e| RpcError::internal(e.to_string()))
+        }
+        "alr.artifacts.status" => Ok(state.artifacts.status()),
         "alr.knowledge.status" => {
             // Read-only, and already authenticated above: when a key is configured
             // a caller cannot reach this arm without it.
@@ -243,6 +254,20 @@ fn tool_definitions() -> Vec<Value> {
                 },
                 "required": ["text"]
             }
+        }),
+        json!({
+            "name": "alr.artifact.decide",
+            "description": "Decides with the active unified ALRKA1 knowledge artifact, including its embedded open-world rejection head. Advisory only: never authorizes an external action.",
+            "inputSchema": {
+                "type": "object",
+                "properties": { "text": { "type": "string" } },
+                "required": ["text"]
+            }
+        }),
+        json!({
+            "name": "alr.artifacts.status",
+            "description": "Reports the artifact registry, the active artifact and its declared capabilities.",
+            "inputSchema": { "type": "object", "properties": {} }
         }),
         json!({
             "name": "alr.knowledge.status",

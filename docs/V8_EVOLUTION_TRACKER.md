@@ -3,14 +3,15 @@
 **Mission:** *Learn once. Decide locally.*
 **Audit baseline:** `72aeaf9fdc783e4de5079fa46bb5699bf07a186f` (`main`), worktree snapshot `72aeaf9fdc78-447935f3512b0219b430bb50`
 **V8.2 audit baseline:** `67b1d3351b9317ee20e2d74ed81e0ed0e833df08` (`main`)
+**V8.3 baseline:** `78052cc61f8f53aa820ea63d2bdc921ca7eb77da` (V8.2 commit) with the complete V8.3 worktree uncommitted; hashes in `data/audit/v8/v8.3-baseline.json`
 **Toolchain:** `rustc 1.98.1`, Windows `x86_64`, 20 logical CPUs
 **Evidence root:** `data/audit/v8/` · **Reports:** `docs/reports/v8-*.md`, `docs/reports/v8.1-massive-index-final-report.md`, `docs/reports/v8.2-headless-architecture-audit.md`, `docs/reports/v8.2-headless-runtime-final-report.md`
 
-**Iterations:** V8.0 (massive index v2, evidence reconciliation) → V8.1 (index correctness, exact-preserving retrieval, incremental segments) → **V8.2** (headless runtime: dependency isolation, canonical REST/MCP, governed lifecycle over HTTP). V8.1 artifacts: `v8.1-index-correctness.json`, `v8.1-incremental-index.json`, `v8.1-scaling.json`, `v8.1-regression.json`. V8.2 artifacts: `v8.2-baseline.json`, `v8.2-dependencies.json`, `v8.2-binary-footprint.json`, `v8.2-runtime-performance.json`, `v8.2-transport-parity.json`, `v8.2-headless-e2e.json`, `v8.2-resource-limits.json`, `v8.2-docker.json`, `v8.2-regression.json`.
+**Iterations:** V8.0 (massive index v2, evidence reconciliation) → V8.1 (index correctness, exact-preserving retrieval, incremental segments) → **V8.2** (headless runtime: dependency isolation, canonical REST/MCP, governed lifecycle over HTTP). V8.1 artifacts: `v8.1-index-correctness.json`, `v8.1-incremental-index.json`, `v8.1-scaling.json`, `v8.1-regression.json`. V8.2 artifacts: `v8.2-baseline.json`, `v8.2-dependencies.json`, `v8.2-binary-footprint.json`, `v8.2-runtime-performance.json`, `v8.2-transport-parity.json`, `v8.2-headless-e2e.json`, `v8.2-resource-limits.json`, `v8.2-docker.json`, `v8.2-regression.json`. V8.3 (unified knowledge artifact) artifacts: `v8.3-baseline.json`, `v8.3-security-preconditions.json`, `v8.3-artifact-format.json`, `v8.3-compression-pareto.json`, `v8.3-open-world.json`, `v8.3-calibration.json`, `v8.3-migration.json`, `v8.3-runtime-performance.json`, `v8.3-headless-e2e.json`, `v8.3-parser-security.json`, `v8.3-regression.json`; frozen candidates in `models/frozen/v8.3/`; report `docs/reports/v8.3-unified-knowledge-final-report.md`.
 
 Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` · `rejected` · `pending` · `in_progress` · `deferred_by_maintainer`.
 
-> **Read this first.** V8 implemented and measured **one** track end-to-end (Track C, massive knowledge scaling) plus the P0 evidence reconciliation. V8.1 then closed the two defects that made that track unsafe to ship: the real-data coverage regression (P2.11) and the mandatory full-index rebuild (P2.8). V8.2 delivered the second track end-to-end: **the headless serving runtime** (P1.1–P1.10), without a second intelligence implementation. Every other track is listed as `pending` or `blocked` with the concrete reason, and is **not** marked complete because V8.2 finished. Nothing below is marked `validated` without an artifact under `data/audit/v8/`.
+> **Read this first.** V8 implemented and measured **one** track end-to-end (Track C, massive knowledge scaling) plus the P0 evidence reconciliation. V8.1 then closed the two defects that made that track unsafe to ship: the real-data coverage regression (P2.11) and the mandatory full-index rebuild (P2.8). V8.2 delivered the second track end-to-end: **the headless serving runtime** (P1.1–P1.10), without a second intelligence implementation. V8.3 delivered the third: **a unified, integrity-checked knowledge artifact with integrated rejection and a governed lifecycle** (P3.1–P3.10), including a fix for a confirmed impersonation defect in V8.2's actor header. Its accuracy and natural-FAR research targets were **not** all met and are recorded as such. Every other track is listed as `pending` or `blocked` with the concrete reason, and is **not** marked complete because V8.2 finished. Nothing below is marked `validated` without an artifact under `data/audit/v8/`.
 
 ---
 
@@ -75,10 +76,17 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 
 | ID | Task | Status | Reason |
 |---|---|---|---|
-| P3.1 | `ALRKA1`-style unified artifact (classifier + prototypes + background + OvR + calibration + rejection) | pending | Not started |
-| P3.2 | Integrated rejection inside compressed artifacts (closes 38–54% standalone OOS FAR) | pending | Unchanged from V7 |
-| P3.3 | Compression-aware calibration / joint quantization | pending | Not started |
-| P3.4 | Artifact migration, independent section validation, signatures | pending | Not started |
+| P3.1 | `ALRKA1` unified artifact (capabilities + vocabulary + classifier + prototypes + background head + calibration + rejection + provenance) | **validated** | Ten section types, deterministic bytes, bounded reader, capability cross-checks; 12 unit tests; 10 frozen candidates (`v8.3-artifact-format.json`, `models/frozen/v8.3/`) |
+| P3.2 | Integrated rejection inside compressed artifacts | **validated (targets partially missed)** | Threshold-only baseline accepted 66.4–70.0 % of natural unknowns; integrated combiner cuts that to 6.0–12.0 % and near-topic to 2.5–5.2 %, selective accuracy 91.1–96.5 % (`v8.3-open-world.json`). The ≤ 5 % natural-FAR target is **not met** and 50-row CIs are wide |
+| P3.3 | Compression-aware calibration / joint quantization | **validated** | Temperature refit on compressed scores: ECE 3.34–4.31 % → 1.10–2.22 %, NLL improves in every configuration; int8 is lossless against f32 on these splits (`v8.3-calibration.json`) |
+| P3.4 | Artifact migration, independent section validation, signatures | **partial** | ALRCS2→ALRKA1 and ALRCS1→ALRKA1 preserve classes/vocabulary and agree 100 % on masked labels; missing components are recorded, not invented (`v8.3-migration.json`). Authenticated signatures are **not** implemented |
+| P3.5 | Authentication and trust-boundary fix before artifact management | **validated** | `SEC-V83-1`: `x-alr-actor` was trusted as identity. Replaced by `ALR_PRINCIPALS` (actor+tenant+key→permissions), tenant-bound headers, explicit proxy trust; live spoof attempts return 403 (`v8.3-security-preconditions.json`, lifecycle tests) |
+| P3.6 | Governed artifact lifecycle with REST/MCP parity | **validated** | import (path-confined, digest-bound evidence) → independent validation → promotion → rollback → revocation; importer ≠ validator ≠ promoter; atomic activation bumps the decision cache; 2 lifecycle tests plus 22 live steps |
+| P3.7 | Artifact parser boundedness | **validated (fuzzing blocked)** | 21-case malformed corpus: all rejected, 0 panics, max 1.20 ms; `cargo-fuzz` unavailable on this host (`v8.3-parser-security.json`) |
+| P3.8 | Headless runtime loads and uses unified artifacts | **validated** | Real release binary: 22/22 steps including corrupted/closed-world/FAR-policy refusals, unknown rejection, REST↔MCP identity, restart persistence, replacement, rollback, revocation (`v8.3-headless-e2e.json`) |
+| P3.9 | Compatibility with the V8.1 massive knowledge index | partial | Artifact decisions use a dedicated governed path; promotion invalidates the decision cache and tenant isolation holds, but artifacts are **not** registered as skills in `CompiledSkillStore`. Default `RetrievalMode::Auto` is untouched |
+| P3.10 | Frozen candidate availability and manifest | **validated** | 10 `.alrka` candidates with SHA-256, training/calibration config, dataset revision, seeds and split identifiers; no final-test access (`submission-manifest.json`) |
+| P3.11 | Frozen final evaluator support for ALRKA1 | pending | Harness evaluates the artifact directly; the V7 evaluator was not extended, so evaluator-side Choice/Noul/Score parity is not claimed |
 
 ## 5. P4 — Semantic efficiency
 
@@ -132,6 +140,7 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 | P8.3 | V7 vs V8 comparison | partial | Only for the knowledge-index dimension, and only on matched families |
 | P8.4 | Freeze V8 candidates | blocked | Depends on P0.4 |
 | P8.5 | Independent evaluation handoff | blocked | Depends on P0.5 and P8.4 |
+| P8.7 | V8.3 regression gate | **validated (V8.3)** | fmt exit 0; clippy exit 0; `cargo test --workspace --no-fail-fast --locked` exit 0 → **720 passed, 0 failed, 1 ignored across 126 targets** (V8.2 reference 702 / 0 / 1 / 125). Minimal binary 5,037,056 B, 98 packages, no ONNX. Evidence: `v8.3-regression.json` |
 
 ## 10. Deferred by maintainer (§2)
 
@@ -168,7 +177,7 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 | Low-resource container matrix | executed | **blocked** — no Docker/cgroups on this host |
 | Semantic p50 / RSS | ≤ 3 ms / ≤ 300 MiB | **not attempted** ❌ |
 | Continual learning ≥ 90%, forgetting ≤ 1% | — | **not attempted** ❌ |
-| Joint artifact ≤ 5/8 MiB with ≤ 5% FAR | — | **not attempted** ❌ |
+| Joint artifact ≤ 5/8 MiB with ≤ 5% FAR | 2.15 / 5.89 MiB | size met ✅, natural FAR 12 / 6 % ❌ |
 | Dockize/ARM64/soak/audit | executed | **blocked** ❌ |
 
 **V8 is not complete.** It is a verified advance on one dimension — knowledge scaling — with the quality cost of retrieval measured rather than asserted, and a documented correction of twelve V7 evidence defects. V8.1 makes that advance safe to ship: the exact-preserving default reproduces exhaustive decisions on every measured tier, and knowledge updates are incremental. The worst-case all-shared workload, approximate-mode recall, background compaction and every non-scaling track remain open.

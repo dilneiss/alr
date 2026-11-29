@@ -20,6 +20,7 @@ pub mod hierarchical;
 pub mod intent_representation;
 pub mod jev_playground;
 pub mod knowledge;
+pub mod knowledge_artifact;
 pub mod learner;
 pub mod low_shot;
 pub mod noul_predicates;

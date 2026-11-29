@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "generated_by": "crates/alr-serving/examples/v8_3_artifact_harness.rs",
+    "note": "Calibration is fitted after quantization, on the calibration split only; ECE/Brier/NLL are measured on validation."
+  },
+  "rows": [
+    {
+      "brier": 0.06148267286184376,
+      "calibration_nll": 0.4625078275304947,
+      "config": "B3_unified_int8",
+      "coverage": 0.9008202833706189,
+      "dataset": "banking77",
+      "ece": 0.022218735961584385,
+      "fitted_on": "calibration",
+      "nll": 0.4575094848059227,
+      "selective_accuracy": 0.9114238410596026,
+      "temperature": 1.3500000000000008,
+      "validated_on": "validation"
+    },
+    {
+      "brier": 0.060881424340928844,
+      "calibration_nll": 0.4716996327447531,
+      "config": "B4_unified_int4",
+      "coverage": 0.8993288590604027,
+      "dataset": "banking77",
+      "ece": 0.017767424734581202,
+      "fitted_on": "calibration",
+      "nll": 0.46215823571531117,
+      "selective_accuracy": 0.9104477611940298,
+      "temperature": 1.3500000000000008,
+      "validated_on": "validation"
+    },
+    {
+      "brier": 0.06156046803496756,
+      "calibration_nll": 0.46599669556618545,
+      "config": "B5_mixed",
+      "coverage": 0.9000745712155108,
+      "dataset": "banking77",
+      "ece": 0.017202732001518388,
+      "fitted_on": "calibration",
+      "nll": 0.46359635769443625,
+      "selective_accuracy": 0.9088649544324772,
+      "temperature": 1.3500000000000008,
+      "validated_on": "validation"
+    },
+    {
+      "brier": 0.06148267286184376,
+      "calibration_nll": 0.4625078275304947,
+      "config": "B6_best_quality",
+      "coverage": 0.9008202833706189,
+      "dataset": "banking77",
+      "ece": 0.022218735961584385,
+      "fitted_on": "calibration",
+      "nll": 0.4575094848059227,
+      "selective_accuracy": 0.9114238410596026,
+      "temperature": 1.3500000000000008,
+      "validated_on": "validation"
+    },
+    {
+      "brier": 0.029248526986100972,
+      "calibration_nll": 0.36010407886567425,
+      "config": "B3_unified_int8",
+      "coverage": 0.7898550724637681,
+      "dataset": "clinc150",
+      "ece": 0.019429260824388308,
+      "fitted_on": "calibration",
+      "nll": 0.36718404794365084,
+      "selective_accuracy": 0.9587155963302753,
+      "temperature": 1.3000000000000007,
+      "validated_on": "validation"
+    },
+    {
+      "brier": 0.025969724775525345,
+      "calibration_nll": 0.3627799880624679,
+      "config": "B4_unified_int4",
+      "coverage": 0.7594202898550725,
+      "dataset": "clinc150",
+      "ece": 0.011023121306351424,
+      "fitted_on": "calibration",
+      "nll": 0.3648500184266181,
+      "selective_accuracy": 0.9646946564885496,
+      "temperature": 1.3000000000000007,
+      "validated_on": "validation"
+    },
+    {
+      "brier": 0.029537319530078,
+      "calibration_nll": 0.3655410946733875,
+      "config": "B5_mixed",
+      "coverage": 0.7920289855072464,
+      "dataset": "clinc150",
+      "ece": 0.011764095573481213,
+      "fitted_on": "calibration",
+      "nll": 0.37261965474563813,
+      "selective_accuracy": 0.959743824336688,
+      "temperature": 1.3500000000000008,
+      "validated_on": "validation"
+    },
+    {
+      "brier": 0.029248526986100972,
+      "calibration_nll": 0.36010407886567425,
+      "config": "B6_best_quality",
+      "coverage": 0.7898550724637681,
+      "dataset": "clinc150",
+      "ece": 0.019429260824388308,
+      "fitted_on": "calibration",
+      "nll": 0.36718404794365084,
+      "selective_accuracy": 0.9587155963302753,
+      "temperature": 1.3000000000000007,
+      "validated_on": "validation"
+    }
+  ]
+}

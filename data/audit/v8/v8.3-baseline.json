@@ -1,0 +1,375 @@
+{
+ "meta": {
+  "generated_by": "scripts/v8_3_baseline.py",
+  "reproduction": "python scripts/v8_3_baseline.py",
+  "git_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+  "worktree_snapshot": "78052cc",
+  "worktree_dirty": true,
+  "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "hardware": {
+   "os": "windows",
+   "arch": "x86_64",
+   "logical_cpus": 20
+  },
+  "reported_v8_2_baseline": {
+   "windows_headless_minimal_bytes": 4399104,
+   "workspace_tests": {
+    "passed": 702,
+    "failed": 0,
+    "ignored": 1,
+    "targets": 125
+   },
+   "note": "Numbers come from the committed data/audit/v8/v8.2-*.json evidence, not from this run."
+  }
+ },
+ "format_inventory": [
+  {
+   "name": "ALRCS1",
+   "implementation": "alr-models/src/compression.rs",
+   "persists": [
+    "vocabulary",
+    "quantized weights",
+    "class labels",
+    "bias",
+    "idf"
+   ],
+   "contains_calibration": false,
+   "contains_rejection": false,
+   "runtime_reachable": false,
+   "notes": "Compressed sparse classifier with a binary v1 encoding; used by frozen V6/V7 candidates and the evaluator, never loaded by alr-serve."
+  },
+  {
+   "name": "ALRCS2",
+   "implementation": "alr-models/src/compression_v2.rs",
+   "persists": [
+    "vocabulary blob",
+    "row-quantized int8/int4 weights",
+    "row scales",
+    "class labels",
+    "bias",
+    "idf"
+   ],
+   "contains_calibration": false,
+   "contains_rejection": false,
+   "runtime_reachable": false,
+   "notes": "Binary v3 plus trailing SHA-256. Tamper-detecting, closed-world only: no background head, no rejection thresholds, no provenance, no capability declaration."
+  },
+  {
+   "name": "SparseLinearClassifier",
+   "implementation": "alr-models/src/classifiers.rs",
+   "persists": [
+    "full vocabulary",
+    "f32 weights",
+    "class labels",
+    "idf"
+   ],
+   "contains_calibration": false,
+   "contains_rejection": "partial (background label rows if trained with BG_LABEL)",
+   "runtime_reachable": true,
+   "notes": "Serialized inside CompiledSkill artifacts and frozen candidates. Uncompressed, 15-56 MB class of artifact."
+  },
+  {
+   "name": "CompiledSkill",
+   "implementation": "alr-models/src/compiled_store.rs",
+   "persists": [
+    "tokens/weights",
+    "held-out checks",
+    "lifecycle state",
+    "artifact_sha256",
+    "risk policy"
+   ],
+   "contains_calibration": false,
+   "contains_rejection": true,
+   "runtime_reachable": true,
+   "notes": "The only learned format the headless runtime loads today. Carries positive and negative prototype evidence, but no calibrated confidence and no background rejection model."
+  },
+  {
+   "name": "OpenWorldLayeredSparse / OW-V3",
+   "implementation": "alr-models/src/open_world.rs",
+   "persists": [
+    "background subcluster centroids",
+    "positive/negative centroids",
+    "per-intent OvR bank",
+    "layered gate thresholds",
+    "revoked intents"
+   ],
+   "contains_calibration": true,
+   "contains_rejection": true,
+   "runtime_reachable": false,
+   "notes": "Exists only as a frozen-evaluator candidate type. Never loaded by alr-serve. This is the capability a unified artifact has to carry."
+  },
+  {
+   "name": "Calibrator / CalibrationRuntime",
+   "implementation": "alr-models/src/calibration.rs, alr-models/src/decision_runtime.rs",
+   "persists": [
+    "temperature/platt/isotonic/beta parameters",
+    "ECE/NLL",
+    "fit split",
+    "dataset sha"
+   ],
+   "contains_calibration": true,
+   "contains_rejection": false,
+   "runtime_reachable": true,
+   "notes": "Loaded from models/calibration by primitive name only. Not bound to a classifier hash, so a calibrator can be paired with a model it was not fitted on."
+  },
+  {
+   "name": "OrdinalScorePredictor",
+   "implementation": "alr-models/src/nlp/noul_predicates.rs (see alr-models/src/noul_predicates.rs)",
+   "persists": [
+    "cumulative heads"
+   ],
+   "contains_calibration": true,
+   "contains_rejection": false,
+   "runtime_reachable": true,
+   "notes": "Score primitive. Out of scope for a classifier knowledge artifact."
+  }
+ ],
+ "audited_sources": [
+  {
+   "path": "crates/alr-models/src/compression.rs",
+   "bytes": 39258,
+   "sha256": "aab625bc329d0d4607bcbe7a7eb828b4332a78757a2c1e6ebd4981077cd059f9"
+  },
+  {
+   "path": "crates/alr-models/src/compression_v2.rs",
+   "bytes": 29083,
+   "sha256": "99bc3150ca94a4817271860bd8e473801116b03be75dfd8fb2e5dce8967c64a5"
+  },
+  {
+   "path": "crates/alr-models/src/open_world.rs",
+   "bytes": 41823,
+   "sha256": "d194bff50a2f682bdb7a3d61f38c5f3260fb4e38e0e7bd38c1548f3356574429"
+  },
+  {
+   "path": "crates/alr-models/src/calibration.rs",
+   "bytes": 20048,
+   "sha256": "ff9467cd9b8b4921dd16d613a34993c2d73b2ccde249a74a09e730afd7fec308"
+  },
+  {
+   "path": "crates/alr-models/src/frozen_candidate.rs",
+   "bytes": 29291,
+   "sha256": "438e3ac04f282fd3ea2aa9a1a0178e3f5fd0c63236116c41c12fef04f6dac8e6"
+  },
+  {
+   "path": "crates/alr-models/src/compiled_store.rs",
+   "bytes": 164410,
+   "sha256": "8b257e58cb15952079b8fffad44b97252172d67f398041f7ec94893c1025e0c8"
+  },
+  {
+   "path": "crates/alr-serving/src/knowledge.rs",
+   "bytes": 29605,
+   "sha256": "5de3b191171420d55b6750c226f8c4db2035943b6813e2546cb0cd1bb265a178"
+  },
+  {
+   "path": "crates/alr-serving/src/decision.rs",
+   "bytes": 8453,
+   "sha256": "f16bd593de90e305626253277571c9eced3292df4be70d310ca948fed2a60aff"
+  },
+  {
+   "path": "crates/alr-serving/src/auth.rs",
+   "bytes": 10115,
+   "sha256": "f7c21ff69adc1d806e248977211d9433a942669e85d6ab292e2e337bf18d0906"
+  }
+ ],
+ "existing_artifacts_sample": [
+  {
+   "path": "models/frozen/v5/artifacts/assin2_v5_sparse_binary.artifact.json",
+   "bytes": 2424675,
+   "sha256": "96684313063ef4974062cecccc2d2a85f374950a7886180699a97f6c185a7b2b"
+  },
+  {
+   "path": "models/frozen/v5/artifacts/banking77_v5_sparse_kd.artifact.json",
+   "bytes": 27575655,
+   "sha256": "9e4b88bb1e12f0db361bb13a14328a392bdb3352d07d2b98fa0913e7365a8fd0"
+  },
+  {
+   "path": "models/frozen/v5/artifacts/banking77_v5_teacher_e5.artifact.json",
+   "bytes": 324228,
+   "sha256": "608c71af87da39d3c2ccb12d56d5ca6165b89fcbc2cd4a1970eeb9284290496c"
+  },
+  {
+   "path": "models/frozen/v5/artifacts/clinc150_v5_e5_linear_c16.artifact.json",
+   "bytes": 620925,
+   "sha256": "ff2a4cc9c4604781aabc622831ecc770c98f59fe17da97573afeae4ff954b22c"
+  },
+  {
+   "path": "models/frozen/v5/artifacts/clinc150_v5_sparse_kd.artifact.json",
+   "bytes": 102637787,
+   "sha256": "6bb8f254ac7a3ff497d55defebaba1a4fc9ec3197b9782041502aafa95b1023d"
+  },
+  {
+   "path": "models/frozen/v5/artifacts/clinc150_v5_teacher_e5.artifact.json",
+   "bytes": 628715,
+   "sha256": "b48a31fff2acdca1aec1715b6fc84ffa42ef2cc3da3edc6ff7ca3e7b96285cbf"
+  },
+  {
+   "path": "models/frozen/v5/calibrators/assin2_v5_sparse_binary.cal.json",
+   "bytes": 401,
+   "sha256": "479b489d80709d3bf45a0370a8f3cf97dd355f8afdedf1c61274e0d6a1b90cad"
+  },
+  {
+   "path": "models/frozen/v5/calibrators/banking77_v5_sparse_kd.cal.json",
+   "bytes": 429,
+   "sha256": "51eb5ddcbdadff643ac9f075aaf83b2113b970bb2000eaa1dc584720c989d722"
+  },
+  {
+   "path": "models/frozen/v5/calibrators/clinc150_v5_e5_linear.cal.json",
+   "bytes": 26461,
+   "sha256": "1d4d3ae861f1938ab1ce92f31bfc5e485cdfe7d1ff67d6839285cef1c8f78e1a"
+  },
+  {
+   "path": "models/frozen/v5/calibrators/clinc150_v5_sparse_kd.cal.json",
+   "bytes": 424,
+   "sha256": "a346017058f5e5bef74605b96084cc00914b7113b73f31f6abc5ec35f1598351"
+  },
+  {
+   "path": "models/frozen/v6/compression/banking77_v6_compressed_f16.alrcs1",
+   "bytes": 7440057,
+   "sha256": "1f9bcc6fd778bbc0eac711e1f843550a7eeeb38f37c44b2d8e51c538092d4143"
+  },
+  {
+   "path": "models/frozen/v6/compression/banking77_v6_compressed_i8.alrcs1",
+   "bytes": 3814913,
+   "sha256": "9c7e963c15e9c0b844cc8647ca1b850f2968e27c2a11586cd369ee877c33a2fc"
+  },
+  {
+   "path": "models/frozen/v6/compression/clinc150_v6_compressed_i8.alrcs1",
+   "bytes": 13483122,
+   "sha256": "3667ca066bc38932529d0729da7c8000750a0c7632b5b7668e3376ca143592ce"
+  },
+  {
+   "path": "models/frozen/v6/candidates/assin2_v6_noul_binary.artifact.json",
+   "bytes": 2424675,
+   "sha256": "96684313063ef4974062cecccc2d2a85f374950a7886180699a97f6c185a7b2b"
+  },
+  {
+   "path": "models/frozen/v6/candidates/assin2_v6_ordinal_score.artifact.json",
+   "bytes": 5212752,
+   "sha256": "6e8b7157f7268b0567fbb9abe35eabd5749120c9b52108b99d5b336a903e6770"
+  },
+  {
+   "path": "models/frozen/v6/candidates/banking77_v6_compressed_f16.artifact.json",
+   "bytes": 269,
+   "sha256": "e0caa779dfef4dbcc3732d46c4339eb64bd89858d5498b0e3a4de31b25ee20c3"
+  },
+  {
+   "path": "models/frozen/v6/candidates/banking77_v6_compressed_i8.artifact.json",
+   "bytes": 267,
+   "sha256": "3315bd36e6fd1414456c50213bf259dfdc07c3dee741aca7b68c84a3fe8026de"
+  },
+  {
+   "path": "models/frozen/v6/candidates/banking77_v6_indexed_7skill.artifact.json",
+   "bytes": 7120896,
+   "sha256": "db7d5c0bbdb35cea7a6299829825330dd9eeb09270d519a223439fa1e2cf8b26"
+  },
+  {
+   "path": "models/frozen/v6/candidates/banking77_v6_open_world_7skill.artifact.json",
+   "bytes": 7031335,
+   "sha256": "fa111ec49d75296126b0bea27c2028b94fc2438a971cebaaa49386930ee69e50"
+  },
+  {
+   "path": "models/frozen/v6/candidates/banking77_v6_sparse_kd.artifact.json",
+   "bytes": 27575655,
+   "sha256": "9e4b88bb1e12f0db361bb13a14328a392bdb3352d07d2b98fa0913e7365a8fd0"
+  },
+  {
+   "path": "models/frozen/v6/candidates/clinc150_v6_compressed_i8.artifact.json",
+   "bytes": 266,
+   "sha256": "93f2a533d5b011fb237748c977b58ca7c0e083078985777e4ea68da98e80c4c0"
+  },
+  {
+   "path": "models/frozen/v6/calibration/assin2_v6_noul_binary.cal.json",
+   "bytes": 381,
+   "sha256": "b67f774b5571ca55a4b079bd711a22d36fe572b0888073ecc1c68e88acbf8a03"
+  },
+  {
+   "path": "models/frozen/v6/calibration/assin2_v6_ordinal_score.cal.json",
+   "bytes": 1950,
+   "sha256": "cc77030b681c62a7677f4684996e28009ff3a2c8ff0fde8a1ced6cfc82d4cd1c"
+  },
+  {
+   "path": "models/frozen/v6/calibration/banking77_v6_compressed_f16.cal.json",
+   "bytes": 411,
+   "sha256": "88058774a480b01d34148d7a1e09c5762069af0c81cab0a49c5c599c4bbec839"
+  },
+  {
+   "path": "models/frozen/v6/calibration/banking77_v6_compressed_i8.cal.json",
+   "bytes": 413,
+   "sha256": "0922bcaa2a0656cce050d14160440ee1ed73db52c7d7159fdf89bec174e28ca9"
+  },
+  {
+   "path": "models/frozen/v6/calibration/banking77_v6_indexed_7skill.cal.json",
+   "bytes": 356,
+   "sha256": "133af348d14f5f1245733831b76535579b7527e793ef059f5f5b3790faecd6c5"
+  },
+  {
+   "path": "models/frozen/v6/calibration/banking77_v6_open_world_7skill.cal.json",
+   "bytes": 393,
+   "sha256": "ea18f1ed7757c76359861324d5ee3431df365399b48587fcecc31b9128b203f0"
+  },
+  {
+   "path": "models/frozen/v6/calibration/banking77_v6_sparse_kd.cal.json",
+   "bytes": 409,
+   "sha256": "98ce097422d45404ba63e529b3c8acbb8f792532148bcaab3a8c1d95348e3c5f"
+  },
+  {
+   "path": "models/frozen/v6/calibration/clinc150_v6_compressed_i8.cal.json",
+   "bytes": 411,
+   "sha256": "c1337500fc7eeed2723e4639cb287af824a96311c17dcac79e20f80aad9c9686"
+  }
+ ],
+ "security_findings_pre_fix": [
+  {
+   "id": "SEC-V83-1",
+   "severity": "high",
+   "summary": "Actor identity is caller-supplied (x-alr-actor) and not bound to the API key, so one key holder can propose as A and approve as B.",
+   "evidence": "alr-serving/src/auth.rs requested_actor(); promotion compares actor strings only",
+   "status": "confirmed_by_inspection_and_reproduction_test"
+  },
+  {
+   "id": "SEC-V83-2",
+   "severity": "medium",
+   "summary": "One shared key holds every management permission; inference, proposal, validation, promotion and revocation are not separable.",
+   "status": "confirmed_by_inspection"
+  },
+  {
+   "id": "SEC-V83-3",
+   "severity": "medium",
+   "summary": "Validation metrics are recomputed by the engine from checks recorded at proposal time (not forgeable), but any key holder can act as the independent validator.",
+   "evidence": "knowledge.rs validate() recomputes metrics via measure(); identity is unverified",
+   "status": "confirmed_by_inspection"
+  },
+  {
+   "id": "SEC-V83-4",
+   "severity": "low",
+   "summary": "Tenant selection is bound to process configuration (positive), but no multi-principal model exists, so per-operator tenant authorization cannot be expressed.",
+   "status": "confirmed_by_inspection"
+  }
+ ],
+ "dataset_inventory": {
+  "banking77": {
+   "partition_lines": {
+    "train": 6967,
+    "calibration": 1464,
+    "validation": 1572
+   },
+   "classes": 77,
+   "oos_in_dev_export": false,
+   "source_revision": "57ec275d8078af65b7731c2a98be812d844a6d6b"
+  },
+  "clinc150": {
+   "partition_lines": {
+    "train": 15100,
+    "calibration": 1550,
+    "validation": 1550
+   },
+   "classes": 150,
+   "oos_in_dev_export": true,
+   "source_revision": "828f8093932c8fe6ca7936c3d2e52903b1c523de"
+  }
+ },
+ "limitations": [
+  "No final_test or sealed_final partition was read.",
+  "The V7 compression run that produced the 88.55%/90.53% table did not commit its trained weights, so those exact numbers cannot be re-scored; V8.3 retrains and persists its own candidates."
+ ]
+}

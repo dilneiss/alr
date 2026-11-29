@@ -1,0 +1,186 @@
+{
+  "candidates": [
+    {
+      "artifact_bytes": 2249508,
+      "artifact_path": "candidates/banking77-b3_unified_int8.alrka",
+      "artifact_sha256": "7885e75d27894dd4a5222d19216fddc71e22a01f90fb2c4003252de9a6649bfd",
+      "candidate_id": "banking77-b3_unified_int8",
+      "config": "B3_unified_int8",
+      "dataset_id": "banking77",
+      "source_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "training_config": {
+        "calibration_rows": 1249,
+        "epochs": 12,
+        "features": "word unigram+bigram, tf-idf, max_features 40000",
+        "seed": 42,
+        "train_rows": 7067,
+        "validation_rows": 1341
+      }
+    },
+    {
+      "artifact_bytes": 1605082,
+      "artifact_path": "candidates/banking77-b4_unified_int4.alrka",
+      "artifact_sha256": "c2feabea5c522092bc8190a76b269fb9aca43fe0a1f3b92e634d8b016942ab71",
+      "candidate_id": "banking77-b4_unified_int4",
+      "config": "B4_unified_int4",
+      "dataset_id": "banking77",
+      "source_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "training_config": {
+        "calibration_rows": 1249,
+        "epochs": 12,
+        "features": "word unigram+bigram, tf-idf, max_features 40000",
+        "seed": 42,
+        "train_rows": 7067,
+        "validation_rows": 1341
+      }
+    },
+    {
+      "artifact_bytes": 1277943,
+      "artifact_path": "candidates/banking77-b5_mixed.alrka",
+      "artifact_sha256": "263089973e434f018f1e8fbf701d6dbe0cbdb92d833e0511ca8a1ab6a3452ba7",
+      "candidate_id": "banking77-b5_mixed",
+      "config": "B5_mixed",
+      "dataset_id": "banking77",
+      "source_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "training_config": {
+        "calibration_rows": 1249,
+        "epochs": 12,
+        "features": "word unigram+bigram, tf-idf, max_features 40000",
+        "seed": 42,
+        "train_rows": 7067,
+        "validation_rows": 1341
+      }
+    },
+    {
+      "artifact_bytes": 2252165,
+      "artifact_path": "candidates/banking77-b6_best_quality.alrka",
+      "artifact_sha256": "341584108445c51511ee7b944979cb42b77d029c824b9c9a797aa5e6c8c75d26",
+      "candidate_id": "banking77-b6_best_quality",
+      "config": "B6_best_quality",
+      "dataset_id": "banking77",
+      "source_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "training_config": {
+        "calibration_rows": 1249,
+        "epochs": 12,
+        "features": "word unigram+bigram, tf-idf, max_features 40000",
+        "seed": 42,
+        "train_rows": 7067,
+        "validation_rows": 1341
+      }
+    },
+    {
+      "artifact_bytes": 1922602,
+      "artifact_path": "candidates/banking77-closed-world.alrka",
+      "artifact_sha256": "149c9bbe542c6eca72742f9d6033872f12d76f14028bd52df2d0663009724176",
+      "candidate_id": "banking77-closed-world",
+      "config": "closed_world_reference",
+      "dataset_id": "banking77",
+      "source_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "training_config": {
+        "calibration_rows": 1249,
+        "epochs": 12,
+        "features": "word unigram+bigram, tf-idf, max_features 40000",
+        "seed": 42,
+        "train_rows": 7067,
+        "validation_rows": 1341
+      }
+    },
+    {
+      "artifact_bytes": 6172795,
+      "artifact_path": "candidates/clinc150-b3_unified_int8.alrka",
+      "artifact_sha256": "a064209d65ba58bce990b266d6caae0f7890f7a341a6b3a7dc4f31b845ff0e6d",
+      "candidate_id": "clinc150-b3_unified_int8",
+      "config": "B3_unified_int8",
+      "dataset_id": "clinc150",
+      "source_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "training_config": {
+        "calibration_rows": 1380,
+        "epochs": 12,
+        "features": "word unigram+bigram, tf-idf, max_features 40000",
+        "seed": 42,
+        "train_rows": 15100,
+        "validation_rows": 1380
+      }
+    },
+    {
+      "artifact_bytes": 3969484,
+      "artifact_path": "candidates/clinc150-b4_unified_int4.alrka",
+      "artifact_sha256": "25fc6b9490f0aed576e10fd70a361be35d92701f7c0356b83cb3071be12ccf78",
+      "candidate_id": "clinc150-b4_unified_int4",
+      "config": "B4_unified_int4",
+      "dataset_id": "clinc150",
+      "source_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "training_config": {
+        "calibration_rows": 1380,
+        "epochs": 12,
+        "features": "word unigram+bigram, tf-idf, max_features 40000",
+        "seed": 42,
+        "train_rows": 15100,
+        "validation_rows": 1380
+      }
+    },
+    {
+      "artifact_bytes": 3538877,
+      "artifact_path": "candidates/clinc150-b5_mixed.alrka",
+      "artifact_sha256": "826817e43c643678df721f19485ce318fd0b4a80c8f8962cc40a0ea69ef0910c",
+      "candidate_id": "clinc150-b5_mixed",
+      "config": "B5_mixed",
+      "dataset_id": "clinc150",
+      "source_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "training_config": {
+        "calibration_rows": 1380,
+        "epochs": 12,
+        "features": "word unigram+bigram, tf-idf, max_features 40000",
+        "seed": 42,
+        "train_rows": 15100,
+        "validation_rows": 1380
+      }
+    },
+    {
+      "artifact_bytes": 6176637,
+      "artifact_path": "candidates/clinc150-b6_best_quality.alrka",
+      "artifact_sha256": "2e0e87e426a6c16eaf1a3fac342f638575f249284e0e1dacc35e6af27902c094",
+      "candidate_id": "clinc150-b6_best_quality",
+      "config": "B6_best_quality",
+      "dataset_id": "clinc150",
+      "source_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "training_config": {
+        "calibration_rows": 1380,
+        "epochs": 12,
+        "features": "word unigram+bigram, tf-idf, max_features 40000",
+        "seed": 42,
+        "train_rows": 15100,
+        "validation_rows": 1380
+      }
+    },
+    {
+      "artifact_bytes": 5473589,
+      "artifact_path": "candidates/clinc150-closed-world.alrka",
+      "artifact_sha256": "14e225e223d2436acb5005b0bef3d41047b8e9838f83edc3f2881d2bccc96fc3",
+      "candidate_id": "clinc150-closed-world",
+      "config": "closed_world_reference",
+      "dataset_id": "clinc150",
+      "source_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "training_config": {
+        "calibration_rows": 1380,
+        "epochs": 12,
+        "features": "word unigram+bigram, tf-idf, max_features 40000",
+        "seed": 42,
+        "train_rows": 15100,
+        "validation_rows": 1380
+      }
+    }
+  ],
+  "created_at": "unix:1795921383",
+  "final_test_accessed": false,
+  "git_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+  "partitions_used": [
+    "train",
+    "calibration",
+    "validation"
+  ],
+  "python_free": true,
+  "round": "v8.3_unified_knowledge_artifact",
+  "schema": 1,
+  "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)"
+}

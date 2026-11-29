@@ -1,27 +1,63 @@
-//! Authentication, tenant resolution and actor identity for the serving layer.
+//! Authentication, authorization and identity for the serving layer.
 //!
-//! Rules enforced here (not in the handlers):
-//! * When `ALR_API_KEY` is configured, every request on a decision, MCP or
-//!   management route must present it as `Authorization: Bearer <key>` or
-//!   `x-api-key: <key>`. Comparison is constant-time over the raw bytes.
-//! * Knowledge management is **never** available unauthenticated. Promotion
-//!   additionally requires an explicit actor identity so the governance layer can
-//!   reject self-approval.
-//! * A request may not choose a tenant other than the one this process serves.
+//! Identity is **configured**, never claimed by a request:
+//!
+//! * `ALR_PRINCIPALS` declares one entry per principal — actor name, tenant,
+//!   credential (`api_key` or `key_sha256`) and permissions.
+//! * `ALR_API_KEY` remains a single-principal shortcut: one key, one fixed actor
+//!   (`ALR_ACTOR`, default `operator`) and every permission. A single-key
+//!   deployment therefore cannot pretend to have two people.
+//! * `x-alr-actor` is **ignored** for key-authenticated requests. It is only read
+//!   when a trusted reverse proxy proves itself with `ALR_TRUST_PROXY_SECRET`.
+//! * `x-alr-tenant` must match the principal's tenant; a tenant needs its own
+//!   process.
+//!
+//! Management routes require an authenticated principal holding the specific
+//! permission for the operation, so proposing, validating, promoting, revoking
+//! and administering are separable.
 
-use crate::config::ServeConfig;
+use crate::config::{Permission, PrincipalConfig, ServeConfig};
 use axum::http::{header, HeaderMap};
+use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
+
+/// Header a trusted reverse proxy uses to prove it is the proxy.
+pub const PROXY_SECRET_HEADER: &str = "x-alr-proxy-secret";
+/// Header carrying the actor name; honoured only behind a trusted proxy.
+pub const ACTOR_HEADER: &str = "x-alr-actor";
+/// Header carrying the requested tenant; must equal the principal's tenant.
+pub const TENANT_HEADER: &str = "x-alr-tenant";
+
+/// How the request proved its identity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PrincipalSource {
+    /// Matched an API key from the principal configuration.
+    ApiKey,
+    /// Verified trusted reverse proxy, identity headers accepted.
+    TrustedProxy,
+    /// No credentials are configured (loopback-open process).
+    Anonymous,
+}
 
 /// Identity resolved for one request.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Principal {
-    /// Tenant this process serves. Never taken from the request body.
+    /// Tenant this principal may act on.
     pub tenant: String,
     /// Actor identity used for governance (proposer / approver separation).
     pub actor: String,
-    /// `true` when the request presented the configured API key.
+    /// `true` when the request presented a valid credential.
     pub authenticated: bool,
+    /// Permissions of this principal.
+    pub permissions: BTreeSet<Permission>,
+    /// How identity was established.
+    pub source: PrincipalSource,
+}
+
+impl Principal {
+    pub fn has(&self, required: Permission) -> bool {
+        self.permissions.iter().any(|held| held.implies(required))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,87 +81,215 @@ impl AuthError {
     }
 }
 
+#[derive(Debug, Clone)]
+enum KeyMaterial {
+    Plain(String),
+    Sha256(String),
+}
+
+#[derive(Debug, Clone)]
+struct Credential {
+    key: KeyMaterial,
+    actor: String,
+    tenant: String,
+    permissions: BTreeSet<Permission>,
+}
+
+#[derive(Debug, Clone)]
+struct ProxyTrust {
+    secret: String,
+    tenants: Vec<String>,
+    permissions: BTreeSet<Permission>,
+}
+
 /// Authentication and identity policy of one serving process.
 #[derive(Debug, Clone)]
 pub struct Auth {
-    api_key: Option<String>,
+    credentials: Vec<Credential>,
     tenant: String,
+    proxy: Option<ProxyTrust>,
 }
 
 impl Auth {
     pub fn new(config: &ServeConfig) -> Self {
+        let mut credentials = config
+            .principals
+            .iter()
+            .map(credential_from_config)
+            .collect::<Vec<_>>();
+        // Programmatic configurations may set only `api_key`; derive the same
+        // single fixed-actor principal the environment path builds.
+        if credentials.is_empty() {
+            if let Some(key) = &config.api_key {
+                credentials.push(Credential {
+                    key: KeyMaterial::Plain(key.clone()),
+                    actor: "operator".to_string(),
+                    tenant: config.tenant.clone(),
+                    permissions: Permission::ALL.iter().copied().collect(),
+                });
+            }
+        }
+        let proxy = config.trust_proxy_secret.as_ref().map(|secret| ProxyTrust {
+            secret: secret.clone(),
+            tenants: config.trusted_tenants.clone(),
+            permissions: config.proxy_permissions.iter().copied().collect(),
+        });
         Self {
-            api_key: config.api_key.clone(),
+            credentials,
             tenant: config.tenant.clone(),
+            proxy,
         }
     }
 
-    /// `true` when a key is configured, i.e. the process is not loopback-open.
+    /// `true` when any credential is configured.
     pub fn requires_key(&self) -> bool {
-        self.api_key.is_some()
+        !self.credentials.is_empty() || self.proxy.is_some()
+    }
+
+    /// Actor this process would record for a single-key deployment.
+    pub fn legacy_actor(&self) -> Option<&str> {
+        self.credentials.first().map(|c| c.actor.as_str())
     }
 
     /// Authenticate a decision/MCP request.
     pub fn authenticate(&self, headers: &HeaderMap) -> Result<Principal, AuthError> {
-        let authenticated = match &self.api_key {
-            Some(expected) => {
-                let presented = presented_token(headers).ok_or_else(|| {
-                    AuthError::Unauthorized(
-                        "missing credentials: send `Authorization: Bearer <ALR_API_KEY>` \
-                         or `x-api-key: <ALR_API_KEY>`"
-                            .to_string(),
-                    )
-                })?;
-                if !constant_time_eq(presented.as_bytes(), expected.as_bytes()) {
-                    return Err(AuthError::Unauthorized("invalid API key".to_string()));
+        if let Some(proxy) = &self.proxy {
+            if let Some(presented) = header_str(headers, PROXY_SECRET_HEADER) {
+                if !constant_time_eq(presented.trim().as_bytes(), proxy.secret.as_bytes()) {
+                    return Err(AuthError::Unauthorized("invalid proxy secret".to_string()));
                 }
-                true
+                let actor = requested_actor(headers).ok_or_else(|| {
+                    AuthError::Unauthorized(format!(
+                        "trusted proxy requests must carry a valid `{ACTOR_HEADER}`"
+                    ))
+                })?;
+                let tenant = match header_str(headers, TENANT_HEADER)
+                    .map(|t| t.trim().to_string())
+                    .filter(|t| !t.is_empty())
+                {
+                    Some(requested) if proxy.tenants.iter().any(|t| t == &requested) => requested,
+                    Some(requested) => {
+                        return Err(AuthError::Forbidden(format!(
+                            "tenant `{requested}` is not in ALR_TRUSTED_TENANTS"
+                        )))
+                    }
+                    None => self.tenant.clone(),
+                };
+                return Ok(Principal {
+                    tenant,
+                    actor,
+                    authenticated: true,
+                    permissions: proxy.permissions.clone(),
+                    source: PrincipalSource::TrustedProxy,
+                });
             }
-            None => false,
+        }
+
+        let Some(token) = presented_token(headers) else {
+            if self.credentials.is_empty() {
+                return Ok(Principal {
+                    tenant: self.tenant.clone(),
+                    actor: "anonymous".to_string(),
+                    authenticated: false,
+                    permissions: BTreeSet::from([Permission::Infer]),
+                    source: PrincipalSource::Anonymous,
+                });
+            }
+            return Err(AuthError::Unauthorized(
+                "missing credentials: send `Authorization: Bearer <key>` or `x-api-key: <key>`"
+                    .to_string(),
+            ));
         };
 
+        let credential = self
+            .credentials
+            .iter()
+            .find(|credential| credential.matches(&token))
+            .ok_or_else(|| AuthError::Unauthorized("invalid API key".to_string()))?;
+        let tenant = self.resolve_tenant(headers, &credential.tenant)?;
         Ok(Principal {
-            tenant: self.resolve_tenant(headers)?,
-            actor: requested_actor(headers).unwrap_or_else(|| "anonymous".to_string()),
-            authenticated,
+            tenant,
+            actor: credential.actor.clone(),
+            authenticated: true,
+            permissions: credential.permissions.clone(),
+            source: PrincipalSource::ApiKey,
         })
     }
 
-    /// Authenticate a knowledge-management request. A key must be configured and
-    /// a valid one must be presented; the actor identity is mandatory.
-    pub fn require_management(&self, headers: &HeaderMap) -> Result<Principal, AuthError> {
-        if self.api_key.is_none() {
+    /// Authenticate a knowledge-management request and require `permission`.
+    pub fn require_management(
+        &self,
+        headers: &HeaderMap,
+        permission: Permission,
+    ) -> Result<Principal, AuthError> {
+        let principal = self.authenticate(headers)?;
+        if !principal.authenticated {
             return Err(AuthError::Forbidden(
-                "knowledge management requires ALR_API_KEY to be configured; \
-                 refusing to expose mutations on an unauthenticated process"
+                "knowledge management requires an authenticated principal; \
+                 configure ALR_PRINCIPALS or ALR_API_KEY"
                     .to_string(),
             ));
         }
-        let principal = self.authenticate(headers)?;
-        if principal.actor == "anonymous" {
-            return Err(AuthError::Forbidden(
-                "knowledge management requires an actor identity in `x-alr-actor`".to_string(),
-            ));
+        if !principal.has(permission) {
+            return Err(AuthError::Forbidden(format!(
+                "principal `{}` lacks the `{}` permission",
+                principal.actor,
+                permission.as_str()
+            )));
         }
         Ok(principal)
     }
 
-    fn resolve_tenant(&self, headers: &HeaderMap) -> Result<String, AuthError> {
-        let Some(raw) = header_str(headers, "x-alr-tenant") else {
-            return Ok(self.tenant.clone());
-        };
-        let requested = raw.trim();
-        if requested.is_empty() {
-            return Ok(self.tenant.clone());
+    fn resolve_tenant(&self, headers: &HeaderMap, allowed: &str) -> Result<String, AuthError> {
+        let requested = header_str(headers, TENANT_HEADER)
+            .map(|raw| raw.trim().to_string())
+            .filter(|raw| !raw.is_empty());
+        match requested {
+            Some(requested) if requested == allowed => Ok(allowed.to_string()),
+            Some(requested) => Err(AuthError::Forbidden(format!(
+                "tenant `{requested}` is not served by this principal (serving `{allowed}`)"
+            ))),
+            None => Ok(allowed.to_string()),
         }
-        if requested != self.tenant {
-            return Err(AuthError::Forbidden(format!(
-                "tenant `{requested}` is not served by this process (serving `{}`)",
-                self.tenant
-            )));
-        }
-        Ok(self.tenant.clone())
     }
+}
+
+impl Credential {
+    fn matches(&self, presented: &str) -> bool {
+        match &self.key {
+            KeyMaterial::Plain(expected) => {
+                constant_time_eq(presented.as_bytes(), expected.as_bytes())
+            }
+            KeyMaterial::Sha256(expected) => {
+                let digest = sha256_hex(presented.as_bytes());
+                constant_time_eq(digest.as_bytes(), expected.as_bytes())
+            }
+        }
+    }
+}
+
+fn credential_from_config(config: &PrincipalConfig) -> Credential {
+    let key = match (&config.api_key, &config.key_sha256) {
+        (Some(raw), _) => KeyMaterial::Plain(raw.clone()),
+        (None, Some(digest)) => KeyMaterial::Sha256(digest.to_ascii_lowercase()),
+        (None, None) => KeyMaterial::Plain(String::new()),
+    };
+    Credential {
+        key,
+        actor: config.actor.clone(),
+        tenant: config.tenant.clone(),
+        permissions: config.permissions.iter().copied().collect(),
+    }
+}
+
+pub fn sha256_hex(bytes: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(bytes);
+    hasher
+        .finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 fn presented_token(headers: &HeaderMap) -> Option<String> {
@@ -147,7 +311,7 @@ pub fn header_str(headers: &HeaderMap, name: &str) -> Option<String> {
 }
 
 fn requested_actor(headers: &HeaderMap) -> Option<String> {
-    let actor = header_str(headers, "x-alr-actor")?;
+    let actor = header_str(headers, ACTOR_HEADER)?;
     let trimmed = actor.trim();
     if trimmed.is_empty()
         || trimmed.len() > 96
@@ -191,8 +355,9 @@ pub fn consumed_headers() -> BTreeSet<&'static str> {
     [
         "authorization",
         "x-api-key",
-        "x-alr-tenant",
-        "x-alr-actor",
+        TENANT_HEADER,
+        ACTOR_HEADER,
+        PROXY_SECRET_HEADER,
         "idempotency-key",
     ]
     .into_iter()
@@ -203,6 +368,37 @@ pub fn consumed_headers() -> BTreeSet<&'static str> {
 mod tests {
     use super::*;
     use axum::http::HeaderValue;
+
+    const KEY_A: &str = "tenant-a-key-alice-0001";
+    const KEY_B: &str = "tenant-a-key-bob-0002";
+
+    fn principals() -> Vec<PrincipalConfig> {
+        vec![
+            PrincipalConfig {
+                actor: "alice".to_string(),
+                tenant: "tenant_a".to_string(),
+                api_key: Some(KEY_A.to_string()),
+                key_sha256: None,
+                permissions: vec![Permission::Propose, Permission::Infer],
+            },
+            PrincipalConfig {
+                actor: "bob".to_string(),
+                tenant: "tenant_a".to_string(),
+                api_key: None,
+                key_sha256: Some(sha256_hex(KEY_B.as_bytes())),
+                permissions: vec![Permission::Validate, Permission::Promote, Permission::Infer],
+            },
+        ]
+    }
+
+    fn config_with(principals: Vec<PrincipalConfig>) -> ServeConfig {
+        ServeConfig {
+            api_key: None,
+            principals,
+            tenant: "tenant_a".to_string(),
+            ..Default::default()
+        }
+    }
 
     fn config_with_key() -> ServeConfig {
         ServeConfig::from_lookup(|key| match key {
@@ -223,20 +419,27 @@ mod tests {
 
     #[test]
     fn bearer_and_x_api_key_are_both_accepted() {
-        let auth = Auth::new(&config_with_key());
+        let auth = Auth::new(&config_with(principals()));
         let p = auth
-            .authenticate(&headers(&[(
-                "authorization",
-                "Bearer 0123456789abcdef-test-key",
-            )]))
+            .authenticate(&headers(&[("authorization", &format!("Bearer {KEY_A}"))]))
             .expect("bearer");
         assert!(p.authenticated);
+        assert_eq!(p.actor, "alice");
         assert_eq!(p.tenant, "tenant_a");
 
         let p = auth
-            .authenticate(&headers(&[("x-api-key", "0123456789abcdef-test-key")]))
+            .authenticate(&headers(&[("x-api-key", KEY_A)]))
             .expect("x-api-key");
-        assert!(p.authenticated);
+        assert_eq!(p.actor, "alice");
+    }
+
+    #[test]
+    fn sha256_credentials_are_accepted_without_storing_the_key() {
+        let auth = Auth::new(&config_with(principals()));
+        let p = auth
+            .authenticate(&headers(&[("x-api-key", KEY_B)]))
+            .expect("sha credential");
+        assert_eq!(p.actor, "bob");
     }
 
     #[test]
@@ -253,45 +456,108 @@ mod tests {
     }
 
     #[test]
-    fn management_is_refused_without_configured_key() {
-        let cfg = ServeConfig::from_lookup(|_| None).expect("config");
-        let auth = Auth::new(&cfg);
-        let err = auth
-            .require_management(&headers(&[("x-alr-actor", "ops")]))
-            .unwrap_err();
-        assert_eq!(err.status(), axum::http::StatusCode::FORBIDDEN);
+    fn actor_header_cannot_impersonate_another_principal() {
+        let auth = Auth::new(&config_with(principals()));
+        let p = auth
+            .authenticate(&headers(&[("x-api-key", KEY_A), (ACTOR_HEADER, "bob")]))
+            .expect("authenticated");
+        assert_eq!(
+            p.actor, "alice",
+            "the actor must come from the credential, not the header"
+        );
+        assert!(!p.has(Permission::Promote), "alice may not promote");
     }
 
     #[test]
-    fn management_requires_an_actor() {
+    fn single_key_mode_has_one_fixed_actor() {
         let auth = Auth::new(&config_with_key());
-        let err = auth
-            .require_management(&headers(&[(
-                "authorization",
-                "Bearer 0123456789abcdef-test-key",
-            )]))
-            .unwrap_err();
-        assert!(err.message().contains("x-alr-actor"), "{}", err.message());
-
         let p = auth
-            .require_management(&headers(&[
-                ("authorization", "Bearer 0123456789abcdef-test-key"),
-                ("x-alr-actor", "reviewer@ops"),
-            ]))
-            .expect("management principal");
-        assert_eq!(p.actor, "reviewer@ops");
+            .require_management(
+                &headers(&[
+                    ("x-api-key", "0123456789abcdef-test-key"),
+                    (ACTOR_HEADER, "someone-else"),
+                ]),
+                Permission::Propose,
+            )
+            .expect("management");
+        assert_eq!(p.actor, "operator");
+    }
+
+    #[test]
+    fn permissions_are_separated() {
+        let auth = Auth::new(&config_with(principals()));
+        let err = auth
+            .require_management(&headers(&[("x-api-key", KEY_A)]), Permission::Promote)
+            .unwrap_err();
+        assert_eq!(err.status(), axum::http::StatusCode::FORBIDDEN);
+        assert!(err.message().contains("promote"), "{}", err.message());
+
+        let ok = auth
+            .require_management(&headers(&[("x-api-key", KEY_B)]), Permission::Promote)
+            .expect("bob promotes");
+        assert_eq!(ok.actor, "bob");
+    }
+
+    #[test]
+    fn management_is_refused_without_configured_credentials() {
+        let cfg = ServeConfig::from_lookup(|_| None).expect("config");
+        let auth = Auth::new(&cfg);
+        let err = auth
+            .require_management(&HeaderMap::new(), Permission::Propose)
+            .unwrap_err();
+        assert_eq!(err.status(), axum::http::StatusCode::FORBIDDEN);
     }
 
     #[test]
     fn cross_tenant_requests_are_forbidden() {
-        let auth = Auth::new(&config_with_key());
+        let auth = Auth::new(&config_with(principals()));
         let err = auth
             .authenticate(&headers(&[
-                ("authorization", "Bearer 0123456789abcdef-test-key"),
+                ("x-api-key", KEY_A),
                 ("x-alr-tenant", "tenant_b"),
             ]))
             .unwrap_err();
         assert_eq!(err.status(), axum::http::StatusCode::FORBIDDEN);
+    }
+
+    #[test]
+    fn proxy_identity_requires_the_proxy_secret() {
+        let mut cfg = config_with(principals());
+        cfg.trust_proxy_secret = Some("proxy-secret-0123456789".to_string());
+        cfg.trusted_tenants = vec!["tenant_a".to_string()];
+        let auth = Auth::new(&cfg);
+
+        // Without the secret, identity headers are ignored and no key means 401.
+        assert!(matches!(
+            auth.authenticate(&headers(&[(ACTOR_HEADER, "bob")])),
+            Err(AuthError::Unauthorized(_))
+        ));
+
+        let p = auth
+            .authenticate(&headers(&[
+                (PROXY_SECRET_HEADER, "proxy-secret-0123456789"),
+                (ACTOR_HEADER, "carol@gateway"),
+                (TENANT_HEADER, "tenant_a"),
+            ]))
+            .expect("proxy principal");
+        assert_eq!(p.actor, "carol@gateway");
+        assert_eq!(p.source, PrincipalSource::TrustedProxy);
+
+        assert!(matches!(
+            auth.authenticate(&headers(&[
+                (PROXY_SECRET_HEADER, "wrong-secret-0000000000"),
+                (ACTOR_HEADER, "carol@gateway"),
+            ])),
+            Err(AuthError::Unauthorized(_))
+        ));
+        assert!(matches!(
+            auth.authenticate(&headers(&[
+                (PROXY_SECRET_HEADER, "proxy-secret-0123456789"),
+                (ACTOR_HEADER, "carol@gateway"),
+                (TENANT_HEADER, "tenant_z"),
+            ])),
+            Err(AuthError::Forbidden(_))
+        ));
     }
 
     #[test]

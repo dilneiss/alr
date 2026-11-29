@@ -143,6 +143,88 @@ pub fn f16_to_f32(h: u16) -> f32 {
 }
 
 impl CompressedSparseClassifier {
+    /// Expand any storage variant into feature-major int8 rows plus per-feature
+    /// scales, for migration into a unified knowledge artifact.
+    pub fn export_dense_rows(&self) -> Option<(Vec<String>, Vec<f32>, Vec<i8>)> {
+        let classes = self.classes.len();
+        let features = self.vectorizer.num_features();
+        if classes == 0 || features == 0 {
+            return None;
+        }
+        let mut tokens = vec![String::new(); features];
+        for (token, index) in &self.vectorizer.vocab {
+            if let Some(slot) = tokens.get_mut(*index) {
+                slot.clone_from(token);
+            }
+        }
+        let mut dense = vec![0f32; features * classes];
+        match &self.storage {
+            CompressedWeightStorage::SparseF32 {
+                offsets,
+                cls_idx,
+                vals,
+            } => {
+                for feature in 0..features {
+                    let start = *offsets.get(feature)? as usize;
+                    let end = *offsets.get(feature + 1)? as usize;
+                    for pos in start..end {
+                        let class = *cls_idx.get(pos)? as usize;
+                        if class < classes {
+                            dense[feature * classes + class] = *vals.get(pos)?;
+                        }
+                    }
+                }
+            }
+            CompressedWeightStorage::SparseF16 {
+                offsets,
+                cls_idx,
+                vals,
+            } => {
+                for feature in 0..features {
+                    let start = *offsets.get(feature)? as usize;
+                    let end = *offsets.get(feature + 1)? as usize;
+                    for pos in start..end {
+                        let class = *cls_idx.get(pos)? as usize;
+                        if class < classes {
+                            dense[feature * classes + class] = f16_to_f32(*vals.get(pos)?);
+                        }
+                    }
+                }
+            }
+            CompressedWeightStorage::SparseInt8 {
+                offsets,
+                row_scales,
+                cls_idx,
+                vals,
+            } => {
+                for feature in 0..features {
+                    let start = *offsets.get(feature)? as usize;
+                    let end = *offsets.get(feature + 1)? as usize;
+                    let scale = row_scales.get(feature).copied().unwrap_or(1.0);
+                    for pos in start..end {
+                        let class = *cls_idx.get(pos)? as usize;
+                        if class < classes {
+                            dense[feature * classes + class] = (*vals.get(pos)? as f32) * scale;
+                        }
+                    }
+                }
+            }
+        }
+        let mut scales = Vec::with_capacity(features);
+        let mut rows = vec![0i8; features * classes];
+        for feature in 0..features {
+            let row = &dense[feature * classes..(feature + 1) * classes];
+            let max = row.iter().map(|w| w.abs()).fold(0.0f32, f32::max);
+            let scale = if max > 1e-12 { max / 127.0 } else { 1.0 };
+            scales.push(scale);
+            for (class, weight) in row.iter().enumerate() {
+                rows[feature * classes + class] =
+                    (weight / scale).round().clamp(-127.0, 127.0) as i8;
+            }
+        }
+        Some((tokens, scales, rows))
+    }
+
     /// Consolidate and compress a trained [`SparseLinearClassifier`].
     pub fn from_sparse_linear(src: &SparseLinearClassifier, spec: &CompressionSpec) -> Self {
         let k = src.classes.len();

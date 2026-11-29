@@ -305,6 +305,62 @@ impl CompressedSparseV2 {
         self.idf.len()
     }
 
+    /// Vocabulary tokens in feature order.
+    pub fn vocab_tokens(&self) -> Vec<String> {
+        let n = self.vocab_offsets.len().saturating_sub(1);
+        (0..n)
+            .map(|i| {
+                let start = self.vocab_offsets[i] as usize;
+                let end = self.vocab_offsets[i + 1] as usize;
+                String::from_utf8_lossy(&self.vocab_blob[start..end]).into_owned()
+            })
+            .collect()
+    }
+
+    pub fn idf_values(&self) -> &[f32] {
+        &self.idf
+    }
+
+    /// Expand dense int8/int4 storage into feature-major signed rows so the data
+    /// can be migrated into a unified artifact. CSC storage is not expandable.
+    pub fn export_dense_rows(&self) -> Option<(Vec<String>, Vec<f32>, Vec<i8>)> {
+        let tokens = self.vocab_tokens();
+        let classes = self.classes.len();
+        let features = tokens.len();
+        match &self.weights {
+            StoredWeights::DenseRowInt8 { data, .. } => {
+                if data.len() != features.saturating_mul(classes) {
+                    return None;
+                }
+                Some((tokens, self.row_scales.clone(), data.clone()))
+            }
+            StoredWeights::DenseRowInt4 {
+                packed_stride,
+                data,
+                ..
+            } => {
+                if data.len() != features.saturating_mul(*packed_stride) {
+                    return None;
+                }
+                let mut rows = Vec::with_capacity(features.saturating_mul(classes));
+                for feature in 0..features {
+                    let base = feature * packed_stride;
+                    for class in 0..classes {
+                        let byte = data[base + (class >> 1)];
+                        let nibble = if class & 1 == 0 {
+                            byte & 0x0F
+                        } else {
+                            byte >> 4
+                        };
+                        rows.push((nibble as i32 - 8) as i8);
+                    }
+                }
+                Some((tokens, self.row_scales.clone(), rows))
+            }
+            StoredWeights::SparseCscInt8 { .. } => None,
+        }
+    }
+
     pub fn nnz(&self) -> usize {
         match &self.weights {
             StoredWeights::SparseCscInt8 { col_vals, .. } => col_vals.len(),

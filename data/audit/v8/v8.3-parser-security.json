@@ -1,0 +1,164 @@
+{
+  "cases": [
+    {
+      "case": "empty",
+      "elapsed_us": 7.5,
+      "input_bytes": 0,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "magic_only",
+      "elapsed_us": 0.39999999999999997,
+      "input_bytes": 8,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "header_truncated",
+      "elapsed_us": 0.3,
+      "input_bytes": 31,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "table_truncated",
+      "elapsed_us": 0.6,
+      "input_bytes": 40,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "half_file",
+      "elapsed_us": 12.4,
+      "input_bytes": 1124754,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "missing_trailer",
+      "elapsed_us": 2.3,
+      "input_bytes": 2249507,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "bitflip_0",
+      "elapsed_us": 1.4,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "bitflip_9",
+      "elapsed_us": 1.7,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "bitflip_20",
+      "elapsed_us": 1.7999999999999998,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "bitflip_33",
+      "elapsed_us": 1035.6,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "bitflip_60",
+      "elapsed_us": 1126.7,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "bitflip_749836",
+      "elapsed_us": 1197.9,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "bitflip_1124754",
+      "elapsed_us": 1169.3000000000002,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "bitflip_2249468",
+      "elapsed_us": 1090.8999999999999,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "unsupported_version",
+      "elapsed_us": 3.1,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "section_length_u32_max",
+      "elapsed_us": 1065.5,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "total_u64_max",
+      "elapsed_us": 2.8,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "zero_sections",
+      "elapsed_us": 1.7999999999999998,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "255_sections",
+      "elapsed_us": 1.5999999999999999,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "reserved_table_bytes",
+      "elapsed_us": 964.5,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    },
+    {
+      "case": "duplicate_section_id",
+      "elapsed_us": 983.8,
+      "input_bytes": 2249508,
+      "panicked": false,
+      "rejected": true
+    }
+  ],
+  "meta": {
+    "generated_by": "crates/alr-serving/examples/v8_3_artifact_harness.rs",
+    "note": "Deterministic malformed corpus. cargo-fuzz is not installed on this host; a libFuzzer run is reported as unavailable rather than simulated.",
+    "source_artifact": "models/frozen/v8.3/candidates\\banking77-b3_unified_int8.alrka",
+    "source_bytes": 2249508
+  },
+  "summary": {
+    "cases": 21,
+    "fuzzing_engine": "unavailable (cargo-fuzz not installed)",
+    "max_parse_us": 1197.9,
+    "panics": 0,
+    "rejected": 21
+  }
+}

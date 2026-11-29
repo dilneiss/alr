@@ -1,0 +1,153 @@
+{
+  "deterministic_serialization": true,
+  "load_latency_ms": {
+    "max": 17.0101,
+    "median": 10.7464,
+    "samples": 10
+  },
+  "meta": {
+    "format": "ALRKA1",
+    "generated_by": "crates/alr-serving/examples/v8_3_artifact_harness.rs",
+    "header_bytes": 32,
+    "integrity": "per-section SHA-256 plus trailing whole-file SHA-256",
+    "magic_hex": "414c524b41310000",
+    "max_artifact_bytes": 536870912,
+    "max_sections": 16,
+    "section_entry_bytes": 48,
+    "sections": [
+      {
+        "id": 1,
+        "mandatory": true,
+        "name": "capabilities"
+      },
+      {
+        "id": 2,
+        "mandatory": true,
+        "name": "feature_schema"
+      },
+      {
+        "id": 3,
+        "mandatory": true,
+        "name": "classifier"
+      },
+      {
+        "id": 4,
+        "mandatory": false,
+        "name": "positive_prototypes"
+      },
+      {
+        "id": 5,
+        "mandatory": false,
+        "name": "negative_prototypes"
+      },
+      {
+        "id": 6,
+        "mandatory": false,
+        "name": "background_head"
+      },
+      {
+        "id": 8,
+        "mandatory": false,
+        "name": "calibration"
+      },
+      {
+        "id": 9,
+        "mandatory": false,
+        "name": "rejection_policy"
+      },
+      {
+        "id": 10,
+        "mandatory": false,
+        "name": "conformal"
+      },
+      {
+        "id": 11,
+        "mandatory": true,
+        "name": "provenance"
+      }
+    ],
+    "signatures": "not implemented; the trailer is a checksum, not an authorship proof",
+    "trailer_bytes": 32,
+    "version": 1
+  },
+  "sizes": [
+    {
+      "bytes": 2249508,
+      "config": "B3_unified_int8",
+      "dataset": "banking77"
+    },
+    {
+      "bytes": 1605082,
+      "config": "B4_unified_int4",
+      "dataset": "banking77"
+    },
+    {
+      "bytes": 1277943,
+      "config": "B5_mixed",
+      "dataset": "banking77"
+    },
+    {
+      "bytes": 2252165,
+      "config": "B6_best_quality",
+      "dataset": "banking77"
+    },
+    {
+      "bytes": 6172795,
+      "config": "B3_unified_int8",
+      "dataset": "clinc150"
+    },
+    {
+      "bytes": 3969484,
+      "config": "B4_unified_int4",
+      "dataset": "clinc150"
+    },
+    {
+      "bytes": 3538877,
+      "config": "B5_mixed",
+      "dataset": "clinc150"
+    },
+    {
+      "bytes": 6176637,
+      "config": "B6_best_quality",
+      "dataset": "clinc150"
+    }
+  ],
+  "format": {
+    "name": "ALRKA1",
+    "magic": "ALRKA1\u0000\u0000",
+    "version": 1,
+    "header_bytes": 32,
+    "section_entry_bytes": 48,
+    "trailer_bytes": 32,
+    "max_sections": 16,
+    "max_section_bytes": 268435456,
+    "max_artifact_bytes": 536870912,
+    "runtime_max_bytes": 67108864,
+    "sections": {
+      "1": "capabilities",
+      "2": "feature_schema (vocab, idf, extraction config)",
+      "3": "classifier (quantization, classes, bias, row scales, weights)",
+      "4": "positive_prototypes",
+      "5": "negative_prototypes",
+      "6": "background_head",
+      "8": "calibration",
+      "9": "rejection_policy",
+      "10": "conformal",
+      "11": "provenance"
+    },
+    "integrity": "per-section SHA-256 + whole-file trailer SHA-256",
+    "rejected_ids": [
+      0,
+      7
+    ],
+    "guards": [
+      "strictly ascending ids",
+      "no overlapping ranges",
+      "offsets within file",
+      "finite numeric values",
+      "class/feature dimension agreement",
+      "calibration bound to classifier digest",
+      "no executable payloads"
+    ]
+  }
+}

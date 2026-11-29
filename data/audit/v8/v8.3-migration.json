@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "generated_by": "crates/alr-serving/examples/v8_3_artifact_harness.rs",
+    "guarantees": [
+      "class order and feature order preserved",
+      "source file is never modified",
+      "missing rejection/calibration/provenance are named, never invented",
+      "migrated artifacts declare closed_world only"
+    ],
+    "refused": [
+      "ALRCS2 SparseCscInt8 (no dense export without dequantizing in place)"
+    ],
+    "supported": [
+      "ALRCS2 DenseRowInt8",
+      "ALRCS2 DenseRowInt4",
+      "ALRCS1 SparseF32/SparseF16/SparseInt8"
+    ]
+  },
+  "migrations": [
+    {
+      "capabilities": [
+        "choice",
+        "closed_world",
+        "compressed"
+      ],
+      "dataset": "banking77",
+      "decision_agreement": 1.0,
+      "elapsed_ms": 66.9783,
+      "missing_components": [
+        "open_world rejection head",
+        "calibration",
+        "training provenance"
+      ],
+      "open_world_refused": true,
+      "source_bytes": 1696596,
+      "source_format": "ALRCS2",
+      "target_bytes": 1922576,
+      "target_sha256": "77998b7ea6bd0b4b4f78fa0360a664fa0e75b364ca48bafe64c7c133895ae09f"
+    },
+    {
+      "capabilities": [
+        "choice",
+        "closed_world",
+        "compressed"
+      ],
+      "dataset": "clinc150",
+      "decision_agreement": 1.0,
+      "elapsed_ms": 83.8549,
+      "missing_components": [
+        "open_world rejection head",
+        "calibration",
+        "training provenance"
+      ],
+      "open_world_refused": true,
+      "source_bytes": 5099559,
+      "source_format": "ALRCS2",
+      "target_bytes": 5473562,
+      "target_sha256": "1c5888481f90d5d42a7dd374e90ec29e5fa66cfb4975c9b49275c2d0be408243"
+    }
+  ]
+}

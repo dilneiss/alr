@@ -67,6 +67,12 @@ impl IntoResponse for ApiError {
     }
 }
 
+impl From<crate::artifacts::ArtifactError> for ApiError {
+    fn from(value: crate::artifacts::ArtifactError) -> Self {
+        Self::new(value.status(), value.to_string())
+    }
+}
+
 type ApiResult = Result<Json<Value>, ApiError>;
 
 /// Build the complete HTTP surface (REST + MCP on `/mcp`).
@@ -90,6 +96,13 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/knowledge/promote", post(knowledge_promote))
         .route("/v1/knowledge/rollback", post(knowledge_rollback))
         .route("/v1/knowledge/revoke", post(knowledge_revoke))
+        .route("/v1/artifacts/status", get(artifacts_status))
+        .route("/v1/artifacts/decide", post(artifacts_decide))
+        .route("/v1/artifacts/import", post(artifacts_import))
+        .route("/v1/artifacts/validate", post(artifacts_validate))
+        .route("/v1/artifacts/promote", post(artifacts_promote))
+        .route("/v1/artifacts/rollback", post(artifacts_rollback))
+        .route("/v1/artifacts/revoke", post(artifacts_revoke))
         .route("/mcp", post(crate::mcp::rpc_endpoint));
 
     // The semantic surface exists only in the `semantic` build. It never changes
@@ -256,7 +269,9 @@ async fn knowledge_propose(
     headers: HeaderMap,
     Json(body): Json<Value>,
 ) -> ApiResult {
-    let principal = state.auth.require_management(&headers)?;
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Propose)?;
     state.count_request();
     Ok(Json(state.knowledge.propose(&principal.actor, &body)?))
 }
@@ -266,7 +281,9 @@ async fn knowledge_validate(
     headers: HeaderMap,
     Json(body): Json<Value>,
 ) -> ApiResult {
-    let principal = state.auth.require_management(&headers)?;
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Validate)?;
     state.count_request();
     let (skill_id, version) = skill_and_version(&body)?;
     Ok(Json(state.knowledge.validate(
@@ -281,7 +298,9 @@ async fn knowledge_promote(
     headers: HeaderMap,
     Json(body): Json<Value>,
 ) -> ApiResult {
-    let principal = state.auth.require_management(&headers)?;
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Promote)?;
     state.count_request();
     let (skill_id, version) = skill_and_version(&body)?;
     Ok(Json(state.knowledge.promote(
@@ -296,7 +315,9 @@ async fn knowledge_rollback(
     headers: HeaderMap,
     Json(body): Json<Value>,
 ) -> ApiResult {
-    let principal = state.auth.require_management(&headers)?;
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Admin)?;
     state.count_request();
     let (skill_id, version) = skill_and_version(&body)?;
     Ok(Json(state.knowledge.rollback(
@@ -311,7 +332,9 @@ async fn knowledge_revoke(
     headers: HeaderMap,
     Json(body): Json<Value>,
 ) -> ApiResult {
-    let principal = state.auth.require_management(&headers)?;
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Revoke)?;
     state.count_request();
     let skill_id = body
         .get("skill_id")
@@ -326,6 +349,98 @@ async fn knowledge_revoke(
         skill_id,
         reason,
     )?))
+}
+
+async fn artifacts_status(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.artifacts.status()))
+}
+
+async fn artifacts_decide(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    let text = body
+        .get("text")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`text` is required"))?;
+    Ok(Json(state.artifacts.decide(text)?))
+}
+
+async fn artifacts_import(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Admin)?;
+    state.count_request();
+    Ok(Json(state.artifacts.import(&principal.actor, &body)?))
+}
+
+async fn artifacts_validate(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Validate)?;
+    state.count_request();
+    let artifact_id = body
+        .get("artifact_id")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`artifact_id` is required"))?;
+    Ok(Json(
+        state.artifacts.validate(&principal.actor, artifact_id)?,
+    ))
+}
+
+async fn artifacts_promote(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Promote)?;
+    state.count_request();
+    let artifact_id = body
+        .get("artifact_id")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`artifact_id` is required"))?;
+    Ok(Json(
+        state.artifacts.promote(&principal.actor, artifact_id)?,
+    ))
+}
+
+async fn artifacts_rollback(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Admin)?;
+    state.count_request();
+    Ok(Json(state.artifacts.rollback(&principal.actor)?))
+}
+
+async fn artifacts_revoke(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Revoke)?;
+    state.count_request();
+    let reason = body
+        .get("reason")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`reason` is required"))?;
+    Ok(Json(state.artifacts.revoke(&principal.actor, reason)?))
 }
 
 fn skill_and_version(body: &Value) -> Result<(&str, u32), ApiError> {

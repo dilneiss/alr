@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "reproduction": "python scripts/v8_3_headless_e2e.py",
+    "cargo_build": "cargo build --release --locked -p alr-serve",
+    "git_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+    "binary": {
+      "path": "target\\release\\alr-serve.exe",
+      "bytes": 5037056,
+      "sha256": "49878aff54d9c6c62b5a4dd477bd20a8a7977fb0bfa1e6ff139142fc57784d9c",
+      "built": "cargo build --release --locked -p alr-serve"
+    },
+    "worktree": [
+      " M crates/alr-cli/Cargo.toml",
+      "MM crates/alr-models/src/compression.rs",
+      "MM crates/alr-models/src/compression_v2.rs",
+      "AM crates/alr-models/src/knowledge_artifact.rs",
+      "M  crates/alr-models/src/lib.rs",
+      "MM crates/alr-serving/src/auth.rs",
+      "MM crates/alr-serving/src/config.rs",
+      "MM crates/alr-serving/src/lib.rs",
+      " M crates/alr-serving/src/mcp.rs",
+      "MM crates/alr-serving/src/rest.rs",
+      " M crates/alr-serving/src/server.rs",
+      "A  data/audit/v8/v8.3-baseline.json",
+      "A  docs/reports/v8.3-knowledge-artifact-audit.md",
+      "A  scripts/v8_3_baseline.py",
+      "MM tests/v8_2_headless_runtime_tests.rs",
+      "?? crates/alr-serving/examples/v8_3_artifact_harness.rs",
+      "?? crates/alr-serving/src/artifacts.rs",
+      "?? data/audit/v8/v8.3-artifact-format.json",
+      "?? data/audit/v8/v8.3-calibration.json",
+      "?? data/audit/v8/v8.3-compression-pareto.json"
+    ],
+    "os": "windows",
+    "measurement": "sequential loopback HTTP, one connection per request; wall clock includes client overhead",
+    "artifact": "clinc150-b4_unified_int4.alrka"
+  },
+  "startup": {
+    "readiness_ms": 31.316099997638958
+  },
+  "memory": {
+    "working_set_bytes": 16306176,
+    "peak_working_set_bytes": 37150720
+  },
+  "sequential": {
+    "requests": 300,
+    "errors": 0,
+    "seconds": 0.09292339999956312,
+    "requests_per_second": 3228.4655964096282,
+    "p50_ms": 0.1995999991777353,
+    "p95_ms": 0.5730000011681113,
+    "p99_ms": 0.6480999982159119,
+    "mean_ms": 0.3012086668726018
+  },
+  "concurrent": {
+    "threads": 8,
+    "requests": 320,
+    "errors": 0,
+    "seconds": 0.08958979999806616,
+    "requests_per_second": 3571.8351866720027,
+    "p50_ms": 1.92349999997532,
+    "p95_ms": 2.959600002213847,
+    "p99_ms": 6.783100001484854
+  },
+  "limitations": [
+    "Loopback client latency includes HTTP client and JSON overhead; it is not server-side latency.",
+    "RSS is the Windows working set of the serving process only.",
+    "Peak RSS reflects the whole run, including imports and promotions."
+  ]
+}
