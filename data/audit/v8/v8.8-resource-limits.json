@@ -1,0 +1,98 @@
+{
+  "generated_at": "2026-11-29T15:49:04Z",
+  "logical_limits": {
+    "body_bytes": 1048576,
+    "concurrent_requests": 256,
+    "request_timeout_ms": 25000,
+    "shutdown_grace_ms": 10000,
+    "dynamic_text_bytes": 16384,
+    "dynamic_candidates": 128,
+    "candidate_description_bytes": 4096,
+    "rubric_levels": 32,
+    "proposition_bytes": 4096,
+    "cache_entries": 4096,
+    "cache_bytes": 8388608,
+    "artifact_bytes": 67108864,
+    "learning_observations": 5000
+  },
+  "enforcement_evidence": {
+    "oversized_body_413": {
+      "check": 69,
+      "name": "oversized body is a 413",
+      "pass": true,
+      "expected": 413,
+      "observed": 413,
+      "detail": null
+    },
+    "candidate_bound_400": {
+      "check": 73,
+      "name": "129 candidates are refused by the input bound",
+      "pass": true,
+      "expected": "400 limit",
+      "observed": [
+        400,
+        "{\"error\": \"input limit exceeded: 129 candidates were supplied; the limit is 128\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    "rubric_bound_400": {
+      "check": 75,
+      "name": "33 rubric levels are refused by the input bound",
+      "pass": true,
+      "expected": 400,
+      "observed": [
+        400,
+        "{\"error\": \"input limit exceeded: 33 rubric levels were supplied; the limit is 32\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    "concurrency_503_and_recovery": [
+      {
+        "check": 81,
+        "name": "a slow in-flight request makes concurrency saturation observable",
+        "pass": true,
+        "expected": 503,
+        "observed": 503,
+        "detail": null
+      },
+      {
+        "check": 82,
+        "name": "capacity is released after the slow client disconnects",
+        "pass": true,
+        "expected": 200,
+        "observed": 200,
+        "detail": null
+      }
+    ],
+    "rate_limit_429": {
+      "check": 80,
+      "name": "rate limiter returns 429 above the configured window",
+      "pass": true,
+      "expected": ">=2 x 429",
+      "observed": [
+        200,
+        429,
+        429,
+        429,
+        429
+      ],
+      "detail": null
+    },
+    "timeout_middleware_test": "security.rs::a_handler_over_budget_returns_408_and_releases_the_permit"
+  },
+  "os_enforced_limits": {
+    "status": "not_executed",
+    "reason": "no cgroup, Job Object or container memory limit was applied on this host",
+    "compose_template": "deploy/docker-compose.headless.yml (mem_limit 256m, cpus 1.0, pids_limit 256) is unverified"
+  },
+  "observed_resources": {
+    "idle_rss_bytes": 12701696,
+    "soak_peak_rss_bytes": 13717504,
+    "soak_growth_bytes": 2093056
+  },
+  "semantic_profile": {
+    "status": "unmeasured",
+    "reason": "no verified ONNX weights; the semantic build is compiled but not served"
+  },
+  "invariant": "a resource shortage produces abstention, bounded rejection or explicit failure; it never bypasses verification"
+}

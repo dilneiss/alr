@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-11-29T14:30:26Z",
+  "host": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.11.9",
+    "cpus": 20,
+    "uname": [
+      "MINGW64_NT-10.0-26300 dilneiss 3.6.10-710e5275.x86_64 2026-07-28 09:32 UTC x86_64 Msys"
+    ],
+    "rustc": [
+      "rustc 1.98.1 (48a229cea 2026-09-01)",
+      "binary: rustc",
+      "commit-hash: 48a229ceaefd4985c50990b14116b6d856af0985",
+      "commit-date: 2026-09-01",
+      "host: x86_64-pc-windows-msvc",
+      "release: 1.98.1",
+      "LLVM version: 22.1.8"
+    ]
+  },
+  "windows_x86_64": {
+    "native_build": true,
+    "native_execution": true,
+    "evidence": "workspace test suite, release builds, all live campaigns on this host",
+    "check": {
+      "command": "cargo check --locked -p alr-serve",
+      "exit": 0,
+      "elapsed_s": 9.54,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "Checking windows-sys v0.59.0",
+        "    Checking serde_urlencoded v0.7.1",
+        "   Compiling clap_derive v4.6.7",
+        "    Checking alr-models v0.1.0 (D:\\herd\\alr\\crates\\alr-models)",
+        "    Checking axum v0.7.9",
+        "    Checking nu-ansi-term v0.50.3",
+        "    Checking tracing-subscriber v0.3.23",
+        "    Checking clap v4.6.7",
+        "    Checking alr-serving v0.1.0 (D:\\herd\\alr\\crates\\alr-serving)",
+        "    Checking alr-serve v0.1.0 (D:\\herd\\alr\\crates\\alr-serve)",
+        "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.48s"
+      ]
+    }
+  },
+  "linux_x86_64": {
+    "status": "not_executed",
+    "reason": "no WSL distribution, no Docker daemon, no Linux host available",
+    "wsl": {
+      "command": "wsl.exe -l -v",
+      "exit": 4294967295,
+      "elapsed_s": 0.09,
+      "stdout_tail": [
+        "S\u0000u\u0000b\u0000s\u0000i\u0000s\u0000t\u0000e\u0000m\u0000a\u0000 \u0000d\u0000o\u0000 \u0000W\u0000i\u0000n\u0000d\u0000o\u0000w\u0000s\u0000 \u0000p\u0000a\u0000r\u0000a\u0000 \u0000L\u0000i\u0000n\u0000u\u0000x\u0000 \u0000n\u0000\u00e3\u0000o\u0000 \u0000t\u0000e\u0000m\u0000 \u0000d\u0000i\u0000s\u0000t\u0000r\u0000i\u0000b\u0000u\u0000i\u0000\u00e7\u0000\u00f5\u0000e\u0000s\u0000 \u0000i\u0000n\u0000s\u0000t\u0000a\u0000l\u0000a\u0000d\u0000a\u0000s\u0000.\u0000",
+        "\u0000",
+        "\u0000V\u0000o\u0000c\u0000\u00ea\u0000 \u0000p\u0000o\u0000d\u0000e\u0000 \u0000r\u0000e\u0000s\u0000o\u0000l\u0000v\u0000e\u0000 \u0000i\u0000s\u0000s\u0000o\u0000 \u0000i\u0000n\u0000s\u0000t\u0000a\u0000l\u0000a\u0000n\u0000d\u0000o\u0000 \u0000u\u0000m\u0000a\u0000 \u0000d\u0000i\u0000s\u0000t\u0000r\u0000i\u0000b\u0000u\u0000i\u0000\u00e7\u0000\u00e3\u0000o\u0000 \u0000c\u0000o\u0000m\u0000 \u0000a\u0000s\u0000 \u0000i\u0000n\u0000s\u0000t\u0000r\u0000u\u0000\u00e7\u0000\u00f5\u0000e\u0000s\u0000 \u0000a\u0000b\u0000a\u0000i\u0000x\u0000o\u0000:\u0000",
+        "\u0000",
+        "\u0000",
+        "\u0000",
+        "\u0000U\u0000s\u0000e\u0000 \u0000'\u0000w\u0000s\u0000l\u0000.\u0000e\u0000x\u0000e\u0000 \u0000-\u0000-\u0000l\u0000i\u0000s\u0000t\u0000 \u0000-\u0000-\u0000o\u0000n\u0000l\u0000i\u0000n\u0000e\u0000'\u0000 \u0000p\u0000a\u0000r\u0000a\u0000 \u0000l\u0000i\u0000s\u0000t\u0000a\u0000r\u0000 \u0000d\u0000i\u0000s\u0000t\u0000r\u0000i\u0000b\u0000u\u0000i\u0000\u00e7\u0000\u00f5\u0000e\u0000s\u0000 \u0000d\u0000i\u0000s\u0000p\u0000o\u0000n\u0000\u00ed\u0000v\u0000e\u0000i\u0000s\u0000",
+        "\u0000",
+        "\u0000e\u0000 \u0000'\u0000w\u0000s\u0000l\u0000.\u0000e\u0000x\u0000e\u0000 \u0000-\u0000-\u0000i\u0000n\u0000s\u0000t\u0000a\u0000l\u0000l\u0000 \u0000<\u0000D\u0000i\u0000s\u0000t\u0000r\u0000o\u0000>\u0000'\u0000 \u0000p\u0000a\u0000r\u0000a\u0000 \u0000i\u0000n\u0000s\u0000t\u0000a\u0000l\u0000a\u0000r\u0000.\u0000",
+        "\u0000",
+        "\u0000"
+      ],
+      "stderr_tail": []
+    }
+  },
+  "linux_arm64": {
+    "status": "cross_check_only",
+    "native_build": false,
+    "native_execution": false,
+    "cross_check": {
+      "command": "cargo check --locked --target aarch64-unknown-linux-gnu -p alr-serve",
+      "exit": 0,
+      "elapsed_s": 18.38,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "    Checking serde_urlencoded v0.7.1",
+        "    Checking clap v4.6.7",
+        "    Checking alr-core v0.1.0 (D:\\herd\\alr\\crates\\alr-core)",
+        "    Checking hyper v1.12.0",
+        "    Checking tower v0.5.3",
+        "    Checking alr-execution v0.1.0 (D:\\herd\\alr\\crates\\alr-execution)",
+        "    Checking alr-models v0.1.0 (D:\\herd\\alr\\crates\\alr-models)",
+        "    Checking hyper-util v0.1.21",
+        "    Checking axum v0.7.9",
+        "    Checking alr-serving v0.1.0 (D:\\herd\\alr\\crates\\alr-serving)",
+        "    Checking alr-serve v0.1.0 (D:\\herd\\alr\\crates\\alr-serve)",
+        "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.32s"
+      ]
+    },
+    "interpretation": "cargo check does not link or execute; passing it proves the code type-checks for the target, not that the binary runs on ARM64"
+  },
+  "macos_arm64": {
+    "status": "not_executed",
+    "reason": "no macOS host or runner"
+  },
+  "docker": {
+    "status": "blocked",
+    "daemon": {
+      "command": "docker version --format {{.Server.Version}}",
+      "exit": 1,
+      "elapsed_s": 0.15,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: O sistema n\u00c3\u00a3o pode encontrar o arquivo especificado."
+      ]
+    },
+    "compose_template": "deploy/docker-compose.headless.yml",
+    "image_definition": {
+      "file": "deploy\\Dockerfile.headless",
+      "sha256": "6bd84c99d1976f08a1d4b2f41126711adb760ee75d65f9da3418a854af7795f9",
+      "multi_stage": true,
+      "non_root_user": true,
+      "readiness_healthcheck": true,
+      "no_embedded_secret": true,
+      "executed": false
+    },
+    "note": "static review only; no container was built or started"
+  },
+  "systemd_template": {
+    "status": "unverified",
+    "file": "deploy/alr-serve.service",
+    "reason": "no Linux host; `systemd-analyze verify` was not executed"
+  },
+  "direct_binary": {
+    "status": "verified",
+    "platform": "Windows x86_64",
+    "evidence": "v8.8-production-e2e.json, v8.8-crash-recovery.json"
+  }
+}

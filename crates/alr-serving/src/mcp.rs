@@ -68,7 +68,7 @@ pub async fn rpc_endpoint(
         return StatusCode::ACCEPTED.into_response();
     }
 
-    let outcome = dispatch(&state, &principal.actor, &method, &params);
+    let outcome = dispatch(&state, &principal, &method, &params);
     match outcome {
         Ok(result) => Json(json!({
             "jsonrpc": JSONRPC_VERSION,
@@ -111,11 +111,21 @@ impl RpcError {
             message: message.into(),
         }
     }
+
+    fn forbidden(tool: &str, permission: crate::Permission) -> Self {
+        Self {
+            code: -32003,
+            message: format!(
+                "`{tool}` requires the `{}` permission; the authenticated principal does not hold it",
+                permission.as_str()
+            ),
+        }
+    }
 }
 
 fn dispatch(
     state: &Arc<AppState>,
-    actor: &str,
+    principal: &crate::auth::Principal,
     method: &str,
     params: &Value,
 ) -> Result<Value, RpcError> {
@@ -137,7 +147,7 @@ fn dispatch(
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| RpcError::invalid_params("`name` is required"))?;
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
-            call_tool(state, actor, name, &args)
+            call_tool(state, principal, name, &args)
         }
         other => Err(RpcError::method_not_found(other)),
     }
@@ -145,10 +155,17 @@ fn dispatch(
 
 fn call_tool(
     state: &Arc<AppState>,
-    actor: &str,
+    principal: &crate::auth::Principal,
     name: &str,
     args: &Value,
 ) -> Result<Value, RpcError> {
+    let actor = principal.actor.as_str();
+    let check_text = |field: &str, text: &str| {
+        state
+            .input_limits
+            .check_text(field, text)
+            .map_err(|error| RpcError::invalid_params(error.to_string()))
+    };
     match name {
         "alr.decide" => {
             let req_val = args.get("request").cloned().unwrap_or_else(|| args.clone());
@@ -205,9 +222,14 @@ fn call_tool(
                 .get("text")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| RpcError::invalid_params("`text` is required"))?;
+            check_text("text", text)?;
+            let strong = args
+                .get("consistency")
+                .and_then(|value| value.as_str())
+                .is_some_and(|value| value.eq_ignore_ascii_case("strong"));
             state
                 .artifacts
-                .decide(text)
+                .decide_with_consistency(text, strong)
                 .map_err(|e| RpcError::internal(e.to_string()))
         }
         "alr.artifacts.status" => Ok(state.artifacts.status()),
@@ -227,10 +249,14 @@ fn call_tool(
         "alr.teacher.status" => Ok(state.teacher.status()),
         "alr.learning.status" => Ok(state.learning.status()),
         "alr.learning.observe" => {
+            if !principal.has(crate::Permission::Learn) {
+                return Err(RpcError::forbidden(name, crate::Permission::Learn));
+            }
             let text = args
                 .get("text")
                 .and_then(|value| value.as_str())
                 .ok_or_else(|| RpcError::invalid_params("`text` is required"))?;
+            check_text("text", text)?;
             let domain = args.get("domain").and_then(|value| value.as_str());
             let confidence = args
                 .get("local_confidence")
@@ -268,6 +294,11 @@ fn call_tool(
             let criteria = args
                 .get("criteria")
                 .ok_or_else(|| RpcError::invalid_params("`criteria` is required"))?;
+            check_text("state", text)?;
+            state
+                .input_limits
+                .check_choice(criteria)
+                .map_err(|error| RpcError::invalid_params(error.to_string()))?;
             let question = alr_models::jev_playground::JevQuestionInput {
                 r#type: "choice".to_string(),
                 instructions: None,
@@ -292,6 +323,11 @@ fn call_tool(
                 .get("proposition")
                 .and_then(|value| value.as_str())
                 .ok_or_else(|| RpcError::invalid_params("`proposition` is required"))?;
+            check_text("state", text)?;
+            state
+                .input_limits
+                .check_proposition(proposition)
+                .map_err(|error| RpcError::invalid_params(error.to_string()))?;
             let question = alr_models::jev_playground::JevQuestionInput {
                 r#type: "noul".to_string(),
                 instructions: None,
@@ -321,6 +357,11 @@ fn call_tool(
             let criteria = args
                 .get("criteria")
                 .ok_or_else(|| RpcError::invalid_params("`criteria` is required"))?;
+            check_text("state", text)?;
+            state
+                .input_limits
+                .check_rubric(criteria)
+                .map_err(|error| RpcError::invalid_params(error.to_string()))?;
             let question = alr_models::jev_playground::JevQuestionInput {
                 r#type: "score".to_string(),
                 instructions: None,

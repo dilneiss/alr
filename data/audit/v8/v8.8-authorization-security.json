@@ -1,0 +1,768 @@
+{
+  "generated_at": "2026-11-29T13:51:34Z",
+  "binary": "target\\release\\alr-serve.exe",
+  "binary_sha256": "c2b144cf525f812b53a128097a29aa5b928cddff160a264fc509df33fce634e9",
+  "binary_bytes": 7135744,
+  "checks_total": 83,
+  "checks_passed": 83,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "check": 1,
+      "name": "POST /v1/knowledge/proposals: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 2,
+      "name": "POST /v1/knowledge/proposals: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 3,
+      "name": "POST /v1/knowledge/proposals: `propose` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        400,
+        "{\"error\": \"proposal rejected: unknown field `version` rejected by allowlist schema\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 4,
+      "name": "POST /v1/knowledge/validate: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 5,
+      "name": "POST /v1/knowledge/validate: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 6,
+      "name": "POST /v1/knowledge/validate: `validate` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        404,
+        "{\"error\": \"skill `s` v1: missing skill lifecycle D:\\\\herd\\\\alr\\\\target\\\\v88-auth\\\\a\\\\data\\\\tenants\\\\default\\\\skills\\\\s\\\\lifecycle.json\", \"status\": 404}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 7,
+      "name": "POST /v1/knowledge/promote: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 8,
+      "name": "POST /v1/knowledge/promote: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 9,
+      "name": "POST /v1/knowledge/promote: `promote` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        400,
+        "{\"error\": \"no proposal record for `s` v1; promotion requires the checks that produced the artifact\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 10,
+      "name": "POST /v1/knowledge/rollback: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 11,
+      "name": "POST /v1/knowledge/rollback: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 12,
+      "name": "POST /v1/knowledge/rollback: `admin` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        400,
+        "{\"error\": \"`version` is required\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 13,
+      "name": "POST /v1/knowledge/revoke: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 14,
+      "name": "POST /v1/knowledge/revoke: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 15,
+      "name": "POST /v1/knowledge/revoke: `revoke` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        400,
+        "{\"error\": \"`reason` is required\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 16,
+      "name": "POST /v1/artifacts/import: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 17,
+      "name": "POST /v1/artifacts/import: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 18,
+      "name": "POST /v1/artifacts/import: `admin` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        400,
+        "{\"error\": \"artifact path `missing.alrka` is not readable: O sistema n\\u00e3o pode encontrar o arquivo especificado. (os error 2)\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 19,
+      "name": "POST /v1/artifacts/validate: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 20,
+      "name": "POST /v1/artifacts/validate: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 21,
+      "name": "POST /v1/artifacts/validate: `validate` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        404,
+        "{\"error\": \"unknown artifact `missing`\", \"status\": 404}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 22,
+      "name": "POST /v1/artifacts/promote: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 23,
+      "name": "POST /v1/artifacts/promote: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 24,
+      "name": "POST /v1/artifacts/promote: `promote` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        404,
+        "{\"error\": \"unknown artifact `missing`\", \"status\": 404}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 25,
+      "name": "POST /v1/artifacts/rollback: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 26,
+      "name": "POST /v1/artifacts/rollback: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 27,
+      "name": "POST /v1/artifacts/rollback: `admin` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        403,
+        "{\"error\": \"no active artifact to roll back\", \"status\": 403}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 28,
+      "name": "POST /v1/artifacts/revoke: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 29,
+      "name": "POST /v1/artifacts/revoke: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 30,
+      "name": "POST /v1/artifacts/revoke: `revoke` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        403,
+        "{\"error\": \"no active artifact to revoke\", \"status\": 403}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 31,
+      "name": "POST /v1/learning/observe: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 32,
+      "name": "POST /v1/learning/observe: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 33,
+      "name": "POST /v1/learning/observe: `learn` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        200,
+        "{\"enabled\": false, \"reason\": \"learning is disabled by ALR_LEARNING\"}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 34,
+      "name": "POST /v1/learning/feedback: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 35,
+      "name": "POST /v1/learning/feedback: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 36,
+      "name": "POST /v1/learning/feedback: `learn` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        409,
+        "{\"error\": \"learning is disabled by ALR_LEARNING\", \"status\": 409}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 37,
+      "name": "POST /v1/learning/validate: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 38,
+      "name": "POST /v1/learning/validate: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 39,
+      "name": "POST /v1/learning/validate: `validate` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        409,
+        "{\"error\": \"learning is disabled by ALR_LEARNING\", \"status\": 409}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 40,
+      "name": "POST /v1/learning/datasets/approve: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 41,
+      "name": "POST /v1/learning/datasets/approve: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 42,
+      "name": "POST /v1/learning/datasets/approve: `admin` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        409,
+        "{\"error\": \"unknown evaluation dataset `learning:banking`\", \"status\": 409}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 43,
+      "name": "POST /v1/learning/candidates: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 44,
+      "name": "POST /v1/learning/candidates: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 45,
+      "name": "POST /v1/learning/candidates: `propose` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        409,
+        "{\"error\": \"learning is disabled by ALR_LEARNING\", \"status\": 409}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 46,
+      "name": "POST /v1/learning/promote: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 47,
+      "name": "POST /v1/learning/promote: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 48,
+      "name": "POST /v1/learning/promote: `promote` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        400,
+        "{\"error\": \"unknown candidate `missing`\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 49,
+      "name": "POST /v1/learning/rollback: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 50,
+      "name": "POST /v1/learning/rollback: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 51,
+      "name": "POST /v1/learning/rollback: `admin` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        409,
+        "{\"error\": \"no active artifact to roll back\", \"status\": 409}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 52,
+      "name": "POST /v1/learning/revoke: anonymous is rejected",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 53,
+      "name": "POST /v1/learning/revoke: infer-only principal is forbidden",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 54,
+      "name": "POST /v1/learning/revoke: `revoke` holder passes authorization",
+      "pass": true,
+      "expected": "not an authorization error",
+      "observed": [
+        400,
+        "{\"error\": \"`reason` is required\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 55,
+      "name": "body-declared actor does not satisfy a missing permission",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 56,
+      "name": "x-alr-actor is ignored for a key-authenticated request",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 57,
+      "name": "cross-tenant header is rejected",
+      "pass": true,
+      "expected": 403,
+      "observed": 403,
+      "detail": null
+    },
+    {
+      "check": 58,
+      "name": "principal tenant is accepted",
+      "pass": true,
+      "expected": 200,
+      "observed": 200,
+      "detail": null
+    },
+    {
+      "check": 59,
+      "name": "MCP observe is forbidden without `learn`",
+      "pass": true,
+      "expected": "-32003",
+      "observed": -32003,
+      "detail": null
+    },
+    {
+      "check": 60,
+      "name": "MCP observe is accepted for a `learn` holder",
+      "pass": true,
+      "expected": "result",
+      "observed": [
+        "id",
+        "jsonrpc",
+        "result"
+      ],
+      "detail": null
+    },
+    {
+      "check": 61,
+      "name": "MCP requires authentication",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 62,
+      "name": "MCP read-only status is reachable for an infer principal",
+      "pass": true,
+      "expected": "result",
+      "observed": [
+        "id",
+        "jsonrpc",
+        "result"
+      ],
+      "detail": null
+    },
+    {
+      "check": 63,
+      "name": "MCP unknown tool is a protocol error",
+      "pass": true,
+      "expected": -32601,
+      "observed": -32601,
+      "detail": null
+    },
+    {
+      "check": 64,
+      "name": "health stays public",
+      "pass": true,
+      "expected": 200,
+      "observed": 200,
+      "detail": null
+    },
+    {
+      "check": 65,
+      "name": "security headers are present",
+      "pass": true,
+      "expected": "nosniff + no-store",
+      "observed": {
+        "content-type": "application/json",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "cache-control": "no-store",
+        "content-length": "248",
+        "date": "Sun, 29 Nov 2026 13:51:33 GMT"
+      },
+      "detail": null
+    },
+    {
+      "check": 66,
+      "name": "malformed JSON is a 400",
+      "pass": true,
+      "expected": 400,
+      "observed": 400,
+      "detail": null
+    },
+    {
+      "check": 67,
+      "name": "invalid UTF-8 is a 400",
+      "pass": true,
+      "expected": 400,
+      "observed": 400,
+      "detail": null
+    },
+    {
+      "check": 68,
+      "name": "deeply nested JSON is rejected without a crash",
+      "pass": true,
+      "expected": "4xx",
+      "observed": 400,
+      "detail": null
+    },
+    {
+      "check": 69,
+      "name": "oversized body is a 413",
+      "pass": true,
+      "expected": 413,
+      "observed": 413,
+      "detail": null
+    },
+    {
+      "check": 70,
+      "name": "malformed authorization header is rejected",
+      "pass": true,
+      "expected": 401,
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 71,
+      "name": "wrong method is a 405",
+      "pass": true,
+      "expected": 405,
+      "observed": 405,
+      "detail": null
+    },
+    {
+      "check": 72,
+      "name": "duplicate JSON fields do not crash (last value wins)",
+      "pass": true,
+      "expected": 200,
+      "observed": 200,
+      "detail": null
+    },
+    {
+      "check": 73,
+      "name": "129 candidates are refused by the input bound",
+      "pass": true,
+      "expected": "400 limit",
+      "observed": [
+        400,
+        "{\"error\": \"input limit exceeded: 129 candidates were supplied; the limit is 128\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 74,
+      "name": "oversized state text is refused by the input bound",
+      "pass": true,
+      "expected": 400,
+      "observed": 400,
+      "detail": null
+    },
+    {
+      "check": 75,
+      "name": "33 rubric levels are refused by the input bound",
+      "pass": true,
+      "expected": 400,
+      "observed": [
+        400,
+        "{\"error\": \"input limit exceeded: 33 rubric levels were supplied; the limit is 32\", \"status\": 400}"
+      ],
+      "detail": null
+    },
+    {
+      "check": 76,
+      "name": "a valid rubric still succeeds",
+      "pass": true,
+      "expected": 200,
+      "observed": 200,
+      "detail": null
+    },
+    {
+      "check": 77,
+      "name": "diagnostics are authenticated and bounded",
+      "pass": true,
+      "expected": "200 with http block",
+      "observed": 200,
+      "detail": null
+    },
+    {
+      "check": 78,
+      "name": "diagnostics do not echo request content",
+      "pass": true,
+      "expected": "no payload echo",
+      "observed": "ok",
+      "detail": null
+    },
+    {
+      "check": 79,
+      "name": "diagnostics reject anonymous callers",
+      "pass": true,
+      "expected": "401/403",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 80,
+      "name": "rate limiter returns 429 above the configured window",
+      "pass": true,
+      "expected": ">=2 x 429",
+      "observed": [
+        200,
+        429,
+        429,
+        429,
+        429
+      ],
+      "detail": null
+    },
+    {
+      "check": 81,
+      "name": "a slow in-flight request makes concurrency saturation observable",
+      "pass": true,
+      "expected": 503,
+      "observed": 503,
+      "detail": null
+    },
+    {
+      "check": 82,
+      "name": "capacity is released after the slow client disconnects",
+      "pass": true,
+      "expected": 200,
+      "observed": 200,
+      "detail": null
+    },
+    {
+      "check": 83,
+      "name": "a 50 ms request budget still yields a bounded response",
+      "pass": true,
+      "expected": "200 or 408",
+      "observed": 200,
+      "detail": null
+    }
+  ],
+  "phases": {
+    "A": "management endpoint matrix, impersonation, tenant, MCP, headers",
+    "B": "protocol hardening and bounded dynamic inputs",
+    "C": "rate limiting and bounded concurrency",
+    "D": "request timeout"
+  },
+  "limitations": [
+    "loopback only; no reverse proxy or TLS terminator in front of the runtime",
+    "rate limiting is a per-process fixed window, documented in security.rs",
+    "the timeout returns 408 to the client but cannot cancel blocking work already inside a handler"
+  ]
+}

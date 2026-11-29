@@ -13,7 +13,12 @@ use alr_models::teacher::{
     TeacherEvidence, TeacherIdentity, TeacherProposal, TeacherRequest,
 };
 use serde_json::{json, Value};
+use std::io::Read;
 use std::time::{Duration, Instant};
+
+/// A teacher reply is one small JSON object. Anything larger is not a valid
+/// reply and is refused instead of being buffered into process memory.
+const MAX_TEACHER_RESPONSE_BYTES: u64 = 1024 * 1024;
 
 /// External teacher over `POST {base}/chat/completions`.
 pub struct OpenAiCompatibleTeacher {
@@ -61,6 +66,12 @@ impl OpenAiCompatibleTeacher {
         );
         let client = reqwest::blocking::Client::builder()
             .timeout(Duration::from_millis(timeout_ms))
+            // A redirect could move the request to a host the operator never
+            // authorized (including metadata endpoints). The configured base URL is
+            // the only destination this adapter will contact.
+            .redirect(reqwest::redirect::Policy::none())
+            // Environment proxies would also defeat the destination policy.
+            .no_proxy()
             .build()
             .map_err(|error| format!("cannot build teacher HTTP client: {error}"))?;
         Ok(Self {
@@ -146,8 +157,24 @@ impl KnowledgeTeacher for OpenAiCompatibleTeacher {
                 "provider returned HTTP {status}"
             )));
         }
-        let payload: Value = response
-            .json()
+        if let Some(length) = response.content_length() {
+            if length > MAX_TEACHER_RESPONSE_BYTES {
+                return Err(TeacherError::InvalidResponse(format!(
+                    "teacher reply declares {length} bytes; the limit is {MAX_TEACHER_RESPONSE_BYTES}"
+                )));
+            }
+        }
+        let mut raw = Vec::new();
+        let mut body = response.take(MAX_TEACHER_RESPONSE_BYTES + 1);
+        body.read_to_end(&mut raw).map_err(|error| {
+            TeacherError::Transport(format!("cannot read teacher reply: {error}"))
+        })?;
+        if raw.len() as u64 > MAX_TEACHER_RESPONSE_BYTES {
+            return Err(TeacherError::InvalidResponse(format!(
+                "teacher reply exceeds {MAX_TEACHER_RESPONSE_BYTES} bytes"
+            )));
+        }
+        let payload: Value = serde_json::from_slice(&raw)
             .map_err(|error| TeacherError::InvalidResponse(format!("non-JSON body: {error}")))?;
         let content = payload
             .get("choices")

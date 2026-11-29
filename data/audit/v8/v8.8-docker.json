@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-11-29T15:49:05Z",
+  "status": "blocked",
+  "evidence": "data/audit/v8/v8.8-platform-verification.json",
+  "daemon": {
+    "command": "docker version --format {{.Server.Version}}",
+    "exit": 1,
+    "elapsed_s": 0.15,
+    "stdout_tail": [],
+    "stderr_tail": [
+      "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: O sistema n\u00c3\u00a3o pode encontrar o arquivo especificado."
+    ]
+  },
+  "templates": [
+    {
+      "file": "deploy/docker-compose.headless.yml",
+      "status": "unverified",
+      "reason": "no Docker daemon; image was never built or started"
+    },
+    {
+      "file": "deploy/alr-serve.service",
+      "status": "unverified",
+      "reason": "no Linux host; systemd-analyze verify was not executed"
+    },
+    {
+      "file": "deploy/env.example",
+      "status": "reference only",
+      "reason": "documentation, not executed"
+    }
+  ],
+  "design_review": {
+    "multi_stage_build": "present in deploy/Dockerfile.headless (inherited from V8.2)",
+    "non_root": "USER directive present",
+    "secrets": "no credentials in templates; env.example uses placeholders",
+    "writable_data": "explicit named volume",
+    "healthcheck": "GET /health, readiness via /readyz",
+    "shutdown": "STOPSIGNAL SIGTERM; ALR_SHUTDOWN_GRACE_MS bounded"
+  },
+  "claim": "Docker support is NOT verified in V8.8."
+}

@@ -5,6 +5,7 @@ default-run = "alr"
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
+publish = false
 
 [features]
 default = ["onnx"]

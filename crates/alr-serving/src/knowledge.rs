@@ -159,7 +159,7 @@ impl KnowledgeService {
             max_bytes: config.knowledge_max_bytes,
             min_accuracy: config.min_promotion_accuracy,
         };
-        *service.records.lock() = service.load_records();
+        *service.records.lock() = service.load_records()?;
         Ok(service)
     }
 
@@ -627,11 +627,20 @@ impl KnowledgeService {
             .join("serving_proposals.json")
     }
 
-    fn load_records(&self) -> Vec<ProposalRecord> {
-        std::fs::read_to_string(self.records_path())
-            .ok()
-            .and_then(|raw| serde_json::from_str::<Vec<ProposalRecord>>(&raw).ok())
-            .unwrap_or_default()
+    fn load_records(&self) -> Result<Vec<ProposalRecord>, KnowledgeError> {
+        let path = self.records_path();
+        if !path.exists() {
+            return Ok(Vec::new());
+        }
+        let raw = std::fs::read_to_string(&path).map_err(|error| {
+            KnowledgeError::Internal(format!("cannot read {}: {error}", path.display()))
+        })?;
+        serde_json::from_str::<Vec<ProposalRecord>>(&raw).map_err(|error| {
+            KnowledgeError::Internal(format!(
+                "{} is corrupt ({error}); refusing to start with an empty proposal registry",
+                path.display()
+            ))
+        })
     }
 
     fn persist_records(&self) {
@@ -641,9 +650,8 @@ impl KnowledgeService {
             if let Some(parent) = path.parent() {
                 let _ = std::fs::create_dir_all(parent);
             }
-            let tmp = path.with_extension("json.tmp");
-            if std::fs::write(&tmp, raw).is_ok() {
-                let _ = std::fs::rename(&tmp, &path);
+            if let Err(error) = alr_models::durable::write_atomic(&path, raw.as_bytes()) {
+                tracing::error!(path = %path.display(), %error, "cannot persist serving proposals");
             }
         }
     }

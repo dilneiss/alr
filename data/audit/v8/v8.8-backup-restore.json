@@ -1,0 +1,122 @@
+{
+  "generated_at": "2026-11-29T14:03:32Z",
+  "binary": "target\\release\\alr-serve.exe",
+  "binary_sha256": "9c02d2bda18806870fb657c147566c5900f4a234028d6ce38e1fd654e0daf9a1",
+  "checks_total": 28,
+  "checks_passed": 28,
+  "checks_failed": 0,
+  "fixture": {
+    "candidate_id": "cand-f2a78fe32e3a",
+    "artifact_id": "learning-banking-f2a78fe32e3a",
+    "sha256": "f2a78fe32e3a19e5e483b4ee9a0a4d8a6cd8e6062e6ae935ab894a2388ae5a2d",
+    "generation": 1
+  },
+  "protocol": {
+    "kill": "SIGKILL (taskkill /F on Windows) during an artifact promotion/rollback loop",
+    "shutdown_grace_ms": 3000,
+    "corruption": "byte truncation of the registry, learning state and active blob",
+    "backup": "copy of the data and artifact directories into an isolated runtime"
+  },
+  "limitations": [
+    "Windows directory fsync is a no-op in std; rename durability relies on NTFS journaling",
+    "no container termination and no disk-full injection (no Docker/WSL on this host)",
+    "process-kill timing is coarse: the loop makes a partial write likely, not guaranteed"
+  ],
+  "checks": [
+    {
+      "check": 21,
+      "name": "restored runtime answers the status endpoint",
+      "pass": true,
+      "expected": 200,
+      "observed": [
+        200,
+        "{'active': {'artifact_id': 'learning-banking-f2a78fe32e3a', 'sha256': 'f2a78fe32e3a19e5e483b4ee9a0a4d8a6cd8e6062e6ae935ab894a2388ae5a2d', 'summary': {'artifact_id': 'learned-banking-9e021ddf', 'capabi"
+      ],
+      "detail": null
+    },
+    {
+      "check": 22,
+      "name": "restored runtime keeps the same active artifact",
+      "pass": true,
+      "expected": "learning-banking-f2a78fe32e3a",
+      "observed": "learning-banking-f2a78fe32e3a",
+      "detail": null
+    },
+    {
+      "check": 23,
+      "name": "restored runtime keeps the same generation",
+      "pass": true,
+      "expected": 1,
+      "observed": 1,
+      "detail": null
+    },
+    {
+      "check": 24,
+      "name": "restored runtime answers identically",
+      "pass": true,
+      "expected": "identical decision",
+      "observed": {
+        "accepted": true,
+        "calibrated": false,
+        "capabilities_used": [
+          "closed_world",
+          "open_world"
+        ],
+        "confidence": 0.9993650032346477,
+        "intent": "card_swallowed",
+        "rejection_reason": null,
+        "signals": {
+          "background_prob": 0.00019376388994910213,
+          "bg_logit": -2.3853292074929726,
+          "bg_logit_margin": 8.548041221114762,
+          "bg_proto_sim": 0.5289357743041925,
+          "known_energy": 6.163347212082976,
+          "margin": 0.9990175312855345,
+          "matched_tokens": 9,
+          "pos_proto_sim": 0.5289357743041925,
+          "second_prob": 0.0003474719491131941,
+          "support_density": 0.8181818181818182,
+          "top_intent": "card_swallowed",
+          "top_prob": 0.9993650032346477,
+          "total_tokens": 11
+        }
+      },
+      "detail": null
+    },
+    {
+      "check": 25,
+      "name": "revocation succeeds before the second backup",
+      "pass": true,
+      "expected": 200,
+      "observed": [
+        200,
+        "{'action_authorized': False, 'artifact': {'artifact_id': 'learning-banking-f2a78fe32e3a', 'cache_invalidated': True, 'consistency': 'generation_scoped_snapshot_boundary', 'generation': 2, 'reason': 'b"
+      ],
+      "detail": null
+    },
+    {
+      "check": 26,
+      "name": "a post-revocation backup restores with nothing active",
+      "pass": true,
+      "expected": "active null",
+      "observed": "see status",
+      "detail": null
+    },
+    {
+      "check": 27,
+      "name": "revoked knowledge cannot answer after restore",
+      "pass": true,
+      "expected": 404,
+      "observed": 404,
+      "detail": null
+    },
+    {
+      "check": 28,
+      "name": "a pre-revocation backup does resurrect revoked knowledge (documented hazard)",
+      "pass": true,
+      "expected": "learning-banking-f2a78fe32e3a",
+      "observed": "learning-banking-f2a78fe32e3a",
+      "detail": null
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "generated_at": "2026-11-29T14:29:58Z",
+  "binary": "target\\release\\alr-serve-minimal.exe",
+  "binary_sha256": "e50a22ca8b370550b2704b01abda7198b5cd99dd6144848db365d92d54304c2f",
+  "binary_bytes": 7148544,
+  "binary_mib": 6.817,
+  "runs": [
+    {
+      "health_ms": 1128.5,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 10,
+        "total_ms": 13,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 12701696
+    },
+    {
+      "health_ms": 515.3,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 0,
+        "total_ms": 1,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 7368704
+    },
+    {
+      "health_ms": 530.8,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 0,
+        "total_ms": 2,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 7397376
+    },
+    {
+      "health_ms": 510.4,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 0,
+        "total_ms": 2,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 7389184
+    },
+    {
+      "health_ms": 528.6,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 0,
+        "total_ms": 2,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 7393280
+    },
+    {
+      "health_ms": 513.8,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 0,
+        "total_ms": 3,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 7380992
+    },
+    {
+      "health_ms": 524.4,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 0,
+        "total_ms": 1,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 7430144
+    },
+    {
+      "health_ms": 554.1,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 0,
+        "total_ms": 1,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 7356416
+    },
+    {
+      "health_ms": 517.6,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 0,
+        "total_ms": 2,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 7385088
+    },
+    {
+      "health_ms": 523.5,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 0,
+        "total_ms": 2,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 7385088
+    },
+    {
+      "health_ms": 527.6,
+      "startup_event": {
+        "bind_ms": 1,
+        "event": "startup",
+        "service": "alr-serve",
+        "services_ms": 0,
+        "total_ms": 2,
+        "version": "0.1.0",
+        "warm_up_ms": 0
+      },
+      "idle_rss_bytes": 7368704
+    }
+  ],
+  "first_run": {
+    "health_ms": 1128.5,
+    "startup_event": {
+      "bind_ms": 1,
+      "event": "startup",
+      "service": "alr-serve",
+      "services_ms": 10,
+      "total_ms": 13,
+      "version": "0.1.0",
+      "warm_up_ms": 0
+    },
+    "idle_rss_bytes": 12701696
+  },
+  "warm_runs": 10,
+  "warm_health_ms": {
+    "min": 510.4,
+    "median": 524.4,
+    "max": 554.1
+  },
+  "warm_internal_total_ms": {
+    "min": 1,
+    "median": 2,
+    "max": 3
+  },
+  "interpretation": {
+    "cold": "first execution of the freshly copied binary with a warm OS page cache",
+    "historical": "V8.2 reported 61.6 ms and V8.7 513 ms under different readiness definitions",
+    "comparison": "only the V8.8 internal phase split (services/warm-up/bind) is directly comparable to itself"
+  },
+  "limitations": [
+    "no page-cache drop; true cold-start I/O is not measured",
+    "loopback health probe polling adds up to 5 ms of measurement granularity"
+  ]
+}

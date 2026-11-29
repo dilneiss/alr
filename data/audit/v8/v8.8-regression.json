@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-11-29T15:49:04Z",
+  "gates": {
+    "fmt": {
+      "command": "cargo fmt --all --check",
+      "exit": 0
+    },
+    "clippy": {
+      "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+      "exit": 0
+    },
+    "test": {
+      "command": "cargo test --workspace --no-fail-fast --locked",
+      "passed": 823,
+      "failed": 0,
+      "ignored": 1,
+      "targets": 129,
+      "log": "data/audit/v8/v8.8-workspace-tests.log"
+    },
+    "build_minimal": {
+      "command": "cargo build --release --locked -p alr-serve",
+      "exit": 0
+    },
+    "build_semantic": {
+      "command": "cargo build --release --locked -p alr-serve --features semantic",
+      "exit": 0
+    },
+    "build_cli": {
+      "command": "cargo build --release --locked -p alr-cli --bin alr",
+      "exit": 0
+    }
+  },
+  "campaigns": {
+    "authorization_protocol": {
+      "checks": 83,
+      "passed": 83
+    },
+    "crash_recovery": {
+      "checks": 28,
+      "passed": 28
+    },
+    "generation_consistency": {
+      "checks": 9,
+      "passed": 9
+    },
+    "production_e2e": {
+      "steps": 17,
+      "passed": 17
+    }
+  },
+  "v8_7_reference": {
+    "passed": 815,
+    "failed": 0,
+    "ignored": 1,
+    "targets": 129
+  },
+  "delta_explanation": "new unit tests cover durable writes, input limits, metrics and the timeout middleware",
+  "ignored_test": {
+    "name": "phase34_jev_and_agentscope_supremacy_tests::test_systemone_native_decision_latency",
+    "reason": "wall-clock benchmark ignored under debug assertions by design",
+    "status": "executed with --release separately: 1 passed, 8.81 us mean per decision"
+  }
+}

@@ -84,7 +84,8 @@ type ApiResult = Result<Json<Value>, ApiError>;
 /// Build the complete HTTP surface (REST + MCP on `/mcp`).
 pub fn router(state: Arc<AppState>) -> Router {
     let limits = state.limits.clone();
-    let security_state = crate::security::HttpSecurityState::new(limits.clone());
+    let security_state =
+        crate::security::HttpSecurityState::new(limits.clone()).with_metrics(state.http.clone());
 
     let router = Router::new()
         .route("/health", get(health))
@@ -136,6 +137,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/learning/revoke", post(learning_revoke))
         .route("/v1/learning/ledger", get(learning_ledger))
         .route("/v1/teacher/status", get(teacher_status))
+        .route("/v1/diagnostics", get(diagnostics))
         .route("/mcp", post(crate::mcp::rpc_endpoint));
 
     // The semantic surface exists only in the `semantic` build. It never changes
@@ -401,7 +403,62 @@ async fn artifacts_decide(
         .get("text")
         .and_then(|v| v.as_str())
         .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`text` is required"))?;
-    Ok(Json(state.artifacts.decide(text)?))
+    state
+        .input_limits
+        .check_text("text", text)
+        .map_err(input_error)?;
+    let strong = body
+        .get("consistency")
+        .and_then(|value| value.as_str())
+        .map(|value| value.eq_ignore_ascii_case("strong"))
+        .or_else(|| {
+            headers
+                .get("x-alr-consistency")
+                .and_then(|value| value.to_str().ok())
+                .map(|value| value.eq_ignore_ascii_case("strong"))
+        })
+        .unwrap_or(false);
+    Ok(Json(state.artifacts.decide_with_consistency(text, strong)?))
+}
+
+/// Bounded operational diagnostics: status classes, latency buckets, generation
+/// identity and transport limits. No input text, actor, tenant or route label is
+/// exposed, and the shape does not grow with traffic.
+async fn diagnostics(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    let catalog = state.catalog.snapshot();
+    Ok(Json(json!({
+        "service": crate::SERVICE_NAME,
+        "version": crate::SERVE_VERSION,
+        "uptime_ms": state.started.elapsed().as_millis() as u64,
+        "request_count": state.requests(),
+        "ready": state.is_ready(),
+        "shutting_down": state.is_shutting_down(),
+        "http": state.http.snapshot(),
+        "transport_limits": {
+            "max_body_bytes": state.limits.max_body_bytes,
+            "max_concurrent_requests": state.limits.max_concurrent_requests,
+            "rate_limit_rps": state.limits.rate_limit_rps,
+            "request_timeout_ms": state.limits.request_timeout_ms,
+        },
+        "input_limits": state.input_limits.snapshot(),
+        "knowledge": {
+            "active_artifact": state.artifacts.active_identity().map(|(id, sha, generation)| json!({
+                "artifact_id": id,
+                "sha256": sha,
+                "generation": generation,
+            })),
+            "catalog_units": catalog.get("count").cloned().unwrap_or(json!(0)),
+            "dispatch_order": catalog.get("dispatch_order").cloned().unwrap_or(json!([])),
+        },
+        "learning_enabled": state.learning.enabled(),
+        "cascade": state.cascade.status(),
+    })))
+}
+
+fn input_error(error: crate::limits::InputLimitError) -> ApiError {
+    ApiError::new(StatusCode::BAD_REQUEST, error.to_string())
 }
 
 async fn artifacts_import(
@@ -490,6 +547,14 @@ async fn dynamic_choice(
     let criteria = body
         .get("criteria")
         .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`criteria` is required"))?;
+    state
+        .input_limits
+        .check_text("state", text)
+        .map_err(input_error)?;
+    state
+        .input_limits
+        .check_choice(criteria)
+        .map_err(input_error)?;
     let mut options = alr_models::dynamic_choice::DynamicChoiceOptions::default();
     if let Some(value) = body.get("min_alignment").and_then(|value| value.as_f64()) {
         options.min_alignment = value.clamp(0.0, 1.0);
@@ -537,6 +602,14 @@ async fn dynamic_noul(
         .get("proposition")
         .and_then(|value| value.as_str())
         .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`proposition` is required"))?;
+    state
+        .input_limits
+        .check_text("state", text)
+        .map_err(input_error)?;
+    state
+        .input_limits
+        .check_proposition(proposition)
+        .map_err(input_error)?;
     let question = alr_models::jev_playground::JevQuestionInput {
         r#type: "noul".to_string(),
         instructions: body
@@ -580,6 +653,14 @@ async fn dynamic_score(
     let criteria = body
         .get("criteria")
         .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`criteria` is required"))?;
+    state
+        .input_limits
+        .check_text("state", text)
+        .map_err(input_error)?;
+    state
+        .input_limits
+        .check_rubric(criteria)
+        .map_err(input_error)?;
     let question = alr_models::jev_playground::JevQuestionInput {
         r#type: "score".to_string(),
         instructions: None,

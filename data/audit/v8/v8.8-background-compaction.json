@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-11-29T15:49:05Z",
+  "status": "deliberately_not_implemented",
+  "decision": "synchronous compaction remains on the promotion path. The concurrent variant was not implemented because no test can currently prove that an older compacted snapshot cannot overwrite a newer generation, and the instruction is explicit: do not trade consistency for latency.",
+  "v8_1_reference": "about 43 ms of synchronous compaction at 10,000 skills (measured in V8.1)",
+  "remeasured_in_v8_8": false,
+  "prerequisites_not_yet_met": [
+    "immutable snapshot handle with a monotonic generation",
+    "compare-and-swap publication that rejects older snapshots",
+    "tombstone and delta preservation across concurrent revocation",
+    "bounded worker, bounded queue, cancellation and shutdown integration",
+    "memory amplification measurement at 10k and 100k skills"
+  ],
+  "safety_properties_kept": [
+    "revocation removes the skill from the served projection before the response is committed",
+    "a generation bump invalidates the versioned decision cache",
+    "no background task publishes a skill projection today"
+  ],
+  "evidence": "docs/reports/v8.8-production-hardening-final-report.md section 8",
+  "limitations": [
+    "no p99 or throughput claim is made about compaction"
+  ]
+}

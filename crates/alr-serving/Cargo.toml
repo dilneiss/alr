@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
+publish = false
 description = "Canonical decision serving layer (REST, MCP, configuration, authentication, governed knowledge lifecycle) for the Autonomous Learning Runtime."
 
 [features]
@@ -33,3 +34,4 @@ tracing-subscriber = { workspace = true }
 [dev-dependencies]
 reqwest = { workspace = true }
 tempfile = "3"
+tower = { version = "0.5", features = ["util"] }

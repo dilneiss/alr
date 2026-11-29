@@ -1,0 +1,134 @@
+{
+  "generated_at": "2026-11-29T14:18:08Z",
+  "binary": "target\\release\\alr-serve.exe",
+  "binary_sha256": "e50a22ca8b370550b2704b01abda7198b5cd99dd6144848db365d92d54304c2f",
+  "checks_total": 9,
+  "checks_passed": 9,
+  "checks": [
+    {
+      "check": 1,
+      "name": "strong mode returns the generation it was computed against",
+      "pass": true,
+      "expected": "200 with generation",
+      "observed": [
+        200,
+        "strong",
+        1
+      ],
+      "detail": null
+    },
+    {
+      "check": 2,
+      "name": "strong mode adds a bounded check, not a recomputation",
+      "pass": true,
+      "expected": "<3x snapshot + 0.5ms",
+      "observed": {
+        "snapshot_p50_us": 1135.8,
+        "strong_p50_us": 1113.7
+      },
+      "detail": null
+    },
+    {
+      "check": 3,
+      "name": "revocation succeeds",
+      "pass": true,
+      "expected": "200 cache_invalidated",
+      "observed": [
+        200,
+        {
+          "action_authorized": false,
+          "artifact": {
+            "artifact_id": "learning-banking-7dc4cac40a27",
+            "cache_invalidated": true,
+            "consistency": "generation_scoped_snapshot_boundary",
+            "generation": 2,
+            "reason": "generation consistency",
+            "revoked": true,
+            "revoked_by": "carol",
+            "tenant": "default"
+          },
+          "generation": 2,
+          "reason": "generation consistency",
+          "tenant": "default"
+        }
+      ],
+      "detail": null
+    },
+    {
+      "check": 4,
+      "name": "no strong-mode decision computed from the revoked generation is published after revocation",
+      "pass": true,
+      "expected": 0,
+      "observed": {
+        "stale": 0,
+        "measured": 1372
+      },
+      "detail": null
+    },
+    {
+      "check": 5,
+      "name": "the concurrent revocation test actually exercised the path",
+      "pass": true,
+      "expected": ">=100 decisions",
+      "observed": {
+        "409": 0,
+        "measured": 1372
+      },
+      "detail": null
+    },
+    {
+      "check": 6,
+      "name": "after revocation strong mode refuses with 404 (no active generation)",
+      "pass": true,
+      "expected": 404,
+      "observed": 404,
+      "detail": null
+    },
+    {
+      "check": 7,
+      "name": "cascade no longer answers from the revoked generation",
+      "pass": true,
+      "expected": "accepted false",
+      "observed": "t5_teacher",
+      "detail": null
+    },
+    {
+      "check": 8,
+      "name": "revocation is durable in the registry",
+      "pass": true,
+      "expected": "active null, generation advanced",
+      "observed": {
+        "active": null,
+        "generation": 2
+      },
+      "detail": null
+    },
+    {
+      "check": 9,
+      "name": "restart preserves the revocation and generation",
+      "pass": true,
+      "expected": "same revoked generation",
+      "observed": {
+        "active": null,
+        "generation": 2
+      },
+      "detail": null
+    }
+  ],
+  "linearization": {
+    "strong_mode": "active identity and generation are re-read after scoring; mismatch returns 409",
+    "window": "a revocation after the re-read and before the socket write can still race the response",
+    "measured_stale_after_revocation": 0,
+    "requests_measured": 1372
+  },
+  "cost_us": {
+    "snapshot_p50": 1135.8,
+    "strong_p50": 1113.7,
+    "method": "300 sequential loopback round trips, median"
+  },
+  "limitations": [
+    "loopback only; the window is sub-millisecond on this host",
+    "the test cannot prove absence of a race in every scheduling; it records the observed window",
+    "ordinary snapshot mode intentionally permits an in-flight decision to finish"
+  ]
+}

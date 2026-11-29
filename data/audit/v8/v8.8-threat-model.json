@@ -1,0 +1,128 @@
+{
+  "generated_at": "2026-11-29T15:49:04Z",
+  "source": "docs/reports/v8.8-production-readiness-audit.md",
+  "tenancy": "one tenant per process; two tenants require two processes with separate data directories. No multi-tenant isolation is claimed.",
+  "boundaries": [
+    {
+      "boundary": "external client -> REST/MCP",
+      "identity": "bearer key, constant-time compare",
+      "enforcement": "authenticate on every non-probe route"
+    },
+    {
+      "boundary": "principal -> management action",
+      "identity": "credential permissions",
+      "enforcement": "require_management per endpoint (propose/validate/promote/revoke/admin/learn/teach)"
+    },
+    {
+      "boundary": "tenant -> tenant",
+      "identity": "tenant bound to the credential",
+      "enforcement": "x-alr-tenant mismatch -> 403"
+    },
+    {
+      "boundary": "reverse proxy -> runtime",
+      "identity": "shared proxy secret",
+      "enforcement": "actor header honoured only behind the secret"
+    },
+    {
+      "boundary": "teacher -> knowledge",
+      "identity": "operator-configured provider",
+      "enforcement": "quarantined candidate data; never a decision; redirects/proxies disabled"
+    },
+    {
+      "boundary": "dataset -> evidence",
+      "identity": "admin approval",
+      "enforcement": "self-declared datasets cannot support promotion"
+    },
+    {
+      "boundary": "local filesystem -> runtime",
+      "identity": "OS account",
+      "enforcement": "fail-closed parsing, atomic writes"
+    }
+  ],
+  "untrusted_inputs": [
+    "request bodies",
+    "candidate descriptions",
+    "rubrics",
+    "state text",
+    "teacher replies",
+    "webhook payloads",
+    "artifact files",
+    "learning state",
+    "configuration from the environment"
+  ],
+  "invariant": "a teacher reply, learned artifact, probabilistic decision or cached response never authorizes an external action",
+  "failure_modes": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "status": "fixed",
+      "summary": "teacher redirects/proxies/unbounded reply"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "status": "fixed",
+      "summary": "MCP observe lacked the learn permission"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "status": "fixed",
+      "summary": "unbounded dynamic candidate/rubric work"
+    },
+    {
+      "id": "F4",
+      "severity": "high",
+      "status": "fixed",
+      "summary": "corrupt state silently reset (fail-open recovery)"
+    },
+    {
+      "id": "F5",
+      "severity": "high",
+      "status": "fixed",
+      "summary": "state replacement was not durable"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "status": "fixed",
+      "summary": "unbounded shutdown; Windows console stop unhandled"
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "status": "fixed",
+      "summary": "blocking teacher client on a runtime worker"
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "status": "mitigated",
+      "summary": "snapshot revocation window; strong mode added"
+    },
+    {
+      "id": "F9",
+      "severity": "high",
+      "status": "documented",
+      "summary": "restoring a pre-revocation backup resurrects revoked knowledge"
+    },
+    {
+      "id": "F10",
+      "severity": "medium",
+      "status": "residual",
+      "summary": "blocking filesystem work inside async handlers"
+    },
+    {
+      "id": "F11",
+      "severity": "medium",
+      "status": "blocked",
+      "summary": "no Docker/Linux/ARM64 execution"
+    },
+    {
+      "id": "F12",
+      "severity": "medium",
+      "status": "blocked",
+      "summary": "semantic path unmeasured without weights"
+    }
+  ]
+}

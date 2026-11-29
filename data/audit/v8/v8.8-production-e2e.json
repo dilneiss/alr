@@ -1,0 +1,252 @@
+{
+  "generated_at": "2026-11-29T14:36:17Z",
+  "binary": "target\\release\\alr-serve.exe",
+  "binary_sha256": "e50a22ca8b370550b2704b01abda7198b5cd99dd6144848db365d92d54304c2f",
+  "steps_total": 17,
+  "steps_passed": 17,
+  "all_passed": true,
+  "steps": [
+    {
+      "step": 1,
+      "name": "a governed generation is built and promoted",
+      "pass": true,
+      "detail": {
+        "artifact": "learning-banking-66ecb9bd0743",
+        "generation": 1
+      }
+    },
+    {
+      "step": 2,
+      "name": "clean start reaches readiness",
+      "pass": true,
+      "detail": {
+        "auth_required": true,
+        "calibration_status": "uncalibrated",
+        "engine_version": "alr-semantic-v4",
+        "profile": "balanced",
+        "requests_served": 0,
+        "semantic_linked": false,
+        "service": "alr-serve",
+        "status": "ok",
+        "tenant": "default",
+        "uptime_ms": 142,
+        "version": "0.1.0"
+      }
+    },
+    {
+      "step": 3,
+      "name": "anonymous status is rejected",
+      "pass": true,
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "step": 4,
+      "name": "the promoted artifact is loaded after startup",
+      "pass": true,
+      "detail": {
+        "active": "learning-banking-66ecb9bd0743"
+      }
+    },
+    {
+      "step": 5,
+      "name": "offline inference returns the committed generation and never authorizes",
+      "pass": true,
+      "detail": {
+        "generation": 1,
+        "authorized": false
+      }
+    },
+    {
+      "step": 6,
+      "name": "unrelated input is rejected rather than guessed",
+      "pass": true,
+      "detail": {
+        "tier": "t5_teacher",
+        "reason": "evidence insufficient and no local semantic tier is linked"
+      }
+    },
+    {
+      "step": 7,
+      "name": "the active generation answers familiar input locally",
+      "pass": true,
+      "detail": {
+        "tier": "t2_sparse_knowledge",
+        "intent": "card_swallowed"
+      }
+    },
+    {
+      "step": 8,
+      "name": "inference stays correct while the active artifact is republished concurrently",
+      "pass": true,
+      "detail": {
+        "outcomes": {
+          "ok": 1164,
+          "conflict": 0,
+          "error": 0
+        },
+        "promotion_statuses": [
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403
+        ]
+      }
+    },
+    {
+      "step": 9,
+      "name": "republishing an already-active artifact does not corrupt the generation",
+      "pass": true,
+      "detail": {
+        "generation": 1,
+        "promotion_statuses": [
+          "403"
+        ]
+      }
+    },
+    {
+      "step": 10,
+      "name": "REST and MCP return the same artifact decision",
+      "pass": true,
+      "detail": {
+        "rest": {
+          "accepted": true,
+          "calibrated": false,
+          "capabilities_used": [
+            "closed_world",
+            "open_world"
+          ],
+          "confidence": 0.9993667341239149,
+          "intent": "card_swallowed",
+          "rejection_reason": null,
+          "signals": {
+            "background_prob": 0.00019160420596883506,
+            "bg_logit": -2.3888294005725266,
+            "bg_logit_margin": 8.559253651809797,
+            "bg_proto_sim": 0.5289357743041925,
+            "known_energy": 6.171057717710882,
+            "margin": 0.9990215329652627,
+            "matched_tokens": 9,
+            "pos_proto_sim": 0.5289357743041925,
+            "second_prob": 0.000345201158652145,
+            "support_density": 0.8181818181818182,
+            "top_intent": "card_swallowed",
+            "top_prob": 0.9993667341239149,
+            "total_tokens": 11
+          }
+        },
+        "mcp": {
+          "accepted": true,
+          "calibrated": false,
+          "capabilities_used": [
+            "closed_world",
+            "open_world"
+          ],
+          "confidence": 0.9993667341239149,
+          "intent": "card_swallowed",
+          "rejection_reason": null,
+          "signals": {
+            "background_prob": 0.00019160420596883506,
+            "bg_logit": -2.3888294005725266,
+            "bg_logit_margin": 8.559253651809797,
+            "bg_proto_sim": 0.5289357743041925,
+            "known_energy": 6.171057717710882,
+            "margin": 0.9990215329652627,
+            "matched_tokens": 9,
+            "pos_proto_sim": 0.5289357743041925,
+            "second_prob": 0.000345201158652145,
+            "support_density": 0.8181818181818182,
+            "top_intent": "card_swallowed",
+            "top_prob": 0.9993667341239149,
+            "total_tokens": 11
+          }
+        }
+      }
+    },
+    {
+      "step": 11,
+      "name": "diagnostics expose bounded operational state",
+      "pass": true,
+      "detail": {
+        "requests": 1184,
+        "dispatch_order": [
+          "artifact",
+          "compiled_skill",
+          "dynamic"
+        ]
+      }
+    },
+    {
+      "step": 12,
+      "name": "revocation is authorized and invalidates the cache",
+      "pass": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "step": 13,
+      "name": "a previously cached decision cannot survive revocation",
+      "pass": true,
+      "detail": {
+        "tier": "t5_teacher",
+        "before": "t2_sparse_knowledge"
+      }
+    },
+    {
+      "step": 14,
+      "name": "strong mode refuses a revoked generation",
+      "pass": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "step": 15,
+      "name": "dynamic intelligence remains available without an active artifact",
+      "pass": true,
+      "detail": {
+        "choice": "duplicate_charge"
+      }
+    },
+    {
+      "step": 16,
+      "name": "restart preserves the revoked generation",
+      "pass": true,
+      "detail": {
+        "active": null,
+        "generation": 2
+      }
+    },
+    {
+      "step": 17,
+      "name": "graceful shutdown is bounded and reports a clean worker stop",
+      "pass": true,
+      "detail": {
+        "exit": 0,
+        "shutdown": {
+          "drain_timed_out": false,
+          "event": "shutdown",
+          "grace_ms": 3000,
+          "learning_shutdown": true,
+          "service": "alr-serve",
+          "uptime_ms": 187
+        }
+      }
+    }
+  ],
+  "fixture": {
+    "candidate_id": "cand-66ecb9bd0743",
+    "artifact_id": "learning-banking-66ecb9bd0743",
+    "sha256": "66ecb9bd07436ba3bd90161270b871cad5918662f2a629cc4db2634b43bd6586",
+    "generation": 1
+  },
+  "note": "the teacher is the local reference model; no external provider was called. Every decision assertion checks content, not just HTTP status."
+}

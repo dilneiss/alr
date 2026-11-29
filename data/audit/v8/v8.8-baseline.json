@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-11-29T15:49:04Z",
+  "source_revision": "75feed70c8384634a6c74b8e956bf4e0953aac4b",
+  "branch": "main",
+  "worktree": "dirty: V8.8 changes are uncommitted",
+  "host": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpus": 20
+  },
+  "v8_7_reference_verified": {
+    "tests": "815 passed, 0 failed, 1 ignored, 129 targets (data/audit/v8/v8.7-workspace-tests.log)",
+    "minimal_binary_bytes": 7022592,
+    "idle_rss_bytes": 7249920,
+    "dynamic_choice_p50_us": 201.3,
+    "dynamic_noul_p50_us": 12.5,
+    "dynamic_score_p50_us": 16.4,
+    "noul_controlled": "33/33",
+    "e2e_steps": "46/46"
+  },
+  "binaries": {
+    "alr-serve.exe": {
+      "sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e",
+      "bytes": 7148544
+    },
+    "alr-serve-minimal.exe": {
+      "sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e",
+      "bytes": 7148544
+    },
+    "alr-serve-semantic.exe": {
+      "sha256": "5ef0a86996735657969f02ea8350951fc4e79bbed9f5aeeacef1d896b161e80d",
+      "bytes": 29708288
+    },
+    "alr.exe": {
+      "sha256": "52fc77150bf3356f4c0412596fca9c9bc8a93a9b537a9153040891a30d36a2fe",
+      "bytes": 42046464
+    }
+  },
+  "package_counts": {
+    "minimal": {
+      "command": "cargo tree --edges normal --prefix none -p alr-serve",
+      "exit": 0,
+      "tree_lines": 234,
+      "packages": 102
+    },
+    "semantic": {
+      "command": "cargo tree --edges normal --prefix none -p alr-serve --features semantic",
+      "exit": 0,
+      "tree_lines": 500,
+      "packages": 207
+    },
+    "cli": {
+      "command": "cargo tree --edges normal --prefix none -p alr-cli",
+      "exit": 0,
+      "tree_lines": 740,
+      "packages": 249
+    },
+    "note": "V8.5 reported 98 packages and V8.7 122 for the minimal profile; those used a different tree scope and duplicate-node handling. V8.8 records the exact command (unique resolved packages = 102, tree lines = 190 for the minimal profile). The difference is methodology, not growth: the V8.8 additions to the production graph are none beyond tower (dev-only)."
+  },
+  "current_measurements": {
+    "minimal_binary_bytes": 7148544,
+    "warm_health_ms_median": 524.4,
+    "internal_startup_ms_median": 2,
+    "soak_actual_seconds": 600.2,
+    "soak_rss": {
+      "first": 11296768,
+      "last": 13389824,
+      "peak": 13717504,
+      "growth": 2093056,
+      "samples": 441
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-11-29T15:49:04Z",
+  "tool": {
+    "cargo_audit": "0.23.0",
+    "cargo_deny": "0.22.2",
+    "advisory_db_revision": "3eebb903ba6c43f60c57dc0e15fa61eef06231d1",
+    "advisory_db_updated": "2026-11-28T09:03:49+01:00"
+  },
+  "before": {
+    "lockfile": "committed V8.7 Cargo.lock",
+    "vulnerabilities": 6,
+    "advisories": [
+      "RUSTSEC-2026-0459",
+      "RUSTSEC-2026-0523",
+      "RUSTSEC-2026-0524",
+      "RUSTSEC-2026-0538",
+      "RUSTSEC-2026-0592",
+      "RUSTSEC-2026-0381"
+    ],
+    "evidence": "data/audit/v8/v8.8-cargo-audit-before.json"
+  },
+  "after": {
+    "lockfile": "V8.8 Cargo.lock",
+    "vulnerabilities": 0,
+    "advisories": [],
+    "evidence": "data/audit/v8/v8.8-cargo-audit.json"
+  },
+  "remediation": {
+    "rusqlite": "0.31.0 -> 0.41.1 (libsqlite3-sys 0.28.0 -> 0.39.1, bundled SQLite 3.54.1)",
+    "url": "2.5.8 -> 2.5.9",
+    "webpki-roots": "1.0.9 -> 1.0.10",
+    "quinn-proto": "0.11.18 -> 0.11.19",
+    "quinn-udp": "0.5.15 -> 0.5.16"
+  },
+  "reachability": {
+    "minimal": "libsqlite3-sys is reachable through alr-memory; the SQLite advisory affected the production binary",
+    "optional_http": "url/webpki-roots/quinn reach the CLI and connector stack, not the minimal server"
+  },
+  "cargo_deny": {
+    "exit": 0,
+    "summary_tail": [
+      "      \u251c\u2500\u2500 schannel v0.1.30",
+      "      \u2502   \u2514\u2500\u2500 native-tls v0.2.18",
+      "      \u2502       \u2514\u2500\u2500 ureq v3.5.2",
+      "      \u2502           \u2514\u2500\u2500 (build) ort-sys v2.0.0-rc.10",
+      "      \u2502               \u2514\u2500\u2500 ort v2.0.0-rc.10",
+      "      \u2502                   \u2514\u2500\u2500 alr-semantic v0.1.0 (*)",
+      "      \u251c\u2500\u2500 socket2 v0.6.5",
+      "      \u2502   \u251c\u2500\u2500 hyper-util v0.1.21 (*)",
+      "      \u2502   \u2514\u2500\u2500 tokio v1.54.1 (*)",
+      "      \u2514\u2500\u2500 tokio v1.54.1 (*)",
+      "",
+      "advisories ok, bans ok, licenses ok, sources ok"
+    ],
+    "evidence": "data/audit/v8/v8.8-cargo-deny.log"
+  },
+  "exceptions": [
+    {
+      "id": "RUSTSEC-2026-0543",
+      "crate": "chrono 0.4.45",
+      "kind": "unmaintained (not a vulnerability)",
+      "reachability": "alr-core -> every binary",
+      "justification": "no fixed release exists; replacing chrono is a cross-crate RFC 3339 migration, not a patch. Explicitly ignored in deny.toml and listed as residual supply-chain risk."
+    }
+  ],
+  "note": "no other advisory was ignored; no license or ban exception was added"
+}

@@ -1,0 +1,59 @@
+# ALR V8.8 — systemd unit template.
+#
+# STATUS: NOT EXECUTED on the audit host (Windows, no Linux/WSL). Reviewed for a
+# dedicated unprivileged account, a writable state directory only, resource
+# bounds and a bounded stop. Validate with `systemd-analyze verify` on the target
+# distribution before use.
+#
+# Install:
+#   useradd --system --home /var/lib/alr --shell /usr/sbin/nologin alr
+#   install -d -o alr -g alr -m 750 /var/lib/alr /etc/alr
+#   install -m 750 -o alr -g alr target/release/alr-serve /usr/local/bin/alr-serve
+#   install -m 640 -o root -g alr deploy/env.example /etc/alr/alr.env
+#   install -m 644 deploy/alr-serve.service /etc/systemd/system/alr-serve.service
+#   systemctl daemon-reload && systemctl enable --now alr-serve
+
+[Unit]
+Description=ALR headless decision runtime
+Documentation=file:/usr/share/doc/alr/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=alr
+Group=alr
+WorkingDirectory=/var/lib/alr
+EnvironmentFile=/etc/alr/alr.env
+ExecStart=/usr/local/bin/alr-serve
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=15s
+KillSignal=SIGTERM
+
+# Resource bounds (adjust to the measured deployment profile).
+MemoryMax=256M
+MemoryHigh=224M
+CPUQuota=100%
+LimitNOFILE=4096
+TasksMax=256
+
+# Hardening.
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/alr
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

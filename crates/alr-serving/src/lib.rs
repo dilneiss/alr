@@ -29,7 +29,9 @@ pub mod decision;
 pub mod evidence;
 pub mod knowledge;
 pub mod learning;
+pub mod limits;
 pub mod mcp;
+pub mod metrics;
 pub mod rest;
 pub mod security;
 pub mod semantic;
@@ -51,6 +53,8 @@ pub use evidence::{
 };
 pub use knowledge::KnowledgeService;
 pub use learning::{LearningService, LearningServiceError, LearningSettings};
+pub use limits::{InputLimitError, InputLimits};
+pub use metrics::HttpMetrics;
 pub use semantic::LINKED as SEMANTIC_LINKED;
 pub use server::{run, AppState};
 pub use teacher::{TeacherConfig, TeacherService};

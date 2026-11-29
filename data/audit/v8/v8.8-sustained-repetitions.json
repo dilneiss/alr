@@ -1,0 +1,684 @@
+{
+  "generated_at": "2026-11-29T15:46:25Z",
+  "binary": "target\\release\\alr-serve.exe",
+  "binary_sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e",
+  "warmup_seconds": 20.0,
+  "seconds_per_point": 10.0,
+  "repetitions_per_point": 3,
+  "workload": "choice",
+  "points": [
+    {
+      "clients": 1,
+      "repetition": 1,
+      "elapsed_s": 10.0,
+      "rps": 5345.4,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 0.16150000010384247,
+        "p95": 0.24990000019897707,
+        "p99": 0.31120000130613334,
+        "p999": 0.48880000031203963,
+        "max": 14.583200001652585
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 53451,
+        "p50": 100,
+        "p95": 100,
+        "p99": 250,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 1,
+      "repetition": 2,
+      "elapsed_s": 9.99,
+      "rps": 5372.7,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 0.16140000298037194,
+        "p95": 0.2468999991833698,
+        "p99": 0.2897000013035722,
+        "p999": 0.3811999995377846,
+        "max": 15.47980000032112
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 53663,
+        "p50": 100,
+        "p95": 100,
+        "p99": 250,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 1,
+      "repetition": 3,
+      "elapsed_s": 9.99,
+      "rps": 3972.2,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 0.17800000205170363,
+        "p95": 0.4728999992948957,
+        "p99": 0.7860000005166512,
+        "p999": 1.0326999981771223,
+        "max": 15.552000000752741
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 39677,
+        "p50": 100,
+        "p95": 250,
+        "p99": 250,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 8,
+      "repetition": 1,
+      "elapsed_s": 10.0,
+      "rps": 6054.6,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 1.072899998689536,
+        "p95": 2.5929999974323437,
+        "p99": 4.275300001609139,
+        "p999": 25.596899999072775,
+        "max": 94.33139999964624
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 60546,
+        "p50": 500,
+        "p95": 2500,
+        "p99": 2500,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 8,
+      "repetition": 2,
+      "elapsed_s": 9.98,
+      "rps": 7612.3,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 0.980200002231868,
+        "p95": 1.7576999998709653,
+        "p99": 2.1851999990758486,
+        "p999": 2.7829999999084976,
+        "max": 17.165599998406833
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 75982,
+        "p50": 500,
+        "p95": 1000,
+        "p99": 2500,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 8,
+      "repetition": 3,
+      "elapsed_s": 9.99,
+      "rps": 7441.9,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 1.0000000002037268,
+        "p95": 1.8100000015692785,
+        "p99": 2.267399999254849,
+        "p999": 2.8721999988192692,
+        "max": 16.494499999680556
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 74357,
+        "p50": 500,
+        "p95": 1000,
+        "p99": 2500,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 32,
+      "repetition": 1,
+      "elapsed_s": 9.99,
+      "rps": 6643.6,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 4.450200001883786,
+        "p95": 8.920299998862902,
+        "p99": 11.54339999993681,
+        "p999": 14.784399998461595,
+        "max": 29.50790000249981
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 66338,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 32,
+      "repetition": 2,
+      "elapsed_s": 10.0,
+      "rps": 6618.7,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 4.471600001124898,
+        "p95": 8.971100000053411,
+        "p99": 11.562200001208112,
+        "p999": 14.69869999709772,
+        "max": 21.93470000202069
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 66217,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 32,
+      "repetition": 3,
+      "elapsed_s": 9.99,
+      "rps": 6647.2,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 4.464400000870228,
+        "p95": 8.884700000635348,
+        "p99": 11.422799998399569,
+        "p999": 14.481000001978828,
+        "max": 20.602799999323906
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 66425,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 64,
+      "repetition": 1,
+      "elapsed_s": 9.99,
+      "rps": 6549.3,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 9.018199998536147,
+        "p95": 18.331499999476364,
+        "p99": 23.5830999990867,
+        "p999": 30.321300000650808,
+        "max": 47.20869999800925
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 65457,
+        "p50": 5000,
+        "p95": 10000,
+        "p99": 25000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 64,
+      "repetition": 2,
+      "elapsed_s": 9.99,
+      "rps": 6532.0,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 9.054699999978766,
+        "p95": 18.398600001091836,
+        "p99": 23.57540000230074,
+        "p999": 30.032499998924322,
+        "max": 42.32430000047316
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 65229,
+        "p50": 5000,
+        "p95": 10000,
+        "p99": 25000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 64,
+      "repetition": 3,
+      "elapsed_s": 10.0,
+      "rps": 6545.5,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 8.996099997602869,
+        "p95": 18.363000002864283,
+        "p99": 23.68700000079116,
+        "p999": 30.17820000241045,
+        "max": 40.145099999790546
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 65445,
+        "p50": 5000,
+        "p95": 10000,
+        "p99": 25000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 100,
+      "repetition": 1,
+      "elapsed_s": 9.99,
+      "rps": 6478.3,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 14.057700002013007,
+        "p95": 28.947900002094684,
+        "p99": 37.15410000222619,
+        "p999": 48.08259999845177,
+        "max": 71.37069999953383
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 64749,
+        "p50": 5000,
+        "p95": 25000,
+        "p99": 25000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 100,
+      "repetition": 2,
+      "elapsed_s": 10.0,
+      "rps": 6464.1,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 14.036100001248997,
+        "p95": 29.068299998471048,
+        "p99": 37.343699998018565,
+        "p999": 48.38989999916521,
+        "max": 67.27709999904619
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 64639,
+        "p50": 10000,
+        "p95": 25000,
+        "p99": 25000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 100,
+      "repetition": 3,
+      "elapsed_s": 10.0,
+      "rps": 5089.5,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 16.05040000140434,
+        "p95": 44.967099998757476,
+        "p99": 75.63819999995758,
+        "p999": 139.9517999998352,
+        "max": 257.4834999977611
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 50915,
+        "p50": 10000,
+        "p95": 25000,
+        "p99": 50000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 250,
+      "repetition": 1,
+      "elapsed_s": 10.02,
+      "rps": 6254.1,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 33.55770000052871,
+        "p95": 72.91660000191769,
+        "p99": 95.12869999889517,
+        "p999": 124.40820000119857,
+        "max": 172.7062999998452
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 62679,
+        "p50": 25000,
+        "p95": 50000,
+        "p99": 100000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 250,
+      "repetition": 2,
+      "elapsed_s": 10.03,
+      "rps": 6156.6,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 33.35989999686717,
+        "p95": 73.37489999918034,
+        "p99": 96.18279999995138,
+        "p999": 126.4539000003424,
+        "max": 175.26059999727295
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 61754,
+        "p50": 25000,
+        "p95": 50000,
+        "p99": 100000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 250,
+      "repetition": 3,
+      "elapsed_s": 10.02,
+      "rps": 6164.1,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 33.79329999734182,
+        "p95": 73.29100000060862,
+        "p99": 96.21349999724771,
+        "p999": 126.5136000001803,
+        "max": 171.20770000110497
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 61776,
+        "p50": 25000,
+        "p95": 50000,
+        "p99": 100000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 500,
+      "repetition": 1,
+      "elapsed_s": 10.06,
+      "rps": 5826.9,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 45.02950000096462,
+        "p95": 118.09970000103931,
+        "p99": 161.29679999721702,
+        "p999": 224.2030999987037,
+        "max": 341.79560000120546
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 58624,
+        "p50": 25000,
+        "p95": 100000,
+        "p99": 100000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 500,
+      "repetition": 2,
+      "elapsed_s": 10.07,
+      "rps": 5811.1,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 44.763800000509946,
+        "p95": 115.90189999697031,
+        "p99": 157.15479999926174,
+        "p999": 220.42660000079195,
+        "max": 342.01060000123107
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 58503,
+        "p50": 25000,
+        "p95": 100000,
+        "p99": 100000,
+        "approximate": true
+      }
+    },
+    {
+      "clients": 500,
+      "repetition": 3,
+      "elapsed_s": 10.06,
+      "rps": 5738.2,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "client_latency_ms": {
+        "p50": 45.00759999791626,
+        "p95": 116.35599999863189,
+        "p99": 159.37899999698857,
+        "p999": 218.44600000258652,
+        "max": 314.84740000087186
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 57726,
+        "p50": 25000,
+        "p95": 100000,
+        "p99": 100000,
+        "approximate": true
+      }
+    }
+  ],
+  "summary": {
+    "1": {
+      "repetitions": 3,
+      "rps_min": 3972.2,
+      "rps_median": 5345.4,
+      "rps_max": 5372.7,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "p99_min": 0.2897000013035722,
+      "p99_max": 0.7860000005166512
+    },
+    "8": {
+      "repetitions": 3,
+      "rps_min": 6054.6,
+      "rps_median": 7441.9,
+      "rps_max": 7612.3,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "p99_min": 2.1851999990758486,
+      "p99_max": 4.275300001609139
+    },
+    "32": {
+      "repetitions": 3,
+      "rps_min": 6618.7,
+      "rps_median": 6643.6,
+      "rps_max": 6647.2,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "p99_min": 11.422799998399569,
+      "p99_max": 11.562200001208112
+    },
+    "64": {
+      "repetitions": 3,
+      "rps_min": 6532.0,
+      "rps_median": 6545.5,
+      "rps_max": 6549.3,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "p99_min": 23.57540000230074,
+      "p99_max": 23.68700000079116
+    },
+    "100": {
+      "repetitions": 3,
+      "rps_min": 5089.5,
+      "rps_median": 6464.1,
+      "rps_max": 6478.3,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "p99_min": 37.15410000222619,
+      "p99_max": 75.63819999995758
+    },
+    "250": {
+      "repetitions": 3,
+      "rps_min": 6156.6,
+      "rps_median": 6164.1,
+      "rps_max": 6254.1,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "p99_min": 95.12869999889517,
+      "p99_max": 96.21349999724771
+    },
+    "500": {
+      "repetitions": 3,
+      "rps_min": 5738.2,
+      "rps_median": 5811.1,
+      "rps_max": 5826.9,
+      "errors": 0,
+      "rejected": 0,
+      "correctness_mismatches": 0,
+      "p99_min": 157.15479999926174,
+      "p99_max": 161.29679999721702
+    }
+  },
+  "steady_state": {
+    "seconds": 60.0,
+    "clients": 64,
+    "runs": [
+      {
+        "clients": 64,
+        "seconds": 60.0,
+        "repetition": 1,
+        "elapsed_s": 60.0,
+        "rps": 6680.0,
+        "errors": 0,
+        "rejected": 0,
+        "correctness_mismatches": 0,
+        "client_latency_ms": {
+          "p50": 8.760400000028312,
+          "p95": 18.093700000463286,
+          "p99": 23.32879999812576,
+          "p999": 30.332000002090354,
+          "max": 47.292600000218954
+        },
+        "server_latency_us": {
+          "available": true,
+          "samples": 400809,
+          "p50": 5000,
+          "p95": 10000,
+          "p99": 25000,
+          "approximate": true
+        }
+      },
+      {
+        "clients": 64,
+        "seconds": 60.0,
+        "repetition": 2,
+        "elapsed_s": 60.0,
+        "rps": 7257.4,
+        "errors": 0,
+        "rejected": 0,
+        "correctness_mismatches": 0,
+        "client_latency_ms": {
+          "p50": 8.21880000148667,
+          "p95": 16.67280000037863,
+          "p99": 21.38550000017858,
+          "p999": 27.737300002627308,
+          "max": 42.054200002894504
+        },
+        "server_latency_us": {
+          "available": true,
+          "samples": 435430,
+          "p50": 5000,
+          "p95": 10000,
+          "p99": 25000,
+          "approximate": true
+        }
+      },
+      {
+        "clients": 64,
+        "seconds": 60.0,
+        "repetition": 3,
+        "elapsed_s": 59.99,
+        "rps": 7132.4,
+        "errors": 0,
+        "rejected": 0,
+        "correctness_mismatches": 0,
+        "client_latency_ms": {
+          "p50": 8.27460000073188,
+          "p95": 17.034299999068025,
+          "p99": 22.91979999790783,
+          "p999": 39.65129999778583,
+          "max": 263.79649999944377
+        },
+        "server_latency_us": {
+          "available": true,
+          "samples": 427884,
+          "p50": 5000,
+          "p95": 10000,
+          "p99": 25000,
+          "approximate": true
+        }
+      }
+    ]
+  },
+  "rss_bytes": {
+    "first": 11468800,
+    "peak": 43065344
+  },
+  "limitations": [
+    "loopback, one 20-core host, client and server share cores",
+    "10 s measurement per concurrency point; the 60 s protocol applies to the steady-state block",
+    "Python client percentiles include serialization and the GIL"
+  ]
+}

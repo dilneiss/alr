@@ -6,6 +6,7 @@ use crate::knowledge::KnowledgeService;
 use crate::security::HttpSecurityConfig;
 use anyhow::{Context, Result};
 use serde_json::json;
+use std::future::IntoFuture;
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
@@ -26,9 +27,14 @@ pub struct AppState {
     pub learning: Arc<crate::learning::LearningService>,
     pub cascade: Arc<crate::cascade::CascadeService>,
     pub limits: HttpSecurityConfig,
+    /// Semantic bounds for caller-supplied dynamic criteria (V8.8).
+    pub input_limits: crate::limits::InputLimits,
+    /// Fixed-cardinality HTTP diagnostics (V8.8).
+    pub http: Arc<crate::metrics::HttpMetrics>,
     pub started: Instant,
     requests: AtomicU64,
     ready: AtomicBool,
+    shutting_down: AtomicBool,
 }
 
 impl AppState {
@@ -71,6 +77,7 @@ impl AppState {
             .with_learning(learning.clone(), config.learning.domain.clone()),
         );
         let limits = HttpSecurityConfig::from_serve_config(&config);
+        let input_limits = crate::limits::InputLimits::from_env();
         let auth = crate::auth::Auth::new(&config);
         Ok(Self {
             config: Arc::new(config),
@@ -83,9 +90,12 @@ impl AppState {
             learning,
             cascade,
             limits,
+            input_limits,
+            http: Arc::new(crate::metrics::HttpMetrics::new()),
             started: Instant::now(),
             requests: AtomicU64::new(0),
             ready: AtomicBool::new(false),
+            shutting_down: AtomicBool::new(false),
         })
     }
 
@@ -100,7 +110,17 @@ impl AppState {
     }
 
     pub fn is_ready(&self) -> bool {
-        self.ready.load(Ordering::SeqCst)
+        self.ready.load(Ordering::SeqCst) && !self.shutting_down.load(Ordering::SeqCst)
+    }
+
+    /// Refuse readiness (and therefore new traffic) as soon as a termination signal
+    /// is received, while the drain window is still open.
+    pub fn begin_shutdown(&self) {
+        self.shutting_down.store(true, Ordering::SeqCst);
+    }
+
+    pub fn is_shutting_down(&self) -> bool {
+        self.shutting_down.load(Ordering::SeqCst)
     }
 
     pub fn count_request(&self) {
@@ -113,21 +133,47 @@ impl AppState {
 }
 
 /// Run the headless runtime until SIGINT/SIGTERM.
+///
+/// Shutdown is bounded: the readiness flag drops immediately, in-flight requests
+/// get `ALR_SHUTDOWN_GRACE_MS` to finish, and the background teacher worker is
+/// stopped and awaited within the same window. A drain that exceeds the bound is
+/// reported, never silently presented as clean.
 pub async fn run(config: ServeConfig) -> Result<()> {
     init_tracing(&config.log_level);
+    let startup_started = Instant::now();
+
+    let services_started = Instant::now();
     let state = Arc::new(AppState::new(config)?);
+    let services_ms = services_started.elapsed().as_millis() as u64;
+
+    let warm_started = Instant::now();
     state.warm_up()?;
+    let warm_up_ms = warm_started.elapsed().as_millis() as u64;
     // Bounded background teacher consultation. Compilation and promotion stay
     // explicit governance actions, so this loop can never activate knowledge.
     state.learning.start_worker();
 
     let addr = state.config.bind_addr();
+    let bind_started = Instant::now();
     let listener = TcpListener::bind(addr)
         .await
         .with_context(|| format!("cannot bind {addr}"))?;
+    let bind_ms = bind_started.elapsed().as_millis() as u64;
     let bound = listener.local_addr()?;
     let app = crate::rest::router(state.clone());
 
+    println!(
+        "{}",
+        json!({
+            "event": "startup",
+            "services_ms": services_ms,
+            "warm_up_ms": warm_up_ms,
+            "bind_ms": bind_ms,
+            "total_ms": startup_started.elapsed().as_millis() as u64,
+            "service": crate::SERVICE_NAME,
+            "version": crate::SERVE_VERSION,
+        })
+    );
     println!(
         "{}",
         json!({
@@ -141,21 +187,63 @@ pub async fn run(config: ServeConfig) -> Result<()> {
         })
     );
 
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await
-        .context("server error")?;
+    let grace = shutdown_grace();
+    let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
+    let signal_state = state.clone();
+    let signal_task = tokio::spawn(async move {
+        shutdown_signal().await;
+        signal_state.begin_shutdown();
+        let _ = shutdown_tx.send(true);
+    });
 
-    state.learning.shutdown();
+    let mut graceful_rx = shutdown_rx.clone();
+    let mut select_rx = shutdown_rx.clone();
+    let serve = axum::serve(listener, app)
+        .with_graceful_shutdown(async move {
+            let _ = graceful_rx.changed().await;
+        })
+        .into_future();
+    tokio::pin!(serve);
+
+    let mut drain_timed_out = false;
+    let outcome = tokio::select! {
+        result = &mut serve => result,
+        _ = async { let _ = select_rx.changed().await; } => {
+            match tokio::time::timeout(grace, &mut serve).await {
+                Ok(result) => result,
+                Err(_) => {
+                    drain_timed_out = true;
+                    Ok(())
+                }
+            }
+        }
+    };
+
+    let worker_stopped = state.learning.shutdown_and_wait(grace).await;
+    signal_task.abort();
     println!(
         "{}",
         json!({
             "event": "shutdown",
             "service": crate::SERVICE_NAME,
-            "learning_shutdown": true,
+            "learning_shutdown": worker_stopped,
+            "drain_timed_out": drain_timed_out,
+            "grace_ms": grace.as_millis() as u64,
+            "uptime_ms": state.started.elapsed().as_millis() as u64,
         })
     );
+    outcome.context("server error")?;
     Ok(())
+}
+
+/// Drain window for shutdown. Invalid values fall back to the documented default.
+fn shutdown_grace() -> std::time::Duration {
+    let millis = std::env::var("ALR_SHUTDOWN_GRACE_MS")
+        .ok()
+        .and_then(|value| value.trim().parse::<u64>().ok())
+        .unwrap_or(10_000)
+        .clamp(100, 300_000);
+    std::time::Duration::from_millis(millis)
 }
 
 /// Bind an ephemeral (or configured) port and return the actual address and
@@ -196,9 +284,37 @@ async fn shutdown_signal() {
     #[cfg(not(unix))]
     let terminate = std::future::pending::<()>();
 
+    // Windows service managers and console hosts can also stop the process with
+    // CTRL_BREAK or a console close. Treating only CTRL_C as termination would
+    // leave the drain path unreachable in those deployments.
+    #[cfg(windows)]
+    let console_stop = async {
+        use tokio::signal::windows;
+        let mut ctrl_break = windows::ctrl_break().ok();
+        let mut ctrl_close = windows::ctrl_close().ok();
+        match (&mut ctrl_break, &mut ctrl_close) {
+            (Some(ctrl_break), Some(ctrl_close)) => {
+                tokio::select! {
+                    _ = ctrl_break.recv() => {},
+                    _ = ctrl_close.recv() => {},
+                }
+            }
+            (Some(ctrl_break), None) => {
+                ctrl_break.recv().await;
+            }
+            (None, Some(ctrl_close)) => {
+                ctrl_close.recv().await;
+            }
+            (None, None) => std::future::pending::<()>().await,
+        }
+    };
+    #[cfg(not(windows))]
+    let console_stop = std::future::pending::<()>();
+
     tokio::select! {
         _ = ctrl_c => {},
         _ = terminate => {},
+        _ = console_stop => {},
     }
 }
 

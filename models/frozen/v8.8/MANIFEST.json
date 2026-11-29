@@ -1,0 +1,71 @@
+{
+  "release": "v8.8",
+  "generated_at": "2026-11-29T15:49:05Z",
+  "source_revision": "75feed70c8384634a6c74b8e956bf4e0953aac4b",
+  "binaries": {
+    "alr-serve.exe": {
+      "sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e",
+      "bytes": 7148544
+    },
+    "alr-serve-minimal.exe": {
+      "sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e",
+      "bytes": 7148544
+    },
+    "alr-serve-semantic.exe": {
+      "sha256": "5ef0a86996735657969f02ea8350951fc4e79bbed9f5aeeacef1d896b161e80d",
+      "bytes": 29708288
+    },
+    "alr.exe": {
+      "sha256": "52fc77150bf3356f4c0412596fca9c9bc8a93a9b537a9153040891a30d36a2fe",
+      "bytes": 42046464
+    }
+  },
+  "gates": {
+    "fmt": {
+      "command": "cargo fmt --all --check",
+      "exit": 0
+    },
+    "clippy": {
+      "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+      "exit": 0
+    },
+    "test": {
+      "command": "cargo test --workspace --no-fail-fast --locked",
+      "passed": 823,
+      "failed": 0,
+      "ignored": 1,
+      "targets": 129,
+      "log": "data/audit/v8/v8.8-workspace-tests.log"
+    },
+    "build_minimal": {
+      "command": "cargo build --release --locked -p alr-serve",
+      "exit": 0
+    },
+    "build_semantic": {
+      "command": "cargo build --release --locked -p alr-serve --features semantic",
+      "exit": 0
+    },
+    "build_cli": {
+      "command": "cargo build --release --locked -p alr-cli --bin alr",
+      "exit": 0
+    }
+  },
+  "evidence_manifest": {
+    "file": "data/audit/v8/v8.8-evidence-manifest.json",
+    "sha256": "f7681abcf8274df66d53670036401310f2a69a87e1e1dbf18044ee477c3afb72"
+  },
+  "reports": {
+    "v8.8-production-readiness-audit.md": "dc6b96e76f919e390041a70fe8d5c4295d3319d617f149435fa39ea2e04bc70d",
+    "v8.8-production-hardening-final-report.md": "92eeae7ece0f42aa93f834fbfee516f9396b7fa2079f1501eb21ac8bf2a730fb"
+  },
+  "blocked_gates": [
+    "docker",
+    "linux x86_64 execution",
+    "linux arm64 execution",
+    "macos arm64",
+    "coverage-guided fuzzing",
+    "1 h / 6 h / 24 h soak",
+    "OS-enforced memory limits",
+    "semantic profile with verified weights"
+  ]
+}

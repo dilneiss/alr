@@ -1,0 +1,151 @@
+{
+  "generated_at": "2026-11-29T15:25:18Z",
+  "binary": "D:\\herd\\alr\\target\\release\\alr-serve-minimal.exe",
+  "binary_sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e",
+  "port": 3975,
+  "checks_total": 17,
+  "checks_passed": 17,
+  "checks": [
+    {
+      "check": 1,
+      "name": "a well-formed request is accepted",
+      "pass": true,
+      "expected": 200,
+      "observed": 200,
+      "detail": "{\"abstained\":false,\"action_authorized\":false,\"ambiguous\":false,\"candidates\":2,\"choice\":\"billing\",\"confidence\":0.44,\"duplicate_descriptions\":[],\"dynamic\":true,\"i"
+    },
+    {
+      "check": 2,
+      "name": "a body just over 1 MiB is refused with 413",
+      "pass": true,
+      "expected": 413,
+      "observed": 413,
+      "detail": null
+    },
+    {
+      "check": 3,
+      "name": "a 2 MiB body is refused while streaming",
+      "pass": true,
+      "expected": "413 or reset",
+      "observed": 413,
+      "detail": null
+    },
+    {
+      "check": 4,
+      "name": "4000-deep JSON nesting is refused, not parsed",
+      "pass": true,
+      "expected": "400/413",
+      "observed": 400,
+      "detail": null
+    },
+    {
+      "check": 5,
+      "name": "invalid UTF-8 is refused",
+      "pass": true,
+      "expected": 400,
+      "observed": 400,
+      "detail": "Failed to parse the request body as JSON: text: invalid unicode code point at line 1 column 10"
+    },
+    {
+      "check": 6,
+      "name": "truncated JSON is refused",
+      "pass": true,
+      "expected": 400,
+      "observed": 400,
+      "detail": null
+    },
+    {
+      "check": 7,
+      "name": "duplicate fields do not crash or bypass bounds",
+      "pass": true,
+      "expected": "200/400",
+      "observed": 400,
+      "detail": null
+    },
+    {
+      "check": 8,
+      "name": "an unsupported content type is refused",
+      "pass": true,
+      "expected": "400/415",
+      "observed": 415,
+      "detail": null
+    },
+    {
+      "check": 9,
+      "name": "malformed authorization header (empty) is refused",
+      "pass": true,
+      "expected": "400/401/431",
+      "observed": 400,
+      "detail": null
+    },
+    {
+      "check": 10,
+      "name": "malformed authorization header (scheme only) is refused",
+      "pass": true,
+      "expected": "400/401/431",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 11,
+      "name": "malformed authorization header (wrong scheme) is refused",
+      "pass": true,
+      "expected": "400/401/431",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 12,
+      "name": "malformed authorization header (huge token) is refused",
+      "pass": true,
+      "expected": "400/401/431",
+      "observed": 401,
+      "detail": null
+    },
+    {
+      "check": 13,
+      "name": "HTTP/1.1 absolute-form-less request is served",
+      "pass": true,
+      "expected": 200,
+      "observed": 200,
+      "detail": null
+    },
+    {
+      "check": 14,
+      "name": "HTTP/1.0 is served or refused explicitly",
+      "pass": true,
+      "expected": "200/400/505",
+      "observed": 200,
+      "detail": null
+    },
+    {
+      "check": 15,
+      "name": "300 idle connections do not stop the service",
+      "pass": true,
+      "expected": 200,
+      "observed": 200,
+      "detail": "connections opened and held without sending a request"
+    },
+    {
+      "check": 16,
+      "name": "a half-open slow request does not stop the service",
+      "pass": true,
+      "expected": 200,
+      "observed": 200,
+      "detail": null
+    },
+    {
+      "check": 17,
+      "name": "the service still answers correctly after every malformed probe",
+      "pass": true,
+      "expected": 200,
+      "observed": 200,
+      "detail": null
+    }
+  ],
+  "limitations": [
+    "loopback HTTP/1.1 only; h2c and TLS are not exercised",
+    "no dependency on a real teacher or semantic model",
+    "queue depth is observed indirectly through the concurrency guard"
+  ]
+}

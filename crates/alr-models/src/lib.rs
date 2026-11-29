@@ -13,6 +13,7 @@ pub mod dataset;
 pub mod decision_runtime;
 pub mod distillation;
 pub mod drift;
+pub mod durable;
 pub mod dynamic_choice;
 pub mod dynamic_score;
 pub mod evaluation;

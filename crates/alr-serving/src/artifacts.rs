@@ -147,6 +147,11 @@ pub enum ArtifactError {
     Governance(String),
     #[error("{0}")]
     Io(String),
+    /// The active knowledge generation changed while a strongly consistent
+    /// decision was being computed. The caller may retry against the new
+    /// generation; publishing the old answer would cross the revocation boundary.
+    #[error("{0}")]
+    Conflict(String),
 }
 
 impl ArtifactError {
@@ -156,6 +161,7 @@ impl ArtifactError {
             Self::NotFound(_) => axum::http::StatusCode::NOT_FOUND,
             Self::Governance(_) => axum::http::StatusCode::FORBIDDEN,
             Self::Io(_) => axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+            Self::Conflict(_) => axum::http::StatusCode::CONFLICT,
         }
     }
 }
@@ -188,9 +194,17 @@ impl ArtifactService {
         std::fs::create_dir_all(&inbox)
             .with_context(|| format!("create artifact inbox {}", inbox.display()))?;
         let registry_path = root.join("registry.json");
+        // A corrupt registry is a startup failure, not an empty registry. Silently
+        // discarding it would forget revoked artifacts and the generation counter,
+        // which is exactly the state a recovery must never invent.
         let registry: RegistryFile = if registry_path.exists() {
             let raw = std::fs::read(&registry_path)?;
-            serde_json::from_slice(&raw).unwrap_or_default()
+            serde_json::from_slice(&raw).with_context(|| {
+                format!(
+                    "artifact registry {} is not valid JSON; refusing to start with an empty registry",
+                    registry_path.display()
+                )
+            })?
         } else {
             RegistryFile::default()
         };
@@ -235,27 +249,35 @@ impl ArtifactService {
                 .iter()
                 .find(|r| r.artifact_id == active_id)
                 .cloned();
-            if let Some(record) = record {
-                let path = service.artifact_path(&record.sha256);
-                match std::fs::read(&path)
-                    .map_err(anyhow::Error::from)
-                    .and_then(|raw| KnowledgeArtifact::from_bytes(&raw))
-                {
-                    Ok(artifact) => {
-                        *service.active.write() = Some(Active {
-                            artifact_id: record.artifact_id,
-                            sha256: record.sha256,
-                            artifact: Arc::new(artifact),
-                        });
-                    }
-                    Err(error) => {
-                        tracing::warn!(
-                            "active artifact {} could not be reloaded: {error}",
-                            record.artifact_id
-                        );
-                    }
-                }
-            }
+            // A committed active generation that cannot be loaded is a startup
+            // failure. Starting with no active artifact would silently downgrade a
+            // deployment that believes it serves that generation.
+            let record = record.ok_or_else(|| {
+                anyhow::anyhow!(
+                    "artifact registry names active artifact `{active_id}` but has no record for it; 
+                     refusing to start"
+                )
+            })?;
+            let path = service.artifact_path(&record.sha256);
+            let raw = std::fs::read(&path).with_context(|| {
+                format!(
+                    "active artifact {} is missing at {}; refusing to start without the committed generation",
+                    record.artifact_id,
+                    path.display()
+                )
+            })?;
+            let artifact = KnowledgeArtifact::from_bytes(&raw).with_context(|| {
+                format!(
+                    "active artifact {} is corrupt at {}; refusing to start without the committed generation",
+                    record.artifact_id,
+                    path.display()
+                )
+            })?;
+            *service.active.write() = Some(Active {
+                artifact_id: record.artifact_id,
+                sha256: record.sha256,
+                artifact: Arc::new(artifact),
+            });
         }
         Ok(service)
     }
@@ -408,9 +430,8 @@ impl ArtifactService {
     fn persist(&self) -> Result<()> {
         let snapshot = self.registry.read().clone();
         let bytes = serde_json::to_vec_pretty(&snapshot)?;
-        let tmp = self.root.join("registry.json.tmp");
-        std::fs::write(&tmp, bytes)?;
-        std::fs::rename(&tmp, self.registry_path())?;
+        alr_models::durable::write_atomic(&self.registry_path(), &bytes)
+            .map_err(|error| anyhow::anyhow!("persist artifact registry: {error}"))?;
         Ok(())
     }
 
@@ -496,7 +517,7 @@ impl ArtifactService {
                 "duplicate": true,
             }));
         }
-        std::fs::write(self.artifact_path(&sha), &raw)
+        alr_models::durable::write_atomic(&self.artifact_path(&sha), &raw)
             .map_err(|e| ArtifactError::Io(e.to_string()))?;
         let record = ArtifactRecord {
             artifact_id: artifact_id.clone(),
@@ -897,15 +918,46 @@ impl ArtifactService {
 
     /// Decide with the active artifact.
     pub fn decide(&self, text: &str) -> Result<Value, ArtifactError> {
+        self.decide_with_consistency(text, false)
+    }
+
+    /// Decide with the active artifact.
+    ///
+    /// `strong` re-reads the active identity and generation after the scoring
+    /// work and refuses to return a decision computed from a generation that has
+    /// since been replaced or revoked. The check is the linearization point: a
+    /// revocation that lands after it can still precede the socket write, which is
+    /// why the response reports the generation it was computed against instead of
+    /// claiming an end-to-end guarantee.
+    pub fn decide_with_consistency(
+        &self,
+        text: &str,
+        strong: bool,
+    ) -> Result<Value, ArtifactError> {
         let active = self.active.read().clone().ok_or_else(|| {
             ArtifactError::NotFound("no active artifact; import and promote one first".to_string())
         })?;
+        let generation = self.generation.load(Ordering::SeqCst);
         let decision = active.artifact.decide(text);
+        if strong {
+            let after = self.active.read().clone();
+            let after_generation = self.generation.load(Ordering::SeqCst);
+            let unchanged = after.as_ref().is_some_and(|current| {
+                current.artifact_id == active.artifact_id && current.sha256 == active.sha256
+            }) && after_generation == generation;
+            if !unchanged {
+                return Err(ArtifactError::Conflict(format!(
+                    "active knowledge generation changed from {generation} to {after_generation} 
+                     while the decision was computed; retry against the new generation"
+                )));
+            }
+        }
         Ok(json!({
             "tenant": self.tenant,
             "artifact_id": active.artifact_id,
             "artifact_sha256": active.sha256,
-            "generation": self.generation.load(Ordering::SeqCst),
+            "generation": generation,
+            "consistency": if strong { "strong" } else { "snapshot" },
             "decision": decision,
             "action_authorized": false,
         }))

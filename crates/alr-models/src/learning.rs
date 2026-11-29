@@ -416,14 +416,28 @@ impl LearningStore {
         let root = root.into().join("learning").join(&tenant);
         std::fs::create_dir_all(&root)?;
         let path = root.join("state.json");
+        // A corrupt or future-version state file is a startup failure. Resetting it
+        // would silently forget candidates, revocation history and the generation
+        // the artifact registry still references.
         let mut state: PersistedState = if path.exists() {
             let raw = std::fs::read(&path)?;
-            serde_json::from_slice(&raw).unwrap_or_else(|_| PersistedState::empty(&tenant))
+            serde_json::from_slice(&raw).map_err(|error| {
+                anyhow::anyhow!(
+                    "learning state {} is not valid JSON ({error}); refusing to start with a reset store",
+                    path.display()
+                )
+            })?
         } else {
             PersistedState::empty(&tenant)
         };
         if state.version != LEARNING_STORE_VERSION {
-            state = PersistedState::empty(&tenant);
+            anyhow::bail!(
+                "learning state {} has version {} but this runtime requires {}; 
+                 migrate the state instead of resetting it",
+                path.display(),
+                state.version,
+                LEARNING_STORE_VERSION
+            );
         }
         state.tenant = tenant.clone();
         let store = Self {
@@ -521,21 +535,14 @@ impl LearningStore {
     fn persist(&self) -> Result<()> {
         let snapshot = self.state.read().clone();
         let bytes = serde_json::to_vec(&snapshot)?;
-        let tmp = self.root.join("state.json.tmp");
-        std::fs::write(&tmp, bytes)?;
-        std::fs::rename(&tmp, self.state_path())?;
+        crate::durable::write_atomic(&self.state_path(), &bytes)?;
         Ok(())
     }
 
     fn append_audit(&self, entry: &LedgerEntry) {
         if let Ok(line) = serde_json::to_string(entry) {
-            use std::io::Write;
-            if let Ok(mut file) = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(self.audit_path())
-            {
-                let _ = writeln!(file, "{line}");
+            if let Err(error) = crate::durable::append_line(&self.audit_path(), &line) {
+                tracing::error!(%error, "cannot append the learning audit ledger");
             }
         }
     }

@@ -1,0 +1,675 @@
+{
+  "generated_at": "2026-11-29T14:28:45Z",
+  "binary": "target\\release\\alr-serve.exe",
+  "binary_sha256": "e50a22ca8b370550b2704b01abda7198b5cd99dd6144848db365d92d54304c2f",
+  "host": {
+    "os": "nt",
+    "cpus": 20
+  },
+  "configuration": {
+    "learning": "off",
+    "teacher": "off",
+    "calibration": "off",
+    "max_concurrent_requests": 512,
+    "cascade": "on"
+  },
+  "rss_bytes": {
+    "first": 11296768,
+    "last": 13389824,
+    "peak": 13717504,
+    "growth": 2093056,
+    "samples": 441
+  },
+  "limitations": [
+    "loopback only; network RTT is negligible and not representative of a WAN",
+    "one hardware configuration; no cgroup or CPU pinning",
+    "client and server share CPUs, so the client competes for cores at 250-500 clients",
+    "client-side percentiles include Python serialization and the GIL"
+  ],
+  "requested_seconds": 600.0,
+  "actual_seconds": 600.2,
+  "segments": [
+    {
+      "workload": "choice",
+      "clients": 32,
+      "elapsed_s": 30.01,
+      "requests": 219082,
+      "completed": 219082,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7301.3,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 4.056699999637203,
+        "p95": 8.139800000208197,
+        "p99": 10.440699999890057,
+        "p999": 13.911499998357613,
+        "max": 27.10980000119889
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 219083,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 219083
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "noul",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 236430,
+      "completed": 236430,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7882.9,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.759100000024773,
+        "p95": 7.545200001914054,
+        "p99": 9.77979999879608,
+        "p999": 14.389399999345187,
+        "max": 28.672799999185372
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 236431,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 236431
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "score",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 222774,
+      "completed": 222774,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7428.0,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.9890999978524633,
+        "p95": 8.02539999858709,
+        "p99": 10.304800001904368,
+        "p999": 13.383899997279514,
+        "max": 19.857499999488937
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 222775,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 222775
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "cascade",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 253392,
+      "completed": 253392,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 8448.6,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.5200999991502613,
+        "p95": 7.0254000020213425,
+        "p99": 8.940400002757087,
+        "p999": 11.48290000128327,
+        "max": 16.693400000804104
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 253393,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 253393
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "choice",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 215715,
+      "completed": 215715,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7192.5,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 4.1192999997292645,
+        "p95": 8.264300002338132,
+        "p99": 10.600400000839727,
+        "p999": 13.630400000693044,
+        "max": 27.387999998609303
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 215716,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 215716
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "noul",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 238051,
+      "completed": 238051,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7937.3,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.747599999769591,
+        "p95": 7.46900000012829,
+        "p99": 9.549999998853309,
+        "p999": 12.22109999798704,
+        "max": 28.647699997236487
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 238052,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 238052
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "score",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 226574,
+      "completed": 226574,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7554.8,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.9343999997072387,
+        "p95": 7.848200002626982,
+        "p99": 10.085200003231876,
+        "p999": 12.999599999602651,
+        "max": 20.535600000584964
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 226575,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 226575
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "cascade",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 249109,
+      "completed": 249109,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 8306.0,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.5851000029651914,
+        "p95": 7.1446000001742505,
+        "p99": 9.124500000325497,
+        "p999": 11.885799998708535,
+        "max": 17.510600002424326
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 249110,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 249110
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "choice",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 220706,
+      "completed": 220706,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7358.6,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 4.034800000226824,
+        "p95": 8.054199999605771,
+        "p99": 10.320199999114266,
+        "p999": 13.301300001330674,
+        "max": 20.1374999996915
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 220707,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 220707
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "noul",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 234558,
+      "completed": 234558,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7821.1,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.8021000000298955,
+        "p95": 7.573599999886937,
+        "p99": 9.676900001068134,
+        "p999": 12.510499997006264,
+        "max": 19.640000002254965
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 234559,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 234559
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "score",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 227921,
+      "completed": 227921,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7599.0,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.9073000007192604,
+        "p95": 7.802300002367701,
+        "p99": 9.932999997545267,
+        "p999": 12.814400000934256,
+        "max": 20.303000001149485
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 227922,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 227922
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "cascade",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 252289,
+      "completed": 252289,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 8411.8,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.5410999989835545,
+        "p95": 7.040399999823421,
+        "p99": 8.993500003271038,
+        "p999": 11.467699998320313,
+        "max": 20.42760000040289
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 252290,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 252290
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "choice",
+      "clients": 32,
+      "elapsed_s": 30.0,
+      "requests": 196298,
+      "completed": 196298,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 6544.3,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 4.221099999995204,
+        "p95": 9.778200001164805,
+        "p99": 16.302800002449658,
+        "p999": 40.774699999019504,
+        "max": 182.26119999962975
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 196299,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 196299
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "noul",
+      "clients": 32,
+      "elapsed_s": 30.0,
+      "requests": 121318,
+      "completed": 121318,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 4044.3,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 6.282999998802552,
+        "p95": 18.352200000663288,
+        "p99": 36.494500000117114,
+        "p999": 80.97739999720943,
+        "max": 163.25819999838131
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 121319,
+        "p50": 2500,
+        "p95": 10000,
+        "p99": 25000,
+        "approximate": true
+      },
+      "server_requests_delta": 121319
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "score",
+      "clients": 32,
+      "elapsed_s": 30.0,
+      "requests": 165676,
+      "completed": 165676,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 5521.7,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 4.567500000121072,
+        "p95": 13.530000000173459,
+        "p99": 23.953700001584366,
+        "p999": 60.248900001170114,
+        "max": 154.59109999937937
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 165677,
+        "p50": 2500,
+        "p95": 10000,
+        "p99": 25000,
+        "approximate": true
+      },
+      "server_requests_delta": 165677
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "cascade",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 252115,
+      "completed": 252115,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 8406.1,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.54229999720701,
+        "p95": 7.049199997709366,
+        "p99": 9.0027000005648,
+        "p999": 11.643300000287127,
+        "max": 19.005900001502596
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 252116,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 252116
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "choice",
+      "clients": 32,
+      "elapsed_s": 29.99,
+      "requests": 220404,
+      "completed": 220404,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7348.7,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 4.038700000819517,
+        "p95": 8.077799997408874,
+        "p99": 10.322499998437706,
+        "p999": 13.334800001757685,
+        "max": 26.893599999311846
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 220405,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 220405
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "noul",
+      "clients": 32,
+      "elapsed_s": 30.01,
+      "requests": 232084,
+      "completed": 232084,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7734.2,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.8434999987657648,
+        "p95": 7.649499999388354,
+        "p99": 9.793199998966884,
+        "p999": 12.587500001245644,
+        "max": 17.395300001226133
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 232085,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 232085
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "score",
+      "clients": 32,
+      "elapsed_s": 30.01,
+      "requests": 225568,
+      "completed": 225568,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 7517.5,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.9563999998790678,
+        "p95": 7.878599997638958,
+        "p99": 10.06029999916791,
+        "p999": 12.91299999866169,
+        "max": 20.395400002598763
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 225569,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 225569
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    },
+    {
+      "workload": "cascade",
+      "clients": 32,
+      "elapsed_s": 27.13,
+      "requests": 226530,
+      "completed": 226530,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "rps": 8348.8,
+      "error_rate": 0.0,
+      "client_latency_ms": {
+        "p50": 3.566100000170991,
+        "p95": 7.0797000007587485,
+        "p99": 9.046099999977741,
+        "p999": 11.732299997675,
+        "max": 17.80030000008992
+      },
+      "server_latency_us": {
+        "available": true,
+        "samples": 226531,
+        "p50": 2500,
+        "p95": 5000,
+        "p99": 10000,
+        "approximate": true
+      },
+      "server_requests_delta": 226531
+    },
+    {
+      "probe": "artifact_status",
+      "http": 200
+    }
+  ],
+  "crashes": 0,
+  "note": "10-minute stage; the 1-hour and 24-hour stages were not executed"
+}

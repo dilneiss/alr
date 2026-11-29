@@ -8,7 +8,11 @@ all-features = true
 db-path = "~/.cargo/advisory-db"
 db-urls = ["https://github.com/rustsec/advisory-db"]
 yanked = "deny"
-ignore = []
+# RUSTSEC-2026-0543: chrono is unmaintained (no known vulnerability). It is used by
+# alr-core for RFC 3339 timestamps and is reachable from every binary, so replacing
+# it is a cross-crate serialization migration, not a patch. Tracked as an explicit
+# residual supply-chain risk in docs/reports/v8.8-production-hardening-final-report.md.
+ignore = ["RUSTSEC-2026-0543"]
 
 [licenses]
 allow = [
@@ -32,6 +36,10 @@ confidence-threshold = 0.8
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+# Internal workspace crates are path-only and versioned centrally in the root
+# Cargo.toml, so `{ workspace = true }` is pinned rather than floating. Only
+# path dependencies are exempt; every registry dependency must declare a version.
+allow-wildcard-paths = true
 highlight = "all"
 
 [sources]

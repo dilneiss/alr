@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
+publish = false
 description = "Native CPU semantic backend (ONNX encoders and NLI) for the Autonomous Learning Runtime."
 
 [features]

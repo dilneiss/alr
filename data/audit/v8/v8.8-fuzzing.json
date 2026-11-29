@@ -1,0 +1,60 @@
+{
+  "elapsed_s": 50.5285659,
+  "iterations_per_target": 20000,
+  "iterations_total": 100000,
+  "limitations": [
+    "mutation probability is uniform; deep structural paths are exercised less often than with coverage guidance",
+    "a panic is captured in-process; an abort or OOM would terminate the harness and is not silently counted"
+  ],
+  "method": "deterministic seeded mutation campaign (xorshift64), not coverage-guided fuzzing",
+  "not_covered": [
+    "ALRCS1/ALRCS2 compiled-skill parser: no serialized seed was available on this host",
+    "ALRKV1 compact-verifier parser: no trained verifier artifact was available on this host",
+    "coverage feedback: cargo-fuzz is unavailable (no clang/nightly on this host)"
+  ],
+  "panics": [],
+  "seeds": {
+    "artifact": true,
+    "dynamic_choice": true,
+    "dynamic_score": true,
+    "learning_state": true,
+    "noul_state": true
+  },
+  "targets": [
+    {
+      "iterations": 20000,
+      "max_case_us": 21,
+      "panics": 0,
+      "seed_bytes": 162,
+      "target": "choice_criteria"
+    },
+    {
+      "iterations": 20000,
+      "max_case_us": 16,
+      "panics": 0,
+      "seed_bytes": 105,
+      "target": "score_rubric"
+    },
+    {
+      "iterations": 20000,
+      "max_case_us": 132,
+      "panics": 0,
+      "seed_bytes": 115,
+      "target": "noul_state"
+    },
+    {
+      "iterations": 20000,
+      "max_case_us": 894,
+      "panics": 0,
+      "seed_bytes": 88060,
+      "target": "artifact_alrka1"
+    },
+    {
+      "iterations": 20000,
+      "max_case_us": 11469,
+      "panics": 0,
+      "seed_bytes": 887056,
+      "target": "learning_state_json"
+    }
+  ]
+}

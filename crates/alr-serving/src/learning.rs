@@ -250,6 +250,7 @@ pub struct LearningService {
     background: Vec<String>,
     counters: Mutex<ServiceCounters>,
     shutdown: AtomicBool,
+    worker_stopped: AtomicBool,
     local_successes: AtomicU64,
 }
 
@@ -284,6 +285,7 @@ impl LearningService {
             background,
             counters: Mutex::new(ServiceCounters::default()),
             shutdown: AtomicBool::new(false),
+            worker_stopped: AtomicBool::new(true),
             local_successes: AtomicU64::new(0),
         })
     }
@@ -705,7 +707,7 @@ impl LearningService {
             rows.push_str(&json!({"text": text, "label": "", "is_oos": true}).to_string());
             rows.push('\n');
         }
-        std::fs::write(&dataset_path, rows)
+        alr_models::durable::write_atomic(&dataset_path, rows.as_bytes())
             .map_err(|error| LearningServiceError::Io(error.to_string()))?;
         let digest = dataset_digest(&dataset_path)
             .map_err(|error| LearningServiceError::Io(error.to_string()))?;
@@ -1138,6 +1140,7 @@ impl LearningService {
             return;
         }
         let service = self.clone();
+        self.worker_stopped.store(false, Ordering::SeqCst);
         let interval = Duration::from_millis(service.settings.worker_interval_ms as u64);
         tokio::spawn(async move {
             loop {
@@ -1163,16 +1166,29 @@ impl LearningService {
                         continue;
                     }
                     let candidates = observation.candidates.clone();
-                    match service.teacher.consult(
-                        &service.tenant,
-                        &observation.domain,
-                        &text,
-                        &candidates,
-                        DecisionKind::Choice,
-                        false,
-                        0,
-                    ) {
-                        Ok(evidence) => {
+                    // The teacher client is blocking (reqwest::blocking). Running it
+                    // on a runtime worker would stall every task scheduled there for
+                    // up to the teacher timeout, so consultation is moved to the
+                    // blocking pool and awaited.
+                    let teacher = service.teacher.clone();
+                    let tenant = service.tenant.clone();
+                    let domain = observation.domain.clone();
+                    let consult_text = text.clone();
+                    let consult_candidates = candidates.clone();
+                    let consulted = tokio::task::spawn_blocking(move || {
+                        teacher.consult(
+                            &tenant,
+                            &domain,
+                            &consult_text,
+                            &consult_candidates,
+                            DecisionKind::Choice,
+                            false,
+                            0,
+                        )
+                    })
+                    .await;
+                    match consulted {
+                        Ok(Ok(evidence)) => {
                             let supported: BTreeSet<String> = candidates.into_iter().collect();
                             let supported = (!supported.is_empty()).then_some(&supported);
                             let _ = service.store.set_teacher_result(
@@ -1182,22 +1198,42 @@ impl LearningService {
                             );
                             service.counters.lock().teacher_consultations += 1;
                         }
-                        Err(error) => {
+                        Ok(Err(error)) => {
                             let _ = service
                                 .store
                                 .release_teacher(&observation.observation_id, error.kind());
                             service.store.note_teacher_failure(error.kind());
                             service.counters.lock().teacher_failures += 1;
                         }
+                        Err(_join) => {
+                            // A panicked blocking task must not poison the worker.
+                            service.counters.lock().teacher_failures += 1;
+                        }
                     }
                 }
                 tokio::time::sleep(interval).await;
             }
+            service.worker_stopped.store(true, Ordering::SeqCst);
         });
     }
 
     pub fn shutdown(&self) {
         self.shutdown.store(true, Ordering::Relaxed);
+    }
+
+    /// Signal the worker and wait, bounded, for it to leave its loop. Returns
+    /// `false` when the worker did not stop inside the window (a stuck teacher
+    /// call), which the shutdown event reports instead of claiming a clean stop.
+    pub async fn shutdown_and_wait(&self, timeout: Duration) -> bool {
+        self.shutdown();
+        let started = std::time::Instant::now();
+        while !self.worker_stopped.load(Ordering::SeqCst) {
+            if started.elapsed() >= timeout {
+                return false;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        true
     }
 }
 

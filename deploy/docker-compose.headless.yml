@@ -1,0 +1,50 @@
+# ALR V8.8 — headless production compose template.
+#
+# STATUS: NOT EXECUTED on the audit host (no Docker daemon). Treat this file as a
+# reviewed template, not as verified deployment evidence. The image definition
+# lives in deploy/Dockerfile.headless and was reviewed for multi-stage build,
+# non-root execution, writable data volume and readiness healthcheck.
+#
+# Credentials are read from the environment; nothing secret is stored here.
+#   export ALR_API_KEY="$(openssl rand -hex 32)"
+#   docker compose -f deploy/docker-compose.headless.yml up -d
+services:
+  alr:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.headless
+    image: alr-serve:8.8
+    container_name: alr-serve
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 256m
+    cpus: 1.0
+    stop_grace_period: 15s
+    ports:
+      - "127.0.0.1:4100:4100"
+    volumes:
+      - ../alr-data:/data
+    environment:
+      ALR_BIND_HOST: "0.0.0.0"
+      ALR_PORT: "4100"
+      ALR_DATA_DIR: "/data"
+      ALR_LOG_LEVEL: "info"
+      ALR_CALIBRATION: "off"
+      ALR_API_KEY: "${ALR_API_KEY:?ALR_API_KEY must be set}"
+      ALR_MAX_CONCURRENT_REQUESTS: "128"
+      ALR_RATE_LIMIT_RPS: "200"
+      ALR_REQUEST_TIMEOUT_MS: "15000"
+      ALR_SHUTDOWN_GRACE_MS: "10000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4100/ready"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3

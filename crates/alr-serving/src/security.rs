@@ -134,6 +134,7 @@ struct RateWindow {
 #[derive(Clone)]
 pub struct HttpSecurityState {
     pub config: HttpSecurityConfig,
+    metrics: Arc<crate::metrics::HttpMetrics>,
     semaphore: Arc<Semaphore>,
     rate_window: Arc<Mutex<RateWindow>>,
 }
@@ -143,12 +144,19 @@ impl HttpSecurityState {
         let permits = config.max_concurrent_requests.max(1);
         Self {
             config,
+            metrics: Arc::new(crate::metrics::HttpMetrics::new()),
             semaphore: Arc::new(Semaphore::new(permits)),
             rate_window: Arc::new(Mutex::new(RateWindow {
                 window_start: Instant::now(),
                 count: 0,
             })),
         }
+    }
+
+    /// Share the process-level metrics so `/v1/diagnostics` sees transport work.
+    pub fn with_metrics(mut self, metrics: Arc<crate::metrics::HttpMetrics>) -> Self {
+        self.metrics = metrics;
+        self
     }
 
     fn check_rate_limit(&self) -> bool {
@@ -174,7 +182,12 @@ pub async fn enforce_limits(
     req: Request,
     next: Next,
 ) -> Response {
+    let started = Instant::now();
     if !state.check_rate_limit() {
+        state.metrics.reject_rate_limit();
+        state
+            .metrics
+            .observe(429, started.elapsed().as_micros() as u64);
         let mut resp = (
             StatusCode::TOO_MANY_REQUESTS,
             Json(json!({
@@ -191,6 +204,10 @@ pub async fn enforce_limits(
     }
 
     let Ok(_permit) = state.semaphore.clone().try_acquire_owned() else {
+        state.metrics.reject_overload();
+        state
+            .metrics
+            .observe(503, started.elapsed().as_micros() as u64);
         return (
             StatusCode::SERVICE_UNAVAILABLE,
             Json(json!({
@@ -203,15 +220,26 @@ pub async fn enforce_limits(
 
     let timeout = Duration::from_millis(state.config.request_timeout_ms.max(10));
     match tokio::time::timeout(timeout, next.run(req)).await {
-        Ok(resp) => resp,
-        Err(_) => (
-            StatusCode::REQUEST_TIMEOUT,
-            Json(json!({
-                "error": "request timed out",
-                "status": 408
-            })),
-        )
-            .into_response(),
+        Ok(resp) => {
+            state
+                .metrics
+                .observe(resp.status().as_u16(), started.elapsed().as_micros() as u64);
+            resp
+        }
+        Err(_) => {
+            state.metrics.record_timeout();
+            state
+                .metrics
+                .observe(408, started.elapsed().as_micros() as u64);
+            (
+                StatusCode::REQUEST_TIMEOUT,
+                Json(json!({
+                    "error": "request timed out",
+                    "status": 408
+                })),
+            )
+                .into_response()
+        }
     }
 }
 
@@ -241,6 +269,42 @@ pub async fn add_security_headers(req: Request, next: Next) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn a_handler_over_budget_returns_408_and_releases_the_permit() {
+        use axum::{routing::get, Router};
+        use tower::ServiceExt;
+
+        let state = HttpSecurityState::new(HttpSecurityConfig {
+            request_timeout_ms: 10,
+            max_concurrent_requests: 1,
+            ..Default::default()
+        });
+        let app = Router::new()
+            .route(
+                "/slow",
+                get(|| async {
+                    tokio::time::sleep(Duration::from_millis(200)).await;
+                    "late"
+                }),
+            )
+            .with_state(state.clone())
+            .layer(axum::middleware::from_fn_with_state(
+                state.clone(),
+                enforce_limits,
+            ));
+        let response = app
+            .oneshot(
+                axum::http::Request::builder()
+                    .uri("/slow")
+                    .body(axum::body::Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .expect("response");
+        assert_eq!(response.status(), StatusCode::REQUEST_TIMEOUT);
+        assert_eq!(state.semaphore.available_permits(), 1);
+    }
 
     #[test]
     fn limits_come_from_the_serve_config() {

@@ -1,0 +1,236 @@
+{
+  "generated_at": "2026-11-29T15:49:05Z",
+  "source_revision": "75feed70c8384634a6c74b8e956bf4e0953aac4b",
+  "worktree_dirty": true,
+  "worktree_paths": 87,
+  "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01), cargo 1.98.1",
+  "host": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.11.9",
+    "cpus": 20,
+    "uname": [
+      "MINGW64_NT-10.0-26300 dilneiss 3.6.10-710e5275.x86_64 2026-07-28 09:32 UTC x86_64 Msys"
+    ],
+    "rustc": [
+      "rustc 1.98.1 (48a229cea 2026-09-01)",
+      "binary: rustc",
+      "commit-hash: 48a229ceaefd4985c50990b14116b6d856af0985",
+      "commit-date: 2026-09-01",
+      "host: x86_64-pc-windows-msvc",
+      "release: 1.98.1",
+      "LLVM version: 22.1.8"
+    ]
+  },
+  "binaries": {
+    "alr-serve.exe": {
+      "sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e",
+      "bytes": 7148544
+    },
+    "alr-serve-minimal.exe": {
+      "sha256": "5db66a782e3742068eb615c21d644d699cdc0cde84382b4aabe63d97362a3c2e",
+      "bytes": 7148544
+    },
+    "alr-serve-semantic.exe": {
+      "sha256": "5ef0a86996735657969f02ea8350951fc4e79bbed9f5aeeacef1d896b161e80d",
+      "bytes": 29708288
+    },
+    "alr.exe": {
+      "sha256": "52fc77150bf3356f4c0412596fca9c9bc8a93a9b537a9153040891a30d36a2fe",
+      "bytes": 42046464
+    }
+  },
+  "evidence": {
+    "v8.8-authorization-security.json": {
+      "sha256": "c42ef0b4a78fd2cdbf61f4f42e5475eeeb0c41315a995e7b8e32667254ccd8b5",
+      "bytes": 20659,
+      "command": "python scripts/v8_8_authorization.py"
+    },
+    "v8.8-background-compaction.json": {
+      "sha256": "87b0c65577a17c0218cd7c102ea3f9d374b8b73aa8ac1b1fb55710ea414023e5",
+      "bytes": 1321,
+      "command": "python scripts/v8_8_finalize.py"
+    },
+    "v8.8-backup-restore.json": {
+      "sha256": "302a14c3710f5bd0dc6d85bbd830f0f69b8c865231056d25dc97754f8921e611",
+      "bytes": 4151,
+      "command": "python scripts/v8_8_recovery.py"
+    },
+    "v8.8-baseline.json": {
+      "sha256": "923b9e098ae0689a7b01b24f65a590e6c395fc1e2c5bb51bc20c0f82258afc1d",
+      "bytes": 2490,
+      "command": "python scripts/v8_8_evidence.py"
+    },
+    "v8.8-build-cli.log": {
+      "sha256": "1f326e074c6c7b54bd14d5ebba9acc5d9ad1e3c094442c4de3049f450aded040",
+      "bytes": 359,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-build-minimal.log": {
+      "sha256": "a3bd56afb944e174579e349df1a67bb57331d00e9815c11a766e7b4978cf07c1",
+      "bytes": 124,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-build-semantic.log": {
+      "sha256": "ab15423182af6d912b7119ec0b0712b638367347bde2bbb8c81db32c1238a6ba",
+      "bytes": 383,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-capacity.json": {
+      "sha256": "f88198ed0d8cbcc140912dc02f56d02373dab1b84bf27553aa85f488e1e23f27",
+      "bytes": 6436,
+      "command": "python scripts/v8_8_sustained.py --mode capacity --seconds 10"
+    },
+    "v8.8-cargo-audit-before.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-cargo-audit-before.json": {
+      "sha256": "4a6aa1fc716f1d075837a275157a822e64c2f26179573dcf9f16e50fd4f9ae54",
+      "bytes": 21085,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-cargo-audit.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-cargo-audit.json": {
+      "sha256": "1390920cf36e690222e446c55f4a45424e55630ace9c39fb7ae19dce71c70c20",
+      "bytes": 4238,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-cargo-deny.log": {
+      "sha256": "50a5b6f8136eb7a1361d8da05fb83746c427f20cafbfc8387a30e9aef52313dd",
+      "bytes": 67649,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-clippy-verify.log": {
+      "sha256": "3cf91c01dae783cac2574ae84c8bd84568023f5f4f763c5251efea34a60f7a94",
+      "bytes": 256,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-clippy.log": {
+      "sha256": "80ddc5b81cbc55c50fff65d37db0ceb67dcd28f83ce51f50ea8a34281d3a2512",
+      "bytes": 709,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-crash-recovery.json": {
+      "sha256": "f26936fefbecdf35048f97b82ff919a283e3d7ca19ca734d6f67a1a6528ad237",
+      "bytes": 10380,
+      "command": "python scripts/v8_8_recovery.py"
+    },
+    "v8.8-dependency-security.json": {
+      "sha256": "27fe228c0492345c7db5f9329b813d4d7c9aaad65692a981591be6d137ec5739",
+      "bytes": 2608,
+      "command": "python scripts/v8_8_evidence.py (cargo audit / cargo deny logs)"
+    },
+    "v8.8-docker.json": {
+      "sha256": "5d6de726608c4f99f53c59000a23c42719d8016d4b0db9a514e703a21dc1a608",
+      "bytes": 1521,
+      "command": "python scripts/v8_8_finalize.py (from v8.8-platform-verification.json)"
+    },
+    "v8.8-evidence-manifest.json": {
+      "sha256": "5c3b59d9371ed6b365b4bc13311e468e45a70927c1eae24f5384c109439aea10",
+      "bytes": 9377,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-fmt.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-fuzzing.json": {
+      "sha256": "999428c4183cf57fb246e87a1c4786124efa152b6d8962e4229126149a424966",
+      "bytes": 1632,
+      "command": "cargo run --release --locked -p alr-models --example v8_8_mutation -- --iterations 20000"
+    },
+    "v8.8-generation-consistency.json": {
+      "sha256": "5e7971eb2b18074e5c9283fc3ce028234c8e6f30eb3e43f9cdc8ba89168ba650",
+      "bytes": 3813,
+      "command": "python scripts/v8_8_generation_consistency.py"
+    },
+    "v8.8-install-audit.log": {
+      "sha256": "b47eac19e3fbb0f9d4de8298d52cd0383a2be48749edae2b77abbb0042c7e402",
+      "bytes": 14100,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-install-deny.log": {
+      "sha256": "75fa29dc12977eb261b53a900bc505343f38b80ba44d3fc5268dd63cc47c4edb",
+      "bytes": 5896,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-latency-release.log": {
+      "sha256": "a19c46962c5d6c4d0b16d81f4987f4c889be81f63728067d163d1b8023f5e7ad",
+      "bytes": 794,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-platform-verification.json": {
+      "sha256": "487ead1ea6cc868b801493dd2f660f1521b08275163e4875c6df8adf77a42706",
+      "bytes": 6515,
+      "command": "python scripts/v8_8_platform.py"
+    },
+    "v8.8-production-e2e.json": {
+      "sha256": "1ce78c8f95a73da0a26a5e0e7cdb22444dcae02b37f547c85664c64164b37ae9",
+      "bytes": 6890,
+      "command": "python scripts/v8_8_production_e2e.py"
+    },
+    "v8.8-protocol-hardening.json": {
+      "sha256": "d00ef2142839f3a4a88b0bee3f1f25f826fd417c5d03ba0f3e162701346b37d3",
+      "bytes": 4109,
+      "command": "python scripts/v8_8_protocol.py"
+    },
+    "v8.8-regression.json": {
+      "sha256": "ec17d6cde77378bb610d7422c5b849dcb20e696a66100ba5a0f0f1db1233bfee",
+      "bytes": 1735,
+      "command": "python scripts/v8_8_evidence.py (from the gate logs)"
+    },
+    "v8.8-repetitions.log": {
+      "sha256": "6377a5a9d5fdb0279fa4e4c841de635e5e370afaf42916ee9a616efcb737eeb8",
+      "bytes": 1026,
+      "command": "python scripts/v8_8_sustained.py --mode repetitions --seconds 10"
+    },
+    "v8.8-resource-limits.json": {
+      "sha256": "d6ad116f72b268197d334db6754a9a8b0edffb507c764aec1d2a413cf28a8081",
+      "bytes": 3004,
+      "command": "python scripts/v8_8_evidence.py"
+    },
+    "v8.8-soak.json": {
+      "sha256": "f1c9c4a2aa03838967b168952753b6a96d7c9bdeca91bc3c0715a599738e74dd",
+      "bytes": 16853,
+      "command": "python scripts/v8_8_sustained.py --mode soak --soak-seconds 600"
+    },
+    "v8.8-soak.log": {
+      "sha256": "0b2851b0d94d5455ccab2467b2104351905acd1946c1c06b67a707bf7be7a2a4",
+      "bytes": 32,
+      "command": "recorded inside the artifact"
+    },
+    "v8.8-startup.json": {
+      "sha256": "7db4e8be70021cf536d98546ccb583e3ce393aef321048dd3b07b057a48d6471",
+      "bytes": 4555,
+      "command": "python scripts/v8_8_startup.py"
+    },
+    "v8.8-sustained-performance.json": {
+      "sha256": "8d24c2c5984e919d37ac24440df28f3c8879027e740a778f9f3a4c8437254e62",
+      "bytes": 15955,
+      "command": "python scripts/v8_8_sustained.py --mode matrix --seconds 10"
+    },
+    "v8.8-sustained-repetitions.json": {
+      "sha256": "593cd0bb6eba0167a46de665b6c01c2ed3befc3d0c06931421864b678cfa779a",
+      "bytes": 17231,
+      "command": "python scripts/v8_8_sustained.py --mode repetitions --seconds 10"
+    },
+    "v8.8-threat-model.json": {
+      "sha256": "afd8b2c471e32216ea7025682ad50e0fbb5e31373b85d89543207a363347f2ea",
+      "bytes": 3808,
+      "command": "python scripts/v8_8_evidence.py"
+    },
+    "v8.8-workspace-tests.log": {
+      "sha256": "3eac7f395a24226b4f22a742ee6eac5be082efcf7615d25f72448b259dfd2c75",
+      "bytes": 90057,
+      "command": "recorded inside the artifact"
+    }
+  },
+  "not_overwritten": "historical V8.1-V8.7 evidence under data/audit/v8/ is untouched"
+}

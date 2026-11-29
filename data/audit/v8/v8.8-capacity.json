@@ -1,0 +1,222 @@
+{
+  "generated_at": "2026-11-29T14:16:10Z",
+  "binary": "target\\release\\alr-serve.exe",
+  "binary_sha256": "e50a22ca8b370550b2704b01abda7198b5cd99dd6144848db365d92d54304c2f",
+  "host": {
+    "os": "nt",
+    "cpus": 20
+  },
+  "configuration": {
+    "learning": "off",
+    "teacher": "off",
+    "calibration": "off",
+    "max_concurrent_requests": 512,
+    "cascade": "on"
+  },
+  "rss_bytes": {
+    "first": null,
+    "last": null,
+    "peak": null
+  },
+  "limitations": [
+    "loopback only; network RTT is negligible and not representative of a WAN",
+    "one hardware configuration; no cgroup or CPU pinning",
+    "client and server share CPUs, so the client competes for cores at 250-500 clients",
+    "client-side percentiles include Python serialization and the GIL"
+  ],
+  "mode": "open_loop",
+  "points": [
+    {
+      "workload": "choice",
+      "offered_rps": 500,
+      "elapsed_s": 10.0,
+      "scheduled": 5000,
+      "completed": 5000,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "accepted_rps": 500.0,
+      "completed_rps": 500.0,
+      "error_rate": 0.0,
+      "latency_ms": {
+        "p50": 0.44319999869912863,
+        "p95": 0.8052999983192421,
+        "p99": 12.942900000780355
+      },
+      "sojourn_ms_from_schedule": {
+        "p50": 0.7654000000911765,
+        "p95": 1.2607999960891902,
+        "p99": 13.04099999833852,
+        "note": "latency from the scheduled arrival, which includes client queueing"
+      }
+    },
+    {
+      "workload": "choice",
+      "offered_rps": 1000,
+      "elapsed_s": 10.0,
+      "scheduled": 10000,
+      "completed": 10000,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "accepted_rps": 1000.0,
+      "completed_rps": 1000.0,
+      "error_rate": 0.0,
+      "latency_ms": {
+        "p50": 0.3264999977545813,
+        "p95": 0.7487000002583954,
+        "p99": 1.0489999986020848
+      },
+      "sojourn_ms_from_schedule": {
+        "p50": 0.7365000019490253,
+        "p95": 1.2650000026042107,
+        "p99": 1.7146000027423725,
+        "note": "latency from the scheduled arrival, which includes client queueing"
+      }
+    },
+    {
+      "workload": "choice",
+      "offered_rps": 2000,
+      "elapsed_s": 10.0,
+      "scheduled": 20000,
+      "completed": 20000,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "accepted_rps": 1999.9,
+      "completed_rps": 1999.9,
+      "error_rate": 0.0,
+      "latency_ms": {
+        "p50": 0.24140000095940195,
+        "p95": 0.4442999997991137,
+        "p99": 0.8914000027289148
+      },
+      "sojourn_ms_from_schedule": {
+        "p50": 0.5510999981197529,
+        "p95": 0.9194000012939796,
+        "p99": 1.3829000017722137,
+        "note": "latency from the scheduled arrival, which includes client queueing"
+      }
+    },
+    {
+      "workload": "choice",
+      "offered_rps": 3000,
+      "elapsed_s": 10.0,
+      "scheduled": 30000,
+      "completed": 30000,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "accepted_rps": 2999.9,
+      "completed_rps": 2999.9,
+      "error_rate": 0.0,
+      "latency_ms": {
+        "p50": 0.2736999995249789,
+        "p95": 0.41059999784920365,
+        "p99": 0.7263000006787479
+      },
+      "sojourn_ms_from_schedule": {
+        "p50": 0.5459333333419636,
+        "p95": 0.8945000008679926,
+        "p99": 1.185366665595211,
+        "note": "latency from the scheduled arrival, which includes client queueing"
+      }
+    },
+    {
+      "workload": "choice",
+      "offered_rps": 4000,
+      "elapsed_s": 10.0,
+      "scheduled": 40000,
+      "completed": 40000,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "accepted_rps": 3999.7,
+      "completed_rps": 3999.7,
+      "error_rate": 0.0,
+      "latency_ms": {
+        "p50": 0.28839999868068844,
+        "p95": 0.47449999692616984,
+        "p99": 1.0194999995292164
+      },
+      "sojourn_ms_from_schedule": {
+        "p50": 0.6107999979576562,
+        "p95": 0.9547999979986344,
+        "p99": 1.5868999980739318,
+        "note": "latency from the scheduled arrival, which includes client queueing"
+      }
+    },
+    {
+      "workload": "choice",
+      "offered_rps": 5000,
+      "elapsed_s": 10.0,
+      "scheduled": 50000,
+      "completed": 50000,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "accepted_rps": 4999.6,
+      "completed_rps": 4999.6,
+      "error_rate": 0.0,
+      "latency_ms": {
+        "p50": 0.31400000079884194,
+        "p95": 0.49509999735164456,
+        "p99": 0.9276000018871855
+      },
+      "sojourn_ms_from_schedule": {
+        "p50": 0.6381999992299825,
+        "p95": 0.9773999991011806,
+        "p99": 1.4220999983081128,
+        "note": "latency from the scheduled arrival, which includes client queueing"
+      }
+    },
+    {
+      "workload": "choice",
+      "offered_rps": 6000,
+      "elapsed_s": 10.0,
+      "scheduled": 60000,
+      "completed": 60000,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "accepted_rps": 5998.2,
+      "completed_rps": 5998.2,
+      "error_rate": 0.0,
+      "latency_ms": {
+        "p50": 0.3515999997034669,
+        "p95": 0.7232999996631406,
+        "p99": 1.7609999995329417
+      },
+      "sojourn_ms_from_schedule": {
+        "p50": 0.7005333354754839,
+        "p95": 1.2089333358744625,
+        "p99": 2.5432000002183486,
+        "note": "latency from the scheduled arrival, which includes client queueing"
+      }
+    },
+    {
+      "workload": "choice",
+      "offered_rps": 8000,
+      "elapsed_s": 10.63,
+      "scheduled": 80000,
+      "completed": 80000,
+      "rejected": 0,
+      "errors": 0,
+      "correctness_mismatches": 0,
+      "accepted_rps": 7525.8,
+      "completed_rps": 7525.8,
+      "error_rate": 0.0,
+      "latency_ms": {
+        "p50": 7.939900002384093,
+        "p95": 16.083099999377737,
+        "p99": 20.57269999932032
+      },
+      "sojourn_ms_from_schedule": {
+        "p50": 326.5461000009964,
+        "p95": 601.3518000036129,
+        "p99": 626.2550999999803,
+        "note": "latency from the scheduled arrival, which includes client queueing"
+      }
+    }
+  ]
+}

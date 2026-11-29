@@ -130,7 +130,7 @@ V8.4 status classes: **implemented** (code + tests), **experiment executed**
 |---|---|---|---|
 | P6.1 | ≥1,000 EN + ≥1,000 PT-BR diverse semantic suite (§30) | pending | V7's 156-case suite verified but not expanded |
 | P6.2 | Cross-domain / cross-language generalization (§31) | pending | Not started |
-| P6.3 | Dynamic Choice/Noul/Score with unseen criteria (§32) | pending | Not started |
+| P6.3 | Dynamic Choice/Noul/Score with unseen criteria (§32) | **implemented (V8.6/V8.7), accuracy limited** | Real request-time primitives with exact invariance; 53.7 % EN / 38.1 % PT Choice, Spearman 0.628 Score, 33/33 authored Noul. Research targets not met and not claimed by V8.8 |
 | P6.4 | Calibration-as-evidence (ECE/Brier/NLL/risk-coverage) (§33) | pending | Not re-measured |
 | P6.5 | Hot-path allocation elimination (`Vec<String>`, 139 substring scans, map cloning) (§34) | **partial** | The largest allocation site found in the multi-skill path was removed for large banks (bounded top-8 evidence instead of per-touched-skill `String`+`BTreeMap`): 10x at 100K skills on the work-equivalent all-shared family. Intent extraction / request maps / serialization untouched |
 | P6.6 | Compiled structural intelligence (predicate bytecode/DAG) (§35) | pending | Not started |
@@ -141,21 +141,21 @@ V8.4 status classes: **implemented** (code + tests), **experiment executed**
 | ID | Task | Status | Reason |
 |---|---|---|---|
 | P7.1 | Security review of changed V8 paths | partial | Reviewed by construction: the new path cannot introduce arbitrary execution (no code loading, only integer postings), revoked/inactive skills never enter the index, `action_authorized` untouched, no new I/O or deserialization. Not an independent audit |
-| P7.2 | Fuzzing / property tests for new parsers | blocked | No new parser was added (index is built from in-memory `CompiledSkill`s), so there is nothing new to fuzz; `cargo-fuzz` is not installed |
-| P7.3 | `cargo audit` / `cargo deny check` | blocked | Tool binaries not installed on the host; not executed. `deny.toml` policy exists |
-| P7.4 | Staged soak 10m/1h/6h/24h | pending | Not executed. V7's 12 s run remains a load test |
-| P7.5 | Crash / recovery injection (§44) | pending | Not started |
-| P7.6 | Docker build + live container verification | blocked | Docker Desktop engine is not running on this host (`failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine`). `deploy/Dockerfile.headless` exists and is unexecuted; recorded as blocked in `v8.2-docker.json` |
+| P7.2 | Fuzzing / property tests for new parsers | **partial (V8.8)** | 100,000 deterministic mutations across 5 parser targets (including the ALRKA1 artifact), 0 panics, 50.5 s. `cargo-fuzz` remains blocked (no clang/nightly); ALRCS1/2 and ALRKV1 not covered. `v8.8-fuzzing.json` |
+| P7.3 | `cargo audit` / `cargo deny check` | **validated (V8.8)** | cargo-audit 0.23.0: 6 advisories in the V8.7 lock → 0 after remediation (rusqlite 0.41.1, url, webpki-roots, quinn); cargo-deny 0.22.2: advisories/bans/licenses/sources ok. One documented exception: RUSTSEC-2026-0543 (chrono unmaintained). `v8.8-dependency-security.json` |
+| P7.4 | Staged soak 10m/1h/6h/24h | **partial (V8.8)** | Stage A executed: **600.2 s, 0 crashes**, RSS 11.3 → 13.1 MiB. 1 h / 6 h / 24 h not executed; no leak-freedom claim. `v8.8-soak.json` |
+| P7.5 | Crash / recovery injection (§44) | **validated (V8.8)** | 28/28 checks: 5 SIGKILL cycles during learning/promotion/revocation, corrupt registry/learning state, missing blob, SIGTERM, 5 start/stop cycles. `v8.8-crash-recovery.json` |
+| P7.6 | Docker build + live container verification | **still blocked (V8.8)** | No Docker daemon (`npipe:////./pipe/dockerDesktopLinuxEngine`) and no WSL/Linux host. `deploy/Dockerfile.headless`, `deploy/docker-compose.headless.yml`, `deploy/alr-serve.service` are unverified templates. `v8.8-docker.json` |
 
 ## 9. P8 — Final verification
 
 | ID | Task | Status | Reason |
 |---|---|---|---|
-| P8.1 | Integrated demonstrations A–D (§49) through production paths | pending | Not built |
-| P8.2 | Full workspace regression gate | **validated (V8.2)** | `cargo fmt --all --check` exit 0; `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` exit 0; `cargo test --workspace --no-fail-fast --locked` exit 0 → **702 passed, 0 failed, 1 ignored across 125 targets** (V8.1 reference: 680 / 0 / 1 across 121). Evidence: `v8.2-regression.json` |
+| P8.1 | Integrated demonstrations A–D (§49) through production paths | **validated (V8.7/V8.8)** | V8.7 46/46 on the release runtime; V8.8 production demonstration **17/17** including promotion, concurrent readers, revocation, restart, REST/MCP parity and bounded shutdown. `v8.8-production-e2e.json` |
+| P8.2 | Full workspace regression gate | **validated (V8.8)** | fmt exit 0; clippy `-D warnings` exit 0; `cargo test --workspace --no-fail-fast --locked` exit 0 → **823 passed, 0 failed, 1 ignored across 129 targets** (V8.7 reference 815/0/1/129). The ignored wall-clock test passes separately in release (8.81 µs per decision). `v8.8-regression.json` |
 | P8.6 | One inherited flaky debug assertion fixed | **validated** | `alr-agent::categorizer::tests::test_deterministic_rule_speed_and_accuracy` asserted a single cold sample `< 50 µs` while its own message documented a sub-millisecond budget; it failed at 51 µs. Now warm-up 3 + best of 9 against the documented 1000 µs budget |
 | P8.3 | V7 vs V8 comparison | partial | Only for the knowledge-index dimension, and only on matched families |
-| P8.4 | Freeze V8 candidates | blocked | Depends on P0.4 |
+| P8.4 | Freeze V8 candidates | **validated through V8.8** | `models/frozen/v8.6/`, `v8.7/` and now `v8.8/MANIFEST.json` (binary SHA-256, gate statuses, evidence-manifest digest) |
 | P8.5 | Independent evaluation handoff | blocked | Depends on P0.5 and P8.4 |
 | P8.7 | V8.3 regression gate | **validated (V8.3)** | fmt exit 0; clippy exit 0; `cargo test --workspace --no-fail-fast --locked` exit 0 → **720 passed, 0 failed, 1 ignored across 126 targets** (V8.2 reference 702 / 0 / 1 / 125). Minimal binary 5,037,056 B, 98 packages, no ONNX. Evidence: `v8.3-regression.json` |
 
@@ -349,3 +349,72 @@ training-budget cause, that the dynamic paths are three to ten times cheaper in
 allocations with identical decisions, and that the runtime exposes one consistent
 knowledge view over REST and MCP. Accuracy on unseen natural language remains the
 central open problem for V8.8.
+
+## 15. V8.8 — Production hardening, operational reliability and sustained performance
+
+Scope: harden the existing runtime rather than add capability. Security regression
+across every management path, protocol bounds, teacher SSRF, dependency scanners,
+fuzzing, strong generation consistency, persistence and crash recovery, backup and
+restore, a sustained-load harness, capacity, resource limits, startup, platform
+inventory, deployment templates, a staged soak and an integrated production
+demonstration. No new product surface, no commercial features, no V9.
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| P12.1 | Production-readiness audit and ranked failure modes | **validated** | `docs/reports/v8.8-production-readiness-audit.md`; F1–F12 |
+| P12.2 | Threat model and tenancy boundary | **validated** | `v8.8-threat-model.json`; one tenant per process, explicitly not in-process isolation |
+| P12.3 | Authorization campaign over every management endpoint | **validated** | 83/83 checks: impersonation, tenant, delegation, provenance, dataset, validation, promotion, rollback, revocation, tampering, replay, stale cache, bounds |
+| P12.4 | Input and protocol hardening | **validated** | 17/17 raw-socket probes: 413 over 1 MiB, 400 deep nesting / invalid UTF-8 / truncation, malformed auth, 300 idle sockets, half-open request |
+| P12.5 | Teacher and external-network security | **code-verified, not executed externally** | redirects disabled, proxy ignored, 1 MiB reply cap, connect/read timeouts; external teacher disabled by default and never called |
+| P12.6 | Dependency scanning | **validated** | cargo-audit 6 → 0; cargo-deny clean; one documented unmaintained exception |
+| P12.7 | Fuzzing / mutation campaign | **partial** | 100,000 mutations, 5 parser targets, 0 panics; coverage-guided fuzzing blocked |
+| P12.8 | Strong generation consistency | **validated** | 9/9; 0 stale publications in 1,372 concurrent requests; 409 on mismatch; cost within noise (1.11 vs 1.14 ms p50) |
+| P12.9 | Background compaction | **deliberately not implemented** | consistency prerequisites unmet; synchronous path preserved; no latency claim |
+| P12.10 | Persistence audit and atomic replacement | **validated** | `alr_models::durable::write_atomic`; fsync file + dir on Unix; Windows directory fsync documented as a no-op |
+| P12.11 | Failure injection and crash recovery | **validated** | 28/28: 5 SIGKILL cycles, corrupt registry/learning state, missing blob, fail-closed startup |
+| P12.12 | Backup and restore | **validated with a negative finding** | restore works; a pre-revocation backup resurrects revoked knowledge unless revocations are replayed |
+| P12.13 | Graceful shutdown | **validated** | bounded 10 s grace, readiness drops on signal, clean exit 0.13 s, 5 start/stop cycles |
+| P12.14 | Sustained-load harness (closed and open loop) | **validated** | `v8.8-sustained-performance.json`, `v8.8-sustained-repetitions.json`, `v8.8-capacity.json`; server and client instrumentation separated; 20 s warm-up, 3 repetitions per point, 60 s steady-state runs |
+| P12.15 | Concurrency matrix 1–500 clients | **validated** | 0 errors, 0 rejects, 0 correctness mismatches; 5.4k–8.2k rps; 6,589–7,710 rps Choice/Noul/Score |
+| P12.16 | Sustainable capacity | **measured** | 6,000 rps at 0 rejects, client p99 1.76 ms; 8,000 offered is generator-bound, so no server ceiling is claimed |
+| P12.17 | Resource limits | **partially validated** | logical limits enforced; OS-enforced limits not executed; semantic profile unmeasured |
+| P12.18 | Startup investigation | **validated** | warm health 524.4 ms vs 2 ms of runtime phases; the gap is process creation, not initialisation |
+| P12.19 | Linux / Docker / ARM64 | **blocked** | no Docker daemon, no WSL/Linux host, no macOS; ARM64 compiles (`cargo check`, exit 0) but is never executed |
+| P12.20 | Deployment templates | **unverified** | direct binary verified on Windows; Compose, Dockerfile and systemd marked unverified |
+| P12.21 | Staged soak | **partial** | Stage A 600.2 s completed, 0 crashes, +2.0 MiB RSS; stages B–D not executed |
+| P12.22 | Lightweight diagnostics | **validated** | authenticated `/v1/diagnostics`; fixed cardinality, no raw inputs, bounded latency buckets |
+| P12.23 | Integrated production demonstration | **validated** | 17/17 steps on the release runtime, including REST/MCP parity |
+| P12.24 | Regression gate | **validated** | fmt 0, clippy 0, **823 passed / 0 failed / 1 ignored across 129 targets**, three release builds, ignored latency test in release |
+| P12.25 | Freeze and evidence manifest | **validated** | `data/audit/v8/v8.8-evidence-manifest.json`, `models/frozen/v8.8/MANIFEST.json` |
+
+### V8.8 honest scorecard
+
+| Dimension | V8.8 objective | Achieved |
+|---|---|---|
+| Management-path authorization | every path verified individually | **yes**, 83/83 |
+| Protocol bounds | malformed input never destabilises | **yes**, 17/17 raw probes |
+| Dependency security | scanners executed, no hidden exceptions | **yes**, 6 → 0; chrono exception disclosed |
+| Fuzzing | coverage-guided campaign | **no**, deterministic mutation only |
+| Revocation during serving | no stale publication in strong mode | **yes**, 0 / 1,372 |
+| Compaction | concurrent, correct | **no**, deliberately not implemented |
+| Persistence | atomic and durable | **yes on Unix semantics**; Windows directory fsync is a no-op |
+| Crash recovery | last valid state or fail closed | **yes**, 28/28 |
+| Backup restore | must not resurrect revoked knowledge | **no by construction**; procedure requires revocation replay |
+| Sustained load | ≥60 s steady, 3 reps | **yes**: 3 reps per point and 3 × 60 s steady state (6.7–7.3 k rps, p99 21–23 ms) |
+| Sustainable capacity | server-bound overload behaviour | **partial**: 6,000 rps clean, server never saturated |
+| Soak | 10 min minimum | **yes**, 600.2 s |
+| Longer soaks | 1 h / 6 h / 24 h | **no** |
+| Linux / Docker / ARM64 execution | actual execution | **no**, blocked |
+| Intelligence targets | unchanged research limits | **preserved and not claimed** |
+| Gates | all green | **yes**, 823/0/1 |
+| Freeze | manifest with digests | **yes** |
+
+**V8.8 does not declare ALR fully production-ready.** It proves that the tested
+Windows runtime survives malformed input, unauthorized management attempts,
+corruption, SIGKILL, revocation during serving and a ten-minute mixed workload,
+and that it sustains 6,000 rps of local choice inference without errors. It does
+not prove container deployment, Linux execution, multi-hour stability or that a
+naive backup restore is safe. Those remain the blocking gates for V8.9
+qualification.
+
+The full analysis is in `docs/reports/v8.8-production-hardening-final-report.md`.
