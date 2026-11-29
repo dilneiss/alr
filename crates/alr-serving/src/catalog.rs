@@ -109,6 +109,24 @@ impl KnowledgeCatalog {
         let mut out = Vec::new();
 
         if let Some(active) = artifact_status.get("active") {
+            let active_art = self.artifacts.active_artifact();
+            let has_sem_repr = active_art
+                .as_ref()
+                .is_some_and(|a| a.semantic_representation().is_some());
+            let mut capabilities = vec![
+                "choice".to_string(),
+                "noul".to_string(),
+                "score".to_string(),
+            ];
+            if has_sem_repr {
+                capabilities.push("dynamic_choice".to_string());
+                capabilities.push("semantic_representation".to_string());
+            }
+            let feature_schema = if has_sem_repr {
+                "alrka1_semantic_alrsr1_v1"
+            } else {
+                "alrka1_sparse_v1"
+            };
             out.push(KnowledgeDescriptor {
                 identity: format!(
                     "artifact:{}",
@@ -125,12 +143,8 @@ impl KnowledgeCatalog {
                     .and_then(Value::as_u64)
                     .or_else(|| artifact_status.get("generation").and_then(Value::as_u64))
                     .unwrap_or(0),
-                capabilities: vec![
-                    "choice".to_string(),
-                    "noul".to_string(),
-                    "score".to_string(),
-                ],
-                feature_schema: "alrka1_sparse_v1".to_string(),
+                capabilities,
+                feature_schema: feature_schema.to_string(),
                 calibration: calibration.clone(),
                 lifecycle: "active".to_string(),
                 metadata: active.clone(),

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "v9_r0_baseline_banking77",
+  "dataset_id": "banking77",
+  "fitted_on_split": "calibration",
+  "selection_basis": "v9.0_disjoint_dev_calibration_top1_newton",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 630,
+  "cal_nll": 0.5,
+  "cal_ece": 0.0
+}

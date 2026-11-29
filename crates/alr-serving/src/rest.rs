@@ -593,6 +593,17 @@ async fn dynamic_choice(
     if let Some(value) = body.get("min_margin").and_then(|value| value.as_f64()) {
         options.min_margin = value.clamp(0.0, 1.0);
     }
+    let strong = body
+        .get("consistency")
+        .and_then(|value| value.as_str())
+        .map(|value| value.eq_ignore_ascii_case("strong"))
+        .or_else(|| {
+            headers
+                .get("x-alr-consistency")
+                .and_then(|value| value.to_str().ok())
+                .map(|value| value.eq_ignore_ascii_case("strong"))
+        })
+        .unwrap_or(false);
     let question = alr_models::jev_playground::JevQuestionInput {
         r#type: "choice".to_string(),
         instructions: body
@@ -603,16 +614,7 @@ async fn dynamic_choice(
         criteria: Some(criteria.clone()),
         threshold: None,
     };
-    let outcome = state
-        .decision
-        .dynamic_choice(text, &question, &options)
-        .map_err(|error| ApiError::new(StatusCode::BAD_REQUEST, error.to_string()))?;
-    let mut value = serde_json::to_value(outcome).unwrap_or(Value::Null);
-    if let Some(object) = value.as_object_mut() {
-        object.insert("action_authorized".to_string(), json!(false));
-        object.insert("primitive".to_string(), json!("choice"));
-        object.insert("dynamic".to_string(), json!(true));
-    }
+    let value = state.evaluate_dynamic_choice(text, &question, &options, strong)?;
     Ok(Json(value))
 }
 

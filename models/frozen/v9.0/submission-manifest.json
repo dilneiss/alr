@@ -1,0 +1,271 @@
+{
+  "schema": 1,
+  "round": "v9.0",
+  "git_revision": "4d1bb10f9091a0f10c72a5471f43b6de28ab8d50",
+  "snapshot_id": "4d1bb10f9091-15bc31119f849919b0dc0572",
+  "toolchain": "rustc",
+  "hardware": {
+    "arch": "x86_64",
+    "os": "windows"
+  },
+  "created_at": "unix:1795992335",
+  "reconstruction_note": "V9.0 Semantic Knowledge Compiler candidates (R4 dim=64 & dim=128 + R0 reference), trained strictly on disjoint dev splits with zero ONNX runtime dependencies.",
+  "maintainer_eval_command": "alr final-eval --manifest models/frozen/v9.0/submission-manifest.json --verify-only --out data/audit/v9/v9.0-final-eval-verify.json",
+  "candidates": [
+    {
+      "candidate_id": "v9_r4_dim64_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_preregistered",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_r4_dim64_banking77.json",
+      "artifact_sha256": "5eb973397a389717a81874c21a74f663db95434ff1f9ed9d24263ece68511f3c",
+      "artifact_bytes": 12169,
+      "weight_ram_bytes": 1916824,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_r4_dim64_banking77.json",
+      "calibrator_sha256": "337c5631413b5a044f9472bfb9b9788505fcc4392982d6160ea379a92456619b",
+      "calibrator_method": "top1_newton_platt_embedded",
+      "thresholds": {
+        "target_oos_far": 0.05
+      },
+      "training_config": {
+        "dim": 64,
+        "epochs": 8,
+        "flavor": "CalibratedHybridR4",
+        "seed": 11
+      },
+      "feature_config": {
+        "schema": "alrsr1",
+        "teacher": "e5-small-int8_pca64",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.0",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "10f3a04dde5327dc56311e6702d8dd799e2436fbeaa4e534bd7b63b157fb4784",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "candidates": 15,
+        "coverage": 0.6333333333333333,
+        "covered_accuracy": 0.38666666666666666,
+        "latency_us_p50": 794.5,
+        "missing_candidate_far": 0.49,
+        "rows": 300,
+        "selective_accuracy": 0.6105263157894737,
+        "top1_accuracy": 0.5533333333333333
+      }
+    },
+    {
+      "candidate_id": "v9_r4_dim64_clinc150",
+      "dataset_id": "clinc150",
+      "status": "frozen_preregistered",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_r4_dim64_clinc150.json",
+      "artifact_sha256": "d745600787efea55bb0e7e9519881a2fc71c12f539771eeec0f8a06591729ff4",
+      "artifact_bytes": 19064,
+      "weight_ram_bytes": 1916824,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_r4_dim64_clinc150.json",
+      "calibrator_sha256": "aec89d1d330836558c1774f6280334acee2ef83fcab16b29d2cfc329cd16833d",
+      "calibrator_method": "top1_newton_platt_embedded",
+      "thresholds": {
+        "target_oos_far": 0.05
+      },
+      "training_config": {
+        "dim": 64,
+        "epochs": 8,
+        "flavor": "CalibratedHybridR4",
+        "seed": 11
+      },
+      "feature_config": {
+        "schema": "alrsr1",
+        "teacher": "e5-small-int8_pca64",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.0",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "10f3a04dde5327dc56311e6702d8dd799e2436fbeaa4e534bd7b63b157fb4784",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "candidates": 30,
+        "coverage": 0.31,
+        "covered_accuracy": 0.2066666666666667,
+        "latency_us_p50": 1261.8,
+        "missing_candidate_far": 0.1,
+        "rows": 300,
+        "selective_accuracy": 0.6666666666666666,
+        "top1_accuracy": 0.5
+      }
+    },
+    {
+      "candidate_id": "v9_r4_dim128_clinc150",
+      "dataset_id": "clinc150",
+      "status": "frozen_preregistered",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_r4_dim128_clinc150.json",
+      "artifact_sha256": "2714daecbd1f49a515ba84f3c5f880d967fe17627aa989292a71646a1588f8b3",
+      "artifact_bytes": 19065,
+      "weight_ram_bytes": 3704408,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_r4_dim128_clinc150.json",
+      "calibrator_sha256": "cadf58e59577966ed61e718d59d722f6fa5a905fca6999fd172c1458fa72dc03",
+      "calibrator_method": "top1_newton_platt_embedded",
+      "thresholds": {
+        "target_oos_far": 0.05
+      },
+      "training_config": {
+        "dim": 128,
+        "epochs": 12,
+        "flavor": "CalibratedHybridR4",
+        "seed": 11
+      },
+      "feature_config": {
+        "schema": "alrsr1",
+        "teacher": "e5-small-int8_pca128",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.0",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "10f3a04dde5327dc56311e6702d8dd799e2436fbeaa4e534bd7b63b157fb4784",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "candidates": 30,
+        "coverage": 0.36333333333333334,
+        "covered_accuracy": 0.24666666666666667,
+        "latency_us_p50": 1479.6,
+        "missing_candidate_far": 0.13,
+        "rows": 300,
+        "selective_accuracy": 0.6788990825688074,
+        "top1_accuracy": 0.5133333333333333
+      }
+    },
+    {
+      "candidate_id": "v9_r4_dim128_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_preregistered",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_r4_dim128_banking77.json",
+      "artifact_sha256": "465cded6913e61cc3eb8a7623ce9d9b5c80d6e839cee66efab41d933299822ea",
+      "artifact_bytes": 12170,
+      "weight_ram_bytes": 3704408,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_r4_dim128_banking77.json",
+      "calibrator_sha256": "e090ff05a330eabfc4fcd0085f6390fd221199b315d9f65e1a475d58291cac2f",
+      "calibrator_method": "top1_newton_platt_embedded",
+      "thresholds": {
+        "target_oos_far": 0.05
+      },
+      "training_config": {
+        "dim": 128,
+        "epochs": 12,
+        "flavor": "CalibratedHybridR4",
+        "seed": 11
+      },
+      "feature_config": {
+        "schema": "alrsr1",
+        "teacher": "e5-small-int8_pca128",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.0",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "10f3a04dde5327dc56311e6702d8dd799e2436fbeaa4e534bd7b63b157fb4784",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "candidates": 15,
+        "coverage": 0.6466666666666666,
+        "covered_accuracy": 0.4066666666666667,
+        "latency_us_p50": 888.2,
+        "missing_candidate_far": 0.51,
+        "rows": 300,
+        "selective_accuracy": 0.6288659793814433,
+        "top1_accuracy": 0.5566666666666666
+      }
+    },
+    {
+      "candidate_id": "v9_r4_dim64_alrka1",
+      "dataset_id": "banking77",
+      "status": "frozen_preregistered",
+      "artifact_kind": "knowledge_artifact_alrka1",
+      "artifact_path": "candidates/v9_r4_dim64_alrka1.json",
+      "artifact_sha256": "17de18eb3032101571e7d79077a662b22c38c8686aff1cef41d813dcb6306a62",
+      "artifact_bytes": 313,
+      "weight_ram_bytes": 1916909,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_r4_dim64_alrka1.json",
+      "calibrator_sha256": "58f9eea937504dd7b4f20274aef1d6c9ba9f638a1013afce32693a94b3a40256",
+      "calibrator_method": "top1_newton_platt_embedded",
+      "thresholds": {
+        "target_oos_far": 0.05
+      },
+      "training_config": {
+        "format": "ALRKA1",
+        "section": 13
+      },
+      "feature_config": {
+        "capabilities": [
+          "Choice",
+          "OpenWorld",
+          "Calibrated",
+          "SemanticRepresentation"
+        ]
+      },
+      "model_revision": "v9.0",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "10f3a04dde5327dc56311e6702d8dd799e2436fbeaa4e534bd7b63b157fb4784",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "capability": "SemanticRepresentation",
+        "embedded_dim": 64
+      }
+    },
+    {
+      "candidate_id": "v9_r0_baseline_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_preregistered",
+      "artifact_kind": "dynamic_choice",
+      "artifact_path": "candidates/v9_r0_baseline_banking77.json",
+      "artifact_sha256": "fbc56e80503ba9d6fadd9f33024e8e9519b7f5735637f357b17fd4ee86c44ed6",
+      "artifact_bytes": 12015,
+      "weight_ram_bytes": 0,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_r0_baseline_banking77.json",
+      "calibrator_sha256": "d4a41e431078199f9b2f1d21279e336afd7721c66033f2edd5356412421a574f",
+      "calibrator_method": "top1_newton_platt_embedded",
+      "thresholds": {
+        "target_oos_far": 0.05
+      },
+      "training_config": {
+        "flavor": "LexicalBaselineR0"
+      },
+      "feature_config": {
+        "schema": "lexical_r0"
+      },
+      "model_revision": "v9.0",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "10f3a04dde5327dc56311e6702d8dd799e2436fbeaa4e534bd7b63b157fb4784",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "candidates": 15,
+        "coverage": 0.22666666666666663,
+        "covered_accuracy": 0.17333333333333334,
+        "latency_us_p50": 250.6,
+        "missing_candidate_far": 0.23,
+        "rows": 300,
+        "selective_accuracy": 0.7647058823529411,
+        "top1_accuracy": 0.45666666666666667
+      }
+    }
+  ],
+  "manifest_sha256": "34034d611a6a8479bc4075e158df14472a8106a3750bdd98925fa6714812bf26"
+}

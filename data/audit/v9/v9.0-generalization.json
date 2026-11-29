@@ -1,0 +1,788 @@
+{
+  "R0_natural_unseen": {
+    "assin2_val_mc": {
+      "coverage": 0.9672131147540983,
+      "covered_accuracy": 0.9426229508196722,
+      "k6_mc_rows": 244,
+      "none_pair_missing_cand_far": 0.875,
+      "selective_accuracy": 0.9745762711864406,
+      "top1_accuracy": 0.9713114754098361
+    },
+    "banking77_unseen15": {
+      "candidates": 15,
+      "coverage": 0.22666666666666666,
+      "covered_accuracy": 0.17333333333333334,
+      "latency_us_p50": 250.60000000000002,
+      "missing_candidate_far": 0.23,
+      "rows": 300,
+      "selective_accuracy": 0.7647058823529411,
+      "top1_accuracy": 0.45666666666666667
+    },
+    "clinc150_unseen2domains": {
+      "candidates": 30,
+      "coverage": 0.08666666666666667,
+      "covered_accuracy": 0.07333333333333333,
+      "latency_us_p50": 404.1,
+      "missing_candidate_far": 0.05,
+      "rows": 300,
+      "selective_accuracy": 0.8461538461538461,
+      "top1_accuracy": 0.34
+    }
+  },
+  "R0_v9_controlled": {
+    "combined_levels": {
+      "A": {
+        "abstained": 2,
+        "accuracy": 0.5,
+        "correct": 5,
+        "rows": 10
+      },
+      "G0": {
+        "abstained": 9,
+        "accuracy": 0.25,
+        "correct": 3,
+        "rows": 12
+      },
+      "G1": {
+        "abstained": 5,
+        "accuracy": 0.3,
+        "correct": 3,
+        "rows": 10
+      },
+      "G2": {
+        "abstained": 7,
+        "accuracy": 0.25,
+        "correct": 3,
+        "rows": 12
+      },
+      "G3": {
+        "abstained": 22,
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 24
+      },
+      "G4": {
+        "abstained": 8,
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 8
+      },
+      "G5": {
+        "abstained": 6,
+        "accuracy": 0.25,
+        "correct": 2,
+        "rows": 8
+      },
+      "G6": {
+        "abstained": 3,
+        "accuracy": 0.625,
+        "correct": 5,
+        "rows": 8
+      },
+      "G7": {
+        "abstained": 3,
+        "accuracy": 0.7,
+        "correct": 7,
+        "rows": 10
+      },
+      "G8": {
+        "abstained": 8,
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 8
+      }
+    },
+    "g3_zero_overlap": {
+      "en": 0.0,
+      "pt-BR": 0.0
+    },
+    "per_language": {
+      "en": {
+        "by_level": {
+          "A": {
+            "accuracy": 0.6,
+            "correct": 3,
+            "rows": 5
+          },
+          "G0": {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "rows": 6
+          },
+          "G1": {
+            "accuracy": 0.2,
+            "correct": 1,
+            "rows": 5
+          },
+          "G2": {
+            "accuracy": 0.16666666666666666,
+            "correct": 1,
+            "rows": 6
+          },
+          "G3": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 12
+          },
+          "G4": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "G5": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "G6": {
+            "accuracy": 0.5,
+            "correct": 2,
+            "rows": 4
+          },
+          "G7": {
+            "accuracy": 0.6,
+            "correct": 3,
+            "rows": 5
+          },
+          "G8": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "OOS_missing": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "rows": 3
+          }
+        },
+        "by_phenomenon": {
+          "action_target_swap": {
+            "accuracy": 0.5,
+            "correct": 1,
+            "rows": 2
+          },
+          "command_negation": {
+            "accuracy": 0.5,
+            "correct": 1,
+            "rows": 2
+          },
+          "cross_language": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "distractor_token": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 3
+          },
+          "exact_match": {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "rows": 6
+          },
+          "negation": {
+            "accuracy": 0.6666666666666666,
+            "correct": 2,
+            "rows": 3
+          },
+          "outcome_negation": {
+            "accuracy": 1.0,
+            "correct": 1,
+            "rows": 1
+          },
+          "paraphrase": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 12
+          },
+          "synonym": {
+            "accuracy": 0.16666666666666666,
+            "correct": 1,
+            "rows": 6
+          },
+          "typo_noise": {
+            "accuracy": 0.2,
+            "correct": 1,
+            "rows": 5
+          },
+          "unseen_candidate_description": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "unseen_class": {
+            "accuracy": 0.5,
+            "correct": 2,
+            "rows": 4
+          },
+          "unseen_domain": {
+            "accuracy": 0.6,
+            "correct": 3,
+            "rows": 5
+          },
+          "unseen_entity": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "zero_surface_overlap": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 12
+          }
+        },
+        "covered_accuracy": 0.21818181818181817,
+        "covered_rows": 55,
+        "missing_abstention_rate": 1.0,
+        "missing_far": 0.0,
+        "missing_rows": 3
+      },
+      "pt-BR": {
+        "by_level": {
+          "A": {
+            "accuracy": 0.4,
+            "correct": 2,
+            "rows": 5
+          },
+          "G0": {
+            "accuracy": 0.16666666666666666,
+            "correct": 1,
+            "rows": 6
+          },
+          "G1": {
+            "accuracy": 0.4,
+            "correct": 2,
+            "rows": 5
+          },
+          "G2": {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "rows": 6
+          },
+          "G3": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 12
+          },
+          "G4": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "G5": {
+            "accuracy": 0.5,
+            "correct": 2,
+            "rows": 4
+          },
+          "G6": {
+            "accuracy": 0.75,
+            "correct": 3,
+            "rows": 4
+          },
+          "G7": {
+            "accuracy": 0.8,
+            "correct": 4,
+            "rows": 5
+          },
+          "G8": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "OOS_missing": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "rows": 3
+          }
+        },
+        "by_phenomenon": {
+          "action_target_swap": {
+            "accuracy": 1.0,
+            "correct": 2,
+            "rows": 2
+          },
+          "command_negation": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 2
+          },
+          "cross_language": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "distractor_token": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 3
+          },
+          "exact_match": {
+            "accuracy": 0.16666666666666666,
+            "correct": 1,
+            "rows": 6
+          },
+          "negation": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 3
+          },
+          "no_diacritics_typo": {
+            "accuracy": 0.4,
+            "correct": 2,
+            "rows": 5
+          },
+          "outcome_negation": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 1
+          },
+          "paraphrase": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 12
+          },
+          "synonym": {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "rows": 6
+          },
+          "unseen_candidate_description": {
+            "accuracy": 0.5,
+            "correct": 2,
+            "rows": 4
+          },
+          "unseen_class": {
+            "accuracy": 0.75,
+            "correct": 3,
+            "rows": 4
+          },
+          "unseen_domain": {
+            "accuracy": 0.8,
+            "correct": 4,
+            "rows": 5
+          },
+          "unseen_entity": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "zero_surface_overlap": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 12
+          }
+        },
+        "covered_accuracy": 0.2909090909090909,
+        "covered_rows": 55,
+        "missing_abstention_rate": 1.0,
+        "missing_far": 0.0,
+        "missing_rows": 3
+      }
+    }
+  },
+  "R4_natural_unseen": {
+    "assin2_val_mc": {
+      "coverage": 0.9795081967213115,
+      "covered_accuracy": 0.9672131147540983,
+      "k6_mc_rows": 244,
+      "none_pair_missing_cand_far": 0.55,
+      "selective_accuracy": 0.9874476987447699,
+      "top1_accuracy": 0.9836065573770492
+    },
+    "banking77_unseen15": {
+      "candidates": 15,
+      "coverage": 0.6333333333333333,
+      "covered_accuracy": 0.38666666666666666,
+      "latency_us_p50": 794.5,
+      "missing_candidate_far": 0.49,
+      "rows": 300,
+      "selective_accuracy": 0.6105263157894737,
+      "top1_accuracy": 0.5533333333333333
+    },
+    "banking77_unseen15_g5_paraphrase": {
+      "candidates": 15,
+      "coverage": 0.44333333333333336,
+      "covered_accuracy": 0.20666666666666667,
+      "latency_us_p50": 665.8000000000001,
+      "missing_candidate_far": 0.32,
+      "rows": 300,
+      "selective_accuracy": 0.46616541353383456,
+      "top1_accuracy": 0.37666666666666665
+    },
+    "clinc150_unseen2domains": {
+      "candidates": 30,
+      "coverage": 0.31,
+      "covered_accuracy": 0.20666666666666667,
+      "latency_us_p50": 1261.8,
+      "missing_candidate_far": 0.1,
+      "rows": 300,
+      "selective_accuracy": 0.6666666666666666,
+      "top1_accuracy": 0.5
+    },
+    "clinc150_unseen2domains_g5_paraphrase": {
+      "candidates": 30,
+      "coverage": 0.31666666666666665,
+      "covered_accuracy": 0.2,
+      "latency_us_p50": 980.3,
+      "missing_candidate_far": 0.14,
+      "rows": 300,
+      "selective_accuracy": 0.631578947368421,
+      "top1_accuracy": 0.35333333333333333
+    }
+  },
+  "R4_v9_controlled": {
+    "combined_levels": {
+      "A": {
+        "abstained": 3,
+        "accuracy": 0.5,
+        "correct": 5,
+        "rows": 10
+      },
+      "G0": {
+        "abstained": 7,
+        "accuracy": 0.25,
+        "correct": 3,
+        "rows": 12
+      },
+      "G1": {
+        "abstained": 7,
+        "accuracy": 0.2,
+        "correct": 2,
+        "rows": 10
+      },
+      "G2": {
+        "abstained": 4,
+        "accuracy": 0.3333333333333333,
+        "correct": 4,
+        "rows": 12
+      },
+      "G3": {
+        "abstained": 17,
+        "accuracy": 0.125,
+        "correct": 3,
+        "rows": 24
+      },
+      "G4": {
+        "abstained": 6,
+        "accuracy": 0.25,
+        "correct": 2,
+        "rows": 8
+      },
+      "G5": {
+        "abstained": 4,
+        "accuracy": 0.25,
+        "correct": 2,
+        "rows": 8
+      },
+      "G6": {
+        "abstained": 3,
+        "accuracy": 0.5,
+        "correct": 4,
+        "rows": 8
+      },
+      "G7": {
+        "abstained": 2,
+        "accuracy": 0.6,
+        "correct": 6,
+        "rows": 10
+      },
+      "G8": {
+        "abstained": 8,
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 8
+      }
+    },
+    "g3_zero_overlap": {
+      "en": 0.25,
+      "pt-BR": 0.0
+    },
+    "per_language": {
+      "en": {
+        "by_level": {
+          "A": {
+            "accuracy": 0.4,
+            "correct": 2,
+            "rows": 5
+          },
+          "G0": {
+            "accuracy": 0.5,
+            "correct": 3,
+            "rows": 6
+          },
+          "G1": {
+            "accuracy": 0.2,
+            "correct": 1,
+            "rows": 5
+          },
+          "G2": {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "rows": 6
+          },
+          "G3": {
+            "accuracy": 0.25,
+            "correct": 3,
+            "rows": 12
+          },
+          "G4": {
+            "accuracy": 0.25,
+            "correct": 1,
+            "rows": 4
+          },
+          "G5": {
+            "accuracy": 0.5,
+            "correct": 2,
+            "rows": 4
+          },
+          "G6": {
+            "accuracy": 0.75,
+            "correct": 3,
+            "rows": 4
+          },
+          "G7": {
+            "accuracy": 0.6,
+            "correct": 3,
+            "rows": 5
+          },
+          "G8": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "OOS_missing": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "rows": 3
+          }
+        },
+        "by_phenomenon": {
+          "action_target_swap": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 2
+          },
+          "command_negation": {
+            "accuracy": 0.5,
+            "correct": 1,
+            "rows": 2
+          },
+          "cross_language": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "distractor_token": {
+            "accuracy": 0.3333333333333333,
+            "correct": 1,
+            "rows": 3
+          },
+          "exact_match": {
+            "accuracy": 0.5,
+            "correct": 3,
+            "rows": 6
+          },
+          "negation": {
+            "accuracy": 0.6666666666666666,
+            "correct": 2,
+            "rows": 3
+          },
+          "outcome_negation": {
+            "accuracy": 1.0,
+            "correct": 1,
+            "rows": 1
+          },
+          "paraphrase": {
+            "accuracy": 0.25,
+            "correct": 3,
+            "rows": 12
+          },
+          "synonym": {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "rows": 6
+          },
+          "typo_noise": {
+            "accuracy": 0.2,
+            "correct": 1,
+            "rows": 5
+          },
+          "unseen_candidate_description": {
+            "accuracy": 0.5,
+            "correct": 2,
+            "rows": 4
+          },
+          "unseen_class": {
+            "accuracy": 0.75,
+            "correct": 3,
+            "rows": 4
+          },
+          "unseen_domain": {
+            "accuracy": 0.6,
+            "correct": 3,
+            "rows": 5
+          },
+          "unseen_entity": {
+            "accuracy": 0.25,
+            "correct": 1,
+            "rows": 4
+          },
+          "zero_surface_overlap": {
+            "accuracy": 0.25,
+            "correct": 3,
+            "rows": 12
+          }
+        },
+        "covered_accuracy": 0.36363636363636365,
+        "covered_rows": 55,
+        "missing_abstention_rate": 1.0,
+        "missing_far": 0.0,
+        "missing_rows": 3
+      },
+      "pt-BR": {
+        "by_level": {
+          "A": {
+            "accuracy": 0.6,
+            "correct": 3,
+            "rows": 5
+          },
+          "G0": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 6
+          },
+          "G1": {
+            "accuracy": 0.2,
+            "correct": 1,
+            "rows": 5
+          },
+          "G2": {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "rows": 6
+          },
+          "G3": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 12
+          },
+          "G4": {
+            "accuracy": 0.25,
+            "correct": 1,
+            "rows": 4
+          },
+          "G5": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "G6": {
+            "accuracy": 0.25,
+            "correct": 1,
+            "rows": 4
+          },
+          "G7": {
+            "accuracy": 0.6,
+            "correct": 3,
+            "rows": 5
+          },
+          "G8": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "OOS_missing": {
+            "accuracy": 0.6666666666666666,
+            "correct": 2,
+            "rows": 3
+          }
+        },
+        "by_phenomenon": {
+          "action_target_swap": {
+            "accuracy": 0.5,
+            "correct": 1,
+            "rows": 2
+          },
+          "command_negation": {
+            "accuracy": 0.5,
+            "correct": 1,
+            "rows": 2
+          },
+          "cross_language": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "distractor_token": {
+            "accuracy": 0.3333333333333333,
+            "correct": 1,
+            "rows": 3
+          },
+          "exact_match": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 6
+          },
+          "negation": {
+            "accuracy": 0.6666666666666666,
+            "correct": 2,
+            "rows": 3
+          },
+          "no_diacritics_typo": {
+            "accuracy": 0.2,
+            "correct": 1,
+            "rows": 5
+          },
+          "outcome_negation": {
+            "accuracy": 1.0,
+            "correct": 1,
+            "rows": 1
+          },
+          "paraphrase": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 12
+          },
+          "synonym": {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "rows": 6
+          },
+          "unseen_candidate_description": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 4
+          },
+          "unseen_class": {
+            "accuracy": 0.25,
+            "correct": 1,
+            "rows": 4
+          },
+          "unseen_domain": {
+            "accuracy": 0.6,
+            "correct": 3,
+            "rows": 5
+          },
+          "unseen_entity": {
+            "accuracy": 0.25,
+            "correct": 1,
+            "rows": 4
+          },
+          "zero_surface_overlap": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "rows": 12
+          }
+        },
+        "covered_accuracy": 0.2,
+        "covered_rows": 55,
+        "missing_abstention_rate": 0.6666666666666666,
+        "missing_far": 0.3333333333333333,
+        "missing_rows": 3
+      }
+    }
+  },
+  "generated_at": "unix:1795990777",
+  "schema": 1
+}

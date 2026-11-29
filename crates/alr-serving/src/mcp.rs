@@ -321,19 +321,30 @@ fn call_tool(
                 .input_limits
                 .check_choice(criteria)
                 .map_err(|error| RpcError::invalid_params(error.to_string()))?;
+            let strong = args
+                .get("consistency")
+                .and_then(|value| value.as_str())
+                .is_some_and(|value| value.eq_ignore_ascii_case("strong"));
+            let mut options = alr_models::dynamic_choice::DynamicChoiceOptions::default();
+            if let Some(value) = args.get("min_alignment").and_then(|value| value.as_f64()) {
+                options.min_alignment = value.clamp(0.0, 1.0);
+            }
+            if let Some(value) = args.get("min_margin").and_then(|value| value.as_f64()) {
+                options.min_margin = value.clamp(0.0, 1.0);
+            }
             let question = alr_models::jev_playground::JevQuestionInput {
                 r#type: "choice".to_string(),
-                instructions: None,
+                instructions: args
+                    .get("instructions")
+                    .and_then(|value| value.as_str())
+                    .map(str::to_string),
                 proposition: None,
                 criteria: Some(criteria.clone()),
                 threshold: None,
             };
-            let options = alr_models::dynamic_choice::DynamicChoiceOptions::default();
-            let outcome = state
-                .decision
-                .dynamic_choice(text, &question, &options)
-                .map_err(|error| RpcError::invalid_params(error.to_string()))?;
-            serde_json::to_value(outcome).map_err(|error| RpcError::internal(error.to_string()))
+            state
+                .evaluate_dynamic_choice(text, &question, &options, strong)
+                .map_err(|error| artifact_rpc_error(&error))
         }
         "alr.dynamic.noul" => {
             let text = args

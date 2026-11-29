@@ -27,6 +27,7 @@
 use crate::classifiers::{extract_sparse_tokens, SparseFeatureConfig, SparseVectorizer};
 use crate::compact_verifier::CompactVerifier;
 use crate::open_world::BG_LABEL;
+use crate::semantic_compiler::SemanticCompilerModel;
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -76,6 +77,9 @@ pub enum Capability {
     /// A compact candidate-conditioned verifier is embedded and may veto the
     /// classifier's top intent. Requires an `open_world` rejection policy.
     CompactVerification,
+    /// A compiled V9 semantic representation (`ALRSR1`) is embedded for
+    /// candidate-conditioned Dynamic Choice and semantic compatibility.
+    SemanticRepresentation,
 }
 
 impl Capability {
@@ -91,6 +95,7 @@ impl Capability {
             Capability::SemanticVerification => "semantic_verification",
             Capability::ContinualCheckpoint => "continual_checkpoint",
             Capability::CompactVerification => "compact_verification",
+            Capability::SemanticRepresentation => "semantic_representation",
         }
     }
 }
@@ -307,6 +312,8 @@ pub struct KnowledgeArtifact {
     /// alignment score can veto the top intent, a high score never authorizes
     /// an action.
     pub semantic_verifier: Option<CompactVerifier>,
+    /// Optional compiled V9 candidate-conditioned semantic representation (`ALRSR1`).
+    pub semantic_representation: Option<SemanticCompilerModel>,
     pub provenance: Provenance,
     vocab_index: HashMap<String, u32>,
 }
@@ -324,6 +331,8 @@ const SEC_PROVENANCE: u16 = 11;
 /// Optional forward-compatible extension. A V8.3 reader rejects an artifact
 /// carrying this section instead of ignoring it, which is the safe failure mode.
 const SEC_SEMANTIC_VERIFIER: u16 = 12;
+/// Optional V9 compiled semantic representation (`ALRSR1`).
+const SEC_SEMANTIC_REPRESENTATION: u16 = 13;
 
 /// Optional decision components of an artifact, grouped so construction stays
 /// readable (and inside the clippy argument budget).
@@ -334,6 +343,7 @@ pub struct ArtifactOptions {
     pub calibration: Option<ArtifactCalibration>,
     pub conformal: Option<ConformalConfig>,
     pub semantic_verifier: Option<CompactVerifier>,
+    pub semantic_representation: Option<SemanticCompilerModel>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -374,6 +384,7 @@ impl KnowledgeArtifact {
             calibration: options.calibration,
             conformal: options.conformal,
             semantic_verifier: options.semantic_verifier,
+            semantic_representation: options.semantic_representation,
             provenance,
             vocab_index: HashMap::new(),
         };
@@ -618,6 +629,15 @@ impl KnowledgeArtifact {
                 }
             }
         }
+        let declares_sem_repr = self
+            .capabilities
+            .contains(&Capability::SemanticRepresentation);
+        if declares_sem_repr != self.semantic_representation.is_some() {
+            bail!("`semantic_representation` capability and section must be declared together");
+        }
+        if let Some(repr) = &self.semantic_representation {
+            repr.validate()?;
+        }
         if self.capabilities.contains(&Capability::Compressed) && self.classifier.quant.bits() >= 32
         {
             bail!("compressed declared without quantized weights");
@@ -673,6 +693,9 @@ impl KnowledgeArtifact {
         }
         if let Some(verifier) = &self.semantic_verifier {
             sections.push((SEC_SEMANTIC_VERIFIER, verifier.to_section_bytes()?));
+        }
+        if let Some(repr) = &self.semantic_representation {
+            sections.push((SEC_SEMANTIC_REPRESENTATION, repr.to_section_bytes()?));
         }
         sections.push((SEC_PROVENANCE, serde_json::to_vec(&self.provenance)?));
         sections.sort_by_key(|(id, _)| *id);
@@ -817,6 +840,7 @@ impl KnowledgeArtifact {
                     | SEC_CONFORMAL
                     | SEC_PROVENANCE
                     | SEC_SEMANTIC_VERIFIER
+                    | SEC_SEMANTIC_REPRESENTATION
             ) {
                 bail!("unexpected mandatory section {id}");
             }
@@ -852,6 +876,7 @@ impl KnowledgeArtifact {
         let mut rejection = None;
         let mut conformal = None;
         let mut semantic_verifier = None;
+        let mut semantic_representation = None;
         let mut provenance = None;
 
         for (id, offset, len, _) in &entries {
@@ -887,6 +912,9 @@ impl KnowledgeArtifact {
                 SEC_SEMANTIC_VERIFIER => {
                     semantic_verifier = Some(CompactVerifier::from_section_bytes(body)?)
                 }
+                SEC_SEMANTIC_REPRESENTATION => {
+                    semantic_representation = Some(SemanticCompilerModel::from_section_bytes(body)?)
+                }
                 _ => unreachable!("validated above"),
             }
         }
@@ -904,6 +932,7 @@ impl KnowledgeArtifact {
             calibration,
             conformal,
             semantic_verifier,
+            semantic_representation,
             provenance: provenance
                 .ok_or_else(|| anyhow::anyhow!("artifact has no provenance section"))?,
             vocab_index: HashMap::new(),
@@ -1083,6 +1112,10 @@ impl KnowledgeArtifact {
 
     pub fn semantic_verifier(&self) -> Option<&CompactVerifier> {
         self.semantic_verifier.as_ref()
+    }
+
+    pub fn semantic_representation(&self) -> Option<&SemanticCompilerModel> {
+        self.semantic_representation.as_ref()
     }
 
     /// Verify an arbitrary candidate description against the input. This is the
@@ -1317,6 +1350,7 @@ impl KnowledgeArtifact {
             "has_calibration": self.calibration.is_some(),
             "has_rejection": self.rejection.is_some(),
             "has_compact_verifier": self.semantic_verifier.is_some(),
+            "has_semantic_representation": self.semantic_representation.is_some(),
             "rejection_profile": self.rejection.as_ref().map(|r| r.profile.clone()),
             "classifier_sha256": self.classifier_sha256(),
             "provenance": self.provenance,
@@ -1324,7 +1358,8 @@ impl KnowledgeArtifact {
     }
 
     /// Approximate in-memory footprint in bytes for classifier weights, biases,
-    /// row scales, prototype vectors, and optional attached compact verifier.
+    /// row scales, prototype vectors, and optional attached compact verifier or
+    /// compiled semantic representation.
     pub fn weight_ram_bytes(&self) -> usize {
         let proto_bytes: usize = self
             .positive_prototypes
@@ -1338,11 +1373,17 @@ impl KnowledgeArtifact {
             .and_then(|v| v.to_section_bytes().ok())
             .map(|b| b.len())
             .unwrap_or(0);
+        let semantic_repr_bytes = self
+            .semantic_representation
+            .as_ref()
+            .map(|s| s.weight_ram_bytes())
+            .unwrap_or(0);
         self.classifier.weights.len()
             + self.classifier.bias.len() * std::mem::size_of::<f32>()
             + self.classifier.row_scales.len() * std::mem::size_of::<f32>()
             + proto_bytes
             + verifier_bytes
+            + semantic_repr_bytes
     }
 }
 

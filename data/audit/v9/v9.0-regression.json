@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "workspace_tests": {
+    "targets": 133,
+    "passed": 839,
+    "failed": 0,
+    "ignored": 1,
+    "v89_reference_passed": 832
+  },
+  "fmt_check": "passed",
+  "clippy_1_98_1": "passed_zero_warnings",
+  "clippy_1_100_0": "passed_zero_warnings",
+  "final_eval_verify_only": "passed",
+  "live_runtime_e2e": "passed",
+  "minimal_binary_bytes": 7882752,
+  "minimal_links_onnx": false,
+  "action_authorized_always_false": true
+}

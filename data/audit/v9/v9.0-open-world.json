@@ -1,0 +1,90 @@
+{
+  "R0_natural_oos": {
+    "natural_far": 0.0,
+    "oos_false_accepts": 0,
+    "oos_rows": 50
+  },
+  "R4_open_world": {
+    "brier": 0.2583912642452234,
+    "calibration_spec": {
+      "accept_prob": 0.3611906203819551,
+      "cal_brier": 0.18172656718395985,
+      "cal_ece": 0.05913617550397786,
+      "calibration_digest": "d875b832f4f59e93e30599f71e05764cee6fd9d852f41fb9f3fa64640812c46b",
+      "min_margin": 0.008,
+      "min_raw_support": 0.06,
+      "platt_a": 0.18575126766307912,
+      "platt_b": -1.171926276682269,
+      "target_oos_far": 0.05,
+      "w_margin": 0.28,
+      "w_support": 0.45,
+      "w_zscore": 0.12
+    },
+    "ece": 0.16698802129809256,
+    "id_unseen_rows": 600,
+    "natural_oos_rows": 50,
+    "near_missing_rows": 300,
+    "nll": 0.7283570910154973,
+    "risk_coverage_frontier": [
+      {
+        "coverage": 0.7616666666666667,
+        "natural_oos_far": 0.2,
+        "near_missing_far": 0.41333333333333333,
+        "overall_accuracy": 0.44666666666666666,
+        "selective_accuracy": 0.5864332603938731,
+        "threshold": 0.25
+      },
+      {
+        "coverage": 0.505,
+        "natural_oos_far": 0.02,
+        "near_missing_far": 0.17666666666666667,
+        "overall_accuracy": 0.315,
+        "selective_accuracy": 0.6237623762376238,
+        "threshold": 0.35
+      },
+      {
+        "coverage": 0.26,
+        "natural_oos_far": 0.0,
+        "near_missing_far": 0.05,
+        "overall_accuracy": 0.18333333333333332,
+        "selective_accuracy": 0.7051282051282052,
+        "threshold": 0.45
+      },
+      {
+        "coverage": 0.17833333333333334,
+        "natural_oos_far": 0.0,
+        "near_missing_far": 0.016666666666666666,
+        "overall_accuracy": 0.13166666666666665,
+        "selective_accuracy": 0.7383177570093458,
+        "threshold": 0.5
+      },
+      {
+        "coverage": 0.09666666666666666,
+        "natural_oos_far": 0.0,
+        "near_missing_far": 0.006666666666666667,
+        "overall_accuracy": 0.07666666666666666,
+        "selective_accuracy": 0.7931034482758621,
+        "threshold": 0.55
+      },
+      {
+        "coverage": 0.035,
+        "natural_oos_far": 0.0,
+        "near_missing_far": 0.0,
+        "overall_accuracy": 0.03333333333333333,
+        "selective_accuracy": 0.9523809523809523,
+        "threshold": 0.65
+      },
+      {
+        "coverage": 0.005,
+        "natural_oos_far": 0.0,
+        "near_missing_far": 0.0,
+        "overall_accuracy": 0.005,
+        "selective_accuracy": 1.0,
+        "threshold": 0.75
+      }
+    ]
+  },
+  "calibration_partition_only": true,
+  "generated_at": "unix:1795990777",
+  "schema": 1
+}

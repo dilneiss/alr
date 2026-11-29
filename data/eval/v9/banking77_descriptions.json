@@ -1,0 +1,310 @@
+{
+  "Refund_not_showing_up": {
+    "primary": "Expected money back from a return or merchant has not appeared in the account",
+    "paraphrase": "Customer awaits an overdue reimbursement that still is absent from statement history"
+  },
+  "activate_my_card": {
+    "primary": "Customer wants to turn on a newly received payment card before first use",
+    "paraphrase": "User asks how to enable an inactive plastic card that just arrived"
+  },
+  "age_limit": {
+    "primary": "Customer asks about minimum or maximum age rules required to open or use an account",
+    "paraphrase": "Inquiry regarding youth or age eligibility requirements for financial services"
+  },
+  "apple_pay_or_google_pay": {
+    "primary": "User wants to add or pay with a card through Apple Pay or Google Pay mobile wallets",
+    "paraphrase": "Inquiry about linking plastic credentials inside a smartphone contactless wallet"
+  },
+  "atm_support": {
+    "primary": "Customer asks where cash machines accept the card or which ATM networks work",
+    "paraphrase": "Question about automated teller machine compatibility and cash machine availability"
+  },
+  "automatic_top_up": {
+    "primary": "Customer asks to configure or troubleshoot scheduled automatic balance reloads",
+    "paraphrase": "Setting up recurring auto-replenishment whenever wallet funds fall low"
+  },
+  "balance_not_updated_after_bank_transfer": {
+    "primary": "Money sent by wire or bank transfer has not yet increased the account balance",
+    "paraphrase": "Expected incoming wire remains missing from the available ledger funds"
+  },
+  "balance_not_updated_after_cheque_or_cash_deposit": {
+    "primary": "Deposited paper cheque or physical cash does not yet appear in available funds",
+    "paraphrase": "Branch cash or cheque deposit is still unposted in the balance total"
+  },
+  "beneficiary_not_allowed": {
+    "primary": "Attempted recipient account is restricted or blocked from receiving a payout",
+    "paraphrase": "System refuses a transfer because the target payee is unsupported or disallowed"
+  },
+  "cancel_transfer": {
+    "primary": "Customer wants to stop or abort a submitted money transfer before settlement",
+    "paraphrase": "Request to halt an outgoing wire or bank payment immediately"
+  },
+  "card_about_to_expire": {
+    "primary": "Current card expiration date is approaching and customer asks about renewal",
+    "paraphrase": "Inquiry about replacing a card whose validity period ends soon"
+  },
+  "card_acceptance": {
+    "primary": "Question about which merchants, terminals, or countries accept this payment card",
+    "paraphrase": "Inquiry on where the card can be spent reliably across shops or websites"
+  },
+  "card_arrival": {
+    "primary": "Customer has ordered a card and asks why physical mail delivery has not arrived yet",
+    "paraphrase": "User reports their newly shipped card has not reached their mailbox"
+  },
+  "card_delivery_estimate": {
+    "primary": "Customer asks how many days shipping takes for a new or replacement card",
+    "paraphrase": "Question regarding expected courier transit window for a mailed card"
+  },
+  "card_linking": {
+    "primary": "Customer asks how to attach or reconnect a card inside the mobile application",
+    "paraphrase": "Trouble pairing a physical or existing card credential with the user profile"
+  },
+  "card_not_working": {
+    "primary": "Payment card fails unexpectedly during checkout despite the customer trying to use it",
+    "paraphrase": "Plastic card malfunctions at terminals or online stores without clear reason"
+  },
+  "card_payment_fee_charged": {
+    "primary": "Unexpected extra fee was added when paying with the card at checkout",
+    "paraphrase": "Customer disputes an unexpected surcharge attached to a card purchase"
+  },
+  "card_payment_not_recognised": {
+    "primary": "Customer sees an unfamiliar merchant card transaction on the statement they did not authorize",
+    "paraphrase": "Unrecognized retail purchase appeared in account card activity"
+  },
+  "card_payment_wrong_exchange_rate": {
+    "primary": "Foreign currency card purchase converted at an unfavorable or incorrect rate",
+    "paraphrase": "Customer reports bad conversion math on a card transaction abroad"
+  },
+  "card_swallowed": {
+    "primary": "Cash machine retained the customer card inside the slot during an ATM visit",
+    "paraphrase": "ATM captured the plastic card and failed to eject it back"
+  },
+  "cash_withdrawal_charge": {
+    "primary": "Unexpected commission or fee applied after taking out paper cash at an ATM",
+    "paraphrase": "Customer questions why extra money was deducted for a cash machine withdrawal"
+  },
+  "cash_withdrawal_not_recognised": {
+    "primary": "Unknown ATM cash payout shows up on the ledger that the owner never made",
+    "paraphrase": "Customer denies making a recorded cash withdrawal appearing on their statement"
+  },
+  "change_pin": {
+    "primary": "Customer wants to update or choose a new personal identification security code",
+    "paraphrase": "Request to set a replacement four-digit PIN for a payment card"
+  },
+  "compromised_card": {
+    "primary": "Customer suspects card details were exposed, skimmed, or cloned by someone else",
+    "paraphrase": "Concern about stolen credentials or unauthorized security breach on a card"
+  },
+  "contactless_not_working": {
+    "primary": "Tap-to-pay wireless NFC functionality fails when waving the card near readers",
+    "paraphrase": "Contactless chip fails at terminals while inserted payments may still work"
+  },
+  "country_support": {
+    "primary": "Question on whether residents of a specific nation are eligible to open accounts",
+    "paraphrase": "Inquiry about geographic availability across countries or jurisdictions"
+  },
+  "declined_card_payment": {
+    "primary": "Merchant terminal rejected a purchase attempt even though customer tried to pay",
+    "paraphrase": "Card transaction was refused at point of sale or online checkout"
+  },
+  "declined_cash_withdrawal": {
+    "primary": "ATM machine denied giving cash and rejected the withdrawal attempt",
+    "paraphrase": "Customer could not dispense bills from an automated teller terminal"
+  },
+  "declined_transfer": {
+    "primary": "Attempted outgoing money transfer was rejected or failed authorization",
+    "paraphrase": "System turned down sending funds to another bank account"
+  },
+  "direct_debit_payment_not_recognised": {
+    "primary": "Unknown recurring automatic debit or direct mandate appeared without consent",
+    "paraphrase": "Customer questions an unfamiliar automated bill pull from their balance"
+  },
+  "disposable_card_limits": {
+    "primary": "Question about spending caps or usage count restrictions on single-use cards",
+    "paraphrase": "Inquiry on quota limits for ephemeral one-time virtual card numbers"
+  },
+  "edit_personal_details": {
+    "primary": "Customer needs to update name, home address, email, or phone profile information",
+    "paraphrase": "Request to modify stored personal identity or contact records"
+  },
+  "exchange_charge": {
+    "primary": "Customer asks about conversion markups or fees when swapping currencies",
+    "paraphrase": "Inquiry about extra charges imposed during foreign currency conversion"
+  },
+  "exchange_rate": {
+    "primary": "Customer checks live foreign exchange conversion pricing used by the service",
+    "paraphrase": "Question asking what currency rate applies before converting funds"
+  },
+  "exchange_via_app": {
+    "primary": "How to convert money between different currency balances inside the mobile app",
+    "paraphrase": "Instructions for swapping one currency wallet into another within the platform"
+  },
+  "extra_charge_on_statement": {
+    "primary": "Unexplained additional line item or surplus deduction appears on billing statement",
+    "paraphrase": "Customer notices an unexpected higher amount or mystery fee on their statement"
+  },
+  "failed_transfer": {
+    "primary": "Bank transfer did not complete and returned an error or unsuccessful status",
+    "paraphrase": "Sending funds to a recipient broke down and could not go through"
+  },
+  "fiat_currency_support": {
+    "primary": "Question about which national government currencies can be held or exchanged",
+    "paraphrase": "List of supported fiat money denominations inside wallets"
+  },
+  "get_disposable_virtual_card": {
+    "primary": "Customer wants a single-use temporary digital card number for safe checkout",
+    "paraphrase": "Request to generate a one-off virtual card that expires after a purchase"
+  },
+  "get_physical_card": {
+    "primary": "Customer asks how to request or apply for a tangible plastic debit card",
+    "paraphrase": "Starting an application to obtain an actual mailed payment card"
+  },
+  "getting_spare_card": {
+    "primary": "User wants to order an additional backup card linked alongside their current one",
+    "paraphrase": "Request for a secondary extra plastic card for the same account"
+  },
+  "getting_virtual_card": {
+    "primary": "User asks how to create an ongoing digital-only card inside the mobile wallet",
+    "paraphrase": "Request to obtain a non-physical online card without waiting for post"
+  },
+  "lost_or_stolen_card": {
+    "primary": "Customer misplaced their card or had it stolen and needs immediate protection",
+    "paraphrase": "Missing or theft report requiring urgent freeze or replacement of plastic card"
+  },
+  "lost_or_stolen_phone": {
+    "primary": "Mobile handset with app access went missing or was taken by someone else",
+    "paraphrase": "Customer lost their smartphone and wants to secure account login access"
+  },
+  "order_physical_card": {
+    "primary": "User explicitly submits or checks ordering steps to ship a plastic card",
+    "paraphrase": "Follow-up on placing a delivery request for a mailed debit card"
+  },
+  "passcode_forgotten": {
+    "primary": "Customer cannot remember the app login PIN or password and needs recovery",
+    "paraphrase": "Locked out after forgetting app access passcode and requesting reset"
+  },
+  "pending_card_payment": {
+    "primary": "Authorized card purchase still shows an unsettled pending state on statement",
+    "paraphrase": "Merchant transaction remains in authorization hold rather than finalized"
+  },
+  "pending_cash_withdrawal": {
+    "primary": "Recent ATM cash payout still appears unsettled or stuck in pending status",
+    "paraphrase": "Balance shows a temporary hold for an unfinalized cash machine withdrawal"
+  },
+  "pending_top_up": {
+    "primary": "Added money reload has been submitted but remains in awaiting clearance state",
+    "paraphrase": "Deposit to wallet balance is still awaiting final settlement"
+  },
+  "pending_transfer": {
+    "primary": "Submitted bank transfer is still in transit and not yet finalized",
+    "paraphrase": "Money movement remains in processing state awaiting bank settlement"
+  },
+  "pin_blocked": {
+    "primary": "Personal security code was locked out after too many wrong entry attempts",
+    "paraphrase": "Blocked PIN prevents card validation until customer resets or unlocks it"
+  },
+  "receiving_money": {
+    "primary": "Customer asks how others can send incoming funds or salaries into the account",
+    "paraphrase": "Requesting bank account routing instructions to receive inbound deposits"
+  },
+  "request_refund": {
+    "primary": "Customer actively asks to initiate a new reimbursement or chargeback claim",
+    "paraphrase": "User wants to submit a fresh refund request for a disputed or cancelled purchase"
+  },
+  "reverted_card_payment?": {
+    "primary": "Completed or pending card charge automatically rolled back or cancelled itself",
+    "paraphrase": "Customer wonders why a merchant transaction returned back to available balance"
+  },
+  "supported_cards_and_currencies": {
+    "primary": "Question about compatible funding card networks and currencies for reloading",
+    "paraphrase": "Asking which external bank cards or currencies work to fund the wallet"
+  },
+  "terminate_account": {
+    "primary": "Customer explicitly asks to permanently shut down and delete their entire banking account",
+    "paraphrase": "Request to permanently close the profile and end membership completely"
+  },
+  "top_up_by_bank_transfer_charge": {
+    "primary": "Question whether funding the wallet by wire or bank transfer incurs any fees",
+    "paraphrase": "Customer checks if inbound bank reload transfers carry a surcharge"
+  },
+  "top_up_by_card_charge": {
+    "primary": "Customer asks why a fee was applied when adding balance using another debit or credit card",
+    "paraphrase": "Inquiry about surcharges on wallet reloads paid with external card"
+  },
+  "top_up_by_cash_or_cheque": {
+    "primary": "Asking whether physical notes or paper cheques can fund the digital balance",
+    "paraphrase": "Inquiry about reloading an account directly with cash bills or cheque deposit"
+  },
+  "top_up_failed": {
+    "primary": "Attempt to add money to the wallet crashed or returned a failure notice",
+    "paraphrase": "Funding transaction to reload balance did not go through successfully"
+  },
+  "top_up_limits": {
+    "primary": "Question on minimum or maximum allowed amount when funding an account balance",
+    "paraphrase": "Inquiry about daily or single-transaction caps for adding money"
+  },
+  "top_up_reverted": {
+    "primary": "Wallet reload was cancelled and bounced back to the original funding source",
+    "paraphrase": "Deposit funds reversed back out before staying in the wallet"
+  },
+  "topping_up_by_card": {
+    "primary": "Customer asks how to add funds using another Visa or Mastercard debit/credit card",
+    "paraphrase": "Instructions for reloading wallet balance directly from an external payment card"
+  },
+  "transaction_charged_twice": {
+    "primary": "Single purchase billed the customer twice resulting in a duplicate statement debit",
+    "paraphrase": "Same payment deducted money two separate times for one order"
+  },
+  "transfer_fee_charged": {
+    "primary": "Unexpected service fee deducted when sending money by bank transfer",
+    "paraphrase": "Customer questions why an extra surcharge applied to an outbound transfer"
+  },
+  "transfer_into_account": {
+    "primary": "Instructions or status for moving money inward into the wallet balance",
+    "paraphrase": "Customer wants help loading funds into the account via external transfer"
+  },
+  "transfer_not_received_by_recipient": {
+    "primary": "Sent transfer completed from sender side but payee still has not received funds",
+    "paraphrase": "Beneficiary complains the wired money never arrived in their destination bank"
+  },
+  "transfer_timing": {
+    "primary": "Customer asks how long bank wires typically take to settle and arrive",
+    "paraphrase": "Question regarding processing duration and arrival window for money transfers"
+  },
+  "unable_to_verify_identity": {
+    "primary": "Document upload or KYC selfie verification keeps failing with rejection errors",
+    "paraphrase": "Customer struggles to complete identity verification because checks fail"
+  },
+  "verify_my_identity": {
+    "primary": "Customer wants instructions to submit passport or ID documents for KYC approval",
+    "paraphrase": "Starting or completing personal identity verification checks inside app"
+  },
+  "verify_source_of_funds": {
+    "primary": "Platform asks customer for proof of income, payslips, or origin of deposited funds",
+    "paraphrase": "Question about submitting wealth or salary documentation showing money source"
+  },
+  "verify_top_up": {
+    "primary": "Security code or confirmation check needed to approve an external card reload",
+    "paraphrase": "Customer needs help clearing a verification challenge on a balance top-up"
+  },
+  "virtual_card_not_working": {
+    "primary": "Digital-only online card keeps declining or malfunctioning at internet checkouts",
+    "paraphrase": "Virtual payment credential refuses to process online transactions"
+  },
+  "visa_or_mastercard": {
+    "primary": "Question asking whether issued cards use the Visa or Mastercard payment network",
+    "paraphrase": "Inquiry regarding which major card scheme brand backs the account card"
+  },
+  "why_verify_identity": {
+    "primary": "Customer questions why KYC document checks are legally mandatory before full access",
+    "paraphrase": "Asking the purpose behind requiring photo identification verification"
+  },
+  "wrong_amount_of_cash_received": {
+    "primary": "ATM dispensed fewer bills or a different cash sum than what was charged",
+    "paraphrase": "Customer received less cash money from the machine than deducted on statement"
+  },
+  "wrong_exchange_rate_for_cash_withdrawal": {
+    "primary": "Foreign ATM withdrawal applied an incorrect currency exchange rate",
+    "paraphrase": "Customer disputes conversion rate charged when taking cash out abroad"
+  }
+}

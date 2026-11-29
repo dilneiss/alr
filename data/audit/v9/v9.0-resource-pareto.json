@@ -1,0 +1,131 @@
+{
+  "frontier": [
+    {
+      "alrsr1_disk_bytes": 814468,
+      "banking77_unseen15": {
+        "candidates": 15,
+        "coverage": 0.6533333333333333,
+        "covered_accuracy": 0.3466666666666667,
+        "latency_us_p50": 708.3000000000001,
+        "missing_candidate_far": 0.52,
+        "rows": 300,
+        "selective_accuracy": 0.5306122448979592,
+        "top1_accuracy": 0.49333333333333335
+      },
+      "clinc150_natural_far": 0.0,
+      "clinc150_unseen2domains": {
+        "candidates": 30,
+        "coverage": 0.32,
+        "covered_accuracy": 0.22,
+        "latency_us_p50": 1178.0,
+        "missing_candidate_far": 0.16,
+        "rows": 300,
+        "selective_accuracy": 0.6875,
+        "top1_accuracy": 0.45666666666666667
+      },
+      "dim": 32,
+      "subword_buckets": 2048,
+      "v9_en_covered": 0.34545454545454546,
+      "v9_pt_covered": 0.2,
+      "vocab_size": 12000,
+      "weight_ram_bytes": 562400
+    },
+    {
+      "alrsr1_disk_bytes": 2433882,
+      "banking77_unseen15": {
+        "candidates": 15,
+        "coverage": 0.6633333333333333,
+        "covered_accuracy": 0.38666666666666666,
+        "latency_us_p50": 752.8,
+        "missing_candidate_far": 0.54,
+        "rows": 300,
+        "selective_accuracy": 0.5829145728643216,
+        "top1_accuracy": 0.5433333333333333
+      },
+      "clinc150_natural_far": 0.02,
+      "clinc150_unseen2domains": {
+        "candidates": 30,
+        "coverage": 0.3333333333333333,
+        "covered_accuracy": 0.21333333333333335,
+        "latency_us_p50": 1238.2,
+        "missing_candidate_far": 0.11,
+        "rows": 300,
+        "selective_accuracy": 0.64,
+        "top1_accuracy": 0.49666666666666665
+      },
+      "dim": 64,
+      "subword_buckets": 4096,
+      "v9_en_covered": 0.36363636363636365,
+      "v9_pt_covered": 0.2545454545454545,
+      "vocab_size": 22287,
+      "weight_ram_bytes": 1916824
+    },
+    {
+      "alrsr1_disk_bytes": 3431609,
+      "banking77_unseen15": {
+        "candidates": 15,
+        "coverage": 0.6633333333333333,
+        "covered_accuracy": 0.4,
+        "latency_us_p50": 804.3,
+        "missing_candidate_far": 0.52,
+        "rows": 300,
+        "selective_accuracy": 0.6030150753768844,
+        "top1_accuracy": 0.5366666666666666
+      },
+      "clinc150_natural_far": 0.04,
+      "clinc150_unseen2domains": {
+        "candidates": 30,
+        "coverage": 0.38333333333333336,
+        "covered_accuracy": 0.25333333333333335,
+        "latency_us_p50": 1339.0,
+        "missing_candidate_far": 0.15,
+        "rows": 300,
+        "selective_accuracy": 0.6608695652173913,
+        "top1_accuracy": 0.4866666666666667
+      },
+      "dim": 96,
+      "subword_buckets": 4096,
+      "v9_en_covered": 0.38181818181818183,
+      "v9_pt_covered": 0.23636363636363636,
+      "vocab_size": 22287,
+      "weight_ram_bytes": 2802424
+    },
+    {
+      "alrsr1_disk_bytes": 4494352,
+      "banking77_unseen15": {
+        "candidates": 15,
+        "coverage": 0.6466666666666666,
+        "covered_accuracy": 0.4066666666666667,
+        "latency_us_p50": 888.2,
+        "missing_candidate_far": 0.51,
+        "rows": 300,
+        "selective_accuracy": 0.6288659793814433,
+        "top1_accuracy": 0.5566666666666666
+      },
+      "clinc150_natural_far": 0.04,
+      "clinc150_unseen2domains": {
+        "candidates": 30,
+        "coverage": 0.36333333333333334,
+        "covered_accuracy": 0.24666666666666667,
+        "latency_us_p50": 1479.6,
+        "missing_candidate_far": 0.13,
+        "rows": 300,
+        "selective_accuracy": 0.6788990825688074,
+        "top1_accuracy": 0.5133333333333333
+      },
+      "dim": 128,
+      "subword_buckets": 4096,
+      "v9_en_covered": 0.36363636363636365,
+      "v9_pt_covered": 0.2545454545454545,
+      "vocab_size": 22287,
+      "weight_ram_bytes": 3704408
+    }
+  ],
+  "generated_at": "unix:1795990777",
+  "schema": 1,
+  "v89_onnx_reference": {
+    "e5_small_fp32_loaded_rss_mib": 795.6,
+    "e5_small_int8_loaded_rss_mib": 388.52,
+    "e5_small_query_encode_p50_ms": 3.52
+  }
+}

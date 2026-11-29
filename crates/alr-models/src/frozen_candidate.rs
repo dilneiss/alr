@@ -36,6 +36,7 @@ use crate::open_world::{
     accept_layered, extract_open_world_signals, LayeredGateConfig, PerIntentOvrBank,
     SparseClassCentroids,
 };
+use crate::semantic_compiler::{SemanticCompilerModel, SEMANTIC_REPR_MAGIC};
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -142,6 +143,21 @@ pub enum FrozenModelArtifact {
         #[serde(default)]
         options: DynamicChoiceOptions,
     },
+    /// V9.0 compact learned semantic representation (`ALRSR1` or `ALRKA1` with
+    /// `SemanticRepresentation`) for candidate-conditioned dynamic `Choice`.
+    SemanticChoiceSpec {
+        dataset_id: String,
+        #[serde(default)]
+        default_candidates: Vec<DynamicCandidate>,
+        representation_path: String,
+        representation_sha256: String,
+        #[serde(default)]
+        verifier_path: Option<String>,
+        #[serde(default)]
+        verifier_sha256: Option<String>,
+        #[serde(default)]
+        options: DynamicChoiceOptions,
+    },
     DynamicScoreSpec {
         dataset_id: String,
         rubric: Rubric,
@@ -196,6 +212,7 @@ impl FrozenModelArtifact {
             | Self::KnowledgeArtifactRef { .. }
             | Self::CompiledDomainIndexSpec { .. }
             | Self::DynamicChoiceSpec { .. }
+            | Self::SemanticChoiceSpec { .. }
             | Self::DynamicScoreSpec { .. }
             | Self::NoulFourStateEvidence { .. }
             | Self::PredicateExprSpec { .. }
@@ -438,6 +455,30 @@ impl FrozenSubmissionManifest {
                             "ALRKV1 verifier",
                         )?;
                     }
+                    FrozenModelArtifact::SemanticChoiceSpec {
+                        representation_path,
+                        representation_sha256,
+                        verifier_path,
+                        verifier_sha256,
+                        ..
+                    } => {
+                        verify_safe_rel_and_digest(
+                            base_dir,
+                            &representation_path,
+                            &representation_sha256,
+                            &cand.candidate_id,
+                            "ALRSR1 semantic representation",
+                        )?;
+                        if let (Some(vp), Some(vsha)) = (&verifier_path, &verifier_sha256) {
+                            verify_safe_rel_and_digest(
+                                base_dir,
+                                vp,
+                                vsha,
+                                &cand.candidate_id,
+                                "ALRKV1 verifier",
+                            )?;
+                        }
+                    }
                     _ => {}
                 }
             }
@@ -496,6 +537,21 @@ fn verify_safe_rel_and_digest(
         );
     }
     Ok(abs)
+}
+
+fn load_semantic_repr_file(path: &Path) -> Result<SemanticCompilerModel> {
+    let raw = std::fs::read(path)
+        .with_context(|| format!("read semantic representation `{}`", path.display()))?;
+    if raw.starts_with(b"ALRKA1\0\0") {
+        let art = KnowledgeArtifact::from_bytes(&raw)?;
+        return art.semantic_representation.ok_or_else(|| {
+            anyhow::anyhow!(
+                "ALRKA1 `{}` has no SemanticRepresentation section",
+                path.display()
+            )
+        });
+    }
+    SemanticCompilerModel::from_bytes(&raw)
 }
 
 fn resolve_rel_path(base_dir: &Path, rel: &str) -> PathBuf {
@@ -887,6 +943,36 @@ pub fn inspect_candidate_file(path: &Path) -> Result<CandidateInspection> {
         };
     }
 
+    if raw.starts_with(SEMANTIC_REPR_MAGIC) {
+        return match SemanticCompilerModel::from_bytes(&raw) {
+            Ok(_) => Ok(CandidateInspection {
+                path: path_str,
+                format: "alrsr1".to_string(),
+                sha256,
+                bytes,
+                artifact_id: None,
+                dataset_id: None,
+                capabilities: vec![
+                    "dynamic_choice".to_string(),
+                    "semantic_representation".to_string(),
+                ],
+                evaluable: true,
+                unsupported_reason: None,
+            }),
+            Err(err) => Ok(CandidateInspection {
+                path: path_str,
+                format: "alrsr1".to_string(),
+                sha256,
+                bytes,
+                artifact_id: None,
+                dataset_id: None,
+                capabilities: Vec::new(),
+                evaluable: false,
+                unsupported_reason: Some(format!("unreadable ALRSR1 representation: {err}")),
+            }),
+        };
+    }
+
     if let Ok(art) = serde_json::from_slice::<FrozenModelArtifact>(&raw) {
         let (fmt, ds, caps, eval_ok, reason) = match &art {
             FrozenModelArtifact::SparseLinear { dataset_id, .. } => (
@@ -970,6 +1056,13 @@ pub fn inspect_candidate_file(path: &Path) -> Result<CandidateInspection> {
                 "dynamic_choice",
                 Some(dataset_id.clone()),
                 vec!["choice", "dynamic_choice"],
+                true,
+                None,
+            ),
+            FrozenModelArtifact::SemanticChoiceSpec { dataset_id, .. } => (
+                "semantic_choice",
+                Some(dataset_id.clone()),
+                vec!["choice", "dynamic_choice", "semantic_representation"],
                 true,
                 None,
             ),
@@ -2201,55 +2294,51 @@ fn eval_v8_frozen_variant(
             verifier_path,
             verifier_sha256,
             options,
+        } => eval_choice_spec_variant(
+            candidate_id,
+            &dataset_id,
+            manifest_sha256,
+            artifact_bytes,
+            base_dir,
+            handle,
+            calibrator,
+            &default_candidates,
+            verifier_path.as_deref(),
+            verifier_sha256.as_deref(),
+            None,
+            &options,
+        ),
+        FrozenModelArtifact::SemanticChoiceSpec {
+            dataset_id,
+            default_candidates,
+            representation_path,
+            representation_sha256,
+            verifier_path,
+            verifier_sha256,
+            options,
         } => {
-            let verifier = if let (Some(vp), Some(vsha)) = (verifier_path, verifier_sha256) {
-                let v_abs = verify_safe_rel_and_digest(
-                    base_dir,
-                    &vp,
-                    &vsha,
-                    candidate_id,
-                    "ALRKV1 verifier",
-                )?;
-                Some(CompactVerifier::from_bytes(&std::fs::read(&v_abs)?)?)
-            } else {
-                None
-            };
-            let items = handle.unlabeled_dynamic_choice_inputs(&dataset_id)?;
-            let mut preds = Vec::with_capacity(items.len());
-            let mut lats = Vec::with_capacity(items.len());
-            for item in &items {
-                let cands = item.candidates.as_deref().unwrap_or(&default_candidates);
-                let t0 = Instant::now();
-                let out = dynamic_choice::decide(&item.text, cands, verifier.as_ref(), &options);
-                lats.push(t0.elapsed().as_micros());
-                let cal_p = calibrator.apply(out.confidence);
-                preds.push(IntentFinalPrediction {
-                    id: item.id.clone(),
-                    predicted_label: if out.abstained {
-                        None
-                    } else {
-                        out.choice.clone()
-                    },
-                    raw_top_prob: out.confidence,
-                    calibrated_top_prob: cal_p,
-                    probs: out.probabilities(),
-                    abstained: out.abstained,
-                });
-            }
-            let vram = verifier
-                .as_ref()
-                .and_then(|v| v.to_section_bytes().ok())
-                .map(|b| b.len())
-                .unwrap_or(0);
-            let meta = FinalEvalExecMeta {
+            let r_abs = verify_safe_rel_and_digest(
+                base_dir,
+                &representation_path,
+                &representation_sha256,
                 candidate_id,
-                submission_manifest_sha256: manifest_sha256,
-                latencies_us: &lats,
-                artifact_disk_bytes: artifact_bytes,
-                weight_ram_bytes: vram,
-                encoder_calls: 0,
-            };
-            Ok(Ok(handle.score_intent_full(&dataset_id, &preds, &meta)?))
+                "ALRSR1 semantic representation",
+            )?;
+            let repr = load_semantic_repr_file(&r_abs)?;
+            eval_choice_spec_variant(
+                candidate_id,
+                &dataset_id,
+                manifest_sha256,
+                artifact_bytes,
+                base_dir,
+                handle,
+                calibrator,
+                &default_candidates,
+                verifier_path.as_deref(),
+                verifier_sha256.as_deref(),
+                Some(&repr),
+                &options,
+            )
         }
         FrozenModelArtifact::DynamicScoreSpec { dataset_id, rubric } => {
             if dataset_id == "assin2" {
@@ -2536,6 +2625,87 @@ fn eval_v8_frozen_variant(
             "unexpected artifact variant reached eval_v8_frozen_variant".to_string(),
         )),
     }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn eval_choice_spec_variant(
+    candidate_id: &str,
+    dataset_id: &str,
+    manifest_sha256: &str,
+    artifact_bytes: u64,
+    base_dir: &Path,
+    handle: &FinalEvalHandle,
+    calibrator: &Calibrator,
+    default_candidates: &[DynamicCandidate],
+    verifier_path: Option<&str>,
+    verifier_sha256: Option<&str>,
+    semantic_repr: Option<&SemanticCompilerModel>,
+    options: &DynamicChoiceOptions,
+) -> Result<std::result::Result<FullFinalEvalReport, String>> {
+    let verifier = if let (Some(vp), Some(vsha)) = (verifier_path, verifier_sha256) {
+        let v_abs =
+            verify_safe_rel_and_digest(base_dir, vp, vsha, candidate_id, "ALRKV1 verifier")?;
+        Some(CompactVerifier::from_bytes(&std::fs::read(&v_abs)?)?)
+    } else {
+        None
+    };
+
+    let dyn_items: Vec<(String, String, Option<Vec<DynamicCandidate>>)> =
+        match handle.unlabeled_dynamic_choice_inputs(dataset_id) {
+            Ok(items) => items
+                .into_iter()
+                .map(|it| (it.id, it.text, it.candidates))
+                .collect(),
+            Err(_) if !default_candidates.is_empty() => handle
+                .unlabeled_intent_inputs(dataset_id)?
+                .into_iter()
+                .map(|it| (it.id, it.text, None))
+                .collect(),
+            Err(err) => return Err(err),
+        };
+
+    let mut preds = Vec::with_capacity(dyn_items.len());
+    let mut lats = Vec::with_capacity(dyn_items.len());
+    for (id, text, item_cands) in &dyn_items {
+        let cands = item_cands.as_deref().unwrap_or(default_candidates);
+        let t0 = Instant::now();
+        let out = dynamic_choice::decide_with_representation(
+            text,
+            cands,
+            verifier.as_ref(),
+            semantic_repr,
+            options,
+        );
+        lats.push(t0.elapsed().as_micros());
+        let cal_p = calibrator.apply(out.confidence);
+        preds.push(IntentFinalPrediction {
+            id: id.clone(),
+            predicted_label: if out.abstained {
+                None
+            } else {
+                out.choice.clone()
+            },
+            raw_top_prob: out.confidence,
+            calibrated_top_prob: cal_p,
+            probs: out.probabilities(),
+            abstained: out.abstained,
+        });
+    }
+    let vram = verifier
+        .as_ref()
+        .and_then(|v| v.to_section_bytes().ok())
+        .map(|b| b.len())
+        .unwrap_or(0);
+    let sem_ram = semantic_repr.map(|r| r.weight_ram_bytes()).unwrap_or(0);
+    let meta = FinalEvalExecMeta {
+        candidate_id,
+        submission_manifest_sha256: manifest_sha256,
+        latencies_us: &lats,
+        artifact_disk_bytes: artifact_bytes,
+        weight_ram_bytes: vram + sem_ram,
+        encoder_calls: 0,
+    };
+    Ok(Ok(handle.score_intent_full(dataset_id, &preds, &meta)?))
 }
 
 #[allow(clippy::too_many_arguments)]

@@ -1,0 +1,602 @@
+{
+  "accept_reservations": {
+    "primary": "Ask if a dining venue allows booking tables in advance",
+    "paraphrase": "Check whether a restaurant takes table bookings"
+  },
+  "account_blocked": {
+    "primary": "Explain why banking login or account access was frozen",
+    "paraphrase": "Investigate a locked or suspended bank profile"
+  },
+  "alarm": {
+    "primary": "Set, inspect, or dismiss a wakeup clock alarm",
+    "paraphrase": "Schedule or manage audible alarm alerts"
+  },
+  "application_status": {
+    "primary": "Check review progress on a submitted credit card request",
+    "paraphrase": "Track approval status of a pending card application"
+  },
+  "apr": {
+    "primary": "Look up annual percentage interest rate charged on a credit card",
+    "paraphrase": "Report credit card borrowing interest percentage"
+  },
+  "are_you_a_bot": {
+    "primary": "Ask whether the conversation partner is software or human",
+    "paraphrase": "Question assistant artificial vs human nature"
+  },
+  "balance": {
+    "primary": "Check current available money across bank accounts",
+    "paraphrase": "Report remaining funds in checking or savings"
+  },
+  "bill_balance": {
+    "primary": "Check total outstanding dollar sum remaining on a bill",
+    "paraphrase": "Report unpaid balance owed on a monthly invoice"
+  },
+  "bill_due": {
+    "primary": "Find exact calendar deadline date when a bill payment is due",
+    "paraphrase": "State when the next invoice payment cutoff arrives"
+  },
+  "book_flight": {
+    "primary": "Search prices and reserve airline tickets for air travel",
+    "paraphrase": "Purchase or book plane seats for a trip"
+  },
+  "book_hotel": {
+    "primary": "Reserve overnight lodging rooms at a hotel or inn",
+    "paraphrase": "Book accommodation stay at destination"
+  },
+  "calculator": {
+    "primary": "Compute arithmetic sums, ratios, or math expressions",
+    "paraphrase": "Evaluate a mathematical calculation"
+  },
+  "calendar": {
+    "primary": "Read upcoming scheduled events or appointments from calendar",
+    "paraphrase": "List meetings or dates recorded on planner"
+  },
+  "calendar_update": {
+    "primary": "Add, edit, or delete an appointment on the calendar",
+    "paraphrase": "Schedule or modify a date on the event planner"
+  },
+  "calories": {
+    "primary": "Look up caloric energy count per serving for a food item",
+    "paraphrase": "Report how many calories a dish or snack contains"
+  },
+  "cancel": {
+    "primary": "Stop or abort the assistant operation currently running",
+    "paraphrase": "Halt and exit current assistant action"
+  },
+  "cancel_reservation": {
+    "primary": "Call off or remove an already booked restaurant table",
+    "paraphrase": "Cancel a scheduled dining booking"
+  },
+  "car_rental": {
+    "primary": "Rent an automobile from an agency during travel",
+    "paraphrase": "Reserve a temporary rental vehicle for trip"
+  },
+  "card_declined": {
+    "primary": "Investigate why a credit card charge failed authorization",
+    "paraphrase": "Diagnose why merchant terminal refused the card"
+  },
+  "carry_on": {
+    "primary": "Check airline size, weight, and item restrictions for cabin luggage",
+    "paraphrase": "Verify allowed carry-on bag rules for flights"
+  },
+  "change_accent": {
+    "primary": "Switch assistant spoken voice regional accent style",
+    "paraphrase": "Select a different regional pronunciation for speech output"
+  },
+  "change_ai_name": {
+    "primary": "Rename the wake word or personal name of the assistant",
+    "paraphrase": "Set a custom identifier name for the AI"
+  },
+  "change_language": {
+    "primary": "Switch assistant interaction to another human language",
+    "paraphrase": "Change spoken or written interface language"
+  },
+  "change_speed": {
+    "primary": "Speed up or slow down assistant text-to-speech talking pace",
+    "paraphrase": "Adjust voice playback rate faster or slower"
+  },
+  "change_user_name": {
+    "primary": "Update how the assistant addresses the user by name",
+    "paraphrase": "Modify saved user nickname or name"
+  },
+  "change_volume": {
+    "primary": "Turn device audio loudness higher, lower, or muted",
+    "paraphrase": "Adjust speaker sound output volume"
+  },
+  "confirm_reservation": {
+    "primary": "Verify whether a booked restaurant table reservation is confirmed",
+    "paraphrase": "Check status of an existing dining table booking"
+  },
+  "cook_time": {
+    "primary": "Report duration required to bake, roast, or prepare a recipe",
+    "paraphrase": "Tell how long cooking a dish takes"
+  },
+  "credit_limit": {
+    "primary": "Check maximum borrowing credit line allowed on a card",
+    "paraphrase": "Report total spending cap assigned to a credit card"
+  },
+  "credit_limit_change": {
+    "primary": "Request increasing or lowering a credit card spending ceiling",
+    "paraphrase": "Apply to adjust available credit cap upward or downward"
+  },
+  "credit_score": {
+    "primary": "Retrieve current numerical consumer credit rating",
+    "paraphrase": "Report personal FICO or credit bureau score"
+  },
+  "current_location": {
+    "primary": "Tell the user where they are located right now",
+    "paraphrase": "Identify present GPS coordinates or street address"
+  },
+  "damaged_card": {
+    "primary": "Request replacement for a cracked, bent, or unreadable card",
+    "paraphrase": "Report physically broken plastic card needing reissue"
+  },
+  "date": {
+    "primary": "Report today's calendar day, month, and year",
+    "paraphrase": "State current calendar date"
+  },
+  "definition": {
+    "primary": "Explain dictionary meaning of an unfamiliar word or term",
+    "paraphrase": "Define vocabulary word concept"
+  },
+  "direct_deposit": {
+    "primary": "Set up or check automatic paycheck wiring to bank account",
+    "paraphrase": "Configure electronic payroll deposit"
+  },
+  "directions": {
+    "primary": "Give step-by-step route instructions to reach a destination",
+    "paraphrase": "Navigate or guide the traveler between two places"
+  },
+  "distance": {
+    "primary": "Calculate how far away a city, place, or address is",
+    "paraphrase": "Report mileage or kilometer span to a target destination"
+  },
+  "do_you_have_pets": {
+    "primary": "Ask if the assistant owns any companion animals",
+    "paraphrase": "Small-talk inquiry about pets"
+  },
+  "exchange_rate": {
+    "primary": "Convert values or look up currency rates between two countries",
+    "paraphrase": "Check foreign money conversion rate before traveling"
+  },
+  "expiration_date": {
+    "primary": "Check month and year when a payment card expires",
+    "paraphrase": "Look up validity end date printed on the card"
+  },
+  "find_phone": {
+    "primary": "Ring or locate a misplaced mobile smartphone nearby",
+    "paraphrase": "Help discover where a lost handset sits"
+  },
+  "flight_status": {
+    "primary": "Check whether an airline flight is on time, delayed, or landed",
+    "paraphrase": "Verify live departure, arrival, or gate updates for a plane"
+  },
+  "flip_coin": {
+    "primary": "Randomly toss a virtual two-sided coin heads or tails",
+    "paraphrase": "Perform coin flip binary chance draw"
+  },
+  "food_last": {
+    "primary": "Check shelf life duration before stored groceries or leftovers spoil",
+    "paraphrase": "Report how long refrigerated or cooked food stays safe"
+  },
+  "freeze_account": {
+    "primary": "Temporarily lock or halt all activity on a bank account immediately",
+    "paraphrase": "Place a protective hold stopping transactions on the account"
+  },
+  "fun_fact": {
+    "primary": "Request an entertaining piece of surprising trivia knowledge",
+    "paraphrase": "Share a random interesting fact"
+  },
+  "gas": {
+    "primary": "Check remaining fuel level in the car tank",
+    "paraphrase": "Report how much gasoline stays inside the vehicle"
+  },
+  "gas_type": {
+    "primary": "Identify required fuel octane grade recommended for the car",
+    "paraphrase": "State which kind of petrol or gas the engine takes"
+  },
+  "goodbye": {
+    "primary": "Close conversation politely with a farewell greeting",
+    "paraphrase": "Say bye and finish chatting"
+  },
+  "greeting": {
+    "primary": "Open conversation with hello or friendly salutation",
+    "paraphrase": "Initiate greeting exchange"
+  },
+  "how_busy": {
+    "primary": "Check current crowd wait times or queue levels at a restaurant",
+    "paraphrase": "Estimate how packed a dining spot is right now"
+  },
+  "how_old_are_you": {
+    "primary": "Ask the assistant its creation age or years in service",
+    "paraphrase": "Inquire how old the conversational agent is"
+  },
+  "improve_credit_score": {
+    "primary": "Give advice for raising consumer credit rating over time",
+    "paraphrase": "Tips to boost creditworthiness score"
+  },
+  "income": {
+    "primary": "Verify reported salary, earnings, or annual household pay",
+    "paraphrase": "Report paycheck income amount"
+  },
+  "ingredient_substitution": {
+    "primary": "Suggest alternative replacement ingredients when cooking a recipe",
+    "paraphrase": "Recommend what food item swaps cleanly for a missing ingredient"
+  },
+  "ingredients_list": {
+    "primary": "List all food components required to prepare a specific dish",
+    "paraphrase": "Enumerate items needed to cook a meal"
+  },
+  "insurance": {
+    "primary": "Check health, dental, or life employee benefit policy details",
+    "paraphrase": "Inspect active workplace insurance coverage"
+  },
+  "insurance_change": {
+    "primary": "Modify benefit tiers, dependents, or enrollment in work insurance",
+    "paraphrase": "Update company insurance plan selections"
+  },
+  "interest_rate": {
+    "primary": "Report annual interest percentage earned or charged on accounts",
+    "paraphrase": "Check savings APY or loan borrowing rate percentage"
+  },
+  "international_fees": {
+    "primary": "Ask whether card purchases abroad incur foreign transaction surcharges",
+    "paraphrase": "Check overseas currency fee policy on credit card"
+  },
+  "international_visa": {
+    "primary": "Check whether passport entry visas are required to visit a country",
+    "paraphrase": "Verify foreign border visa and entry permit requirements"
+  },
+  "jump_start": {
+    "primary": "Explain how to boost a dead car battery using jumper cables",
+    "paraphrase": "Instructions for reviving a discharged vehicle battery"
+  },
+  "last_maintenance": {
+    "primary": "Report the previous date or mileage the vehicle was serviced",
+    "paraphrase": "Check historical car inspection or service date"
+  },
+  "lost_luggage": {
+    "primary": "Report missing airline suitcases that failed to reach baggage claim",
+    "paraphrase": "File trace claim for delayed or lost travel bags"
+  },
+  "make_call": {
+    "primary": "Dial a contact or phone number to start voice conversation",
+    "paraphrase": "Initiate a telephone call"
+  },
+  "maybe": {
+    "primary": "Express uncertain or undecided agreement between options",
+    "paraphrase": "Indicate unsure non-committal answer"
+  },
+  "meal_suggestion": {
+    "primary": "Recommend ideas for breakfast, lunch, dinner, or snack dishes",
+    "paraphrase": "Suggest what meal to eat or cook"
+  },
+  "meaning_of_life": {
+    "primary": "Ask philosophical question on the ultimate purpose of existence",
+    "paraphrase": "Playful inquiry about life meaning"
+  },
+  "measurement_conversion": {
+    "primary": "Convert units of weight, volume, length, or temperature",
+    "paraphrase": "Translate measurements between metric and imperial units"
+  },
+  "meeting_schedule": {
+    "primary": "Review booked times or attendees for upcoming office meetings",
+    "paraphrase": "Check work calendar meeting lineup"
+  },
+  "min_payment": {
+    "primary": "Check lowest mandatory installment payment required on a bill",
+    "paraphrase": "Report minimum monthly sum needed to avoid late penalty"
+  },
+  "mpg": {
+    "primary": "Check vehicle fuel efficiency miles per gallon statistics",
+    "paraphrase": "Report average fuel economy consumption for the car"
+  },
+  "new_card": {
+    "primary": "Apply to open an additional brand new credit card account",
+    "paraphrase": "Start process for obtaining another credit card"
+  },
+  "next_holiday": {
+    "primary": "Find calendar date of the upcoming public or company holiday",
+    "paraphrase": "Ask when the next office day off occurs"
+  },
+  "next_song": {
+    "primary": "Skip the current track and start playing the following music song",
+    "paraphrase": "Advance media player forward to the next tune"
+  },
+  "no": {
+    "primary": "Give a negative refusal or decline confirmation to a prompt",
+    "paraphrase": "Reject or disagree with the assistant suggestion"
+  },
+  "nutrition_info": {
+    "primary": "Display fat, protein, sugar, or vitamin content of foods",
+    "paraphrase": "Provide nutritional facts summary for a dish"
+  },
+  "oil_change_how": {
+    "primary": "Explain procedure and tools required to replace motor oil",
+    "paraphrase": "Step-by-step guide for performing a car oil replacement"
+  },
+  "oil_change_when": {
+    "primary": "Ask when the next engine oil service interval is scheduled",
+    "paraphrase": "Check mileage or date due for upcoming motor oil maintenance"
+  },
+  "order": {
+    "primary": "Place a purchase order for household supplies or goods",
+    "paraphrase": "Buy an item from online shopping cart"
+  },
+  "order_checks": {
+    "primary": "Request a fresh printed booklet of paper bank cheques",
+    "paraphrase": "Place an order for new physical checkbooks"
+  },
+  "order_status": {
+    "primary": "Track shipping and delivery progress for a placed purchase order",
+    "paraphrase": "Check where an online package currently stands in transit"
+  },
+  "pay_bill": {
+    "primary": "Submit payment from balance to settle a utility or credit bill",
+    "paraphrase": "Send money to pay an active invoice right away"
+  },
+  "payday": {
+    "primary": "Check exact calendar date when the next paycheck arrives",
+    "paraphrase": "Verify next payroll distribution date"
+  },
+  "pin_change": {
+    "primary": "Update or reset the personal four-digit banking security code",
+    "paraphrase": "Modify the numeric PIN used for debit authentication"
+  },
+  "play_music": {
+    "primary": "Start audio playback of a song, artist, album, or playlist",
+    "paraphrase": "Play requested music track over speakers"
+  },
+  "plug_type": {
+    "primary": "Check electric wall outlet socket prong shapes used abroad",
+    "paraphrase": "Verify travel power adapter requirements for destination"
+  },
+  "pto_balance": {
+    "primary": "Check remaining accrued paid time off vacation days",
+    "paraphrase": "Verify unused personal or annual leave hours"
+  },
+  "pto_request": {
+    "primary": "Submit formal request to take paid vacation days off work",
+    "paraphrase": "Apply for time-off leave dates"
+  },
+  "pto_request_status": {
+    "primary": "Check whether manager approved a pending vacation request",
+    "paraphrase": "Verify review outcome of submitted leave request"
+  },
+  "pto_used": {
+    "primary": "Check total paid time off vacation days already taken this year",
+    "paraphrase": "Count spent annual leave days"
+  },
+  "recipe": {
+    "primary": "Provide step-by-step cooking directions to make a dish",
+    "paraphrase": "Explain how to prepare and cook a specific meal"
+  },
+  "redeem_rewards": {
+    "primary": "Exchange accumulated points or cashback miles for perks",
+    "paraphrase": "Spend earned card reward points"
+  },
+  "reminder": {
+    "primary": "List active personal reminders stored for upcoming tasks",
+    "paraphrase": "Check saved alert items user asked to remember"
+  },
+  "reminder_update": {
+    "primary": "Create, change, or dismiss a scheduled task reminder",
+    "paraphrase": "Add or clear an alert note on the reminder list"
+  },
+  "repeat": {
+    "primary": "Ask the assistant to speak the previous message once again",
+    "paraphrase": "Replay the last response text"
+  },
+  "replacement_card_duration": {
+    "primary": "Ask delivery turnaround days when waiting for a replacement card",
+    "paraphrase": "Estimate shipping time for a reissued card"
+  },
+  "report_fraud": {
+    "primary": "Alert security about unauthorized theft or suspicious bank activity",
+    "paraphrase": "File a fraud report over fraudulent charges"
+  },
+  "report_lost_card": {
+    "primary": "Notify bank that a credit card went missing or was stolen",
+    "paraphrase": "Submit lost or stolen report to deactivate missing card"
+  },
+  "reset_settings": {
+    "primary": "Restore assistant preferences back to factory defaults",
+    "paraphrase": "Clear custom device configuration back to original state"
+  },
+  "restaurant_reservation": {
+    "primary": "Book a dining table for specified guests and time at a restaurant",
+    "paraphrase": "Reserve seats at an eatery"
+  },
+  "restaurant_reviews": {
+    "primary": "Summarize public ratings or diner critiques for a restaurant",
+    "paraphrase": "Read customer opinions about a dining place"
+  },
+  "restaurant_suggestion": {
+    "primary": "Recommend good dining places nearby based on cuisine or price",
+    "paraphrase": "Suggest places to eat out"
+  },
+  "rewards_balance": {
+    "primary": "Check remaining accumulated points, miles, or cashback rewards",
+    "paraphrase": "View total unspent loyalty bonus balance"
+  },
+  "roll_dice": {
+    "primary": "Simulate rolling random numbered dice",
+    "paraphrase": "Generate random die roll value"
+  },
+  "rollover_401k": {
+    "primary": "Transfer retirement 401k savings between employer plans or IRAs",
+    "paraphrase": "Move accumulated retirement fund account"
+  },
+  "routing": {
+    "primary": "Look up the bank institution routing transit number",
+    "paraphrase": "Find numeric ABA routing identifier needed for wires"
+  },
+  "schedule_maintenance": {
+    "primary": "Book an upcoming repair or routine checkup appointment for the car",
+    "paraphrase": "Reserve a mechanic service slot for vehicle maintenance"
+  },
+  "schedule_meeting": {
+    "primary": "Set up a new work meeting time slot with colleagues",
+    "paraphrase": "Book an office calendar appointment"
+  },
+  "share_location": {
+    "primary": "Send current geographic coordinates to another contact",
+    "paraphrase": "Broadcast present location position"
+  },
+  "shopping_list": {
+    "primary": "Read items currently saved on the grocery shopping list",
+    "paraphrase": "List products recorded for buying at the store"
+  },
+  "shopping_list_update": {
+    "primary": "Add new groceries or cross items off the shopping list",
+    "paraphrase": "Modify entries inside the store buying checklist"
+  },
+  "smart_home": {
+    "primary": "Control connected home devices like lights, locks, or thermostat",
+    "paraphrase": "Adjust smart house appliance settings"
+  },
+  "spelling": {
+    "primary": "Spell out letter-by-letter spelling of a word",
+    "paraphrase": "Show correct orthography sequence of characters"
+  },
+  "spending_history": {
+    "primary": "Review summary or totals of past expenses by category or merchant",
+    "paraphrase": "Analyze how much money was spent over time"
+  },
+  "sync_device": {
+    "primary": "Pair or synchronize data with an external phone or smart device",
+    "paraphrase": "Connect and update status across linked gadgets"
+  },
+  "taxes": {
+    "primary": "Check workplace income tax withholding, brackets, or filing obligations",
+    "paraphrase": "Inquire about payroll taxation details"
+  },
+  "tell_joke": {
+    "primary": "Ask the assistant to tell a funny humorous joke",
+    "paraphrase": "Request comedic entertainment"
+  },
+  "text": {
+    "primary": "Compose and send an SMS or text message to a contact",
+    "paraphrase": "Deliver short written phone message"
+  },
+  "thank_you": {
+    "primary": "Express gratitude or appreciation after help",
+    "paraphrase": "Say thanks politely"
+  },
+  "time": {
+    "primary": "State current clock hour and minutes in local zone",
+    "paraphrase": "Tell present time of day"
+  },
+  "timer": {
+    "primary": "Start, pause, or inspect a countdown kitchen or task timer",
+    "paraphrase": "Manage elapsed minute countdown"
+  },
+  "timezone": {
+    "primary": "Check current local clock zone or hour offset for a city",
+    "paraphrase": "Look up time difference in another country"
+  },
+  "tire_change": {
+    "primary": "Explain instructions for replacing a punctured or worn wheel tire",
+    "paraphrase": "Steps to swap a flat car tire safely"
+  },
+  "tire_pressure": {
+    "primary": "Check air PSI pressure inside vehicle tires",
+    "paraphrase": "Verify whether wheels are inflated properly"
+  },
+  "todo_list": {
+    "primary": "Display pending chores or action tasks on the to-do list",
+    "paraphrase": "Read tasks saved on personal checklist"
+  },
+  "todo_list_update": {
+    "primary": "Add, complete, or remove chores on the to-do checklist",
+    "paraphrase": "Modify items tracked on action task list"
+  },
+  "traffic": {
+    "primary": "Report road congestion, accidents, or delays along a route",
+    "paraphrase": "Check commute travel flow and highway slowdowns"
+  },
+  "transactions": {
+    "primary": "List recent itemized deposits, purchases, and withdrawals",
+    "paraphrase": "Display recent ledger activity entries"
+  },
+  "transfer": {
+    "primary": "Move money digitally between accounts or external recipients",
+    "paraphrase": "Execute an internal or bank-to-bank funds transfer"
+  },
+  "translate": {
+    "primary": "Convert a phrase or word accurately from one language to another",
+    "paraphrase": "Provide bilingual wording translation"
+  },
+  "travel_alert": {
+    "primary": "Check safety advisories, security warnings, or storm alerts abroad",
+    "paraphrase": "Verify government hazard warnings for trip destination"
+  },
+  "travel_notification": {
+    "primary": "Inform the bank of upcoming trip dates so cards keep working abroad",
+    "paraphrase": "Register travel itinerary alert to avoid fraud blocks"
+  },
+  "travel_suggestion": {
+    "primary": "Recommend tourist destinations, sights, or activities for vacation",
+    "paraphrase": "Suggest cities or attractions to visit"
+  },
+  "uber": {
+    "primary": "Summon a rideshare car pickup to a destination",
+    "paraphrase": "Request an Uber driver to pick up the passenger"
+  },
+  "update_playlist": {
+    "primary": "Add or remove songs inside a saved music playlist",
+    "paraphrase": "Edit tracks belonging to an audio collection"
+  },
+  "user_name": {
+    "primary": "Ask the assistant what name it has saved for the speaker",
+    "paraphrase": "Confirm user identity name stored on device"
+  },
+  "vaccines": {
+    "primary": "Check recommended or mandatory immunizations before traveling abroad",
+    "paraphrase": "Verify health shot requirements for international destination"
+  },
+  "w2": {
+    "primary": "Download or request annual W-2 wage tax statement form",
+    "paraphrase": "Obtain year-end employee earnings tax form"
+  },
+  "weather": {
+    "primary": "Report current outdoor temperature, rain forecast, or climate",
+    "paraphrase": "Check atmospheric forecast for a place"
+  },
+  "what_are_your_hobbies": {
+    "primary": "Ask how the assistant spends leisure free time",
+    "paraphrase": "Small-talk question about interests"
+  },
+  "what_can_i_ask_you": {
+    "primary": "Ask what capabilities or tasks the assistant handles",
+    "paraphrase": "Request list of supported skills"
+  },
+  "what_is_your_name": {
+    "primary": "Ask the personal name identifying the assistant",
+    "paraphrase": "Request assistant identity title"
+  },
+  "what_song": {
+    "primary": "Identify title and artist of the music playing right now",
+    "paraphrase": "Name the currently playing audio track"
+  },
+  "where_are_you_from": {
+    "primary": "Ask origin location or birthplace of the assistant",
+    "paraphrase": "Small-talk query on geographic origin"
+  },
+  "whisper_mode": {
+    "primary": "Enable quiet hushed voice mode so responses stay soft",
+    "paraphrase": "Switch speech output to whispered low sound"
+  },
+  "who_do_you_work_for": {
+    "primary": "Ask which company or employer runs the assistant",
+    "paraphrase": "Identify owner organization behind the AI"
+  },
+  "who_made_you": {
+    "primary": "Ask which developers or engineers built the assistant",
+    "paraphrase": "Inquire about creators of the software"
+  },
+  "yes": {
+    "primary": "Give affirmative confirmation or consent to proceed",
+    "paraphrase": "Accept and approve the assistant prompt"
+  }
+}

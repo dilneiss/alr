@@ -20,6 +20,7 @@
 
 use crate::compact_verifier::{tokens, CompactVerifier};
 use crate::intent_representation::fold_text;
+use crate::semantic_compiler::SemanticCompilerModel;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap};
@@ -551,6 +552,89 @@ pub fn decide(
         ranking,
         order_invariant,
         identifier_invariant,
+        candidates: candidates.len(),
+        duplicate_descriptions,
+    }
+}
+
+/// Evaluate a dynamic choice using an optional compiled V9 semantic representation.
+///
+/// When `repr` is `None`, behavior delegates unchanged to [`decide`]. When `repr` is
+/// supplied, learned dense/late-interaction and structural role signals determine
+/// compatibility instead of gating strictly on lexical overlap, rescuing zero-overlap
+/// paraphrases while enforcing command-negation and open-world abstention bounds.
+pub fn decide_with_representation(
+    query: &str,
+    candidates: &[Candidate],
+    verifier: Option<&CompactVerifier>,
+    repr: Option<&SemanticCompilerModel>,
+    options: &DynamicChoiceOptions,
+) -> DynamicChoiceOutcome {
+    let Some(model) = repr else {
+        return decide(query, candidates, verifier, options);
+    };
+    if candidates.is_empty() {
+        return DynamicChoiceOutcome {
+            choice: None,
+            abstained: true,
+            reason: "no_candidates".to_string(),
+            confidence: 0.0,
+            margin: 0.0,
+            missing_candidate: true,
+            ambiguous: false,
+            ranking: Vec::new(),
+            order_invariant: true,
+            identifier_invariant: true,
+            candidates: 0,
+            duplicate_descriptions: Vec::new(),
+        };
+    }
+
+    let mut seen: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let pairs: Vec<(String, String)> = candidates
+        .iter()
+        .map(|candidate| {
+            seen.entry(canonical_description(&candidate.description))
+                .or_default()
+                .push(candidate.label.clone());
+            (candidate.label.clone(), candidate.description.clone())
+        })
+        .collect();
+    let duplicate_descriptions: Vec<String> = seen
+        .values()
+        .filter(|labels| labels.len() > 1)
+        .flat_map(|labels| labels.clone())
+        .collect();
+
+    let sem = model.decide(query, &pairs);
+    let ranking: Vec<RankedCandidate> = sem
+        .ranking
+        .into_iter()
+        .map(|item| RankedCandidate {
+            label: item.label,
+            description_sha256: item.description_sha256,
+            alignment: item
+                .dense_cosine
+                .max(item.maxsim_coverage)
+                .max(item.lexical_support)
+                .clamp(0.0, 1.0),
+            score: item.compatibility_prob,
+            verifier: Some(item.compatibility_prob),
+            matched: Vec::new(),
+        })
+        .collect();
+
+    DynamicChoiceOutcome {
+        choice: sem.choice,
+        abstained: sem.abstained,
+        reason: sem.reason,
+        confidence: sem.confidence,
+        margin: sem.margin,
+        missing_candidate: sem.missing_candidate,
+        ambiguous: sem.ambiguous,
+        ranking,
+        order_invariant: true,
+        identifier_invariant: true,
         candidates: candidates.len(),
         duplicate_descriptions,
     }

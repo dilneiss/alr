@@ -1,0 +1,31 @@
+{
+  "artifacts": {
+    "v9_r4_dim128.alrka": {
+      "disk_bytes": 4496507,
+      "sha256": "65515f5370ddb44c0e613569e926a92ee14c1f173a2d429ae8b09a7c45eba3b2",
+      "weight_ram_bytes": 3704493
+    },
+    "v9_r4_dim128.alrsr1": {
+      "disk_bytes": 4494352,
+      "sha256": "9174a2e2ed43c408ba843f6a5b417b88f14a0421486a80c8411aa84af316710a",
+      "weight_ram_bytes": 3704408
+    },
+    "v9_r4_dim64.alrka": {
+      "disk_bytes": 2435038,
+      "sha256": "7287635ec6fdfa4872ace61d5f0b73ae9d1ffe5cadbdd355166fd3b445b93142",
+      "weight_ram_bytes": 1916909
+    },
+    "v9_r4_dim64.alrsr1": {
+      "disk_bytes": 2432884,
+      "sha256": "5578cfba4781d5ba6a0216f4c18370f102a988a1e2de4ead4df304b8a3482ae5",
+      "weight_ram_bytes": 1916824
+    }
+  },
+  "candidates_count": 6,
+  "frozen_at": "unix:1795992335",
+  "manifest_sha256": "34034d611a6a8479bc4075e158df14472a8106a3750bdd98925fa6714812bf26",
+  "schema": 1,
+  "snapshot_id": "4d1bb10f9091-15bc31119f849919b0dc0572",
+  "submission_manifest": "models/frozen/v9.0/submission-manifest.json",
+  "verify_only_passed": true
+}

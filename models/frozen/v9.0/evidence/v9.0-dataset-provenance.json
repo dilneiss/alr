@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "sealed_or_final_test_touched": false,
+  "dev_sources": {
+    "banking77": "data\\datasets\\dev_export\\banking77\\manifest.json",
+    "clinc150": "data\\datasets\\dev_export\\clinc150\\manifest.json",
+    "assin2": "data\\datasets\\dev_export\\assin2\\manifest.json"
+  },
+  "generated_files": {
+    "data/eval/v9/banking77_descriptions.json": {
+      "bytes": 17241,
+      "sha256": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339"
+    },
+    "data/eval/v9/clinc150_descriptions.json": {
+      "bytes": 25200,
+      "sha256": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8"
+    },
+    "data/eval/v9/natural_splits.json": {
+      "bytes": 7865,
+      "sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c"
+    },
+    "data/eval/v9/v9_bilingual_suite.jsonl": {
+      "bytes": 116599,
+      "sha256": "10f3a04dde5327dc56311e6702d8dd799e2436fbeaa4e534bd7b63b157fb4784"
+    },
+    "data/eval/v9/v9_bilingual_suite_meta.json": {
+      "bytes": 10523,
+      "sha256": "3ccb5abc89bbd013b098354afd8891e71e675bbbeb7b639bb7a6889b5436a6b1"
+    },
+    "data/audit/v9/v9.0-leakage-audit.json": {
+      "bytes": 1802,
+      "sha256": "344bb8648dcfd8cabf08fd29c40e81bea028d07cebb4c9fc6e6d7d24db0fcff8"
+    }
+  },
+  "contamination_warnings": [
+    "banking77, clinc150, and assin2 are public NLP benchmarks from 2019-2020; pretrained ONNX teachers (e5-small, minilmv2) may have been exposed to web copies.",
+    "v9_bilingual_suite is authored cleanly for controlled EN/PT-BR linguistic generalization and never overlaps eval templates or held-out G6/G7 families.",
+    "Natural evaluation results and controlled suite results must always be reported separately."
+  ]
+}

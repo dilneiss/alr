@@ -1,0 +1,204 @@
+{
+  "train_families": {
+    "duplicate_charge": {
+      "domain": "banking",
+      "desc_en": "A payment processed more than once for one purchase",
+      "alt_en": "Customer saw two identical debits billed from one checkout",
+      "desc_pt": "Um pagamento foi processado mais de uma vez na mesma compra",
+      "alt_pt": "O cliente recebeu duas cobranças idênticas de um único pedido"
+    },
+    "refund_missing": {
+      "domain": "banking",
+      "desc_en": "Expected reimbursement for returned item has not arrived",
+      "alt_en": "Money owed back after cancellation stays missing from ledger",
+      "desc_pt": "O reembolso esperado por uma devolução ainda não chegou",
+      "alt_pt": "Valor prometido após cancelamento continua ausente na conta"
+    },
+    "request_new_refund": {
+      "domain": "banking",
+      "desc_en": "Customer asks to submit a brand new refund claim now",
+      "alt_en": "User wants to initiate a reimbursement request for a recent charge",
+      "desc_pt": "O cliente quer abrir um novo pedido de reembolso agora",
+      "alt_pt": "Usuário solicita iniciar estorno para uma compra recente"
+    },
+    "temporary_card_freeze": {
+      "domain": "banking",
+      "desc_en": "Customer wants to temporarily pause card activity without closing permanently",
+      "alt_en": "Put a short-term reversible lock blocking new card purchases",
+      "desc_pt": "O cliente deseja pausar o cartão temporariamente sem encerramento definitivo",
+      "alt_pt": "Aplicar bloqueio reversível de curto prazo impedindo gastos no cartão"
+    },
+    "permanent_card_close": {
+      "domain": "banking",
+      "desc_en": "Customer wants to permanently cancel and destroy a card forever",
+      "alt_en": "Irrevocably terminate payment card so it never works again",
+      "desc_pt": "O cliente quer cancelar o cartão de forma definitiva e irreversível",
+      "alt_pt": "Encerrar permanentemente o plástico para que não possa ser reativado"
+    },
+    "cancel_transfer": {
+      "domain": "banking",
+      "desc_en": "Customer instructs halting an outgoing bank transfer in progress",
+      "alt_en": "Abort a pending money wire before funds settle at destination",
+      "desc_pt": "O cliente manda cancelar uma transferência bancária enviada",
+      "alt_pt": "Interromper remessa de dinheiro pendente antes da liquidação"
+    },
+    "keep_service_active": {
+      "domain": "banking",
+      "desc_en": "Customer insists on preserving existing account, transfer, or subscription untouched",
+      "alt_en": "Confirm NOT cancelling or blocking so current arrangement keeps running",
+      "desc_pt": "O cliente pede explicitamente para manter conta, transferência ou plano ativo sem cancelar",
+      "alt_pt": "Confirmar permanência do serviço evitando bloqueio ou encerramento"
+    },
+    "login_failure": {
+      "domain": "auth",
+      "desc_en": "User cannot sign into the portal due to credential or lockout error",
+      "alt_en": "Authentication fails preventing user access inside application",
+      "desc_pt": "O usuário não consegue acessar a conta por erro de senha ou autenticação",
+      "alt_pt": "Falha de autenticação impede login no aplicativo"
+    },
+    "delivery_late": {
+      "domain": "commerce",
+      "desc_en": "Shipped package missed promised arrival date and stays delayed",
+      "alt_en": "Courier transit overdue without delivering purchased box on time",
+      "desc_pt": "A encomenda enviada passou do prazo prometido e segue atrasada",
+      "alt_pt": "Entrega da compra extrapolou a janela de frete prevista"
+    },
+    "damaged_item": {
+      "domain": "commerce",
+      "desc_en": "Delivered product arrived broken, cracked, or physically defective",
+      "alt_en": "Merchandise suffered physical damage during courier shipment",
+      "desc_pt": "O produto entregue chegou quebrado, amassado ou com defeito físico",
+      "alt_pt": "Mercadoria sofreu avaria física durante o envio"
+    },
+    "wrong_item": {
+      "domain": "commerce",
+      "desc_en": "Box contained an incorrect product different from what customer ordered",
+      "alt_en": "Merchant shipped the wrong SKU or model instead of ordered item",
+      "desc_pt": "A caixa trouxe um item errado diferente daquele pedido pelo cliente",
+      "alt_pt": "Loja enviou modelo ou tamanho trocado em vez do produto comprado"
+    },
+    "address_change": {
+      "domain": "commerce",
+      "desc_en": "Customer wants to edit shipping destination street address before dispatch",
+      "alt_en": "Modify recipient delivery location on an upcoming parcel",
+      "desc_pt": "O cliente quer alterar o endereço de entrega antes do despacho",
+      "alt_pt": "Corrigir local ou rua de destino de uma encomenda futura"
+    },
+    "service_outage": {
+      "domain": "software",
+      "desc_en": "Platform service is completely down returning unavailable errors",
+      "alt_en": "Total system downtime blocking all customer requests",
+      "desc_pt": "O serviço ou plataforma está fora do ar sem responder às requisições",
+      "alt_pt": "Indisponibilidade total derruba acesso de todos os clientes"
+    },
+    "slow_latency": {
+      "domain": "software",
+      "desc_en": "Application responds sluggishly with severe high response latency",
+      "alt_en": "System still works but pages and queries lag badly",
+      "desc_pt": "A aplicação continua funcionando porém responde com lentidão severa",
+      "alt_pt": "Consultas e páginas demoram muito para carregar mas concluem"
+    },
+    "data_privacy_leak": {
+      "domain": "security",
+      "desc_en": "Private user records or credentials were exposed or breached externally",
+      "alt_en": "Unauthorized third-party disclosure of confidential customer information",
+      "desc_pt": "Dados privados de clientes ou credenciais sofreram vazamento externo",
+      "alt_pt": "Exposição indevida de registros confidenciais para terceiros"
+    },
+    "permission_denied": {
+      "domain": "security",
+      "desc_en": "Authenticated user lacks required role privileges to perform action",
+      "alt_en": "Authorization check rejects request due to insufficient permissions",
+      "desc_pt": "Usuário autenticado não tem permissão ou perfil para executar a operação",
+      "alt_pt": "Controle de acesso bloqueia ação por privilégio insuficiente"
+    }
+  },
+  "calibration_families": {
+    "upgrade_subscription": {
+      "domain": "support",
+      "desc_en": "Customer asks to move to a higher tier plan with extra quota",
+      "desc_pt": "Cliente deseja migrar para um plano superior com mais recursos"
+    },
+    "invoice_download": {
+      "domain": "billing",
+      "desc_en": "User wants a PDF receipt or official tax invoice copy of a past payment",
+      "desc_pt": "Usuário solicita segunda via ou nota fiscal em PDF de pagamento anterior"
+    },
+    "mfa_device_reset": {
+      "domain": "security",
+      "desc_en": "User lost authenticator phone and needs two-factor security reset",
+      "desc_pt": "Usuário perdeu celular do autenticador e precisa resetar verificação em duas etapas"
+    },
+    "webhook_retry": {
+      "domain": "software",
+      "desc_en": "Configure automatic webhook callback retries after destination timeout",
+      "desc_pt": "Configurar novas tentativas automáticas de webhook após falha no destino"
+    },
+    "tax_exemption": {
+      "domain": "billing",
+      "desc_en": "Submit tax exemption certificate so billing stops charging VAT or sales tax",
+      "desc_pt": "Enviar certificado de isenção fiscal para remover imposto da fatura"
+    },
+    "api_rate_quota": {
+      "domain": "software",
+      "desc_en": "Increase requests-per-second throughput quota on developer API keys",
+      "desc_pt": "Aumentar cota de requisições por segundo das chaves de API"
+    }
+  },
+  "unseen_eval_families": {
+    "recurring_debit_dispute": {
+      "domain": "banking",
+      "level": "G6",
+      "desc_en": "Customer denies authorizing an automatic direct debit subscription pull",
+      "desc_pt": "Cliente desconhece cobrança automática em débito direto recorrente"
+    },
+    "spending_limit_adjust": {
+      "domain": "banking",
+      "level": "G6",
+      "desc_en": "Customer asks to raise or lower daily card purchase spending ceiling",
+      "desc_pt": "Cliente pede para aumentar ou reduzir o limite diário de compras do cartão"
+    },
+    "statement_export": {
+      "domain": "banking",
+      "level": "G6",
+      "desc_en": "User wants downloadable CSV or PDF account transaction ledger",
+      "desc_pt": "Usuário quer baixar extrato de movimentações em formato CSV ou PDF"
+    },
+    "split_payment": {
+      "domain": "commerce",
+      "level": "G6",
+      "desc_en": "Customer wants to pay one order using two separate payment methods",
+      "desc_pt": "Cliente deseja dividir o pagamento de um pedido entre dois cartões"
+    },
+    "flight_baggage_claim": {
+      "domain": "travel_aviation",
+      "level": "G7",
+      "desc_en": "Passenger reports checked suitcase missing at airport baggage carousel",
+      "desc_pt": "Passageiro relata mala despachada extraviada na esteira do aeroporto"
+    },
+    "hotel_checkin_modify": {
+      "domain": "travel_aviation",
+      "level": "G7",
+      "desc_en": "Traveler asks to shift hotel check-in arrival date by one night",
+      "desc_pt": "Hóspede solicita adiar data de entrada da reserva de hotel em uma diária"
+    },
+    "clinic_prescription_refill": {
+      "domain": "healthcare_clinic",
+      "level": "G7",
+      "desc_en": "Patient requests doctor renewal of an active pharmacy medication prescription",
+      "desc_pt": "Paciente pede renovação médica de receita de medicamento contínuo"
+    },
+    "lease_repair_request": {
+      "domain": "real_estate_lease",
+      "level": "G7",
+      "desc_en": "Tenant asks landlord to fix leaking kitchen plumbing inside rented apartment",
+      "desc_pt": "Inquilino solicita reparo de vazamento hidráulico na cozinha do imóvel alugado"
+    },
+    "payroll_tax_form": {
+      "domain": "hr_payroll",
+      "level": "G7",
+      "desc_en": "Employee needs annual income tax withholding certificate from human resources",
+      "desc_pt": "Funcionário precisa do informe anual de rendimentos para imposto de renda"
+    }
+  }
+}

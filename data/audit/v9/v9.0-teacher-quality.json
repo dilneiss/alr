@@ -1,0 +1,64 @@
+{
+  "external_http_llm_teacher": {
+    "executed": false,
+    "status": "blocked_no_credentials_offline_environment"
+  },
+  "generated_at": "unix:1795989628",
+  "provenance": {
+    "dataset": "e5-small-int8 + minilmv2-l6-mnli (local verified ONNX)",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v9_0_teacher_cache.exe",
+    "executable_sha256": "cc292ac2864bfddc404855dbcc11309982afe4f567dff01a05be9d9ae3d77a85",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "cargo run -p alr-serving --release --features semantic --example v9_0_teacher_cache",
+    "samples": 490,
+    "source_revision": "4d1bb10f9091a0f10c72a5471f43b6de28ab8d50",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "9a0fbf464591ac51"
+  },
+  "schema": 1,
+  "teacher_ceilings": {
+    "assin2_clean_validation_nli": {
+      "binary_accuracy": 0.8020408163265306,
+      "entailment_auc": 0.8883946421431428,
+      "rows": 490
+    },
+    "banking77_unseen15": {
+      "candidates": 15,
+      "e5_centered_accuracy": 0.5533333333333333,
+      "e5_raw_accuracy": 0.5533333333333333,
+      "rows": 300
+    },
+    "clinc150_unseen2domains": {
+      "candidates": 30,
+      "e5_centered_accuracy": 0.6833333333333333,
+      "e5_raw_accuracy": 0.7033333333333334,
+      "rows": 300
+    },
+    "v9_controlled_covered": {
+      "en": {
+        "candidates": 31,
+        "e5_raw_accuracy": 0.5454545454545454,
+        "rows": 55
+      },
+      "pt-BR": {
+        "candidates": 31,
+        "e5_raw_accuracy": 0.45454545454545453,
+        "rows": 55
+      }
+    }
+  },
+  "teacher_distill_cache": {
+    "encode_seconds": 9.5193406,
+    "path": "data/datasets/dev_export/v9_cache\\teacher_distill_cache.json",
+    "pca_dim": 128,
+    "raw_dim": 384,
+    "vocab_count": 22000
+  }
+}

@@ -110,6 +110,19 @@ impl DecisionRuntime {
         self.jev.evaluate_dynamic_choice(state, q, options)
     }
 
+    /// Governed dynamic `Choice` optionally accelerated by an active `SemanticRepresentation`
+    /// (`ALRSR1`) inside a validated `ALRKA1` knowledge artifact.
+    pub fn dynamic_choice_with_representation(
+        &self,
+        state: &str,
+        q: &alr_models::jev_playground::JevQuestionInput,
+        repr: Option<&alr_models::semantic_compiler::SemanticCompilerModel>,
+        options: &alr_models::dynamic_choice::DynamicChoiceOptions,
+    ) -> anyhow::Result<alr_models::dynamic_choice::DynamicChoiceOutcome> {
+        self.jev
+            .evaluate_dynamic_choice_with_representation(state, q, repr, options)
+    }
+
     /// Dynamic `Score` over caller-supplied rubrics (V8.6).
     pub fn dynamic_score(
         &self,

@@ -201,6 +201,60 @@ impl AppState {
     pub fn requests(&self) -> u64 {
         self.requests.load(Ordering::Relaxed)
     }
+
+    /// Canonical dynamic `Choice` entrypoint shared between REST and MCP.
+    ///
+    /// Uses any active, unrevoked, unquarantined `ALRKA1` `SemanticRepresentation`
+    /// under snapshot or `strong` generation consistency, falling back cleanly to the
+    /// `R0` lexical engine when no active semantic representation is loaded.
+    pub fn evaluate_dynamic_choice(
+        &self,
+        text: &str,
+        question: &alr_models::jev_playground::JevQuestionInput,
+        options: &alr_models::dynamic_choice::DynamicChoiceOptions,
+        strong: bool,
+    ) -> std::result::Result<serde_json::Value, crate::artifacts::ArtifactError> {
+        self.artifacts.evaluate_dynamic_with_consistency(
+            strong,
+            |repr| {
+                self.decision
+                    .dynamic_choice_with_representation(text, question, repr, options)
+                    .map_err(|err| crate::artifacts::ArtifactError::Invalid(err.to_string()))
+            },
+            |outcome, prov| {
+                let mut value = serde_json::to_value(outcome).unwrap_or(serde_json::Value::Null);
+                if let Some(object) = value.as_object_mut() {
+                    object.insert("action_authorized".to_string(), json!(false));
+                    object.insert("primitive".to_string(), json!("choice"));
+                    object.insert("dynamic".to_string(), json!(true));
+                    object.insert(
+                        "representation_mode".to_string(),
+                        json!(if prov.semantic_representation_used {
+                            "semantic_alrka1"
+                        } else {
+                            "lexical_r0"
+                        }),
+                    );
+                    object.insert("tenant".to_string(), json!(prov.tenant));
+                    object.insert("generation".to_string(), json!(prov.generation));
+                    object.insert("commit_epoch".to_string(), json!(prov.commit_epoch));
+                    object.insert("revocation_seq".to_string(), json!(prov.revocation_seq));
+                    object.insert(
+                        "restore_generation".to_string(),
+                        json!(prov.restore_generation),
+                    );
+                    object.insert("consistency".to_string(), json!(prov.consistency));
+                    if let Some(aid) = prov.artifact_id {
+                        object.insert("artifact_id".to_string(), json!(aid));
+                    }
+                    if let Some(asha) = prov.artifact_sha256 {
+                        object.insert("artifact_sha256".to_string(), json!(asha));
+                    }
+                }
+                value
+            },
+        )
+    }
 }
 
 /// Run the headless runtime until SIGINT/SIGTERM.

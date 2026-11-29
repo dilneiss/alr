@@ -4678,14 +4678,27 @@ impl JevTypedJudgeEngine {
         q: &JevQuestionInput,
         options: &crate::dynamic_choice::DynamicChoiceOptions,
     ) -> Result<crate::dynamic_choice::DynamicChoiceOutcome> {
+        self.evaluate_dynamic_choice_with_representation(state, q, None, options)
+    }
+
+    /// Candidate-description `Choice` using an optional compiled semantic representation
+    /// (`ALRSR1`), falling back cleanly to the `R0` lexical engine when absent.
+    pub fn evaluate_dynamic_choice_with_representation(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+        repr: Option<&crate::semantic_compiler::SemanticCompilerModel>,
+        options: &crate::dynamic_choice::DynamicChoiceOptions,
+    ) -> Result<crate::dynamic_choice::DynamicChoiceOutcome> {
         let criteria = q.criteria.as_ref().ok_or_else(|| {
             anyhow::anyhow!("dynamic choice requires `criteria` (label -> description)")
         })?;
         let candidates = crate::dynamic_choice::candidates_from_criteria(criteria)?;
-        Ok(crate::dynamic_choice::decide(
+        Ok(crate::dynamic_choice::decide_with_representation(
             state,
             &candidates,
             None,
+            repr,
             options,
         ))
     }

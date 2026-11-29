@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "profiles": {
+    "alr_serve_minimal": {
+      "bytes": 7882752,
+      "mib": 7.518,
+      "sha256": "8dd96466ef757c77410c200bf41e0613e77ba7525aa53a251d0274fe7dac187b",
+      "normal_packages": 125,
+      "links_ort": false,
+      "idle_rss_bytes": 7659520,
+      "loaded_semantic_rss_bytes": 13791232,
+      "loaded_semantic_rss_mib": 13.152
+    },
+    "alr_serve_semantic": {
+      "bytes": 30426112,
+      "mib": 29.017,
+      "sha256": "353965082c9732ac7b98c777fa5fef7460f45386c828e748b53dc6f8784edc17",
+      "normal_packages": 260,
+      "links_ort": true
+    },
+    "alr_cli": {
+      "bytes": 43668480,
+      "mib": 41.646,
+      "sha256": "89e7e5a76727d95ff587901f7709927fb99c344c169db7310e1988916f2f1295",
+      "normal_packages": 325,
+      "links_ort": true
+    }
+  },
+  "v89_reference": {
+    "minimal_bytes": 7654400,
+    "semantic_bytes": 30213632,
+    "cli_bytes": 43445760,
+    "e5_int8_loaded_rss_mib": 388.52,
+    "e5_fp32_loaded_rss_mib": 795.6
+  }
+}

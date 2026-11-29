@@ -1,0 +1,67 @@
+# ALR V9 — Evolution Tracker
+
+**Mission:** *Learn once. Decide locally.*  
+**V8.9 Frozen Reference:** `models/frozen/v8.9/MANIFEST.json` (`832` workspace tests across `131` test targets; `alr-serve-minimal.exe` = `7,654,400` B; `alr-serve-semantic.exe` = `30,213,632` B; `alr.exe` = `43,445,760` B)  
+**V9.0 Baseline & Development Revision:** Git HEAD `4d1bb10f9091a0f10c72a5471f43b6de28ab8d50`, frozen V9.0 snapshot `4d1bb10f9091-15bc31119f849919b0dc0572`  
+**Toolchain:** `rustc 1.98.1` & `+1.100.0`, Windows `x86_64`, 20 logical CPUs  
+**Evidence Root:** `data/audit/v9/` · **Frozen Submission:** `models/frozen/v9.0/submission-manifest.json`  
+**Reports:** [v9.0-semantic-architecture-audit.md](reports/v9.0-semantic-architecture-audit.md), [v9.0-semantic-representation-final-report.md](reports/v9.0-semantic-representation-final-report.md)
+
+Status vocabulary: `validated` · `partial` · `negative` · `blocked` · `rejected` · `pending` · `deferred_to_v9.1`
+
+> **Program Summary (V9.0).** V9.0 delivered a compact, pure-Rust quantized semantic compiler (`ALRSR1`, optional section `13` inside `ALRKA1`) that lifts unseen `Dynamic Choice` Top-1 accuracy from `45.7%` to **`55.2%`** on `Banking77` (up to `55.67%` at `dim=128`, exceeding full `e5-small-int8` ONNX `55.33%`) and from `34.0%` to **`49.8%`** (`51.33%` at `dim=128`) on `CLINC150` unseen domains at **`0.0%`–`4.0%` natural OOS FAR**, while running inside the minimal zero-ONNX `alr-serve.exe` (`7,882,752 B`, **`13.152 MiB`** loaded RSS vs `388.52 MiB` ONNX INT8). Because `R4` still trails the legacy `R0` lexical engine on the literal `v8.6/bilingual_suite.jsonl` and `V9 PT-BR` literal/tight-paraphrase rows, `R0` is retained as the no-artifact default fallback and `R4` activates strictly through governed `ALRKA1` (`Capability::SemanticRepresentation`) promotion.
+
+---
+
+## 1. Track A — V8.9 Foundation & Historical Reconciliation
+
+| ID | Milestone | Status | Measured Evidence |
+|---|---|---|---|
+| V9.0-A1 | Verify V8.9 frozen candidate & baseline workspace | validated | `target/v89-frozen/` hashes & sizes verified unchanged (`v9.0-baseline.json`); V8.4–V8.9 audit files checksummed |
+| V9.0-A2 | Reproduce baseline intelligence & error taxonomy | validated | [data/audit/v9/v9.0-baseline.json](../data/audit/v9/v9.0-baseline.json): `R0` EN `53.73%` (`72/134`), PT `38.06%` (`51/134`), `p50=175.8 us`; identified `verifier_alignment_gate_override_lock` (`6` EN / `17` PT blocked at `dynamic_choice.rs:489`) |
+| V9.0-A3 | Measure local ONNX teacher ceilings (`R5`) | validated | [data/audit/v9/v9.0-teacher-quality.json](../data/audit/v9/v9.0-teacher-quality.json): `e5-small-int8` `55.33%` B77 unseen-15, `70.33%` raw (`68.33%` centered) CLINC unseen-30, `54.55%` EN / `45.45%` PT V9 covered; `minilmv2-l6-mnli` `80.20%` (`AUC 0.8884`) ASSIN2 clean val |
+| V9.0-A4 | External HTTP LLM teacher verification | blocked | No external credentials / offline host (`external_http_llm_teacher.executed = false`) |
+
+## 2. Track B — Leakage-Controlled Datasets & Descriptions
+
+| ID | Milestone | Status | Measured Evidence |
+|---|---|---|---|
+| V9.0-B1 | Slug-free natural intent descriptions (`77` Banking77 + `150` CLINC150) | validated | `data/eval/v9/{banking77_descriptions.json, clinc150_descriptions.json}` (`primary` & `paraphrase` pairs per intent) |
+| V9.0-B2 | Intent-disjoint & domain-disjoint clean splits + duplicate quarantine | validated | `data/eval/v9/natural_splits.json`, [v9.0-leakage-audit.json](../data/audit/v9/v9.0-leakage-audit.json): Banking77 `47/15/15` intents (`8` cal / `11` val dupes excluded); CLINC150 `6/2/2` disjoint domains (`10` cal / `6` val dupes excluded); ASSIN2 `5498/1002/500` (`10` val pairs excluded) |
+| V9.0-B3 | Bilingual controlled `G0–G8 + A` benchmark suite (`EN` + `PT-BR`) | validated | `data/eval/v9/v9_bilingual_suite.jsonl` (`132/32/116`), `0` train-cal/eval folded overlaps, `24/24` strict zero-token-overlap `G3`, `clean_leakage_gate_passed = true`, `sealed_or_final_test_accessed = false` |
+
+## 3. Track C — Compact Semantic Compiler (`ALRSR1`) & Empirical Ablations
+
+| ID | Experiment / Family | Status | Measured 5-Seed / Dev Evidence |
+|---|---|---|---|
+| V9.0-C1 | Pure-Rust quantized semantic compiler (`ALRSR1` binary container) | validated | `crates/alr-models/src/semantic_compiler.rs`: asymmetric query/candidate projections, L2-anchored word+stem+greedy subword piece composition (`22,000` teacher-initialized lexicon), MaxSim token-level alignment, structural role features, `ALRSR1` SHA-256 & pre-alloc bounds |
+| V9.0-C2 | `R1_sparse_role` ablation (`dim=0`) | validated | `b77_u15`: `29.20%` cov (`44.13%` top1); `clinc_u30`: `12.13%` cov (`33.53%` top1, `2.0%` FAR); fails unseen synonym gaps |
+| V9.0-C3 | `R2_contrastive_zero_teacher` ablation | partial | Best on `V9 PT-BR` (`36.36%` vs `29.09%` R0) and `V9 EN` (`37.45%`), but collapses on unseen CLINC domains (`24.33%` top1, `3.33%` cov) |
+| V9.0-C4 | `R3a_corpus_teacher_distill` ablation | negative | Distilling only training corpus sentences fails to transfer to unseen CLINC (`23.93%` top1) |
+| V9.0-C5 | `R3b_static_teacher_lexicon` (1 seed, frozen E5 PCA vocab) | validated | `b77_u15`: **`56.67%` top1** / `36.33%` cov; `clinc_u30`: **`50.00%` top1** / `18.00%` cov at `2.0%` FAR |
+| V9.0-C6 | `R3c_full_distilled_and_contrastive` (5 seeds) | validated | `b77_u15`: `39.33%` cov (`55.47%` top1); `clinc_u30`: `22.87%` cov (`49.20%` top1, `3.6%` FAR) |
+| V9.0-C7 | **`R4_calibrated_hybrid` (`dim=64`, winning governed candidate)** | **validated** | [v9.0-representation-comparison.json](../data/audit/v9/v9.0-representation-comparison.json): `b77_u15` **`38.27%±0.49%` cov (`55.20%±0.50%` top1)**, `clinc_u30` **`21.07%±0.49%` cov (`49.80%±0.81%` top1)** at **`0.00%` natural FAR**, `ASSIN2 MC` **`96.89%±0.20%`**, `V9 EN` **`36.36%`** (`G3 EN 25.0%`), `2.32 MiB` section / `1.83 MiB` weight RAM, `8.13 s` train |
+| V9.0-C8 | Pareto frontier (`dim=32/64/96/128`) & Open-world calibration | validated | [v9.0-resource-pareto.json](../data/audit/v9/v9.0-resource-pareto.json), [v9.0-open-world.json](../data/audit/v9/v9.0-open-world.json): `dim=128` reaches **`55.67%` b77 top1** & **`51.33%` clinc top1** (`4.0%` FAR, `888 us` K=15 / `1.48 ms` K=30, `3.53 MiB` RAM); Top-1 centered 2D Newton Platt (`cal_ece=0.059`, threshold `0.45` gives `0.0%` nat FAR & `5.0%` near-missing FAR) |
+| V9.0-C9 | Legacy `v8.6` & `V9 PT-BR` limitations (`R4` vs `R0`/`R2`) | negative (documented) | `R4` trails `R0` on literal `v8.6` (`28.5% EN / 22.8% PT` vs `53.7% / 38.1%`) and trails `R2`/`R0` on `V9 PT-BR` (`22.2%` vs `36.4%` R2 / `29.1%` R0, `G3 PT=0%`); Banking77 dropped-gold near-missing FAR is `49%` at default `0.361` threshold. Deferred to V9.1 cross-lingual calibration; `R0` preserved as fallback default |
+
+## 4. Track D — Runtime Integration, Governance, Freeze & CI Gates
+
+| ID | Milestone | Status | Measured Evidence |
+|---|---|---|---|
+| V9.0-D1 | `ALRKA1` Section `13` (`SEC_SEMANTIC_REPRESENTATION`) & validation | validated | `crates/alr-models/src/knowledge_artifact.rs`: capability/section lockstep validation, SHA-256 & length verification, zero regression on existing artifacts |
+| V9.0-D2 | Canonical serving integration (`alr-serving` REST + MCP + Catalog) | validated | `ArtifactService::evaluate_dynamic_with_consistency`, `AppState::evaluate_dynamic_choice`, `KnowledgeCatalog`: `semantic_alrka1` under active `ALRKA1`, `lexical_r0` fallback when inactive/revoked, `409 Conflict` under strong-mode revocation race, `423 Locked` under quarantine, `action_authorized=false` everywhere |
+| V9.0-D3 | Minimal runtime footprint & live release binary E2E | validated | [v9.0-runtime-profiles.json](../data/audit/v9/v9.0-runtime-profiles.json), [v9.0-runtime-integration.json](../data/audit/v9/v9.0-runtime-integration.json): `alr-serve.exe` minimal = **`7,882,752 B`**, `125` pkgs (`links_ort=false`), loaded semantic RSS = **`13.152 MiB`** (`~29.5x` < `388.52 MiB` ONNX INT8), live HTTP `p50=2.069 ms`, REST/MCP parity `true` |
+| V9.0-D4 | Final evaluator support (`SemanticChoiceSpec` & `ALRSR1`) & V9.0 Freeze | validated | `models/frozen/v9.0/submission-manifest.json` (`sha256=34034d61...`, `6` preregistered candidates), `alr final-eval --verify-only` passed (`v9.0-final-eval-verify.json`) |
+| V9.0-D5 | Workspace tests, formatter, and dual-toolchain clippy | validated | `cargo test --workspace --no-fail-fast --locked`: `133` targets, **`839` passed, `0` failed, `1` ignored** (`v9.0-regression.json`); `cargo fmt --all -- --check` passed; `clippy --workspace --all-targets --all-features --locked -- -D warnings` clean on `1.98.1` and `+1.100.0` |
+
+## 5. Explicitly Tracked Unexecuted / Blocked Gates (Carried Forward)
+
+| Gate | Status | Notes |
+|---|---|---|
+| Linux native build & execution | not_executed | Host environment is Windows `x86_64` |
+| Docker container build & runtime | not_executed | No Docker execution in V9.0 |
+| ARM64 / macOS native execution | not_executed | Targets not provisioned locally |
+| Multi-hour learning-enabled soak | not_executed | Extended sustained soak remains deferred |
+| Coverage-guided fuzzing (`cargo-fuzz`) | not_executed | Deterministic unit/bounds tamper checks run; coverage-guided libFuzzer deferred |
+| Independent sealed final evaluation (`sealed_final`) | not_executed | `models/frozen/v9.0/` verified read-only (`--verify-only`); `final_test`/`sealed_final` kept unread |
+| External HTTP LLM teacher | blocked | Offline environment without external API keys |

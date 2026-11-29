@@ -1,0 +1,135 @@
+{
+  "e5_train_targets": 4512,
+  "generated_at": "unix:1795990777",
+  "runs": [
+    {
+      "b77_unseen15_cov": 0.32,
+      "b77_unseen15_top1": 0.49666666666666665,
+      "clinc_unseen2dom_cov": 0.03666666666666667,
+      "clinc_unseen2dom_top1": 0.2633333333333333,
+      "family": "R2_contrastive_zero_teacher",
+      "seed": 11,
+      "v86_en_cov": 0.2835820895522388,
+      "v86_pt_cov": 0.29850746268656714,
+      "v9_en_cov": 0.38181818181818183,
+      "v9_pt_cov": 0.38181818181818183
+    },
+    {
+      "b77_unseen15_cov": 0.24666666666666667,
+      "b77_unseen15_top1": 0.47333333333333333,
+      "clinc_unseen2dom_cov": 0.03666666666666667,
+      "clinc_unseen2dom_top1": 0.26,
+      "family": "R2_contrastive_zero_teacher",
+      "seed": 23,
+      "v86_en_cov": 0.2537313432835821,
+      "v86_pt_cov": 0.2537313432835821,
+      "v9_en_cov": 0.36363636363636365,
+      "v9_pt_cov": 0.4
+    },
+    {
+      "b77_unseen15_cov": 0.21,
+      "b77_unseen15_top1": 0.48333333333333334,
+      "clinc_unseen2dom_cov": 0.02,
+      "clinc_unseen2dom_top1": 0.24666666666666667,
+      "family": "R2_contrastive_zero_teacher",
+      "seed": 37,
+      "v86_en_cov": 0.23134328358208955,
+      "v86_pt_cov": 0.21641791044776118,
+      "v9_en_cov": 0.32727272727272727,
+      "v9_pt_cov": 0.2909090909090909
+    },
+    {
+      "b77_unseen15_cov": 0.2,
+      "b77_unseen15_top1": 0.4766666666666667,
+      "clinc_unseen2dom_cov": 0.01,
+      "clinc_unseen2dom_top1": 0.20333333333333334,
+      "family": "R2_contrastive_zero_teacher",
+      "seed": 51,
+      "v86_en_cov": 0.23880597014925373,
+      "v86_pt_cov": 0.23880597014925373,
+      "v9_en_cov": 0.38181818181818183,
+      "v9_pt_cov": 0.32727272727272727
+    },
+    {
+      "b77_unseen15_cov": 0.2966666666666667,
+      "b77_unseen15_top1": 0.45,
+      "clinc_unseen2dom_cov": 0.06333333333333334,
+      "clinc_unseen2dom_top1": 0.24333333333333335,
+      "family": "R2_contrastive_zero_teacher",
+      "seed": 71,
+      "v86_en_cov": 0.3208955223880597,
+      "v86_pt_cov": 0.26119402985074625,
+      "v9_en_cov": 0.41818181818181815,
+      "v9_pt_cov": 0.41818181818181815
+    },
+    {
+      "b77_unseen15_cov": 0.3933333333333333,
+      "b77_unseen15_top1": 0.5466666666666666,
+      "clinc_unseen2dom_cov": 0.22666666666666666,
+      "clinc_unseen2dom_top1": 0.49,
+      "family": "R3c_full_distilled_and_contrastive",
+      "seed": 11,
+      "v86_en_cov": 0.26865671641791045,
+      "v86_pt_cov": 0.21641791044776118,
+      "v9_en_cov": 0.36363636363636365,
+      "v9_pt_cov": 0.23636363636363636
+    },
+    {
+      "b77_unseen15_cov": 0.38666666666666666,
+      "b77_unseen15_top1": 0.5566666666666666,
+      "clinc_unseen2dom_cov": 0.22333333333333333,
+      "clinc_unseen2dom_top1": 0.48333333333333334,
+      "family": "R3c_full_distilled_and_contrastive",
+      "seed": 23,
+      "v86_en_cov": 0.27611940298507465,
+      "v86_pt_cov": 0.21641791044776118,
+      "v9_en_cov": 0.38181818181818183,
+      "v9_pt_cov": 0.23636363636363636
+    },
+    {
+      "b77_unseen15_cov": 0.39,
+      "b77_unseen15_top1": 0.5566666666666666,
+      "clinc_unseen2dom_cov": 0.23,
+      "clinc_unseen2dom_top1": 0.49,
+      "family": "R3c_full_distilled_and_contrastive",
+      "seed": 37,
+      "v86_en_cov": 0.2835820895522388,
+      "v86_pt_cov": 0.21641791044776118,
+      "v9_en_cov": 0.36363636363636365,
+      "v9_pt_cov": 0.21818181818181817
+    },
+    {
+      "b77_unseen15_cov": 0.3933333333333333,
+      "b77_unseen15_top1": 0.5533333333333333,
+      "clinc_unseen2dom_cov": 0.23666666666666666,
+      "clinc_unseen2dom_top1": 0.5,
+      "family": "R3c_full_distilled_and_contrastive",
+      "seed": 51,
+      "v86_en_cov": 0.27611940298507465,
+      "v86_pt_cov": 0.21641791044776118,
+      "v9_en_cov": 0.36363636363636365,
+      "v9_pt_cov": 0.2727272727272727
+    },
+    {
+      "b77_unseen15_cov": 0.4033333333333333,
+      "b77_unseen15_top1": 0.56,
+      "clinc_unseen2dom_cov": 0.22666666666666666,
+      "clinc_unseen2dom_top1": 0.49666666666666665,
+      "family": "R3c_full_distilled_and_contrastive",
+      "seed": 71,
+      "v86_en_cov": 0.2835820895522388,
+      "v86_pt_cov": 0.23134328358208955,
+      "v9_en_cov": 0.38181818181818183,
+      "v9_pt_cov": 0.2545454545454545
+    }
+  ],
+  "schema": 1,
+  "seeds": [
+    11,
+    23,
+    37,
+    51,
+    71
+  ],
+  "train_groups": 4494
+}

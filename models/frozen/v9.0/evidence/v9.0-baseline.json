@@ -1,0 +1,4263 @@
+{
+  "dynamic_choice_reproduction": {
+    "R0_latency_us": {
+      "p50": 175.79999999999998,
+      "p95": 197.0,
+      "p99": 245.3,
+      "samples": 280
+    },
+    "R0_lexical_en": {
+      "by_level": {
+        "A": {
+          "abstained": 0,
+          "accuracy": 0.625,
+          "correct": 5,
+          "rows": 8
+        },
+        "G0": {
+          "abstained": 0,
+          "accuracy": 0.8888888888888888,
+          "correct": 16,
+          "rows": 18
+        },
+        "G1": {
+          "abstained": 1,
+          "accuracy": 0.8333333333333334,
+          "correct": 15,
+          "rows": 18
+        },
+        "G2": {
+          "abstained": 12,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "G3": {
+          "abstained": 10,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "G4": {
+          "abstained": 5,
+          "accuracy": 0.3888888888888889,
+          "correct": 7,
+          "rows": 18
+        },
+        "G5": {
+          "abstained": 7,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "G6": {
+          "abstained": 2,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G7": {
+          "abstained": 2,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G8": {
+          "abstained": 3,
+          "accuracy": 0.7222222222222222,
+          "correct": 13,
+          "rows": 18
+        }
+      },
+      "by_phenomenon": {
+        "abbreviation": {
+          "abstained": 12,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "ambiguous_reference": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "cancellation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "conditional": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "correction": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "cross_language": {
+          "abstained": 3,
+          "accuracy": 0.7222222222222222,
+          "correct": 13,
+          "rows": 18
+        },
+        "double_negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "exact_match": {
+          "abstained": 0,
+          "accuracy": 0.8888888888888888,
+          "correct": 16,
+          "rows": 18
+        },
+        "hypothetical": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "indirect_request": {
+          "abstained": 10,
+          "accuracy": 0.3157894736842105,
+          "correct": 6,
+          "rows": 19
+        },
+        "informal_language": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "missing_context": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "misspelling": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "mixed_language": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "multi_intent": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "near_duplicate": {
+          "abstained": 1,
+          "accuracy": 0.8333333333333334,
+          "correct": 15,
+          "rows": 18
+        },
+        "negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 3,
+          "rows": 3
+        },
+        "negation_scope": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "quoted_speech": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "slang": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "synonym": {
+          "abstained": 12,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "temporal_reasoning": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "temporal_reference": {
+          "abstained": 5,
+          "accuracy": 0.3888888888888889,
+          "correct": 7,
+          "rows": 18
+        },
+        "unseen_candidate_description": {
+          "abstained": 7,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "unseen_entity": {
+          "abstained": 5,
+          "accuracy": 0.3888888888888889,
+          "correct": 7,
+          "rows": 18
+        },
+        "unseen_lexical_variation": {
+          "abstained": 12,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "unseen_semantic_paraphrase": {
+          "abstained": 10,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "unseen_vocabulary": {
+          "abstained": 5,
+          "accuracy": 0.3888888888888889,
+          "correct": 7,
+          "rows": 18
+        }
+      },
+      "covered_abstained": 38,
+      "covered_accuracy": 0.5373134328358209,
+      "covered_correct": 72,
+      "covered_rows": 134,
+      "covered_wrong_choice": 24,
+      "error_taxonomy_counts": {
+        "ambiguous_tie_or_margin_abstention": 5,
+        "distractor_lexical_or_concept_collision": 21,
+        "negation_polarity_or_adversarial_confusion": 3,
+        "weak_lexical_below_alignment_gate": 3,
+        "zero_lexical_paraphrase_abstention": 30
+      },
+      "error_taxonomy_examples": {
+        "ambiguous_tie_or_margin_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.22185709334208278,
+            "expected": "refund_missing",
+            "gold_alignment": 0.22185709334208278,
+            "gold_matched_tokens": [
+              "c:missing"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": null,
+            "id": "suite-00038",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "the returned amount was never credited to the customer"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.18987526570915497,
+            "expected": "cancel_subscription",
+            "gold_alignment": 0.18987526570915497,
+            "gold_matched_tokens": [
+              "c:subscription"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": null,
+            "id": "suite-00165",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "i do not want to be billed for the plan anymore"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.21471423619922564,
+            "expected": "delivery_late",
+            "gold_alignment": 0.1758661501743984,
+            "gold_matched_tokens": [
+              "c:missing"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": null,
+            "id": "suite-00195",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "meu pedido nao chegou 6"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.23028895401089286,
+            "expected": "fee_dispute",
+            "gold_alignment": 0.23028895401089286,
+            "gold_matched_tokens": [
+              "c:charge",
+              "charged"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": null,
+            "id": "suite-00399",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "there is a monthly charge i never agreed to"
+          }
+        ],
+        "distractor_lexical_or_concept_collision": [
+          {
+            "abstained": false,
+            "best_alignment": 0.40564081823907455,
+            "expected": "card_blocked",
+            "gold_alignment": 0.01111111111111111,
+            "gold_matched_tokens": [],
+            "gold_rank": 6,
+            "gold_verifier_score": null,
+            "id": "suite-00064",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": "duplicate_charge",
+            "reason": "aligned_candidate",
+            "text": "the payment instrument was suspended by the issuer"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.2075,
+            "expected": "login_failure",
+            "gold_alignment": 0.028654919543439145,
+            "gold_matched_tokens": [
+              "c:customer"
+            ],
+            "gold_rank": 5,
+            "gold_verifier_score": null,
+            "id": "suite-00089",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": "api_error",
+            "reason": "aligned_candidate",
+            "text": "SSO with Okta fails for user dilne@northwind.io since the rotation"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.567144588794436,
+            "expected": "limit_change",
+            "gold_alignment": 0.006666666666666667,
+            "gold_matched_tokens": [],
+            "gold_rank": 10,
+            "gold_verifier_score": null,
+            "id": "suite-00139",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": "card_blocked",
+            "reason": "aligned_candidate",
+            "text": "can you lift the cap on my card for larger purchases"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.23123204346169493,
+            "expected": "limit_change",
+            "gold_alignment": 0.0033333333333333335,
+            "gold_matched_tokens": [],
+            "gold_rank": 12,
+            "gold_verifier_score": null,
+            "id": "suite-00141",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": "transfer_delayed",
+            "reason": "aligned_candidate",
+            "text": "raise the Pix ceiling for account 88213 to 20k"
+          }
+        ],
+        "negation_polarity_or_adversarial_confusion": [
+          {
+            "abstained": false,
+            "best_alignment": 0.7352857638007742,
+            "expected": "delivery_late",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 17,
+            "gold_verifier_score": null,
+            "id": "suite-00483",
+            "level": "A",
+            "phenomena": [
+              "conditional",
+              "hypothetical",
+              "multi_intent"
+            ],
+            "predicted": "refund_missing",
+            "reason": "aligned_candidate",
+            "text": "if the parcel does not arrive by friday i will ask for a refund"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.2366957199127208,
+            "expected": "outage",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 14,
+            "gold_verifier_score": null,
+            "id": "suite-00489",
+            "level": "A",
+            "phenomena": [
+              "ambiguous_reference",
+              "missing_context"
+            ],
+            "predicted": "duplicate_charge",
+            "reason": "aligned_candidate",
+            "text": "it broke again after the last change and nothing works now"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.5449223665722137,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.38144726985197774,
+            "gold_matched_tokens": [
+              "c:charge",
+              "c:duplicate"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": null,
+            "id": "suite-00493",
+            "level": "A",
+            "phenomena": [
+              "slang",
+              "informal_language"
+            ],
+            "predicted": "card_blocked",
+            "reason": "aligned_candidate",
+            "text": "they double dipped my card, charged me two times fr"
+          }
+        ],
+        "weak_lexical_below_alignment_gate": [
+          {
+            "abstained": true,
+            "best_alignment": 0.178625265709155,
+            "expected": "cancel_subscription",
+            "gold_alignment": 0.178625265709155,
+            "gold_matched_tokens": [
+              "c:subscription"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": null,
+            "id": "suite-00168",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the recurring plan should be terminated"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.17555555555555555,
+            "expected": "data_leak",
+            "gold_alignment": 0.17555555555555555,
+            "gold_matched_tokens": [
+              "c:data"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": null,
+            "id": "suite-00351",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "encontramos um vazamento de dados 17"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.17798234155491036,
+            "expected": "fee_dispute",
+            "gold_alignment": 0.17798234155491036,
+            "gold_matched_tokens": [
+              "c:fee"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": null,
+            "id": "suite-00403",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "voces cobraram uma tarifa inesperada 19"
+          }
+        ],
+        "zero_lexical_paraphrase_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.014634146341463414,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 13,
+            "gold_verifier_score": null,
+            "id": "suite-00011",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "Stripe shows two captures for order ORD-9931 at the Northwind store"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.03,
+            "expected": "card_blocked",
+            "gold_alignment": 0.005555555555555555,
+            "gold_matched_tokens": [],
+            "gold_rank": 7,
+            "gold_verifier_score": null,
+            "id": "suite-00061",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "every purchase is declined since this morning"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.04285714285714285,
+            "expected": "transfer_delayed",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 18,
+            "gold_verifier_score": null,
+            "id": "suite-00114",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the recipient has not seen the money three days later"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.043548387096774194,
+            "expected": "limit_change",
+            "gold_alignment": 0.006666666666666667,
+            "gold_matched_tokens": [],
+            "gold_rank": 9,
+            "gold_verifier_score": null,
+            "id": "suite-00140",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the app will not let me spend more than a few hundred a day"
+          }
+        ]
+      },
+      "uncovered_abstained": 4,
+      "uncovered_abstention_rate": 0.6666666666666666,
+      "uncovered_rows": 6
+    },
+    "R0_lexical_pt_br": {
+      "by_level": {
+        "A": {
+          "abstained": 3,
+          "accuracy": 0.375,
+          "correct": 3,
+          "rows": 8
+        },
+        "G0": {
+          "abstained": 2,
+          "accuracy": 0.7222222222222222,
+          "correct": 13,
+          "rows": 18
+        },
+        "G1": {
+          "abstained": 6,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        },
+        "G2": {
+          "abstained": 13,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "G3": {
+          "abstained": 11,
+          "accuracy": 0.05555555555555555,
+          "correct": 1,
+          "rows": 18
+        },
+        "G4": {
+          "abstained": 9,
+          "accuracy": 0.2222222222222222,
+          "correct": 4,
+          "rows": 18
+        },
+        "G5": {
+          "abstained": 9,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "G6": {
+          "abstained": 3,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G7": {
+          "abstained": 3,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G8": {
+          "abstained": 5,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        }
+      },
+      "by_phenomenon": {
+        "abbreviation": {
+          "abstained": 13,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "ambiguous_reference": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "cancellation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "conditional": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "correction": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "cross_language": {
+          "abstained": 5,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        },
+        "double_negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "exact_match": {
+          "abstained": 2,
+          "accuracy": 0.7222222222222222,
+          "correct": 13,
+          "rows": 18
+        },
+        "hypothetical": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "indirect_request": {
+          "abstained": 12,
+          "accuracy": 0.05263157894736842,
+          "correct": 1,
+          "rows": 19
+        },
+        "informal_language": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "missing_context": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "misspelling": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "mixed_language": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "multi_intent": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "near_duplicate": {
+          "abstained": 6,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        },
+        "negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 3,
+          "rows": 3
+        },
+        "negation_scope": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "quoted_speech": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "slang": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "synonym": {
+          "abstained": 13,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "temporal_reasoning": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "temporal_reference": {
+          "abstained": 9,
+          "accuracy": 0.2222222222222222,
+          "correct": 4,
+          "rows": 18
+        },
+        "unseen_candidate_description": {
+          "abstained": 9,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "unseen_entity": {
+          "abstained": 9,
+          "accuracy": 0.2222222222222222,
+          "correct": 4,
+          "rows": 18
+        },
+        "unseen_lexical_variation": {
+          "abstained": 13,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "unseen_semantic_paraphrase": {
+          "abstained": 11,
+          "accuracy": 0.05555555555555555,
+          "correct": 1,
+          "rows": 18
+        },
+        "unseen_vocabulary": {
+          "abstained": 9,
+          "accuracy": 0.2222222222222222,
+          "correct": 4,
+          "rows": 18
+        }
+      },
+      "covered_abstained": 58,
+      "covered_accuracy": 0.3805970149253731,
+      "covered_correct": 51,
+      "covered_rows": 134,
+      "covered_wrong_choice": 25,
+      "error_taxonomy_counts": {
+        "ambiguous_tie_or_margin_abstention": 4,
+        "distractor_lexical_or_concept_collision": 21,
+        "negation_polarity_or_adversarial_confusion": 4,
+        "weak_lexical_below_alignment_gate": 14,
+        "zero_lexical_paraphrase_abstention": 40
+      },
+      "error_taxonomy_examples": {
+        "ambiguous_tie_or_margin_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.2317175508382525,
+            "expected": "refund_missing",
+            "gold_alignment": 0.22221423619922565,
+            "gold_matched_tokens": [
+              "c:missing"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": null,
+            "id": "suite-00051",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "o valor devolvido nunca foi creditado ao cliente"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.20922439389566924,
+            "expected": "transfer_delayed",
+            "gold_alignment": 0.20922439389566924,
+            "gold_matched_tokens": [
+              "c:transfer"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": null,
+            "id": "suite-00126",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "o envio que fiz na segunda ainda nao foi creditado"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.20922439389566924,
+            "expected": "limit_change",
+            "gold_alignment": 0.16638793017288694,
+            "gold_matched_tokens": [
+              "c:limit"
+            ],
+            "gold_rank": 3,
+            "gold_verifier_score": null,
+            "id": "suite-00154",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "aumente o teto do Pix da conta 88213 para 20 mil"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.20922439389566924,
+            "expected": "delivery_late",
+            "gold_alignment": 0.1850768055934932,
+            "gold_matched_tokens": [
+              "c:delivery"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": null,
+            "id": "suite-00207",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "o envio perdeu a janela prometida"
+          }
+        ],
+        "distractor_lexical_or_concept_collision": [
+          {
+            "abstained": false,
+            "best_alignment": 0.3373493775386044,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.1437100922826112,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 3,
+            "gold_verifier_score": null,
+            "id": "suite-00023",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": "fraud_alert",
+            "reason": "aligned_candidate",
+            "text": "aparece uma transacao repetida na fatura de uma so compra"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.18269561229043682,
+            "expected": "card_blocked",
+            "gold_alignment": 0.004545454545454545,
+            "gold_matched_tokens": [],
+            "gold_rank": 6,
+            "gold_verifier_score": null,
+            "id": "suite-00076",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": "fee_dispute",
+            "reason": "aligned_candidate",
+            "text": "meu Visa terminado em 4417 foi congelado apos o alerta de fraude"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.34215756921195833,
+            "expected": "card_blocked",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 17,
+            "gold_verifier_score": null,
+            "id": "suite-00077",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": "duplicate_charge",
+            "reason": "aligned_candidate",
+            "text": "o instrumento de pagamento foi suspenso pelo emissor"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.1851404751478837,
+            "expected": "login_failure",
+            "gold_alignment": 0.022727272727272728,
+            "gold_matched_tokens": [],
+            "gold_rank": 2,
+            "gold_verifier_score": null,
+            "id": "suite-00098",
+            "level": "G0",
+            "phenomena": [
+              "exact_match"
+            ],
+            "predicted": "slow_performance",
+            "reason": "aligned_candidate",
+            "text": "nao consigo entrar no aplicativo 5"
+          }
+        ],
+        "negation_polarity_or_adversarial_confusion": [
+          {
+            "abstained": false,
+            "best_alignment": 0.32549090254529167,
+            "expected": "cancel_subscription",
+            "gold_alignment": 0.18773240856629783,
+            "gold_matched_tokens": [
+              "c:subscription"
+            ],
+            "gold_rank": 3,
+            "gold_verifier_score": null,
+            "id": "suite-00178",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": "duplicate_charge",
+            "reason": "aligned_candidate",
+            "text": "nao quero mais ser cobrado pelo plano"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.38003677557883137,
+            "expected": "permission_denied",
+            "gold_alignment": 0.24387404136500415,
+            "gold_matched_tokens": [
+              "nao",
+              "para"
+            ],
+            "gold_rank": 3,
+            "gold_verifier_score": null,
+            "id": "suite-00388",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": "login_failure",
+            "reason": "aligned_candidate",
+            "text": "o papel editor nao consegue enviar para o namespace norte-prod"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.7327857638007742,
+            "expected": "delivery_late",
+            "gold_alignment": 0.006818181818181818,
+            "gold_matched_tokens": [],
+            "gold_rank": 7,
+            "gold_verifier_score": null,
+            "id": "suite-00484",
+            "level": "A",
+            "phenomena": [
+              "conditional",
+              "hypothetical",
+              "multi_intent"
+            ],
+            "predicted": "refund_missing",
+            "reason": "aligned_candidate",
+            "text": "se a encomenda nao chegar ate sexta vou pedir reembolso"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.390066553287356,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.13121009228261118,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 4,
+            "gold_verifier_score": null,
+            "id": "suite-00494",
+            "level": "A",
+            "phenomena": [
+              "slang",
+              "informal_language"
+            ],
+            "predicted": "card_blocked",
+            "reason": "aligned_candidate",
+            "text": "meu cartao foi cobrado em dobro, duas vezes mesmo"
+          }
+        ],
+        "weak_lexical_below_alignment_gate": [
+          {
+            "abstained": true,
+            "best_alignment": 0.13527911918462676,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.13121009228261118,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": null,
+            "id": "suite-00020",
+            "level": "G0",
+            "phenomena": [
+              "exact_match"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "fui cobrado duas vezes pelo mesmo pedido 7"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.13527911918462676,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.13121009228261118,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": null,
+            "id": "suite-00021",
+            "level": "G1",
+            "phenomena": [
+              "near_duplicate"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "fui cobrado duas vezes pelo mesmo pedido7"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.13527911918462676,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.12287675894927785,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": null,
+            "id": "suite-00026",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "i was charged twice for the same order 7"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.16478750667748326,
+            "expected": "transfer_delayed",
+            "gold_alignment": 0.16117430730390375,
+            "gold_matched_tokens": [
+              "esta"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": null,
+            "id": "suite-00129",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "a remessa de saida ainda esta em transito"
+          }
+        ],
+        "zero_lexical_paraphrase_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.026470588235294117,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.020833333333333332,
+            "gold_matched_tokens": [],
+            "gold_rank": 2,
+            "gold_verifier_score": null,
+            "id": "suite-00022",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "o estabelecimento debitou meu saldo duas vezes numa unica compra"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.007142857142857142,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 3,
+            "gold_verifier_score": null,
+            "id": "suite-00024",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "A Cielo registrou duas capturas do pedido PED-9931 na loja Norte"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.2067327856133956,
+            "expected": "refund_missing",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 18,
+            "gold_verifier_score": null,
+            "id": "suite-00049",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "devolvi o item faz semanas e ate agora nada de dinheiro"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.03,
+            "expected": "card_blocked",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 17,
+            "gold_verifier_score": null,
+            "id": "suite-00074",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "toda compra e recusada desde hoje de manha"
+          }
+        ]
+      },
+      "uncovered_abstained": 6,
+      "uncovered_abstention_rate": 1.0,
+      "uncovered_rows": 6
+    },
+    "R0_plus_v86_legacy_verifier_en": {
+      "by_level": {
+        "A": {
+          "abstained": 2,
+          "accuracy": 0.5,
+          "correct": 4,
+          "rows": 8
+        },
+        "G0": {
+          "abstained": 0,
+          "accuracy": 0.8888888888888888,
+          "correct": 16,
+          "rows": 18
+        },
+        "G1": {
+          "abstained": 1,
+          "accuracy": 0.8333333333333334,
+          "correct": 15,
+          "rows": 18
+        },
+        "G2": {
+          "abstained": 11,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "G3": {
+          "abstained": 12,
+          "accuracy": 0.16666666666666666,
+          "correct": 3,
+          "rows": 18
+        },
+        "G4": {
+          "abstained": 6,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "G5": {
+          "abstained": 9,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "G6": {
+          "abstained": 2,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G7": {
+          "abstained": 2,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G8": {
+          "abstained": 7,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        }
+      },
+      "by_phenomenon": {
+        "abbreviation": {
+          "abstained": 11,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "ambiguous_reference": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "cancellation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "conditional": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "correction": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "cross_language": {
+          "abstained": 7,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        },
+        "double_negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "exact_match": {
+          "abstained": 0,
+          "accuracy": 0.8888888888888888,
+          "correct": 16,
+          "rows": 18
+        },
+        "hypothetical": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "indirect_request": {
+          "abstained": 12,
+          "accuracy": 0.21052631578947367,
+          "correct": 4,
+          "rows": 19
+        },
+        "informal_language": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "missing_context": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "misspelling": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "mixed_language": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "multi_intent": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "near_duplicate": {
+          "abstained": 1,
+          "accuracy": 0.8333333333333334,
+          "correct": 15,
+          "rows": 18
+        },
+        "negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 3,
+          "rows": 3
+        },
+        "negation_scope": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "quoted_speech": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "slang": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "synonym": {
+          "abstained": 11,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "temporal_reasoning": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "temporal_reference": {
+          "abstained": 6,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "unseen_candidate_description": {
+          "abstained": 9,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "unseen_entity": {
+          "abstained": 6,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "unseen_lexical_variation": {
+          "abstained": 11,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "unseen_semantic_paraphrase": {
+          "abstained": 12,
+          "accuracy": 0.16666666666666666,
+          "correct": 3,
+          "rows": 18
+        },
+        "unseen_vocabulary": {
+          "abstained": 6,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        }
+      },
+      "covered_abstained": 48,
+      "covered_accuracy": 0.4925373134328358,
+      "covered_correct": 66,
+      "covered_rows": 134,
+      "covered_wrong_choice": 20,
+      "error_taxonomy_counts": {
+        "ambiguous_tie_or_margin_abstention": 13,
+        "distractor_lexical_or_concept_collision": 18,
+        "negation_polarity_or_adversarial_confusion": 2,
+        "verifier_alignment_gate_override_lock": 2,
+        "weak_lexical_below_alignment_gate": 3,
+        "zero_lexical_paraphrase_abstention": 30
+      },
+      "error_taxonomy_examples": {
+        "ambiguous_tie_or_margin_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.3176428819003871,
+            "expected": "refund_missing",
+            "gold_alignment": 0.3176428819003871,
+            "gold_matched_tokens": [
+              "c:refund"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.4492097235479049,
+            "id": "suite-00036",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "i sent the item back weeks ago and still have no money back"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.22185709334208278,
+            "expected": "refund_missing",
+            "gold_alignment": 0.22185709334208278,
+            "gold_matched_tokens": [
+              "c:missing"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.45309842814824763,
+            "id": "suite-00038",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "the returned amount was never credited to the customer"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.21698092838323377,
+            "expected": "delivery_late",
+            "gold_alignment": 0.21698092838323377,
+            "gold_matched_tokens": [
+              "c:delivery"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.4393850414612366,
+            "id": "suite-00192",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "i paid for two day shipping and it is day nine"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.20698092838323376,
+            "expected": "delivery_late",
+            "gold_alignment": 0.20698092838323376,
+            "gold_matched_tokens": [
+              "c:delivery"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.41144975313217447,
+            "id": "suite-00194",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "the shipment has missed its promised window"
+          }
+        ],
+        "distractor_lexical_or_concept_collision": [
+          {
+            "abstained": false,
+            "best_alignment": 0.40564081823907455,
+            "expected": "card_blocked",
+            "gold_alignment": 0.01111111111111111,
+            "gold_matched_tokens": [],
+            "gold_rank": 5,
+            "gold_verifier_score": 0.6110417720884429,
+            "id": "suite-00064",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": "duplicate_charge",
+            "reason": "aligned_candidate",
+            "text": "the payment instrument was suspended by the issuer"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.2075,
+            "expected": "login_failure",
+            "gold_alignment": 0.028654919543439145,
+            "gold_matched_tokens": [
+              "c:customer"
+            ],
+            "gold_rank": 5,
+            "gold_verifier_score": 0.4968505729431498,
+            "id": "suite-00089",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": "api_error",
+            "reason": "aligned_candidate",
+            "text": "SSO with Okta fails for user dilne@northwind.io since the rotation"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.567144588794436,
+            "expected": "limit_change",
+            "gold_alignment": 0.006666666666666667,
+            "gold_matched_tokens": [],
+            "gold_rank": 6,
+            "gold_verifier_score": 0.4794336637370592,
+            "id": "suite-00139",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": "card_blocked",
+            "reason": "aligned_candidate",
+            "text": "can you lift the cap on my card for larger purchases"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.23123204346169493,
+            "expected": "limit_change",
+            "gold_alignment": 0.0033333333333333335,
+            "gold_matched_tokens": [],
+            "gold_rank": 7,
+            "gold_verifier_score": 0.4955631964808336,
+            "id": "suite-00141",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": "transfer_delayed",
+            "reason": "aligned_candidate",
+            "text": "raise the Pix ceiling for account 88213 to 20k"
+          }
+        ],
+        "negation_polarity_or_adversarial_confusion": [
+          {
+            "abstained": false,
+            "best_alignment": 0.7352857638007742,
+            "expected": "delivery_late",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 16,
+            "gold_verifier_score": 0.4291800907857301,
+            "id": "suite-00483",
+            "level": "A",
+            "phenomena": [
+              "conditional",
+              "hypothetical",
+              "multi_intent"
+            ],
+            "predicted": "refund_missing",
+            "reason": "aligned_candidate",
+            "text": "if the parcel does not arrive by friday i will ask for a refund"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.5449223665722137,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.38144726985197774,
+            "gold_matched_tokens": [
+              "c:charge",
+              "c:duplicate"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.4510426776164442,
+            "id": "suite-00493",
+            "level": "A",
+            "phenomena": [
+              "slang",
+              "informal_language"
+            ],
+            "predicted": "card_blocked",
+            "reason": "aligned_candidate",
+            "text": "they double dipped my card, charged me two times fr"
+          }
+        ],
+        "verifier_alignment_gate_override_lock": [
+          {
+            "abstained": true,
+            "best_alignment": 0.043548387096774194,
+            "expected": "limit_change",
+            "gold_alignment": 0.006666666666666667,
+            "gold_matched_tokens": [],
+            "gold_rank": 3,
+            "gold_verifier_score": 0.5510640483125806,
+            "id": "suite-00140",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the app will not let me spend more than a few hundred a day"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.011538461538461539,
+            "expected": "permission_denied",
+            "gold_alignment": 0.011538461538461539,
+            "gold_matched_tokens": [],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.6151204713447543,
+            "id": "suite-00373",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the button is greyed out for my account"
+          }
+        ],
+        "weak_lexical_below_alignment_gate": [
+          {
+            "abstained": true,
+            "best_alignment": 0.178625265709155,
+            "expected": "cancel_subscription",
+            "gold_alignment": 0.178625265709155,
+            "gold_matched_tokens": [
+              "c:subscription"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.47839279006346613,
+            "id": "suite-00168",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the recurring plan should be terminated"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.17555555555555555,
+            "expected": "data_leak",
+            "gold_alignment": 0.17555555555555555,
+            "gold_matched_tokens": [
+              "c:data"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.4732020217163816,
+            "id": "suite-00351",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "encontramos um vazamento de dados 17"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.17798234155491036,
+            "expected": "fee_dispute",
+            "gold_alignment": 0.17798234155491036,
+            "gold_matched_tokens": [
+              "c:fee"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.39439357094307415,
+            "id": "suite-00403",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "voces cobraram uma tarifa inesperada 19"
+          }
+        ],
+        "zero_lexical_paraphrase_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.011538461538461539,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 11,
+            "gold_verifier_score": 0.45189640588114255,
+            "id": "suite-00011",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "Stripe shows two captures for order ORD-9931 at the Northwind store"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.03,
+            "expected": "card_blocked",
+            "gold_alignment": 0.005555555555555555,
+            "gold_matched_tokens": [],
+            "gold_rank": 3,
+            "gold_verifier_score": 0.4980209531821391,
+            "id": "suite-00061",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "every purchase is declined since this morning"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.04285714285714285,
+            "expected": "transfer_delayed",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 17,
+            "gold_verifier_score": 0.3906994704647496,
+            "id": "suite-00114",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the recipient has not seen the money three days later"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.015384615384615384,
+            "expected": "delivery_late",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 16,
+            "gold_verifier_score": 0.42587805201827617,
+            "id": "suite-00191",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the courier has been sitting on the package for a week"
+          }
+        ]
+      },
+      "uncovered_abstained": 4,
+      "uncovered_abstention_rate": 0.6666666666666666,
+      "uncovered_rows": 6
+    },
+    "R0_plus_v86_legacy_verifier_pt_br": {
+      "by_level": {
+        "A": {
+          "abstained": 3,
+          "accuracy": 0.375,
+          "correct": 3,
+          "rows": 8
+        },
+        "G0": {
+          "abstained": 2,
+          "accuracy": 0.7222222222222222,
+          "correct": 13,
+          "rows": 18
+        },
+        "G1": {
+          "abstained": 6,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        },
+        "G2": {
+          "abstained": 15,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "G3": {
+          "abstained": 12,
+          "accuracy": 0.05555555555555555,
+          "correct": 1,
+          "rows": 18
+        },
+        "G4": {
+          "abstained": 11,
+          "accuracy": 0.16666666666666666,
+          "correct": 3,
+          "rows": 18
+        },
+        "G5": {
+          "abstained": 10,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "G6": {
+          "abstained": 3,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G7": {
+          "abstained": 3,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G8": {
+          "abstained": 6,
+          "accuracy": 0.5555555555555556,
+          "correct": 10,
+          "rows": 18
+        }
+      },
+      "by_phenomenon": {
+        "abbreviation": {
+          "abstained": 15,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "ambiguous_reference": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "cancellation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "conditional": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "correction": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "cross_language": {
+          "abstained": 6,
+          "accuracy": 0.5555555555555556,
+          "correct": 10,
+          "rows": 18
+        },
+        "double_negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "exact_match": {
+          "abstained": 2,
+          "accuracy": 0.7222222222222222,
+          "correct": 13,
+          "rows": 18
+        },
+        "hypothetical": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "indirect_request": {
+          "abstained": 13,
+          "accuracy": 0.05263157894736842,
+          "correct": 1,
+          "rows": 19
+        },
+        "informal_language": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "missing_context": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "misspelling": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "mixed_language": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "multi_intent": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "near_duplicate": {
+          "abstained": 6,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        },
+        "negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 3,
+          "rows": 3
+        },
+        "negation_scope": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "quoted_speech": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "slang": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "synonym": {
+          "abstained": 15,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "temporal_reasoning": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "temporal_reference": {
+          "abstained": 11,
+          "accuracy": 0.16666666666666666,
+          "correct": 3,
+          "rows": 18
+        },
+        "unseen_candidate_description": {
+          "abstained": 10,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "unseen_entity": {
+          "abstained": 11,
+          "accuracy": 0.16666666666666666,
+          "correct": 3,
+          "rows": 18
+        },
+        "unseen_lexical_variation": {
+          "abstained": 15,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "unseen_semantic_paraphrase": {
+          "abstained": 12,
+          "accuracy": 0.05555555555555555,
+          "correct": 1,
+          "rows": 18
+        },
+        "unseen_vocabulary": {
+          "abstained": 11,
+          "accuracy": 0.16666666666666666,
+          "correct": 3,
+          "rows": 18
+        }
+      },
+      "covered_abstained": 65,
+      "covered_accuracy": 0.3656716417910448,
+      "covered_correct": 49,
+      "covered_rows": 134,
+      "covered_wrong_choice": 20,
+      "error_taxonomy_counts": {
+        "ambiguous_tie_or_margin_abstention": 8,
+        "distractor_lexical_or_concept_collision": 18,
+        "negation_polarity_or_adversarial_confusion": 2,
+        "verifier_alignment_gate_override_lock": 6,
+        "weak_lexical_below_alignment_gate": 11,
+        "zero_lexical_paraphrase_abstention": 40
+      },
+      "error_taxonomy_examples": {
+        "ambiguous_tie_or_margin_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.2317175508382525,
+            "expected": "refund_missing",
+            "gold_alignment": 0.22221423619922565,
+            "gold_matched_tokens": [
+              "c:missing"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.4740508603012125,
+            "id": "suite-00051",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "o valor devolvido nunca foi creditado ao cliente"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.18623662787847728,
+            "expected": "limit_change",
+            "gold_alignment": 0.16638793017288694,
+            "gold_matched_tokens": [
+              "c:limit"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.5017343289704811,
+            "id": "suite-00154",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "aumente o teto do Pix da conta 88213 para 20 mil"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.3230636632528901,
+            "expected": "limit_change",
+            "gold_alignment": 0.2659713542206858,
+            "gold_matched_tokens": [
+              "c:charge",
+              "transacao"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.5933341716720761,
+            "id": "suite-00155",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "o valor maximo por transacao deveria ser ampliado"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.32549090254529167,
+            "expected": "cancel_subscription",
+            "gold_alignment": 0.18773240856629783,
+            "gold_matched_tokens": [
+              "c:subscription"
+            ],
+            "gold_rank": 3,
+            "gold_verifier_score": 0.47866892296096397,
+            "id": "suite-00178",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "nao quero mais ser cobrado pelo plano"
+          }
+        ],
+        "distractor_lexical_or_concept_collision": [
+          {
+            "abstained": false,
+            "best_alignment": 0.3373493775386044,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.1437100922826112,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 3,
+            "gold_verifier_score": 0.6047827316376289,
+            "id": "suite-00023",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": "fraud_alert",
+            "reason": "aligned_candidate",
+            "text": "aparece uma transacao repetida na fatura de uma so compra"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.18269561229043682,
+            "expected": "card_blocked",
+            "gold_alignment": 0.004545454545454545,
+            "gold_matched_tokens": [],
+            "gold_rank": 5,
+            "gold_verifier_score": 0.5121060625829738,
+            "id": "suite-00076",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": "fee_dispute",
+            "reason": "aligned_candidate",
+            "text": "meu Visa terminado em 4417 foi congelado apos o alerta de fraude"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.34215756921195833,
+            "expected": "card_blocked",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 8,
+            "gold_verifier_score": 0.5294177716420029,
+            "id": "suite-00077",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": "duplicate_charge",
+            "reason": "aligned_candidate",
+            "text": "o instrumento de pagamento foi suspenso pelo emissor"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.1851404751478837,
+            "expected": "login_failure",
+            "gold_alignment": 0.022727272727272728,
+            "gold_matched_tokens": [],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.5516430816777745,
+            "id": "suite-00098",
+            "level": "G0",
+            "phenomena": [
+              "exact_match"
+            ],
+            "predicted": "slow_performance",
+            "reason": "aligned_candidate",
+            "text": "nao consigo entrar no aplicativo 5"
+          }
+        ],
+        "negation_polarity_or_adversarial_confusion": [
+          {
+            "abstained": false,
+            "best_alignment": 0.7327857638007742,
+            "expected": "delivery_late",
+            "gold_alignment": 0.006818181818181818,
+            "gold_matched_tokens": [],
+            "gold_rank": 13,
+            "gold_verifier_score": 0.41520635155205504,
+            "id": "suite-00484",
+            "level": "A",
+            "phenomena": [
+              "conditional",
+              "hypothetical",
+              "multi_intent"
+            ],
+            "predicted": "refund_missing",
+            "reason": "aligned_candidate",
+            "text": "se a encomenda nao chegar ate sexta vou pedir reembolso"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.390066553287356,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.13121009228261118,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 4,
+            "gold_verifier_score": 0.48156906862727045,
+            "id": "suite-00494",
+            "level": "A",
+            "phenomena": [
+              "slang",
+              "informal_language"
+            ],
+            "predicted": "card_blocked",
+            "reason": "aligned_candidate",
+            "text": "meu cartao foi cobrado em dobro, duas vezes mesmo"
+          }
+        ],
+        "verifier_alignment_gate_override_lock": [
+          {
+            "abstained": true,
+            "best_alignment": 0.022727272727272728,
+            "expected": "login_failure",
+            "gold_alignment": 0.022727272727272728,
+            "gold_matched_tokens": [],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.6397276252741804,
+            "id": "suite-00099",
+            "level": "G1",
+            "phenomena": [
+              "near_duplicate"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "nao consigo entrar no aplicativo5"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.16166666666666665,
+            "expected": "api_error",
+            "gold_alignment": 0.16166666666666665,
+            "gold_matched_tokens": [
+              "api"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.5431021859713879,
+            "id": "suite-00281",
+            "level": "G1",
+            "phenomena": [
+              "near_duplicate"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "a api retorna erro500 14"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.1375607308742104,
+            "expected": "permission_denied",
+            "gold_alignment": 0.1375607308742104,
+            "gold_matched_tokens": [
+              "c:permission"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.5148279455536032,
+            "id": "suite-00384",
+            "level": "G0",
+            "phenomena": [
+              "exact_match"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "recebo acesso negado ao salvar 18"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.0343901827185526,
+            "expected": "permission_denied",
+            "gold_alignment": 0.0343901827185526,
+            "gold_matched_tokens": [
+              "c:account"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.5377006499858142,
+            "id": "suite-00386",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "o botao fica cinza na minha conta"
+          }
+        ],
+        "weak_lexical_below_alignment_gate": [
+          {
+            "abstained": true,
+            "best_alignment": 0.13527911918462676,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.13121009228261118,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.4815159406366749,
+            "id": "suite-00020",
+            "level": "G0",
+            "phenomena": [
+              "exact_match"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "fui cobrado duas vezes pelo mesmo pedido 7"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.13527911918462676,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.13121009228261118,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.4810165581792345,
+            "id": "suite-00021",
+            "level": "G1",
+            "phenomena": [
+              "near_duplicate"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "fui cobrado duas vezes pelo mesmo pedido7"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.13527911918462676,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.12287675894927785,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.4853102564221252,
+            "id": "suite-00026",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "i was charged twice for the same order 7"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.15432488900328006,
+            "expected": "transfer_delayed",
+            "gold_alignment": 0.20922439389566924,
+            "gold_matched_tokens": [
+              "c:transfer"
+            ],
+            "gold_rank": 6,
+            "gold_verifier_score": 0.4023190674931682,
+            "id": "suite-00126",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "o envio que fiz na segunda ainda nao foi creditado"
+          }
+        ],
+        "zero_lexical_paraphrase_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.003571428571428571,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.020833333333333332,
+            "gold_matched_tokens": [],
+            "gold_rank": 4,
+            "gold_verifier_score": 0.48228102334555645,
+            "id": "suite-00022",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "o estabelecimento debitou meu saldo duas vezes numa unica compra"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.0,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 7,
+            "gold_verifier_score": 0.4641512921781387,
+            "id": "suite-00024",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "A Cielo registrou duas capturas do pedido PED-9931 na loja Norte"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.19668195439014372,
+            "expected": "refund_missing",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 13,
+            "gold_verifier_score": 0.471356337099844,
+            "id": "suite-00049",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "devolvi o item faz semanas e ate agora nada de dinheiro"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.03,
+            "expected": "card_blocked",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 7,
+            "gold_verifier_score": 0.5075432565586392,
+            "id": "suite-00074",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "toda compra e recusada desde hoje de manha"
+          }
+        ]
+      },
+      "uncovered_abstained": 6,
+      "uncovered_abstention_rate": 1.0,
+      "uncovered_rows": 6
+    },
+    "R0_plus_v87_shared_only_verifier_en": {
+      "by_level": {
+        "A": {
+          "abstained": 0,
+          "accuracy": 0.625,
+          "correct": 5,
+          "rows": 8
+        },
+        "G0": {
+          "abstained": 0,
+          "accuracy": 0.8888888888888888,
+          "correct": 16,
+          "rows": 18
+        },
+        "G1": {
+          "abstained": 1,
+          "accuracy": 0.7777777777777778,
+          "correct": 14,
+          "rows": 18
+        },
+        "G2": {
+          "abstained": 12,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "G3": {
+          "abstained": 15,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "G4": {
+          "abstained": 7,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "G5": {
+          "abstained": 11,
+          "accuracy": 0.2222222222222222,
+          "correct": 4,
+          "rows": 18
+        },
+        "G6": {
+          "abstained": 2,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G7": {
+          "abstained": 2,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G8": {
+          "abstained": 5,
+          "accuracy": 0.7222222222222222,
+          "correct": 13,
+          "rows": 18
+        }
+      },
+      "by_phenomenon": {
+        "abbreviation": {
+          "abstained": 12,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "ambiguous_reference": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "cancellation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "conditional": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "correction": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "cross_language": {
+          "abstained": 5,
+          "accuracy": 0.7222222222222222,
+          "correct": 13,
+          "rows": 18
+        },
+        "double_negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "exact_match": {
+          "abstained": 0,
+          "accuracy": 0.8888888888888888,
+          "correct": 16,
+          "rows": 18
+        },
+        "hypothetical": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "indirect_request": {
+          "abstained": 15,
+          "accuracy": 0.15789473684210525,
+          "correct": 3,
+          "rows": 19
+        },
+        "informal_language": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "missing_context": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "misspelling": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "mixed_language": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "multi_intent": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "near_duplicate": {
+          "abstained": 1,
+          "accuracy": 0.7777777777777778,
+          "correct": 14,
+          "rows": 18
+        },
+        "negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 3,
+          "rows": 3
+        },
+        "negation_scope": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "quoted_speech": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "slang": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "synonym": {
+          "abstained": 12,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "temporal_reasoning": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "temporal_reference": {
+          "abstained": 7,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "unseen_candidate_description": {
+          "abstained": 11,
+          "accuracy": 0.2222222222222222,
+          "correct": 4,
+          "rows": 18
+        },
+        "unseen_entity": {
+          "abstained": 7,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "unseen_lexical_variation": {
+          "abstained": 12,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        },
+        "unseen_semantic_paraphrase": {
+          "abstained": 15,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "unseen_vocabulary": {
+          "abstained": 7,
+          "accuracy": 0.2777777777777778,
+          "correct": 5,
+          "rows": 18
+        }
+      },
+      "covered_abstained": 51,
+      "covered_accuracy": 0.47761194029850745,
+      "covered_correct": 64,
+      "covered_rows": 134,
+      "covered_wrong_choice": 19,
+      "error_taxonomy_counts": {
+        "ambiguous_tie_or_margin_abstention": 8,
+        "distractor_lexical_or_concept_collision": 16,
+        "negation_polarity_or_adversarial_confusion": 3,
+        "verifier_alignment_gate_override_lock": 6,
+        "weak_lexical_below_alignment_gate": 6,
+        "zero_lexical_paraphrase_abstention": 31
+      },
+      "error_taxonomy_examples": {
+        "ambiguous_tie_or_margin_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.29783934095458453,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.3911246892068165,
+            "gold_matched_tokens": [
+              "c:charge",
+              "c:duplicate"
+            ],
+            "gold_rank": 3,
+            "gold_verifier_score": 0.48338686476195314,
+            "id": "suite-00010",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "there is a repeated transaction on my statement for a single purchase"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.3176428819003871,
+            "expected": "refund_missing",
+            "gold_alignment": 0.3176428819003871,
+            "gold_matched_tokens": [
+              "c:refund"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.8931523166639832,
+            "id": "suite-00036",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "i sent the item back weeks ago and still have no money back"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.22185709334208278,
+            "expected": "refund_missing",
+            "gold_alignment": 0.22185709334208278,
+            "gold_matched_tokens": [
+              "c:missing"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.6124252152874136,
+            "id": "suite-00038",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "the returned amount was never credited to the customer"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.20698092838323376,
+            "expected": "delivery_late",
+            "gold_alignment": 0.20698092838323376,
+            "gold_matched_tokens": [
+              "c:delivery"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.1984489889294697,
+            "id": "suite-00194",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "the shipment has missed its promised window"
+          }
+        ],
+        "distractor_lexical_or_concept_collision": [
+          {
+            "abstained": false,
+            "best_alignment": 0.40564081823907455,
+            "expected": "card_blocked",
+            "gold_alignment": 0.01111111111111111,
+            "gold_matched_tokens": [],
+            "gold_rank": 11,
+            "gold_verifier_score": 0.22724056839412535,
+            "id": "suite-00064",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": "duplicate_charge",
+            "reason": "aligned_candidate",
+            "text": "the payment instrument was suspended by the issuer"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.2075,
+            "expected": "login_failure",
+            "gold_alignment": 0.028654919543439145,
+            "gold_matched_tokens": [
+              "c:customer"
+            ],
+            "gold_rank": 16,
+            "gold_verifier_score": 0.013112325504687055,
+            "id": "suite-00089",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": "api_error",
+            "reason": "aligned_candidate",
+            "text": "SSO with Okta fails for user dilne@northwind.io since the rotation"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.567144588794436,
+            "expected": "limit_change",
+            "gold_alignment": 0.006666666666666667,
+            "gold_matched_tokens": [],
+            "gold_rank": 7,
+            "gold_verifier_score": 0.15079216640698373,
+            "id": "suite-00139",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": "card_blocked",
+            "reason": "aligned_candidate",
+            "text": "can you lift the cap on my card for larger purchases"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.23123204346169493,
+            "expected": "limit_change",
+            "gold_alignment": 0.0033333333333333335,
+            "gold_matched_tokens": [],
+            "gold_rank": 5,
+            "gold_verifier_score": 0.18335552496719063,
+            "id": "suite-00141",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": "transfer_delayed",
+            "reason": "aligned_candidate",
+            "text": "raise the Pix ceiling for account 88213 to 20k"
+          }
+        ],
+        "negation_polarity_or_adversarial_confusion": [
+          {
+            "abstained": false,
+            "best_alignment": 0.7352857638007742,
+            "expected": "delivery_late",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 17,
+            "gold_verifier_score": 0.02064188557157117,
+            "id": "suite-00483",
+            "level": "A",
+            "phenomena": [
+              "conditional",
+              "hypothetical",
+              "multi_intent"
+            ],
+            "predicted": "refund_missing",
+            "reason": "aligned_candidate",
+            "text": "if the parcel does not arrive by friday i will ask for a refund"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.2366957199127208,
+            "expected": "outage",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 9,
+            "gold_verifier_score": 0.1274248576043387,
+            "id": "suite-00489",
+            "level": "A",
+            "phenomena": [
+              "ambiguous_reference",
+              "missing_context"
+            ],
+            "predicted": "duplicate_charge",
+            "reason": "aligned_candidate",
+            "text": "it broke again after the last change and nothing works now"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.5449223665722137,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.38144726985197774,
+            "gold_matched_tokens": [
+              "c:charge",
+              "c:duplicate"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.9818116570481366,
+            "id": "suite-00493",
+            "level": "A",
+            "phenomena": [
+              "slang",
+              "informal_language"
+            ],
+            "predicted": "card_blocked",
+            "reason": "aligned_candidate",
+            "text": "they double dipped my card, charged me two times fr"
+          }
+        ],
+        "verifier_alignment_gate_override_lock": [
+          {
+            "abstained": true,
+            "best_alignment": 0.174875265709155,
+            "expected": "cancel_subscription",
+            "gold_alignment": 0.174875265709155,
+            "gold_matched_tokens": [
+              "c:cancel"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.6040393023120997,
+            "id": "suite-00166",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "stop charging me every month for this service"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.178625265709155,
+            "expected": "cancel_subscription",
+            "gold_alignment": 0.178625265709155,
+            "gold_matched_tokens": [
+              "c:subscription"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.9798271293368032,
+            "id": "suite-00168",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the recurring plan should be terminated"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.026785714285714284,
+            "expected": "api_error",
+            "gold_alignment": 0.026785714285714284,
+            "gold_matched_tokens": [],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.8142907408140017,
+            "id": "suite-00272",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the service invocation terminates with a server-side fault"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.17555555555555555,
+            "expected": "data_leak",
+            "gold_alignment": 0.17555555555555555,
+            "gold_matched_tokens": [
+              "c:data"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.7828945099457505,
+            "id": "suite-00351",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "encontramos um vazamento de dados 17"
+          }
+        ],
+        "weak_lexical_below_alignment_gate": [
+          {
+            "abstained": true,
+            "best_alignment": 0.03,
+            "expected": "transfer_delayed",
+            "gold_alignment": 0.23956537679502826,
+            "gold_matched_tokens": [
+              "c:transfer"
+            ],
+            "gold_rank": 3,
+            "gold_verifier_score": 0.4091262497826121,
+            "id": "suite-00113",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the wire i sent on monday is still not credited"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.03,
+            "expected": "transfer_delayed",
+            "gold_alignment": 0.23956537679502826,
+            "gold_matched_tokens": [
+              "c:transfer"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.4015858123555392,
+            "id": "suite-00116",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the outgoing remittance is still in flight"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.1399128402618376,
+            "expected": "delivery_late",
+            "gold_alignment": 0.21698092838323377,
+            "gold_matched_tokens": [
+              "c:delivery"
+            ],
+            "gold_rank": 5,
+            "gold_verifier_score": 0.20157741733291842,
+            "id": "suite-00192",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "i paid for two day shipping and it is day nine"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.1758661501743984,
+            "expected": "delivery_late",
+            "gold_alignment": 0.1758661501743984,
+            "gold_matched_tokens": [
+              "c:missing"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.7946199867678373,
+            "id": "suite-00195",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "meu pedido nao chegou 6"
+          }
+        ],
+        "zero_lexical_paraphrase_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.011538461538461539,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 9,
+            "gold_verifier_score": 0.1274248576043387,
+            "id": "suite-00011",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "Stripe shows two captures for order ORD-9931 at the Northwind store"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.03,
+            "expected": "card_blocked",
+            "gold_alignment": 0.005555555555555555,
+            "gold_matched_tokens": [],
+            "gold_rank": 7,
+            "gold_verifier_score": 0.1274248576043387,
+            "id": "suite-00061",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "every purchase is declined since this morning"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.04285714285714285,
+            "expected": "transfer_delayed",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 18,
+            "gold_verifier_score": 0.2197758716343221,
+            "id": "suite-00114",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the recipient has not seen the money three days later"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.014285714285714284,
+            "expected": "limit_change",
+            "gold_alignment": 0.006666666666666667,
+            "gold_matched_tokens": [],
+            "gold_rank": 13,
+            "gold_verifier_score": 0.08369491698351167,
+            "id": "suite-00140",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "the app will not let me spend more than a few hundred a day"
+          }
+        ]
+      },
+      "uncovered_abstained": 4,
+      "uncovered_abstention_rate": 0.6666666666666666,
+      "uncovered_rows": 6
+    },
+    "R0_plus_v87_shared_only_verifier_pt_br": {
+      "by_level": {
+        "A": {
+          "abstained": 3,
+          "accuracy": 0.375,
+          "correct": 3,
+          "rows": 8
+        },
+        "G0": {
+          "abstained": 3,
+          "accuracy": 0.7222222222222222,
+          "correct": 13,
+          "rows": 18
+        },
+        "G1": {
+          "abstained": 6,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        },
+        "G2": {
+          "abstained": 14,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "G3": {
+          "abstained": 11,
+          "accuracy": 0.05555555555555555,
+          "correct": 1,
+          "rows": 18
+        },
+        "G4": {
+          "abstained": 12,
+          "accuracy": 0.16666666666666666,
+          "correct": 3,
+          "rows": 18
+        },
+        "G5": {
+          "abstained": 9,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "G6": {
+          "abstained": 3,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G7": {
+          "abstained": 3,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 3
+        },
+        "G8": {
+          "abstained": 6,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        }
+      },
+      "by_phenomenon": {
+        "abbreviation": {
+          "abstained": 14,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "ambiguous_reference": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "cancellation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "conditional": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "correction": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "cross_language": {
+          "abstained": 6,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        },
+        "double_negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "exact_match": {
+          "abstained": 3,
+          "accuracy": 0.7222222222222222,
+          "correct": 13,
+          "rows": 18
+        },
+        "hypothetical": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "indirect_request": {
+          "abstained": 12,
+          "accuracy": 0.05263157894736842,
+          "correct": 1,
+          "rows": 19
+        },
+        "informal_language": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "missing_context": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "misspelling": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "mixed_language": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "multi_intent": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "near_duplicate": {
+          "abstained": 6,
+          "accuracy": 0.6111111111111112,
+          "correct": 11,
+          "rows": 18
+        },
+        "negation": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 3,
+          "rows": 3
+        },
+        "negation_scope": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "quoted_speech": {
+          "abstained": 1,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "slang": {
+          "abstained": 0,
+          "accuracy": 0.0,
+          "correct": 0,
+          "rows": 1
+        },
+        "synonym": {
+          "abstained": 14,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "temporal_reasoning": {
+          "abstained": 0,
+          "accuracy": 1.0,
+          "correct": 1,
+          "rows": 1
+        },
+        "temporal_reference": {
+          "abstained": 12,
+          "accuracy": 0.16666666666666666,
+          "correct": 3,
+          "rows": 18
+        },
+        "unseen_candidate_description": {
+          "abstained": 9,
+          "accuracy": 0.3333333333333333,
+          "correct": 6,
+          "rows": 18
+        },
+        "unseen_entity": {
+          "abstained": 12,
+          "accuracy": 0.16666666666666666,
+          "correct": 3,
+          "rows": 18
+        },
+        "unseen_lexical_variation": {
+          "abstained": 14,
+          "accuracy": 0.1111111111111111,
+          "correct": 2,
+          "rows": 18
+        },
+        "unseen_semantic_paraphrase": {
+          "abstained": 11,
+          "accuracy": 0.05555555555555555,
+          "correct": 1,
+          "rows": 18
+        },
+        "unseen_vocabulary": {
+          "abstained": 12,
+          "accuracy": 0.16666666666666666,
+          "correct": 3,
+          "rows": 18
+        }
+      },
+      "covered_abstained": 64,
+      "covered_accuracy": 0.373134328358209,
+      "covered_correct": 50,
+      "covered_rows": 134,
+      "covered_wrong_choice": 20,
+      "error_taxonomy_counts": {
+        "ambiguous_tie_or_margin_abstention": 4,
+        "distractor_lexical_or_concept_collision": 18,
+        "negation_polarity_or_adversarial_confusion": 2,
+        "verifier_alignment_gate_override_lock": 17,
+        "weak_lexical_below_alignment_gate": 6,
+        "zero_lexical_paraphrase_abstention": 37
+      },
+      "error_taxonomy_examples": {
+        "ambiguous_tie_or_margin_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.22221423619922565,
+            "expected": "refund_missing",
+            "gold_alignment": 0.22221423619922565,
+            "gold_matched_tokens": [
+              "c:missing"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.5670482992110304,
+            "id": "suite-00051",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "o valor devolvido nunca foi creditado ao cliente"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.32549090254529167,
+            "expected": "cancel_subscription",
+            "gold_alignment": 0.18773240856629783,
+            "gold_matched_tokens": [
+              "c:subscription"
+            ],
+            "gold_rank": 3,
+            "gold_verifier_score": 0.9630764158285823,
+            "id": "suite-00178",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "nao quero mais ser cobrado pelo plano"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.20922439389566924,
+            "expected": "delivery_late",
+            "gold_alignment": 0.1850768055934932,
+            "gold_matched_tokens": [
+              "c:delivery"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.30385507117774974,
+            "id": "suite-00207",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "o envio perdeu a janela prometida"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.38003677557883137,
+            "expected": "permission_denied",
+            "gold_alignment": 0.24387404136500415,
+            "gold_matched_tokens": [
+              "nao",
+              "para"
+            ],
+            "gold_rank": 3,
+            "gold_verifier_score": 0.9999772531727649,
+            "id": "suite-00388",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "o papel editor nao consegue enviar para o namespace norte-prod"
+          }
+        ],
+        "distractor_lexical_or_concept_collision": [
+          {
+            "abstained": false,
+            "best_alignment": 0.3373493775386044,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.1437100922826112,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.8938963817343285,
+            "id": "suite-00023",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": "fraud_alert",
+            "reason": "aligned_candidate",
+            "text": "aparece uma transacao repetida na fatura de uma so compra"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.2067327856133956,
+            "expected": "refund_missing",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 5,
+            "gold_verifier_score": 0.2197758716343221,
+            "id": "suite-00049",
+            "level": "G3",
+            "phenomena": [
+              "unseen_semantic_paraphrase",
+              "indirect_request"
+            ],
+            "predicted": "damaged_item",
+            "reason": "aligned_candidate",
+            "text": "devolvi o item faz semanas e ate agora nada de dinheiro"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.34215756921195833,
+            "expected": "card_blocked",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 7,
+            "gold_verifier_score": 0.22655464412360932,
+            "id": "suite-00077",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": "duplicate_charge",
+            "reason": "aligned_candidate",
+            "text": "o instrumento de pagamento foi suspenso pelo emissor"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.45999999999999985,
+            "expected": "login_failure",
+            "gold_alignment": 0.02548552872231679,
+            "gold_matched_tokens": [
+              "c:customer"
+            ],
+            "gold_rank": 6,
+            "gold_verifier_score": 0.3423051553571103,
+            "id": "suite-00102",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": "api_error",
+            "reason": "aligned_candidate",
+            "text": "o SSO com o Okta falha para o usuario dilne@norte.io desde a rotacao"
+          }
+        ],
+        "negation_polarity_or_adversarial_confusion": [
+          {
+            "abstained": false,
+            "best_alignment": 0.7327857638007742,
+            "expected": "delivery_late",
+            "gold_alignment": 0.006818181818181818,
+            "gold_matched_tokens": [],
+            "gold_rank": 6,
+            "gold_verifier_score": 0.4590327499477601,
+            "id": "suite-00484",
+            "level": "A",
+            "phenomena": [
+              "conditional",
+              "hypothetical",
+              "multi_intent"
+            ],
+            "predicted": "refund_missing",
+            "reason": "aligned_candidate",
+            "text": "se a encomenda nao chegar ate sexta vou pedir reembolso"
+          },
+          {
+            "abstained": false,
+            "best_alignment": 0.390066553287356,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.13121009228261118,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.9163050930263857,
+            "id": "suite-00494",
+            "level": "A",
+            "phenomena": [
+              "slang",
+              "informal_language"
+            ],
+            "predicted": "card_blocked",
+            "reason": "aligned_candidate",
+            "text": "meu cartao foi cobrado em dobro, duas vezes mesmo"
+          }
+        ],
+        "verifier_alignment_gate_override_lock": [
+          {
+            "abstained": true,
+            "best_alignment": 0.13121009228261118,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.13121009228261118,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.9163050930263857,
+            "id": "suite-00020",
+            "level": "G0",
+            "phenomena": [
+              "exact_match"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "fui cobrado duas vezes pelo mesmo pedido 7"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.13121009228261118,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.13121009228261118,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.9163050930263857,
+            "id": "suite-00021",
+            "level": "G1",
+            "phenomena": [
+              "near_duplicate"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "fui cobrado duas vezes pelo mesmo pedido7"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.020833333333333332,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.020833333333333332,
+            "gold_matched_tokens": [],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.9432986653162012,
+            "id": "suite-00022",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "o estabelecimento debitou meu saldo duas vezes numa unica compra"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.003571428571428571,
+            "expected": "card_blocked",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 3,
+            "gold_verifier_score": 0.22999900846828408,
+            "id": "suite-00074",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "toda compra e recusada desde hoje de manha"
+          }
+        ],
+        "weak_lexical_below_alignment_gate": [
+          {
+            "abstained": true,
+            "best_alignment": 0.13527911918462676,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.12287675894927785,
+            "gold_matched_tokens": [
+              "c:charge"
+            ],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.4590327325842173,
+            "id": "suite-00026",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "i was charged twice for the same order 7"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.15432488900328006,
+            "expected": "transfer_delayed",
+            "gold_alignment": 0.20922439389566924,
+            "gold_matched_tokens": [
+              "c:transfer"
+            ],
+            "gold_rank": 6,
+            "gold_verifier_score": 0.4044082359922034,
+            "id": "suite-00126",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "o envio que fiz na segunda ainda nao foi creditado"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.16478750667748326,
+            "expected": "transfer_delayed",
+            "gold_alignment": 0.16117430730390375,
+            "gold_matched_tokens": [
+              "esta"
+            ],
+            "gold_rank": 4,
+            "gold_verifier_score": 0.026761437155884468,
+            "id": "suite-00129",
+            "level": "G5",
+            "phenomena": [
+              "unseen_candidate_description"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "a remessa de saida ainda esta em transito"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.15725480381476434,
+            "expected": "delivery_late",
+            "gold_alignment": 0.15725480381476434,
+            "gold_matched_tokens": [
+              "c:missing"
+            ],
+            "gold_rank": 1,
+            "gold_verifier_score": 0.7946199867678373,
+            "id": "suite-00208",
+            "level": "G8",
+            "phenomena": [
+              "cross_language"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "my order has not arrived 6"
+          }
+        ],
+        "zero_lexical_paraphrase_abstention": [
+          {
+            "abstained": true,
+            "best_alignment": 0.0,
+            "expected": "duplicate_charge",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 7,
+            "gold_verifier_score": 0.1340904623638742,
+            "id": "suite-00024",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "A Cielo registrou duas capturas do pedido PED-9931 na loja Norte"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.18269561229043682,
+            "expected": "card_blocked",
+            "gold_alignment": 0.004545454545454545,
+            "gold_matched_tokens": [],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.29402149755373935,
+            "id": "suite-00076",
+            "level": "G4",
+            "phenomena": [
+              "unseen_entity",
+              "unseen_vocabulary",
+              "temporal_reference"
+            ],
+            "predicted": null,
+            "reason": "ambiguous_candidates",
+            "text": "meu Visa terminado em 4417 foi congelado apos o alerta de fraude"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.022727272727272728,
+            "expected": "login_failure",
+            "gold_alignment": 0.022727272727272728,
+            "gold_matched_tokens": [],
+            "gold_rank": 2,
+            "gold_verifier_score": 0.9994848589746647,
+            "id": "suite-00098",
+            "level": "G0",
+            "phenomena": [
+              "exact_match"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "nao consigo entrar no aplicativo 5"
+          },
+          {
+            "abstained": true,
+            "best_alignment": 0.14113215944563895,
+            "expected": "login_failure",
+            "gold_alignment": 0.0,
+            "gold_matched_tokens": [],
+            "gold_rank": 4,
+            "gold_verifier_score": 0.2197758716343221,
+            "id": "suite-00100",
+            "level": "G2",
+            "phenomena": [
+              "unseen_lexical_variation",
+              "synonym",
+              "abbreviation"
+            ],
+            "predicted": null,
+            "reason": "missing_candidate",
+            "text": "a pagina de acesso diz que minhas credenciais sao invalidas"
+          }
+        ]
+      },
+      "uncovered_abstained": 6,
+      "uncovered_abstention_rate": 1.0,
+      "uncovered_rows": 6
+    }
+  },
+  "generated_at": "unix:1795985615",
+  "historical_artifact_verification": {
+    "data/audit/v8/v8.4-open-world.json": {
+      "bytes": 46713,
+      "present": true,
+      "sha256": "27fbe4e8fdb17f375449d759db86226af0c5a52be2a2027eefca11e078009222"
+    },
+    "data/audit/v8/v8.5-matched-learning.json": {
+      "bytes": 47180,
+      "present": true,
+      "sha256": "db1722ca2155a298548ad4e2e60b434a37bc04216a307d427212bc29f6ada939"
+    },
+    "data/audit/v8/v8.6-dynamic-choice.json": {
+      "bytes": 2711,
+      "present": true,
+      "sha256": "2a3f9457878696bea0a6cad7912f7aa075a52721e7721a84fe01c767dc15b8ba"
+    },
+    "data/audit/v8/v8.6-dynamic-score.json": {
+      "bytes": 7547,
+      "present": true,
+      "sha256": "c079f46a79d8ad0962c360dc15d585c6b80e2309b6258274df82023b00fb6093"
+    },
+    "data/audit/v8/v8.6-generalization.json": {
+      "bytes": 8501,
+      "present": true,
+      "sha256": "e4ec471a9d0ddee777a8af042676952915c0873bee74bd56920510f1c9ca0d4f"
+    },
+    "data/audit/v8/v8.7-verifier-diagnosis.json": {
+      "bytes": 9051,
+      "present": true,
+      "sha256": "c756a36d3782b714c9dcbb3796b752e3a6076f516a958aea96f0d67bd4965051"
+    },
+    "data/audit/v8/v8.9-regression.json": {
+      "bytes": 3145,
+      "present": true,
+      "sha256": "9af64d9231871e3439c07b791108df8a33e387da455a61b20922e419c71c1d0c"
+    },
+    "models/frozen/v8.9/MANIFEST.json": {
+      "bytes": 6889,
+      "present": true,
+      "sha256": "b48d4c707b14a622cb8dd6852d64e3e4aef050e86b2c7007ce1cf3fc95764160"
+    },
+    "target/v89-frozen/alr-serve-minimal.exe": {
+      "bytes": 7654400,
+      "present": true,
+      "sha256": "4d5f1c86b7a3ae4240c92753aab4fcc16846762c604fa578ac6de5c625c589a6"
+    },
+    "target/v89-frozen/alr-serve-semantic.exe": {
+      "bytes": 30213632,
+      "present": true,
+      "sha256": "ca6537ec2da2281f7aaf9bd8eca8868c93a0fd8b0dba248742e7e10b5a95957f"
+    }
+  },
+  "local_onnx_teacher_ceilings": {
+    "available": true,
+    "e5_small_int8": {
+      "per_language": {
+        "en": {
+          "by_level": {
+            "A": {
+              "accuracy": 0.5,
+              "correct": 4,
+              "rows": 8
+            },
+            "G0": {
+              "accuracy": 0.7777777777777778,
+              "correct": 14,
+              "rows": 18
+            },
+            "G1": {
+              "accuracy": 0.7222222222222222,
+              "correct": 13,
+              "rows": 18
+            },
+            "G2": {
+              "accuracy": 0.4444444444444444,
+              "correct": 8,
+              "rows": 18
+            },
+            "G3": {
+              "accuracy": 0.16666666666666666,
+              "correct": 3,
+              "rows": 18
+            },
+            "G4": {
+              "accuracy": 0.3333333333333333,
+              "correct": 6,
+              "rows": 18
+            },
+            "G5": {
+              "accuracy": 0.5,
+              "correct": 9,
+              "rows": 18
+            },
+            "G8": {
+              "accuracy": 0.6666666666666666,
+              "correct": 12,
+              "rows": 18
+            }
+          },
+          "covered_rows": 134,
+          "mean_top1_sim": 0.836993955409349,
+          "top1_accuracy": 0.5149253731343284,
+          "uncovered_mean_max_sim": 0.8150653640429179
+        },
+        "pt-BR": {
+          "by_level": {
+            "A": {
+              "accuracy": 0.25,
+              "correct": 2,
+              "rows": 8
+            },
+            "G0": {
+              "accuracy": 0.6666666666666666,
+              "correct": 12,
+              "rows": 18
+            },
+            "G1": {
+              "accuracy": 0.7222222222222222,
+              "correct": 13,
+              "rows": 18
+            },
+            "G2": {
+              "accuracy": 0.2777777777777778,
+              "correct": 5,
+              "rows": 18
+            },
+            "G3": {
+              "accuracy": 0.2222222222222222,
+              "correct": 4,
+              "rows": 18
+            },
+            "G4": {
+              "accuracy": 0.05555555555555555,
+              "correct": 1,
+              "rows": 18
+            },
+            "G5": {
+              "accuracy": 0.3888888888888889,
+              "correct": 7,
+              "rows": 18
+            },
+            "G8": {
+              "accuracy": 0.6111111111111112,
+              "correct": 11,
+              "rows": 18
+            }
+          },
+          "covered_rows": 134,
+          "mean_top1_sim": 0.88001759728389,
+          "top1_accuracy": 0.41044776119402987,
+          "uncovered_mean_max_sim": 0.8656075994173685
+        }
+      },
+      "query_encode_p50_ms": 3.5166
+    },
+    "minilmv2_l6_mnli": {
+      "batch_18_p50_ms": 34.907199999999996,
+      "per_language": {
+        "en": {
+          "by_level": {
+            "A": {
+              "accuracy": 0.5,
+              "correct": 4,
+              "rows": 8
+            },
+            "G0": {
+              "accuracy": 0.5,
+              "correct": 9,
+              "rows": 18
+            },
+            "G1": {
+              "accuracy": 0.5,
+              "correct": 9,
+              "rows": 18
+            },
+            "G2": {
+              "accuracy": 0.16666666666666666,
+              "correct": 3,
+              "rows": 18
+            },
+            "G3": {
+              "accuracy": 0.16666666666666666,
+              "correct": 3,
+              "rows": 18
+            },
+            "G4": {
+              "accuracy": 0.2222222222222222,
+              "correct": 4,
+              "rows": 18
+            },
+            "G5": {
+              "accuracy": 0.2222222222222222,
+              "correct": 4,
+              "rows": 18
+            },
+            "G8": {
+              "accuracy": 0.4444444444444444,
+              "correct": 8,
+              "rows": 18
+            }
+          },
+          "covered_rows": 134,
+          "top1_accuracy": 0.3283582089552239
+        },
+        "pt-BR": {
+          "by_level": {
+            "A": {
+              "accuracy": 0.125,
+              "correct": 1,
+              "rows": 8
+            },
+            "G0": {
+              "accuracy": 0.16666666666666666,
+              "correct": 3,
+              "rows": 18
+            },
+            "G1": {
+              "accuracy": 0.2777777777777778,
+              "correct": 5,
+              "rows": 18
+            },
+            "G2": {
+              "accuracy": 0.05555555555555555,
+              "correct": 1,
+              "rows": 18
+            },
+            "G3": {
+              "accuracy": 0.05555555555555555,
+              "correct": 1,
+              "rows": 18
+            },
+            "G4": {
+              "accuracy": 0.05555555555555555,
+              "correct": 1,
+              "rows": 18
+            },
+            "G5": {
+              "accuracy": 0.1111111111111111,
+              "correct": 2,
+              "rows": 18
+            },
+            "G8": {
+              "accuracy": 0.2777777777777778,
+              "correct": 5,
+              "rows": 18
+            }
+          },
+          "covered_rows": 134,
+          "top1_accuracy": 0.1417910447761194
+        }
+      }
+    }
+  },
+  "provenance": {
+    "dataset": "data/eval/v8.6/bilingual_suite.jsonl",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v9_0_baseline_audit.exe",
+    "executable_sha256": "e78d2e8fd682c1c01deaf9416eef758a574ecbb3e0a9c7b703a041b4b266cc9a",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "cargo run -p alr-serving --release --features semantic --example v9_0_baseline_audit",
+    "samples": 496,
+    "source_revision": "4d1bb10f9091a0f10c72a5471f43b6de28ab8d50",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "bdebef8e5b799113"
+  },
+  "schema": 1,
+  "verifier_standalone_ranking": {
+    "v86_legacy": {
+      "auc": 0.6075408108708633,
+      "negative_mean": 0.47082067232725644,
+      "positive_mean": 0.49234517961314433,
+      "rows": 268,
+      "top1_accuracy": 0.17537313432835822,
+      "zero_surface_overlap_rows": 112,
+      "zero_surface_overlap_top1": 0.026785714285714284
+    },
+    "v87_shared_only": {
+      "auc": 0.7630109604355011,
+      "negative_mean": 0.2421082355389755,
+      "positive_mean": 0.6099630777687881,
+      "rows": 268,
+      "top1_accuracy": 0.47388059701492535,
+      "zero_surface_overlap_rows": 112,
+      "zero_surface_overlap_top1": 0.41964285714285715
+    }
+  }
+}
