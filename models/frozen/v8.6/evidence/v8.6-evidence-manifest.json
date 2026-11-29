@@ -1,0 +1,133 @@
+{
+  "audit_files": [
+    {
+      "bytes": 366,
+      "file": "v8.6-build-cli.log",
+      "sha256": "66f594fbd2b55778d28b4005f0bce0d5e80ea431ad7ec6406710454906f0223d"
+    },
+    {
+      "bytes": 259,
+      "file": "v8.6-build-minimal.log",
+      "sha256": "9d1d5aee4c9fa0dd40bdb149d3b4cddbf5034ca6f485eeb090855d709ae2020d"
+    },
+    {
+      "bytes": 518,
+      "file": "v8.6-build-semantic.log",
+      "sha256": "c5f379f71da29b2cec30dc6473e59645cadd21ab8f795187a2a901dc98967592"
+    },
+    {
+      "bytes": 1831,
+      "file": "v8.6-calibration.json",
+      "sha256": "e0c13f8ef936e6a249e70c143f69b659d17f9193a1360c5c2c019b6e10abd613"
+    },
+    {
+      "bytes": 9579,
+      "file": "v8.6-capability-baseline.json",
+      "sha256": "86fabaa19691eee372c1e34b1f53810b1e60e10d75513383c181a419bee765cf"
+    },
+    {
+      "bytes": 136,
+      "file": "v8.6-clippy.log",
+      "sha256": "3642efb87f6cf951b99d8033f1db173f05282db6806902fb03d03d8ebbf33a1a"
+    },
+    {
+      "bytes": 822,
+      "file": "v8.6-compact-verifier.json",
+      "sha256": "9d676e247d0be0f79270185675cd12f2ccbcaee50db51525284204d3eefedb13"
+    },
+    {
+      "bytes": 773,
+      "file": "v8.6-cross-domain-transfer.json",
+      "sha256": "2c7c49ebe935d14e614f6192d540ea22ca0559b4c98dfd92cfdc720e767dc3dc"
+    },
+    {
+      "bytes": 1418,
+      "file": "v8.6-cross-language-transfer.json",
+      "sha256": "2937730ef2679df0fa3ccf89e38949e75be0c1e435533b29c0bd29b3857cdf6f"
+    },
+    {
+      "bytes": 2711,
+      "file": "v8.6-dynamic-choice.json",
+      "sha256": "2a3f9457878696bea0a6cad7912f7aa075a52721e7721a84fe01c767dc15b8ba"
+    },
+    {
+      "bytes": 6250,
+      "file": "v8.6-dynamic-noul.json",
+      "sha256": "74820ad2c2f02a15173061322ebb5363ff52af992bca43c5193575f95a61f70a"
+    },
+    {
+      "bytes": 7547,
+      "file": "v8.6-dynamic-score.json",
+      "sha256": "c079f46a79d8ad0962c360dc15d585c6b80e2309b6258274df82023b00fb6093"
+    },
+    {
+      "bytes": 3089,
+      "file": "v8.6-evidence-manifest.json",
+      "sha256": "2f5d5b46fc96da9655642ef108f73d3e2a39114c0d5f7a5e64d9fac768f912bc"
+    },
+    {
+      "bytes": 7,
+      "file": "v8.6-fmt.log",
+      "sha256": "418a5c17f33c70e99b0cc0a07fce69191489cfedc94164bfa903785777c5bd4b"
+    },
+    {
+      "bytes": 8501,
+      "file": "v8.6-generalization.json",
+      "sha256": "e4ec471a9d0ddee777a8af042676952915c0873bee74bd56920510f1c9ca0d4f"
+    },
+    {
+      "bytes": 5342,
+      "file": "v8.6-governance-security.json",
+      "sha256": "d3b2f5e4049d2faae735c0821062b6aee374f916b8e23a413c68bcfff47e4cd4"
+    },
+    {
+      "bytes": 1249,
+      "file": "v8.6-governance-tests.log",
+      "sha256": "1c71ba400365a4ed43d7cfb88bad84becc78e74a106facd61b432f0c3b691e58"
+    },
+    {
+      "bytes": 1881,
+      "file": "v8.6-learning-curves.json",
+      "sha256": "a3f1a38a9418001ef1e85d36e5bb56d4fbdb8d3c30d0dda7658f0834448a920c"
+    },
+    {
+      "bytes": 1587,
+      "file": "v8.6-open-world.json",
+      "sha256": "b720c1f35c1097989ec3211bdb6f150232fa6008027ce5b05676b5dc9164b825"
+    },
+    {
+      "bytes": 1065,
+      "file": "v8.6-regression.json",
+      "sha256": "81010d6543c1b3691a1ef8d8cc7ff0ad9ddd1bf3051a621807fc5a9b1b5ef5c4"
+    },
+    {
+      "bytes": 458,
+      "file": "v8.6-runtime-performance.json",
+      "sha256": "78d54cb782d43e7a5740af1831b987fd72057cf98e30e694e1a82a0459088d18"
+    },
+    {
+      "bytes": 1903,
+      "file": "v8.6-teacher-quality.json",
+      "sha256": "542030ae9b6c69b783bbfc815a00565911173ae5c6bdf18407ac5527894c1be2"
+    },
+    {
+      "bytes": 88865,
+      "file": "v8.6-workspace-tests.log",
+      "sha256": "bb758d8eee4cb751803ed09d4b6a86f24918059fcec118079b592799deb737db"
+    }
+  ],
+  "generated_at": "unix:1795952415",
+  "note": "this manifest is written last and lists the files present at that moment, including itself",
+  "suite_files": [
+    {
+      "bytes": 166965,
+      "file": "data/eval/v8.6/bilingual_suite.jsonl",
+      "sha256": "cf07a1e3f7573d34f042cf1193fca2cfad37b41c070f6b33477308841f476546"
+    },
+    {
+      "bytes": 854,
+      "file": "data/eval/v8.6/suite_summary.json",
+      "sha256": "c9679b623fd2bd3455065789bdc7914836a17d51592aeec3c8e66501b91ca03e"
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "abstention": {
+    "abstained": true,
+    "input": "zzz qqq",
+    "interval_80": [
+      0.0,
+      4.0
+    ],
+    "reason": "no_level_evidence"
+  },
+  "generated_at": "unix:1795952414",
+  "invariance": {
+    "direction_invariant": true,
+    "direction_max_score_gap": 0.0,
+    "direction_rows_differing": [],
+    "range_invariant": true,
+    "range_max_normalized_gap": 0.0
+  },
+  "latency_us": {
+    "p50": 198.4,
+    "p95": 272.6,
+    "samples": 24
+  },
+  "monotonicity": {
+    "monotone_rows": 24,
+    "rate": 1.0,
+    "rows": 24,
+    "violations": 0
+  },
+  "note": "the graded statements are authored with their level as part of the fixture; nothing is fitted, so this measures the rubric projection, not a learned scorer",
+  "ordinal_quality": {
+    "abstentions": 8,
+    "exact": 0.16666666666666666,
+    "kendall": 0.5504148859169656,
+    "mae": 1.2464583333333332,
+    "rmse": 1.4343941374903435,
+    "rows": 24,
+    "spearman": 0.6283218374150698,
+    "tolerance": 1.0,
+    "tolerance_agreement": 0.5416666666666666
+  },
+  "per_language_exact_within_one_level": {
+    "en": {
+      "rows": 15,
+      "within_one_level": 0.2
+    },
+    "pt-BR": {
+      "rows": 9,
+      "within_one_level": 0.1111111111111111
+    }
+  },
+  "rows": [
+    {
+      "abstained": false,
+      "confidence": 0.2,
+      "gold": 0.0,
+      "language": "en",
+      "level": 0,
+      "reason": "aligned_levels",
+      "score": 2.0,
+      "text": "nothing changed for the customer, the request completed normally"
+    },
+    {
+      "abstained": true,
+      "confidence": 0.0,
+      "gold": 0.0,
+      "language": "en",
+      "level": 2,
+      "reason": "no_level_evidence",
+      "score": 2.0,
+      "text": "the operation finished with no side effects"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.2,
+      "gold": 0.0,
+      "language": "en",
+      "level": 0,
+      "reason": "aligned_levels",
+      "score": 2.0,
+      "text": "no impact was observed on any customer"
+    },
+    {
+      "abstained": true,
+      "confidence": 0.0,
+      "gold": 1.0,
+      "language": "en",
+      "level": 2,
+      "reason": "no_level_evidence",
+      "score": 2.0,
+      "text": "a retry fixed the failed payment immediately"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.2,
+      "gold": 1.0,
+      "language": "en",
+      "level": 0,
+      "reason": "aligned_levels",
+      "score": 2.0,
+      "text": "the customer was slightly delayed but finished the flow"
+    },
+    {
+      "abstained": true,
+      "confidence": 0.0,
+      "gold": 1.0,
+      "language": "en",
+      "level": 2,
+      "reason": "no_level_evidence",
+      "score": 2.0,
+      "text": "one page needed a refresh, everything else worked"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.2,
+      "gold": 2.0,
+      "language": "en",
+      "level": 0,
+      "reason": "aligned_levels",
+      "score": 2.0,
+      "text": "responses are slower and some customers notice the delay"
+    },
+    {
+      "abstained": true,
+      "confidence": 0.0,
+      "gold": 2.0,
+      "language": "en",
+      "level": 2,
+      "reason": "no_level_evidence",
+      "score": 2.0,
+      "text": "part of the checkout flow fails intermittently"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.2,
+      "gold": 2.0,
+      "language": "en",
+      "level": 0,
+      "reason": "aligned_levels",
+      "score": 2.0,
+      "text": "the customer lost a discount but completed the order"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.22216007890265213,
+      "gold": 3.0,
+      "language": "en",
+      "level": 3,
+      "reason": "aligned_levels",
+      "score": 2.111,
+      "text": "the checkout is blocked and orders cannot be placed"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.22216007890265213,
+      "gold": 3.0,
+      "language": "en",
+      "level": 3,
+      "reason": "aligned_levels",
+      "score": 2.111,
+      "text": "a whole region cannot authenticate for hours"
+    },
+    {
+      "abstained": true,
+      "confidence": 0.0,
+      "gold": 3.0,
+      "language": "en",
+      "level": 2,
+      "reason": "no_level_evidence",
+      "score": 2.0,
+      "text": "the refund process is broken and money is stuck"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.255688430652197,
+      "gold": 4.0,
+      "language": "en",
+      "level": 4,
+      "reason": "aligned_levels",
+      "score": 2.139,
+      "text": "all customer data was exposed and payments were lost"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.3615382644158658,
+      "gold": 4.0,
+      "language": "en",
+      "level": 4,
+      "reason": "aligned_levels",
+      "score": 2.404,
+      "text": "total outage, nobody can use the product at all"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.2,
+      "gold": 4.0,
+      "language": "en",
+      "level": 0,
+      "reason": "aligned_levels",
+      "score": 2.0,
+      "text": "the account was drained and the customer has no access"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.2,
+      "gold": 0.0,
+      "language": "pt-BR",
+      "level": 0,
+      "reason": "aligned_levels",
+      "score": 2.0,
+      "text": "nada mudou para o cliente, a solicitacao terminou normalmente"
+    },
+    {
+      "abstained": true,
+      "confidence": 0.0,
+      "gold": 0.0,
+      "language": "pt-BR",
+      "level": 2,
+      "reason": "no_level_evidence",
+      "score": 2.0,
+      "text": "a operacao terminou sem efeitos colaterais"
+    },
+    {
+      "abstained": true,
+      "confidence": 0.0,
+      "gold": 1.0,
+      "language": "pt-BR",
+      "level": 2,
+      "reason": "no_level_evidence",
+      "score": 2.0,
+      "text": "uma nova tentativa resolveu o pagamento na hora"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.2,
+      "gold": 1.0,
+      "language": "pt-BR",
+      "level": 0,
+      "reason": "aligned_levels",
+      "score": 2.0,
+      "text": "o cliente atrasou um pouco mas concluiu o fluxo"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.2,
+      "gold": 2.0,
+      "language": "pt-BR",
+      "level": 0,
+      "reason": "aligned_levels",
+      "score": 2.0,
+      "text": "as respostas estao mais lentas e alguns clientes notam"
+    },
+    {
+      "abstained": true,
+      "confidence": 0.0,
+      "gold": 3.0,
+      "language": "pt-BR",
+      "level": 2,
+      "reason": "no_level_evidence",
+      "score": 2.0,
+      "text": "o checkout esta bloqueado e nao da para fechar pedidos"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.22663729697116528,
+      "gold": 4.0,
+      "language": "pt-BR",
+      "level": 4,
+      "reason": "aligned_levels",
+      "score": 2.067,
+      "text": "todos os dados de clientes foram expostos e pagamentos se perderam"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.30127635069154435,
+      "gold": 4.0,
+      "language": "pt-BR",
+      "level": 4,
+      "reason": "aligned_levels",
+      "score": 2.253,
+      "text": "queda total, ninguem consegue usar o produto"
+    },
+    {
+      "abstained": false,
+      "confidence": 0.2,
+      "gold": 4.0,
+      "language": "pt-BR",
+      "level": 0,
+      "reason": "aligned_levels",
+      "score": 2.0,
+      "text": "a conta foi esvaziada e o cliente perdeu o acesso"
+    }
+  ],
+  "rubric": [
+    "no impact on the customer",
+    "minor inconvenience with a workaround",
+    "degraded service with partial loss",
+    "major disruption, the task cannot be completed",
+    "total outage or financial and data loss"
+  ]
+}

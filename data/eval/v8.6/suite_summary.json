@@ -1,0 +1,35 @@
+{
+  "rows": 496,
+  "families": 21,
+  "held_out_families": 3,
+  "by_language": {
+    "en": 248,
+    "pt-BR": 248
+  },
+  "counts": {
+    "en|eval|A": 8,
+    "en|eval|G0": 18,
+    "en|eval|G1": 18,
+    "en|eval|G2": 18,
+    "en|eval|G3": 18,
+    "en|eval|G4": 18,
+    "en|eval|G5": 18,
+    "en|eval|G6": 3,
+    "en|eval|G7": 3,
+    "en|eval|G8": 18,
+    "en|train|train": 108,
+    "pt-BR|eval|A": 8,
+    "pt-BR|eval|G0": 18,
+    "pt-BR|eval|G1": 18,
+    "pt-BR|eval|G2": 18,
+    "pt-BR|eval|G3": 18,
+    "pt-BR|eval|G4": 18,
+    "pt-BR|eval|G5": 18,
+    "pt-BR|eval|G6": 3,
+    "pt-BR|eval|G7": 3,
+    "pt-BR|eval|G8": 18,
+    "pt-BR|train|train": 108
+  },
+  "provenance": "synthetic_controlled (authored for V8.6; not licensed corpus data)",
+  "note": "train templates and evaluation templates are disjoint per family"
+}

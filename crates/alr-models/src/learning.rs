@@ -304,6 +304,11 @@ pub struct CandidateRecord {
     pub background_rows: usize,
     pub teacher_calls: usize,
     pub teacher_identity: Option<String>,
+    /// Principal that compiled and imported the candidate. Recorded so a
+    /// validator can be proven distinct from the proposer, and so an older
+    /// record without the field cannot be used to bypass that check.
+    #[serde(default)]
+    pub proposer: String,
     pub compile_report: Option<Value>,
     pub evidence: Option<CandidateEvidence>,
     pub rejection_reason: Option<String>,
@@ -1102,14 +1107,18 @@ impl LearningStore {
     pub fn create_candidate(&self, mut record: CandidateRecord) -> Result<(), LearningError> {
         let _guard = self.access.lock();
         let mut state = self.state.write();
+        // A candidate is identified by its own id. The artifact digest is
+        // content identity: proposing the same compiled artifact again in a new
+        // governance round is legitimate, and refusing it would block scheduled
+        // recompilation forever.
         if state
             .candidates
             .iter()
-            .any(|candidate| candidate.artifact_id == record.artifact_id)
+            .any(|candidate| candidate.candidate_id == record.candidate_id)
         {
             return Err(LearningError::Governance(format!(
                 "candidate `{}` already exists",
-                record.artifact_id
+                record.candidate_id
             )));
         }
         record.generation = state.generation + 1;
@@ -1757,6 +1766,7 @@ mod tests {
                 background_rows: 2,
                 teacher_calls: 3,
                 teacher_identity: None,
+                proposer: "test-proposer".to_string(),
                 compile_report: None,
                 evidence: None,
                 rejection_reason: None,

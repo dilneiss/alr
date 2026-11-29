@@ -1,0 +1,74 @@
+{
+  "curves": [
+    {
+      "language": "en",
+      "points": [
+        {
+          "accuracy": 0.3357142857142857,
+          "budget": 0.1,
+          "eval_rows": 140,
+          "mean_confidence": 0.4383311741916608,
+          "train_rows": 11
+        },
+        {
+          "accuracy": 0.4785714285714286,
+          "budget": 0.25,
+          "eval_rows": 140,
+          "mean_confidence": 0.45271873369894583,
+          "train_rows": 27
+        },
+        {
+          "accuracy": 0.55,
+          "budget": 0.5,
+          "eval_rows": 140,
+          "mean_confidence": 0.5388023671517357,
+          "train_rows": 54
+        },
+        {
+          "accuracy": 0.6785714285714286,
+          "budget": 1.0,
+          "eval_rows": 140,
+          "mean_confidence": 0.6110838368465815,
+          "train_rows": 108
+        }
+      ]
+    },
+    {
+      "language": "pt-BR",
+      "points": [
+        {
+          "accuracy": 0.3142857142857143,
+          "budget": 0.1,
+          "eval_rows": 140,
+          "mean_confidence": 0.4269314734071267,
+          "train_rows": 11
+        },
+        {
+          "accuracy": 0.4642857142857143,
+          "budget": 0.25,
+          "eval_rows": 140,
+          "mean_confidence": 0.45063735756965895,
+          "train_rows": 27
+        },
+        {
+          "accuracy": 0.5357142857142857,
+          "budget": 0.5,
+          "eval_rows": 140,
+          "mean_confidence": 0.5388967337876469,
+          "train_rows": 54
+        },
+        {
+          "accuracy": 0.6714285714285714,
+          "budget": 1.0,
+          "eval_rows": 140,
+          "mean_confidence": 0.6299725747107328,
+          "train_rows": 108
+        }
+      ]
+    }
+  ],
+  "generated_at": "unix:1795952410",
+  "metric": "closed-set accuracy on covered evaluation rows",
+  "note": "budgets are deterministic strided subsamples of the family-balanced train split",
+  "seed": 17
+}

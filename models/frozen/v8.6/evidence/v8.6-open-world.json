@@ -1,0 +1,60 @@
+{
+  "generated_at": "unix:1795952414",
+  "method": "confidence threshold on the closed-set classifier",
+  "note": "an unseen label has no correct closed-set answer, so only abstention can be right for those rows",
+  "points": [
+    {
+      "coverage": 1.0,
+      "covered_rows": 268,
+      "selective_accuracy": 0.6902985074626866,
+      "threshold": 0.0,
+      "unseen_abstention_rate": 0.0,
+      "unseen_rows": 12
+    },
+    {
+      "coverage": 0.8470149253731343,
+      "covered_rows": 268,
+      "selective_accuracy": 0.7797356828193832,
+      "threshold": 0.3,
+      "unseen_abstention_rate": 0.5,
+      "unseen_rows": 12
+    },
+    {
+      "coverage": 0.7388059701492538,
+      "covered_rows": 268,
+      "selective_accuracy": 0.8383838383838383,
+      "threshold": 0.4,
+      "unseen_abstention_rate": 0.75,
+      "unseen_rows": 12
+    },
+    {
+      "coverage": 0.6492537313432836,
+      "covered_rows": 268,
+      "selective_accuracy": 0.9137931034482759,
+      "threshold": 0.5,
+      "unseen_abstention_rate": 0.9166666666666666,
+      "unseen_rows": 12
+    },
+    {
+      "coverage": 0.582089552238806,
+      "covered_rows": 268,
+      "selective_accuracy": 0.9551282051282052,
+      "threshold": 0.6,
+      "unseen_abstention_rate": 1.0,
+      "unseen_rows": 12
+    },
+    {
+      "coverage": 0.5373134328358209,
+      "covered_rows": 268,
+      "selective_accuracy": 0.9583333333333334,
+      "threshold": 0.7,
+      "unseen_abstention_rate": 1.0,
+      "unseen_rows": 12
+    }
+  ],
+  "unseen_labels": [
+    "flight_rebooking",
+    "hotel_booking",
+    "visa_expiry"
+  ]
+}

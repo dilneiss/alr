@@ -471,6 +471,8 @@ fn promotion_requires_independent_validation_and_survives_revocation() {
             rejection_reason: None,
             promoted_by: None,
             validated_by: None,
+
+            proposer: "test".to_string(),
         })
         .unwrap();
     assert!(

@@ -1,0 +1,136 @@
+{
+  "generated_at": "from-test-log",
+  "transport": "live REST (/v1/learning/*) and MCP (/mcp) over a bound local server, real HTTP requests",
+  "test_file": "tests/v8_6_governance_tests.rs",
+  "log": "data\\audit\\v8\\v8.6-governance-tests.log",
+  "log_sha256": "1c71ba400365a4ed43d7cfb88bad84becc78e74a106facd61b432f0c3b691e58",
+  "test_run": {
+    "result": "ok",
+    "passed": 6,
+    "failed": 0
+  },
+  "test_status": {
+    "automated_evaluation_is_attributed_to_the_service_identity": "ok",
+    "fabricated_human_supervision_is_refused": "ok",
+    "mcp_exposes_observation_but_no_management_write": "ok",
+    "self_approval_and_validation_replay_are_refused": "ok",
+    "unauthorized_evaluation_dataset_registration_cannot_produce_accepted_evidence": "ok",
+    "validator_impersonation_and_permission_checks_are_refused": "ok"
+  },
+  "required_cases": {
+    "validator_impersonation": {
+      "description": "a named human validator in the request body is refused; the validator must authenticate",
+      "expected": "rejected",
+      "covered_by": [
+        "validator_impersonation_and_permission_checks_are_refused"
+      ],
+      "status": "verified",
+      "missing_tests": [],
+      "failing_tests": []
+    },
+    "validator_without_permission": {
+      "description": "a configured service identity without `validate` cannot be borrowed",
+      "expected": "rejected",
+      "covered_by": [
+        "validator_impersonation_and_permission_checks_are_refused"
+      ],
+      "status": "verified",
+      "missing_tests": [],
+      "failing_tests": []
+    },
+    "cross_tenant_validator": {
+      "description": "a validator from another tenant has no live path; configuration refuses it and the route re-checks",
+      "expected": "rejected",
+      "covered_by": [
+        "validator_impersonation_and_permission_checks_are_refused"
+      ],
+      "status": "verified",
+      "missing_tests": [],
+      "failing_tests": []
+    },
+    "fabricated_human_supervision": {
+      "description": "claimed human supervision without recorded human evidence is refused",
+      "expected": "rejected",
+      "covered_by": [
+        "fabricated_human_supervision_is_refused"
+      ],
+      "status": "verified",
+      "missing_tests": [],
+      "failing_tests": []
+    },
+    "unauthorized_evaluation_dataset": {
+      "description": "a self-declared evaluation dataset cannot produce accepted evidence before operator approval",
+      "expected": "rejected",
+      "covered_by": [
+        "unauthorized_evaluation_dataset_registration_cannot_produce_accepted_evidence"
+      ],
+      "status": "verified",
+      "missing_tests": [],
+      "failing_tests": []
+    },
+    "candidate_self_approval": {
+      "description": "the proposer and the validator cannot promote the candidate they produced or validated",
+      "expected": "rejected",
+      "covered_by": [
+        "self_approval_and_validation_replay_are_refused"
+      ],
+      "status": "verified",
+      "missing_tests": [],
+      "failing_tests": []
+    },
+    "validation_replay_under_other_policy": {
+      "description": "validating an already-validated candidate is refused, so earlier evidence cannot be replaced",
+      "expected": "rejected",
+      "covered_by": [
+        "self_approval_and_validation_replay_are_refused"
+      ],
+      "status": "verified",
+      "missing_tests": [],
+      "failing_tests": []
+    },
+    "legitimate_automated_evaluation": {
+      "description": "an authenticated automated evaluator advances the candidate and is attributed as a service",
+      "expected": "accepted",
+      "covered_by": [
+        "automated_evaluation_is_attributed_to_the_service_identity"
+      ],
+      "status": "verified",
+      "missing_tests": [],
+      "failing_tests": []
+    },
+    "legitimate_independent_validation": {
+      "description": "an authenticated independent human validator advances the candidate and is attributed as human supervision",
+      "expected": "accepted",
+      "covered_by": [
+        "self_approval_and_validation_replay_are_refused"
+      ],
+      "status": "verified",
+      "missing_tests": [],
+      "failing_tests": []
+    },
+    "rest_mcp_parity": {
+      "description": "MCP exposes observation but no management write; management stays on the authenticated REST surface",
+      "expected": "enforced",
+      "covered_by": [
+        "mcp_exposes_observation_but_no_management_write"
+      ],
+      "status": "verified",
+      "missing_tests": [],
+      "failing_tests": []
+    }
+  },
+  "all_required_verified": true,
+  "unverified_cases": [],
+  "invariants": {
+    "teacher_output_is_untrusted_candidate_data": true,
+    "candidate_state_starts_unvalidated": true,
+    "promotion_requires_validated_evidence_and_operator_dataset_trust": true,
+    "action_authorized_is_always_false": true,
+    "evaluation_dataset_registration_requires_operator_trust": true
+  },
+  "invariants_evidence": "asserted on the response bodies in the tests listed above, not restated from documentation",
+  "limitations": [
+    "the tests run on this Windows host without Docker, so no container isolation was exercised",
+    "no external identity provider is involved: principals are configured API keys"
+  ]
+}

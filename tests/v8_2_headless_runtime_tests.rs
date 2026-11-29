@@ -48,6 +48,8 @@ fn governed_config(dir: &Path) -> ServeConfig {
                 alr_serving::Permission::Propose,
                 alr_serving::Permission::Promote,
             ],
+
+            automated: false,
         },
         alr_serving::PrincipalConfig {
             actor: "bob".to_string(),
@@ -60,6 +62,8 @@ fn governed_config(dir: &Path) -> ServeConfig {
                 alr_serving::Permission::Promote,
                 alr_serving::Permission::Revoke,
             ],
+
+            automated: false,
         },
         alr_serving::PrincipalConfig {
             actor: "reader".to_string(),
@@ -67,6 +71,8 @@ fn governed_config(dir: &Path) -> ServeConfig {
             api_key: Some(READER_KEY.to_string()),
             key_sha256: None,
             permissions: vec![alr_serving::Permission::Infer],
+
+            automated: false,
         },
     ];
     config

@@ -1,0 +1,91 @@
+{
+  "candidate_descriptions": "unseen at any training step: the module never fits on descriptions",
+  "duplicate_descriptions": {
+    "answer_without_tie_break": null,
+    "reported": [
+      "a",
+      "b"
+    ]
+  },
+  "engine": "JevTypedJudgeEngine::evaluate_dynamic_choice (and the verified variant)",
+  "generated_at": "unix:1795952414",
+  "invariance": {
+    "checks": 40,
+    "identifier_invariance_rate": 1.0,
+    "identifier_invariant": 40,
+    "order_invariance_rate": 1.0,
+    "order_invariant": 40
+  },
+  "latency_us": {
+    "p50": 5232.0,
+    "p95": 6186.299999999999,
+    "p99": 6546.200000000001,
+    "samples": 280
+  },
+  "per_language": [
+    {
+      "abstention_examples": [
+        {
+          "chose": "cancel_subscription",
+          "expected": "abstain (label not in candidate set)",
+          "id": "suite-00473",
+          "level": "G6"
+        },
+        {
+          "chose": "cancel_subscription",
+          "expected": "abstain (label not in candidate set)",
+          "id": "suite-00474",
+          "level": "G7"
+        }
+      ],
+      "candidates": 18,
+      "language": "en",
+      "with_verifier": {
+        "adversarial_accuracy": 0.5,
+        "adversarial_rows": 8,
+        "covered_abstentions": 48,
+        "covered_accuracy": 0.4925373134328358,
+        "covered_rows": 134,
+        "uncovered_abstention_rate": 0.6666666666666666,
+        "uncovered_rows": 6
+      },
+      "without_verifier": {
+        "adversarial_accuracy": 0.625,
+        "adversarial_rows": 8,
+        "covered_abstentions": 38,
+        "covered_accuracy": 0.5373134328358209,
+        "covered_rows": 134,
+        "uncovered_abstention_rate": 0.6666666666666666,
+        "uncovered_rows": 6
+      }
+    },
+    {
+      "abstention_examples": [],
+      "candidates": 18,
+      "language": "pt-BR",
+      "with_verifier": {
+        "adversarial_accuracy": 0.375,
+        "adversarial_rows": 8,
+        "covered_abstentions": 65,
+        "covered_accuracy": 0.3656716417910448,
+        "covered_rows": 134,
+        "uncovered_abstention_rate": 1.0,
+        "uncovered_rows": 6
+      },
+      "without_verifier": {
+        "adversarial_accuracy": 0.375,
+        "adversarial_rows": 8,
+        "covered_abstentions": 58,
+        "covered_accuracy": 0.3805970149253731,
+        "covered_rows": 134,
+        "uncovered_abstention_rate": 1.0,
+        "uncovered_rows": 6
+      }
+    }
+  ],
+  "verifier_ablation": {
+    "covered_accuracy_with_verifier": 0.42910447761194026,
+    "covered_accuracy_without_verifier": 0.458955223880597,
+    "note": "the compact verifier was trained on intent text vs family descriptions and did not transfer to short judgement descriptions; see v8.6-compact-verifier.json"
+  }
+}

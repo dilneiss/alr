@@ -4654,6 +4654,75 @@ impl From<&str> for JevState {
         JevState::Texto(s.to_string())
     }
 }
+/// V8.6 dynamic intelligence surface.
+///
+/// These methods are the shared dispatch used by REST, MCP and the harness: one
+/// implementation of candidate-description `Choice` and rubric-aware `Score`,
+/// reached from every transport. The legacy `choice`/`score` primitives keep
+/// their historical scoring so established wire behaviour does not drift.
+impl JevTypedJudgeEngine {
+    /// Candidate-description `Choice` for criteria supplied at request time.
+    pub fn evaluate_dynamic_choice(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+        options: &crate::dynamic_choice::DynamicChoiceOptions,
+    ) -> Result<crate::dynamic_choice::DynamicChoiceOutcome> {
+        let criteria = q.criteria.as_ref().ok_or_else(|| {
+            anyhow::anyhow!("dynamic choice requires `criteria` (label -> description)")
+        })?;
+        let candidates = crate::dynamic_choice::candidates_from_criteria(criteria)?;
+        Ok(crate::dynamic_choice::decide(
+            state,
+            &candidates,
+            None,
+            options,
+        ))
+    }
+
+    /// Candidate-description `Choice` with a compact verifier as an additional
+    /// signal. The verifier cannot turn a missing-candidate abstention into an
+    /// answer: the alignment gate is measured before it is consulted.
+    pub fn evaluate_dynamic_choice_verified(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+        verifier: &crate::compact_verifier::CompactVerifier,
+        options: &crate::dynamic_choice::DynamicChoiceOptions,
+    ) -> Result<crate::dynamic_choice::DynamicChoiceOutcome> {
+        let criteria = q.criteria.as_ref().ok_or_else(|| {
+            anyhow::anyhow!("dynamic choice requires `criteria` (label -> description)")
+        })?;
+        let candidates = crate::dynamic_choice::candidates_from_criteria(criteria)?;
+        Ok(crate::dynamic_choice::decide(
+            state,
+            &candidates,
+            Some(verifier),
+            options,
+        ))
+    }
+
+    /// Rubric-aware `Score` for an unseen rubric supplied at request time.
+    pub fn evaluate_dynamic_score(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+    ) -> Result<crate::dynamic_score::RubricScoreOutcome> {
+        let criteria = q
+            .criteria
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("dynamic score requires `criteria` (rubric)"))?;
+        let rubric = crate::dynamic_score::parse_rubric(criteria)?;
+        Ok(crate::dynamic_score::score(state, &rubric))
+    }
+
+    /// Typed `Noul` judgement over a previously unseen proposition, keeping the
+    /// four wire states distinct: TRUE, FALSE, UNKNOWN, CONFLICTING_EVIDENCE.
+    pub fn evaluate_dynamic_noul(&self, state: &str, q: &JevQuestionInput) -> NoulAssessment {
+        self.assess_noul(state, q)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

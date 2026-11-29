@@ -1,0 +1,55 @@
+{
+  "checks": [
+    {
+      "check": "dynamic choice order invariance",
+      "detail": 1.0,
+      "passed": true
+    },
+    {
+      "check": "dynamic choice identifier invariance",
+      "detail": 1.0,
+      "passed": true
+    },
+    {
+      "check": "dynamic score range invariance",
+      "detail": 0.0,
+      "passed": true
+    },
+    {
+      "check": "dynamic score direction invariance",
+      "detail": 0.0,
+      "passed": true
+    },
+    {
+      "check": "dynamic score monotonicity",
+      "detail": 0,
+      "passed": true
+    },
+    {
+      "check": "learning curves non-decreasing within noise",
+      "detail": true,
+      "passed": true
+    },
+    {
+      "check": "suite language balance",
+      "detail": {
+        "en": 248,
+        "pt-BR": 248
+      },
+      "passed": true
+    },
+    {
+      "check": "suite ids unique",
+      "detail": 496,
+      "passed": true
+    },
+    {
+      "check": "train/eval template disjointness",
+      "detail": 0,
+      "passed": true
+    }
+  ],
+  "generated_at": "unix:1795952415",
+  "passed": 9,
+  "total": 9
+}

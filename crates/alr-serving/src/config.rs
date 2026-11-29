@@ -106,6 +106,11 @@ pub struct PrincipalConfig {
     pub key_sha256: Option<String>,
     #[serde(default)]
     pub permissions: Vec<Permission>,
+    /// `true` when this identity is an automated evaluator or service, not a
+    /// person. Automated validation is attributed to this identity and can never
+    /// be reported as human supervision (V8.6 SEC-V86-1).
+    #[serde(default)]
+    pub automated: bool,
 }
 
 /// Which artifact profiles this process is allowed to serve.
@@ -489,6 +494,9 @@ impl ServeConfig {
                 api_key: cfg.api_key.clone(),
                 key_sha256: None,
                 permissions: Permission::ALL.to_vec(),
+                // A single-key deployment is operated by one person; it never
+                // claims to be an automated evaluator.
+                automated: false,
             }];
         }
 

@@ -1,0 +1,20 @@
+{
+  "closed_set_classifier": {
+    "accuracy_relabelled_top1": 0.0,
+    "mean_confidence": 0.2802162235687988,
+    "note": "every answer is wrong by construction: the true labels are not in the model",
+    "rows": 12
+  },
+  "dynamic_path": {
+    "abstained": 10,
+    "abstention_rate": 0.8333333333333334,
+    "answered_outside_set": 2,
+    "rows": 12
+  },
+  "generated_at": "unix:1795952410",
+  "held_out_domain": "travel",
+  "interpretation": "cross-domain transfer is only defensible through abstention here: the closed-set model assigns its nearest known label, the description-driven path declines",
+  "setup": "classifier and candidate set trained on banking, ecommerce, software and support; travel rows are never trained",
+  "train_rows": 216,
+  "unseen_rows": 12
+}

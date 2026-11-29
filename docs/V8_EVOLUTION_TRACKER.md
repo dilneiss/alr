@@ -245,3 +245,55 @@ governed machinery around a teacher: a real local teacher was measured, its repl
 were quarantined, a compiled lesson had to pass independent validation and a separate
 promotion, and the resulting artifact then answered unseen requests with no teacher
 call. Absolute accuracy remains data-limited and is reported as such.
+
+## 13. V8.6 — Generalisation, dynamic intelligence and governance correction
+
+Scope: close the three governance findings in source and prove them live, add
+request-time `Choice`/`Score`/`Noul` on the shared judge engine, and measure
+generalisation on a bilingual controlled suite (English and Portuguese).
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| P10.1 | SEC-V86-1 validator identity comes from the credential | **validated** | `rest::learning_candidates` / `learning_validate`, `PrincipalKind::Service`; live 403 on human, unpermissioned, cross-tenant and self validator |
+| P10.2 | SEC-V86-2 feedback provenance ceiling | **validated** | `learning::supervision_ceiling`; above-ceiling claim 409; teacher supervision needs recorded teacher evidence |
+| P10.3 | SEC-V86-3 evaluation dataset independence | **validated** | `DatasetTrust` in `alr-serving::artifacts`; self-declared dataset cannot produce `accepted`; approval + re-validation can |
+| P10.4 | Live governance suite over REST and MCP | **validated** | 6/6 tests, `data/audit/v8/v8.6-governance-tests.log`; MCP exposes observation only |
+| P10.5 | Description-driven `Choice` | **validated (accuracy limited)** | order invariance 40/40, identifier invariance 40/40, duplicate descriptions reported; 53.7 % EN / 38.1 % PT on covered rows |
+| P10.6 | Rubric-aware `Score` | **validated (ordinal quality limited)** | monotone 24/24, range gap 0.0, direction gap 0.0; MAE 1.25, exact 16.7 %, 8/24 abstentions |
+| P10.7 | Typed `Noul` on unseen propositions | **partially validated** | four-state API reachable; 5/12 agreement; `conflicting_evidence` never emitted on the authored contradiction |
+| P10.8 | Bilingual concept lexicon | **validated** | +3.7 pp overall (65.3 → 69.0), G2 +11.1 pp, no model or download |
+| P10.9 | Bilingual controlled suite | **partial** | 496 rows, 248 per language, 18 trained + 3 held-out families; half the planned size |
+| P10.10 | Capability baseline and learning curves | **validated** | 45.9 → 55.6 → 58.5 → 69.9 % across 10/25/50/100 % budgets |
+| P10.11 | Generalisation G0–G8 | **validated (bounded)** | G0/G1/G8 100 %, G2 50 %, G3 39–44 %, G4 44–56 %, G5 44 % |
+| P10.12 | Cross-language transfer | **validated** | EN→PT 54.5 %, PT→EN 56.7 %, bilingual 73.1 / 69.4 % |
+| P10.13 | Cross-domain transfer | **validated as abstention** | 0 % closed-set on held-out travel; 83.3 % abstention on the description path |
+| P10.14 | Compact verifier retraining | **negative result kept** | 18.7 % verification accuracy, −4.4 pp on choice; weight left at default and ablation published |
+| P10.15 | Calibration and open-world | **validated** | ECE 0.060, Brier 0.113; coverage 64.9 % at 91.4 % selective accuracy, 91.7 % abstention on unseen |
+| P10.16 | Teacher dependency bounds | **validated (bounds only)** | 15.3 % consultation at threshold 0.3 with 78.0 % ceiling; no external teacher executed |
+| P10.17 | Freeze and manifest | **validated** | `models/frozen/v8.6/` with SHA-256 per file and seven gate statuses read from their logs |
+| P10.18 | Regression gate | **validated** | fmt 0, clippy 0, 804 passed / 0 failed / 1 ignored across 129 targets with the unconstrained command |
+
+### V8.6 honest scorecard
+
+| Dimension | V8.6 objective | Achieved |
+|---|---|---|
+| Governance findings corrected | all three, proven live | **yes**, 6/6 live tests |
+| Teacher output never authorizes | invariant | **yes**, `action_authorized` false everywhere |
+| Dynamic Choice on unseen descriptions | working | **yes**, invariance exact; accuracy 53.7 % EN / 38.1 % PT |
+| Dynamic Score on unseen rubrics | ordinal and invariant | **yes** on monotone/invariance; MAE 1.25 / exact 16.7 % |
+| Dynamic Noul with four states | four distinct states | **no** for contradiction; 5/12 agreement |
+| Bilingual suite | ~1000 per language | **248 per language** ❌ |
+| Cross-language transfer | measured | **yes**, 54.5 % / 56.7 % |
+| Cross-domain transfer | honest measurement | **yes**, 83.3 % abstention |
+| Compact verifier improvement | improvement | **no**, 18.7 %, hurts choice ❌ |
+| External teacher | executed | **blocked** ❌ |
+| Gates | all green | **yes**, unconstrained 804/0 |
+| Freeze | manifest | **yes** |
+
+**V8.6 does not prove that the runtime generalises to natural language.** It proves
+that the governance defects are closed on the real transports, that `Choice`,
+`Score` and `Noul` can be driven by descriptions and rubrics supplied at request
+time with exact invariance and honest abstention, and that generalisation under
+disjoint paraphrases is limited by the lexical representation (69.0 % overall,
+33–56 % on unseen paraphrases). The Noul contradiction gap and the inert verifier
+are the two clearest engineering debts left by this release.

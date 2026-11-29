@@ -99,6 +99,35 @@ impl DecisionRuntime {
         Ok((resp, report))
     }
 
+    /// Dynamic `Choice` over caller-supplied candidate descriptions (V8.6).
+    /// Shares the one canonical engine; nothing is re-implemented per transport.
+    pub fn dynamic_choice(
+        &self,
+        state: &str,
+        q: &alr_models::jev_playground::JevQuestionInput,
+        options: &alr_models::dynamic_choice::DynamicChoiceOptions,
+    ) -> anyhow::Result<alr_models::dynamic_choice::DynamicChoiceOutcome> {
+        self.jev.evaluate_dynamic_choice(state, q, options)
+    }
+
+    /// Dynamic `Score` over caller-supplied rubrics (V8.6).
+    pub fn dynamic_score(
+        &self,
+        state: &str,
+        q: &alr_models::jev_playground::JevQuestionInput,
+    ) -> anyhow::Result<alr_models::dynamic_score::RubricScoreOutcome> {
+        self.jev.evaluate_dynamic_score(state, q)
+    }
+
+    /// Typed `Noul` over a previously unseen proposition (V8.6).
+    pub fn dynamic_noul(
+        &self,
+        state: &str,
+        q: &alr_models::jev_playground::JevQuestionInput,
+    ) -> alr_models::jev_playground::NoulAssessment {
+        self.jev.evaluate_dynamic_noul(state, q)
+    }
+
     /// Invalidate every cached decision after the active knowledge bank changed.
     pub fn bump_skill_bank(&self) {
         self.service.write().bump_skill_bank_revision();

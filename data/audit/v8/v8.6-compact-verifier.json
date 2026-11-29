@@ -1,0 +1,28 @@
+{
+  "generated_at": "unix:1795952414",
+  "role": "the verifier is an additive signal inside dynamic choice; it cannot override a missing-candidate abstention",
+  "score_separation": {
+    "negative_mean": 0.47083369333814323,
+    "negatives": 2000,
+    "positive_mean": 0.49234517961314433,
+    "positives": 252
+  },
+  "size_bytes_estimate": 262144,
+  "training_pairs": "positives: train text vs own description; negatives: train text vs a strided sample of other descriptions",
+  "verifier_only": {
+    "accuracy": 0.1865079365079365,
+    "per_language": [
+      {
+        "language": "en",
+        "rows": 126,
+        "verifier_only_accuracy": 0.1746031746031746
+      },
+      {
+        "language": "pt-BR",
+        "rows": 126,
+        "verifier_only_accuracy": 0.1984126984126984
+      }
+    ],
+    "rows": 252
+  }
+}

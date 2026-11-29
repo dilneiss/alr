@@ -28,6 +28,25 @@ pub const ACTOR_HEADER: &str = "x-alr-actor";
 /// Header carrying the requested tenant; must equal the principal's tenant.
 pub const TENANT_HEADER: &str = "x-alr-tenant";
 
+/// What kind of identity holds a credential. Automated service identities must
+/// be declared as such in configuration so an evaluation cannot be attributed to
+/// a human who never authenticated (V8.6 SEC-V86-1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PrincipalKind {
+    Human,
+    Service,
+}
+
+impl PrincipalKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Human => "human",
+            Self::Service => "service",
+        }
+    }
+}
+
 /// How the request proved its identity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PrincipalSource {
@@ -50,6 +69,8 @@ pub struct Principal {
     pub authenticated: bool,
     /// Permissions of this principal.
     pub permissions: BTreeSet<Permission>,
+    /// Whether the credential belongs to a person or an automated service.
+    pub kind: PrincipalKind,
     /// How identity was established.
     pub source: PrincipalSource,
 }
@@ -93,6 +114,7 @@ struct Credential {
     actor: String,
     tenant: String,
     permissions: BTreeSet<Permission>,
+    kind: PrincipalKind,
 }
 
 #[derive(Debug, Clone)]
@@ -126,6 +148,7 @@ impl Auth {
                     actor: "operator".to_string(),
                     tenant: config.tenant.clone(),
                     permissions: Permission::ALL.iter().copied().collect(),
+                    kind: PrincipalKind::Human,
                 });
             }
         }
@@ -149,6 +172,33 @@ impl Auth {
     /// Actor this process would record for a single-key deployment.
     pub fn legacy_actor(&self) -> Option<&str> {
         self.credentials.first().map(|c| c.actor.as_str())
+    }
+
+    /// Kind of a configured actor, or `None` when the actor is not configured.
+    /// Request bodies are never allowed to invent a validator identity; this is
+    /// how the transport checks that a named validator really owns a credential.
+    pub fn configured_kind(&self, actor: &str) -> Option<PrincipalKind> {
+        self.credentials
+            .iter()
+            .find(|credential| credential.actor == actor)
+            .map(|credential| credential.kind)
+    }
+
+    /// Tenant bound to a configured actor.
+    pub fn configured_tenant(&self, actor: &str) -> Option<&str> {
+        self.credentials
+            .iter()
+            .find(|credential| credential.actor == actor)
+            .map(|credential| credential.tenant.as_str())
+    }
+
+    /// Permissions configured for an actor (empty when unknown).
+    pub fn configured_permissions(&self, actor: &str) -> BTreeSet<Permission> {
+        self.credentials
+            .iter()
+            .find(|credential| credential.actor == actor)
+            .map(|credential| credential.permissions.clone())
+            .unwrap_or_default()
     }
 
     /// Authenticate a decision/MCP request.
@@ -180,6 +230,7 @@ impl Auth {
                     actor,
                     authenticated: true,
                     permissions: proxy.permissions.clone(),
+                    kind: PrincipalKind::Human,
                     source: PrincipalSource::TrustedProxy,
                 });
             }
@@ -192,6 +243,7 @@ impl Auth {
                     actor: "anonymous".to_string(),
                     authenticated: false,
                     permissions: BTreeSet::from([Permission::Infer]),
+                    kind: PrincipalKind::Human,
                     source: PrincipalSource::Anonymous,
                 });
             }
@@ -212,6 +264,7 @@ impl Auth {
             actor: credential.actor.clone(),
             authenticated: true,
             permissions: credential.permissions.clone(),
+            kind: credential.kind,
             source: PrincipalSource::ApiKey,
         })
     }
@@ -279,6 +332,11 @@ fn credential_from_config(config: &PrincipalConfig) -> Credential {
         actor: config.actor.clone(),
         tenant: config.tenant.clone(),
         permissions: config.permissions.iter().copied().collect(),
+        kind: if config.automated {
+            PrincipalKind::Service
+        } else {
+            PrincipalKind::Human
+        },
     }
 }
 
@@ -380,6 +438,7 @@ mod tests {
                 api_key: Some(KEY_A.to_string()),
                 key_sha256: None,
                 permissions: vec![Permission::Propose, Permission::Infer],
+                automated: false,
             },
             PrincipalConfig {
                 actor: "bob".to_string(),
@@ -387,6 +446,7 @@ mod tests {
                 api_key: None,
                 key_sha256: Some(sha256_hex(KEY_B.as_bytes())),
                 permissions: vec![Permission::Validate, Permission::Promote, Permission::Infer],
+                automated: false,
             },
         ]
     }

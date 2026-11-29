@@ -1,0 +1,382 @@
+{
+  "generated_at": "unix:1795952410",
+  "honesty": "levels whose label is absent from the closed-set classifier are reported under cross-domain transfer with abstention metrics, not folded into accuracy",
+  "levels": {
+    "G0": "exact training template with a different number",
+    "G1": "near duplicate (spacing/typo)",
+    "G2": "unseen lexical variation (synonyms, abbreviations)",
+    "G3": "unseen semantic paraphrase",
+    "G4": "unseen entity and vocabulary",
+    "G5": "candidate description never seen (measured by dynamic choice, which is training-free)",
+    "G6": "unseen class (held-out family)",
+    "G7": "unseen domain (held-out domain)",
+    "G8": "cross-language"
+  },
+  "model": "full-budget bilingual classifier",
+  "per_level": {
+    "en|A": {
+      "accuracy": 0.75,
+      "mean_confidence": 0.6236283712176638,
+      "rows": 8
+    },
+    "en|G0": {
+      "accuracy": 1.0,
+      "mean_confidence": 0.9973894949403775,
+      "rows": 18
+    },
+    "en|G1": {
+      "accuracy": 1.0,
+      "mean_confidence": 0.9743015581498228,
+      "rows": 18
+    },
+    "en|G2": {
+      "accuracy": 0.5,
+      "mean_confidence": 0.476621205246246,
+      "rows": 18
+    },
+    "en|G3": {
+      "accuracy": 0.4444444444444444,
+      "mean_confidence": 0.45909976902196487,
+      "rows": 18
+    },
+    "en|G4": {
+      "accuracy": 0.5555555555555556,
+      "mean_confidence": 0.4777189947775726,
+      "rows": 18
+    },
+    "en|G5": {
+      "accuracy": 0.4444444444444444,
+      "mean_confidence": 0.44525336698311396,
+      "rows": 18
+    },
+    "en|G8": {
+      "accuracy": 1.0,
+      "mean_confidence": 0.9973295618708568,
+      "rows": 18
+    },
+    "en|phenomena": {
+      "abbreviation": {
+        "accuracy": 0.5,
+        "correct": 9,
+        "rows": 18
+      },
+      "ambiguous_reference": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "cancellation": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "conditional": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "correction": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "cross_language": {
+        "accuracy": 1.0,
+        "correct": 18,
+        "rows": 18
+      },
+      "double_negation": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "exact_match": {
+        "accuracy": 1.0,
+        "correct": 18,
+        "rows": 18
+      },
+      "hypothetical": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "indirect_request": {
+        "accuracy": 0.47368421052631576,
+        "correct": 9,
+        "rows": 19
+      },
+      "informal_language": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "missing_context": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "misspelling": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "mixed_language": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "multi_intent": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "near_duplicate": {
+        "accuracy": 1.0,
+        "correct": 18,
+        "rows": 18
+      },
+      "negation": {
+        "accuracy": 1.0,
+        "correct": 3,
+        "rows": 3
+      },
+      "negation_scope": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "quoted_speech": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "slang": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "synonym": {
+        "accuracy": 0.5,
+        "correct": 9,
+        "rows": 18
+      },
+      "temporal_reasoning": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "temporal_reference": {
+        "accuracy": 0.5555555555555556,
+        "correct": 10,
+        "rows": 18
+      },
+      "unseen_candidate_description": {
+        "accuracy": 0.4444444444444444,
+        "correct": 8,
+        "rows": 18
+      },
+      "unseen_entity": {
+        "accuracy": 0.5555555555555556,
+        "correct": 10,
+        "rows": 18
+      },
+      "unseen_lexical_variation": {
+        "accuracy": 0.5,
+        "correct": 9,
+        "rows": 18
+      },
+      "unseen_semantic_paraphrase": {
+        "accuracy": 0.4444444444444444,
+        "correct": 8,
+        "rows": 18
+      },
+      "unseen_vocabulary": {
+        "accuracy": 0.5555555555555556,
+        "correct": 10,
+        "rows": 18
+      }
+    },
+    "pt-BR|A": {
+      "accuracy": 0.625,
+      "mean_confidence": 0.6394943222188556,
+      "rows": 8
+    },
+    "pt-BR|G0": {
+      "accuracy": 1.0,
+      "mean_confidence": 0.9973295618708568,
+      "rows": 18
+    },
+    "pt-BR|G1": {
+      "accuracy": 1.0,
+      "mean_confidence": 0.9771409387586765,
+      "rows": 18
+    },
+    "pt-BR|G2": {
+      "accuracy": 0.5,
+      "mean_confidence": 0.45491703237897035,
+      "rows": 18
+    },
+    "pt-BR|G3": {
+      "accuracy": 0.3333333333333333,
+      "mean_confidence": 0.5241374505225227,
+      "rows": 18
+    },
+    "pt-BR|G4": {
+      "accuracy": 0.4444444444444444,
+      "mean_confidence": 0.5194152988495705,
+      "rows": 18
+    },
+    "pt-BR|G5": {
+      "accuracy": 0.4444444444444444,
+      "mean_confidence": 0.4390075739163856,
+      "rows": 18
+    },
+    "pt-BR|G8": {
+      "accuracy": 1.0,
+      "mean_confidence": 0.9973894949403775,
+      "rows": 18
+    },
+    "pt-BR|phenomena": {
+      "abbreviation": {
+        "accuracy": 0.5,
+        "correct": 9,
+        "rows": 18
+      },
+      "ambiguous_reference": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "cancellation": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "conditional": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "correction": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "cross_language": {
+        "accuracy": 1.0,
+        "correct": 18,
+        "rows": 18
+      },
+      "double_negation": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "exact_match": {
+        "accuracy": 1.0,
+        "correct": 18,
+        "rows": 18
+      },
+      "hypothetical": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "indirect_request": {
+        "accuracy": 0.3684210526315789,
+        "correct": 7,
+        "rows": 19
+      },
+      "informal_language": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "missing_context": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "misspelling": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "mixed_language": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "multi_intent": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "near_duplicate": {
+        "accuracy": 1.0,
+        "correct": 18,
+        "rows": 18
+      },
+      "negation": {
+        "accuracy": 0.6666666666666666,
+        "correct": 2,
+        "rows": 3
+      },
+      "negation_scope": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "rows": 1
+      },
+      "quoted_speech": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "slang": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "synonym": {
+        "accuracy": 0.5,
+        "correct": 9,
+        "rows": 18
+      },
+      "temporal_reasoning": {
+        "accuracy": 1.0,
+        "correct": 1,
+        "rows": 1
+      },
+      "temporal_reference": {
+        "accuracy": 0.4444444444444444,
+        "correct": 8,
+        "rows": 18
+      },
+      "unseen_candidate_description": {
+        "accuracy": 0.4444444444444444,
+        "correct": 8,
+        "rows": 18
+      },
+      "unseen_entity": {
+        "accuracy": 0.4444444444444444,
+        "correct": 8,
+        "rows": 18
+      },
+      "unseen_lexical_variation": {
+        "accuracy": 0.5,
+        "correct": 9,
+        "rows": 18
+      },
+      "unseen_semantic_paraphrase": {
+        "accuracy": 0.3333333333333333,
+        "correct": 6,
+        "rows": 18
+      },
+      "unseen_vocabulary": {
+        "accuracy": 0.4444444444444444,
+        "correct": 8,
+        "rows": 18
+      }
+    }
+  }
+}

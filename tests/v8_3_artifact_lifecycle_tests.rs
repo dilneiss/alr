@@ -84,6 +84,8 @@ fn config(dir: &Path) -> ServeConfig {
                 api_key: Some(IMPORTER_KEY.to_string()),
                 key_sha256: None,
                 permissions: vec![Permission::Infer, Permission::Admin],
+
+                automated: false,
             },
             PrincipalConfig {
                 actor: "bob".to_string(),
@@ -91,6 +93,8 @@ fn config(dir: &Path) -> ServeConfig {
                 api_key: Some(VALIDATOR_KEY.to_string()),
                 key_sha256: None,
                 permissions: vec![Permission::Infer, Permission::Validate],
+
+                automated: false,
             },
             PrincipalConfig {
                 actor: "carol".to_string(),
@@ -103,6 +107,8 @@ fn config(dir: &Path) -> ServeConfig {
                     Permission::Revoke,
                     Permission::Admin,
                 ],
+
+                automated: false,
             },
             PrincipalConfig {
                 actor: "reader".to_string(),
@@ -110,6 +116,8 @@ fn config(dir: &Path) -> ServeConfig {
                 api_key: Some(READER_KEY.to_string()),
                 key_sha256: None,
                 permissions: vec![Permission::Infer],
+
+                automated: false,
             },
         ],
         tenant: "tenant_a".to_string(),

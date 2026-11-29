@@ -1,0 +1,18 @@
+{
+  "classify_us": {
+    "p50": 58.1,
+    "p95": 76.69999999999999,
+    "p99": 87.3,
+    "samples": 840
+  },
+  "generated_at": "unix:1795952415",
+  "host": "windows",
+  "note": "debug build; release numbers for the serving path are measured separately by the deployment benchmarks",
+  "profile": "debug example binary, single thread",
+  "verifier_6_candidates_us": {
+    "p50": 250.60000000000002,
+    "p95": 298.3,
+    "p99": 307.7,
+    "samples": 200
+  }
+}

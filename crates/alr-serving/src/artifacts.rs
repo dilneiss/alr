@@ -42,6 +42,49 @@ pub struct EvidenceUse {
     pub verified_at: String,
 }
 
+/// Trust tier of an evaluation dataset (V8.6 SEC-V86-3).
+///
+/// Disjoint partitions prove that a candidate did not train on the rows it is
+/// measured on; they do not prove that the *labels* were produced outside the
+/// candidate pipeline. Only an operator-pinned configuration or an independent
+/// approval makes a dataset usable as trusted evaluation evidence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DatasetTrust {
+    /// Pinned by the operator in `ALR_EVALUATION_DATASETS`.
+    OperatorPinned,
+    /// Registered by a producer and approved by a different authorized actor.
+    OperatorApproved,
+    /// Registered by the producing pipeline; not usable for promotion.
+    SelfDeclared,
+}
+
+impl DatasetTrust {
+    pub fn is_trusted(self) -> bool {
+        matches!(self, Self::OperatorPinned | Self::OperatorApproved)
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::OperatorPinned => "operator_pinned",
+            Self::OperatorApproved => "operator_approved",
+            Self::SelfDeclared => "self_declared",
+        }
+    }
+}
+
+/// Provenance of a registered evaluation dataset.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DatasetTrustRecord {
+    pub dataset_id: String,
+    pub trust: DatasetTrust,
+    /// Actor or service that registered the dataset.
+    pub registrant: Option<String>,
+    /// Actor that independently approved it, when one did.
+    pub approved_by: Option<String>,
+    pub approved_at: Option<String>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ArtifactState {
@@ -129,6 +172,7 @@ pub struct ArtifactService {
     decision: Arc<DecisionRuntime>,
     engine_version: String,
     datasets: RwLock<Vec<EvaluationDatasetConfig>>,
+    dataset_trust: RwLock<std::collections::BTreeMap<String, DatasetTrustRecord>>,
     evaluators: Vec<EvaluatorConfig>,
     evidence_mode: EvidenceMode,
     registry: RwLock<RegistryFile>,
@@ -151,6 +195,21 @@ impl ArtifactService {
             RegistryFile::default()
         };
         let generation = registry.generation;
+        // Datasets declared by the operator are the only ones trusted without a
+        // separate approval step.
+        let mut dataset_trust = std::collections::BTreeMap::new();
+        for dataset in &config.evaluation_datasets {
+            dataset_trust.insert(
+                dataset.dataset_id.clone(),
+                DatasetTrustRecord {
+                    dataset_id: dataset.dataset_id.clone(),
+                    trust: DatasetTrust::OperatorPinned,
+                    registrant: Some("operator".to_string()),
+                    approved_by: None,
+                    approved_at: None,
+                },
+            );
+        }
         let service = Self {
             tenant: config.tenant.clone(),
             root,
@@ -162,6 +221,7 @@ impl ArtifactService {
             decision,
             engine_version: config.engine_version.clone(),
             datasets: RwLock::new(config.evaluation_datasets.clone()),
+            dataset_trust: RwLock::new(dataset_trust),
             evaluators: config.evaluators.clone(),
             evidence_mode: config.evidence_mode,
             registry: RwLock::new(registry.clone()),
@@ -207,8 +267,13 @@ impl ArtifactService {
     /// Register a held-out dataset produced by the learning service. The digest
     /// is recomputed from the file, never taken from the caller's claim, and a
     /// training split is refused exactly as for configured datasets.
+    ///
+    /// The registration is recorded as `self_declared`: the pipeline that built
+    /// the candidate cannot also establish that its evaluation labels are
+    /// trustworthy. Promotion requires an independent `approve_dataset` call.
     pub fn register_evaluation_dataset(
         &self,
+        registrant: &str,
         mut dataset: EvaluationDatasetConfig,
     ) -> Result<(), ArtifactError> {
         if dataset.dataset_id.trim().is_empty() {
@@ -243,8 +308,85 @@ impl ArtifactService {
             }
             return Ok(());
         }
+        let dataset_id = dataset.dataset_id.clone();
         datasets.push(dataset);
+        drop(datasets);
+        self.dataset_trust
+            .write()
+            .entry(dataset_id.clone())
+            .or_insert(DatasetTrustRecord {
+                dataset_id,
+                trust: DatasetTrust::SelfDeclared,
+                registrant: Some(registrant.to_string()),
+                approved_by: None,
+                approved_at: None,
+            });
         Ok(())
+    }
+
+    /// Independently approve a self-declared evaluation dataset. The approver
+    /// must not be the registrant, and the file digest is re-verified from disk
+    /// before the trust tier changes.
+    pub fn approve_dataset(&self, actor: &str, dataset_id: &str) -> Result<Value, ArtifactError> {
+        let dataset = self
+            .datasets
+            .read()
+            .iter()
+            .find(|dataset| dataset.dataset_id == dataset_id)
+            .cloned()
+            .ok_or_else(|| {
+                ArtifactError::NotFound(format!("unknown evaluation dataset `{dataset_id}`"))
+            })?;
+        let existing = self.dataset_trust.read().get(dataset_id).cloned();
+        if let Some(record) = &existing {
+            if record.registrant.as_deref() == Some(actor) {
+                return Err(ArtifactError::Governance(format!(
+                    "`{actor}` registered `{dataset_id}` and cannot approve its own evaluation data"
+                )));
+            }
+            if record.trust.is_trusted() {
+                return Ok(json!({
+                    "dataset_id": dataset_id,
+                    "trust": record.trust.as_str(),
+                    "approved_by": record.approved_by,
+                    "already_trusted": true,
+                }));
+            }
+        }
+        let actual = evidence::dataset_digest(&dataset.path)
+            .map_err(|error| ArtifactError::Invalid(error.to_string()))?;
+        if actual != dataset.sha256 {
+            return Err(ArtifactError::Governance(format!(
+                "dataset `{dataset_id}` no longer matches its pinned digest; approval refused"
+            )));
+        }
+        let record = DatasetTrustRecord {
+            dataset_id: dataset_id.to_string(),
+            trust: DatasetTrust::OperatorApproved,
+            registrant: existing.and_then(|record| record.registrant),
+            approved_by: Some(actor.to_string()),
+            approved_at: Some(alr_models::knowledge_artifact::now_iso8601()),
+        };
+        self.dataset_trust
+            .write()
+            .insert(dataset_id.to_string(), record.clone());
+        Ok(json!({
+            "dataset_id": record.dataset_id,
+            "trust": record.trust.as_str(),
+            "approved_by": record.approved_by,
+            "approved_at": record.approved_at,
+            "sha256": actual,
+            "split": dataset.split,
+            "already_trusted": false,
+        }))
+    }
+
+    pub fn dataset_trust(&self, dataset_id: &str) -> Option<DatasetTrustRecord> {
+        self.dataset_trust.read().get(dataset_id).cloned()
+    }
+
+    pub fn dataset_trust_records(&self) -> Vec<DatasetTrustRecord> {
+        self.dataset_trust.read().values().cloned().collect()
     }
 
     pub fn evaluation_datasets(&self) -> Vec<EvaluationDatasetConfig> {
@@ -439,7 +581,21 @@ impl ArtifactService {
         let samples_ok = total_samples >= policy.min_samples;
         let accuracy_ok = verified.metrics.accuracy >= self.min_accuracy;
         let far_ok = verified.metrics.far <= self.max_far;
-        let accepted = samples_ok && accuracy_ok && far_ok && recomputed == record.sha256;
+        let trust = self
+            .dataset_trust
+            .read()
+            .get(&verified.dataset_id)
+            .cloned()
+            .unwrap_or(DatasetTrustRecord {
+                dataset_id: verified.dataset_id.clone(),
+                trust: DatasetTrust::SelfDeclared,
+                registrant: None,
+                approved_by: None,
+                approved_at: None,
+            });
+        let trust_ok = trust.trust.is_trusted();
+        let accepted =
+            samples_ok && accuracy_ok && far_ok && trust_ok && recomputed == record.sha256;
 
         let ledger_digest = submitted
             .as_ref()
@@ -480,15 +636,21 @@ impl ArtifactService {
             drop(registry);
             self.persist()
                 .map_err(|e| ArtifactError::Io(e.to_string()))?;
-        } else if let Some(entry) = self
-            .registry
-            .write()
-            .records
-            .iter_mut()
-            .find(|r| r.artifact_id == artifact_id)
-        {
+        } else {
             // Keep the measurement for audit even when it does not clear policy.
-            entry.verified_evidence = Some(verified.clone());
+            // The write guard must be released before persisting: `persist` takes a
+            // read guard on the same lock, and holding a write guard across it
+            // deadlocks the validator thread.
+            {
+                let mut registry = self.registry.write();
+                if let Some(entry) = registry
+                    .records
+                    .iter_mut()
+                    .find(|r| r.artifact_id == artifact_id)
+                {
+                    entry.verified_evidence = Some(verified.clone());
+                }
+            }
             self.persist()
                 .map_err(|e| ArtifactError::Io(e.to_string()))?;
         }
@@ -520,6 +682,25 @@ impl ArtifactService {
             "evidence_digest": verified.evidence_digest,
             "min_accuracy": self.min_accuracy,
             "max_far": self.max_far,
+            "dataset_trust": trust.trust.as_str(),
+            "dataset_registrant": trust.registrant,
+            "dataset_approved_by": trust.approved_by,
+            "trust_ok": trust_ok,
+            "rejection_reason": if !trust_ok {
+                Some(
+                    "the evaluation dataset is self-declared by the producing pipeline; \
+                     an independent actor must approve it before its evidence can support promotion"
+                        .to_string(),
+                )
+            } else if !samples_ok {
+                Some(format!("evaluation has {total_samples} samples, below {}", policy.min_samples))
+            } else if !accuracy_ok {
+                Some(format!("accuracy {:.4} is below {:.4}", verified.metrics.accuracy, self.min_accuracy))
+            } else if !far_ok {
+                Some(format!("false acceptance rate {:.4} exceeds {:.4}", verified.metrics.far, self.max_far))
+            } else {
+                None
+            },
             "accepted": accepted,
             "validator": actor,
             "importer": record.importer,
@@ -747,6 +928,7 @@ impl ArtifactService {
             "max_artifact_bytes": self.max_bytes,
             "min_accuracy": self.min_accuracy,
             "max_far": self.max_far,
+            "evaluation_datasets": self.dataset_trust_records(),
         })
     }
 

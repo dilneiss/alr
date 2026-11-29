@@ -258,6 +258,80 @@ fn call_tool(
                 candidates,
             ))
         }
+        // V8.6 dynamic intelligence over REST and MCP share the same engine methods.
+        "alr.dynamic.choice" => {
+            let text = args
+                .get("state")
+                .or_else(|| args.get("text"))
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`state` is required"))?;
+            let criteria = args
+                .get("criteria")
+                .ok_or_else(|| RpcError::invalid_params("`criteria` is required"))?;
+            let question = alr_models::jev_playground::JevQuestionInput {
+                r#type: "choice".to_string(),
+                instructions: None,
+                proposition: None,
+                criteria: Some(criteria.clone()),
+                threshold: None,
+            };
+            let options = alr_models::dynamic_choice::DynamicChoiceOptions::default();
+            let outcome = state
+                .decision
+                .dynamic_choice(text, &question, &options)
+                .map_err(|error| RpcError::invalid_params(error.to_string()))?;
+            serde_json::to_value(outcome).map_err(|error| RpcError::internal(error.to_string()))
+        }
+        "alr.dynamic.noul" => {
+            let text = args
+                .get("state")
+                .or_else(|| args.get("text"))
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`state` is required"))?;
+            let proposition = args
+                .get("proposition")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`proposition` is required"))?;
+            let question = alr_models::jev_playground::JevQuestionInput {
+                r#type: "noul".to_string(),
+                instructions: None,
+                proposition: Some(proposition.to_string()),
+                criteria: args.get("criteria").cloned(),
+                threshold: None,
+            };
+            let assessment = state.decision.dynamic_noul(text, &question);
+            Ok(serde_json::json!({
+                "decision_state": assessment.decision_state(),
+                "p_true": assessment.p_true,
+                "evidence_state": assessment.evidence_state,
+                "strategy": assessment.strategy,
+                "affirmative": assessment.affirmative,
+                "negative": assessment.negative,
+                "action_authorized": false,
+            }))
+        }
+        "alr.dynamic.score" => {
+            let text = args
+                .get("state")
+                .or_else(|| args.get("text"))
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`state` is required"))?;
+            let criteria = args
+                .get("criteria")
+                .ok_or_else(|| RpcError::invalid_params("`criteria` is required"))?;
+            let question = alr_models::jev_playground::JevQuestionInput {
+                r#type: "score".to_string(),
+                instructions: None,
+                proposition: None,
+                criteria: Some(criteria.clone()),
+                threshold: None,
+            };
+            let outcome = state
+                .decision
+                .dynamic_score(text, &question)
+                .map_err(|error| RpcError::invalid_params(error.to_string()))?;
+            serde_json::to_value(outcome).map_err(|error| RpcError::internal(error.to_string()))
+        }
         // Feedback inserts training labels, so it stays on the REST surface where
         // the `learn` permission and independent validator are enforced. MCP
         // exposes observation and read-only status only.
@@ -332,6 +406,43 @@ fn tool_definitions() -> Vec<Value> {
             "name": "alr.learning.status",
             "description": "Governed learning lifecycle status: observations by state, candidates, generation and budgets.",
             "inputSchema": { "type": "object", "properties": {} },
+        }),
+        json!({
+            "name": "alr.dynamic.choice",
+            "description": "Choose among caller-supplied candidate descriptions, including labels never seen in training. Abstains when no candidate fits.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["state", "criteria"],
+                "properties": {
+                    "state": { "type": "string" },
+                    "criteria": { "type": "object" }
+                }
+            }
+        }),
+        json!({
+            "name": "alr.dynamic.noul",
+            "description": "Evaluate a previously unseen proposition against the state, returning TRUE, FALSE, UNKNOWN or CONFLICTING_EVIDENCE.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["state", "proposition"],
+                "properties": {
+                    "state": { "type": "string" },
+                    "proposition": { "type": "string" },
+                    "criteria": { "type": "object" }
+                }
+            }
+        }),
+        json!({
+            "name": "alr.dynamic.score",
+            "description": "Score an input against an ordinal rubric supplied at request time, with an explicit interval and abstention.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["state", "criteria"],
+                "properties": {
+                    "state": { "type": "string" },
+                    "criteria": { "type": ["array", "object"] }
+                }
+            }
         }),
         json!({
             "name": "alr.learning.observe",

@@ -89,6 +89,8 @@ fn serve_config(dir: &Path, mode: EvidenceMode) -> ServeConfig {
                 api_key: Some(IMPORTER_KEY.to_string()),
                 key_sha256: None,
                 permissions: vec![Permission::Infer, Permission::Admin],
+
+                automated: false,
             },
             PrincipalConfig {
                 actor: "bob".to_string(),
@@ -96,6 +98,8 @@ fn serve_config(dir: &Path, mode: EvidenceMode) -> ServeConfig {
                 api_key: Some(VALIDATOR_KEY.to_string()),
                 key_sha256: None,
                 permissions: vec![Permission::Infer, Permission::Validate],
+
+                automated: false,
             },
             PrincipalConfig {
                 actor: "carol".to_string(),
@@ -103,6 +107,8 @@ fn serve_config(dir: &Path, mode: EvidenceMode) -> ServeConfig {
                 api_key: Some(PROMOTER_KEY.to_string()),
                 key_sha256: None,
                 permissions: vec![Permission::Infer, Permission::Promote, Permission::Admin],
+
+                automated: false,
             },
         ],
         tenant: "tenant_a".to_string(),

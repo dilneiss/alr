@@ -111,11 +111,21 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/artifacts/revoke", post(artifacts_revoke))
         .route("/v1/cascade/decide", post(cascade_decide))
         .route("/v1/cascade/status", get(cascade_status))
+        .route("/v1/dynamic/choice", post(dynamic_choice))
+        .route("/v1/dynamic/noul", post(dynamic_noul))
+        .route("/v1/dynamic/score", post(dynamic_score))
         .route("/v1/learning/status", get(learning_status))
         .route("/v1/learning/observe", post(learning_observe))
         .route("/v1/learning/observations", get(learning_observations))
         .route("/v1/learning/feedback", post(learning_feedback))
+        .route("/v1/learning/validate", post(learning_validate))
+        .route("/v1/learning/datasets", get(learning_datasets))
+        .route(
+            "/v1/learning/datasets/approve",
+            post(learning_dataset_approve),
+        )
         .route("/v1/learning/candidates", post(learning_candidates))
+        .route("/v1/learning/candidates", get(learning_candidate_list))
         .route(
             "/v1/learning/candidates/status",
             get(learning_candidates_status),
@@ -463,6 +473,130 @@ async fn cascade_decide(
     Ok(Json(state.cascade.decide(text)))
 }
 
+/// V8.6 dynamic Choice over caller-supplied candidate descriptions.
+async fn dynamic_choice(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    let text = body
+        .get("state")
+        .or_else(|| body.get("text"))
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`state` is required"))?;
+    let criteria = body
+        .get("criteria")
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`criteria` is required"))?;
+    let mut options = alr_models::dynamic_choice::DynamicChoiceOptions::default();
+    if let Some(value) = body.get("min_alignment").and_then(|value| value.as_f64()) {
+        options.min_alignment = value.clamp(0.0, 1.0);
+    }
+    if let Some(value) = body.get("min_margin").and_then(|value| value.as_f64()) {
+        options.min_margin = value.clamp(0.0, 1.0);
+    }
+    let question = alr_models::jev_playground::JevQuestionInput {
+        r#type: "choice".to_string(),
+        instructions: body
+            .get("instructions")
+            .and_then(|value| value.as_str())
+            .map(str::to_string),
+        proposition: None,
+        criteria: Some(criteria.clone()),
+        threshold: None,
+    };
+    let outcome = state
+        .decision
+        .dynamic_choice(text, &question, &options)
+        .map_err(|error| ApiError::new(StatusCode::BAD_REQUEST, error.to_string()))?;
+    let mut value = serde_json::to_value(outcome).unwrap_or(Value::Null);
+    if let Some(object) = value.as_object_mut() {
+        object.insert("action_authorized".to_string(), json!(false));
+        object.insert("primitive".to_string(), json!("choice"));
+        object.insert("dynamic".to_string(), json!(true));
+    }
+    Ok(Json(value))
+}
+
+/// V8.6 dynamic Noul over a previously unseen proposition.
+async fn dynamic_noul(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    let text = body
+        .get("state")
+        .or_else(|| body.get("text"))
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`state` is required"))?;
+    let proposition = body
+        .get("proposition")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`proposition` is required"))?;
+    let question = alr_models::jev_playground::JevQuestionInput {
+        r#type: "noul".to_string(),
+        instructions: body
+            .get("instructions")
+            .and_then(|value| value.as_str())
+            .map(str::to_string),
+        proposition: Some(proposition.to_string()),
+        criteria: body.get("criteria").cloned(),
+        threshold: None,
+    };
+    let assessment = state.decision.dynamic_noul(text, &question);
+    Ok(Json(json!({
+        "primitive": "noul",
+        "dynamic": true,
+        "decision_state": assessment.decision_state(),
+        "p_true": assessment.p_true,
+        "evidence_state": assessment.evidence_state,
+        "strategy": assessment.strategy,
+        "affirmative": assessment.affirmative,
+        "negative": assessment.negative,
+        "target_tokens": assessment.target_tokens,
+        "action_authorized": false,
+    })))
+}
+
+/// V8.6 dynamic Score over a previously unseen rubric.
+async fn dynamic_score(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    let text = body
+        .get("state")
+        .or_else(|| body.get("text"))
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`state` is required"))?;
+    let criteria = body
+        .get("criteria")
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`criteria` is required"))?;
+    let question = alr_models::jev_playground::JevQuestionInput {
+        r#type: "score".to_string(),
+        instructions: None,
+        proposition: None,
+        criteria: Some(criteria.clone()),
+        threshold: None,
+    };
+    let outcome = state
+        .decision
+        .dynamic_score(text, &question)
+        .map_err(|error| ApiError::new(StatusCode::BAD_REQUEST, error.to_string()))?;
+    let mut value = serde_json::to_value(outcome).unwrap_or(Value::Null);
+    if let Some(object) = value.as_object_mut() {
+        object.insert("primitive".to_string(), json!("score"));
+        object.insert("dynamic".to_string(), json!(true));
+        object.insert("action_authorized".to_string(), json!(false));
+    }
+    Ok(Json(value))
+}
+
 async fn cascade_status(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
     let _principal = state.auth.authenticate(&headers)?;
     state.count_request();
@@ -554,7 +688,7 @@ async fn learning_feedback(
         .auth
         .require_management(&headers, crate::Permission::Learn)?;
     state.count_request();
-    Ok(Json(state.learning.feedback(&body, &principal.actor)?))
+    Ok(Json(state.learning.feedback(&body, &principal)?))
 }
 
 async fn learning_candidates(
@@ -565,38 +699,124 @@ async fn learning_candidates(
     let principal = state
         .auth
         .require_management(&headers, crate::Permission::Propose)?;
-    // A candidate is only meaningful if an independent validator exists.
-    let validator = body
-        .get("validator")
-        .and_then(|value| value.as_str())
-        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`validator` is required"))?;
-    if validator == principal.actor {
-        return Err(ApiError::new(
-            StatusCode::FORBIDDEN,
-            "the proposer cannot validate its own candidate",
-        ));
-    }
-    let configured = state
-        .config
-        .principals
-        .iter()
-        .any(|configured| configured.actor == validator);
-    if !configured {
-        return Err(ApiError::new(
-            StatusCode::FORBIDDEN,
-            format!("`{validator}` is not a configured validation principal"),
-        ));
-    }
     state.count_request();
+    // V8.6 SEC-V86-1. A validator is an authenticated identity, never a request
+    // field. The only body-declared validator accepted is a configured automated
+    // evaluator, because then the name denotes a credential the process owns and
+    // its audit identity is recorded as a service, not as a human reviewer.
+    if let Some(validator) = body.get("validator").and_then(|value| value.as_str()) {
+        let configured = state.auth.configured_kind(validator);
+        let permissions = state.auth.configured_permissions(validator);
+        let kind = configured.ok_or_else(|| {
+            ApiError::new(
+                StatusCode::FORBIDDEN,
+                format!("`{validator}` is not a configured principal"),
+            )
+        })?;
+        if kind != crate::auth::PrincipalKind::Service {
+            return Err(ApiError::new(
+                StatusCode::FORBIDDEN,
+                format!(
+                    "delegated validation is refused: `{validator}` is a human principal; a human validator must authenticate at POST /v1/learning/validate because naming it here would attribute validation to an identity that never authenticated"
+                ),
+            ));
+        }
+        if !permissions
+            .iter()
+            .any(|held| held.implies(crate::Permission::Validate))
+        {
+            return Err(ApiError::new(
+                StatusCode::FORBIDDEN,
+                format!(
+                    "automated evaluator `{validator}` does not hold the `validate` permission"
+                ),
+            ));
+        }
+        if state.auth.configured_tenant(validator) != Some(principal.tenant.as_str()) {
+            return Err(ApiError::new(
+                StatusCode::FORBIDDEN,
+                format!("validator `{validator}` belongs to another tenant"),
+            ));
+        }
+        if validator == principal.actor {
+            return Err(ApiError::new(
+                StatusCode::FORBIDDEN,
+                "the proposer cannot validate its own candidate",
+            ));
+        }
+    }
     let domain = body
         .get("domain")
         .and_then(|value| value.as_str())
         .unwrap_or(&state.config.learning.domain);
-    Ok(Json(state.learning.build_candidate(
-        domain,
+    Ok(Json(
+        state.learning.build_candidate(domain, &principal.actor)?,
+    ))
+}
+
+async fn learning_candidate_list(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> ApiResult {
+    state
+        .auth
+        .require_management(&headers, crate::Permission::Propose)?;
+    state.count_request();
+    Ok(Json(state.learning.candidates()))
+}
+
+async fn learning_validate(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Validate)?;
+    state.count_request();
+    let candidate_id = body
+        .get("candidate_id")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`candidate_id` is required"))?;
+    if let Some(claimed) = body.get("validator").and_then(|value| value.as_str()) {
+        if claimed != principal.actor {
+            return Err(ApiError::new(
+                StatusCode::FORBIDDEN,
+                "the validator identity comes from the authenticated credential, not the request body",
+            ));
+        }
+    }
+    Ok(Json(state.learning.validate_candidate(
+        candidate_id,
         &principal.actor,
-        validator,
+        principal.kind,
     )?))
+}
+
+async fn learning_datasets(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.learning.datasets()))
+}
+
+async fn learning_dataset_approve(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Admin)?;
+    state.count_request();
+    let dataset_id = body
+        .get("dataset_id")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`dataset_id` is required"))?;
+    Ok(Json(
+        state
+            .learning
+            .approve_dataset(&principal.actor, dataset_id)?,
+    ))
 }
 
 async fn learning_candidates_status(

@@ -1,0 +1,281 @@
+{
+  "candidate": "V8.6 generalisation, dynamic intelligence and semantic reliability submission",
+  "frozen_at": "2026-11-29T06:33:47-03:00",
+  "git_revision_at_measurement": "62fae4bd1265c70f8ae5a07243d53bc933bfe7a9",
+  "gates": {
+    "fmt": {
+      "command": "cargo fmt --all --check",
+      "exit": 0,
+      "status": "passed",
+      "tests_passed": null,
+      "tests_failed": null
+    },
+    "clippy": {
+      "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+      "exit": 0,
+      "status": "passed",
+      "tests_passed": null,
+      "tests_failed": null
+    },
+    "test": {
+      "command": "cargo test --workspace --no-fail-fast --locked",
+      "exit": 0,
+      "status": "passed",
+      "tests_passed": 17,
+      "tests_failed": 0
+    },
+    "governance": {
+      "command": "cargo test -p alr-cli --test v8_6_governance_tests",
+      "exit": 0,
+      "status": "passed",
+      "tests_passed": 6,
+      "tests_failed": 0
+    },
+    "build_minimal": {
+      "command": "cargo build --release -p alr-serve",
+      "exit": 0,
+      "status": "passed",
+      "tests_passed": null,
+      "tests_failed": null
+    },
+    "build_semantic": {
+      "command": "cargo build --release -p alr-serve --features semantic",
+      "exit": 0,
+      "status": "passed",
+      "tests_passed": null,
+      "tests_failed": null
+    },
+    "build_cli": {
+      "command": "cargo build --release -p alr-cli --bin alr",
+      "exit": 0,
+      "status": "passed",
+      "tests_passed": null,
+      "tests_failed": null
+    }
+  },
+  "gate_summary": {
+    "passed": [
+      "build_cli",
+      "build_minimal",
+      "build_semantic",
+      "clippy",
+      "fmt",
+      "governance",
+      "test"
+    ],
+    "failed": [],
+    "not_run": []
+  },
+  "files": [
+    {
+      "role": "bilingual controlled suite",
+      "path": "models/frozen/v8.6/suite/bilingual_suite.jsonl",
+      "source": "data/eval/v8.6/bilingual_suite.jsonl",
+      "bytes": 166965,
+      "sha256": "cf07a1e3f7573d34f042cf1193fca2cfad37b41c070f6b33477308841f476546"
+    },
+    {
+      "role": "suite composition and provenance",
+      "path": "models/frozen/v8.6/suite/suite_summary.json",
+      "source": "data/eval/v8.6/suite_summary.json",
+      "bytes": 854,
+      "sha256": "c9679b623fd2bd3455065789bdc7914836a17d51592aeec3c8e66501b91ca03e"
+    },
+    {
+      "role": "dynamic choice module",
+      "path": "models/frozen/v8.6/intelligence/dynamic_choice.rs",
+      "source": "crates/alr-models/src/dynamic_choice.rs",
+      "bytes": 23533,
+      "sha256": "7f4206e6c3075d9b8b324bd328b9af3421e7732b6ca84b0c27713bd16a14ca49"
+    },
+    {
+      "role": "dynamic score module",
+      "path": "models/frozen/v8.6/intelligence/dynamic_score.rs",
+      "source": "crates/alr-models/src/dynamic_score.rs",
+      "bytes": 25372,
+      "sha256": "ddffbfbae4d1594db92c4674df8dbf4280bfe951406e5dc820fbbed217dd2a27"
+    },
+    {
+      "role": "bilingual concept lexicon",
+      "path": "models/frozen/v8.6/intelligence/concept_lexicon.rs",
+      "source": "crates/alr-models/src/concept_lexicon.rs",
+      "bytes": 17850,
+      "sha256": "e31f4167e47b18364bf48a1b85641b2d82ec8d871e09cdfb1662203baa018293"
+    },
+    {
+      "role": "governed proposal/validation service",
+      "path": "models/frozen/v8.6/governance/learning.rs",
+      "source": "crates/alr-serving/src/learning.rs",
+      "bytes": 51579,
+      "sha256": "159e4a82e2ad85832c284d9434d3346abcbe7b3c356804494d3ed5d2d38ad032"
+    },
+    {
+      "role": "artifact and dataset trust registry",
+      "path": "models/frozen/v8.6/governance/artifacts.rs",
+      "source": "crates/alr-serving/src/artifacts.rs",
+      "bytes": 41960,
+      "sha256": "e70ad596bc1261a2919f1aebd5abeb6c96abb56232e758cf786f27c88af543c1"
+    },
+    {
+      "role": "authenticated REST surface",
+      "path": "models/frozen/v8.6/governance/rest.rs",
+      "source": "crates/alr-serving/src/rest.rs",
+      "bytes": 31048,
+      "sha256": "8287e588c51778f105cf6f993971be6880b3c96e8b2a45bf8ae6443f111d7b79"
+    },
+    {
+      "role": "MCP surface",
+      "path": "models/frozen/v8.6/governance/mcp.rs",
+      "source": "crates/alr-serving/src/mcp.rs",
+      "bytes": 19054,
+      "sha256": "683012521fa741630593ddb9eca058d4740ca76684d81710e16d3aeac40d617f"
+    },
+    {
+      "role": "live-transport governance suite",
+      "path": "models/frozen/v8.6/tests/v8_6_governance_tests.rs",
+      "source": "tests/v8_6_governance_tests.rs",
+      "bytes": 28471,
+      "sha256": "506b0dfed3decf55a2ca1deb75f62754e1f223b618366c0880363a842823cfff"
+    },
+    {
+      "role": "suite generator",
+      "path": "models/frozen/v8.6/scripts/build_v8_6_suite.py",
+      "source": "scripts/build_v8_6_suite.py",
+      "bytes": 43920,
+      "sha256": "ea29f5e82cee9e494d41453b4905b09d9c233e8a89dcacf21b031a500fbe6054"
+    },
+    {
+      "role": "governance evidence generator",
+      "path": "models/frozen/v8.6/scripts/build_v8_6_governance_evidence.py",
+      "source": "scripts/build_v8_6_governance_evidence.py",
+      "bytes": 6445,
+      "sha256": "a345761a2b39a0c1765222d5fbe173d6a552eb418f420b20bf44505e52acf340"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-calibration.json",
+      "source": "data/audit/v8/v8.6-calibration.json",
+      "bytes": 1831,
+      "sha256": "e0c13f8ef936e6a249e70c143f69b659d17f9193a1360c5c2c019b6e10abd613"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-capability-baseline.json",
+      "source": "data/audit/v8/v8.6-capability-baseline.json",
+      "bytes": 9579,
+      "sha256": "86fabaa19691eee372c1e34b1f53810b1e60e10d75513383c181a419bee765cf"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-compact-verifier.json",
+      "source": "data/audit/v8/v8.6-compact-verifier.json",
+      "bytes": 822,
+      "sha256": "9d676e247d0be0f79270185675cd12f2ccbcaee50db51525284204d3eefedb13"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-cross-domain-transfer.json",
+      "source": "data/audit/v8/v8.6-cross-domain-transfer.json",
+      "bytes": 773,
+      "sha256": "2c7c49ebe935d14e614f6192d540ea22ca0559b4c98dfd92cfdc720e767dc3dc"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-cross-language-transfer.json",
+      "source": "data/audit/v8/v8.6-cross-language-transfer.json",
+      "bytes": 1418,
+      "sha256": "2937730ef2679df0fa3ccf89e38949e75be0c1e435533b29c0bd29b3857cdf6f"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-dynamic-choice.json",
+      "source": "data/audit/v8/v8.6-dynamic-choice.json",
+      "bytes": 2711,
+      "sha256": "2a3f9457878696bea0a6cad7912f7aa075a52721e7721a84fe01c767dc15b8ba"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-dynamic-noul.json",
+      "source": "data/audit/v8/v8.6-dynamic-noul.json",
+      "bytes": 6250,
+      "sha256": "74820ad2c2f02a15173061322ebb5363ff52af992bca43c5193575f95a61f70a"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-dynamic-score.json",
+      "source": "data/audit/v8/v8.6-dynamic-score.json",
+      "bytes": 7547,
+      "sha256": "c079f46a79d8ad0962c360dc15d585c6b80e2309b6258274df82023b00fb6093"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-evidence-manifest.json",
+      "source": "data/audit/v8/v8.6-evidence-manifest.json",
+      "bytes": 4172,
+      "sha256": "6bcc2b89e2ba417f12ba1d9c2d5b479efa62b7b93db945357d9f0af2219e5108"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-generalization.json",
+      "source": "data/audit/v8/v8.6-generalization.json",
+      "bytes": 8501,
+      "sha256": "e4ec471a9d0ddee777a8af042676952915c0873bee74bd56920510f1c9ca0d4f"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-governance-security.json",
+      "source": "data/audit/v8/v8.6-governance-security.json",
+      "bytes": 5342,
+      "sha256": "d3b2f5e4049d2faae735c0821062b6aee374f916b8e23a413c68bcfff47e4cd4"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-learning-curves.json",
+      "source": "data/audit/v8/v8.6-learning-curves.json",
+      "bytes": 1881,
+      "sha256": "a3f1a38a9418001ef1e85d36e5bb56d4fbdb8d3c30d0dda7658f0834448a920c"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-open-world.json",
+      "source": "data/audit/v8/v8.6-open-world.json",
+      "bytes": 1587,
+      "sha256": "b720c1f35c1097989ec3211bdb6f150232fa6008027ce5b05676b5dc9164b825"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-regression.json",
+      "source": "data/audit/v8/v8.6-regression.json",
+      "bytes": 1065,
+      "sha256": "81010d6543c1b3691a1ef8d8cc7ff0ad9ddd1bf3051a621807fc5a9b1b5ef5c4"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-runtime-performance.json",
+      "source": "data/audit/v8/v8.6-runtime-performance.json",
+      "bytes": 458,
+      "sha256": "78d54cb782d43e7a5740af1831b987fd72057cf98e30e694e1a82a0459088d18"
+    },
+    {
+      "role": "V8.6 evidence",
+      "path": "models/frozen/v8.6/evidence/v8.6-teacher-quality.json",
+      "source": "data/audit/v8/v8.6-teacher-quality.json",
+      "bytes": 1903,
+      "sha256": "542030ae9b6c69b783bbfc815a00565911173ae5c6bdf18407ac5527894c1be2"
+    }
+  ],
+  "active_artifact": {
+    "note": "V8.6 adds no new learned artifact: the dynamic modules are training-free and the active governed artifact is still the V8.5 candidate",
+    "path": "models/frozen/v8.5/candidates/learned-banking.alrka",
+    "sha256": "7e9f51c879084dec16ff14a94bd07d4780f0f76646591cddc5bc879459f64ac0"
+  },
+  "scope": {
+    "added_intelligence": "description-driven Choice, rubric-aware Score, typed Noul on the shared engine, plus a bilingual concept lexicon",
+    "governance_corrections": [
+      "SEC-V86-1 validator identity is taken from the authenticated credential",
+      "SEC-V86-2 feedback provenance cannot exceed the authority of the submitting principal",
+      "SEC-V86-3 evaluation datasets carry a trust tier and self-declared ones cannot produce accepted evidence"
+    ],
+    "preserved": "V8.1 exact-preserving retrieval, ALRKA1/ALRKV1 formats, auth, tenant isolation, evidence integrity, governed promotion, rollback, revocation, REST/MCP parity"
+  }
+}

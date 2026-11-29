@@ -14,7 +14,8 @@
 //! decision. Teacher evidence is only ever candidate data.
 
 use crate::artifacts::ArtifactService;
-use crate::config::ServeConfig;
+use crate::auth::{Principal, PrincipalKind};
+use crate::config::{Permission, ServeConfig};
 use crate::evidence::{dataset_digest, EvaluationDatasetConfig};
 use crate::teacher::{consultation_allowed, TeacherService};
 use alr_models::knowledge_artifact::{sha256_hex, KnowledgeArtifact};
@@ -447,7 +448,17 @@ impl LearningService {
 
     /// Human or operational feedback. Untrusted source ranks cannot overwrite
     /// verified ones; duplicates and contradictions are handled by the store.
-    pub fn feedback(&self, body: &Value, actor: &str) -> Result<Value, LearningServiceError> {
+    ///
+    /// The supervision source is bound to authenticated authority (V8.6
+    /// SEC-V86-2): a caller may not declare `human_verified` unless it holds the
+    /// `validate` permission, and may not declare teacher supervision unless the
+    /// observation actually carries teacher evidence.
+    pub fn feedback(
+        &self,
+        body: &Value,
+        principal: &Principal,
+    ) -> Result<Value, LearningServiceError> {
+        let actor = principal.actor.as_str();
         if !self.settings.enabled {
             return Err(LearningServiceError::Governance(
                 "learning is disabled by ALR_LEARNING".to_string(),
@@ -473,6 +484,33 @@ impl LearningService {
                 "unverified observations cannot be recorded as feedback".to_string(),
             ));
         }
+        // The authority ceiling is what stops an ordinary learning credential from
+        // manufacturing verified human supervision.
+        let ceiling = supervision_ceiling(principal);
+        if source.rank() > ceiling.rank() {
+            return Err(LearningServiceError::Governance(format!(
+                "principal `{actor}` may record supervision at most `{}` but claimed `{}`; \
+                 verified human supervision requires the `{}` permission",
+                ceiling.as_str(),
+                source.as_str(),
+                Permission::Validate.as_str()
+            )));
+        }
+        let observation = self.store.observation(observation_id);
+        let teacher_evidence_present = observation
+            .as_ref()
+            .is_some_and(|value| value.teacher.is_some());
+        if matches!(
+            source,
+            SupervisionSource::RealTeacher | SupervisionSource::TeacherSynthetic
+        ) && !teacher_evidence_present
+        {
+            return Err(LearningServiceError::Governance(
+                "teacher supervision requires recorded teacher evidence for this observation; \
+                 the caller's source declaration alone is not evidence"
+                    .to_string(),
+            ));
+        }
         let state = self
             .store
             .record_feedback(observation_id, label, source, actor)?;
@@ -482,6 +520,14 @@ impl LearningService {
             "observation_id": observation_id,
             "label": label,
             "source": source.as_str(),
+            "supervision": {
+                "claimed": source_raw,
+                "granted": source.as_str(),
+                "authority": ceiling.as_str(),
+                "actor_kind": principal.kind.as_str(),
+                "teacher_evidence_bound": teacher_evidence_present,
+                "rank": source.rank(),
+            },
             "state": state.as_str(),
             "contradiction": observation
                 .as_ref()
@@ -490,22 +536,20 @@ impl LearningService {
         }))
     }
 
-    /// Compile a shadow candidate from accumulated supervision and validate it
-    /// independently. `proposer` and `validator` must differ.
+    /// Compile and import a shadow candidate from accumulated supervision.
+    ///
+    /// This is the proposer's whole authority. It deliberately does **not**
+    /// validate: validation is a separate authenticated action by a different
+    /// principal (V8.6 SEC-V86-1), so a proposer cannot name, delegate to or
+    /// impersonate a validator through the request body.
     pub fn build_candidate(
         &self,
         domain: &str,
         proposer: &str,
-        validator: &str,
     ) -> Result<Value, LearningServiceError> {
         if !self.settings.enabled {
             return Err(LearningServiceError::Governance(
                 "learning is disabled by ALR_LEARNING".to_string(),
-            ));
-        }
-        if proposer == validator {
-            return Err(LearningServiceError::Governance(
-                "the proposer cannot validate its own candidate".to_string(),
             ));
         }
         let domain = if domain.trim().is_empty() {
@@ -607,9 +651,21 @@ impl LearningService {
             min_coverage: self.settings.min_coverage,
             ..Default::default()
         };
+        // The label is derived from the corpus content, not from a row count: two
+        // compilations over different supervision must never collide.
+        let corpus_digest = {
+            let mut canonical = String::new();
+            for sample in &samples {
+                canonical.push_str(&sample.label);
+                canonical.push('\t');
+                canonical.push_str(&sample.text);
+                canonical.push('\n');
+            }
+            sha256_hex(canonical.as_bytes())
+        };
         let artifact_label = format!(
             "learned-{domain}-{}",
-            &sha256_hex(format!("{}|{}", self.tenant, samples.len()).as_bytes())[..8]
+            &sha256_hex(format!("{}|{}", self.tenant, corpus_digest).as_bytes())[..8]
         );
         let (artifact, report) = compile_artifact(
             CompileSplit {
@@ -621,7 +677,7 @@ impl LearningService {
             CompileProvenance {
                 artifact_id: &artifact_label,
                 dataset_id: &dataset_id,
-                source_revision: &sha256_hex(format!("{}", samples.len()).as_bytes())[..12],
+                source_revision: &corpus_digest[..12],
                 dataset_revision: "learning-store-v1",
                 pipeline: &format!(
                     "governed teacher learning, provider={}, revision={}",
@@ -653,8 +709,12 @@ impl LearningService {
             .map_err(|error| LearningServiceError::Io(error.to_string()))?;
         let digest = dataset_digest(&dataset_path)
             .map_err(|error| LearningServiceError::Io(error.to_string()))?;
-        self.artifacts
-            .register_evaluation_dataset(EvaluationDatasetConfig {
+        // Registered by the pipeline, therefore `self_declared`: disjoint rows do
+        // not establish independent label provenance. An operator must approve it
+        // before evidence computed on it can support promotion.
+        self.artifacts.register_evaluation_dataset(
+            "learning-service",
+            EvaluationDatasetConfig {
                 dataset_id: dataset_id.clone(),
                 path: dataset_path.clone(),
                 sha256: digest,
@@ -662,7 +722,8 @@ impl LearningService {
                 notes: Some(
                     "held-out learning partition; candidate never trains on it".to_string(),
                 ),
-            })?;
+            },
+        )?;
 
         // Stage the artifact in the governed inbox and import it as a candidate.
         let inbox = self.artifacts.root().join("inbox");
@@ -691,7 +752,17 @@ impl LearningService {
             .and_then(|value| value.as_u64())
             .unwrap_or(report.artifact_bytes as u64) as usize;
         self.counters.lock().candidates_built += 1;
-        let candidate_id = format!("cand-{}", &sha256[..12]);
+        // The artifact digest identifies the content, not the proposal. Proposing
+        // the same corpus twice yields the same digest, so the candidate id keeps
+        // the digest as its prefix and adds the smallest free suffix; identities
+        // stay content-addressed without a second proposal failing as a 500.
+        let base_id = format!("cand-{}", &sha256[..12]);
+        let mut candidate_id = base_id.clone();
+        let mut attempt = 1;
+        while self.store.candidate(&candidate_id).is_some() {
+            attempt += 1;
+            candidate_id = format!("{base_id}-{attempt}");
+        }
         self.store
             .create_candidate(CandidateRecord {
                 candidate_id: candidate_id.clone(),
@@ -704,6 +775,7 @@ impl LearningService {
                 updated_at: alr_models::knowledge_artifact::now_iso8601(),
                 generation: 0,
                 train_rows: report.train_rows,
+                proposer: proposer.to_string(),
                 validation_rows: evaluation.len(),
                 background_rows: background_fit.len() + background_calibration.len(),
                 teacher_calls: self.teacher.status()["requests"].as_u64().unwrap_or(0) as usize,
@@ -716,106 +788,194 @@ impl LearningService {
             })
             .map_err(|error| LearningServiceError::Learning(error.to_string()))?;
 
-        // Independent validation through the V8.4 evidence boundary.
-        let validation_result = self.artifacts.validate(validator, &artifact_id);
-        let value = match validation_result {
-            Ok(metrics) => {
-                let accepted = metrics
-                    .get("accepted")
-                    .and_then(|value| value.as_bool())
-                    .unwrap_or(false);
-                if accepted {
-                    let evidence = CandidateEvidence {
-                        accuracy: metrics["accuracy"].as_f64().unwrap_or(0.0),
-                        coverage: metrics["coverage"].as_f64().unwrap_or(0.0),
-                        selective_accuracy: metrics["selective_accuracy"].as_f64().unwrap_or(0.0),
-                        far: metrics["far"].as_f64().unwrap_or(1.0),
-                        samples: metrics["samples"].as_u64().unwrap_or(0) as usize,
-                        split: "learning_validation".to_string(),
-                        dataset_id: dataset_id.clone(),
-                        evidence_digest: metrics["evidence_digest"]
-                            .as_str()
-                            .unwrap_or_default()
-                            .to_string(),
-                        evaluator: metrics["evaluator_id"]
-                            .as_str()
-                            .unwrap_or("alr-serving")
-                            .to_string(),
-                        verified_at: alr_models::knowledge_artifact::now_iso8601(),
-                    };
-                    self.store.set_candidate_evidence(
-                        &candidate_id,
-                        evidence.clone(),
-                        validator,
-                    )?;
-                    json!({
-                        "candidate_id": candidate_id,
-                        "artifact_id": artifact_id,
-                        "sha256": sha256,
-                        "state": LearningState::Validated.as_str(),
-                        "validated": true,
-                        "evidence": evidence,
-                        "compile": report,
-                        "teacher": self.teacher_summary(),
-                        "teacher_audit": audit_summary,
-                        "warnings": warnings,
-                        "promotion_required": "a principal holding `promote`, different from the importer and validator",
-                        "action_authorized": false,
-                    })
-                } else {
-                    let reason = format!(
-                        "independent validation rejected the candidate: accuracy {:.4} (min {:.4}), far {:.4} (max {:.4})",
-                        metrics["accuracy"].as_f64().unwrap_or(0.0),
-                        metrics["min_accuracy"].as_f64().unwrap_or(0.0),
-                        metrics["far"].as_f64().unwrap_or(1.0),
-                        metrics["max_far"].as_f64().unwrap_or(0.0)
-                    );
-                    self.store.update_candidate(
-                        &candidate_id,
-                        LearningState::Rejected,
-                        validator,
-                        &reason,
-                    )?;
-                    self.counters.lock().candidates_rejected += 1;
-                    json!({
-                        "candidate_id": candidate_id,
-                        "artifact_id": artifact_id,
-                        "sha256": sha256,
-                        "state": LearningState::Rejected.as_str(),
-                        "validated": false,
-                        "reason": reason,
-                        "metrics": metrics,
-                        "compile": report,
-                        "teacher_audit": audit_summary,
-                        "warnings": warnings,
-                        "action_authorized": false,
-                    })
-                }
-            }
-            Err(error) => {
-                let reason = format!("independent validation failed: {error}");
-                let _ = self.store.update_candidate(
-                    &candidate_id,
-                    LearningState::Rejected,
-                    validator,
-                    &reason,
-                );
-                self.counters.lock().candidates_rejected += 1;
-                json!({
-                    "candidate_id": candidate_id,
-                    "artifact_id": artifact_id,
-                    "sha256": sha256,
-                    "state": LearningState::Rejected.as_str(),
-                    "validated": false,
-                    "reason": reason,
-                    "compile": report,
-                    "teacher_audit": audit_summary,
-                    "warnings": warnings,
-                    "action_authorized": false,
-                })
-            }
-        };
-        Ok(value)
+        let dataset_trust = self
+            .artifacts
+            .dataset_trust(&dataset_id)
+            .map(|record| record.trust.as_str().to_string())
+            .unwrap_or_else(|| "self_declared".to_string());
+        Ok(json!({
+            "tenant": self.tenant,
+            "candidate_id": candidate_id,
+            "artifact_id": artifact_id,
+            "sha256": sha256,
+            "dataset_id": dataset_id,
+            "dataset_trust": dataset_trust,
+            "state": LearningState::Candidate.as_str(),
+            "validated": false,
+            "compile": report,
+            "teacher": self.teacher_summary(),
+            "teacher_audit": audit_summary,
+            "warnings": warnings,
+            "next_step": {
+                "action": "independent validation",
+                "endpoint": "POST /v1/learning/validate",
+                "requirement": "an authenticated principal holding `validate`, distinct from the proposer; its identity comes from its own credential, never from this request",
+            },
+            "action_authorized": false,
+        }))
+    }
+
+    /// Independent validation of a compiled candidate.
+    ///
+    /// The validator is supplied by the transport *after* authenticating its own
+    /// credential. Nothing in the request body can select or impersonate it.
+    pub fn validate_candidate(
+        &self,
+        candidate_id: &str,
+        validator: &str,
+        validator_kind: PrincipalKind,
+    ) -> Result<Value, LearningServiceError> {
+        if !self.settings.enabled {
+            return Err(LearningServiceError::Governance(
+                "learning is disabled by ALR_LEARNING".to_string(),
+            ));
+        }
+        let candidate = self.store.candidate(candidate_id).ok_or_else(|| {
+            LearningServiceError::Invalid(format!("unknown candidate `{candidate_id}`"))
+        })?;
+        if candidate.proposer == validator {
+            return Err(LearningServiceError::Governance(
+                "the proposer cannot validate its own candidate".to_string(),
+            ));
+        }
+        if candidate.state != LearningState::Candidate {
+            return Err(LearningServiceError::Governance(format!(
+                "candidate `{candidate_id}` is in state `{}`; only an unvalidated candidate can be validated, so earlier evidence cannot be replaced by a replay under another policy",
+                candidate.state.as_str()
+            )));
+        }
+        let metrics = self.artifacts.validate(validator, &candidate.artifact_id)?;
+        let accepted = metrics
+            .get("accepted")
+            .and_then(|value| value.as_bool())
+            .unwrap_or(false);
+        let dataset_trust = metrics
+            .get("dataset_trust")
+            .and_then(|value| value.as_str())
+            .unwrap_or("self_declared")
+            .to_string();
+        let attribution = json!({
+            "validator": validator,
+            "validator_kind": validator_kind.as_str(),
+            "attribution": if validator_kind == PrincipalKind::Service {
+                "automated_evaluation"
+            } else {
+                "human_review"
+            },
+            "human_supervised": validator_kind == PrincipalKind::Human,
+            "identity_source": "authenticated_credential",
+        });
+        if accepted {
+            let evidence = CandidateEvidence {
+                accuracy: metrics["accuracy"].as_f64().unwrap_or(0.0),
+                coverage: metrics["coverage"].as_f64().unwrap_or(0.0),
+                selective_accuracy: metrics["selective_accuracy"].as_f64().unwrap_or(0.0),
+                far: metrics["far"].as_f64().unwrap_or(1.0),
+                samples: metrics["samples"].as_u64().unwrap_or(0) as usize,
+                split: "learning_validation".to_string(),
+                dataset_id: candidate.dataset_id.clone(),
+                evidence_digest: metrics["evidence_digest"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string(),
+                evaluator: metrics["evaluator_id"]
+                    .as_str()
+                    .unwrap_or("alr-serving")
+                    .to_string(),
+                verified_at: alr_models::knowledge_artifact::now_iso8601(),
+            };
+            self.store
+                .set_candidate_evidence(candidate_id, evidence.clone(), validator)?;
+            return Ok(json!({
+                "tenant": self.tenant,
+                "candidate_id": candidate_id,
+                "artifact_id": candidate.artifact_id,
+                "sha256": candidate.sha256,
+                "state": LearningState::Validated.as_str(),
+                "validated": true,
+                "evidence": evidence,
+                "dataset_trust": dataset_trust,
+                "attribution": attribution,
+                "metrics": metrics,
+                "promotion_required": "an authenticated principal holding `promote`, distinct from the proposer and the validator",
+                "action_authorized": false,
+            }));
+        }
+        let reason = metrics
+            .get("rejection_reason")
+            .and_then(|value| value.as_str())
+            .unwrap_or("independent validation rejected the candidate")
+            .to_string();
+        let trust_ok = metrics
+            .get("trust_ok")
+            .and_then(|value| value.as_bool())
+            .unwrap_or(true);
+        if !trust_ok {
+            // The measurement itself may be fine; the dataset is not yet trusted.
+            // Keeping the candidate open lets an independent approval happen and a
+            // later validation run succeed, without silently accepting the evidence.
+            return Ok(json!({
+                "tenant": self.tenant,
+                "candidate_id": candidate_id,
+                "artifact_id": candidate.artifact_id,
+                "sha256": candidate.sha256,
+                "state": LearningState::Candidate.as_str(),
+                "validated": false,
+                "reason": reason,
+                "dataset_trust": dataset_trust,
+                "attribution": attribution,
+                "metrics": metrics,
+                "next_step": "an operator must approve the evaluation dataset, then validation can be re-run",
+                "action_authorized": false,
+            }));
+        }
+        self.store
+            .update_candidate(candidate_id, LearningState::Rejected, validator, &reason)?;
+        self.counters.lock().candidates_rejected += 1;
+        Ok(json!({
+            "tenant": self.tenant,
+            "candidate_id": candidate_id,
+            "artifact_id": candidate.artifact_id,
+            "sha256": candidate.sha256,
+            "state": LearningState::Rejected.as_str(),
+            "validated": false,
+            "reason": reason,
+            "dataset_trust": dataset_trust,
+            "attribution": attribution,
+            "metrics": metrics,
+            "action_authorized": false,
+        }))
+    }
+
+    /// Approve a self-declared evaluation dataset as trusted (V8.6 SEC-V86-3).
+    /// The approver must be a different principal from the registrant.
+    pub fn approve_dataset(
+        &self,
+        actor: &str,
+        dataset_id: &str,
+    ) -> Result<Value, LearningServiceError> {
+        Ok(self.artifacts.approve_dataset(actor, dataset_id)?)
+    }
+
+    /// Evaluation datasets with the trust tier that decides whether their
+    /// evidence can support promotion.
+    pub fn datasets(&self) -> Value {
+        let mut datasets = Vec::new();
+        for dataset in self.artifacts.evaluation_datasets() {
+            let record = self.artifacts.dataset_trust(&dataset.dataset_id);
+            datasets.push(json!({
+                "dataset_id": dataset.dataset_id,
+                "split": dataset.split,
+                "sha256": dataset.sha256,
+                "trust": record
+                    .as_ref()
+                    .map(|value| value.trust.as_str().to_string())
+                    .unwrap_or_else(|| "self_declared".to_string()),
+                "registrant": record.as_ref().and_then(|value| value.registrant.clone()),
+                "approved_by": record.as_ref().and_then(|value| value.approved_by.clone()),
+            }));
+        }
+        json!({ "tenant": self.tenant, "datasets": datasets })
     }
 
     /// Score the configured teacher against held-out gold labels. This is what
@@ -936,6 +1096,7 @@ impl LearningService {
     pub fn candidates(&self) -> Value {
         json!({
             "tenant": self.tenant,
+            "count": self.store.candidates().len(),
             "candidates": self.store.candidates(),
             "active": self.store.active_candidate(),
             "generation": self.store.generation(),
@@ -1037,6 +1198,17 @@ impl LearningService {
 
     pub fn shutdown(&self) {
         self.shutdown.store(true, Ordering::Relaxed);
+    }
+}
+
+/// Highest supervision rank a principal may record (V8.6 SEC-V86-2).
+fn supervision_ceiling(principal: &Principal) -> SupervisionSource {
+    if principal.has(Permission::Validate) {
+        SupervisionSource::HumanVerified
+    } else if principal.has(Permission::Teach) {
+        SupervisionSource::RealTeacher
+    } else {
+        SupervisionSource::TrustedOperational
     }
 }
 

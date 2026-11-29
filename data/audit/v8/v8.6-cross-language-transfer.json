@@ -1,0 +1,59 @@
+{
+  "direction": "train on one language, evaluate on the other without target-language examples",
+  "generated_at": "unix:1795952410",
+  "note": "the suite's EN and PT-BR templates are separate authored paraphrases, so this measures transfer of the concept lexicon and shared vocabulary, not translation quality",
+  "results": [
+    {
+      "eval": [
+        {
+          "accuracy": 0.5447761194029851,
+          "language": "pt-BR",
+          "mean_confidence": 0.5426735940079471,
+          "rows": 134
+        }
+      ],
+      "setting": "en_only",
+      "train_languages": [
+        "en"
+      ],
+      "train_rows": 108
+    },
+    {
+      "eval": [
+        {
+          "accuracy": 0.5671641791044776,
+          "language": "en",
+          "mean_confidence": 0.5400954432878821,
+          "rows": 134
+        }
+      ],
+      "setting": "pt_only",
+      "train_languages": [
+        "pt-BR"
+      ],
+      "train_rows": 108
+    },
+    {
+      "eval": [
+        {
+          "accuracy": 0.7313432835820896,
+          "language": "en",
+          "mean_confidence": 0.6930169757806852,
+          "rows": 134
+        },
+        {
+          "accuracy": 0.6940298507462687,
+          "language": "pt-BR",
+          "mean_confidence": 0.7028234130457596,
+          "rows": 134
+        }
+      ],
+      "setting": "both",
+      "train_languages": [
+        "en",
+        "pt-BR"
+      ],
+      "train_rows": 216
+    }
+  ]
+}
