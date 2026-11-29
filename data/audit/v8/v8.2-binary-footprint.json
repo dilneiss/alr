@@ -1,0 +1,69 @@
+{
+  "limitations": [
+    "Linux executable size was not measured on this host.",
+    "`strip = symbols` and full LTO are the workspace release profile; no packer or compressor is used."
+  ],
+  "meta": {
+    "build_flags": {
+      "locked": true,
+      "release_profile": {
+        "codegen_units": 1,
+        "lto": true,
+        "opt_level": 3,
+        "strip": "symbols"
+      }
+    },
+    "generated_by": "crates/alr-serving/examples/v8_2_audit.rs",
+    "git_revision": "67b1d3351b9317ee20e2d74ed81e0ed0e833df08",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows"
+    },
+    "reproduction": "cargo build --release --locked -p alr-serve && cargo run -p alr-serving --release --locked --example v8_2_audit",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_dirty": true,
+    "worktree_snapshot": "67b1d3351b93-dff310bb"
+  },
+  "objectives": {
+    "linux_minimal_preferred_mib": 10.0,
+    "linux_minimal_stretch_mib": 7.0,
+    "windows_minimal_preferred_mib": 12.0,
+    "windows_minimal_stretch_mib": 10.0
+  },
+  "variants": [
+    {
+      "bytes": 4399104,
+      "dynamic_libraries": [
+        "PE import table not inspected by this harness"
+      ],
+      "mb": 4.399104,
+      "mib": 4.1953125,
+      "path": "D:\\herd\\alr\\target/release\\alr-serve.exe",
+      "sha256": "1f304595b0e5cd5ec8c798fa00e8ee6581b86845107e0259f92fed45fef5861a",
+      "variant": "headless-minimal"
+    },
+    {
+      "bytes": 26923520,
+      "dynamic_libraries": [
+        "PE import table not inspected by this harness"
+      ],
+      "mb": 26.92352,
+      "mib": 25.67626953125,
+      "path": "D:\\herd\\alr\\target/release\\alr-serve-semantic.exe",
+      "sha256": "f3ad81f8db133d492f2b14c1b6e3e99e1d1444ea25e647f44f0549140b981d87",
+      "variant": "headless-semantic"
+    },
+    {
+      "bytes": 41964032,
+      "dynamic_libraries": [
+        "PE import table not inspected by this harness"
+      ],
+      "mb": 41.964032,
+      "mib": 40.02001953125,
+      "path": "D:\\herd\\alr\\target/release\\alr.exe",
+      "sha256": "69532e1a9ceb0af491d1068d53fdf625416281d7123b9a92ef6e09e09328fbad",
+      "variant": "full-runtime"
+    }
+  ]
+}

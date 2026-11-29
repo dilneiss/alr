@@ -29,6 +29,7 @@ pub mod open_world;
 pub mod registry;
 pub mod runtime;
 pub mod simd;
+pub mod systemone_api;
 pub mod typed_decision;
 pub mod typed_judge;
 
@@ -63,5 +64,6 @@ pub use runtime::{
     LocalModelRuntime, ModelDecision, ModelHandle, ModelPrediction, OnnxModelRuntime,
 };
 pub use simd::SimdFeatureVectorizer;
+pub use systemone_api::{SystemOneAnswer, SystemOneEngine, SystemOneRequest, SystemOneResponse};
 pub use typed_decision::{TypedDecisionOutcome, TypedQuestion};
 pub use typed_judge::{LocalTypedJudgeEngine, TypedJudge};

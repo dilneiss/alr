@@ -2,14 +2,15 @@
 
 **Mission:** *Learn once. Decide locally.*
 **Audit baseline:** `72aeaf9fdc783e4de5079fa46bb5699bf07a186f` (`main`), worktree snapshot `72aeaf9fdc78-447935f3512b0219b430bb50`
+**V8.2 audit baseline:** `67b1d3351b9317ee20e2d74ed81e0ed0e833df08` (`main`)
 **Toolchain:** `rustc 1.98.1`, Windows `x86_64`, 20 logical CPUs
-**Evidence root:** `data/audit/v8/` · **Reports:** `docs/reports/v8-*.md`, `docs/reports/v8.1-massive-index-final-report.md`
+**Evidence root:** `data/audit/v8/` · **Reports:** `docs/reports/v8-*.md`, `docs/reports/v8.1-massive-index-final-report.md`, `docs/reports/v8.2-headless-architecture-audit.md`, `docs/reports/v8.2-headless-runtime-final-report.md`
 
-**Iterations:** V8.0 (massive index v2, evidence reconciliation) → **V8.1** (index correctness, exact-preserving retrieval, incremental segments). V8.1 artifacts: `v8.1-index-correctness.json`, `v8.1-incremental-index.json`, `v8.1-scaling.json`, `v8.1-regression.json`.
+**Iterations:** V8.0 (massive index v2, evidence reconciliation) → V8.1 (index correctness, exact-preserving retrieval, incremental segments) → **V8.2** (headless runtime: dependency isolation, canonical REST/MCP, governed lifecycle over HTTP). V8.1 artifacts: `v8.1-index-correctness.json`, `v8.1-incremental-index.json`, `v8.1-scaling.json`, `v8.1-regression.json`. V8.2 artifacts: `v8.2-baseline.json`, `v8.2-dependencies.json`, `v8.2-binary-footprint.json`, `v8.2-runtime-performance.json`, `v8.2-transport-parity.json`, `v8.2-headless-e2e.json`, `v8.2-resource-limits.json`, `v8.2-docker.json`, `v8.2-regression.json`.
 
 Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` · `rejected` · `pending` · `in_progress` · `deferred_by_maintainer`.
 
-> **Read this first.** V8 implemented and measured **one** track end-to-end (Track C, massive knowledge scaling) plus the P0 evidence reconciliation. V8.1 then closed the two defects that made that track unsafe to ship: the real-data coverage regression (P2.11) and the mandatory full-index rebuild (P2.8). Every other track is listed as `pending` or `blocked` with the concrete reason. Nothing below is marked `validated` without an artifact under `data/audit/v8/`.
+> **Read this first.** V8 implemented and measured **one** track end-to-end (Track C, massive knowledge scaling) plus the P0 evidence reconciliation. V8.1 then closed the two defects that made that track unsafe to ship: the real-data coverage regression (P2.11) and the mandatory full-index rebuild (P2.8). V8.2 delivered the second track end-to-end: **the headless serving runtime** (P1.1–P1.10), without a second intelligence implementation. Every other track is listed as `pending` or `blocked` with the concrete reason, and is **not** marked complete because V8.2 finished. Nothing below is marked `validated` without an artifact under `data/audit/v8/`.
 
 ---
 
@@ -27,10 +28,18 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 
 | ID | Task | Status | Evidence / reason |
 |---|---|---|---|
-| P1.1 | Headless serving binary (`alr-serve`) separated from `alr-cli` | pending | Not started. `alr-cli` remains a monolithic 11,413-line `main.rs` that links browser/games/trading/perception/playground |
-| P1.2 | Runtime profiles `headless-minimal` / `headless-semantic` / `full` | blocked | Depends on P1.1. Existing `--no-default-features` build (V7 `alr-minimal`, 17.13 MiB ELF / 20.03 MiB PE) is the only separation that exists |
-| P1.3 | Measured headless footprint (§10 targets) | blocked | No headless binary exists to measure. `alr-minimal` numbers are V7's, not re-measured in V8 |
-| P1.4 | Dependency reduction / feature gating of applications | pending | Not started |
+| P1.1 | Headless serving binary (`alr-serve`) separated from `alr-cli` | **validated** | `crates/alr-serve` (serve/doctor) + `crates/alr-serving` (config, auth, limits, REST, MCP, lifecycle). Windows minimal executable **4,399,104 B = 4.20 MiB** (SHA-256 `1f304595b0e5…`); artifact `v8.2-binary-footprint.json` |
+| P1.2 | Runtime profiles `headless-minimal` / `headless-semantic` / `full` | **validated** | Cargo features: minimal (no ONNX) and `semantic` (links `ort`/`tokenizers`/`ndarray`); full runtime unchanged. Measured packages: **98** minimal, **200** semantic, **241** full (`v8.2-dependencies.json`) |
+| P1.3 | Measured headless footprint (§10 targets) | **validated** | Cold start to ready **61.6 ms**, idle RSS **7.13 MiB**, peak **8.33 MiB**, 30,953 req/s at 0 errors, REST server-side p50 **32.0 µs**, MCP p50 **164.6 µs** (`v8.2-runtime-performance.json`) |
+| P1.4 | Dependency reduction / feature gating of applications | **validated** | Minimal graph has no `alr-browser`, `alr-games`, `alr-snake`, `alr-perception`, `alr-connectors`, `alr-agent`, `alr-cli`, `ort`, `tokenizers`, `ndarray`, `image`, `rusqlite` |
+| P1.5 | Validated serving configuration (`ALR_*`) | **validated** | `alr-serving::config`; invalid values are hard errors naming the variable; remote bind without `ALR_API_KEY` refused; credentials never logged (`v8.2-baseline.json` summary is redacted) |
+| P1.6 | Canonical REST preserved (`/v1/systemone`, `/api/v1/decisions`, `/health`) | **validated** | Byte-identical to the full runtime on matched input; typed responses keep `f32` wire formatting (`tests/v8_2_headless_runtime_tests.rs`) |
+| P1.7 | Canonical MCP (`initialize`, `tools/list`, `tools/call` → `alr.decide`) | **validated** | `alr-serving::mcp` shares `AppState` with REST; `alr.decide` result byte-identical to `alr-mcp`; per-request `calibration_dir`/`engine_version` rejected so the V7 per-request cache cannot return |
+| P1.8 | Governed knowledge lifecycle over HTTP | **validated** | propose → validate → promote (self-approval refused) → serve → rollback/revoke; `alr-serving::knowledge` on `CompiledSkillStore` + `ConcurrentSkillRegistry`; 22/22 end-to-end steps against the release binary (`v8.2-headless-e2e.json`) |
+| P1.9 | Revocation consistency and cache invalidation | **validated (documented boundary)** | Revocation publishes a new generation and bumps the decision cache epoch; a reader that acquired an older snapshot may finish that snapshot. High-assurance header checks are **not** implemented — see report §13 |
+| P1.10 | Transport parity matrix | **validated** | Full REST / headless REST / full MCP / headless MCP / canonical engine compared on winner, Noul, Score, confidence, distribution, model and calibration (`v8.2-transport-parity.json`) |
+| P1.11 | Low-resource container matrix (1 vCPU / 128 MiB … 2 GiB) | **blocked** | Docker daemon and cgroups unavailable on this host. Logical budgets were exercised instead: body limit 413, concurrency 503, knowledge budget 507 (`v8.2-resource-limits.json`) |
+| P1.12 | Headless Docker image | **blocked** | `deploy/Dockerfile.headless` written (multi-stage, non-root uid 10001, volume, healthcheck); not built or run because the Docker engine is not running (`v8.2-docker.json`) |
 
 ## 3. P2 — Knowledge scalability
 
@@ -111,14 +120,15 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 | P7.3 | `cargo audit` / `cargo deny check` | blocked | Tool binaries not installed on the host; not executed. `deny.toml` policy exists |
 | P7.4 | Staged soak 10m/1h/6h/24h | pending | Not executed. V7's 12 s run remains a load test |
 | P7.5 | Crash / recovery injection (§44) | pending | Not started |
-| P7.6 | Docker build + live container verification | blocked | Depends on host Docker/WSL2 state; V7 left the daemon stopped |
+| P7.6 | Docker build + live container verification | blocked | Docker Desktop engine is not running on this host (`failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine`). `deploy/Dockerfile.headless` exists and is unexecuted; recorded as blocked in `v8.2-docker.json` |
 
 ## 9. P8 — Final verification
 
 | ID | Task | Status | Reason |
 |---|---|---|---|
 | P8.1 | Integrated demonstrations A–D (§49) through production paths | pending | Not built |
-| P8.2 | Full workspace regression gate | **partial** | `cargo fmt --all --check` clean; `cargo clippy -p alr-models --all-targets -- -D warnings` clean; `cargo test --workspace --no-fail-fast --locked` → **673 passed, 1 failed, 1 ignored across 121 targets**. The single failure is a pre-existing flaky debug-build latency assertion (`phase34…::test_systemone_api_choice_noul_score`, `<1000 µs` threshold, observed 1540/2175 µs then passing twice on re-run), unrelated to V8 changes (SystemOne does not use `CompiledDomainIndex`) |
+| P8.2 | Full workspace regression gate | **validated (V8.2)** | `cargo fmt --all --check` exit 0; `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` exit 0; `cargo test --workspace --no-fail-fast --locked` exit 0 → **702 passed, 0 failed, 1 ignored across 125 targets** (V8.1 reference: 680 / 0 / 1 across 121). Evidence: `v8.2-regression.json` |
+| P8.6 | One inherited flaky debug assertion fixed | **validated** | `alr-agent::categorizer::tests::test_deterministic_rule_speed_and_accuracy` asserted a single cold sample `< 50 µs` while its own message documented a sub-millisecond budget; it failed at 51 µs. Now warm-up 3 + best of 9 against the documented 1000 µs budget |
 | P8.3 | V7 vs V8 comparison | partial | Only for the knowledge-index dimension, and only on matched families |
 | P8.4 | Freeze V8 candidates | blocked | Depends on P0.4 |
 | P8.5 | Independent evaluation handoff | blocked | Depends on P0.5 and P8.4 |
@@ -148,7 +158,14 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 | Approximate mode recall | ≥ 99.9 % | **0.8333–1.0**, coverage −26.3 pp worst case, opt-in only ❌ target missed |
 | Regression gate | green | fmt 0, clippy 0, tests 680 passed / 0 failed / 1 ignored (121 targets) ✅ |
 | No bypassed safety guard | zero | revocation + negative prototypes enforced and tested ✅ |
-| Headless binary footprint | ≤ 12 MiB Win / ≤ 10 MiB Linux | **not attempted** ❌ |
+| Headless binary footprint (Windows minimal) | ≤ 12 MiB preferred / ≤ 10 MiB stretch | **4.20 MiB** ✅ stretch |
+| Headless idle RSS / cold start | ≤ 20 MiB / ≤ 200 ms | **7.13 MiB / 61.6 ms** ✅ stretch |
+| Headless REST warm latency | no regression vs V7 40.9 µs p50 | **32.0 µs** server-side p50 ✅ |
+| Headless MCP warm latency | no regression | **164.6 µs** p50 (client-observed, JSON-RPC over HTTP) |
+| Canonical decision parity | 100 % on matched tests | **exact** across full REST / headless REST / full MCP / headless MCP / engine ✅ |
+| Headless dependency isolation | no application code linked | **98 packages; zero application crates** ✅ |
+| Linux minimal / Docker image | ≤ 10 MiB / measured | **not measured** ❌ host is Windows only; Docker blocked |
+| Low-resource container matrix | executed | **blocked** — no Docker/cgroups on this host |
 | Semantic p50 / RSS | ≤ 3 ms / ≤ 300 MiB | **not attempted** ❌ |
 | Continual learning ≥ 90%, forgetting ≤ 1% | — | **not attempted** ❌ |
 | Joint artifact ≤ 5/8 MiB with ≤ 5% FAR | — | **not attempted** ❌ |

@@ -1,0 +1,25 @@
+[package]
+name = "alr-serve"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Headless ALR serving runtime: canonical decisions over REST and MCP without application dependencies."
+
+[features]
+default = []
+# Headless Semantic variant. Adds the local ONNX encoder/NLI artifacts on top of
+# every headless-minimal capability. Never required for local decisions.
+semantic = ["dep:alr-semantic", "alr-semantic/onnx", "alr-serving/semantic"]
+
+[[bin]]
+name = "alr-serve"
+path = "src/main.rs"
+
+[dependencies]
+alr-semantic = { workspace = true, optional = true }
+alr-serving = { path = "../alr-serving" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }

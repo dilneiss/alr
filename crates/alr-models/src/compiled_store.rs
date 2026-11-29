@@ -467,6 +467,24 @@ impl CompiledSkillStore {
         Ok(Some(artifact))
     }
 
+    /// Load a specific SHA-256 verified version of a skill, whatever its lifecycle
+    /// state. Used by independent validation before a promotion decision.
+    pub fn load_version(
+        &self,
+        tenant_id: &str,
+        skill_id: &str,
+        version: u32,
+    ) -> Result<CompiledSkill> {
+        let index = self.load_lifecycle(tenant_id, skill_id)?;
+        let Some(rec) = index.versions.iter().find(|v| v.version == version) else {
+            bail!("version {version} of skill `{skill_id}` not found");
+        };
+        let mut artifact =
+            self.load_verified_version(tenant_id, skill_id, version, &rec.artifact_sha256)?;
+        artifact.lifecycle_state = rec.state.as_str().to_string();
+        Ok(artifact)
+    }
+
     /// List all verified active skills for a tenant (optionally filtered by domain).
     pub fn list_active_skills(
         &self,

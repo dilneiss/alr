@@ -94,6 +94,7 @@ dependencies = [
  "alr-perception",
  "alr-sandbox",
  "alr-semantic",
+ "alr-serving",
  "alr-snake",
  "alr-spatial",
  "alr-transfer",
@@ -373,6 +374,38 @@ dependencies = [
  "tokenizers",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "alr-serve"
+version = "0.1.0"
+dependencies = [
+ "alr-semantic",
+ "alr-serving",
+ "anyhow",
+ "clap",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "alr-serving"
+version = "0.1.0"
+dependencies = [
+ "alr-models",
+ "alr-semantic",
+ "anyhow",
+ "axum",
+ "parking_lot",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

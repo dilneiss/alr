@@ -1,0 +1,61 @@
+{
+  "limitations": [
+    "Logical (in-process) budgets were exercised; process-wide memory enforcement was not.",
+    "No 1 vCPU/128 MiB run was possible without container or job-object memory limits on Windows.",
+    "Windows Job Objects were not used; that would be a different implementation than the container path."
+  ],
+  "logical_budgets_enforced_in_process": {
+    "knowledge_max_bytes_1048576": {
+      "ready": true,
+      "result": {
+        "accepted": 295,
+        "stopped_at": {
+          "after_accepted": 295,
+          "status": 507
+        }
+      }
+    },
+    "max_body_bytes_1024": {
+      "expected": 413,
+      "oversized_request_status": 413
+    },
+    "max_concurrent_requests_1": {
+      "expected": "some 503 under a 24-request burst",
+      "status_histogram": {
+        "200": 10,
+        "503": 14
+      }
+    }
+  },
+  "meta": {
+    "build_flags": {
+      "locked": true,
+      "release_profile": {
+        "codegen_units": 1,
+        "lto": true,
+        "opt_level": 3,
+        "strip": "symbols"
+      }
+    },
+    "generated_by": "crates/alr-serving/examples/v8_2_audit.rs",
+    "git_revision": "67b1d3351b9317ee20e2d74ed81e0ed0e833df08",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows"
+    },
+    "reproduction": "cargo build --release --locked -p alr-serve && cargo run -p alr-serving --release --locked --example v8_2_audit",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_dirty": true,
+    "worktree_snapshot": "67b1d3351b93-dff310bb"
+  },
+  "os_level_limits": {
+    "containers_executed": [],
+    "reason": "Docker daemon unavailable on this host; cgroups/WSL2 memory limits could not be applied.",
+    "status": "blocked"
+  },
+  "startup": {
+    "ready": true,
+    "ready_ms": 67.81139999999999
+  }
+}

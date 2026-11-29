@@ -1,0 +1,75 @@
+{
+  "in_process_matrix": {
+    "covers": [
+      "winning candidate",
+      "noul",
+      "score",
+      "confidence",
+      "probability distribution",
+      "model",
+      "calibration reporting"
+    ],
+    "test": "tests/v8_2_headless_runtime_tests.rs::rest_and_mcp_parity_across_headless_full_and_canonical_engine",
+    "tolerance": {
+      "rest_vs_mcp": "1e-6 relative (f32->f64 widening in the JSON-RPC envelope)",
+      "same_transport_mcp": "exact byte equality",
+      "same_transport_rest": "exact byte equality"
+    }
+  },
+  "limitations": [
+    "The full runtime (alr playground) participates in the in-process matrix; the release `alr` binary was built but not driven from this harness.",
+    "Reason codes and provenance exist only on the skill-decision surface, which the full runtime does not expose."
+  ],
+  "live_headless_rest_vs_mcp": {
+    "distribution_equal_within_1e-6": true,
+    "mcp_choice": "statement_check",
+    "mcp_noul": 0.3499999940395355,
+    "mcp_score": 2.0,
+    "questions": [
+      {
+        "matches": true,
+        "question": "route"
+      },
+      {
+        "matches": true,
+        "question": "conflicting_action"
+      },
+      {
+        "matches": true,
+        "question": "severity"
+      }
+    ],
+    "rest_choice": "statement_check",
+    "rest_noul": 0.35,
+    "rest_score": 2.0
+  },
+  "matrix": [
+    "Full REST",
+    "Headless REST",
+    "Full MCP",
+    "Headless MCP",
+    "Canonical native API"
+  ],
+  "meta": {
+    "build_flags": {
+      "locked": true,
+      "release_profile": {
+        "codegen_units": 1,
+        "lto": true,
+        "opt_level": 3,
+        "strip": "symbols"
+      }
+    },
+    "generated_by": "crates/alr-serving/examples/v8_2_audit.rs",
+    "git_revision": "67b1d3351b9317ee20e2d74ed81e0ed0e833df08",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows"
+    },
+    "reproduction": "cargo build --release --locked -p alr-serve && cargo run -p alr-serving --release --locked --example v8_2_audit",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_dirty": true,
+    "worktree_snapshot": "67b1d3351b93-dff310bb"
+  }
+}

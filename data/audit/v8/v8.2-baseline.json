@@ -1,0 +1,36 @@
+{
+  "limitations": [
+    "Only the Windows x86_64 host was available; Linux sizes and the Docker image could not be measured here.",
+    "Historical V7 figures were produced on a different host and are not directly comparable byte-for-byte."
+  ],
+  "meta": {
+    "build_flags": {
+      "locked": true,
+      "release_profile": {
+        "codegen_units": 1,
+        "lto": true,
+        "opt_level": 3,
+        "strip": "symbols"
+      }
+    },
+    "generated_by": "crates/alr-serving/examples/v8_2_audit.rs",
+    "git_revision": "67b1d3351b9317ee20e2d74ed81e0ed0e833df08",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows"
+    },
+    "reproduction": "cargo build --release --locked -p alr-serve && cargo run -p alr-serving --release --locked --example v8_2_audit",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_dirty": true,
+    "worktree_snapshot": "67b1d3351b93-dff310bb"
+  },
+  "purpose": "Footprint, dependency and runtime baseline for the V8.2 headless runtime.",
+  "v7_historical_reference": {
+    "linux_minimal_docker_image_mib": 112.83,
+    "linux_minimal_executable_mib": 17.13,
+    "note": "Historical V7 numbers, not re-measured in V7 hardware; used only for orientation.",
+    "windows_minimal_executable_mib": 20.03,
+    "windows_semantic_full_executable_mib": 40.02
+  }
+}

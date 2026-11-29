@@ -1,0 +1,256 @@
+//! MCP (Model Context Protocol) transport over HTTP / JSON-RPC.
+//!
+//! The headless runtime implements the protocol subset the decision service
+//! needs: `initialize`, `notifications/initialized`, `ping`, `tools/list` and
+//! `tools/call`. It shares the REST process state, so a REST promotion and an
+//! MCP decision see the same knowledge generation — there is no second
+//! knowledge universe.
+//!
+//! `alr.decide` keeps the argument contract of `alr-mcp` (`request`,
+//! `risk_class`, `engine_version`, `calibration_dir`). Per-request engine
+//! versions and calibration directories are rejected instead of allocating a new
+//! decision service per request, which is the V7 cache regression.
+
+use crate::server::AppState;
+use alr_models::systemone_api::SystemOneRequest;
+use axum::{
+    body::Bytes,
+    extract::State,
+    http::{HeaderMap, StatusCode},
+    response::{IntoResponse, Response},
+    Json,
+};
+use serde_json::{json, Value};
+use std::sync::Arc;
+
+const JSONRPC_VERSION: &str = "2.0";
+const PROTOCOL_VERSION: &str = "2024-11-05";
+
+pub async fn rpc_endpoint(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let principal = match state.auth.authenticate(&headers) {
+        Ok(p) => p,
+        Err(e) => {
+            return (
+                e.status(),
+                Json(json!({ "error": e.message(), "status": e.status().as_u16() })),
+            )
+                .into_response();
+        }
+    };
+
+    let request: Value = match serde_json::from_slice(&body) {
+        Ok(v) => v,
+        Err(e) => {
+            return Json(json!({
+                "jsonrpc": JSONRPC_VERSION,
+                "id": Value::Null,
+                "error": { "code": -32700, "message": format!("parse error: {e}") }
+            }))
+            .into_response();
+        }
+    };
+    state.count_request();
+
+    let id = request.get("id").cloned().unwrap_or(Value::Null);
+    let method = request
+        .get("method")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default()
+        .to_string();
+    let params = request.get("params").cloned().unwrap_or(json!({}));
+
+    // Notifications carry no id and get no JSON-RPC body back.
+    if id.is_null() && method.starts_with("notifications/") {
+        return StatusCode::ACCEPTED.into_response();
+    }
+
+    let outcome = dispatch(&state, &principal.actor, &method, &params);
+    match outcome {
+        Ok(result) => Json(json!({
+            "jsonrpc": JSONRPC_VERSION,
+            "id": id,
+            "result": result,
+        }))
+        .into_response(),
+        Err(RpcError { code, message }) => Json(json!({
+            "jsonrpc": JSONRPC_VERSION,
+            "id": id,
+            "error": { "code": code, "message": message },
+        }))
+        .into_response(),
+    }
+}
+
+struct RpcError {
+    code: i64,
+    message: String,
+}
+
+impl RpcError {
+    fn method_not_found(method: &str) -> Self {
+        Self {
+            code: -32601,
+            message: format!("Method not found: {method}"),
+        }
+    }
+
+    fn invalid_params(message: impl Into<String>) -> Self {
+        Self {
+            code: -32602,
+            message: message.into(),
+        }
+    }
+
+    fn internal(message: impl Into<String>) -> Self {
+        Self {
+            code: -32603,
+            message: message.into(),
+        }
+    }
+}
+
+fn dispatch(
+    state: &Arc<AppState>,
+    actor: &str,
+    method: &str,
+    params: &Value,
+) -> Result<Value, RpcError> {
+    match method {
+        "initialize" => Ok(json!({
+            "protocolVersion": PROTOCOL_VERSION,
+            "capabilities": { "tools": { "listChanged": false } },
+            "serverInfo": {
+                "name": crate::SERVICE_NAME,
+                "version": crate::SERVE_VERSION,
+            },
+            "instructions": "Canonical ALR decisions. Probabilistic results never authorize external actions."
+        })),
+        "ping" => Ok(json!({})),
+        "tools/list" => Ok(json!({ "tools": tool_definitions() })),
+        "tools/call" => {
+            let name = params
+                .get("name")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`name` is required"))?;
+            let args = params.get("arguments").cloned().unwrap_or(json!({}));
+            call_tool(state, actor, name, &args)
+        }
+        other => Err(RpcError::method_not_found(other)),
+    }
+}
+
+fn call_tool(
+    state: &Arc<AppState>,
+    actor: &str,
+    name: &str,
+    args: &Value,
+) -> Result<Value, RpcError> {
+    match name {
+        "alr.decide" => {
+            let req_val = args.get("request").cloned().unwrap_or_else(|| args.clone());
+            let req: SystemOneRequest = serde_json::from_value(req_val)
+                .map_err(|e| RpcError::invalid_params(format!("invalid `request`: {e}")))?;
+
+            if let Some(engine) = args.get("engine_version").and_then(|v| v.as_str()) {
+                if engine != state.decision.engine_version() {
+                    return Err(RpcError::invalid_params(format!(
+                        "engine_version `{engine}` is not served by this process (`{}`); \
+                         per-request engines are rejected to keep one shared decision service",
+                        state.decision.engine_version()
+                    )));
+                }
+            }
+            if args.get("calibration_dir").is_some() {
+                return Err(RpcError::invalid_params(
+                    "calibration_dir is not accepted per request; \
+                     configure ALR_CALIBRATION_DIR for the process",
+                ));
+            }
+
+            let risk = state
+                .decision
+                .parse_risk(args.get("risk_class").and_then(|v| v.as_str()))
+                .map_err(RpcError::invalid_params)?;
+            let resp = state
+                .decision
+                .decide_systemone(&req, risk)
+                .map_err(|e| RpcError::internal(e.to_string()))?;
+            serde_json::to_value(resp).map_err(|e| RpcError::internal(e.to_string()))
+        }
+        "alr.skills.decide" => {
+            let text = args
+                .get("text")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`text` is required"))?;
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            let min_margin = args
+                .get("min_margin")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.15);
+            let risk = state
+                .decision
+                .parse_risk(args.get("risk_class").and_then(|v| v.as_str()))
+                .map_err(RpcError::invalid_params)?;
+            state
+                .knowledge
+                .decide(text, domain, min_margin, risk)
+                .map_err(|e| RpcError::internal(e.to_string()))
+        }
+        "alr.knowledge.status" => {
+            // Read-only, and already authenticated above: when a key is configured
+            // a caller cannot reach this arm without it.
+            let _ = actor;
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            state
+                .knowledge
+                .status(domain)
+                .map_err(|e| RpcError::internal(e.to_string()))
+        }
+        other => Err(RpcError::method_not_found(other)),
+    }
+}
+
+fn tool_definitions() -> Vec<Value> {
+    vec![
+        json!({
+            "name": "alr.decide",
+            "description": "Evaluates structured Choice/Noul/Score decisions through the canonical UnifiedDecisionService and CalibrationRuntime.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "request": { "type": "object" },
+                    "risk_class": { "type": "string" },
+                    "engine_version": { "type": "string" },
+                    "calibration_dir": { "type": "string" }
+                },
+                "required": ["request"]
+            }
+        }),
+        json!({
+            "name": "alr.skills.decide",
+            "description": "Classifies text against the active learned skill bank of one domain. Advisory only: never authorizes an external action.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "text": { "type": "string" },
+                    "domain": { "type": "string" },
+                    "min_margin": { "type": "number" },
+                    "risk_class": { "type": "string" }
+                },
+                "required": ["text"]
+            }
+        }),
+        json!({
+            "name": "alr.knowledge.status",
+            "description": "Reports the governed knowledge state: active skills, index generation, segments, calibration status and cache.",
+            "inputSchema": {
+                "type": "object",
+                "properties": { "domain": { "type": "string" } }
+            }
+        }),
+    ]
+}

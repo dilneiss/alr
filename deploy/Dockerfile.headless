@@ -1,0 +1,58 @@
+# ==============================================================================
+# V8.2 — Headless ALR runtime (`alr-serve`)
+#
+# Multi-stage build of the minimal serving binary only. No ONNX Runtime, no
+# browser automation, no games, no embedded playground assets. The runtime binds
+# 0.0.0.0 inside the container and therefore refuses to start unless
+# `ALR_API_KEY` is supplied at run time (see ALR_ALLOW_INSECURE_REMOTE).
+# ==============================================================================
+
+FROM rust:1.98-slim-bookworm AS builder
+
+WORKDIR /src
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    pkg-config \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY Cargo.toml Cargo.lock ./
+COPY crates/ crates/
+
+# Only the headless binary is built; the workspace's application crates are not
+# linked into this artifact.
+RUN cargo build --release --locked -p alr-serve
+
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+RUN useradd --system --create-home --uid 10001 alr \
+    && mkdir -p /data \
+    && chown -R alr:alr /app /data
+
+COPY --from=builder /src/target/release/alr-serve /usr/local/bin/alr-serve
+
+USER alr
+
+ENV ALR_BIND_HOST=0.0.0.0 \
+    ALR_PORT=4100 \
+    ALR_DATA_DIR=/data \
+    ALR_LOG_LEVEL=info \
+    ALR_CALIBRATION=off
+
+EXPOSE 4100
+VOLUME ["/data"]
+
+# Readiness, not liveness: /ready is only 200 once persisted knowledge is loaded.
+HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:4100/ready || exit 1
+
+ENTRYPOINT ["alr-serve"]
+CMD ["serve"]

@@ -1,0 +1,241 @@
+{
+  "executable": "D:\\herd\\alr\\target/release\\alr-serve.exe",
+  "executable_sha256": "1f304595b0e5cd5ec8c798fa00e8ee6581b86845107e0259f92fed45fef5861a",
+  "external_teacher_calls": {
+    "enabled": false,
+    "mechanism": "no teacher URL/key configured; ALR_CALIBRATION=off; the runtime performs no outbound network calls"
+  },
+  "limitations": [
+    "The demonstration drives the real binary over HTTP; it does not call internal functions.",
+    "Only the Windows host was used."
+  ],
+  "meta": {
+    "build_flags": {
+      "locked": true,
+      "release_profile": {
+        "codegen_units": 1,
+        "lto": true,
+        "opt_level": 3,
+        "strip": "symbols"
+      }
+    },
+    "generated_by": "crates/alr-serving/examples/v8_2_audit.rs",
+    "git_revision": "67b1d3351b9317ee20e2d74ed81e0ed0e833df08",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows"
+    },
+    "reproduction": "cargo build --release --locked -p alr-serve && cargo run -p alr-serving --release --locked --example v8_2_audit",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_dirty": true,
+    "worktree_snapshot": "67b1d3351b93-dff310bb"
+  },
+  "report": {
+    "all_ok": true,
+    "data_dir": "D:\\herd\\alr\\target/v8-2-audit/e2e",
+    "graceful_shutdown": {
+      "signal": "not signalled on Windows; process killed",
+      "verified": false
+    },
+    "restart_ready_ms": 58.3389,
+    "steps": [
+      {
+        "detail": {
+          "health_status": 200
+        },
+        "ok": true,
+        "step": "start_headless_minimal"
+      },
+      {
+        "detail": {},
+        "ok": true,
+        "step": "confirm_readiness"
+      },
+      {
+        "detail": {
+          "with_key": 200,
+          "without_key": 401
+        },
+        "ok": true,
+        "step": "authenticate"
+      },
+      {
+        "detail": {
+          "choice": "statement_check"
+        },
+        "ok": true,
+        "step": "execute_choice"
+      },
+      {
+        "detail": {
+          "noul": 0.35
+        },
+        "ok": true,
+        "step": "execute_noul"
+      },
+      {
+        "detail": {
+          "score": 2.0
+        },
+        "ok": true,
+        "step": "execute_score"
+      },
+      {
+        "detail": {
+          "matched": false
+        },
+        "ok": true,
+        "step": "unfamiliar_request"
+      },
+      {
+        "detail": {
+          "reason": "no active non-revoked skills"
+        },
+        "ok": true,
+        "step": "verify_abstention"
+      },
+      {
+        "detail": {
+          "sha256": "0b4431f7a17647704cfcf08243ec8dde3f752a4e912b2560af76788ab0ff6829",
+          "version": 1
+        },
+        "ok": true,
+        "step": "ingest_authorized_feedback"
+      },
+      {
+        "detail": {
+          "validation": {
+            "accuracy": 1.0,
+            "min_accuracy": 0.800000011920929,
+            "negatives_passed": 4,
+            "negatives_total": 4,
+            "positives_passed": 3,
+            "positives_total": 3
+          }
+        },
+        "ok": true,
+        "step": "build_candidate_knowledge"
+      },
+      {
+        "detail": {
+          "independent_validator": true,
+          "metrics": {
+            "accuracy": 1.0,
+            "bytes": 1566,
+            "ece_calibrated": null,
+            "ece_raw_score": 0.6309433632663317,
+            "false_accept_rate": 0.0,
+            "negatives_passed": 4,
+            "negatives_seen": 4,
+            "p50_us": 6.6,
+            "positives_passed": 3,
+            "positives_seen": 3
+          }
+        },
+        "ok": true,
+        "step": "validate_candidate_independently"
+      },
+      {
+        "detail": {
+          "generation": 2,
+          "reason": "approved initial candidate v1 (acc=1.000, far=0.000, ece=NaN)",
+          "self_approval_status": 403
+        },
+        "ok": true,
+        "step": "promote_through_governed_lifecycle"
+      },
+      {
+        "detail": {
+          "margin": 0.795969482511282,
+          "matched": true
+        },
+        "ok": true,
+        "step": "evaluate_previously_unseen_input"
+      },
+      {
+        "detail": {
+          "action_authorized": false,
+          "calibration_status": "uncalibrated"
+        },
+        "ok": true,
+        "step": "verify_local_inference"
+      },
+      {
+        "detail": {
+          "generation": 2,
+          "segments": 1
+        },
+        "ok": true,
+        "step": "verify_incremental_index_publication"
+      },
+      {
+        "detail": {
+          "mcp_generation": 2,
+          "rest_generation": 2
+        },
+        "ok": true,
+        "step": "rest_and_mcp_match"
+      },
+      {
+        "detail": {
+          "data_dir": "D:\\herd\\alr\\target/v8-2-audit/e2e"
+        },
+        "ok": true,
+        "step": "prepare_restart"
+      },
+      {
+        "detail": {
+          "note": "new OS process, same ALR_DATA_DIR"
+        },
+        "ok": true,
+        "step": "restart_process"
+      },
+      {
+        "detail": {
+          "generation": 1,
+          "note": "the rebuilt index publishes its own generation; the active artifact is the same",
+          "previous_process_generation": 2,
+          "skill_id": "refund_duplicate_charge"
+        },
+        "ok": true,
+        "step": "confirm_persistence"
+      },
+      {
+        "detail": {
+          "active_skills": 0,
+          "generation": 2
+        },
+        "ok": true,
+        "step": "revoke_skill"
+      },
+      {
+        "detail": {
+          "generation": 2,
+          "matched": false,
+          "reason": "no active non-revoked skills"
+        },
+        "ok": true,
+        "step": "revoked_knowledge_not_served"
+      },
+      {
+        "detail": {
+          "active_skills": 0,
+          "cache": {
+            "approx_bytes": 0,
+            "entries": 0,
+            "evictions": 0,
+            "hits": 0,
+            "invalidations": 0,
+            "max_entries": 4096,
+            "misses": 0
+          }
+        },
+        "ok": true,
+        "step": "verify_cache_invalidation"
+      }
+    ],
+    "version": 1
+  },
+  "startup_to_ready_ms": 63.30429999999999
+}

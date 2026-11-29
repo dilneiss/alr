@@ -240,6 +240,10 @@ path = "../../tests/v7_transport_parity_tests.rs"
 name = "v7_reliability_and_security_tests"
 path = "../../tests/v7_reliability_and_security_tests.rs"
 
+[[test]]
+name = "v8_2_headless_runtime_tests"
+path = "../../tests/v8_2_headless_runtime_tests.rs"
+
 [dependencies]
 alr-core = { workspace = true }
 alr-memory = { workspace = true }
@@ -254,6 +258,7 @@ alr-browser = { workspace = true }
 alr-connectors = { workspace = true }
 alr-models = { workspace = true }
 alr-semantic = { workspace = true }
+alr-serving = { workspace = true }
 alr-world = { workspace = true }
 alr-spatial = { workspace = true }
 alr-environment = { workspace = true }

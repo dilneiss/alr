@@ -427,6 +427,28 @@ pub fn suggest_local_answer(
     })
 }
 
+/// One canonical decision service for the whole full-runtime process.
+///
+/// Constructed from the process environment (`ALR_CALIBRATION_DIR`, execution
+/// profile defaults) and shared by `/v1/systemone`, `/api/v1/decisions` and the
+/// MCP surface. Never rebuilt per request.
+pub fn shared_decision_runtime() -> &'static alr_serving::DecisionRuntime {
+    static RUNTIME: std::sync::OnceLock<alr_serving::DecisionRuntime> = std::sync::OnceLock::new();
+    RUNTIME.get_or_init(|| {
+        // `calibration_dir: None` keeps the historical behaviour:
+        // `CalibrationRuntime::from_env` applies a verified artifact set when
+        // present and degrades to uncalibrated otherwise (never inventing
+        // confidence).
+        let config = alr_serving::ServeConfig {
+            engine_version: alr_semantic::SEMANTIC_ENGINE_VERSION.to_string(),
+            calibration_dir: None,
+            ..Default::default()
+        };
+        alr_serving::DecisionRuntime::new(&config)
+            .expect("canonical decision service must be constructible")
+    })
+}
+
 /// Servidor Web Axum para o Playground Universal de Demonstração e Testes do ALR
 pub struct JevPlaygroundServer {
     pub port: u16,
@@ -1846,22 +1868,15 @@ async fn handle_decision(
         });
         return (axum::http::StatusCode::OK, Json(resp)).into_response();
     }
-    static CANONICAL_DEC_SVC: std::sync::OnceLock<
-        alr_models::decision_runtime::UnifiedDecisionService,
-    > = std::sync::OnceLock::new();
-    let svc = CANONICAL_DEC_SVC.get_or_init(|| {
-        alr_models::decision_runtime::UnifiedDecisionService::from_env(
-            alr_semantic::SEMANTIC_ENGINE_VERSION,
-        )
-    });
-    match engine.evaluate_with_service(
+    // One canonical decision service for the whole process. The service lives in
+    // `alr-serving`, shared with the headless runtime, so this handler cannot
+    // drift into a second implementation or allocate a cache per request.
+    let _ = &engine;
+    match shared_decision_runtime().decide_jev(
         &body.0,
-        svc,
         alr_models::decision_runtime::RiskClass::Informational,
     ) {
-        Ok((resp, _cal, _traces, _cache_hit, _usage)) => {
-            (axum::http::StatusCode::OK, Json(resp)).into_response()
-        }
+        Ok((resp, _cal)) => (axum::http::StatusCode::OK, Json(resp)).into_response(),
         Err(e) => (
             axum::http::StatusCode::BAD_REQUEST,
             Json(serde_json::json!({
@@ -2965,19 +2980,11 @@ async fn handle_systemone(
     // Verified calibration artifacts are applied in the serving path, not only
     // in the benchmark runner. When none are configured the response is served
     // uncalibrated and says so through the absence of the `calibration` field.
-    static SERVICE: std::sync::OnceLock<alr_models::decision_runtime::UnifiedDecisionService> =
-        std::sync::OnceLock::new();
-    let svc = SERVICE.get_or_init(|| {
-        alr_models::decision_runtime::UnifiedDecisionService::from_env(
-            alr_semantic::SEMANTIC_ENGINE_VERSION,
-        )
-    });
-
-    match engines.systemone_engine.ask_with_service(
-        &req,
-        svc,
-        alr_models::decision_runtime::RiskClass::Informational,
-    ) {
+    // The service is the same `alr-serving` value used by the headless runtime.
+    let _ = &engines;
+    match shared_decision_runtime()
+        .decide_systemone(&req, alr_models::decision_runtime::RiskClass::Informational)
+    {
         Ok(res) => (axum::http::StatusCode::OK, Json(res)).into_response(),
         Err(e) => (
             axum::http::StatusCode::BAD_REQUEST,
