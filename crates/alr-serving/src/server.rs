@@ -19,6 +19,9 @@ pub struct AppState {
     pub decision: Arc<DecisionRuntime>,
     pub knowledge: Arc<KnowledgeService>,
     pub artifacts: Arc<crate::artifacts::ArtifactService>,
+    /// Read-only canonical view over `artifacts` and `knowledge`. Built after
+    /// both services exist; it owns no knowledge of its own.
+    pub catalog: Arc<crate::catalog::KnowledgeCatalog>,
     pub teacher: Arc<crate::teacher::TeacherService>,
     pub learning: Arc<crate::learning::LearningService>,
     pub cascade: Arc<crate::cascade::CascadeService>,
@@ -43,6 +46,12 @@ impl AppState {
             crate::artifacts::ArtifactService::open(&config, decision.clone())
                 .map_err(|e| anyhow::anyhow!("artifact service: {e}"))?,
         );
+        let catalog = Arc::new(crate::catalog::KnowledgeCatalog::new(
+            artifacts.clone(),
+            knowledge.clone(),
+            decision.clone(),
+            config.tenant.clone(),
+        ));
         // Teacher and learning services exist even when disabled: status endpoints
         // must be able to say *why* a tier is unavailable. Neither links an HTTP
         // client or ONNX in the minimal build.
@@ -69,6 +78,7 @@ impl AppState {
             decision,
             knowledge,
             artifacts,
+            catalog,
             teacher,
             learning,
             cascade,

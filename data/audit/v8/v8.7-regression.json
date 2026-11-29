@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-11-29T13:16:19Z",
+  "gates": {
+    "fmt": {
+      "command": "cargo fmt --all --check",
+      "exit": 0,
+      "status": "passed",
+      "log": "data/audit/v8/v8.7-fmt.log"
+    },
+    "clippy": {
+      "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+      "exit": 0,
+      "status": "passed",
+      "log": "data/audit/v8/v8.7-clippy.log"
+    },
+    "test": {
+      "command": "cargo test --workspace --no-fail-fast --locked",
+      "passed": 815,
+      "failed": 0,
+      "ignored": 1,
+      "targets": 129,
+      "exit_code": 0,
+      "log": "data/audit/v8/v8.7-workspace-tests.log",
+      "status": "passed"
+    },
+    "build_minimal": {
+      "command": "cargo build --release --locked -p alr-serve",
+      "exit": 0,
+      "status": "passed",
+      "log": "data/audit/v8/v8.7-build-minimal.log"
+    },
+    "build_semantic": {
+      "command": "cargo build --release --locked -p alr-serve --features semantic",
+      "exit": 0,
+      "status": "passed",
+      "log": "data/audit/v8/v8.7-build-semantic.log"
+    },
+    "build_cli": {
+      "command": "cargo build --release --locked -p alr-cli --bin alr",
+      "exit": 0,
+      "status": "passed",
+      "log": "data/audit/v8/v8.7-build-cli.log"
+    },
+    "headless_e2e": {
+      "command": "python scripts/v8_7_headless_e2e.py",
+      "steps_passed": 46,
+      "steps_total": 46,
+      "status": "passed",
+      "evidence": "data/audit/v8/v8.7-headless-e2e.json"
+    }
+  },
+  "v8_6_reference": {
+    "passed": 804,
+    "failed": 0,
+    "ignored": 1,
+    "targets": 129
+  },
+  "delta": {
+    "passed": 11,
+    "explanation": "11 new noul_evidence unit tests; no existing test was removed, skipped or weakened"
+  },
+  "ignored_test": {
+    "name": "phase34_jev_and_agentscope_supremacy_tests::test_systemone_native_decision_latency",
+    "reason": "wall-clock benchmark, ignored under debug assertions by design",
+    "release_run": "cargo test --release -p alr-cli --test phase34_jev_and_agentscope_supremacy_tests test_systemone_native_decision_latency",
+    "release_result": "1 passed; 0 failed",
+    "status": "verified in release, not silently skipped"
+  },
+  "new_regression_areas": {
+    "noul_evidence": "11 unit tests (contradiction, correction, temporal, entity, hypothetical, negation scope, Portuguese)",
+    "dynamic_semantics": "existing 7 dynamic_choice tests plus 5 concept_lexicon tests still pass after the allocation refactor",
+    "catalog_transport": "live REST/MCP catalogue equality asserted in the e2e",
+    "governance": "V8.6 governance suite runs inside the workspace test run"
+  }
+}

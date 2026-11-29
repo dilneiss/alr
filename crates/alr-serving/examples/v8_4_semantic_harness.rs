@@ -438,6 +438,8 @@ fn train_verifier(scenario: &Scenario, labels: &[String]) -> CompactVerifier {
             l2: 1e-5,
             seed: SEED,
             max_negatives_per_row: 2,
+            sample_weighting: alr_models::compact_verifier::SampleWeighting::HalfPerClass,
+            feature_set: alr_models::compact_verifier::VerifierFeatureSet::Legacy,
         },
     )
     .expect("verifier training");

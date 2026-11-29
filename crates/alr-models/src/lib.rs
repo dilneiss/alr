@@ -29,6 +29,7 @@ pub mod knowledge_compiler;
 pub mod learner;
 pub mod learning;
 pub mod low_shot;
+pub mod noul_evidence;
 pub mod noul_predicates;
 pub mod noul_router;
 pub mod ood;

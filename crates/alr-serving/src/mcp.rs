@@ -299,7 +299,8 @@ fn call_tool(
                 criteria: args.get("criteria").cloned(),
                 threshold: None,
             };
-            let assessment = state.decision.dynamic_noul(text, &question);
+            let detailed = state.decision.dynamic_noul_detailed(text, &question);
+            let assessment = detailed.assessment;
             Ok(serde_json::json!({
                 "decision_state": assessment.decision_state(),
                 "p_true": assessment.p_true,
@@ -307,6 +308,7 @@ fn call_tool(
                 "strategy": assessment.strategy,
                 "affirmative": assessment.affirmative,
                 "negative": assessment.negative,
+                "evidence": detailed.evidence,
                 "action_authorized": false,
             }))
         }
@@ -335,6 +337,7 @@ fn call_tool(
         // Feedback inserts training labels, so it stays on the REST surface where
         // the `learn` permission and independent validator are enforced. MCP
         // exposes observation and read-only status only.
+        "alr.knowledge.catalog" => Ok(state.catalog.snapshot()),
         "alr.knowledge.status" => {
             // Read-only, and already authenticated above: when a key is configured
             // a caller cannot reach this arm without it.
@@ -465,6 +468,11 @@ fn tool_definitions() -> Vec<Value> {
         json!({
             "name": "alr.artifacts.status",
             "description": "Reports the artifact registry, the active artifact and its declared capabilities.",
+            "inputSchema": { "type": "object", "properties": {} }
+        }),
+        json!({
+            "name": "alr.knowledge.catalog",
+            "description": "One coherent read-only view of active validated knowledge with capability-aware dispatch order.",
             "inputSchema": { "type": "object", "properties": {} }
         }),
         json!({

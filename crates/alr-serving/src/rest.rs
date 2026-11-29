@@ -97,6 +97,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/chat/completions", post(decisions))
         .route("/v1/skills/decide", post(skills_decide))
         .route("/v1/knowledge/status", get(knowledge_status))
+        .route("/v1/knowledge/catalog", get(knowledge_catalog))
         .route("/v1/knowledge/proposals", post(knowledge_propose))
         .route("/v1/knowledge/validate", post(knowledge_validate))
         .route("/v1/knowledge/promote", post(knowledge_promote))
@@ -546,7 +547,8 @@ async fn dynamic_noul(
         criteria: body.get("criteria").cloned(),
         threshold: None,
     };
-    let assessment = state.decision.dynamic_noul(text, &question);
+    let detailed = state.decision.dynamic_noul_detailed(text, &question);
+    let assessment = detailed.assessment;
     Ok(Json(json!({
         "primitive": "noul",
         "dynamic": true,
@@ -557,6 +559,7 @@ async fn dynamic_noul(
         "affirmative": assessment.affirmative,
         "negative": assessment.negative,
         "target_tokens": assessment.target_tokens,
+        "evidence": detailed.evidence,
         "action_authorized": false,
     })))
 }
@@ -607,6 +610,13 @@ async fn learning_status(State(state): State<Arc<AppState>>, headers: HeaderMap)
     let _principal = state.auth.authenticate(&headers)?;
     state.count_request();
     Ok(Json(state.learning.status()))
+}
+
+/// Canonical read-only view of active validated knowledge (V8.7).
+async fn knowledge_catalog(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.catalog.snapshot()))
 }
 
 async fn teacher_status(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {

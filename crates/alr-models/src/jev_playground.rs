@@ -2552,6 +2552,16 @@ impl NoulAssessment {
     }
 }
 
+/// Dynamic `Noul` result: the assessment the wire format exposes plus the
+/// structured evidence behind it. `evidence` is `None` when the request used a
+/// path that does not produce clause-level evidence (predicate criteria, JSON
+/// envelope states).
+#[derive(Debug, Clone)]
+pub struct DynamicNoulOutcome {
+    pub assessment: NoulAssessment,
+    pub evidence: Option<crate::noul_evidence::NoulEvidence>,
+}
+
 /// Traço de uma pergunta executada, para diagnóstico e para o Learning Lab.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QuestionTrace {
@@ -4719,7 +4729,58 @@ impl JevTypedJudgeEngine {
     /// Typed `Noul` judgement over a previously unseen proposition, keeping the
     /// four wire states distinct: TRUE, FALSE, UNKNOWN, CONFLICTING_EVIDENCE.
     pub fn evaluate_dynamic_noul(&self, state: &str, q: &JevQuestionInput) -> NoulAssessment {
-        self.assess_noul(state, q)
+        self.evaluate_dynamic_noul_detailed(state, q).assessment
+    }
+
+    /// Dynamic `Noul` with the structured evidence that produced the state.
+    ///
+    /// The legacy lexical path answers from overlap between the question and the
+    /// whole state, which cannot distinguish support from contradiction. A
+    /// caller that supplies an explicit proposition gets the typed evidence path,
+    /// where support, contradiction, source, scope and modality are separate.
+    /// Explicit predicate criteria keep using the deterministic predicate
+    /// evaluator, and JSON envelope states are never mined for clauses.
+    pub fn evaluate_dynamic_noul_detailed(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+    ) -> DynamicNoulOutcome {
+        if q.criteria.is_none() && !state.trim_start().starts_with('{') {
+            if let Some(proposition) = q.proposition.as_deref() {
+                if !proposition.trim().is_empty() {
+                    let evidence = crate::noul_evidence::assess(state, proposition);
+                    let (evidence_state, p_true, strategy) = evidence.outcome();
+                    let affirmative = evidence
+                        .supports()
+                        .iter()
+                        .map(|item| item.clause.clone())
+                        .collect();
+                    let negative = evidence
+                        .contradicts()
+                        .iter()
+                        .map(|item| item.clause.clone())
+                        .collect();
+                    let conflict = format!("{:?}", evidence.conflict).to_lowercase();
+                    return DynamicNoulOutcome {
+                        assessment: NoulAssessment {
+                            p_true,
+                            evidence_state,
+                            strategy,
+                            affirmative,
+                            negative,
+                            triggers: vec![format!("conflict:{conflict}")],
+                            target_tokens: state.split_whitespace().count(),
+                            seeks_hazard: false,
+                        },
+                        evidence: Some(evidence),
+                    };
+                }
+            }
+        }
+        DynamicNoulOutcome {
+            assessment: self.assess_noul(state, q),
+            evidence: None,
+        }
     }
 }
 

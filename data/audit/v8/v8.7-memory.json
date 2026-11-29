@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-11-29T12:52:07Z",
+  "provenance": {
+    "source_revision": "8237623a9e9161b6435f19529364d1cc0a1e87a6",
+    "worktree_clean": false,
+    "binary": "D:\\herd\\alr\\target\\release\\alr-serve.exe",
+    "binary_bytes": 7022592,
+    "binary_sha256": "dc92980a295df928b3ff4df0a5a8efaf40e943e93d4081bb9e1d0075e90a5808",
+    "profile": "release",
+    "host": {
+      "os": "nt",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+      "logical_cpus": 20
+    },
+    "python": "3.11.9",
+    "reproduction": "python scripts/v8_7_release_bench.py",
+    "configuration": {
+      "tenant": "default",
+      "cascade": "on",
+      "learning": "off",
+      "teacher": "off",
+      "calibration": "off",
+      "max_concurrent_requests": 512
+    },
+    "dataset": "18 authored candidate descriptions; contradiction and 5-level rubric fixtures"
+  },
+  "process": "alr-serve release, minimal feature set (no semantic encoder)",
+  "idle_rss_bytes": 7249920,
+  "loaded_rss_bytes": 8220672,
+  "peak_observed_rss_bytes": 11100160,
+  "loaded_minus_idle_bytes": 970752,
+  "accounting": {
+    "measured_separately": [
+      "process idle RSS",
+      "loaded artifact RSS (none loaded)",
+      "index memory (no skills)",
+      "cache memory (see cache stats)",
+      "serving under load"
+    ],
+    "not_measured": [
+      "semantic session memory (no ONNX model on this host)",
+      "training peak memory",
+      "compaction temporary allocations (no skills loaded)"
+    ]
+  },
+  "limitations": [
+    "RSS is sampled from the OS process table and includes shared runtime pages",
+    "Windows RSS is reported in KiB by tasklist with 1 KiB granularity",
+    "no container memory limit is applied on this host"
+  ]
+}

@@ -1,0 +1,1180 @@
+{
+  "agreement": 1.0,
+  "cases_agreeing": 33,
+  "cases_total": 33,
+  "decision_state_distribution": {
+    "conflicting_evidence": 3,
+    "false": 13,
+    "true": 14,
+    "unknown": 3
+  },
+  "engine": "JevTypedJudgeEngine::evaluate_dynamic_noul_detailed",
+  "generated_at": "unix:1795954855",
+  "limitations": [
+    "the fixture is authored controlled data, not natural language",
+    "negation scope is a 3-token window that stops at conjunctions",
+    "entity identity is proposition-token coverage, not coreference",
+    "no general-purpose theorem prover or world model is used"
+  ],
+  "per_language": {
+    "en": {
+      "agreement": 1.0,
+      "agrees": 24,
+      "cases": 24
+    },
+    "pt-BR": {
+      "agreement": 1.0,
+      "agrees": 9,
+      "cases": 9
+    }
+  },
+  "per_phenomenon": {
+    "antonym": {
+      "agreement": 1.0,
+      "agrees": 2,
+      "cases": 2
+    },
+    "compatible_clauses": {
+      "agreement": 1.0,
+      "agrees": 2,
+      "cases": 2
+    },
+    "contradiction": {
+      "agreement": 1.0,
+      "agrees": 3,
+      "cases": 3
+    },
+    "correction": {
+      "agreement": 1.0,
+      "agrees": 1,
+      "cases": 1
+    },
+    "double_negation": {
+      "agreement": 1.0,
+      "agrees": 2,
+      "cases": 2
+    },
+    "entity_scope": {
+      "agreement": 1.0,
+      "agrees": 3,
+      "cases": 3
+    },
+    "hypothetical": {
+      "agreement": 1.0,
+      "agrees": 1,
+      "cases": 1
+    },
+    "missing_context": {
+      "agreement": 1.0,
+      "agrees": 2,
+      "cases": 2
+    },
+    "morphology": {
+      "agreement": 1.0,
+      "agrees": 4,
+      "cases": 4
+    },
+    "negation": {
+      "agreement": 1.0,
+      "agrees": 9,
+      "cases": 9
+    },
+    "negation_scope": {
+      "agreement": 1.0,
+      "agrees": 2,
+      "cases": 2
+    },
+    "positive": {
+      "agreement": 1.0,
+      "agrees": 5,
+      "cases": 5
+    },
+    "quoted_speech": {
+      "agreement": 1.0,
+      "agrees": 1,
+      "cases": 1
+    },
+    "self_contradiction": {
+      "agreement": 1.0,
+      "agrees": 1,
+      "cases": 1
+    },
+    "source_attribution": {
+      "agreement": 1.0,
+      "agrees": 2,
+      "cases": 2
+    },
+    "temporal_change": {
+      "agreement": 1.0,
+      "agrees": 2,
+      "cases": 2
+    }
+  },
+  "provenance": {
+    "dataset": "authored controlled fixture (33 cases); no licensed corpus, no protected partition",
+    "executable": "D:\\herd\\alr\\target\\debug\\examples\\v8_7_noul_benchmark.exe",
+    "executable_sha256": "3262b43647450f474eb3adf6f2e6e223b925d2a493cb815227c63dc84ca1df52",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "debug",
+    "reproduction": "cargo run --release -p alr-serving --example v8_7_noul_benchmark",
+    "samples": 33,
+    "source_revision": "8237623a9e9161b6435f19529364d1cc0a1e87a6",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "03f9eae00a97076f"
+  },
+  "rows": [
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "source_disagreement",
+        "contradicting": [
+          {
+            "antonym": "correct",
+            "clause": "the customer confirms the address is correct",
+            "negations": 0,
+            "source": "customer",
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "named_sources_disagree",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The carrier says the address was wrong",
+            "negations": 0,
+            "source": "carrier",
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "conflicting_evidence",
+      "id": "en-source-1",
+      "language": "en",
+      "observed": "conflicting_evidence",
+      "p_true": 0.5,
+      "phenomena": [
+        "contradiction",
+        "source_attribution"
+      ],
+      "proposition": "was the address wrong?",
+      "state": "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.",
+      "strategy": "noul_evidence_conflict"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "The parcel was not delivered",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "en-source-2",
+      "language": "en",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "negation"
+      ],
+      "proposition": "was the parcel delivered?",
+      "state": "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 0.0,
+        "reason": "no_clause_addresses_the_proposition",
+        "resolved": null,
+        "sufficient": false,
+        "supporting": []
+      },
+      "expected": "unknown",
+      "id": "en-source-3",
+      "language": "en",
+      "observed": "unknown",
+      "p_true": 0.5,
+      "phenomena": [
+        "missing_context"
+      ],
+      "proposition": "did the customer pay for express shipping?",
+      "state": "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.",
+      "strategy": "noul_evidence_insufficient"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "No duplicate charge exists on the statement",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "en-neg-1",
+      "language": "en",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "negation"
+      ],
+      "proposition": "was there a duplicate charge?",
+      "state": "The payment was approved. No duplicate charge exists on the statement.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The payment was approved",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "en-pos-1",
+      "language": "en",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "positive"
+      ],
+      "proposition": "was the payment approved?",
+      "state": "The payment was approved. No duplicate charge exists on the statement.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "The refund was never issued and the customer is still waiting",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "en-neg-2",
+      "language": "en",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "negation"
+      ],
+      "proposition": "was the refund issued?",
+      "state": "The refund was never issued and the customer is still waiting.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The refund was never issued and the customer is still waiting",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "en-pos-2",
+      "language": "en",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "positive",
+        "negation_scope"
+      ],
+      "proposition": "is the customer waiting for a refund?",
+      "state": "The refund was never issued and the customer is still waiting.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 0.0,
+        "reason": "no_clause_addresses_the_proposition",
+        "resolved": null,
+        "sufficient": false,
+        "supporting": []
+      },
+      "expected": "unknown",
+      "id": "en-hyp-1",
+      "language": "en",
+      "observed": "unknown",
+      "p_true": 0.5,
+      "phenomena": [
+        "hypothetical"
+      ],
+      "proposition": "did the parcel arrive?",
+      "state": "If the parcel does not arrive by friday the customer will ask for a refund.",
+      "strategy": "noul_evidence_insufficient"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The agent wrote: \"the card was blocked\" and asked for a callback",
+            "negations": 0,
+            "source": "agent",
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "en-quote-1",
+      "language": "en",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "quoted_speech"
+      ],
+      "proposition": "was the card blocked?",
+      "state": "The agent wrote: \"the card was blocked\" and asked for a callback.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "The card was not unblocked, so the customer still cannot pay",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "en-double-1",
+      "language": "en",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "double_negation"
+      ],
+      "proposition": "can the customer pay?",
+      "state": "The card was not unblocked, so the customer still cannot pay.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "Nothing was refunded and the charge was not reversed either",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "en-double-2",
+      "language": "en",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "double_negation",
+        "negation_scope"
+      ],
+      "proposition": "was the charge reversed?",
+      "state": "Nothing was refunded and the charge was not reversed either.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "correction",
+        "contradicting": [
+          {
+            "antonym": "correct",
+            "clause": "Actually, the address is correct",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": false,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "en-corr-1",
+      "language": "en",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "correction"
+      ],
+      "proposition": "was the address wrong?",
+      "state": "The address was wrong. Actually, the address is correct.",
+      "strategy": "noul_evidence_resolved"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "temporal_change",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "The parcel was not delivered yesterday",
+            "negations": 1,
+            "source": null,
+            "temporal": "past"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "temporal_scope_supersedes_the_earlier_claim",
+        "resolved": true,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "It was delivered today",
+            "negations": 0,
+            "source": null,
+            "temporal": "current"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "en-time-1",
+      "language": "en",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "temporal_change"
+      ],
+      "proposition": "was the parcel delivered?",
+      "state": "The parcel was not delivered yesterday. It was delivered today.",
+      "strategy": "noul_evidence_resolved"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The card was blocked",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "en-entity-1",
+      "language": "en",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "entity_scope"
+      ],
+      "proposition": "was the card blocked?",
+      "state": "The card was blocked. The account was not blocked.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The refund was issued",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "en-compat-1",
+      "language": "en",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "compatible_clauses"
+      ],
+      "proposition": "was the refund issued?",
+      "state": "The refund was issued but the customer has not received it.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "self_contradiction",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "The invoice was not paid on friday",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "the_state_supports_and_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The invoice was paid on monday",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "conflicting_evidence",
+      "id": "en-self-1",
+      "language": "en",
+      "observed": "conflicting_evidence",
+      "p_true": 0.5,
+      "phenomena": [
+        "contradiction",
+        "self_contradiction"
+      ],
+      "proposition": "was the invoice paid?",
+      "state": "The invoice was paid on monday. The invoice was not paid on friday.",
+      "strategy": "noul_evidence_conflict"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The password was reset and the customer can log in again",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "en-pos-3",
+      "language": "en",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "positive"
+      ],
+      "proposition": "was the password reset?",
+      "state": "The password was reset and the customer can log in again.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "The customer did not confirm the cancellation",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "en-neg-3",
+      "language": "en",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "negation"
+      ],
+      "proposition": "did the customer confirm the cancellation?",
+      "state": "The customer did not confirm the cancellation.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The ticket was closed and the customer was notified",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "en-pos-4",
+      "language": "en",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "positive"
+      ],
+      "proposition": "was the ticket closed?",
+      "state": "The ticket was closed and the customer was notified.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": "inactive",
+            "clause": "The account is inactive because the payment failed",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "en-entity-2",
+      "language": "en",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "antonym",
+        "entity_scope"
+      ],
+      "proposition": "is the account active?",
+      "state": "The account is inactive because the payment failed.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "The payment was not approved",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          },
+          {
+            "antonym": "rejected",
+            "clause": "it was rejected by the bank",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "en-neg-4",
+      "language": "en",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "negation",
+        "antonym"
+      ],
+      "proposition": "was the payment approved?",
+      "state": "The payment was not approved; it was rejected by the bank.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The deployment succeeded",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "en-stem-1",
+      "language": "en",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "morphology"
+      ],
+      "proposition": "did the deployment succeed?",
+      "state": "The deployment succeeded. The service is healthy.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "The customer never received the refund",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "en-stem-2",
+      "language": "en",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "morphology",
+        "negation"
+      ],
+      "proposition": "did the customer receive the refund?",
+      "state": "The customer never received the refund.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "The parcel arrived damaged",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "en-stem-3",
+      "language": "en",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "morphology"
+      ],
+      "proposition": "did the parcel arrive?",
+      "state": "The parcel arrived damaged.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "source_disagreement",
+        "contradicting": [
+          {
+            "antonym": "correto",
+            "clause": "o cliente confirma que o endereco esta correto",
+            "negations": 0,
+            "source": "cliente",
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "named_sources_disagree",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "A transportadora afirma que o endereco estava errado",
+            "negations": 0,
+            "source": "transportadora",
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "conflicting_evidence",
+      "id": "pt-source-1",
+      "language": "pt-BR",
+      "observed": "conflicting_evidence",
+      "p_true": 0.5,
+      "phenomena": [
+        "contradiction",
+        "source_attribution"
+      ],
+      "proposition": "o endereco estava errado?",
+      "state": "A transportadora afirma que o endereco estava errado; o cliente confirma que o endereco esta correto.",
+      "strategy": "noul_evidence_conflict"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "Nao existe cobranca duplicada no extrato",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "pt-neg-1",
+      "language": "pt-BR",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "negation"
+      ],
+      "proposition": "houve cobranca duplicada?",
+      "state": "O pagamento foi aprovado. Nao existe cobranca duplicada no extrato.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "O estorno foi emitido,",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "pt-compat-1",
+      "language": "pt-BR",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "compatible_clauses"
+      ],
+      "proposition": "o estorno foi emitido?",
+      "state": "O estorno foi emitido, mas o cliente ainda nao recebeu.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "O cliente nao confirmou o cancelamento",
+            "negations": 1,
+            "source": "cliente nao",
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "pt-neg-2",
+      "language": "pt-BR",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "negation"
+      ],
+      "proposition": "o cliente confirmou o cancelamento?",
+      "state": "O cliente nao confirmou o cancelamento.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "O cartao foi bloqueado",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "pt-entity-1",
+      "language": "pt-BR",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "entity_scope"
+      ],
+      "proposition": "o cartao foi bloqueado?",
+      "state": "O cartao foi bloqueado. A conta nao foi bloqueada.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "O reembolso foi processado e o cliente foi avisado",
+            "negations": 0,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "pt-pos-1",
+      "language": "pt-BR",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "positive"
+      ],
+      "proposition": "o reembolso foi processado?",
+      "state": "O reembolso foi processado e o cliente foi avisado.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [
+          {
+            "antonym": null,
+            "clause": "O cliente nunca recebeu o reembolso",
+            "negations": 1,
+            "source": null,
+            "temporal": "unspecified"
+          }
+        ],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_denies_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": []
+      },
+      "expected": "false",
+      "id": "pt-neg-3",
+      "language": "pt-BR",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "negation",
+        "morphology"
+      ],
+      "proposition": "o cliente recebeu o reembolso?",
+      "state": "O cliente nunca recebeu o reembolso.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "antonym": null,
+            "clause": "O pedido foi entregue ontem",
+            "negations": 0,
+            "source": null,
+            "temporal": "past"
+          }
+        ]
+      },
+      "expected": "true",
+      "id": "pt-time-1",
+      "language": "pt-BR",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "temporal_change"
+      ],
+      "proposition": "o pedido foi entregue?",
+      "state": "O pedido foi entregue ontem. Hoje o pedido foi cancelado.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 0.0,
+        "reason": "no_clause_addresses_the_proposition",
+        "resolved": null,
+        "sufficient": false,
+        "supporting": []
+      },
+      "expected": "unknown",
+      "id": "pt-missing-1",
+      "language": "pt-BR",
+      "observed": "unknown",
+      "p_true": 0.5,
+      "phenomena": [
+        "missing_context"
+      ],
+      "proposition": "o cliente pagou o boleto?",
+      "state": "O boleto venceu e o cliente foi avisado.",
+      "strategy": "noul_evidence_insufficient"
+    }
+  ]
+}

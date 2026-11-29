@@ -1,0 +1,370 @@
+{
+  "candidate": "V8.7 intelligence refinement, canonical knowledge architecture and runtime efficiency",
+  "frozen_at": "2026-11-29T13:16:20Z",
+  "source_revision_at_measurement": "8237623a9e9161b6435f19529364d1cc0a1e87a6",
+  "worktree_state": "dirty: V8.7 changes are uncommitted; this manifest pins their digests",
+  "gates": {
+    "fmt": {
+      "command": "cargo fmt --all --check",
+      "exit": 0,
+      "status": "passed",
+      "log": "data/audit/v8/v8.7-fmt.log"
+    },
+    "clippy": {
+      "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+      "exit": 0,
+      "status": "passed",
+      "log": "data/audit/v8/v8.7-clippy.log"
+    },
+    "test": {
+      "command": "cargo test --workspace --no-fail-fast --locked",
+      "passed": 815,
+      "failed": 0,
+      "ignored": 1,
+      "targets": 129,
+      "exit_code": 0,
+      "log": "data/audit/v8/v8.7-workspace-tests.log",
+      "status": "passed"
+    },
+    "build_minimal": {
+      "command": "cargo build --release --locked -p alr-serve",
+      "exit": 0,
+      "status": "passed",
+      "log": "data/audit/v8/v8.7-build-minimal.log"
+    },
+    "build_semantic": {
+      "command": "cargo build --release --locked -p alr-serve --features semantic",
+      "exit": 0,
+      "status": "passed",
+      "log": "data/audit/v8/v8.7-build-semantic.log"
+    },
+    "build_cli": {
+      "command": "cargo build --release --locked -p alr-cli --bin alr",
+      "exit": 0,
+      "status": "passed",
+      "log": "data/audit/v8/v8.7-build-cli.log"
+    },
+    "headless_e2e": {
+      "command": "python scripts/v8_7_headless_e2e.py",
+      "steps_passed": 46,
+      "steps_total": 46,
+      "status": "passed",
+      "evidence": "data/audit/v8/v8.7-headless-e2e.json"
+    }
+  },
+  "test_totals": {
+    "passed": 815,
+    "failed": 0,
+    "ignored": 1,
+    "targets": 129
+  },
+  "research_targets": {
+    "choice_en_ge_75": false,
+    "choice_pt_ge_70": false,
+    "noul_ge_90_controlled": true,
+    "score_spearman_ge_0_80": false,
+    "g3_en_ge_70": false,
+    "g3_pt_ge_65": false,
+    "ece_le_3pct": false,
+    "coverage_ge_75_at_95_selective": false
+  },
+  "headline": {
+    "noul_authored_agreement": 1.0,
+    "dynamic_choice_en": 0.537,
+    "dynamic_choice_pt": 0.381,
+    "verifier_auc_legacy": 0.609,
+    "verifier_auc_shared_only": 0.767,
+    "dynamic_choice_release_p50_us": 201.3,
+    "dynamic_choice_allocations": 1834.0,
+    "idle_rss_bytes": 7249920,
+    "minimal_binary_bytes": 7022592
+  },
+  "files": [
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-allocations.json",
+      "source": "data\\audit\\v8\\v8.7-allocations.json",
+      "sha256": "6ef160b96cf1f1c2b22ebc4bbdf28bbe47a6ea9be9f4353a9e388d13cd69f750",
+      "bytes": 2333
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-background-compaction.json",
+      "source": "data\\audit\\v8\\v8.7-background-compaction.json",
+      "sha256": "37d77fe1f285bb70181c5f7286a8beb751643eb95d6122dc0bea5c4e4f8e6291",
+      "bytes": 849
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-baseline.json",
+      "source": "data\\audit\\v8\\v8.7-baseline.json",
+      "sha256": "98f9208de98190b0bb9260044cd1997b241bd1058d72629c7336d90087b34e87",
+      "bytes": 5805
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-binary-footprint.json",
+      "source": "data\\audit\\v8\\v8.7-binary-footprint.json",
+      "sha256": "8c9f920cc83f2ed20f857b3c085f4013ea529914e5d10604755ccaa4f7cba0b2",
+      "bytes": 2198
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-build-cli.log",
+      "source": "data\\audit\\v8\\v8.7-build-cli.log",
+      "sha256": "a8a052df896a01eb815fbb112a74a46ced10055831ad7e1746872ea0a983c1d6",
+      "bytes": 605
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-build-minimal.log",
+      "source": "data\\audit\\v8\\v8.7-build-minimal.log",
+      "sha256": "d7e37963e1607676ccadb634e480454de875c425e56b78fea357841bf4d13b12",
+      "bytes": 124
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-build-semantic.log",
+      "source": "data\\audit\\v8\\v8.7-build-semantic.log",
+      "sha256": "f4305829d955fd290205cc468d09a6744aa39c62ba6e1064f68bd1bb30589887",
+      "bytes": 511
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-clippy.log",
+      "source": "data\\audit\\v8\\v8.7-clippy.log",
+      "sha256": "c9035c7f82f51fb07da040af6ed8bb297774e5f5771bbcec097b4b15b5e189c4",
+      "bytes": 137
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-dynamic-intelligence.json",
+      "source": "data\\audit\\v8\\v8.7-dynamic-intelligence.json",
+      "sha256": "1709538185f54763a630208d3e2f965d701d8057dd87b5ea5f1f81d756b2e54c",
+      "bytes": 2831
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-evidence-manifest.json",
+      "source": "data\\audit\\v8\\v8.7-evidence-manifest.json",
+      "sha256": "9941792a8443b872c251dddf1123455dbca2dd35037dd2a8ea690512d9760c91",
+      "bytes": 1856
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-evidence-reconciliation.json",
+      "source": "data\\audit\\v8\\v8.7-evidence-reconciliation.json",
+      "sha256": "6397fb4f3d509c89f71c71b6a3fffb1179c2b4689e7b5268457715ba181be1c8",
+      "bytes": 6934
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-fmt.log",
+      "source": "data\\audit\\v8\\v8.7-fmt.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-headless-e2e.json",
+      "source": "data\\audit\\v8\\v8.7-headless-e2e.json",
+      "sha256": "c4bb8959f3063494f5981ffbd599013950671386462b2f57f0487255bc83f3c4",
+      "bytes": 23132
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-hot-path-profile.json",
+      "source": "data\\audit\\v8\\v8.7-hot-path-profile.json",
+      "sha256": "fe41650490af272e2751da67f8998111fb0d4dbf53db7258c969b17f91d98431",
+      "bytes": 2766
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-index-performance.json",
+      "source": "data\\audit\\v8\\v8.7-index-performance.json",
+      "sha256": "4c49fdcf5348432f05dc7d5d480a2c0c4888bea9218deae85599e794f6534e9f",
+      "bytes": 663
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-knowledge-dispatch.json",
+      "source": "data\\audit\\v8\\v8.7-knowledge-dispatch.json",
+      "sha256": "a9777bc3518967d1a36bd54b1eb52bfc763f687831b223cc7bf39b9bbac3118b",
+      "bytes": 7652
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-memory.json",
+      "source": "data\\audit\\v8\\v8.7-memory.json",
+      "sha256": "62dd6dc7bb81ba1176e5f88ec785a794b4fda146207767824e1c5fcba54c24ca",
+      "bytes": 1788
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-noul-reliability.json",
+      "source": "data\\audit\\v8\\v8.7-noul-reliability.json",
+      "sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b",
+      "bytes": 32771
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-regression.json",
+      "source": "data\\audit\\v8\\v8.7-regression.json",
+      "sha256": "37567c92e849ec1433b82acf81b1957930f3c21b02a6bfc5f08aeb9322f673e3",
+      "bytes": 2708
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-release-performance.json",
+      "source": "data\\audit\\v8\\v8.7-release-performance.json",
+      "sha256": "baa797524f5043aa32d88f89d4b915eed0c9da7d38449f551349abede962fa8d",
+      "bytes": 55002
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-semantic-representation.json",
+      "source": "data\\audit\\v8\\v8.7-semantic-representation.json",
+      "sha256": "f6176e6e30d74559e4b3a7754b2ae8567091ab5aa6cbce23c8b728371fa513a9",
+      "bytes": 2711
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-verifier-diagnosis.json",
+      "source": "data\\audit\\v8\\v8.7-verifier-diagnosis.json",
+      "sha256": "c756a36d3782b714c9dcbb3796b752e3a6076f516a958aea96f0d67bd4965051",
+      "bytes": 9051
+    },
+    {
+      "path": "models\\frozen\\v8.7\\evidence\\v8.7-workspace-tests.log",
+      "source": "data\\audit\\v8\\v8.7-workspace-tests.log",
+      "sha256": "83c4c94ed914bfd4f1743e90f3e322fd0af672479840911a3b678e8001961235",
+      "bytes": 89690
+    },
+    {
+      "path": "models\\frozen\\v8.7\\suite\\bilingual_suite.jsonl",
+      "source": "data/eval/v8.6/bilingual_suite.jsonl",
+      "sha256": "cf07a1e3f7573d34f042cf1193fca2cfad37b41c070f6b33477308841f476546",
+      "bytes": 166965
+    },
+    {
+      "path": "models\\frozen\\v8.7\\intelligence\\noul_evidence.rs",
+      "source": "crates/alr-models/src/noul_evidence.rs",
+      "sha256": "2a10944c31506aa4cb484d1352e93faba2bdfba78603bf5aff95387f30528178",
+      "bytes": 30794
+    },
+    {
+      "path": "models\\frozen\\v8.7\\intelligence\\dynamic_choice.rs",
+      "source": "crates/alr-models/src/dynamic_choice.rs",
+      "sha256": "c39b6d125aad2de76825d51688b6bdd7f67131555184373ecdbbb8cb59193334",
+      "bytes": 25731
+    },
+    {
+      "path": "models\\frozen\\v8.7\\intelligence\\concept_lexicon.rs",
+      "source": "crates/alr-models/src/concept_lexicon.rs",
+      "sha256": "7dd711a23b44776046a3eedf8d3ca77264c092c98cfa13b9dc3e6f31c28c1c05",
+      "bytes": 18487
+    },
+    {
+      "path": "models\\frozen\\v8.7\\intelligence\\compact_verifier.rs",
+      "source": "crates/alr-models/src/compact_verifier.rs",
+      "sha256": "6c1ab816ae874cdc429157f881b9595d9a01b5349d7a4d6261d53bba65f02491",
+      "bytes": 31279
+    },
+    {
+      "path": "models\\frozen\\v8.7\\intelligence\\jev_playground.rs",
+      "source": "crates/alr-models/src/jev_playground.rs",
+      "sha256": "9c1b7b520d9b46572e1ed44e6df35c96fd090e053192bc5ac6a84b6a99915566",
+      "bytes": 192690
+    },
+    {
+      "path": "models\\frozen\\v8.7\\intelligence\\catalog.rs",
+      "source": "crates/alr-serving/src/catalog.rs",
+      "sha256": "e68f39e34637daef7b5ccc054d0eadcbe69d5497f87033790d7dff69883e058b",
+      "bytes": 9418
+    },
+    {
+      "path": "models\\frozen\\v8.7\\intelligence\\rest.rs",
+      "source": "crates/alr-serving/src/rest.rs",
+      "sha256": "92a8d4cbe489b59e7365d4f13928422545f1f2655521e51ee24c52be5ccb55ad",
+      "bytes": 31491
+    },
+    {
+      "path": "models\\frozen\\v8.7\\intelligence\\mcp.rs",
+      "source": "crates/alr-serving/src/mcp.rs",
+      "sha256": "282179799b6efa40ad9044d5151cf0439b46b5b7fdf5351d17f1302e3b44969b",
+      "bytes": 19488
+    },
+    {
+      "path": "models\\frozen\\v8.7\\scripts\\v8_7_headless_e2e.py",
+      "source": "scripts/v8_7_headless_e2e.py",
+      "sha256": "aad5f4a70cc74994b0c8a1e17c591ce594aa2f0a08516df4a2b112a6dd1d3831",
+      "bytes": 31501
+    },
+    {
+      "path": "models\\frozen\\v8.7\\scripts\\v8_7_release_bench.py",
+      "source": "scripts/v8_7_release_bench.py",
+      "sha256": "b065f33f5bb8851f3dc03b2bdcee71627d0ec844cc29a39ee9a6a50e97e64489",
+      "bytes": 18288
+    },
+    {
+      "path": "models\\frozen\\v8.7\\scripts\\v8_7_footprint.py",
+      "source": "scripts/v8_7_footprint.py",
+      "sha256": "51619d64028c07cfb07e406674985e9c187f912681298f7756304f1ddc0a09e2",
+      "bytes": 7881
+    },
+    {
+      "path": "models\\frozen\\v8.7\\scripts\\v8_7_evidence_reconciliation.py",
+      "source": "scripts/v8_7_evidence_reconciliation.py",
+      "sha256": "aeef026552f4c5e23b6e39f8f2db6c99d0b2898d2066e08a66a24612f3af0675",
+      "bytes": 16067
+    },
+    {
+      "path": "models\\frozen\\v8.7\\scripts\\v8_7_evidence.py",
+      "source": "scripts/v8_7_evidence.py",
+      "sha256": "c1885e3be071fd55acb9ef653dd005ae04599be170f312e634c277de92e89fd5",
+      "bytes": 17859
+    },
+    {
+      "path": "models\\frozen\\v8.7\\scripts\\v8_7_freeze.py",
+      "source": "scripts/v8_7_freeze.py",
+      "sha256": "20e09feb3380b5b81b783adbc26917d999bb4127b597985c3959a726bcf85fd8",
+      "bytes": 5104
+    },
+    {
+      "path": "models\\frozen\\v8.7\\scripts\\mod.rs",
+      "source": "crates/alr-serving/examples/common/mod.rs",
+      "sha256": "b8d25c9900ae5ce7d54f16100f0173ff94261073f9a8d2e1c5f0bd183d1e398c",
+      "bytes": 2670
+    },
+    {
+      "path": "models\\frozen\\v8.7\\scripts\\v8_7_noul_benchmark.rs",
+      "source": "crates/alr-serving/examples/v8_7_noul_benchmark.rs",
+      "sha256": "4e72e0a9354b405435e69300e1776f762f8854e3ef30e57ad7fc912a5a726289",
+      "bytes": 15438
+    },
+    {
+      "path": "models\\frozen\\v8.7\\scripts\\v8_7_verifier_diagnosis.rs",
+      "source": "crates/alr-serving/examples/v8_7_verifier_diagnosis.rs",
+      "sha256": "973571fdd92c84bd36ace6d72ebeac4c41923796cc23fb359e661a81b4b4dd6f",
+      "bytes": 17276
+    },
+    {
+      "path": "models\\frozen\\v8.7\\scripts\\v8_7_hot_path_profile.rs",
+      "source": "crates/alr-serving/examples/v8_7_hot_path_profile.rs",
+      "sha256": "aa6f9c70f27f5b30bf3162085c7c01e1da8e961d040501dcb61e20bd36dae149",
+      "bytes": 11556
+    },
+    {
+      "path": "models\\frozen\\v8.7\\reports\\v8.7-architecture-performance-audit.md",
+      "source": "docs/reports/v8.7-architecture-performance-audit.md",
+      "sha256": "e495233095ccf184a80055566c22dd1fc8b570bd13147606d1d0eaa9d6051cbf",
+      "bytes": 11240
+    },
+    {
+      "path": "models\\frozen\\v8.7\\reports\\v8.7-intelligence-performance-final-report.md",
+      "source": "docs/reports/v8.7-intelligence-performance-final-report.md",
+      "sha256": "e43255b3ba5f38fa319b0b292e3861a1d86092e34ad374937654400cf2cdcd92",
+      "bytes": 17151
+    }
+  ],
+  "binaries": [
+    {
+      "path": "target/release/alr-serve-minimal.exe",
+      "sha256": "ed381274a4cf4654b07f1c49075333655d76358dcf2fdd72bcb973c1e864e87f",
+      "bytes": 7022592
+    },
+    {
+      "path": "target/release/alr-serve-semantic.exe",
+      "sha256": "e54337787dbbd7ea368796b32a39b59d68096c4f3a7ab26cbf73f48faa99d42d",
+      "bytes": 29582848
+    },
+    {
+      "path": "target/release/alr.exe",
+      "sha256": "33ed3074b1c6e5a57288a8c9c1c18cdb94e7eef4a39537d4ebe6154469bc1644",
+      "bytes": 41970688
+    }
+  ],
+  "notes": [
+    "no learned weights are frozen: the runtime ships no ONNX or verifier weights",
+    "V8.6 evidence under data/audit/v8/v8.6-* and models/frozen/v8.6 is untouched",
+    "the suite is the 496-row bilingual controlled suite used by every V8.7 measurement"
+  ]
+}

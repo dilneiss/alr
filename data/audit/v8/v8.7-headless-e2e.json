@@ -1,0 +1,784 @@
+{
+  "evidence": "v8.7-headless-e2e",
+  "binary": "D:\\herd\\alr\\target\\release\\alr-serve.exe",
+  "binary_bytes": 7022592,
+  "steps_total": 46,
+  "steps_passed": 46,
+  "all_passed": true,
+  "steps": [
+    {
+      "step": 1,
+      "name": "release runtime starts and answers /health",
+      "pass": true,
+      "detail": {
+        "auth_required": true,
+        "calibration_status": "uncalibrated",
+        "engine_version": "alr-semantic-v4",
+        "profile": "balanced",
+        "requests_served": 0,
+        "semantic_linked": false,
+        "service": "alr-serve",
+        "status": "ok",
+        "tenant": "default",
+        "uptime_ms": 25,
+        "version": "0.1.0"
+      }
+    },
+    {
+      "step": 2,
+      "name": "the canonical knowledge catalogue is exposed over REST",
+      "pass": true,
+      "detail": {
+        "count": 4,
+        "kinds": [
+          "artifact",
+          "dynamic"
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "name": "REST and MCP expose the same active knowledge",
+      "pass": true,
+      "detail": {
+        "rest_count": 4,
+        "mcp_count": 4
+      }
+    },
+    {
+      "step": 4,
+      "name": "dynamic Choice answers unseen labels from their descriptions",
+      "pass": true,
+      "detail": {
+        "choice": "duplicate_charge",
+        "confidence": 0.425
+      }
+    },
+    {
+      "step": 5,
+      "name": "dynamic Choice is identical over REST and MCP",
+      "pass": true,
+      "detail": {
+        "rest": "duplicate_charge",
+        "mcp": "duplicate_charge"
+      }
+    },
+    {
+      "step": 6,
+      "name": "a missing candidate abstains instead of guessing",
+      "pass": true,
+      "detail": {
+        "reason": "missing_candidate"
+      }
+    },
+    {
+      "step": 7,
+      "name": "contradictory evidence returns CONFLICTING_EVIDENCE",
+      "pass": true,
+      "detail": {
+        "decision_state": "CONFLICTING_EVIDENCE",
+        "conflict": "source_disagreement"
+      }
+    },
+    {
+      "step": 8,
+      "name": "negated propositions are answered FALSE, not affirmative",
+      "pass": true,
+      "detail": {
+        "decision_state": "FALSE"
+      }
+    },
+    {
+      "step": 9,
+      "name": "contradiction state is identical over REST and MCP",
+      "pass": true,
+      "detail": {
+        "rest": "CONFLICTING_EVIDENCE",
+        "mcp": "CONFLICTING_EVIDENCE"
+      }
+    },
+    {
+      "step": 10,
+      "name": "dynamic Score lands on the authored rubric level",
+      "pass": true,
+      "detail": {
+        "level": 4,
+        "score": 2.949
+      }
+    },
+    {
+      "step": 11,
+      "name": "changing the numeric range preserves the normalized judgement",
+      "pass": true,
+      "detail": {
+        "normalized_5": 0.7372969564216272,
+        "normalized_100": 0.7372969564216272
+      }
+    },
+    {
+      "step": 12,
+      "name": "dynamic primitives do not bypass authentication",
+      "pass": true,
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "step": 13,
+      "name": "learning and teacher are configured through the production runtime",
+      "pass": true,
+      "detail": {
+        "learning": true,
+        "teacher": true
+      }
+    },
+    {
+      "step": 14,
+      "name": "a previously unknown request abstains instead of guessing",
+      "pass": true,
+      "detail": {
+        "tier": "t5_teacher",
+        "reason": "no active knowledge artifact"
+      }
+    },
+    {
+      "step": 15,
+      "name": "uncertainty produced an explicit T5 teacher consultation",
+      "pass": true,
+      "detail": {
+        "candidate": {
+          "action_authorized": false,
+          "domain": "banking",
+          "enabled": true,
+          "observation_id": "obs-b648256a158b527e",
+          "partition": "train",
+          "recorded": true,
+          "state": "quarantined",
+          "teacher": {
+            "confidence_calibrated": false,
+            "latency_us": 79,
+            "model": "local-reference-knn",
+            "proposed_label": "card_swallowed",
+            "provider": "local_reference",
+            "revision": "e2e-v8.7",
+            "source": "real_teacher",
+            "uncertainty": 0.6524905590310766
+          }
+        }
+      }
+    },
+    {
+      "step": 16,
+      "name": "teacher evidence is structured, identified and quarantined as candidate data",
+      "pass": true,
+      "detail": {
+        "confidence_calibrated": false,
+        "latency_us": 79,
+        "model": "local-reference-knn",
+        "proposed_label": "card_swallowed",
+        "provider": "local_reference",
+        "revision": "e2e-v8.7",
+        "source": "real_teacher",
+        "uncertainty": 0.6524905590310766
+      }
+    },
+    {
+      "step": 17,
+      "name": "teacher output was not served as a decision",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "step": 18,
+      "name": "the observation and teacher provenance are persisted",
+      "pass": true,
+      "detail": {
+        "observations": 1
+      }
+    },
+    {
+      "step": 19,
+      "name": "verified feedback accumulates in the persistent learning store",
+      "pass": true,
+      "detail": {
+        "submitted": 800
+      }
+    },
+    {
+      "step": 20,
+      "name": "duplicate observations are not processed twice",
+      "pass": true,
+      "detail": {
+        "duplicate": true,
+        "enabled": true,
+        "observation_id": "obs-5b3c0bb5e3956320",
+        "recorded": false,
+        "state": "observed"
+      }
+    },
+    {
+      "step": 21,
+      "name": "a shadow candidate is compiled from accumulated supervision",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "action_authorized": false,
+          "artifact_id": "learning-banking-ad5fdc2137b2",
+          "candidate_id": "cand-ad5fdc2137b2",
+          "compile": {
+            "artifact_bytes": 93068,
+            "background_rows": 176,
+            "calibration_coverage": 1.0,
+            "calibration_far": 0.0,
+            "calibration_known": 52,
+            "calibration_selective_accuracy": 1.0,
+            "calibration_unknown": 71,
+            "classes": 4,
+            "combiner": [
+              3.4438321875139075,
+              0.048962830453597964,
+              -6.614693420224462,
+              -0.8186636690904673,
+              -0.41998738581820005,
+              -1.3083357621469969,
+              -0.800147035525694
+            ],
+            "duplicate_rows_dropped": 0,
+            "features": 2209,
+            "min_combined": 3.1736989045492128,
+            "missing_components": [
+              "temperature calibration is not applied at inference; reported ECE is raw"
+            ],
+            "operating_point_constrained": false,
+            "train_rows": 646,
+            "zero_weight_rows_dropped": 0
+          },
+          "dataset_id": "learning:banking",
+          "dataset_trust": "self_declared",
+          "next_step": {
+            "action": "independent validation",
+            "endpoint": "POST /v1/learning/validate",
+            "requirement": "an authenticated principal holding `validate`, distinct from the proposer; its identity comes from its own credential, never from this request"
+          },
+          "sha256": "ad5fdc2137b2886b6920d514b60d7cf673d73962a7bae12fae7354d8adc1e893",
+          "state": "candidate",
+          "teacher": {
+            "enabled": true,
+            "identity": {
+              "configuration_sha256": "a51cd9ce3bda9b9af9127b2d6b35fdf23b9f958daceba45089ca32960546bcbf",
+              "model": "local-reference-knn",
+              "provider": "local_reference",
+              "revision": "e2e-v8.7"
+            },
+            "provider": "local_reference",
+            "reliability": [
+              {
+                "abstentions": 0,
+                "accuracy": 1.0,
+                "correct": 40,
+                "disagreement_rate": null,
+                "drift": 0.0,
+                "failure_signatures": {},
+                "incorrect": 0,
+                "interval": [
+                  0.9306220025698501,
+                  1.0
+                ],
+                "observations": 40,
+                "recent_accuracy": 1.0,
+                "scope": {
+                  "decision": "choice",
+                  "domain": "banking",
+                  "teacher": "local_reference:local-reference-knn@e2e-v8.7:a51cd9ce3bda9b9a",
+                  "tenant": "default"
+                },
+                "status": "verified",
+                "verified": 40
+              }
+            ]
+          },
+          "teacher_audit": {
+            "accuracy": 1.0,
+            "answered": 40,
+            "available": true,
+            "calls": 40,
+            "correct": 40,
+            "coverage": 1.0
+          },
+          "tenant": "default",
+          "validated": false,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "step": 22,
+      "name": "the evaluation dataset is approved by an independent operator",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "already_trusted": false,
+          "approved_at": "unix:1795956199",
+          "approved_by": "carol",
+          "dataset_id": "learning:banking",
+          "sha256": "dd735aeddad7ff18785e2113ec861184b003486f78f5ebdbf1c17007269f73cc",
+          "split": "learning_validation",
+          "trust": "operator_approved"
+        }
+      }
+    },
+    {
+      "step": 23,
+      "name": "a proposer cannot validate its own candidate",
+      "pass": true,
+      "detail": {
+        "status": 409
+      }
+    },
+    {
+      "step": 24,
+      "name": "the candidate is evaluated by an independently authenticated validator",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "reason": null,
+        "metrics": {
+          "abstentions": 0,
+          "accepted": true,
+          "accuracy": 1.0,
+          "artifact_id": "learning-banking-ad5fdc2137b2",
+          "correct": 104,
+          "coverage": 1.0,
+          "dataset_approved_by": "carol",
+          "dataset_id": "learning:banking",
+          "dataset_registrant": "learning-service",
+          "dataset_sha256": "dd735aeddad7ff18785e2113ec861184b003486f78f5ebdbf1c17007269f73cc",
+          "dataset_trust": "operator_approved",
+          "digest_bound": true,
+          "ece": 0.0024553770877920877,
+          "evaluator_id": "alr-serving evidence evaluator v1",
+          "evaluator_revision": "v1",
+          "evidence_digest": "15474c1d6f8e515e3029ada499db476452c47f3e80ceda58ab83b4a1779aee0e",
+          "false_accepts": 0,
+          "false_rejects": 0,
+          "far": 0.0,
+          "importer": "alice",
+          "in_domain": 104,
+          "incorrect": 0,
+          "independent_validator": true,
+          "integrity_ok": true,
+          "max_far": 0.25,
+          "metric_source": "reevaluated",
+          "min_accuracy": 0.6000000238418579,
+          "out_of_domain": 77,
+          "rejection_reason": null,
+          "samples": 181,
+          "selective_accuracy": 1.0,
+          "sha256": "ad5fdc2137b2886b6920d514b60d7cf673d73962a7bae12fae7354d8adc1e893",
+          "split_ok": true,
+          "tenant": "default",
+          "trust_ok": true,
+          "validator": "bob"
+        },
+        "evidence": {
+          "accuracy": 1.0,
+          "coverage": 1.0,
+          "dataset_id": "learning:banking",
+          "evaluator": "alr-serving evidence evaluator v1",
+          "evidence_digest": "15474c1d6f8e515e3029ada499db476452c47f3e80ceda58ab83b4a1779aee0e",
+          "far": 0.0,
+          "samples": 181,
+          "selective_accuracy": 1.0,
+          "split": "learning_validation",
+          "verified_at": "unix:1795956199"
+        }
+      }
+    },
+    {
+      "step": 25,
+      "name": "the candidate carried a real calibration split instead of oracle labels",
+      "pass": true,
+      "detail": {
+        "calibration_known": 52
+      }
+    },
+    {
+      "step": 26,
+      "name": "a third principal promotes the validated candidate",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "action_authorized": false,
+          "artifact": {
+            "action_authorized": false,
+            "approved": true,
+            "artifact_id": "learning-banking-ad5fdc2137b2",
+            "cache_invalidated": true,
+            "generation": 1,
+            "previous_active": null,
+            "profile": "open_world",
+            "sha256": "ad5fdc2137b2886b6920d514b60d7cf673d73962a7bae12fae7354d8adc1e893",
+            "tenant": "default"
+          },
+          "artifact_id": "learning-banking-ad5fdc2137b2",
+          "candidate_id": "cand-ad5fdc2137b2",
+          "generation": 1,
+          "state": "active",
+          "tenant": "default"
+        }
+      }
+    },
+    {
+      "step": 27,
+      "name": "previously unseen related requests are answered locally",
+      "pass": true,
+      "detail": {
+        "accepted": 7,
+        "tiers": [
+          "t2_sparse_knowledge",
+          "t2_sparse_knowledge",
+          "t2_sparse_knowledge",
+          "t2_sparse_knowledge",
+          "t2_sparse_knowledge",
+          "t2_sparse_knowledge",
+          "t2_sparse_knowledge"
+        ]
+      }
+    },
+    {
+      "step": 28,
+      "name": "no teacher call was made for those local resolutions",
+      "pass": true,
+      "detail": {
+        "before": 124,
+        "after": 124
+      }
+    },
+    {
+      "step": 29,
+      "name": "intents are correct on the unseen paraphrases",
+      "pass": true,
+      "detail": [
+        {
+          "text": "the atm swallowed my card again",
+          "intent": "card_swallowed"
+        },
+        {
+          "text": "the cash machine kept my card inside it",
+          "intent": "card_swallowed"
+        },
+        {
+          "text": "my debit card is stuck in the cash point",
+          "intent": "card_swallowed"
+        },
+        {
+          "text": "i sent a transfer and the receiver never got it",
+          "intent": "transfer_not_received"
+        },
+        {
+          "text": "the money i wired has not shown up for my friend",
+          "intent": "transfer_not_received"
+        },
+        {
+          "text": "please end my monthly membership plan",
+          "intent": "cancel_subscription"
+        },
+        {
+          "text": "i want to stop the recurring subscription payment",
+          "intent": "cancel_subscription"
+        }
+      ]
+    },
+    {
+      "step": 30,
+      "name": "unrelated unknown input is still rejected after learning",
+      "pass": true,
+      "detail": {
+        "tier": "t5_teacher",
+        "reason": "local knowledge rejected the input"
+      }
+    },
+    {
+      "step": 31,
+      "name": "REST and MCP return the same decision",
+      "pass": true,
+      "detail": {
+        "rest": {
+          "abstained": false,
+          "accepted": true,
+          "action_authorized": false,
+          "artifact": {
+            "artifact_id": "learning-banking-ad5fdc2137b2",
+            "generation": 1,
+            "sha256": "ad5fdc2137b2886b6920d514b60d7cf673d73962a7bae12fae7354d8adc1e893"
+          },
+          "artifact_signals": null,
+          "cached": true,
+          "confidence": 0.9931543515897738,
+          "elapsed_us": 13.200000000000001,
+          "intent": "card_swallowed",
+          "reason": "verified cache hit for the current artifact generation",
+          "semantic_used": false,
+          "tenant": "default",
+          "tier": "t0_verified_cache",
+          "tiers": [
+            {
+              "outcome": "hit",
+              "tier": "t0_verified_cache"
+            }
+          ],
+          "verifier": null
+        },
+        "mcp": {
+          "abstained": false,
+          "accepted": true,
+          "action_authorized": false,
+          "artifact": {
+            "artifact_id": "learning-banking-ad5fdc2137b2",
+            "generation": 1,
+            "sha256": "ad5fdc2137b2886b6920d514b60d7cf673d73962a7bae12fae7354d8adc1e893"
+          },
+          "artifact_signals": null,
+          "cached": true,
+          "confidence": 0.9931543515897738,
+          "elapsed_us": 21.6,
+          "intent": "card_swallowed",
+          "reason": "verified cache hit for the current artifact generation",
+          "semantic_used": false,
+          "tenant": "default",
+          "tier": "t0_verified_cache",
+          "tiers": [
+            {
+              "outcome": "hit",
+              "tier": "t0_verified_cache"
+            }
+          ],
+          "verifier": null
+        }
+      }
+    },
+    {
+      "step": 32,
+      "name": "learning state and the active generation survive a restart",
+      "pass": true,
+      "detail": {
+        "generation_before": 1,
+        "generation_after": 1
+      }
+    },
+    {
+      "step": 33,
+      "name": "the restarted runtime still answers locally from the promoted generation",
+      "pass": true,
+      "detail": {
+        "tier": "t2_sparse_knowledge",
+        "intent": "card_swallowed"
+      }
+    },
+    {
+      "step": 34,
+      "name": "contradictory feedback is quarantined instead of applied",
+      "pass": true,
+      "detail": {
+        "contradiction": true,
+        "label": "transfer_not_received",
+        "observation_id": "obs-5b3c0bb5e3956320",
+        "source": "human_verified",
+        "state": "quarantined",
+        "supervision": {
+          "actor_kind": "human",
+          "authority": "human_verified",
+          "claimed": "human_verified",
+          "granted": "human_verified",
+          "rank": 5,
+          "teacher_evidence_bound": false
+        },
+        "tenant": "default",
+        "trainable": false
+      }
+    },
+    {
+      "step": 35,
+      "name": "contradiction is recorded in the learning ledger",
+      "pass": true,
+      "detail": {
+        "candidates": 1,
+        "candidates_rejected": 0,
+        "contradictions": 1,
+        "duplicates": 2,
+        "evicted": 0,
+        "observations": 803,
+        "promotions": 1,
+        "quarantined": 887,
+        "recovered": 0,
+        "revocations": 0,
+        "rollbacks": 0,
+        "teacher_evidence": 85,
+        "teacher_failures": 0,
+        "teacher_requests": 2
+      }
+    },
+    {
+      "step": 36,
+      "name": "the active generation can be rolled back",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "action_authorized": false,
+          "artifact": {
+            "artifact_id": null,
+            "cache_invalidated": true,
+            "deactivated": "learning-banking-ad5fdc2137b2",
+            "generation": 2,
+            "rolled_back_by": "carol",
+            "tenant": "default"
+          },
+          "generation": 2,
+          "tenant": "default"
+        }
+      }
+    },
+    {
+      "step": 37,
+      "name": "rolled-back knowledge is no longer used",
+      "pass": true,
+      "detail": {
+        "tier": "t5_teacher",
+        "reason": "no active knowledge artifact"
+      }
+    },
+    {
+      "step": 38,
+      "name": "the ledger preserves promote, rollback and teacher evidence events",
+      "pass": true,
+      "detail": {
+        "actions": [
+          "candidate",
+          "candidate_state",
+          "feedback",
+          "observe",
+          "promote",
+          "rollback",
+          "teacher_evidence",
+          "teacher_request"
+        ]
+      }
+    },
+    {
+      "step": 39,
+      "name": "a second runtime starts with an empty learning store",
+      "pass": true,
+      "detail": {
+        "generation": 0
+      }
+    },
+    {
+      "step": 40,
+      "name": "a promotion candidate can be rebuilt from a clean store",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "submitted": 760
+      }
+    },
+    {
+      "step": 41,
+      "name": "the rebuilt candidate is promoted",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "action_authorized": false,
+          "artifact": {
+            "action_authorized": false,
+            "approved": true,
+            "artifact_id": "learning-banking-4242ca609aa8",
+            "cache_invalidated": true,
+            "generation": 1,
+            "previous_active": null,
+            "profile": "open_world",
+            "sha256": "4242ca609aa8e326597bd938e6986accc83b750a9e11a076d7df10bf0380235d",
+            "tenant": "default"
+          },
+          "artifact_id": "learning-banking-4242ca609aa8",
+          "candidate_id": "cand-4242ca609aa8",
+          "generation": 1,
+          "state": "active",
+          "tenant": "default"
+        }
+      }
+    },
+    {
+      "step": 42,
+      "name": "the active generation can be revoked",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "action_authorized": false,
+          "artifact": {
+            "artifact_id": "learning-banking-4242ca609aa8",
+            "cache_invalidated": true,
+            "consistency": "generation_scoped_snapshot_boundary",
+            "generation": 2,
+            "reason": "e2e revocation check",
+            "revoked": true,
+            "revoked_by": "carol",
+            "tenant": "default"
+          },
+          "generation": 2,
+          "reason": "e2e revocation check",
+          "tenant": "default"
+        }
+      }
+    },
+    {
+      "step": 43,
+      "name": "requests cannot access revoked knowledge",
+      "pass": true,
+      "detail": {
+        "tier": "t5_teacher",
+        "reason": "no active knowledge artifact"
+      }
+    },
+    {
+      "step": 44,
+      "name": "the revoked artifact is no longer active",
+      "pass": true,
+      "detail": {
+        "active": null
+      }
+    },
+    {
+      "step": 45,
+      "name": "revocation is recorded in the ledger",
+      "pass": true,
+      "detail": {
+        "actions": [
+          "candidate",
+          "candidate_state",
+          "feedback",
+          "observe",
+          "promote",
+          "revoke",
+          "teacher_evidence",
+          "teacher_request"
+        ]
+      }
+    },
+    {
+      "step": 46,
+      "name": "teacher status reports scoped evidence without secret material",
+      "pass": true,
+      "detail": {
+        "reliability_entries": 1
+      }
+    }
+  ],
+  "generated_at": "2026-11-29T12:43:44Z",
+  "note": "the teacher is a real local supervised model; no mock provider is used as learning evidence, and no external provider was called. Dynamic intelligence outcomes are asserted against expected decisions, not against HTTP status alone."
+}

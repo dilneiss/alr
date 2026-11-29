@@ -297,3 +297,55 @@ time with exact invariance and honest abstention, and that generalisation under
 disjoint paraphrases is limited by the lexical representation (69.0 % overall,
 33–56 % on unseen paraphrases). The Noul contradiction gap and the inert verifier
 are the two clearest engineering debts left by this release.
+
+## 14. V8.7 — Intelligence refinement, canonical knowledge architecture and runtime efficiency
+
+Scope: fix the `Noul` contradiction defect, diagnose the inert compact verifier,
+improve the shared semantic representation, remove measured duplication from the
+dynamic decision paths, expose one coherent knowledge view, and measure release
+latency, allocations, memory and footprint with honest reconciliation of the V8.6
+numbers.
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| P11.1 | Evidence reconciliation against raw V8.6 artifacts | **validated** | `v8.7-evidence-reconciliation.json`: 21 matches / 2 protocol differences / 0 mismatches |
+| P11.2 | Typed clause-level Noul evidence model | **validated** | `alr-models::noul_evidence`; 11 unit tests; additive `evidence` on REST/MCP |
+| P11.3 | `CONFLICTING_EVIDENCE` on genuine conflict | **validated on controlled suite** | 33/33 authored cases, 2 conflicting outputs; exact V8.6 failure now conflicts |
+| P11.4 | Compact verifier root cause | **diagnosed** | `v8.7-verifier-diagnosis.json`: legacy AUC 0.609, shared-only 0.767, top-1 16.8 → 45.4 % |
+| P11.5 | Verifier fix blended into production | **rejected** | every measured blend lowers Choice (53.7 → 47.8 EN, 38.1 → 37.3 PT); verifier off the production path |
+| P11.6 | Dynamic Choice quality | **unchanged** | 53.7 % EN / 38.1 % PT-BR; invariance 40/40 preserved |
+| P11.7 | Dynamic Score ordinal quality | **unchanged** | MAE 1.2465, Spearman 0.628; range/direction gaps 0.0 |
+| P11.8 | Hot-path allocation removal | **validated** | Choice 7,856 → 1,834 allocs/op (−76.6 %); Score −90.8 % |
+| P11.9 | Canonical `KnowledgeCatalog` | **validated** | REST `GET /v1/knowledge/catalog`, MCP `alr.knowledge.catalog`; read-only projection, no third registry |
+| P11.10 | Generation-consistent dispatch | **partially validated** | descriptor generation in catalogues; cache epoch keyed by identity+digest+generation; no pre-publication recheck |
+| P11.11 | REST/MCP parity for dynamic and cascade | **validated** | e2e 46/46; identical choices, contradictions and catalogue |
+| P11.12 | Release profiling with counting allocator | **validated** | Choice 201.3 µs, Noul 12.5 µs, Score 16.4 µs p50; allocations and bytes recorded |
+| P11.13 | Release REST/MCP matrix to 500 clients | **validated** | 0 errors, Choice 2,844 rps / p50 10.0 ms at c=500 |
+| P11.14 | Idle and loaded memory | **validated** | 6.9 MiB idle, 7.8 MiB loaded, 10.6 MiB peak |
+| P11.15 | Binary footprint | **measured, target missed** | minimal 6.697 MiB (V8.5 6.27), semantic 28.212 MiB, CLI 40.026 MiB |
+| P11.16 | Index pruning and background compaction | **not attempted** | `v8.7-index-performance.json`, `v8.7-background-compaction.json` state it explicitly |
+| P11.17 | Regression gate | **validated** | fmt 0, clippy 0, 815 passed / 0 failed / 1 ignored (release-verified) across 129 targets |
+| P11.18 | Freeze and manifest | **validated** | `models/frozen/v8.7/` with SHA-256 per file and gate statuses from the regression evidence |
+
+### V8.7 honest scorecard
+
+| Dimension | V8.7 objective | Achieved |
+|---|---|---|
+| Noul contradiction | correct four-state behaviour | **yes on 33 authored cases**; not natural language |
+| Verifier | improved verification | **diagnosed and repaired offline**, deliberately not shipped |
+| Dynamic Choice accuracy | ≥75 % EN / ≥70 % PT | **no**, 53.7 % / 38.1 % |
+| Score ordinal quality | Spearman ≥0.80 | **no**, 0.628 |
+| Dynamic latency/allocations | measurable reduction | **yes**, −76.6 % allocations, release baseline established |
+| One knowledge view | coherent catalogue | **yes**, REST/MCP parity |
+| Binary ≤6 MiB | investigate | **no**, 6.70 MiB |
+| Idle RSS ≤15 MiB | prefer | **yes**, 6.9 MiB |
+| Gates | all green | **yes**, 815/0 |
+| Freeze | manifest with digests | **yes** |
+
+**V8.7 does not prove that the runtime reaches the research accuracy targets.** It
+proves that the `Noul` contradiction defect is fixed under a typed evidence model,
+that the verifier failure had a specific representation cause rather than a
+training-budget cause, that the dynamic paths are three to ten times cheaper in
+allocations with identical decisions, and that the runtime exposes one consistent
+knowledge view over REST and MCP. Accuracy on unseen natural language remains the
+central open problem for V8.8.

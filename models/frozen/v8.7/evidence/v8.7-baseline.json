@@ -1,0 +1,158 @@
+{
+  "generated_at": "2026-11-29T13:12:33Z",
+  "scope": "V8.7 release-mode baseline for the paths that changed; V8.6 numbers are debug-mode and are not comparable",
+  "provenance": {
+    "dataset": "data/eval/v8.6/bilingual_suite.jsonl eval rows (EN); 18 request-time candidates",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v8_7_hot_path_profile.exe",
+    "executable_sha256": "ec3d31ef0db299f339d0d110d0c28cd20b1c3629102b78c7ad35d095c04f3235",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "cargo run --release -p alr-serving --example v8_7_hot_path_profile",
+    "samples": 2000,
+    "source_revision": "8237623a9e9161b6435f19529364d1cc0a1e87a6",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "0bcfed85d93a1bb3"
+  },
+  "engine_release": {
+    "dynamic_choice_18_candidates": {
+      "p50_us": 201.29999999999998,
+      "p95_us": 224.7,
+      "allocations_per_op": 1834.034,
+      "allocated_bytes_per_op": 88680.964
+    },
+    "dynamic_noul_contradiction": {
+      "p50_us": 12.5,
+      "p95_us": 13.299999999999999,
+      "allocations_per_op": 216.0005,
+      "allocated_bytes_per_op": 9980.0
+    },
+    "dynamic_score_5_levels": {
+      "p50_us": 16.4,
+      "p95_us": 17.5,
+      "allocations_per_op": 157.0005,
+      "allocated_bytes_per_op": 10091.0
+    },
+    "per_candidate_alignment_only": {
+      "p50_us": 161.8,
+      "p95_us": 205.1,
+      "allocations_per_op": 983.685,
+      "allocated_bytes_per_op": 89967.59
+    }
+  },
+  "v8_6_debug_reference": {
+    "dynamic_choice_18_p50_us": 5232.0,
+    "dynamic_score_5_levels_p50_us": 198.4,
+    "note": "debug builds; a release/debug ratio is not a claim about the optimization"
+  },
+  "v8_7_session_measurements": {
+    "dynamic_choice_18": [
+      {
+        "stage": "after query-feature reuse, before gram/concept allocation work",
+        "p50_us": 580.7,
+        "allocations_per_op": 7856.0
+      },
+      {
+        "stage": "sorted gram vectors",
+        "p50_us": 452.5,
+        "allocations_per_op": 6774.3
+      },
+      {
+        "stage": "single-pass concept expansion and positional IDF",
+        "p50_us": 204.2,
+        "allocations_per_op": 1834.0
+      }
+    ],
+    "note": "the released numbers are in `engine_release`; the allocation reduction is measured between the first and third stages of the same harness on the same host (-76.6% allocations, -68.8% p50)"
+  },
+  "memory": {
+    "generated_at": "2026-11-29T12:52:07Z",
+    "provenance": {
+      "source_revision": "8237623a9e9161b6435f19529364d1cc0a1e87a6",
+      "worktree_clean": false,
+      "binary": "D:\\herd\\alr\\target\\release\\alr-serve.exe",
+      "binary_bytes": 7022592,
+      "binary_sha256": "dc92980a295df928b3ff4df0a5a8efaf40e943e93d4081bb9e1d0075e90a5808",
+      "profile": "release",
+      "host": {
+        "os": "nt",
+        "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+        "logical_cpus": 20
+      },
+      "python": "3.11.9",
+      "reproduction": "python scripts/v8_7_release_bench.py",
+      "configuration": {
+        "tenant": "default",
+        "cascade": "on",
+        "learning": "off",
+        "teacher": "off",
+        "calibration": "off",
+        "max_concurrent_requests": 512
+      },
+      "dataset": "18 authored candidate descriptions; contradiction and 5-level rubric fixtures"
+    },
+    "process": "alr-serve release, minimal feature set (no semantic encoder)",
+    "idle_rss_bytes": 7249920,
+    "loaded_rss_bytes": 8220672,
+    "peak_observed_rss_bytes": 11100160,
+    "loaded_minus_idle_bytes": 970752,
+    "accounting": {
+      "measured_separately": [
+        "process idle RSS",
+        "loaded artifact RSS (none loaded)",
+        "index memory (no skills)",
+        "cache memory (see cache stats)",
+        "serving under load"
+      ],
+      "not_measured": [
+        "semantic session memory (no ONNX model on this host)",
+        "training peak memory",
+        "compaction temporary allocations (no skills loaded)"
+      ]
+    },
+    "limitations": [
+      "RSS is sampled from the OS process table and includes shared runtime pages",
+      "Windows RSS is reported in KiB by tasklist with 1 KiB granularity",
+      "no container memory limit is applied on this host"
+    ]
+  },
+  "binaries": {
+    "alr_serve_minimal": {
+      "path": "target\\release\\alr-serve-minimal.exe",
+      "exists": true,
+      "bytes": 7022592,
+      "mib": 6.697,
+      "sha256": "ed381274a4cf4654b07f1c49075333655d76358dcf2fdd72bcb973c1e864e87f"
+    },
+    "alr_serve_semantic": {
+      "path": "target\\release\\alr-serve-semantic.exe",
+      "exists": true,
+      "bytes": 29582848,
+      "mib": 28.212,
+      "sha256": "e54337787dbbd7ea368796b32a39b59d68096c4f3a7ab26cbf73f48faa99d42d"
+    },
+    "alr_cli": {
+      "path": "target\\release\\alr.exe",
+      "exists": true,
+      "bytes": 41970688,
+      "mib": 40.026,
+      "sha256": "93a4d606f7cbca06e2e352fdfbce603113a2f18870e393d0cd11083df5256531"
+    }
+  },
+  "dependencies": {
+    "alr_serve_minimal": 122,
+    "alr_serve_semantic": 259,
+    "alr_cli": 325,
+    "method": "cargo tree --edges normal --prefix none, unique package lines"
+  },
+  "limitations": [
+    "the host is a shared Windows desktop; absolute latencies vary with background load",
+    "no ONNX model is present, so semantic inference is not part of the baseline",
+    "artifact inference needs a compiled ALRKA1 bank and is exercised by the e2e, not this profile"
+  ]
+}

@@ -506,11 +506,13 @@ const CONCEPTS: &[Concept] = &[
 ];
 
 /// Folded term (single token) -> concept ids.
-fn term_index() -> &'static BTreeMap<&'static str, Vec<&'static str>> {
+fn term_index() -> &'static std::collections::HashMap<&'static str, Vec<&'static str>> {
     use std::sync::OnceLock;
-    static INDEX: OnceLock<BTreeMap<&'static str, Vec<&'static str>>> = OnceLock::new();
+    static INDEX: OnceLock<std::collections::HashMap<&'static str, Vec<&'static str>>> =
+        OnceLock::new();
     INDEX.get_or_init(|| {
-        let mut index: BTreeMap<&'static str, Vec<&'static str>> = BTreeMap::new();
+        let mut index: std::collections::HashMap<&'static str, Vec<&'static str>> =
+            std::collections::HashMap::new();
         for concept in CONCEPTS {
             for term in concept.terms {
                 index.entry(term).or_default().push(concept.id);
@@ -535,71 +537,85 @@ fn phrase_index() -> &'static BTreeMap<&'static str, Vec<&'static str>> {
     })
 }
 
-/// Word tokens of the folded text.
-fn words(text: &str) -> Vec<String> {
-    fold_text(text)
-        .split(|c: char| !c.is_alphanumeric())
-        .filter(|token| !token.is_empty())
-        .map(str::to_string)
-        .collect()
-}
-
-/// Concepts activated by a text, in deterministic order.
-pub fn concepts(text: &str) -> BTreeSet<&'static str> {
-    let words = words(text);
-    let mut out = BTreeSet::new();
-    for word in &words {
-        if let Some(ids) = term_index().get(word.as_str()) {
-            out.extend(ids.iter().copied());
+/// `true` when `needle` appears in `haystack` on word boundaries.
+///
+/// V8.6 built `" {phrase} "` strings for every phrase on every call (about forty
+/// allocations per text) and joined the words into a padded haystack. Matching
+/// with boundary checks is allocation-free and equivalent.
+fn contains_phrase(haystack: &str, needle: &str) -> bool {
+    let mut from = 0usize;
+    while let Some(offset) = haystack[from..].find(needle) {
+        let start = from + offset;
+        let before_ok = start == 0
+            || !haystack[..start]
+                .chars()
+                .next_back()
+                .is_some_and(char::is_alphanumeric);
+        let end = start + needle.len();
+        let after_ok = end >= haystack.len()
+            || !haystack[end..]
+                .chars()
+                .next()
+                .is_some_and(char::is_alphanumeric);
+        if before_ok && after_ok {
+            return true;
+        }
+        from = start + needle.chars().next().map(char::len_utf8).unwrap_or(1);
+        if from >= haystack.len() {
+            break;
         }
     }
-    // Phrases are matched on the folded text with surrounding spaces so
-    // "log in" cannot fire inside "catalog info".
-    let folded = format!(" {} ", words.join(" "));
+    false
+}
+
+/// One pass over a text: surface words, activated concepts and the words that a
+/// phrase already consumed.
+fn analyze_folded(folded: &str) -> (Vec<&str>, BTreeSet<&'static str>, BTreeSet<&str>) {
+    let words: Vec<&str> = folded
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .collect();
+    let mut concepts: BTreeSet<&'static str> = BTreeSet::new();
+    let mut consumed: BTreeSet<&str> = BTreeSet::new();
+    for word in &words {
+        if let Some(ids) = term_index().get(word) {
+            concepts.extend(ids.iter().copied());
+        }
+    }
     for (phrase, ids) in phrase_index() {
-        let needle = format!(" {phrase} ");
-        if folded.contains(&needle) {
-            out.extend(ids.iter().copied());
+        if contains_phrase(folded, phrase) {
+            concepts.extend(ids.iter().copied());
+            for word in phrase.split(' ') {
+                consumed.insert(word);
+            }
         }
     }
     // "charged twice" also carries the generic charge concept, so a description
     // written as "a payment processed more than once" still aligns.
-    if out.contains("duplicate_charge") {
-        out.insert("charge");
-        out.insert("duplicate");
+    if concepts.contains("duplicate_charge") {
+        concepts.insert("charge");
+        concepts.insert("duplicate");
     }
-    out
+    (words, concepts, consumed)
 }
 
-/// Matched phrases and the words they consume. A word that is part of a phrase
-/// must not also count as independent evidence: otherwise "more" and "once"
-/// dilute "more than once" back into two meaningless tokens.
-fn matched_phrases(words: &[String]) -> (Vec<&'static str>, BTreeSet<String>) {
-    let folded = format!(" {} ", words.join(" "));
-    let mut concepts = Vec::new();
-    let mut consumed = BTreeSet::new();
-    for (phrase, ids) in phrase_index() {
-        let needle = format!(" {phrase} ");
-        if folded.contains(&needle) {
-            concepts.extend(ids.iter().copied());
-            for word in phrase.split(' ') {
-                consumed.insert(word.to_string());
-            }
-        }
-    }
-    (concepts, consumed)
+/// Concepts activated by a text, in deterministic order.
+pub fn concepts(text: &str) -> BTreeSet<&'static str> {
+    let folded = fold_text(text);
+    analyze_folded(&folded).1
 }
 
 /// Expanded matching tokens: the surface tokens plus one `c:<concept>` token per
 /// activated concept. Consumers compare these sets instead of raw words.
 pub fn expanded_tokens(text: &str) -> Vec<String> {
-    let words = words(text);
-    let (_, consumed) = matched_phrases(&words);
+    let folded = fold_text(text);
+    let (words, concepts, consumed) = analyze_folded(&folded);
     let mut out: Vec<String> = words
         .into_iter()
         .filter(|word| !consumed.contains(word))
+        .map(str::to_string)
         .collect();
-    for concept in concepts(text) {
+    for concept in concepts {
         out.push(format!("c:{concept}"));
     }
     out

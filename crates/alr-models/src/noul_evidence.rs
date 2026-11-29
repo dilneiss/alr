@@ -1,0 +1,903 @@
+//! Typed evidence for `Noul` (V8.7).
+//!
+//! V8.6 answered a `Noul` proposition by scoring lexical overlap between the
+//! question and the whole state. That cannot represent a contradiction: a text
+//! containing "the address was wrong; the customer confirms the address is
+//! correct" has a fragment that supports the proposition, so the sum came out
+//! affirmative even though the state never settles the question.
+//!
+//! This module keeps the four states the wire format needs — TRUE, FALSE,
+//! UNKNOWN, CONFLICTING_EVIDENCE — and the evidence that produced them:
+//!
+//! ```text
+//! clause -> (support | contradict | neutral)
+//!        x entity tokens of the proposition
+//!        x negation scope
+//!        x antonym polarity
+//!        x source attribution
+//!        x temporal scope
+//!        x modality (asserted / quoted / hypothetical)
+//! ```
+//!
+//! It is deliberately bounded: no theorem prover, no world model, no open
+//! relation extraction. A clause counts as being *about* the proposition only
+//! when it covers most of the proposition's content tokens, so a statement about
+//! a different entity cannot manufacture a contradiction. Negation is scoped
+//! lexically with a small window that stops at conjunctions, and explicit
+//! corrections or time markers resolve an apparent conflict instead of reporting
+//! one.
+//!
+//! Everything here is deterministic and free of I/O; the runtime uses the same
+//! implementation for REST, MCP and native calls.
+
+use crate::intent_representation::fold_text;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+
+/// Tokens that negate the predicate they scope.
+const NEGATIONS: &[&str] = &[
+    "not", "no", "never", "none", "nothing", "neither", "nor", "without", "cannot", "cant", "dont",
+    "doesnt", "didnt", "isnt", "wasnt", "arent", "werent", "wont", "hadnt", "hasnt", "havent",
+    "nao", "nunca", "jamais", "nem", "nenhum", "nenhuma", "tampouco", "sem",
+];
+
+/// Tokens that end a negation's scope.
+const SCOPE_BOUNDARIES: &[&str] = &[
+    "and", "but", "or", "so", "then", "mas", "porem", "contudo", "entao",
+];
+
+/// Antonym pairs that flip a clause's polarity without an explicit negation.
+const ANTONYMS: &[(&str, &str)] = &[
+    ("wrong", "correct"),
+    ("incorrect", "correct"),
+    ("right", "wrong"),
+    ("safe", "unsafe"),
+    ("safe", "dangerous"),
+    ("secure", "insecure"),
+    ("approved", "rejected"),
+    ("approved", "denied"),
+    ("accepted", "rejected"),
+    ("delivered", "undelivered"),
+    ("delivered", "missing"),
+    ("paid", "unpaid"),
+    ("present", "absent"),
+    ("active", "inactive"),
+    ("enabled", "disabled"),
+    ("working", "broken"),
+    ("open", "closed"),
+    ("success", "failure"),
+    ("succeeded", "failed"),
+    ("valid", "invalid"),
+    ("available", "unavailable"),
+    ("complete", "incomplete"),
+    ("resolved", "unresolved"),
+    ("increase", "decrease"),
+    ("fast", "slow"),
+    ("certo", "errado"),
+    ("correta", "errada"),
+    ("correto", "errado"),
+    ("aprovado", "rejeitado"),
+    ("aprovada", "rejeitada"),
+    ("entregue", "extraviado"),
+    ("pago", "pendente"),
+    ("ativo", "inativo"),
+    ("aberto", "fechado"),
+    ("funcionando", "quebrado"),
+    ("sucesso", "falha"),
+    ("valido", "invalido"),
+    ("disponivel", "indisponivel"),
+    ("completo", "incompleto"),
+    ("resolvido", "pendente"),
+];
+
+/// Reporting verbs whose preceding tokens name the source of a claim.
+const REPORTING_VERBS: &[&str] = &[
+    "says",
+    "said",
+    "reports",
+    "reported",
+    "confirms",
+    "confirmed",
+    "claims",
+    "claimed",
+    "states",
+    "stated",
+    "wrote",
+    "writes",
+    "tells",
+    "told",
+    "notes",
+    "noted",
+    "explains",
+    "explained",
+    "afirma",
+    "afirmou",
+    "diz",
+    "disse",
+    "confirma",
+    "confirmou",
+    "informa",
+    "informou",
+    "relata",
+    "relatou",
+    "alega",
+    "alegou",
+    "nega",
+    "negou",
+    "escreveu",
+    "escreve",
+    "declara",
+    "declarou",
+    "garante",
+    "garantiu",
+];
+
+const TEMPORAL_PAST: &[&str] = &[
+    "yesterday",
+    "previously",
+    "formerly",
+    "earlier",
+    "before",
+    "ontem",
+    "anteriormente",
+    "antes",
+    "antigamente",
+];
+const TEMPORAL_CURRENT: &[&str] = &[
+    "now",
+    "currently",
+    "today",
+    "presently",
+    "ago",
+    "hoje",
+    "agora",
+    "atualmente",
+    "momento",
+];
+const TEMPORAL_FUTURE: &[&str] = &["tomorrow", "later", "soon", "amanha", "depois", "futuro"];
+
+const ANAPHORS: &[&str] = &[
+    "it", "they", "this", "that", "these", "those", "ele", "ela", "eles", "elas", "isso", "isto",
+];
+
+const CORRECTION_MARKERS: &[&str] = &[
+    "actually",
+    "correction",
+    "in fact",
+    "on second thought",
+    "na verdade",
+    "correcao",
+    "retifico",
+    "melhor dizendo",
+    "ou melhor",
+    "i was wrong",
+    "eu estava errado",
+];
+
+const CONDITIONAL_PREFIXES: &[&str] = &["if ", "se ", "caso ", "unless ", "a menos que "];
+
+/// Words that never identify what a proposition is about.
+const PROP_STOPWORDS: &[&str] = &[
+    "was", "were", "is", "are", "did", "does", "do", "has", "have", "had", "will", "would", "can",
+    "could", "should", "shall", "may", "might", "the", "a", "an", "this", "that", "there", "it",
+    "its", "of", "to", "in", "on", "for", "with", "by", "at", "from", "and", "or", "any", "some",
+    "o", "os", "as", "um", "uma", "foi", "era", "e", "esta", "estao", "ja", "ter", "tem", "tinha",
+    "ser", "sido", "pelo", "pela", "que", "qual", "quais", "como", "se", "do", "da", "dos", "das",
+    "no", "na", "nos", "nas", "por", "para", "com", "houve", "existe",
+];
+
+const DETERMINERS: &[&str] = &[
+    "the",
+    "a",
+    "an",
+    "o",
+    "os",
+    "as",
+    "um",
+    "uma",
+    "according",
+    "to",
+    "segundo",
+    "de",
+    "do",
+    "da",
+];
+
+/// Connectors that start a new clause. Deliberately excludes "and"/"while",
+/// which usually continue the same statement.
+const CONTRAST_CONNECTORS: &[&str] = &[
+    "but",
+    "however",
+    "yet",
+    "whereas",
+    "although",
+    "mas",
+    "porem",
+    "contudo",
+    "entretanto",
+    "embora",
+];
+
+/// One clause's contribution to the proposition.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct EvidenceItem {
+    pub clause: String,
+    /// `"supports"`, `"contradicts"` or `"neutral"`.
+    pub role: String,
+    /// Proposition tokens the clause covers.
+    pub matched: Vec<String>,
+    /// Antonym that flipped the clause, when one did.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub antonym: Option<String>,
+    /// Number of negation cues that scoped a matched token.
+    pub negations: usize,
+    /// Reporting source ("carrier", "customer", ...), when named.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+    /// `"past"`, `"current"`, `"future"` or `"unspecified"`.
+    pub temporal: String,
+    /// `"asserted"`, `"quoted"`, `"conditional"` or `"hypothetical"`.
+    pub modality: String,
+    /// Coverage of the proposition's content tokens, in `0..=1`.
+    pub coverage: f64,
+}
+
+impl EvidenceItem {
+    fn new(clause: &str, role: &str) -> Self {
+        Self {
+            clause: clause.trim().to_string(),
+            role: role.to_string(),
+            matched: Vec::new(),
+            antonym: None,
+            negations: 0,
+            source: None,
+            temporal: "unspecified".to_string(),
+            modality: "asserted".to_string(),
+            coverage: 0.0,
+        }
+    }
+}
+
+/// Why the evidence is not a settled truth.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ConflictKind {
+    None,
+    /// Two named sources disagree; neither overrides the other.
+    SourceDisagreement,
+    /// One statement contradicts itself without a source distinction.
+    SelfContradiction,
+    /// A later, explicit correction resolves the earlier claim.
+    Correction,
+    /// The claim changed over time; the current statement wins.
+    TemporalChange,
+}
+
+/// The evidence behind a `Noul` decision, suitable for the typed API.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NoulEvidence {
+    pub proposition: String,
+    pub proposition_tokens: Vec<String>,
+    pub supporting: Vec<EvidenceItem>,
+    pub contradicting: Vec<EvidenceItem>,
+    /// Clauses that mention the proposition but cannot settle it (hypothetical,
+    /// different entity, too little overlap).
+    pub neutral: Vec<EvidenceItem>,
+    pub coverage: f64,
+    pub sufficient: bool,
+    pub conflict: ConflictKind,
+    /// Final truth when the conflict is resolved (`Correction`, `TemporalChange`).
+    pub resolved: Option<bool>,
+    pub reason: String,
+}
+
+impl NoulEvidence {
+    /// `(evidence_state, p_true, strategy)` in the legacy vocabulary. Exactly
+    /// `0.5` means no decision, as `NoulAssessment` documents.
+    pub fn outcome(&self) -> (&'static str, f32, &'static str) {
+        if let Some(resolved) = self.resolved {
+            return if resolved {
+                ("affirmative", 0.90, "noul_evidence_resolved")
+            } else {
+                ("negative", 0.10, "noul_evidence_resolved")
+            };
+        }
+        match (self.supporting.is_empty(), self.contradicting.is_empty()) {
+            (false, true) if self.sufficient => ("affirmative", 0.90, "noul_typed_evidence"),
+            (true, false) if self.sufficient => ("negative", 0.10, "noul_typed_evidence"),
+            (false, false) if self.sufficient => ("conflicting", 0.50, "noul_evidence_conflict"),
+            _ => ("insufficient", 0.50, "noul_evidence_insufficient"),
+        }
+    }
+
+    pub fn supports(&self) -> &[EvidenceItem] {
+        &self.supporting
+    }
+
+    pub fn contradicts(&self) -> &[EvidenceItem] {
+        &self.contradicting
+    }
+}
+
+fn canonical(text: &str) -> String {
+    // Apostrophes are removed before folding so "can't" becomes "cant" instead
+    // of two tokens ("can", "t"), which would read as a non-negated modal.
+    let stripped = text.replace(['\'', '\u{2019}'], "");
+    fold_text(&stripped)
+}
+
+fn tokens_of(text: &str) -> Vec<String> {
+    canonical(text)
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+fn proposition_tokens(proposition: &str) -> Vec<String> {
+    tokens_of(proposition)
+        .into_iter()
+        .filter(|token| token.len() >= 2)
+        .filter(|token| !PROP_STOPWORDS.contains(&token.as_str()))
+        .filter(|token| !NEGATIONS.contains(&token.as_str()))
+        .collect()
+}
+
+fn is_negation(token: &str) -> bool {
+    NEGATIONS.contains(&token)
+}
+
+/// Every surface form in the table that is the opposite of `token`. A token may
+/// have several ("errado" is the opposite of both "certo" and "correto"), and
+/// the clause is scored against whichever form it actually contains.
+fn antonyms_of(token: &str) -> Vec<&'static str> {
+    ANTONYMS
+        .iter()
+        .filter_map(|(left, right)| {
+            if *left == token {
+                Some(*right)
+            } else if *right == token {
+                Some(*left)
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+/// Surface-form match: exact, or a conservative suffix inflection ("succeed" /
+/// "succeeded", "arrive" / "arrived") with a bounded length difference. This is
+/// deliberately not a stemmer: unrelated words that share a prefix of four
+/// characters and differ by more than three characters do not match.
+fn token_matches(left: &str, right: &str) -> bool {
+    if left == right {
+        return true;
+    }
+    let (short, long) = if left.len() <= right.len() {
+        (left, right)
+    } else {
+        (right, left)
+    };
+    short.len() >= 4 && long.starts_with(short) && long.len() - short.len() <= 3
+}
+
+/// Position of the negation cue that scopes the token at `position`, if any.
+/// The cue is returned, not a boolean, so the same cue scoping several
+/// proposition tokens is still one negation ("no duplicate charge").
+fn negation_position(tokens: &[String], position: usize) -> Option<usize> {
+    for back in 1..=3 {
+        if position < back {
+            break;
+        }
+        let index = position - back;
+        let token = &tokens[index];
+        if is_negation(token) {
+            return Some(index);
+        }
+        if SCOPE_BOUNDARIES.contains(&token.as_str()) {
+            break;
+        }
+    }
+    None
+}
+
+struct ClauseFacts {
+    tokens: Vec<String>,
+    source: Option<String>,
+    temporal: &'static str,
+    modality: &'static str,
+    correction: bool,
+    has_anaphor: bool,
+}
+
+fn clause_facts(clause: &str) -> ClauseFacts {
+    let tokens = tokens_of(clause);
+    let lowered = canonical(clause);
+    let quoted = clause.contains('"') || clause.contains('«') || clause.contains('\u{201c}');
+    let conditional = CONDITIONAL_PREFIXES
+        .iter()
+        .any(|prefix| lowered.trim_start().starts_with(prefix));
+    let modality = if quoted {
+        "quoted"
+    } else if conditional {
+        "conditional"
+    } else {
+        "asserted"
+    };
+    let temporal = if tokens
+        .iter()
+        .any(|t| TEMPORAL_CURRENT.contains(&t.as_str()))
+    {
+        "current"
+    } else if tokens.iter().any(|t| TEMPORAL_PAST.contains(&t.as_str())) {
+        "past"
+    } else if tokens.iter().any(|t| TEMPORAL_FUTURE.contains(&t.as_str())) {
+        "future"
+    } else {
+        "unspecified"
+    };
+    ClauseFacts {
+        source: detect_source(clause),
+        temporal,
+        modality,
+        correction: CORRECTION_MARKERS
+            .iter()
+            .any(|marker| lowered.contains(marker)),
+        has_anaphor: tokens.iter().any(|t| ANAPHORS.contains(&t.as_str())),
+        tokens,
+    }
+}
+
+fn detect_source(clause: &str) -> Option<String> {
+    let lowered = format!(" {} ", canonical(clause));
+    // Explicit "according to X" wins over verb order.
+    for cue in ["according to ", "segundo ", "de acordo com "] {
+        if let Some(rest) = lowered.split(cue).nth(1) {
+            let candidate: Vec<String> = rest
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|token| !token.is_empty() && !DETERMINERS.contains(token))
+                .take(2)
+                .map(str::to_string)
+                .collect();
+            if !candidate.is_empty() {
+                return Some(candidate.join(" "));
+            }
+        }
+    }
+    let tokens = tokens_of(clause);
+    let verb_position = tokens
+        .iter()
+        .position(|token| REPORTING_VERBS.contains(&token.as_str()))?;
+    if verb_position == 0 {
+        return None;
+    }
+    let source: Vec<String> = tokens[..verb_position]
+        .iter()
+        .filter(|token| !DETERMINERS.contains(&token.as_str()))
+        .cloned()
+        .collect();
+    if source.is_empty() {
+        None
+    } else {
+        Some(source.join(" "))
+    }
+}
+
+/// Split a state into clause-like units: sentence terminators, semicolons and
+/// explicit contrast connectors. Order is preserved because correction and
+/// temporal resolution depend on it.
+fn split_clauses(text: &str) -> Vec<String> {
+    let mut sentences: Vec<String> = Vec::new();
+    let mut current = String::new();
+    for ch in text.chars() {
+        if matches!(ch, '.' | '!' | '?' | ';' | '\n') {
+            if !current.trim().is_empty() {
+                sentences.push(current.trim().to_string());
+            }
+            current.clear();
+        } else {
+            current.push(ch);
+        }
+    }
+    if !current.trim().is_empty() {
+        sentences.push(current.trim().to_string());
+    }
+
+    let mut out = Vec::new();
+    for sentence in sentences {
+        let mut start = 0usize;
+        for (byte, word) in word_spans(&sentence) {
+            let folded = canonical(&sentence[byte..byte + word]);
+            if CONTRAST_CONNECTORS.contains(&folded.as_str()) && byte > start {
+                let head = sentence[start..byte].trim();
+                if !head.is_empty() {
+                    out.push(head.to_string());
+                }
+                start = byte;
+            }
+        }
+        let tail = sentence[start..].trim();
+        if !tail.is_empty() {
+            out.push(tail.to_string());
+        }
+    }
+    out
+}
+
+/// `(byte offset, byte length)` for each word, aligned so `text[offset..offset+len]`
+/// is the exact original slice.
+fn word_spans(text: &str) -> Vec<(usize, usize)> {
+    let mut spans = Vec::new();
+    let mut start = None;
+    for (index, ch) in text.char_indices() {
+        if ch.is_alphanumeric() {
+            if start.is_none() {
+                start = Some(index);
+            }
+        } else if let Some(begin) = start.take() {
+            spans.push((begin, index - begin));
+        }
+    }
+    if let Some(begin) = start {
+        spans.push((begin, text.len() - begin));
+    }
+    spans
+}
+
+fn match_clause(proposition: &[String], facts: &ClauseFacts) -> Option<EvidenceItem> {
+    if proposition.is_empty() || facts.modality == "conditional" {
+        return None;
+    }
+    let mut matched = Vec::new();
+    let mut hit: BTreeSet<usize> = BTreeSet::new();
+    let mut cues: BTreeSet<usize> = BTreeSet::new();
+    let mut antonym: Option<String> = None;
+    for (index, token) in proposition.iter().enumerate() {
+        if let Some(position) = facts
+            .tokens
+            .iter()
+            .position(|candidate| token_matches(candidate, token))
+        {
+            hit.insert(index);
+            matched.push(token.clone());
+            if let Some(cue) = negation_position(&facts.tokens, position) {
+                cues.insert(cue);
+            }
+            continue;
+        }
+        for opposite in antonyms_of(token) {
+            if let Some(position) = facts
+                .tokens
+                .iter()
+                .position(|candidate| token_matches(candidate, opposite))
+            {
+                hit.insert(index);
+                matched.push(token.clone());
+                antonym = Some(opposite.to_string());
+                if let Some(cue) = negation_position(&facts.tokens, position) {
+                    cues.insert(cue);
+                }
+                break;
+            }
+        }
+    }
+    let negations = cues.len();
+    let polarity_marked = negations > 0 || antonym.is_some();
+    let flips = negations + usize::from(antonym.is_some());
+    if hit.is_empty() {
+        return None;
+    }
+    let coverage = hit.len() as f64 / proposition.len() as f64;
+    let mut item = EvidenceItem::new("", "neutral");
+    item.matched = matched;
+    item.antonym = antonym;
+    item.negations = negations;
+    item.source = facts.source.clone();
+    item.temporal = facts.temporal.to_string();
+    item.modality = facts.modality.to_string();
+    item.coverage = coverage;
+    // Partial coverage is only enough to settle the proposition when the clause
+    // carries polarity evidence for the same entity, or continues it with an
+    // anaphor. Without that, a clause covering "blocked" but not "card" could
+    // invent a contradiction about a different object.
+    let head_matched = hit.contains(&0);
+    let on_topic = coverage >= 0.75
+        || (head_matched && coverage >= 0.5 && polarity_marked)
+        || (coverage >= 0.5 && facts.has_anaphor && proposition.len() <= 2);
+    if !on_topic {
+        return Some(item);
+    }
+    item.role = if flips.is_multiple_of(2) {
+        "supports".to_string()
+    } else {
+        "contradicts".to_string()
+    };
+    Some(item)
+}
+
+fn proposition_is_negated(proposition: &str) -> bool {
+    tokens_of(proposition)
+        .iter()
+        .any(|token| is_negation(token))
+}
+
+fn temporal_rank_label(label: &str) -> u8 {
+    match label {
+        "past" => 0,
+        "unspecified" => 1,
+        "current" => 2,
+        "future" => 3,
+        _ => 1,
+    }
+}
+
+/// Analyse a state against a proposition. Always returns evidence, even when it
+/// is insufficient: the caller decides how to report that.
+pub fn analyze(state: &str, proposition: &str) -> NoulEvidence {
+    let proposition_tokens = proposition_tokens(proposition);
+    let clauses = split_clauses(state);
+    let mut parsed: Vec<(usize, EvidenceItem)> = Vec::new();
+    let mut neutral: Vec<EvidenceItem> = Vec::new();
+    let mut last_correction: Option<usize> = None;
+
+    for (index, clause) in clauses.iter().enumerate() {
+        let facts = clause_facts(clause);
+        if facts.correction {
+            last_correction = Some(index);
+        }
+        match match_clause(&proposition_tokens, &facts) {
+            Some(mut item) => {
+                item.clause = clause.trim().to_string();
+                parsed.push((index, item));
+            }
+            None => {
+                let mut item = EvidenceItem::new(clause, "neutral");
+                item.modality = facts.modality.to_string();
+                item.temporal = facts.temporal.to_string();
+                item.source = facts.source.clone();
+                neutral.push(item);
+            }
+        }
+    }
+
+    let mut supporting: Vec<EvidenceItem> = Vec::new();
+    let mut contradicting: Vec<EvidenceItem> = Vec::new();
+    let mut opposed_before_correction = false;
+    let mut settled_before_correction: Option<bool> = None;
+
+    for (index, item) in parsed {
+        let after_correction = last_correction.map(|mark| index >= mark).unwrap_or(true);
+        if !after_correction {
+            if item.role == "supports" || item.role == "contradicts" {
+                opposed_before_correction = true;
+                settled_before_correction = Some(item.role == "supports");
+            }
+            neutral.push(EvidenceItem {
+                role: "neutral".to_string(),
+                ..item
+            });
+            continue;
+        }
+        match item.role.as_str() {
+            "supports" => supporting.push(item),
+            "contradicts" => contradicting.push(item),
+            _ => neutral.push(item),
+        }
+    }
+
+    let sufficient = !supporting.is_empty() || !contradicting.is_empty();
+    let mut conflict = ConflictKind::None;
+    let mut resolved: Option<bool> = None;
+    let mut reason = if sufficient {
+        "proposition_is_addressed_by_the_state".to_string()
+    } else {
+        "no_clause_addresses_the_proposition".to_string()
+    };
+
+    if sufficient && !supporting.is_empty() && !contradicting.is_empty() {
+        if let Some(mark) = last_correction {
+            // The post-correction side is the current claim; earlier evidence is
+            // explicitly withdrawn, so this is not an unresolved contradiction.
+            let _ = mark;
+            conflict = ConflictKind::Correction;
+            // Both sides survived because each has clauses after the marker; in
+            // that case the marker did not settle anything.
+            resolved = None;
+            reason = "a_correction_marker_left_both_sides_standing".to_string();
+        } else {
+            let support_rank = supporting
+                .iter()
+                .map(|item| temporal_rank_label(&item.temporal))
+                .max()
+                .unwrap_or(1);
+            let contradict_rank = contradicting
+                .iter()
+                .map(|item| temporal_rank_label(&item.temporal))
+                .max()
+                .unwrap_or(1);
+            let support_explicit = supporting.iter().any(|item| item.temporal != "unspecified");
+            let contradict_explicit = contradicting
+                .iter()
+                .any(|item| item.temporal != "unspecified");
+            if support_explicit && contradict_explicit && support_rank != contradict_rank {
+                conflict = ConflictKind::TemporalChange;
+                resolved = Some(support_rank > contradict_rank);
+                reason = "temporal_scope_supersedes_the_earlier_claim".to_string();
+            } else {
+                let support_sources: BTreeSet<String> = supporting
+                    .iter()
+                    .filter_map(|item| item.source.clone())
+                    .collect();
+                let contradict_sources: BTreeSet<String> = contradicting
+                    .iter()
+                    .filter_map(|item| item.source.clone())
+                    .collect();
+                let distinct_sources = !support_sources.is_empty()
+                    && !contradict_sources.is_empty()
+                    && support_sources.is_disjoint(&contradict_sources);
+                conflict = if distinct_sources {
+                    ConflictKind::SourceDisagreement
+                } else {
+                    ConflictKind::SelfContradiction
+                };
+                reason = if distinct_sources {
+                    "named_sources_disagree".to_string()
+                } else {
+                    "the_state_supports_and_denies_the_proposition".to_string()
+                };
+            }
+        }
+    } else if sufficient && supporting.is_empty() && !contradicting.is_empty() {
+        reason = "every_addressing_clause_denies_the_proposition".to_string();
+        if last_correction.is_some() && opposed_before_correction {
+            conflict = ConflictKind::Correction;
+            resolved = Some(false);
+        }
+    } else if sufficient && !supporting.is_empty() && contradicting.is_empty() {
+        reason = "every_addressing_clause_supports_the_proposition".to_string();
+        if last_correction.is_some() && opposed_before_correction {
+            conflict = ConflictKind::Correction;
+            resolved = Some(true);
+        }
+    }
+    let _ = settled_before_correction;
+
+    // A negated proposition inverts the settled polarity.
+    if resolved.is_none() && sufficient && proposition_is_negated(proposition) {
+        if !supporting.is_empty() && contradicting.is_empty() {
+            resolved = Some(false);
+            reason = "proposition_negation_inverts_support".to_string();
+        } else if supporting.is_empty() && !contradicting.is_empty() {
+            resolved = Some(true);
+            reason = "proposition_negation_inverts_denial".to_string();
+        }
+    }
+
+    let coverage = supporting
+        .iter()
+        .chain(contradicting.iter())
+        .map(|item| item.coverage)
+        .fold(0.0f64, f64::max);
+
+    NoulEvidence {
+        proposition: proposition.trim().to_string(),
+        proposition_tokens,
+        supporting,
+        contradicting,
+        neutral,
+        coverage,
+        sufficient,
+        conflict,
+        resolved,
+        reason,
+    }
+}
+
+/// Build the runtime assessment used by `evaluate_dynamic_noul`.
+pub fn assess(state: &str, proposition: &str) -> NoulEvidence {
+    analyze(state, proposition)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PARCEL: &str = "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.";
+
+    #[test]
+    fn different_sources_disagreeing_is_conflicting_evidence() {
+        let evidence = analyze(PARCEL, "was the address wrong?");
+        assert_eq!(evidence.conflict, ConflictKind::SourceDisagreement);
+        assert!(evidence.sufficient);
+        assert_eq!(evidence.supporting.len(), 1, "{evidence:?}");
+        assert_eq!(evidence.contradicting.len(), 1, "{evidence:?}");
+        assert_eq!(evidence.outcome().0, "conflicting");
+    }
+
+    #[test]
+    fn negation_scopes_the_predicate() {
+        let evidence = analyze(PARCEL, "was the parcel delivered?");
+        assert_eq!(evidence.outcome().0, "negative", "{evidence:?}");
+        assert!(evidence.contradicting[0].negations >= 1);
+    }
+
+    #[test]
+    fn unrelated_propositions_are_unknown() {
+        let evidence = analyze(PARCEL, "did the customer pay for express shipping?");
+        assert!(!evidence.sufficient, "{evidence:?}");
+        assert_eq!(evidence.outcome().0, "insufficient");
+    }
+
+    #[test]
+    fn a_later_correction_resolves_instead_of_conflicting() {
+        let state = "The address was wrong. Actually, the address is correct.";
+        let evidence = analyze(state, "was the address wrong?");
+        assert_eq!(evidence.conflict, ConflictKind::Correction, "{evidence:?}");
+        assert_eq!(evidence.resolved, Some(false), "{evidence:?}");
+        assert_eq!(evidence.outcome().0, "negative");
+    }
+
+    #[test]
+    fn a_changed_state_is_resolved_by_temporal_scope() {
+        let state = "The parcel was not delivered yesterday. It was delivered today.";
+        let evidence = analyze(state, "was the parcel delivered?");
+        assert_eq!(
+            evidence.conflict,
+            ConflictKind::TemporalChange,
+            "{evidence:?}"
+        );
+        assert_eq!(evidence.resolved, Some(true), "{evidence:?}");
+    }
+
+    #[test]
+    fn a_different_entity_cannot_create_a_contradiction() {
+        let state = "The card was blocked. The account was not blocked.";
+        let evidence = analyze(state, "was the card blocked?");
+        assert!(evidence.contradicting.is_empty(), "{evidence:?}");
+        assert_eq!(evidence.outcome().0, "affirmative");
+    }
+
+    #[test]
+    fn hypothetical_clauses_are_not_evidence() {
+        let state = "If the parcel does not arrive by friday the customer will ask for a refund.";
+        let evidence = analyze(state, "did the parcel arrive?");
+        assert_eq!(evidence.outcome().0, "insufficient", "{evidence:?}");
+    }
+
+    #[test]
+    fn compatible_extra_clauses_do_not_conflict() {
+        let state = "The refund was issued but the customer has not received it.";
+        let evidence = analyze(state, "was the refund issued?");
+        assert!(evidence.contradicting.is_empty(), "{evidence:?}");
+        assert_eq!(evidence.outcome().0, "affirmative");
+    }
+
+    #[test]
+    fn double_negation_denies_the_proposition() {
+        let state = "Nothing was refunded and the charge was not reversed either.";
+        let evidence = analyze(state, "was the charge reversed?");
+        assert_eq!(evidence.outcome().0, "negative", "{evidence:?}");
+    }
+
+    #[test]
+    fn portuguese_contradiction_is_detected() {
+        let state = "A transportadora afirma que o endereco estava errado; o cliente confirma que o endereco esta correto.";
+        let evidence = analyze(state, "o endereco estava errado?");
+        assert_eq!(
+            evidence.conflict,
+            ConflictKind::SourceDisagreement,
+            "{evidence:?}"
+        );
+        assert_eq!(evidence.outcome().0, "conflicting");
+    }
+
+    #[test]
+    fn negation_scope_stops_at_a_conjunction() {
+        let state = "The refund was never issued and the customer is still waiting.";
+        let evidence = analyze(state, "is the customer waiting for a refund?");
+        assert!(
+            evidence.contradicting.is_empty(),
+            "negation leaked: {evidence:?}"
+        );
+    }
+}

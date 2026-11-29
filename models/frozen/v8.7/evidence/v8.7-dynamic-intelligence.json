@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-11-29T13:16:19Z",
+  "noul": {
+    "primary_artifact": "data/audit/v8/v8.7-noul-reliability.json",
+    "v8_6_agreement": "5/12 (41.7%)",
+    "v8_7_agreement": "33/33 (100.0%)",
+    "conflicting_evidence_outputs": 3,
+    "states": [
+      "TRUE",
+      "FALSE",
+      "UNKNOWN",
+      "CONFLICTING_EVIDENCE"
+    ],
+    "evidence_fields": [
+      "proposition",
+      "supporting",
+      "contradicting",
+      "entity coverage",
+      "source",
+      "temporal scope",
+      "modality",
+      "negation scope",
+      "antonym polarity"
+    ],
+    "resolved_distinctions": [
+      "correction",
+      "temporal change",
+      "different entity",
+      "different source",
+      "self contradiction"
+    ],
+    "release_p50_us": 12.5,
+    "allocations_per_op": 216.0005,
+    "fixture": "33 authored controlled cases (EN + PT-BR)",
+    "limitations": [
+      "authored fixture, not natural language",
+      "3-token negation window",
+      "no coreference beyond anaphor continuation of a two-token proposition"
+    ]
+  },
+  "choice": {
+    "primary_artifact": "data/audit/v8/v8.7-verifier-diagnosis.json",
+    "held_out_en": 53.7,
+    "held_out_pt": 38.1,
+    "candidates": 18,
+    "quality_change": "none: the representation was not changed for production",
+    "release_p50_us": 201.29999999999998,
+    "allocations_per_op": 1834.034,
+    "v8_6_debug_p50_us": 5232.0,
+    "session_allocation_series": [
+      {
+        "stage": "after query-feature reuse",
+        "allocations_per_op": 7856.0
+      },
+      {
+        "stage": "positional IDF and sorted gram vectors",
+        "allocations_per_op": 6774.3
+      },
+      {
+        "stage": "single-pass concept expansion",
+        "allocations_per_op": 1834.0
+      }
+    ],
+    "allocation_reduction": "76.6% between the first and third measured stages of the same harness",
+    "note": "the release/debug ratio is not an optimization claim; the same-harness session series is"
+  },
+  "score": {
+    "v8_6_metrics": {
+      "mae": 1.246,
+      "spearman": 0.628,
+      "exact": 0.167,
+      "abstentions": 8
+    },
+    "quality_change": "none: the rubric projection was not retuned in V8.7",
+    "release_p50_us": 16.4,
+    "allocations_per_op": 157.0005,
+    "invariance": "range and direction invariance unchanged (0.0 gap in V8.6 raw evidence)",
+    "limitations": [
+      "no retraining, no anchor supervision; the V8.6 ordinal target (Spearman >= 0.80) is not met"
+    ]
+  },
+  "research_targets": {
+    "choice_en_ge_75": false,
+    "choice_pt_ge_70": false,
+    "noul_ge_90_controlled": true,
+    "score_spearman_ge_0_80": false,
+    "g3_en_ge_70": false,
+    "g3_pt_ge_65": false,
+    "ece_le_3pct": false,
+    "coverage_ge_75_at_95_selective": false
+  }
+}

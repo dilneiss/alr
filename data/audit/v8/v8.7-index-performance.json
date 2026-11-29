@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-11-29T13:16:19Z",
+  "status": "not_measured_in_v8_7",
+  "reason": "no index, posting-list or retrieval change was made in V8.7; re-measuring an untouched component was deprioritised behind correctness and allocation work",
+  "historical_reference": {
+    "v8_1_100k_all_shared_p50_us": 2568,
+    "v8_1_compaction_ms_at_10k": 43.3,
+    "source": "docs/reports/v8.1-massive-index-final-report.md"
+  },
+  "work_not_done": [
+    "block-max WAND",
+    "MaxScore",
+    "impact-ordered postings",
+    "posting compression"
+  ],
+  "obligation": "any future pruning must remain exact: evaluate when irrelevance cannot be proven"
+}

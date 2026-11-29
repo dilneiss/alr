@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-11-29T13:16:19Z",
+  "status": "not_implemented_in_v8_7",
+  "reason": "compaction already runs on the publication path with generation-aware publication; moving it to a background worker is a concurrency change that requires the race, cancellation and restart campaign that V8.7 did not run",
+  "existing_behaviour": {
+    "segmented_index": true,
+    "generation_bumped_on_publish": true,
+    "cache_epoch_invalidated": true,
+    "source": "crates/alr-serving/src/knowledge.rs publish path"
+  },
+  "risks_not_yet_tested": [
+    "concurrent additions during compaction",
+    "revocation during compaction",
+    "interrupted compaction and restart",
+    "reader tail latency under compaction"
+  ],
+  "decision": "preserve the reliable synchronous path; do not claim a p99 improvement that was not measured"
+}

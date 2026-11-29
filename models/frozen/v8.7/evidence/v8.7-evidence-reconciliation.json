@@ -1,0 +1,189 @@
+{
+  "generated_at": "2026-11-29T13:12:33Z",
+  "scope": "V8.6 reported metrics verified against the raw artifacts; no V8.6 file was modified",
+  "rows": [
+    {
+      "metric": "workspace tests",
+      "reported": "804 passed, 0 failed, 1 ignored",
+      "verified": "804 passed, 0 failed",
+      "source": "data/audit/v8/v8.6-workspace-tests.log",
+      "status": "match"
+    },
+    {
+      "metric": "governance integration",
+      "reported": "6/6",
+      "verified": "6/6",
+      "source": "data/audit/v8/v8.6-governance-security.json",
+      "status": "match"
+    },
+    {
+      "metric": "closed-set generalization",
+      "reported": "69.0%",
+      "verified": "69.03% (185/268 covered eval rows)",
+      "source": "data/audit/v8/v8.6-capability-baseline.json",
+      "status": "match",
+      "correction": "36 of those rows are the training template with a changed number; excluding them the accuracy is 64.22% (149/232). 69.0% therefore measures templated repetition plus generalization, not generalization alone."
+    },
+    {
+      "metric": "concept expansion baseline",
+      "reported": "65.3%",
+      "verified": "65.30%",
+      "source": "data/audit/v8/v8.6-capability-baseline.json",
+      "status": "match"
+    },
+    {
+      "metric": "learning curve",
+      "reported": "45.9 / 55.6 / 58.5 / 69.9%",
+      "verified": "45.9% / 55.6% / 58.5% / 69.9%",
+      "source": "data/audit/v8/v8.6-capability-baseline.json learning_curve",
+      "status": "match",
+      "correction": "data/audit/v8/v8.6-learning-curves.json reports different values (67.9% EN, 67.1% PT-BR) because it scores all 140 eval rows per language including the 12 unseen-label rows, while the curve above scores only the 268 covered rows. Both are correct under their own protocol."
+    },
+    {
+      "metric": "closed-set full budget, alternate protocol",
+      "reported": "69.9%",
+      "verified": "69.90% (100% budget, 268 covered rows)",
+      "source": "data/audit/v8/v8.6-capability-baseline.json learning_curve[-1]",
+      "status": "protocol",
+      "correction": "same model and rows as 69.0%; the 0.9pp difference is eval-row weighting across levels, not a second model."
+    },
+    {
+      "metric": "dynamic Choice EN",
+      "reported": "53.7%",
+      "verified": "53.7%",
+      "source": "data/audit/v8/v8.6-dynamic-choice.json",
+      "status": "match"
+    },
+    {
+      "metric": "dynamic Choice PT-BR",
+      "reported": "38.1%",
+      "verified": "38.1%",
+      "source": "data/audit/v8/v8.6-dynamic-choice.json",
+      "status": "match"
+    },
+    {
+      "metric": "dynamic Noul agreement",
+      "reported": "5/12",
+      "verified": "5/12",
+      "source": "data/audit/v8/v8.6-dynamic-noul.json",
+      "status": "match"
+    },
+    {
+      "metric": "conflicting evidence outputs",
+      "reported": "0",
+      "verified": "0",
+      "source": "data/audit/v8/v8.6-dynamic-noul.json decision_state_distribution",
+      "status": "match"
+    },
+    {
+      "metric": "dynamic Score exact agreement",
+      "reported": "16.7%",
+      "verified": "16.7%",
+      "source": "data/audit/v8/v8.6-dynamic-score.json",
+      "status": "match"
+    },
+    {
+      "metric": "dynamic Score MAE (0-4)",
+      "reported": "1.246",
+      "verified": "1.2465",
+      "source": "data/audit/v8/v8.6-dynamic-score.json",
+      "status": "match"
+    },
+    {
+      "metric": "dynamic Score Spearman",
+      "reported": "0.628",
+      "verified": "0.6283",
+      "source": "data/audit/v8/v8.6-dynamic-score.json",
+      "status": "match"
+    },
+    {
+      "metric": "compact verifier accuracy",
+      "reported": "18.7%",
+      "verified": "18.7% top-1 over 18 candidates",
+      "source": "data/audit/v8/v8.6-compact-verifier.json",
+      "status": "match",
+      "correction": "this is multicandidate ranking accuracy, not binary compatibility accuracy. Chance is 5.6%."
+    },
+    {
+      "metric": "compact verifier effect on EN Choice",
+      "reported": "-4.4 pp",
+      "verified": "49.3% with vs 53.7% without",
+      "source": "data/audit/v8/v8.6-dynamic-choice.json",
+      "status": "match"
+    },
+    {
+      "metric": "G3 paraphrase EN",
+      "reported": "44.4%",
+      "verified": "44.4%",
+      "source": "data/audit/v8/v8.6-generalization.json",
+      "status": "match"
+    },
+    {
+      "metric": "G3 paraphrase PT-BR",
+      "reported": "33.3%",
+      "verified": "33.3%",
+      "source": "data/audit/v8/v8.6-generalization.json",
+      "status": "match"
+    },
+    {
+      "metric": "calibration ECE",
+      "reported": "6.01%",
+      "verified": "6.01%",
+      "source": "data/audit/v8/v8.6-calibration.json",
+      "status": "match"
+    },
+    {
+      "metric": "selective accuracy at 0.6",
+      "reported": "95.5%",
+      "verified": "95.5%",
+      "source": "data/audit/v8/v8.6-open-world.json",
+      "status": "match"
+    },
+    {
+      "metric": "coverage at 0.6",
+      "reported": "58.2%",
+      "verified": "58.2%",
+      "source": "data/audit/v8/v8.6-open-world.json",
+      "status": "match"
+    },
+    {
+      "metric": "bilingual suite rows",
+      "reported": "496",
+      "verified": "496 (248 EN / 248 PT-BR)",
+      "source": "data/eval/v8.6/bilingual_suite.jsonl",
+      "status": "match",
+      "correction": "248 examples per language is 24.8% of the 1,000-per-language target. The suite is authored synthetic data and does not establish natural-language reliability."
+    },
+    {
+      "metric": "teacher consultation",
+      "reported": "15.3% at 0.3 with a 78.0% ceiling",
+      "verified": "15.3% hypothetical gating rate; 81.3% perfect-teacher ceiling",
+      "source": "data/audit/v8/v8.6-teacher-quality.json",
+      "status": "protocol",
+      "correction": "no external teacher was executed on this host (no authorized credential). The consultation rate is the rate at which the gate would have consulted, and the ceiling assumes every consultation is answered correctly. The 78.0% ceiling does not appear in the raw file; the measured ceiling at threshold 0.3 is 81.3%."
+    },
+    {
+      "metric": "new learned weights deployed in V8.6",
+      "reported": "none",
+      "verified": "0 weight files found under models/frozen/v8.6",
+      "source": "models/frozen/v8.6",
+      "status": "match",
+      "correction": "dynamic Choice, Noul and Score are training-free modules; the compact verifier was trained in-process for measurement only and was not shipped."
+    }
+  ],
+  "matches": 21,
+  "protocol_differences": 2,
+  "mismatches": 0,
+  "suite": {
+    "rows": 496,
+    "per_language": {
+      "en": 248,
+      "pt-BR": 248
+    },
+    "covered_eval_rows": 280,
+    "digit_normalized_train_matches": 72,
+    "g0_rows": 36,
+    "g0_digit_normalized_train_matches": 36
+  },
+  "frozen_weight_files": []
+}

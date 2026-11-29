@@ -119,13 +119,22 @@ impl DecisionRuntime {
         self.jev.evaluate_dynamic_score(state, q)
     }
 
-    /// Typed `Noul` over a previously unseen proposition (V8.6).
+    /// Typed `Noul` over a previously unseen proposition (V8.7).
     pub fn dynamic_noul(
         &self,
         state: &str,
         q: &alr_models::jev_playground::JevQuestionInput,
     ) -> alr_models::jev_playground::NoulAssessment {
         self.jev.evaluate_dynamic_noul(state, q)
+    }
+
+    /// Typed `Noul` with the structured evidence behind the decision.
+    pub fn dynamic_noul_detailed(
+        &self,
+        state: &str,
+        q: &alr_models::jev_playground::JevQuestionInput,
+    ) -> alr_models::jev_playground::DynamicNoulOutcome {
+        self.jev.evaluate_dynamic_noul_detailed(state, q)
     }
 
     /// Invalidate every cached decision after the active knowledge bank changed.

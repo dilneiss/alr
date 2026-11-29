@@ -23,6 +23,7 @@
 pub mod artifacts;
 pub mod auth;
 pub mod cascade;
+pub mod catalog;
 pub mod config;
 pub mod decision;
 pub mod evidence;
@@ -39,6 +40,7 @@ pub mod teacher_http;
 
 pub use artifacts::{ArtifactError, ArtifactService};
 pub use auth::{Auth, Principal, PrincipalSource};
+pub use catalog::{KnowledgeCatalog, KnowledgeDescriptor, KnowledgeKind};
 pub use config::{
     ArtifactProfile, CalibrationMode, Permission, PrincipalConfig, ServeConfig, ServeError,
 };

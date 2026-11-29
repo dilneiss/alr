@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-11-29T12:59:20Z",
+  "provenance": {
+    "source_revision": "8237623a9e9161b6435f19529364d1cc0a1e87a6",
+    "worktree_clean": false,
+    "profile": "release",
+    "os": "nt",
+    "arch": "AMD64",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "reproduction": "python scripts/v8_7_footprint.py"
+  },
+  "binaries": {
+    "alr_serve_minimal": {
+      "path": "target\\release\\alr-serve-minimal.exe",
+      "exists": true,
+      "bytes": 7022592,
+      "mib": 6.697,
+      "sha256": "ed381274a4cf4654b07f1c49075333655d76358dcf2fdd72bcb973c1e864e87f"
+    },
+    "alr_serve_semantic": {
+      "path": "target\\release\\alr-serve-semantic.exe",
+      "exists": true,
+      "bytes": 29582848,
+      "mib": 28.212,
+      "sha256": "e54337787dbbd7ea368796b32a39b59d68096c4f3a7ab26cbf73f48faa99d42d"
+    },
+    "alr_cli": {
+      "path": "target\\release\\alr.exe",
+      "exists": true,
+      "bytes": 41970688,
+      "mib": 40.026,
+      "sha256": "93a4d606f7cbca06e2e352fdfbce603113a2f18870e393d0cd11083df5256531"
+    }
+  },
+  "dependencies": {
+    "alr_serve_minimal": 122,
+    "alr_serve_semantic": 259,
+    "alr_cli": 325,
+    "method": "cargo tree --edges normal --prefix none, unique package lines"
+  },
+  "startup": {
+    "binary": "alr-serve minimal release",
+    "cold_start_ms": [
+      1285.3353999998944,
+      516.3395999989007,
+      513.5149000016099
+    ],
+    "cold_start_p50_ms": 516.3395999989007,
+    "idle_rss_bytes": 7249920
+  },
+  "functional_differences": {
+    "alr_serve_minimal": "serving, governance, learning, dynamic intelligence; no ONNX encoder",
+    "alr_serve_semantic": "minimal plus the optional local E5/NLI encoder behind the `semantic` feature",
+    "alr_cli": "full command surface including teacher adapter, verification and operations tools"
+  },
+  "limitations": [
+    "Windows executables include PE metadata; Linux sizes are not measured on this host",
+    "dependency counts are package counts, not transitive code size",
+    "RSS is sampled from the OS process table",
+    "the semantic binary is not started here because no verified model is downloaded"
+  ]
+}

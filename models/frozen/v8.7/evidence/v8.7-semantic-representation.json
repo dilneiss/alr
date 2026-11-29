@@ -1,0 +1,64 @@
+{
+  "generated_at": "2026-11-29T13:16:19Z",
+  "primary_artifact": "data/audit/v8/v8.7-verifier-diagnosis.json",
+  "representations": [
+    {
+      "id": "R0",
+      "name": "current lexical + concept + character-4 gram alignment",
+      "role": "production Dynamic Choice",
+      "held_out_top1_en": 0.537,
+      "held_out_top1_pt": 0.381,
+      "source": "data/audit/v8/v8.6-dynamic-choice.json"
+    },
+    {
+      "id": "R1",
+      "name": "character and subword features inside the pair verifier",
+      "auc": 0.6090710406969806,
+      "top1": 0.16785714285714284,
+      "note": "legacy verifier feature set (query-only, candidate-only, shared, char grams)"
+    },
+    {
+      "id": "R2",
+      "name": "shared-only structural and concept features",
+      "auc": 0.7665795606741722,
+      "top1": 0.45357142857142857,
+      "note": "removes query-only and candidate-only features; keeps shared tokens, shared char 4-grams, shared bilingual concepts and overlap statistics"
+    },
+    {
+      "id": "R3",
+      "name": "compact learned semantic representation",
+      "auc": 0.5700465615095941,
+      "top1": 0.1357142857142857,
+      "note": "same legacy features with balanced per-class weighting; rejected"
+    },
+    {
+      "id": "R4",
+      "name": "hybrid",
+      "role": "not selected",
+      "reason": "the shared-only verifier scores below the lexical alignment ranker on held-out top-1, so blending it still reduces Dynamic Choice accuracy"
+    },
+    {
+      "id": "R5",
+      "name": "transformer verification",
+      "role": "not run",
+      "reason": "no authorized model download was performed; semantic builds exist but no weights are present"
+    }
+  ],
+  "measured_effect": {
+    "verifier_auc_legacy": 0.6090710406969806,
+    "verifier_auc_shared_only": 0.7665795606741722,
+    "delta_auc": 0.15750851997719162,
+    "verifier_top1_legacy": 0.16785714285714284,
+    "verifier_top1_shared_only": 0.45357142857142857,
+    "dynamic_choice_with_shared_verifier_en": 0.47761194029850745,
+    "dynamic_choice_with_shared_verifier_pt": 0.373134328358209,
+    "dynamic_choice_without_verifier_en": 0.5373134328358209,
+    "dynamic_choice_without_verifier_pt": 0.3805970149253731
+  },
+  "decision": "the shared-only representation is the best measured verifier representation and is kept as an opt-in diagnostic; the production Dynamic Choice path still does not pass a verifier because every measured blend reduces held-out accuracy",
+  "limitations": [
+    "authored synthetic suite; not natural language",
+    "one seed, one hyperparameter set",
+    "the verifier ranks 18 family descriptions, not an external retrieval index"
+  ]
+}

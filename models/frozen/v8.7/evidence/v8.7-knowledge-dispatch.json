@@ -1,0 +1,277 @@
+{
+  "generated_at": "2026-11-29T13:16:19Z",
+  "primary_artifact": "data/audit/v8/v8.7-headless-e2e.json",
+  "catalog": {
+    "rest_endpoint": "GET /v1/knowledge/catalog",
+    "mcp_tool": "alr.knowledge.catalog",
+    "dispatch_order": [
+      "artifact",
+      "compiled_skill",
+      "dynamic"
+    ],
+    "descriptor": {
+      "identity": "representation-prefixed id",
+      "kind": "artifact | compiled_skill | dynamic",
+      "tenant": "configured tenant",
+      "domain": "domain or * for dynamic",
+      "generation": "per-domain index generation",
+      "capabilities": "choice / noul / score",
+      "lifecycle": "active | available"
+    },
+    "ownership": "read-only projection over ArtifactService and KnowledgeService; no third registry"
+  },
+  "verified_steps": [
+    {
+      "step": 1,
+      "name": "release runtime starts and answers /health",
+      "pass": true
+    },
+    {
+      "step": 2,
+      "name": "the canonical knowledge catalogue is exposed over REST",
+      "pass": true
+    },
+    {
+      "step": 3,
+      "name": "REST and MCP expose the same active knowledge",
+      "pass": true
+    },
+    {
+      "step": 4,
+      "name": "dynamic Choice answers unseen labels from their descriptions",
+      "pass": true
+    },
+    {
+      "step": 5,
+      "name": "dynamic Choice is identical over REST and MCP",
+      "pass": true
+    },
+    {
+      "step": 6,
+      "name": "a missing candidate abstains instead of guessing",
+      "pass": true
+    },
+    {
+      "step": 7,
+      "name": "contradictory evidence returns CONFLICTING_EVIDENCE",
+      "pass": true
+    },
+    {
+      "step": 8,
+      "name": "negated propositions are answered FALSE, not affirmative",
+      "pass": true
+    },
+    {
+      "step": 9,
+      "name": "contradiction state is identical over REST and MCP",
+      "pass": true
+    },
+    {
+      "step": 10,
+      "name": "dynamic Score lands on the authored rubric level",
+      "pass": true
+    },
+    {
+      "step": 11,
+      "name": "changing the numeric range preserves the normalized judgement",
+      "pass": true
+    },
+    {
+      "step": 12,
+      "name": "dynamic primitives do not bypass authentication",
+      "pass": true
+    },
+    {
+      "step": 13,
+      "name": "learning and teacher are configured through the production runtime",
+      "pass": true
+    },
+    {
+      "step": 14,
+      "name": "a previously unknown request abstains instead of guessing",
+      "pass": true
+    },
+    {
+      "step": 15,
+      "name": "uncertainty produced an explicit T5 teacher consultation",
+      "pass": true
+    },
+    {
+      "step": 16,
+      "name": "teacher evidence is structured, identified and quarantined as candidate data",
+      "pass": true
+    },
+    {
+      "step": 17,
+      "name": "teacher output was not served as a decision",
+      "pass": true
+    },
+    {
+      "step": 18,
+      "name": "the observation and teacher provenance are persisted",
+      "pass": true
+    },
+    {
+      "step": 19,
+      "name": "verified feedback accumulates in the persistent learning store",
+      "pass": true
+    },
+    {
+      "step": 20,
+      "name": "duplicate observations are not processed twice",
+      "pass": true
+    },
+    {
+      "step": 21,
+      "name": "a shadow candidate is compiled from accumulated supervision",
+      "pass": true
+    },
+    {
+      "step": 22,
+      "name": "the evaluation dataset is approved by an independent operator",
+      "pass": true
+    },
+    {
+      "step": 23,
+      "name": "a proposer cannot validate its own candidate",
+      "pass": true
+    },
+    {
+      "step": 24,
+      "name": "the candidate is evaluated by an independently authenticated validator",
+      "pass": true
+    },
+    {
+      "step": 25,
+      "name": "the candidate carried a real calibration split instead of oracle labels",
+      "pass": true
+    },
+    {
+      "step": 26,
+      "name": "a third principal promotes the validated candidate",
+      "pass": true
+    },
+    {
+      "step": 27,
+      "name": "previously unseen related requests are answered locally",
+      "pass": true
+    },
+    {
+      "step": 28,
+      "name": "no teacher call was made for those local resolutions",
+      "pass": true
+    },
+    {
+      "step": 29,
+      "name": "intents are correct on the unseen paraphrases",
+      "pass": true
+    },
+    {
+      "step": 30,
+      "name": "unrelated unknown input is still rejected after learning",
+      "pass": true
+    },
+    {
+      "step": 31,
+      "name": "REST and MCP return the same decision",
+      "pass": true
+    },
+    {
+      "step": 32,
+      "name": "learning state and the active generation survive a restart",
+      "pass": true
+    },
+    {
+      "step": 33,
+      "name": "the restarted runtime still answers locally from the promoted generation",
+      "pass": true
+    },
+    {
+      "step": 34,
+      "name": "contradictory feedback is quarantined instead of applied",
+      "pass": true
+    },
+    {
+      "step": 35,
+      "name": "contradiction is recorded in the learning ledger",
+      "pass": true
+    },
+    {
+      "step": 36,
+      "name": "the active generation can be rolled back",
+      "pass": true
+    },
+    {
+      "step": 37,
+      "name": "rolled-back knowledge is no longer used",
+      "pass": true
+    },
+    {
+      "step": 38,
+      "name": "the ledger preserves promote, rollback and teacher evidence events",
+      "pass": true
+    },
+    {
+      "step": 39,
+      "name": "a second runtime starts with an empty learning store",
+      "pass": true
+    },
+    {
+      "step": 40,
+      "name": "a promotion candidate can be rebuilt from a clean store",
+      "pass": true
+    },
+    {
+      "step": 41,
+      "name": "the rebuilt candidate is promoted",
+      "pass": true
+    },
+    {
+      "step": 42,
+      "name": "the active generation can be revoked",
+      "pass": true
+    },
+    {
+      "step": 43,
+      "name": "requests cannot access revoked knowledge",
+      "pass": true
+    },
+    {
+      "step": 44,
+      "name": "the revoked artifact is no longer active",
+      "pass": true
+    },
+    {
+      "step": 45,
+      "name": "revocation is recorded in the ledger",
+      "pass": true
+    },
+    {
+      "step": 46,
+      "name": "teacher status reports scoped evidence without secret material",
+      "pass": true
+    }
+  ],
+  "verified_capabilities": {
+    "catalog_over_rest": true,
+    "rest_mcp_equality": true,
+    "dynamic_choice_unseen_labels": true,
+    "dynamic_choice_rest_mcp_parity": true,
+    "missing_candidate_abstention": true,
+    "contradiction_state": true,
+    "contradiction_rest_mcp_parity": true,
+    "promotion_changes_active_knowledge": true,
+    "revocation_blocks_access": true,
+    "restart_preserves_generation": true
+  },
+  "generation_consistency": {
+    "implemented": "cache epoch and cascade cache key include artifact identity, digest and generation; promotion, rollback and revocation bump it",
+    "e2e_verified": true,
+    "high_assurance_recheck": "not implemented: no active-generation check immediately before response publication",
+    "statement": "an in-flight response may still use a snapshot taken before a concurrent revocation; this is not claimed otherwise"
+  },
+  "limitations": [
+    "capability dispatch is a projection; each tier still runs its own inference",
+    "no concurrent promotion/revocation stress test in V8.7 beyond the e2e sequence"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-11-29T13:16:19Z",
+  "source_revision": "8237623a9e9161b6435f19529364d1cc0a1e87a6",
+  "files": [
+    "data\\audit\\v8\\v8.7-allocations.json",
+    "data\\audit\\v8\\v8.7-background-compaction.json",
+    "data\\audit\\v8\\v8.7-baseline.json",
+    "data\\audit\\v8\\v8.7-binary-footprint.json",
+    "data\\audit\\v8\\v8.7-build-cli.log",
+    "data\\audit\\v8\\v8.7-build-minimal.log",
+    "data\\audit\\v8\\v8.7-build-semantic.log",
+    "data\\audit\\v8\\v8.7-clippy.log",
+    "data\\audit\\v8\\v8.7-dynamic-intelligence.json",
+    "data\\audit\\v8\\v8.7-evidence-reconciliation.json",
+    "data\\audit\\v8\\v8.7-fmt.log",
+    "data\\audit\\v8\\v8.7-headless-e2e.json",
+    "data\\audit\\v8\\v8.7-hot-path-profile.json",
+    "data\\audit\\v8\\v8.7-index-performance.json",
+    "data\\audit\\v8\\v8.7-knowledge-dispatch.json",
+    "data\\audit\\v8\\v8.7-memory.json",
+    "data\\audit\\v8\\v8.7-noul-reliability.json",
+    "data\\audit\\v8\\v8.7-regression.json",
+    "data\\audit\\v8\\v8.7-release-performance.json",
+    "data\\audit\\v8\\v8.7-semantic-representation.json",
+    "data\\audit\\v8\\v8.7-verifier-diagnosis.json",
+    "data\\audit\\v8\\v8.7-workspace-tests.log"
+  ],
+  "primary_measurements": {
+    "release_performance": "data/audit/v8/v8.7-release-performance.json",
+    "hot_path": "data/audit/v8/v8.7-hot-path-profile.json",
+    "allocations": "data/audit/v8/v8.7-allocations.json",
+    "memory": "data/audit/v8/v8.7-memory.json",
+    "footprint": "data/audit/v8/v8.7-binary-footprint.json",
+    "e2e": "data/audit/v8/v8.7-headless-e2e.json",
+    "noul": "data/audit/v8/v8.7-noul-reliability.json",
+    "verifier": "data/audit/v8/v8.7-verifier-diagnosis.json"
+  },
+  "reconciliation_matches": 21,
+  "reconciliation_protocol_differences": 2,
+  "reconciliation_mismatches": 0
+}

@@ -22,7 +22,7 @@ use crate::compact_verifier::{tokens, CompactVerifier};
 use crate::intent_representation::fold_text;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, HashMap};
 
 /// One candidate supplied at request time.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -136,22 +136,21 @@ const STOPWORDS: [&str; 34] = [
 ];
 
 fn content_tokens(text: &str) -> Vec<String> {
-    let mut seen = BTreeSet::new();
     let mut out = Vec::new();
     for token in crate::concept_lexicon::expanded_tokens(text) {
         if token.starts_with("c:") {
-            if seen.insert(token.clone()) {
-                out.push(token);
-            }
+            out.push(token);
             continue;
         }
         if token.len() < 2 || STOPWORDS.contains(&token.as_str()) {
             continue;
         }
-        if seen.insert(token.clone()) {
-            out.push(token);
-        }
+        out.push(token);
     }
+    // Sort-and-dedup in place: a `BTreeSet<String>` would clone every token a
+    // second time just to detect duplicates.
+    out.sort_unstable();
+    out.dedup();
     out
 }
 
@@ -194,58 +193,110 @@ pub fn canonical_description(text: &str) -> String {
     tokens(text).join(" ")
 }
 
-fn char_grams(text: &str) -> BTreeSet<String> {
+/// Four-character windows of the folded text.
+///
+/// V8.6 stored each gram as an owned `String`, which allocated once per gram
+/// (256 per description) on a per-request path. A `[char; 4]` is exact, `Copy`
+/// and ordered, so the set is allocation-free per gram.
+fn char_grams(text: &str) -> Vec<[char; 4]> {
     let folded: Vec<char> = fold_text(text).chars().collect();
     if folded.len() < 4 {
-        return BTreeSet::new();
+        return Vec::new();
     }
-    folded
+    let mut grams: Vec<[char; 4]> = folded
         .windows(4)
         .take(256)
-        .map(|window| window.iter().collect::<String>())
-        .collect()
+        .map(|window| [window[0], window[1], window[2], window[3]])
+        .collect();
+    grams.sort_unstable();
+    grams.dedup();
+    grams
+}
+
+/// Size of the intersection of two sorted gram lists. A `Vec` allocates once per
+/// text; a `BTreeSet` would allocate a node per gram and dominate the hot path.
+fn gram_overlap(left: &[[char; 4]], right: &[[char; 4]]) -> usize {
+    let (mut i, mut j, mut hits) = (0usize, 0usize, 0usize);
+    while i < left.len() && j < right.len() {
+        match left[i].cmp(&right[j]) {
+            std::cmp::Ordering::Less => i += 1,
+            std::cmp::Ordering::Greater => j += 1,
+            std::cmp::Ordering::Equal => {
+                hits += 1;
+                i += 1;
+                j += 1;
+            }
+        }
+    }
+    hits
+}
+
+/// Everything about the query that does not depend on a candidate. V8.7: this
+/// is computed once per request instead of once per candidate, which removed
+/// `n_candidates` concept expansions and character-gram builds.
+struct QueryFeatures {
+    tokens: Vec<String>,
+    grams: Vec<[char; 4]>,
+}
+
+impl QueryFeatures {
+    fn new(query: &str) -> Self {
+        Self {
+            tokens: content_tokens(query),
+            grams: char_grams(query),
+        }
+    }
 }
 
 struct Descriptor {
     tokens: Vec<String>,
-    grams: BTreeSet<String>,
-    /// Inverse document frequency over the supplied candidate descriptions.
-    idf: BTreeMap<String, f64>,
+    grams: Vec<[char; 4]>,
+    /// Inverse document frequency per token, positionally aligned with
+    /// `tokens`. Keying a map by the token string would clone every token again.
+    idf: Vec<f64>,
     total_weight: f64,
 }
 
 fn describe(descriptions: &[String]) -> Vec<Descriptor> {
     let token_sets: Vec<Vec<String>> = descriptions.iter().map(|d| content_tokens(d)).collect();
-    let mut document_frequency: BTreeMap<String, usize> = BTreeMap::new();
+    let mut document_frequency: HashMap<&str, usize> = HashMap::new();
     for tokens in &token_sets {
         for token in tokens {
-            *document_frequency.entry(token.clone()).or_default() += 1;
+            *document_frequency.entry(token.as_str()).or_default() += 1;
         }
     }
     let count = descriptions.len().max(1) as f64;
-    token_sets
+    // Weights are computed while the frequency map still borrows the token
+    // strings; the map is dropped before the strings are moved into descriptors.
+    let weights: Vec<(Vec<f64>, f64)> = token_sets
         .iter()
-        .enumerate()
-        .map(|(index, tokens)| {
-            let mut idf = BTreeMap::new();
+        .map(|tokens| {
+            let mut idf = Vec::with_capacity(tokens.len());
             let mut total_weight = 0.0;
             for token in tokens {
-                let frequency = *document_frequency.get(token).unwrap_or(&1) as f64;
+                let frequency = *document_frequency.get(token.as_str()).unwrap_or(&1) as f64;
                 // A term that appears in every description cannot distinguish a
                 // candidate and must not dominate the score.
                 let mut weight = (count / frequency).ln().max(0.0) + 0.5;
                 if is_generic(token) {
                     weight *= 0.25;
                 }
-                idf.insert(token.clone(), weight);
+                idf.push(weight);
                 total_weight += weight;
             }
-            Descriptor {
-                tokens: tokens.clone(),
-                grams: char_grams(&descriptions[index]),
-                idf,
-                total_weight: total_weight.max(1e-9),
-            }
+            (idf, total_weight)
+        })
+        .collect();
+    drop(document_frequency);
+    token_sets
+        .into_iter()
+        .zip(weights)
+        .enumerate()
+        .map(|(index, (tokens, (idf, total_weight)))| Descriptor {
+            tokens,
+            grams: char_grams(&descriptions[index]),
+            idf,
+            total_weight: total_weight.max(1e-9),
         })
         .collect()
 }
@@ -275,16 +326,16 @@ fn token_match(query_token: &str, candidate_token: &str) -> Option<f64> {
 /// n-gram term for morphology.
 pub fn alignment(query: &str, description: &str) -> (f64, Vec<String>) {
     let descriptors = describe(&[description.to_string()]);
-    alignment_with(query, &descriptors[0])
+    alignment_with(&QueryFeatures::new(query), &descriptors[0])
 }
 
-fn alignment_with(query: &str, descriptor: &Descriptor) -> (f64, Vec<String>) {
-    let query_tokens = content_tokens(query);
+fn alignment_with(query: &QueryFeatures, descriptor: &Descriptor) -> (f64, Vec<String>) {
+    let query_tokens = &query.tokens;
 
     let mut covered = 0.0;
     let mut matched = Vec::new();
-    for candidate_token in &descriptor.tokens {
-        let weight = descriptor.idf.get(candidate_token).copied().unwrap_or(1.0);
+    for (index, candidate_token) in descriptor.tokens.iter().enumerate() {
+        let weight = descriptor.idf[index];
         let hit = query_tokens
             .iter()
             .filter_map(|query_token| token_match(query_token, candidate_token))
@@ -295,30 +346,34 @@ fn alignment_with(query: &str, descriptor: &Descriptor) -> (f64, Vec<String>) {
         }
     }
     let lexical = (covered / descriptor.total_weight).clamp(0.0, 1.0);
-    let query_grams = char_grams(query);
-    let overlap = if descriptor.grams.is_empty() || query_grams.is_empty() {
+    let overlap = if descriptor.grams.is_empty() || query.grams.is_empty() {
         0.0
     } else {
-        descriptor.grams.intersection(&query_grams).count() as f64 / descriptor.grams.len() as f64
+        gram_overlap(&descriptor.grams, &query.grams) as f64 / descriptor.grams.len() as f64
     };
     let combined = (lexical * 0.85 + overlap * 0.15).clamp(0.0, 1.0);
     (combined, matched)
 }
 
+/// Rank candidates in `order`. `order` maps output position to candidate index,
+/// which lets the reversed-order invariance check reuse the same descriptors
+/// instead of recomputing the candidate statistics.
 fn rank(
-    query: &str,
+    query: &QueryFeatures,
+    raw_query: &str,
     candidates: &[Candidate],
     descriptors: &[Descriptor],
+    order: &[usize],
     verifier: Option<&CompactVerifier>,
     options: &DynamicChoiceOptions,
 ) -> Vec<RankedCandidate> {
-    let mut ranked: Vec<RankedCandidate> = candidates
+    let mut ranked: Vec<RankedCandidate> = order
         .iter()
-        .enumerate()
-        .map(|(index, candidate)| {
-            let (alignment, matched) = alignment_with(query, &descriptors[index]);
+        .map(|index| {
+            let candidate = &candidates[*index];
+            let (alignment, matched) = alignment_with(query, &descriptors[*index]);
             let verifier_score =
-                verifier.map(|verifier| verifier.score(query, &candidate.description));
+                verifier.map(|verifier| verifier.score(raw_query, &candidate.description));
             let score = match verifier_score {
                 Some(value) => {
                     alignment * (1.0 - options.verifier_weight) + value * options.verifier_weight
@@ -356,7 +411,17 @@ pub fn decide(
         .map(|candidate| candidate.description.clone())
         .collect();
     let descriptors = describe(&descriptions);
-    let ranking = rank(query, candidates, &descriptors, verifier, options);
+    let query_features = QueryFeatures::new(query);
+    let forward: Vec<usize> = (0..candidates.len()).collect();
+    let ranking = rank(
+        &query_features,
+        query,
+        candidates,
+        &descriptors,
+        &forward,
+        verifier,
+        options,
+    );
 
     // Duplicate descriptions are ambiguous by construction: two labels cannot be
     // distinguished by the text that is supposed to define them.
@@ -372,18 +437,19 @@ pub fn decide(
         .flat_map(|labels| labels.clone())
         .collect();
 
-    // Determinism check: reverse the input and compare the label sequence.
-    let mut reversed = candidates.to_vec();
-    reversed.reverse();
-    // Descriptors are positional, so the reversed candidate list needs its own
-    // descriptors; pairing reversed candidates with the original vector would
-    // compare each description against another description's statistics.
-    let reversed_descriptions: Vec<String> = reversed
-        .iter()
-        .map(|candidate| candidate.description.clone())
-        .collect();
-    let reversed_descriptors = describe(&reversed_descriptions);
-    let reversed_ranking = rank(query, &reversed, &reversed_descriptors, verifier, options);
+    // Determinism check: reverse the evaluation order and compare the label
+    // sequence. The candidate *set* is unchanged, so document frequencies are
+    // identical; only the order of consideration differs.
+    let reversed: Vec<usize> = (0..candidates.len()).rev().collect();
+    let reversed_ranking = rank(
+        &query_features,
+        query,
+        candidates,
+        &descriptors,
+        &reversed,
+        verifier,
+        options,
+    );
     let order_invariant = ranking.iter().map(|c| c.label.as_str()).collect::<Vec<_>>()
         == reversed_ranking
             .iter()
@@ -396,7 +462,15 @@ pub fn decide(
         .enumerate()
         .map(|(index, candidate)| Candidate::new(&format!("cand-{index}"), &candidate.description))
         .collect();
-    let aliased_ranking = rank(query, &aliased, &descriptors, verifier, options);
+    let aliased_ranking = rank(
+        &query_features,
+        query,
+        &aliased,
+        &descriptors,
+        &forward,
+        verifier,
+        options,
+    );
     let identifier_invariant =
         ranking
             .iter()

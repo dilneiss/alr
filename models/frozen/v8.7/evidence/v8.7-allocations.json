@@ -1,0 +1,67 @@
+{
+  "allocations": {
+    "dynamic_choice_18_candidates": {
+      "allocated_bytes_per_op": 88680.964,
+      "allocations_per_op": 1834.034,
+      "iterations": 500,
+      "p50_us": 201.29999999999998,
+      "p95_us": 224.7,
+      "p99_us": 284.9,
+      "total_allocations": 917017
+    },
+    "dynamic_noul_contradiction": {
+      "allocated_bytes_per_op": 9980.0,
+      "allocations_per_op": 216.0005,
+      "iterations": 2000,
+      "p50_us": 12.5,
+      "p95_us": 13.299999999999999,
+      "p99_us": 14.3,
+      "total_allocations": 432001
+    },
+    "dynamic_score_5_levels": {
+      "allocated_bytes_per_op": 10091.0,
+      "allocations_per_op": 157.0005,
+      "iterations": 2000,
+      "p50_us": 16.4,
+      "p95_us": 17.5,
+      "p99_us": 19.400000000000002,
+      "total_allocations": 314001
+    },
+    "per_candidate_alignment_only": {
+      "allocated_bytes_per_op": 89967.59,
+      "allocations_per_op": 983.685,
+      "iterations": 200,
+      "p50_us": 161.8,
+      "p95_us": 205.1,
+      "p99_us": 259.5,
+      "total_allocations": 196737
+    }
+  },
+  "allocator": "counting wrapper over the system allocator (alloc/realloc counted)",
+  "generated_at": "unix:1795957953",
+  "limitations": [
+    "no REST/MCP framing cost is included here; transport latency is measured separately",
+    "the allocator wrapper adds one atomic increment per allocation",
+    "no classifier model artifact is loaded, so artifact inference is not part of this profile"
+  ],
+  "live_bytes_after": 208933,
+  "peak_live_bytes": 1292687,
+  "provenance": {
+    "dataset": "data/eval/v8.6/bilingual_suite.jsonl eval rows (EN); 18 request-time candidates",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v8_7_hot_path_profile.exe",
+    "executable_sha256": "ec3d31ef0db299f339d0d110d0c28cd20b1c3629102b78c7ad35d095c04f3235",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "cargo run --release -p alr-serving --example v8_7_hot_path_profile",
+    "samples": 2000,
+    "source_revision": "8237623a9e9161b6435f19529364d1cc0a1e87a6",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "0bcfed85d93a1bb3"
+  }
+}

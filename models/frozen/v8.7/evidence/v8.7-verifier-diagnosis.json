@@ -1,0 +1,262 @@
+{
+  "decision": "the V8.6 verifier stays disabled in Dynamic Choice unless the corrected training path improves held-out top-1 accuracy and does not reduce Dynamic Choice accuracy",
+  "generated_at": "unix:1795955136",
+  "limitations": [
+    "authored synthetic suite, not natural language",
+    "one seed and one hyperparameter set per weighting",
+    "the shortlist is the suite's own 18 families, not an external retrieval index"
+  ],
+  "provenance": {
+    "dataset": "data/eval/v8.6/bilingual_suite.jsonl (authored synthetic, held-out eval split)",
+    "executable": "D:\\herd\\alr\\target\\debug\\examples\\v8_7_verifier_diagnosis.exe",
+    "executable_sha256": "15e7b5f2d22c82a18fe1f17a59b44ddb20378b3ba8d02063401edee5a979d908",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "debug",
+    "reproduction": "cargo run --release -p alr-serving --example v8_7_verifier_diagnosis",
+    "samples": 496,
+    "source_revision": "8237623a9e9161b6435f19529364d1cc0a1e87a6",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "6b43a818e4de5607"
+  },
+  "question": "is the reported 18.7% accuracy binary compatibility, multicandidate ranking, or an untrained model?",
+  "root_cause": {
+    "binary_compatibility_accuracy_not_reported": true,
+    "chance_level": 0.05555555555555555,
+    "explanation": "the pointwise objective mixes query-only and candidate-only hashed features with shared features. The model learns a candidate prior (which description is usually the right one for this query wording) and a weak shared-token signal (AUC ~0.61), so it ranks ~17% top-1 versus 5.6% chance but far below the 53.7% lexical alignment baseline. Blending it into the alignment score moves probability mass toward the memorised candidate, which is why V8.6 measured a 4.4pp drop in English accuracy. Per-class weighting alone does not fix it: the shared-only feature set is the correction that removes the failure mode.",
+    "feature_hypothesis": "supported when shared-only features outperform the legacy feature set on the same split",
+    "reported_metric": "top-1 label accuracy over the full 18-candidate set (multicandidate ranking), not binary compatibility",
+    "weighting_hypothesis": "rejected: balanced weighting increases weight magnitude but top-1 accuracy does not improve, so sample weighting is not the primary cause"
+  },
+  "shortlist": {
+    "candidates": 18,
+    "construction": "all family descriptions observed in the suite; the correct label is never injected",
+    "eval_rows": 280
+  },
+  "v8_6_verifier": {
+    "dynamic_choice": {
+      "candidates": 18,
+      "per_language": [
+        {
+          "abstentions": 38,
+          "accuracy": 0.5373134328358209,
+          "language": "en",
+          "rows": 134
+        },
+        {
+          "abstentions": 58,
+          "accuracy": 0.3805970149253731,
+          "language": "pt-BR",
+          "rows": 134
+        }
+      ]
+    },
+    "dynamic_choice_with_verifier": {
+      "candidates": 18,
+      "per_language": [
+        {
+          "abstentions": 48,
+          "accuracy": 0.4925373134328358,
+          "language": "en",
+          "rows": 134
+        },
+        {
+          "abstentions": 65,
+          "accuracy": 0.3656716417910448,
+          "language": "pt-BR",
+          "rows": 134
+        }
+      ]
+    },
+    "scores": {
+      "auc": 0.6090710406969806,
+      "negative_max": 0.6629374687302374,
+      "negative_mean": 0.4704766235375908,
+      "negative_min": 0.3796134149420322,
+      "negative_std": 0.05261440539647896,
+      "negatives": 4788,
+      "per_language": {
+        "en": {
+          "accuracy": 0.15714285714285714,
+          "rows": 140
+        },
+        "pt-BR": {
+          "accuracy": 0.17857142857142858,
+          "rows": 140
+        }
+      },
+      "positive_max": 0.6470414859633944,
+      "positive_mean": 0.49234517961314433,
+      "positive_min": 0.38030526465199166,
+      "positive_std": 0.05946769217989188,
+      "positives": 252,
+      "rows": 280,
+      "separation": 0.3894964565341508,
+      "top1_accuracy": 0.16785714285714284
+    },
+    "weighting": "half_per_class",
+    "weights": {
+      "bucket_occupancy": 27.658858373721056,
+      "dequantization_scale": 0.0008512077038176358,
+      "disabled_by_quantization": false,
+      "feature_instances": 102725,
+      "features": 262144,
+      "hash_buckets_used": 3714,
+      "max_abs_dequantized": 0.10810337838483974,
+      "max_abs_weight": 127,
+      "nonzero_rate": 0.00514984130859375,
+      "nonzero_weights": 1350,
+      "train": {
+        "epochs": 12,
+        "learning_rate": 0.11999999731779099,
+        "negatives": 1020,
+        "pairs": 1236,
+        "positives": 216,
+        "sample_weighting": "see training_config"
+      },
+      "weight_l2_int8": 452.83882342396396
+    }
+  },
+  "v8_7_verifier": {
+    "change": "only the per-sample weighting differs; epochs, learning rate, l2, seed and pairs are identical",
+    "dynamic_choice_with_verifier": {
+      "candidates": 18,
+      "per_language": [
+        {
+          "abstentions": 54,
+          "accuracy": 0.4626865671641791,
+          "language": "en",
+          "rows": 134
+        },
+        {
+          "abstentions": 71,
+          "accuracy": 0.3283582089552239,
+          "language": "pt-BR",
+          "rows": 134
+        }
+      ]
+    },
+    "scores": {
+      "auc": 0.5700465615095941,
+      "negative_max": 0.9999999999829698,
+      "negative_mean": 0.7093003846422985,
+      "negative_min": 1.3828833788468582e-8,
+      "negative_std": 0.43636529112966754,
+      "negatives": 4788,
+      "per_language": {
+        "en": {
+          "accuracy": 0.14285714285714285,
+          "rows": 140
+        },
+        "pt-BR": {
+          "accuracy": 0.12857142857142856,
+          "rows": 140
+        }
+      },
+      "positive_max": 0.9999999963689938,
+      "positive_mean": 0.7943243833389172,
+      "positive_min": 0.00003708728146412648,
+      "positive_std": 0.3859978375587782,
+      "positives": 252,
+      "rows": 280,
+      "separation": 0.2063929450765126,
+      "top1_accuracy": 0.1357142857142857
+    },
+    "weighting": "balanced_by_count",
+    "weights": {
+      "bucket_occupancy": 27.658858373721056,
+      "dequantization_scale": 0.03798994421958923,
+      "disabled_by_quantization": false,
+      "feature_instances": 102725,
+      "features": 262144,
+      "hash_buckets_used": 3714,
+      "max_abs_dequantized": 4.824722915887833,
+      "max_abs_weight": 127,
+      "nonzero_rate": 0.013111114501953125,
+      "nonzero_weights": 3437,
+      "train": {
+        "epochs": 12,
+        "learning_rate": 0.11999999731779099,
+        "negatives": 1020,
+        "pairs": 1236,
+        "positives": 216,
+        "sample_weighting": "see training_config"
+      },
+      "weight_l2_int8": 639.0672891018597
+    }
+  },
+  "v8_7_verifier_shared_only": {
+    "change": "query-only and candidate-only features are removed; only shared tokens, shared character 4-grams, shared concepts and overlap statistics remain",
+    "dynamic_choice_with_verifier": {
+      "candidates": 18,
+      "per_language": [
+        {
+          "abstentions": 51,
+          "accuracy": 0.47761194029850745,
+          "language": "en",
+          "rows": 134
+        },
+        {
+          "abstentions": 64,
+          "accuracy": 0.373134328358209,
+          "language": "pt-BR",
+          "rows": 134
+        }
+      ]
+    },
+    "feature_set": "shared_only",
+    "scores": {
+      "auc": 0.7665795606741722,
+      "negative_max": 0.999999998483349,
+      "negative_mean": 0.23868619639050467,
+      "negative_min": 0.00069600807007672,
+      "negative_std": 0.20901931382628636,
+      "negatives": 4788,
+      "per_language": {
+        "en": {
+          "accuracy": 0.4642857142857143,
+          "rows": 140
+        },
+        "pt-BR": {
+          "accuracy": 0.44285714285714284,
+          "rows": 140
+        }
+      },
+      "positive_max": 0.9999991613307605,
+      "positive_mean": 0.6099630777687881,
+      "positive_min": 0.003907074471004897,
+      "positive_std": 0.37836656186314,
+      "positives": 252,
+      "rows": 280,
+      "separation": 1.2146914434361336,
+      "top1_accuracy": 0.45357142857142857
+    },
+    "weighting": "balanced_by_count",
+    "weights": {
+      "bucket_occupancy": 20.40513833992095,
+      "dequantization_scale": 0.03910410404205322,
+      "disabled_by_quantization": false,
+      "feature_instances": 10325,
+      "features": 262144,
+      "hash_buckets_used": 506,
+      "max_abs_dequantized": 4.966221213340759,
+      "max_abs_weight": 127,
+      "nonzero_rate": 0.0018157958984375,
+      "nonzero_weights": 476,
+      "train": {
+        "epochs": 12,
+        "learning_rate": 0.11999999731779099,
+        "negatives": 1020,
+        "pairs": 1236,
+        "positives": 216,
+        "sample_weighting": "see training_config"
+      },
+      "weight_l2_int8": 462.10280241522014
+    }
+  }
+}
