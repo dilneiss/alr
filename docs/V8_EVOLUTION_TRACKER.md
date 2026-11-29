@@ -9,7 +9,7 @@
 
 **V8.4 baseline:** `4b576ecb06174f15b4e2c25fe890bfcb92167855` (`main`); V8.4 worktree uncommitted, snapshot `048fbf2bec5cdb59` (measurement-time) in `submission-manifest.json`
 
-**Iterations:** V8.0 (massive index v2, evidence reconciliation) → V8.1 (index correctness, exact-preserving retrieval, incremental segments) → V8.2 (headless runtime: dependency isolation, canonical REST/MCP, governed lifecycle over HTTP) → V8.3 (unified knowledge artifact) → **V8.4** (trustworthy evidence, INT8 semantic profiling, compact verifier, production cascade). V8.1 artifacts: `v8.1-index-correctness.json`, `v8.1-incremental-index.json`, `v8.1-scaling.json`, `v8.1-regression.json`. V8.2 artifacts: `v8.2-baseline.json`, `v8.2-dependencies.json`, `v8.2-binary-footprint.json`, `v8.2-runtime-performance.json`, `v8.2-transport-parity.json`, `v8.2-headless-e2e.json`, `v8.2-resource-limits.json`, `v8.2-docker.json`, `v8.2-regression.json`. V8.3 (unified knowledge artifact) artifacts: `v8.3-baseline.json`, `v8.3-security-preconditions.json`, `v8.3-artifact-format.json`, `v8.3-compression-pareto.json`, `v8.3-open-world.json`, `v8.3-calibration.json`, `v8.3-migration.json`, `v8.3-runtime-performance.json`, `v8.3-headless-e2e.json`, `v8.3-parser-security.json`, `v8.3-regression.json`; frozen candidates in `models/frozen/v8.3/`; report `docs/reports/v8.3-unified-knowledge-final-report.md`. V8.4 artifacts: `v8.4-baseline.json`, `v8.4-evidence-integrity.json`, `v8.4-semantic-profile.json`, `v8.4-quantization.json`, `v8.4-encoder-comparison.json`, `v8.4-compact-verifier.json`, `v8.4-open-world.json`, `v8.4-cascade.json`, `v8.4-memory.json`, `v8.4-headless-e2e.json`, `v8.4-regression.json`; frozen candidates in `models/frozen/v8.4/`; reports `docs/reports/v8.4-semantic-architecture-audit.md`, `docs/reports/v8.4-evidence-integrity.md`, `docs/reports/v8.4-semantic-efficiency-final-report.md`.
+**Iterations:** V8.0 (massive index v2, evidence reconciliation) → V8.1 (index correctness, exact-preserving retrieval, incremental segments) → V8.2 (headless runtime: dependency isolation, canonical REST/MCP, governed lifecycle over HTTP) → V8.3 (unified knowledge artifact) → **V8.4** (trustworthy evidence, INT8 semantic profiling, compact verifier, production cascade). V8.1 artifacts: `v8.1-index-correctness.json`, `v8.1-incremental-index.json`, `v8.1-scaling.json`, `v8.1-regression.json`. V8.2 artifacts: `v8.2-baseline.json`, `v8.2-dependencies.json`, `v8.2-binary-footprint.json`, `v8.2-runtime-performance.json`, `v8.2-transport-parity.json`, `v8.2-headless-e2e.json`, `v8.2-resource-limits.json`, `v8.2-docker.json`, `v8.2-regression.json`. V8.3 (unified knowledge artifact) artifacts: `v8.3-baseline.json`, `v8.3-security-preconditions.json`, `v8.3-artifact-format.json`, `v8.3-compression-pareto.json`, `v8.3-open-world.json`, `v8.3-calibration.json`, `v8.3-migration.json`, `v8.3-runtime-performance.json`, `v8.3-headless-e2e.json`, `v8.3-parser-security.json`, `v8.3-regression.json`; frozen candidates in `models/frozen/v8.3/`; report `docs/reports/v8.3-unified-knowledge-final-report.md`. V8.4 artifacts: `v8.4-baseline.json`, `v8.4-evidence-integrity.json`, `v8.4-semantic-profile.json`, `v8.4-quantization.json`, `v8.4-encoder-comparison.json`, `v8.4-compact-verifier.json`, `v8.4-open-world.json`, `v8.4-cascade.json`, `v8.4-memory.json`, `v8.4-headless-e2e.json`, `v8.4-regression.json`; frozen candidates in `models/frozen/v8.4/`; reports `docs/reports/v8.4-semantic-architecture-audit.md`, `docs/reports/v8.4-evidence-integrity.md`, `docs/reports/v8.4-semantic-efficiency-final-report.md`. V8.5 (autonomous learning) artifacts: `v8.5-baseline.json`, `v8.5-teacher-integration.json`, `v8.5-teacher-reliability.json`, `v8.5-matched-learning.json`, `v8.5-progressive-learning.json`, `v8.5-contamination.json`, `v8.5-retrieval-quality.json`, `v8.5-open-world.json`, `v8.5-knowledge-consolidation.json`, `v8.5-headless-e2e.json`, `v8.5-runtime-performance.json`, `v8.5-regression.json`; frozen candidate in `models/frozen/v8.5/`; reports `docs/reports/v8.5-autonomous-learning-architecture-audit.md`, `docs/reports/v8.5-autonomous-learning-final-report.md`.
 
 Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` · `rejected` · `pending` · `in_progress` · `deferred_by_maintainer`.
 
@@ -198,3 +198,50 @@ V8.4 status classes: **implemented** (code + tests), **experiment executed**
 | Dockize/ARM64/soak/audit | executed | **blocked** ❌ |
 
 **V8 is not complete.** It is a verified advance on one dimension — knowledge scaling — with the quality cost of retrieval measured rather than asserted, and a documented correction of twelve V7 evidence defects. V8.1 makes that advance safe to ship: the exact-preserving default reproduces exhaustive decisions on every measured tier, and knowledge updates are incremental. The worst-case all-shared workload, approximate-mode recall, background compaction and every non-scaling track remain open.
+
+---
+
+## 12. V8.5 — Autonomous learning, real teacher, consolidation
+
+| ID | Task | Status | Reason |
+|---|---|---|---|
+| P9.1 | Typed teacher contract + evidence digest | **validated** | `alr-models::teacher`; 8 unit tests; failure taxonomy retryable only for timeout/transport |
+| P9.2 | Real teacher executed offline | **validated** | `local_reference` supervised teacher: 273/400 = 68.25 % on held-out rows, interval [0.636, 0.727], explicit abstention out of domain; evidence `v8.5-teacher-integration.json`, `v8.5-teacher-reliability.json` |
+| P9.3 | External LLM teacher | blocked | `teacher-http` compiles but was never executed: no maintainer-authorized credentials, paid calls forbidden by default. Not claimed as a pass |
+| P9.4 | Persistent learning lifecycle | **validated** | 14 states, atomic store + audit ledger, dedup, contradiction quarantine, restart recovery; live 34/34 steps |
+| P9.5 | Knowledge compiler (ALRKA1) | **validated** | weighted logistic + int8 + prototypes + background head + fitted combiner at FAR 0.03 / coverage ≥ 0.5; no calibrated-confidence claim |
+| P9.6 | Independent validation and third-principal promotion | **validated** | proposer≠validator refused (403 live); promote requires accepted validation; rollback and revoke exercised live |
+| P9.7 | Matched learning experiments L0–L7 | **validated (targets partially met)** | forgetting ≤ 1 pp and gap ≤ 2 pp met on both datasets; oracle ≥ 90 % and teacher-student ≥ 85 % missed at 20 shots/class; call reduction 38.9 % banking / 62.5 % clinc |
+| P9.8 | Contamination resistance | **validated (bounded degradation)** | accuracy 0.6627 → 0.5225 worst case at 30 % rare-class corruption, FAR 0.013–0.041; governance rejections demonstrated in progressive stages 1 and 3 |
+| P9.9 | Retrieval without oracle injection | **validated** | recall@1 0.693 / 0.795; accepted accuracy 0.728 / 0.824; FAR 0.025 / 0.063; verifier not retrained (documented gap) |
+| P9.10 | Open-world measurement | **validated (targets partially met)** | coverage 0.859 / 0.918, natural FAR 0.030 / 0.065, selective accuracy 0.763 / 0.815 |
+| P9.11 | Consolidation | **validated** | 78 classes in one 1.33 MiB artifact, 17,883 B/class, 216 ms compile, no deletions |
+| P9.12 | Live end-to-end | **validated** | 34/34 steps against release binary, including cold start, teacher evidence, local answering without teacher calls, restart, contradiction, rollback, revoke |
+| P9.13 | Performance / footprint | **validated (size target missed)** | 6.27 MiB minimal (target 6 MiB), 98 deps, p99 16.1 ms while compiling, 7.76 MB idle RSS |
+| P9.14 | Freeze and manifest | **validated** | `models/frozen/v8.5/` with SHA-256 manifest for candidate, evaluation set, corpus, teacher evidence, calibration policy, regression, e2e, performance |
+| P9.15 | Regression gate | **validated with disclosed caveat** | fmt 0, clippy 0, 781 passed / 0 failed / 1 ignored across 128 targets with `RUST_TEST_THREADS=2`; the unconstrained run fails only the pre-existing wall-clock `test_high_volume_stress_throughput` under full thread contention (passes in isolation). No assertion changed |
+
+### V8.5 honest scorecard
+
+| Dimension | V8.5 objective | Achieved |
+|---|---|---|
+| Teacher is real, not a mock | executed with measured accuracy | **68.25 %** on 400 held-out rows, explicit abstention, no invented calibration |
+| Teacher never authorizes action | zero | T5 abstains; teacher cannot validate or promote; live run shows candidate data only |
+| Learning persistence and recovery | restart-safe | generation and active candidate restored; `restart_recovery` ledger entry |
+| Forgetting | ≤ 1 pp | **0.40 pp** banking, **0.02 pp** clinc (L7) |
+| Gap to cumulative gold | ≤ 2 pp | **0.24 pp** / **0.10 pp** |
+| Oracle ceiling | ≥ 90 % | 69.3 % / 71.0 % ❌ (20 shots/class) |
+| Teacher-student | ≥ 85 % of oracle | 94.2 % / 98.6 % of oracle ✅; absolute 66.4 % / 70.0 % |
+| Teacher call reduction | ≥ 60 % | 38.9 % banking ❌ / 62.5 % clinc ✅ |
+| Selective accuracy | ≥ 95 % | 76.3 % / 81.5 % ❌ |
+| Natural FAR | ≤ 5 % | 3.0 % ✅ / 6.5 % ❌ |
+| Coverage | ≥ 85 % | 85.9 % / 91.8 % ✅ |
+| Minimal footprint | ≤ 6 MiB | **6.27 MiB** ❌ |
+| Live demonstration | all steps | **34/34** ✅ |
+| External teacher, Docker/Linux, fuzzing | executed | **blocked** ❌ |
+
+**V8.5 does not prove that a frontier LLM teacher improves the agent.** It proves the
+governed machinery around a teacher: a real local teacher was measured, its replies
+were quarantined, a compiled lesson had to pass independent validation and a separate
+promotion, and the resulting artifact then answered unseen requests with no teacher
+call. Absolute accuracy remains data-limited and is reported as such.

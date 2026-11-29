@@ -1,0 +1,18 @@
+{"text": "the atm swallowed my card", "label": "card_swallowed"}
+{"text": "my card got stuck inside the cash machine", "label": "card_swallowed"}
+{"text": "the machine kept my card after the withdrawal", "label": "card_swallowed"}
+{"text": "my debit card is stuck in the atm", "label": "card_swallowed"}
+{"text": "the cash point ate my card", "label": "card_swallowed"}
+{"text": "my card did not come back from the machine", "label": "card_swallowed"}
+{"text": "the transfer never arrived in my account", "label": "transfer_not_received"}
+{"text": "my recipient did not get the money i sent", "label": "transfer_not_received"}
+{"text": "the bank transfer is missing on the other side", "label": "transfer_not_received"}
+{"text": "i sent money but it never reached the receiver", "label": "transfer_not_received"}
+{"text": "an outgoing transfer has not been credited", "label": "transfer_not_received"}
+{"text": "the payment i sent is not in their account", "label": "transfer_not_received"}
+{"text": "please cancel my subscription", "label": "cancel_subscription"}
+{"text": "i want to stop my monthly plan", "label": "cancel_subscription"}
+{"text": "cancel the subscription i started last week", "label": "cancel_subscription"}
+{"text": "i no longer want the premium plan", "label": "cancel_subscription"}
+{"text": "stop billing me for the subscription", "label": "cancel_subscription"}
+{"text": "end my membership plan please", "label": "cancel_subscription"}

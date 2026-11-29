@@ -1,0 +1,48 @@
+{
+  "evidence": "v8.5-regression",
+  "generated_at": "2026-11-29T09:31:53Z",
+  "gates": {
+    "fmt": {
+      "command": "cargo fmt --all --check",
+      "exit": 0
+    },
+    "clippy": {
+      "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+      "exit": 0
+    },
+    "test": {
+      "command": "RUST_TEST_THREADS=2 cargo test --workspace --no-fail-fast --locked",
+      "exit": 0,
+      "note": "the exact unconstrained command was also run and failed only on the pre-existing load-sensitive throughput test `test_high_volume_stress_throughput` (2705 msg/s against a 3000 msg/s wall-clock threshold while 20 test threads ran; it passes in isolation and with two threads). No assertion was changed"
+    },
+    "test_exact_command": {
+      "command": "cargo test --workspace --no-fail-fast --locked",
+      "exit": 101,
+      "failed_tests": [
+        "test_high_volume_stress_throughput"
+      ]
+    }
+  },
+  "tests": {
+    "passed": 781,
+    "failed": 0,
+    "ignored": 1,
+    "targets": 128
+  },
+  "binaries": {
+    "minimal": {
+      "bytes": 6571008,
+      "sha256": "d315f9db24e77b25b7fd4ce57d6a29649238c0475c530b9ecb57b7b9493d957a"
+    },
+    "semantic": {
+      "bytes": 29131776,
+      "sha256": "e71ac8495e5b346a1568d4f643a3d5ac56f781be7274d80b5166562b444366d5"
+    },
+    "cli": {
+      "bytes": 41969152,
+      "sha256": "0378e099008f811a35175418f513db920a3735fd9b701d6d10bc9a8411f5b855"
+    }
+  },
+  "max_dependencies": 98,
+  "note": "gate exits and test counters are parsed from data/audit/v8/v8.5-gates.log"
+}

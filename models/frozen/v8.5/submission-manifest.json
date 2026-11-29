@@ -1,0 +1,102 @@
+{
+  "candidate": "V8.5 autonomous-learning submission",
+  "frozen_at": "2026-11-29T09:31:54Z",
+  "git_revision_at_measurement": "e93c7c404cfc2be16c4cf718a41f61357e3523df",
+  "worktree_snapshot_during_measurement": "cd6d5839d8a4333d",
+  "runtime": {
+    "minimal_executable_bytes": 6571008,
+    "minimal_dependencies": 98,
+    "semantic_executable_bytes": 29131776
+  },
+  "regression": {
+    "gates": {
+      "fmt": {
+        "command": "cargo fmt --all --check",
+        "exit": 0
+      },
+      "clippy": {
+        "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+        "exit": 0
+      },
+      "test": {
+        "command": "RUST_TEST_THREADS=2 cargo test --workspace --no-fail-fast --locked",
+        "exit": 0,
+        "note": "the exact unconstrained command was also run and failed only on the pre-existing load-sensitive throughput test `test_high_volume_stress_throughput` (2705 msg/s against a 3000 msg/s wall-clock threshold while 20 test threads ran; it passes in isolation and with two threads). No assertion was changed"
+      },
+      "test_exact_command": {
+        "command": "cargo test --workspace --no-fail-fast --locked",
+        "exit": 101,
+        "failed_tests": [
+          "test_high_volume_stress_throughput"
+        ]
+      }
+    },
+    "tests": {
+      "passed": 781,
+      "failed": 0,
+      "ignored": 1,
+      "targets": 128
+    }
+  },
+  "files": [
+    {
+      "role": "compiled learned candidate (ALRKA1)",
+      "path": "models/frozen/v8.5/candidates/learned-banking.alrka",
+      "bytes": 81136,
+      "sha256": "7e9f51c879084dec16ff14a94bd07d4780f0f76646591cddc5bc879459f64ac0"
+    },
+    {
+      "role": "pinned held-out validation dataset, includes OOD rows",
+      "path": "models/frozen/v8.5/evaluation/learning-validation.jsonl",
+      "bytes": 18957,
+      "sha256": "ec0a5968dddb8d079c16b6d261cfdab63b0bf67b9418a1fea9691f7957132687"
+    },
+    {
+      "role": "teacher reference corpus",
+      "path": "models/frozen/v8.5/teacher-evidence/reference-corpus.jsonl",
+      "bytes": 1479,
+      "sha256": "aee2531ecae544d70662a4b75cca8f9668df94d6920b0a49f9bc32e0a288deec"
+    },
+    {
+      "role": "teacher integration evidence",
+      "path": "models/frozen/v8.5/teacher-evidence/teacher-integration.json",
+      "bytes": 3367,
+      "sha256": "d5d9e306706895f4ba1c94a3f474bfd85eba11e49a3654a219f706f84f6886dc"
+    },
+    {
+      "role": "teacher reliability evidence",
+      "path": "models/frozen/v8.5/teacher-evidence/teacher-reliability.json",
+      "bytes": 1229,
+      "sha256": "6639b717f4af87b867e6f01fad2ee182bf1279ec8110739915f2f69a6b5f4e56"
+    },
+    {
+      "role": "calibration and validation policy",
+      "path": "models/frozen/v8.5/calibration/calibration-policy.json",
+      "bytes": 695,
+      "sha256": "da9f8e9cb607cdc6b31709a78d8c4b85c2fcb9370d868b907a50b45f1f8740ef"
+    },
+    {
+      "role": "regression evidence",
+      "path": "data/audit/v8/v8.5-regression.json",
+      "bytes": 1614,
+      "sha256": "e8fbadcf7bfe4bd087142640c97b361f108e2fd73c018a57ab325adc38086123"
+    },
+    {
+      "role": "live end-to-end evidence",
+      "path": "data/audit/v8/v8.5-headless-e2e.json",
+      "bytes": 18489,
+      "sha256": "fa496d2c507d60c16d1cdc419a880e34d0b17ee6fcc20d541425ecef73dced5b"
+    },
+    {
+      "role": "runtime performance evidence",
+      "path": "data/audit/v8/v8.5-runtime-performance.json",
+      "bytes": 2631,
+      "sha256": "fbdbb470d87ace93e677a538d97f37b1fc9fa30e4dadf0090f778cb05455442b"
+    }
+  ],
+  "notes": [
+    "the candidate is a quarantined artifact compiled by the governed learning service; promotion is a separate governance action and is not encoded in this manifest",
+    "no external teacher provider was configured or called",
+    "the teacher reference corpus is data, not executable code"
+  ]
+}

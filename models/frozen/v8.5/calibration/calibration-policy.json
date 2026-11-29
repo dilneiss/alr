@@ -1,0 +1,24 @@
+{
+  "evidence": "v8.5-calibration",
+  "operating_point": {
+    "target_far": 0.03,
+    "min_coverage": 0.5,
+    "source": "CompileOptions used by the governed learning service"
+  },
+  "validation_policy": {
+    "min_accuracy": 0.6,
+    "max_far": 0.25,
+    "min_samples": 100,
+    "artifact_profile": "open_world",
+    "evidence_mode": "reevaluate"
+  },
+  "compile": {
+    "duration_ms": 113.23149999952875,
+    "status": 200,
+    "error": null,
+    "validated": true,
+    "artifact_bytes": 81136,
+    "train_rows": 630
+  },
+  "note": "the compiler reports raw calibration FAR/coverage; it does not claim calibrated confidence, so no `calibrated` capability is declared"
+}
