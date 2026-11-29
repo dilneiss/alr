@@ -1,0 +1,194 @@
+{
+  "phase": "v8.1-regression-gate",
+  "generated_at": "2026-11-28T23:56:19.076840200+00:00",
+  "host": {
+    "arch": "x86_64",
+    "cpu_count": 20,
+    "os": "windows"
+  },
+  "toolchain": {
+    "rustc": "1.98.1",
+    "profile": "dev for tests, release for benchmarks"
+  },
+  "gates": {
+    "fmt": {
+      "command": "cargo fmt --all --check",
+      "exit": 0,
+      "status": "pass"
+    },
+    "clippy": {
+      "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+      "exit": 0,
+      "status": "pass"
+    },
+    "tests": {
+      "command": "cargo test --workspace --no-fail-fast --locked",
+      "exit": 0,
+      "passed": 680,
+      "failed": 0,
+      "ignored": 1,
+      "targets": 121,
+      "log": "data/audit/v8/v8.1-workspace-tests.log"
+    }
+  },
+  "baseline_v8_0": {
+    "default_threshold_512": {
+      "source": "data/audit/v8/v8-massive-index.json (engagement threshold 512)",
+      "coverage_exact": 0.5318,
+      "coverage_retrieval": 0.5318,
+      "decision_parity": 1.0,
+      "note": "identical coverage only because the index was never engaged below 512 skills"
+    },
+    "threshold_64": {
+      "source": "data/audit/v8/v8-massive-index-div64b.json (engagement threshold 64)",
+      "coverage_exact": 0.5318,
+      "coverage_retrieval": 0.3959,
+      "decision_parity": 0.8641,
+      "candidate_recall": 0.9955,
+      "latency_p50_us": {
+        "exhaustive": 20.3,
+        "retrieval": 12.4
+      },
+      "false_accept": {
+        "exhaustive": 557,
+        "retrieval": 363
+      },
+      "mitigation_applied": "MASSIVE_INDEX_MIN_SKILLS raised to 512; this disabled adaptive retrieval for the 227-skill real bank instead of fixing it"
+    }
+  },
+  "v8_1_real_227": {
+    "coverage_exhaustive": 0.5318,
+    "coverage_auto": 0.5318,
+    "coverage_approximate_opt_in": 0.4472,
+    "decision_parity_auto": 1.0,
+    "decision_parity_approximate": 0.9154,
+    "candidate_recall_auto": 1.0,
+    "candidate_recall_approximate": 0.9987,
+    "latency_p50_us": {
+      "exhaustive": 21.0,
+      "auto": 22.1,
+      "approximate": 16.8
+    },
+    "false_accept": {
+      "exhaustive": 557,
+      "auto": 557,
+      "approximate": 437
+    },
+    "queries": 2907,
+    "expanded_queries": 1357,
+    "fully_evaluated_queries": 1983
+  },
+  "root_cause": {
+    "summary": "The V8.0 decision folded the loose unseen-candidate upper bound into the runner-up confidence and then applied the same margin test as the exhaustive path. On real prototypes the bound is computed from per-term maximum weights (0.55*sum(qw*max_w) + 0.45*sum(qw)/total_q), which assumes an unseen skill holds every skipped term at its corpus maximum. Real classes share generic tokens (card, account, transfer) whose maximum weight comes from a different class than the true runner-up, so the bound was routinely 0.9-1.0 while the true runner-up was 0.55-0.6. The margin therefore collapsed below min_margin and the engine abstained although the exhaustive scan would have decided.",
+    "contributing_factors": [
+      "candidate recall was 0.996, so the winner was in the shortlist: the loss came from the runner-up estimate, not from missed candidates",
+      "the bound was monotone in the number of skipped terms, so inputs with many shared terms lost coverage first",
+      "raising the engagement threshold to 512 removed the symptom for the 227-class bank by disabling retrieval entirely"
+    ],
+    "correction": "RetrievalMode::Auto now treats the bound as a proof obligation, not as a score: the shortlist is expanded until the comparison against exhaustive evaluation is provable (conf > second_bound and margin >= min_margin), and unprovable cases evaluate every remaining posting. RetrievalMode::Approximate keeps the old bounded behaviour as a separately identifiable, opt-in mode with its own parity/coverage/recall numbers."
+  },
+  "flaky_test": {
+    "test": "tests/phase34_jev_and_agentscope_supremacy_tests.rs::test_systemone_api_choice_noul_score",
+    "v8_0_gate": {
+      "passed": 673,
+      "failed": 1,
+      "ignored": 1,
+      "failure": "Inferencia do SystemOne em CPU deve ser < 1000 us (foi 1540 us)"
+    },
+    "v8_0_isolated_runs": [
+      "fail 2175 us",
+      "pass",
+      "pass"
+    ],
+    "root_cause": "Single-sample wall-clock measurement of the first call in a debug build. The assertion covered three stages (choice, noul, score) in one cold invocation, so it measured first-call lazy initialization plus scheduler contention. SystemOne does not use CompiledDomainIndex or the V8 retrieval path, so the failure was not a retrieval regression.",
+    "classification": "measurement methodology, not a runtime regression",
+    "fix": "Separate functional assertions from the latency check: three warm-up calls, then the best of nine timed calls against the unchanged 1000 us budget. A real regression makes every sample exceed the budget and still fails.",
+    "after_fix": {
+      "workspace_gate_passed": 680,
+      "workspace_gate_failed": 0,
+      "systemone_in_gate": "ok",
+      "systemone_isolated_probe_us": 183,
+      "probe_command": "cargo test --locked --test phase34_jev_and_agentscope_supremacy_tests test_systemone_api_choice_noul_score -- --nocapture"
+    }
+  },
+  "focused_tests": [
+    "compiled_store::v8_retrieval_tests::massive_retrieval_agrees_with_exhaustive_scan",
+    "compiled_store::v8_retrieval_tests::exact_preserving_mode_recovers_unseen_bound_coverage",
+    "compiled_store::v8_retrieval_tests::high_fanout_bank_falls_back_to_exhaustive_evaluation",
+    "compiled_store::v8_retrieval_tests::revoked_skill_is_never_returned_by_retrieval",
+    "compiled_store::v8_retrieval_tests::small_banks_keep_the_exhaustive_path",
+    "compiled_store::v8_retrieval_tests::incremental_upsert_matches_a_full_rebuild",
+    "compiled_store::v8_retrieval_tests::replacement_shadows_the_previous_version",
+    "compiled_store::v8_retrieval_tests::revocation_and_compaction_preserve_decisions",
+    "compiled_store::v8_retrieval_tests::concurrent_readers_see_a_consistent_generation",
+    "compiled_store::v8_retrieval_tests::registry_publishes_generations_incrementally"
+  ],
+  "targets": [
+    {
+      "metric": "1,000 skills p50",
+      "target": "<= 25 us",
+      "measured": "8.9 us (unique) / 16.9 us (shared)",
+      "status": "pass"
+    },
+    {
+      "metric": "10,000 skills p50",
+      "target": "<= 200 us",
+      "measured": "2.3 us (unique) / 68.9 us (shared) / 31.4 us (mixed)",
+      "status": "pass"
+    },
+    {
+      "metric": "100,000 skills p50",
+      "target": "<= 1 ms",
+      "measured": "5.9 us (unique) / 378.5 us (shared) / 2568.4 us (all-shared worst case)",
+      "status": "miss on worst case, pass on selective workloads"
+    },
+    {
+      "metric": "exact-mode decision parity",
+      "target": "100% within documented tolerances",
+      "measured": "min 1.0 over 24 tiers",
+      "status": "pass"
+    },
+    {
+      "metric": "approximate candidate recall",
+      "target": ">= 99.9%",
+      "measured": "min 0.8333",
+      "status": "miss (opt-in mode only)"
+    },
+    {
+      "metric": "additional coverage loss",
+      "target": "<= 1 pp",
+      "measured": "auto 0.0 pp, approximate -26.32 pp",
+      "status": "pass for auto, miss for opt-in approximate"
+    },
+    {
+      "metric": "additional false acceptance",
+      "target": "zero observed regressions",
+      "measured": "max delta 0",
+      "status": "pass"
+    },
+    {
+      "metric": "single-skill update",
+      "target": "avoid full rebuild",
+      "measured": "2.6 us vs 66300.0 us full rebuild",
+      "status": "pass"
+    },
+    {
+      "metric": "revocation consistency",
+      "target": "verified",
+      "measured": "0 visibility violations, unit + registry tests",
+      "status": "pass"
+    },
+    {
+      "metric": "critical security regressions",
+      "target": "zero",
+      "measured": "no change to tenant isolation, trust boundaries or authorization",
+      "status": "pass"
+    }
+  ],
+  "limitations": [
+    "the 227-class real bank is the only licensed real workload in the repository; larger tiers are synthetic, mixed tiers interleave the real classes with synthetic skills",
+    "approximate mode is measured but not promoted; it misses the 99.9% recall target and must not be selected implicitly",
+    "the all-shared worst case at 100,000 skills still exceeds the 1 ms objective",
+    "restart/recovery is measured as a fresh index build from the active set, not as a crash-interrupted on-disk compaction"
+  ]
+}

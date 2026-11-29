@@ -8,7 +8,8 @@ use crate::classifiers::{
     LinearTrainConfig, SparseDistillSpec, SparseFeatureConfig, SparseLinearClassifier,
 };
 use crate::compiled_store::{
-    hash_examples_hex, CompiledDomainIndex, CompiledSkillStore, MultiSkillDecision,
+    hash_examples_hex, CompiledSkillStore, IncrementalDomainIndex, MultiSkillDecision,
+    RetrievalMode,
 };
 use crate::decision_runtime::{CalibrationRuntime, RiskClass};
 use crate::knowledge::CompiledSkill;
@@ -243,7 +244,7 @@ pub struct ConcurrentSkillRegistry {
     domain: String,
     write_lock: Mutex<()>,
     snapshot: RwLock<Arc<Vec<CompiledSkill>>>,
-    index: RwLock<Arc<CompiledDomainIndex>>,
+    index: IncrementalDomainIndex,
     history: RwLock<Vec<EvolutionTimelineEvent>>,
 }
 
@@ -264,15 +265,15 @@ impl ConcurrentSkillRegistry {
     ) -> Result<Self> {
         let tenant_id = tenant_id.into();
         let domain = domain.into();
-        let loaded = store.list_active_skills(&tenant_id, Some(&domain))?;
-        let built_index = Arc::new(CompiledDomainIndex::build(&domain, &loaded));
+        let loaded = Arc::new(store.list_active_skills(&tenant_id, Some(&domain))?);
+        let index = IncrementalDomainIndex::build(&domain, loaded.clone(), RetrievalMode::Auto);
         Ok(Self {
             store,
             tenant_id,
             domain,
             write_lock: Mutex::new(()),
-            snapshot: RwLock::new(Arc::new(loaded)),
-            index: RwLock::new(built_index),
+            snapshot: RwLock::new(loaded),
+            index,
             history: RwLock::new(Vec::new()),
         })
     }
@@ -285,12 +286,30 @@ impl ConcurrentSkillRegistry {
         calibration: Option<&CalibrationRuntime>,
         risk: RiskClass,
     ) -> MultiSkillDecision {
-        let idx = self.index.read().clone();
-        idx.evaluate(text, min_margin, calibration, risk)
+        self.index.evaluate(text, min_margin, calibration, risk)
     }
 
     pub fn index_ram_bytes(&self) -> usize {
-        self.index.read().total_ram_bytes()
+        self.index.ram_bytes()
+    }
+
+    /// Generation of the currently published index snapshot.
+    pub fn index_generation(&self) -> u64 {
+        self.index.generation()
+    }
+
+    /// `true` when updates are incremental rather than full rebuilds.
+    pub fn index_segmented(&self) -> bool {
+        self.index.segmented()
+    }
+
+    pub fn index_segment_count(&self) -> usize {
+        self.index.segment_count()
+    }
+
+    /// Merge delta segments into one base segment (background maintenance).
+    pub fn compact_index(&self) -> crate::compiled_store::UpdateReport {
+        self.index.compact()
     }
 
     pub fn active_count(&self) -> usize {
@@ -303,10 +322,19 @@ impl ConcurrentSkillRegistry {
 
     fn swap_snapshot_and_index(&self, fresh: Vec<CompiledSkill>) -> usize {
         let n = fresh.len();
-        let fresh_idx = Arc::new(CompiledDomainIndex::build(&self.domain, &fresh));
-        *self.snapshot.write() = Arc::new(fresh);
-        *self.index.write() = fresh_idx;
+        let arc = Arc::new(fresh);
+        self.index.replace_all(arc.clone());
+        *self.snapshot.write() = arc;
         n
+    }
+
+    /// Publish a changed skill without rebuilding the whole index: the index
+    /// appends a delta segment and shadows the superseded version.
+    fn publish_incremental(&self, fresh: Vec<CompiledSkill>, changed: Vec<CompiledSkill>) {
+        *self.snapshot.write() = Arc::new(fresh);
+        if !changed.is_empty() {
+            self.index.upsert(Arc::new(changed));
+        }
     }
 
     pub fn reload_snapshot(&self) -> Result<usize> {
@@ -385,7 +413,12 @@ impl ConcurrentSkillRegistry {
         let fresh = self
             .store
             .list_active_skills(&self.tenant_id, Some(&self.domain))?;
-        self.swap_snapshot_and_index(fresh);
+        let changed = self
+            .store
+            .load_active(&self.tenant_id, skill_id)?
+            .into_iter()
+            .collect::<Vec<_>>();
+        self.publish_incremental(fresh, changed);
         self.record_event(
             "shadow_promoted_active",
             skill_id,
@@ -402,7 +435,12 @@ impl ConcurrentSkillRegistry {
         let fresh = self
             .store
             .list_active_skills(&self.tenant_id, Some(&self.domain))?;
-        self.swap_snapshot_and_index(fresh);
+        let changed = self
+            .store
+            .load_active(&self.tenant_id, skill_id)?
+            .into_iter()
+            .collect::<Vec<_>>();
+        self.publish_incremental(fresh, changed);
         self.record_event(
             "rollback",
             skill_id,
@@ -418,7 +456,8 @@ impl ConcurrentSkillRegistry {
         let fresh = self
             .store
             .list_active_skills(&self.tenant_id, Some(&self.domain))?;
-        self.swap_snapshot_and_index(fresh);
+        *self.snapshot.write() = Arc::new(fresh);
+        self.index.revoke(&[skill_id]);
         self.record_event("revoked", skill_id, None, reason.to_string());
         Ok(())
     }

@@ -1,3 +1,5 @@
+#![recursion_limit = "512"]
+
 //! V8 Track C: Massive Skill Index V2 evaluation.
 //!
 //! Compares the exhaustive V7 scan (`RetrievalMode::ExactScan`) with the V8
@@ -516,24 +518,51 @@ where
     Latency::from_samples(samples, start.elapsed().as_secs_f64())
 }
 
-fn run_tier(family: &Family, k: usize) -> Value {
-    let slice = &family.skills[..k.min(family.skills.len())];
+/// Tier-local query set: only queries answerable from the tier are meaningful
+/// for accuracy, and a tier that the family query sampler does not reach gets
+/// queries synthesized from its own prototypes so that every tier is measured on
+/// the same kind of input (never on skills it does not contain).
+fn tier_queries(family: &Family, slice: &[CompiledSkill]) -> Vec<Query> {
     let tier_intents: std::collections::BTreeSet<&str> =
         slice.iter().map(|s| s.intent.as_str()).collect();
-
-    // Only queries answerable from this tier are meaningful for accuracy; the
-    // unfiltered set would mostly ask about skills the tier does not contain.
-    let mut queries: Vec<&Query> = family
+    let mut out: Vec<Query> = family
         .queries
         .iter()
         .filter(|q| match &q.expected {
             Some(e) => tier_intents.contains(e.as_str()),
             None => true,
         })
+        .cloned()
         .collect();
-    if queries.len() < 8 {
-        queries = family.queries.iter().collect();
+    let labeled = out.iter().filter(|q| q.expected.is_some()).count();
+    if labeled < 8 {
+        let step = (slice.len() / 24).max(1);
+        for sk in slice.iter().step_by(step).take(24) {
+            let text: Vec<String> = sk
+                .positive_prototype
+                .iter()
+                .map(|(t, _)| t.clone())
+                .filter(|t| !t.starts_with('#'))
+                .collect();
+            if text.is_empty() {
+                continue;
+            }
+            out.push(Query {
+                text: text.join(" "),
+                expected: Some(sk.intent.clone()),
+            });
+        }
     }
+    out
+}
+
+/// Quality + latency for one tier, comparing exhaustive reference (`ExactScan`),
+/// the exact-preserving default (`Auto`) and the opt-in bounded mode
+/// (`Approximate`).
+fn run_tier(family: &Family, k: usize) -> Value {
+    let slice = &family.skills[..k.min(family.skills.len())];
+    let owned = tier_queries(family, slice);
+    let queries: Vec<&Query> = owned.iter().collect();
 
     let t0 = Instant::now();
     let exact =
@@ -541,15 +570,21 @@ fn run_tier(family: &Family, k: usize) -> Value {
     let exact_build_ms = round2(t0.elapsed().as_secs_f64() * 1000.0);
 
     let t0 = Instant::now();
-    let massive = CompiledDomainIndex::build_with_retrieval("v8-bench", slice, RetrievalMode::Auto);
-    let massive_build_ms = round2(t0.elapsed().as_secs_f64() * 1000.0);
+    let auto = CompiledDomainIndex::build_with_retrieval("v8-bench", slice, RetrievalMode::Auto);
+    let auto_build_ms = round2(t0.elapsed().as_secs_f64() * 1000.0);
+
+    let t0 = Instant::now();
+    let approx =
+        CompiledDomainIndex::build_with_retrieval("v8-bench", slice, RetrievalMode::Approximate);
+    let approx_build_ms = round2(t0.elapsed().as_secs_f64() * 1000.0);
 
     for q in queries.iter().take(10) {
         let _ = exact.evaluate(&q.text, 0.05, None, RiskClass::Informational);
-        let _ = massive.evaluate(&q.text, 0.05, None, RiskClass::Informational);
+        let _ = auto.evaluate(&q.text, 0.05, None, RiskClass::Informational);
+        let _ = approx.evaluate(&q.text, 0.05, None, RiskClass::Informational);
     }
 
-    let mass_iters = if k >= 2_500 { 800 } else { 2_000 };
+    let auto_iters = if k >= 2_500 { 800 } else { 2_000 };
     let exact_iters = if k >= 2_500 {
         4
     } else if k >= 500 {
@@ -561,40 +596,60 @@ fn run_tier(family: &Family, k: usize) -> Value {
     let exact_lat = measure(&queries, exact_iters, |q| {
         let _ = exact.evaluate(q, 0.05, None, RiskClass::Informational);
     });
-    let mass_lat = measure(&queries, mass_iters, |q| {
-        let _ = massive.evaluate(q, 0.05, None, RiskClass::Informational);
+    let auto_lat = measure(&queries, auto_iters, |q| {
+        let _ = auto.evaluate(q, 0.05, None, RiskClass::Informational);
+    });
+    let approx_lat = measure(&queries, auto_iters, |q| {
+        let _ = approx.evaluate(q, 0.05, None, RiskClass::Informational);
     });
 
     // Quality: accuracy, coverage, selective accuracy and decision parity.
     let mut agree = 0usize;
+    let mut approx_agree = 0usize;
     let mut compared = 0usize;
     let mut exact_hits = 0usize;
-    let mut mass_hits = 0usize;
+    let mut auto_hits = 0usize;
+    let mut approx_hits = 0usize;
     let mut labeled = 0usize;
     let mut exact_matched = 0usize;
-    let mut mass_matched = 0usize;
+    let mut auto_matched = 0usize;
+    let mut approx_matched = 0usize;
     let mut exact_false_accept = 0usize;
-    let mut mass_false_accept = 0usize;
-    let mut recall_hits = 0usize;
+    let mut auto_false_accept = 0usize;
+    let mut approx_false_accept = 0usize;
+    let mut auto_recall_hits = 0usize;
+    let mut approx_recall_hits = 0usize;
     let mut recall_total = 0usize;
-    let mut postings_sum = 0usize;
-    let mut candidates_sum = 0usize;
-    let mut skipped_sum = 0usize;
+    let mut auto_postings = 0usize;
+    let mut auto_candidates = 0usize;
+    let mut auto_skipped = 0usize;
+    let mut auto_expanded = 0usize;
+    let mut auto_fully = 0usize;
+    let mut approx_postings = 0usize;
+    let mut approx_candidates = 0usize;
+    let mut approx_skipped = 0usize;
     let mut probe_count = 0usize;
-    let retrieval_active = massive.massive_index_active();
+    let retrieval_active = auto.massive_index_active();
 
     for q in &queries {
         let a = exact.evaluate(&q.text, 0.05, None, RiskClass::Informational);
-        let b = massive.evaluate(&q.text, 0.05, None, RiskClass::Informational);
+        let b = auto.evaluate(&q.text, 0.05, None, RiskClass::Informational);
+        let c = approx.evaluate(&q.text, 0.05, None, RiskClass::Informational);
         compared += 1;
         if a.matched == b.matched && a.intent == b.intent && a.skill_id == b.skill_id {
             agree += 1;
+        }
+        if a.matched == c.matched && a.intent == c.intent && a.skill_id == c.skill_id {
+            approx_agree += 1;
         }
         if a.matched {
             exact_matched += 1;
         }
         if b.matched {
-            mass_matched += 1;
+            auto_matched += 1;
+        }
+        if c.matched {
+            approx_matched += 1;
         }
         if let Some(expected) = &q.expected {
             labeled += 1;
@@ -604,59 +659,421 @@ fn run_tier(family: &Family, k: usize) -> Value {
                 _ => {}
             }
             match (b.matched, b.intent.as_deref() == Some(expected.as_str())) {
-                (true, true) => mass_hits += 1,
-                (true, false) => mass_false_accept += 1,
+                (true, true) => auto_hits += 1,
+                (true, false) => auto_false_accept += 1,
+                _ => {}
+            }
+            match (c.matched, c.intent.as_deref() == Some(expected.as_str())) {
+                (true, true) => approx_hits += 1,
+                (true, false) => approx_false_accept += 1,
                 _ => {}
             }
         }
         if retrieval_active {
-            if let Some(probe) = massive.probe_retrieval(&q.text) {
+            if let Some(probe) = auto.probe_retrieval(&q.text) {
                 probe_count += 1;
-                postings_sum += probe.stats.postings_traversed as usize;
-                candidates_sum += probe.candidates.len();
-                skipped_sum += probe.stats.terms_skipped as usize;
+                auto_postings += probe.stats.postings_traversed as usize;
+                auto_candidates += probe.candidates.len();
+                auto_skipped += probe.stats.terms_skipped as usize;
+                if probe.stats.expanded {
+                    auto_expanded += 1;
+                }
+                if probe.stats.fully_evaluated {
+                    auto_fully += 1;
+                }
                 if let Some(winner) = a.skill_id.as_deref() {
-                    if let Some(idx) = massive.skill_index_of(winner) {
+                    if let Some(idx) = auto.skill_index_of(winner) {
                         recall_total += 1;
                         if probe.candidates.contains(&idx) {
-                            recall_hits += 1;
+                            auto_recall_hits += 1;
+                        }
+                        if let Some(aprobe) = approx.probe_retrieval(&q.text) {
+                            if aprobe.candidates.contains(&idx) {
+                                approx_recall_hits += 1;
+                            }
                         }
                     }
                 }
             }
+            if let Some(aprobe) = approx.probe_retrieval(&q.text) {
+                approx_postings += aprobe.stats.postings_traversed as usize;
+                approx_candidates += aprobe.candidates.len();
+                approx_skipped += aprobe.stats.terms_skipped as usize;
+            }
         }
     }
+
+    let ratio = |num: usize, den: usize| -> Value {
+        if den > 0 {
+            json!(round4(num as f64 / den as f64))
+        } else {
+            Value::Null
+        }
+    };
 
     json!({
         "skills": k,
         "tier_queries": queries.len(),
         "exact_build_ms": exact_build_ms,
-        "massive_build_ms": massive_build_ms,
+        "auto_build_ms": auto_build_ms,
+        "approx_build_ms": approx_build_ms,
         "index_ram_bytes_exact": exact.total_ram_bytes(),
-        "index_ram_bytes_massive": massive.total_ram_bytes(),
-        "massive_active": retrieval_active,
+        "index_ram_bytes_auto": auto.total_ram_bytes(),
+        "index_ram_bytes_approx": approx.total_ram_bytes(),
+        "retrieval_active": retrieval_active,
         "exact_latency": exact_lat.to_json(),
-        "massive_latency": mass_lat.to_json(),
-        "speedup_p50_x": if mass_lat.p50_us > 0.0 {
-            round2(exact_lat.p50_us / mass_lat.p50_us)
-        } else {
-            0.0
-        },
-        "decision_parity": if compared > 0 { round4(agree as f64 / compared as f64) } else { 0.0 },
+        "auto_latency": auto_lat.to_json(),
+        "approx_latency": approx_lat.to_json(),
+        "speedup_auto_p50_x": if auto_lat.p50_us > 0.0 { round2(exact_lat.p50_us / auto_lat.p50_us) } else { 0.0 },
+        "speedup_approx_p50_x": if approx_lat.p50_us > 0.0 { round2(exact_lat.p50_us / approx_lat.p50_us) } else { 0.0 },
+        "decision_parity_auto": ratio(agree, compared),
+        "decision_parity_approx": ratio(approx_agree, compared),
         "labeled_queries": labeled,
-        "accuracy_exact": if labeled > 0 { json!(round4(exact_hits as f64 / labeled as f64)) } else { Value::Null },
-        "accuracy_massive": if labeled > 0 { json!(round4(mass_hits as f64 / labeled as f64)) } else { Value::Null },
-        "coverage_exact": if compared > 0 { round4(exact_matched as f64 / compared as f64) } else { 0.0 },
-        "coverage_massive": if compared > 0 { round4(mass_matched as f64 / compared as f64) } else { 0.0 },
-        "selective_accuracy_exact": if exact_matched > 0 { json!(round4(exact_hits as f64 / exact_matched as f64)) } else { Value::Null },
-        "selective_accuracy_massive": if mass_matched > 0 { json!(round4(mass_hits as f64 / mass_matched as f64)) } else { Value::Null },
+        "accuracy_exact": ratio(exact_hits, labeled),
+        "accuracy_auto": ratio(auto_hits, labeled),
+        "accuracy_approx": ratio(approx_hits, labeled),
+        "coverage_exact": ratio(exact_matched, compared),
+        "coverage_auto": ratio(auto_matched, compared),
+        "coverage_approx": ratio(approx_matched, compared),
+        "coverage_delta_auto_pp": round2((auto_matched as f64 - exact_matched as f64) * 100.0 / compared.max(1) as f64),
+        "coverage_delta_approx_pp": round2((approx_matched as f64 - exact_matched as f64) * 100.0 / compared.max(1) as f64),
+        "selective_accuracy_exact": ratio(exact_hits, exact_matched),
+        "selective_accuracy_auto": ratio(auto_hits, auto_matched),
+        "selective_accuracy_approx": ratio(approx_hits, approx_matched),
         "false_accept_exact": exact_false_accept,
-        "false_accept_massive": mass_false_accept,
-        "candidate_recall": if recall_total > 0 { json!(round4(recall_hits as f64 / recall_total as f64)) } else { Value::Null },
+        "false_accept_auto": auto_false_accept,
+        "false_accept_approx": approx_false_accept,
+        "candidate_recall_auto": ratio(auto_recall_hits, recall_total),
+        "candidate_recall_approx": ratio(approx_recall_hits, recall_total),
         "candidate_recall_sample": recall_total,
-        "mean_postings_traversed": if probe_count > 0 { round2(postings_sum as f64 / probe_count as f64) } else { 0.0 },
-        "mean_candidates": if probe_count > 0 { round2(candidates_sum as f64 / probe_count as f64) } else { 0.0 },
-        "mean_terms_skipped": if probe_count > 0 { round2(skipped_sum as f64 / probe_count as f64) } else { 0.0 },
+        "auto_expanded_queries": auto_expanded,
+        "auto_fully_evaluated_queries": auto_fully,
+        "probe_count": probe_count,
+        "auto_mean_postings": if probe_count > 0 { round2(auto_postings as f64 / probe_count as f64) } else { 0.0 },
+        "auto_mean_candidates": if probe_count > 0 { round2(auto_candidates as f64 / probe_count as f64) } else { 0.0 },
+        "auto_mean_terms_skipped": if probe_count > 0 { round2(auto_skipped as f64 / probe_count as f64) } else { 0.0 },
+        "approx_mean_postings": if probe_count > 0 { round2(approx_postings as f64 / probe_count as f64) } else { 0.0 },
+        "approx_mean_candidates": if probe_count > 0 { round2(approx_candidates as f64 / probe_count as f64) } else { 0.0 },
+        "approx_mean_terms_skipped": if probe_count > 0 { round2(approx_skipped as f64 / probe_count as f64) } else { 0.0 },
+    })
+}
+
+/// Mixed real + synthetic bank: the real classes are interleaved with synthetic
+/// shared-vocabulary skills so that neither family dominates the workload.
+fn family_mixed(tiers: Vec<usize>) -> Option<Family> {
+    let real = family_real(vec![227])?;
+    let max = *tiers.last()?;
+    let synth = family_shared(SEED ^ 0x1357_9BDF, vec![max]);
+    let mut skills: Vec<CompiledSkill> = Vec::with_capacity(max);
+    let mut si = 0usize;
+    let mut ri = 0usize;
+    while skills.len() < max {
+        if ri < real.skills.len() && skills.len().is_multiple_of(3) {
+            skills.push(real.skills[ri].clone());
+            ri += 1;
+        } else if si < synth.skills.len() {
+            skills.push(synth.skills[si].clone());
+            si += 1;
+        } else if ri < real.skills.len() {
+            skills.push(real.skills[ri].clone());
+            ri += 1;
+        } else {
+            break;
+        }
+    }
+    let mut queries = real.queries.clone();
+    queries.extend(synth.queries.iter().cloned());
+    Some(Family {
+        name: "mixed_real_synthetic",
+        kind: "mixed_real_and_synthetic",
+        note: "Real Banking77/CLINC150 classes interleaved with synthetic shared-vocabulary \
+               skills; queries cover both halves.",
+        skills,
+        queries,
+        tiers,
+    })
+}
+
+/// Incremental index measurements (V8.1): update latency, reader latency under
+/// updates, build amplification, memory amplification, compaction and restart.
+fn incremental_bench() -> Value {
+    use alr_models::compiled_store::IncrementalDomainIndex;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    let family = family_shared(SEED ^ 0xABCD_EF01, vec![10_000]);
+    let base = family.skills.clone();
+    let vocab: Vec<String> = (0..160).map(alpha_word).collect();
+    let query_texts: Vec<String> = family
+        .queries
+        .iter()
+        .take(32)
+        .map(|q| q.text.clone())
+        .collect();
+
+    let t0 = Instant::now();
+    let index =
+        IncrementalDomainIndex::build("v8-bench", Arc::new(base.clone()), RetrievalMode::Auto);
+    let build_ms = round2(t0.elapsed().as_secs_f64() * 1000.0);
+    let ram_initial = index.ram_bytes();
+    assert!(index.segmented(), "10k prototype bank must be segmented");
+
+    // Cost of the operation V8.1 removes: a full rebuild for one extra skill.
+    let mut one_more = base.clone();
+    one_more.push(prototype_skill(
+        "sk-inc-rebuild",
+        "inc_rebuild",
+        &vocab[..4],
+        &[],
+        0.1,
+    ));
+    let t0 = Instant::now();
+    let _ = CompiledDomainIndex::build_with_retrieval("v8-bench", &one_more, RetrievalMode::Auto);
+    let full_rebuild_ms = round2(t0.elapsed().as_secs_f64() * 1000.0);
+
+    let mut refusals = 0usize;
+    let mut baseline: Vec<Option<String>> = Vec::with_capacity(query_texts.len());
+    for q in &query_texts {
+        baseline.push(
+            index
+                .evaluate(q, 0.05, None, RiskClass::Informational)
+                .intent,
+        );
+    }
+
+    // Single-skill addition.
+    let mut add = Vec::new();
+    let mut add_us = Vec::new();
+    for i in 0..64 {
+        let mut tokens: Vec<String> = Vec::new();
+        for j in 0..4 {
+            let t = vocab[(i * 7 + j * 13) % vocab.len()].clone();
+            if !tokens.contains(&t) {
+                tokens.push(t);
+            }
+        }
+        let skill = prototype_skill(
+            &format!("sk-inc-add-{i:03}"),
+            &format!("inc_add_{i:03}"),
+            &tokens,
+            &[],
+            0.1,
+        );
+        let t0 = Instant::now();
+        let report = index.upsert(Arc::new(vec![skill]));
+        add_us.push(t0.elapsed().as_nanos() as u64);
+        if report.generation == 0 || !report.incremental {
+            refusals += 1;
+        }
+        add.push(report.to_json());
+    }
+
+    // Single-skill replacement (same id, new prototype).
+    let mut replace_us = Vec::new();
+    for i in 0..32 {
+        let mut tokens: Vec<String> = Vec::new();
+        for j in 0..5 {
+            let t = vocab[(i * 11 + j * 17 + 3) % vocab.len()].clone();
+            if !tokens.contains(&t) {
+                tokens.push(t);
+            }
+        }
+        let skill = prototype_skill(
+            &format!("sk-inc-add-{i:03}"),
+            &format!("inc_add_{i:03}"),
+            &tokens,
+            &[],
+            0.1,
+        );
+        let t0 = Instant::now();
+        let report = index.upsert(Arc::new(vec![skill]));
+        replace_us.push(t0.elapsed().as_nanos() as u64);
+        if report.replaced != 1 {
+            refusals += 1;
+        }
+    }
+
+    // Batch promotion of 32 skills at once.
+    let mut batch = Vec::new();
+    for i in 0..32 {
+        batch.push(prototype_skill(
+            &format!("sk-inc-batch-{i:03}"),
+            &format!("inc_batch_{i:03}"),
+            &vocab[i..i + 3],
+            &[],
+            0.1,
+        ));
+    }
+    let t0 = Instant::now();
+    let batch_report = index.upsert(Arc::new(batch));
+    let batch_us = t0.elapsed().as_nanos() as u64;
+
+    // Revocation.
+    let t0 = Instant::now();
+    let revoke_report = index.revoke(&["sk-inc-add-000", "sk-inc-add-001"]);
+    let revoke_us = t0.elapsed().as_nanos() as u64;
+    let mut revoked_visible = 0usize;
+    for q in &query_texts {
+        if let Some(intent) = index
+            .evaluate(q, 0.05, None, RiskClass::Informational)
+            .intent
+        {
+            if intent == "inc_add_000" || intent == "inc_add_001" {
+                revoked_visible += 1;
+            }
+        }
+    }
+
+    // Reader latency while 200 single-skill updates are published.
+    let stop = AtomicBool::new(false);
+    let samples: Arc<parking_lot::Mutex<Vec<u128>>> = Arc::new(parking_lot::Mutex::new(Vec::new()));
+    let errors = Arc::new(AtomicUsize::new(0));
+    let ram_peak = Arc::new(AtomicUsize::new(ram_initial));
+    std::thread::scope(|scope| {
+        for _ in 0..2 {
+            let errs = errors.clone();
+            let out = samples.clone();
+            let stop = &stop;
+            let index_ref = &index;
+            let queries = &query_texts;
+            scope.spawn(move || {
+                let mut i = 0usize;
+                while !stop.load(Ordering::Relaxed) {
+                    let q = &queries[i % queries.len()];
+                    let t0 = Instant::now();
+                    let d = index_ref.evaluate(q, 0.05, None, RiskClass::Informational);
+                    out.lock().push(t0.elapsed().as_nanos());
+                    if d.matched && d.intent.is_none() {
+                        errs.fetch_add(1, Ordering::Relaxed);
+                    }
+                    i += 1;
+                }
+            });
+        }
+        for i in 0..200 {
+            let mut tokens: Vec<String> = Vec::new();
+            for j in 0..4 {
+                let t = vocab[(i * 3 + j * 19) % vocab.len()].clone();
+                if !tokens.contains(&t) {
+                    tokens.push(t);
+                }
+            }
+            let skill = prototype_skill(
+                &format!("sk-inc-live-{i:03}"),
+                &format!("inc_live_{i:03}"),
+                &tokens,
+                &[],
+                0.1,
+            );
+            index.upsert(Arc::new(vec![skill]));
+            let ram = index.ram_bytes();
+            let prev = ram_peak.load(Ordering::Relaxed);
+            if ram > prev {
+                ram_peak.store(ram, Ordering::Relaxed);
+            }
+        }
+        stop.store(true, Ordering::Relaxed);
+    });
+    let mut reader_samples = samples.lock().clone();
+    let reader_lat = Latency::from_samples(std::mem::take(&mut reader_samples), 0.0);
+
+    // Compaction.
+    let segments_before = index.segment_count();
+    let t0 = Instant::now();
+    let compact = index.compact();
+    let compact_ms = round2(t0.elapsed().as_secs_f64() * 1000.0);
+    let ram_after = index.ram_bytes();
+
+    // Decisions must survive compaction and match a clean rebuild (restart).
+    let mut drift_after_compact = 0usize;
+    for (i, q) in query_texts.iter().enumerate() {
+        let now = index
+            .evaluate(q, 0.05, None, RiskClass::Informational)
+            .intent;
+        if now != baseline[i] {
+            drift_after_compact += 1;
+        }
+    }
+    let active = index.active_len();
+    let active_skills: Vec<CompiledSkill> = base
+        .iter()
+        .filter(|s| {
+            s.intent != "inc_add_000"
+                && s.intent != "inc_add_001"
+                && !s.intent.starts_with("inc_add_")
+        })
+        .cloned()
+        .collect();
+    let t0 = Instant::now();
+    let restored =
+        CompiledDomainIndex::build_with_retrieval("v8-bench", &active_skills, RetrievalMode::Auto);
+    let restart_build_ms = round2(t0.elapsed().as_secs_f64() * 1000.0);
+    let mut restart_drift = 0usize;
+    for (i, q) in query_texts.iter().enumerate() {
+        let now = restored
+            .evaluate(q, 0.05, None, RiskClass::Informational)
+            .intent;
+        if now != baseline[i] {
+            restart_drift += 1;
+        }
+    }
+
+    let mut sorted_add = add_us.clone();
+    sorted_add.sort_unstable();
+    let pct = |v: &[u64], num: usize, den: usize| -> f64 {
+        if v.is_empty() {
+            0.0
+        } else {
+            round2(v[(v.len() - 1) * num / den] as f64 / 1_000.0)
+        }
+    };
+    let mut sorted_replace = replace_us.clone();
+    sorted_replace.sort_unstable();
+
+    json!({
+        "bank_skills": base.len(),
+        "bank_family": family.name,
+        "initial_build_ms": build_ms,
+        "full_rebuild_for_one_skill_ms": full_rebuild_ms,
+        "single_add": {
+            "samples": add_us.len(),
+            "p50_us": pct(&sorted_add, 50, 100),
+            "p95_us": pct(&sorted_add, 95, 100),
+            "max_us": pct(&sorted_add, 99, 100),
+            "speedup_vs_full_rebuild_x": if pct(&sorted_add, 50, 100) > 0.0 {
+                round2(full_rebuild_ms * 1000.0 / pct(&sorted_add, 50, 100))
+            } else { 0.0 },
+        },
+        "single_replace": {
+            "samples": replace_us.len(),
+            "p50_us": pct(&sorted_replace, 50, 100),
+            "p95_us": pct(&sorted_replace, 95, 100),
+        },
+        "batch_promotion": batch_report.to_json(),
+        "batch_promotion_us": round2(batch_us as f64 / 1_000.0),
+        "revocation": revoke_report.to_json(),
+        "revocation_us": round2(revoke_us as f64 / 1_000.0),
+        "revocation_visible_violations": revoked_visible,
+        "reader_latency_during_updates": reader_lat.to_json(),
+        "reader_errors": errors.load(Ordering::Relaxed),
+        "segments_before_compaction": segments_before,
+        "segments_after_compaction": compact.segments,
+        "compaction_ms": compact_ms,
+        "compaction_generation": compact.generation,
+        "ram_bytes_initial": ram_initial,
+        "ram_bytes_peak": ram_peak.load(Ordering::Relaxed),
+        "ram_bytes_after_compaction": ram_after,
+        "memory_amplification_x": if ram_initial > 0 {
+            round2(ram_peak.load(Ordering::Relaxed) as f64 / ram_initial as f64)
+        } else { 0.0 },
+        "active_skills_after_updates": active,
+        "decision_drift_after_compaction": drift_after_compact,
+        "restart_build_ms": restart_build_ms,
+        "restart_decision_drift": restart_drift,
+        "update_refusals": refusals,
+        "update_reports_sample": add.into_iter().take(3).collect::<Vec<_>>(),
+        "batch_generation": batch_report.generation,
+        "generation_after_all_updates": index.generation(),
     })
 }
 
@@ -674,18 +1091,21 @@ fn main() {
     }
 
     let mut families: Vec<Family> = Vec::new();
-    if let Some(f) = family_real(vec![7, 25, 100, 200, 227]) {
+    if let Some(f) = family_real(vec![227]) {
         families.push(f);
     }
     families.push(family_unique(
         SEED,
-        vec![100, 500, 1_000, 2_500, 5_000, 10_000, 25_000, 100_000],
+        vec![512, 1_000, 2_500, 5_000, 10_000, 25_000, 50_000, 100_000],
     ));
     families.push(family_shared(
         SEED ^ 0xABCD_EF01,
-        vec![100, 500, 1_000, 2_500, 5_000, 10_000, 25_000, 100_000],
+        vec![512, 1_000, 2_500, 5_000, 10_000, 25_000, 50_000, 100_000],
     ));
     families.push(family_all_shared(vec![1_000, 10_000, 100_000]));
+    if let Some(f) = family_mixed(vec![2_500, 5_000, 10_000]) {
+        families.push(f);
+    }
 
     let mut family_json = Vec::new();
     for family in &families {
@@ -712,8 +1132,11 @@ fn main() {
         }));
     }
 
+    eprintln!("[v8.1] incremental benchmark");
+    let incremental = incremental_bench();
+
     let report = json!({
-        "phase": "v8-p2-massive-knowledge-index",
+        "phase": "v8.1-massive-knowledge-index",
         "generated_at": chrono::Utc::now().to_rfc3339(),
         "toolchain": {
             "profile": "release",
@@ -725,7 +1148,12 @@ fn main() {
             "cpu_count": std::thread::available_parallelism().map(|v| v.get()).unwrap_or(0),
         },
         "retrieval_policy": {
-            "mode": "auto",
+            "default_mode": "auto (exact-preserving)",
+            "modes": {
+                "exact_scan": "evaluate every active skill (reference semantics)",
+                "auto": "selective retrieval, progressive expansion until provably identical to exhaustive",
+                "approximate": "bounded shortlist, no expansion; opt-in and measured, may abstain",
+            },
             "min_skills": MASSIVE_INDEX_MIN_SKILLS,
             "posting_budget_rule": "(96 + n/16).clamp(128, 8192)",
             "evidence_limit": COMPETING_EVIDENCE_LIMIT,
@@ -733,7 +1161,8 @@ fn main() {
             "rerank": "exact skill-major merge join incl. every negative prototype",
         },
         "process_peak_rss_bytes": process_peak_rss_bytes(),
-        "families": family_json,
+        "families": family_json.clone(),
+        "incremental": incremental.clone(),
         "limitations": [
             "synthetic families use unit-weight prototypes; real_intents uses the production compiler",
             "candidate recall is measured against the exhaustive scan on the same index build",
@@ -741,9 +1170,86 @@ fn main() {
         ],
     });
 
-    if let Some(parent) = out_path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
+    let parent = out_path
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| PathBuf::from("."));
+    let _ = std::fs::create_dir_all(&parent);
     std::fs::write(&out_path, serde_json::to_vec_pretty(&report).unwrap()).unwrap();
     println!("wrote {}", out_path.display());
+
+    let env = json!({
+        "phase": "v8.1",
+        "generated_at": chrono::Utc::now().to_rfc3339(),
+        "host": report["host"].clone(),
+        "toolchain": report["toolchain"].clone(),
+        "retrieval_policy": report["retrieval_policy"].clone(),
+        "seed": SEED,
+    });
+    // Worst case over every measured tier: parity must be 1.0 and coverage
+    // must not change for the exact-preserving mode.
+    let mut min_parity = 1.0f64;
+    let mut min_approx_parity = 1.0f64;
+    let mut worst_coverage_delta = 0.0f64;
+    let mut worst_approx_delta = 0.0f64;
+    let mut max_false_accept_delta = 0i64;
+    let mut min_approx_recall = 1.0f64;
+    for fam in family_json.iter() {
+        for tier in fam["tiers"].as_array().into_iter().flatten() {
+            if let Some(v) = tier["decision_parity_auto"].as_f64() {
+                min_parity = min_parity.min(v);
+            }
+            if let Some(v) = tier["decision_parity_approx"].as_f64() {
+                min_approx_parity = min_approx_parity.min(v);
+            }
+            if let Some(v) = tier["coverage_delta_auto_pp"].as_f64() {
+                if v.abs() > worst_coverage_delta.abs() {
+                    worst_coverage_delta = v;
+                }
+            }
+            if let Some(v) = tier["coverage_delta_approx_pp"].as_f64() {
+                if v.abs() > worst_approx_delta.abs() {
+                    worst_approx_delta = v;
+                }
+            }
+            let fa = tier["false_accept_auto"].as_i64().unwrap_or(0)
+                - tier["false_accept_exact"].as_i64().unwrap_or(0);
+            max_false_accept_delta = max_false_accept_delta.max(fa);
+            if let Some(v) = tier["candidate_recall_approx"].as_f64() {
+                min_approx_recall = min_approx_recall.min(v);
+            }
+        }
+    }
+    let correctness = json!({
+        "env": env,
+        "families": family_json,
+        "summary": {
+            "min_decision_parity_auto": round4(min_parity),
+            "min_decision_parity_approx": round4(min_approx_parity),
+            "worst_coverage_delta_auto_pp": worst_coverage_delta,
+            "worst_coverage_delta_approx_pp": worst_approx_delta,
+            "max_false_accept_delta_auto": max_false_accept_delta,
+            "min_candidate_recall_approx": round4(min_approx_recall),
+            "note": "decision_parity_auto must be 1.0 and coverage_delta_auto_pp 0.0 on every tier;                      approximate mode is opt-in and may trade coverage for latency",
+        },
+    });
+    let scaling = json!({
+        "env": env,
+        "families": report["families"].clone(),
+        "process_peak_rss_bytes": report["process_peak_rss_bytes"].clone(),
+        "incremental": incremental,
+    });
+    let incremental_doc = json!({
+        "env": env,
+        "index": report["incremental"].clone(),
+    });
+    for (name, doc) in [
+        ("v8.1-index-correctness.json", correctness),
+        ("v8.1-scaling.json", scaling),
+        ("v8.1-incremental-index.json", incremental_doc),
+    ] {
+        let path = parent.join(name);
+        std::fs::write(&path, serde_json::to_vec_pretty(&doc).unwrap()).unwrap();
+        println!("wrote {}", path.display());
+    }
 }

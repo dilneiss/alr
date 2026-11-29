@@ -3,11 +3,13 @@
 **Mission:** *Learn once. Decide locally.*
 **Audit baseline:** `72aeaf9fdc783e4de5079fa46bb5699bf07a186f` (`main`), worktree snapshot `72aeaf9fdc78-447935f3512b0219b430bb50`
 **Toolchain:** `rustc 1.98.1`, Windows `x86_64`, 20 logical CPUs
-**Evidence root:** `data/audit/v8/` · **Reports:** `docs/reports/v8-*.md`
+**Evidence root:** `data/audit/v8/` · **Reports:** `docs/reports/v8-*.md`, `docs/reports/v8.1-massive-index-final-report.md`
+
+**Iterations:** V8.0 (massive index v2, evidence reconciliation) → **V8.1** (index correctness, exact-preserving retrieval, incremental segments). V8.1 artifacts: `v8.1-index-correctness.json`, `v8.1-incremental-index.json`, `v8.1-scaling.json`, `v8.1-regression.json`.
 
 Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` · `rejected` · `pending` · `in_progress` · `deferred_by_maintainer`.
 
-> **Read this first.** V8 in this session implemented and measured **one** track end-to-end (Track C, massive knowledge scaling) plus the P0 evidence reconciliation. Every other track is listed as `pending` or `blocked` with the concrete reason. Nothing below is marked `validated` without an artifact under `data/audit/v8/`.
+> **Read this first.** V8 implemented and measured **one** track end-to-end (Track C, massive knowledge scaling) plus the P0 evidence reconciliation. V8.1 then closed the two defects that made that track unsafe to ship: the real-data coverage regression (P2.11) and the mandatory full-index rebuild (P2.8). Every other track is listed as `pending` or `blocked` with the concrete reason. Nothing below is marked `validated` without an artifact under `data/audit/v8/`.
 
 ---
 
@@ -30,21 +32,35 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 | P1.3 | Measured headless footprint (§10 targets) | blocked | No headless binary exists to measure. `alr-minimal` numbers are V7's, not re-measured in V8 |
 | P1.4 | Dependency reduction / feature gating of applications | pending | Not started |
 
-## 3. P2 — Knowledge scalability (the one completed track)
+## 3. P2 — Knowledge scalability
+
+### 3.1 V8.0 baseline (kept for the record)
 
 | ID | Task | Status | Evidence |
 |---|---|---|---|
-| P2.1 | Profile the real 1..1,000+ skill execution path, stage by stage | validated | Fanout cost measured separately from evidence bookkeeping: all-shared 1,000 skills = 144.5 µs exhaustive vs 20.7 µs V8 at identical posting work |
-| P2.2 | Massive Skill Index V2 (selective-term-first retrieval + exact rerank) | validated | `compiled_store.rs::MassiveProtoIndex`; auto-engages at ≥512 prototype skills |
-| P2.3 | Sound bound for skills the shortlist never visited (no inflated margins) | validated | `unseen_pos_bound` = 0.55·Σ qw·max_w + 0.45·Σ qw, applied to `second_conf` |
-| P2.4 | Exact vs approximate separation, with parity/recall/FAR/coverage reporting | validated | 4 families × 3–8 tiers; see `v8-massive-index.json` |
-| P2.5 | Large-scale matrix 1 → 100,000 skills | validated | 100,000 skills measured on all three synthetic families (2.9 µs / 363.2 µs / 1,954.5 µs) |
-| P2.6 | Adversarial / worst-case high-fanout queries | validated | `synthetic_all_shared` (no selective term at all): parity 1.000, 11.6x faster at 100K |
+| P2.1 | Profile the real 1..1,000+ skill execution path, stage by stage | validated | Fanout cost measured separately from evidence bookkeeping (all-shared 1,000 skills: 144.5 µs exhaustive vs 20.7 µs retrieval at identical posting work) |
+| P2.2 | Massive Skill Index V2 (selective-term-first retrieval + exact rerank) | validated → superseded by P2.12 | `compiled_store.rs::MassiveProtoIndex`; V8.0 engaged at ≥512 prototype skills, V8.1 at ≥64 |
+| P2.3 | Sound bound for skills the shortlist never visited | **rejected as a decision input** | The V8.0 bound (`0.55·Σ qw·max_w + 0.45·Σ qw`) over-estimated the real runner-up (0.90–1.00 vs 0.55–0.60) because `term_max_weight` comes from a different class than the runner-up. It now serves only as a proof obligation in `Auto` and as the documented behaviour of `Approximate` |
+| P2.4 | Exact vs approximate separation, with parity/recall/FAR/coverage reporting | validated | 3 modes × 5 families × up to 8 tiers; `v8.1-index-correctness.json` |
+| P2.5 | Large-scale matrix 227 → 100,000 skills | validated | Tier-local queries at 512 / 1K / 2.5K / 5K / 10K / 25K / 50K / 100K; `v8.1-scaling.json` |
+| P2.6 | Adversarial / worst-case high-fanout queries | validated | `synthetic_all_shared`: parity 1.000 at 100K, 2,568 µs (still above the 1 ms objective) |
 | P2.7 | WAND / MaxScore / block-max posting-level pruning | pending | Not implemented; only skill-level pruning exists |
-| P2.8 | Incremental index updates, delta segments, tombstones, compaction (§15) | pending | Not implemented. Any knowledge change requires a full index rebuild; promotion/revocation latency under load is unmeasured |
-| P2.9 | Compressed postings / SIMD accumulation / hierarchical domains | pending | Not implemented |
-| P2.10 | Research targets for 1K/10K skills | validated | 1,000 skills: 7.5 µs (unique family) / 16.7 µs (shared); 10,000: 2.8 / 72.5 / 186.2 µs — all ≤ 500 µs |
-| P2.11 | Quality cost of retrieval on real classes | **negative** | On real Banking77+CLINC150 classes (227 skills) retrieval abstains materially more (coverage 0.532 → 0.396) while candidate recall stays 0.996. Mitigated by raising the engagement threshold to 512, which restores parity 1.000 for banks ≤ 227 |
+| P2.10 | Research targets for 1K/10K skills | validated | Auto p50: 8.9 µs @1K, 2.3–68.9 µs @10K, both under target |
+
+### 3.2 V8.1 — what changed
+
+| ID | Task | Status | Evidence |
+|---|---|---|---|
+| P2.11 | Root-cause and fix the real-data coverage regression | validated | Cause: the loose unseen bound was folded into the runner-up confidence. Fix: `RetrievalMode::Auto` treats the bound as a proof obligation and expands until the outcome is provably identical to exhaustive. Real 227 classes: coverage 0.3959 → **0.5318** (= exhaustive), parity 0.8641 → **1.0000**, recall 1.0000, false accepts 557 (unchanged) |
+| P2.12 | Exact retrieval mode preserving exhaustive semantics | validated | `RetrievalMode::{Auto, ExactScan, Approximate}`; parity 1.0000 and coverage delta 0.00 pp on all 23 tiers; `preserves_exactness()` gates cross-segment verification so `Approximate` stays a real approximation |
+| P2.13 | Opt-in approximate mode, measured separately | validated (negative result) | Parity 0.7368–1.0, recall 0.8333–1.0, coverage −26.3 pp worst case, 1.2–1.4× faster than exhaustive on shared vocabulary. Misses the 99.9 % recall objective and is never selected implicitly |
+| P2.14 | Incremental index: immutable segments, shadows, generations, auto-compaction | validated | `DomainIndexSet` + `IncrementalDomainIndex`; single add 2.6 µs vs 66.3 ms full rebuild, replace 2.8 µs, batch of 32 41.2 µs, revoke 2.2 µs, memory amplification 1.03×, compaction 42→1 segments in 43.3 ms, 0 decision drift; `v8.1-incremental-index.json` |
+| P2.15 | Production integration of the incremental index | validated | `ConcurrentSkillRegistry::promote_shadow_checked` / `rollback_atomic` / `revoke_atomic` publish deltas (`index_generation`, `index_segmented`, `compact_index`); registry test drives load → promote → rollback → concurrent inference → revoke → compaction against index-vs-store parity |
+| P2.16 | Revocation consistency across stale indexes | validated | Revocation is a shadow in the owning segment; 0 visibility violations in the benchmark and dedicated tests; last-skill revocation publishes the empty-bank state |
+| P2.17 | Flaky regression test `test_systemone_api_choice_noul_score` | validated | Root cause: a single cold sample in a debug build (SystemOne does not touch the index). Fix: 3 warm-ups + best of 9 against the unchanged 1000 µs budget; measured 183 µs, workspace gate green |
+| P2.18 | Background compaction | pending | Compaction is synchronous inside the update that crosses `AUTO_COMPACT_SEGMENTS = 64`; readers see a ~43 ms spike at 10K skills |
+| P2.19 | Posting persistence / crash-interrupted compaction | pending | The index is rebuilt from skills, not persisted; restart is measured as a fresh build (63.7 ms, 0 drift) |
+| P2.20 | Segmented path for distilled-student banks | pending | Student banks remain `Legacy`: updates rebuild from the union of the published set (no data loss) but not incrementally |
 
 ## 4. P3 — Unified knowledge artifact
 
@@ -123,10 +139,14 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 
 | Dimension | V8 objective | Achieved this session |
 |---|---|---|
-| Knowledge scaling at 1,000 skills | ≤ 50 µs | **7.5–16.7 µs** ✅ |
-| Knowledge scaling at 10,000 skills | ≤ 500 µs | **2.8–186.2 µs** ✅ |
-| 100,000 skills | establish limits | **2.9 µs / 363 µs / 1,955 µs** ✅ measured |
-| Decision parity under retrieval | preserved | 1.000 on real, unique-token and worst-case families; 0.73–0.96 on the shared-vocabulary family (abstention only, 0 false accepts) ⚠️ |
+| Knowledge scaling at 1,000 skills | ≤ 50 µs | **8.9 µs** (unique) / **16.9 µs** (shared) ✅ |
+| Knowledge scaling at 10,000 skills | ≤ 500 µs | **2.3 µs** (unique) / **68.9 µs** (shared) / **31.4 µs** (mixed) ✅ |
+| 100,000 skills | ≤ 1 ms objective | **5.9 µs** (unique) / **378.5 µs** (shared) / **2,568 µs** (all-shared worst case) ⚠️ one family above target |
+| Decision parity under retrieval | 100 % | **1.0000 on all 23 tiers**, coverage delta 0.00 pp, 0 additional false accepts ✅ |
+| Real-data coverage under retrieval | no loss | 0.3959 → **0.5318** = exhaustive (was the V8.0 regression) ✅ |
+| Incremental knowledge updates | no full rebuild | single add **2.6 µs** vs 66.3 ms rebuild, amplification 1.03×, 0 revocation violations ✅ |
+| Approximate mode recall | ≥ 99.9 % | **0.8333–1.0**, coverage −26.3 pp worst case, opt-in only ❌ target missed |
+| Regression gate | green | fmt 0, clippy 0, tests 680 passed / 0 failed / 1 ignored (121 targets) ✅ |
 | No bypassed safety guard | zero | revocation + negative prototypes enforced and tested ✅ |
 | Headless binary footprint | ≤ 12 MiB Win / ≤ 10 MiB Linux | **not attempted** ❌ |
 | Semantic p50 / RSS | ≤ 3 ms / ≤ 300 MiB | **not attempted** ❌ |
@@ -134,4 +154,4 @@ Status vocabulary (§54): `validated` · `partial` · `negative` · `blocked` ·
 | Joint artifact ≤ 5/8 MiB with ≤ 5% FAR | — | **not attempted** ❌ |
 | Dockize/ARM64/soak/audit | executed | **blocked** ❌ |
 
-**V8 is not complete.** It is a verified advance on one dimension — knowledge scaling — with the quality cost of retrieval measured rather than asserted, and a documented correction of twelve V7 evidence defects.
+**V8 is not complete.** It is a verified advance on one dimension — knowledge scaling — with the quality cost of retrieval measured rather than asserted, and a documented correction of twelve V7 evidence defects. V8.1 makes that advance safe to ship: the exact-preserving default reproduces exhaustive decisions on every measured tier, and knowledge updates are incremental. The worst-case all-shared workload, approximate-mode recall, background compaction and every non-scaling track remain open.

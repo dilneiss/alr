@@ -1,0 +1,127 @@
+{
+  "env": {
+    "generated_at": "2026-11-28T23:56:19.086070300+00:00",
+    "host": {
+      "arch": "x86_64",
+      "cpu_count": 20,
+      "os": "windows"
+    },
+    "phase": "v8.1",
+    "retrieval_policy": {
+      "default_mode": "auto (exact-preserving)",
+      "evidence_limit": 8,
+      "min_skills": 64,
+      "modes": {
+        "approximate": "bounded shortlist, no expansion; opt-in and measured, may abstain",
+        "auto": "selective retrieval, progressive expansion until provably identical to exhaustive",
+        "exact_scan": "evaluate every active skill (reference semantics)"
+      },
+      "posting_budget_rule": "(96 + n/16).clamp(128, 8192)",
+      "rerank": "exact skill-major merge join incl. every negative prototype",
+      "term_order": "ascending fanout, impact-ordered postings per term"
+    },
+    "seed": 11400714819323198485,
+    "toolchain": {
+      "profile": "release",
+      "rustc": "1.98.1"
+    }
+  },
+  "index": {
+    "active_skills_after_updates": 10294,
+    "bank_family": "synthetic_shared",
+    "bank_skills": 10000,
+    "batch_generation": 99,
+    "batch_promotion": {
+      "added": 32,
+      "compacted": false,
+      "elapsed_us": 40,
+      "generation": 99,
+      "incremental": true,
+      "replaced": 0,
+      "revoked": 0,
+      "segments": 34
+    },
+    "batch_promotion_us": 41.2,
+    "compaction_generation": 304,
+    "compaction_ms": 43.25,
+    "decision_drift_after_compaction": 0,
+    "full_rebuild_for_one_skill_ms": 66.3,
+    "generation_after_all_updates": 304,
+    "initial_build_ms": 35.85,
+    "memory_amplification_x": 1.03,
+    "ram_bytes_after_compaction": 10038694,
+    "ram_bytes_initial": 9785436,
+    "ram_bytes_peak": 10045582,
+    "reader_errors": 0,
+    "reader_latency_during_updates": {
+      "count": 1302,
+      "max_us": 44990.1,
+      "mean_us": 296.57,
+      "p50_us": 95.8,
+      "p95_us": 155.9,
+      "p99_us": 183.7,
+      "req_per_sec": 0.0
+    },
+    "restart_build_ms": 63.67,
+    "restart_decision_drift": 0,
+    "revocation": {
+      "added": 0,
+      "compacted": false,
+      "elapsed_us": 1,
+      "generation": 100,
+      "incremental": true,
+      "replaced": 0,
+      "revoked": 2,
+      "segments": 34
+    },
+    "revocation_us": 2.2,
+    "revocation_visible_violations": 0,
+    "segments_after_compaction": 1,
+    "segments_before_compaction": 42,
+    "single_add": {
+      "max_us": 18.6,
+      "p50_us": 2.6,
+      "p95_us": 3.6,
+      "samples": 64,
+      "speedup_vs_full_rebuild_x": 25500.0
+    },
+    "single_replace": {
+      "p50_us": 2.8,
+      "p95_us": 3.2,
+      "samples": 32
+    },
+    "update_refusals": 0,
+    "update_reports_sample": [
+      {
+        "added": 1,
+        "compacted": false,
+        "elapsed_us": 9,
+        "generation": 2,
+        "incremental": true,
+        "replaced": 0,
+        "revoked": 0,
+        "segments": 2
+      },
+      {
+        "added": 1,
+        "compacted": false,
+        "elapsed_us": 2,
+        "generation": 3,
+        "incremental": true,
+        "replaced": 0,
+        "revoked": 0,
+        "segments": 3
+      },
+      {
+        "added": 1,
+        "compacted": false,
+        "elapsed_us": 1,
+        "generation": 4,
+        "incremental": true,
+        "replaced": 0,
+        "revoked": 0,
+        "segments": 4
+      }
+    ]
+  }
+}

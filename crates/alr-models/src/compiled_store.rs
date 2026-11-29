@@ -13,12 +13,14 @@ use crate::knowledge::{
 use crate::learner::{mask_entities, LabeledExample, SkillState};
 use anyhow::{bail, Context, Result};
 use chrono::Utc;
+use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuditRecord {
@@ -1340,7 +1342,7 @@ pub struct CompiledDomainIndex {
     student_groups: Vec<IndexedSparseStudent>,
     student_skills: Vec<StudentSkillRef>,
     /// V8 massive index: adaptive retrieval for large prototype banks.
-    massive: Option<MassiveProtoIndex>,
+    massive: Option<Arc<DomainIndexSet>>,
     retrieval_mode: RetrievalMode,
 }
 
@@ -1403,10 +1405,10 @@ impl CompiledDomainIndex {
             let engage = match mode {
                 RetrievalMode::ExactScan => false,
                 RetrievalMode::Auto => total_active >= MASSIVE_INDEX_MIN_SKILLS,
-                RetrievalMode::MassiveApproximate => true,
+                RetrievalMode::Approximate => true,
             };
             if engage {
-                Some(MassiveProtoIndex::build(domain.clone(), &active_proto))
+                DomainIndexSet::build(&domain, Arc::new(skills.to_vec()), mode).map(Arc::new)
             } else {
                 None
             }
@@ -1430,9 +1432,9 @@ impl CompiledDomainIndex {
     /// Retrieval policy actually in force for this index.
     pub fn retrieval_mode(&self) -> &'static str {
         if self.massive.is_some() {
-            "massive_retrieval_v2"
-        } else {
             self.retrieval_mode.as_str()
+        } else {
+            "exhaustive"
         }
     }
 
@@ -1444,26 +1446,12 @@ impl CompiledDomainIndex {
     /// Inspect the candidate shortlist produced for `text` by stage 1 of the
     /// massive index (diagnostics and differential evaluation only).
     pub fn probe_retrieval(&self, text: &str) -> Option<RetrievalProbe> {
-        let massive = self.massive.as_ref()?;
-        let mut candidates = Vec::new();
-        let (_, stats) = massive.evaluate_with_stats(
-            text,
-            0.05,
-            None,
-            RiskClass::Informational,
-            Some(&mut candidates),
-        );
-        Some(RetrievalProbe { stats, candidates })
+        self.massive.as_ref().map(|m| m.probe(text))
     }
 
     /// Index position of an active skill id (`None` for unknown/revoked ids).
     pub fn skill_index_of(&self, skill_id: &str) -> Option<u32> {
-        let massive = self.massive.as_ref()?;
-        massive
-            .skill_ids
-            .iter()
-            .position(|s| s == skill_id)
-            .map(|i| i as u32)
+        self.massive.as_ref()?.skill_index_of(skill_id)
     }
 
     pub fn total_ram_bytes(&self) -> usize {
@@ -1834,7 +1822,7 @@ impl CompiledDomainIndex {
 }
 
 // ============================================================================
-// V8 — Massive Skill Index V2
+// V8 / V8.1 — Massive Skill Index
 //
 // Two-stage evaluation for large prototype banks:
 //   1. candidate generation over impact-ordered, term-major postings, visiting
@@ -1842,28 +1830,40 @@ impl CompiledDomainIndex {
 //   2. exact reranking of every candidate through a skill-major merge join,
 //      including all negative prototypes of those candidates.
 //
-// Stage 1 is approximate by construction (it may omit low-selectivity skills
-// from the candidate set); stage 2 is exact for whatever stage 1 returns. The
-// exhaustive V7 scan remains available as `RetrievalMode::ExactScan` and is
-// used automatically for small banks, so differential tests can measure the
-// quality cost of retrieval instead of assuming it away.
+// Stage 1 is approximate by construction: it may leave skills unvisited, so
+// V8.1 separates three policies that V8.0 conflated:
+//
+//   ExactPreserving (Auto)  expand the shortlist until the decision is
+//                           *provably* identical to exhaustive evaluation;
+//   Approximate             never expand; treat the unseen-candidate bound as
+//                           the runner-up (measurable coverage loss, opt-in);
+//   Full / ExactScan        evaluate every active skill (reference semantics).
+//
+// The bound that makes ExactPreserving sound: a skill absent from every
+// considered posting list contributes nothing from the considered terms, so
+// only the skipped terms can lift it.
 // ============================================================================
 
 /// Active prototype-skill count above which adaptive retrieval engages.
-pub const MASSIVE_INDEX_MIN_SKILLS: usize = 512;
+pub const MASSIVE_INDEX_MIN_SKILLS: usize = 64;
 
-/// Bounded number of competing skills retained as decision evidence for large banks.
+/// Segment count above which an incremental update also compacts the index.
+pub const AUTO_COMPACT_SEGMENTS: usize = 64;
+
+/// Bounded number of competing skills retained as decision evidence.
 pub const COMPETING_EVIDENCE_LIMIT: usize = 8;
 
-/// Retrieval policy for [`CompiledDomainIndex`].
+/// Retrieval policy for [`CompiledDomainIndex`] / [`IncrementalDomainIndex`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RetrievalMode {
-    /// Exact scan for small banks, retrieval + exact rerank for large ones.
+    /// Exact-preserving: selective retrieval that expands until the decision is
+    /// provably identical to an exhaustive scan. Default.
     Auto,
-    /// Always evaluate every active skill (V7 behaviour, exhaustive).
+    /// Always evaluate every active skill (V7 behaviour, exhaustive reference).
     ExactScan,
-    /// Force retrieval + exact rerank regardless of bank size.
-    MassiveApproximate,
+    /// Bounded shortlist, no expansion. Faster, but may abstain on inputs where
+    /// exhaustive evaluation would decide. Must be selected explicitly.
+    Approximate,
 }
 
 impl RetrievalMode {
@@ -1871,12 +1871,25 @@ impl RetrievalMode {
         match self {
             RetrievalMode::Auto => "auto",
             RetrievalMode::ExactScan => "exact_scan",
-            RetrievalMode::MassiveApproximate => "massive_approximate",
+            RetrievalMode::Approximate => "approximate",
+        }
+    }
+
+    /// Whether the mode must reproduce exhaustive decision semantics.
+    pub fn preserves_exactness(self) -> bool {
+        !matches!(self, RetrievalMode::Approximate)
+    }
+
+    fn segment_policy(self) -> SegmentPolicy {
+        match self {
+            RetrievalMode::Auto => SegmentPolicy::ExactPreserving,
+            RetrievalMode::ExactScan => SegmentPolicy::Full,
+            RetrievalMode::Approximate => SegmentPolicy::Approximate,
         }
     }
 }
 
-/// Per-query diagnostics for the adaptive retrieval stage.
+/// Per-query diagnostics for the retrieval stage.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct RetrievalStats {
     pub skill_count: u32,
@@ -1886,6 +1899,24 @@ pub struct RetrievalStats {
     pub terms_skipped: u32,
     pub postings_traversed: u32,
     pub candidates: u32,
+    /// `true` when every active skill was evaluated (no shortlist pruning).
+    pub fully_evaluated: bool,
+    /// `true` when the shortlist had to be expanded beyond the posting budget.
+    pub expanded: bool,
+}
+
+impl RetrievalStats {
+    fn merge_into(&mut self, other: &RetrievalStats) {
+        self.skill_count += other.skill_count;
+        self.posting_budget = self.posting_budget.max(other.posting_budget);
+        self.terms_available = self.terms_available.max(other.terms_available);
+        self.terms_used += other.terms_used;
+        self.terms_skipped += other.terms_skipped;
+        self.postings_traversed += other.postings_traversed;
+        self.candidates += other.candidates;
+        self.fully_evaluated &= other.fully_evaluated;
+        self.expanded |= other.expanded;
+    }
 }
 
 /// Result of inspecting the stage-1 candidate shortlist for one query.
@@ -1893,6 +1924,152 @@ pub struct RetrievalStats {
 pub struct RetrievalProbe {
     pub stats: RetrievalStats,
     pub candidates: Vec<u32>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SegmentPolicy {
+    ExactPreserving,
+    Approximate,
+    Full,
+}
+
+impl SegmentPolicy {
+    fn allows_expansion(self) -> bool {
+        matches!(self, SegmentPolicy::ExactPreserving)
+    }
+}
+
+/// Raw (pre-decision) evaluation of one segment. Kept separate from
+/// [`MultiSkillDecision`] so segments can be merged without losing the scores
+/// that drive the margin test.
+#[derive(Debug, Clone)]
+pub(crate) struct MassiveOutcome {
+    pub skill_id: String,
+    pub intent: String,
+    pub pos: f64,
+    pub neg: f64,
+    pub conf: f64,
+    pub threshold: f32,
+    /// Runner-up confidence: exact when `second_exact`, otherwise a sound upper
+    /// bound over every skill this segment did not evaluate.
+    pub second: f64,
+    pub second_exact: bool,
+    pub competing: Vec<(String, f64)>,
+    pub stats: RetrievalStats,
+}
+
+impl MassiveOutcome {
+    fn beats(&self, other: &MassiveOutcome) -> bool {
+        if self.conf > other.conf {
+            return true;
+        }
+        if (self.conf - other.conf).abs() != 0.0 {
+            return false;
+        }
+        if self.intent != other.intent {
+            return self.intent < other.intent;
+        }
+        self.skill_id < other.skill_id
+    }
+
+    /// Merge two segment outcomes. The loser's winner becomes a runner-up.
+    fn merge(self, other: MassiveOutcome) -> MassiveOutcome {
+        let (winner, loser) = if other.beats(&self) {
+            (other, self)
+        } else {
+            (self, other)
+        };
+        let mut merged = winner;
+        merged.second = merged.second.max(loser.conf).max(loser.second);
+        merged.second_exact = merged.second_exact && loser.second_exact;
+        merged.stats.merge_into(&loser.stats);
+        let mut competing = merged.competing;
+        competing.extend(loser.competing);
+        competing.sort_by(|a, b| {
+            b.1.partial_cmp(&a.1)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| a.0.cmp(&b.0))
+        });
+        competing.dedup_by(|a, b| a.0 == b.0);
+        competing.truncate(COMPETING_EVIDENCE_LIMIT);
+        merged.competing = competing;
+        merged
+    }
+}
+
+/// Accumulated scoring state for one segment evaluation.
+struct ScoreState {
+    skill_id: String,
+    intent: String,
+    pos: f64,
+    neg: f64,
+    conf: f64,
+    threshold: f32,
+    second: f64,
+    evidence: Vec<(u32, f64)>,
+}
+
+impl ScoreState {
+    fn new() -> Self {
+        Self {
+            skill_id: String::new(),
+            intent: String::new(),
+            pos: 0.0,
+            neg: 0.0,
+            conf: -1.0,
+            threshold: 0.0,
+            second: -1.0,
+            evidence: Vec::new(),
+        }
+    }
+
+    /// Record one scored skill. Skill metadata (id, intent, threshold) is read
+    /// from the index so the signature stays small.
+    fn push(&mut self, index: &MassiveProtoIndex, s: usize, pos: f64, neg: f64, conf: f64) {
+        let skill_id = index.skill_ids[s].as_str();
+        let intent = index.intents[s].as_str();
+        let threshold = index.thresholds[s];
+        if conf > 0.0 {
+            self.evidence.push((s as u32, conf));
+            if self.evidence.len() >= 2 * COMPETING_EVIDENCE_LIMIT {
+                self.evidence.sort_by(|a, b| {
+                    b.1.partial_cmp(&a.1)
+                        .unwrap_or(std::cmp::Ordering::Equal)
+                        .then_with(|| a.0.cmp(&b.0))
+                });
+                self.evidence.truncate(COMPETING_EVIDENCE_LIMIT);
+            }
+        }
+
+        let beats_best = conf > self.conf
+            || ((conf - self.conf).abs() == 0.0
+                && (self.conf < 0.0 || intent < self.intent.as_str()));
+        if beats_best {
+            if self.conf >= 0.0 {
+                self.second = self.conf;
+            }
+            self.skill_id = skill_id.to_string();
+            self.intent = intent.to_string();
+            self.pos = pos;
+            self.neg = neg;
+            self.conf = conf;
+            self.threshold = threshold;
+        } else if conf > self.second {
+            self.second = conf;
+        }
+    }
+
+    /// Skills that scored nothing still resolve deterministically: the
+    /// alphabetical head seeds the top-2 exactly as the exhaustive path does.
+    fn seed_zero_order(&mut self, index: &MassiveProtoIndex) {
+        for &ord in index.sorted_skill_order.iter().take(2) {
+            let s = ord as usize;
+            if self.conf >= 0.0 && self.second >= 0.0 {
+                break;
+            }
+            self.push(index, s, 0.0, 0.0, 0.0);
+        }
+    }
 }
 
 #[derive(Default)]
@@ -1903,7 +2080,6 @@ struct MassiveScratch {
     order: Vec<(u32, u32, f32)>,
     cand_stamp: Vec<u32>,
     candidates: Vec<u32>,
-    evidence: Vec<(f64, u32)>,
     stamp: u32,
 }
 
@@ -1929,15 +2105,23 @@ fn push_query_feature(
     terms.push((h, start, len, weight));
 }
 
+#[inline]
+fn is_shadowed(shadow: Option<&[u32]>, skill: u32) -> bool {
+    match shadow {
+        Some(sh) => !sh.is_empty() && sh.binary_search(&skill).is_ok(),
+        None => false,
+    }
+}
+
 /// Impact-ordered term-major postings + skill-major postings for exact reranking.
 #[derive(Debug, Clone)]
 struct MassiveProtoIndex {
-    domain: String,
     vocab: DomainVocabIndex,
     skill_ids: Vec<String>,
     intents: Vec<String>,
     thresholds: Vec<f32>,
     sorted_skill_order: Vec<u32>,
+    id_order: Vec<u32>,
     term_fanout: Vec<u32>,
     term_max_weight: Vec<f32>,
     term_head: Vec<u32>,
@@ -1954,7 +2138,7 @@ struct MassiveProtoIndex {
 }
 
 impl MassiveProtoIndex {
-    fn build(domain: String, skills: &[&CompiledSkill]) -> Self {
+    fn build(skills: &[&CompiledSkill]) -> Self {
         let n = skills.len();
         let mut vocab_map: BTreeMap<String, u32> = BTreeMap::new();
         let mut skill_ids = Vec::with_capacity(n);
@@ -2031,9 +2215,9 @@ impl MassiveProtoIndex {
             }
         }
 
-        // Sort each posting list by descending impact so the candidate budget
-        // preferentially keeps the strongest lexical evidence.
-        let mut pair_buf: Vec<(f32, u32, f32)> = Vec::new();
+        // Impact order: keep the strongest lexical evidence when a posting
+        // budget truncates the traversal.
+        let mut pair_buf: Vec<(f32, u32)> = Vec::new();
         for tid in 0..num_vocab {
             let s = term_head[tid] as usize;
             let e = term_head[tid + 1] as usize;
@@ -2041,20 +2225,20 @@ impl MassiveProtoIndex {
                 continue;
             }
             pair_buf.clear();
-            pair_buf.extend((s..e).map(|i| (term_weight[i], term_skill[i], 0.0)));
+            pair_buf.extend((s..e).map(|i| (term_weight[i], term_skill[i])));
             pair_buf.sort_by(|a, b| {
                 b.0.partial_cmp(&a.0)
                     .unwrap_or(std::cmp::Ordering::Equal)
                     .then_with(|| a.1.cmp(&b.1))
             });
-            for (offset, &(w, sk, _)) in pair_buf.iter().enumerate() {
+            for (offset, &(w, sk)) in pair_buf.iter().enumerate() {
                 term_weight[s + offset] = w;
                 term_skill[s + offset] = sk;
             }
         }
 
-        // Per-term maximum prototype weight: the sound upper bound used to
-        // score skills that stage 1 never visited.
+        // Per-term maximum prototype weight: the sound upper bound for skills
+        // that stage 1 never visits.
         let mut term_max_weight = vec![0.0f32; num_vocab];
         for (tid, slot) in term_max_weight.iter_mut().enumerate() {
             let s = term_head[tid] as usize;
@@ -2109,15 +2293,18 @@ impl MassiveProtoIndex {
         let mut sorted_skill_order: Vec<u32> = (0..n as u32).collect();
         sorted_skill_order.sort_by(|&a, &b| intents[a as usize].cmp(&intents[b as usize]));
 
+        let mut id_order: Vec<u32> = (0..n as u32).collect();
+        id_order.sort_by(|&a, &b| skill_ids[a as usize].cmp(&skill_ids[b as usize]));
+
         let posting_budget = (96 + n / 16).clamp(128, 8192);
 
         Self {
-            domain,
             vocab,
             skill_ids,
             intents,
             thresholds,
             sorted_skill_order,
+            id_order,
             term_fanout,
             term_max_weight,
             term_head,
@@ -2135,13 +2322,13 @@ impl MassiveProtoIndex {
     }
 
     fn ram_bytes(&self) -> usize {
-        self.domain.capacity()
-            + self.vocab.ram_bytes()
+        self.vocab.ram_bytes()
             + self.skill_ids.iter().map(|s| s.capacity()).sum::<usize>()
             + self.intents.iter().map(|s| s.capacity()).sum::<usize>()
             + (self.thresholds.len() + self.term_fanout.len() + self.term_max_weight.len())
                 * std::mem::size_of::<f32>()
             + (self.sorted_skill_order.len()
+                + self.id_order.len()
                 + self.term_head.len()
                 + self.term_skill.len()
                 + self.skill_head.len()
@@ -2154,35 +2341,132 @@ impl MassiveProtoIndex {
                 * std::mem::size_of::<f32>()
     }
 
-    fn evaluate(
-        &self,
-        text: &str,
-        min_margin: f64,
-        calibration: Option<&CalibrationRuntime>,
-        risk: RiskClass,
-    ) -> MultiSkillDecision {
-        self.evaluate_with_stats(text, min_margin, calibration, risk, None)
-            .0
+    fn skill_index(&self, skill_id: &str) -> Option<u32> {
+        let mut lo = 0usize;
+        let mut hi = self.id_order.len();
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            let idx = self.id_order[mid] as usize;
+            match self.skill_ids[idx].as_str().cmp(skill_id) {
+                std::cmp::Ordering::Less => lo = mid + 1,
+                std::cmp::Ordering::Greater => hi = mid,
+                std::cmp::Ordering::Equal => return Some(idx as u32),
+            }
+        }
+        None
     }
 
-    fn evaluate_with_stats(
+    #[inline]
+    fn collect_term(
+        &self,
+        tid: u32,
+        stamp: u32,
+        cand: &mut Vec<u32>,
+        cand_stamp: &mut [u32],
+        shadow: Option<&[u32]>,
+    ) -> usize {
+        let start = self.term_head[tid as usize] as usize;
+        let end = self.term_head[tid as usize + 1] as usize;
+        for idx in start..end {
+            let s = self.term_skill[idx] as usize;
+            if is_shadowed(shadow, s as u32) {
+                continue;
+            }
+            if cand_stamp[s] != stamp {
+                cand_stamp[s] = stamp;
+                cand.push(s as u32);
+            }
+        }
+        end - start
+    }
+
+    fn unseen_bound(&self, remaining: &[(u32, u32, f32)], total_q: f32) -> (f64, u32) {
+        if remaining.is_empty() || total_q <= 1e-12 {
+            return (0.0, 0);
+        }
+        let mut skipped_qw = 0.0f32;
+        let mut cos_bound = 0.0f32;
+        for &(_f, tid, qw) in remaining {
+            skipped_qw += qw;
+            cos_bound += qw * self.term_max_weight[tid as usize];
+        }
+        let ub_cov = (skipped_qw / total_q).clamp(0.0, 1.0);
+        let ub_cos = cos_bound.clamp(0.0, 1.0);
+        (
+            (0.55 * ub_cos + 0.45 * ub_cov).clamp(0.0, 1.0) as f64,
+            remaining.len() as u32,
+        )
+    }
+
+    fn score_candidates(
+        &self,
+        cands: &[u32],
+        q_terms: &[(u32, f32)],
+        total_q: f32,
+        state: &mut ScoreState,
+    ) {
+        for &s_u32 in cands {
+            let s = s_u32 as usize;
+            let (cos, shared) = merge_join_dot(
+                &self.skill_term[self.skill_head[s] as usize..self.skill_head[s + 1] as usize],
+                &self.skill_weight[self.skill_head[s] as usize..self.skill_head[s + 1] as usize],
+                q_terms,
+            );
+            let cos = cos.clamp(0.0, 1.0);
+            let cov = if total_q <= 1e-12 {
+                0.0
+            } else {
+                (shared / total_q).clamp(0.0, 1.0)
+            };
+            let pos = (0.55 * cos + 0.45 * cov).clamp(0.0, 1.0) as f64;
+
+            // Every negative prototype of a candidate is evaluated: the
+            // boundary check must never be skipped for retrieval reasons.
+            let mut neg = 0.0f64;
+            let np_start = self.skill_neg_head[s] as usize;
+            let np_end = self.skill_neg_head[s + 1] as usize;
+            for p in np_start..np_end {
+                let (ncos, nshared) = merge_join_dot(
+                    &self.neg_term
+                        [self.neg_proto_head[p] as usize..self.neg_proto_head[p + 1] as usize],
+                    &self.neg_weight
+                        [self.neg_proto_head[p] as usize..self.neg_proto_head[p + 1] as usize],
+                    q_terms,
+                );
+                let ncos = ncos.clamp(0.0, 1.0);
+                let ncov = if total_q <= 1e-12 {
+                    0.0
+                } else {
+                    (nshared / total_q).clamp(0.0, 1.0)
+                };
+                let sim = (0.55 * ncos + 0.45 * ncov).clamp(0.0, 1.0) as f64;
+                if sim > neg {
+                    neg = sim;
+                }
+            }
+
+            let conf = (pos - 0.5 * neg).clamp(0.0, 1.0);
+            state.push(self, s, pos, neg, conf);
+        }
+    }
+
+    fn evaluate_segment(
         &self,
         text: &str,
+        policy: SegmentPolicy,
+        shadow: Option<&[u32]>,
         min_margin: f64,
-        calibration: Option<&CalibrationRuntime>,
-        risk: RiskClass,
-        cand_out: Option<&mut Vec<u32>>,
-    ) -> (MultiSkillDecision, RetrievalStats) {
-        let mut stats = RetrievalStats {
-            skill_count: self.skill_ids.len() as u32,
-            posting_budget: self.posting_budget as u32,
-            ..Default::default()
-        };
-
-        let decision = MASSIVE_EVAL_SCRATCH.with(|cell| {
+        probe_out: Option<&mut Vec<u32>>,
+    ) -> MassiveOutcome {
+        MASSIVE_EVAL_SCRATCH.with(|cell| {
             let mut scratch_ref = cell.borrow_mut();
             let scratch = &mut *scratch_ref;
             let num_skills = self.skill_ids.len();
+            let mut stats = RetrievalStats {
+                skill_count: num_skills as u32,
+                posting_budget: self.posting_budget as u32,
+                ..Default::default()
+            };
 
             scratch.stamp = scratch.stamp.wrapping_add(1);
             if scratch.stamp == 0 {
@@ -2198,7 +2482,6 @@ impl MassiveProtoIndex {
             scratch.q_resolved.clear();
             scratch.order.clear();
             scratch.candidates.clear();
-            scratch.evidence.clear();
 
             // --- Stage 0: shared feature extraction (identical to the V7 scan).
             let masked = mask_entities(text);
@@ -2280,225 +2563,131 @@ impl MassiveProtoIndex {
             }
 
             stats.terms_available = scratch.q_resolved.len() as u32;
-            let mut unseen_pos_bound = 0.0f64;
+            scratch.order.extend(
+                scratch
+                    .q_resolved
+                    .iter()
+                    .map(|&(tid, qw)| (self.term_fanout[tid as usize], tid, qw)),
+            );
+            scratch.order.sort_unstable_by_key(|e| (e.0, e.1));
 
-            // --- Stage 1: bounded candidate generation, most selective terms first.
-            if total_q > 1e-12 {
-                scratch.order.extend(
-                    scratch
-                        .q_resolved
-                        .iter()
-                        .map(|&(tid, qw)| (self.term_fanout[tid as usize], tid, qw)),
+            // --- Stage 1: bounded candidate generation, most selective first.
+            let evaluate_all = policy == SegmentPolicy::Full;
+            let mut cursor = 0usize;
+            let mut used = 0usize;
+            while cursor < scratch.order.len() {
+                let (fanout, tid, _qw) = scratch.order[cursor];
+                if !evaluate_all && used > 0 && used + fanout as usize > self.posting_budget {
+                    break;
+                }
+                used += self.collect_term(
+                    tid,
+                    scratch.stamp,
+                    &mut scratch.candidates,
+                    &mut scratch.cand_stamp,
+                    shadow,
                 );
-                scratch.order.sort_unstable_by_key(|e| (e.0, e.1));
-
-                let stamp = scratch.stamp;
-                let mut used = 0usize;
-                let mut terms_used = 0u32;
-                let mut terms_skipped = 0u32;
-                let mut skipped_qw = 0.0f32;
-                let mut skipped_cos_bound = 0.0f32;
-                for &(fanout, tid, qw) in &scratch.order {
-                    let f = fanout as usize;
-                    if used > 0 && used + f > self.posting_budget {
-                        terms_skipped += 1;
-                        skipped_qw += qw;
-                        skipped_cos_bound += qw * self.term_max_weight[tid as usize];
-                        continue;
-                    }
-                    let start = self.term_head[tid as usize] as usize;
-                    let end = self.term_head[tid as usize + 1] as usize;
-                    for idx in start..end {
-                        let s = self.term_skill[idx] as usize;
-                        if scratch.cand_stamp[s] != stamp {
-                            scratch.cand_stamp[s] = stamp;
-                            scratch.candidates.push(s as u32);
-                        }
-                    }
-                    used += f;
-                    terms_used += 1;
-                }
-                stats.terms_used = terms_used;
-                stats.terms_skipped = terms_skipped;
-                stats.postings_traversed = used as u32;
-                // Sound upper bound on the positive score of every skill that
-                // stage 1 never visited: such a skill contributes nothing from
-                // the considered terms, so only the skipped terms can lift it.
-                if terms_skipped > 0 && total_q > 1e-12 {
-                    let ub_cov = (skipped_qw / total_q).clamp(0.0, 1.0);
-                    let ub_cos = skipped_cos_bound.clamp(0.0, 1.0);
-                    unseen_pos_bound = (0.55 * ub_cos + 0.45 * ub_cov).clamp(0.0, 1.0) as f64;
-                }
+                cursor += 1;
             }
+            let mut fully_evaluated = cursor == scratch.order.len();
 
             // An empty shortlist cannot decide anything: fall back to the
-            // exhaustive evaluation rather than returning a silent abstention
-            // caused by retrieval. This keeps unknown inputs honest.
+            // exhaustive evaluation rather than a silent retrieval abstention.
             if scratch.candidates.is_empty() && total_q > 1e-12 {
-                scratch.candidates.extend(0..num_skills as u32);
-                stats.terms_skipped = 0;
-                stats.postings_traversed = self.term_skill.len() as u32;
+                for s in 0..num_skills as u32 {
+                    if !is_shadowed(shadow, s) {
+                        scratch.candidates.push(s);
+                    }
+                }
+                used = self.term_skill.len();
+                cursor = scratch.order.len();
+                fully_evaluated = true;
             }
-            stats.candidates = scratch.candidates.len() as u32;
 
-            if let Some(sink) = cand_out {
+            let mut state = ScoreState::new();
+            let q_terms = std::mem::take(&mut scratch.q_resolved);
+            self.score_candidates(&scratch.candidates, &q_terms, total_q, &mut state);
+            state.seed_zero_order(self);
+
+            // --- Exact-preserving expansion: only when the shortlist cannot
+            // prove the decision. Expansion is exhaustive, so one round is enough.
+            if !fully_evaluated && policy.allows_expansion() {
+                let (bound, _) = self.unseen_bound(&scratch.order[cursor..], total_q);
+                let second_bound = state.second.max(0.0).max(bound);
+                let margin_lb = state.conf - second_bound;
+                let provable = state.conf > second_bound && margin_lb >= min_margin;
+                if !provable {
+                    let already = scratch.candidates.len();
+                    while cursor < scratch.order.len() {
+                        let (_f, tid, _qw) = scratch.order[cursor];
+                        used += self.collect_term(
+                            tid,
+                            scratch.stamp,
+                            &mut scratch.candidates,
+                            &mut scratch.cand_stamp,
+                            shadow,
+                        );
+                        cursor += 1;
+                    }
+                    self.score_candidates(
+                        &scratch.candidates[already..],
+                        &q_terms,
+                        total_q,
+                        &mut state,
+                    );
+                    fully_evaluated = true;
+                    stats.expanded = true;
+                }
+            }
+
+            stats.terms_used = cursor as u32;
+            stats.postings_traversed = used as u32;
+            stats.candidates = scratch.candidates.len() as u32;
+            stats.fully_evaluated = fully_evaluated;
+            if !fully_evaluated {
+                let (_, skipped) = self.unseen_bound(&scratch.order[cursor..], total_q);
+                stats.terms_skipped = skipped;
+            }
+
+            if let Some(sink) = probe_out {
                 sink.clear();
                 sink.extend_from_slice(&scratch.candidates);
             }
-
-            // --- Stage 2: exact reranking of candidates via merge join.
-            let mut best_sid = String::new();
-            let mut best_intent = String::new();
-            let mut best_pos = 0.0f64;
-            let mut best_neg = 0.0f64;
-            let mut best_conf = -1.0f64;
-            let mut best_thresh = 0.0f32;
-            let mut second_conf = -1.0f64;
-            let mut evidence: Vec<(f64, u32)> = std::mem::take(&mut scratch.evidence);
-            let candidates = std::mem::take(&mut scratch.candidates);
-            let q_terms = std::mem::take(&mut scratch.q_resolved);
-
-            for &s_u32 in &candidates {
-                let s = s_u32 as usize;
-                let (cos, shared) = merge_join_dot(
-                    &self.skill_term[self.skill_head[s] as usize..self.skill_head[s + 1] as usize],
-                    &self.skill_weight
-                        [self.skill_head[s] as usize..self.skill_head[s + 1] as usize],
-                    &q_terms,
-                );
-                let cos = cos.clamp(0.0, 1.0);
-                let cov = if total_q <= 1e-12 {
-                    0.0
-                } else {
-                    (shared / total_q).clamp(0.0, 1.0)
-                };
-                let pos = (0.55 * cos + 0.45 * cov).clamp(0.0, 1.0) as f64;
-
-                // Every negative prototype of a candidate is evaluated: the
-                // boundary check must never be skipped for retrieval reasons.
-                let mut neg = 0.0f64;
-                let np_start = self.skill_neg_head[s] as usize;
-                let np_end = self.skill_neg_head[s + 1] as usize;
-                for p in np_start..np_end {
-                    let (ncos, nshared) = merge_join_dot(
-                        &self.neg_term
-                            [self.neg_proto_head[p] as usize..self.neg_proto_head[p + 1] as usize],
-                        &self.neg_weight
-                            [self.neg_proto_head[p] as usize..self.neg_proto_head[p + 1] as usize],
-                        &q_terms,
-                    );
-                    let ncos = ncos.clamp(0.0, 1.0);
-                    let ncov = if total_q <= 1e-12 {
-                        0.0
-                    } else {
-                        (nshared / total_q).clamp(0.0, 1.0)
-                    };
-                    let sim = (0.55 * ncos + 0.45 * ncov).clamp(0.0, 1.0) as f64;
-                    if sim > neg {
-                        neg = sim;
-                    }
-                }
-
-                let conf = (pos - 0.5 * neg).clamp(0.0, 1.0);
-                let intent = &self.intents[s];
-                if conf > 0.0 {
-                    evidence.push((conf, s_u32));
-                    if evidence.len() >= 2 * COMPETING_EVIDENCE_LIMIT {
-                        evidence.sort_by(|a, b| {
-                            b.0.partial_cmp(&a.0)
-                                .unwrap_or(std::cmp::Ordering::Equal)
-                                .then_with(|| a.1.cmp(&b.1))
-                        });
-                        evidence.truncate(COMPETING_EVIDENCE_LIMIT);
-                    }
-                }
-
-                let beats_best = conf > best_conf
-                    || ((conf - best_conf).abs() == 0.0
-                        && (best_conf < 0.0 || intent.as_str() < best_intent.as_str()));
-                if beats_best {
-                    if best_conf >= 0.0 {
-                        second_conf = best_conf;
-                    }
-                    best_sid = self.skill_ids[s].clone();
-                    best_intent = intent.clone();
-                    best_pos = pos;
-                    best_neg = neg;
-                    best_conf = conf;
-                    best_thresh = self.thresholds[s];
-                } else if conf > second_conf {
-                    second_conf = conf;
-                }
-            }
-
-            // Skills outside the shortlist are bounded, not ignored: the margin
-            // test must not gain power merely because fewer competitors were
-            // materialised. `unseen_pos_bound` is an upper bound on their
-            // positive score, and `conf <= pos`, so it also bounds confidence.
-            if unseen_pos_bound > second_conf {
-                second_conf = unseen_pos_bound;
-            }
-
-            // Untouched skills score zero; seed the alphabetical head so an
-            // evidence-free query still resolves deterministically, exactly as
-            // the exhaustive path does for banks above the evidence threshold.
-            for &ord in self.sorted_skill_order.iter().take(2) {
-                let s = ord as usize;
-                if best_conf >= 0.0 && second_conf >= 0.0 {
-                    break;
-                }
-                let beats_best = 0.0f64 > best_conf
-                    || ((0.0f64 - best_conf).abs() == 0.0
-                        && (best_conf < 0.0 || self.intents[s].as_str() < best_intent.as_str()));
-                if beats_best {
-                    if best_conf >= 0.0 {
-                        second_conf = best_conf;
-                    }
-                    best_sid = self.skill_ids[s].clone();
-                    best_intent = self.intents[s].clone();
-                    best_pos = 0.0;
-                    best_neg = 0.0;
-                    best_conf = 0.0;
-                    best_thresh = self.thresholds[s];
-                } else if 0.0f64 > second_conf {
-                    second_conf = 0.0;
-                }
-            }
-
-            evidence.sort_by(|a, b| {
-                b.0.partial_cmp(&a.0)
-                    .unwrap_or(std::cmp::Ordering::Equal)
-                    .then_with(|| a.1.cmp(&b.1))
-            });
-            evidence.truncate(COMPETING_EVIDENCE_LIMIT);
-            let mut competing: BTreeMap<String, f64> = BTreeMap::new();
-            for &(c, s_u32) in &evidence {
-                competing.insert(self.intents[s_u32 as usize].clone(), c);
-            }
-
-            scratch.candidates = candidates;
             scratch.q_resolved = q_terms;
-            scratch.evidence = evidence;
 
-            let second_val = if second_conf < 0.0 { 0.0 } else { second_conf };
-            build_multiskill_outcome(
-                &self.domain,
-                min_margin,
-                calibration,
-                risk,
-                best_sid,
-                best_intent,
-                best_pos,
-                best_neg,
-                best_conf.max(0.0),
-                best_thresh,
-                second_val,
-                num_skills > 1,
+            let second_exact = fully_evaluated;
+            let second = if fully_evaluated {
+                state.second.max(0.0)
+            } else {
+                let (bound, _) = self.unseen_bound(&scratch.order[cursor..], total_q);
+                state.second.max(0.0).max(bound)
+            };
+
+            let mut competing: Vec<(String, f64)> = state
+                .evidence
+                .iter()
+                .map(|&(s, c)| (self.intents[s as usize].clone(), c))
+                .collect();
+            competing.sort_by(|a, b| {
+                b.1.partial_cmp(&a.1)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| a.0.cmp(&b.0))
+            });
+            competing.truncate(COMPETING_EVIDENCE_LIMIT);
+
+            MassiveOutcome {
+                skill_id: state.skill_id,
+                intent: state.intent,
+                pos: state.pos,
+                neg: state.neg,
+                conf: state.conf.max(0.0),
+                threshold: state.threshold,
+                second,
+                second_exact,
                 competing,
-            )
-        });
-
-        (decision, stats)
+                stats,
+            }
+        })
     }
 }
 
@@ -2523,6 +2712,693 @@ fn merge_join_dot(terms: &[u32], weights: &[f32], q: &[(u32, f32)]) -> (f32, f32
         }
     }
     (cos, shared)
+}
+
+// ============================================================================
+// V8.1 — Immutable segments, incremental updates, generation-aware readers
+// ============================================================================
+
+/// One immutable index segment plus the knowledge that produced it.
+#[derive(Debug, Clone)]
+struct Segment {
+    index: Arc<MassiveProtoIndex>,
+    skills: Arc<Vec<CompiledSkill>>,
+    /// Local skill indices superseded or revoked by a later segment.
+    shadow: Vec<u32>,
+}
+
+/// Report returned by an incremental update.
+#[derive(Debug, Clone, Default)]
+pub struct UpdateReport {
+    pub generation: u64,
+    pub added: usize,
+    pub replaced: usize,
+    pub revoked: usize,
+    pub segments: usize,
+    pub incremental: bool,
+    /// `true` when the update also merged every segment into one base segment.
+    pub compacted: bool,
+    pub elapsed_us: u64,
+}
+
+impl UpdateReport {
+    pub fn to_json(&self) -> serde_json::Value {
+        serde_json::json!({
+            "generation": self.generation,
+            "added": self.added,
+            "replaced": self.replaced,
+            "revoked": self.revoked,
+            "segments": self.segments,
+            "incremental": self.incremental,
+            "compacted": self.compacted,
+            "elapsed_us": self.elapsed_us,
+        })
+    }
+}
+
+/// Immutable, generation-stamped set of segments that together answer queries.
+#[derive(Debug, Clone)]
+pub(crate) struct DomainIndexSet {
+    domain: String,
+    mode: RetrievalMode,
+    segments: Vec<Arc<Segment>>,
+    generation: u64,
+    active: usize,
+}
+
+fn prototype_skills(skills: &[CompiledSkill]) -> Vec<&CompiledSkill> {
+    let mut out: Vec<&CompiledSkill> = Vec::new();
+    for sk in skills {
+        if sk.revoked || sk.lifecycle_state != "active" {
+            continue;
+        }
+        if sk.sparse_student.is_some() {
+            // Student banks are served by the V7 group-scan path.
+            return Vec::new();
+        }
+        out.push(sk);
+    }
+    out
+}
+
+impl DomainIndexSet {
+    pub(crate) fn build(
+        domain: &str,
+        skills: Arc<Vec<CompiledSkill>>,
+        mode: RetrievalMode,
+    ) -> Option<Self> {
+        let proto = prototype_skills(&skills);
+        if proto.is_empty() {
+            return None;
+        }
+        let index = MassiveProtoIndex::build(&proto);
+        let active = proto.len();
+        Some(Self {
+            domain: domain.to_string(),
+            mode,
+            segments: vec![Arc::new(Segment {
+                index: Arc::new(index),
+                skills,
+                shadow: Vec::new(),
+            })],
+            generation: 1,
+            active,
+        })
+    }
+
+    pub(crate) fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    pub(crate) fn active_len(&self) -> usize {
+        self.active
+    }
+
+    pub(crate) fn segment_count(&self) -> usize {
+        self.segments.len()
+    }
+
+    pub(crate) fn ram_bytes(&self) -> usize {
+        let skill_bytes: usize = self
+            .segments
+            .iter()
+            .map(|s| s.skills.iter().map(compiled_skill_bytes).sum::<usize>())
+            .sum();
+        self.domain.capacity()
+            + self
+                .segments
+                .iter()
+                .map(|s| s.index.ram_bytes() + s.shadow.len() * std::mem::size_of::<u32>())
+                .sum::<usize>()
+            + skill_bytes
+    }
+
+    pub(crate) fn skill_index_of(&self, skill_id: &str) -> Option<u32> {
+        for seg in &self.segments {
+            if let Some(idx) = seg.index.skill_index(skill_id) {
+                if !is_shadowed(Some(&seg.shadow), idx) {
+                    return Some(idx);
+                }
+            }
+        }
+        None
+    }
+
+    fn locate(&self, skill_id: &str) -> Option<(usize, u32)> {
+        for (seg_idx, seg) in self.segments.iter().enumerate() {
+            if let Some(idx) = seg.index.skill_index(skill_id) {
+                if !is_shadowed(Some(&seg.shadow), idx) {
+                    return Some((seg_idx, idx));
+                }
+            }
+        }
+        None
+    }
+
+    fn probe(&self, text: &str) -> RetrievalProbe {
+        let policy = self.mode.segment_policy();
+        // `fully_evaluated` is an AND over segments, so it starts true.
+        let mut stats = RetrievalStats {
+            fully_evaluated: true,
+            ..Default::default()
+        };
+        let mut candidates = Vec::new();
+        for seg in &self.segments {
+            let shadow = if seg.shadow.is_empty() {
+                None
+            } else {
+                Some(seg.shadow.as_slice())
+            };
+            let mut local = Vec::new();
+            let out = seg
+                .index
+                .evaluate_segment(text, policy, shadow, 0.05, Some(&mut local));
+            stats.merge_into(&out.stats);
+            candidates.extend(local);
+        }
+        RetrievalProbe { stats, candidates }
+    }
+
+    pub(crate) fn evaluate(
+        &self,
+        text: &str,
+        min_margin: f64,
+        calibration: Option<&CalibrationRuntime>,
+        risk: RiskClass,
+    ) -> MultiSkillDecision {
+        self.evaluate_with_stats(text, min_margin, calibration, risk)
+            .0
+    }
+
+    fn evaluate_segments(
+        &self,
+        text: &str,
+        policy: SegmentPolicy,
+        min_margin: f64,
+    ) -> MassiveOutcome {
+        let mut merged: Option<MassiveOutcome> = None;
+        for seg in &self.segments {
+            let shadow = if seg.shadow.is_empty() {
+                None
+            } else {
+                Some(seg.shadow.as_slice())
+            };
+            let out = seg
+                .index
+                .evaluate_segment(text, policy, shadow, min_margin, None);
+            merged = Some(match merged {
+                Some(acc) => acc.merge(out),
+                None => out,
+            });
+        }
+        merged.unwrap_or_else(|| MassiveOutcome {
+            skill_id: String::new(),
+            intent: String::new(),
+            pos: 0.0,
+            neg: 0.0,
+            conf: 0.0,
+            threshold: 0.0,
+            second: 0.0,
+            second_exact: true,
+            competing: Vec::new(),
+            stats: RetrievalStats::default(),
+        })
+    }
+
+    pub(crate) fn evaluate_with_stats(
+        &self,
+        text: &str,
+        min_margin: f64,
+        calibration: Option<&CalibrationRuntime>,
+        risk: RiskClass,
+    ) -> (MultiSkillDecision, RetrievalStats) {
+        let policy = self.mode.segment_policy();
+        let mut outcome = self.evaluate_segments(text, policy, min_margin);
+
+        // Cross-segment provability: the merged runner-up is a lower bound on
+        // the margin, so a failure only means "cannot prove yet". One
+        // exhaustive pass settles it with reference semantics.
+        if self.mode.preserves_exactness() && !outcome.second_exact {
+            let margin_lb = outcome.conf - outcome.second;
+            if !(outcome.conf > outcome.second && margin_lb >= min_margin) {
+                outcome = self.evaluate_segments(text, SegmentPolicy::Full, min_margin);
+            }
+        }
+
+        let competing: BTreeMap<String, f64> = outcome.competing.iter().cloned().collect();
+        let decision = build_multiskill_outcome(
+            &self.domain,
+            min_margin,
+            calibration,
+            risk,
+            outcome.skill_id.clone(),
+            outcome.intent.clone(),
+            outcome.pos,
+            outcome.neg,
+            outcome.conf,
+            outcome.threshold,
+            outcome.second,
+            self.active > 1,
+            competing,
+        );
+        (decision, outcome.stats)
+    }
+
+    /// Append a delta segment holding `skills`, shadowing earlier versions.
+    pub(crate) fn upsert(&mut self, skills: Arc<Vec<CompiledSkill>>) -> UpdateReport {
+        let start = std::time::Instant::now();
+        let proto = prototype_skills(&skills);
+        if proto.is_empty() {
+            return UpdateReport {
+                generation: self.generation,
+                segments: self.segments.len(),
+                elapsed_us: start.elapsed().as_micros() as u64,
+                ..Default::default()
+            };
+        }
+
+        let mut replaced = 0usize;
+        let mut added = 0usize;
+        let mut shadow_additions: Vec<(usize, u32)> = Vec::new();
+        for sk in &proto {
+            match self.locate(&sk.skill_id) {
+                Some((seg_idx, idx)) => {
+                    shadow_additions.push((seg_idx, idx));
+                    replaced += 1;
+                }
+                None => added += 1,
+            }
+        }
+
+        let index = MassiveProtoIndex::build(&proto);
+        self.segments.push(Arc::new(Segment {
+            index: Arc::new(index),
+            skills,
+            shadow: Vec::new(),
+        }));
+        for (seg_idx, idx) in shadow_additions {
+            let seg = Arc::make_mut(&mut self.segments[seg_idx]);
+            seg.shadow.push(idx);
+            seg.shadow.sort_unstable();
+            seg.shadow.dedup();
+        }
+        self.active = self
+            .segments
+            .iter()
+            .map(|s| s.index.skill_ids.len() - s.shadow.len())
+            .sum();
+        self.generation += 1;
+        UpdateReport {
+            generation: self.generation,
+            added,
+            replaced,
+            revoked: 0,
+            segments: self.segments.len(),
+            incremental: true,
+            compacted: false,
+            elapsed_us: start.elapsed().as_micros() as u64,
+        }
+    }
+
+    /// Revoke skills by id. The revocation boundary is the moment the new
+    /// generation is published: readers holding an older snapshot will not see
+    /// the revocation until they take a fresh snapshot.
+    pub(crate) fn revoke(&mut self, skill_ids: &[&str]) -> UpdateReport {
+        let start = std::time::Instant::now();
+        let mut revoked = 0usize;
+        for id in skill_ids {
+            if let Some((seg_idx, idx)) = self.locate(id) {
+                let seg = Arc::make_mut(&mut self.segments[seg_idx]);
+                seg.shadow.push(idx);
+                seg.shadow.sort_unstable();
+                seg.shadow.dedup();
+                revoked += 1;
+            }
+        }
+        if revoked > 0 {
+            self.active = self
+                .segments
+                .iter()
+                .map(|s| s.index.skill_ids.len() - s.shadow.len())
+                .sum();
+            self.generation += 1;
+        }
+        UpdateReport {
+            generation: self.generation,
+            revoked,
+            segments: self.segments.len(),
+            incremental: revoked > 0,
+            elapsed_us: start.elapsed().as_micros() as u64,
+            ..Default::default()
+        }
+    }
+
+    /// Merge every live version into a single base segment.
+    pub(crate) fn compact(&mut self) -> UpdateReport {
+        let start = std::time::Instant::now();
+        let mut merged: BTreeMap<String, CompiledSkill> = BTreeMap::new();
+        for seg in &self.segments {
+            for (idx, sk) in seg.skills.iter().enumerate() {
+                if is_shadowed(Some(&seg.shadow), idx as u32) {
+                    continue;
+                }
+                if sk.revoked || sk.lifecycle_state != "active" {
+                    continue;
+                }
+                merged.insert(sk.skill_id.clone(), sk.clone());
+            }
+        }
+        let merged_skills: Vec<CompiledSkill> = merged.into_values().collect();
+        let proto: Vec<&CompiledSkill> = merged_skills.iter().collect();
+        if proto.is_empty() {
+            self.segments.clear();
+            self.active = 0;
+            self.generation += 1;
+            return UpdateReport {
+                generation: self.generation,
+                segments: 0,
+                incremental: false,
+                elapsed_us: start.elapsed().as_micros() as u64,
+                ..Default::default()
+            };
+        }
+        let index = MassiveProtoIndex::build(&proto);
+        self.active = proto.len();
+        self.segments = vec![Arc::new(Segment {
+            index: Arc::new(index),
+            skills: Arc::new(merged_skills),
+            shadow: Vec::new(),
+        })];
+        self.generation += 1;
+        UpdateReport {
+            generation: self.generation,
+            added: self.active,
+            segments: self.segments.len(),
+            incremental: false,
+            elapsed_us: start.elapsed().as_micros() as u64,
+            ..Default::default()
+        }
+    }
+}
+
+fn compiled_skill_bytes(sk: &CompiledSkill) -> usize {
+    std::mem::size_of::<CompiledSkill>()
+        + sk.skill_id.capacity()
+        + sk.intent.capacity()
+        + sk.domain.capacity()
+        + sk.positive_prototype
+            .iter()
+            .map(|(t, _)| t.capacity() + std::mem::size_of::<f32>())
+            .sum::<usize>()
+        + sk.negative_prototypes
+            .values()
+            .flat_map(|v| v.iter())
+            .map(|(t, _)| t.capacity() + std::mem::size_of::<f32>())
+            .sum::<usize>()
+}
+
+/// Incremental domain index with generation-aware readers.
+///
+/// Updates append an immutable delta segment and shadow the superseded skills;
+/// readers take an `Arc` snapshot under a short read lock and evaluate without
+/// holding any lock. Prototype banks update incrementally; banks that contain
+/// distilled student classifiers fall back to a full rebuild, because the
+/// student group-scan path is not segmented yet.
+pub struct IncrementalDomainIndex {
+    domain: String,
+    mode: RetrievalMode,
+    state: RwLock<IncrementalState>,
+}
+
+#[derive(Clone)]
+enum IncrementalState {
+    Segmented(Arc<DomainIndexSet>),
+    /// Non-segmentable bank (distilled students, or no active skills). The
+    /// active set is kept alongside the index so updates can rebuild from the
+    /// union instead of publishing only the delta.
+    Legacy {
+        index: Arc<CompiledDomainIndex>,
+        skills: Arc<Vec<CompiledSkill>>,
+        generation: u64,
+    },
+}
+
+impl IncrementalState {
+    fn evaluate(
+        &self,
+        text: &str,
+        min_margin: f64,
+        calibration: Option<&CalibrationRuntime>,
+        risk: RiskClass,
+    ) -> MultiSkillDecision {
+        match self {
+            IncrementalState::Segmented(set) => set.evaluate(text, min_margin, calibration, risk),
+            IncrementalState::Legacy { index, .. } => {
+                index.evaluate(text, min_margin, calibration, risk)
+            }
+        }
+    }
+
+    fn ram_bytes(&self) -> usize {
+        match self {
+            IncrementalState::Segmented(set) => set.ram_bytes(),
+            IncrementalState::Legacy { index, .. } => index.total_ram_bytes(),
+        }
+    }
+
+    fn generation(&self) -> u64 {
+        match self {
+            IncrementalState::Segmented(set) => set.generation(),
+            IncrementalState::Legacy { generation, .. } => *generation,
+        }
+    }
+
+    fn active_len(&self) -> usize {
+        match self {
+            IncrementalState::Segmented(set) => set.active_len(),
+            IncrementalState::Legacy { index, .. } => index.active_len(),
+        }
+    }
+
+    fn segmented(&self) -> bool {
+        matches!(self, IncrementalState::Segmented(_))
+    }
+}
+
+/// Build the best available state for an active set, stamped with `generation`.
+fn state_from_skills(
+    domain: &str,
+    skills: Arc<Vec<CompiledSkill>>,
+    mode: RetrievalMode,
+    generation: u64,
+) -> IncrementalState {
+    match DomainIndexSet::build(domain, skills.clone(), mode) {
+        Some(mut set) => {
+            set.generation = generation;
+            IncrementalState::Segmented(Arc::new(set))
+        }
+        None => IncrementalState::Legacy {
+            index: Arc::new(CompiledDomainIndex::build_with_retrieval(
+                domain,
+                skills.as_slice(),
+                mode,
+            )),
+            skills,
+            generation,
+        },
+    }
+}
+
+impl IncrementalDomainIndex {
+    pub fn build(
+        domain: impl Into<String>,
+        skills: Arc<Vec<CompiledSkill>>,
+        mode: RetrievalMode,
+    ) -> Self {
+        let domain = domain.into();
+        let state = state_from_skills(&domain, skills, mode, 1);
+        Self {
+            domain,
+            mode,
+            state: RwLock::new(state),
+        }
+    }
+
+    /// Rebuild from an authoritative active set (used on reload from disk).
+    /// Generations stay monotonic across a full rebuild, so a reader can always
+    /// tell a newer snapshot from an older one.
+    pub fn replace_all(&self, skills: Arc<Vec<CompiledSkill>>) {
+        let mut guard = self.state.write();
+        let prev = guard.generation();
+        *guard = state_from_skills(&self.domain, skills, self.mode, prev + 1);
+    }
+
+    /// Publish an incremental delta. Concurrent readers keep the generation
+    /// they already hold; new readers see the new one.
+    pub fn upsert(&self, skills: Arc<Vec<CompiledSkill>>) -> UpdateReport {
+        let mut guard = self.state.write();
+        match &*guard {
+            IncrementalState::Segmented(set) => {
+                let mut next = (**set).clone();
+                let mut report = next.upsert(skills);
+                // Readers evaluate every segment, so the delta chain is bounded:
+                // once the segment count crosses the threshold the update merges
+                // them (one `O(bank)` pass) instead of accumulating read cost.
+                if next.segments.len() > AUTO_COMPACT_SEGMENTS {
+                    let compacted = next.compact();
+                    report.segments = compacted.segments;
+                    report.generation = compacted.generation;
+                    report.elapsed_us += compacted.elapsed_us;
+                    report.compacted = true;
+                }
+                *guard = IncrementalState::Segmented(Arc::new(next));
+                report
+            }
+            IncrementalState::Legacy {
+                skills: current,
+                generation,
+                ..
+            } => {
+                // A non-segmentable bank can only be rebuilt, but the rebuild
+                // uses the union with the published set, never the delta alone.
+                let mut merged: Vec<CompiledSkill> = current.as_ref().clone();
+                let mut added = 0usize;
+                let mut replaced = 0usize;
+                for sk in skills.iter() {
+                    match merged.iter_mut().find(|s| s.skill_id == sk.skill_id) {
+                        Some(slot) => {
+                            *slot = sk.clone();
+                            replaced += 1;
+                        }
+                        None => {
+                            merged.push(sk.clone());
+                            added += 1;
+                        }
+                    }
+                }
+                let generation = generation + 1;
+                *guard = state_from_skills(&self.domain, Arc::new(merged), self.mode, generation);
+                UpdateReport {
+                    generation,
+                    added,
+                    replaced,
+                    revoked: 0,
+                    segments: 1,
+                    incremental: false,
+                    compacted: false,
+                    elapsed_us: 0,
+                }
+            }
+        }
+    }
+
+    pub fn revoke(&self, skill_ids: &[&str]) -> UpdateReport {
+        let mut guard = self.state.write();
+        match &*guard {
+            IncrementalState::Segmented(set) => {
+                let mut next = (**set).clone();
+                let report = next.revoke(skill_ids);
+                if next.active == 0 {
+                    // No active knowledge left: publish the empty-bank state so
+                    // the decision shape matches a fresh empty index.
+                    *guard = state_from_skills(
+                        &self.domain,
+                        Arc::new(Vec::new()),
+                        self.mode,
+                        report.generation,
+                    );
+                } else {
+                    *guard = IncrementalState::Segmented(Arc::new(next));
+                }
+                report
+            }
+            IncrementalState::Legacy {
+                skills, generation, ..
+            } => {
+                let before = skills.len();
+                let kept: Vec<CompiledSkill> = skills
+                    .iter()
+                    .filter(|s| !skill_ids.contains(&s.skill_id.as_str()))
+                    .cloned()
+                    .collect();
+                let revoked = before - kept.len();
+                let generation = generation + 1;
+                *guard = state_from_skills(&self.domain, Arc::new(kept), self.mode, generation);
+                UpdateReport {
+                    generation,
+                    added: 0,
+                    replaced: 0,
+                    revoked,
+                    segments: 1,
+                    incremental: false,
+                    compacted: false,
+                    elapsed_us: 0,
+                }
+            }
+        }
+    }
+
+    /// Merge segments into one base. Requires exclusive access only for the
+    /// publish step; readers continue on the previous snapshot meanwhile.
+    pub fn compact(&self) -> UpdateReport {
+        let mut guard = self.state.write();
+        match &*guard {
+            IncrementalState::Segmented(set) => {
+                let mut next = (**set).clone();
+                let report = next.compact();
+                *guard = IncrementalState::Segmented(Arc::new(next));
+                report
+            }
+            IncrementalState::Legacy { generation, .. } => UpdateReport {
+                generation: *generation,
+                segments: 1,
+                ..Default::default()
+            },
+        }
+    }
+
+    pub fn evaluate(
+        &self,
+        text: &str,
+        min_margin: f64,
+        calibration: Option<&CalibrationRuntime>,
+        risk: RiskClass,
+    ) -> MultiSkillDecision {
+        let snapshot = self.state.read().clone();
+        snapshot.evaluate(text, min_margin, calibration, risk)
+    }
+
+    pub fn generation(&self) -> u64 {
+        self.state.read().generation()
+    }
+
+    pub fn active_len(&self) -> usize {
+        self.state.read().active_len()
+    }
+
+    pub fn ram_bytes(&self) -> usize {
+        self.state.read().ram_bytes()
+    }
+
+    /// `true` when this index answers through immutable prototype segments
+    /// (therefore updates are incremental rather than full rebuilds).
+    pub fn segmented(&self) -> bool {
+        self.state.read().segmented()
+    }
+
+    pub fn segment_count(&self) -> usize {
+        match &*self.state.read() {
+            IncrementalState::Segmented(set) => set.segment_count(),
+            IncrementalState::Legacy { .. } => 1,
+        }
+    }
+
+    pub fn probe_retrieval(&self, text: &str) -> Option<RetrievalProbe> {
+        match &*self.state.read() {
+            IncrementalState::Segmented(set) => Some(set.probe(text)),
+            IncrementalState::Legacy { .. } => None,
+        }
+    }
 }
 
 fn score_prototype_skill_with_query(
@@ -2970,11 +3846,11 @@ mod v8_retrieval_tests {
     fn synth_skill(
         skill_id: &str,
         intent: &str,
-        tokens: &[String],
+        tokens: &[(String, f32)],
         revoked: bool,
         threshold: f32,
     ) -> CompiledSkill {
-        let pos: Vec<(String, f32)> = tokens.iter().map(|t| (t.clone(), 1.0f32)).collect();
+        let pos: Vec<(String, f32)> = tokens.to_vec();
         serde_json::from_value(json!({
             "schema": 1,
             "skill_id": skill_id,
@@ -3006,9 +3882,19 @@ mod v8_retrieval_tests {
         .expect("synthetic skill")
     }
 
-    /// Prototype token set produced by the same pipeline the query uses
-    /// (entity masking + truncated-token prefix features), so a synthetic
-    /// prototype is comparable to a query instead of being a lexical subset.
+    /// Alphabetic-only code: identifiers containing digits are masked to `ent`
+    /// by the production feature pipeline, so a synthetic discriminant must be
+    /// a word.
+    fn alpha_code(i: usize) -> String {
+        let mut n = i;
+        let mut s = String::from("zq");
+        for _ in 0..4 {
+            s.push((b'a' + (n % 26) as u8) as char);
+            n /= 26;
+        }
+        s
+    }
+
     fn proto_tokens(text: &str) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
         let masked = crate::learner::mask_entities(text);
@@ -3031,17 +3917,8 @@ mod v8_retrieval_tests {
         out
     }
 
-    /// Alphabetic-only code: identifiers containing digits are masked to `ent`
-    /// by the production feature pipeline, so a synthetic discriminant must be
-    /// a word.
-    fn alpha_code(i: usize) -> String {
-        let mut n = i;
-        let mut s = String::from("zq");
-        for _ in 0..4 {
-            s.push((b'a' + (n % 26) as u8) as char);
-            n /= 26;
-        }
-        s
+    fn weighted(tokens: &[String], weight: f32) -> Vec<(String, f32)> {
+        tokens.iter().map(|t| (t.clone(), weight)).collect()
     }
 
     fn unique_bank(n: usize) -> Vec<CompiledSkill> {
@@ -3054,7 +3931,7 @@ mod v8_retrieval_tests {
                 synth_skill(
                     &format!("sk-{i:04}"),
                     &format!("intent_{i:04}"),
-                    &proto_tokens(&text),
+                    &weighted(&proto_tokens(&text), 1.0),
                     false,
                     0.08,
                 )
@@ -3062,18 +3939,110 @@ mod v8_retrieval_tests {
             .collect()
     }
 
+    /// Bank shaped like the real-data regression: prototypes hold raw tokens
+    /// only, while queries also carry truncated-token prefix features, so scores
+    /// never reach 1.0 and margins are thin. That is exactly where a loose
+    /// unseen-candidate bound used to turn "decide" into "abstain".
+    fn thin_margin_bank(n: usize) -> Vec<CompiledSkill> {
+        let shared = ["reconcile", "ledger", "ticket", "account"];
+        (0..n)
+            .map(|i| {
+                let mut toks: Vec<String> = Vec::new();
+                toks.push(alpha_code(i));
+                toks.push(alpha_code(i + 50_000));
+                for s in shared {
+                    toks.push(s.to_string());
+                }
+                synth_skill(
+                    &format!("sk-t-{i:04}"),
+                    &format!("intent_t_{i:04}"),
+                    &weighted(&toks, 1.0),
+                    false,
+                    0.05,
+                )
+            })
+            .collect()
+    }
+
+    /// Bank that exposes a loose unseen-candidate bound: nine query terms are
+    /// held at weight 0.1 by every decoy and at weight 1.0 by the winner, so a
+    /// bound built from per-term max weight believes a hidden skill could score
+    /// ~0.96 even though the true runner-up reaches 0.56. That is the real-data
+    /// failure mode behind the 53.2% -> 39.6% coverage drop.
+    const BOUND_COMMON: [&str; 9] = [
+        "vault", "prism", "cobra", "dingo", "ember", "flint", "glyph", "hoist", "index",
+    ];
+
+    fn unseen_bound_bank() -> Vec<CompiledSkill> {
+        let mut v: Vec<CompiledSkill> = (0..400)
+            .map(|i| {
+                let mut toks: Vec<(String, f32)> = BOUND_COMMON
+                    .iter()
+                    .map(|t| (t.to_string(), 0.1f32))
+                    .collect();
+                toks.push((alpha_code(i), 1.0));
+                synth_skill(
+                    &format!("sk-d-{i:03}"),
+                    &format!("decoy_{i:03}"),
+                    &toks,
+                    false,
+                    0.05,
+                )
+            })
+            .collect();
+        let mut target: Vec<(String, f32)> = vec![("zebra".to_string(), 1.0f32)];
+        for t in BOUND_COMMON {
+            target.push((t.to_string(), 1.0));
+        }
+        v.push(synth_skill(
+            "sk-target",
+            "intent_target",
+            &target,
+            false,
+            0.05,
+        ));
+        v
+    }
+
+    fn unseen_bound_query() -> String {
+        let mut q = String::from("zebra");
+        for t in BOUND_COMMON {
+            q.push(' ');
+            q.push_str(t);
+        }
+        q
+    }
+
+    fn thin_margin_query(i: usize) -> String {
+        format!(
+            "reconcile ledger ticket account {} {}",
+            alpha_code(i),
+            alpha_code(i + 50_000)
+        )
+    }
+
+    fn assert_same_decision(a: &MultiSkillDecision, b: &MultiSkillDecision, ctx: &str) {
+        assert_eq!(a.matched, b.matched, "matched differs for {ctx}");
+        assert_eq!(a.intent, b.intent, "intent differs for {ctx}");
+        assert_eq!(a.skill_id, b.skill_id, "skill_id differs for {ctx}");
+    }
+
+    fn incremental(skills: Vec<CompiledSkill>) -> IncrementalDomainIndex {
+        IncrementalDomainIndex::build("ops", std::sync::Arc::new(skills), RetrievalMode::Auto)
+    }
+
+    fn rebuilt(skills: &[CompiledSkill]) -> CompiledDomainIndex {
+        CompiledDomainIndex::build_with_retrieval("ops", skills, RetrievalMode::ExactScan)
+    }
+
     #[test]
     fn massive_retrieval_agrees_with_exhaustive_scan() {
         let skills = unique_bank(120);
         let exact =
             CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::ExactScan);
-        let massive = CompiledDomainIndex::build_with_retrieval(
-            "ops",
-            &skills,
-            RetrievalMode::MassiveApproximate,
-        );
+        let auto = CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::Auto);
         assert!(!exact.massive_index_active());
-        assert!(massive.massive_index_active());
+        assert!(auto.massive_index_active());
 
         for i in 0..120 {
             let q = format!(
@@ -3081,21 +4050,49 @@ mod v8_retrieval_tests {
                 alpha_code(i)
             );
             let a = exact.evaluate(&q, 0.05, None, RiskClass::Informational);
-            let b = massive.evaluate(&q, 0.05, None, RiskClass::Informational);
-            assert_eq!(a.matched, b.matched, "query={q}");
-            assert_eq!(a.intent, b.intent, "query={q}");
-            assert_eq!(a.skill_id, b.skill_id, "query={q}");
+            let b = auto.evaluate(&q, 0.05, None, RiskClass::Informational);
+            assert_same_decision(&a, &b, &q);
             assert_eq!(a.intent.as_deref(), Some(format!("intent_{i:04}").as_str()));
         }
 
-        // Unknown input must abstain in both modes: retrieval cannot manufacture
-        // a match out of nothing.
         let oos = "my quantum astrophysics banana is orbiting jupiter";
         let a = exact.evaluate(oos, 0.05, None, RiskClass::Informational);
-        let b = massive.evaluate(oos, 0.05, None, RiskClass::Informational);
-        assert_eq!(a.matched, b.matched);
-        assert_eq!(a.intent, b.intent);
+        let b = auto.evaluate(oos, 0.05, None, RiskClass::Informational);
+        assert_same_decision(&a, &b, "unrelated input");
         assert!(!b.matched, "unrelated input must abstain");
+    }
+
+    /// The V8.0 coverage regression: exact-preserving mode must reproduce
+    /// exhaustive decisions when margins are thin, while the opt-in approximate
+    /// mode may differ (and any difference must be *more* abstention, never a
+    /// different label).
+    #[test]
+    fn exact_preserving_mode_recovers_unseen_bound_coverage() {
+        let skills = unseen_bound_bank();
+        let exact =
+            CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::ExactScan);
+        let auto = CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::Auto);
+        let approx =
+            CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::Approximate);
+        let q = unseen_bound_query();
+
+        let e = exact.evaluate(&q, 0.05, None, RiskClass::Informational);
+        let a = auto.evaluate(&q, 0.05, None, RiskClass::Informational);
+        let p = approx.evaluate(&q, 0.05, None, RiskClass::Informational);
+
+        assert!(e.matched, "exhaustive engine must decide this query");
+        assert_eq!(e.intent.as_deref(), Some("intent_target"));
+        assert_same_decision(&e, &a, &q);
+        assert!(
+            !p.matched,
+            "the bounded mode abstains here because its unseen bound over-estimates              the runner-up; this is the regression V8.1 removes"
+        );
+
+        let probe = auto.probe_retrieval(&q).expect("massive index active");
+        assert!(probe.stats.expanded, "the bound must force full expansion");
+        assert!(probe.stats.fully_evaluated);
+        assert_eq!(probe.candidates.len(), skills.len());
+        assert_eq!(probe.stats.skill_count as usize, skills.len());
     }
 
     #[test]
@@ -3106,7 +4103,7 @@ mod v8_retrieval_tests {
                 synth_skill(
                     &format!("sk-h-{i:03}"),
                     &format!("shared_{i:03}"),
-                    &shared,
+                    &weighted(&shared, 1.0),
                     false,
                     0.08,
                 )
@@ -3114,13 +4111,9 @@ mod v8_retrieval_tests {
             .collect();
         let exact =
             CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::ExactScan);
-        let massive = CompiledDomainIndex::build_with_retrieval(
-            "ops",
-            &skills,
-            RetrievalMode::MassiveApproximate,
-        );
+        let auto = CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::Auto);
 
-        let probe = massive.probe_retrieval(&shared.join(" ")).unwrap();
+        let probe = auto.probe_retrieval(&shared.join(" ")).unwrap();
         assert_eq!(
             probe.candidates.len(),
             skills.len(),
@@ -3128,10 +4121,8 @@ mod v8_retrieval_tests {
         );
 
         let a = exact.evaluate(&shared.join(" "), 0.05, None, RiskClass::Informational);
-        let b = massive.evaluate(&shared.join(" "), 0.05, None, RiskClass::Informational);
-        assert_eq!(a.matched, b.matched);
-        assert_eq!(a.intent, b.intent);
-        assert_eq!(a.skill_id, b.skill_id);
+        let b = auto.evaluate(&shared.join(" "), 0.05, None, RiskClass::Informational);
+        assert_same_decision(&a, &b, "all-shared input");
     }
 
     #[test]
@@ -3139,18 +4130,18 @@ mod v8_retrieval_tests {
         let mut skills = unique_bank(80);
         skills[7].revoked = true;
         skills[7].lifecycle_state = "revoked".to_string();
-        let massive = CompiledDomainIndex::build_with_retrieval(
-            "ops",
-            &skills,
-            RetrievalMode::MassiveApproximate,
-        );
-        assert_eq!(massive.active_len(), 79);
+        let auto = CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::Auto);
+        assert_eq!(auto.active_len(), 79);
 
-        let q = format!(
-            "please reconcile the ledger ticket {} immediately",
-            alpha_code(7)
+        let d = auto.evaluate(
+            &format!(
+                "please reconcile the ledger ticket {} immediately",
+                alpha_code(7)
+            ),
+            0.05,
+            None,
+            RiskClass::Informational,
         );
-        let d = massive.evaluate(&q, 0.05, None, RiskClass::Informational);
         assert_ne!(d.skill_id.as_deref(), Some("sk-0007"));
         assert_ne!(d.intent.as_deref(), Some("intent_0007"));
     }
@@ -3160,11 +4151,8 @@ mod v8_retrieval_tests {
         let skills = unique_bank(7);
         let auto = CompiledDomainIndex::build("ops", &skills);
         assert!(!auto.massive_index_active());
-        let forced = CompiledDomainIndex::build_with_retrieval(
-            "ops",
-            &skills,
-            RetrievalMode::MassiveApproximate,
-        );
+        let forced =
+            CompiledDomainIndex::build_with_retrieval("ops", &skills, RetrievalMode::Approximate);
         assert!(forced.massive_index_active());
         for i in 0..7 {
             let q = format!(
@@ -3175,5 +4163,352 @@ mod v8_retrieval_tests {
             let b = forced.evaluate(&q, 0.05, None, RiskClass::Informational);
             assert_eq!(a.intent, b.intent, "query={q}");
         }
+    }
+
+    #[test]
+    fn incremental_upsert_matches_a_full_rebuild() {
+        let base = thin_margin_bank(80);
+        let index = incremental(base.clone());
+        assert!(index.segmented());
+        assert_eq!(index.generation(), 1);
+
+        let extra_text = format!(
+            "ledger ticket account {} {}",
+            alpha_code(900),
+            alpha_code(901)
+        );
+        let extra = synth_skill(
+            "sk-new-01",
+            "intent_new_01",
+            &weighted(&proto_tokens(&extra_text), 1.0),
+            false,
+            0.05,
+        );
+        let report = index.upsert(std::sync::Arc::new(vec![extra.clone()]));
+        assert!(report.incremental);
+        assert_eq!(report.added, 1);
+        assert_eq!(index.generation(), 2);
+        assert_eq!(index.active_len(), 81);
+
+        let mut union = base.clone();
+        union.push(extra);
+        let reference = rebuilt(&union);
+
+        for i in 0..80 {
+            let q = thin_margin_query(i);
+            let a = index.evaluate(&q, 0.05, None, RiskClass::Informational);
+            let b = reference.evaluate(&q, 0.05, None, RiskClass::Informational);
+            assert_same_decision(&a, &b, &q);
+        }
+        let q = format!(
+            "reconcile ledger account {} {}",
+            alpha_code(900),
+            alpha_code(901)
+        );
+        assert_same_decision(
+            &index.evaluate(&q, 0.05, None, RiskClass::Informational),
+            &reference.evaluate(&q, 0.05, None, RiskClass::Informational),
+            "delta skill query",
+        );
+    }
+
+    #[test]
+    fn replacement_shadows_the_previous_version() {
+        let base = unique_bank(70);
+        let index = incremental(base);
+
+        let replacement = synth_skill(
+            "sk-0003",
+            "intent_0003",
+            &weighted(&proto_tokens("quarterly payroll remittance schedule"), 1.0),
+            false,
+            0.08,
+        );
+        let report = index.upsert(std::sync::Arc::new(vec![replacement]));
+        assert_eq!(report.replaced, 1);
+        assert_eq!(report.added, 0);
+
+        let old_query = format!(
+            "please reconcile the ledger ticket {} immediately",
+            alpha_code(3)
+        );
+        let d = index.evaluate(&old_query, 0.05, None, RiskClass::Informational);
+        assert_ne!(
+            d.intent.as_deref(),
+            Some("intent_0003"),
+            "the replaced version must not answer for the old prototype"
+        );
+
+        let d = index.evaluate(
+            "quarterly payroll remittance schedule",
+            0.05,
+            None,
+            RiskClass::Informational,
+        );
+        assert_eq!(d.intent.as_deref(), Some("intent_0003"));
+    }
+
+    #[test]
+    fn revocation_and_compaction_preserve_decisions() {
+        let base = thin_margin_bank(70);
+        let index = incremental(base.clone());
+        let before: Vec<MultiSkillDecision> = (0..70)
+            .map(|i| index.evaluate(&thin_margin_query(i), 0.05, None, RiskClass::Informational))
+            .collect();
+
+        let report = index.revoke(&["sk-t-0004"]);
+        assert_eq!(report.revoked, 1);
+        assert_eq!(index.active_len(), 69);
+        let d = index.evaluate(&thin_margin_query(4), 0.05, None, RiskClass::Informational);
+        assert_ne!(d.intent.as_deref(), Some("intent_t_0004"));
+
+        let compact = index.compact();
+        assert_eq!(compact.segments, 1);
+        assert_eq!(index.segment_count(), 1);
+        assert_eq!(index.active_len(), 69);
+
+        for i in [0usize, 1, 2, 5, 40, 69] {
+            let a = &before[i];
+            let b = index.evaluate(&thin_margin_query(i), 0.05, None, RiskClass::Informational);
+            assert_eq!(a.matched, b.matched, "compaction changed coverage at {i}");
+            assert_eq!(a.intent, b.intent, "compaction changed intent at {i}");
+        }
+
+        let reference: Vec<CompiledSkill> = base
+            .into_iter()
+            .filter(|s| s.skill_id != "sk-t-0004")
+            .collect();
+        let reference = rebuilt(&reference);
+        for i in 0..70 {
+            if i == 4 {
+                continue;
+            }
+            let q = thin_margin_query(i);
+            assert_same_decision(
+                &index.evaluate(&q, 0.05, None, RiskClass::Informational),
+                &reference.evaluate(&q, 0.05, None, RiskClass::Informational),
+                &q,
+            );
+        }
+    }
+
+    #[test]
+    fn concurrent_readers_see_a_consistent_generation() {
+        let index = incremental(thin_margin_bank(70));
+        let queries: Vec<String> = (0..70).map(thin_margin_query).collect();
+        let stop = std::sync::atomic::AtomicBool::new(false);
+
+        std::thread::scope(|scope| {
+            for _ in 0..4 {
+                let index = &index;
+                let queries = &queries;
+                let stop = &stop;
+                scope.spawn(move || {
+                    while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                        for q in queries {
+                            let d = index.evaluate(q, 0.05, None, RiskClass::Informational);
+                            if let Some(intent) = d.intent {
+                                assert!(intent.starts_with("intent_t_"), "unexpected {intent}");
+                            }
+                        }
+                    }
+                });
+            }
+
+            for k in 0..20 {
+                let mut batch = Vec::new();
+                for j in 0..3 {
+                    let code = alpha_code(20_000 + k * 3 + j);
+                    batch.push(synth_skill(
+                        &format!("sk-c-{k}-{j}"),
+                        &format!("intent_c_{k}_{j}"),
+                        &weighted(
+                            &proto_tokens(&format!("reconcile ledger {code} account")),
+                            1.0,
+                        ),
+                        false,
+                        0.05,
+                    ));
+                }
+                index.upsert(std::sync::Arc::new(batch));
+            }
+            stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        });
+
+        assert_eq!(index.generation(), 21);
+        assert_eq!(index.active_len(), 130);
+    }
+
+    /// Production path: the registry the runtime uses must publish index
+    /// updates through the lifecycle and keep decisions consistent.
+    #[test]
+    fn registry_publishes_generations_incrementally() {
+        use crate::knowledge::DEFAULT_ALLOWLISTED_CAPABILITIES;
+
+        let dir = std::env::temp_dir().join(format!(
+            "alr-v8-incr-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let store = CompiledSkillStore::new(&dir);
+        let compiler = KnowledgeCompiler::default();
+
+        for i in 0..3 {
+            let intent = format!("reg_intent_{i}");
+            let mut proposal = KnowledgeProposal::from_examples(
+                format!("reg-skill-{i}"),
+                &intent,
+                "ops",
+                vec![
+                    LabeledExample::new(format!("reconcile ledger {intent} alpha"), intent.clone()),
+                    LabeledExample::new(format!("reconcile ledger {intent} beta"), intent.clone()),
+                    LabeledExample::new("send the invoice to the client", "other".to_string()),
+                ],
+            );
+            proposal.positive_checks = vec![format!("reconcile ledger {intent} alpha")];
+            proposal.negative_checks = vec!["send the invoice to the client".to_string()];
+            proposal.required_capabilities = vec!["classify_intent".into()];
+            let compiled = store
+                .compile_and_save(&compiler, &proposal, DEFAULT_ALLOWLISTED_CAPABILITIES)
+                .unwrap();
+            store
+                .activate("default", &format!("reg-skill-{i}"), compiled.version)
+                .unwrap();
+        }
+
+        let registry = crate::continuous_learning::ConcurrentSkillRegistry::open(
+            store.clone(),
+            "default",
+            "ops",
+        )
+        .unwrap();
+        assert_eq!(registry.active_count(), 3);
+        assert!(registry.index_segmented());
+        let gen_before = registry.index_generation();
+
+        let mut proposal = KnowledgeProposal::from_examples(
+            "reg-skill-0",
+            "reg_intent_0",
+            "ops",
+            vec![
+                LabeledExample::new("quarterly payroll remittance schedule", "reg_intent_0"),
+                LabeledExample::new("quarterly payroll remittance file", "reg_intent_0"),
+                LabeledExample::new("send the invoice to the client", "other".to_string()),
+            ],
+        );
+        proposal.positive_checks = vec!["quarterly payroll remittance schedule".to_string()];
+        proposal.negative_checks = vec!["send the invoice to the client".to_string()];
+        proposal.required_capabilities = vec!["classify_intent".into()];
+        let v2 = store
+            .compile_and_save(&compiler, &proposal, DEFAULT_ALLOWLISTED_CAPABILITIES)
+            .unwrap();
+        store
+            .activate("default", "reg-skill-0", v2.version)
+            .unwrap();
+        registry.reload_snapshot().unwrap();
+        assert!(
+            registry.index_generation() > gen_before,
+            "reload must publish a generation"
+        );
+
+        let decision = registry.evaluate(
+            "quarterly payroll remittance schedule",
+            0.02,
+            None,
+            RiskClass::Informational,
+        );
+        assert_eq!(
+            decision.intent.as_deref(),
+            Some("reg_intent_0"),
+            "promoted version must answer through the registry"
+        );
+
+        // Rollback publishes the previous version as a new delta segment that
+        // shadows the version it replaces.
+        registry.rollback_atomic("reg-skill-0", 1).unwrap();
+        let rolled = registry.evaluate(
+            "quarterly payroll remittance schedule",
+            0.02,
+            None,
+            RiskClass::Informational,
+        );
+        assert_ne!(
+            rolled.intent.as_deref(),
+            Some("reg_intent_0"),
+            "rollback must re-publish the previous prototype"
+        );
+        // Index-vs-store parity after rollback: the published state must answer
+        // exactly like an exhaustive index over the store's active skills.
+        let active = store.list_active_skills("default", Some("ops")).unwrap();
+        let reference =
+            CompiledDomainIndex::build_with_retrieval("ops", &active, RetrievalMode::ExactScan);
+        for q in [
+            "reconcile ledger reg_intent_0 alpha",
+            "quarterly payroll remittance schedule",
+            "send the invoice to the client",
+        ] {
+            assert_same_decision(
+                &registry.evaluate(q, 0.02, None, RiskClass::Informational),
+                &reference.evaluate(q, 0.02, None, RiskClass::Informational),
+                q,
+            );
+        }
+
+        // Concurrent inference while the registry reloads its snapshot.
+        let queries = [
+            "reconcile ledger reg_intent_0 alpha",
+            "reconcile ledger reg_intent_1 alpha",
+            "quarterly payroll remittance schedule",
+        ];
+        let stop = std::sync::atomic::AtomicBool::new(false);
+        std::thread::scope(|scope| {
+            for _ in 0..3 {
+                let registry = &registry;
+                let stop = &stop;
+                scope.spawn(move || {
+                    let mut i = 0usize;
+                    while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                        let d = registry.evaluate(
+                            queries[i % queries.len()],
+                            0.02,
+                            None,
+                            RiskClass::Informational,
+                        );
+                        if let Some(intent) = d.intent {
+                            assert!(
+                                intent.starts_with("reg_intent_") || intent.starts_with("other"),
+                                "unexpected intent {intent}"
+                            );
+                        }
+                        i += 1;
+                    }
+                });
+            }
+            for _ in 0..8 {
+                registry.reload_snapshot().unwrap();
+            }
+            stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        });
+
+        registry
+            .revoke_atomic("reg-skill-2", "test revocation")
+            .unwrap();
+        assert_eq!(registry.active_count(), 2);
+        let rev = registry.evaluate(
+            "reconcile ledger reg_intent_2 alpha",
+            0.02,
+            None,
+            RiskClass::Informational,
+        );
+        assert_ne!(rev.intent.as_deref(), Some("reg_intent_2"));
+
+        let compact = registry.compact_index();
+        assert_eq!(compact.segments, 1);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
