@@ -1,0 +1,284 @@
+{
+  "schema": 1,
+  "suite": "v9_2_untouched_bilingual",
+  "counts": {
+    "total": 319,
+    "train": 96,
+    "calibration": 56,
+    "eval": 167,
+    "eval_en": 82,
+    "eval_pt": 85
+  },
+  "train_families": {
+    "direct_deposit_routing": {
+      "domain": "hr_payroll",
+      "desc_en": "Update bank routing or account number used for employee salary direct deposit",
+      "alt_en": "Change payroll checking destination details for wage payouts",
+      "desc_pt": "Atualizar banco, agencia ou conta corrente para deposito direto de salario",
+      "alt_pt": "Alterar dados bancarios cadastrados para recebimento da folha salarial"
+    },
+    "expense_reimbursement_claim": {
+      "domain": "finance_ops",
+      "desc_en": "Submit travel receipts or dispute missing reimbursement for business expenses",
+      "alt_en": "File out-of-pocket corporate travel receipt compensation request",
+      "desc_pt": "Enviar comprovantes ou contestar reembolso pendente de despesas corporativas",
+      "alt_pt": "Solicitar ressarcimento de gastos de viagem profissional com nota fiscal"
+    },
+    "vacation_pto_balance": {
+      "domain": "hr_payroll",
+      "desc_en": "Inspect remaining paid time off hours or correct holiday accrual calculation",
+      "alt_en": "Check accrued annual leave allowance and fix PTO deduction error",
+      "desc_pt": "Consultar saldo de ferias ou corrigir calculo de dias de folga acumulados",
+      "alt_pt": "Verificar banco de horas de descanso e ajustar desconto indevido de folgas"
+    },
+    "vendor_bank_verification": {
+      "domain": "procurement",
+      "desc_en": "Verify supplier beneficiary banking ownership letter before releasing invoice payout",
+      "alt_en": "Confirm vendor wire instructions and voided check documentation",
+      "desc_pt": "Validar comprovante de titularidade bancaria do fornecedor antes do pagamento",
+      "alt_pt": "Conferir declaracao bancaria e dados de transferencia de parceiro comercial"
+    },
+    "ssh_key_rotation": {
+      "domain": "cloud_iam",
+      "desc_en": "Rotate compromised or expiring SSH public keys across bastion hosts",
+      "alt_en": "Replace developer SSH access keys on deployment servers",
+      "desc_pt": "Rotacionar chaves SSH publicas expiradas ou comprometidas em servidores",
+      "alt_pt": "Substituir chaves de acesso SSH dos desenvolvedores nos bastions"
+    },
+    "sandbox_token_revoke": {
+      "domain": "cloud_iam",
+      "desc_en": "Invalidate leaked sandbox API secrets and issue replacement test credentials",
+      "alt_en": "Disable exposed staging API key immediately and rotate secret",
+      "desc_pt": "Revogar token de API de testes exposto e gerar credencial substituta",
+      "alt_pt": "Invalidar chave de sandbox vazada e emitir novo segredo de homologacao"
+    },
+    "shipping_label_reprint": {
+      "domain": "logistics",
+      "desc_en": "Generate or download prepaid return courier label when printer fails",
+      "alt_en": "Reissue unreadable parcel return barcode shipping label PDF",
+      "desc_pt": "Reemitir ou baixar nova etiqueta prepaga de postagem reversa",
+      "alt_pt": "Gerar segunda via do codigo de barras de devolucao da transportadora"
+    },
+    "backorder_cancel_item": {
+      "domain": "ecommerce",
+      "desc_en": "Cancel an out-of-stock backordered item without delaying available goods",
+      "alt_en": "Remove delayed backorder line from multi-item shipment",
+      "desc_pt": "Cancelar item em falta sem atrasar o restante dos produtos disponiveis",
+      "alt_pt": "Remover peca esgotada do pedido mantendo os outros itens no envio"
+    },
+    "child_dependent_enrollment": {
+      "domain": "hr_payroll",
+      "desc_en": "Add newborn child or eligible dependent to corporate health benefit plan",
+      "alt_en": "Enroll family dependent on employer medical and dental insurance",
+      "desc_pt": "Incluir filho recem-nascido ou dependente no plano de saude da empresa",
+      "alt_pt": "Cadastrar dependente familiar no beneficio medico e odontologico corporativo"
+    },
+    "corporate_meal_voucher": {
+      "domain": "hr_payroll",
+      "desc_en": "Request reload, PIN reset, or replacement for employee meal benefit card",
+      "alt_en": "Fix missing monthly credit or blocked chip on corporate food allowance card",
+      "desc_pt": "Solicitar credito, reenvio de senha ou segunda via do cartao alimentacao",
+      "alt_pt": "Resolver falta de recarga mensal ou chip bloqueado no vale refeicao"
+    },
+    "conference_badge_pickup": {
+      "domain": "events_ops",
+      "desc_en": "Check early conference badge pickup hours, QR check-in, or name correction",
+      "alt_en": "Retrieve event attendee pass desk schedule and lanyard badge fix",
+      "desc_pt": "Verificar retirada antecipada de cracha, check-in ou correcao de nome no evento",
+      "alt_pt": "Consultar horarios de credenciamento e ajuste de nome na credencial do congresso"
+    },
+    "warehouse_dock_schedule": {
+      "domain": "logistics",
+      "desc_en": "Reserve, shift, or confirm unloading bay slot at regional distribution dock",
+      "alt_en": "Book or reschedule freight truck arrival window at warehouse bay",
+      "desc_pt": "Agendar, reagendar ou confirmar janela de doca para descarga de caminhao",
+      "alt_pt": "Reservar horario de recebimento de carga no centro de distribuicao"
+    }
+  },
+  "calibration_families": {
+    "virtual_card_issue": {
+      "domain": "fintech",
+      "desc_en": "Create single-use or recurring virtual payment card number instantly",
+      "alt_en": "Generate disposable online checkout virtual card credentials",
+      "desc_pt": "Gerar numero de cartao virtual temporario ou recorrente para compras online",
+      "alt_pt": "Emitir cartao digital descartavel de uso unico no aplicativo"
+    },
+    "customs_duty_refund": {
+      "domain": "logistics",
+      "desc_en": "Claim duty drawback or tax refund on returned cross-border merchandise",
+      "alt_en": "Reclaim import tariff paid on rejected international goods",
+      "desc_pt": "Solicitar restituicao de imposto de importacao sobre mercadoria devolvida",
+      "alt_pt": "Recuperar taxa alfandegaria paga em produto internacional recusado"
+    },
+    "dental_claim_recheck": {
+      "domain": "insurance",
+      "desc_en": "Appeal denied dental procedure claim or request benefits re-evaluation",
+      "alt_en": "Reopen rejected orthodontic or dental insurance claim with X-rays",
+      "desc_pt": "Recorrer de negativa de reembolso odontologico ou pedir reanalise com exames",
+      "alt_pt": "Reabrir pedido odontologico recusado enviando radiografia e laudo"
+    },
+    "domain_dns_transfer": {
+      "domain": "cloud_iam",
+      "desc_en": "Unlock registrar domain, obtain EPP auth code, and migrate DNS records",
+      "alt_en": "Retrieve domain transfer authorization secret without dropping MX records",
+      "desc_pt": "Desbloquear dominio para transferencia, obter codigo EPP e migrar zona DNS",
+      "alt_pt": "Solicitar chave de autorizacao de dominio preservando registros de e-mail"
+    },
+    "tenant_sublease_consent": {
+      "domain": "property",
+      "desc_en": "Request landlord written consent to sublet commercial or residential unit",
+      "alt_en": "Apply for lease assignment or temporary subtenant approval",
+      "desc_pt": "Solicitar autorizacao formal do proprietario para sublocacao de imovel",
+      "alt_pt": "Pedir anuencia contratual de locacao temporaria ou cessao de contrato"
+    },
+    "rail_pass_exchange": {
+      "domain": "travel",
+      "desc_en": "Exchange regional train ticket date, carriage class, or seat reservation",
+      "alt_en": "Modify high-speed rail departure time or upgrade coach seat",
+      "desc_pt": "Trocar horario de passagem ferroviaria, classe do vagao ou assento marcado",
+      "alt_pt": "Remarcar bilhete de trem regional ou alterar reserva de poltrona"
+    },
+    "solar_net_metering": {
+      "domain": "energy",
+      "desc_en": "Audit solar rooftop feed-in tariff credits missing on electricity statement",
+      "alt_en": "Check bidirectional solar meter export kWh reconciliation",
+      "desc_pt": "Conferir creditos de energia solar injetada ausentes na fatura de luz",
+      "alt_pt": "Auditar compensacao de quilowatts gerados pelos paineis fotovoltaicos"
+    },
+    "audit_trail_snapshot": {
+      "domain": "compliance",
+      "desc_en": "Generate signed immutable JSON audit log bundle covering admin mutations",
+      "alt_en": "Export cryptographically hashed security action logs for SOC2 inspection",
+      "desc_pt": "Gerar pacote assinado com trilha de auditoria imutavel de alteracoes",
+      "alt_pt": "Exportar registro criptografico de acoes administrativas para conformidade"
+    }
+  },
+  "unseen_eval_families": {
+    "ach_wire_trace": {
+      "domain": "fintech",
+      "desc_en": "Obtain Fed reference or SWIFT MT103 trace identifier for delayed bank transfer",
+      "alt_en": "Provide interbank payment tracking receipt to locate uncredited wire funds",
+      "desc_pt": "Emitir comprovante de rastreamento bancario SWIFT ou codigo de liquidacao de envio atrasado",
+      "alt_pt": "Gerar recibo tecnico de compensacao interbancaria para localizar transferencia nao creditada"
+    },
+    "benefits_cobra_extension": {
+      "domain": "hr_payroll",
+      "desc_en": "Elect post-employment continuation healthcare coverage after leaving organization",
+      "alt_en": "Activate transitional post-separation medical insurance extension option",
+      "desc_pt": "Solicitar extensao temporaria de plano de saude apos desligamento da empresa",
+      "alt_pt": "Aderir a continuidade assistencial medica no periodo pos-saida trabalhista"
+    },
+    "biometric_badge_replacement": {
+      "domain": "facilities",
+      "desc_en": "Deactivate lost physical door keycard and issue smart biometric facility badge",
+      "alt_en": "Revoke missing RFID office pass and schedule front-desk badge encoding",
+      "desc_pt": "Desativar cracha fisico perdido e programar nova credencial biometrica de acesso",
+      "alt_pt": "Bloquear cartao de catraca extraviado e emitir novo passe na recepcao"
+    },
+    "carbon_offset_certificate": {
+      "domain": "sustainability",
+      "desc_en": "Issue verified emissions retirement registry certificate for freight shipping",
+      "alt_en": "Provide audited carbon compensation attestation covering annual logistics tonnage",
+      "desc_pt": "Emitir certificado auditado de compensacao de carbono para operacao logistica",
+      "alt_pt": "Gerar atestado de neutralizacao de emissoes sobre cargas transportadas"
+    },
+    "cloud_snapshot_restore": {
+      "domain": "cloud_iam",
+      "desc_en": "Mount or recover production database volume from automated point-in-time backup",
+      "alt_en": "Spin up clean disk replica from last healthy nightly storage snapshot",
+      "desc_pt": "Restaurar banco de dados ou volume em nuvem a partir de backup automatico anterior",
+      "alt_pt": "Montar copia integra do disco a partir de instantaneo noturno saudavel"
+    },
+    "consular_apostille_status": {
+      "domain": "legal_gov",
+      "desc_en": "Check Hague apostille legalization progress for overseas official documents",
+      "alt_en": "Verify foreign ministry stamp verification queue for authenticated certificates",
+      "desc_pt": "Acompanhar andamento de apostilamento de Haia e legalizacao consular de certidoes",
+      "alt_pt": "Consultar etapa de reconhecimento diplomatico em documentos para uso no exterior"
+    },
+    "contractor_w9_correction": {
+      "domain": "finance_ops",
+      "desc_en": "Amend taxpayer identification TIN or legal business name on 1099 vendor form",
+      "alt_en": "Correct mismatched EIN and corporate entity details on freelancer tax statement",
+      "desc_pt": "Retificar CNPJ, CPF ou razao social em informe de rendimentos de prestador autonomo",
+      "alt_pt": "Corrigir cadastro fiscal e identificacao tributaria em declaracao anual de terceiros"
+    },
+    "courier_locker_code": {
+      "domain": "logistics",
+      "desc_en": "Resend expired smart parcel locker PIN code or extend compartment hold hours",
+      "alt_en": "Refresh pickup terminal unlock QR when locker compartment fails to open",
+      "desc_pt": "Reenviar codigo PIN expirado de armario inteligente ou prorrogar prazo de retirada",
+      "alt_pt": "Atualizar senha de abertura do guarda-volumes de encomendas quando trava"
+    },
+    "equipment_calibration_cert": {
+      "domain": "operations",
+      "desc_en": "Schedule lab instrument NIST calibration check and download conformity report",
+      "alt_en": "Renew metrology verification seal and fetch precision sensor certificate",
+      "desc_pt": "Agendar afericao metrologica de equipamento e baixar laudo de calibracao",
+      "alt_pt": "Renovar selo de calibracao de sensores de precisao com certificado tecnico"
+    },
+    "ergonomic_stipend_claim": {
+      "domain": "hr_payroll",
+      "desc_en": "Approve remote home office desk chair stipend or submit workstation invoice",
+      "alt_en": "Verify eligibility balance for employee ergonomic equipment allowance",
+      "desc_pt": "Aprovar auxilio para cadeira ergonomica de home office ou lancar nota fiscal",
+      "alt_pt": "Consultar saldo disponivel do incentivo para montagem de estacao de trabalho"
+    },
+    "foster_leave_approval": {
+      "domain": "hr_payroll",
+      "desc_en": "Request paid parental bonding or foster placement family leave documentation",
+      "alt_en": "File guardianship caregiving leave dates and upload agency placement letter",
+      "desc_pt": "Solicitar licenca remunerada por guarda, adocao ou nascimento de filho",
+      "alt_pt": "Registrar afastamento familiar com termo judicial de acolhimento"
+    },
+    "grant_budget_reallocation": {
+      "domain": "finance_ops",
+      "desc_en": "Shift remaining research grant funds across approved equipment and travel lines",
+      "alt_en": "Request sponsor sign-off to move unspent grant money between budget categories",
+      "desc_pt": "Remanejar saldo de bolsa de pesquisa entre rubricas de equipamento e viagens",
+      "alt_pt": "Solicitar autorizacao de transferencia orçamentaria entre contas do projeto"
+    },
+    "hazmat_manifest_filing": {
+      "domain": "logistics",
+      "desc_en": "Submit regulated lithium battery or dangerous goods declaration before air dispatch",
+      "alt_en": "Validate UN dangerous cargo classification paperwork for chemical shipment",
+      "desc_pt": "Protocolar declaracao obrigatoria de carga perigosa ou baterias antes do embarque",
+      "alt_pt": "Validar ficha de seguranca quimica e codigo ONU para transporte aereo restrito"
+    },
+    "notary_seal_appointment": {
+      "domain": "legal_gov",
+      "desc_en": "Book live video remote online notary session or verify electronic seal validity",
+      "alt_en": "Schedule digital witnessing session for sworn power-of-attorney signing",
+      "desc_pt": "Agendar reconhecimento de firma digital por video ou validar assinatura cartorial",
+      "alt_pt": "Marcar atendimento remoto de tabeliao para autenticacao de procuracao"
+    },
+    "patent_annuity_renewal": {
+      "domain": "legal_gov",
+      "desc_en": "Pay statutory intellectual property maintenance fee before filing grace expiry",
+      "alt_en": "Renew registered trademark or patent annuity schedule with IP office",
+      "desc_pt": "Recolher taxa anual de manutencao de patente ou renovacao de registro de marca",
+      "alt_pt": "Pagar anuidade oficial de propriedade intelectual antes do vencimento legal"
+    },
+    "pet_quarantine_waiver": {
+      "domain": "travel",
+      "desc_en": "Verify microchip titer certificate and cabin transport rules for traveling animals",
+      "alt_en": "Check veterinary vaccination endorsement and customs pet entry clearance",
+      "desc_pt": "Validar atestado veterinario, microchip e guia de transito internacional para animais",
+      "alt_pt": "Consultar exigencias de vacinacao antirrabica e ingresso alfandegario de pets"
+    },
+    "rail_freight_demurrage": {
+      "domain": "logistics",
+      "desc_en": "Dispute container detention penalties caused by port crane strikes or gate closures",
+      "alt_en": "Request demurrage charge waiver when rail siding terminal blocks pickup",
+      "desc_pt": "Contestar cobranca de sobrestadia de conteiner causada por fechamento de terminal",
+      "alt_pt": "Pedir isencao de multa diaria de armazenagem por greve ou falha portuaria"
+    },
+    "vaccine_lot_certificate": {
+      "domain": "clinical_ops",
+      "desc_en": "Retrieve cold-chain temperature log or immunization batch certificate for clinic",
+      "alt_en": "Download vaccine vial batch serial number and cold storage compliance history",
+      "desc_pt": "Emitir comprovante de lote de vacina e historico de cadeia fria da clinica",
+      "alt_pt": "Baixar certificado numerado de ampola e registro termico de refrigeracao medica"
+    }
+  }
+}

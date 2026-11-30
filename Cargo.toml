@@ -32,7 +32,7 @@ members = [
 version = "0.1.0"
 edition = "2021"
 authors = ["ALR Core Team"]
-license = "MIT OR Apache-2.0"
+license = "MIT"
 [workspace.dependencies]
 alr-core = { path = "crates/alr-core" }
 alr-memory = { path = "crates/alr-memory" }

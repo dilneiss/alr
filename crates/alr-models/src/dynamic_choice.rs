@@ -20,7 +20,7 @@
 
 use crate::compact_verifier::{tokens, CompactVerifier};
 use crate::intent_representation::fold_text;
-use crate::semantic_compiler::SemanticCompilerModel;
+use crate::semantic_compiler::{DecisionEvidenceBreakdown, SemanticCompilerModel};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap};
@@ -99,6 +99,12 @@ pub struct DynamicChoiceOutcome {
     pub candidates: usize,
     /// Distinct descriptions: duplicates are reported, not hidden.
     pub duplicate_descriptions: Vec<String>,
+    /// Unmodified raw ranking exposed separately whenever final ranking reorders candidates.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub raw_ranking: Vec<RankedCandidate>,
+    /// Explicit decomposition of lexical, semantic, applicability, and correctness signals.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_breakdown: Option<DecisionEvidenceBreakdown>,
 }
 
 impl DynamicChoiceOutcome {
@@ -507,6 +513,8 @@ pub fn decide(
             identifier_invariant,
             candidates: 0,
             duplicate_descriptions,
+            raw_ranking: Vec::new(),
+            evidence_breakdown: None,
         };
     }
     if missing_candidate {
@@ -523,6 +531,8 @@ pub fn decide(
             identifier_invariant,
             candidates: candidates.len(),
             duplicate_descriptions,
+            raw_ranking: Vec::new(),
+            evidence_breakdown: None,
         };
     }
     if ambiguous {
@@ -539,6 +549,8 @@ pub fn decide(
             identifier_invariant,
             candidates: candidates.len(),
             duplicate_descriptions,
+            raw_ranking: Vec::new(),
+            evidence_breakdown: None,
         };
     }
     DynamicChoiceOutcome {
@@ -554,6 +566,8 @@ pub fn decide(
         identifier_invariant,
         candidates: candidates.len(),
         duplicate_descriptions,
+        raw_ranking: Vec::new(),
+        evidence_breakdown: None,
     }
 }
 
@@ -587,6 +601,8 @@ pub fn decide_with_representation(
             identifier_invariant: true,
             candidates: 0,
             duplicate_descriptions: Vec::new(),
+            raw_ranking: Vec::new(),
+            evidence_breakdown: None,
         };
     }
 
@@ -607,22 +623,25 @@ pub fn decide_with_representation(
         .collect();
 
     let sem = model.decide(query, &pairs);
-    let ranking: Vec<RankedCandidate> = sem
-        .ranking
-        .into_iter()
-        .map(|item| RankedCandidate {
-            label: item.label,
-            description_sha256: item.description_sha256,
-            alignment: item
-                .dense_cosine
-                .max(item.maxsim_coverage)
-                .max(item.lexical_support)
-                .clamp(0.0, 1.0),
-            score: item.compatibility_prob,
-            verifier: Some(item.compatibility_prob),
-            matched: Vec::new(),
-        })
-        .collect();
+    let to_ranked = |items: Vec<crate::semantic_compiler::SemanticScoredCandidate>| {
+        items
+            .into_iter()
+            .map(|item| RankedCandidate {
+                label: item.label,
+                description_sha256: item.description_sha256,
+                alignment: item
+                    .dense_cosine
+                    .max(item.maxsim_coverage)
+                    .max(item.lexical_support)
+                    .clamp(0.0, 1.0),
+                score: item.compatibility_prob,
+                verifier: Some(item.compatibility_prob),
+                matched: Vec::new(),
+            })
+            .collect()
+    };
+    let ranking = to_ranked(sem.ranking);
+    let raw_ranking = to_ranked(sem.raw_ranking);
 
     DynamicChoiceOutcome {
         choice: sem.choice,
@@ -637,6 +656,8 @@ pub fn decide_with_representation(
         identifier_invariant: true,
         candidates: candidates.len(),
         duplicate_descriptions,
+        raw_ranking,
+        evidence_breakdown: sem.decision_evidence,
     }
 }
 

@@ -6,7 +6,7 @@
 </div>
 
 [![CI](https://github.com/dilneiss/alr/actions/workflows/ci.yml/badge.svg)](https://github.com/dilneiss/alr/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/License-MIT%2FApache--2.0-green.svg)](LICENSE-MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-stable%20(verified%201.98.1)-blue.svg)](https://www.rust-lang.org)
 [![Minimal Binary](https://img.shields.io/badge/Linux%20ONNX--free%20ELF-17.13%20MiB-success.svg)](docs/reports/v7-functional-verification.md)
 [![Multi-Skill p50](https://img.shields.io/badge/Multi--skill%207--head-3.5%20%C2%B5s%20p50%20(246.9k%2Fs)-blueviolet.svg)](docs/reports/v7-performance.md)
@@ -306,4 +306,4 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --no-fail-fast
 ```
 
-Dual-licensed under [MIT](LICENSE-MIT) and [Apache-2.0](LICENSE-APACHE). External datasets retain their upstream licenses documented under [data/datasets/manifests/](data/datasets/manifests/).
+Licensed under the [MIT License](LICENSE). External datasets retain their upstream licenses documented under [data/datasets/manifests/](data/datasets/manifests/).

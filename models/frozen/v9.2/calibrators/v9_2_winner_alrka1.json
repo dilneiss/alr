@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "v9_2_winner_alrka1",
+  "dataset_id": "banking77",
+  "fitted_on_split": "heldout_cal_35pct",
+  "selection_basis": "v9.2_factorized_staged_app_corr_platt",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 508,
+  "cal_nll": 0.5437754199424725,
+  "cal_ece": 0.0435438873496527
+}

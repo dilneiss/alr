@@ -236,7 +236,7 @@ The primitives, the 20 Cookbooks and consumption examples are documented in a si
 ## ❓ FAQ: Migrating from JEV to ALR
 
 ### 1. Is ALR free to use?
-ALR is free software dual-licensed under MIT and Apache 2.0. Local decisions have no per-call or
+ALR is free, open-source software licensed under the [MIT License](../LICENSE). Local decisions have no per-call or
 per-token fee. You still pay for your hardware, electricity and operations, and any optional cloud
 teacher is billed by its provider.
 

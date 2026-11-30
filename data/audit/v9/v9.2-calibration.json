@@ -1,0 +1,61 @@
+{
+  "eval_reason_histogram": {
+    "conflicting_evidence": 243,
+    "factorized_semantic_aligned": 850,
+    "no_valid_candidate": 628,
+    "ranking_uncertainty": 568,
+    "structural_rejection": 44
+  },
+  "heldout_cal": {
+    "app_ece": 0.04466395000466848,
+    "corr_ece": 0.03050362995824326,
+    "joint_brier": 0.1819167144950317,
+    "joint_ece": 0.0435438873496527,
+    "joint_nll": 0.5437754199424725
+  },
+  "locked_eval_overall": {
+    "brier": 0.1906114896421827,
+    "ece": 0.07713469371942204,
+    "nll": 0.5651879135058452,
+    "samples": 2333
+  },
+  "risk_coverage_curve": [
+    {
+      "accuracy": 0.5812258894127732,
+      "n": 2333,
+      "target_coverage": 1.0
+    },
+    {
+      "accuracy": 0.6261904761904762,
+      "n": 2100,
+      "target_coverage": 0.9
+    },
+    {
+      "accuracy": 0.6730975348338692,
+      "n": 1866,
+      "target_coverage": 0.8
+    },
+    {
+      "accuracy": 0.7195345988977342,
+      "n": 1633,
+      "target_coverage": 0.7
+    },
+    {
+      "accuracy": 0.7535714285714286,
+      "n": 1400,
+      "target_coverage": 0.6
+    },
+    {
+      "accuracy": 0.7917737789203085,
+      "n": 1167,
+      "target_coverage": 0.5
+    },
+    {
+      "accuracy": 0.8210075026795284,
+      "n": 933,
+      "target_coverage": 0.4
+    }
+  ],
+  "runtime_parity_mismatches": 0,
+  "schema_version": 1
+}

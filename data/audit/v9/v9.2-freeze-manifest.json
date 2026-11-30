@@ -1,0 +1,32 @@
+{
+  "artifacts": {
+    "v9_2_dim64_matched.alrka": {
+      "disk_bytes": 5984463,
+      "sha256": "8f3cc1b9a599a08f26b420cc8276436162e4b777000549c18cad61f24275dcc3",
+      "weight_ram_bytes": 4768261
+    },
+    "v9_2_dim64_matched.alrsr1": {
+      "disk_bytes": 5982237,
+      "sha256": "68015abadcc56d6023c5572c2a04bfa32bca134aa1b4bb570fc9310e06ec632c",
+      "weight_ram_bytes": 4768176
+    },
+    "v9_2_winner.alrka": {
+      "disk_bytes": 8269375,
+      "sha256": "2af2d98bb4fb1a5e375ab81b0372e2559daff28cbff5d82a7a91247175e36fdf",
+      "weight_ram_bytes": 6935397
+    },
+    "v9_2_winner.alrsr1": {
+      "disk_bytes": 8267161,
+      "sha256": "f646906b0ceaf145b611f3ff6b3d619df28dad224c6c977fc6bce8ff1fd6fec5",
+      "weight_ram_bytes": 6935312
+    }
+  },
+  "candidates_count": 5,
+  "frozen_at": "unix:1796044482",
+  "manifest_sha256": "78e58fc5b1dec1a6e2b4f5e8e7883ab2d8c17c9146bf234cb1d455520298a5ab",
+  "promotion_verdict": "REJECTED_RETAIN_PREVIOUS_PRODUCTION",
+  "schema": 1,
+  "snapshot_id": "ca33cf998c2c-3aa89fcf47c95db71bbbbfd3",
+  "submission_manifest": "models/frozen/v9.2/submission-manifest.json",
+  "verify_only_passed": true
+}

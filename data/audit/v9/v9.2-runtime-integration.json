@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "binary": "target\\release\\alr-serve.exe",
+  "binary_bytes": 8168448,
+  "idle_rss_bytes": 13815808,
+  "loaded_semantic_rss_bytes": 22085632,
+  "loaded_semantic_rss_mib": 21.062,
+  "corrupt_import_rejected": true,
+  "catalog_feature_schema": "alrka1_semantic_alrsr1_v1",
+  "paraphrase_choice": null,
+  "paraphrase_confidence": 0.7652456131627482,
+  "evidence_breakdown_present": true,
+  "rest_mcp_parity": true,
+  "pt_concord_choice": "refund_missing",
+  "cmd_negation_abstained": true,
+  "oos_abstained": true,
+  "restart_preserved_semantic": true,
+  "post_revocation_mode": "lexical_r0",
+  "http_dynamic_choice_p50_ms": 15.347,
+  "http_dynamic_choice_p99_ms": 29.239,
+  "action_authorized_always_false": true
+}

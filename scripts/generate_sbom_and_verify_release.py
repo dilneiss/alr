@@ -60,7 +60,7 @@ def build_cyclonedx(meta: dict, version: str) -> dict:
                 "type": "application",
                 "name": "alr",
                 "version": version,
-                "licenses": [{"expression": "MIT OR Apache-2.0"}],
+                "licenses": [{"expression": "MIT"}],
             },
         },
         "components": components,

@@ -39,6 +39,7 @@ pub mod registry;
 pub mod runtime;
 pub mod semantic_compiler;
 pub mod semantic_v91;
+pub mod semantic_v92;
 pub mod simd;
 pub mod systemone_api;
 pub mod teacher;

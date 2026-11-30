@@ -22,6 +22,7 @@ pub const SEMANTIC_REPR_MAGIC: &[u8; 8] = b"ALRSR1\0\0";
 pub const SEMANTIC_REPR_VERSION: u16 = 1;
 pub const REPR_VERSION_V9_0: u32 = 0;
 pub const REPR_VERSION_V9_1: u32 = 2;
+pub const REPR_VERSION_V9_2: u32 = 3;
 pub const MAX_SEMANTIC_BYTES: usize = 32 * 1024 * 1024;
 pub const MAX_SEMANTIC_DIM: usize = 256;
 pub const MAX_SEMANTIC_VOCAB: usize = 65_536;
@@ -30,6 +31,10 @@ pub const MAX_TOKENS_PER_TEXT: usize = 48;
 pub const NUM_PAIRWISE_FEATURES: usize = 24;
 pub const NUM_EXTRA_PAIRWISE_FEATURES: usize = 12;
 pub const NUM_MISSING_CANDIDATE_FEATURES: usize = 14;
+pub const NUM_APPLICABILITY_FEATURES: usize = 16;
+pub const NUM_CORRECTNESS_FEATURES: usize = 16;
+pub const NUM_RERANKER_FEATURES: usize = 14;
+pub const NUM_ROUTER_FEATURES: usize = 10;
 
 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
@@ -88,6 +93,125 @@ pub struct MissingCandidateSpec {
     pub bias: f64,
     pub accept_prob: f64,
     pub min_sem_margin: f64,
+}
+
+/// Independent factorized V9.2 decision heads separating applicability (`P(valid_exists)`)
+/// from selected-candidate correctness (`P(selected == gold | valid)`), calibrated on
+/// out-of-fold / held-out splits with optional compact reranker and router integration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FactorizedDecisionHeadsSpec {
+    pub ablation_mode: String,
+    pub app_weights: Vec<f64>,
+    pub app_bias: f64,
+    #[serde(default)]
+    pub app_cons_weights: Vec<f64>,
+    #[serde(default)]
+    pub app_cons_bias: f64,
+    pub app_platt_a: f64,
+    pub app_platt_b: f64,
+    pub app_threshold: f64,
+    pub corr_weights: Vec<f64>,
+    pub corr_bias: f64,
+    pub corr_platt_a: f64,
+    pub corr_platt_b: f64,
+    pub corr_threshold: f64,
+    pub joint_threshold: f64,
+    pub use_joint_product: bool,
+    pub min_sem_margin: f64,
+    pub oof_trained: bool,
+    pub cal_app_ece: f64,
+    pub cal_app_brier: f64,
+    pub cal_corr_ece: f64,
+    pub cal_corr_brier: f64,
+    pub cal_joint_ece: f64,
+    pub cal_joint_brier: f64,
+    pub cal_joint_nll: f64,
+}
+
+impl Default for FactorizedDecisionHeadsSpec {
+    fn default() -> Self {
+        Self {
+            ablation_mode: "h3_factorized".to_string(),
+            app_weights: vec![0.0; NUM_APPLICABILITY_FEATURES],
+            app_bias: 0.0,
+            app_cons_weights: Vec::new(),
+            app_cons_bias: 0.0,
+            app_platt_a: 1.0,
+            app_platt_b: 0.0,
+            app_threshold: 0.50,
+            corr_weights: vec![0.0; NUM_CORRECTNESS_FEATURES],
+            corr_bias: 0.0,
+            corr_platt_a: 1.0,
+            corr_platt_b: 0.0,
+            corr_threshold: 0.50,
+            joint_threshold: 0.45,
+            use_joint_product: true,
+            min_sem_margin: 0.02,
+            oof_trained: false,
+            cal_app_ece: 0.0,
+            cal_app_brier: 0.0,
+            cal_corr_ece: 0.0,
+            cal_corr_brier: 0.0,
+            cal_joint_ece: 0.0,
+            cal_joint_brier: 0.0,
+            cal_joint_nll: 0.0,
+        }
+    }
+}
+
+/// Compact Top-K cross-interaction reranker operating over shortlisted candidates.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CompactRerankerSpec {
+    pub top_k: usize,
+    pub blend_weight: f64,
+    pub weights: Vec<f64>,
+    pub bias: f64,
+    pub enabled: bool,
+}
+
+impl Default for CompactRerankerSpec {
+    fn default() -> Self {
+        Self {
+            top_k: 5,
+            blend_weight: 0.65,
+            weights: vec![0.0; NUM_RERANKER_FEATURES],
+            bias: 0.0,
+            enabled: false,
+        }
+    }
+}
+
+/// Learned request-conditioned router deciding whether exact lexical alignment
+/// dominates or complements semantic scoring without dataset IDs or language rules.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LexicalSemanticRouterSpec {
+    pub weights: Vec<f64>,
+    pub bias: f64,
+    pub lex_dominance_threshold: f64,
+    pub lex_fusion_weight: f64,
+    pub sem_fusion_weight: f64,
+    pub agree_bonus: f64,
+    pub override_min_r0_align: f64,
+    pub override_min_r0_margin: f64,
+    pub override_max_conflict: f64,
+    pub enabled: bool,
+}
+
+impl Default for LexicalSemanticRouterSpec {
+    fn default() -> Self {
+        Self {
+            weights: vec![0.0; NUM_ROUTER_FEATURES],
+            bias: 0.0,
+            lex_dominance_threshold: 0.55,
+            lex_fusion_weight: 0.90,
+            sem_fusion_weight: 0.65,
+            agree_bonus: 0.30,
+            override_min_r0_align: 0.34,
+            override_min_r0_margin: 0.04,
+            override_max_conflict: 0.25,
+            enabled: false,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -185,6 +309,14 @@ pub struct SemanticModelSpec {
     pub fusion: Option<AdaptiveFusionSpec>,
     #[serde(default)]
     pub missing_head: Option<MissingCandidateSpec>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ctx_gate_weights: Vec<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub factorized_heads: Option<FactorizedDecisionHeadsSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reranker: Option<CompactRerankerSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub router: Option<LexicalSemanticRouterSpec>,
 }
 
 /// Compact quantized candidate-conditioned semantic representation.
@@ -210,6 +342,31 @@ pub struct SemanticScoredCandidate {
     pub features: [f64; NUM_PAIRWISE_FEATURES],
 }
 
+/// Explicit decomposition of confidence, applicability, correctness, and ranking provenance.
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct DecisionEvidenceBreakdown {
+    pub raw_lexical_alignment: f64,
+    pub raw_semantic_compatibility: f64,
+    #[serde(default)]
+    pub applicability_prob: Option<f64>,
+    #[serde(default)]
+    pub selected_correctness_prob: Option<f64>,
+    #[serde(default)]
+    pub calibrated_confidence: Option<f64>,
+    pub uncalibrated_evidence_strength: f64,
+    pub confidence_source: String,
+    #[serde(default)]
+    pub raw_semantic_top_label: Option<String>,
+    pub raw_semantic_margin: f64,
+    pub selected_margin: f64,
+    pub selected_differs_from_raw_semantic: bool,
+    pub structural_guard_rechecked_selected: bool,
+    #[serde(default)]
+    pub structural_detail: Option<String>,
+    #[serde(default)]
+    pub route_mode: Option<String>,
+}
+
 /// Full outcome of evaluating a candidate set with `SemanticCompilerModel`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SemanticChoiceOutcome {
@@ -221,6 +378,10 @@ pub struct SemanticChoiceOutcome {
     pub missing_candidate: bool,
     pub ambiguous: bool,
     pub ranking: Vec<SemanticScoredCandidate>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub raw_ranking: Vec<SemanticScoredCandidate>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision_evidence: Option<DecisionEvidenceBreakdown>,
 }
 
 #[derive(Debug, Clone)]
@@ -433,6 +594,69 @@ pub fn stem_en_pt(token: &str) -> String {
     token.to_string()
 }
 
+/// Improved EN + PT-BR deterministic morphological stemmer for V9.2 (adds regular pluralization
+/// without perturbing V9.0/V9.1 frozen baseline tokenization).
+pub fn stem_en_pt_v92(token: &str) -> String {
+    let len = token.len();
+    if len <= 3 {
+        return token.to_string();
+    }
+    for (suffix, repl) in [
+        ("ments", ""),
+        ("mento", ""),
+        ("mente", ""),
+        ("ations", "at"),
+        ("ation", "at"),
+        ("ando", "ar"),
+        ("endo", "er"),
+        ("indo", "ir"),
+        ("coes", "cao"),
+        ("soes", "sao"),
+        ("toes", "tao"),
+        ("loes", "lao"),
+        ("roes", "rao"),
+        ("aes", "ao"),
+        ("gens", "gem"),
+        ("vens", "vem"),
+        ("ais", "al"),
+        ("eis", "el"),
+        ("ois", "ol"),
+        ("ings", ""),
+        ("ing", ""),
+        ("ies", "y"),
+        ("ied", "y"),
+        ("ches", "ch"),
+        ("shes", "sh"),
+        ("sses", "ss"),
+        ("xes", "x"),
+        ("ado", ""),
+        ("ada", ""),
+        ("ido", ""),
+        ("ida", ""),
+        ("ed", ""),
+        ("ly", ""),
+    ] {
+        if let Some(stem) = token.strip_suffix(suffix) {
+            if stem.len() + repl.len() >= 3 {
+                return format!("{stem}{repl}");
+            }
+        }
+    }
+    if len >= 4
+        && token.ends_with('s')
+        && !token.ends_with("ss")
+        && !token.ends_with("is")
+        && !token.ends_with("us")
+        && !matches!(
+            token,
+            "pais" | "mes" | "yes" | "his" | "has" | "was" | "does" | "goes"
+        )
+    {
+        return token[..len - 1].to_string();
+    }
+    token.to_string()
+}
+
 fn canonical_target(tok: &str) -> Option<&'static str> {
     match tok {
         "card" | "cards" | "plastic" | "credit" | "debit" | "visa" | "mastercard" | "cartao"
@@ -542,7 +766,12 @@ fn detect_scope(norm: &str) -> Option<&'static str> {
     None
 }
 
-fn build_units(norm_src: &str, active_clause: &str, is_outcome_neg: bool) -> Vec<SemanticUnit> {
+fn build_units(
+    norm_src: &str,
+    active_clause: &str,
+    is_outcome_neg: bool,
+    v92_stemming: bool,
+) -> Vec<SemanticUnit> {
     let raw_words: Vec<&str> = norm_src
         .split(|c: char| !c.is_alphanumeric() && c != '\'')
         .filter(|w| !w.is_empty())
@@ -580,7 +809,11 @@ fn build_units(norm_src: &str, active_clause: &str, is_outcome_neg: bool) -> Vec
             neg_ttl = neg_ttl.saturating_sub(1);
             continue;
         }
-        let stem = stem_en_pt(stripped);
+        let stem = if v92_stemming {
+            stem_en_pt_v92(stripped)
+        } else {
+            stem_en_pt(stripped)
+        };
         let mut weight = if GENERIC_FRAMING.contains(&stripped) {
             0.25
         } else {
@@ -638,14 +871,28 @@ fn mask_query_pii_preserving_domain_terms(raw: &str) -> String {
 
 /// Extract normalized lexical, subword, polarity, and action/target representations.
 pub fn extract_text_features(raw: &str) -> ExtractedText {
+    extract_text_features_inner(raw, false)
+}
+
+/// Extract V9.2 text features using expanded EN/PT-BR regular morphological stemming.
+pub fn extract_text_features_v92(raw: &str) -> ExtractedText {
+    extract_text_features_inner(raw, true)
+}
+
+fn extract_text_features_inner(raw: &str, v92_stemming: bool) -> ExtractedText {
     let repr = extract_intent_representation(raw);
     let norm = repr.normalized_text.clone();
     let masked_norm = fold_text(&mask_query_pii_preserving_domain_terms(raw));
     let is_outcome_neg = repr.polarity == IntentPolarity::OutcomeNegationReport;
     let is_cmd_negated = repr.polarity == IntentPolarity::ActionNegated;
 
-    let raw_units = build_units(&norm, &repr.active_clause, is_outcome_neg);
-    let masked_units = build_units(&masked_norm, &repr.active_clause, is_outcome_neg);
+    let raw_units = build_units(&norm, &repr.active_clause, is_outcome_neg, v92_stemming);
+    let masked_units = build_units(
+        &masked_norm,
+        &repr.active_clause,
+        is_outcome_neg,
+        v92_stemming,
+    );
 
     let words_vec: Vec<&str> = raw_units.iter().map(|u| u.token.as_str()).collect();
     let mut bigrams = BTreeSet::new();
@@ -1280,6 +1527,9 @@ impl SemanticCompilerModel {
 
     /// Rank and make open-world choice decision over arbitrary candidate descriptions.
     pub fn decide(&self, query: &str, candidates: &[(String, String)]) -> SemanticChoiceOutcome {
+        if self.spec.repr_version >= REPR_VERSION_V9_2 {
+            return crate::semantic_v92::decide_v92(self, query, candidates);
+        }
         if self.spec.repr_version >= REPR_VERSION_V9_1 {
             return crate::semantic_v91::decide_v91(self, query, candidates);
         }
@@ -1293,6 +1543,8 @@ impl SemanticCompilerModel {
                 missing_candidate: true,
                 ambiguous: false,
                 ranking: Vec::new(),
+                raw_ranking: Vec::new(),
+                decision_evidence: None,
             };
         }
 
@@ -1424,6 +1676,8 @@ impl SemanticCompilerModel {
                 missing_candidate: true,
                 ambiguous: false,
                 ranking: ranked,
+                raw_ranking: Vec::new(),
+                decision_evidence: None,
             }
         } else if ambiguous {
             SemanticChoiceOutcome {
@@ -1435,6 +1689,8 @@ impl SemanticCompilerModel {
                 missing_candidate: false,
                 ambiguous: true,
                 ranking: ranked,
+                raw_ranking: Vec::new(),
+                decision_evidence: None,
             }
         } else {
             SemanticChoiceOutcome {
@@ -1446,6 +1702,8 @@ impl SemanticCompilerModel {
                 missing_candidate: false,
                 ambiguous: false,
                 ranking: ranked,
+                raw_ranking: Vec::new(),
+                decision_evidence: None,
             }
         }
     }
@@ -1489,6 +1747,7 @@ impl SemanticCompilerModel {
             ("ctx_proj_left", &self.spec.ctx_proj_left),
             ("ctx_proj_right", &self.spec.ctx_proj_right),
             ("ctx_neg_proj", &self.spec.ctx_neg_proj),
+            ("ctx_gate_weights", &self.spec.ctx_gate_weights),
         ] {
             if !mat.is_empty() && mat.len() != self.spec.dim && mat.len() != d2 {
                 bail!("{name} matrix length mismatch");
@@ -1506,6 +1765,64 @@ impl SemanticCompilerModel {
                 bail!("non-finite missing_head calibration parameter");
             }
         }
+        if let Some(fh) = &self.spec.factorized_heads {
+            if fh.app_weights.len() != NUM_APPLICABILITY_FEATURES
+                || (!fh.app_cons_weights.is_empty()
+                    && fh.app_cons_weights.len() != NUM_APPLICABILITY_FEATURES)
+                || fh.corr_weights.len() != NUM_CORRECTNESS_FEATURES
+            {
+                bail!("factorized_heads weights length mismatch");
+            }
+            let scalars = [
+                fh.app_bias,
+                fh.app_cons_bias,
+                fh.app_platt_a,
+                fh.app_platt_b,
+                fh.app_threshold,
+                fh.corr_bias,
+                fh.corr_platt_a,
+                fh.corr_platt_b,
+                fh.corr_threshold,
+                fh.joint_threshold,
+                fh.min_sem_margin,
+            ];
+            if scalars.iter().any(|v| !v.is_finite())
+                || fh.app_weights.iter().any(|w| !w.is_finite())
+                || fh.app_cons_weights.iter().any(|w| !w.is_finite())
+                || fh.corr_weights.iter().any(|w| !w.is_finite())
+            {
+                bail!("non-finite factorized_heads parameter");
+            }
+        }
+        if let Some(rk) = &self.spec.reranker {
+            if rk.weights.len() != NUM_RERANKER_FEATURES {
+                bail!("reranker weights length mismatch");
+            }
+            if !rk.bias.is_finite()
+                || !rk.blend_weight.is_finite()
+                || rk.weights.iter().any(|w| !w.is_finite())
+            {
+                bail!("non-finite reranker parameter");
+            }
+        }
+        if let Some(rt) = &self.spec.router {
+            if rt.weights.len() != NUM_ROUTER_FEATURES {
+                bail!("router weights length mismatch");
+            }
+            let scalars = [
+                rt.bias,
+                rt.lex_dominance_threshold,
+                rt.lex_fusion_weight,
+                rt.sem_fusion_weight,
+                rt.agree_bonus,
+                rt.override_min_r0_align,
+                rt.override_min_r0_margin,
+                rt.override_max_conflict,
+            ];
+            if scalars.iter().any(|v| !v.is_finite()) || rt.weights.iter().any(|w| !w.is_finite()) {
+                bail!("non-finite router parameter");
+            }
+        }
         if !self.spec.logit_temp.is_finite() || self.spec.logit_temp <= 0.0 {
             bail!("invalid semantic temperature");
         }
@@ -1520,6 +1837,7 @@ impl SemanticCompilerModel {
             .chain(self.spec.ctx_proj_left.iter())
             .chain(self.spec.ctx_proj_right.iter())
             .chain(self.spec.ctx_neg_proj.iter())
+            .chain(self.spec.ctx_gate_weights.iter())
         {
             if !v.is_finite() {
                 bail!("non-finite parameter in semantic representation");
@@ -1529,6 +1847,33 @@ impl SemanticCompilerModel {
     }
 
     pub fn weight_ram_bytes(&self) -> usize {
+        let fh_bytes = self
+            .spec
+            .factorized_heads
+            .as_ref()
+            .map(|fh| {
+                (fh.app_weights.len() + fh.app_cons_weights.len() + fh.corr_weights.len() + 11)
+                    * std::mem::size_of::<f64>()
+            })
+            .unwrap_or(0);
+        let rk_bytes = self
+            .spec
+            .reranker
+            .as_ref()
+            .map(|rk| (rk.weights.len() + 2) * std::mem::size_of::<f64>())
+            .unwrap_or(0);
+        let rt_bytes = self
+            .spec
+            .router
+            .as_ref()
+            .map(|rt| (rt.weights.len() + 8) * std::mem::size_of::<f64>())
+            .unwrap_or(0);
+        let mh_bytes = self
+            .spec
+            .missing_head
+            .as_ref()
+            .map(|mh| (mh.weights.len() + 3) * std::mem::size_of::<f64>())
+            .unwrap_or(0);
         self.vocab_q.len()
             + self.subword_q.len()
             + (self.spec.proj_q.len()
@@ -1538,6 +1883,7 @@ impl SemanticCompilerModel {
                 + self.spec.ctx_proj_left.len()
                 + self.spec.ctx_proj_right.len()
                 + self.spec.ctx_neg_proj.len()
+                + self.spec.ctx_gate_weights.len()
                 + self.spec.hadamard_weights.len()
                 + self.spec.head_weights.len()
                 + self.spec.extra_head_weights.len()
@@ -1545,6 +1891,10 @@ impl SemanticCompilerModel {
                 + self.spec.vocab_scales.len()
                 + self.spec.subword_scales.len())
                 * std::mem::size_of::<f32>()
+            + fh_bytes
+            + rk_bytes
+            + rt_bytes
+            + mh_bytes
     }
 
     /// Encode section body embedded into `ALRKA1` (u32 meta_len + json + vocab_q + subword_q).
@@ -2615,6 +2965,10 @@ pub fn train_semantic_model(
         extra_head_weights: Vec::new(),
         fusion: None,
         missing_head: None,
+        ctx_gate_weights: Vec::new(),
+        factorized_heads: None,
+        reranker: None,
+        router: None,
     };
     let model = SemanticCompilerModel {
         spec,

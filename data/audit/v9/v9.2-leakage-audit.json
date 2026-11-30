@@ -1,0 +1,41 @@
+{
+  "eval_splits_accessed_in_fit": false,
+  "final_test_or_sealed_accessed": false,
+  "schema_version": 1,
+  "staged_cal_pools": {
+    "assin2_cal_clean_used": 622,
+    "assin2_cal_excluded_val_overlap": 380,
+    "assin2_cal_total": 1002,
+    "cal_id": 405,
+    "cal_oos": 103,
+    "fit_id": 759,
+    "fit_oos": 195
+  },
+  "teacher_extraction_provenance": {
+    "assin2_train_clean_used": 1523,
+    "assin2_train_excluded_val_cal_overlap": 3975,
+    "assin2_train_total": 5498,
+    "b77_train_e5_rows": 4157,
+    "balanced_pca_explained_var": 0.8383896573348686,
+    "clinc_train_e5_rows": 9000,
+    "dense_target_vecs": 16364,
+    "elapsed_seconds": 125.40223049999622,
+    "eval_or_sealed_reads": 0,
+    "nli_pairs": 2182,
+    "pca_dim": 128,
+    "schema_version": 1,
+    "supervision_path": "data/datasets/dev_export/v9_2_cache/v9_2_train_supervision.json",
+    "teacher_init_path": "data/datasets/dev_export/v9_2_cache/v9_2_teacher_init_128.json",
+    "vocab_size": 54000
+  },
+  "train_corpus_stats": {
+    "assin2_train_clean_used": 1523,
+    "assin2_train_excluded_overlap": 3975,
+    "assin2_train_total": 5498,
+    "banking77_id_rows": 4111,
+    "bilingual_train_rows": 1202,
+    "clinc150_id_rows": 7200,
+    "clinc150_oos_rows": 100,
+    "total_groups": 18762
+  }
+}

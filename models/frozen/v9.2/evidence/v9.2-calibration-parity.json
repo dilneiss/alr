@@ -1,0 +1,7 @@
+{
+  "differential_mismatches": 0,
+  "parity_verified": true,
+  "schema": 1,
+  "shared_policy_helper": "alr_models::semantic_v91::evaluate_v91_policy",
+  "total_cases_checked": 4760
+}

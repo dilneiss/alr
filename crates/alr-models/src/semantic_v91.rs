@@ -7,13 +7,14 @@ use crate::dynamic_choice::{self, Candidate, DynamicChoiceOptions};
 use crate::intent_representation::extract_intent_representation;
 use crate::semantic_compiler::{
     apply_linear_norm, dot_slice, encode_sparse_role_features, extract_text_features,
-    extract_token_subword_buckets, greedy_subword_piece_ids, l2_normalize_slice, quantize_rows,
-    sigmoid, text_digest, AdaptiveFusionSpec, CalIdExample, CalOosExample, ContrastiveGroup,
-    DenseTeacherTarget, ExtractedText, MissingCandidateSpec, Rng64, SemanticCalibration,
-    SemanticChoiceOutcome, SemanticCompilerModel, SemanticModelSpec, SemanticProvenance,
-    SemanticScoredCandidate, SemanticTrainConfig, SemanticUnit, KEEP_MARKERS, MAX_SEMANTIC_DIM,
-    MAX_SUBWORD_BUCKETS, MISSING_NEGATIVE_MARKERS, NUM_EXTRA_PAIRWISE_FEATURES,
-    NUM_MISSING_CANDIDATE_FEATURES, NUM_PAIRWISE_FEATURES, REPR_VERSION_V9_1,
+    extract_text_features_v92, extract_token_subword_buckets, greedy_subword_piece_ids,
+    l2_normalize_slice, quantize_rows, sigmoid, text_digest, AdaptiveFusionSpec, CalIdExample,
+    CalOosExample, ContrastiveGroup, DecisionEvidenceBreakdown, DenseTeacherTarget, ExtractedText,
+    MissingCandidateSpec, Rng64, SemanticCalibration, SemanticChoiceOutcome, SemanticCompilerModel,
+    SemanticModelSpec, SemanticProvenance, SemanticScoredCandidate, SemanticTrainConfig,
+    SemanticUnit, KEEP_MARKERS, MAX_SEMANTIC_DIM, MAX_SUBWORD_BUCKETS, MISSING_NEGATIVE_MARKERS,
+    NUM_EXTRA_PAIRWISE_FEATURES, NUM_MISSING_CANDIDATE_FEATURES, NUM_PAIRWISE_FEATURES,
+    REPR_VERSION_V9_1, REPR_VERSION_V9_2,
 };
 use anyhow::{bail, Result};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -52,6 +53,7 @@ fn compose_adjacent_phrases(
     tok_weights: &[f32],
     left_mat: &[f32],
     right_mat: &[f32],
+    gate_vec: &[f32],
     dim: usize,
 ) -> (Vec<f32>, Vec<(Vec<f32>, f32)>) {
     if dim == 0 || tok_vecs.len() < 2 {
@@ -66,12 +68,19 @@ fn compose_adjacent_phrases(
     let mut phrase_pool = vec![0.0f32; dim];
     let mut phrase_vecs = Vec::with_capacity(n - 1);
     if diag_mode {
+        let use_asym_cross = gate_vec.len() == dim;
         for i in 0..(n - 1) {
             let mut p = vec![0.0f32; dim];
             let v0 = &tok_vecs[i];
             let v1 = &tok_vecs[i + 1];
             for d in 0..dim {
-                let v = left_mat[d] * v0[d] + right_mat[d] * v1[d];
+                let v = if use_asym_cross {
+                    let d1 = (d + 1) % dim;
+                    let asym = v0[d] * v1[d1] - v1[d] * v0[d1];
+                    left_mat[d] * v0[d] + right_mat[d] * v1[d] + gate_vec[d] * asym
+                } else {
+                    left_mat[d] * v0[d] + right_mat[d] * v1[d]
+                };
                 p[d] = if v >= 0.0 { v } else { 0.08 * v };
             }
             l2_normalize_slice(&mut p);
@@ -222,6 +231,7 @@ pub(crate) fn encode_extracted_v91(
         &raw_unit_weights,
         &model.spec.ctx_proj_left,
         &model.spec.ctx_proj_right,
+        &model.spec.ctx_gate_weights,
         dim,
     );
 
@@ -485,7 +495,7 @@ pub(crate) fn compute_pair_v91(
     (phi, extra, hadamard_term)
 }
 
-fn score_logit_v91(
+pub(crate) fn score_logit_v91(
     model: &SemanticCompilerModel,
     phi: &[f64; NUM_PAIRWISE_FEATURES],
     extra: &[f64; NUM_EXTRA_PAIRWISE_FEATURES],
@@ -501,29 +511,35 @@ fn score_logit_v91(
     z / (model.spec.logit_temp as f64).max(0.05)
 }
 
-/// Compute 14 candidate-set-level applicability features predicting missing-candidate risk.
-pub fn compute_missing_candidate_features(
+/// Compute 14 candidate-set-level applicability features centered on `target_idx` in `ranked`.
+pub fn compute_missing_candidate_features_for(
     ranked: &[SemanticScoredCandidate],
-    best_extra: &[f64; NUM_EXTRA_PAIRWISE_FEATURES],
-    r0_best_align: f64,
+    target_idx: usize,
+    target_extra: &[f64; NUM_EXTRA_PAIRWISE_FEATURES],
+    r0_align_of_target: f64,
     r0_top_desc_sha: &str,
     r0_margin: f64,
 ) -> [f64; NUM_MISSING_CANDIDATE_FEATURES] {
     let mut psi = [0.0f64; NUM_MISSING_CANDIDATE_FEATURES];
-    if ranked.is_empty() {
+    if ranked.is_empty() || target_idx >= ranked.len() {
         return psi;
     }
-    let best = &ranked[0];
+    let best = &ranked[target_idx];
     let k = ranked.len();
-    let margin_1_2 = ranked
-        .get(1)
-        .map(|s| (best.raw_logit - s.raw_logit).clamp(-1.0, 5.0))
+    let mut competitors: Vec<f64> = ranked
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i != target_idx)
+        .map(|(_, c)| c.raw_logit)
+        .collect();
+    competitors.sort_by(|a, b| b.total_cmp(a));
+    let margin_1_2 = competitors
+        .first()
+        .map(|s| (best.raw_logit - *s).clamp(-1.0, 5.0))
         .unwrap_or(2.0);
-    let top3_mean = if k >= 3 {
-        let slice = &ranked[1..k.min(4)];
-        slice.iter().map(|c| c.raw_logit).sum::<f64>() / (slice.len() as f64)
-    } else if k == 2 {
-        ranked[1].raw_logit
+    let top3_mean = if !competitors.is_empty() {
+        let slice = &competitors[..competitors.len().min(3)];
+        slice.iter().sum::<f64>() / (slice.len() as f64)
     } else {
         best.raw_logit - 1.5
     };
@@ -547,7 +563,7 @@ pub fn compute_missing_candidate_features(
     };
 
     let entropy_norm = if k >= 2 {
-        let mx = best.raw_logit;
+        let mx = ranked[0].raw_logit.max(best.raw_logit);
         let exps: Vec<f64> = ranked.iter().map(|c| (c.raw_logit - mx).exp()).collect();
         let esum = exps.iter().sum::<f64>().max(1e-12);
         let h: f64 = exps
@@ -569,7 +585,7 @@ pub fn compute_missing_candidate_features(
     let max_support = best
         .dense_cosine
         .max(best.maxsim_coverage)
-        .max(best_extra[2]);
+        .max(target_extra[2]);
     let r0_agree = if !r0_top_desc_sha.is_empty() && r0_top_desc_sha == best.description_sha256 {
         (0.5 + r0_margin).clamp(0.0, 2.0)
     } else {
@@ -582,15 +598,320 @@ pub fn compute_missing_candidate_features(
     psi[3] = z_pool;
     psi[4] = entropy_norm;
     psi[5] = max_support;
-    psi[6] = r0_best_align;
+    psi[6] = r0_align_of_target;
     psi[7] = r0_agree;
-    psi[8] = best_extra[3]; // q_unexplained_idf
-    psi[9] = best_extra[5]; // c_unexplained_idf
-    psi[10] = best_extra[4]; // q_bottom_q25_sim
+    psi[8] = target_extra[3]; // q_unexplained_idf
+    psi[9] = target_extra[5]; // c_unexplained_idf
+    psi[10] = target_extra[4]; // q_bottom_q25_sim
     psi[11] = ((k as f64).ln() / 5.0).clamp(0.0, 1.5);
     psi[12] = (best.features[16] + best.features[18] + best.features[19]).clamp(0.0, 3.0);
     psi[13] = (best.features[12].max(best.features[20]) + 0.5 * best.features[13]).clamp(0.0, 2.0);
     psi
+}
+
+/// Compute 14 candidate-set-level applicability features centered on `ranked[0]`.
+pub fn compute_missing_candidate_features(
+    ranked: &[SemanticScoredCandidate],
+    best_extra: &[f64; NUM_EXTRA_PAIRWISE_FEATURES],
+    r0_best_align: f64,
+    r0_top_desc_sha: &str,
+    r0_margin: f64,
+) -> [f64; NUM_MISSING_CANDIDATE_FEATURES] {
+    compute_missing_candidate_features_for(
+        ranked,
+        0,
+        best_extra,
+        r0_best_align,
+        r0_top_desc_sha,
+        r0_margin,
+    )
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct AcceptancePolicyParams {
+    pub accept_prob: f64,
+    pub min_sem_margin: f64,
+    pub min_raw_support: f64,
+    pub strong_r0_rescue_align: f64,
+    pub strong_r0_rescue_margin: f64,
+    pub strong_r0_max_conflict: f64,
+    pub allow_fusion: bool,
+    pub has_missing_head: bool,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct PolicyCandidateSnapshot {
+    pub repr_structural_reason: Option<&'static str>,
+    pub has_duplicates: bool,
+    pub sem_cmd_neg_conflict: bool,
+    pub p_valid_sem: f64,
+    pub sem_raw_support: f64,
+    pub sem_margin: f64,
+    pub sem_conflict: f64,
+    pub sem_neg_risk: f64,
+    pub sem_unexplained: f64,
+    pub sem_compat_prob: f64,
+    pub r0_abstained: bool,
+    pub r0_has_top: bool,
+    pub r0_agrees: bool,
+    pub r0_best_align: f64,
+    pub r0_align_of_sem: f64,
+    pub r0_margin: f64,
+    pub has_override_target: bool,
+    pub ov_cmd_neg_conflict: bool,
+    pub ov_p_valid: f64,
+    pub ov_raw_support: f64,
+    pub ov_margin: f64,
+    pub ov_conflict: f64,
+    pub ov_neg_risk: f64,
+    pub ov_unexplained: f64,
+    pub ov_compat_prob: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct PolicyDecision {
+    pub accepted: bool,
+    pub use_override: bool,
+    pub used_rescue: bool,
+    pub structural_blocked: bool,
+    pub structural_detail: Option<&'static str>,
+    pub ambiguous: bool,
+    pub missing_candidate: bool,
+    pub reason: String,
+    pub selected_p_valid: f64,
+    pub selected_margin: f64,
+    pub reported_confidence: f64,
+    pub calibrated_confidence: Option<f64>,
+    pub uncalibrated_evidence_strength: f64,
+    pub confidence_source: String,
+}
+
+/// Single shared acceptance policy used identically by production inference and calibration.
+pub fn evaluate_v91_policy(
+    params: &AcceptancePolicyParams,
+    snap: &PolicyCandidateSnapshot,
+) -> PolicyDecision {
+    let primary_structural_detail = snap
+        .repr_structural_reason
+        .or(if snap.sem_cmd_neg_conflict {
+            Some("negated_command_conflict")
+        } else {
+            None
+        });
+    if let Some(detail) = primary_structural_detail {
+        return PolicyDecision {
+            accepted: false,
+            use_override: false,
+            used_rescue: false,
+            structural_blocked: true,
+            structural_detail: Some(detail),
+            ambiguous: false,
+            missing_candidate: true,
+            reason: "structural_rejection".to_string(),
+            selected_p_valid: snap.p_valid_sem,
+            selected_margin: snap.sem_margin,
+            reported_confidence: snap.p_valid_sem,
+            calibrated_confidence: if params.has_missing_head {
+                Some(snap.p_valid_sem)
+            } else {
+                None
+            },
+            uncalibrated_evidence_strength: snap.sem_compat_prob,
+            confidence_source: if params.has_missing_head {
+                "missing_head_selected"
+            } else {
+                "semantic_platt"
+            }
+            .to_string(),
+        };
+    }
+
+    if snap.has_duplicates {
+        return PolicyDecision {
+            accepted: false,
+            use_override: false,
+            used_rescue: false,
+            structural_blocked: false,
+            structural_detail: None,
+            ambiguous: true,
+            missing_candidate: false,
+            reason: "ambiguous_candidates".to_string(),
+            selected_p_valid: snap.p_valid_sem,
+            selected_margin: snap.sem_margin,
+            reported_confidence: snap.p_valid_sem,
+            calibrated_confidence: if params.has_missing_head {
+                Some(snap.p_valid_sem)
+            } else {
+                None
+            },
+            uncalibrated_evidence_strength: snap.sem_compat_prob,
+            confidence_source: if params.has_missing_head {
+                "missing_head_selected"
+            } else {
+                "semantic_platt"
+            }
+            .to_string(),
+        };
+    }
+
+    let sem_accept = snap.p_valid_sem >= params.accept_prob
+        && snap.sem_raw_support >= params.min_raw_support
+        && snap.sem_margin >= params.min_sem_margin;
+
+    if sem_accept {
+        return PolicyDecision {
+            accepted: true,
+            use_override: false,
+            used_rescue: false,
+            structural_blocked: false,
+            structural_detail: None,
+            ambiguous: false,
+            missing_candidate: false,
+            reason: "semantic_aligned".to_string(),
+            selected_p_valid: snap.p_valid_sem,
+            selected_margin: snap.sem_margin,
+            reported_confidence: snap.p_valid_sem,
+            calibrated_confidence: if params.has_missing_head {
+                Some(snap.p_valid_sem)
+            } else {
+                None
+            },
+            uncalibrated_evidence_strength: snap.sem_compat_prob,
+            confidence_source: if params.has_missing_head {
+                "missing_head_selected"
+            } else {
+                "semantic_platt"
+            }
+            .to_string(),
+        };
+    }
+
+    if params.allow_fusion
+        && !snap.r0_abstained
+        && snap.r0_has_top
+        && snap.r0_margin >= params.strong_r0_rescue_margin
+    {
+        let agree_rescue = snap.r0_agrees
+            && snap.sem_conflict <= params.strong_r0_max_conflict
+            && snap.sem_neg_risk < 0.5
+            && snap.sem_unexplained < 0.72
+            && snap.r0_best_align >= params.strong_r0_rescue_align
+            && snap.sem_margin >= 0.004;
+        if agree_rescue {
+            // Never report p_valid.max(r0_best_align): report p_valid of selected candidate.
+            return PolicyDecision {
+                accepted: true,
+                use_override: false,
+                used_rescue: true,
+                structural_blocked: false,
+                structural_detail: None,
+                ambiguous: false,
+                missing_candidate: false,
+                reason: "adaptive_fused_aligned".to_string(),
+                selected_p_valid: snap.p_valid_sem,
+                selected_margin: snap.sem_margin,
+                reported_confidence: snap.p_valid_sem,
+                calibrated_confidence: if params.has_missing_head {
+                    Some(snap.p_valid_sem)
+                } else {
+                    None
+                },
+                uncalibrated_evidence_strength: snap.r0_best_align,
+                confidence_source: "adaptive_agree_rescue_selected".to_string(),
+            };
+        }
+
+        let override_eligible = !snap.r0_agrees
+            && snap.has_override_target
+            && snap.r0_best_align >= params.strong_r0_rescue_align + 0.14
+            && snap.r0_margin >= params.strong_r0_rescue_margin + 0.03;
+        if override_eligible {
+            // Recheck mandatory structural guard on the actual overridden target candidate.
+            if snap.ov_cmd_neg_conflict {
+                return PolicyDecision {
+                    accepted: false,
+                    use_override: false,
+                    used_rescue: false,
+                    structural_blocked: true,
+                    structural_detail: Some("negated_command_conflict"),
+                    ambiguous: false,
+                    missing_candidate: true,
+                    reason: "structural_rejection".to_string(),
+                    selected_p_valid: snap.ov_p_valid,
+                    selected_margin: snap.ov_margin,
+                    reported_confidence: snap.ov_p_valid,
+                    calibrated_confidence: None,
+                    uncalibrated_evidence_strength: snap.r0_best_align,
+                    confidence_source: "lexical_override_guard_blocked".to_string(),
+                };
+            }
+            if snap.ov_conflict <= params.strong_r0_max_conflict
+                && snap.ov_neg_risk < 0.5
+                && snap.ov_unexplained < 0.72
+            {
+                // Confidence corresponds to the actual selected (overridden) candidate, marked uncalibrated.
+                return PolicyDecision {
+                    accepted: true,
+                    use_override: true,
+                    used_rescue: true,
+                    structural_blocked: false,
+                    structural_detail: None,
+                    ambiguous: false,
+                    missing_candidate: false,
+                    reason: "adaptive_fused_aligned".to_string(),
+                    selected_p_valid: snap.ov_p_valid,
+                    selected_margin: snap.ov_margin,
+                    reported_confidence: snap.ov_p_valid,
+                    calibrated_confidence: None,
+                    uncalibrated_evidence_strength: snap.r0_best_align.max(snap.ov_compat_prob),
+                    confidence_source: "lexical_override_selected_uncalibrated".to_string(),
+                };
+            }
+        }
+    }
+
+    // Distinct missing/uncertain/conflicting/unsupported rejection reason codes (wire compatible).
+    let (reason, missing_candidate, ambiguous) =
+        if snap.sem_conflict > params.strong_r0_max_conflict || snap.sem_neg_risk >= 0.5 {
+            ("conflicting_evidence", true, false)
+        } else if snap.p_valid_sem >= 0.35
+            && snap.sem_raw_support >= params.min_raw_support
+            && snap.sem_margin < params.min_sem_margin
+        {
+            ("ranking_uncertainty", false, true)
+        } else if snap.sem_raw_support < 0.08 && snap.sem_unexplained > 0.72 {
+            ("unsupported_domain", true, false)
+        } else if snap.p_valid_sem < 0.35 {
+            ("no_valid_candidate", true, false)
+        } else {
+            ("insufficient_evidence", true, false)
+        };
+
+    PolicyDecision {
+        accepted: false,
+        use_override: false,
+        used_rescue: false,
+        structural_blocked: false,
+        structural_detail: None,
+        ambiguous,
+        missing_candidate,
+        reason: reason.to_string(),
+        selected_p_valid: snap.p_valid_sem,
+        selected_margin: snap.sem_margin,
+        reported_confidence: snap.p_valid_sem,
+        calibrated_confidence: if params.has_missing_head {
+            Some(snap.p_valid_sem)
+        } else {
+            None
+        },
+        uncalibrated_evidence_strength: snap.sem_compat_prob,
+        confidence_source: if params.has_missing_head {
+            "missing_head_selected"
+        } else {
+            "semantic_platt"
+        }
+        .to_string(),
+    }
 }
 
 /// Detailed V9.1 calibration/inspection record for one `(query, candidates)` trial.
@@ -605,6 +926,26 @@ pub struct V91CalRow {
     pub r0_top_label: Option<String>,
     pub r0_agrees: bool,
     pub structural_blocked: bool,
+    pub policy_snapshot: PolicyCandidateSnapshot,
+}
+
+fn eval_p_valid(
+    model: &SemanticCompilerModel,
+    cand: &SemanticScoredCandidate,
+    psi: &[f64; NUM_MISSING_CANDIDATE_FEATURES],
+) -> f64 {
+    if let Some(mh) = &model.spec.missing_head {
+        let mut z = mh.bias;
+        for (w, x) in mh.weights.iter().zip(psi.iter()) {
+            z += *w * *x;
+        }
+        sigmoid(z).clamp(0.0, 1.0)
+    } else {
+        let cal = &model.spec.calibration;
+        let ow =
+            cand.raw_logit + cal.w_margin * psi[1] + cal.w_zscore * psi[3] + cal.w_support * psi[5];
+        sigmoid(cal.platt_a * ow + cal.platt_b).clamp(0.0, 1.0)
+    }
 }
 
 pub fn evaluate_v91_with_details(
@@ -623,6 +964,8 @@ pub fn evaluate_v91_with_details(
                 missing_candidate: true,
                 ambiguous: false,
                 ranking: Vec::new(),
+                raw_ranking: Vec::new(),
+                decision_evidence: None,
             },
             best_extra: [0.0; NUM_EXTRA_PAIRWISE_FEATURES],
             psi: [0.0; NUM_MISSING_CANDIDATE_FEATURES],
@@ -633,6 +976,7 @@ pub fn evaluate_v91_with_details(
             r0_top_label: None,
             r0_agrees: false,
             structural_blocked: false,
+            policy_snapshot: PolicyCandidateSnapshot::default(),
         };
     }
 
@@ -777,161 +1121,204 @@ pub fn evaluate_v91_with_details(
             .then_with(|| a.label.cmp(&b.label))
     });
 
-    let best_orig_idx = indexed[0].0;
+    let orig_indices: Vec<usize> = indexed.iter().map(|(idx, _)| *idx).collect();
+    let mut ranked: Vec<SemanticScoredCandidate> = indexed.into_iter().map(|(_, s)| s).collect();
+    let best_orig_idx = orig_indices[0];
     let best_extra = extras[best_orig_idx];
     let r0_align_of_best = r0_aligns[best_orig_idx];
-    let ranked: Vec<SemanticScoredCandidate> = indexed.into_iter().map(|(_, s)| s).collect();
-    let best = &ranked[0];
-    let r0_agrees = !r0_top_desc_sha.is_empty() && r0_top_desc_sha == best.description_sha256;
+    let raw_best_label = ranked[0].label.clone();
+    let r0_agrees = !r0_top_desc_sha.is_empty() && r0_top_desc_sha == ranked[0].description_sha256;
 
-    let psi = compute_missing_candidate_features(
+    let psi_sem = compute_missing_candidate_features_for(
         &ranked,
+        0,
         &best_extra,
         r0_align_of_best,
         &r0_top_desc_sha,
         r0_margin,
     );
+    let p_valid_sem = eval_p_valid(model, &ranked[0], &psi_sem);
+    let raw_sem_margin = ranked
+        .get(1)
+        .map(|c| (sigmoid(ranked[0].raw_logit - c.raw_logit) - 0.5).max(0.0))
+        .unwrap_or(p_valid_sem);
 
-    let structural_blocked = q_ext.is_quoted_or_hypothetical
-        || repr_struct.has_internal_contradiction
-        || (q_ext.is_cmd_negated && best.features[12] > 0.5);
+    // If R0 disagrees, prepare override target features and rechecked structural guard state.
+    let ov_rank_idx = if !r0_agrees {
+        r0_top_label
+            .as_ref()
+            .and_then(|lbl| ranked.iter().position(|r| r.label == *lbl))
+    } else {
+        None
+    };
+    let (ov_psi, ov_extra, ov_align, ov_p_valid, ov_margin, ov_cmd_neg, ov_compat_prob) =
+        if let Some(oi) = ov_rank_idx {
+            let orig_o = orig_indices[oi];
+            let o_ext = extras[orig_o];
+            let o_al = r0_aligns[orig_o];
+            let o_psi = compute_missing_candidate_features_for(
+                &ranked,
+                oi,
+                &o_ext,
+                o_al,
+                &r0_top_desc_sha,
+                r0_margin,
+            );
+            let o_pv = eval_p_valid(model, &ranked[oi], &o_psi);
+            let best_comp = ranked
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| *i != oi)
+                .map(|(_, c)| c.raw_logit)
+                .fold(f64::NEG_INFINITY, f64::max);
+            let o_m = if best_comp.is_finite() {
+                (sigmoid(ranked[oi].raw_logit - best_comp) - 0.5).max(0.0)
+            } else {
+                o_pv
+            };
+            let o_cneg = q_ext.is_cmd_negated && ranked[oi].features[12] > 0.5;
+            (
+                o_psi,
+                o_ext,
+                o_al,
+                o_pv,
+                o_m,
+                o_cneg,
+                ranked[oi].compatibility_prob,
+            )
+        } else {
+            (
+                [0.0; NUM_MISSING_CANDIDATE_FEATURES],
+                [0.0; NUM_EXTRA_PAIRWISE_FEATURES],
+                0.0,
+                0.0,
+                0.0,
+                false,
+                0.0,
+            )
+        };
+
+    let repr_structural_reason = if q_ext.is_quoted_or_hypothetical {
+        Some("quoted_or_hypothetical_abstain")
+    } else if repr_struct.has_internal_contradiction {
+        Some("internal_contradiction_abstain")
+    } else {
+        None
+    };
+
+    let snap = PolicyCandidateSnapshot {
+        repr_structural_reason,
+        has_duplicates,
+        sem_cmd_neg_conflict: q_ext.is_cmd_negated && ranked[0].features[12] > 0.5,
+        p_valid_sem,
+        sem_raw_support: psi_sem[5],
+        sem_margin: raw_sem_margin,
+        sem_conflict: psi_sem[12],
+        sem_neg_risk: psi_sem[13],
+        sem_unexplained: best_extra[3],
+        sem_compat_prob: ranked[0].compatibility_prob,
+        r0_abstained: r0_out.abstained,
+        r0_has_top: r0_top_label.is_some(),
+        r0_agrees,
+        r0_best_align,
+        r0_align_of_sem: r0_align_of_best,
+        r0_margin,
+        has_override_target: ov_rank_idx.is_some(),
+        ov_cmd_neg_conflict: ov_cmd_neg,
+        ov_p_valid,
+        ov_raw_support: ov_psi[5],
+        ov_margin,
+        ov_conflict: ov_psi[12],
+        ov_neg_risk: ov_psi[13],
+        ov_unexplained: ov_extra[3],
+        ov_compat_prob,
+    };
 
     let cal = &model.spec.calibration;
-    let p_valid = if let Some(mh) = &model.spec.missing_head {
-        let mut z = mh.bias;
-        for (w, x) in mh.weights.iter().zip(psi.iter()) {
-            z += *w * *x;
+    let params = AcceptancePolicyParams {
+        accept_prob: model
+            .spec
+            .missing_head
+            .as_ref()
+            .map(|m| m.accept_prob)
+            .unwrap_or(cal.accept_prob),
+        min_sem_margin: model
+            .spec
+            .missing_head
+            .as_ref()
+            .map(|m| m.min_sem_margin)
+            .unwrap_or(cal.min_margin),
+        min_raw_support: cal.min_raw_support,
+        strong_r0_rescue_align: fusion_cfg.map(|f| f.strong_r0_rescue_align).unwrap_or(1.1),
+        strong_r0_rescue_margin: fusion_cfg
+            .map(|f| f.strong_r0_rescue_margin)
+            .unwrap_or(0.05),
+        strong_r0_max_conflict: fusion_cfg.map(|f| f.strong_r0_max_conflict).unwrap_or(0.20),
+        allow_fusion: fusion_cfg.is_some(),
+        has_missing_head: model.spec.missing_head.is_some(),
+    };
+    let decision = evaluate_v91_policy(&params, &snap);
+
+    let (raw_ranking, selected_psi, selected_extra, selected_r0_align) = if decision.use_override {
+        if let Some(oi) = ov_rank_idx {
+            let orig_r = ranked.clone();
+            let chosen_cand = ranked.remove(oi);
+            ranked.insert(0, chosen_cand);
+            (orig_r, ov_psi, ov_extra, ov_align)
+        } else {
+            (Vec::new(), psi_sem, best_extra, r0_align_of_best)
         }
-        sigmoid(z).clamp(0.0, 1.0)
     } else {
-        let ow =
-            best.raw_logit + cal.w_margin * psi[1] + cal.w_zscore * psi[3] + cal.w_support * psi[5];
-        sigmoid(cal.platt_a * ow + cal.platt_b).clamp(0.0, 1.0)
+        (Vec::new(), psi_sem, best_extra, r0_align_of_best)
     };
 
-    let sem_margin = ranked
-        .get(1)
-        .map(|c| (sigmoid(best.raw_logit - c.raw_logit) - 0.5).max(0.0))
-        .unwrap_or(p_valid);
-
-    let accept_thr = model
-        .spec
-        .missing_head
-        .as_ref()
-        .map(|m| m.accept_prob)
-        .unwrap_or(cal.accept_prob);
-    let min_sem_m = model
-        .spec
-        .missing_head
-        .as_ref()
-        .map(|m| m.min_sem_margin)
-        .unwrap_or(cal.min_margin);
-
-    let sem_accept = !structural_blocked
-        && p_valid >= accept_thr
-        && psi[5] >= cal.min_raw_support
-        && sem_margin >= min_sem_m;
-
-    let (strong_r0_rescue, strong_r0_override) = if let Some(fus) = fusion_cfg {
-        let base_ok = !structural_blocked
-            && !has_duplicates
-            && !r0_out.abstained
-            && r0_margin >= fus.strong_r0_rescue_margin
-            && psi[12] <= fus.strong_r0_max_conflict
-            && psi[13] < 0.5
-            && best_extra[3] < 0.72;
-        let agree_rescue = base_ok
-            && r0_agrees
-            && r0_best_align >= fus.strong_r0_rescue_align
-            && sem_margin >= 0.004;
-        let literal_override = base_ok
-            && !r0_agrees
-            && r0_top_label.is_some()
-            && r0_best_align >= fus.strong_r0_rescue_align + 0.14
-            && r0_margin >= fus.strong_r0_rescue_margin + 0.03;
-        (agree_rescue || literal_override, literal_override)
+    let choice = if decision.accepted {
+        Some(ranked[0].label.clone())
     } else {
-        (false, false)
+        None
+    };
+    let breakdown = DecisionEvidenceBreakdown {
+        raw_lexical_alignment: selected_r0_align,
+        raw_semantic_compatibility: ranked[0].compatibility_prob,
+        applicability_prob: params.has_missing_head.then_some(decision.selected_p_valid),
+        selected_correctness_prob: params.has_missing_head.then_some(decision.selected_p_valid),
+        calibrated_confidence: decision.calibrated_confidence,
+        uncalibrated_evidence_strength: decision.uncalibrated_evidence_strength,
+        confidence_source: decision.confidence_source.clone(),
+        raw_semantic_top_label: Some(raw_best_label),
+        raw_semantic_margin: raw_sem_margin,
+        selected_margin: decision.selected_margin,
+        selected_differs_from_raw_semantic: decision.use_override,
+        structural_guard_rechecked_selected: true,
+        structural_detail: decision.structural_detail.map(str::to_string),
+        route_mode: None,
     };
 
-    let ambiguous = !structural_blocked && has_duplicates;
-    let outcome = if structural_blocked {
-        SemanticChoiceOutcome {
-            choice: None,
-            abstained: true,
-            reason: if q_ext.is_quoted_or_hypothetical {
-                "quoted_or_hypothetical_abstain".to_string()
-            } else if repr_struct.has_internal_contradiction {
-                "internal_contradiction_abstain".to_string()
-            } else {
-                "negated_command_conflict".to_string()
-            },
-            confidence: p_valid,
-            margin: sem_margin,
-            missing_candidate: true,
-            ambiguous: false,
-            ranking: ranked,
-        }
-    } else if ambiguous {
-        SemanticChoiceOutcome {
-            choice: None,
-            abstained: true,
-            reason: "ambiguous_candidates".to_string(),
-            confidence: p_valid,
-            margin: sem_margin,
-            missing_candidate: false,
-            ambiguous: true,
-            ranking: ranked,
-        }
-    } else if !sem_accept && !strong_r0_rescue {
-        SemanticChoiceOutcome {
-            choice: None,
-            abstained: true,
-            reason: "missing_candidate".to_string(),
-            confidence: p_valid,
-            margin: sem_margin,
-            missing_candidate: true,
-            ambiguous: false,
-            ranking: ranked,
-        }
-    } else {
-        let fused_conf = if strong_r0_rescue && !sem_accept {
-            p_valid.max(r0_best_align).clamp(0.0, 0.99)
-        } else {
-            p_valid
-        };
-        let chosen_label = if !sem_accept && strong_r0_override {
-            r0_top_label.clone().unwrap_or_else(|| best.label.clone())
-        } else {
-            best.label.clone()
-        };
-        SemanticChoiceOutcome {
-            choice: Some(chosen_label),
-            abstained: false,
-            reason: if strong_r0_rescue && !sem_accept {
-                "adaptive_fused_aligned".to_string()
-            } else {
-                "semantic_aligned".to_string()
-            },
-            confidence: fused_conf,
-            margin: sem_margin,
-            missing_candidate: false,
-            ambiguous: false,
-            ranking: ranked,
-        }
+    let outcome = SemanticChoiceOutcome {
+        choice,
+        abstained: !decision.accepted,
+        reason: decision.reason,
+        confidence: decision.reported_confidence,
+        margin: decision.selected_margin,
+        missing_candidate: decision.missing_candidate,
+        ambiguous: decision.ambiguous,
+        ranking: ranked,
+        raw_ranking,
+        decision_evidence: Some(breakdown),
     };
 
     V91CalRow {
         outcome,
-        best_extra,
-        psi,
-        r0_align_of_best,
+        best_extra: selected_extra,
+        psi: selected_psi,
+        r0_align_of_best: selected_r0_align,
         r0_best_align,
         r0_margin,
         r0_top_desc_sha,
         r0_top_label,
         r0_agrees,
-        structural_blocked,
+        structural_blocked: decision.structural_blocked,
+        policy_snapshot: snap,
     }
 }
 
@@ -971,10 +1358,15 @@ pub fn train_semantic_model_v91(
             *doc_freq.entry(w).or_default() += 1;
         }
     };
+    let extract_fn = if config.repr_version >= REPR_VERSION_V9_2 {
+        extract_text_features_v92
+    } else {
+        extract_text_features
+    };
     for g in groups {
-        count_doc(&extract_text_features(&g.query));
+        count_doc(&extract_fn(&g.query));
         for d in &g.candidate_descriptions {
-            count_doc(&extract_text_features(d));
+            count_doc(&extract_fn(d));
         }
     }
 
@@ -1061,17 +1453,35 @@ pub fn train_semantic_model_v91(
     let proj_q_bias = vec![0.0f32; dim];
     let proj_c_bias = vec![0.0f32; dim];
     let mut ctx_proj_left = if config.enable_contextual {
-        vec![0.55f32; dim]
+        if config.repr_version >= REPR_VERSION_V9_2 {
+            vec![0.65f32; dim]
+        } else {
+            vec![0.55f32; dim]
+        }
     } else {
         Vec::new()
     };
     let mut ctx_proj_right = if config.enable_contextual {
-        vec![0.55f32; dim]
+        if config.repr_version >= REPR_VERSION_V9_2 {
+            vec![0.45f32; dim]
+        } else {
+            vec![0.55f32; dim]
+        }
     } else {
         Vec::new()
     };
+    let mut ctx_gate_weights =
+        if config.enable_contextual && config.repr_version >= REPR_VERSION_V9_2 {
+            vec![0.06f32; dim]
+        } else {
+            Vec::new()
+        };
     let ctx_neg_proj = if config.enable_contextual {
-        vec![-0.35f32; dim]
+        if config.repr_version >= REPR_VERSION_V9_2 {
+            vec![-0.45f32; dim]
+        } else {
+            vec![-0.35f32; dim]
+        }
     } else {
         Vec::new()
     };
@@ -1207,15 +1617,12 @@ pub fn train_semantic_model_v91(
         .iter()
         .filter(|g| !g.candidate_descriptions.is_empty())
         .map(|g| {
-            let q_ext = extract_text_features(&g.query);
+            let q_ext = extract_fn(&g.query);
             let q_units = resolve_units(&q_ext, true);
             let q_bi_ids = resolve_bi(&q_units);
             let q_act_units =
                 if !q_ext.active_clause.is_empty() && q_ext.active_clause != q_ext.normalized {
-                    Some(resolve_units(
-                        &extract_text_features(&q_ext.active_clause),
-                        true,
-                    ))
+                    Some(resolve_units(&extract_fn(&q_ext.active_clause), true))
                 } else {
                     None
                 };
@@ -1229,7 +1636,7 @@ pub fn train_semantic_model_v91(
             let c_exts: Vec<ExtractedText> = g
                 .candidate_descriptions
                 .iter()
-                .map(|d| extract_text_features(d))
+                .map(|d| extract_fn(d))
                 .collect();
             let mut cand_df: HashMap<&str, f32> = HashMap::new();
             for ce in &c_exts {
@@ -1392,7 +1799,7 @@ pub fn train_semantic_model_v91(
         .iter()
         .filter(|dt| dt.target_vec.len() == dim)
         .map(|dt| {
-            let ext = extract_text_features(&dt.text);
+            let ext = extract_fn(&dt.text);
             let mut tids = Vec::new();
             let mut sids = Vec::new();
             for u in &ext.raw_units {
@@ -1468,6 +1875,7 @@ pub fn train_semantic_model_v91(
                        pc: &[f32],
                        cl: &[f32],
                        cr: &[f32],
+                       cgate: &[f32],
                        cneg_mat: &[f32],
                        is_query: bool,
                        is_outcome_neg: bool,
@@ -1600,12 +2008,19 @@ pub fn train_semantic_model_v91(
             buf.n_phrases = np;
             buf.phrase_vecs.resize(np * dim, 0.0);
             buf.phrase_pool.fill(0.0);
+            let use_asym_cross = cgate.len() == dim;
             for i in 0..np {
                 let v0 = &buf.tok_vecs[i * dim..(i + 1) * dim];
                 let v1 = &buf.tok_vecs[(i + 1) * dim..(i + 2) * dim];
                 let pv = &mut buf.phrase_vecs[i * dim..(i + 1) * dim];
                 for d in 0..dim {
-                    let v = cl[d] * v0[d] + cr[d] * v1[d];
+                    let v = if use_asym_cross {
+                        let d1 = (d + 1) % dim;
+                        let asym = v0[d] * v1[d1] - v1[d] * v0[d1];
+                        cl[d] * v0[d] + cr[d] * v1[d] + cgate[d] * asym
+                    } else {
+                        cl[d] * v0[d] + cr[d] * v1[d]
+                    };
                     pv[d] = if v >= 0.0 { v } else { 0.08 * v };
                 }
                 l2_normalize_slice(pv);
@@ -1806,6 +2221,7 @@ pub fn train_semantic_model_v91(
                 &proj_c,
                 &ctx_proj_left,
                 &ctx_proj_right,
+                &ctx_gate_weights,
                 &ctx_neg_proj,
                 true,
                 g.q_is_outcome_neg,
@@ -1822,6 +2238,7 @@ pub fn train_semantic_model_v91(
                     &proj_c,
                     &ctx_proj_left,
                     &ctx_proj_right,
+                    &ctx_gate_weights,
                     &ctx_neg_proj,
                     true,
                     g.q_is_outcome_neg,
@@ -1848,6 +2265,7 @@ pub fn train_semantic_model_v91(
                     &proj_c,
                     &ctx_proj_left,
                     &ctx_proj_right,
+                    &ctx_gate_weights,
                     &ctx_neg_proj,
                     false,
                     cp.c_is_outcome_neg,
@@ -2121,17 +2539,32 @@ pub fn train_semantic_model_v91(
                     let clr = (lr * 0.08 / (c_buf.n_units as f32)).min(0.01);
                     let pcoeff = (dz * extra_head_weights[2].max(0.2) * 0.3).clamp(-2.0, 2.0);
                     if ctx_proj_left.len() == dim && ctx_proj_right.len() == dim {
+                        let use_gate = ctx_gate_weights.len() == dim;
                         for ui in 0..(c_buf.n_units - 1) {
                             let v0 = &c_buf.tok_vecs[ui * dim..(ui + 1) * dim];
                             let v1 = &c_buf.tok_vecs[(ui + 1) * dim..(ui + 2) * dim];
                             for d in 0..dim {
                                 let td = pcoeff * q_buf.phrase_pool[d];
-                                ctx_proj_left[d] = (ctx_proj_left[d]
-                                    - clr * (td * v0[d] + 0.05 * (ctx_proj_left[d] - 0.55)))
-                                    .clamp(-1.5, 1.5);
-                                ctx_proj_right[d] = (ctx_proj_right[d]
-                                    - clr * (td * v1[d] + 0.05 * (ctx_proj_right[d] - 0.55)))
-                                    .clamp(-1.5, 1.5);
+                                if use_gate {
+                                    let d1 = (d + 1) % dim;
+                                    let asym = v0[d] * v1[d1] - v1[d] * v0[d1];
+                                    ctx_proj_left[d] = (ctx_proj_left[d]
+                                        - clr * (td * v0[d] + 0.05 * (ctx_proj_left[d] - 0.65)))
+                                        .clamp(-1.5, 1.5);
+                                    ctx_proj_right[d] = (ctx_proj_right[d]
+                                        - clr * (td * v1[d] + 0.05 * (ctx_proj_right[d] - 0.45)))
+                                        .clamp(-1.5, 1.5);
+                                    ctx_gate_weights[d] = (ctx_gate_weights[d]
+                                        - clr * (td * asym + 0.05 * (ctx_gate_weights[d] - 0.06)))
+                                        .clamp(-1.5, 1.5);
+                                } else {
+                                    ctx_proj_left[d] = (ctx_proj_left[d]
+                                        - clr * (td * v0[d] + 0.05 * (ctx_proj_left[d] - 0.55)))
+                                        .clamp(-1.5, 1.5);
+                                    ctx_proj_right[d] = (ctx_proj_right[d]
+                                        - clr * (td * v1[d] + 0.05 * (ctx_proj_right[d] - 0.55)))
+                                        .clamp(-1.5, 1.5);
+                                }
                             }
                         }
                     } else if ctx_proj_left.len() == dim * dim && ctx_proj_right.len() == dim * dim
@@ -2310,13 +2743,21 @@ pub fn train_semantic_model_v91(
             dim,
             train_ms: started.elapsed().as_secs_f64() * 1e3,
         },
-        repr_version: REPR_VERSION_V9_1,
+        repr_version: if config.repr_version >= REPR_VERSION_V9_2 {
+            REPR_VERSION_V9_2
+        } else {
+            REPR_VERSION_V9_1
+        },
         ctx_proj_left,
         ctx_proj_right,
         ctx_neg_proj,
         extra_head_weights,
         fusion,
         missing_head: None,
+        ctx_gate_weights,
+        factorized_heads: None,
+        reranker: None,
+        router: None,
     };
 
     let model = SemanticCompilerModel {
@@ -2329,7 +2770,8 @@ pub fn train_semantic_model_v91(
     Ok(model)
 }
 
-/// Fit V9.1 14-feature MissingCandidateSpec + AdaptiveFusionSpec strictly on held-out calibration data.
+/// Fit V9.1 14-feature MissingCandidateSpec + AdaptiveFusionSpec strictly on held-out calibration data
+/// using the exact production [`evaluate_v91_policy`] helper for zero calibration-runtime divergence.
 pub fn calibrate_semantic_model_v91(
     model: &mut SemanticCompilerModel,
     cal_id_examples: &[CalIdExample],
@@ -2338,47 +2780,63 @@ pub fn calibrate_semantic_model_v91(
     target_missing_far: f64,
     cal_digest: &str,
 ) {
-    // 1. Collect ID, dropped-gold sibling (every idx%2==0 with >=4 cands), and OOS cal rows.
     struct CalObs {
         psi: [f64; NUM_MISSING_CANDIDATE_FEATURES],
+        ov_psi: [f64; NUM_MISSING_CANDIDATE_FEATURES],
         y: f64,
         sample_w: f64,
         kind: u8, // 0=ID, 1=dropped_gold, 2=natural_oos
         id_gold_match: bool,
         r0_gold_match: bool,
-        structural_blocked: bool,
-        sem_margin: f64,
-        r0_can_agree_rescue: bool,
-        r0_can_override_rescue: bool,
-        r0_align: f64,
-        r0_margin: f64,
+        snap: PolicyCandidateSnapshot,
     }
     let mut obs: Vec<CalObs> = Vec::new();
     for (idx, (q, cands, gold)) in cal_id_examples.iter().enumerate() {
         let res = evaluate_v91_with_details(model, q, cands);
-        if res.outcome.ranking.is_empty() {
+        let raw_top = res
+            .outcome
+            .raw_ranking
+            .first()
+            .or_else(|| res.outcome.ranking.first());
+        let Some(top_cand) = raw_top else {
             continue;
-        }
-        let sem_top_ok = res.outcome.ranking[0].label == *gold;
+        };
+        let sem_top_ok = top_cand.label == *gold;
         let r0_top_ok = res.r0_top_label.as_deref() == Some(gold.as_str());
-        let r0_base = !res.structural_blocked
-            && res.r0_top_label.is_some()
-            && res.psi[12] <= 0.25
-            && res.psi[13] < 0.5
-            && res.best_extra[3] < 0.72;
+        let ov_psi = if res.policy_snapshot.has_override_target {
+            if let Some(ov_lbl) = &res.r0_top_label {
+                let rank_slice = if res.outcome.raw_ranking.is_empty() {
+                    &res.outcome.ranking
+                } else {
+                    &res.outcome.raw_ranking
+                };
+                if let Some(oi) = rank_slice.iter().position(|r| r.label == *ov_lbl) {
+                    compute_missing_candidate_features_for(
+                        rank_slice,
+                        oi,
+                        &res.best_extra,
+                        res.r0_best_align,
+                        &res.r0_top_desc_sha,
+                        res.r0_margin,
+                    )
+                } else {
+                    [0.0; NUM_MISSING_CANDIDATE_FEATURES]
+                }
+            } else {
+                [0.0; NUM_MISSING_CANDIDATE_FEATURES]
+            }
+        } else {
+            [0.0; NUM_MISSING_CANDIDATE_FEATURES]
+        };
         obs.push(CalObs {
             psi: res.psi,
+            ov_psi,
             y: if sem_top_ok { 1.0 } else { 0.0 },
             sample_w: if sem_top_ok { 1.25 } else { 1.0 },
             kind: 0,
             id_gold_match: sem_top_ok,
             r0_gold_match: r0_top_ok,
-            structural_blocked: res.structural_blocked,
-            sem_margin: res.outcome.margin,
-            r0_can_agree_rescue: r0_base && res.r0_agrees,
-            r0_can_override_rescue: r0_base && !res.r0_agrees,
-            r0_align: res.r0_best_align,
-            r0_margin: res.r0_margin,
+            snap: res.policy_snapshot,
         });
 
         if idx % 2 == 0 && cands.len() >= 4 {
@@ -2386,24 +2844,15 @@ pub fn calibrate_semantic_model_v91(
                 cands.iter().filter(|(l, _)| l != gold).cloned().collect();
             let d_res = evaluate_v91_with_details(model, q, &dropped);
             if !d_res.outcome.ranking.is_empty() {
-                let d_base = !d_res.structural_blocked
-                    && d_res.r0_top_label.is_some()
-                    && d_res.psi[12] <= 0.25
-                    && d_res.psi[13] < 0.5
-                    && d_res.best_extra[3] < 0.72;
                 obs.push(CalObs {
                     psi: d_res.psi,
+                    ov_psi: [0.0; NUM_MISSING_CANDIDATE_FEATURES],
                     y: 0.0,
                     sample_w: 1.45,
                     kind: 1,
                     id_gold_match: false,
                     r0_gold_match: false,
-                    structural_blocked: d_res.structural_blocked,
-                    sem_margin: d_res.outcome.margin,
-                    r0_can_agree_rescue: d_base && d_res.r0_agrees,
-                    r0_can_override_rescue: d_base && !d_res.r0_agrees,
-                    r0_align: d_res.r0_best_align,
-                    r0_margin: d_res.r0_margin,
+                    snap: d_res.policy_snapshot,
                 });
             }
         }
@@ -2411,24 +2860,15 @@ pub fn calibrate_semantic_model_v91(
     for (q, cands) in cal_oos_examples {
         let res = evaluate_v91_with_details(model, q, cands);
         if !res.outcome.ranking.is_empty() {
-            let o_base = !res.structural_blocked
-                && res.r0_top_label.is_some()
-                && res.psi[12] <= 0.25
-                && res.psi[13] < 0.5
-                && res.best_extra[3] < 0.72;
             obs.push(CalObs {
                 psi: res.psi,
+                ov_psi: [0.0; NUM_MISSING_CANDIDATE_FEATURES],
                 y: 0.0,
                 sample_w: 4.5,
                 kind: 2,
                 id_gold_match: false,
                 r0_gold_match: false,
-                structural_blocked: res.structural_blocked,
-                sem_margin: res.outcome.margin,
-                r0_can_agree_rescue: o_base && res.r0_agrees,
-                r0_can_override_rescue: o_base && !res.r0_agrees,
-                r0_align: res.r0_best_align,
-                r0_margin: res.r0_margin,
+                snap: res.policy_snapshot,
             });
         }
     }
@@ -2444,7 +2884,10 @@ pub fn calibrate_semantic_model_v91(
     weights[10] = 0.6;
     let mut bias = -0.4f64;
 
-    let train_obs: Vec<&CalObs> = obs.iter().filter(|o| !o.structural_blocked).collect();
+    let train_obs: Vec<&CalObs> = obs
+        .iter()
+        .filter(|o| o.snap.repr_structural_reason.is_none() && !o.snap.sem_cmd_neg_conflict)
+        .collect();
     if !train_obs.is_empty() {
         let total_w: f64 = train_obs.iter().map(|o| o.sample_w).sum::<f64>().max(1.0);
         let lr = 0.14;
@@ -2471,22 +2914,36 @@ pub fn calibrate_semantic_model_v91(
         }
     }
 
-    let probs: Vec<f64> = obs
+    let score_psi = |f: &[f64; NUM_MISSING_CANDIDATE_FEATURES]| -> f64 {
+        let mut z = bias;
+        for (w, x) in weights.iter().zip(f.iter()) {
+            z += *w * *x;
+        }
+        sigmoid(z).clamp(0.0, 1.0)
+    };
+    let updated_snaps: Vec<(PolicyCandidateSnapshot, f64)> = obs
         .iter()
         .map(|o| {
-            let mut z = bias;
-            for (w, x) in weights.iter().zip(o.psi.iter()) {
-                z += *w * *x;
+            let mut s = o.snap.clone();
+            let p_sem = score_psi(&o.psi);
+            s.p_valid_sem = p_sem;
+            if s.has_override_target {
+                s.ov_p_valid = score_psi(&o.ov_psi);
             }
-            sigmoid(z)
+            (s, p_sem)
         })
         .collect();
 
-    // 3. Grid-search joint (accept_prob, rescue_align) satisfying strict FAR bounds on calibration.
+    // 3. Grid-search joint (accept_prob, rescue_align) invoking IDENTICAL `evaluate_v91_policy`.
     let n_id = obs.iter().filter(|o| o.kind == 0).count().max(1);
     let n_drop = obs.iter().filter(|o| o.kind == 1).count();
     let n_oos = obs.iter().filter(|o| o.kind == 2).count();
-    let has_fusion = model.spec.fusion.is_some();
+    let fusion_cfg = model.spec.fusion.as_ref();
+    let has_fusion = fusion_cfg.is_some();
+    let rescue_margin = fusion_cfg
+        .map(|f| f.strong_r0_rescue_margin)
+        .unwrap_or(0.05);
+    let max_conflict = fusion_cfg.map(|f| f.strong_r0_max_conflict).unwrap_or(0.20);
 
     let rescue_grid: &[f64] = if has_fusion {
         &[0.32, 0.36, 0.42, 0.50, 0.60, 1.1]
@@ -2500,35 +2957,30 @@ pub fn calibrate_semantic_model_v91(
     let mut min_raw_sup = 0.14f64;
     let min_sem_m = 0.003f64;
     let sup_grid: &[f64] = &[0.08, 0.14, 0.20, 0.26, 0.32];
+    let thr_grid: Vec<f64> = (6..=92).map(|k| (k as f64) * 0.01).collect();
 
-    // Collect candidate cutoffs across 0.06..=0.92 matching exact inference gating.
-    let mut thr_grid: Vec<f64> = (6..=92).map(|k| (k as f64) * 0.01).collect();
     for &min_sup in sup_grid {
         for &r_thr in rescue_grid {
             for &thr in &thr_grid {
+                let params = AcceptancePolicyParams {
+                    accept_prob: thr,
+                    min_sem_margin: min_sem_m,
+                    min_raw_support: min_sup,
+                    strong_r0_rescue_align: r_thr,
+                    strong_r0_rescue_margin: rescue_margin,
+                    strong_r0_max_conflict: max_conflict,
+                    allow_fusion: has_fusion,
+                    has_missing_head: true,
+                };
                 let (mut id_acc, mut id_ok, mut drop_fa, mut oos_fa) =
                     (0usize, 0usize, 0usize, 0usize);
-                for (o, &p) in obs.iter().zip(probs.iter()) {
-                    let sem_acc = !o.structural_blocked
-                        && p >= thr
-                        && o.psi[5] >= min_sup
-                        && o.sem_margin >= min_sem_m;
-                    let agree_res = o.r0_can_agree_rescue
-                        && o.r0_align >= r_thr
-                        && o.r0_margin >= 0.05
-                        && o.sem_margin >= 0.004;
-                    let over_res = o.r0_can_override_rescue
-                        && o.r0_align >= r_thr + 0.14
-                        && o.r0_margin >= 0.08;
-                    let res_acc = agree_res || over_res;
-                    let acc = sem_acc || res_acc;
+                for (o, (snap, _)) in obs.iter().zip(updated_snaps.iter()) {
+                    let dec = evaluate_v91_policy(&params, snap);
                     match o.kind {
                         0 => {
-                            if acc {
+                            if dec.accepted {
                                 id_acc += 1;
-                                let is_ok = if sem_acc {
-                                    o.id_gold_match
-                                } else if over_res {
+                                let is_ok = if dec.use_override {
                                     o.r0_gold_match
                                 } else {
                                     o.id_gold_match
@@ -2539,12 +2991,12 @@ pub fn calibrate_semantic_model_v91(
                             }
                         }
                         1 => {
-                            if acc {
+                            if dec.accepted {
                                 drop_fa += 1;
                             }
                         }
                         _ => {
-                            if acc {
+                            if dec.accepted {
                                 oos_fa += 1;
                             }
                         }
@@ -2589,11 +3041,10 @@ pub fn calibrate_semantic_model_v91(
             }
         }
     }
-    let _ = &mut thr_grid;
 
     let mut brier = 0.0;
     let mut bins = [(0usize, 0.0f64, 0.0f64); 10];
-    for (o, &p) in obs.iter().zip(probs.iter()) {
+    for (o, &(_, p)) in obs.iter().zip(updated_snaps.iter()) {
         brier += (p - o.y) * (p - o.y);
         let bi = ((p * 10.0).floor() as usize).min(9);
         bins[bi].0 += 1;

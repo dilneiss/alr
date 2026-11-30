@@ -7,7 +7,7 @@ Date: 2026-11-27
 | Item | Status | Notes |
 | :--- | :--- | :--- |
 | Rust workspace build | validated | `cargo build --release -p alr-cli` |
-| Licenses | present | `LICENSE-MIT`, `LICENSE-APACHE`; workspace declares dual license |
+| Licenses | present | `LICENSE` (`MIT`); workspace declares `MIT` (updated 2026-11-30 from `LICENSE-MIT` / `LICENSE-APACHE` dual license) |
 | Dockerfile | updated, **not built** | non-root UID 10001, lockfile, `--locked`, `/health` |
 | Docker Compose | updated, **not started** | loopback ports, Qdrant CORS disabled |
 | Multiarch image | not implemented | no buildx workflow |

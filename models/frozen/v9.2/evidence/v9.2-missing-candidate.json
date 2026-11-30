@@ -1,0 +1,42 @@
+{
+  "assin2_false_accepts": 57,
+  "assin2_missing_eval_total": 120,
+  "assin2_missing_far": {
+    "denominator": 120,
+    "numerator": 57,
+    "rate": 0.475
+  },
+  "assin2_reason_histogram": {
+    "ambiguous_candidates": 4,
+    "conflicting_evidence": 19,
+    "factorized_semantic_aligned": 57,
+    "no_valid_candidate": 35,
+    "ranking_uncertainty": 5
+  },
+  "banking77_dropped_far": {
+    "denominator": 100,
+    "numerator": 17,
+    "rate": 0.17
+  },
+  "clinc150_natural_oos_far": {
+    "denominator": 50,
+    "numerator": 3,
+    "rate": 0.06
+  },
+  "schema_version": 1,
+  "v91_pt_dropped_far": {
+    "denominator": 120,
+    "numerator": 7,
+    "rate": 0.058333333333333334
+  },
+  "v92_untouched_en_dropped_far": {
+    "denominator": 20,
+    "numerator": 3,
+    "rate": 0.15
+  },
+  "v92_untouched_pt_dropped_far": {
+    "denominator": 20,
+    "numerator": 4,
+    "rate": 0.2
+  }
+}

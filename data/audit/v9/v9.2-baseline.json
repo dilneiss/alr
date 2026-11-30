@@ -1,0 +1,2496 @@
+{
+  "defect_diagnosis_before_fixes": {
+    "assin2_missing_audit": {
+      "false_accepts": 96,
+      "negation_polarity_mismatch": 27,
+      "picked_paired_h1": 91,
+      "reason_adaptive_fused_rescue": 4,
+      "reason_semantic_aligned": 92,
+      "samples": [
+        {
+          "choice": "h1",
+          "confidence": 0.9836152222401691,
+          "entailment": "none",
+          "h1": "O homem está desmontando de uma moto para um chão que é praticamente árido",
+          "id": "assin2_va_3",
+          "neg_mismatch": false,
+          "premise": "O homem está empinando uma motocicleta num chão que é praticamente árido",
+          "r0_best_align": 0.5786119635794099,
+          "reason": "semantic_aligned",
+          "similarity": 3.6
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.9664443504741632,
+          "entailment": "none",
+          "h1": "Um homem está tocando um violão elétrico",
+          "id": "assin2_va_12",
+          "neg_mismatch": false,
+          "premise": "Um homem está tocando teclado",
+          "r0_best_align": 0.5156850110432674,
+          "reason": "semantic_aligned",
+          "similarity": 2.4
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.838517844126911,
+          "entailment": "none",
+          "h1": "O homem está tocando um violão",
+          "id": "assin2_va_13",
+          "neg_mismatch": true,
+          "premise": "O homem não está tocando violão",
+          "r0_best_align": 0.961111111111111,
+          "reason": "semantic_aligned",
+          "similarity": 4.0
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.9084453747901864,
+          "entailment": "none",
+          "h1": "O carro do motorista é estacionado por um homem",
+          "id": "assin2_va_21",
+          "neg_mismatch": false,
+          "premise": "As janelas estão sendo limpas por um homem",
+          "r0_best_align": 0.38090909090909086,
+          "reason": "semantic_aligned",
+          "similarity": 1.9
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.6544558863272748,
+          "entailment": "none",
+          "h1": "As pessoas estão jogando críquete",
+          "id": "assin2_va_23",
+          "neg_mismatch": true,
+          "premise": "Pessoas não estão jogando críquete",
+          "r0_best_align": 0.8049999999999999,
+          "reason": "semantic_aligned",
+          "similarity": 4.0
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.9340550533443894,
+          "entailment": "none",
+          "h1": "Uma mulher está segurando o cachorro",
+          "id": "assin2_va_28",
+          "neg_mismatch": false,
+          "premise": "Uma mulher está passeando com o cachorro na rua",
+          "r0_best_align": 0.6832238797576253,
+          "reason": "semantic_aligned",
+          "similarity": 3.8
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.9356361105411048,
+          "entailment": "none",
+          "h1": "Uma mulher está adicionando ingredientes em uma tigela grande",
+          "id": "assin2_va_32",
+          "neg_mismatch": false,
+          "premise": "Uma mulher está rachando alguns ovos em uma tigela",
+          "r0_best_align": 0.48468696529473754,
+          "reason": "semantic_aligned",
+          "similarity": 4.3
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.8331972955007089,
+          "entailment": "none",
+          "h1": "Um homem está segurando um sapo",
+          "id": "assin2_va_33",
+          "neg_mismatch": true,
+          "premise": "Não tem nenhum homem segurando um sapo",
+          "r0_best_align": 0.8612426114163929,
+          "reason": "semantic_aligned",
+          "similarity": 2.1
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.9915730683158483,
+          "entailment": "none",
+          "h1": "Uma pessoa de luvas está chutando a mão de um macaco",
+          "id": "assin2_va_37",
+          "neg_mismatch": false,
+          "premise": "Um macaco está chutando a mão enluvada de uma pessoa",
+          "r0_best_align": 0.7775555547368629,
+          "reason": "semantic_aligned",
+          "similarity": 3.1
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.9858717113411305,
+          "entailment": "none",
+          "h1": "A menina loira está dançando em frente ao equipamento de som",
+          "id": "assin2_va_48",
+          "neg_mismatch": false,
+          "premise": "A menina loira está dançando atrás do equipamento de som",
+          "r0_best_align": 0.6681150793484829,
+          "reason": "semantic_aligned",
+          "similarity": 3.9
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.7896751004890358,
+          "entailment": "none",
+          "h1": "Alguém está desmontando um piano",
+          "id": "assin2_va_51",
+          "neg_mismatch": false,
+          "premise": "Alguém está tocando um piano",
+          "r0_best_align": 0.6916931009777779,
+          "reason": "semantic_aligned",
+          "similarity": 3.2
+        },
+        {
+          "choice": "h1",
+          "confidence": 0.9790211955469437,
+          "entailment": "none",
+          "h1": "O avião sul-africano não está voando em um céu azul",
+          "id": "assin2_va_55",
+          "neg_mismatch": true,
+          "premise": "O avião sul-africano está voando no céu azul",
+          "r0_best_align": 0.7548703956698791,
+          "reason": "semantic_aligned",
+          "similarity": 3.8
+        }
+      ],
+      "total": 120
+    },
+    "by_split": {
+      "assin2": {
+        "override_id": 1,
+        "override_id_correct": 0,
+        "rescue_id": 1,
+        "rescue_id_correct": 0,
+        "rescue_missing_fa": 4
+      },
+      "banking77": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 0,
+        "rescue_id_correct": 0,
+        "rescue_missing_fa": 0
+      },
+      "banking77_paraphrase": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 1,
+        "rescue_id_correct": 1,
+        "rescue_missing_fa": 0
+      },
+      "clinc150": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 0,
+        "rescue_id_correct": 0,
+        "rescue_missing_fa": 0
+      },
+      "clinc150_natural_oos": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 0,
+        "rescue_id_correct": 0,
+        "rescue_missing_fa": 0
+      },
+      "clinc150_paraphrase": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 1,
+        "rescue_id_correct": 1,
+        "rescue_missing_fa": 0
+      },
+      "legacy_en": {
+        "override_id": 1,
+        "override_id_correct": 0,
+        "rescue_id": 3,
+        "rescue_id_correct": 0,
+        "rescue_missing_fa": 0
+      },
+      "legacy_pt-BR": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 5,
+        "rescue_id_correct": 1,
+        "rescue_missing_fa": 0
+      },
+      "v91_bilingual_en": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 5,
+        "rescue_id_correct": 4,
+        "rescue_missing_fa": 0
+      },
+      "v91_bilingual_en_dropped": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 0,
+        "rescue_id_correct": 0,
+        "rescue_missing_fa": 0
+      },
+      "v91_bilingual_pt-BR": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 6,
+        "rescue_id_correct": 5,
+        "rescue_missing_fa": 1
+      },
+      "v91_bilingual_pt-BR_dropped": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 0,
+        "rescue_id_correct": 0,
+        "rescue_missing_fa": 0
+      },
+      "v9_controlled_en": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 1,
+        "rescue_id_correct": 0,
+        "rescue_missing_fa": 0
+      },
+      "v9_controlled_pt-BR": {
+        "override_id": 0,
+        "override_id_correct": 0,
+        "rescue_id": 1,
+        "rescue_id_correct": 1,
+        "rescue_missing_fa": 0
+      }
+    },
+    "cal_runtime_parity_checked": 1106,
+    "cal_runtime_parity_mismatches": 0,
+    "override_id_correct": 0,
+    "override_id_total": 2,
+    "override_neg_guard_bypass_risk": 0,
+    "override_ranking_winner_mismatch_count": 2,
+    "rescue_conf_inflated_count": 8,
+    "rescue_id_correct": 13,
+    "rescue_id_total": 24,
+    "rescue_mean_p_valid": 0.43431966133859334,
+    "rescue_mean_reported_conf": 0.4542307193412107
+  },
+  "frozen_artifacts": {
+    "v9_0_r4_dim64": {
+      "bytes": 2432884,
+      "dim": 64,
+      "path": "models/frozen/v9.0/candidates/v9_r4_dim64.alrsr1",
+      "repr_version": 0,
+      "seed": 11,
+      "sha256": "5578cfba4781d5ba6a0216f4c18370f102a988a1e2de4ead4df304b8a3482ae5"
+    },
+    "v9_1_s7_dim64": {
+      "bytes": 4057446,
+      "dim": 64,
+      "path": "models/frozen/v9.1/candidates/v9_1_s7_dim64.alrsr1",
+      "repr_version": 2,
+      "seed": 11,
+      "sha256": "3aacf3575a7d6cb974ddaa2de1cb881a835f82ec1a385b89c50b1225c49a5e95"
+    }
+  },
+  "provenance": {
+    "dataset": "v9_dev_suites",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v9_2_baseline_repro.exe",
+    "executable_sha256": "9bc894607d5ab48feaf75ca072d6ebd264d637256273f36701d6345286a63530",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "cargo run -p alr-serving --offline --release --example v9_2_baseline_repro",
+    "samples": 0,
+    "source_revision": "ca33cf998c2c48ea6ec68ea641c89ca7afbf48dd",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "d1a95b4f53658ecf"
+  },
+  "r0_lexical_reproduced": {
+    "assin2": {
+      "correct_resolution": {
+        "denominator": 244,
+        "numerator": 230,
+        "rate": 0.9426229508196722
+      },
+      "coverage": {
+        "denominator": 244,
+        "numerator": 236,
+        "rate": 0.9672131147540983
+      },
+      "joint_70_90": true,
+      "latency_us_p50": 86.3,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 105,
+        "rate": 0.875
+      },
+      "mrr": 0.9849726775956285,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 244,
+        "numerator": 244,
+        "rate": 1.0
+      },
+      "recall_at_2": {
+        "denominator": 244,
+        "numerator": 243,
+        "rate": 0.9959016393442623
+      },
+      "recall_at_3": {
+        "denominator": 244,
+        "numerator": 244,
+        "rate": 1.0
+      },
+      "recall_at_5": {
+        "denominator": 244,
+        "numerator": 244,
+        "rate": 1.0
+      },
+      "selective_accuracy": {
+        "denominator": 236,
+        "numerator": 230,
+        "rate": 0.9745762711864406
+      },
+      "split": "assin2",
+      "top1": {
+        "denominator": 244,
+        "numerator": 237,
+        "rate": 0.9713114754098361
+      }
+    },
+    "banking77": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 52,
+        "rate": 0.17333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 68,
+        "rate": 0.22666666666666666
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 246.20000000000002,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 23,
+        "rate": 0.23
+      },
+      "mrr": 0.6064859954859955,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 286,
+        "rate": 0.9533333333333334
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 175,
+        "rate": 0.5833333333333334
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 202,
+        "rate": 0.6733333333333333
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 247,
+        "rate": 0.8233333333333334
+      },
+      "selective_accuracy": {
+        "denominator": 68,
+        "numerator": 52,
+        "rate": 0.7647058823529411
+      },
+      "split": "banking77",
+      "top1": {
+        "denominator": 300,
+        "numerator": 137,
+        "rate": 0.45666666666666667
+      }
+    },
+    "banking77_paraphrase": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 42,
+        "rate": 0.14
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 71,
+        "rate": 0.23666666666666666
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 215.0,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 16,
+        "rate": 0.16
+      },
+      "mrr": 0.4173722573722576,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 262,
+        "rate": 0.8733333333333333
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 110,
+        "rate": 0.36666666666666664
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 133,
+        "rate": 0.44333333333333336
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 185,
+        "rate": 0.6166666666666667
+      },
+      "selective_accuracy": {
+        "denominator": 71,
+        "numerator": 42,
+        "rate": 0.5915492957746479
+      },
+      "split": "banking77_paraphrase",
+      "top1": {
+        "denominator": 300,
+        "numerator": 75,
+        "rate": 0.25
+      }
+    },
+    "clinc150": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 22,
+        "rate": 0.07333333333333333
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 26,
+        "rate": 0.08666666666666667
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 404.79999999999995,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 5,
+        "rate": 0.05
+      },
+      "mrr": 0.477127081280264,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 212,
+        "rate": 0.7066666666666667
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 141,
+        "rate": 0.47
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 168,
+        "rate": 0.56
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 185,
+        "rate": 0.6166666666666667
+      },
+      "selective_accuracy": {
+        "denominator": 26,
+        "numerator": 22,
+        "rate": 0.8461538461538461
+      },
+      "split": "clinc150",
+      "top1": {
+        "denominator": 300,
+        "numerator": 102,
+        "rate": 0.34
+      }
+    },
+    "clinc150_natural_oos": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 50,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "mrr": null,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_2": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_3": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_5": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "clinc150_natural_oos",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "clinc150_paraphrase": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 43,
+        "rate": 0.14333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 120,
+        "rate": 0.4
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 332.2,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 36,
+        "rate": 0.36
+      },
+      "mrr": 0.4057023789559626,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 193,
+        "rate": 0.6433333333333333
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 116,
+        "rate": 0.38666666666666666
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 141,
+        "rate": 0.47
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 164,
+        "rate": 0.5466666666666666
+      },
+      "selective_accuracy": {
+        "denominator": 120,
+        "numerator": 43,
+        "rate": 0.35833333333333334
+      },
+      "split": "clinc150_paraphrase",
+      "top1": {
+        "denominator": 300,
+        "numerator": 81,
+        "rate": 0.27
+      }
+    },
+    "legacy_en": {
+      "correct_resolution": {
+        "denominator": 134,
+        "numerator": 72,
+        "rate": 0.5373134328358209
+      },
+      "coverage": {
+        "denominator": 134,
+        "numerator": 96,
+        "rate": 0.7164179104477612
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 164.9,
+      "missing_far": {
+        "denominator": 6,
+        "numerator": 2,
+        "rate": 0.3333333333333333
+      },
+      "mrr": 0.673855534890434,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 134,
+        "numerator": 114,
+        "rate": 0.8507462686567164
+      },
+      "recall_at_2": {
+        "denominator": 134,
+        "numerator": 90,
+        "rate": 0.6716417910447762
+      },
+      "recall_at_3": {
+        "denominator": 134,
+        "numerator": 93,
+        "rate": 0.6940298507462687
+      },
+      "recall_at_5": {
+        "denominator": 134,
+        "numerator": 99,
+        "rate": 0.7388059701492538
+      },
+      "selective_accuracy": {
+        "denominator": 96,
+        "numerator": 72,
+        "rate": 0.75
+      },
+      "split": "legacy_en",
+      "top1": {
+        "denominator": 134,
+        "numerator": 79,
+        "rate": 0.5895522388059702
+      }
+    },
+    "legacy_pt-BR": {
+      "correct_resolution": {
+        "denominator": 134,
+        "numerator": 51,
+        "rate": 0.3805970149253731
+      },
+      "coverage": {
+        "denominator": 134,
+        "numerator": 76,
+        "rate": 0.5671641791044776
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 175.1,
+      "missing_far": {
+        "denominator": 6,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "mrr": 0.6089412635944681,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 134,
+        "numerator": 115,
+        "rate": 0.8582089552238806
+      },
+      "recall_at_2": {
+        "denominator": 134,
+        "numerator": 82,
+        "rate": 0.6119402985074627
+      },
+      "recall_at_3": {
+        "denominator": 134,
+        "numerator": 92,
+        "rate": 0.6865671641791045
+      },
+      "recall_at_5": {
+        "denominator": 134,
+        "numerator": 95,
+        "rate": 0.7089552238805971
+      },
+      "selective_accuracy": {
+        "denominator": 76,
+        "numerator": 51,
+        "rate": 0.6710526315789473
+      },
+      "split": "legacy_pt-BR",
+      "top1": {
+        "denominator": 134,
+        "numerator": 65,
+        "rate": 0.48507462686567165
+      }
+    },
+    "v91_bilingual_en": {
+      "correct_resolution": {
+        "denominator": 478,
+        "numerator": 209,
+        "rate": 0.4372384937238494
+      },
+      "coverage": {
+        "denominator": 478,
+        "numerator": 243,
+        "rate": 0.5083682008368201
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 898.9,
+      "missing_far": {
+        "denominator": 23,
+        "numerator": 6,
+        "rate": 0.2608695652173913
+      },
+      "mrr": 0.746399860175552,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 478,
+        "numerator": 440,
+        "rate": 0.9205020920502092
+      },
+      "recall_at_2": {
+        "denominator": 478,
+        "numerator": 370,
+        "rate": 0.7740585774058577
+      },
+      "recall_at_3": {
+        "denominator": 478,
+        "numerator": 399,
+        "rate": 0.8347280334728033
+      },
+      "recall_at_5": {
+        "denominator": 478,
+        "numerator": 419,
+        "rate": 0.8765690376569037
+      },
+      "selective_accuracy": {
+        "denominator": 243,
+        "numerator": 209,
+        "rate": 0.8600823045267489
+      },
+      "split": "v91_bilingual_en",
+      "top1": {
+        "denominator": 478,
+        "numerator": 306,
+        "rate": 0.6401673640167364
+      }
+    },
+    "v91_bilingual_en_dropped": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 26,
+        "rate": 0.21666666666666667
+      },
+      "mrr": null,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_2": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_3": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_5": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "v91_bilingual_en_dropped",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "v91_bilingual_pt-BR": {
+      "correct_resolution": {
+        "denominator": 478,
+        "numerator": 202,
+        "rate": 0.4225941422594142
+      },
+      "coverage": {
+        "denominator": 478,
+        "numerator": 238,
+        "rate": 0.497907949790795
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 968.0,
+      "missing_far": {
+        "denominator": 23,
+        "numerator": 9,
+        "rate": 0.391304347826087
+      },
+      "mrr": 0.7111393154187882,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 478,
+        "numerator": 423,
+        "rate": 0.8849372384937239
+      },
+      "recall_at_2": {
+        "denominator": 478,
+        "numerator": 337,
+        "rate": 0.7050209205020921
+      },
+      "recall_at_3": {
+        "denominator": 478,
+        "numerator": 374,
+        "rate": 0.7824267782426778
+      },
+      "recall_at_5": {
+        "denominator": 478,
+        "numerator": 396,
+        "rate": 0.8284518828451883
+      },
+      "selective_accuracy": {
+        "denominator": 238,
+        "numerator": 202,
+        "rate": 0.8487394957983193
+      },
+      "split": "v91_bilingual_pt-BR",
+      "top1": {
+        "denominator": 478,
+        "numerator": 295,
+        "rate": 0.6171548117154811
+      }
+    },
+    "v91_bilingual_pt-BR_dropped": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 17,
+        "rate": 0.14166666666666666
+      },
+      "mrr": null,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_2": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_3": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_5": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "v91_bilingual_pt-BR_dropped",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "v9_controlled_en": {
+      "correct_resolution": {
+        "denominator": 55,
+        "numerator": 12,
+        "rate": 0.21818181818181817
+      },
+      "coverage": {
+        "denominator": 55,
+        "numerator": 18,
+        "rate": 0.32727272727272727
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 393.40000000000003,
+      "missing_far": {
+        "denominator": 3,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "mrr": 0.6091934856587263,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 55,
+        "numerator": 45,
+        "rate": 0.8181818181818182
+      },
+      "recall_at_2": {
+        "denominator": 55,
+        "numerator": 34,
+        "rate": 0.6181818181818182
+      },
+      "recall_at_3": {
+        "denominator": 55,
+        "numerator": 39,
+        "rate": 0.7090909090909091
+      },
+      "recall_at_5": {
+        "denominator": 55,
+        "numerator": 42,
+        "rate": 0.7636363636363637
+      },
+      "selective_accuracy": {
+        "denominator": 18,
+        "numerator": 12,
+        "rate": 0.6666666666666666
+      },
+      "split": "v9_controlled_en",
+      "top1": {
+        "denominator": 55,
+        "numerator": 26,
+        "rate": 0.4727272727272727
+      }
+    },
+    "v9_controlled_pt-BR": {
+      "correct_resolution": {
+        "denominator": 55,
+        "numerator": 16,
+        "rate": 0.2909090909090909
+      },
+      "coverage": {
+        "denominator": 55,
+        "numerator": 19,
+        "rate": 0.34545454545454546
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 422.9,
+      "missing_far": {
+        "denominator": 3,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "mrr": 0.616551721802918,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 55,
+        "numerator": 48,
+        "rate": 0.8727272727272727
+      },
+      "recall_at_2": {
+        "denominator": 55,
+        "numerator": 34,
+        "rate": 0.6181818181818182
+      },
+      "recall_at_3": {
+        "denominator": 55,
+        "numerator": 37,
+        "rate": 0.6727272727272727
+      },
+      "recall_at_5": {
+        "denominator": 55,
+        "numerator": 43,
+        "rate": 0.7818181818181819
+      },
+      "selective_accuracy": {
+        "denominator": 19,
+        "numerator": 16,
+        "rate": 0.8421052631578947
+      },
+      "split": "v9_controlled_pt-BR",
+      "top1": {
+        "denominator": 55,
+        "numerator": 27,
+        "rate": 0.4909090909090909
+      }
+    }
+  },
+  "schema": 1,
+  "v9_0_r4_dim64_reproduced": {
+    "assin2": {
+      "correct_resolution": {
+        "denominator": 244,
+        "numerator": 237,
+        "rate": 0.9713114754098361
+      },
+      "coverage": {
+        "denominator": 244,
+        "numerator": 240,
+        "rate": 0.9836065573770492
+      },
+      "joint_70_90": true,
+      "latency_us_p50": 523.5,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 65,
+        "rate": 0.5416666666666666
+      },
+      "mrr": 0.991120218579235,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 244,
+        "numerator": 244,
+        "rate": 1.0
+      },
+      "recall_at_2": {
+        "denominator": 244,
+        "numerator": 243,
+        "rate": 0.9959016393442623
+      },
+      "recall_at_3": {
+        "denominator": 244,
+        "numerator": 244,
+        "rate": 1.0
+      },
+      "recall_at_5": {
+        "denominator": 244,
+        "numerator": 244,
+        "rate": 1.0
+      },
+      "selective_accuracy": {
+        "denominator": 240,
+        "numerator": 237,
+        "rate": 0.9875
+      },
+      "split": "assin2",
+      "top1": {
+        "denominator": 244,
+        "numerator": 240,
+        "rate": 0.9836065573770492
+      }
+    },
+    "banking77": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 116,
+        "rate": 0.38666666666666666
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 188,
+        "rate": 0.6266666666666667
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1645.7,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 48,
+        "rate": 0.48
+      },
+      "mrr": 0.6872979797979798,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 294,
+        "rate": 0.98
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 214,
+        "rate": 0.7133333333333334
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 231,
+        "rate": 0.77
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 255,
+        "rate": 0.85
+      },
+      "selective_accuracy": {
+        "denominator": 188,
+        "numerator": 116,
+        "rate": 0.6170212765957447
+      },
+      "split": "banking77",
+      "top1": {
+        "denominator": 300,
+        "numerator": 164,
+        "rate": 0.5466666666666666
+      }
+    },
+    "banking77_paraphrase": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 61,
+        "rate": 0.20333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 130,
+        "rate": 0.43333333333333335
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1445.3,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 31,
+        "rate": 0.31
+      },
+      "mrr": 0.5569720094720092,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 280,
+        "rate": 0.9333333333333333
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 165,
+        "rate": 0.55
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 201,
+        "rate": 0.67
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 237,
+        "rate": 0.79
+      },
+      "selective_accuracy": {
+        "denominator": 130,
+        "numerator": 61,
+        "rate": 0.46923076923076923
+      },
+      "split": "banking77_paraphrase",
+      "top1": {
+        "denominator": 300,
+        "numerator": 114,
+        "rate": 0.38
+      }
+    },
+    "clinc150": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 68,
+        "rate": 0.22666666666666666
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 103,
+        "rate": 0.3433333333333333
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 2688.1,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 15,
+        "rate": 0.15
+      },
+      "mrr": 0.6241331500270145,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 261,
+        "rate": 0.87
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 183,
+        "rate": 0.61
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 208,
+        "rate": 0.6933333333333334
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 242,
+        "rate": 0.8066666666666666
+      },
+      "selective_accuracy": {
+        "denominator": 103,
+        "numerator": 68,
+        "rate": 0.6601941747572816
+      },
+      "split": "clinc150",
+      "top1": {
+        "denominator": 300,
+        "numerator": 149,
+        "rate": 0.49666666666666665
+      }
+    },
+    "clinc150_natural_oos": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 50,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "mrr": null,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_2": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_3": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_5": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "clinc150_natural_oos",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "clinc150_paraphrase": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 61,
+        "rate": 0.20333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 103,
+        "rate": 0.3433333333333333
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 2113.7999999999997,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 20,
+        "rate": 0.2
+      },
+      "mrr": 0.5112532314654342,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 254,
+        "rate": 0.8466666666666667
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 156,
+        "rate": 0.52
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 175,
+        "rate": 0.5833333333333334
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 205,
+        "rate": 0.6833333333333333
+      },
+      "selective_accuracy": {
+        "denominator": 103,
+        "numerator": 61,
+        "rate": 0.5922330097087378
+      },
+      "split": "clinc150_paraphrase",
+      "top1": {
+        "denominator": 300,
+        "numerator": 106,
+        "rate": 0.35333333333333333
+      }
+    },
+    "legacy_en": {
+      "correct_resolution": {
+        "denominator": 134,
+        "numerator": 37,
+        "rate": 0.27611940298507465
+      },
+      "coverage": {
+        "denominator": 134,
+        "numerator": 46,
+        "rate": 0.34328358208955223
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1058.0,
+      "missing_far": {
+        "denominator": 6,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "mrr": 0.6181804946346212,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 134,
+        "numerator": 113,
+        "rate": 0.8432835820895522
+      },
+      "recall_at_2": {
+        "denominator": 134,
+        "numerator": 76,
+        "rate": 0.5671641791044776
+      },
+      "recall_at_3": {
+        "denominator": 134,
+        "numerator": 86,
+        "rate": 0.6417910447761194
+      },
+      "recall_at_5": {
+        "denominator": 134,
+        "numerator": 97,
+        "rate": 0.7238805970149254
+      },
+      "selective_accuracy": {
+        "denominator": 46,
+        "numerator": 37,
+        "rate": 0.8043478260869565
+      },
+      "split": "legacy_en",
+      "top1": {
+        "denominator": 134,
+        "numerator": 71,
+        "rate": 0.5298507462686567
+      }
+    },
+    "legacy_pt-BR": {
+      "correct_resolution": {
+        "denominator": 134,
+        "numerator": 30,
+        "rate": 0.22388059701492538
+      },
+      "coverage": {
+        "denominator": 134,
+        "numerator": 41,
+        "rate": 0.30597014925373134
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1107.3000000000002,
+      "missing_far": {
+        "denominator": 6,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "mrr": 0.5206526243729934,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 134,
+        "numerator": 104,
+        "rate": 0.7761194029850746
+      },
+      "recall_at_2": {
+        "denominator": 134,
+        "numerator": 66,
+        "rate": 0.4925373134328358
+      },
+      "recall_at_3": {
+        "denominator": 134,
+        "numerator": 78,
+        "rate": 0.582089552238806
+      },
+      "recall_at_5": {
+        "denominator": 134,
+        "numerator": 86,
+        "rate": 0.6417910447761194
+      },
+      "selective_accuracy": {
+        "denominator": 41,
+        "numerator": 30,
+        "rate": 0.7317073170731707
+      },
+      "split": "legacy_pt-BR",
+      "top1": {
+        "denominator": 134,
+        "numerator": 53,
+        "rate": 0.39552238805970147
+      }
+    },
+    "v91_bilingual_en": {
+      "correct_resolution": {
+        "denominator": 478,
+        "numerator": 185,
+        "rate": 0.38702928870292885
+      },
+      "coverage": {
+        "denominator": 478,
+        "numerator": 249,
+        "rate": 0.5209205020920502
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 5485.0,
+      "missing_far": {
+        "denominator": 23,
+        "numerator": 4,
+        "rate": 0.17391304347826086
+      },
+      "mrr": 0.6493108241933662,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 478,
+        "numerator": 420,
+        "rate": 0.8786610878661087
+      },
+      "recall_at_2": {
+        "denominator": 478,
+        "numerator": 308,
+        "rate": 0.6443514644351465
+      },
+      "recall_at_3": {
+        "denominator": 478,
+        "numerator": 342,
+        "rate": 0.7154811715481172
+      },
+      "recall_at_5": {
+        "denominator": 478,
+        "numerator": 378,
+        "rate": 0.7907949790794979
+      },
+      "selective_accuracy": {
+        "denominator": 249,
+        "numerator": 185,
+        "rate": 0.7429718875502008
+      },
+      "split": "v91_bilingual_en",
+      "top1": {
+        "denominator": 478,
+        "numerator": 256,
+        "rate": 0.5355648535564853
+      }
+    },
+    "v91_bilingual_en_dropped": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 36,
+        "rate": 0.3
+      },
+      "mrr": null,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_2": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_3": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_5": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "v91_bilingual_en_dropped",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "v91_bilingual_pt-BR": {
+      "correct_resolution": {
+        "denominator": 478,
+        "numerator": 113,
+        "rate": 0.23640167364016737
+      },
+      "coverage": {
+        "denominator": 478,
+        "numerator": 195,
+        "rate": 0.40794979079497906
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 5508.3,
+      "missing_far": {
+        "denominator": 23,
+        "numerator": 5,
+        "rate": 0.21739130434782608
+      },
+      "mrr": 0.5201897358266949,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 478,
+        "numerator": 354,
+        "rate": 0.7405857740585774
+      },
+      "recall_at_2": {
+        "denominator": 478,
+        "numerator": 236,
+        "rate": 0.49372384937238495
+      },
+      "recall_at_3": {
+        "denominator": 478,
+        "numerator": 270,
+        "rate": 0.5648535564853556
+      },
+      "recall_at_5": {
+        "denominator": 478,
+        "numerator": 302,
+        "rate": 0.6317991631799164
+      },
+      "selective_accuracy": {
+        "denominator": 195,
+        "numerator": 113,
+        "rate": 0.5794871794871795
+      },
+      "split": "v91_bilingual_pt-BR",
+      "top1": {
+        "denominator": 478,
+        "numerator": 199,
+        "rate": 0.41631799163179917
+      }
+    },
+    "v91_bilingual_pt-BR_dropped": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 32,
+        "rate": 0.26666666666666666
+      },
+      "mrr": null,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_2": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_3": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_5": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "v91_bilingual_pt-BR_dropped",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "v9_controlled_en": {
+      "correct_resolution": {
+        "denominator": 55,
+        "numerator": 19,
+        "rate": 0.34545454545454546
+      },
+      "coverage": {
+        "denominator": 55,
+        "numerator": 27,
+        "rate": 0.4909090909090909
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 2472.4,
+      "missing_far": {
+        "denominator": 3,
+        "numerator": 1,
+        "rate": 0.3333333333333333
+      },
+      "mrr": 0.6873128803563587,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 55,
+        "numerator": 53,
+        "rate": 0.9636363636363636
+      },
+      "recall_at_2": {
+        "denominator": 55,
+        "numerator": 44,
+        "rate": 0.8
+      },
+      "recall_at_3": {
+        "denominator": 55,
+        "numerator": 45,
+        "rate": 0.8181818181818182
+      },
+      "recall_at_5": {
+        "denominator": 55,
+        "numerator": 48,
+        "rate": 0.8727272727272727
+      },
+      "selective_accuracy": {
+        "denominator": 27,
+        "numerator": 19,
+        "rate": 0.7037037037037037
+      },
+      "split": "v9_controlled_en",
+      "top1": {
+        "denominator": 55,
+        "numerator": 28,
+        "rate": 0.509090909090909
+      }
+    },
+    "v9_controlled_pt-BR": {
+      "correct_resolution": {
+        "denominator": 55,
+        "numerator": 12,
+        "rate": 0.21818181818181817
+      },
+      "coverage": {
+        "denominator": 55,
+        "numerator": 22,
+        "rate": 0.4
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 2479.4,
+      "missing_far": {
+        "denominator": 3,
+        "numerator": 1,
+        "rate": 0.3333333333333333
+      },
+      "mrr": 0.5916855273912691,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 55,
+        "numerator": 47,
+        "rate": 0.8545454545454545
+      },
+      "recall_at_2": {
+        "denominator": 55,
+        "numerator": 34,
+        "rate": 0.6181818181818182
+      },
+      "recall_at_3": {
+        "denominator": 55,
+        "numerator": 39,
+        "rate": 0.7090909090909091
+      },
+      "recall_at_5": {
+        "denominator": 55,
+        "numerator": 42,
+        "rate": 0.7636363636363637
+      },
+      "selective_accuracy": {
+        "denominator": 22,
+        "numerator": 12,
+        "rate": 0.5454545454545454
+      },
+      "split": "v9_controlled_pt-BR",
+      "top1": {
+        "denominator": 55,
+        "numerator": 24,
+        "rate": 0.43636363636363634
+      }
+    }
+  },
+  "v9_1_s7_dim64_seed11_reproduced": {
+    "assin2": {
+      "correct_resolution": {
+        "denominator": 244,
+        "numerator": 240,
+        "rate": 0.9836065573770492
+      },
+      "coverage": {
+        "denominator": 244,
+        "numerator": 243,
+        "rate": 0.9959016393442623
+      },
+      "joint_70_90": true,
+      "latency_us_p50": 536.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 96,
+        "rate": 0.8
+      },
+      "mrr": 0.9959016393442623,
+      "override_count": 1,
+      "recall_at_10": {
+        "denominator": 244,
+        "numerator": 244,
+        "rate": 1.0
+      },
+      "recall_at_2": {
+        "denominator": 244,
+        "numerator": 244,
+        "rate": 1.0
+      },
+      "recall_at_3": {
+        "denominator": 244,
+        "numerator": 244,
+        "rate": 1.0
+      },
+      "recall_at_5": {
+        "denominator": 244,
+        "numerator": 244,
+        "rate": 1.0
+      },
+      "selective_accuracy": {
+        "denominator": 243,
+        "numerator": 240,
+        "rate": 0.9876543209876543
+      },
+      "split": "assin2",
+      "top1": {
+        "denominator": 244,
+        "numerator": 242,
+        "rate": 0.9918032786885246
+      }
+    },
+    "banking77": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 40,
+        "rate": 0.13333333333333333
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 42,
+        "rate": 0.14
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1680.3,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 9,
+        "rate": 0.09
+      },
+      "mrr": 0.7491297498797498,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 299,
+        "rate": 0.9966666666666667
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 233,
+        "rate": 0.7766666666666666
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 252,
+        "rate": 0.84
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 283,
+        "rate": 0.9433333333333334
+      },
+      "selective_accuracy": {
+        "denominator": 42,
+        "numerator": 40,
+        "rate": 0.9523809523809523
+      },
+      "split": "banking77",
+      "top1": {
+        "denominator": 300,
+        "numerator": 185,
+        "rate": 0.6166666666666667
+      }
+    },
+    "banking77_paraphrase": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 16,
+        "rate": 0.05333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 19,
+        "rate": 0.06333333333333334
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1504.9,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 1,
+        "rate": 0.01
+      },
+      "mrr": 0.6491122303622305,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 292,
+        "rate": 0.9733333333333334
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 208,
+        "rate": 0.6933333333333334
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 235,
+        "rate": 0.7833333333333333
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 267,
+        "rate": 0.89
+      },
+      "selective_accuracy": {
+        "denominator": 19,
+        "numerator": 16,
+        "rate": 0.8421052631578947
+      },
+      "split": "banking77_paraphrase",
+      "top1": {
+        "denominator": 300,
+        "numerator": 141,
+        "rate": 0.47
+      }
+    },
+    "clinc150": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 16,
+        "rate": 0.05333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 18,
+        "rate": 0.06
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 2723.2,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 4,
+        "rate": 0.04
+      },
+      "mrr": 0.6704754520931566,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 268,
+        "rate": 0.8933333333333333
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 205,
+        "rate": 0.6833333333333333
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 228,
+        "rate": 0.76
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 250,
+        "rate": 0.8333333333333334
+      },
+      "selective_accuracy": {
+        "denominator": 18,
+        "numerator": 16,
+        "rate": 0.8888888888888888
+      },
+      "split": "clinc150",
+      "top1": {
+        "denominator": 300,
+        "numerator": 163,
+        "rate": 0.5433333333333333
+      }
+    },
+    "clinc150_natural_oos": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 50,
+        "numerator": 1,
+        "rate": 0.02
+      },
+      "mrr": null,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_2": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_3": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_5": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "clinc150_natural_oos",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "clinc150_paraphrase": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 43,
+        "rate": 0.14333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 49,
+        "rate": 0.16333333333333333
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 2172.0,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 5,
+        "rate": 0.05
+      },
+      "mrr": 0.5519998379081454,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 300,
+        "numerator": 263,
+        "rate": 0.8766666666666667
+      },
+      "recall_at_2": {
+        "denominator": 300,
+        "numerator": 161,
+        "rate": 0.5366666666666666
+      },
+      "recall_at_3": {
+        "denominator": 300,
+        "numerator": 190,
+        "rate": 0.6333333333333333
+      },
+      "recall_at_5": {
+        "denominator": 300,
+        "numerator": 222,
+        "rate": 0.74
+      },
+      "selective_accuracy": {
+        "denominator": 49,
+        "numerator": 43,
+        "rate": 0.8775510204081632
+      },
+      "split": "clinc150_paraphrase",
+      "top1": {
+        "denominator": 300,
+        "numerator": 120,
+        "rate": 0.4
+      }
+    },
+    "legacy_en": {
+      "correct_resolution": {
+        "denominator": 134,
+        "numerator": 49,
+        "rate": 0.3656716417910448
+      },
+      "coverage": {
+        "denominator": 134,
+        "numerator": 56,
+        "rate": 0.417910447761194
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1085.0,
+      "missing_far": {
+        "denominator": 6,
+        "numerator": 1,
+        "rate": 0.16666666666666666
+      },
+      "mrr": 0.7114502132829613,
+      "override_count": 1,
+      "recall_at_10": {
+        "denominator": 134,
+        "numerator": 124,
+        "rate": 0.9253731343283582
+      },
+      "recall_at_2": {
+        "denominator": 134,
+        "numerator": 98,
+        "rate": 0.7313432835820896
+      },
+      "recall_at_3": {
+        "denominator": 134,
+        "numerator": 107,
+        "rate": 0.7985074626865671
+      },
+      "recall_at_5": {
+        "denominator": 134,
+        "numerator": 115,
+        "rate": 0.8582089552238806
+      },
+      "selective_accuracy": {
+        "denominator": 56,
+        "numerator": 49,
+        "rate": 0.875
+      },
+      "split": "legacy_en",
+      "top1": {
+        "denominator": 134,
+        "numerator": 79,
+        "rate": 0.5895522388059702
+      }
+    },
+    "legacy_pt-BR": {
+      "correct_resolution": {
+        "denominator": 134,
+        "numerator": 43,
+        "rate": 0.3208955223880597
+      },
+      "coverage": {
+        "denominator": 134,
+        "numerator": 52,
+        "rate": 0.3880597014925373
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1116.7,
+      "missing_far": {
+        "denominator": 6,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "mrr": 0.629885794992248,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 134,
+        "numerator": 117,
+        "rate": 0.8731343283582089
+      },
+      "recall_at_2": {
+        "denominator": 134,
+        "numerator": 84,
+        "rate": 0.6268656716417911
+      },
+      "recall_at_3": {
+        "denominator": 134,
+        "numerator": 92,
+        "rate": 0.6865671641791045
+      },
+      "recall_at_5": {
+        "denominator": 134,
+        "numerator": 107,
+        "rate": 0.7985074626865671
+      },
+      "selective_accuracy": {
+        "denominator": 52,
+        "numerator": 43,
+        "rate": 0.8269230769230769
+      },
+      "split": "legacy_pt-BR",
+      "top1": {
+        "denominator": 134,
+        "numerator": 68,
+        "rate": 0.5074626865671642
+      }
+    },
+    "v91_bilingual_en": {
+      "correct_resolution": {
+        "denominator": 478,
+        "numerator": 152,
+        "rate": 0.3179916317991632
+      },
+      "coverage": {
+        "denominator": 478,
+        "numerator": 158,
+        "rate": 0.3305439330543933
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 5746.099999999999,
+      "missing_far": {
+        "denominator": 23,
+        "numerator": 2,
+        "rate": 0.08695652173913043
+      },
+      "mrr": 0.8052790812652671,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 478,
+        "numerator": 463,
+        "rate": 0.9686192468619247
+      },
+      "recall_at_2": {
+        "denominator": 478,
+        "numerator": 396,
+        "rate": 0.8284518828451883
+      },
+      "recall_at_3": {
+        "denominator": 478,
+        "numerator": 416,
+        "rate": 0.8702928870292888
+      },
+      "recall_at_5": {
+        "denominator": 478,
+        "numerator": 440,
+        "rate": 0.9205020920502092
+      },
+      "selective_accuracy": {
+        "denominator": 158,
+        "numerator": 152,
+        "rate": 0.9620253164556962
+      },
+      "split": "v91_bilingual_en",
+      "top1": {
+        "denominator": 478,
+        "numerator": 342,
+        "rate": 0.7154811715481172
+      }
+    },
+    "v91_bilingual_en_dropped": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 6,
+        "rate": 0.05
+      },
+      "mrr": null,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_2": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_3": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_5": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "v91_bilingual_en_dropped",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "v91_bilingual_pt-BR": {
+      "correct_resolution": {
+        "denominator": 478,
+        "numerator": 128,
+        "rate": 0.26778242677824265
+      },
+      "coverage": {
+        "denominator": 478,
+        "numerator": 142,
+        "rate": 0.29707112970711297
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 5728.0,
+      "missing_far": {
+        "denominator": 23,
+        "numerator": 3,
+        "rate": 0.13043478260869565
+      },
+      "mrr": 0.6760863185805288,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 478,
+        "numerator": 424,
+        "rate": 0.8870292887029289
+      },
+      "recall_at_2": {
+        "denominator": 478,
+        "numerator": 322,
+        "rate": 0.6736401673640168
+      },
+      "recall_at_3": {
+        "denominator": 478,
+        "numerator": 354,
+        "rate": 0.7405857740585774
+      },
+      "recall_at_5": {
+        "denominator": 478,
+        "numerator": 380,
+        "rate": 0.7949790794979079
+      },
+      "selective_accuracy": {
+        "denominator": 142,
+        "numerator": 128,
+        "rate": 0.9014084507042254
+      },
+      "split": "v91_bilingual_pt-BR",
+      "top1": {
+        "denominator": 478,
+        "numerator": 273,
+        "rate": 0.5711297071129707
+      }
+    },
+    "v91_bilingual_pt-BR_dropped": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 3,
+        "rate": 0.025
+      },
+      "mrr": null,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_2": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_3": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "recall_at_5": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "v91_bilingual_pt-BR_dropped",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "v9_controlled_en": {
+      "correct_resolution": {
+        "denominator": 55,
+        "numerator": 15,
+        "rate": 0.2727272727272727
+      },
+      "coverage": {
+        "denominator": 55,
+        "numerator": 16,
+        "rate": 0.2909090909090909
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 2592.6,
+      "missing_far": {
+        "denominator": 3,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "mrr": 0.838961038961039,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 55,
+        "numerator": 55,
+        "rate": 1.0
+      },
+      "recall_at_2": {
+        "denominator": 55,
+        "numerator": 48,
+        "rate": 0.8727272727272727
+      },
+      "recall_at_3": {
+        "denominator": 55,
+        "numerator": 50,
+        "rate": 0.9090909090909091
+      },
+      "recall_at_5": {
+        "denominator": 55,
+        "numerator": 52,
+        "rate": 0.9454545454545454
+      },
+      "selective_accuracy": {
+        "denominator": 16,
+        "numerator": 15,
+        "rate": 0.9375
+      },
+      "split": "v9_controlled_en",
+      "top1": {
+        "denominator": 55,
+        "numerator": 41,
+        "rate": 0.7454545454545455
+      }
+    },
+    "v9_controlled_pt-BR": {
+      "correct_resolution": {
+        "denominator": 55,
+        "numerator": 20,
+        "rate": 0.36363636363636365
+      },
+      "coverage": {
+        "denominator": 55,
+        "numerator": 21,
+        "rate": 0.38181818181818183
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 2580.4,
+      "missing_far": {
+        "denominator": 3,
+        "numerator": 1,
+        "rate": 0.3333333333333333
+      },
+      "mrr": 0.7741910638381226,
+      "override_count": 0,
+      "recall_at_10": {
+        "denominator": 55,
+        "numerator": 51,
+        "rate": 0.9272727272727272
+      },
+      "recall_at_2": {
+        "denominator": 55,
+        "numerator": 42,
+        "rate": 0.7636363636363637
+      },
+      "recall_at_3": {
+        "denominator": 55,
+        "numerator": 47,
+        "rate": 0.8545454545454545
+      },
+      "recall_at_5": {
+        "denominator": 55,
+        "numerator": 48,
+        "rate": 0.8727272727272727
+      },
+      "selective_accuracy": {
+        "denominator": 21,
+        "numerator": 20,
+        "rate": 0.9523809523809523
+      },
+      "split": "v9_controlled_pt-BR",
+      "top1": {
+        "denominator": 55,
+        "numerator": 38,
+        "rate": 0.6909090909090909
+      }
+    }
+  }
+}

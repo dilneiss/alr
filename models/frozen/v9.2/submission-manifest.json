@@ -1,0 +1,465 @@
+{
+  "schema": 1,
+  "round": "v9.2",
+  "git_revision": "ca33cf998c2c48ea6ec68ea641c89ca7afbf48dd",
+  "snapshot_id": "ca33cf998c2c-3aa89fcf47c95db71bbbbfd3",
+  "toolchain": "rustc",
+  "hardware": {
+    "arch": "x86_64",
+    "os": "windows"
+  },
+  "created_at": "unix:1796044482",
+  "reconstruction_note": "V9.2 Semantic Choice candidate frozen honestly as experimental (not promoted to automatic default because not all §30 criteria cleared); R0 without artifact and V8.9/V9.0 remain preserved defaults.",
+  "maintainer_eval_command": "alr final-eval --manifest models/frozen/v9.2/submission-manifest.json --verify-only --out data/audit/v9/v9.2-final-eval-verify.json",
+  "candidates": [
+    {
+      "candidate_id": "v9_2_winner_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_2_winner_banking77.json",
+      "artifact_sha256": "6772a4ef5d7837df48c92f67d6d70169a68c785541604efc27cd541e2623ab34",
+      "artifact_bytes": 12169,
+      "weight_ram_bytes": 6935312,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_2_winner_banking77.json",
+      "calibrator_sha256": "191d40bd5e8c789b9bc211f6f738ae266eb937a409d9d933b50e3880168c46cf",
+      "calibrator_method": "v92_factorized_app_corr_joint",
+      "thresholds": {
+        "app_threshold": 0.8,
+        "corr_threshold": 0.6,
+        "joint_threshold": 0.2,
+        "min_margin": 0.0,
+        "target_oos_far": 0.06,
+        "verdict": "REJECTED_RETAIN_PREVIOUS_PRODUCTION"
+      },
+      "training_config": {
+        "dim": 96,
+        "epochs": 9,
+        "flavor": "DistilledContextualV91",
+        "seed": 11
+      },
+      "feature_config": {
+        "repr_version": 3,
+        "schema": "alrsr1",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.2",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "ff6bfbfea4b020c47c339c0c615bb35b3d861efe666e8ff3600a173822a8db44",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 61,
+          "rate": 0.20333333333333337
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 77,
+          "rate": 0.25666666666666665
+        },
+        "joint_70_90": false,
+        "latency_us_p50": 6195.400000000001,
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 17,
+          "rate": 0.17
+        },
+        "mrr": 0.740608706108706,
+        "override_count": 12,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 296,
+          "rate": 0.9866666666666668
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 228,
+          "rate": 0.76
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 254,
+          "rate": 0.8466666666666667
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 274,
+          "rate": 0.9133333333333332
+        },
+        "selective_accuracy": {
+          "denominator": 77,
+          "numerator": 61,
+          "rate": 0.7922077922077922
+        },
+        "split": "banking77",
+        "top1": {
+          "denominator": 300,
+          "numerator": 183,
+          "rate": 0.61
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_2_winner_clinc150",
+      "dataset_id": "clinc150",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_2_winner_clinc150.json",
+      "artifact_sha256": "288babe3b866a7d332dd2ed76ab0c4440644907394e937dd76e815dbaf8aa2e4",
+      "artifact_bytes": 19064,
+      "weight_ram_bytes": 6935312,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_2_winner_clinc150.json",
+      "calibrator_sha256": "b9d30bddba860c54b430a6a76a2d4c2569773cb0dc8963d928bdef033fabb98c",
+      "calibrator_method": "v92_factorized_app_corr_joint",
+      "thresholds": {
+        "app_threshold": 0.8,
+        "corr_threshold": 0.6,
+        "joint_threshold": 0.2,
+        "min_margin": 0.0,
+        "target_oos_far": 0.06,
+        "verdict": "REJECTED_RETAIN_PREVIOUS_PRODUCTION"
+      },
+      "training_config": {
+        "dim": 96,
+        "epochs": 9,
+        "flavor": "DistilledContextualV91",
+        "seed": 11
+      },
+      "feature_config": {
+        "repr_version": 3,
+        "schema": "alrsr1",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.2",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "ff6bfbfea4b020c47c339c0c615bb35b3d861efe666e8ff3600a173822a8db44",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 79,
+          "rate": 0.2633333333333333
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 99,
+          "rate": 0.33
+        },
+        "joint_70_90": false,
+        "latency_us_p50": 7875.500000000001,
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 13,
+          "rate": 0.13
+        },
+        "mrr": 0.6722737694841396,
+        "override_count": 36,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 266,
+          "rate": 0.8866666666666667
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 200,
+          "rate": 0.6666666666666666
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 216,
+          "rate": 0.72
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 239,
+          "rate": 0.7966666666666666
+        },
+        "selective_accuracy": {
+          "denominator": 99,
+          "numerator": 79,
+          "rate": 0.797979797979798
+        },
+        "split": "clinc150",
+        "top1": {
+          "denominator": 300,
+          "numerator": 171,
+          "rate": 0.57
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_2_dim64_matched_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_2_dim64_matched_banking77.json",
+      "artifact_sha256": "0bcf9d4144425eab8ca574d73277ea5b12c69a52e4e580a0bed1d850a94b75cd",
+      "artifact_bytes": 12176,
+      "weight_ram_bytes": 4768176,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_2_dim64_matched_banking77.json",
+      "calibrator_sha256": "6a4f6a01ad7a86fe258b6d811cbfb75dc24c02c853984d79d3023b118419be4c",
+      "calibrator_method": "v92_factorized_app_corr_joint",
+      "thresholds": {
+        "app_threshold": 0.8,
+        "corr_threshold": 0.6,
+        "joint_threshold": 0.2,
+        "min_margin": 0.0,
+        "target_oos_far": 0.06,
+        "verdict": "REJECTED_RETAIN_PREVIOUS_PRODUCTION"
+      },
+      "training_config": {
+        "dim": 64,
+        "epochs": 9,
+        "flavor": "DistilledContextualV91",
+        "seed": 11
+      },
+      "feature_config": {
+        "repr_version": 3,
+        "schema": "alrsr1",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.2",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "ff6bfbfea4b020c47c339c0c615bb35b3d861efe666e8ff3600a173822a8db44",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 56,
+          "rate": 0.18666666666666668
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 74,
+          "rate": 0.24666666666666667
+        },
+        "joint_70_90": false,
+        "latency_us_p50": 4050.2,
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 10,
+          "rate": 0.1
+        },
+        "mrr": 0.72917451992452,
+        "override_count": 15,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 296,
+          "rate": 0.9866666666666668
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 222,
+          "rate": 0.74
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 249,
+          "rate": 0.83
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 277,
+          "rate": 0.9233333333333332
+        },
+        "selective_accuracy": {
+          "denominator": 74,
+          "numerator": 56,
+          "rate": 0.7567567567567568
+        },
+        "split": "banking77",
+        "top1": {
+          "denominator": 300,
+          "numerator": 179,
+          "rate": 0.5966666666666667
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_2_winner_alrka1",
+      "dataset_id": "banking77",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "knowledge_artifact_alrka1",
+      "artifact_path": "candidates/v9_2_winner_alrka1.json",
+      "artifact_sha256": "1e5d0193008ffefd4928325b4adbfa07865d98caf7dd63062dc548139ceecc6e",
+      "artifact_bytes": 313,
+      "weight_ram_bytes": 6935397,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_2_winner_alrka1.json",
+      "calibrator_sha256": "bb4175dd54c907abda753dd4f364e36f576f600b6f9307c22a77c96e0720d94d",
+      "calibrator_method": "v92_factorized_app_corr_joint",
+      "thresholds": {
+        "app_threshold": 0.8,
+        "corr_threshold": 0.6,
+        "joint_threshold": 0.2,
+        "min_margin": 0.0,
+        "target_oos_far": 0.06,
+        "verdict": "REJECTED_RETAIN_PREVIOUS_PRODUCTION"
+      },
+      "training_config": {
+        "dim": 96,
+        "format": "ALRKA1",
+        "repr_version": 3,
+        "section": 13
+      },
+      "feature_config": {
+        "capabilities": [
+          "Choice",
+          "OpenWorld",
+          "Calibrated",
+          "SemanticRepresentation"
+        ]
+      },
+      "model_revision": "v9.2",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "ff6bfbfea4b020c47c339c0c615bb35b3d861efe666e8ff3600a173822a8db44",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 61,
+          "rate": 0.20333333333333337
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 77,
+          "rate": 0.25666666666666665
+        },
+        "joint_70_90": false,
+        "latency_us_p50": 6195.400000000001,
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 17,
+          "rate": 0.17
+        },
+        "mrr": 0.740608706108706,
+        "override_count": 12,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 296,
+          "rate": 0.9866666666666668
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 228,
+          "rate": 0.76
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 254,
+          "rate": 0.8466666666666667
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 274,
+          "rate": 0.9133333333333332
+        },
+        "selective_accuracy": {
+          "denominator": 77,
+          "numerator": 61,
+          "rate": 0.7922077922077922
+        },
+        "split": "banking77",
+        "top1": {
+          "denominator": 300,
+          "numerator": 183,
+          "rate": 0.61
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_2_r0_reference_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_default_reference",
+      "artifact_kind": "dynamic_choice",
+      "artifact_path": "candidates/v9_2_r0_reference_banking77.json",
+      "artifact_sha256": "fbc56e80503ba9d6fadd9f33024e8e9519b7f5735637f357b17fd4ee86c44ed6",
+      "artifact_bytes": 12015,
+      "weight_ram_bytes": 0,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_2_r0_reference_banking77.json",
+      "calibrator_sha256": "2d11c6014aa561538d036e11686a6c5ff7e4fdc9b37237d3a93e71462eacfcb7",
+      "calibrator_method": "v92_factorized_app_corr_joint",
+      "thresholds": {
+        "mode": "lexical_r0"
+      },
+      "training_config": {
+        "flavor": "LexicalBaselineR0"
+      },
+      "feature_config": {
+        "schema": "lexical_r0"
+      },
+      "model_revision": "v9.2",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "ff6bfbfea4b020c47c339c0c615bb35b3d861efe666e8ff3600a173822a8db44",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 52,
+          "rate": 0.17333333333333334
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 68,
+          "rate": 0.22666666666666663
+        },
+        "joint_70_90": false,
+        "latency_us_p50": 731.3000000000001,
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 23,
+          "rate": 0.23
+        },
+        "mrr": 0.6064859954859955,
+        "override_count": 0,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 286,
+          "rate": 0.9533333333333334
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 175,
+          "rate": 0.5833333333333334
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 202,
+          "rate": 0.6733333333333333
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 247,
+          "rate": 0.8233333333333334
+        },
+        "selective_accuracy": {
+          "denominator": 68,
+          "numerator": 52,
+          "rate": 0.7647058823529411
+        },
+        "split": "banking77",
+        "top1": {
+          "denominator": 300,
+          "numerator": 137,
+          "rate": 0.45666666666666667
+        }
+      }
+    }
+  ],
+  "manifest_sha256": "78e58fc5b1dec1a6e2b4f5e8e7883ab2d8c17c9146bf234cb1d455520298a5ab"
+}
