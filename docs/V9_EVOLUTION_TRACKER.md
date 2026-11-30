@@ -5,10 +5,12 @@
 **V9.0 Baseline & Development Revision:** Git HEAD `4d1bb10f9091a0f10c72a5471f43b6de28ab8d50`, frozen V9.0 snapshot `4d1bb10f9091-15bc31119f849919b0dc0572`  
 **Toolchain:** `rustc 1.98.1` & `+1.100.0`, Windows `x86_64`, 20 logical CPUs  
 **Evidence Root:** `data/audit/v9/` · **Frozen Submission:** `models/frozen/v9.0/submission-manifest.json`  
-**Reports:** [v9.0-semantic-architecture-audit.md](reports/v9.0-semantic-architecture-audit.md), [v9.0-semantic-representation-final-report.md](reports/v9.0-semantic-representation-final-report.md)
+**Reports:** [v9.0-semantic-architecture-audit.md](reports/v9.0-semantic-architecture-audit.md), [v9.0-semantic-representation-final-report.md](reports/v9.0-semantic-representation-final-report.md), [v9.1-semantic-distillation-audit.md](reports/v9.1-semantic-distillation-audit.md), [v9.1-semantic-distillation-final-report.md](reports/v9.1-semantic-distillation-final-report.md)
 
 Status vocabulary: `validated` · `partial` · `negative` · `blocked` · `rejected` · `pending` · `deferred_to_v9.1`
 
+> **Program Summary (V9.1).** V9.1 upgraded `ALRSR1` (`repr_version = 2`) with pairwise `e5-small` + `minilmv2-l6-mnli` ONNX teacher distillation (`D0..D5`), `39,986`-token balanced EN/PT-BR lexicon seeding, contextual composition gating, adaptive lexical-semantic fusion (`S7`), and a `14`-feature missing-candidate rejection head (`S7_fused_dim64`). On unseen splits, **`S7_fused_dim64`** (`3.22 MiB` weight RAM, **`16.496 MiB`** live minimal RSS, **`0.488 ms`** p50 loopback HTTP) lifts `Banking77 unseen-15` Top-1 from `54.67%` to **`61.67%`** (`61.13%` 5-seed mean, exceeding `e5-small` FP32 `54.33%` and `e5-small-int8` `56.67%`), cuts `Banking77` dropped-gold FAR **`5.3x`** (`48.0%` -> **`9.0%`**, `7.6%` 5-seed mean), lifts `CLINC150` unseen Top-1 from `49.67%` to **`54.33%`** at `2.0%` (`0.4%` 5-seed) natural OOS FAR, and lifts `V9 Ctrl PT-BR` CR from `20.0%` to **`36.36%`** (`57.11%` Top-1 on `v9_1_bilingual_suite` PT-BR). However, under the pre-registered selection rule ([v9.1-semantic-distillation-audit.md](reports/v9.1-semantic-distillation-audit.md)), `S7_fused_dim64` failed Criterion 1 (`legacy_en` CR `36.57%` vs `R0` `53.73%`; `legacy_pt-BR` CR `32.09%` vs `R0` `38.06%`) and did not reach the `70%` ID coverage / `90%` selective accuracy joint target on open-set splits. Therefore **`R0` and the governed V9.0 path remain default (`rejected_retain_r0`)**, while `S7` is frozen strictly as an experimental candidate at [models/frozen/v9.1/submission-manifest.json](../models/frozen/v9.1/submission-manifest.json). Workspace CI passes cleanly (`135` targets, **`845` passed, `0` failed, `1` ignored**, `0` Clippy warnings on `1.98.1` and `+1.100.0`).
+>
 > **Program Summary (V9.0).** V9.0 delivered a compact, pure-Rust quantized semantic compiler (`ALRSR1`, optional section `13` inside `ALRKA1`) that lifts unseen `Dynamic Choice` Top-1 accuracy from `45.7%` to **`55.2%`** on `Banking77` (up to `55.67%` at `dim=128`, exceeding full `e5-small-int8` ONNX `55.33%`) and from `34.0%` to **`49.8%`** (`51.33%` at `dim=128`) on `CLINC150` unseen domains at **`0.0%`–`4.0%` natural OOS FAR**, while running inside the minimal zero-ONNX `alr-serve.exe` (`7,882,752 B`, **`13.152 MiB`** loaded RSS vs `388.52 MiB` ONNX INT8). Because `R4` still trails the legacy `R0` lexical engine on the literal `v8.6/bilingual_suite.jsonl` and `V9 PT-BR` literal/tight-paraphrase rows, `R0` is retained as the no-artifact default fallback and `R4` activates strictly through governed `ALRKA1` (`Capability::SemanticRepresentation`) promotion.
 
 ---
@@ -59,9 +61,22 @@ Status vocabulary: `validated` · `partial` · `negative` · `blocked` · `rejec
 | Gate | Status | Notes |
 |---|---|---|
 | Linux native build & execution | not_executed | Host environment is Windows `x86_64` |
-| Docker container build & runtime | not_executed | No Docker execution in V9.0 |
+| Docker container build & runtime | not_executed | No Docker execution in V9.0 / V9.1 |
 | ARM64 / macOS native execution | not_executed | Targets not provisioned locally |
 | Multi-hour learning-enabled soak | not_executed | Extended sustained soak remains deferred |
 | Coverage-guided fuzzing (`cargo-fuzz`) | not_executed | Deterministic unit/bounds tamper checks run; coverage-guided libFuzzer deferred |
-| Independent sealed final evaluation (`sealed_final`) | not_executed | `models/frozen/v9.0/` verified read-only (`--verify-only`); `final_test`/`sealed_final` kept unread |
-| External HTTP LLM teacher | blocked | Offline environment without external API keys |
+| Independent sealed final evaluation (`sealed_final`) | not_executed | `models/frozen/v9.0/` and `models/frozen/v9.1/` verified read-only (`--verify-only`); `final_test`/`sealed_final` kept unread |
+| External HTTP LLM teacher | blocked | Offline environment without external API keys (`blocked_offline_no_credentials`) |
+
+---
+
+## 6. Track E — V9.1 Teacher Distillation, Adaptive Fusion & Cross-Lingual Generalization
+
+| ID | Milestone | Status | Measured Evidence |
+|---|---|---|---|
+| V9.1-E1 | Bit-for-bit V9.0 reconciliation & threshold-only control (`S1`) | validated | [v9.1-baseline.json](../data/audit/v9/v9.1-baseline.json), [v9.1-evidence-reconciliation.json](../data/audit/v9/v9.1-evidence-reconciliation.json): `all_comparisons_match = true`; `S1` (`tau = 0.492597`) cut B77 mFAR `48% -> 15%` at cost of B77 CR `38% -> 22%` |
+| V9.1-E2 | Expanded leakage-controlled EN/PT-BR suite (`v9_1_bilingual_suite`) | validated | [v9.1-leakage-audit.json](../data/audit/v9/v9.1-leakage-audit.json): `2,326` unique rows (`1,163` EN, `1,163` PT-BR; `487`/`175`/`501`), `0` dupes, `0` cross-split family/desc overlap, `clean_leakage_gate_passed = true` |
+| V9.1-E3 | Local ONNX teacher observations & distillation ladder `D0..D5` | validated | [v9.1-teacher-eval.json](../data/audit/v9/v9.1-teacher-eval.json), [v9.1-real-teacher-distillation.json](../data/audit/v9/v9.1-real-teacher-distillation.json): `D0` (`41.0%`/`17.3%`) -> `D5` (**`61.7%`** B77 / **`54.3%`** CLINC / **`57.1%`** bi-PT) |
+| V9.1-E4 | Multi-seed `S3..S7` representation & fusion evaluation | partial | [v9.1-representation-comparison.json](../data/audit/v9/v9.1-representation-comparison.json), [v9.1-dynamic-choice.json](../data/audit/v9/v9.1-dynamic-choice.json): `S7_fused_dim64` clears B77 (`61.67%`, mFAR `9.0%`), CLINC (`54.33%`, OOS `2.0%`), V9 PT CR (`36.36%`), `40/40` order/ID invariance, `K=150` (`51.25%`) |
+| V9.1-E5 | Pre-registered default promotion decision | rejected | Legacy V8.6 `EN 36.57%` (`-17.16 pp`) and `PT-BR 32.09%` (`-5.97 pp`) miss Criterion 1 (`<= -2 pp` below `R0`); `R0`/V9.0 default retained (`rejected_retain_r0`) |
+| V9.1-E6 | Intent representation negative concord fix, minimal E2E, V9.1 experimental freeze & CI | validated | [v9.1-runtime-profiles.json](../data/audit/v9/v9.1-runtime-profiles.json), [v9.1-runtime-integration.json](../data/audit/v9/v9.1-runtime-integration.json), [v9.1-regression.json](../data/audit/v9/v9.1-regression.json), [models/frozen/v9.1/submission-manifest.json](../models/frozen/v9.1/submission-manifest.json): minimal `7,975,936` B (`100` pkgs, zero ONNX), `16.496 MiB` loaded RSS, `0.488 ms` HTTP p50, REST/MCP parity, `845` passed / `0` failed / `1` ignored across `135` targets, `0` Clippy warnings on `1.98.1` & `+1.100.0` |

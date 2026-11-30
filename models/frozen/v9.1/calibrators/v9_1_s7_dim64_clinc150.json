@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "v9_1_s7_dim64_clinc150",
+  "dataset_id": "clinc150",
+  "fitted_on_split": "calibration",
+  "selection_basis": "v9.1_locked_cal_missing_head_joint_grid",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 1002,
+  "cal_nll": 0.25,
+  "cal_ece": 0.030555840742805117
+}

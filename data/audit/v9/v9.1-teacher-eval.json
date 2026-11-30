@@ -1,0 +1,292 @@
+{
+  "queries": 766,
+  "pairs": 18596,
+  "groups": {
+    "banking77": 300,
+    "clinc150": 350,
+    "controlled_en": 58,
+    "controlled_pt-BR": 58
+  },
+  "backends": {
+    "e5-small-int8": {
+      "identity": {
+        "repo": "intfloat/multilingual-e5-small",
+        "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+        "license": "mit",
+        "files": [
+          {
+            "path": "model.onnx",
+            "sha256": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+            "bytes": 118101091
+          },
+          {
+            "path": "tokenizer.json",
+            "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+            "bytes": 17082730
+          },
+          {
+            "path": "config.json",
+            "sha256": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6",
+            "bytes": 653
+          },
+          {
+            "path": "tokenizer_config.json",
+            "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+            "bytes": 443
+          },
+          {
+            "path": "special_tokens_map.json",
+            "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7",
+            "bytes": 167
+          }
+        ],
+        "architecture": "BertModel (XLMRobertaTokenizer, 12 layers, hidden 384), dynamic INT8 weights",
+        "manifest_sha256": "e6eea450142ad3fd97583f9e67f131e3372de960a2e2c4f3c6a2d72e3cf70e0e",
+        "language_evidence": "multilingual model identity; actual English and Portuguese behavior measured, not inferred from tokenizer"
+      },
+      "inference": {
+        "actual_examples_encoded": 873,
+        "nonpad_tokens": 16100,
+        "batches": 28,
+        "batch_latency_ms_p50": 52.16834999009734,
+        "batch_latency_ms_p95": 91.72339999568067,
+        "encoder_batch_seconds": 1.6381455000082497,
+        "process_rss_before_session_bytes": 70746112,
+        "sampled_process_rss_max_bytes": 528605184,
+        "providers": [
+          "CPUExecutionProvider"
+        ],
+        "threads": 4,
+        "batch_limit": 32,
+        "token_limit": 128
+      },
+      "tasks": {
+        "banking77_id": {
+          "num": 170,
+          "den": 300,
+          "top1": 0.5666666666666667
+        },
+        "clinc150_id": {
+          "num": 222,
+          "den": 300,
+          "top1": 0.74
+        },
+        "clinc150_oos": {
+          "num": 0,
+          "den": 50,
+          "mean_max_score": 0.7902886259555817
+        },
+        "controlled_en_id": {
+          "num": 30,
+          "den": 55,
+          "top1": 0.5454545454545454
+        },
+        "controlled_pt-BR_id": {
+          "num": 20,
+          "den": 55,
+          "top1": 0.36363636363636365
+        },
+        "controlled_en_oos": {
+          "num": 0,
+          "den": 3,
+          "mean_max_score": 0.8380874792734782
+        },
+        "controlled_pt-BR_oos": {
+          "num": 0,
+          "den": 3,
+          "mean_max_score": 0.8626221021016439
+        }
+      }
+    },
+    "minilmv2-l6-mnli": {
+      "identity": {
+        "repo": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli",
+        "revision": "0a71e92a985b6e1ad1828cf67ce9c459639c1dca",
+        "license": "mit",
+        "files": [
+          {
+            "path": "model.onnx",
+            "sha256": "79f8cda2b1230585a95ea0514a6f1bd21c5c986ba0529bb3261213a3e195fa6e",
+            "bytes": 428127016,
+            "remote_path": "onnx/model.onnx"
+          },
+          {
+            "path": "tokenizer.json",
+            "sha256": "b2116c05e7305eea30394284760789681c5b3440dd4cd9a8c77539da68f9e8a6",
+            "bytes": 17082854,
+            "remote_path": "onnx/tokenizer.json"
+          },
+          {
+            "path": "config.json",
+            "sha256": "e08b628c4d46c8601dda34ddb40a7857e5961870b80482382d420db6dfb6e00e",
+            "bytes": 921,
+            "remote_path": "onnx/config.json"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "sha256": "10dd51e1952b6725b3c65edd16411a4ffe97a6f61636f11a7505bcb0bdb6b360",
+            "bytes": 1255,
+            "remote_path": "onnx/tokenizer_config.json"
+          },
+          {
+            "path": "special_tokens_map.json",
+            "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+            "bytes": 964,
+            "remote_path": "onnx/special_tokens_map.json"
+          }
+        ],
+        "architecture": "XLMRobertaForSequenceClassification (6 layers, hidden 384)",
+        "manifest_sha256": "9e7ed9803bceada04529a9661abd0f5639c22b1bd7a14d01ed8d0f7e1fa198e9",
+        "language_evidence": "multilingual model identity; actual English and Portuguese behavior measured, not inferred from tokenizer"
+      },
+      "inference": {
+        "actual_examples_encoded": 18596,
+        "nonpad_tokens": 576251,
+        "batches": 582,
+        "batch_latency_ms_p50": 67.59405000047991,
+        "batch_latency_ms_p95": 102.4497099977452,
+        "encoder_batch_seconds": 41.41240320040379,
+        "process_rss_before_session_bytes": 89370624,
+        "sampled_process_rss_max_bytes": 873607168,
+        "providers": [
+          "CPUExecutionProvider"
+        ],
+        "threads": 4,
+        "batch_limit": 32,
+        "token_limit": 128
+      },
+      "tasks": {
+        "banking77_id": {
+          "num": 56,
+          "den": 300,
+          "top1": 0.18666666666666668
+        },
+        "clinc150_id": {
+          "num": 61,
+          "den": 300,
+          "top1": 0.20333333333333334
+        },
+        "clinc150_oos": {
+          "num": 0,
+          "den": 50,
+          "mean_max_score": 0.1359067753702402
+        },
+        "controlled_en_id": {
+          "num": 18,
+          "den": 55,
+          "top1": 0.32727272727272727
+        },
+        "controlled_pt-BR_id": {
+          "num": 17,
+          "den": 55,
+          "top1": 0.3090909090909091
+        },
+        "controlled_en_oos": {
+          "num": 0,
+          "den": 3,
+          "mean_max_score": 0.2911125148336093
+        },
+        "controlled_pt-BR_oos": {
+          "num": 0,
+          "den": 3,
+          "mean_max_score": 0.4411802887916565
+        }
+      }
+    },
+    "e5-small": {
+      "identity": {
+        "repo": "intfloat/multilingual-e5-small",
+        "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+        "license": "mit",
+        "files": [
+          {
+            "path": "model.onnx",
+            "sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+            "bytes": 470268510,
+            "remote_path": "onnx/model.onnx"
+          },
+          {
+            "path": "tokenizer.json",
+            "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+            "bytes": 17082730,
+            "remote_path": "onnx/tokenizer.json"
+          },
+          {
+            "path": "config.json",
+            "sha256": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6",
+            "bytes": 653,
+            "remote_path": "onnx/config.json"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+            "bytes": 443,
+            "remote_path": "onnx/tokenizer_config.json"
+          },
+          {
+            "path": "special_tokens_map.json",
+            "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7",
+            "bytes": 167,
+            "remote_path": "onnx/special_tokens_map.json"
+          }
+        ],
+        "architecture": "BertModel (XLMRobertaTokenizer, 12 layers, hidden 384)",
+        "manifest_sha256": "ec4fcf76021d7664931f44a1e3370a705e72b3c60c96022660ca863c83836fd5",
+        "language_evidence": "multilingual model identity; actual English and Portuguese behavior measured, not inferred from tokenizer"
+      },
+      "inference": {
+        "actual_examples_encoded": 873,
+        "nonpad_tokens": 16100,
+        "batches": 28,
+        "batch_latency_ms_p50": 111.70855000091251,
+        "batch_latency_ms_p95": 207.95771499688271,
+        "encoder_batch_seconds": 3.5923311000078684,
+        "process_rss_before_session_bytes": 98295808,
+        "sampled_process_rss_max_bytes": 898150400,
+        "providers": [
+          "CPUExecutionProvider"
+        ],
+        "threads": 4,
+        "batch_limit": 32,
+        "token_limit": 128
+      },
+      "tasks": {
+        "banking77_id": {
+          "num": 163,
+          "den": 300,
+          "top1": 0.5433333333333333
+        },
+        "clinc150_id": {
+          "num": 229,
+          "den": 300,
+          "top1": 0.7633333333333333
+        },
+        "clinc150_oos": {
+          "num": 0,
+          "den": 50,
+          "mean_max_score": 0.7751526772975922
+        },
+        "controlled_en_id": {
+          "num": 32,
+          "den": 55,
+          "top1": 0.5818181818181818
+        },
+        "controlled_pt-BR_id": {
+          "num": 25,
+          "den": 55,
+          "top1": 0.45454545454545453
+        },
+        "controlled_en_oos": {
+          "num": 0,
+          "den": 3,
+          "mean_max_score": 0.8212372859319051
+        },
+        "controlled_pt-BR_oos": {
+          "num": 0,
+          "den": 3,
+          "mean_max_score": 0.8541065653165182
+        }
+      }
+    }
+  }
+}

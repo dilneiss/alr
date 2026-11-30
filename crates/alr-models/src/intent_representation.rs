@@ -111,6 +111,17 @@ fn canonical_action(tok: &str) -> Option<&'static str> {
         | "consultar" | "consulte" | "inspect" | "compare" | "track" | "acompanhar"
         | "acompanhe" | "report" | "reportar" | "reporte" | "dispute" | "contestar"
         | "conteste" | "issue" | "abrir" | "abra" => Some("inspect"),
+        "export" | "download" | "baixar" | "exportar" | "extrair" => Some("export"),
+        "upgrade" | "raise" | "bump" | "increase" | "aumentar" | "elevar" | "eleve" => {
+            Some("increase")
+        }
+        "lower" | "reduce" | "reduzir" | "reduza" | "baixar_limite" => Some("decrease"),
+        "renew" | "refill" | "renovar" | "renove" | "prorrogar" | "prorrogue" => Some("renew"),
+        "repair" | "fix" | "consertar" | "conserte" | "reparar" => Some("repair"),
+        "reschedule" | "shift" | "postpone" | "remarcar" | "adiar" | "reagendar" => {
+            Some("reschedule")
+        }
+        "reserve" | "book" | "reservar" | "agendar" => Some("reserve"),
         _ => None,
     }
 }
@@ -126,6 +137,17 @@ fn canonical_target(tok: &str) -> Option<&'static str> {
         "pin" | "senha" | "password" => Some("pin"),
         "order" | "pedido" | "invoice" => Some("order"),
         "limit" | "limite" => Some("limit"),
+        "baggage" | "luggage" | "suitcase" | "mala" | "bagagem" => Some("baggage"),
+        "prescription" | "medication" | "medicine" | "receita" | "medicamento" => {
+            Some("prescription")
+        }
+        "deductible" | "franquia" | "coparticipacao" => Some("deductible"),
+        "toll" | "transponder" | "pedagio" | "tag" => Some("toll"),
+        "charger" | "ev" | "eletroposto" | "carregador" => Some("ev_charger"),
+        "transcript" | "diploma" | "historico" => Some("transcript"),
+        "roaming" => Some("roaming"),
+        "nda" | "confidencialidade" | "sigilo" => Some("nda"),
+        "hidrometro" => Some("water_meter"),
         _ => None,
     }
 }
@@ -583,22 +605,47 @@ pub fn extract_intent_representation(raw: &str) -> IntentRepresentation {
         }
     }
 
-    // Whole-clause double negation (handles >=4 token gaps, excluding negative concord "nao ... nem" / "neither ... nor").
+    // Whole-clause double negation (handles >=4 token gaps, excluding negative concord "nao ... nem" / "nao ... nunca" / "neither ... nor").
     let double_neg_markers = [
         "no way i will not",
         "not say not to",
         "not true that i don't",
         "never denied that",
-        "cannot avoid requesting",
+        "cannot avoid",
         "nothing preventing us from not",
         "nao tem como nao",
         "nao posso deixar de",
+        "nao da para nao",
         "nao ha duvida de que nao",
         "nao posso negar que",
         "nao existe impedimento para nao",
         "unresolved",
     ];
-    let has_negative_concord = norm.contains(" nem ") || norm.contains(" nor ");
+    let is_explicit_double_neg = double_neg_markers.iter().any(|m| norm.contains(m));
+    let pt_trailing_nao_concord = active_words.len() >= 3
+        && active_words.last() == Some(&"nao")
+        && active_words[..active_words.len() - 1]
+            .iter()
+            .filter(|pw| is_negator(pw) && **pw != "sem")
+            .count()
+            == 1
+        && !is_explicit_double_neg;
+    let has_negative_concord = pt_trailing_nao_concord
+        || (!is_explicit_double_neg
+            && (norm.contains(" nem ")
+                || norm.contains(" nor ")
+                || norm.contains("neither ")
+                || norm.contains("de jeito nenhum")
+                || norm.contains("de forma alguma")
+                || norm.contains("em hipotese alguma")
+                || norm.contains("under no circumstances")
+                || (norm.contains("nao ")
+                    && (norm.contains(" nenhum")
+                        || norm.contains(" nada")
+                        || norm.contains(" nunca")
+                        || norm.contains(" jamais")))
+                || (norm.contains("nunca ") && norm.contains(" nenhum"))
+                || (norm.contains("never ") && norm.contains(" any "))));
     let neg_count_clause = active_words
         .iter()
         .filter(|pw| is_negator(pw) && **pw != "sem")
@@ -610,7 +657,7 @@ pub fn extract_intent_representation(raw: &str) -> IntentRepresentation {
             && !norm.contains("keep active")
             && !norm.contains("mantenha ativ")
             && !(norm.contains("cancel") && norm.contains("do not cancel")))
-            || double_neg_markers.iter().any(|m| norm.contains(m)));
+            || is_explicit_double_neg);
     if multi_neg_clause && conditions.is_empty() {
         double_negation_positive = true;
         has_command_negation = false;

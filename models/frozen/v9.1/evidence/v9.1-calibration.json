@@ -1,0 +1,49 @@
+{
+  "generated_at": "unix:1796004173",
+  "s7_calibration": {
+    "calibration": {
+      "accept_prob": 0.58,
+      "cal_brier": 0.16361321283212055,
+      "cal_ece": 0.030555840742805117,
+      "calibration_digest": "54ad21627480ba375ea1ba43aea615cea9fda53495676b166954740387ac969c",
+      "min_margin": 0.003,
+      "min_raw_support": 0.08,
+      "platt_a": 1.0,
+      "platt_b": 0.0,
+      "target_oos_far": 0.045,
+      "w_margin": 0.28,
+      "w_support": 0.45,
+      "w_zscore": 0.12
+    },
+    "fusion": {
+      "agreement_bonus": 0.25,
+      "concept_rank_weight": 0.35,
+      "lex_rank_weight": 0.9,
+      "strong_r0_max_conflict": 0.2,
+      "strong_r0_rescue_align": 0.32,
+      "strong_r0_rescue_margin": 0.05
+    },
+    "missing_head": {
+      "accept_prob": 0.58,
+      "bias": -0.8872728548919262,
+      "min_sem_margin": 0.003,
+      "weights": [
+        0.37076129887298903,
+        0.26575395193622553,
+        0.3926206217701585,
+        0.009599914727356664,
+        -0.2283128645579011,
+        -0.02173280659823963,
+        0.11789176227656004,
+        0.3307501263951465,
+        -0.19976842432389294,
+        0.15502550976281249,
+        0.1884321548080993,
+        -0.13888072404648277,
+        0.1251756559094271,
+        -0.06587309643880819
+      ]
+    }
+  },
+  "schema": 1
+}

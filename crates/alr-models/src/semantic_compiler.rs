@@ -20,12 +20,16 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 pub const SEMANTIC_REPR_MAGIC: &[u8; 8] = b"ALRSR1\0\0";
 pub const SEMANTIC_REPR_VERSION: u16 = 1;
+pub const REPR_VERSION_V9_0: u32 = 0;
+pub const REPR_VERSION_V9_1: u32 = 2;
 pub const MAX_SEMANTIC_BYTES: usize = 32 * 1024 * 1024;
 pub const MAX_SEMANTIC_DIM: usize = 256;
 pub const MAX_SEMANTIC_VOCAB: usize = 65_536;
 pub const MAX_SUBWORD_BUCKETS: usize = 32_768;
 pub const MAX_TOKENS_PER_TEXT: usize = 48;
 pub const NUM_PAIRWISE_FEATURES: usize = 24;
+pub const NUM_EXTRA_PAIRWISE_FEATURES: usize = 12;
+pub const NUM_MISSING_CANDIDATE_FEATURES: usize = 14;
 
 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
@@ -38,6 +42,7 @@ pub enum RepresentationFlavor {
     DistilledSemanticR3,
     #[default]
     CalibratedHybridR4,
+    DistilledContextualV91,
 }
 
 impl RepresentationFlavor {
@@ -47,8 +52,42 @@ impl RepresentationFlavor {
             Self::ContrastiveBiMaxSimR2 => "contrastive_bimaxsim_r2",
             Self::DistilledSemanticR3 => "distilled_semantic_r3",
             Self::CalibratedHybridR4 => "calibrated_hybrid_r4",
+            Self::DistilledContextualV91 => "distilled_contextual_v91",
         }
     }
+}
+
+/// Adaptive lexical-semantic rank fusion and high-precision lexical rescue policy.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AdaptiveFusionSpec {
+    pub lex_rank_weight: f64,
+    pub concept_rank_weight: f64,
+    pub agreement_bonus: f64,
+    pub strong_r0_rescue_align: f64,
+    pub strong_r0_rescue_margin: f64,
+    pub strong_r0_max_conflict: f64,
+}
+
+impl Default for AdaptiveFusionSpec {
+    fn default() -> Self {
+        Self {
+            lex_rank_weight: 0.90,
+            concept_rank_weight: 0.35,
+            agreement_bonus: 0.25,
+            strong_r0_rescue_align: 0.38,
+            strong_r0_rescue_margin: 0.05,
+            strong_r0_max_conflict: 0.20,
+        }
+    }
+}
+
+/// Candidate-set applicability classifier predicting whether any supplied candidate matches cleanly.
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct MissingCandidateSpec {
+    pub weights: Vec<f64>,
+    pub bias: f64,
+    pub accept_prob: f64,
+    pub min_sem_margin: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -132,15 +171,29 @@ pub struct SemanticModelSpec {
     pub logit_temp: f32,
     pub calibration: SemanticCalibration,
     pub provenance: SemanticProvenance,
+    #[serde(default)]
+    pub repr_version: u32,
+    #[serde(default)]
+    pub ctx_proj_left: Vec<f32>,
+    #[serde(default)]
+    pub ctx_proj_right: Vec<f32>,
+    #[serde(default)]
+    pub ctx_neg_proj: Vec<f32>,
+    #[serde(default)]
+    pub extra_head_weights: Vec<f32>,
+    #[serde(default)]
+    pub fusion: Option<AdaptiveFusionSpec>,
+    #[serde(default)]
+    pub missing_head: Option<MissingCandidateSpec>,
 }
 
 /// Compact quantized candidate-conditioned semantic representation.
 #[derive(Debug, Clone)]
 pub struct SemanticCompilerModel {
     pub spec: SemanticModelSpec,
-    vocab_q: Vec<i8>,
-    subword_q: Vec<i8>,
-    vocab_lookup: HashMap<String, usize>,
+    pub(crate) vocab_q: Vec<i8>,
+    pub(crate) subword_q: Vec<i8>,
+    pub(crate) vocab_lookup: HashMap<String, usize>,
 }
 
 /// Scored candidate result returned by `SemanticCompilerModel::rank_candidates`.
@@ -259,7 +312,7 @@ const CLAUSE_NEGATORS: &[&str] = &[
     "sem",
 ];
 
-const KEEP_MARKERS: &[&str] = &[
+pub(crate) const KEEP_MARKERS: &[&str] = &[
     "keep",
     "intact",
     "remain",
@@ -282,7 +335,7 @@ const KEEP_MARKERS: &[&str] = &[
     "inalterado",
 ];
 
-const MISSING_NEGATIVE_MARKERS: &[&str] = &[
+pub(crate) const MISSING_NEGATIVE_MARKERS: &[&str] = &[
     "missing",
     "absent",
     "never",
@@ -409,6 +462,13 @@ fn canonical_target(tok: &str) -> Option<&'static str> {
         }
         "fee" | "charge" | "surcharge" | "tax" | "tariff" | "tarifa" | "taxa" | "cobranca"
         | "imposto" => Some("fee"),
+        "deductible" | "franquia" | "coparticipacao" => Some("deductible"),
+        "toll" | "transponder" | "pedagio" | "tag" => Some("toll"),
+        "charger" | "ev" | "eletroposto" | "carregador" => Some("ev_charger"),
+        "transcript" | "diploma" | "historico" => Some("transcript"),
+        "roaming" => Some("roaming"),
+        "nda" | "confidencialidade" | "sigilo" => Some("nda"),
+        "hidrometro" => Some("water_meter"),
         _ => None,
     }
 }
@@ -433,11 +493,15 @@ fn canonical_action_ext(tok: &str) -> Option<&'static str> {
         "refund" | "reimburse" | "payback" | "estornar" | "reembolsar" | "devolver" => {
             Some("refund")
         }
-        "export" | "download" | "baixar" | "exportar" => Some("export"),
-        "upgrade" | "raise" | "bump" | "increase" | "aumentar" | "eleve" => Some("increase"),
-        "lower" | "reduce" | "reduzir" => Some("decrease"),
-        "renew" | "refill" | "renovar" => Some("renew"),
-        "fix" | "repair" | "reparo" | "consertar" => Some("repair"),
+        "export" | "download" | "baixar" | "exportar" | "extrair" => Some("export"),
+        "upgrade" | "raise" | "bump" | "increase" | "aumentar" | "elevar" | "eleve" => {
+            Some("increase")
+        }
+        "lower" | "reduce" | "reduzir" | "reduza" => Some("decrease"),
+        "renew" | "refill" | "renovar" | "renove" | "prorrogar" | "prorrogue" => Some("renew"),
+        "fix" | "repair" | "reparo" | "consertar" | "conserte" => Some("repair"),
+        "reschedule" | "postpone" | "remarcar" | "reagendar" => Some("reschedule"),
+        "reserve" | "book" | "reservar" | "agendar" => Some("reserve"),
         _ => None,
     }
 }
@@ -537,11 +601,46 @@ fn build_units(norm_src: &str, active_clause: &str, is_outcome_neg: bool) -> Vec
     units
 }
 
+fn is_pii_or_id_token(cleaned: &str) -> bool {
+    let lower = cleaned.to_lowercase();
+    if lower.contains('@') || lower.starts_with("http") || lower.starts_with("www.") {
+        return true;
+    }
+    let digits = cleaned.chars().filter(|c| c.is_ascii_digit()).count();
+    let alpha = cleaned.chars().filter(|c| c.is_ascii_alphabetic()).count();
+    digits >= 5 || (digits >= 1 && alpha >= 1 && cleaned.contains('-'))
+}
+
+fn mask_query_pii_preserving_domain_terms(raw: &str) -> String {
+    let masked = mask_entities_selective(raw);
+    let raw_words: Vec<&str> = raw.split_whitespace().collect();
+    let mask_words: Vec<&str> = masked.split_whitespace().collect();
+    if raw_words.len() != mask_words.len() {
+        return masked;
+    }
+    let mut out = Vec::with_capacity(raw_words.len());
+    for (rw, mw) in raw_words.iter().zip(mask_words.iter()) {
+        let cleaned = rw.trim_matches(|c: char| ".,;:!?()[]{}\"'".contains(c));
+        // Preserve alphabetical capitalized domain nouns/acronyms (`Google`, `Pay`, `ATM`, `TED`,
+        // `PIX`, `PDF`, `CSV`, `PIN`) while keeping true PII/numeric/identifier redactions.
+        if *mw == "ent"
+            && !cleaned.is_empty()
+            && !is_pii_or_id_token(cleaned)
+            && cleaned.chars().all(|c| c.is_alphabetic())
+        {
+            out.push(cleaned.to_string());
+        } else {
+            out.push((*mw).to_string());
+        }
+    }
+    out.join(" ")
+}
+
 /// Extract normalized lexical, subword, polarity, and action/target representations.
 pub fn extract_text_features(raw: &str) -> ExtractedText {
     let repr = extract_intent_representation(raw);
     let norm = repr.normalized_text.clone();
-    let masked_norm = fold_text(&mask_entities_selective(raw));
+    let masked_norm = fold_text(&mask_query_pii_preserving_domain_terms(raw));
     let is_outcome_neg = repr.polarity == IntentPolarity::OutcomeNegationReport;
     let is_cmd_negated = repr.polarity == IntentPolarity::ActionNegated;
 
@@ -626,7 +725,7 @@ pub fn extract_text_features(raw: &str) -> ExtractedText {
     }
 }
 
-fn l2_normalize_slice(v: &mut [f32]) {
+pub(crate) fn l2_normalize_slice(v: &mut [f32]) {
     let norm_sq: f32 = v.iter().map(|x| x * x).sum();
     if norm_sq > 1e-12 {
         let inv = norm_sq.sqrt().recip();
@@ -636,11 +735,11 @@ fn l2_normalize_slice(v: &mut [f32]) {
     }
 }
 
-fn dot_slice(a: &[f32], b: &[f32]) -> f32 {
+pub(crate) fn dot_slice(a: &[f32], b: &[f32]) -> f32 {
     a.iter().zip(b.iter()).map(|(x, y)| x * y).sum()
 }
 
-fn apply_linear_norm(mat: &[f32], bias: &[f32], input: &[f32], dim: usize) -> Vec<f32> {
+pub(crate) fn apply_linear_norm(mat: &[f32], bias: &[f32], input: &[f32], dim: usize) -> Vec<f32> {
     if mat.len() != dim * dim || bias.len() != dim || input.len() != dim {
         return input.to_vec();
     }
@@ -653,7 +752,7 @@ fn apply_linear_norm(mat: &[f32], bias: &[f32], input: &[f32], dim: usize) -> Ve
     out
 }
 
-fn extract_token_subword_buckets(token: &str, buckets: usize) -> Vec<usize> {
+pub(crate) fn extract_token_subword_buckets(token: &str, buckets: usize) -> Vec<usize> {
     let wrapped = format!("^{token}$");
     let chars: Vec<char> = wrapped.chars().collect();
     let mut out = Vec::new();
@@ -671,7 +770,7 @@ fn extract_token_subword_buckets(token: &str, buckets: usize) -> Vec<usize> {
     out
 }
 
-fn encode_sparse_role_features(
+pub(crate) fn encode_sparse_role_features(
     query: &ExtractedText,
     cand: &ExtractedText,
     cand_doc_freq: &HashMap<&str, f32>,
@@ -740,7 +839,7 @@ fn encode_sparse_role_features(
 ///
 /// Mirrors WordPiece / SentencePiece continuation prefixes (`##sub` after position 0) so
 /// OOV domain compounds (e.g. `luggage`, `vaccines`, `suitcase`) compose out of distilled subwords.
-fn greedy_subword_piece_ids(
+pub(crate) fn greedy_subword_piece_ids(
     token: &str,
     vocab_lookup: &HashMap<String, usize>,
 ) -> Vec<(usize, f32)> {
@@ -830,7 +929,7 @@ fn greedy_subword_piece_ids(
     out
 }
 
-fn sigmoid(z: f64) -> f64 {
+pub(crate) fn sigmoid(z: f64) -> f64 {
     let zc = z.clamp(-40.0, 40.0);
     1.0 / (1.0 + (-zc).exp())
 }
@@ -889,7 +988,7 @@ fn compute_open_world_raw(
 
 impl SemanticCompilerModel {
     /// Dequantized unit representation for a single extracted unit + IDF weight.
-    fn lookup_unit_vec(&self, unit: &SemanticUnit, out: &mut [f32]) -> f32 {
+    pub(crate) fn lookup_unit_vec(&self, unit: &SemanticUnit, out: &mut [f32]) -> f32 {
         let dim = self.spec.dim;
         out.fill(0.0);
         if dim == 0 {
@@ -1181,6 +1280,9 @@ impl SemanticCompilerModel {
 
     /// Rank and make open-world choice decision over arbitrary candidate descriptions.
     pub fn decide(&self, query: &str, candidates: &[(String, String)]) -> SemanticChoiceOutcome {
+        if self.spec.repr_version >= REPR_VERSION_V9_1 {
+            return crate::semantic_v91::decide_v91(self, query, candidates);
+        }
         if candidates.is_empty() {
             return SemanticChoiceOutcome {
                 choice: None,
@@ -1375,6 +1477,35 @@ impl SemanticCompilerModel {
         if self.spec.head_weights.len() != NUM_PAIRWISE_FEATURES {
             bail!("pairwise head weights must have {NUM_PAIRWISE_FEATURES} coefficients");
         }
+        if !self.spec.extra_head_weights.is_empty()
+            && self.spec.extra_head_weights.len() != NUM_EXTRA_PAIRWISE_FEATURES
+        {
+            bail!(
+                "extra pairwise head weights must have {NUM_EXTRA_PAIRWISE_FEATURES} coefficients"
+            );
+        }
+        let d2 = self.spec.dim.saturating_mul(self.spec.dim);
+        for (name, mat) in [
+            ("ctx_proj_left", &self.spec.ctx_proj_left),
+            ("ctx_proj_right", &self.spec.ctx_proj_right),
+            ("ctx_neg_proj", &self.spec.ctx_neg_proj),
+        ] {
+            if !mat.is_empty() && mat.len() != self.spec.dim && mat.len() != d2 {
+                bail!("{name} matrix length mismatch");
+            }
+        }
+        if let Some(mh) = &self.spec.missing_head {
+            if mh.weights.len() != NUM_MISSING_CANDIDATE_FEATURES {
+                bail!("missing_head weights length mismatch");
+            }
+            if !mh.bias.is_finite()
+                || !mh.accept_prob.is_finite()
+                || !mh.min_sem_margin.is_finite()
+                || mh.weights.iter().any(|w| !w.is_finite())
+            {
+                bail!("non-finite missing_head calibration parameter");
+            }
+        }
         if !self.spec.logit_temp.is_finite() || self.spec.logit_temp <= 0.0 {
             bail!("invalid semantic temperature");
         }
@@ -1385,6 +1516,10 @@ impl SemanticCompilerModel {
             .chain(self.spec.vocab_scales.iter())
             .chain(self.spec.subword_scales.iter())
             .chain(self.spec.head_weights.iter())
+            .chain(self.spec.extra_head_weights.iter())
+            .chain(self.spec.ctx_proj_left.iter())
+            .chain(self.spec.ctx_proj_right.iter())
+            .chain(self.spec.ctx_neg_proj.iter())
         {
             if !v.is_finite() {
                 bail!("non-finite parameter in semantic representation");
@@ -1400,8 +1535,12 @@ impl SemanticCompilerModel {
                 + self.spec.proj_c.len()
                 + self.spec.proj_q_bias.len()
                 + self.spec.proj_c_bias.len()
+                + self.spec.ctx_proj_left.len()
+                + self.spec.ctx_proj_right.len()
+                + self.spec.ctx_neg_proj.len()
                 + self.spec.hadamard_weights.len()
                 + self.spec.head_weights.len()
+                + self.spec.extra_head_weights.len()
                 + self.spec.vocab_idf.len()
                 + self.spec.vocab_scales.len()
                 + self.spec.subword_scales.len())
@@ -1550,6 +1689,10 @@ pub struct SemanticTrainConfig {
     pub train_projections: bool,
     pub trained_on: String,
     pub teacher_id: String,
+    pub repr_version: u32,
+    pub enable_contextual: bool,
+    pub enable_fusion: bool,
+    pub teacher_kl_weight: f32,
 }
 
 impl Default for SemanticTrainConfig {
@@ -1570,14 +1713,18 @@ impl Default for SemanticTrainConfig {
             train_projections: true,
             trained_on: "train".to_string(),
             teacher_id: "none".to_string(),
+            repr_version: REPR_VERSION_V9_0,
+            enable_contextual: false,
+            enable_fusion: false,
+            teacher_kl_weight: 0.35,
         }
     }
 }
 
-struct Rng64(u64);
+pub(crate) struct Rng64(pub(crate) u64);
 
 impl Rng64 {
-    fn next_u64(&mut self) -> u64 {
+    pub(crate) fn next_u64(&mut self) -> u64 {
         self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -1585,13 +1732,13 @@ impl Rng64 {
         z ^ (z >> 31)
     }
 
-    fn next_f32_signed(&mut self) -> f32 {
+    pub(crate) fn next_f32_signed(&mut self) -> f32 {
         let u = (self.next_u64() >> 40) as f32 / ((1u32 << 24) as f32);
         (u * 2.0) - 1.0
     }
 }
 
-fn quantize_rows(floats: &[f32], rows: usize, dim: usize) -> (Vec<i8>, Vec<f32>) {
+pub(crate) fn quantize_rows(floats: &[f32], rows: usize, dim: usize) -> (Vec<i8>, Vec<f32>) {
     if dim == 0 || rows == 0 {
         return (Vec::new(), vec![0.0; rows]);
     }
@@ -1620,6 +1767,14 @@ pub fn train_semantic_model(
     dense_targets: &[DenseTeacherTarget],
     config: &SemanticTrainConfig,
 ) -> Result<SemanticCompilerModel> {
+    if config.repr_version >= REPR_VERSION_V9_1 {
+        return crate::semantic_v91::train_semantic_model_v91(
+            groups,
+            initial_vocab_embeddings,
+            dense_targets,
+            config,
+        );
+    }
     if groups.is_empty() {
         bail!("training needs at least one contrastive group");
     }
@@ -2453,6 +2608,13 @@ pub fn train_semantic_model(
             dim,
             train_ms: started.elapsed().as_secs_f64() * 1e3,
         },
+        repr_version: REPR_VERSION_V9_0,
+        ctx_proj_left: Vec::new(),
+        ctx_proj_right: Vec::new(),
+        ctx_neg_proj: Vec::new(),
+        extra_head_weights: Vec::new(),
+        fusion: None,
+        missing_head: None,
     };
     let model = SemanticCompilerModel {
         spec,

@@ -1,0 +1,322 @@
+{
+  "schema": 1,
+  "round": "v9.1",
+  "git_revision": "76e8eaaeeaf4fcc7e89e39c7bad40e53dec0cf75",
+  "snapshot_id": "76e8eaaeeaf4-6fe8c24f90f5b05c0f12cd5b",
+  "toolchain": "rustc",
+  "hardware": {
+    "arch": "x86_64",
+    "os": "windows"
+  },
+  "created_at": "unix:1796004565",
+  "reconstruction_note": "V9.1 Semantic Knowledge Compiler candidates (S7_fused_dim64 & dim96 + R0 default reference). NOT automatically promoted to default serving because Criterion 1 (legacy EN/PT correct-resolution retention) failed under conservative calibration abstention; R0 without artifact and governed V9.0 remain canonical defaults.",
+  "maintainer_eval_command": "alr final-eval --manifest models/frozen/v9.1/submission-manifest.json --verify-only --out data/audit/v9/v9.1-final-eval-verify.json",
+  "candidates": [
+    {
+      "candidate_id": "v9_1_s7_dim64_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_1_s7_dim64_banking77.json",
+      "artifact_sha256": "27ab6ac6ab67b92363c6beb6ad4863c833152ccc49316feeca13d5f7f148b2bd",
+      "artifact_bytes": 12171,
+      "weight_ram_bytes": 3220800,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_1_s7_dim64_banking77.json",
+      "calibrator_sha256": "72ec96660cfb3a364af52f24b2b6ed67ee7e431820bd73eb44070eb8ea1a999e",
+      "calibrator_method": "v91_missing_head_14f_joint",
+      "thresholds": {
+        "default_promotion": "rejected_retain_r0",
+        "target_missing_far": 0.095,
+        "target_oos_far": 0.045
+      },
+      "training_config": {
+        "dim": 64,
+        "epochs": 7,
+        "flavor": "DistilledContextualV91",
+        "seed": 11
+      },
+      "feature_config": {
+        "repr_version": 2,
+        "schema": "alrsr1",
+        "teacher": "e5-small+minilmv2-l6-mnli",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.1",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "2832ea0ac1f3a884222d09f626d6aa89f822229f0770dcd1c74736654d0c4c01",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 40,
+          "rate": 0.13333333333333333
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 42,
+          "rate": 0.14
+        },
+        "joint_70_90": false,
+        "latency_us_p50": 1962.3,
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 9,
+          "rate": 0.09
+        },
+        "selective_accuracy": {
+          "denominator": 42,
+          "numerator": 40,
+          "rate": 0.9523809523809524
+        },
+        "split": "banking77",
+        "top1": {
+          "denominator": 300,
+          "numerator": 185,
+          "rate": 0.6166666666666667
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_1_s7_dim64_clinc150",
+      "dataset_id": "clinc150",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_1_s7_dim64_clinc150.json",
+      "artifact_sha256": "0255f55131a8d525091d4729bd521ad3137069e8a4e4a3a21f8cfbc4cf62d78a",
+      "artifact_bytes": 19066,
+      "weight_ram_bytes": 3220800,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_1_s7_dim64_clinc150.json",
+      "calibrator_sha256": "92856053d5e44190a96d3f7a70aa37d8bba26d160ff775eb3393be4f6c2638b7",
+      "calibrator_method": "v91_missing_head_14f_joint",
+      "thresholds": {
+        "default_promotion": "rejected_retain_r0",
+        "target_missing_far": 0.095,
+        "target_oos_far": 0.045
+      },
+      "training_config": {
+        "dim": 64,
+        "epochs": 7,
+        "flavor": "DistilledContextualV91",
+        "seed": 11
+      },
+      "feature_config": {
+        "repr_version": 2,
+        "schema": "alrsr1",
+        "teacher": "e5-small+minilmv2-l6-mnli",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.1",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "2832ea0ac1f3a884222d09f626d6aa89f822229f0770dcd1c74736654d0c4c01",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 16,
+          "rate": 0.05333333333333334
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 18,
+          "rate": 0.06
+        },
+        "joint_70_90": false,
+        "latency_us_p50": 3167.6,
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 4,
+          "rate": 0.04
+        },
+        "selective_accuracy": {
+          "denominator": 18,
+          "numerator": 16,
+          "rate": 0.8888888888888888
+        },
+        "split": "clinc150",
+        "top1": {
+          "denominator": 300,
+          "numerator": 163,
+          "rate": 0.5433333333333333
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_1_s7_dim96_clinc150",
+      "dataset_id": "clinc150",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_1_s7_dim96_clinc150.json",
+      "artifact_sha256": "8fc88bef30ca703d5140e7a0cd6527a267673d6564dfa14d59f2a0dbefe3affc",
+      "artifact_bytes": 19066,
+      "weight_ram_bytes": 4693248,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_1_s7_dim96_clinc150.json",
+      "calibrator_sha256": "5aef46b6d5097e0ba86b0f22509aa6bde922f2febaf62597c7888e5ba6964732",
+      "calibrator_method": "v91_missing_head_14f_joint",
+      "thresholds": {
+        "default_promotion": "rejected_retain_r0",
+        "target_missing_far": 0.095,
+        "target_oos_far": 0.045
+      },
+      "training_config": {
+        "dim": 96,
+        "epochs": 7,
+        "flavor": "DistilledContextualV91",
+        "seed": 11
+      },
+      "feature_config": {
+        "repr_version": 2,
+        "schema": "alrsr1",
+        "teacher": "e5-small+minilmv2-l6-mnli",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.1",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "2832ea0ac1f3a884222d09f626d6aa89f822229f0770dcd1c74736654d0c4c01",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 16,
+          "rate": 0.05333333333333334
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 19,
+          "rate": 0.06333333333333334
+        },
+        "joint_70_90": false,
+        "latency_us_p50": 2931.0,
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 4,
+          "rate": 0.04
+        },
+        "selective_accuracy": {
+          "denominator": 19,
+          "numerator": 16,
+          "rate": 0.8421052631578947
+        },
+        "split": "clinc150",
+        "top1": {
+          "denominator": 300,
+          "numerator": 165,
+          "rate": 0.55
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_1_s7_dim64_alrka1",
+      "dataset_id": "banking77",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "knowledge_artifact_alrka1",
+      "artifact_path": "candidates/v9_1_s7_dim64_alrka1.json",
+      "artifact_sha256": "68a29383258034cde68aad1c7329f83e1f566287aa3a4f91736a9bb39b892998",
+      "artifact_bytes": 315,
+      "weight_ram_bytes": 3220885,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_1_s7_dim64_alrka1.json",
+      "calibrator_sha256": "6a2a4927660f9e9dcec354fa897b53257905ac8dcf3aeeba616b272cdaa5b823",
+      "calibrator_method": "v91_missing_head_14f_joint",
+      "thresholds": {
+        "default_promotion": "rejected_retain_r0",
+        "target_missing_far": 0.095,
+        "target_oos_far": 0.045
+      },
+      "training_config": {
+        "format": "ALRKA1",
+        "repr_version": 2,
+        "section": 13
+      },
+      "feature_config": {
+        "capabilities": [
+          "Choice",
+          "OpenWorld",
+          "Calibrated",
+          "SemanticRepresentation"
+        ]
+      },
+      "model_revision": "v9.1",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "2832ea0ac1f3a884222d09f626d6aa89f822229f0770dcd1c74736654d0c4c01",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "capability": "SemanticRepresentation",
+        "embedded_dim": 64,
+        "repr_version": 2
+      }
+    },
+    {
+      "candidate_id": "v9_1_r0_retained_default_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_default_retained",
+      "artifact_kind": "dynamic_choice",
+      "artifact_path": "candidates/v9_1_r0_retained_default_banking77.json",
+      "artifact_sha256": "fbc56e80503ba9d6fadd9f33024e8e9519b7f5735637f357b17fd4ee86c44ed6",
+      "artifact_bytes": 12015,
+      "weight_ram_bytes": 0,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_1_r0_retained_default_banking77.json",
+      "calibrator_sha256": "b131b50bd4502093746ee00b89a2cbf42dc8bbd196314ffaff25a4a7afa97657",
+      "calibrator_method": "v91_missing_head_14f_joint",
+      "thresholds": {
+        "default_promotion": "rejected_retain_r0",
+        "target_missing_far": 0.095,
+        "target_oos_far": 0.045
+      },
+      "training_config": {
+        "flavor": "LexicalBaselineR0"
+      },
+      "feature_config": {
+        "schema": "lexical_r0"
+      },
+      "model_revision": "v9.1",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "2832ea0ac1f3a884222d09f626d6aa89f822229f0770dcd1c74736654d0c4c01",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 52,
+          "rate": 0.17333333333333334
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 68,
+          "rate": 0.22666666666666663
+        },
+        "joint_70_90": false,
+        "latency_us_p50": 249.8,
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 23,
+          "rate": 0.23
+        },
+        "selective_accuracy": {
+          "denominator": 68,
+          "numerator": 52,
+          "rate": 0.7647058823529411
+        },
+        "split": "banking77",
+        "top1": {
+          "denominator": 300,
+          "numerator": 137,
+          "rate": 0.45666666666666667
+        }
+      }
+    }
+  ],
+  "manifest_sha256": "085ee5f5047d2b4a694274119e44b70b5794c0e77971a3cd2407900c378907e1"
+}

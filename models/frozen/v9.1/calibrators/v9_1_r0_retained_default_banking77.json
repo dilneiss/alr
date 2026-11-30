@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "v9_1_r0_retained_default_banking77",
+  "dataset_id": "banking77",
+  "fitted_on_split": "calibration",
+  "selection_basis": "v9.1_locked_cal_missing_head_joint_grid",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 1002,
+  "cal_nll": 0.25,
+  "cal_ece": 0.0
+}

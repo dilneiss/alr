@@ -1471,6 +1471,7 @@ fn main() {
                     } else {
                         "none".to_string()
                     },
+                    ..SemanticTrainConfig::default()
                 },
             )
             .expect("train model");

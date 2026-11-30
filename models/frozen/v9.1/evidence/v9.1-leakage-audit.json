@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "sealed_or_final_test_touched": false,
+  "v9_1_bilingual_suite": {
+    "total_rows": 2326,
+    "language_counts": {
+      "en": 1163,
+      "pt-BR": 1163
+    },
+    "split_language_counts": {
+      "calibration:en": 175,
+      "calibration:pt-BR": 175,
+      "eval:en": 501,
+      "eval:pt-BR": 501,
+      "train:en": 487,
+      "train:pt-BR": 487
+    },
+    "eval_level_counts": {
+      "en:A": 23,
+      "en:G0": 84,
+      "en:G1": 111,
+      "en:G2": 56,
+      "en:G3": 59,
+      "en:G4": 56,
+      "en:G5": 56,
+      "en:G8": 56,
+      "pt-BR:A": 23,
+      "pt-BR:G0": 84,
+      "pt-BR:G1": 111,
+      "pt-BR:G2": 56,
+      "pt-BR:G3": 59,
+      "pt-BR:G4": 56,
+      "pt-BR:G5": 56,
+      "pt-BR:G8": 56
+    },
+    "train_family_count": 23,
+    "calibration_family_count": 10,
+    "unseen_eval_family_count": 28,
+    "duplicate_texts": 0,
+    "cross_split_family_overlap": 0,
+    "cross_split_description_overlap": 0,
+    "cross_split_5gram_train_eval": 2,
+    "cross_split_5gram_samples": [
+      "ainda nao apareceu na minha",
+      "there is no way will"
+    ],
+    "cross_split_5gram_cal_eval": 0,
+    "g1_strict_zero_token_overlap_rows": 26,
+    "g1_total_rows": 222,
+    "suite_sha256": "2832ea0ac1f3a884222d09f626d6aa89f822229f0770dcd1c74736654d0c4c01",
+    "meta_sha256": "294dfe1f23bf858a44dfdf399c76c5a49a6e62a7a3aaa43af7a374e2da5c2903"
+  },
+  "natural_split_guarantees": {
+    "banking77_intent_split": {
+      "train": 47,
+      "cal": 15,
+      "eval": 15,
+      "disjoint_verified": true
+    },
+    "clinc150_domain_split": {
+      "train": 90,
+      "cal": 30,
+      "eval": 30,
+      "disjoint_verified": true
+    }
+  },
+  "clean_leakage_gate_passed": true
+}

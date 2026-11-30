@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "runtime_binary": "target/release/alr-serve.exe",
+  "minimal_executable_bytes": 7975936,
+  "minimal_executable_mib": 7.6064,
+  "promoted_artifact": "models/frozen/v9.1/candidates/v9_1_s7_dim64.alrka",
+  "promoted_artifact_bytes": 4059611,
+  "zero_onnx_dependency": true,
+  "default_r0_before_promote": {
+    "abstained": true,
+    "action_authorized": false,
+    "ambiguous": false,
+    "candidates": 3,
+    "choice": null,
+    "commit_epoch": 0,
+    "confidence": 0.12142857142857144,
+    "consistency": "snapshot",
+    "duplicate_descriptions": [],
+    "dynamic": true,
+    "generation": 0,
+    "identifier_invariant": true,
+    "margin": 0.11205357142857145,
+    "missing_candidate": true,
+    "order_invariant": true,
+    "primitive": "choice",
+    "ranking": [
+      {
+        "alignment": 0.12142857142857144,
+        "description_sha256": "b01540f2a50b5136",
+        "label": "dup_charge",
+        "matched": [
+          "c:order"
+        ],
+        "score": 0.12142857142857144,
+        "verifier": null
+      },
+      {
+        "alignment": 0.009375,
+        "description_sha256": "cd84fc42a9f022ba",
+        "label": "login_fail",
+        "matched": [],
+        "score": 0.009375,
+        "verifier": null
+      },
+      {
+        "alignment": 0.0,
+        "description_sha256": "64cba6c3da4e5830",
+        "label": "cancel_wire",
+        "matched": [],
+        "score": 0.0,
+        "verifier": null
+      }
+    ],
+    "reason": "missing_candidate",
+    "representation_mode": "lexical_r0",
+    "restore_generation": 0,
+    "revocation_seq": 0,
+    "tenant": "tenant_v91"
+  },
+  "promoted_rest_response": {
+    "abstained": false,
+    "action_authorized": false,
+    "ambiguous": false,
+    "artifact_id": "v9-1-s7-live",
+    "artifact_sha256": "1e5bd5ff328e51764db1bcf82d9bd3d4ca2268ebd0f2e99f4d0a5467102bcc10",
+    "candidates": 3,
+    "choice": "dup_charge",
+    "commit_epoch": 1,
+    "confidence": 0.7248754013655824,
+    "consistency": "strong",
+    "duplicate_descriptions": [],
+    "dynamic": true,
+    "generation": 1,
+    "identifier_invariant": true,
+    "margin": 0.4123905512733197,
+    "missing_candidate": false,
+    "order_invariant": true,
+    "primitive": "choice",
+    "ranking": [
+      {
+        "alignment": 0.7985984086990356,
+        "description_sha256": "b01540f2a50b5136",
+        "label": "dup_charge",
+        "matched": [],
+        "score": 0.5846687945191041,
+        "verifier": 0.5846687945191041
+      },
+      {
+        "alignment": 0.7150952219963074,
+        "description_sha256": "64cba6c3da4e5830",
+        "label": "cancel_wire",
+        "matched": [],
+        "score": 0.0633584328959098,
+        "verifier": 0.0633584328959098
+      },
+      {
+        "alignment": 0.5394448637962341,
+        "description_sha256": "cd84fc42a9f022ba",
+        "label": "login_fail",
+        "matched": [],
+        "score": 0.009878966041736482,
+        "verifier": 0.009878966041736482
+      }
+    ],
+    "reason": "semantic_aligned",
+    "representation_mode": "semantic_alrka1",
+    "restore_generation": 0,
+    "revocation_seq": 0,
+    "tenant": "tenant_v91"
+  },
+  "promoted_mcp_response": {
+    "abstained": false,
+    "action_authorized": false,
+    "ambiguous": false,
+    "artifact_id": "v9-1-s7-live",
+    "artifact_sha256": "1e5bd5ff328e51764db1bcf82d9bd3d4ca2268ebd0f2e99f4d0a5467102bcc10",
+    "candidates": 3,
+    "choice": "dup_charge",
+    "commit_epoch": 1,
+    "confidence": 0.7248754013655824,
+    "consistency": "strong",
+    "duplicate_descriptions": [],
+    "dynamic": true,
+    "generation": 1,
+    "identifier_invariant": true,
+    "margin": 0.4123905512733197,
+    "missing_candidate": false,
+    "order_invariant": true,
+    "primitive": "choice",
+    "ranking": [
+      {
+        "alignment": 0.7985984086990356,
+        "description_sha256": "b01540f2a50b5136",
+        "label": "dup_charge",
+        "matched": [],
+        "score": 0.5846687945191041,
+        "verifier": 0.5846687945191041
+      },
+      {
+        "alignment": 0.7150952219963074,
+        "description_sha256": "64cba6c3da4e5830",
+        "label": "cancel_wire",
+        "matched": [],
+        "score": 0.0633584328959098,
+        "verifier": 0.0633584328959098
+      },
+      {
+        "alignment": 0.5394448637962341,
+        "description_sha256": "cd84fc42a9f022ba",
+        "label": "login_fail",
+        "matched": [],
+        "score": 0.009878966041736482,
+        "verifier": 0.009878966041736482
+      }
+    ],
+    "reason": "semantic_aligned",
+    "representation_mode": "semantic_alrka1",
+    "restore_generation": 0,
+    "revocation_seq": 0,
+    "tenant": "tenant_v91"
+  },
+  "rest_mcp_parity_verified": true,
+  "revoked_back_to_lexical_r0": true,
+  "rss_before_artifact_load": {
+    "working_set_bytes": 7675904,
+    "private_bytes": 2269184,
+    "virtual_bytes": 4430901248,
+    "paged_bytes": 2269184
+  },
+  "rss_after_v91_artifact_load": {
+    "working_set_bytes": 17297408,
+    "private_bytes": 11956224,
+    "virtual_bytes": 4444475392,
+    "paged_bytes": 11956224
+  },
+  "loaded_rss_mib": 16.4961,
+  "loaded_private_mib": 11.4023,
+  "live_http_latency_200_requests_ms": {
+    "p50": 0.488,
+    "p95": 0.596,
+    "p99": 0.629,
+    "mean": 0.499,
+    "min": 0.43,
+    "max": 0.745
+  },
+  "action_authorized_always_false": true
+}

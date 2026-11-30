@@ -1,0 +1,464 @@
+{
+  "schema": 1,
+  "train_families": {
+    "address_change": {
+      "domain": "commerce",
+      "desc_en": "Customer wants to edit shipping destination street address before dispatch",
+      "alt_en": "Modify recipient delivery location on an upcoming parcel",
+      "desc_pt": "O cliente quer alterar o endereço de entrega antes do despacho",
+      "alt_pt": "Corrigir local ou rua de destino de uma encomenda futura"
+    },
+    "apply_promo_code": {
+      "domain": "billing",
+      "desc_en": "User asks why a promotional coupon or discount code failed at checkout",
+      "alt_en": "Apply promotional voucher or resolve invalid coupon discount error",
+      "desc_pt": "O usuário quer aplicar cupom promocional ou resolver erro de desconto no pedido",
+      "alt_pt": "Validar código de desconto ou voucher rejeitado no pagamento"
+    },
+    "cancel_subscription": {
+      "domain": "billing",
+      "desc_en": "Customer requests ending a recurring paid plan before next renewal cycle",
+      "alt_en": "Unsubscribe and stop automatic monthly or annual membership billing",
+      "desc_pt": "O cliente pede para cancelar a renovação de um plano ou assinatura paga",
+      "alt_pt": "Encerrar cobrança recorrente mensal ou anual da assinatura"
+    },
+    "cancel_transfer": {
+      "domain": "banking",
+      "desc_en": "Customer instructs halting an outgoing bank transfer in progress",
+      "alt_en": "Abort a pending money wire before funds settle at destination",
+      "desc_pt": "O cliente manda cancelar uma transferência bancária enviada",
+      "alt_pt": "Interromper remessa de dinheiro pendente antes da liquidação"
+    },
+    "damaged_item": {
+      "domain": "commerce",
+      "desc_en": "Delivered product arrived broken, cracked, or physically defective",
+      "alt_en": "Merchandise suffered physical damage during courier shipment",
+      "desc_pt": "O produto entregue chegou quebrado, amassado ou com defeito físico",
+      "alt_pt": "Mercadoria sofreu avaria física durante o envio"
+    },
+    "data_privacy_leak": {
+      "domain": "security",
+      "desc_en": "Private user records or credentials were exposed or breached externally",
+      "alt_en": "Unauthorized third-party disclosure of confidential customer information",
+      "desc_pt": "Dados privados de clientes ou credenciais sofreram vazamento externo",
+      "alt_pt": "Exposição indevida de registros confidenciais para terceiros"
+    },
+    "delivery_late": {
+      "domain": "commerce",
+      "desc_en": "Shipped package missed promised arrival date and stays delayed",
+      "alt_en": "Courier transit overdue without delivering purchased box on time",
+      "desc_pt": "A encomenda enviada passou do prazo prometido e segue atrasada",
+      "alt_pt": "Entrega da compra extrapolou a janela de frete prevista"
+    },
+    "duplicate_charge": {
+      "domain": "banking",
+      "desc_en": "A payment processed more than once for one purchase",
+      "alt_en": "Customer saw two identical debits billed from one checkout",
+      "desc_pt": "Um pagamento foi processado mais de uma vez na mesma compra",
+      "alt_pt": "O cliente recebeu duas cobranças idênticas de um único pedido"
+    },
+    "fraud_alert": {
+      "domain": "security",
+      "desc_en": "Customer notices unrecognized suspicious activity and suspects account fraud",
+      "alt_en": "Report unauthorized transaction or suspected identity theft on account",
+      "desc_pt": "Cliente nota compras desconhecidas e suspeita de fraude ou invasão na conta",
+      "alt_pt": "Reportar atividade suspeita ou transação não autorizada por terceiro"
+    },
+    "keep_service_active": {
+      "domain": "banking",
+      "desc_en": "Customer insists on preserving existing account, transfer, or subscription untouched",
+      "alt_en": "Confirm NOT cancelling or blocking so current arrangement keeps running",
+      "desc_pt": "O cliente pede explicitamente para manter conta, transferência ou plano ativo sem cancelar",
+      "alt_pt": "Confirmar permanência do serviço evitando bloqueio ou encerramento"
+    },
+    "login_failure": {
+      "domain": "auth",
+      "desc_en": "User cannot sign into the portal due to credential or lockout error",
+      "alt_en": "Authentication fails preventing user access inside application",
+      "desc_pt": "O usuário não consegue acessar a conta por erro de senha ou autenticação",
+      "alt_pt": "Falha de autenticação impede login no aplicativo"
+    },
+    "permanent_card_close": {
+      "domain": "banking",
+      "desc_en": "Customer wants to permanently cancel and destroy a card forever",
+      "alt_en": "Irrevocably terminate payment card so it never works again",
+      "desc_pt": "O cliente quer cancelar o cartão de forma definitiva e irreversível",
+      "alt_pt": "Encerrar permanentemente o plástico para que não possa ser reativado"
+    },
+    "permission_denied": {
+      "domain": "security",
+      "desc_en": "Authenticated user lacks required role privileges to perform action",
+      "alt_en": "Authorization check rejects request due to insufficient permissions",
+      "desc_pt": "Usuário autenticado não tem permissão ou perfil para executar a operação",
+      "alt_pt": "Controle de acesso bloqueia ação por privilégio insuficiente"
+    },
+    "pin_reset": {
+      "domain": "auth",
+      "desc_en": "Customer forgot card PIN or needs to reset wallet security passcode",
+      "alt_en": "Recover or change forgotten numeric card PIN code",
+      "desc_pt": "Cliente esqueceu a senha numérica do cartão e precisa redefinir o PIN",
+      "alt_pt": "Recuperar ou trocar código numérico secreto de uso do cartão"
+    },
+    "refund_missing": {
+      "domain": "banking",
+      "desc_en": "Expected reimbursement for returned item has not arrived",
+      "alt_en": "Money owed back after cancellation stays missing from ledger",
+      "desc_pt": "O reembolso esperado por uma devolução ainda não chegou",
+      "alt_pt": "Valor prometido após cancelamento continua ausente na conta"
+    },
+    "request_new_refund": {
+      "domain": "banking",
+      "desc_en": "Customer asks to submit a brand new refund claim now",
+      "alt_en": "User wants to initiate a reimbursement request for a recent charge",
+      "desc_pt": "O cliente quer abrir um novo pedido de reembolso agora",
+      "alt_pt": "Usuário solicita iniciar estorno para uma compra recente"
+    },
+    "service_outage": {
+      "domain": "software",
+      "desc_en": "Platform service is completely down returning unavailable errors",
+      "alt_en": "Total system downtime blocking all customer requests",
+      "desc_pt": "O serviço ou plataforma está fora do ar sem responder às requisições",
+      "alt_pt": "Indisponibilidade total derruba acesso de todos os clientes"
+    },
+    "slow_latency": {
+      "domain": "software",
+      "desc_en": "Application responds sluggishly with severe high response latency",
+      "alt_en": "System still works but pages and queries lag badly",
+      "desc_pt": "A aplicação continua funcionando porém responde com lentidão severa",
+      "alt_pt": "Consultas e páginas demoram muito para carregar mas concluem"
+    },
+    "tax_receipt_request": {
+      "domain": "billing",
+      "desc_en": "Business or user asks for official VAT/tax invoice PDF of a completed order",
+      "alt_en": "Download or issue formal fiscal receipt with tax ID details",
+      "desc_pt": "Empresa ou cliente pede emissão ou segunda via da nota fiscal de uma compra",
+      "alt_pt": "Obter documento fiscal oficial PDF com CNPJ ou CPF da transação"
+    },
+    "temporary_card_freeze": {
+      "domain": "banking",
+      "desc_en": "Customer wants to temporarily pause card activity without closing permanently",
+      "alt_en": "Put a short-term reversible lock blocking new card purchases",
+      "desc_pt": "O cliente deseja pausar o cartão temporariamente sem encerramento definitivo",
+      "alt_pt": "Aplicar bloqueio reversível de curto prazo impedindo gastos no cartão"
+    },
+    "update_profile": {
+      "domain": "account",
+      "desc_en": "User wants to update account phone number, email address, or legal name",
+      "alt_en": "Modify personal contact details stored on customer profile",
+      "desc_pt": "O usuário quer atualizar telefone, e-mail ou nome cadastral na conta",
+      "alt_pt": "Alterar dados pessoais de contato salvos no perfil"
+    },
+    "warranty_service": {
+      "domain": "commerce",
+      "desc_en": "Customer wants manufacturer warranty repair or replacement for defective hardware",
+      "alt_en": "Claim warranty service coverage on malfunctioning purchased equipment",
+      "desc_pt": "O cliente solicita acionamento de garantia ou reparo para aparelho com defeito",
+      "alt_pt": "Acionar assistência técnica coberta pela garantia do produto comprado"
+    },
+    "wrong_item": {
+      "domain": "commerce",
+      "desc_en": "Box contained an incorrect product different from what customer ordered",
+      "alt_en": "Merchant shipped the wrong SKU or model instead of ordered item",
+      "desc_pt": "A caixa trouxe um item errado diferente daquele pedido pelo cliente",
+      "alt_pt": "Loja enviou modelo ou tamanho trocado em vez do produto comprado"
+    }
+  },
+  "calibration_families": {
+    "api_quota_increase": {
+      "domain": "software",
+      "desc_en": "Developer asks to raise requests-per-second rate limits on API credentials",
+      "alt_en": "Expand throughput quota above HTTP 429 rate-limit thresholds",
+      "desc_pt": "Desenvolvedor pede aumento de cota ou limite de requisições por segundo da API",
+      "alt_pt": "Elevar teto de vazão das chaves de API para evitar bloqueio HTTP 429"
+    },
+    "chargeback_evidence": {
+      "domain": "banking",
+      "desc_en": "Merchant uploads shipping proof and signed receipt to contest customer chargeback",
+      "alt_en": "Submit fulfillment documentation defending against cardholder dispute",
+      "desc_pt": "Lojista envia comprovante de entrega e nota para contestar disputa de chargeback",
+      "alt_pt": "Anexar evidências comerciais e assinatura do recebedor em defesa de contestação"
+    },
+    "export_compliance_audit": {
+      "domain": "security",
+      "desc_en": "Security officer asks to download tamper-evident audit trails and access logs",
+      "alt_en": "Export immutable administrative audit log archive for compliance inspection",
+      "desc_pt": "Auditor solicita exportação do histórico imutável de logs e eventos administrativos",
+      "alt_pt": "Baixar trilha completa de auditoria e registros de acesso para conformidade"
+    },
+    "mfa_reset": {
+      "domain": "security",
+      "desc_en": "User lost two-factor authenticator device and needs MFA verification reset",
+      "alt_en": "Recover account blocked after losing TOTP phone or backup codes",
+      "desc_pt": "Usuário perdeu aparelho do autenticador e precisa resetar verificação em duas etapas",
+      "alt_pt": "Restaurar acesso após troca ou perda do celular com segundo fator MFA"
+    },
+    "pause_subscription": {
+      "domain": "billing",
+      "desc_en": "Customer wants to temporarily pause active membership billing for a season",
+      "alt_en": "Hold recurring plan charges briefly with intent to resume later",
+      "desc_pt": "Cliente deseja pausar temporariamente a cobrança da assinatura mantendo os dados",
+      "alt_pt": "Suspender assinatura por alguns meses com retomada automática futura"
+    },
+    "seat_license_transfer": {
+      "domain": "support",
+      "desc_en": "Admin wants to reassign an existing paid software seat from one user to another",
+      "alt_en": "Move paid license allocation from departing employee to incoming teammate",
+      "desc_pt": "Administrador quer transferir uma licença paga ativa de um colaborador para outro",
+      "alt_pt": "Reatribuir assento ou vaga de usuário sem contratar licença adicional"
+    },
+    "sla_credit_claim": {
+      "domain": "support",
+      "desc_en": "Enterprise customer requests contractual SLA service credit following verified downtime",
+      "alt_en": "Claim invoice rebate under uptime SLA guarantee after incident outage",
+      "desc_pt": "Cliente corporativo solicita crédito em fatura por violação de SLA após queda",
+      "alt_pt": "Reivindicar abatimento contratual previsto por indisponibilidade acima do limite"
+    },
+    "tax_exemption_upload": {
+      "domain": "billing",
+      "desc_en": "Organization submits tax exemption certificate so billing removes VAT or sales tax",
+      "alt_en": "Apply non-profit or government tax-exempt status certificate to invoices",
+      "desc_pt": "Instituição envia certificado de isenção fiscal para remover imposto das faturas",
+      "alt_pt": "Cadastrar imunidade tributária ou documento de isenção na conta de cobrança"
+    },
+    "upgrade_tier": {
+      "domain": "support",
+      "desc_en": "Customer wants to upgrade an existing plan to a higher tier with greater quota",
+      "alt_en": "Move subscription upward to unlock increased workspace capacity",
+      "desc_pt": "Cliente deseja fazer upgrade de plano atual para uma faixa superior com mais cota",
+      "alt_pt": "Migrar assinatura para categoria acima com maior capacidade"
+    },
+    "webhook_retry_config": {
+      "domain": "software",
+      "desc_en": "Developer wants to configure automatic webhook retries on HTTP callback failure",
+      "alt_en": "Adjust exponential backoff and delivery retry limits for event webhooks",
+      "desc_pt": "Desenvolvedor quer configurar novas tentativas automáticas de webhook após falha HTTP",
+      "alt_pt": "Ajustar política de retentativas e backoff para callbacks de eventos"
+    }
+  },
+  "unseen_eval_families": {
+    "clinic_prescription_refill": {
+      "domain": "healthcare_clinic",
+      "level": "G7",
+      "desc_en": "Patient requests doctor renewal of an active pharmacy medication prescription",
+      "alt_en": "Ask clinic physician to reauthorize chronic medicine refill prescription",
+      "desc_pt": "Paciente solicita ao médico renovação de receita para medicamento de uso contínuo",
+      "alt_pt": "Pedir nova prescrição ou revalidação de remédio controlado na clínica"
+    },
+    "coworking_room_booking": {
+      "domain": "real_estate_lease",
+      "level": "G7",
+      "desc_en": "Member wants to reserve shared coworking conference room with whiteboard projector",
+      "alt_en": "Book hourly office meeting suite or boardroom inside shared workspace hub",
+      "desc_pt": "Membro deseja reservar sala de reunião com projetor em espaço de coworking",
+      "alt_pt": "Agendar sala privativa ou auditório por hora no escritório compartilhado"
+    },
+    "custom_po_amendment": {
+      "domain": "billing",
+      "level": "G6",
+      "desc_en": "Procurement team needs customer Purchase Order number added or corrected on invoice",
+      "alt_en": "Update buyer PO reference field on billing statement for AP approval",
+      "desc_pt": "Setor de compras pede incluir ou corrigir número de pedido PO na fatura emitida",
+      "alt_pt": "Atualizar código de referência da ordem de compra na cobrança para liberação interna"
+    },
+    "customs_clearance_hold": {
+      "domain": "logistics",
+      "level": "G7",
+      "desc_en": "Importer asks to resolve border customs clearance hold by submitting tariff documents",
+      "alt_en": "Clear international parcel held at customs inspection through duty documentation",
+      "desc_pt": "Cliente quer liberar encomenda retida na alfândega enviando documentos ou tributos",
+      "alt_pt": "Desembaraçar remessa internacional parada na fiscalização aduaneira"
+    },
+    "escrow_tax_adjust": {
+      "domain": "banking",
+      "level": "G6",
+      "desc_en": "Homeowner asks why monthly mortgage escrow payment increased after property tax reassessment",
+      "alt_en": "Review mortgage escrow shortage and property tax adjustment calculation",
+      "desc_pt": "Mutuário questiona reajuste na parcela do financiamento por alta do IPTU ou seguro",
+      "alt_pt": "Revisar cálculo de reserva de encargos anuais e variação tributária na prestação"
+    },
+    "ev_charger_stuck": {
+      "domain": "mobility",
+      "level": "G7",
+      "desc_en": "Electric vehicle driver cannot unlock stuck fast-charger cable after session ends",
+      "alt_en": "Remotely terminate stalled EV charging post session and release locked connector",
+      "desc_pt": "Motorista de carro elétrico não consegue destravar cabo preso na estação de recarga",
+      "alt_pt": "Encerrar remotamente carregamento travado e liberar plugue no eletroposto"
+    },
+    "fleet_fuel_card": {
+      "domain": "mobility",
+      "level": "G7",
+      "desc_en": "Commercial truck driver reports fleet fuel pump card declined at diesel station",
+      "alt_en": "Unblock declined commercial vehicle fuel card at service pump terminal",
+      "desc_pt": "Motorista de frota relata recusa do cartão combustível na bomba de diesel do posto",
+      "alt_pt": "Desbloquear cartão corporativo de abastecimento recusado em posto de rodovia"
+    },
+    "flight_baggage_claim": {
+      "domain": "travel_aviation",
+      "level": "G7",
+      "desc_en": "Passenger reports checked suitcase missing at airport baggage carousel",
+      "alt_en": "File lost checked luggage Property Irregularity Report with airline",
+      "desc_pt": "Passageiro relata mala despachada extraviada ou sumida na esteira do aeroporto",
+      "alt_pt": "Registrar extravio de bagagem despachada após desembarque aéreo"
+    },
+    "freight_pallet_damage": {
+      "domain": "logistics",
+      "level": "G7",
+      "desc_en": "Warehouse receiver files dock freight claim after forklift punctured commercial pallet cargo",
+      "alt_en": "Report commercial LTL pallet cargo crushed or punctured at loading dock delivery",
+      "desc_pt": "Recebedor registra avaria comercial em carga paletizada atingida por empilhadeira",
+      "alt_pt": "Abrir sinistro de frete industrial por palete danificado no descarregamento"
+    },
+    "hotel_checkin_modify": {
+      "domain": "travel_aviation",
+      "level": "G7",
+      "desc_en": "Traveler asks to shift hotel check-in arrival date by one night",
+      "alt_en": "Reschedule resort room arrival or departure nights on confirmed lodging stay",
+      "desc_pt": "Hóspede solicita adiar ou antecipar data de entrada em reserva de hotel",
+      "alt_pt": "Alterar noites de hospedagem ou check-in em reserva hoteleira existente"
+    },
+    "insurance_deductible_query": {
+      "domain": "insurance",
+      "level": "G7",
+      "desc_en": "Policyholder asks about remaining coverage deductible and out-of-pocket claim limit",
+      "alt_en": "Check vehicle or health insurance deductible balance applied to active policy",
+      "desc_pt": "Segurado consulta valor de franquia restante e limite de cobertura na apólice",
+      "alt_pt": "Verificar quanto falta da franquia anual ou coparticipação no seguro ativo"
+    },
+    "lab_exam_results": {
+      "domain": "healthcare_clinic",
+      "level": "G7",
+      "desc_en": "Patient asks how to unlock and download medical laboratory test results PDF",
+      "alt_en": "Retrieve diagnostic bloodwork or imaging scan report from health portal",
+      "desc_pt": "Paciente busca acessar e baixar resultado em PDF de exames laboratoriais",
+      "alt_pt": "Consultar laudo diagnóstico de exame de sangue ou imagem no portal clínico"
+    },
+    "lease_repair_request": {
+      "domain": "real_estate_lease",
+      "level": "G7",
+      "desc_en": "Tenant asks landlord to fix leaking kitchen plumbing inside rented apartment",
+      "alt_en": "Submit residential rental maintenance ticket for structural pipe or appliance repair",
+      "desc_pt": "Inquilino solicita ao proprietário reparo de vazamento ou defeito no imóvel alugado",
+      "alt_pt": "Abrir chamado de manutenção residencial em apartamento ou casa locada"
+    },
+    "legal_contract_nda": {
+      "domain": "legal",
+      "level": "G7",
+      "desc_en": "Partner requests bilateral Non-Disclosure Agreement PDF countersigned by legal counsel",
+      "alt_en": "Send mutual confidentiality NDA contract draft for legal execution and signature",
+      "desc_pt": "Parceiro solicita minuta ou assinatura de acordo mútuo de confidencialidade NDA pelo jurídico",
+      "alt_pt": "Enviar contrato bilateral de sigilo NDA para revisão jurídica e assinatura digital"
+    },
+    "loyalty_points_expiry": {
+      "domain": "loyalty",
+      "level": "G7",
+      "desc_en": "Member checks airline or retail rewards points expiration date and balance",
+      "alt_en": "Verify frequent flyer mileage balance or redeem expiring cashback credits",
+      "desc_pt": "Participante consulta saldo e data de vencimento de pontos de fidelidade ou milhas",
+      "alt_pt": "Verificar quando expiram milhas acumuladas e histórico de bônus de cashback"
+    },
+    "parking_permit_renew": {
+      "domain": "municipal",
+      "level": "G7",
+      "desc_en": "Resident asks to renew residential street parking zone permit for license plate",
+      "alt_en": "Extend municipal neighborhood vehicle parking sticker before expiration",
+      "desc_pt": "Morador solicita renovação de permissão municipal de estacionamento residencial para placa",
+      "alt_pt": "Prorrogar selo anual de vaga residencial de rua junto à prefeitura"
+    },
+    "payroll_tax_form": {
+      "domain": "hr_payroll",
+      "level": "G7",
+      "desc_en": "Employee needs annual income tax withholding certificate from human resources",
+      "alt_en": "Request yearly W-2 or IRPF earnings and tax statement from company HR payroll",
+      "desc_pt": "Funcionário precisa do informe anual de rendimentos de salário para imposto de renda",
+      "alt_pt": "Solicitar ao RH comprovante anual de ganhos e imposto retido na fonte"
+    },
+    "recurring_debit_dispute": {
+      "domain": "banking",
+      "level": "G6",
+      "desc_en": "Customer denies authorizing an automatic direct debit subscription pull",
+      "alt_en": "Contest unapproved recurring auto-draft debited directly from account",
+      "desc_pt": "Cliente contesta cobrança automática em débito direto recorrente não autorizada",
+      "alt_pt": "Rejeitar lançamento automático periódico retirado da conta sem anuência"
+    },
+    "spending_limit_adjust": {
+      "domain": "banking",
+      "level": "G6",
+      "desc_en": "Customer asks to raise or lower daily card purchase spending ceiling",
+      "alt_en": "Modify maximum daily dollar threshold permitted on debit or credit card",
+      "desc_pt": "Cliente pede para aumentar ou reduzir o limite diário de compras do cartão",
+      "alt_pt": "Ajustar teto máximo diário permitido para transações com o cartão"
+    },
+    "split_payment": {
+      "domain": "commerce",
+      "level": "G6",
+      "desc_en": "Customer wants to pay one order using two separate payment methods",
+      "alt_en": "Divide single checkout total across two cards or store voucher plus card",
+      "desc_pt": "Cliente deseja dividir o pagamento de um único pedido entre dois cartões ou meios",
+      "alt_pt": "Combinar dois cartões diferentes ou saldo mais cartão para quitar uma compra"
+    },
+    "ssl_cert_renewal": {
+      "domain": "software",
+      "level": "G7",
+      "desc_en": "Engineer reports automated TLS/SSL domain certificate renewal failing validation",
+      "alt_en": "Fix broken ACME DNS challenge preventing HTTPS certificate rotation",
+      "desc_pt": "Engenheiro relata falha na renovação automática do certificado TLS/SSL do domínio",
+      "alt_pt": "Corrigir validação ACME impedindo emissão ou troca de certificado HTTPS"
+    },
+    "statement_export": {
+      "domain": "banking",
+      "level": "G6",
+      "desc_en": "User wants downloadable CSV or PDF account transaction ledger",
+      "alt_en": "Export filtered bank statement file showing historical debits and credits",
+      "desc_pt": "Usuário quer baixar extrato de movimentações bancárias em formato CSV ou PDF",
+      "alt_pt": "Gerar arquivo completo de extrato da conta com entradas e saídas"
+    },
+    "telecom_roaming_pack": {
+      "domain": "telecom",
+      "level": "G7",
+      "desc_en": "Mobile subscriber wants to activate international cellular data roaming bundle before flight",
+      "alt_en": "Enable overseas mobile voice and data travel add-on pass on phone line",
+      "desc_pt": "Assinante de telefonia quer ativar pacote de roaming internacional de dados antes de viajar",
+      "alt_pt": "Habilitar franquia móvel de internet e voz no exterior na linha celular"
+    },
+    "telemedicine_reschedule": {
+      "domain": "healthcare_clinic",
+      "level": "G7",
+      "desc_en": "Patient wants to move upcoming virtual doctor video visit to another time slot",
+      "alt_en": "Reschedule scheduled telehealth consultation hour or video call appointment",
+      "desc_pt": "Paciente deseja remarcar horário de teleconsulta médica por vídeo já agendada",
+      "alt_pt": "Alterar dia ou turno de atendimento médico online por chamada de vídeo"
+    },
+    "toll_tag_transponder": {
+      "domain": "mobility",
+      "level": "G7",
+      "desc_en": "Driver reports highway toll tag transponder failing to lift barrier gate",
+      "alt_en": "Troubleshoot stuck electronic expressway pass sticker or bridge toll device",
+      "desc_pt": "Motorista relata falha na etiqueta de pedágio automático ao passar pela cancela",
+      "alt_pt": "Resolver tag veicular travada que não abre cancela em rodovia ou estacionamento"
+    },
+    "university_transcript": {
+      "domain": "education",
+      "level": "G7",
+      "desc_en": "Graduate requests stamped official academic transcript and degree verification",
+      "alt_en": "Issue sealed digital university grade transcript for graduate application",
+      "desc_pt": "Ex-aluno solicita histórico escolar universitário oficial assinado ou diploma",
+      "alt_pt": "Emitir histórico acadêmico autenticado e certidão de conclusão de curso"
+    },
+    "utility_power_outage": {
+      "domain": "utilities",
+      "level": "G7",
+      "desc_en": "Resident reports electrical power blackout or downed line in neighborhood",
+      "alt_en": "Log municipal electricity grid outage and request utility crew restoration",
+      "desc_pt": "Morador registra falta de energia elétrica ou queda de fio na vizinhança",
+      "alt_pt": "Reportar apagão residencial ou dano na rede elétrica para envio de equipe"
+    },
+    "water_meter_leak": {
+      "domain": "utilities",
+      "level": "G7",
+      "desc_en": "Homeowner suspects underground main water supply line leak due to unexplained meter spin",
+      "alt_en": "Report unusually spiked household water consumption billing and spinning supply meter",
+      "desc_pt": "Morador suspeita de vazamento oculto no ramal de água por giro contínuo no hidrômetro",
+      "alt_pt": "Investigar conta de água disparada e relógio medidor girando com registros fechados"
+    }
+  }
+}

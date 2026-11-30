@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "command": "cargo test --workspace --no-fail-fast --locked",
+  "test_targets": 135,
+  "passed": 845,
+  "failed": 0,
+  "ignored": 1,
+  "ignored_cases": [
+    "test test_systemone_native_decision_latency ... ignored, wall-clock benchmark; run with --release for a meaningful threshold"
+  ],
+  "fmt_check_passed": true,
+  "clippy_toolchains": [
+    {
+      "toolchain": "1.98.1",
+      "command": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+      "warnings": 0,
+      "passed": true
+    },
+    {
+      "toolchain": "+1.100.0",
+      "command": "cargo +1.100.0 clippy --workspace --all-targets --all-features --locked -- -D warnings",
+      "warnings": 0,
+      "passed": true
+    }
+  ],
+  "v90_baseline_tests": {
+    "targets": 133,
+    "passed": 839,
+    "failed": 0,
+    "ignored": 1
+  },
+  "v89_baseline_tests": {
+    "targets": 131,
+    "passed": 832,
+    "failed": 0,
+    "ignored": 1
+  }
+}

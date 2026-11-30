@@ -1,0 +1,1144 @@
+{
+  "external_http_llm_teacher": {
+    "reason": "ALR_TEACHER_* environment variables unset; deterministic offline gate enforced",
+    "status": "blocked_offline_no_credentials"
+  },
+  "generated_at": "unix:1796004173",
+  "local_onnx_teachers": {
+    "backends": {
+      "e5-small": {
+        "identity": {
+          "architecture": "BertModel (XLMRobertaTokenizer, 12 layers, hidden 384)",
+          "files": [
+            {
+              "bytes": 470268510,
+              "path": "model.onnx",
+              "remote_path": "onnx/model.onnx",
+              "sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"
+            },
+            {
+              "bytes": 17082730,
+              "path": "tokenizer.json",
+              "remote_path": "onnx/tokenizer.json",
+              "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+            },
+            {
+              "bytes": 653,
+              "path": "config.json",
+              "remote_path": "onnx/config.json",
+              "sha256": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6"
+            },
+            {
+              "bytes": 443,
+              "path": "tokenizer_config.json",
+              "remote_path": "onnx/tokenizer_config.json",
+              "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+            },
+            {
+              "bytes": 167,
+              "path": "special_tokens_map.json",
+              "remote_path": "onnx/special_tokens_map.json",
+              "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+            }
+          ],
+          "language_evidence": "multilingual model identity; actual English and Portuguese behavior measured, not inferred from tokenizer",
+          "license": "mit",
+          "manifest_sha256": "ec4fcf76021d7664931f44a1e3370a705e72b3c60c96022660ca863c83836fd5",
+          "repo": "intfloat/multilingual-e5-small",
+          "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+        },
+        "inference": {
+          "actual_examples_encoded": 873,
+          "batch_latency_ms_p50": 111.70855000091252,
+          "batch_latency_ms_p95": 207.95771499688271,
+          "batch_limit": 32,
+          "batches": 28,
+          "encoder_batch_seconds": 3.5923311000078684,
+          "nonpad_tokens": 16100,
+          "process_rss_before_session_bytes": 98295808,
+          "providers": [
+            "CPUExecutionProvider"
+          ],
+          "sampled_process_rss_max_bytes": 898150400,
+          "threads": 4,
+          "token_limit": 128
+        },
+        "tasks": {
+          "banking77_id": {
+            "den": 300,
+            "num": 163,
+            "top1": 0.5433333333333333
+          },
+          "clinc150_id": {
+            "den": 300,
+            "num": 229,
+            "top1": 0.7633333333333333
+          },
+          "clinc150_oos": {
+            "den": 50,
+            "mean_max_score": 0.7751526772975922,
+            "num": 0
+          },
+          "controlled_en_id": {
+            "den": 55,
+            "num": 32,
+            "top1": 0.5818181818181818
+          },
+          "controlled_en_oos": {
+            "den": 3,
+            "mean_max_score": 0.8212372859319051,
+            "num": 0
+          },
+          "controlled_pt-BR_id": {
+            "den": 55,
+            "num": 25,
+            "top1": 0.4545454545454546
+          },
+          "controlled_pt-BR_oos": {
+            "den": 3,
+            "mean_max_score": 0.8541065653165182,
+            "num": 0
+          }
+        }
+      },
+      "e5-small-int8": {
+        "identity": {
+          "architecture": "BertModel (XLMRobertaTokenizer, 12 layers, hidden 384), dynamic INT8 weights",
+          "files": [
+            {
+              "bytes": 118101091,
+              "path": "model.onnx",
+              "sha256": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6"
+            },
+            {
+              "bytes": 17082730,
+              "path": "tokenizer.json",
+              "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+            },
+            {
+              "bytes": 653,
+              "path": "config.json",
+              "sha256": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6"
+            },
+            {
+              "bytes": 443,
+              "path": "tokenizer_config.json",
+              "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+            },
+            {
+              "bytes": 167,
+              "path": "special_tokens_map.json",
+              "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+            }
+          ],
+          "language_evidence": "multilingual model identity; actual English and Portuguese behavior measured, not inferred from tokenizer",
+          "license": "mit",
+          "manifest_sha256": "e6eea450142ad3fd97583f9e67f131e3372de960a2e2c4f3c6a2d72e3cf70e0e",
+          "repo": "intfloat/multilingual-e5-small",
+          "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+        },
+        "inference": {
+          "actual_examples_encoded": 873,
+          "batch_latency_ms_p50": 52.16834999009734,
+          "batch_latency_ms_p95": 91.72339999568068,
+          "batch_limit": 32,
+          "batches": 28,
+          "encoder_batch_seconds": 1.6381455000082497,
+          "nonpad_tokens": 16100,
+          "process_rss_before_session_bytes": 70746112,
+          "providers": [
+            "CPUExecutionProvider"
+          ],
+          "sampled_process_rss_max_bytes": 528605184,
+          "threads": 4,
+          "token_limit": 128
+        },
+        "tasks": {
+          "banking77_id": {
+            "den": 300,
+            "num": 170,
+            "top1": 0.5666666666666667
+          },
+          "clinc150_id": {
+            "den": 300,
+            "num": 222,
+            "top1": 0.74
+          },
+          "clinc150_oos": {
+            "den": 50,
+            "mean_max_score": 0.7902886259555817,
+            "num": 0
+          },
+          "controlled_en_id": {
+            "den": 55,
+            "num": 30,
+            "top1": 0.5454545454545454
+          },
+          "controlled_en_oos": {
+            "den": 3,
+            "mean_max_score": 0.8380874792734782,
+            "num": 0
+          },
+          "controlled_pt-BR_id": {
+            "den": 55,
+            "num": 20,
+            "top1": 0.3636363636363637
+          },
+          "controlled_pt-BR_oos": {
+            "den": 3,
+            "mean_max_score": 0.8626221021016439,
+            "num": 0
+          }
+        }
+      },
+      "minilmv2-l6-mnli": {
+        "identity": {
+          "architecture": "XLMRobertaForSequenceClassification (6 layers, hidden 384)",
+          "files": [
+            {
+              "bytes": 428127016,
+              "path": "model.onnx",
+              "remote_path": "onnx/model.onnx",
+              "sha256": "79f8cda2b1230585a95ea0514a6f1bd21c5c986ba0529bb3261213a3e195fa6e"
+            },
+            {
+              "bytes": 17082854,
+              "path": "tokenizer.json",
+              "remote_path": "onnx/tokenizer.json",
+              "sha256": "b2116c05e7305eea30394284760789681c5b3440dd4cd9a8c77539da68f9e8a6"
+            },
+            {
+              "bytes": 921,
+              "path": "config.json",
+              "remote_path": "onnx/config.json",
+              "sha256": "e08b628c4d46c8601dda34ddb40a7857e5961870b80482382d420db6dfb6e00e"
+            },
+            {
+              "bytes": 1255,
+              "path": "tokenizer_config.json",
+              "remote_path": "onnx/tokenizer_config.json",
+              "sha256": "10dd51e1952b6725b3c65edd16411a4ffe97a6f61636f11a7505bcb0bdb6b360"
+            },
+            {
+              "bytes": 964,
+              "path": "special_tokens_map.json",
+              "remote_path": "onnx/special_tokens_map.json",
+              "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835"
+            }
+          ],
+          "language_evidence": "multilingual model identity; actual English and Portuguese behavior measured, not inferred from tokenizer",
+          "license": "mit",
+          "manifest_sha256": "9e7ed9803bceada04529a9661abd0f5639c22b1bd7a14d01ed8d0f7e1fa198e9",
+          "repo": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli",
+          "revision": "0a71e92a985b6e1ad1828cf67ce9c459639c1dca"
+        },
+        "inference": {
+          "actual_examples_encoded": 18596,
+          "batch_latency_ms_p50": 67.59405000047991,
+          "batch_latency_ms_p95": 102.4497099977452,
+          "batch_limit": 32,
+          "batches": 582,
+          "encoder_batch_seconds": 41.41240320040379,
+          "nonpad_tokens": 576251,
+          "process_rss_before_session_bytes": 89370624,
+          "providers": [
+            "CPUExecutionProvider"
+          ],
+          "sampled_process_rss_max_bytes": 873607168,
+          "threads": 4,
+          "token_limit": 128
+        },
+        "tasks": {
+          "banking77_id": {
+            "den": 300,
+            "num": 56,
+            "top1": 0.18666666666666668
+          },
+          "clinc150_id": {
+            "den": 300,
+            "num": 61,
+            "top1": 0.20333333333333337
+          },
+          "clinc150_oos": {
+            "den": 50,
+            "mean_max_score": 0.1359067753702402,
+            "num": 0
+          },
+          "controlled_en_id": {
+            "den": 55,
+            "num": 18,
+            "top1": 0.32727272727272727
+          },
+          "controlled_en_oos": {
+            "den": 3,
+            "mean_max_score": 0.2911125148336093,
+            "num": 0
+          },
+          "controlled_pt-BR_id": {
+            "den": 55,
+            "num": 17,
+            "top1": 0.3090909090909091
+          },
+          "controlled_pt-BR_oos": {
+            "den": 3,
+            "mean_max_score": 0.4411802887916565,
+            "num": 0
+          }
+        }
+      }
+    },
+    "groups": {
+      "banking77": 300,
+      "clinc150": 350,
+      "controlled_en": 58,
+      "controlled_pt-BR": 58
+    },
+    "pairs": 18596,
+    "queries": 766
+  },
+  "r0_lexical_splits": {
+    "assin2": {
+      "correct_resolution": {
+        "denominator": 244,
+        "numerator": 230,
+        "rate": 0.9426229508196722
+      },
+      "coverage": {
+        "denominator": 244,
+        "numerator": 236,
+        "rate": 0.9672131147540983
+      },
+      "joint_70_90": true,
+      "latency_us_p50": 86.8,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 105,
+        "rate": 0.875
+      },
+      "selective_accuracy": {
+        "denominator": 236,
+        "numerator": 230,
+        "rate": 0.9745762711864406
+      },
+      "split": "assin2",
+      "top1": {
+        "denominator": 244,
+        "numerator": 237,
+        "rate": 0.9713114754098361
+      }
+    },
+    "banking77": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 52,
+        "rate": 0.17333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 68,
+        "rate": 0.22666666666666666
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 249.8,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 23,
+        "rate": 0.23
+      },
+      "selective_accuracy": {
+        "denominator": 68,
+        "numerator": 52,
+        "rate": 0.7647058823529411
+      },
+      "split": "banking77",
+      "top1": {
+        "denominator": 300,
+        "numerator": 137,
+        "rate": 0.45666666666666667
+      }
+    },
+    "banking77_paraphrase": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 42,
+        "rate": 0.14
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 71,
+        "rate": 0.23666666666666666
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 220.6,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 16,
+        "rate": 0.16
+      },
+      "selective_accuracy": {
+        "denominator": 71,
+        "numerator": 42,
+        "rate": 0.5915492957746479
+      },
+      "split": "banking77_paraphrase",
+      "top1": {
+        "denominator": 300,
+        "numerator": 75,
+        "rate": 0.25
+      }
+    },
+    "clinc150": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 22,
+        "rate": 0.07333333333333333
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 26,
+        "rate": 0.08666666666666667
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 410.3,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 5,
+        "rate": 0.05
+      },
+      "selective_accuracy": {
+        "denominator": 26,
+        "numerator": 22,
+        "rate": 0.8461538461538461
+      },
+      "split": "clinc150",
+      "top1": {
+        "denominator": 300,
+        "numerator": 102,
+        "rate": 0.34
+      }
+    },
+    "clinc150_natural_oos": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 50,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "clinc150_natural_oos",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "clinc150_paraphrase": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 43,
+        "rate": 0.14333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 120,
+        "rate": 0.4
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 335.0,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 36,
+        "rate": 0.36
+      },
+      "selective_accuracy": {
+        "denominator": 120,
+        "numerator": 43,
+        "rate": 0.35833333333333334
+      },
+      "split": "clinc150_paraphrase",
+      "top1": {
+        "denominator": 300,
+        "numerator": 81,
+        "rate": 0.27
+      }
+    },
+    "legacy_en": {
+      "correct_resolution": {
+        "denominator": 134,
+        "numerator": 72,
+        "rate": 0.5373134328358209
+      },
+      "coverage": {
+        "denominator": 134,
+        "numerator": 96,
+        "rate": 0.7164179104477612
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 166.0,
+      "missing_far": {
+        "denominator": 6,
+        "numerator": 2,
+        "rate": 0.3333333333333333
+      },
+      "selective_accuracy": {
+        "denominator": 96,
+        "numerator": 72,
+        "rate": 0.75
+      },
+      "split": "legacy_en",
+      "top1": {
+        "denominator": 134,
+        "numerator": 79,
+        "rate": 0.5895522388059702
+      }
+    },
+    "legacy_pt-BR": {
+      "correct_resolution": {
+        "denominator": 134,
+        "numerator": 51,
+        "rate": 0.3805970149253731
+      },
+      "coverage": {
+        "denominator": 134,
+        "numerator": 76,
+        "rate": 0.5671641791044776
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 174.0,
+      "missing_far": {
+        "denominator": 6,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "selective_accuracy": {
+        "denominator": 76,
+        "numerator": 51,
+        "rate": 0.6710526315789473
+      },
+      "split": "legacy_pt-BR",
+      "top1": {
+        "denominator": 134,
+        "numerator": 65,
+        "rate": 0.48507462686567165
+      }
+    },
+    "v91_bilingual_en": {
+      "correct_resolution": {
+        "denominator": 478,
+        "numerator": 209,
+        "rate": 0.4372384937238494
+      },
+      "coverage": {
+        "denominator": 478,
+        "numerator": 243,
+        "rate": 0.5083682008368201
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 924.6999999999999,
+      "missing_far": {
+        "denominator": 23,
+        "numerator": 6,
+        "rate": 0.2608695652173913
+      },
+      "selective_accuracy": {
+        "denominator": 243,
+        "numerator": 209,
+        "rate": 0.8600823045267489
+      },
+      "split": "v91_bilingual_en",
+      "top1": {
+        "denominator": 478,
+        "numerator": 306,
+        "rate": 0.6401673640167364
+      }
+    },
+    "v91_bilingual_en_dropped": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 26,
+        "rate": 0.21666666666666667
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "v91_bilingual_en_dropped",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "v91_bilingual_pt-BR": {
+      "correct_resolution": {
+        "denominator": 478,
+        "numerator": 202,
+        "rate": 0.4225941422594142
+      },
+      "coverage": {
+        "denominator": 478,
+        "numerator": 238,
+        "rate": 0.497907949790795
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 981.0000000000001,
+      "missing_far": {
+        "denominator": 23,
+        "numerator": 9,
+        "rate": 0.391304347826087
+      },
+      "selective_accuracy": {
+        "denominator": 238,
+        "numerator": 202,
+        "rate": 0.8487394957983193
+      },
+      "split": "v91_bilingual_pt-BR",
+      "top1": {
+        "denominator": 478,
+        "numerator": 295,
+        "rate": 0.6171548117154811
+      }
+    },
+    "v91_bilingual_pt-BR_dropped": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 17,
+        "rate": 0.14166666666666666
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "v91_bilingual_pt-BR_dropped",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "v9_controlled_en": {
+      "correct_resolution": {
+        "denominator": 55,
+        "numerator": 12,
+        "rate": 0.21818181818181817
+      },
+      "coverage": {
+        "denominator": 55,
+        "numerator": 18,
+        "rate": 0.32727272727272727
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 393.3,
+      "missing_far": {
+        "denominator": 3,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "selective_accuracy": {
+        "denominator": 18,
+        "numerator": 12,
+        "rate": 0.6666666666666666
+      },
+      "split": "v9_controlled_en",
+      "top1": {
+        "denominator": 55,
+        "numerator": 26,
+        "rate": 0.4727272727272727
+      }
+    },
+    "v9_controlled_pt-BR": {
+      "correct_resolution": {
+        "denominator": 55,
+        "numerator": 16,
+        "rate": 0.2909090909090909
+      },
+      "coverage": {
+        "denominator": 55,
+        "numerator": 19,
+        "rate": 0.34545454545454546
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 412.3,
+      "missing_far": {
+        "denominator": 3,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "selective_accuracy": {
+        "denominator": 19,
+        "numerator": 16,
+        "rate": 0.8421052631578947
+      },
+      "split": "v9_controlled_pt-BR",
+      "top1": {
+        "denominator": 55,
+        "numerator": 27,
+        "rate": 0.4909090909090909
+      }
+    }
+  },
+  "schema": 1,
+  "student_s7_splits": {
+    "assin2": {
+      "correct_resolution": {
+        "denominator": 244,
+        "numerator": 240,
+        "rate": 0.9836065573770492
+      },
+      "coverage": {
+        "denominator": 244,
+        "numerator": 243,
+        "rate": 0.9959016393442623
+      },
+      "joint_70_90": true,
+      "latency_us_p50": 685.4,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 96,
+        "rate": 0.8
+      },
+      "selective_accuracy": {
+        "denominator": 243,
+        "numerator": 240,
+        "rate": 0.9876543209876543
+      },
+      "split": "assin2",
+      "top1": {
+        "denominator": 244,
+        "numerator": 242,
+        "rate": 0.9918032786885246
+      }
+    },
+    "banking77": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 40,
+        "rate": 0.13333333333333333
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 42,
+        "rate": 0.14
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1962.3000000000002,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 9,
+        "rate": 0.09
+      },
+      "selective_accuracy": {
+        "denominator": 42,
+        "numerator": 40,
+        "rate": 0.9523809523809523
+      },
+      "split": "banking77",
+      "top1": {
+        "denominator": 300,
+        "numerator": 185,
+        "rate": 0.6166666666666667
+      }
+    },
+    "banking77_paraphrase": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 16,
+        "rate": 0.05333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 19,
+        "rate": 0.06333333333333334
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1751.6000000000001,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 1,
+        "rate": 0.01
+      },
+      "selective_accuracy": {
+        "denominator": 19,
+        "numerator": 16,
+        "rate": 0.8421052631578947
+      },
+      "split": "banking77_paraphrase",
+      "top1": {
+        "denominator": 300,
+        "numerator": 141,
+        "rate": 0.47
+      }
+    },
+    "clinc150": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 16,
+        "rate": 0.05333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 18,
+        "rate": 0.06
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 3167.6,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 4,
+        "rate": 0.04
+      },
+      "selective_accuracy": {
+        "denominator": 18,
+        "numerator": 16,
+        "rate": 0.8888888888888888
+      },
+      "split": "clinc150",
+      "top1": {
+        "denominator": 300,
+        "numerator": 163,
+        "rate": 0.5433333333333333
+      }
+    },
+    "clinc150_natural_oos": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 50,
+        "numerator": 1,
+        "rate": 0.02
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "clinc150_natural_oos",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "clinc150_paraphrase": {
+      "correct_resolution": {
+        "denominator": 300,
+        "numerator": 43,
+        "rate": 0.14333333333333334
+      },
+      "coverage": {
+        "denominator": 300,
+        "numerator": 49,
+        "rate": 0.16333333333333333
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 2476.5,
+      "missing_far": {
+        "denominator": 100,
+        "numerator": 5,
+        "rate": 0.05
+      },
+      "selective_accuracy": {
+        "denominator": 49,
+        "numerator": 43,
+        "rate": 0.8775510204081632
+      },
+      "split": "clinc150_paraphrase",
+      "top1": {
+        "denominator": 300,
+        "numerator": 120,
+        "rate": 0.4
+      }
+    },
+    "legacy_en": {
+      "correct_resolution": {
+        "denominator": 134,
+        "numerator": 49,
+        "rate": 0.3656716417910448
+      },
+      "coverage": {
+        "denominator": 134,
+        "numerator": 56,
+        "rate": 0.417910447761194
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1248.5,
+      "missing_far": {
+        "denominator": 6,
+        "numerator": 1,
+        "rate": 0.16666666666666666
+      },
+      "selective_accuracy": {
+        "denominator": 56,
+        "numerator": 49,
+        "rate": 0.875
+      },
+      "split": "legacy_en",
+      "top1": {
+        "denominator": 134,
+        "numerator": 79,
+        "rate": 0.5895522388059702
+      }
+    },
+    "legacy_pt-BR": {
+      "correct_resolution": {
+        "denominator": 134,
+        "numerator": 43,
+        "rate": 0.3208955223880597
+      },
+      "coverage": {
+        "denominator": 134,
+        "numerator": 52,
+        "rate": 0.3880597014925373
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 1283.2,
+      "missing_far": {
+        "denominator": 6,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "selective_accuracy": {
+        "denominator": 52,
+        "numerator": 43,
+        "rate": 0.8269230769230769
+      },
+      "split": "legacy_pt-BR",
+      "top1": {
+        "denominator": 134,
+        "numerator": 68,
+        "rate": 0.5074626865671642
+      }
+    },
+    "v91_bilingual_en": {
+      "correct_resolution": {
+        "denominator": 478,
+        "numerator": 152,
+        "rate": 0.3179916317991632
+      },
+      "coverage": {
+        "denominator": 478,
+        "numerator": 158,
+        "rate": 0.3305439330543933
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 6652.1,
+      "missing_far": {
+        "denominator": 23,
+        "numerator": 2,
+        "rate": 0.08695652173913043
+      },
+      "selective_accuracy": {
+        "denominator": 158,
+        "numerator": 152,
+        "rate": 0.9620253164556962
+      },
+      "split": "v91_bilingual_en",
+      "top1": {
+        "denominator": 478,
+        "numerator": 342,
+        "rate": 0.7154811715481172
+      }
+    },
+    "v91_bilingual_en_dropped": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 6,
+        "rate": 0.05
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "v91_bilingual_en_dropped",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "v91_bilingual_pt-BR": {
+      "correct_resolution": {
+        "denominator": 478,
+        "numerator": 128,
+        "rate": 0.26778242677824265
+      },
+      "coverage": {
+        "denominator": 478,
+        "numerator": 142,
+        "rate": 0.29707112970711297
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 6667.0,
+      "missing_far": {
+        "denominator": 23,
+        "numerator": 3,
+        "rate": 0.13043478260869565
+      },
+      "selective_accuracy": {
+        "denominator": 142,
+        "numerator": 128,
+        "rate": 0.9014084507042254
+      },
+      "split": "v91_bilingual_pt-BR",
+      "top1": {
+        "denominator": 478,
+        "numerator": 273,
+        "rate": 0.5711297071129707
+      }
+    },
+    "v91_bilingual_pt-BR_dropped": {
+      "correct_resolution": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "coverage": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 0.0,
+      "missing_far": {
+        "denominator": 120,
+        "numerator": 3,
+        "rate": 0.025
+      },
+      "selective_accuracy": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      },
+      "split": "v91_bilingual_pt-BR_dropped",
+      "top1": {
+        "denominator": 0,
+        "numerator": 0,
+        "rate": null
+      }
+    },
+    "v9_controlled_en": {
+      "correct_resolution": {
+        "denominator": 55,
+        "numerator": 15,
+        "rate": 0.2727272727272727
+      },
+      "coverage": {
+        "denominator": 55,
+        "numerator": 16,
+        "rate": 0.2909090909090909
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 3004.9,
+      "missing_far": {
+        "denominator": 3,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "selective_accuracy": {
+        "denominator": 16,
+        "numerator": 15,
+        "rate": 0.9375
+      },
+      "split": "v9_controlled_en",
+      "top1": {
+        "denominator": 55,
+        "numerator": 41,
+        "rate": 0.7454545454545455
+      }
+    },
+    "v9_controlled_pt-BR": {
+      "correct_resolution": {
+        "denominator": 55,
+        "numerator": 20,
+        "rate": 0.36363636363636365
+      },
+      "coverage": {
+        "denominator": 55,
+        "numerator": 21,
+        "rate": 0.38181818181818183
+      },
+      "joint_70_90": false,
+      "latency_us_p50": 3038.2,
+      "missing_far": {
+        "denominator": 3,
+        "numerator": 1,
+        "rate": 0.3333333333333333
+      },
+      "selective_accuracy": {
+        "denominator": 21,
+        "numerator": 20,
+        "rate": 0.9523809523809523
+      },
+      "split": "v9_controlled_pt-BR",
+      "top1": {
+        "denominator": 55,
+        "numerator": 38,
+        "rate": 0.6909090909090909
+      }
+    }
+  }
+}
