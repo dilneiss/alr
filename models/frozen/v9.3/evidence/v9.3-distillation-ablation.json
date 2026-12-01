@@ -1,0 +1,3189 @@
+{
+  "D0_legacy_noul_evidence": {
+    "assin2_clean_490": {
+      "auprc_entailment": 0.7893833440045138,
+      "auroc_entailment": 0.773140743702519,
+      "binary_entailed_vs_non_3way": {
+        "denominator": 490,
+        "numerator": 183,
+        "rate": 0.373469387755102
+      },
+      "binary_unknown_as_none_acc": {
+        "denominator": 490,
+        "numerator": 364,
+        "rate": 0.7428571428571429
+      },
+      "calibration": {
+        "brier": 0.18893877502850132,
+        "ece": 0.09020407370158605,
+        "nll": 0.5557410312180343
+      },
+      "coverage_4state_decided": {
+        "denominator": 490,
+        "numerator": 208,
+        "rate": 0.42448979591836733
+      },
+      "ent_abstained": 101,
+      "entailment_precision": 0.86875,
+      "fn": 4,
+      "fp": 21,
+      "none_abstained": 181,
+      "tn": 44,
+      "total": 490,
+      "tp": 139
+    },
+    "kit_jev_cal_val": {
+      "action_authorized": false,
+      "coverage": {
+        "denominator": 360,
+        "numerator": 2,
+        "rate": 0.005555555555555556
+      },
+      "decided_acc": {
+        "denominator": 2,
+        "numerator": 1,
+        "rate": 0.5
+      },
+      "total": 360,
+      "yes_prec": {
+        "denominator": 1,
+        "numerator": 0,
+        "rate": 0.0
+      }
+    },
+    "v8_7_controlled_33": {
+      "agreement": {
+        "denominator": 33,
+        "numerator": 33,
+        "rate": 1.0
+      },
+      "en": {
+        "denominator": 24,
+        "numerator": 24,
+        "rate": 1.0
+      },
+      "pt_br": {
+        "denominator": 9,
+        "numerator": 9,
+        "rate": 1.0
+      }
+    },
+    "v9_3_reasoning_eval_78": {
+      "balanced_4state_acc": {
+        "denominator": 78,
+        "numerator": 31,
+        "rate": 0.3974358974358974
+      },
+      "calibration": {
+        "brier": 0.4017948647225516,
+        "ece": 0.41794871128140354,
+        "nll": 1.141171087765865
+      },
+      "confusion_matrix": {
+        "CONFLICTING_EVIDENCE": {
+          "CONFLICTING_EVIDENCE": 1,
+          "UNKNOWN": 7
+        },
+        "FALSE": {
+          "FALSE": 12,
+          "TRUE": 13,
+          "UNKNOWN": 14
+        },
+        "TRUE": {
+          "FALSE": 1,
+          "TRUE": 8,
+          "UNKNOWN": 12
+        },
+        "UNKNOWN": {
+          "UNKNOWN": 10
+        }
+      },
+      "conservative_4state_acc": {
+        "denominator": 78,
+        "numerator": 31,
+        "rate": 0.3974358974358974
+      },
+      "en_4state_acc": {
+        "denominator": 40,
+        "numerator": 16,
+        "rate": 0.4
+      },
+      "macro_f1": 0.36051788881977564,
+      "per_phenomenon": {
+        "affirmation": {
+          "denominator": 10,
+          "numerator": 1,
+          "rate": 0.1
+        },
+        "antonym": {
+          "denominator": 11,
+          "numerator": 2,
+          "rate": 0.18181818181818182
+        },
+        "compatible_clauses": {
+          "denominator": 3,
+          "numerator": 3,
+          "rate": 1.0
+        },
+        "conditional": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "contradiction": {
+          "denominator": 5,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "correction": {
+          "denominator": 5,
+          "numerator": 1,
+          "rate": 0.2
+        },
+        "double_negation": {
+          "denominator": 1,
+          "numerator": 1,
+          "rate": 1.0
+        },
+        "entity_scope": {
+          "denominator": 12,
+          "numerator": 8,
+          "rate": 0.6666666666666666
+        },
+        "hypothetical": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "implicit_negation": {
+          "denominator": 2,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "missing_context": {
+          "denominator": 6,
+          "numerator": 6,
+          "rate": 1.0
+        },
+        "multi_word_negation": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "negated_proposition": {
+          "denominator": 4,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "negation": {
+          "denominator": 7,
+          "numerator": 4,
+          "rate": 0.5714285714285714
+        },
+        "negation_scope": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "negative_concord_pt": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "paraphrase": {
+          "denominator": 7,
+          "numerator": 1,
+          "rate": 0.14285714285714285
+        },
+        "quantity": {
+          "denominator": 10,
+          "numerator": 2,
+          "rate": 0.2
+        },
+        "quoted_hedged": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "role_swap": {
+          "denominator": 6,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "self_contradiction": {
+          "denominator": 3,
+          "numerator": 1,
+          "rate": 0.3333333333333333
+        },
+        "source_attribution": {
+          "denominator": 7,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "temporal": {
+          "denominator": 8,
+          "numerator": 1,
+          "rate": 0.125
+        }
+      },
+      "per_state": {
+        "CONFLICTING_EVIDENCE": {
+          "f1": 0.2222222222222222,
+          "fn": 7,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.125,
+          "tp": 1
+        },
+        "FALSE": {
+          "f1": 0.4615384615384615,
+          "fn": 27,
+          "fp": 1,
+          "precision": 0.9230769230769231,
+          "recall": 0.3076923076923077,
+          "tp": 12
+        },
+        "TRUE": {
+          "f1": 0.38095238095238093,
+          "fn": 13,
+          "fp": 13,
+          "precision": 0.38095238095238093,
+          "recall": 0.38095238095238093,
+          "tp": 8
+        },
+        "UNKNOWN": {
+          "f1": 0.37735849056603776,
+          "fn": 0,
+          "fp": 33,
+          "precision": 0.23255813953488372,
+          "recall": 1.0,
+          "tp": 10
+        }
+      },
+      "pt_4state_acc": {
+        "denominator": 38,
+        "numerator": 15,
+        "rate": 0.39473684210526316
+      },
+      "relation_3way_acc": {
+        "denominator": 78,
+        "numerator": 30,
+        "rate": 0.38461538461538464
+      },
+      "sample_failures": [
+        {
+          "conf": 0.5,
+          "domain": "registrar_degree",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0085",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5,
+          "domain": "port_customs",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0086",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0087",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5,
+          "domain": "registrar_degree",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0088",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5,
+          "domain": "port_customs",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0089",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0090",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.8999999761581421,
+          "domain": "registrar_degree",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0091",
+          "lang": "en",
+          "phenomena": [
+            "negation"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.8999999761581421,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0101",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.8999999761581421,
+          "domain": "telecom_roaming",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0104",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "implicit_negation"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.8999999761581421,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0108",
+          "lang": "pt-BR",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.8999999761581421,
+          "domain": "telecom_roaming",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0110",
+          "lang": "pt-BR",
+          "phenomena": [
+            "entity_scope",
+            "negation"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.5,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0112",
+          "lang": "en",
+          "phenomena": [
+            "antonym",
+            "implicit_negation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5,
+          "domain": "telecom_roaming",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0113",
+          "lang": "en",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.8999999761581421,
+          "domain": "civic_permits",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0114",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.5,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0115",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        }
+      ]
+    }
+  },
+  "D0_structural_v93_only": {
+    "assin2_clean_490": {
+      "auprc_entailment": 0.8608101032502422,
+      "auroc_entailment": 0.8793649206983873,
+      "binary_entailed_vs_non_3way": {
+        "denominator": 490,
+        "numerator": 390,
+        "rate": 0.7959183673469388
+      },
+      "binary_unknown_as_none_acc": {
+        "denominator": 490,
+        "numerator": 363,
+        "rate": 0.7408163265306122
+      },
+      "calibration": {
+        "brier": 0.16061059581792794,
+        "ece": 0.36387369276083426,
+        "nll": 0.49303321269813166
+      },
+      "coverage_4state_decided": {
+        "denominator": 490,
+        "numerator": 208,
+        "rate": 0.42448979591836733
+      },
+      "ent_abstained": 108,
+      "entailment_precision": 0.8823529411764706,
+      "fn": 1,
+      "fp": 18,
+      "none_abstained": 174,
+      "tn": 54,
+      "total": 490,
+      "tp": 135
+    },
+    "kit_jev_cal_val": {
+      "action_authorized": false,
+      "coverage": {
+        "denominator": 360,
+        "numerator": 49,
+        "rate": 0.1361111111111111
+      },
+      "decided_acc": {
+        "denominator": 49,
+        "numerator": 30,
+        "rate": 0.6122448979591837
+      },
+      "total": 360,
+      "yes_prec": {
+        "denominator": 17,
+        "numerator": 4,
+        "rate": 0.23529411764705882
+      }
+    },
+    "v8_7_controlled_33": {
+      "agreement": {
+        "denominator": 33,
+        "numerator": 33,
+        "rate": 1.0
+      },
+      "en": {
+        "denominator": 24,
+        "numerator": 24,
+        "rate": 1.0
+      },
+      "pt_br": {
+        "denominator": 9,
+        "numerator": 9,
+        "rate": 1.0
+      }
+    },
+    "v9_3_reasoning_eval_78": {
+      "balanced_4state_acc": {
+        "denominator": 78,
+        "numerator": 38,
+        "rate": 0.48717948717948717
+      },
+      "calibration": {
+        "brier": 0.2209498723537341,
+        "ece": 0.2231661399540425,
+        "nll": 0.6256136171642566
+      },
+      "confusion_matrix": {
+        "CONFLICTING_EVIDENCE": {
+          "CONFLICTING_EVIDENCE": 2,
+          "FALSE": 1,
+          "UNKNOWN": 5
+        },
+        "FALSE": {
+          "CONFLICTING_EVIDENCE": 5,
+          "FALSE": 19,
+          "TRUE": 8,
+          "UNKNOWN": 7
+        },
+        "TRUE": {
+          "CONFLICTING_EVIDENCE": 3,
+          "FALSE": 1,
+          "TRUE": 7,
+          "UNKNOWN": 10
+        },
+        "UNKNOWN": {
+          "UNKNOWN": 10
+        }
+      },
+      "conservative_4state_acc": {
+        "denominator": 78,
+        "numerator": 35,
+        "rate": 0.44871794871794873
+      },
+      "en_4state_acc": {
+        "denominator": 40,
+        "numerator": 20,
+        "rate": 0.5
+      },
+      "macro_f1": 0.4301587301587302,
+      "per_phenomenon": {
+        "affirmation": {
+          "denominator": 10,
+          "numerator": 1,
+          "rate": 0.1
+        },
+        "antonym": {
+          "denominator": 11,
+          "numerator": 4,
+          "rate": 0.36363636363636365
+        },
+        "compatible_clauses": {
+          "denominator": 3,
+          "numerator": 3,
+          "rate": 1.0
+        },
+        "conditional": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "contradiction": {
+          "denominator": 5,
+          "numerator": 1,
+          "rate": 0.2
+        },
+        "correction": {
+          "denominator": 5,
+          "numerator": 2,
+          "rate": 0.4
+        },
+        "double_negation": {
+          "denominator": 1,
+          "numerator": 1,
+          "rate": 1.0
+        },
+        "entity_scope": {
+          "denominator": 12,
+          "numerator": 10,
+          "rate": 0.8333333333333334
+        },
+        "hypothetical": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "implicit_negation": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "missing_context": {
+          "denominator": 6,
+          "numerator": 6,
+          "rate": 1.0
+        },
+        "multi_word_negation": {
+          "denominator": 2,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "negated_proposition": {
+          "denominator": 4,
+          "numerator": 3,
+          "rate": 0.75
+        },
+        "negation": {
+          "denominator": 7,
+          "numerator": 7,
+          "rate": 1.0
+        },
+        "negation_scope": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "negative_concord_pt": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "paraphrase": {
+          "denominator": 7,
+          "numerator": 1,
+          "rate": 0.14285714285714285
+        },
+        "quantity": {
+          "denominator": 10,
+          "numerator": 1,
+          "rate": 0.1
+        },
+        "quoted_hedged": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "role_swap": {
+          "denominator": 6,
+          "numerator": 2,
+          "rate": 0.3333333333333333
+        },
+        "self_contradiction": {
+          "denominator": 3,
+          "numerator": 1,
+          "rate": 0.3333333333333333
+        },
+        "source_attribution": {
+          "denominator": 7,
+          "numerator": 1,
+          "rate": 0.14285714285714285
+        },
+        "temporal": {
+          "denominator": 8,
+          "numerator": 2,
+          "rate": 0.25
+        }
+      },
+      "per_state": {
+        "CONFLICTING_EVIDENCE": {
+          "f1": 0.22222222222222224,
+          "fn": 6,
+          "fp": 8,
+          "precision": 0.2,
+          "recall": 0.25,
+          "tp": 2
+        },
+        "FALSE": {
+          "f1": 0.6333333333333333,
+          "fn": 20,
+          "fp": 2,
+          "precision": 0.9047619047619048,
+          "recall": 0.48717948717948717,
+          "tp": 19
+        },
+        "TRUE": {
+          "f1": 0.3888888888888889,
+          "fn": 14,
+          "fp": 8,
+          "precision": 0.4666666666666667,
+          "recall": 0.3333333333333333,
+          "tp": 7
+        },
+        "UNKNOWN": {
+          "f1": 0.47619047619047616,
+          "fn": 0,
+          "fp": 22,
+          "precision": 0.3125,
+          "recall": 1.0,
+          "tp": 10
+        }
+      },
+      "pt_4state_acc": {
+        "denominator": 38,
+        "numerator": 18,
+        "rate": 0.47368421052631576
+      },
+      "relation_3way_acc": {
+        "denominator": 78,
+        "numerator": 47,
+        "rate": 0.6025641025641025
+      },
+      "sample_failures": [
+        {
+          "conf": 0.5376486129458389,
+          "domain": "registrar_degree",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0085",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5084269662921348,
+          "domain": "port_customs",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0086",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.4899218428630194,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0087",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5376486129458389,
+          "domain": "registrar_degree",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0088",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5084269662921348,
+          "domain": "port_customs",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0089",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5902777777777777,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0090",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.76,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0092",
+          "lang": "en",
+          "phenomena": [
+            "multi_word_negation"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.5691382765531062,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0096",
+          "lang": "pt-BR",
+          "phenomena": [
+            "multi_word_negation"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.76,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0101",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.76,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0108",
+          "lang": "pt-BR",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.5364806866952789,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0112",
+          "lang": "en",
+          "phenomena": [
+            "antonym",
+            "implicit_negation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5376486129458389,
+          "domain": "telecom_roaming",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0113",
+          "lang": "en",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5376486129458389,
+          "domain": "civic_permits",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0114",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.6268221574344023,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0115",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5364806866952789,
+          "domain": "property_escrow",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0118",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        }
+      ]
+    }
+  },
+  "D1_bag_of_units": {
+    "assin2_clean_490": {
+      "auprc_entailment": 0.8314180804018453,
+      "auroc_entailment": 0.874083699853392,
+      "binary_entailed_vs_non_3way": {
+        "denominator": 490,
+        "numerator": 365,
+        "rate": 0.7448979591836735
+      },
+      "binary_unknown_as_none_acc": {
+        "denominator": 490,
+        "numerator": 393,
+        "rate": 0.8020408163265306
+      },
+      "calibration": {
+        "brier": 0.14973934083233667,
+        "ece": 0.28158647006188475,
+        "nll": 0.4673312641850919
+      },
+      "coverage_4state_decided": {
+        "denominator": 490,
+        "numerator": 342,
+        "rate": 0.6979591836734694
+      },
+      "ent_abstained": 32,
+      "entailment_precision": 0.7672727272727272,
+      "fn": 1,
+      "fp": 64,
+      "none_abstained": 116,
+      "tn": 66,
+      "total": 490,
+      "tp": 211
+    },
+    "kit_jev_cal_val": {
+      "action_authorized": false,
+      "coverage": {
+        "denominator": 360,
+        "numerator": 25,
+        "rate": 0.06944444444444445
+      },
+      "decided_acc": {
+        "denominator": 25,
+        "numerator": 11,
+        "rate": 0.44
+      },
+      "total": 360,
+      "yes_prec": {
+        "denominator": 17,
+        "numerator": 4,
+        "rate": 0.23529411764705882
+      }
+    },
+    "v8_7_controlled_33": {
+      "agreement": {
+        "denominator": 33,
+        "numerator": 33,
+        "rate": 1.0
+      },
+      "en": {
+        "denominator": 24,
+        "numerator": 24,
+        "rate": 1.0
+      },
+      "pt_br": {
+        "denominator": 9,
+        "numerator": 9,
+        "rate": 1.0
+      }
+    },
+    "v9_3_reasoning_eval_78": {
+      "balanced_4state_acc": {
+        "denominator": 78,
+        "numerator": 41,
+        "rate": 0.5256410256410257
+      },
+      "calibration": {
+        "brier": 0.2288823930871249,
+        "ece": 0.19577171369670168,
+        "nll": 0.6802089497975013
+      },
+      "confusion_matrix": {
+        "CONFLICTING_EVIDENCE": {
+          "CONFLICTING_EVIDENCE": 2,
+          "FALSE": 2,
+          "TRUE": 2,
+          "UNKNOWN": 2
+        },
+        "FALSE": {
+          "CONFLICTING_EVIDENCE": 5,
+          "FALSE": 19,
+          "TRUE": 9,
+          "UNKNOWN": 6
+        },
+        "TRUE": {
+          "CONFLICTING_EVIDENCE": 3,
+          "FALSE": 1,
+          "TRUE": 10,
+          "UNKNOWN": 7
+        },
+        "UNKNOWN": {
+          "UNKNOWN": 10
+        }
+      },
+      "conservative_4state_acc": {
+        "denominator": 78,
+        "numerator": 38,
+        "rate": 0.48717948717948717
+      },
+      "en_4state_acc": {
+        "denominator": 40,
+        "numerator": 20,
+        "rate": 0.5
+      },
+      "macro_f1": 0.4731980223783503,
+      "per_phenomenon": {
+        "affirmation": {
+          "denominator": 10,
+          "numerator": 5,
+          "rate": 0.5
+        },
+        "antonym": {
+          "denominator": 11,
+          "numerator": 4,
+          "rate": 0.36363636363636365
+        },
+        "compatible_clauses": {
+          "denominator": 3,
+          "numerator": 2,
+          "rate": 0.6666666666666666
+        },
+        "conditional": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "contradiction": {
+          "denominator": 5,
+          "numerator": 1,
+          "rate": 0.2
+        },
+        "correction": {
+          "denominator": 5,
+          "numerator": 2,
+          "rate": 0.4
+        },
+        "double_negation": {
+          "denominator": 1,
+          "numerator": 1,
+          "rate": 1.0
+        },
+        "entity_scope": {
+          "denominator": 12,
+          "numerator": 9,
+          "rate": 0.75
+        },
+        "hypothetical": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "implicit_negation": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "missing_context": {
+          "denominator": 6,
+          "numerator": 6,
+          "rate": 1.0
+        },
+        "multi_word_negation": {
+          "denominator": 2,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "negated_proposition": {
+          "denominator": 4,
+          "numerator": 3,
+          "rate": 0.75
+        },
+        "negation": {
+          "denominator": 7,
+          "numerator": 7,
+          "rate": 1.0
+        },
+        "negation_scope": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "negative_concord_pt": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "paraphrase": {
+          "denominator": 7,
+          "numerator": 4,
+          "rate": 0.5714285714285714
+        },
+        "quantity": {
+          "denominator": 10,
+          "numerator": 1,
+          "rate": 0.1
+        },
+        "quoted_hedged": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "role_swap": {
+          "denominator": 6,
+          "numerator": 2,
+          "rate": 0.3333333333333333
+        },
+        "self_contradiction": {
+          "denominator": 3,
+          "numerator": 1,
+          "rate": 0.3333333333333333
+        },
+        "source_attribution": {
+          "denominator": 7,
+          "numerator": 1,
+          "rate": 0.14285714285714285
+        },
+        "temporal": {
+          "denominator": 8,
+          "numerator": 3,
+          "rate": 0.375
+        }
+      },
+      "per_state": {
+        "CONFLICTING_EVIDENCE": {
+          "f1": 0.22222222222222224,
+          "fn": 6,
+          "fp": 8,
+          "precision": 0.2,
+          "recall": 0.25,
+          "tp": 2
+        },
+        "FALSE": {
+          "f1": 0.6229508196721312,
+          "fn": 20,
+          "fp": 3,
+          "precision": 0.8636363636363636,
+          "recall": 0.48717948717948717,
+          "tp": 19
+        },
+        "TRUE": {
+          "f1": 0.47619047619047616,
+          "fn": 11,
+          "fp": 11,
+          "precision": 0.47619047619047616,
+          "recall": 0.47619047619047616,
+          "tp": 10
+        },
+        "UNKNOWN": {
+          "f1": 0.5714285714285715,
+          "fn": 0,
+          "fp": 15,
+          "precision": 0.4,
+          "recall": 1.0,
+          "tp": 10
+        }
+      },
+      "pt_4state_acc": {
+        "denominator": 38,
+        "numerator": 21,
+        "rate": 0.5526315789473685
+      },
+      "relation_3way_acc": {
+        "denominator": 78,
+        "numerator": 50,
+        "rate": 0.6410256410256411
+      },
+      "sample_failures": [
+        {
+          "conf": 0.45961340394828715,
+          "domain": "port_customs",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0086",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.47878548877602556,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0087",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.4210826011564526,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0090",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5725501672821076,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0092",
+          "lang": "en",
+          "phenomena": [
+            "multi_word_negation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.43050272448202803,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0096",
+          "lang": "pt-BR",
+          "phenomena": [
+            "multi_word_negation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.76,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0101",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.5311566196929441,
+          "domain": "telecom_roaming",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0105",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "compatible_clauses"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.9858458020018568,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0108",
+          "lang": "pt-BR",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.5135759021868102,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0112",
+          "lang": "en",
+          "phenomena": [
+            "antonym",
+            "implicit_negation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.6844477929040059,
+          "domain": "telecom_roaming",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0113",
+          "lang": "en",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.6532434144128539,
+          "domain": "civic_permits",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0114",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.45986316930183135,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0115",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.7477878436159493,
+          "domain": "property_escrow",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0118",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.45,
+          "domain": "cold_chain_sensor",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0119",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "self_contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.8239496371096403,
+          "domain": "port_customs",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0121",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "TRUE"
+        }
+      ]
+    }
+  },
+  "D2_single_teacher_minilmv2": {
+    "assin2_clean_490": {
+      "auprc_entailment": 0.8263766878946673,
+      "auroc_entailment": 0.8400972944155671,
+      "binary_entailed_vs_non_3way": {
+        "denominator": 490,
+        "numerator": 365,
+        "rate": 0.7448979591836735
+      },
+      "binary_unknown_as_none_acc": {
+        "denominator": 490,
+        "numerator": 375,
+        "rate": 0.7653061224489796
+      },
+      "calibration": {
+        "brier": 0.16994945062294564,
+        "ece": 0.2820045184379226,
+        "nll": 0.5283608706840905
+      },
+      "coverage_4state_decided": {
+        "denominator": 490,
+        "numerator": 330,
+        "rate": 0.673469387755102
+      },
+      "ent_abstained": 51,
+      "entailment_precision": 0.7654320987654321,
+      "fn": 7,
+      "fp": 57,
+      "none_abstained": 109,
+      "tn": 80,
+      "total": 490,
+      "tp": 186
+    },
+    "kit_jev_cal_val": {
+      "action_authorized": false,
+      "coverage": {
+        "denominator": 360,
+        "numerator": 54,
+        "rate": 0.15
+      },
+      "decided_acc": {
+        "denominator": 54,
+        "numerator": 35,
+        "rate": 0.6481481481481481
+      },
+      "total": 360,
+      "yes_prec": {
+        "denominator": 17,
+        "numerator": 4,
+        "rate": 0.23529411764705882
+      }
+    },
+    "v8_7_controlled_33": {
+      "agreement": {
+        "denominator": 33,
+        "numerator": 31,
+        "rate": 0.9393939393939394
+      },
+      "en": {
+        "denominator": 24,
+        "numerator": 22,
+        "rate": 0.9166666666666666
+      },
+      "pt_br": {
+        "denominator": 9,
+        "numerator": 9,
+        "rate": 1.0
+      }
+    },
+    "v9_3_reasoning_eval_78": {
+      "balanced_4state_acc": {
+        "denominator": 78,
+        "numerator": 44,
+        "rate": 0.5641025641025641
+      },
+      "calibration": {
+        "brier": 0.20875701022331716,
+        "ece": 0.1829744467256173,
+        "nll": 0.5896382529317928
+      },
+      "confusion_matrix": {
+        "CONFLICTING_EVIDENCE": {
+          "CONFLICTING_EVIDENCE": 1,
+          "FALSE": 3,
+          "TRUE": 1,
+          "UNKNOWN": 3
+        },
+        "FALSE": {
+          "CONFLICTING_EVIDENCE": 6,
+          "FALSE": 22,
+          "TRUE": 8,
+          "UNKNOWN": 3
+        },
+        "TRUE": {
+          "CONFLICTING_EVIDENCE": 4,
+          "FALSE": 2,
+          "TRUE": 12,
+          "UNKNOWN": 3
+        },
+        "UNKNOWN": {
+          "FALSE": 1,
+          "UNKNOWN": 9
+        }
+      },
+      "conservative_4state_acc": {
+        "denominator": 78,
+        "numerator": 42,
+        "rate": 0.5384615384615384
+      },
+      "en_4state_acc": {
+        "denominator": 40,
+        "numerator": 23,
+        "rate": 0.575
+      },
+      "macro_f1": 0.4940663225227247,
+      "per_phenomenon": {
+        "affirmation": {
+          "denominator": 10,
+          "numerator": 7,
+          "rate": 0.7
+        },
+        "antonym": {
+          "denominator": 11,
+          "numerator": 6,
+          "rate": 0.5454545454545454
+        },
+        "compatible_clauses": {
+          "denominator": 3,
+          "numerator": 2,
+          "rate": 0.6666666666666666
+        },
+        "conditional": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "contradiction": {
+          "denominator": 5,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "correction": {
+          "denominator": 5,
+          "numerator": 2,
+          "rate": 0.4
+        },
+        "double_negation": {
+          "denominator": 1,
+          "numerator": 1,
+          "rate": 1.0
+        },
+        "entity_scope": {
+          "denominator": 12,
+          "numerator": 9,
+          "rate": 0.75
+        },
+        "hypothetical": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "implicit_negation": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "missing_context": {
+          "denominator": 6,
+          "numerator": 5,
+          "rate": 0.8333333333333334
+        },
+        "multi_word_negation": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "negated_proposition": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "negation": {
+          "denominator": 7,
+          "numerator": 7,
+          "rate": 1.0
+        },
+        "negation_scope": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "negative_concord_pt": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "paraphrase": {
+          "denominator": 7,
+          "numerator": 6,
+          "rate": 0.8571428571428571
+        },
+        "quantity": {
+          "denominator": 10,
+          "numerator": 1,
+          "rate": 0.1
+        },
+        "quoted_hedged": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "role_swap": {
+          "denominator": 6,
+          "numerator": 2,
+          "rate": 0.3333333333333333
+        },
+        "self_contradiction": {
+          "denominator": 3,
+          "numerator": 1,
+          "rate": 0.3333333333333333
+        },
+        "source_attribution": {
+          "denominator": 7,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "temporal": {
+          "denominator": 8,
+          "numerator": 3,
+          "rate": 0.375
+        }
+      },
+      "per_state": {
+        "CONFLICTING_EVIDENCE": {
+          "f1": 0.10526315789473685,
+          "fn": 7,
+          "fp": 10,
+          "precision": 0.09090909090909091,
+          "recall": 0.125,
+          "tp": 1
+        },
+        "FALSE": {
+          "f1": 0.6567164179104477,
+          "fn": 17,
+          "fp": 6,
+          "precision": 0.7857142857142857,
+          "recall": 0.5641025641025641,
+          "tp": 22
+        },
+        "TRUE": {
+          "f1": 0.5714285714285714,
+          "fn": 9,
+          "fp": 9,
+          "precision": 0.5714285714285714,
+          "recall": 0.5714285714285714,
+          "tp": 12
+        },
+        "UNKNOWN": {
+          "f1": 0.6428571428571429,
+          "fn": 1,
+          "fp": 9,
+          "precision": 0.5,
+          "recall": 0.9,
+          "tp": 9
+        }
+      },
+      "pt_4state_acc": {
+        "denominator": 38,
+        "numerator": 21,
+        "rate": 0.5526315789473685
+      },
+      "relation_3way_acc": {
+        "denominator": 78,
+        "numerator": 52,
+        "rate": 0.6666666666666666
+      },
+      "sample_failures": [
+        {
+          "conf": 0.42460985886559155,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0090",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5285795608063979,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0096",
+          "lang": "pt-BR",
+          "phenomena": [
+            "multi_word_negation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.76,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0101",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.4559026819405139,
+          "domain": "telecom_roaming",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0105",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "compatible_clauses"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.55,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0108",
+          "lang": "pt-BR",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "CONFLICTING_EVIDENCE"
+        },
+        {
+          "conf": 0.7776481319069717,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0112",
+          "lang": "en",
+          "phenomena": [
+            "antonym",
+            "implicit_negation"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.45807745036937525,
+          "domain": "telecom_roaming",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0113",
+          "lang": "en",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.7326779695120245,
+          "domain": "civic_permits",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0114",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.8196216723450676,
+          "domain": "port_customs",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0117",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "FALSE"
+        },
+        {
+          "conf": 0.5235926468479736,
+          "domain": "property_escrow",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0118",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.3698288404501845,
+          "domain": "cold_chain_sensor",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0119",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "self_contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.722359763344497,
+          "domain": "port_customs",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0121",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.65,
+          "domain": "property_escrow",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0122",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.8658878972849277,
+          "domain": "civic_permits",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0123",
+          "lang": "pt-BR",
+          "phenomena": [
+            "self_contradiction",
+            "source_attribution"
+          ],
+          "predicted": "FALSE"
+        },
+        {
+          "conf": 0.7786389946389223,
+          "domain": "cold_chain_sensor",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0124",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "FALSE"
+        }
+      ]
+    }
+  },
+  "D3_single_teacher_mdeberta": {
+    "assin2_clean_490": {
+      "auprc_entailment": 0.8535974044647751,
+      "auroc_entailment": 0.8703685192589631,
+      "binary_entailed_vs_non_3way": {
+        "denominator": 490,
+        "numerator": 386,
+        "rate": 0.7877551020408163
+      },
+      "binary_unknown_as_none_acc": {
+        "denominator": 490,
+        "numerator": 387,
+        "rate": 0.789795918367347
+      },
+      "calibration": {
+        "brier": 0.16454019497004066,
+        "ece": 0.2343505255977123,
+        "nll": 0.5761424558281761
+      },
+      "coverage_4state_decided": {
+        "denominator": 490,
+        "numerator": 358,
+        "rate": 0.7306122448979592
+      },
+      "ent_abstained": 37,
+      "entailment_precision": 0.7640449438202247,
+      "fn": 3,
+      "fp": 63,
+      "none_abstained": 95,
+      "tn": 88,
+      "total": 490,
+      "tp": 204
+    },
+    "kit_jev_cal_val": {
+      "action_authorized": false,
+      "coverage": {
+        "denominator": 360,
+        "numerator": 50,
+        "rate": 0.1388888888888889
+      },
+      "decided_acc": {
+        "denominator": 50,
+        "numerator": 31,
+        "rate": 0.62
+      },
+      "total": 360,
+      "yes_prec": {
+        "denominator": 19,
+        "numerator": 5,
+        "rate": 0.2631578947368421
+      }
+    },
+    "v8_7_controlled_33": {
+      "agreement": {
+        "denominator": 33,
+        "numerator": 33,
+        "rate": 1.0
+      },
+      "en": {
+        "denominator": 24,
+        "numerator": 24,
+        "rate": 1.0
+      },
+      "pt_br": {
+        "denominator": 9,
+        "numerator": 9,
+        "rate": 1.0
+      }
+    },
+    "v9_3_reasoning_eval_78": {
+      "balanced_4state_acc": {
+        "denominator": 78,
+        "numerator": 41,
+        "rate": 0.5256410256410257
+      },
+      "calibration": {
+        "brier": 0.2733960920129872,
+        "ece": 0.2377711898425254,
+        "nll": 0.8279408943926924
+      },
+      "confusion_matrix": {
+        "CONFLICTING_EVIDENCE": {
+          "CONFLICTING_EVIDENCE": 2,
+          "FALSE": 1,
+          "TRUE": 1,
+          "UNKNOWN": 4
+        },
+        "FALSE": {
+          "CONFLICTING_EVIDENCE": 5,
+          "FALSE": 21,
+          "TRUE": 8,
+          "UNKNOWN": 5
+        },
+        "TRUE": {
+          "CONFLICTING_EVIDENCE": 3,
+          "FALSE": 1,
+          "TRUE": 10,
+          "UNKNOWN": 7
+        },
+        "UNKNOWN": {
+          "TRUE": 2,
+          "UNKNOWN": 8
+        }
+      },
+      "conservative_4state_acc": {
+        "denominator": 78,
+        "numerator": 39,
+        "rate": 0.5
+      },
+      "en_4state_acc": {
+        "denominator": 40,
+        "numerator": 22,
+        "rate": 0.55
+      },
+      "macro_f1": 0.46160507213638147,
+      "per_phenomenon": {
+        "affirmation": {
+          "denominator": 10,
+          "numerator": 5,
+          "rate": 0.5
+        },
+        "antonym": {
+          "denominator": 11,
+          "numerator": 5,
+          "rate": 0.45454545454545453
+        },
+        "compatible_clauses": {
+          "denominator": 3,
+          "numerator": 2,
+          "rate": 0.6666666666666666
+        },
+        "conditional": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "contradiction": {
+          "denominator": 5,
+          "numerator": 1,
+          "rate": 0.2
+        },
+        "correction": {
+          "denominator": 5,
+          "numerator": 2,
+          "rate": 0.4
+        },
+        "double_negation": {
+          "denominator": 1,
+          "numerator": 1,
+          "rate": 1.0
+        },
+        "entity_scope": {
+          "denominator": 12,
+          "numerator": 8,
+          "rate": 0.6666666666666666
+        },
+        "hypothetical": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "implicit_negation": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "missing_context": {
+          "denominator": 6,
+          "numerator": 4,
+          "rate": 0.6666666666666666
+        },
+        "multi_word_negation": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "negated_proposition": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "negation": {
+          "denominator": 7,
+          "numerator": 7,
+          "rate": 1.0
+        },
+        "negation_scope": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "negative_concord_pt": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "paraphrase": {
+          "denominator": 7,
+          "numerator": 4,
+          "rate": 0.5714285714285714
+        },
+        "quantity": {
+          "denominator": 10,
+          "numerator": 2,
+          "rate": 0.2
+        },
+        "quoted_hedged": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "role_swap": {
+          "denominator": 6,
+          "numerator": 2,
+          "rate": 0.3333333333333333
+        },
+        "self_contradiction": {
+          "denominator": 3,
+          "numerator": 1,
+          "rate": 0.3333333333333333
+        },
+        "source_attribution": {
+          "denominator": 7,
+          "numerator": 1,
+          "rate": 0.14285714285714285
+        },
+        "temporal": {
+          "denominator": 8,
+          "numerator": 3,
+          "rate": 0.375
+        }
+      },
+      "per_state": {
+        "CONFLICTING_EVIDENCE": {
+          "f1": 0.22222222222222224,
+          "fn": 6,
+          "fp": 8,
+          "precision": 0.2,
+          "recall": 0.25,
+          "tp": 2
+        },
+        "FALSE": {
+          "f1": 0.6774193548387096,
+          "fn": 18,
+          "fp": 2,
+          "precision": 0.9130434782608695,
+          "recall": 0.5384615384615384,
+          "tp": 21
+        },
+        "TRUE": {
+          "f1": 0.47619047619047616,
+          "fn": 11,
+          "fp": 11,
+          "precision": 0.47619047619047616,
+          "recall": 0.47619047619047616,
+          "tp": 10
+        },
+        "UNKNOWN": {
+          "f1": 0.47058823529411764,
+          "fn": 2,
+          "fp": 16,
+          "precision": 0.3333333333333333,
+          "recall": 0.8,
+          "tp": 8
+        }
+      },
+      "pt_4state_acc": {
+        "denominator": 38,
+        "numerator": 19,
+        "rate": 0.5
+      },
+      "relation_3way_acc": {
+        "denominator": 78,
+        "numerator": 46,
+        "rate": 0.5897435897435898
+      },
+      "sample_failures": [
+        {
+          "conf": 0.7942113039336076,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0087",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.5870740477002028,
+          "domain": "port_customs",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0089",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.8997805841852077,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0090",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.7219816567554906,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0096",
+          "lang": "pt-BR",
+          "phenomena": [
+            "multi_word_negation"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.5198999391150887,
+          "domain": "registrar_degree",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0099",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "negation_scope"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.8008586308374188,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0101",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.7528446974235692,
+          "domain": "telecom_roaming",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0105",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "compatible_clauses"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.9989781707717512,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0108",
+          "lang": "pt-BR",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.8401109280643175,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0112",
+          "lang": "en",
+          "phenomena": [
+            "antonym",
+            "implicit_negation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.855358189974473,
+          "domain": "telecom_roaming",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0113",
+          "lang": "en",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.8464374541601218,
+          "domain": "civic_permits",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0114",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.5050433265372827,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0115",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.7436425803268419,
+          "domain": "property_escrow",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0118",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.8091829071050669,
+          "domain": "cold_chain_sensor",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0119",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "self_contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.9395605776633198,
+          "domain": "port_customs",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0121",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "TRUE"
+        }
+      ]
+    }
+  },
+  "D4_multi_teacher_fused": {
+    "assin2_clean_490": {
+      "auprc_entailment": 0.8473645717180824,
+      "auroc_entailment": 0.8599226975876316,
+      "binary_entailed_vs_non_3way": {
+        "denominator": 490,
+        "numerator": 375,
+        "rate": 0.7653061224489796
+      },
+      "binary_unknown_as_none_acc": {
+        "denominator": 490,
+        "numerator": 391,
+        "rate": 0.7979591836734694
+      },
+      "calibration": {
+        "brier": 0.15984912259844353,
+        "ece": 0.25796855831677123,
+        "nll": 0.5149509434975905
+      },
+      "coverage_4state_decided": {
+        "denominator": 490,
+        "numerator": 345,
+        "rate": 0.7040816326530612
+      },
+      "ent_abstained": 38,
+      "entailment_precision": 0.7777777777777778,
+      "fn": 3,
+      "fp": 58,
+      "none_abstained": 107,
+      "tn": 81,
+      "total": 490,
+      "tp": 203
+    },
+    "kit_jev_cal_val": {
+      "action_authorized": false,
+      "coverage": {
+        "denominator": 360,
+        "numerator": 47,
+        "rate": 0.13055555555555556
+      },
+      "decided_acc": {
+        "denominator": 47,
+        "numerator": 30,
+        "rate": 0.6382978723404256
+      },
+      "total": 360,
+      "yes_prec": {
+        "denominator": 17,
+        "numerator": 4,
+        "rate": 0.23529411764705882
+      }
+    },
+    "v8_7_controlled_33": {
+      "agreement": {
+        "denominator": 33,
+        "numerator": 33,
+        "rate": 1.0
+      },
+      "en": {
+        "denominator": 24,
+        "numerator": 24,
+        "rate": 1.0
+      },
+      "pt_br": {
+        "denominator": 9,
+        "numerator": 9,
+        "rate": 1.0
+      }
+    },
+    "v9_3_reasoning_eval_78": {
+      "balanced_4state_acc": {
+        "denominator": 78,
+        "numerator": 43,
+        "rate": 0.5512820512820513
+      },
+      "calibration": {
+        "brier": 0.229952056560725,
+        "ece": 0.18145483913844845,
+        "nll": 0.6846437402786246
+      },
+      "confusion_matrix": {
+        "CONFLICTING_EVIDENCE": {
+          "CONFLICTING_EVIDENCE": 1,
+          "FALSE": 3,
+          "TRUE": 1,
+          "UNKNOWN": 3
+        },
+        "FALSE": {
+          "CONFLICTING_EVIDENCE": 5,
+          "FALSE": 21,
+          "TRUE": 10,
+          "UNKNOWN": 3
+        },
+        "TRUE": {
+          "CONFLICTING_EVIDENCE": 3,
+          "FALSE": 1,
+          "TRUE": 12,
+          "UNKNOWN": 5
+        },
+        "UNKNOWN": {
+          "TRUE": 1,
+          "UNKNOWN": 9
+        }
+      },
+      "conservative_4state_acc": {
+        "denominator": 78,
+        "numerator": 41,
+        "rate": 0.5256410256410257
+      },
+      "en_4state_acc": {
+        "denominator": 40,
+        "numerator": 22,
+        "rate": 0.55
+      },
+      "macro_f1": 0.4768075980392157,
+      "per_phenomenon": {
+        "affirmation": {
+          "denominator": 10,
+          "numerator": 6,
+          "rate": 0.6
+        },
+        "antonym": {
+          "denominator": 11,
+          "numerator": 5,
+          "rate": 0.45454545454545453
+        },
+        "compatible_clauses": {
+          "denominator": 3,
+          "numerator": 2,
+          "rate": 0.6666666666666666
+        },
+        "conditional": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "contradiction": {
+          "denominator": 5,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "correction": {
+          "denominator": 5,
+          "numerator": 2,
+          "rate": 0.4
+        },
+        "double_negation": {
+          "denominator": 1,
+          "numerator": 1,
+          "rate": 1.0
+        },
+        "entity_scope": {
+          "denominator": 12,
+          "numerator": 9,
+          "rate": 0.75
+        },
+        "hypothetical": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "implicit_negation": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "missing_context": {
+          "denominator": 6,
+          "numerator": 5,
+          "rate": 0.8333333333333334
+        },
+        "multi_word_negation": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "negated_proposition": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "negation": {
+          "denominator": 7,
+          "numerator": 7,
+          "rate": 1.0
+        },
+        "negation_scope": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "negative_concord_pt": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "paraphrase": {
+          "denominator": 7,
+          "numerator": 5,
+          "rate": 0.7142857142857143
+        },
+        "quantity": {
+          "denominator": 10,
+          "numerator": 2,
+          "rate": 0.2
+        },
+        "quoted_hedged": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "role_swap": {
+          "denominator": 6,
+          "numerator": 2,
+          "rate": 0.3333333333333333
+        },
+        "self_contradiction": {
+          "denominator": 3,
+          "numerator": 1,
+          "rate": 0.3333333333333333
+        },
+        "source_attribution": {
+          "denominator": 7,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "temporal": {
+          "denominator": 8,
+          "numerator": 3,
+          "rate": 0.375
+        }
+      },
+      "per_state": {
+        "CONFLICTING_EVIDENCE": {
+          "f1": 0.11764705882352941,
+          "fn": 7,
+          "fp": 8,
+          "precision": 0.1111111111111111,
+          "recall": 0.125,
+          "tp": 1
+        },
+        "FALSE": {
+          "f1": 0.6562499999999999,
+          "fn": 18,
+          "fp": 4,
+          "precision": 0.84,
+          "recall": 0.5384615384615384,
+          "tp": 21
+        },
+        "TRUE": {
+          "f1": 0.5333333333333333,
+          "fn": 9,
+          "fp": 12,
+          "precision": 0.5,
+          "recall": 0.5714285714285714,
+          "tp": 12
+        },
+        "UNKNOWN": {
+          "f1": 0.6,
+          "fn": 1,
+          "fp": 11,
+          "precision": 0.45,
+          "recall": 0.9,
+          "tp": 9
+        }
+      },
+      "pt_4state_acc": {
+        "denominator": 38,
+        "numerator": 21,
+        "rate": 0.5526315789473685
+      },
+      "relation_3way_acc": {
+        "denominator": 78,
+        "numerator": 50,
+        "rate": 0.6410256410256411
+      },
+      "sample_failures": [
+        {
+          "conf": 0.38655020436226606,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0087",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.6180036497567635,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0090",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.6967476025147872,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0096",
+          "lang": "pt-BR",
+          "phenomena": [
+            "multi_word_negation"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.76,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0101",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.7179786700939955,
+          "domain": "telecom_roaming",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0105",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "compatible_clauses"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.9933901891733232,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0108",
+          "lang": "pt-BR",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.7746353230085178,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0112",
+          "lang": "en",
+          "phenomena": [
+            "antonym",
+            "implicit_negation"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.5023898108999547,
+          "domain": "telecom_roaming",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0113",
+          "lang": "en",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.8204510995999363,
+          "domain": "civic_permits",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0114",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.45,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0115",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.7780229921126196,
+          "domain": "port_customs",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0117",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "FALSE"
+        },
+        {
+          "conf": 0.7876222605270142,
+          "domain": "property_escrow",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0118",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.495481034516856,
+          "domain": "cold_chain_sensor",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0119",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "self_contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.8333787956423051,
+          "domain": "port_customs",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0121",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.65,
+          "domain": "property_escrow",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0122",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        }
+      ]
+    }
+  },
+  "D5_full_calibrated_v93": {
+    "assin2_clean_490": {
+      "auprc_entailment": 0.8535419016702375,
+      "auroc_entailment": 0.8673197387711582,
+      "binary_entailed_vs_non_3way": {
+        "denominator": 490,
+        "numerator": 385,
+        "rate": 0.7857142857142857
+      },
+      "binary_unknown_as_none_acc": {
+        "denominator": 490,
+        "numerator": 386,
+        "rate": 0.7877551020408163
+      },
+      "calibration": {
+        "brier": 0.18472091238816002,
+        "ece": 0.22881601378588365,
+        "nll": 0.7986326005450446
+      },
+      "coverage_4state_decided": {
+        "denominator": 490,
+        "numerator": 367,
+        "rate": 0.7489795918367347
+      },
+      "ent_abstained": 31,
+      "entailment_precision": 0.74822695035461,
+      "fn": 2,
+      "fp": 71,
+      "none_abstained": 92,
+      "tn": 83,
+      "total": 490,
+      "tp": 211
+    },
+    "kit_jev_cal_val": {
+      "action_authorized": false,
+      "coverage": {
+        "denominator": 360,
+        "numerator": 56,
+        "rate": 0.15555555555555556
+      },
+      "decided_acc": {
+        "denominator": 56,
+        "numerator": 31,
+        "rate": 0.5535714285714286
+      },
+      "total": 360,
+      "yes_prec": {
+        "denominator": 41,
+        "numerator": 18,
+        "rate": 0.43902439024390244
+      }
+    },
+    "v8_7_controlled_33": {
+      "agreement": {
+        "denominator": 33,
+        "numerator": 33,
+        "rate": 1.0
+      },
+      "en": {
+        "denominator": 24,
+        "numerator": 24,
+        "rate": 1.0
+      },
+      "pt_br": {
+        "denominator": 9,
+        "numerator": 9,
+        "rate": 1.0
+      }
+    },
+    "v9_3_reasoning_eval_78": {
+      "balanced_4state_acc": {
+        "denominator": 78,
+        "numerator": 44,
+        "rate": 0.5641025641025641
+      },
+      "calibration": {
+        "brier": 0.2735603332091323,
+        "ece": 0.2519108023748009,
+        "nll": 1.0232892352919603
+      },
+      "confusion_matrix": {
+        "CONFLICTING_EVIDENCE": {
+          "CONFLICTING_EVIDENCE": 3,
+          "FALSE": 2,
+          "TRUE": 1,
+          "UNKNOWN": 2
+        },
+        "FALSE": {
+          "CONFLICTING_EVIDENCE": 7,
+          "FALSE": 22,
+          "TRUE": 9,
+          "UNKNOWN": 1
+        },
+        "TRUE": {
+          "CONFLICTING_EVIDENCE": 4,
+          "FALSE": 2,
+          "TRUE": 13,
+          "UNKNOWN": 2
+        },
+        "UNKNOWN": {
+          "FALSE": 2,
+          "TRUE": 2,
+          "UNKNOWN": 6
+        }
+      },
+      "conservative_4state_acc": {
+        "denominator": 78,
+        "numerator": 42,
+        "rate": 0.5384615384615384
+      },
+      "en_4state_acc": {
+        "denominator": 40,
+        "numerator": 24,
+        "rate": 0.6
+      },
+      "macro_f1": 0.5165224133426598,
+      "per_phenomenon": {
+        "affirmation": {
+          "denominator": 10,
+          "numerator": 5,
+          "rate": 0.5
+        },
+        "antonym": {
+          "denominator": 11,
+          "numerator": 6,
+          "rate": 0.5454545454545454
+        },
+        "compatible_clauses": {
+          "denominator": 3,
+          "numerator": 2,
+          "rate": 0.6666666666666666
+        },
+        "conditional": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "contradiction": {
+          "denominator": 5,
+          "numerator": 1,
+          "rate": 0.2
+        },
+        "correction": {
+          "denominator": 5,
+          "numerator": 3,
+          "rate": 0.6
+        },
+        "double_negation": {
+          "denominator": 1,
+          "numerator": 1,
+          "rate": 1.0
+        },
+        "entity_scope": {
+          "denominator": 12,
+          "numerator": 8,
+          "rate": 0.6666666666666666
+        },
+        "hypothetical": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "implicit_negation": {
+          "denominator": 2,
+          "numerator": 1,
+          "rate": 0.5
+        },
+        "missing_context": {
+          "denominator": 6,
+          "numerator": 2,
+          "rate": 0.3333333333333333
+        },
+        "multi_word_negation": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "negated_proposition": {
+          "denominator": 4,
+          "numerator": 4,
+          "rate": 1.0
+        },
+        "negation": {
+          "denominator": 7,
+          "numerator": 6,
+          "rate": 0.8571428571428571
+        },
+        "negation_scope": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "negative_concord_pt": {
+          "denominator": 2,
+          "numerator": 2,
+          "rate": 1.0
+        },
+        "paraphrase": {
+          "denominator": 7,
+          "numerator": 4,
+          "rate": 0.5714285714285714
+        },
+        "quantity": {
+          "denominator": 10,
+          "numerator": 2,
+          "rate": 0.2
+        },
+        "quoted_hedged": {
+          "denominator": 2,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "role_swap": {
+          "denominator": 6,
+          "numerator": 3,
+          "rate": 0.5
+        },
+        "self_contradiction": {
+          "denominator": 3,
+          "numerator": 2,
+          "rate": 0.6666666666666666
+        },
+        "source_attribution": {
+          "denominator": 7,
+          "numerator": 2,
+          "rate": 0.2857142857142857
+        },
+        "temporal": {
+          "denominator": 8,
+          "numerator": 4,
+          "rate": 0.5
+        }
+      },
+      "per_state": {
+        "CONFLICTING_EVIDENCE": {
+          "f1": 0.2727272727272727,
+          "fn": 5,
+          "fp": 11,
+          "precision": 0.21428571428571427,
+          "recall": 0.375,
+          "tp": 3
+        },
+        "FALSE": {
+          "f1": 0.6567164179104477,
+          "fn": 17,
+          "fp": 6,
+          "precision": 0.7857142857142857,
+          "recall": 0.5641025641025641,
+          "tp": 22
+        },
+        "TRUE": {
+          "f1": 0.5652173913043478,
+          "fn": 8,
+          "fp": 12,
+          "precision": 0.52,
+          "recall": 0.6190476190476191,
+          "tp": 13
+        },
+        "UNKNOWN": {
+          "f1": 0.5714285714285713,
+          "fn": 4,
+          "fp": 5,
+          "precision": 0.5454545454545454,
+          "recall": 0.6,
+          "tp": 6
+        }
+      },
+      "pt_4state_acc": {
+        "denominator": 38,
+        "numerator": 20,
+        "rate": 0.5263157894736842
+      },
+      "relation_3way_acc": {
+        "denominator": 78,
+        "numerator": 51,
+        "rate": 0.6538461538461539
+      },
+      "sample_failures": [
+        {
+          "conf": 0.9364133333474693,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0087",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "FALSE"
+        },
+        {
+          "conf": 0.4657083774562074,
+          "domain": "registrar_degree",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0088",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.47228725962596874,
+          "domain": "property_escrow",
+          "expected": "TRUE",
+          "id": "v93r-noul-eval-0090",
+          "lang": "pt-BR",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.9896423862388116,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0101",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.55,
+          "domain": "cold_chain_sensor",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0103",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "compatible_clauses"
+          ],
+          "predicted": "CONFLICTING_EVIDENCE"
+        },
+        {
+          "conf": 0.9997882440097277,
+          "domain": "port_customs",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0108",
+          "lang": "pt-BR",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.55,
+          "domain": "telecom_roaming",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0110",
+          "lang": "pt-BR",
+          "phenomena": [
+            "entity_scope",
+            "negation"
+          ],
+          "predicted": "CONFLICTING_EVIDENCE"
+        },
+        {
+          "conf": 0.8559677562474632,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0112",
+          "lang": "en",
+          "phenomena": [
+            "antonym",
+            "implicit_negation"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.99280128900389,
+          "domain": "civic_permits",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0114",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.44386614231883653,
+          "domain": "property_escrow",
+          "expected": "FALSE",
+          "id": "v93r-noul-eval-0115",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.9861616198323591,
+          "domain": "property_escrow",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0118",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "FALSE"
+        },
+        {
+          "conf": 0.5396912608273663,
+          "domain": "cold_chain_sensor",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0119",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "self_contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.9914726898503627,
+          "domain": "port_customs",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0121",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "TRUE"
+        },
+        {
+          "conf": 0.65,
+          "domain": "property_escrow",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0122",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "UNKNOWN"
+        },
+        {
+          "conf": 0.7422666567460464,
+          "domain": "cold_chain_sensor",
+          "expected": "CONFLICTING_EVIDENCE",
+          "id": "v93r-noul-eval-0124",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "predicted": "FALSE"
+        }
+      ]
+    }
+  },
+  "schema": 1
+}

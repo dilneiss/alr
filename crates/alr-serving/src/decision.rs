@@ -150,6 +150,17 @@ impl DecisionRuntime {
         self.jev.evaluate_dynamic_noul_detailed(state, q)
     }
 
+    /// Governed dynamic `Noul` optionally evaluated with a V9.3 `SemanticRepresentation` (`ALRSR1`).
+    pub fn dynamic_noul_with_representation(
+        &self,
+        state: &str,
+        q: &alr_models::jev_playground::JevQuestionInput,
+        repr: Option<&alr_models::semantic_compiler::SemanticCompilerModel>,
+    ) -> alr_models::jev_playground::DynamicNoulOutcome {
+        self.jev
+            .evaluate_dynamic_noul_with_representation(state, q, repr)
+    }
+
     /// Invalidate every cached decision after the active knowledge bank changed.
     pub fn bump_skill_bank(&self) {
         self.service.write().bump_skill_bank_revision();

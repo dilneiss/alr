@@ -1,0 +1,541 @@
+{
+  "schema_version": 1,
+  "purpose": "V9.3 Step 4 full scientific and audit reconciliation of V9.0-V9.2 historical artifacts (read-only; preserves historical files unmodified).",
+  "1_v92_promotion_criteria_count_discrepancy": {
+    "v9_2_promotion_verdict_json_total_criteria": 17,
+    "v9_2_promotion_verdict_passed": 3,
+    "v9_2_promotion_verdict_failed": 14,
+    "passed_keys": [
+      "clinc150_natural_oos_far_le_0_06",
+      "heldout_joint_ece_le_0_07",
+      "runtime_parity_mismatches_zero"
+    ],
+    "failed_keys": [
+      "assin2_cr_ge_0_85",
+      "assin2_missing_far_le_0_12",
+      "banking77_cr_ge_0_45",
+      "banking77_missing_far_le_0_08",
+      "banking77_para_cr_ge_0_35",
+      "banking77_sel_acc_ge_0_80",
+      "clinc150_cr_ge_0_45",
+      "clinc150_sel_acc_ge_0_80",
+      "legacy_en_ge_r0_minus_0_03",
+      "legacy_pt_ge_r0_minus_0_03",
+      "v91_pt_cr_ge_0_48",
+      "v92_untouched_en_cr_ge_0_65",
+      "v92_untouched_missing_far_le_0_10",
+      "v92_untouched_pt_cr_ge_0_55"
+    ],
+    "prose_error_in_v92_final_report_line_33": "Wrote `3 of 18` (`15/18 were not met`), off by +1 relative to the 17 boolean keys emitted by `v9_2_benchmark.rs` lines 1734-1752."
+  },
+  "2_assin2_missing_far_discrepancies": {
+    "v9_1_s7_original_v91_open_world": {
+      "denominator": 120,
+      "numerator": 96,
+      "rate": 0.8
+    },
+    "v9_1_s7_v92_baseline_repro_pre_edit": {
+      "denominator": 120,
+      "numerator": 96,
+      "rate": 0.8
+    },
+    "v9_1_s7_c2_post_commit_3801962": {
+      "denominator": 120,
+      "numerator": 94,
+      "rate": 0.7833333333333333
+    },
+    "v9_2_c9_open_world_matrix": {
+      "denominator": 120,
+      "numerator": 55,
+      "rate": 0.4583333333333333
+    },
+    "v9_2_missing_candidate_report": {
+      "denominator": 120,
+      "numerator": 57,
+      "rate": 0.475
+    },
+    "root_causes": [
+      "C2 vs V9.2-baseline (78.33% vs 80.00%, 2 cases): `v9_2_baseline_repro` ran before commit 3801962 modified `crates/alr-models/src/semantic_v91.rs` (shared feature/structural helpers), flipping 2 ASSIN2 missing-candidate cases on frozen `v9_1_s7_dim64.alrsr1`.",
+      "C9 (45.83%, 55/120) vs v9.2-missing-candidate.json (47.50%, 57/120): `common/v9_data.rs:682` selected distractors modulo `a_neg.len()` (246), whereas `v9_2_benchmark.rs:1519` selected distractors modulo truncated `assin_miss_rows.len()` (120), causing `107/120` candidate sets to receive different `h2`/`h3` distractors."
+    ],
+    "assin2_missing_120_hygiene": {
+      "total": 120,
+      "items_differing_between_mod_len_and_mod_120": 107,
+      "duplicate_candidate_texts": 0,
+      "gold_entailment_leak_in_distractors": 0,
+      "h1_similarity_ge_4_0": 22,
+      "h1_predicted_entailment_by_mdeberta": 20,
+      "mdeberta_high_confidence_or_high_sim_cases_sample": [
+        {
+          "id": "assin2_va_3",
+          "similarity": 3.6,
+          "premise": "O homem est\u00e1 empinando uma motocicleta num ch\u00e3o que \u00e9 praticamente \u00e1rido",
+          "hypothesis": "O homem est\u00e1 desmontando de uma moto para um ch\u00e3o que \u00e9 praticamente \u00e1rido",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9908500909805298,
+            "p_n": 0.0033256851602345705,
+            "p_c": 0.005824281368404627
+          }
+        },
+        {
+          "id": "assin2_va_6",
+          "similarity": 1.435,
+          "premise": "Tofu est\u00e1 sendo fatiado por uma mulher",
+          "hypothesis": "Uma menina est\u00e1 derretendo dois peda\u00e7os de manteiga juntos",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9634485840797424,
+            "p_n": 0.028931790962815285,
+            "p_c": 0.007619582582265139
+          }
+        },
+        {
+          "id": "assin2_va_32",
+          "similarity": 4.3,
+          "premise": "Uma mulher est\u00e1 rachando alguns ovos em uma tigela",
+          "hypothesis": "Uma mulher est\u00e1 adicionando ingredientes em uma tigela grande",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9274259805679321,
+            "p_n": 0.07233719527721405,
+            "p_c": 0.0002368639688938856
+          }
+        },
+        {
+          "id": "assin2_va_59",
+          "similarity": 4.6,
+          "premise": "A mulher est\u00e1 tocando a flauta",
+          "hypothesis": "Uma mulher est\u00e1 habilmente tocando uma flauta",
+          "mdeberta": {
+            "pred": "neutral",
+            "p_e": 0.018641861155629158,
+            "p_n": 0.9809460043907166,
+            "p_c": 0.0004120628291275352
+          }
+        },
+        {
+          "id": "assin2_va_61",
+          "similarity": 3.2,
+          "premise": "Um carro e um trem est\u00e3o atingindo um brinquedo",
+          "hypothesis": "Um trem de brinquedo est\u00e1 atingindo um carro de brinquedo",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9603765606880188,
+            "p_n": 0.021306538954377174,
+            "p_c": 0.018316971138119698
+          }
+        },
+        {
+          "id": "assin2_va_68",
+          "similarity": 3.0,
+          "premise": "Um cavalo est\u00e1 cavalgando sobre um homem",
+          "hypothesis": "Um homem est\u00e1 andando a cavalo",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9858232736587524,
+            "p_n": 0.002220967086032033,
+            "p_c": 0.011955715715885162
+          }
+        },
+        {
+          "id": "assin2_va_69",
+          "similarity": 4.7,
+          "premise": "Dois meninos no sof\u00e1 est\u00e3o jogando v\u00eddeo games",
+          "hypothesis": "Dois meninos est\u00e3o no sof\u00e1 jogando jogos na televis\u00e3o",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.6691797375679016,
+            "p_n": 0.32884037494659424,
+            "p_c": 0.0019799107685685158
+          }
+        },
+        {
+          "id": "assin2_va_73",
+          "similarity": 3.1,
+          "premise": "Um esquilo est\u00e1 correndo em c\u00edrculos",
+          "hypothesis": "Um corredor est\u00e1 rodeando um esquilo",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9978306889533997,
+            "p_n": 0.0016675525112077594,
+            "p_c": 0.0005016793147660792
+          }
+        },
+        {
+          "id": "assin2_va_75",
+          "similarity": 2.9,
+          "premise": "Um grupo de amigos est\u00e1 navegando a corrente em um bote",
+          "hypothesis": "Coletes salva-vidas est\u00e3o sendo usados por um grupo de pessoas que est\u00e1 praticando salvamento na \u00e1gua",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9984721541404724,
+            "p_n": 0.0014246595092117786,
+            "p_c": 0.00010313896927982569
+          }
+        },
+        {
+          "id": "assin2_va_80",
+          "similarity": 3.0,
+          "premise": "Duas equipes est\u00e3o jogando futebol de campo",
+          "hypothesis": "Diferentes times est\u00e3o jogando futebol no campo",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9979503750801086,
+            "p_n": 0.001570040243677795,
+            "p_c": 0.00047959500807337463
+          }
+        },
+        {
+          "id": "assin2_va_104",
+          "similarity": 4.5,
+          "premise": "Algumas pessoas est\u00e3o jogando cr\u00edquete",
+          "hypothesis": "Alguns homens est\u00e3o jogando cr\u00edquete",
+          "mdeberta": {
+            "pred": "neutral",
+            "p_e": 0.0031212647445499897,
+            "p_n": 0.9966050386428833,
+            "p_c": 0.00027372612385079265
+          }
+        },
+        {
+          "id": "assin2_va_115",
+          "similarity": 2.3,
+          "premise": "Um ciclista vestindo preto est\u00e1 quebrando as engrenagens",
+          "hypothesis": "Um homem est\u00e1 usando um capacete preto e empurrando uma bicicleta",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9984278678894043,
+            "p_n": 0.0014879758236929774,
+            "p_c": 8.409785368712619e-05
+          }
+        },
+        {
+          "id": "assin2_va_120",
+          "similarity": 4.0,
+          "premise": "Uma mulher est\u00e1 pegando uma lata",
+          "hypothesis": "Uma mulher est\u00e1 agarrando uma lata",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9987334609031677,
+            "p_n": 0.0010940220672637224,
+            "p_c": 0.0001725717302178964
+          }
+        },
+        {
+          "id": "assin2_va_123",
+          "similarity": 3.3,
+          "premise": "Quatro homens jovens est\u00e3o em p\u00e9 parados e um carro est\u00e1 explodindo atr\u00e1s deles",
+          "hypothesis": "Os meninos est\u00e3o de p\u00e9 na frente do carro em chamas",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9870765805244446,
+            "p_n": 0.005347274709492922,
+            "p_c": 0.0075761787593364716
+          }
+        },
+        {
+          "id": "assin2_va_158",
+          "similarity": 4.5,
+          "premise": "Alguns homens est\u00e3o jogando cr\u00edquete",
+          "hypothesis": "Um pequeno grupo de homens est\u00e1 alegremente jogando cr\u00edquete",
+          "mdeberta": {
+            "pred": "neutral",
+            "p_e": 0.0035816680174320936,
+            "p_n": 0.996311604976654,
+            "p_c": 0.0001067254415829666
+          }
+        },
+        {
+          "id": "assin2_va_174",
+          "similarity": 4.6,
+          "premise": "N\u00e3o tem nenhum homem andando do lado de fora",
+          "hypothesis": "Um homem est\u00e1 caminhando do lado de fora",
+          "mdeberta": {
+            "pred": "contradiction",
+            "p_e": 0.004063964821398258,
+            "p_n": 0.0012919114669784904,
+            "p_c": 0.9946441650390625
+          }
+        },
+        {
+          "id": "assin2_va_194",
+          "similarity": 3.4,
+          "premise": "Um homem est\u00e1 empurrando um capacete contra outro em uma bicicleta preta",
+          "hypothesis": "Um homem est\u00e1 usando um capacete preto e empurrando uma bicicleta",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9990115165710449,
+            "p_n": 0.0008348474511876702,
+            "p_c": 0.00015367785817943513
+          }
+        },
+        {
+          "id": "assin2_va_199",
+          "similarity": 3.4,
+          "premise": "A batata est\u00e1 sendo descascada por uma mulher",
+          "hypothesis": "Uma mulher est\u00e1 jogando uma casca de batata",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9967992305755615,
+            "p_n": 0.0022269529290497303,
+            "p_c": 0.000973816029727459
+          }
+        },
+        {
+          "id": "assin2_va_212",
+          "similarity": 1.0,
+          "premise": "Um jogador de pingue-pongue encontra-se com duas pessoas",
+          "hypothesis": "Alguns animais est\u00e3o brincando na \u00e1gua",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9537577033042908,
+            "p_n": 0.04601221904158592,
+            "p_c": 0.00023009738652035594
+          }
+        },
+        {
+          "id": "assin2_va_223",
+          "similarity": 4.5,
+          "premise": "Alguns peixes est\u00e3o nadando",
+          "hypothesis": "Alguns peixes est\u00e3o nadando rapidamente",
+          "mdeberta": {
+            "pred": "neutral",
+            "p_e": 0.006165560334920883,
+            "p_n": 0.9935259819030762,
+            "p_c": 0.00030857333331368864
+          }
+        },
+        {
+          "id": "assin2_va_246",
+          "similarity": 2.4,
+          "premise": "Um menino est\u00e1 jogando fora um calend\u00e1rio",
+          "hypothesis": "Um menino est\u00e1 olhando um calend\u00e1rio",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.9958832263946533,
+            "p_n": 0.002799560548737645,
+            "p_c": 0.0013173121260479093
+          }
+        },
+        {
+          "id": "assin2_va_250",
+          "similarity": 3.4,
+          "premise": "O homem est\u00e1 cortando a fita na caixa",
+          "hypothesis": "Um homem est\u00e1 passando fita em uma caixa cortada",
+          "mdeberta": {
+            "pred": "entailment",
+            "p_e": 0.998630166053772,
+            "p_n": 0.001174732344225049,
+            "p_c": 0.00019513738516252488
+          }
+        }
+      ]
+    },
+    "assin2_split_overlap_hygiene": {
+      "train": {
+        "total": 5498,
+        "exact_pair_in_val": 10,
+        "reversed_pair_in_val": 343,
+        "either_sentence_in_val": 2261,
+        "strict_retained_vs_val": 3237,
+        "either_sentence_in_val_or_cal": 3975,
+        "strict_retained_vs_val_and_cal": 1523
+      },
+      "calibration": {
+        "total": 1002,
+        "exact_pair_in_val": 3,
+        "reversed_pair_in_val": 71,
+        "either_sentence_in_val": 380,
+        "strict_retained_vs_val": 622,
+        "either_sentence_in_val_or_cal": 1002,
+        "strict_retained_vs_val_and_cal": 0
+      },
+      "validation_total": 500,
+      "validation_clean": 490,
+      "validation_entailment": 244,
+      "validation_none": 246
+    }
+  },
+  "3_v92_untouched_small_sample_missing_far": {
+    "suite_counts": {
+      "total": 319,
+      "train": 96,
+      "calibration": 56,
+      "eval": 167,
+      "eval_en": 82,
+      "eval_pt": 85
+    },
+    "eval_missing_en_denominator": 5,
+    "eval_missing_pt_denominator": 5,
+    "dropped_missing_en_denominator": 20,
+    "dropped_missing_pt_denominator": 20,
+    "finding": "Missing-candidate FAR on `v9_2_untouched` (0%, 20%, 40%) has n=5 missing queries per language in `eval`, making each query a 20 percentage-point step; V9.3 constructs a larger natural reasoning + missing-candidate suite and reports exact num/den + 95% Wilson bounds."
+  },
+  "4_metric_definitions_and_coverage_cr_sel": {
+    "top1": "Rank-1 correctness over all ID queries regardless of abstention (ranking quality).",
+    "coverage": "Accepted ID queries / Total ID queries.",
+    "selective_accuracy": "Correctly accepted ID queries / Accepted ID queries (requires coverage context!).",
+    "correct_resolution": "Correctly accepted ID queries / Total ID queries = coverage * selective_accuracy.",
+    "example_s7_vs_c9_banking77": {
+      "v91_s7": {
+        "top1": 0.6166666666666667,
+        "coverage": 0.14,
+        "selective_accuracy": 0.9523809523809523,
+        "correct_resolution": 0.13333333333333333,
+        "missing_far": 0.09
+      },
+      "v92_c9": {
+        "top1": 0.61,
+        "coverage": 0.25666666666666665,
+        "selective_accuracy": 0.7922077922077922,
+        "correct_resolution": 0.20333333333333334,
+        "missing_far": 0.17
+      }
+    }
+  },
+  "5_bytes_mib_mb_and_artifact_sizes": {
+    "alr_serve_v92_bytes": 8168448,
+    "alr_serve_v92_mib": 7.79,
+    "alr_serve_v92_mb": 8.168,
+    "loaded_rss_v92_bytes": 22085632,
+    "loaded_rss_v92_mib": 21.062,
+    "pareto_candidates": [
+      {
+        "model": "V9.0_R4_dim64",
+        "dim": 64,
+        "alrsr1_bytes": 2433016,
+        "alrka_bytes": 2436130,
+        "alrka_mib": 2.323
+      },
+      {
+        "model": "V9.1_S7_dim64",
+        "dim": 64,
+        "alrsr1_bytes": 4057438,
+        "alrka_bytes": 4060552,
+        "alrka_mib": 3.872
+      },
+      {
+        "model": "V9.2_dim32",
+        "dim": 32,
+        "alrsr1_bytes": 3757963,
+        "alrka_bytes": 3761074,
+        "alrka_mib": 3.587
+      },
+      {
+        "model": "V9.2_dim64",
+        "dim": 64,
+        "alrsr1_bytes": 5982237,
+        "alrka_bytes": 5985348,
+        "alrka_mib": 5.708
+      },
+      {
+        "model": "V9.2_dim96",
+        "dim": 96,
+        "alrsr1_bytes": 8267156,
+        "alrka_bytes": 8270267,
+        "alrka_mib": 7.887
+      },
+      {
+        "model": "V9.2_dim128",
+        "dim": 128,
+        "alrsr1_bytes": 10615079,
+        "alrka_bytes": 10618191,
+        "alrka_mib": 10.126
+      }
+    ]
+  },
+  "6_http_latency_methodology_mismatch": {
+    "v9_1_p50_ms": 0.488,
+    "v9_1_method": "200 requests over persistent HTTP keep-alive connection with 3 candidates (V9.1 S7 dim64).",
+    "v9_2_p50_ms": 15.347,
+    "v9_2_method": "30 requests via urllib.request.urlopen (fresh TCP connect/close per request on Windows loopback), 5 candidates, plus V9.2 compact reranker + factorized heads."
+  },
+  "7_seed11_vs_5seed_means_v92_c9": {
+    "banking77_cr": {
+      "mean": 0.21133333333333332,
+      "std": 0.01343296111973992,
+      "values": [
+        0.20333333333333334,
+        0.2,
+        0.21333333333333335,
+        0.20333333333333334,
+        0.23666666666666666
+      ]
+    },
+    "banking77_top1": {
+      "mean": 0.6073333333333334,
+      "std": 0.003887301263230161,
+      "values": [
+        0.61,
+        0.6033333333333334,
+        0.6133333333333333,
+        0.6066666666666667,
+        0.6033333333333334
+      ]
+    },
+    "clinc150_cr": {
+      "mean": 0.2593333333333333,
+      "std": 0.0180616229121921,
+      "values": [
+        0.2633333333333333,
+        0.27666666666666667,
+        0.28,
+        0.23666666666666666,
+        0.24
+      ]
+    },
+    "clinc150_top1": {
+      "mean": 0.562,
+      "std": 0.008589399151150048,
+      "values": [
+        0.57,
+        0.5666666666666667,
+        0.55,
+        0.5533333333333333,
+        0.57
+      ]
+    },
+    "seeds": [
+      11,
+      23,
+      37,
+      51,
+      71
+    ],
+    "v91_pt_cr": {
+      "mean": 0.27364016736401675,
+      "std": 0.016334076398278774,
+      "values": [
+        0.2615062761506276,
+        0.29497907949790797,
+        0.2824267782426778,
+        0.2489539748953975,
+        0.2803347280334728
+      ]
+    },
+    "v92_en_cr": {
+      "mean": 0.37922077922077924,
+      "std": 0.019086933060648147,
+      "values": [
+        0.4025974025974026,
+        0.38961038961038963,
+        0.38961038961038963,
+        0.36363636363636365,
+        0.35064935064935066
+      ]
+    },
+    "v92_pt_cr": {
+      "mean": 0.31999999999999995,
+      "std": 0.012747548783981972,
+      "values": [
+        0.3,
+        0.3375,
+        0.325,
+        0.3125,
+        0.325
+      ]
+    }
+  },
+  "8_v92_freeze_status": "REJECTED_RETAIN_PREVIOUS_PRODUCTION (honestly frozen in models/frozen/v9.2/submission-manifest.json as `frozen_experimental_not_promoted`; V8.9/V9.0 and R0 remain active production defaults)."
+}

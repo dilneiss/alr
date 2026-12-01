@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "minimal_alr_serve_bytes": 8535040,
+  "minimal_alr_serve_mib": 8.14,
+  "minimal_links_ort": false,
+  "semantic_alr_serve_bytes": 31092736,
+  "semantic_alr_serve_mib": 29.652,
+  "alr_cli_bytes": 44306432,
+  "idle_rss_mib": 7.254,
+  "loaded_semantic_rss_mib": 21.602,
+  "delta_rss_mib": 14.348,
+  "keepalive_noul_ms": {
+    "n": 40,
+    "p50_ms": 1.052,
+    "p95_ms": 1.305,
+    "p99_ms": 1.341
+  },
+  "keepalive_choice_3cand_ms": {
+    "n": 40,
+    "p50_ms": 3.52,
+    "p95_ms": 4.253,
+    "p99_ms": 4.365
+  },
+  "keepalive_choice_5cand_ms": {
+    "n": 40,
+    "p50_ms": 5.084,
+    "p95_ms": 6.111,
+    "p99_ms": 6.736
+  },
+  "keepalive_choice_15cand_ms": {
+    "n": 40,
+    "p50_ms": 3.415,
+    "p95_ms": 4.667,
+    "p99_ms": 4.842
+  },
+  "per_req_noul_p50_ms": 1.438
+}

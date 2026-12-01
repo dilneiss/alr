@@ -361,25 +361,23 @@ fn call_tool(
                 .input_limits
                 .check_proposition(proposition)
                 .map_err(|error| RpcError::invalid_params(error.to_string()))?;
+            let strong = args
+                .get("consistency")
+                .and_then(|value| value.as_str())
+                .is_some_and(|value| value.eq_ignore_ascii_case("strong"));
             let question = alr_models::jev_playground::JevQuestionInput {
                 r#type: "noul".to_string(),
-                instructions: None,
+                instructions: args
+                    .get("instructions")
+                    .and_then(|value| value.as_str())
+                    .map(str::to_string),
                 proposition: Some(proposition.to_string()),
                 criteria: args.get("criteria").cloned(),
                 threshold: None,
             };
-            let detailed = state.decision.dynamic_noul_detailed(text, &question);
-            let assessment = detailed.assessment;
-            Ok(serde_json::json!({
-                "decision_state": assessment.decision_state(),
-                "p_true": assessment.p_true,
-                "evidence_state": assessment.evidence_state,
-                "strategy": assessment.strategy,
-                "affirmative": assessment.affirmative,
-                "negative": assessment.negative,
-                "evidence": detailed.evidence,
-                "action_authorized": false,
-            }))
+            state
+                .evaluate_dynamic_noul(text, &question, strong)
+                .map_err(|error| artifact_rpc_error(&error))
         }
         "alr.dynamic.score" => {
             let text = args
@@ -505,7 +503,8 @@ fn tool_definitions() -> Vec<Value> {
                 "properties": {
                     "state": { "type": "string" },
                     "proposition": { "type": "string" },
-                    "criteria": { "type": "object" }
+                    "criteria": { "type": "object" },
+                    "consistency": { "type": "string" }
                 }
             }
         }),

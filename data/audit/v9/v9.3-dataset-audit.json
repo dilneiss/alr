@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "suite_path": "data\\eval\\v9\\v9_3_reasoning_suite.jsonl",
+  "prior_suite_5gram_or_exact_collisions": 0,
+  "train_eval_domain_overlap": 0,
+  "cal_eval_domain_overlap": 0,
+  "train_eval_5gram_overlap": 0,
+  "cal_eval_5gram_overlap": 0,
+  "eval_choice_unseen_families": [
+    "customs_duty_refund",
+    "customs_hold_inspection",
+    "customs_hs_reclassify",
+    "escrow_lien_release",
+    "library_fine_waiver",
+    "library_interloan",
+    "roaming_apn_blocked",
+    "roaming_cap_increase",
+    "visa_dependent_extend",
+    "visa_work_sponsor"
+  ],
+  "counts": {
+    "total_rows": 305,
+    "noul_rows": {
+      "train": 56,
+      "calibration": 28,
+      "eval": 78
+    },
+    "noul_eval_by_state": {
+      "TRUE": 21,
+      "FALSE": 39,
+      "CONFLICTING_EVIDENCE": 8,
+      "UNKNOWN": 10
+    },
+    "noul_eval_by_lang": {
+      "en": 40,
+      "pt-BR": 38
+    },
+    "choice_rows": {
+      "train": 17,
+      "calibration": 16,
+      "eval": 110
+    },
+    "choice_eval_by_lang_missing": {
+      "en_id": 30,
+      "en_missing": 25,
+      "pt-BR_id": 30,
+      "pt-BR_missing": 25
+    }
+  }
+}

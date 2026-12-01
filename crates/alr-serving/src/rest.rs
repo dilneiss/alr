@@ -593,17 +593,7 @@ async fn dynamic_choice(
     if let Some(value) = body.get("min_margin").and_then(|value| value.as_f64()) {
         options.min_margin = value.clamp(0.0, 1.0);
     }
-    let strong = body
-        .get("consistency")
-        .and_then(|value| value.as_str())
-        .map(|value| value.eq_ignore_ascii_case("strong"))
-        .or_else(|| {
-            headers
-                .get("x-alr-consistency")
-                .and_then(|value| value.to_str().ok())
-                .map(|value| value.eq_ignore_ascii_case("strong"))
-        })
-        .unwrap_or(false);
+    let strong = is_strong_consistency(&headers, &body);
     let question = alr_models::jev_playground::JevQuestionInput {
         r#type: "choice".to_string(),
         instructions: body
@@ -616,6 +606,19 @@ async fn dynamic_choice(
     };
     let value = state.evaluate_dynamic_choice(text, &question, &options, strong)?;
     Ok(Json(value))
+}
+
+fn is_strong_consistency(headers: &HeaderMap, body: &Value) -> bool {
+    body.get("consistency")
+        .and_then(|value| value.as_str())
+        .map(|value| value.eq_ignore_ascii_case("strong"))
+        .or_else(|| {
+            headers
+                .get("x-alr-consistency")
+                .and_then(|value| value.to_str().ok())
+                .map(|value| value.eq_ignore_ascii_case("strong"))
+        })
+        .unwrap_or(false)
 }
 
 /// V8.6 dynamic Noul over a previously unseen proposition.
@@ -643,6 +646,7 @@ async fn dynamic_noul(
         .input_limits
         .check_proposition(proposition)
         .map_err(input_error)?;
+    let strong = is_strong_consistency(&headers, &body);
     let question = alr_models::jev_playground::JevQuestionInput {
         r#type: "noul".to_string(),
         instructions: body
@@ -653,21 +657,8 @@ async fn dynamic_noul(
         criteria: body.get("criteria").cloned(),
         threshold: None,
     };
-    let detailed = state.decision.dynamic_noul_detailed(text, &question);
-    let assessment = detailed.assessment;
-    Ok(Json(json!({
-        "primitive": "noul",
-        "dynamic": true,
-        "decision_state": assessment.decision_state(),
-        "p_true": assessment.p_true,
-        "evidence_state": assessment.evidence_state,
-        "strategy": assessment.strategy,
-        "affirmative": assessment.affirmative,
-        "negative": assessment.negative,
-        "target_tokens": assessment.target_tokens,
-        "evidence": detailed.evidence,
-        "action_authorized": false,
-    })))
+    let value = state.evaluate_dynamic_noul(text, &question, strong)?;
+    Ok(Json(value))
 }
 
 /// V8.6 dynamic Score over a previously unseen rubric.

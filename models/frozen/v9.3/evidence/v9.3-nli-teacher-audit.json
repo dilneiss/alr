@@ -1,0 +1,445 @@
+{
+  "schema_version": 1,
+  "models": {
+    "minilmv2-l6-mnli": {
+      "upstream": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli",
+      "architecture": "XLMRobertaForSequenceClassification",
+      "model_onnx_bytes": 428127016,
+      "manifest_present": true,
+      "config_id2label_verified": {
+        "0": "entailment",
+        "1": "neutral",
+        "2": "contradiction"
+      },
+      "label_order": [
+        "entailment",
+        "neutral",
+        "contradiction"
+      ],
+      "input_names": [
+        "input_ids",
+        "attention_mask"
+      ],
+      "diagnostic_30": {
+        "total": 30,
+        "correct": 15,
+        "accuracy": 0.5,
+        "by_language": {
+          "en": {
+            "correct": 9,
+            "total": 15,
+            "rate": 0.6
+          },
+          "pt-BR": {
+            "correct": 6,
+            "total": 15,
+            "rate": 0.4
+          }
+        },
+        "by_expected_class": {
+          "entailment": {
+            "correct": 8,
+            "total": 10,
+            "rate": 0.8
+          },
+          "contradiction": {
+            "correct": 5,
+            "total": 12,
+            "rate": 0.4166666666666667
+          },
+          "neutral": {
+            "correct": 2,
+            "total": 8,
+            "rate": 0.25
+          }
+        },
+        "elapsed_seconds": 0.07004430002416484,
+        "misses": [
+          {
+            "lang": "en",
+            "phenomenon": "hypothetical",
+            "expected": "neutral",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.4545547068119049,
+              "p_n": 0.16819211840629578,
+              "p_c": 0.3772531747817993
+            },
+            "premise": "If the parcel does not arrive by Friday the customer will ask for a refund.",
+            "hypothesis": "The parcel did not arrive."
+          },
+          {
+            "lang": "en",
+            "phenomenon": "temporal_latest",
+            "expected": "entailment",
+            "got": {
+              "pred": "contradiction",
+              "p_e": 0.04811622202396393,
+              "p_n": 0.01178966648876667,
+              "p_c": 0.9400940537452698
+            },
+            "premise": "The parcel was not delivered yesterday. It was delivered today.",
+            "hypothesis": "The parcel was delivered."
+          },
+          {
+            "lang": "en",
+            "phenomenon": "correction",
+            "expected": "contradiction",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.6103353500366211,
+              "p_n": 0.35542064905166626,
+              "p_c": 0.03424397483468056
+            },
+            "premise": "The address was wrong. Actually, the address is correct.",
+            "hypothesis": "The address is currently wrong."
+          },
+          {
+            "lang": "en",
+            "phenomenon": "entity_scope",
+            "expected": "entailment",
+            "got": {
+              "pred": "contradiction",
+              "p_e": 0.12491288036108017,
+              "p_n": 0.018063994124531746,
+              "p_c": 0.8570231795310974
+            },
+            "premise": "The card was blocked. The account was not blocked.",
+            "hypothesis": "The card was blocked."
+          },
+          {
+            "lang": "en",
+            "phenomenon": "entity_isolation",
+            "expected": "neutral",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.9513496160507202,
+              "p_n": 0.03398610278964043,
+              "p_c": 0.014664297923445702
+            },
+            "premise": "The primary card is active. The spare card was stolen.",
+            "hypothesis": "The primary card was stolen."
+          },
+          {
+            "lang": "en",
+            "phenomenon": "role_swap",
+            "expected": "contradiction",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.7027311325073242,
+              "p_n": 0.02535383403301239,
+              "p_c": 0.2719150185585022
+            },
+            "premise": "Alice transferred 500 dollars to Bob.",
+            "hypothesis": "Bob transferred 500 dollars to Alice."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "missing_context",
+            "expected": "neutral",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.48442816734313965,
+              "p_n": 0.08760397881269455,
+              "p_c": 0.42796790599823
+            },
+            "premise": "O pedido foi enviado para o endereco cadastrado.",
+            "hypothesis": "O cliente escolheu entrega expressa."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "source_claim_opposite",
+            "expected": "contradiction",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.9400758743286133,
+              "p_n": 0.02088148333132267,
+              "p_c": 0.039042744785547256
+            },
+            "premise": "A transportadora disse que o endereco estava errado.",
+            "hypothesis": "O endereco estava correto."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "hypothetical",
+            "expected": "neutral",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.9780886769294739,
+              "p_n": 0.01202971488237381,
+              "p_c": 0.009881613776087761
+            },
+            "premise": "Se o pacote nao chegar ate sexta, pedirei cancelamento.",
+            "hypothesis": "O pacote nao chegou."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "correction",
+            "expected": "contradiction",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.531466543674469,
+              "p_n": 0.03339747339487076,
+              "p_c": 0.43513602018356323
+            },
+            "premise": "O cartao estava bloqueado. Na verdade, o cartao foi desbloqueado agora.",
+            "hypothesis": "O cartao continua bloqueado."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "entity_isolation",
+            "expected": "neutral",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.9906482100486755,
+              "p_n": 0.004535686690360308,
+              "p_c": 0.004816180560737848
+            },
+            "premise": "O cartao principal esta ativo; o cartao adicional foi roubado.",
+            "hypothesis": "O cartao principal foi roubado."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "antonym",
+            "expected": "contradiction",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.8690441846847534,
+              "p_n": 0.009365040808916092,
+              "p_c": 0.12159077823162079
+            },
+            "premise": "O servico esta indisponivel e fechado para manutencao.",
+            "hypothesis": "O servico esta disponivel."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "quantity_mismatch",
+            "expected": "contradiction",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.6388558745384216,
+              "p_n": 0.31418558955192566,
+              "p_c": 0.046958595514297485
+            },
+            "premise": "O limite diario maximo e de cem reais.",
+            "hypothesis": "O usuario pode sacar quinhentos reais por dia dentro do limite."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "role_swap",
+            "expected": "contradiction",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.9901278614997864,
+              "p_n": 0.00297778332605958,
+              "p_c": 0.006894315592944622
+            },
+            "premise": "A loja cancelou o pedido do comprador antes do envio.",
+            "hypothesis": "O comprador cancelou o pedido da loja."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "quoted_hedged",
+            "expected": "neutral",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.4916262626647949,
+              "p_n": 0.19579313695430756,
+              "p_c": 0.31258058547973633
+            },
+            "premise": "A equipe prometeu analisar o chamado ate amanha.",
+            "hypothesis": "O chamado ja foi aprovado."
+          }
+        ]
+      },
+      "assin2_validation_490": {
+        "total": 490,
+        "binary_acc": 0.8020408163265306,
+        "entailment_precision": 0.7615658362989324,
+        "entailment_recall": 0.8770491803278688,
+        "none_precision": 0.8564593301435407,
+        "none_recall": 0.7276422764227642,
+        "auroc": 0.8883946421431428,
+        "tp": 214,
+        "fp": 67,
+        "fn": 30,
+        "tn": 179,
+        "none_predicted_contradiction": 126,
+        "none_predicted_neutral": 53,
+        "elapsed_seconds": 1.7369199999957345,
+        "ms_per_pair": 3.544734693868846
+      }
+    },
+    "mdeberta-mnli": {
+      "upstream": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "architecture": "DebertaV2ForSequenceClassification",
+      "model_onnx_bytes": 1116115065,
+      "manifest_present": false,
+      "config_id2label_verified": {
+        "0": "entailment",
+        "1": "neutral",
+        "2": "contradiction"
+      },
+      "label_order": [
+        "entailment",
+        "neutral",
+        "contradiction"
+      ],
+      "input_names": [
+        "input_ids",
+        "attention_mask"
+      ],
+      "diagnostic_30": {
+        "total": 30,
+        "correct": 23,
+        "accuracy": 0.7666666666666667,
+        "by_language": {
+          "en": {
+            "correct": 14,
+            "total": 15,
+            "rate": 0.9333333333333333
+          },
+          "pt-BR": {
+            "correct": 9,
+            "total": 15,
+            "rate": 0.6
+          }
+        },
+        "by_expected_class": {
+          "entailment": {
+            "correct": 10,
+            "total": 10,
+            "rate": 1.0
+          },
+          "contradiction": {
+            "correct": 9,
+            "total": 12,
+            "rate": 0.75
+          },
+          "neutral": {
+            "correct": 4,
+            "total": 8,
+            "rate": 0.5
+          }
+        },
+        "elapsed_seconds": 0.7371180999907665,
+        "misses": [
+          {
+            "lang": "en",
+            "phenomenon": "entity_isolation",
+            "expected": "neutral",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.6788800358772278,
+              "p_n": 0.03226645663380623,
+              "p_c": 0.2888534665107727
+            },
+            "premise": "The primary card is active. The spare card was stolen.",
+            "hypothesis": "The primary card was stolen."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "hypothetical",
+            "expected": "neutral",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.9989497065544128,
+              "p_n": 0.0007657671230845153,
+              "p_c": 0.00028457504231482744
+            },
+            "premise": "Se o pacote nao chegar ate sexta, pedirei cancelamento.",
+            "hypothesis": "O pacote nao chegou."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "entity_isolation",
+            "expected": "neutral",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.9986329674720764,
+              "p_n": 0.0007803799235261977,
+              "p_c": 0.0005866705905646086
+            },
+            "premise": "O cartao principal esta ativo; o cartao adicional foi roubado.",
+            "hypothesis": "O cartao principal foi roubado."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "antonym",
+            "expected": "contradiction",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.9818437695503235,
+              "p_n": 0.0032595412340015173,
+              "p_c": 0.01489667035639286
+            },
+            "premise": "O servico esta indisponivel e fechado para manutencao.",
+            "hypothesis": "O servico esta disponivel."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "quantity_mismatch",
+            "expected": "contradiction",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.5081013441085815,
+              "p_n": 0.4862028658390045,
+              "p_c": 0.005695812404155731
+            },
+            "premise": "O limite diario maximo e de cem reais.",
+            "hypothesis": "O usuario pode sacar quinhentos reais por dia dentro do limite."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "role_swap",
+            "expected": "contradiction",
+            "got": {
+              "pred": "entailment",
+              "p_e": 0.8256624341011047,
+              "p_n": 0.0036629028618335724,
+              "p_c": 0.17067457735538483
+            },
+            "premise": "A loja cancelou o pedido do comprador antes do envio.",
+            "hypothesis": "O comprador cancelou o pedido da loja."
+          },
+          {
+            "lang": "pt-BR",
+            "phenomenon": "quoted_hedged",
+            "expected": "neutral",
+            "got": {
+              "pred": "contradiction",
+              "p_e": 9.208203118760139e-05,
+              "p_n": 0.0015719026559963822,
+              "p_c": 0.9983360171318054
+            },
+            "premise": "A equipe prometeu analisar o chamado ate amanha.",
+            "hypothesis": "O chamado ja foi aprovado."
+          }
+        ]
+      },
+      "assin2_validation_490": {
+        "total": 490,
+        "binary_acc": 0.8755102040816326,
+        "entailment_precision": 0.8279569892473119,
+        "entailment_recall": 0.9467213114754098,
+        "none_precision": 0.9383886255924171,
+        "none_recall": 0.8048780487804879,
+        "auroc": 0.9512528322004532,
+        "tp": 231,
+        "fp": 48,
+        "fn": 13,
+        "tn": 198,
+        "none_predicted_contradiction": 134,
+        "none_predicted_neutral": 64,
+        "elapsed_seconds": 20.203282500006026,
+        "ms_per_pair": 41.231188775522504
+      }
+    }
+  },
+  "teacher_agreement": {
+    "assin2_3way_agreement": 0.7857142857142857,
+    "assin2_binary_agreement": 0.8612244897959184,
+    "mdeberta_right_minilm_wrong": 52,
+    "minilm_right_mdeberta_wrong": 16
+  }
+}

@@ -1,0 +1,1671 @@
+{
+  "candidate": "v9_2_c9_dim96_seed11",
+  "per_regime_ceilings": {
+    "assin2": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 244,
+          "numerator": 230,
+          "rate": 0.9426229508196722
+        },
+        "coverage": {
+          "denominator": 244,
+          "numerator": 236,
+          "rate": 0.9672131147540983
+        },
+        "missing_far": {
+          "denominator": 120,
+          "numerator": 105,
+          "rate": 0.875
+        },
+        "mrr": 0.9849726775956285,
+        "recall_at_10": {
+          "denominator": 244,
+          "numerator": 244,
+          "rate": 1.0
+        },
+        "recall_at_2": {
+          "denominator": 244,
+          "numerator": 243,
+          "rate": 0.9959016393442623
+        },
+        "recall_at_3": {
+          "denominator": 244,
+          "numerator": 244,
+          "rate": 1.0
+        },
+        "recall_at_5": {
+          "denominator": 244,
+          "numerator": 244,
+          "rate": 1.0
+        },
+        "selective_accuracy": {
+          "denominator": 236,
+          "numerator": 230,
+          "rate": 0.9745762711864406
+        },
+        "top1": {
+          "denominator": 244,
+          "numerator": 237,
+          "rate": 0.9713114754098361
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.92,
+        "top1_right_accepted_ok": 194,
+        "top1_right_gate_rejected": 46,
+        "top1_wrong_gate_accepted": 2,
+        "top1_wrong_gate_rejected": 2
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 244,
+          "numerator": 240,
+          "rate": 0.9836065573770492
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 244,
+          "numerator": 244,
+          "rate": 1.0
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 244,
+          "numerator": 244,
+          "rate": 1.0
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 244,
+          "numerator": 244,
+          "rate": 1.0
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": {},
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 244,
+          "numerator": 235,
+          "rate": 0.9631147540983607
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 244,
+          "numerator": 240,
+          "rate": 0.9836065573770492
+        },
+        "r0_right_model_top1_wrong": 0,
+        "r0_wrong_model_top1_right": 3,
+        "raw_sem_right_final_top1_wrong": 2,
+        "raw_sem_wrong_final_top1_right": 1
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 244,
+          "numerator": 194,
+          "rate": 0.7950819672131147
+        },
+        "coverage": {
+          "denominator": 244,
+          "numerator": 196,
+          "rate": 0.8032786885245902
+        },
+        "missing_far": {
+          "denominator": 120,
+          "numerator": 55,
+          "rate": 0.4583333333333333
+        },
+        "mrr": 0.9918032786885246,
+        "recall_at_10": {
+          "denominator": 244,
+          "numerator": 244,
+          "rate": 1.0
+        },
+        "recall_at_2": {
+          "denominator": 244,
+          "numerator": 244,
+          "rate": 1.0
+        },
+        "recall_at_3": {
+          "denominator": 244,
+          "numerator": 244,
+          "rate": 1.0
+        },
+        "recall_at_5": {
+          "denominator": 244,
+          "numerator": 244,
+          "rate": 1.0
+        },
+        "selective_accuracy": {
+          "denominator": 196,
+          "numerator": 194,
+          "rate": 0.9897959183673469
+        },
+        "top1": {
+          "denominator": 244,
+          "numerator": 240,
+          "rate": 0.9836065573770492
+        }
+      }
+    },
+    "banking77": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 52,
+          "rate": 0.17333333333333334
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 68,
+          "rate": 0.22666666666666666
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 23,
+          "rate": 0.23
+        },
+        "mrr": 0.6064859954859955,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 286,
+          "rate": 0.9533333333333334
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 175,
+          "rate": 0.5833333333333334
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 202,
+          "rate": 0.6733333333333333
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 247,
+          "rate": 0.8233333333333334
+        },
+        "selective_accuracy": {
+          "denominator": 68,
+          "numerator": 52,
+          "rate": 0.7647058823529411
+        },
+        "top1": {
+          "denominator": 300,
+          "numerator": 137,
+          "rate": 0.45666666666666667
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.5104602510460251,
+        "top1_right_accepted_ok": 61,
+        "top1_right_gate_rejected": 122,
+        "top1_wrong_gate_accepted": 16,
+        "top1_wrong_gate_rejected": 101
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 300,
+          "numerator": 183,
+          "rate": 0.61
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 300,
+          "numerator": 296,
+          "rate": 0.9866666666666667
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 300,
+          "numerator": 254,
+          "rate": 0.8466666666666667
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 300,
+          "numerator": 274,
+          "rate": 0.9133333333333333
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": {
+        "app_threshold": 0.85,
+        "corr_threshold": 0.0,
+        "coverage": 0.12333333333333334,
+        "cr": 0.1,
+        "joint_threshold": 0.0,
+        "min_raw_support": 0.0,
+        "missing_far": 0.02,
+        "selective_accuracy": 0.8108108108108109
+      },
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 300,
+          "numerator": 96,
+          "rate": 0.32
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 300,
+          "numerator": 210,
+          "rate": 0.7
+        },
+        "r0_right_model_top1_wrong": 27,
+        "r0_wrong_model_top1_right": 73,
+        "raw_sem_right_final_top1_wrong": 2,
+        "raw_sem_wrong_final_top1_right": 5
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 61,
+          "rate": 0.20333333333333334
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 77,
+          "rate": 0.25666666666666665
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 17,
+          "rate": 0.17
+        },
+        "mrr": 0.740608706108706,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 296,
+          "rate": 0.9866666666666667
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 228,
+          "rate": 0.76
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 254,
+          "rate": 0.8466666666666667
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 274,
+          "rate": 0.9133333333333333
+        },
+        "selective_accuracy": {
+          "denominator": 77,
+          "numerator": 61,
+          "rate": 0.7922077922077922
+        },
+        "top1": {
+          "denominator": 300,
+          "numerator": 183,
+          "rate": 0.61
+        }
+      }
+    },
+    "banking77_paraphrase": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 42,
+          "rate": 0.14
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 71,
+          "rate": 0.23666666666666666
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 16,
+          "rate": 0.16
+        },
+        "mrr": 0.4173722573722576,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 262,
+          "rate": 0.8733333333333333
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 110,
+          "rate": 0.36666666666666664
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 133,
+          "rate": 0.44333333333333336
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 185,
+          "rate": 0.6166666666666667
+        },
+        "selective_accuracy": {
+          "denominator": 71,
+          "numerator": 42,
+          "rate": 0.5915492957746479
+        },
+        "top1": {
+          "denominator": 300,
+          "numerator": 75,
+          "rate": 0.25
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.4132841328413284,
+        "top1_right_accepted_ok": 29,
+        "top1_right_gate_rejected": 112,
+        "top1_wrong_gate_accepted": 12,
+        "top1_wrong_gate_rejected": 147
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 300,
+          "numerator": 141,
+          "rate": 0.47
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 300,
+          "numerator": 289,
+          "rate": 0.9633333333333334
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 300,
+          "numerator": 227,
+          "rate": 0.7566666666666667
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 300,
+          "numerator": 258,
+          "rate": 0.86
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": {
+        "app_threshold": 0.8,
+        "corr_threshold": 0.55,
+        "coverage": 0.17333333333333334,
+        "cr": 0.12666666666666668,
+        "joint_threshold": 0.0,
+        "min_raw_support": 0.0,
+        "missing_far": 0.05,
+        "selective_accuracy": 0.7307692307692307
+      },
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 300,
+          "numerator": 60,
+          "rate": 0.2
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 300,
+          "numerator": 155,
+          "rate": 0.5166666666666667
+        },
+        "r0_right_model_top1_wrong": 14,
+        "r0_wrong_model_top1_right": 80,
+        "raw_sem_right_final_top1_wrong": 11,
+        "raw_sem_wrong_final_top1_right": 5
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 29,
+          "rate": 0.09666666666666666
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 41,
+          "rate": 0.13666666666666666
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 5,
+          "rate": 0.05
+        },
+        "mrr": 0.6349817589817591,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 289,
+          "rate": 0.9633333333333334
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 193,
+          "rate": 0.6433333333333333
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 227,
+          "rate": 0.7566666666666667
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 258,
+          "rate": 0.86
+        },
+        "selective_accuracy": {
+          "denominator": 41,
+          "numerator": 29,
+          "rate": 0.7073170731707317
+        },
+        "top1": {
+          "denominator": 300,
+          "numerator": 141,
+          "rate": 0.47
+        }
+      }
+    },
+    "clinc150": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 22,
+          "rate": 0.07333333333333333
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 26,
+          "rate": 0.08666666666666667
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 5,
+          "rate": 0.05
+        },
+        "mrr": 0.477127081280264,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 212,
+          "rate": 0.7066666666666667
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 141,
+          "rate": 0.47
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 168,
+          "rate": 0.56
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 185,
+          "rate": 0.6166666666666667
+        },
+        "selective_accuracy": {
+          "denominator": 26,
+          "numerator": 22,
+          "rate": 0.8461538461538461
+        },
+        "top1": {
+          "denominator": 300,
+          "numerator": 102,
+          "rate": 0.34
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.416289592760181,
+        "top1_right_accepted_ok": 79,
+        "top1_right_gate_rejected": 92,
+        "top1_wrong_gate_accepted": 20,
+        "top1_wrong_gate_rejected": 109
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 300,
+          "numerator": 171,
+          "rate": 0.57
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 300,
+          "numerator": 266,
+          "rate": 0.8866666666666667
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 300,
+          "numerator": 216,
+          "rate": 0.72
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 300,
+          "numerator": 239,
+          "rate": 0.7966666666666666
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": {
+        "app_threshold": 0.15,
+        "corr_threshold": 0.7,
+        "coverage": 0.22666666666666666,
+        "cr": 0.2,
+        "joint_threshold": 0.0,
+        "min_raw_support": 0.0,
+        "missing_far": 0.07,
+        "selective_accuracy": 0.8823529411764706
+      },
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 300,
+          "numerator": 81,
+          "rate": 0.27
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 300,
+          "numerator": 184,
+          "rate": 0.6133333333333333
+        },
+        "r0_right_model_top1_wrong": 13,
+        "r0_wrong_model_top1_right": 82,
+        "raw_sem_right_final_top1_wrong": 5,
+        "raw_sem_wrong_final_top1_right": 6
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 79,
+          "rate": 0.2633333333333333
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 99,
+          "rate": 0.33
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 13,
+          "rate": 0.13
+        },
+        "mrr": 0.6722737694841396,
+        "recall_at_10": {
+          "denominator": 300,
+          "numerator": 266,
+          "rate": 0.8866666666666667
+        },
+        "recall_at_2": {
+          "denominator": 300,
+          "numerator": 200,
+          "rate": 0.6666666666666666
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 216,
+          "rate": 0.72
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 239,
+          "rate": 0.7966666666666666
+        },
+        "selective_accuracy": {
+          "denominator": 99,
+          "numerator": 79,
+          "rate": 0.797979797979798
+        },
+        "top1": {
+          "denominator": 300,
+          "numerator": 171,
+          "rate": 0.57
+        }
+      }
+    },
+    "clinc150_natural_oos": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "coverage": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "missing_far": {
+          "denominator": 50,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "mrr": null,
+        "recall_at_10": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "recall_at_2": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "recall_at_3": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "recall_at_5": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "selective_accuracy": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "top1": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.0,
+        "top1_right_accepted_ok": 0,
+        "top1_right_gate_rejected": 0,
+        "top1_wrong_gate_accepted": 0,
+        "top1_wrong_gate_rejected": 0
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": null,
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "r0_right_model_top1_wrong": 0,
+        "r0_wrong_model_top1_right": 0,
+        "raw_sem_right_final_top1_wrong": 0,
+        "raw_sem_wrong_final_top1_right": 0
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "coverage": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "missing_far": {
+          "denominator": 50,
+          "numerator": 3,
+          "rate": 0.06
+        },
+        "mrr": null,
+        "recall_at_10": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "recall_at_2": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "recall_at_3": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "recall_at_5": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "selective_accuracy": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        },
+        "top1": {
+          "denominator": 0,
+          "numerator": 0,
+          "rate": null
+        }
+      }
+    },
+    "legacy_en": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 134,
+          "numerator": 72,
+          "rate": 0.5373134328358209
+        },
+        "coverage": {
+          "denominator": 134,
+          "numerator": 96,
+          "rate": 0.7164179104477612
+        },
+        "missing_far": {
+          "denominator": 6,
+          "numerator": 2,
+          "rate": 0.3333333333333333
+        },
+        "mrr": 0.673855534890434,
+        "recall_at_10": {
+          "denominator": 134,
+          "numerator": 114,
+          "rate": 0.8507462686567164
+        },
+        "recall_at_2": {
+          "denominator": 134,
+          "numerator": 90,
+          "rate": 0.6716417910447762
+        },
+        "recall_at_3": {
+          "denominator": 134,
+          "numerator": 93,
+          "rate": 0.6940298507462687
+        },
+        "recall_at_5": {
+          "denominator": 134,
+          "numerator": 99,
+          "rate": 0.7388059701492538
+        },
+        "selective_accuracy": {
+          "denominator": 96,
+          "numerator": 72,
+          "rate": 0.75
+        },
+        "top1": {
+          "denominator": 134,
+          "numerator": 79,
+          "rate": 0.5895522388059702
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.5535714285714286,
+        "top1_right_accepted_ok": 22,
+        "top1_right_gate_rejected": 62,
+        "top1_wrong_gate_accepted": 7,
+        "top1_wrong_gate_rejected": 43
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 134,
+          "numerator": 84,
+          "rate": 0.6268656716417911
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 134,
+          "numerator": 114,
+          "rate": 0.8507462686567164
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 134,
+          "numerator": 105,
+          "rate": 0.7835820895522388
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 134,
+          "numerator": 111,
+          "rate": 0.8283582089552238
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": {
+        "app_threshold": 0.85,
+        "corr_threshold": 0.0,
+        "coverage": 0.06716417910447761,
+        "cr": 0.05970149253731343,
+        "joint_threshold": 0.0,
+        "min_raw_support": 0.0,
+        "missing_far": 0.0,
+        "selective_accuracy": 0.8888888888888888
+      },
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 134,
+          "numerator": 76,
+          "rate": 0.5671641791044776
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 134,
+          "numerator": 95,
+          "rate": 0.7089552238805971
+        },
+        "r0_right_model_top1_wrong": 11,
+        "r0_wrong_model_top1_right": 16,
+        "raw_sem_right_final_top1_wrong": 1,
+        "raw_sem_wrong_final_top1_right": 4
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 134,
+          "numerator": 22,
+          "rate": 0.16417910447761194
+        },
+        "coverage": {
+          "denominator": 134,
+          "numerator": 29,
+          "rate": 0.21641791044776118
+        },
+        "missing_far": {
+          "denominator": 6,
+          "numerator": 1,
+          "rate": 0.16666666666666666
+        },
+        "mrr": 0.7190232269194077,
+        "recall_at_10": {
+          "denominator": 134,
+          "numerator": 114,
+          "rate": 0.8507462686567164
+        },
+        "recall_at_2": {
+          "denominator": 134,
+          "numerator": 97,
+          "rate": 0.7238805970149254
+        },
+        "recall_at_3": {
+          "denominator": 134,
+          "numerator": 105,
+          "rate": 0.7835820895522388
+        },
+        "recall_at_5": {
+          "denominator": 134,
+          "numerator": 111,
+          "rate": 0.8283582089552238
+        },
+        "selective_accuracy": {
+          "denominator": 29,
+          "numerator": 22,
+          "rate": 0.7586206896551724
+        },
+        "top1": {
+          "denominator": 134,
+          "numerator": 84,
+          "rate": 0.6268656716417911
+        }
+      }
+    },
+    "legacy_pt-BR": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 134,
+          "numerator": 51,
+          "rate": 0.3805970149253731
+        },
+        "coverage": {
+          "denominator": 134,
+          "numerator": 76,
+          "rate": 0.5671641791044776
+        },
+        "missing_far": {
+          "denominator": 6,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "mrr": 0.6089412635944681,
+        "recall_at_10": {
+          "denominator": 134,
+          "numerator": 115,
+          "rate": 0.8582089552238806
+        },
+        "recall_at_2": {
+          "denominator": 134,
+          "numerator": 82,
+          "rate": 0.6119402985074627
+        },
+        "recall_at_3": {
+          "denominator": 134,
+          "numerator": 92,
+          "rate": 0.6865671641791045
+        },
+        "recall_at_5": {
+          "denominator": 134,
+          "numerator": 95,
+          "rate": 0.7089552238805971
+        },
+        "selective_accuracy": {
+          "denominator": 76,
+          "numerator": 51,
+          "rate": 0.6710526315789473
+        },
+        "top1": {
+          "denominator": 134,
+          "numerator": 65,
+          "rate": 0.48507462686567165
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.4166666666666667,
+        "top1_right_accepted_ok": 26,
+        "top1_right_gate_rejected": 45,
+        "top1_wrong_gate_accepted": 7,
+        "top1_wrong_gate_rejected": 56
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 134,
+          "numerator": 71,
+          "rate": 0.5298507462686567
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 134,
+          "numerator": 112,
+          "rate": 0.835820895522388
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 134,
+          "numerator": 88,
+          "rate": 0.6567164179104478
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 134,
+          "numerator": 97,
+          "rate": 0.7238805970149254
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": {
+        "app_threshold": 0.15,
+        "corr_threshold": 0.0,
+        "coverage": 0.5223880597014925,
+        "cr": 0.39552238805970147,
+        "joint_threshold": 0.45,
+        "min_raw_support": 0.0,
+        "missing_far": 0.0,
+        "selective_accuracy": 0.7571428571428571
+      },
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 134,
+          "numerator": 55,
+          "rate": 0.41044776119402987
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 134,
+          "numerator": 79,
+          "rate": 0.5895522388059702
+        },
+        "r0_right_model_top1_wrong": 8,
+        "r0_wrong_model_top1_right": 14,
+        "raw_sem_right_final_top1_wrong": 1,
+        "raw_sem_wrong_final_top1_right": 5
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 134,
+          "numerator": 26,
+          "rate": 0.19402985074626866
+        },
+        "coverage": {
+          "denominator": 134,
+          "numerator": 33,
+          "rate": 0.2462686567164179
+        },
+        "missing_far": {
+          "denominator": 6,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "mrr": 0.6254700986263763,
+        "recall_at_10": {
+          "denominator": 134,
+          "numerator": 112,
+          "rate": 0.835820895522388
+        },
+        "recall_at_2": {
+          "denominator": 134,
+          "numerator": 80,
+          "rate": 0.5970149253731343
+        },
+        "recall_at_3": {
+          "denominator": 134,
+          "numerator": 88,
+          "rate": 0.6567164179104478
+        },
+        "recall_at_5": {
+          "denominator": 134,
+          "numerator": 97,
+          "rate": 0.7238805970149254
+        },
+        "selective_accuracy": {
+          "denominator": 33,
+          "numerator": 26,
+          "rate": 0.7878787878787878
+        },
+        "top1": {
+          "denominator": 134,
+          "numerator": 71,
+          "rate": 0.5298507462686567
+        }
+      }
+    },
+    "v91_bilingual_en": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 478,
+          "numerator": 209,
+          "rate": 0.4372384937238494
+        },
+        "coverage": {
+          "denominator": 478,
+          "numerator": 243,
+          "rate": 0.5083682008368201
+        },
+        "missing_far": {
+          "denominator": 23,
+          "numerator": 6,
+          "rate": 0.2608695652173913
+        },
+        "mrr": 0.746399860175552,
+        "recall_at_10": {
+          "denominator": 478,
+          "numerator": 440,
+          "rate": 0.9205020920502092
+        },
+        "recall_at_2": {
+          "denominator": 478,
+          "numerator": 370,
+          "rate": 0.7740585774058577
+        },
+        "recall_at_3": {
+          "denominator": 478,
+          "numerator": 399,
+          "rate": 0.8347280334728033
+        },
+        "recall_at_5": {
+          "denominator": 478,
+          "numerator": 419,
+          "rate": 0.8765690376569037
+        },
+        "selective_accuracy": {
+          "denominator": 243,
+          "numerator": 209,
+          "rate": 0.8600823045267489
+        },
+        "top1": {
+          "denominator": 478,
+          "numerator": 306,
+          "rate": 0.6401673640167364
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.6470588235294118,
+        "top1_right_accepted_ok": 155,
+        "top1_right_gate_rejected": 209,
+        "top1_wrong_gate_accepted": 17,
+        "top1_wrong_gate_rejected": 97
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 478,
+          "numerator": 364,
+          "rate": 0.7615062761506276
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 478,
+          "numerator": 456,
+          "rate": 0.9539748953974896
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 478,
+          "numerator": 420,
+          "rate": 0.8786610878661087
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 478,
+          "numerator": 435,
+          "rate": 0.9100418410041841
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": {
+        "app_threshold": 0.8,
+        "corr_threshold": 0.0,
+        "coverage": 0.4435146443514644,
+        "cr": 0.39748953974895396,
+        "joint_threshold": 0.35,
+        "min_raw_support": 0.0,
+        "missing_far": 0.043478260869565216,
+        "selective_accuracy": 0.8962264150943396
+      },
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 478,
+          "numerator": 255,
+          "rate": 0.5334728033472803
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 478,
+          "numerator": 386,
+          "rate": 0.8075313807531381
+        },
+        "r0_right_model_top1_wrong": 22,
+        "r0_wrong_model_top1_right": 80,
+        "raw_sem_right_final_top1_wrong": 11,
+        "raw_sem_wrong_final_top1_right": 10
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 478,
+          "numerator": 155,
+          "rate": 0.32426778242677823
+        },
+        "coverage": {
+          "denominator": 478,
+          "numerator": 172,
+          "rate": 0.3598326359832636
+        },
+        "missing_far": {
+          "denominator": 23,
+          "numerator": 1,
+          "rate": 0.043478260869565216
+        },
+        "mrr": 0.8306629633633024,
+        "recall_at_10": {
+          "denominator": 478,
+          "numerator": 456,
+          "rate": 0.9539748953974896
+        },
+        "recall_at_2": {
+          "denominator": 478,
+          "numerator": 406,
+          "rate": 0.8493723849372385
+        },
+        "recall_at_3": {
+          "denominator": 478,
+          "numerator": 420,
+          "rate": 0.8786610878661087
+        },
+        "recall_at_5": {
+          "denominator": 478,
+          "numerator": 435,
+          "rate": 0.9100418410041841
+        },
+        "selective_accuracy": {
+          "denominator": 172,
+          "numerator": 155,
+          "rate": 0.9011627906976745
+        },
+        "top1": {
+          "denominator": 478,
+          "numerator": 364,
+          "rate": 0.7615062761506276
+        }
+      }
+    },
+    "v91_bilingual_pt-BR": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 478,
+          "numerator": 202,
+          "rate": 0.4225941422594142
+        },
+        "coverage": {
+          "denominator": 478,
+          "numerator": 238,
+          "rate": 0.497907949790795
+        },
+        "missing_far": {
+          "denominator": 23,
+          "numerator": 9,
+          "rate": 0.391304347826087
+        },
+        "mrr": 0.7111393154187882,
+        "recall_at_10": {
+          "denominator": 478,
+          "numerator": 423,
+          "rate": 0.8849372384937239
+        },
+        "recall_at_2": {
+          "denominator": 478,
+          "numerator": 337,
+          "rate": 0.7050209205020921
+        },
+        "recall_at_3": {
+          "denominator": 478,
+          "numerator": 374,
+          "rate": 0.7824267782426778
+        },
+        "recall_at_5": {
+          "denominator": 478,
+          "numerator": 396,
+          "rate": 0.8284518828451883
+        },
+        "selective_accuracy": {
+          "denominator": 238,
+          "numerator": 202,
+          "rate": 0.8487394957983193
+        },
+        "top1": {
+          "denominator": 478,
+          "numerator": 295,
+          "rate": 0.6171548117154811
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.48441926345609065,
+        "top1_right_accepted_ok": 125,
+        "top1_right_gate_rejected": 171,
+        "top1_wrong_gate_accepted": 29,
+        "top1_wrong_gate_rejected": 153
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 478,
+          "numerator": 296,
+          "rate": 0.6192468619246861
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 478,
+          "numerator": 420,
+          "rate": 0.8786610878661087
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 478,
+          "numerator": 361,
+          "rate": 0.7552301255230126
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 478,
+          "numerator": 381,
+          "rate": 0.797071129707113
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": {
+        "app_threshold": 0.85,
+        "corr_threshold": 0.0,
+        "coverage": 0.10460251046025104,
+        "cr": 0.07740585774058577,
+        "joint_threshold": 0.35,
+        "min_raw_support": 0.0,
+        "missing_far": 0.043478260869565216,
+        "selective_accuracy": 0.74
+      },
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 478,
+          "numerator": 225,
+          "rate": 0.4707112970711297
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 478,
+          "numerator": 346,
+          "rate": 0.7238493723849372
+        },
+        "r0_right_model_top1_wrong": 50,
+        "r0_wrong_model_top1_right": 51,
+        "raw_sem_right_final_top1_wrong": 3,
+        "raw_sem_wrong_final_top1_right": 20
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 478,
+          "numerator": 125,
+          "rate": 0.2615062761506276
+        },
+        "coverage": {
+          "denominator": 478,
+          "numerator": 154,
+          "rate": 0.32217573221757323
+        },
+        "missing_far": {
+          "denominator": 23,
+          "numerator": 3,
+          "rate": 0.13043478260869565
+        },
+        "mrr": 0.7082205729508843,
+        "recall_at_10": {
+          "denominator": 478,
+          "numerator": 420,
+          "rate": 0.8786610878661087
+        },
+        "recall_at_2": {
+          "denominator": 478,
+          "numerator": 345,
+          "rate": 0.7217573221757322
+        },
+        "recall_at_3": {
+          "denominator": 478,
+          "numerator": 361,
+          "rate": 0.7552301255230126
+        },
+        "recall_at_5": {
+          "denominator": 478,
+          "numerator": 381,
+          "rate": 0.797071129707113
+        },
+        "selective_accuracy": {
+          "denominator": 154,
+          "numerator": 125,
+          "rate": 0.8116883116883117
+        },
+        "top1": {
+          "denominator": 478,
+          "numerator": 296,
+          "rate": 0.6192468619246861
+        }
+      }
+    },
+    "v92_untouched_en": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 77,
+          "numerator": 34,
+          "rate": 0.44155844155844154
+        },
+        "coverage": {
+          "denominator": 77,
+          "numerator": 36,
+          "rate": 0.4675324675324675
+        },
+        "missing_far": {
+          "denominator": 5,
+          "numerator": 1,
+          "rate": 0.2
+        },
+        "mrr": 0.8334665334665334,
+        "recall_at_10": {
+          "denominator": 77,
+          "numerator": 73,
+          "rate": 0.948051948051948
+        },
+        "recall_at_2": {
+          "denominator": 77,
+          "numerator": 65,
+          "rate": 0.8441558441558441
+        },
+        "recall_at_3": {
+          "denominator": 77,
+          "numerator": 68,
+          "rate": 0.8831168831168831
+        },
+        "recall_at_5": {
+          "denominator": 77,
+          "numerator": 71,
+          "rate": 0.922077922077922
+        },
+        "selective_accuracy": {
+          "denominator": 36,
+          "numerator": 34,
+          "rate": 0.9444444444444444
+        },
+        "top1": {
+          "denominator": 77,
+          "numerator": 59,
+          "rate": 0.7662337662337663
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.5869565217391305,
+        "top1_right_accepted_ok": 31,
+        "top1_right_gate_rejected": 27,
+        "top1_wrong_gate_accepted": 3,
+        "top1_wrong_gate_rejected": 16
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 77,
+          "numerator": 58,
+          "rate": 0.7532467532467533
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 77,
+          "numerator": 74,
+          "rate": 0.961038961038961
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 77,
+          "numerator": 70,
+          "rate": 0.9090909090909091
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 77,
+          "numerator": 72,
+          "rate": 0.935064935064935
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": {
+        "app_threshold": 0.15,
+        "corr_threshold": 0.45,
+        "coverage": 0.6753246753246753,
+        "cr": 0.5974025974025974,
+        "joint_threshold": 0.0,
+        "min_raw_support": 0.0,
+        "missing_far": 0.0,
+        "selective_accuracy": 0.8846153846153846
+      },
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 77,
+          "numerator": 42,
+          "rate": 0.5454545454545454
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 77,
+          "numerator": 67,
+          "rate": 0.8701298701298701
+        },
+        "r0_right_model_top1_wrong": 9,
+        "r0_wrong_model_top1_right": 8,
+        "raw_sem_right_final_top1_wrong": 1,
+        "raw_sem_wrong_final_top1_right": 6
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 77,
+          "numerator": 31,
+          "rate": 0.4025974025974026
+        },
+        "coverage": {
+          "denominator": 77,
+          "numerator": 34,
+          "rate": 0.44155844155844154
+        },
+        "missing_far": {
+          "denominator": 5,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "mrr": 0.8387479187479189,
+        "recall_at_10": {
+          "denominator": 77,
+          "numerator": 74,
+          "rate": 0.961038961038961
+        },
+        "recall_at_2": {
+          "denominator": 77,
+          "numerator": 68,
+          "rate": 0.8831168831168831
+        },
+        "recall_at_3": {
+          "denominator": 77,
+          "numerator": 70,
+          "rate": 0.9090909090909091
+        },
+        "recall_at_5": {
+          "denominator": 77,
+          "numerator": 72,
+          "rate": 0.935064935064935
+        },
+        "selective_accuracy": {
+          "denominator": 34,
+          "numerator": 31,
+          "rate": 0.9117647058823529
+        },
+        "top1": {
+          "denominator": 77,
+          "numerator": 58,
+          "rate": 0.7532467532467533
+        }
+      }
+    },
+    "v92_untouched_pt-BR": {
+      "r0_rates": {
+        "correct_resolution": {
+          "denominator": 80,
+          "numerator": 34,
+          "rate": 0.425
+        },
+        "coverage": {
+          "denominator": 80,
+          "numerator": 44,
+          "rate": 0.55
+        },
+        "missing_far": {
+          "denominator": 5,
+          "numerator": 1,
+          "rate": 0.2
+        },
+        "mrr": 0.6761737866436069,
+        "recall_at_10": {
+          "denominator": 80,
+          "numerator": 66,
+          "rate": 0.825
+        },
+        "recall_at_2": {
+          "denominator": 80,
+          "numerator": 53,
+          "rate": 0.6625
+        },
+        "recall_at_3": {
+          "denominator": 80,
+          "numerator": 57,
+          "rate": 0.7125
+        },
+        "recall_at_5": {
+          "denominator": 80,
+          "numerator": 61,
+          "rate": 0.7625
+        },
+        "selective_accuracy": {
+          "denominator": 44,
+          "numerator": 34,
+          "rate": 0.7727272727272727
+        },
+        "top1": {
+          "denominator": 80,
+          "numerator": 48,
+          "rate": 0.6
+        }
+      },
+      "v9_2_gate_vs_ranking": {
+        "fraction_of_cr_loss_due_to_over_rejection": 0.35714285714285715,
+        "top1_right_accepted_ok": 24,
+        "top1_right_gate_rejected": 20,
+        "top1_wrong_gate_accepted": 3,
+        "top1_wrong_gate_rejected": 33
+      },
+      "v9_2_oracle_ceilings": {
+        "oracle_gate_cr_equals_top1": {
+          "denominator": 80,
+          "numerator": 44,
+          "rate": 0.55
+        },
+        "oracle_rerank10_oracle_gate": {
+          "denominator": 80,
+          "numerator": 66,
+          "rate": 0.825
+        },
+        "oracle_rerank3_oracle_gate": {
+          "denominator": 80,
+          "numerator": 54,
+          "rate": 0.675
+        },
+        "oracle_rerank5_oracle_gate": {
+          "denominator": 80,
+          "numerator": 58,
+          "rate": 0.725
+        }
+      },
+      "v9_2_oracle_per_regime_thresholds_far008": {
+        "app_threshold": 0.85,
+        "corr_threshold": 0.7,
+        "coverage": 0.0625,
+        "cr": 0.0625,
+        "joint_threshold": 0.0,
+        "min_raw_support": 0.0,
+        "missing_far": 0.0,
+        "selective_accuracy": 1.0
+      },
+      "v9_2_router_flips": {
+        "oracle_r0_or_model_cr": {
+          "denominator": 80,
+          "numerator": 37,
+          "rate": 0.4625
+        },
+        "oracle_r0_or_model_top1": {
+          "denominator": 80,
+          "numerator": 51,
+          "rate": 0.6375
+        },
+        "r0_right_model_top1_wrong": 7,
+        "r0_wrong_model_top1_right": 3,
+        "raw_sem_right_final_top1_wrong": 1,
+        "raw_sem_wrong_final_top1_right": 5
+      },
+      "v9_2_top1_and_recall": {
+        "correct_resolution": {
+          "denominator": 80,
+          "numerator": 24,
+          "rate": 0.3
+        },
+        "coverage": {
+          "denominator": 80,
+          "numerator": 27,
+          "rate": 0.3375
+        },
+        "missing_far": {
+          "denominator": 5,
+          "numerator": 2,
+          "rate": 0.4
+        },
+        "mrr": 0.6406356116321889,
+        "recall_at_10": {
+          "denominator": 80,
+          "numerator": 66,
+          "rate": 0.825
+        },
+        "recall_at_2": {
+          "denominator": 80,
+          "numerator": 51,
+          "rate": 0.6375
+        },
+        "recall_at_3": {
+          "denominator": 80,
+          "numerator": 54,
+          "rate": 0.675
+        },
+        "recall_at_5": {
+          "denominator": 80,
+          "numerator": 58,
+          "rate": 0.725
+        },
+        "selective_accuracy": {
+          "denominator": 27,
+          "numerator": 24,
+          "rate": 0.8888888888888888
+        },
+        "top1": {
+          "denominator": 80,
+          "numerator": 44,
+          "rate": 0.55
+        }
+      }
+    }
+  },
+  "schema_version": 1
+}

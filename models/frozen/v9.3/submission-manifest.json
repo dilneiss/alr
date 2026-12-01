@@ -1,0 +1,1631 @@
+{
+  "schema": 1,
+  "round": "v9.3",
+  "git_revision": "3801962bde192be1f236e0bae43f251d12c0ac38",
+  "snapshot_id": "3801962bde19-99e8f26f5f360c788ad66a85",
+  "toolchain": "rustc",
+  "hardware": {
+    "arch": "x86_64",
+    "os": "windows"
+  },
+  "created_at": "unix:1796093776",
+  "reconstruction_note": "V9.3 Semantic Reasoning + Choice candidate frozen honestly as experimental (ASSIN2 3-way Noul 78.6%, ASSIN2 Choice CR 77.9% at 13.3% mFAR, OpenWorld mFAR 12.0%/11.0%, V8.7 100.0%, and Seq-beats-Bag 56.4% vs 52.6% passed; 4-state Noul 56.4% < 75% and OpenWorld Choice CR < 52%/55% did not clear promotion gates); V8.7/R0 defaults remain preserved without artifact.",
+  "maintainer_eval_command": "alr final-eval --manifest models/frozen/v9.3/submission-manifest.json --verify-only --out data/audit/v9/v9.3-final-eval-verify.json",
+  "candidates": [
+    {
+      "candidate_id": "v9_3_winner_noul_assin2",
+      "dataset_id": "assin2",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "semantic_noul",
+      "artifact_path": "candidates/v9_3_winner_noul_assin2.json",
+      "artifact_sha256": "1fc4863b8e579ab6cd7f103f6dcc5273eb838aebb8e492917df1b71f01feecce",
+      "artifact_bytes": 213,
+      "weight_ram_bytes": 7641416,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_3_winner_noul_assin2.json",
+      "calibrator_sha256": "822d476ac428c5b86dcd9e32f6cf99465222cfef63b2ecae047c5130e603ad22",
+      "calibrator_method": "v93_temp_scaled_noul_4state",
+      "thresholds": {
+        "choice_promotion_passed": false,
+        "noul_promotion_passed": false,
+        "overall_default_promotion": false,
+        "regime_heads": [
+          {
+            "accept_threshold": 0.4,
+            "bias": -0.4630863964557648,
+            "min_margin": 0.02,
+            "min_rel_entail_diff": -0.8,
+            "platt_a": 1.2860396615146663,
+            "platt_b": -1.9037395328340436,
+            "regime": "lexical_trust",
+            "weights": [
+              1.193816900253296,
+              2.0786709785461426,
+              0.04772842675447464,
+              0.14060844480991364,
+              0.3402860462665558,
+              0.0,
+              0.0,
+              -0.18430423736572263,
+              -0.5227072238922119,
+              0.07082933187484741,
+              -0.21194691956043243,
+              -0.04250335320830345,
+              -1.9773104190826416,
+              -0.1264115273952484,
+              0.05409673973917961,
+              0.02387191541492939
+            ]
+          },
+          {
+            "accept_threshold": 0.52,
+            "bias": -1.470110535621643,
+            "min_margin": 0.012,
+            "min_rel_entail_diff": -0.8,
+            "platt_a": 1.778264631586918,
+            "platt_b": -0.21542726078453212,
+            "regime": "open_world_intent",
+            "weights": [
+              0.8350147008895874,
+              1.612601637840271,
+              0.043191246688365936,
+              0.13979218900203705,
+              0.2921985983848572,
+              0.5202706456184387,
+              0.25483474135398865,
+              0.08175972104072571,
+              -0.40185046195983887,
+              -0.12344086915254592,
+              0.18175332248210907,
+              -0.00432085245847702,
+              0.0,
+              -1.9312891960144043,
+              0.14019638299942017,
+              -0.052572086453437805
+            ]
+          },
+          {
+            "accept_threshold": 0.64,
+            "bias": -6.582395076751709,
+            "min_margin": 0.005,
+            "min_rel_entail_diff": 0.0,
+            "platt_a": 1.017340563716134,
+            "platt_b": 0.1848487346333464,
+            "regime": "proposition_entailment",
+            "weights": [
+              0.4663639962673187,
+              0.4416814148426056,
+              0.07969748973846436,
+              0.03484810143709183,
+              0.12494322657585144,
+              2.0080957412719727,
+              0.5737051367759705,
+              0.5127602815628052,
+              -0.5480166077613831,
+              0.2643035054206848,
+              0.8427588939666748,
+              0.0,
+              0.0,
+              0.0,
+              1.9524489641189575,
+              0.42842474579811096
+            ]
+          }
+        ],
+        "rel_temperature": 0.45000001788139343
+      },
+      "training_config": {
+        "architecture": "BiGRU+CrossAttn+ResidualBag",
+        "dim": 96,
+        "seed": 11,
+        "seq_hidden": 48,
+        "subversion": 2
+      },
+      "feature_config": {
+        "repr_version": 4,
+        "schema": "alrsr1",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.3",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "293cfd55eda0e88d33afed1eb5645c04bfea0487227a63b5d502af0a91d9408d",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "assin2_clean_490": {
+          "auprc_entailment": 0.8535419016702375,
+          "auroc_entailment": 0.8673197387711582,
+          "binary_entailed_vs_non_3way": {
+            "denominator": 490,
+            "numerator": 385,
+            "rate": 0.7857142857142857
+          },
+          "binary_unknown_as_none_acc": {
+            "denominator": 490,
+            "numerator": 386,
+            "rate": 0.7877551020408163
+          },
+          "calibration": {
+            "brier": 0.18472091238816,
+            "ece": 0.22881601378588365,
+            "nll": 0.7986326005450446
+          },
+          "coverage_4state_decided": {
+            "denominator": 490,
+            "numerator": 367,
+            "rate": 0.7489795918367347
+          },
+          "ent_abstained": 31,
+          "entailment_precision": 0.74822695035461,
+          "fn": 2,
+          "fp": 71,
+          "none_abstained": 92,
+          "tn": 83,
+          "total": 490,
+          "tp": 211
+        },
+        "v8_7_controlled_33": {
+          "agreement": {
+            "denominator": 33,
+            "numerator": 33,
+            "rate": 1.0
+          },
+          "en": {
+            "denominator": 24,
+            "numerator": 24,
+            "rate": 1.0
+          },
+          "pt_br": {
+            "denominator": 9,
+            "numerator": 9,
+            "rate": 1.0
+          }
+        },
+        "v9_3_reasoning_eval_78": {
+          "balanced_4state_acc": {
+            "denominator": 78,
+            "numerator": 44,
+            "rate": 0.5641025641025641
+          },
+          "calibration": {
+            "brier": 0.2735603332091323,
+            "ece": 0.2519108023748009,
+            "nll": 1.0232892352919605
+          },
+          "confusion_matrix": {
+            "CONFLICTING_EVIDENCE": {
+              "CONFLICTING_EVIDENCE": 3,
+              "FALSE": 2,
+              "TRUE": 1,
+              "UNKNOWN": 2
+            },
+            "FALSE": {
+              "CONFLICTING_EVIDENCE": 7,
+              "FALSE": 22,
+              "TRUE": 9,
+              "UNKNOWN": 1
+            },
+            "TRUE": {
+              "CONFLICTING_EVIDENCE": 4,
+              "FALSE": 2,
+              "TRUE": 13,
+              "UNKNOWN": 2
+            },
+            "UNKNOWN": {
+              "FALSE": 2,
+              "TRUE": 2,
+              "UNKNOWN": 6
+            }
+          },
+          "conservative_4state_acc": {
+            "denominator": 78,
+            "numerator": 42,
+            "rate": 0.5384615384615384
+          },
+          "en_4state_acc": {
+            "denominator": 40,
+            "numerator": 24,
+            "rate": 0.6
+          },
+          "macro_f1": 0.5165224133426598,
+          "per_phenomenon": {
+            "affirmation": {
+              "denominator": 10,
+              "numerator": 5,
+              "rate": 0.5
+            },
+            "antonym": {
+              "denominator": 11,
+              "numerator": 6,
+              "rate": 0.5454545454545454
+            },
+            "compatible_clauses": {
+              "denominator": 3,
+              "numerator": 2,
+              "rate": 0.6666666666666666
+            },
+            "conditional": {
+              "denominator": 4,
+              "numerator": 4,
+              "rate": 1.0
+            },
+            "contradiction": {
+              "denominator": 5,
+              "numerator": 1,
+              "rate": 0.2
+            },
+            "correction": {
+              "denominator": 5,
+              "numerator": 3,
+              "rate": 0.6
+            },
+            "double_negation": {
+              "denominator": 1,
+              "numerator": 1,
+              "rate": 1.0
+            },
+            "entity_scope": {
+              "denominator": 12,
+              "numerator": 8,
+              "rate": 0.6666666666666666
+            },
+            "hypothetical": {
+              "denominator": 4,
+              "numerator": 4,
+              "rate": 1.0
+            },
+            "implicit_negation": {
+              "denominator": 2,
+              "numerator": 1,
+              "rate": 0.5
+            },
+            "missing_context": {
+              "denominator": 6,
+              "numerator": 2,
+              "rate": 0.3333333333333333
+            },
+            "multi_word_negation": {
+              "denominator": 2,
+              "numerator": 2,
+              "rate": 1.0
+            },
+            "negated_proposition": {
+              "denominator": 4,
+              "numerator": 4,
+              "rate": 1.0
+            },
+            "negation": {
+              "denominator": 7,
+              "numerator": 6,
+              "rate": 0.8571428571428571
+            },
+            "negation_scope": {
+              "denominator": 2,
+              "numerator": 2,
+              "rate": 1.0
+            },
+            "negative_concord_pt": {
+              "denominator": 2,
+              "numerator": 2,
+              "rate": 1.0
+            },
+            "paraphrase": {
+              "denominator": 7,
+              "numerator": 4,
+              "rate": 0.5714285714285714
+            },
+            "quantity": {
+              "denominator": 10,
+              "numerator": 2,
+              "rate": 0.2
+            },
+            "quoted_hedged": {
+              "denominator": 2,
+              "numerator": 0,
+              "rate": 0.0
+            },
+            "role_swap": {
+              "denominator": 6,
+              "numerator": 3,
+              "rate": 0.5
+            },
+            "self_contradiction": {
+              "denominator": 3,
+              "numerator": 2,
+              "rate": 0.6666666666666666
+            },
+            "source_attribution": {
+              "denominator": 7,
+              "numerator": 2,
+              "rate": 0.2857142857142857
+            },
+            "temporal": {
+              "denominator": 8,
+              "numerator": 4,
+              "rate": 0.5
+            }
+          },
+          "per_state": {
+            "CONFLICTING_EVIDENCE": {
+              "f1": 0.2727272727272727,
+              "fn": 5,
+              "fp": 11,
+              "precision": 0.21428571428571427,
+              "recall": 0.375,
+              "tp": 3
+            },
+            "FALSE": {
+              "f1": 0.6567164179104477,
+              "fn": 17,
+              "fp": 6,
+              "precision": 0.7857142857142857,
+              "recall": 0.5641025641025641,
+              "tp": 22
+            },
+            "TRUE": {
+              "f1": 0.5652173913043478,
+              "fn": 8,
+              "fp": 12,
+              "precision": 0.52,
+              "recall": 0.6190476190476191,
+              "tp": 13
+            },
+            "UNKNOWN": {
+              "f1": 0.5714285714285713,
+              "fn": 4,
+              "fp": 5,
+              "precision": 0.5454545454545454,
+              "recall": 0.6,
+              "tp": 6
+            }
+          },
+          "pt_4state_acc": {
+            "denominator": 38,
+            "numerator": 20,
+            "rate": 0.5263157894736842
+          },
+          "relation_3way_acc": {
+            "denominator": 78,
+            "numerator": 51,
+            "rate": 0.6538461538461539
+          },
+          "sample_failures": [
+            {
+              "conf": 0.9364133333474692,
+              "domain": "property_escrow",
+              "expected": "TRUE",
+              "id": "v93r-noul-eval-0087",
+              "lang": "en",
+              "phenomena": [
+                "paraphrase",
+                "affirmation"
+              ],
+              "predicted": "FALSE"
+            },
+            {
+              "conf": 0.4657083774562074,
+              "domain": "registrar_degree",
+              "expected": "TRUE",
+              "id": "v93r-noul-eval-0088",
+              "lang": "pt-BR",
+              "phenomena": [
+                "paraphrase",
+                "affirmation"
+              ],
+              "predicted": "UNKNOWN"
+            },
+            {
+              "conf": 0.47228725962596874,
+              "domain": "property_escrow",
+              "expected": "TRUE",
+              "id": "v93r-noul-eval-0090",
+              "lang": "pt-BR",
+              "phenomena": [
+                "paraphrase",
+                "affirmation"
+              ],
+              "predicted": "UNKNOWN"
+            },
+            {
+              "conf": 0.9896423862388116,
+              "domain": "port_customs",
+              "expected": "FALSE",
+              "id": "v93r-noul-eval-0101",
+              "lang": "en",
+              "phenomena": [
+                "entity_scope",
+                "antonym"
+              ],
+              "predicted": "TRUE"
+            },
+            {
+              "conf": 0.55,
+              "domain": "cold_chain_sensor",
+              "expected": "FALSE",
+              "id": "v93r-noul-eval-0103",
+              "lang": "en",
+              "phenomena": [
+                "entity_scope",
+                "compatible_clauses"
+              ],
+              "predicted": "CONFLICTING_EVIDENCE"
+            },
+            {
+              "conf": 0.9997882440097275,
+              "domain": "port_customs",
+              "expected": "FALSE",
+              "id": "v93r-noul-eval-0108",
+              "lang": "pt-BR",
+              "phenomena": [
+                "entity_scope",
+                "antonym"
+              ],
+              "predicted": "TRUE"
+            },
+            {
+              "conf": 0.55,
+              "domain": "telecom_roaming",
+              "expected": "FALSE",
+              "id": "v93r-noul-eval-0110",
+              "lang": "pt-BR",
+              "phenomena": [
+                "entity_scope",
+                "negation"
+              ],
+              "predicted": "CONFLICTING_EVIDENCE"
+            },
+            {
+              "conf": 0.8559677562474632,
+              "domain": "property_escrow",
+              "expected": "FALSE",
+              "id": "v93r-noul-eval-0112",
+              "lang": "en",
+              "phenomena": [
+                "antonym",
+                "implicit_negation"
+              ],
+              "predicted": "TRUE"
+            },
+            {
+              "conf": 0.99280128900389,
+              "domain": "civic_permits",
+              "expected": "FALSE",
+              "id": "v93r-noul-eval-0114",
+              "lang": "pt-BR",
+              "phenomena": [
+                "antonym"
+              ],
+              "predicted": "TRUE"
+            },
+            {
+              "conf": 0.4438661423188366,
+              "domain": "property_escrow",
+              "expected": "FALSE",
+              "id": "v93r-noul-eval-0115",
+              "lang": "pt-BR",
+              "phenomena": [
+                "antonym"
+              ],
+              "predicted": "UNKNOWN"
+            },
+            {
+              "conf": 0.9861616198323592,
+              "domain": "property_escrow",
+              "expected": "CONFLICTING_EVIDENCE",
+              "id": "v93r-noul-eval-0118",
+              "lang": "en",
+              "phenomena": [
+                "source_attribution",
+                "contradiction"
+              ],
+              "predicted": "FALSE"
+            },
+            {
+              "conf": 0.5396912608273663,
+              "domain": "cold_chain_sensor",
+              "expected": "CONFLICTING_EVIDENCE",
+              "id": "v93r-noul-eval-0119",
+              "lang": "en",
+              "phenomena": [
+                "source_attribution",
+                "self_contradiction"
+              ],
+              "predicted": "UNKNOWN"
+            },
+            {
+              "conf": 0.9914726898503629,
+              "domain": "port_customs",
+              "expected": "CONFLICTING_EVIDENCE",
+              "id": "v93r-noul-eval-0121",
+              "lang": "pt-BR",
+              "phenomena": [
+                "source_attribution",
+                "contradiction"
+              ],
+              "predicted": "TRUE"
+            },
+            {
+              "conf": 0.65,
+              "domain": "property_escrow",
+              "expected": "CONFLICTING_EVIDENCE",
+              "id": "v93r-noul-eval-0122",
+              "lang": "pt-BR",
+              "phenomena": [
+                "source_attribution",
+                "contradiction"
+              ],
+              "predicted": "UNKNOWN"
+            },
+            {
+              "conf": 0.7422666567460464,
+              "domain": "cold_chain_sensor",
+              "expected": "CONFLICTING_EVIDENCE",
+              "id": "v93r-noul-eval-0124",
+              "lang": "pt-BR",
+              "phenomena": [
+                "source_attribution",
+                "contradiction"
+              ],
+              "predicted": "FALSE"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_3_winner_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_3_winner_banking77.json",
+      "artifact_sha256": "3e4a8023ed569179278305877ebe4d498f90aa71db169c36303bf95c17674ebb",
+      "artifact_bytes": 12169,
+      "weight_ram_bytes": 7641416,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_3_winner_banking77.json",
+      "calibrator_sha256": "704ebe2615e1a84e4919ef0770eda0940417194f56d3e3c3f3b4ac55e2108410",
+      "calibrator_method": "v93_task_conditioned_platt",
+      "thresholds": {
+        "choice_promotion_passed": false,
+        "noul_promotion_passed": false,
+        "overall_default_promotion": false,
+        "regime_heads": [
+          {
+            "accept_threshold": 0.4,
+            "bias": -0.4630863964557648,
+            "min_margin": 0.02,
+            "min_rel_entail_diff": -0.8,
+            "platt_a": 1.2860396615146663,
+            "platt_b": -1.9037395328340436,
+            "regime": "lexical_trust",
+            "weights": [
+              1.193816900253296,
+              2.0786709785461426,
+              0.04772842675447464,
+              0.14060844480991364,
+              0.3402860462665558,
+              0.0,
+              0.0,
+              -0.18430423736572263,
+              -0.5227072238922119,
+              0.07082933187484741,
+              -0.21194691956043243,
+              -0.04250335320830345,
+              -1.9773104190826416,
+              -0.1264115273952484,
+              0.05409673973917961,
+              0.02387191541492939
+            ]
+          },
+          {
+            "accept_threshold": 0.52,
+            "bias": -1.470110535621643,
+            "min_margin": 0.012,
+            "min_rel_entail_diff": -0.8,
+            "platt_a": 1.778264631586918,
+            "platt_b": -0.21542726078453212,
+            "regime": "open_world_intent",
+            "weights": [
+              0.8350147008895874,
+              1.612601637840271,
+              0.043191246688365936,
+              0.13979218900203705,
+              0.2921985983848572,
+              0.5202706456184387,
+              0.25483474135398865,
+              0.08175972104072571,
+              -0.40185046195983887,
+              -0.12344086915254592,
+              0.18175332248210907,
+              -0.00432085245847702,
+              0.0,
+              -1.9312891960144043,
+              0.14019638299942017,
+              -0.052572086453437805
+            ]
+          },
+          {
+            "accept_threshold": 0.64,
+            "bias": -6.582395076751709,
+            "min_margin": 0.005,
+            "min_rel_entail_diff": 0.0,
+            "platt_a": 1.017340563716134,
+            "platt_b": 0.1848487346333464,
+            "regime": "proposition_entailment",
+            "weights": [
+              0.4663639962673187,
+              0.4416814148426056,
+              0.07969748973846436,
+              0.03484810143709183,
+              0.12494322657585144,
+              2.0080957412719727,
+              0.5737051367759705,
+              0.5127602815628052,
+              -0.5480166077613831,
+              0.2643035054206848,
+              0.8427588939666748,
+              0.0,
+              0.0,
+              0.0,
+              1.9524489641189575,
+              0.42842474579811096
+            ]
+          }
+        ],
+        "rel_temperature": 0.45000001788139343
+      },
+      "training_config": {
+        "dim": 96,
+        "flavor": "TaskConditionedV93",
+        "seed": 11
+      },
+      "feature_config": {
+        "repr_version": 4,
+        "schema": "alrsr1",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.3",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "293cfd55eda0e88d33afed1eb5645c04bfea0487227a63b5d502af0a91d9408d",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "calibration": {
+          "auprc": 0.6967980016820371,
+          "auroc": 0.6811313639220616,
+          "brier": 0.23064010404513657,
+          "cov_at_sel85": 0.3333333333333333,
+          "cov_at_sel90": 0.28,
+          "ece": 0.12319237076673678,
+          "nll": 0.6598314612037527
+        },
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 61,
+          "rate": 0.20333333333333337
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 67,
+          "rate": 0.22333333333333333
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 12,
+          "rate": 0.12
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 255,
+          "rate": 0.85
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 274,
+          "rate": 0.9133333333333332
+        },
+        "route_hist": {
+          "v92": 1,
+          "v93_lexical_trust": 9,
+          "v93_open_world_intent": 290
+        },
+        "sample_high_conf_errors": [
+          {
+            "confidence": 0.5284627225190168,
+            "gold": "activate_my_card",
+            "predicted": "failed_transfer",
+            "query": "The activation process did not work, please help?"
+          },
+          {
+            "confidence": 0.5016882090565348,
+            "gold": "balance_not_updated_after_cheque_or_cash_deposit",
+            "predicted": "receiving_money",
+            "query": "I sent a cheque a few days ago and i noticed that no money has been put on my account. Can you please tell me the situation of my account?"
+          },
+          {
+            "confidence": 0.536504067843654,
+            "gold": "card_about_to_expire",
+            "predicted": "activate_my_card",
+            "query": "want to get a new card in china"
+          },
+          {
+            "confidence": 0.581300596967945,
+            "gold": "card_swallowed",
+            "predicted": "activate_my_card",
+            "query": "The ATM ate my card; how do I get a new one?"
+          },
+          {
+            "confidence": 0.5072822650197499,
+            "gold": "declined_card_payment",
+            "predicted": "card_not_working",
+            "query": "I keep trying to use my card to buy some things and you keep declining it. Why? I've tried multiple times to make it go through but it won't."
+          },
+          {
+            "confidence": 0.5367892833135713,
+            "gold": "top_up_reverted",
+            "predicted": "failed_transfer",
+            "query": "Hi there, I came across a problem with my top up and my money is missing, was there a system error?"
+          }
+        ],
+        "selective_accuracy": {
+          "denominator": 67,
+          "numerator": 61,
+          "rate": 0.9104477611940298
+        },
+        "split": "banking77",
+        "top1": {
+          "denominator": 300,
+          "numerator": 185,
+          "rate": 0.6166666666666667
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_3_winner_clinc150",
+      "dataset_id": "clinc150",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_3_winner_clinc150.json",
+      "artifact_sha256": "098739432cbac98e1959192138a1cfe3b71469b772487261b8ed27f2caa2ce4e",
+      "artifact_bytes": 19064,
+      "weight_ram_bytes": 7641416,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_3_winner_clinc150.json",
+      "calibrator_sha256": "5140240d4d2164e6efa66984da29ecf9077f857a438cfbd1d9c55c2e3a50dd47",
+      "calibrator_method": "v93_task_conditioned_platt",
+      "thresholds": {
+        "choice_promotion_passed": false,
+        "noul_promotion_passed": false,
+        "overall_default_promotion": false,
+        "regime_heads": [
+          {
+            "accept_threshold": 0.4,
+            "bias": -0.4630863964557648,
+            "min_margin": 0.02,
+            "min_rel_entail_diff": -0.8,
+            "platt_a": 1.2860396615146663,
+            "platt_b": -1.9037395328340436,
+            "regime": "lexical_trust",
+            "weights": [
+              1.193816900253296,
+              2.0786709785461426,
+              0.04772842675447464,
+              0.14060844480991364,
+              0.3402860462665558,
+              0.0,
+              0.0,
+              -0.18430423736572263,
+              -0.5227072238922119,
+              0.07082933187484741,
+              -0.21194691956043243,
+              -0.04250335320830345,
+              -1.9773104190826416,
+              -0.1264115273952484,
+              0.05409673973917961,
+              0.02387191541492939
+            ]
+          },
+          {
+            "accept_threshold": 0.52,
+            "bias": -1.470110535621643,
+            "min_margin": 0.012,
+            "min_rel_entail_diff": -0.8,
+            "platt_a": 1.778264631586918,
+            "platt_b": -0.21542726078453212,
+            "regime": "open_world_intent",
+            "weights": [
+              0.8350147008895874,
+              1.612601637840271,
+              0.043191246688365936,
+              0.13979218900203705,
+              0.2921985983848572,
+              0.5202706456184387,
+              0.25483474135398865,
+              0.08175972104072571,
+              -0.40185046195983887,
+              -0.12344086915254592,
+              0.18175332248210907,
+              -0.00432085245847702,
+              0.0,
+              -1.9312891960144043,
+              0.14019638299942017,
+              -0.052572086453437805
+            ]
+          },
+          {
+            "accept_threshold": 0.64,
+            "bias": -6.582395076751709,
+            "min_margin": 0.005,
+            "min_rel_entail_diff": 0.0,
+            "platt_a": 1.017340563716134,
+            "platt_b": 0.1848487346333464,
+            "regime": "proposition_entailment",
+            "weights": [
+              0.4663639962673187,
+              0.4416814148426056,
+              0.07969748973846436,
+              0.03484810143709183,
+              0.12494322657585144,
+              2.0080957412719727,
+              0.5737051367759705,
+              0.5127602815628052,
+              -0.5480166077613831,
+              0.2643035054206848,
+              0.8427588939666748,
+              0.0,
+              0.0,
+              0.0,
+              1.9524489641189575,
+              0.42842474579811096
+            ]
+          }
+        ],
+        "rel_temperature": 0.45000001788139343
+      },
+      "training_config": {
+        "dim": 96,
+        "flavor": "TaskConditionedV93",
+        "seed": 11
+      },
+      "feature_config": {
+        "repr_version": 4,
+        "schema": "alrsr1",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.3",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "293cfd55eda0e88d33afed1eb5645c04bfea0487227a63b5d502af0a91d9408d",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "calibration": {
+          "auprc": 0.7142868942176843,
+          "auroc": 0.7683546566561965,
+          "brier": 0.19479571786048755,
+          "cov_at_sel85": 0.2733333333333333,
+          "cov_at_sel90": 0.15,
+          "ece": 0.05639975322336543,
+          "nll": 0.5753430688959583
+        },
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 75,
+          "rate": 0.25
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 90,
+          "rate": 0.3
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 11,
+          "rate": 0.11
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 216,
+          "rate": 0.72
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 238,
+          "rate": 0.7933333333333333
+        },
+        "route_hist": {
+          "v93_open_world_intent": 300
+        },
+        "sample_high_conf_errors": [
+          {
+            "confidence": 0.5713856265772951,
+            "gold": "accept_reservations",
+            "predicted": "confirm_reservation",
+            "query": "is it possible to do a reservation at the bellagio"
+          },
+          {
+            "confidence": 0.5650019168091015,
+            "gold": "accept_reservations",
+            "predicted": "confirm_reservation",
+            "query": "does the bellagio have any reservations"
+          },
+          {
+            "confidence": 0.5511330804856996,
+            "gold": "book_flight",
+            "predicted": "flight_status",
+            "query": "i need an airline ticket for a round trip flight from philadelphia to atlanta for the dates of june 5 - 8"
+          },
+          {
+            "confidence": 0.7785428674429031,
+            "gold": "calories",
+            "predicted": "nutrition_info",
+            "query": "what is the calorie content of lays chips"
+          },
+          {
+            "confidence": 0.6384277506541713,
+            "gold": "calories",
+            "predicted": "nutrition_info",
+            "query": "do you know the calorie content of a strip of bacon"
+          },
+          {
+            "confidence": 0.6206206394447155,
+            "gold": "cancel_reservation",
+            "predicted": "confirm_reservation",
+            "query": "i would like to cancel my reservation for nenuco's restaurant to x- tapas"
+          },
+          {
+            "confidence": 0.7747988902375119,
+            "gold": "cancel_reservation",
+            "predicted": "confirm_reservation",
+            "query": "i need my reservation to be cancelled for nugget to xiomara's restaurant"
+          },
+          {
+            "confidence": 0.5874274888271386,
+            "gold": "car_rental",
+            "predicted": "accept_reservations",
+            "query": "could i get assistance booking a car rental in las vegas"
+          }
+        ],
+        "selective_accuracy": {
+          "denominator": 90,
+          "numerator": 75,
+          "rate": 0.8333333333333334
+        },
+        "split": "clinc150",
+        "top1": {
+          "denominator": 300,
+          "numerator": 171,
+          "rate": 0.57
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_3_dim64_matched_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "semantic_choice",
+      "artifact_path": "candidates/v9_3_dim64_matched_banking77.json",
+      "artifact_sha256": "29d6b3f93da5eb2c43ea78443f9ea7ed63ac598a08c60a9214718ca222d925c7",
+      "artifact_bytes": 12176,
+      "weight_ram_bytes": 5224744,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_3_dim64_matched_banking77.json",
+      "calibrator_sha256": "3281c1d2752cfc8951d5d0b0a20883da396b52f687ecc44bbd3a5a19ae98e976",
+      "calibrator_method": "v93_task_conditioned_platt",
+      "thresholds": {
+        "choice_promotion_passed": false,
+        "noul_promotion_passed": false,
+        "overall_default_promotion": false,
+        "regime_heads": [
+          {
+            "accept_threshold": 0.4,
+            "bias": -0.4630863964557648,
+            "min_margin": 0.02,
+            "min_rel_entail_diff": -0.8,
+            "platt_a": 1.2860396615146663,
+            "platt_b": -1.9037395328340436,
+            "regime": "lexical_trust",
+            "weights": [
+              1.193816900253296,
+              2.0786709785461426,
+              0.04772842675447464,
+              0.14060844480991364,
+              0.3402860462665558,
+              0.0,
+              0.0,
+              -0.18430423736572263,
+              -0.5227072238922119,
+              0.07082933187484741,
+              -0.21194691956043243,
+              -0.04250335320830345,
+              -1.9773104190826416,
+              -0.1264115273952484,
+              0.05409673973917961,
+              0.02387191541492939
+            ]
+          },
+          {
+            "accept_threshold": 0.52,
+            "bias": -1.470110535621643,
+            "min_margin": 0.012,
+            "min_rel_entail_diff": -0.8,
+            "platt_a": 1.778264631586918,
+            "platt_b": -0.21542726078453212,
+            "regime": "open_world_intent",
+            "weights": [
+              0.8350147008895874,
+              1.612601637840271,
+              0.043191246688365936,
+              0.13979218900203705,
+              0.2921985983848572,
+              0.5202706456184387,
+              0.25483474135398865,
+              0.08175972104072571,
+              -0.40185046195983887,
+              -0.12344086915254592,
+              0.18175332248210907,
+              -0.00432085245847702,
+              0.0,
+              -1.9312891960144043,
+              0.14019638299942017,
+              -0.052572086453437805
+            ]
+          },
+          {
+            "accept_threshold": 0.64,
+            "bias": -6.582395076751709,
+            "min_margin": 0.005,
+            "min_rel_entail_diff": 0.0,
+            "platt_a": 1.017340563716134,
+            "platt_b": 0.1848487346333464,
+            "regime": "proposition_entailment",
+            "weights": [
+              0.4663639962673187,
+              0.4416814148426056,
+              0.07969748973846436,
+              0.03484810143709183,
+              0.12494322657585144,
+              2.0080957412719727,
+              0.5737051367759705,
+              0.5127602815628052,
+              -0.5480166077613831,
+              0.2643035054206848,
+              0.8427588939666748,
+              0.0,
+              0.0,
+              0.0,
+              1.9524489641189575,
+              0.42842474579811096
+            ]
+          }
+        ],
+        "rel_temperature": 0.45000001788139343
+      },
+      "training_config": {
+        "dim": 64,
+        "flavor": "TaskConditionedV93",
+        "seed": 11
+      },
+      "feature_config": {
+        "repr_version": 4,
+        "schema": "alrsr1",
+        "zero_onnx_runtime": true
+      },
+      "model_revision": "v9.3",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "293cfd55eda0e88d33afed1eb5645c04bfea0487227a63b5d502af0a91d9408d",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "calibration": {
+          "auprc": 0.6458999088529369,
+          "auroc": 0.6661363636363636,
+          "brier": 0.2349077015900218,
+          "cov_at_sel85": 0.25333333333333335,
+          "cov_at_sel90": 0.13333333333333333,
+          "ece": 0.10233861566414504,
+          "nll": 0.6676064226711772
+        },
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 55,
+          "rate": 0.18333333333333332
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 65,
+          "rate": 0.21666666666666667
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 15,
+          "rate": 0.15
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 249,
+          "rate": 0.83
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 276,
+          "rate": 0.92
+        },
+        "route_hist": {
+          "v92": 1,
+          "v93_lexical_trust": 9,
+          "v93_open_world_intent": 290
+        },
+        "sample_high_conf_errors": [
+          {
+            "confidence": 0.552756222215269,
+            "gold": "activate_my_card",
+            "predicted": "card_not_working",
+            "query": "My card activation attempt failed."
+          },
+          {
+            "confidence": 0.6482924571542336,
+            "gold": "activate_my_card",
+            "predicted": "card_not_working",
+            "query": "I was unable to activate my card."
+          },
+          {
+            "confidence": 0.5454445595334882,
+            "gold": "card_about_to_expire",
+            "predicted": "activate_my_card",
+            "query": "want to get a new card in china"
+          },
+          {
+            "confidence": 0.5936081197117932,
+            "gold": "card_about_to_expire",
+            "predicted": "activate_my_card",
+            "query": "want a new card what are the fees"
+          },
+          {
+            "confidence": 0.6221053237194232,
+            "gold": "card_swallowed",
+            "predicted": "activate_my_card",
+            "query": "The ATM ate my card; how do I get a new one?"
+          },
+          {
+            "confidence": 0.5411618176332144,
+            "gold": "declined_card_payment",
+            "predicted": "activate_my_card",
+            "query": "I received my new card and tried using it today, just to have it show declined over and over again.  Why is this happening?"
+          },
+          {
+            "confidence": 0.6082304984401179,
+            "gold": "declined_card_payment",
+            "predicted": "card_not_working",
+            "query": "I keep trying to use my card to buy some things and you keep declining it. Why? I've tried multiple times to make it go through but it won't."
+          },
+          {
+            "confidence": 0.5876764762381628,
+            "gold": "declined_card_payment",
+            "predicted": "activate_my_card",
+            "query": "Apparently, I went out today to use my new card and was informed my payment was decline. This is really embarrassing, what happen?"
+          }
+        ],
+        "selective_accuracy": {
+          "denominator": 65,
+          "numerator": 55,
+          "rate": 0.8461538461538461
+        },
+        "split": "banking77",
+        "top1": {
+          "denominator": 300,
+          "numerator": 180,
+          "rate": 0.6
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_3_winner_alrka1",
+      "dataset_id": "banking77",
+      "status": "frozen_experimental_not_promoted",
+      "artifact_kind": "knowledge_artifact_alrka1",
+      "artifact_path": "candidates/v9_3_winner_alrka1.json",
+      "artifact_sha256": "2ed3bc2c52512bc5363cd375fa7c50ea16e6a2b5ad7ccaf8465747888af4e2d1",
+      "artifact_bytes": 313,
+      "weight_ram_bytes": 7641501,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_3_winner_alrka1.json",
+      "calibrator_sha256": "106b78951cf6bcaabc23601cbb4b65034bd2c08d575d59fd4fcf3e679993e4ab",
+      "calibrator_method": "v93_task_conditioned_platt",
+      "thresholds": {
+        "choice_promotion_passed": false,
+        "noul_promotion_passed": false,
+        "overall_default_promotion": false,
+        "regime_heads": [
+          {
+            "accept_threshold": 0.4,
+            "bias": -0.4630863964557648,
+            "min_margin": 0.02,
+            "min_rel_entail_diff": -0.8,
+            "platt_a": 1.2860396615146663,
+            "platt_b": -1.9037395328340436,
+            "regime": "lexical_trust",
+            "weights": [
+              1.193816900253296,
+              2.0786709785461426,
+              0.04772842675447464,
+              0.14060844480991364,
+              0.3402860462665558,
+              0.0,
+              0.0,
+              -0.18430423736572263,
+              -0.5227072238922119,
+              0.07082933187484741,
+              -0.21194691956043243,
+              -0.04250335320830345,
+              -1.9773104190826416,
+              -0.1264115273952484,
+              0.05409673973917961,
+              0.02387191541492939
+            ]
+          },
+          {
+            "accept_threshold": 0.52,
+            "bias": -1.470110535621643,
+            "min_margin": 0.012,
+            "min_rel_entail_diff": -0.8,
+            "platt_a": 1.778264631586918,
+            "platt_b": -0.21542726078453212,
+            "regime": "open_world_intent",
+            "weights": [
+              0.8350147008895874,
+              1.612601637840271,
+              0.043191246688365936,
+              0.13979218900203705,
+              0.2921985983848572,
+              0.5202706456184387,
+              0.25483474135398865,
+              0.08175972104072571,
+              -0.40185046195983887,
+              -0.12344086915254592,
+              0.18175332248210907,
+              -0.00432085245847702,
+              0.0,
+              -1.9312891960144043,
+              0.14019638299942017,
+              -0.052572086453437805
+            ]
+          },
+          {
+            "accept_threshold": 0.64,
+            "bias": -6.582395076751709,
+            "min_margin": 0.005,
+            "min_rel_entail_diff": 0.0,
+            "platt_a": 1.017340563716134,
+            "platt_b": 0.1848487346333464,
+            "regime": "proposition_entailment",
+            "weights": [
+              0.4663639962673187,
+              0.4416814148426056,
+              0.07969748973846436,
+              0.03484810143709183,
+              0.12494322657585144,
+              2.0080957412719727,
+              0.5737051367759705,
+              0.5127602815628052,
+              -0.5480166077613831,
+              0.2643035054206848,
+              0.8427588939666748,
+              0.0,
+              0.0,
+              0.0,
+              1.9524489641189575,
+              0.42842474579811096
+            ]
+          }
+        ],
+        "rel_temperature": 0.45000001788139343
+      },
+      "training_config": {
+        "dim": 96,
+        "format": "ALRKA1",
+        "repr_version": 4,
+        "section": 13
+      },
+      "feature_config": {
+        "capabilities": [
+          "Choice",
+          "Noul",
+          "OpenWorld",
+          "Calibrated",
+          "SemanticRepresentation"
+        ]
+      },
+      "model_revision": "v9.3",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "293cfd55eda0e88d33afed1eb5645c04bfea0487227a63b5d502af0a91d9408d",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "calibration": {
+          "auprc": 0.6967980016820371,
+          "auroc": 0.6811313639220616,
+          "brier": 0.23064010404513657,
+          "cov_at_sel85": 0.3333333333333333,
+          "cov_at_sel90": 0.28,
+          "ece": 0.12319237076673678,
+          "nll": 0.6598314612037527
+        },
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 61,
+          "rate": 0.20333333333333337
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 67,
+          "rate": 0.22333333333333333
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 12,
+          "rate": 0.12
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 255,
+          "rate": 0.85
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 274,
+          "rate": 0.9133333333333332
+        },
+        "route_hist": {
+          "v92": 1,
+          "v93_lexical_trust": 9,
+          "v93_open_world_intent": 290
+        },
+        "sample_high_conf_errors": [
+          {
+            "confidence": 0.5284627225190168,
+            "gold": "activate_my_card",
+            "predicted": "failed_transfer",
+            "query": "The activation process did not work, please help?"
+          },
+          {
+            "confidence": 0.5016882090565348,
+            "gold": "balance_not_updated_after_cheque_or_cash_deposit",
+            "predicted": "receiving_money",
+            "query": "I sent a cheque a few days ago and i noticed that no money has been put on my account. Can you please tell me the situation of my account?"
+          },
+          {
+            "confidence": 0.536504067843654,
+            "gold": "card_about_to_expire",
+            "predicted": "activate_my_card",
+            "query": "want to get a new card in china"
+          },
+          {
+            "confidence": 0.581300596967945,
+            "gold": "card_swallowed",
+            "predicted": "activate_my_card",
+            "query": "The ATM ate my card; how do I get a new one?"
+          },
+          {
+            "confidence": 0.5072822650197499,
+            "gold": "declined_card_payment",
+            "predicted": "card_not_working",
+            "query": "I keep trying to use my card to buy some things and you keep declining it. Why? I've tried multiple times to make it go through but it won't."
+          },
+          {
+            "confidence": 0.5367892833135713,
+            "gold": "top_up_reverted",
+            "predicted": "failed_transfer",
+            "query": "Hi there, I came across a problem with my top up and my money is missing, was there a system error?"
+          }
+        ],
+        "selective_accuracy": {
+          "denominator": 67,
+          "numerator": 61,
+          "rate": 0.9104477611940298
+        },
+        "split": "banking77",
+        "top1": {
+          "denominator": 300,
+          "numerator": 185,
+          "rate": 0.6166666666666667
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_3_r0_reference_banking77",
+      "dataset_id": "banking77",
+      "status": "frozen_default_reference",
+      "artifact_kind": "dynamic_choice",
+      "artifact_path": "candidates/v9_3_r0_reference_banking77.json",
+      "artifact_sha256": "fbc56e80503ba9d6fadd9f33024e8e9519b7f5735637f357b17fd4ee86c44ed6",
+      "artifact_bytes": 12015,
+      "weight_ram_bytes": 0,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_3_r0_reference_banking77.json",
+      "calibrator_sha256": "0d8163b36dcf67c2f8320a063ee262a7cdc06ee45d6764b2e22d2ff74ae1cd6b",
+      "calibrator_method": "identity",
+      "thresholds": {
+        "mode": "lexical_r0"
+      },
+      "training_config": {
+        "flavor": "LexicalBaselineR0"
+      },
+      "feature_config": {
+        "schema": "lexical_r0"
+      },
+      "model_revision": "v9.3",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "293cfd55eda0e88d33afed1eb5645c04bfea0487227a63b5d502af0a91d9408d",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "calibration": {
+          "auprc": 0.5902116300807354,
+          "auroc": 0.6993422330770726,
+          "brier": 0.24036097765010275,
+          "cov_at_sel85": 0.14333333333333334,
+          "cov_at_sel90": 0.1,
+          "ece": 0.1865603881174282,
+          "nll": 0.713332038207562
+        },
+        "correct_resolution": {
+          "denominator": 300,
+          "numerator": 52,
+          "rate": 0.17333333333333334
+        },
+        "coverage": {
+          "denominator": 300,
+          "numerator": 68,
+          "rate": 0.22666666666666663
+        },
+        "missing_far": {
+          "denominator": 100,
+          "numerator": 23,
+          "rate": 0.23
+        },
+        "recall_at_3": {
+          "denominator": 300,
+          "numerator": 202,
+          "rate": 0.6733333333333333
+        },
+        "recall_at_5": {
+          "denominator": 300,
+          "numerator": 247,
+          "rate": 0.8233333333333334
+        },
+        "route_hist": {
+          "r0": 300
+        },
+        "sample_high_conf_errors": [
+          {
+            "confidence": 0.22029182835920288,
+            "gold": "balance_not_updated_after_cheque_or_cash_deposit",
+            "predicted": "exchange_rate",
+            "query": "I tried updating my balance by cheque yesterday but it doesn't seem to be working. Shouldn't that be faster? Please check my account something has gone wrong there."
+          },
+          {
+            "confidence": 0.19216342983571483,
+            "gold": "card_about_to_expire",
+            "predicted": "receiving_money",
+            "query": "How can I replace an expired card?"
+          },
+          {
+            "confidence": 0.31357398642671475,
+            "gold": "card_payment_not_recognised",
+            "predicted": "activate_my_card",
+            "query": "There is a payment on my card that I do not recognize.  I've never seen the name on the transaction before."
+          },
+          {
+            "confidence": 0.22006137313629923,
+            "gold": "card_payment_not_recognised",
+            "predicted": "card_payment_wrong_exchange_rate",
+            "query": "Just today there was a purchase on my card that wasn't done by me. Can this be reversed and my card be frozen? I can't have this continue!"
+          },
+          {
+            "confidence": 0.23262059548249056,
+            "gold": "card_payment_wrong_exchange_rate",
+            "predicted": "exchange_rate",
+            "query": "Please check my payment from last Saturday as I feel I have been overcharged on the exchange rate.  Thank you."
+          },
+          {
+            "confidence": 0.1966929877024308,
+            "gold": "declined_card_payment",
+            "predicted": "activate_my_card",
+            "query": "I received my new card and tried using it today, just to have it show declined over and over again.  Why is this happening?"
+          },
+          {
+            "confidence": 0.2653391683089176,
+            "gold": "declined_card_payment",
+            "predicted": "card_not_working",
+            "query": "I keep trying to use my card to buy some things and you keep declining it. Why? I've tried multiple times to make it go through but it won't."
+          },
+          {
+            "confidence": 0.19216342983571483,
+            "gold": "declined_card_payment",
+            "predicted": "receiving_money",
+            "query": "How can a payment be declined"
+          }
+        ],
+        "selective_accuracy": {
+          "denominator": 68,
+          "numerator": 52,
+          "rate": 0.7647058823529411
+        },
+        "split": "banking77",
+        "top1": {
+          "denominator": 300,
+          "numerator": 137,
+          "rate": 0.45666666666666667
+        }
+      }
+    },
+    {
+      "candidate_id": "v9_3_v87_noul_reference_assin2",
+      "dataset_id": "assin2",
+      "status": "frozen_default_reference",
+      "artifact_kind": "noul_four_state_evidence",
+      "artifact_path": "candidates/v9_3_v87_noul_reference_assin2.json",
+      "artifact_sha256": "1a1dd69c5a62078bb87c8a41b862fec6df4eda1948d7dd852466f8aba0c23513",
+      "artifact_bytes": 66,
+      "weight_ram_bytes": 0,
+      "teacher_artifact_path": null,
+      "teacher_artifact_sha256": null,
+      "calibrator_path": "calibrators/v9_3_v87_noul_reference_assin2.json",
+      "calibrator_sha256": "be7070d0f40d015ee5023e7f5683d76ba225e5c1f1824092cfbb331015fec864",
+      "calibrator_method": "identity",
+      "thresholds": {
+        "mode": "evidence_v87"
+      },
+      "training_config": {
+        "flavor": "LegacyEvidenceV87"
+      },
+      "feature_config": {
+        "schema": "noul_evidence_v87"
+      },
+      "model_revision": "v9.3",
+      "dataset_manifest_sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "dev_split_sha256": "293cfd55eda0e88d33afed1eb5645c04bfea0487227a63b5d502af0a91d9408d",
+      "val_predictions_path": null,
+      "val_predictions_sha256": null,
+      "validation_metrics": {
+        "auprc_entailment": 0.7893833440045138,
+        "auroc_entailment": 0.773140743702519,
+        "binary_entailed_vs_non_3way": {
+          "denominator": 490,
+          "numerator": 183,
+          "rate": 0.373469387755102
+        },
+        "binary_unknown_as_none_acc": {
+          "denominator": 490,
+          "numerator": 364,
+          "rate": 0.7428571428571429
+        },
+        "calibration": {
+          "brier": 0.18893877502850132,
+          "ece": 0.09020407370158603,
+          "nll": 0.5557410312180343
+        },
+        "coverage_4state_decided": {
+          "denominator": 490,
+          "numerator": 208,
+          "rate": 0.4244897959183674
+        },
+        "ent_abstained": 101,
+        "entailment_precision": 0.86875,
+        "fn": 4,
+        "fp": 21,
+        "none_abstained": 181,
+        "tn": 44,
+        "total": 490,
+        "tp": 139
+      }
+    }
+  ],
+  "manifest_sha256": "21e4aea4d6f2f1615b0cb6c7a5e66202e6ea1a0afebfd5a1662a98a770d208c5"
+}

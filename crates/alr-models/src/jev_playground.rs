@@ -2560,6 +2560,7 @@ impl NoulAssessment {
 pub struct DynamicNoulOutcome {
     pub assessment: NoulAssessment,
     pub evidence: Option<crate::noul_evidence::NoulEvidence>,
+    pub v93_reasoning: Option<crate::noul_v93::NoulV93Outcome>,
 }
 
 /// Traço de uma pergunta executada, para diagnóstico e para o Learning Lab.
@@ -4758,41 +4759,121 @@ impl JevTypedJudgeEngine {
         state: &str,
         q: &JevQuestionInput,
     ) -> DynamicNoulOutcome {
-        if q.criteria.is_none() && !state.trim_start().starts_with('{') {
+        self.evaluate_dynamic_noul_with_representation(state, q, None)
+    }
+
+    /// Governed dynamic `Noul` optionally backed by a V9.3 `SemanticRepresentation` (`ALRSR1`).
+    /// When `repr` carries V9.3 semantic reasoning weights, uses canonical 4-state `noul_v93`;
+    /// otherwise preserves the V8.7 evidence/predicate path identically.
+    pub fn evaluate_dynamic_noul_with_representation(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+        repr: Option<&crate::semantic_compiler::SemanticCompilerModel>,
+    ) -> DynamicNoulOutcome {
+        let use_v93 = repr.is_some_and(|r| r.spec.v93.is_some());
+        if q.criteria.is_none() {
             if let Some(proposition) = q.proposition.as_deref() {
                 if !proposition.trim().is_empty() {
-                    let evidence = crate::noul_evidence::assess(state, proposition);
-                    let (evidence_state, p_true, strategy) = evidence.outcome();
-                    let affirmative = evidence
-                        .supports()
-                        .iter()
-                        .map(|item| item.clause.clone())
-                        .collect();
-                    let negative = evidence
-                        .contradicts()
-                        .iter()
-                        .map(|item| item.clause.clone())
-                        .collect();
-                    let conflict = format!("{:?}", evidence.conflict).to_lowercase();
-                    return DynamicNoulOutcome {
-                        assessment: NoulAssessment {
-                            p_true,
-                            evidence_state,
-                            strategy,
-                            affirmative,
-                            negative,
-                            triggers: vec![format!("conflict:{conflict}")],
-                            target_tokens: state.split_whitespace().count(),
-                            seeks_hazard: false,
-                        },
-                        evidence: Some(evidence),
-                    };
+                    if use_v93 {
+                        let normalized = crate::noul_v93::normalize_state_text_for_noul(state);
+                        if !normalized.trim().is_empty() {
+                            let v93 = crate::noul_v93::evaluate_noul_v93(
+                                &normalized,
+                                proposition,
+                                repr,
+                                None,
+                            );
+                            let evidence = crate::noul_evidence::assess(&normalized, proposition);
+                            let evidence_state = match v93.state {
+                                NoulDecisionState::True => "affirmative",
+                                NoulDecisionState::False => "negative",
+                                NoulDecisionState::ConflictingEvidence => "conflicting",
+                                NoulDecisionState::Unknown => "unknown",
+                            };
+                            let p_true = match v93.state {
+                                NoulDecisionState::True => v93.confidence.clamp(0.55, 0.99) as f32,
+                                NoulDecisionState::False => {
+                                    (1.0 - v93.confidence).clamp(0.01, 0.45) as f32
+                                }
+                                NoulDecisionState::ConflictingEvidence
+                                | NoulDecisionState::Unknown => 0.50,
+                            };
+                            let affirmative: Vec<String> = v93
+                                .evidence_items
+                                .iter()
+                                .filter(|item| {
+                                    !item.superseded_by_correction
+                                        && item.entail_score >= item.contradict_score
+                                        && item.entail_score >= 0.45
+                                })
+                                .map(|item| item.text.clone())
+                                .collect();
+                            let negative: Vec<String> = v93
+                                .evidence_items
+                                .iter()
+                                .filter(|item| {
+                                    !item.superseded_by_correction
+                                        && item.contradict_score > item.entail_score
+                                        && item.contradict_score >= 0.45
+                                })
+                                .map(|item| item.text.clone())
+                                .collect();
+                            let triggers = vec![
+                                format!("conflict:{}", v93.conflict_kind.as_str()),
+                                format!("relation:{}", v93.relation),
+                            ];
+                            return DynamicNoulOutcome {
+                                assessment: NoulAssessment {
+                                    p_true,
+                                    evidence_state,
+                                    strategy: "v93_semantic_reasoning",
+                                    affirmative,
+                                    negative,
+                                    triggers,
+                                    target_tokens: normalized.split_whitespace().count(),
+                                    seeks_hazard: false,
+                                },
+                                evidence: Some(evidence),
+                                v93_reasoning: Some(v93),
+                            };
+                        }
+                    } else if !state.trim_start().starts_with('{') {
+                        let evidence = crate::noul_evidence::assess(state, proposition);
+                        let (evidence_state, p_true, strategy) = evidence.outcome();
+                        let affirmative = evidence
+                            .supports()
+                            .iter()
+                            .map(|item| item.clause.clone())
+                            .collect();
+                        let negative = evidence
+                            .contradicts()
+                            .iter()
+                            .map(|item| item.clause.clone())
+                            .collect();
+                        let conflict = format!("{:?}", evidence.conflict).to_lowercase();
+                        return DynamicNoulOutcome {
+                            assessment: NoulAssessment {
+                                p_true,
+                                evidence_state,
+                                strategy,
+                                affirmative,
+                                negative,
+                                triggers: vec![format!("conflict:{conflict}")],
+                                target_tokens: state.split_whitespace().count(),
+                                seeks_hazard: false,
+                            },
+                            evidence: Some(evidence),
+                            v93_reasoning: None,
+                        };
+                    }
                 }
             }
         }
         DynamicNoulOutcome {
             assessment: self.assess_noul(state, q),
             evidence: None,
+            v93_reasoning: None,
         }
     }
 }

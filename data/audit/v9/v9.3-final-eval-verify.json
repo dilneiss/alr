@@ -1,0 +1,110 @@
+{
+  "evaluated_count": 0,
+  "final_eval_root": null,
+  "input_files_unchanged": true,
+  "ledger_recorded": false,
+  "manifest_format": "v5_v6_frozen_manifest",
+  "manifest_sha256": "21e4aea4d6f2f1615b0cb6c7a5e66202e6ea1a0afebfd5a1662a98a770d208c5",
+  "outcomes": [
+    {
+      "artifact_format": "semantic_noul",
+      "candidate_id": "v9_3_winner_noul_assin2",
+      "dataset_id": "assin2",
+      "declared_capabilities": [
+        "noul",
+        "four_state_evidence",
+        "semantic_representation"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "1fc4863b8e579ab6cd7f103f6dcc5273eb838aebb8e492917df1b71f01feecce"
+    },
+    {
+      "artifact_format": "semantic_choice",
+      "candidate_id": "v9_3_winner_banking77",
+      "dataset_id": "banking77",
+      "declared_capabilities": [
+        "choice",
+        "dynamic_choice",
+        "semantic_representation"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "3e4a8023ed569179278305877ebe4d498f90aa71db169c36303bf95c17674ebb"
+    },
+    {
+      "artifact_format": "semantic_choice",
+      "candidate_id": "v9_3_winner_clinc150",
+      "dataset_id": "clinc150",
+      "declared_capabilities": [
+        "choice",
+        "dynamic_choice",
+        "semantic_representation"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "098739432cbac98e1959192138a1cfe3b71469b772487261b8ed27f2caa2ce4e"
+    },
+    {
+      "artifact_format": "semantic_choice",
+      "candidate_id": "v9_3_dim64_matched_banking77",
+      "dataset_id": "banking77",
+      "declared_capabilities": [
+        "choice",
+        "dynamic_choice",
+        "semantic_representation"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "29d6b3f93da5eb2c43ea78443f9ea7ed63ac598a08c60a9214718ca222d925c7"
+    },
+    {
+      "artifact_format": "knowledge_artifact_alrka1",
+      "candidate_id": "v9_3_winner_alrka1",
+      "dataset_id": "banking77",
+      "declared_capabilities": [
+        "choice",
+        "alrka1"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "2ed3bc2c52512bc5363cd375fa7c50ea16e6a2b5ad7ccaf8465747888af4e2d1"
+    },
+    {
+      "artifact_format": "dynamic_choice",
+      "candidate_id": "v9_3_r0_reference_banking77",
+      "dataset_id": "banking77",
+      "declared_capabilities": [
+        "choice",
+        "dynamic_choice"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "fbc56e80503ba9d6fadd9f33024e8e9519b7f5735637f357b17fd4ee86c44ed6"
+    },
+    {
+      "artifact_format": "noul_four_state_evidence",
+      "candidate_id": "v9_3_v87_noul_reference_assin2",
+      "dataset_id": "assin2",
+      "declared_capabilities": [
+        "noul",
+        "four_state_evidence"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "1a1dd69c5a62078bb87c8a41b862fec6df4eda1948d7dd852466f8aba0c23513"
+    }
+  ],
+  "reports": [],
+  "schema": 2,
+  "submission_manifest": "models/frozen/v9.3/submission-manifest.json",
+  "unsupported_count": 0,
+  "verify_only": true
+}

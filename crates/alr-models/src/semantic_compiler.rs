@@ -23,6 +23,7 @@ pub const SEMANTIC_REPR_VERSION: u16 = 1;
 pub const REPR_VERSION_V9_0: u32 = 0;
 pub const REPR_VERSION_V9_1: u32 = 2;
 pub const REPR_VERSION_V9_2: u32 = 3;
+pub const REPR_VERSION_V9_3: u32 = 4;
 pub const MAX_SEMANTIC_BYTES: usize = 32 * 1024 * 1024;
 pub const MAX_SEMANTIC_DIM: usize = 256;
 pub const MAX_SEMANTIC_VOCAB: usize = 65_536;
@@ -317,6 +318,8 @@ pub struct SemanticModelSpec {
     pub reranker: Option<CompactRerankerSpec>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub router: Option<LexicalSemanticRouterSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub v93: Option<crate::semantic_v93::SemanticV93Spec>,
 }
 
 /// Compact quantized candidate-conditioned semantic representation.
@@ -1527,6 +1530,9 @@ impl SemanticCompilerModel {
 
     /// Rank and make open-world choice decision over arbitrary candidate descriptions.
     pub fn decide(&self, query: &str, candidates: &[(String, String)]) -> SemanticChoiceOutcome {
+        if self.spec.repr_version >= REPR_VERSION_V9_3 && self.spec.v93.is_some() {
+            return crate::semantic_v93::decide_v93(self, query, candidates);
+        }
         if self.spec.repr_version >= REPR_VERSION_V9_2 {
             return crate::semantic_v92::decide_v92(self, query, candidates);
         }
@@ -1823,6 +1829,9 @@ impl SemanticCompilerModel {
                 bail!("non-finite router parameter");
             }
         }
+        if let Some(v93) = &self.spec.v93 {
+            v93.validate(self.spec.dim)?;
+        }
         if !self.spec.logit_temp.is_finite() || self.spec.logit_temp <= 0.0 {
             bail!("invalid semantic temperature");
         }
@@ -1874,6 +1883,12 @@ impl SemanticCompilerModel {
             .as_ref()
             .map(|mh| (mh.weights.len() + 3) * std::mem::size_of::<f64>())
             .unwrap_or(0);
+        let v93_bytes = self
+            .spec
+            .v93
+            .as_ref()
+            .map(|v| v.weight_ram_bytes())
+            .unwrap_or(0);
         self.vocab_q.len()
             + self.subword_q.len()
             + (self.spec.proj_q.len()
@@ -1895,6 +1910,7 @@ impl SemanticCompilerModel {
             + rk_bytes
             + rt_bytes
             + mh_bytes
+            + v93_bytes
     }
 
     /// Encode section body embedded into `ALRKA1` (u32 meta_len + json + vocab_q + subword_q).
@@ -2001,6 +2017,43 @@ impl SemanticCompilerModel {
             bail!("ALRSR1 section length mismatch");
         }
         Self::from_section_bytes(&raw[14..payload_end])
+    }
+
+    /// Append unseen domain tokens cleanly using teacher vectors without perturbing existing weights.
+    pub fn augment_vocab_from_vectors(
+        &mut self,
+        extra_tokens: &[(String, Vec<f32>)],
+    ) -> Result<usize> {
+        let dim = self.spec.dim;
+        let mut added_rows = Vec::new();
+        let mut added_names = Vec::new();
+        for (tok, vec_f32) in extra_tokens {
+            if self.vocab_lookup.contains_key(tok) || vec_f32.len() != dim {
+                continue;
+            }
+            let norm = vec_f32.iter().map(|v| v * v).sum::<f32>().sqrt();
+            if norm <= 1e-6 {
+                continue;
+            }
+            let new_idx = self.spec.vocab.len() + added_names.len();
+            self.vocab_lookup.insert(tok.clone(), new_idx);
+            added_names.push(tok.clone());
+            added_rows.extend(vec_f32.iter().map(|v| v / norm));
+        }
+        if added_names.is_empty() {
+            return Ok(0);
+        }
+        let count = added_names.len();
+        let (extra_q, extra_scales) = quantize_rows(&added_rows, count, dim);
+        self.spec.vocab.extend(added_names);
+        self.spec.vocab_scales.extend(extra_scales);
+        self.spec
+            .vocab_idf
+            .extend(std::iter::repeat_n(1.0f32, count));
+        self.vocab_q.extend(extra_q);
+        self.spec.provenance.vocab_size = self.spec.vocab.len();
+        self.validate()?;
+        Ok(count)
     }
 }
 
@@ -2969,6 +3022,7 @@ pub fn train_semantic_model(
         factorized_heads: None,
         reranker: None,
         router: None,
+        v93: None,
     };
     let model = SemanticCompilerModel {
         spec,

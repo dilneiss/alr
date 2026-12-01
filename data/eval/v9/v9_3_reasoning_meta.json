@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "suite": "v9_3_reasoning_and_near_neighbor_choice",
+  "counts": {
+    "total_rows": 305,
+    "noul_rows": {
+      "train": 56,
+      "calibration": 28,
+      "eval": 78
+    },
+    "noul_eval_by_state": {
+      "TRUE": 21,
+      "FALSE": 39,
+      "CONFLICTING_EVIDENCE": 8,
+      "UNKNOWN": 10
+    },
+    "noul_eval_by_lang": {
+      "en": 40,
+      "pt-BR": 38
+    },
+    "choice_rows": {
+      "train": 17,
+      "calibration": 16,
+      "eval": 110
+    },
+    "choice_eval_by_lang_missing": {
+      "en_id": 30,
+      "en_missing": 25,
+      "pt-BR_id": 30,
+      "pt-BR_missing": 25
+    }
+  },
+  "train_families": {
+    "ssl_renewal": {
+      "domain": "cloud_iam",
+      "desc_en": "Renew expiring TLS/SSL web server certificate before downtime",
+      "alt_en": "Regenerate expiring HTTPS public site encryption certificate",
+      "desc_pt": "Renovar certificado digital TLS/SSL do servidor antes do vencimento",
+      "alt_pt": "Atualizar certificado HTTPS prestes a expirar"
+    },
+    "ssl_chain_trust": {
+      "domain": "cloud_iam",
+      "desc_en": "Upload missing intermediate CA chain causing mobile browser TLS trust warnings",
+      "alt_en": "Fix incomplete certificate bundle chain for older Android devices",
+      "desc_pt": "Corrigir cadeia intermediaria ausente causando erro de confianca TLS",
+      "alt_pt": "Enviar certificado intermediario faltante na configuracao HTTPS"
+    },
+    "pallet_damage": {
+      "domain": "warehouse_ops",
+      "desc_en": "Report crushed corner pallets and torn stretch film upon freight unloading",
+      "alt_en": "Log broken wooden pallet packaging defects at receiving bay",
+      "desc_pt": "Registrar avaria de palete amassado e embalagem rasgada no recebimento",
+      "alt_pt": "Reportar danos fisicos em caixa ou palete entregue na doca"
+    },
+    "pallet_temperature": {
+      "domain": "warehouse_ops",
+      "desc_en": "Flag chilled pallet cargo arrival above target refrigerated temperature",
+      "alt_en": "Escalate warm cold-storage excursion on perishable dock delivery",
+      "desc_pt": "Alertar recebimento de carga refrigerada acima da temperatura segura",
+      "alt_pt": "Reportar quebra da cadeia de frio na entrega do palete"
+    },
+    "payroll_tax_withholding": {
+      "domain": "payroll",
+      "desc_en": "Adjust federal or state income tax withholding allowances on payslip",
+      "alt_en": "Update payroll tax exemption tier without changing bank account",
+      "desc_pt": "Alterar faixa de retencao de imposto de renda no holerite",
+      "alt_pt": "Atualizar dependentes para deducao fiscal na folha salarial"
+    },
+    "payroll_overtime_missing": {
+      "domain": "payroll",
+      "desc_en": "Dispute unpaid weekend overtime hours omitted from monthly paycheck",
+      "alt_en": "Report missing night-shift bonus hours on recent salary slip",
+      "desc_pt": "Contestar horas extras de fim de semana ausentes no pagamento",
+      "alt_pt": "Solicitar acerto de adicional noturno nao pago no holerite"
+    }
+  },
+  "calibration_families": {
+    "lease_deposit_refund": {
+      "domain": "property_ops",
+      "desc_en": "Track security deposit return timeline after apartment move-out inspection",
+      "alt_en": "Follow up on pending rental deposit refund after keys handover",
+      "desc_pt": "Acompanhar devolucao do deposito caucao apos entrega das chaves",
+      "alt_pt": "Cobrar estorno da garantia locaticia apos vistoria de saida"
+    },
+    "lease_early_break": {
+      "domain": "property_ops",
+      "desc_en": "Calculate early lease termination penalty notice period for moving out early",
+      "alt_en": "Request contract breakup fee estimate for vacating unit before term",
+      "desc_pt": "Calcular multa e aviso previo para rescisao antecipada de aluguel",
+      "alt_pt": "Consultar penalidade por entrega do imovel antes do fim do contrato"
+    },
+    "claim_preauth": {
+      "domain": "insurance_ops",
+      "desc_en": "Request prior medical procedure authorization before scheduled surgery",
+      "alt_en": "Submit specialist referral for insurance pre-approval",
+      "desc_pt": "Solicitar autorizacao previa do convenio antes de procedimento ou cirurgia",
+      "alt_pt": "Pedir liberacao antecipada de exame ou guia medica"
+    },
+    "claim_copay_dispute": {
+      "domain": "insurance_ops",
+      "desc_en": "Dispute excessive patient copayment billed on already covered visit",
+      "alt_en": "Challenge incorrect out-of-pocket medical billing fee after claim payment",
+      "desc_pt": "Contestar cobranca indevida de coparticipacao apos consulta coberta",
+      "alt_pt": "Revisar taxa cobrada a maior no extrato do plano de saude"
+    },
+    "dns_mx_record": {
+      "domain": "dns_ops",
+      "desc_en": "Update domain MX mail routing priority records for corporate inbox",
+      "alt_en": "Fix broken incoming email delivery caused by misconfigured MX record",
+      "desc_pt": "Atualizar registros MX de roteamento de e-mail do dominio",
+      "alt_pt": "Corrigir recebimento de e-mails por erro de apontamento MX"
+    },
+    "dns_txt_spf": {
+      "domain": "dns_ops",
+      "desc_en": "Publish SPF or DKIM TXT record so outbound mail stops hitting spam",
+      "alt_en": "Add DNS authentication TXT string to verify sender domain",
+      "desc_pt": "Configurar registro TXT de SPF ou DKIM para autenticar envios",
+      "alt_pt": "Publicar chave de autenticacao no DNS contra bloqueio de spam"
+    }
+  },
+  "unseen_eval_families": {
+    "customs_duty_refund": {
+      "domain": "port_logistics",
+      "desc_en": "Reclaim overpaid import customs duties after re-export or tariff amendment",
+      "alt_en": "Request drawback reimbursement of excess border tariff paid",
+      "desc_pt": "Solicitar restituicao de imposto aduaneiro pago a maior na importacao",
+      "alt_pt": "Pedir ressarcimento de tarifa alfandegaria por reexportacao"
+    },
+    "customs_hs_reclassify": {
+      "domain": "port_logistics",
+      "desc_en": "Appeal wrong Harmonized System HS tariff classification code assigned to cargo",
+      "alt_en": "Request NCM/HS merchandise code reclassification before clearance",
+      "desc_pt": "Contestar classificacao fiscal NCM ou codigo HS incorreto da mercadoria",
+      "alt_pt": "Solicitar reenquadramento tarifario do item antes do despacho"
+    },
+    "customs_hold_inspection": {
+      "domain": "port_logistics",
+      "desc_en": "Investigate physical customs red-channel hold and submit missing packing list",
+      "alt_en": "Resolve port seizure inspection delay by attaching origin certificate",
+      "desc_pt": "Resolver retencao fisica na alfandega enviando romaneio ou certificado",
+      "alt_pt": "Consultar motivo de bloqueio de carga no canal vermelho"
+    },
+    "visa_work_sponsor": {
+      "domain": "mobility_hr",
+      "desc_en": "Initiate employer visa sponsorship petition for relocated international engineer",
+      "alt_en": "Start company work-permit application and consular packet",
+      "desc_pt": "Iniciar patrocinio de visto de trabalho corporativo para funcionario realocado",
+      "alt_pt": "Solicitar emissao de permissao laboral junto ao consulado"
+    },
+    "visa_dependent_extend": {
+      "domain": "mobility_hr",
+      "desc_en": "Extend expiring spouse or child dependent residence visa permit",
+      "alt_en": "Renew family member stay authorization linked to employee work visa",
+      "desc_pt": "Prorrogar autorizacao de residencia de conjuge ou dependente vinculado",
+      "alt_pt": "Renovar visto familiar antes do vencimento"
+    },
+    "roaming_cap_increase": {
+      "domain": "carrier_ops",
+      "desc_en": "Temporarily raise corporate data roaming spending limit during executive trip",
+      "alt_en": "Boost international megabyte quota cap for traveling employee SIM",
+      "desc_pt": "Aumentar temporariamente a franquia e o teto de dados em roaming internacional",
+      "alt_pt": "Liberar cota adicional de internet no exterior durante viagem"
+    },
+    "roaming_apn_blocked": {
+      "domain": "carrier_ops",
+      "desc_en": "Troubleshoot abroad LTE connectivity failure when data roaming toggle or APN fails",
+      "alt_en": "Fix mobile internet not connecting abroad despite active roaming plan",
+      "desc_pt": "Corrigir falha de conexao de dados no exterior com roaming habilitado",
+      "alt_pt": "Resolver erro de APN ou sinal 4G bloqueado fora do pais"
+    },
+    "library_interloan": {
+      "domain": "campus_ops",
+      "desc_en": "Borrow scarce research monograph via interlibrary loan from partner university",
+      "alt_en": "Request external library book transfer unavailable in campus stacks",
+      "desc_pt": "Solicitar emprestimo entre bibliotecas de obra inexistente no acervo local",
+      "alt_pt": "Pedir transferencia de livro raro de universidade parceira"
+    },
+    "library_fine_waiver": {
+      "domain": "campus_ops",
+      "desc_en": "Appeal overdue book late fee after documented medical absence or scanner glitch",
+      "alt_en": "Request forgiveness of library late-return fine with hospital receipt",
+      "desc_pt": "Contestar multa por atraso na devolucao de livro com atestado medico",
+      "alt_pt": "Pedir isencao de taxa de biblioteca por erro na devolucao"
+    },
+    "escrow_lien_release": {
+      "domain": "realty_ops",
+      "desc_en": "Obtain formal lender lien satisfaction letter clearing paid mortgage from title",
+      "alt_en": "File recorded mortgage release deed confirming debt payoff on parcel",
+      "desc_pt": "Obter carta de quitacao e baixa de hipoteca paga na matricula",
+      "alt_pt": "Solicitar certidao de liberacao de gravame apos liquidacao"
+    }
+  }
+}

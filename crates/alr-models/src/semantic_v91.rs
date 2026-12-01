@@ -2758,6 +2758,7 @@ pub fn train_semantic_model_v91(
         factorized_heads: None,
         reranker: None,
         router: None,
+        v93: None,
     };
 
     let model = SemanticCompilerModel {

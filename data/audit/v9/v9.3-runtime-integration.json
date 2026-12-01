@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "checks_passed": 16,
+  "checks": [
+    "default_preserved_before_promote",
+    "corrupt_artifact_rejected",
+    "governed_import_validate_promote",
+    "catalog_feature_schema_verified",
+    "noul_true_factual_rest_mcp_parity",
+    "noul_false_pt_concord_rest_mcp_parity",
+    "noul_true_correction_rest_mcp_parity",
+    "noul_conflict_sources_rest_mcp_parity",
+    "noul_unknown_conditional_rest_mcp_parity",
+    "noul_unknown_entity_rest_mcp_parity",
+    "noul_true_quantity_units_rest_mcp_parity",
+    "choice_rest_mcp_parity",
+    "cmd_negation_abstained",
+    "oos_abstained",
+    "restart_preserved_semantic",
+    "revocation_fallback_to_preserved_defaults"
+  ],
+  "binary": "target\\release\\alr-serve.exe",
+  "binary_bytes": 8535040,
+  "binary_mib": 8.14,
+  "links_ort": false,
+  "idle_rss_bytes": 7606272,
+  "loaded_semantic_rss_bytes": 22650880,
+  "loaded_semantic_rss_mib": 21.602,
+  "catalog_feature_schema": "alrka1_semantic_alrsr1_v1",
+  "noul_cases": {
+    "true_factual": {
+      "decision_state": "TRUE",
+      "relation": "ENTAILMENT",
+      "confidence": 0.9975150329324296,
+      "conservative_state": "TRUE"
+    },
+    "false_pt_concord": {
+      "decision_state": "FALSE",
+      "relation": "CONTRADICTION",
+      "confidence": 0.7693772175693495,
+      "conservative_state": "FALSE"
+    },
+    "true_correction": {
+      "decision_state": "TRUE",
+      "relation": "ENTAILMENT",
+      "confidence": 0.8905534795469082,
+      "conservative_state": "TRUE"
+    },
+    "conflict_sources": {
+      "decision_state": "CONFLICTING_EVIDENCE",
+      "relation": "CONFLICTING_EVIDENCE",
+      "confidence": 0.55,
+      "conservative_state": "CONFLICTING_EVIDENCE"
+    },
+    "unknown_conditional": {
+      "decision_state": "UNKNOWN",
+      "relation": "NEUTRAL",
+      "confidence": 0.7724212882754874,
+      "conservative_state": "UNKNOWN"
+    },
+    "unknown_entity": {
+      "decision_state": "UNKNOWN",
+      "relation": "NEUTRAL",
+      "confidence": 0.8629295429564683,
+      "conservative_state": "UNKNOWN"
+    },
+    "true_quantity_units": {
+      "decision_state": "TRUE",
+      "relation": "ENTAILMENT",
+      "confidence": 0.88,
+      "conservative_state": "TRUE"
+    }
+  },
+  "choice_paraphrase_label": null,
+  "choice_confidence": 0.2585541960438048,
+  "post_revocation_noul_mode": "evidence_v87",
+  "post_revocation_choice_mode": "lexical_r0",
+  "action_authorized_always_false": true
+}

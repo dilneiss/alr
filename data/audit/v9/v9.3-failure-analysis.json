@@ -1,0 +1,272 @@
+{
+  "assin2_sample_errors": [],
+  "banking77_sample_errors": [
+    {
+      "confidence": 0.5284627225190168,
+      "gold": "activate_my_card",
+      "predicted": "failed_transfer",
+      "query": "The activation process did not work, please help?"
+    },
+    {
+      "confidence": 0.5016882090565348,
+      "gold": "balance_not_updated_after_cheque_or_cash_deposit",
+      "predicted": "receiving_money",
+      "query": "I sent a cheque a few days ago and i noticed that no money has been put on my account. Can you please tell me the situation of my account?"
+    },
+    {
+      "confidence": 0.536504067843654,
+      "gold": "card_about_to_expire",
+      "predicted": "activate_my_card",
+      "query": "want to get a new card in china"
+    },
+    {
+      "confidence": 0.581300596967945,
+      "gold": "card_swallowed",
+      "predicted": "activate_my_card",
+      "query": "The ATM ate my card; how do I get a new one?"
+    },
+    {
+      "confidence": 0.5072822650197499,
+      "gold": "declined_card_payment",
+      "predicted": "card_not_working",
+      "query": "I keep trying to use my card to buy some things and you keep declining it. Why? I've tried multiple times to make it go through but it won't."
+    },
+    {
+      "confidence": 0.5367892833135713,
+      "gold": "top_up_reverted",
+      "predicted": "failed_transfer",
+      "query": "Hi there, I came across a problem with my top up and my money is missing, was there a system error?"
+    }
+  ],
+  "legacy_en_sample_errors": [
+    {
+      "confidence": 0.6201666267136301,
+      "gold": "card_blocked",
+      "predicted": "duplicate_charge",
+      "query": "the payment instrument was suspended by the issuer"
+    },
+    {
+      "confidence": 0.7142698848221587,
+      "gold": "limit_change",
+      "predicted": "card_blocked",
+      "query": "can you lift the cap on my card for larger purchases"
+    },
+    {
+      "confidence": 0.5673309815287718,
+      "gold": "delivery_late",
+      "predicted": "refund_missing",
+      "query": "my order has not arrived 6"
+    },
+    {
+      "confidence": 0.530534642387728,
+      "gold": "damaged_item",
+      "predicted": "wrong_item",
+      "query": "the goods were received in a non-functional condition"
+    },
+    {
+      "confidence": 0.4772227426266881,
+      "gold": "api_error",
+      "predicted": "duplicate_charge",
+      "query": "POST /v2/payments returns 502 for tenant northwind since 09:12"
+    },
+    {
+      "confidence": 0.8032340808888393,
+      "gold": "data_leak",
+      "predicted": "fraud_alert",
+      "query": "protected information has been disclosed to an unauthorized party"
+    },
+    {
+      "confidence": 0.6288130225989204,
+      "gold": "fraud_alert",
+      "predicted": "duplicate_charge",
+      "query": "i have never been to that city but a payment there is on my bill"
+    },
+    {
+      "confidence": 0.5598855712871713,
+      "gold": "fraud_alert",
+      "predicted": "card_blocked",
+      "query": "a 499 EUR charge at a Lisbon hotel on my card ending 4417"
+    }
+  ],
+  "noul_sample_failures": [
+    {
+      "conf": 0.9364133333474693,
+      "domain": "property_escrow",
+      "expected": "TRUE",
+      "id": "v93r-noul-eval-0087",
+      "lang": "en",
+      "phenomena": [
+        "paraphrase",
+        "affirmation"
+      ],
+      "predicted": "FALSE"
+    },
+    {
+      "conf": 0.4657083774562074,
+      "domain": "registrar_degree",
+      "expected": "TRUE",
+      "id": "v93r-noul-eval-0088",
+      "lang": "pt-BR",
+      "phenomena": [
+        "paraphrase",
+        "affirmation"
+      ],
+      "predicted": "UNKNOWN"
+    },
+    {
+      "conf": 0.47228725962596874,
+      "domain": "property_escrow",
+      "expected": "TRUE",
+      "id": "v93r-noul-eval-0090",
+      "lang": "pt-BR",
+      "phenomena": [
+        "paraphrase",
+        "affirmation"
+      ],
+      "predicted": "UNKNOWN"
+    },
+    {
+      "conf": 0.9896423862388116,
+      "domain": "port_customs",
+      "expected": "FALSE",
+      "id": "v93r-noul-eval-0101",
+      "lang": "en",
+      "phenomena": [
+        "entity_scope",
+        "antonym"
+      ],
+      "predicted": "TRUE"
+    },
+    {
+      "conf": 0.55,
+      "domain": "cold_chain_sensor",
+      "expected": "FALSE",
+      "id": "v93r-noul-eval-0103",
+      "lang": "en",
+      "phenomena": [
+        "entity_scope",
+        "compatible_clauses"
+      ],
+      "predicted": "CONFLICTING_EVIDENCE"
+    },
+    {
+      "conf": 0.9997882440097277,
+      "domain": "port_customs",
+      "expected": "FALSE",
+      "id": "v93r-noul-eval-0108",
+      "lang": "pt-BR",
+      "phenomena": [
+        "entity_scope",
+        "antonym"
+      ],
+      "predicted": "TRUE"
+    },
+    {
+      "conf": 0.55,
+      "domain": "telecom_roaming",
+      "expected": "FALSE",
+      "id": "v93r-noul-eval-0110",
+      "lang": "pt-BR",
+      "phenomena": [
+        "entity_scope",
+        "negation"
+      ],
+      "predicted": "CONFLICTING_EVIDENCE"
+    },
+    {
+      "conf": 0.8559677562474632,
+      "domain": "property_escrow",
+      "expected": "FALSE",
+      "id": "v93r-noul-eval-0112",
+      "lang": "en",
+      "phenomena": [
+        "antonym",
+        "implicit_negation"
+      ],
+      "predicted": "TRUE"
+    },
+    {
+      "conf": 0.99280128900389,
+      "domain": "civic_permits",
+      "expected": "FALSE",
+      "id": "v93r-noul-eval-0114",
+      "lang": "pt-BR",
+      "phenomena": [
+        "antonym"
+      ],
+      "predicted": "TRUE"
+    },
+    {
+      "conf": 0.44386614231883653,
+      "domain": "property_escrow",
+      "expected": "FALSE",
+      "id": "v93r-noul-eval-0115",
+      "lang": "pt-BR",
+      "phenomena": [
+        "antonym"
+      ],
+      "predicted": "UNKNOWN"
+    },
+    {
+      "conf": 0.9861616198323591,
+      "domain": "property_escrow",
+      "expected": "CONFLICTING_EVIDENCE",
+      "id": "v93r-noul-eval-0118",
+      "lang": "en",
+      "phenomena": [
+        "source_attribution",
+        "contradiction"
+      ],
+      "predicted": "FALSE"
+    },
+    {
+      "conf": 0.5396912608273663,
+      "domain": "cold_chain_sensor",
+      "expected": "CONFLICTING_EVIDENCE",
+      "id": "v93r-noul-eval-0119",
+      "lang": "en",
+      "phenomena": [
+        "source_attribution",
+        "self_contradiction"
+      ],
+      "predicted": "UNKNOWN"
+    },
+    {
+      "conf": 0.9914726898503627,
+      "domain": "port_customs",
+      "expected": "CONFLICTING_EVIDENCE",
+      "id": "v93r-noul-eval-0121",
+      "lang": "pt-BR",
+      "phenomena": [
+        "source_attribution",
+        "contradiction"
+      ],
+      "predicted": "TRUE"
+    },
+    {
+      "conf": 0.65,
+      "domain": "property_escrow",
+      "expected": "CONFLICTING_EVIDENCE",
+      "id": "v93r-noul-eval-0122",
+      "lang": "pt-BR",
+      "phenomena": [
+        "source_attribution",
+        "contradiction"
+      ],
+      "predicted": "UNKNOWN"
+    },
+    {
+      "conf": 0.7422666567460464,
+      "domain": "cold_chain_sensor",
+      "expected": "CONFLICTING_EVIDENCE",
+      "id": "v93r-noul-eval-0124",
+      "lang": "pt-BR",
+      "phenomena": [
+        "source_attribution",
+        "contradiction"
+      ],
+      "predicted": "FALSE"
+    }
+  ],
+  "schema": 1
+}

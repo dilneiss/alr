@@ -91,7 +91,7 @@
   ],
   "reports": [],
   "schema": 2,
-  "submission_manifest": "models\\frozen\\v9.0\\submission-manifest.json",
+  "submission_manifest": "models/frozen/v9.0/submission-manifest.json",
   "unsupported_count": 0,
   "verify_only": true
 }

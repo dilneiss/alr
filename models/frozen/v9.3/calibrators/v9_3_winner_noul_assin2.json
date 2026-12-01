@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "v9_3_winner_noul_assin2",
+  "dataset_id": "assin2",
+  "fitted_on_split": "heldout_cal",
+  "selection_basis": "v9.3_oof_temp_platt_task_conditioned",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 800,
+  "cal_nll": 1.0232892352919605,
+  "cal_ece": 0.2519108023748009
+}

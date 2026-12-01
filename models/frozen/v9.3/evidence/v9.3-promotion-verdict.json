@@ -1,0 +1,44 @@
+{
+  "candidate": "v93_dim96_seed11",
+  "choice_gates": {
+    "assin2_cr_ge_75": true,
+    "assin2_mfar_le_15": true,
+    "banking77_cr_ge_52": false,
+    "clinc150_cr_ge_55": false,
+    "legacy_en_cr_ge_50": false,
+    "legacy_pt_cr_ge_36": false,
+    "openworld_mfar_le_12": true,
+    "order_and_id_invariant": true
+  },
+  "choice_metrics": {
+    "assin_cr": 0.7786885245901639,
+    "assin_far": 0.13333333333333333,
+    "b77_cr": 0.20333333333333334,
+    "b77_far": 0.12,
+    "clinc_cr": 0.25,
+    "clinc_far": 0.11,
+    "legacy_en_cr": 0.3582089552238806,
+    "legacy_pt_cr": 0.3208955223880597
+  },
+  "choice_promotion_passed": false,
+  "noul_gates": {
+    "assin2_3way_ge_75": true,
+    "conflicting_evidence_recall_ge_70": false,
+    "seq_beats_bag_of_units": true,
+    "v87_preserved_ge_100": true,
+    "v93_4state_ge_75": false,
+    "v93_macro_f1_ge_70": false
+  },
+  "noul_metrics": {
+    "assin2_3way": 0.7857142857142857,
+    "bag_4state": 0.5256410256410257,
+    "conflicting_recall": 0.375,
+    "macro_f1": 0.5165224133426598,
+    "v87": 1.0,
+    "v93_4state": 0.5641025641025641
+  },
+  "noul_promotion_passed": false,
+  "overall_default_promotion": false,
+  "schema": 1,
+  "total_elapsed_s": 307.6934081
+}

@@ -1,0 +1,105 @@
+{
+  "pareto": [
+    {
+      "assin2_3way": 0.7775510204081633,
+      "assin2_choice_cr": 0.8155737704918032,
+      "assin2_choice_mfar": 0.13333333333333333,
+      "b77_cr": 0.13333333333333333,
+      "bag_of_units_matched": {
+        "assin2_3way": 0.7836734693877551,
+        "v93_3way_acc": 0.717948717948718,
+        "v93_4state_acc": 0.6025641025641025,
+        "weight_ram_mib": 3.8484878540039062
+      },
+      "clinc_cr": 0.19666666666666666,
+      "dim": 48,
+      "legacy_en_cr": 0.31343283582089554,
+      "noul_3way_acc": 0.6794871794871795,
+      "noul_4state_acc": 0.5512820512820513,
+      "section_mib": 5.61895751953125,
+      "tier": "dim48",
+      "weight_ram_bytes": 4203560,
+      "weight_ram_mib": 4.008827209472656
+    },
+    {
+      "assin2_3way": 0.7714285714285715,
+      "assin2_choice_cr": 0.7622950819672131,
+      "assin2_choice_mfar": 0.1,
+      "b77_cr": 0.18333333333333332,
+      "bag_of_units_matched": {
+        "assin2_3way": 0.789795918367347,
+        "v93_3way_acc": 0.6923076923076923,
+        "v93_4state_acc": 0.5897435897435898,
+        "weight_ram_mib": 4.710121154785156
+      },
+      "clinc_cr": 0.23333333333333334,
+      "dim": 64,
+      "legacy_en_cr": 0.3283582089552239,
+      "noul_3way_acc": 0.6923076923076923,
+      "noul_4state_acc": 0.5769230769230769,
+      "section_mib": 6.861987113952637,
+      "tier": "dim64",
+      "weight_ram_bytes": 5224744,
+      "weight_ram_mib": 4.982704162597656
+    },
+    {
+      "assin2_3way": 0.7857142857142857,
+      "assin2_choice_cr": 0.7786885245901639,
+      "assin2_choice_mfar": 0.13333333333333333,
+      "b77_cr": 0.20333333333333334,
+      "bag_of_units_matched": {
+        "assin2_3way": 0.7448979591836735,
+        "v93_3way_acc": 0.6410256410256411,
+        "v93_4state_acc": 0.5256410256410257,
+        "weight_ram_mib": 6.875434875488281
+      },
+      "clinc_cr": 0.25,
+      "dim": 96,
+      "legacy_en_cr": 0.3582089552238806,
+      "noul_3way_acc": 0.6538461538461539,
+      "noul_4state_acc": 0.5641025641025641,
+      "section_mib": 9.682148933410645,
+      "tier": "dim96",
+      "weight_ram_bytes": 7641416,
+      "weight_ram_mib": 7.287422180175781
+    },
+    {
+      "assin2_3way": 0.7857142857142857,
+      "assin2_choice_cr": 0.8155737704918032,
+      "assin2_choice_mfar": 0.075,
+      "b77_cr": 0.20333333333333334,
+      "bag_of_units_matched": {
+        "assin2_3way": 0.773469387755102,
+        "v93_3way_acc": 0.6666666666666666,
+        "v93_4state_acc": 0.5769230769230769,
+        "weight_ram_mib": 9.007301330566406
+      },
+      "clinc_cr": 0.2733333333333333,
+      "dim": 128,
+      "legacy_en_cr": 0.35074626865671643,
+      "noul_3way_acc": 0.6153846153846154,
+      "noul_4state_acc": 0.5256410256410257,
+      "section_mib": 13.240681648254395,
+      "tier": "dim128",
+      "weight_ram_bytes": 10311016,
+      "weight_ram_mib": 9.833351135253906
+    },
+    {
+      "assin2_3way": 0.7775510204081633,
+      "assin2_choice_cr": 0.8155737704918032,
+      "assin2_choice_mfar": 0.13333333333333333,
+      "b77_cr": 0.16333333333333333,
+      "bag_of_units_matched": null,
+      "clinc_cr": 0.22333333333333333,
+      "dim": 192,
+      "legacy_en_cr": 0.31343283582089554,
+      "noul_3way_acc": 0.6153846153846154,
+      "noul_4state_acc": 0.5769230769230769,
+      "section_mib": 21.653231620788574,
+      "tier": "dim192",
+      "weight_ram_bytes": 16635720,
+      "weight_ram_mib": 15.865058898925781
+    }
+  ],
+  "schema": 1
+}

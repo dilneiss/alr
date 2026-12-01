@@ -47,7 +47,7 @@ const SCOPE_BOUNDARIES: &[&str] = &[
 ];
 
 /// Antonym pairs that flip a clause's polarity without an explicit negation.
-const ANTONYMS: &[(&str, &str)] = &[
+pub(crate) const ANTONYMS: &[(&str, &str)] = &[
     ("wrong", "correct"),
     ("incorrect", "correct"),
     ("right", "wrong"),

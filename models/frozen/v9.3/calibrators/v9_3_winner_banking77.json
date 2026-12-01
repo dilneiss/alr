@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "v9_3_winner_banking77",
+  "dataset_id": "banking77",
+  "fitted_on_split": "heldout_cal",
+  "selection_basis": "v9.3_oof_temp_platt_task_conditioned",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 800,
+  "cal_nll": 0.6598314612037527,
+  "cal_ece": 0.12319237076673678
+}

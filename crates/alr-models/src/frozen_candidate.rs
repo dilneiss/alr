@@ -165,6 +165,13 @@ pub enum FrozenModelArtifact {
     NoulFourStateEvidence {
         dataset_id: String,
     },
+    /// V9.3 task-conditioned semantic reasoning representation (`ALRSR1` or `ALRKA1`)
+    /// for canonical 4-state `Noul` proposition evaluation.
+    SemanticNoulSpec {
+        dataset_id: String,
+        representation_path: String,
+        representation_sha256: String,
+    },
     PredicateExprSpec {
         dataset_id: String,
         expr: PredicateExpr,
@@ -215,6 +222,7 @@ impl FrozenModelArtifact {
             | Self::SemanticChoiceSpec { .. }
             | Self::DynamicScoreSpec { .. }
             | Self::NoulFourStateEvidence { .. }
+            | Self::SemanticNoulSpec { .. }
             | Self::PredicateExprSpec { .. }
             | Self::CascadeRuntimeBundle { .. }
             | Self::UnsupportedArtifact { .. } => 0,
@@ -478,6 +486,19 @@ impl FrozenSubmissionManifest {
                                 "ALRKV1 verifier",
                             )?;
                         }
+                    }
+                    FrozenModelArtifact::SemanticNoulSpec {
+                        representation_path,
+                        representation_sha256,
+                        ..
+                    } => {
+                        verify_safe_rel_and_digest(
+                            base_dir,
+                            &representation_path,
+                            &representation_sha256,
+                            &cand.candidate_id,
+                            "ALRSR1 semantic representation",
+                        )?;
                     }
                     _ => {}
                 }
@@ -1077,6 +1098,13 @@ pub fn inspect_candidate_file(path: &Path) -> Result<CandidateInspection> {
                 "noul_four_state_evidence",
                 Some(dataset_id.clone()),
                 vec!["noul", "four_state_evidence"],
+                true,
+                None,
+            ),
+            FrozenModelArtifact::SemanticNoulSpec { dataset_id, .. } => (
+                "semantic_noul",
+                Some(dataset_id.clone()),
+                vec!["noul", "four_state_evidence", "semantic_representation"],
                 true,
                 None,
             ),
@@ -2402,79 +2430,37 @@ fn eval_v8_frozen_variant(
                 )?))
             }
         }
-        FrozenModelArtifact::NoulFourStateEvidence { dataset_id } => {
-            if let Ok(items) = handle.unlabeled_noul_4state_inputs(&dataset_id) {
-                let mut preds = Vec::with_capacity(items.len());
-                let mut lats = Vec::with_capacity(items.len());
-                for item in &items {
-                    let t0 = Instant::now();
-                    let ev = noul_evidence::assess(&item.state, &item.proposition);
-                    lats.push(t0.elapsed().as_micros());
-                    let (ev_state, p_true, _) = ev.outcome();
-                    let st = match ev_state {
-                        "affirmative" => NoulDecisionState::True,
-                        "negative" => NoulDecisionState::False,
-                        "conflicting" => NoulDecisionState::ConflictingEvidence,
-                        _ => NoulDecisionState::Unknown,
-                    };
-                    let conf = calibrator.apply((p_true.max(1.0 - p_true)) as f64);
-                    preds.push(Noul4StatePrediction {
-                        id: item.id.clone(),
-                        predicted_state: st,
-                        p_true: p_true as f64,
-                        confidence: conf,
-                    });
-                }
-                let meta = FinalEvalExecMeta {
-                    candidate_id,
-                    submission_manifest_sha256: manifest_sha256,
-                    latencies_us: &lats,
-                    artifact_disk_bytes: artifact_bytes,
-                    weight_ram_bytes: 0,
-                    encoder_calls: 0,
-                };
-                Ok(Ok(handle.score_noul_4state_full(
-                    &dataset_id,
-                    &preds,
-                    &meta,
-                )?))
-            } else if dataset_id == "assin2" {
-                let items = handle.unlabeled_assin2_inputs()?;
-                let mut preds = Vec::with_capacity(items.len());
-                let mut lats = Vec::with_capacity(items.len());
-                for item in &items {
-                    let t0 = Instant::now();
-                    let ev = noul_evidence::assess(&item.premise, &item.hypothesis);
-                    lats.push(t0.elapsed().as_micros());
-                    let (ev_state, p_true, _) = ev.outcome();
-                    let (predicted, abstained) = match ev_state {
-                        "affirmative" => (Some(Assin2Entailment::Entailment), false),
-                        "negative" | "conflicting" => (Some(Assin2Entailment::None), false),
-                        _ => (None, true),
-                    };
-                    let conf = calibrator.apply((p_true.max(1.0 - p_true)) as f64);
-                    preds.push(Assin2FinalPrediction {
-                        id: item.id.clone(),
-                        predicted,
-                        affirmative_prob: p_true as f64,
-                        top_confidence: conf,
-                        abstained,
-                    });
-                }
-                let meta = FinalEvalExecMeta {
-                    candidate_id,
-                    submission_manifest_sha256: manifest_sha256,
-                    latencies_us: &lats,
-                    artifact_disk_bytes: artifact_bytes,
-                    weight_ram_bytes: 0,
-                    encoder_calls: 0,
-                };
-                Ok(Ok(handle.score_assin2_full(&preds, &meta)?))
-            } else {
-                Ok(Err(format!(
-                    "NoulFourStateEvidence dataset `{dataset_id}` is neither 4-state Noul JSONL nor assin2"
-                )))
-            }
+        FrozenModelArtifact::NoulFourStateEvidence { dataset_id } => eval_noul_spec_variant(
+            candidate_id,
+            &dataset_id,
+            manifest_sha256,
+            artifact_bytes,
+            handle,
+            calibrator,
+            None,
+        ),
+        FrozenModelArtifact::SemanticNoulSpec {
+            dataset_id,
+            representation_path,
+            representation_sha256,
+        } => {
+            let r_abs = verify_safe_rel_and_digest(
+                base_dir,
+                &representation_path,
+                &representation_sha256,
+                candidate_id,
+                "ALRSR1 semantic representation",
+            )?;
+            let repr = load_semantic_repr_file(&r_abs)?;
+            eval_noul_spec_variant(
+                candidate_id,
+                &dataset_id,
+                manifest_sha256,
+                artifact_bytes,
+                handle,
+                calibrator,
+                Some(&repr),
+            )
         }
         FrozenModelArtifact::PredicateExprSpec { dataset_id, expr } => {
             let items = handle.unlabeled_intent_inputs(&dataset_id)?;
@@ -2843,6 +2829,129 @@ fn eval_binary_candidate_bytes(
     Ok(Err(
         "unrecognized binary artifact header; reported as Unsupported".to_string(),
     ))
+}
+
+fn eval_noul_spec_variant(
+    candidate_id: &str,
+    dataset_id: &str,
+    manifest_sha256: &str,
+    artifact_bytes: u64,
+    handle: &FinalEvalHandle,
+    calibrator: &Calibrator,
+    semantic_repr: Option<&SemanticCompilerModel>,
+) -> Result<std::result::Result<FullFinalEvalReport, String>> {
+    let weight_ram_bytes = semantic_repr.map(|r| r.weight_ram_bytes()).unwrap_or(0);
+    if let Ok(items) = handle.unlabeled_noul_4state_inputs(dataset_id) {
+        let mut preds = Vec::with_capacity(items.len());
+        let mut lats = Vec::with_capacity(items.len());
+        for item in &items {
+            let t0 = Instant::now();
+            let (st, p_true, conf) = if semantic_repr.is_some() {
+                let out = crate::noul_v93::evaluate_noul_v93(
+                    &item.state,
+                    &item.proposition,
+                    semantic_repr,
+                    None,
+                );
+                lats.push(t0.elapsed().as_micros());
+                (
+                    out.state,
+                    out.relation_probs[0],
+                    calibrator.apply(out.confidence),
+                )
+            } else {
+                let ev = noul_evidence::assess(&item.state, &item.proposition);
+                lats.push(t0.elapsed().as_micros());
+                let (ev_state, pt, _) = ev.outcome();
+                let st = match ev_state {
+                    "affirmative" => NoulDecisionState::True,
+                    "negative" => NoulDecisionState::False,
+                    "conflicting" => NoulDecisionState::ConflictingEvidence,
+                    _ => NoulDecisionState::Unknown,
+                };
+                (st, pt as f64, calibrator.apply((pt.max(1.0 - pt)) as f64))
+            };
+            preds.push(Noul4StatePrediction {
+                id: item.id.clone(),
+                predicted_state: st,
+                p_true,
+                confidence: conf,
+            });
+        }
+        let meta = FinalEvalExecMeta {
+            candidate_id,
+            submission_manifest_sha256: manifest_sha256,
+            latencies_us: &lats,
+            artifact_disk_bytes: artifact_bytes,
+            weight_ram_bytes,
+            encoder_calls: 0,
+        };
+        Ok(Ok(handle.score_noul_4state_full(dataset_id, &preds, &meta)?))
+    } else if dataset_id == "assin2" {
+        let items = handle.unlabeled_assin2_inputs()?;
+        let mut preds = Vec::with_capacity(items.len());
+        let mut lats = Vec::with_capacity(items.len());
+        for item in &items {
+            let t0 = Instant::now();
+            let (predicted, abstained, p_true, conf) = if semantic_repr.is_some() {
+                let out = crate::noul_v93::evaluate_noul_v93(
+                    &item.premise,
+                    &item.hypothesis,
+                    semantic_repr,
+                    None,
+                );
+                lats.push(t0.elapsed().as_micros());
+                let (pred, abs) = match out.state {
+                    NoulDecisionState::True => (Some(Assin2Entailment::Entailment), false),
+                    NoulDecisionState::False | NoulDecisionState::ConflictingEvidence => {
+                        (Some(Assin2Entailment::None), false)
+                    }
+                    NoulDecisionState::Unknown => (None, true),
+                };
+                (
+                    pred,
+                    abs,
+                    out.relation_probs[0],
+                    calibrator.apply(out.confidence),
+                )
+            } else {
+                let ev = noul_evidence::assess(&item.premise, &item.hypothesis);
+                lats.push(t0.elapsed().as_micros());
+                let (ev_state, pt, _) = ev.outcome();
+                let (pred, abs) = match ev_state {
+                    "affirmative" => (Some(Assin2Entailment::Entailment), false),
+                    "negative" | "conflicting" => (Some(Assin2Entailment::None), false),
+                    _ => (None, true),
+                };
+                (
+                    pred,
+                    abs,
+                    pt as f64,
+                    calibrator.apply((pt.max(1.0 - pt)) as f64),
+                )
+            };
+            preds.push(Assin2FinalPrediction {
+                id: item.id.clone(),
+                predicted,
+                affirmative_prob: p_true,
+                top_confidence: conf,
+                abstained,
+            });
+        }
+        let meta = FinalEvalExecMeta {
+            candidate_id,
+            submission_manifest_sha256: manifest_sha256,
+            latencies_us: &lats,
+            artifact_disk_bytes: artifact_bytes,
+            weight_ram_bytes,
+            encoder_calls: 0,
+        };
+        Ok(Ok(handle.score_assin2_full(&preds, &meta)?))
+    } else {
+        Ok(Err(format!(
+            "Noul dataset `{dataset_id}` is neither 4-state Noul JSONL nor assin2"
+        )))
+    }
 }
 
 fn artifact_decision_to_pred(

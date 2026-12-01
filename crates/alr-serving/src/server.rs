@@ -202,6 +202,34 @@ impl AppState {
         self.requests.load(Ordering::Relaxed)
     }
 
+    /// Stamp shared governance, provenance and authorization fields onto dynamic REST/MCP payloads.
+    fn stamp_dynamic_provenance(
+        object: &mut serde_json::Map<String, serde_json::Value>,
+        primitive: &str,
+        repr_mode: &str,
+        prov: crate::artifacts::DynamicChoiceArtifactProvenance,
+    ) {
+        object.insert("action_authorized".to_string(), json!(false));
+        object.insert("primitive".to_string(), json!(primitive));
+        object.insert("dynamic".to_string(), json!(true));
+        object.insert("representation_mode".to_string(), json!(repr_mode));
+        object.insert("tenant".to_string(), json!(prov.tenant));
+        object.insert("generation".to_string(), json!(prov.generation));
+        object.insert("commit_epoch".to_string(), json!(prov.commit_epoch));
+        object.insert("revocation_seq".to_string(), json!(prov.revocation_seq));
+        object.insert(
+            "restore_generation".to_string(),
+            json!(prov.restore_generation),
+        );
+        object.insert("consistency".to_string(), json!(prov.consistency));
+        if let Some(aid) = prov.artifact_id {
+            object.insert("artifact_id".to_string(), json!(aid));
+        }
+        if let Some(asha) = prov.artifact_sha256 {
+            object.insert("artifact_sha256".to_string(), json!(asha));
+        }
+    }
+
     /// Canonical dynamic `Choice` entrypoint shared between REST and MCP.
     ///
     /// Uses any active, unrevoked, unquarantined `ALRKA1` `SemanticRepresentation`
@@ -222,34 +250,57 @@ impl AppState {
                     .map_err(|err| crate::artifacts::ArtifactError::Invalid(err.to_string()))
             },
             |outcome, prov| {
+                let repr_mode = if prov.semantic_representation_used {
+                    "semantic_alrka1"
+                } else {
+                    "lexical_r0"
+                };
                 let mut value = serde_json::to_value(outcome).unwrap_or(serde_json::Value::Null);
                 if let Some(object) = value.as_object_mut() {
-                    object.insert("action_authorized".to_string(), json!(false));
-                    object.insert("primitive".to_string(), json!("choice"));
-                    object.insert("dynamic".to_string(), json!(true));
-                    object.insert(
-                        "representation_mode".to_string(),
-                        json!(if prov.semantic_representation_used {
-                            "semantic_alrka1"
-                        } else {
-                            "lexical_r0"
-                        }),
-                    );
-                    object.insert("tenant".to_string(), json!(prov.tenant));
-                    object.insert("generation".to_string(), json!(prov.generation));
-                    object.insert("commit_epoch".to_string(), json!(prov.commit_epoch));
-                    object.insert("revocation_seq".to_string(), json!(prov.revocation_seq));
-                    object.insert(
-                        "restore_generation".to_string(),
-                        json!(prov.restore_generation),
-                    );
-                    object.insert("consistency".to_string(), json!(prov.consistency));
-                    if let Some(aid) = prov.artifact_id {
-                        object.insert("artifact_id".to_string(), json!(aid));
-                    }
-                    if let Some(asha) = prov.artifact_sha256 {
-                        object.insert("artifact_sha256".to_string(), json!(asha));
-                    }
+                    Self::stamp_dynamic_provenance(object, "choice", repr_mode, prov);
+                }
+                value
+            },
+        )
+    }
+
+    /// Canonical dynamic `Noul` entrypoint shared between REST and MCP.
+    ///
+    /// Uses any active V9.3 `SemanticRepresentation` under snapshot or `strong`
+    /// consistency, preserving V8.7 evidence and predicate semantics when absent.
+    pub fn evaluate_dynamic_noul(
+        &self,
+        text: &str,
+        question: &alr_models::jev_playground::JevQuestionInput,
+        strong: bool,
+    ) -> std::result::Result<serde_json::Value, crate::artifacts::ArtifactError> {
+        self.artifacts.evaluate_dynamic_with_consistency(
+            strong,
+            |repr| {
+                Ok(self
+                    .decision
+                    .dynamic_noul_with_representation(text, question, repr))
+            },
+            |detailed, prov| {
+                let assessment = &detailed.assessment;
+                let repr_mode = if detailed.v93_reasoning.is_some() {
+                    "semantic_alrka1"
+                } else {
+                    "evidence_v87"
+                };
+                let mut value = json!({
+                    "decision_state": assessment.decision_state(),
+                    "p_true": assessment.p_true,
+                    "evidence_state": assessment.evidence_state,
+                    "strategy": assessment.strategy,
+                    "affirmative": assessment.affirmative,
+                    "negative": assessment.negative,
+                    "target_tokens": assessment.target_tokens,
+                    "evidence": detailed.evidence,
+                    "v93_reasoning": detailed.v93_reasoning,
+                });
+                if let Some(object) = value.as_object_mut() {
+                    Self::stamp_dynamic_provenance(object, "noul", repr_mode, prov);
                 }
                 value
             },
