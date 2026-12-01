@@ -4743,12 +4743,43 @@ impl JevTypedJudgeEngine {
         q: &JevQuestionInput,
         repr: Option<&crate::semantic_compiler::SemanticCompilerModel>,
     ) -> Result<crate::dynamic_score::RubricScoreOutcome> {
+        self.evaluate_dynamic_score_with_task_profile(state, q, repr, None, None)
+    }
+
+    /// Governed rubric-aware `Score` with optional explicit validated `task_profile` and
+    /// structured `(premise, hypothesis)` pair (never inferred by prefix sniffing).
+    pub fn evaluate_dynamic_score_with_task_profile(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+        repr: Option<&crate::semantic_compiler::SemanticCompilerModel>,
+        task_profile: Option<&str>,
+        sts_pair: Option<(&str, &str)>,
+    ) -> Result<crate::dynamic_score::RubricScoreOutcome> {
         let criteria = q
             .criteria
             .as_ref()
             .ok_or_else(|| anyhow::anyhow!("dynamic score requires `criteria` (rubric)"))?;
         let rubric = crate::dynamic_score::parse_rubric(criteria)?;
-        if let Some(model) = repr.filter(|r| r.spec.v94.is_some()) {
+        if let Some(model) = repr.filter(|r| r.spec.v95.is_some()) {
+            if task_profile == Some("sts_pair") {
+                if let Some((prem, hyp)) = sts_pair {
+                    return Ok(crate::semantic_v95::evaluate_score_v95_sts_pair(
+                        model, prem, hyp, &rubric,
+                    ));
+                }
+            }
+            Ok(crate::semantic_v95::evaluate_score_v95(
+                model, state, &rubric,
+            ))
+        } else if let Some(model) = repr.filter(|r| r.spec.v94.is_some()) {
+            if task_profile == Some("sts_pair") {
+                if let Some((prem, hyp)) = sts_pair {
+                    return Ok(crate::semantic_v94::evaluate_score_v94_sts_pair(
+                        model, prem, hyp, &rubric,
+                    ));
+                }
+            }
             Ok(crate::semantic_v94::evaluate_score_v94(
                 model, state, &rubric,
             ))
@@ -4758,7 +4789,7 @@ impl JevTypedJudgeEngine {
     }
 
     /// Multi-criteria rubric evaluation with uncertainty propagation across weighted criteria,
-    /// optionally accelerated by an explicit V9.4 `SemanticRepresentation`.
+    /// optionally accelerated by an explicit V9.4 or V9.5 `SemanticRepresentation`.
     pub fn evaluate_multi_criteria_score_with_representation(
         &self,
         state: &str,
@@ -4766,12 +4797,15 @@ impl JevTypedJudgeEngine {
         repr: Option<&crate::semantic_compiler::SemanticCompilerModel>,
     ) -> Result<crate::dynamic_score::MultiCriteriaScoreOutcome> {
         let rubric = crate::dynamic_score::parse_multi_criteria_rubric(criteria)?;
+        let active_v95 = repr.filter(|r| r.spec.v95.is_some());
         let active_v94 = repr.filter(|r| r.spec.v94.is_some());
         Ok(crate::dynamic_score::score_multi_criteria(
             state,
             &rubric,
             |q_text, sub| {
-                if let Some(model) = active_v94 {
+                if let Some(model) = active_v95 {
+                    crate::semantic_v95::evaluate_score_v95(model, q_text, sub)
+                } else if let Some(model) = active_v94 {
                     crate::semantic_v94::evaluate_score_v94(model, q_text, sub)
                 } else {
                     crate::dynamic_score::score(q_text, sub)
@@ -4811,19 +4845,28 @@ impl JevTypedJudgeEngine {
         q: &JevQuestionInput,
         repr: Option<&crate::semantic_compiler::SemanticCompilerModel>,
     ) -> DynamicNoulOutcome {
-        let use_v93 = repr.is_some_and(|r| r.spec.v93.is_some());
+        let use_v95 = repr.is_some_and(|r| r.spec.v95.is_some());
+        let use_v93 = use_v95 || repr.is_some_and(|r| r.spec.v93.is_some());
         if q.criteria.is_none() {
             if let Some(proposition) = q.proposition.as_deref() {
                 if !proposition.trim().is_empty() {
                     if use_v93 {
                         let normalized = crate::noul_v93::normalize_state_text_for_noul(state);
                         if !normalized.trim().is_empty() {
-                            let v93 = crate::noul_v93::evaluate_noul_v93(
-                                &normalized,
-                                proposition,
-                                repr,
-                                None,
-                            );
+                            let v93 = if let Some(m95) = repr.filter(|r| r.spec.v95.is_some()) {
+                                crate::semantic_v95::evaluate_noul_v95(
+                                    &normalized,
+                                    proposition,
+                                    m95,
+                                )
+                            } else {
+                                crate::noul_v93::evaluate_noul_v93(
+                                    &normalized,
+                                    proposition,
+                                    repr,
+                                    None,
+                                )
+                            };
                             let evidence = crate::noul_evidence::assess(&normalized, proposition);
                             let evidence_state = match v93.state {
                                 NoulDecisionState::True => "affirmative",
@@ -4867,7 +4910,11 @@ impl JevTypedJudgeEngine {
                                 assessment: NoulAssessment {
                                     p_true,
                                     evidence_state,
-                                    strategy: "v93_semantic_reasoning",
+                                    strategy: if use_v95 {
+                                        "v95_semantic_reasoning"
+                                    } else {
+                                        "v93_semantic_reasoning"
+                                    },
                                     affirmative,
                                     negative,
                                     triggers,

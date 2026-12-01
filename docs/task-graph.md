@@ -1,11 +1,11 @@
-# Grafos de Tarefas & Comunicação entre Agentes (Fase 9)
+# Task Graphs & Inter-Agent Communication (Phase 9)
 
-## 1. TaskGraph e Resolução de Dependências
-O `TaskGraph` modela as etapas de execução de forma determinística:
-- Tarefas de coleta de dados (ex.: `retrieve_customer` e `retrieve_policy`) são executadas em paralelo.
-- Tarefas dependentes (ex.: `execute_reply`) aguardam a conclusão obrigatória de todos os nós predecessores.
+## 1. TaskGraph and Dependency Resolution
+`TaskGraph` models execution steps deterministically:
+- Data collection tasks (e.g. `retrieve_customer` and `retrieve_policy`) run in parallel.
+- Dependent tasks (e.g. `execute_reply`) wait for the mandatory completion of all predecessor nodes.
 
-## 2. Blackboard e Protocolo AgentMessage
-As mensagens trocadas entre agentes utilizam o envelope estruturado `AgentMessage`:
-- Tipos formais: `Task`, `Result`, `Observation`, `Hypothesis`, `Verification`, `CriticReview`, `SafetyStop`.
-- Todo payload publicado no `Blackboard` é catalogado com metadados de `sender_id`, `confidence`, `trust_level` e `timestamp`.
+## 2. Blackboard and the AgentMessage Protocol
+Messages exchanged between agents use the structured `AgentMessage` envelope:
+- Formal types: `Task`, `Result`, `Observation`, `Hypothesis`, `Verification`, `CriticReview`, `SafetyStop`.
+- Every payload published on the `Blackboard` is cataloged with `sender_id`, `confidence`, `trust_level` and `timestamp` metadata.

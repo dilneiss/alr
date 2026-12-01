@@ -1,14 +1,14 @@
 # Qdrant Vector Memory Integration (alr-memory)
 
-## 1. Visão Geral
+## 1. Overview
 
-Na Fase 2 do ALR, a persistência foi expandida para suportar uma arquitetura de **memória híbrida**:
-* **SQLite**: Memória operacional relacional (estados estruturados, auditoria, registros de partidas e transições).
-* **Qdrant**: Memória semântica vetorial de alta performance para busca e recuperação de conhecimento, políticas e casos históricos.
+In Phase 2 of ALR, persistence was expanded to support a **hybrid memory** architecture:
+* **SQLite**: Relational operational memory (structured states, audit, match and transition records).
+* **Qdrant**: High-performance vector semantic memory for searching and retrieving knowledge, policies and historical cases.
 
-## 2. Abstração Desacoplada (`SemanticMemoryStore`)
+## 2. Decoupled Abstraction (`SemanticMemoryStore`)
 
-O domínio do runtime não acopla diretamente ao driver do Qdrant. A integração é mediada pelo trait assíncrono:
+The runtime domain does not couple directly to the Qdrant driver. The integration is mediated by the asynchronous trait:
 
 ```rust
 #[async_trait]
@@ -20,35 +20,35 @@ pub trait SemanticMemoryStore: Send + Sync {
 }
 ```
 
-Implementações:
-* `QdrantSemanticMemoryStore`: Conecta-se à API REST do Qdrant (`http://localhost:6333`).
-* `MockSemanticMemoryStore`: Armazenamento em memória com similaridade de cosseno para testes unitários e CI sem serviços externos.
+Implementations:
+* `QdrantSemanticMemoryStore`: Connects to the Qdrant REST API (`http://localhost:6333`).
+* `MockSemanticMemoryStore`: In-memory storage with cosine similarity for unit tests and CI without external services.
 
-## 3. Configuração do Qdrant
+## 3. Qdrant Configuration
 
-Parâmetros configurados via variáveis de ambiente (`.env`):
-* `QDRANT_URL`: Endpoint HTTP do Qdrant (Padrão: `http://localhost:6333`).
-* `QDRANT_API_KEY`: Chave de autenticação opcional.
-* `QDRANT_COLLECTION`: Nome da coleção de vetores (Padrão: `alr_semantic_memory`).
-* `QDRANT_TIMEOUT_MS`: Timeout máximo de requisição (Padrão: `10000`).
+Parameters configured through environment variables (`.env`):
+* `QDRANT_URL`: Qdrant HTTP endpoint (Default: `http://localhost:6333`).
+* `QDRANT_API_KEY`: Optional authentication key.
+* `QDRANT_COLLECTION`: Vector collection name (Default: `alr_semantic_memory`).
+* `QDRANT_TIMEOUT_MS`: Maximum request timeout (Default: `10000`).
 
-## 4. Execução via Docker Compose
+## 4. Running via Docker Compose
 
-O Qdrant é orquestrado localmente com persistência em volume:
+Qdrant is orchestrated locally with volume persistence:
 
 ```bash
 docker compose up -d
 ```
 
-Verificação do status:
+Status check:
 ```bash
 docker compose ps
 curl http://localhost:6333/readyz
 ```
 
-## 5. Isolamento Multi-Tenant Estrito
+## 5. Strict Multi-Tenant Isolation
 
-Toda consulta ao Qdrant exige `tenant_id` obrigatório injetado nas cláusulas `must` do filtro de payload:
+Every Qdrant query requires a mandatory `tenant_id` injected into the `must` clauses of the payload filter:
 ```json
 {
   "must": [
@@ -59,4 +59,4 @@ Toda consulta ao Qdrant exige `tenant_id` obrigatório injetado nas cláusulas `
   ]
 }
 ```
-Isso impede vazamento de informações e conhecimento entre diferentes empresas ou instâncias atendidas pelo mesmo cluster Qdrant.
+This prevents information and knowledge leakage between different companies or instances served by the same Qdrant cluster.

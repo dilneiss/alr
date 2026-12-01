@@ -1,14 +1,14 @@
-# Planejamento Hierárquico e Estratégias 3D (Fase 6)
+# Hierarchical Planning and 3D Strategies (Phase 6)
 
-## 1. Decomposição de Metas (`HierarchicalPlanner`)
-O agente traduz um objetivo de alto nível (ex.: *"Encontre e colete o artefato azul"*) em submetas atômicas e sequenciais:
-1. `LocateTarget`: Busca visual ou consulta à memória espacial.
-2. `FindSafeRoute`: Cálculo de rota via A*.
-3. `NavigateTo`: Deslocamento contínuo por waypoints.
-4. `AvoidObstacle`: Monitoramento de riscos de colisão dinâmicos.
-5. `ApproachTarget`: Redução de distância para o raio de interação (< 1.2m).
-6. `Interact`: Execução da ação contextual (`collect_artifact`).
-7. `VerifyAcquisition`: Validação de pós-condição (artefato presente no inventário).
+## 1. Goal Decomposition (`HierarchicalPlanner`)
+The agent translates a high-level objective (e.g. *"Find and collect the blue artifact"*) into atomic, sequential subgoals:
+1. `LocateTarget`: Visual search or spatial memory lookup.
+2. `FindSafeRoute`: Route computation via A*.
+3. `NavigateTo`: Continuous waypoint traversal.
+4. `AvoidObstacle`: Monitoring of dynamic collision risks.
+5. `ApproachTarget`: Closing the distance to the interaction radius (< 1.2m).
+6. `Interact`: Executing the contextual action (`collect_artifact`).
+7. `VerifyAcquisition`: Post-condition validation (artifact present in the inventory).
 
-## 2. Autoverificação e Recuperação
-Após cada submeta, o estado esperado é confrontado com o estado real do mundo. Se houver divergência ou bloqueio, o componente `Recovery3DStrategy` assume com manobras de recuo, giro de desengate ou replanejamento completo.
+## 2. Self-Verification and Recovery
+After each subgoal, the expected state is compared against the real world state. On divergence or blockage, the `Recovery3DStrategy` component takes over with backing-off maneuvers, disengagement turns or a full replan.

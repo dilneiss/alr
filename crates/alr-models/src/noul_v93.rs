@@ -1634,7 +1634,13 @@ pub fn evaluate_noul_v93(
 
     let neural_per_clause: Vec<[f64; 3]> = repr
         .and_then(|m| {
-            if m.spec.v93.is_some() {
+            if m.spec.repr_version >= crate::semantic_v95::REPR_VERSION_V9_5 && m.spec.v95.is_some()
+            {
+                let texts: Vec<&str> = clauses.iter().map(|c| c.text.as_str()).collect();
+                Some(crate::semantic_v95::predict_noul_relations_v95(
+                    m, &texts, &prop_decl,
+                ))
+            } else if m.spec.v93.is_some() {
                 let texts: Vec<&str> = clauses.iter().map(|c| c.text.as_str()).collect();
                 Some(crate::semantic_v93::predict_clause_relations_batch(
                     m, &texts, &prop_decl,

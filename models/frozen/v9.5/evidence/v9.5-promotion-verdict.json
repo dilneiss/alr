@@ -1,0 +1,35 @@
+{
+  "all_gates_passed": false,
+  "candidate_id": "v95_primary_seed11",
+  "checks": {
+    "banking77_far_le_15pct": false,
+    "banking77_res_ge_65pct": false,
+    "clinc150_oos_far_le_15pct": true,
+    "clinc150_res_ge_65pct": false,
+    "legacy_en_ge_65pct": false,
+    "legacy_pt_ge_65pct": false,
+    "noul_78_ge_75pct": false,
+    "prefix_bypass_fixed": true,
+    "score_exact_ge_70pct": false,
+    "score_ood_abstention_ge_85pct": false,
+    "v87_33_of_33": false,
+    "v92_untouched_pt_ge_60pct": false
+  },
+  "metrics_snapshot": {
+    "banking77_missing_far": 0.44,
+    "banking77_res": 0.55,
+    "choice_k3_ms": 3.4687,
+    "clinc150_natural_oos_far": 0.02,
+    "clinc150_res": 0.29,
+    "legacy_en_res": 0.6194029850746269,
+    "legacy_pt_res": 0.44776119402985076,
+    "noul_78_acc": 0.6025641025641025,
+    "score_exact": 0.5903614457831325,
+    "score_ood_abstention": 0.75,
+    "v87_acc": 0.9696969696969697,
+    "v92_untouched_pt_res": 0.4,
+    "v95_eval_res": 0.5487804878048781
+  },
+  "schema": 1,
+  "verdict": "HELD_BACK_FROM_DEFAULT_PRODUCTION"
+}

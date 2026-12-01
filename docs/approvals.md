@@ -1,9 +1,9 @@
 # Human-in-the-Loop: Approval Gateway (alr-connectors)
 
-## 1. Princípio de Aprovação para Ações de Alto Risco
+## 1. Approval Principle for High-Risk Actions
 
-Operações externas classificadas com risco `High` ou `Critical` (como devolução direta de valores em conta corrente ou deleção de recursos) não executam de forma totalmente autônoma por padrão:
-1. O agente submete uma `ApprovalRequest`.
-2. O status da tarefa migra para `WaitingForApproval`.
-3. Um supervisor humano aprova ou rejeita a solicitação via MCP (`alr.approval.approve`) ou CLI (`cargo run -p alr-cli -- approval approve --request-id <ID>`).
-4. Somente após a concessão formal de autorização a execução é retomada.
+External operations classified as `High` or `Critical` risk (such as direct refunds to a checking account or resource deletion) do not execute fully autonomously by default:
+1. The agent submits an `ApprovalRequest`.
+2. The task status moves to `WaitingForApproval`.
+3. A human supervisor approves or rejects the request via MCP (`alr.approval.approve`) or CLI (`cargo run -p alr-cli -- approval approve --request-id <ID>`).
+4. Execution resumes only after formal authorization is granted.

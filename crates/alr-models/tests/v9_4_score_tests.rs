@@ -547,4 +547,27 @@ fn v94_artifact_capability_and_roundtrip_enforcement() {
         legacy_sem,
     );
     assert!(bad_ka.to_bytes().is_err());
+
+    // V9.5 §7 security regression: `"Premise: "` prefix and cross-lingual heuristics never bypass Score abstention
+    let gib_prefix = evaluate_score_v94(
+        &m94,
+        "Premise: bananas orbit galaxies on Tuesday || Hypothesis: unrelated astronomy",
+        &rb,
+    );
+    assert!(
+        gib_prefix.abstained,
+        "prefix gibberish must abstain: {gib_prefix:?}"
+    );
+    assert!(!gib_prefix.action_authorized);
+
+    let xling_gib = evaluate_score_v94(
+        &m94,
+        "nao para com bananas gastronomia astronomia hoje",
+        &rb,
+    );
+    assert!(
+        xling_gib.abstained,
+        "unrelated cross-lingual query must abstain: {xling_gib:?}"
+    );
+    assert!(!xling_gib.action_authorized);
 }

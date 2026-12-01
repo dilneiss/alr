@@ -1,24 +1,24 @@
-# Confiabilidade e Resiliência Operacional (alr-agent)
+# Reliability and Operational Resilience (alr-agent)
 
-## 1. Idempotência de Ações (`IdempotencyStore`)
+## 1. Action Idempotency (`IdempotencyStore`)
 
-Para garantir que retries automáticos de rede não provoquem disparos duplicados de mensagens ou notas internas, o ALR utiliza um `IdempotencyStore` com TTL configurável:
-* Toda operação de escrita recebe ou gera uma chave unívoca de idempotência.
-* Requisições com chaves idênticas dentro da janela de validade são bloqueadas antes de atingir as ferramentas de negócio.
+To guarantee that automatic network retries do not fire duplicate messages or internal notes, ALR uses an `IdempotencyStore` with a configurable TTL:
+* Every write operation receives or generates a unique idempotency key.
+* Requests with identical keys inside the validity window are blocked before reaching the business tools.
 
-## 2. Detector de Loops Infinitos e Cíclicos (`LoopDetector`)
+## 2. Infinite and Cyclic Loop Detector (`LoopDetector`)
 
-Para evitar que o agente entre em estados travados:
-* **Repetição Consecutiva**: Detecta se a mesma ação foi repetida $N$ vezes consecutivas sem transição de estado.
-* **Repetição Cíclica**: Identifica padrões alternados de dois passos ($A \to B \to A \to B \to A \to B$), interrompendo a execução com erro estruturado.
+To prevent the agent from entering stuck states:
+* **Consecutive Repetition**: Detects whether the same action was repeated $N$ consecutive times with no state transition.
+* **Cyclic Repetition**: Identifies alternating two-step patterns ($A \to B \to A \to B \to A \to B$), interrupting execution with a structured error.
 
-## 3. Orçamento de Chamadas à LLM (`LlmCallBudget`)
+## 3. LLM Call Budget (`LlmCallBudget`)
 
-Limita o número de consultas permitidas ao oráculo por ticket:
-* Padrão de 2 chamadas máximas por chamado.
-* Impede consumo desenfreado de tokens em casos de exceção ou indefinição de intenção.
+Limits the number of oracle queries allowed per ticket:
+* Default of 2 calls at most per ticket.
+* Prevents runaway token consumption in exception cases or when intent is undefined.
 
-## 4. Timeouts e Política de Retries
+## 4. Timeouts and Retry Policy
 
-* Timeout rígido em todas as chamadas HTTP (Qdrant, LLM, Embeddings).
-* Estratégia de backoff exponencial com jitter para erros transientes de rede.
+* Hard timeout on every HTTP call (Qdrant, LLM, Embeddings).
+* Exponential backoff strategy with jitter for transient network errors.

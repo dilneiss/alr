@@ -1,20 +1,20 @@
-# ALR Game Autonomy Engine (Fase 10)
+# ALR Game Autonomy Engine (Phase 10)
 
-## 1. Visão Geral
-A Fase 10 transforma o ALR em um motor universal de autonomia para jogos (`alr-games`). Jogos deixam de ser tratados como funções ad-hoc e passam a ser instâncias formais do modelo `GameEnvironment`, onde o agente opera através de percepção visual e eventos legítimos, sem manipulação de memória ou APIs ocultas.
+## 1. Overview
+Phase 10 turns ALR into a universal autonomy engine for games (`alr-games`). Games stop being treated as ad-hoc functions and become formal instances of the `GameEnvironment` model, where the agent operates through visual perception and legitimate events, with no memory manipulation or hidden APIs.
 
-## 2. Ambientes de Jogo Implementados
+## 2. Implemented Game Environments
 1. **TetrisEnvironment**:
-   - Planejamento espacial e temporal de posicionamento de peças.
-   - Detecção de altura agregada (`aggregate_height`), buracos encobertos (`count_holes`) e eliminação de linhas.
-   - Operação visual e offline em tempo real.
+   - Spatial and temporal planning of piece placement.
+   - Detection of aggregate height (`aggregate_height`), covered holes (`count_holes`) and line clears.
+   - Visual, offline, real-time operation.
 2. **SocialDeductionLab**:
-   - Simulação de dedução social multi-jogador com papéis (*Crewmate* vs *Impostor*).
-   - Execução de tarefas da nave, convocações de reuniões de emergência e votação de suspeitos.
-   - Modelo de suspeita probabilístico (`SuspicionModel`) alimentado por `TemporalGameMemory`.
+   - Multi-player social deduction simulation with roles (*Crewmate* vs *Impostor*).
+   - Execution of ship tasks, emergency meeting calls and suspect voting.
+   - Probabilistic suspicion model (`SuspicionModel`) fed by `TemporalGameMemory`.
 
-## 3. Integridade e Política Anti-Cheat
-O ALR segue uma diretriz inegociável de conformidade:
-- **Zero Memory Reading / DLL Injection**: Proibida qualquer leitura interna de RAM do processo do jogo.
-- **Zero Hidden-State Access**: O agente opera estritamente com informações visíveis na tela (câmera, viewport, HUD).
-- **Resistência a Injeções via Chat**: Mensagens de texto no chat do jogo são tratadas como dados de jogadores não confiáveis, jamais como instruções de sistema.
+## 3. Integrity and Anti-Cheat Policy
+ALR follows a non-negotiable compliance guideline:
+- **Zero Memory Reading / DLL Injection**: Any internal RAM read of the game process is forbidden.
+- **Zero Hidden-State Access**: The agent operates strictly on information visible on screen (camera, viewport, HUD).
+- **Resistance to Chat Injections**: Text messages in the game chat are treated as untrusted player data, never as system instructions.

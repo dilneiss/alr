@@ -1,0 +1,299 @@
+{
+  "intents_count": 8,
+  "lexical_r0": {
+    "max_top1": 0.875,
+    "mean_top1": 0.7361111111111112,
+    "min_top1": 0.46875,
+    "styles": {
+      "cross_lingual_desc": {
+        "correct_resolution": 0.4375,
+        "coverage": 0.4375,
+        "mrr": 0.9211309523809523,
+        "rank1_flip_rate_vs_natural": 0.3125,
+        "recall_at_3": 0.96875,
+        "recall_at_5": 0.96875,
+        "top1": 0.875
+      },
+      "implicit_desc": {
+        "correct_resolution": 0.0625,
+        "coverage": 0.09375,
+        "mrr": 0.6635416666666667,
+        "rank1_flip_rate_vs_natural": 0.5625,
+        "recall_at_3": 0.8125,
+        "recall_at_5": 0.9375,
+        "top1": 0.46875
+      },
+      "label_only": {
+        "correct_resolution": 0.71875,
+        "coverage": 0.78125,
+        "mrr": 0.8486979166666666,
+        "rank1_flip_rate_vs_natural": 0.0,
+        "recall_at_3": 0.90625,
+        "recall_at_5": 0.9375,
+        "top1": 0.78125
+      },
+      "long_desc": {
+        "correct_resolution": 0.09375,
+        "coverage": 0.09375,
+        "mrr": 0.8515625,
+        "rank1_flip_rate_vs_natural": 0.375,
+        "recall_at_3": 0.96875,
+        "recall_at_5": 1.0,
+        "top1": 0.75
+      },
+      "natural_desc": {
+        "correct_resolution": 0.46875,
+        "coverage": 0.5,
+        "mrr": 0.8682291666666667,
+        "rank1_flip_rate_vs_natural": 0.0,
+        "recall_at_3": 0.9375,
+        "recall_at_5": 1.0,
+        "top1": 0.78125
+      },
+      "noisy_desc": {
+        "correct_resolution": 0.40625,
+        "coverage": 0.40625,
+        "mrr": 0.8768601190476191,
+        "rank1_flip_rate_vs_natural": 0.3125,
+        "recall_at_3": 0.90625,
+        "recall_at_5": 0.9375,
+        "top1": 0.8125
+      },
+      "overlapping_desc": {
+        "correct_resolution": 0.375,
+        "coverage": 0.375,
+        "mrr": 0.8434895833333333,
+        "rank1_flip_rate_vs_natural": 0.34375,
+        "recall_at_3": 0.875,
+        "recall_at_5": 0.90625,
+        "top1": 0.78125
+      },
+      "paraphrase_desc": {
+        "correct_resolution": 0.03125,
+        "coverage": 0.03125,
+        "mrr": 0.6768601190476191,
+        "rank1_flip_rate_vs_natural": 0.53125,
+        "recall_at_3": 0.71875,
+        "recall_at_5": 0.8125,
+        "top1": 0.5625
+      },
+      "short_desc": {
+        "correct_resolution": 0.5625,
+        "coverage": 0.625,
+        "mrr": 0.8653645833333333,
+        "rank1_flip_rate_vs_natural": 0.0,
+        "recall_at_3": 0.875,
+        "recall_at_5": 0.9375,
+        "top1": 0.8125
+      }
+    },
+    "top1_spread": 0.40625
+  },
+  "probe_count": 32,
+  "schema": 1,
+  "styles_count": 9,
+  "v94_dim96_seed11": {
+    "max_top1": 1.0,
+    "mean_top1": 0.8680555555555556,
+    "min_top1": 0.6875,
+    "styles": {
+      "cross_lingual_desc": {
+        "correct_resolution": 0.0,
+        "coverage": 0.0,
+        "mrr": 1.0,
+        "rank1_flip_rate_vs_natural": 0.0625,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "top1": 1.0
+      },
+      "implicit_desc": {
+        "correct_resolution": 0.03125,
+        "coverage": 0.03125,
+        "mrr": 0.7838913690476189,
+        "rank1_flip_rate_vs_natural": 0.3125,
+        "recall_at_3": 0.84375,
+        "recall_at_5": 0.9375,
+        "top1": 0.6875
+      },
+      "label_only": {
+        "correct_resolution": 0.25,
+        "coverage": 0.25,
+        "mrr": 0.9244791666666667,
+        "rank1_flip_rate_vs_natural": 0.0,
+        "recall_at_3": 0.96875,
+        "recall_at_5": 1.0,
+        "top1": 0.875
+      },
+      "long_desc": {
+        "correct_resolution": 0.15625,
+        "coverage": 0.15625,
+        "mrr": 0.9114583333333333,
+        "rank1_flip_rate_vs_natural": 0.15625,
+        "recall_at_3": 0.96875,
+        "recall_at_5": 0.96875,
+        "top1": 0.84375
+      },
+      "natural_desc": {
+        "correct_resolution": 0.03125,
+        "coverage": 0.03125,
+        "mrr": 0.96875,
+        "rank1_flip_rate_vs_natural": 0.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "top1": 0.9375
+      },
+      "noisy_desc": {
+        "correct_resolution": 0.0,
+        "coverage": 0.0,
+        "mrr": 0.9166666666666667,
+        "rank1_flip_rate_vs_natural": 0.15625,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "top1": 0.84375
+      },
+      "overlapping_desc": {
+        "correct_resolution": 0.0,
+        "coverage": 0.0,
+        "mrr": 0.8932291666666667,
+        "rank1_flip_rate_vs_natural": 0.21875,
+        "recall_at_3": 0.9375,
+        "recall_at_5": 0.9375,
+        "top1": 0.84375
+      },
+      "paraphrase_desc": {
+        "correct_resolution": 0.03125,
+        "coverage": 0.03125,
+        "mrr": 0.9361979166666666,
+        "rank1_flip_rate_vs_natural": 0.15625,
+        "recall_at_3": 0.96875,
+        "recall_at_5": 0.96875,
+        "top1": 0.90625
+      },
+      "short_desc": {
+        "correct_resolution": 0.40625,
+        "coverage": 0.40625,
+        "mrr": 0.9296875,
+        "rank1_flip_rate_vs_natural": 0.0,
+        "recall_at_3": 0.96875,
+        "recall_at_5": 1.0,
+        "top1": 0.875
+      }
+    },
+    "top1_spread": 0.3125
+  },
+  "teachers_onnx": {
+    "e5_small_fp32": {
+      "mean_top1": 0.7395833333333334,
+      "min_top1": 0.59375,
+      "max_top1": 0.8125,
+      "styles": {
+        "natural_desc": {
+          "top1": 0.78125,
+          "recall_at_3": 0.96875,
+          "recall_at_5": 1.0,
+          "mrr": 0.8671874999999999,
+          "rank1_flip_rate_vs_natural": 0.0
+        },
+        "cross_lingual_desc": {
+          "top1": 0.78125,
+          "recall_at_3": 0.96875,
+          "recall_at_5": 1.0,
+          "mrr": 0.8776041666666666,
+          "rank1_flip_rate_vs_natural": 0.3125
+        },
+        "implicit_desc": {
+          "top1": 0.59375,
+          "recall_at_3": 0.90625,
+          "recall_at_5": 0.9375,
+          "mrr": 0.7414434523809523,
+          "rank1_flip_rate_vs_natural": 0.5
+        },
+        "label_only": {
+          "top1": 0.8125,
+          "recall_at_3": 0.96875,
+          "recall_at_5": 0.96875,
+          "mrr": 0.89453125,
+          "rank1_flip_rate_vs_natural": 0.28125
+        },
+        "long_desc": {
+          "top1": 0.78125,
+          "recall_at_3": 0.9375,
+          "recall_at_5": 1.0,
+          "mrr": 0.8614583333333332,
+          "rank1_flip_rate_vs_natural": 0.34375
+        },
+        "noisy_desc": {
+          "top1": 0.8125,
+          "recall_at_3": 0.9375,
+          "recall_at_5": 1.0,
+          "mrr": 0.875,
+          "rank1_flip_rate_vs_natural": 0.34375
+        },
+        "overlapping_desc": {
+          "top1": 0.59375,
+          "recall_at_3": 0.9375,
+          "recall_at_5": 0.96875,
+          "mrr": 0.7549479166666665,
+          "rank1_flip_rate_vs_natural": 0.34375
+        },
+        "paraphrase_desc": {
+          "top1": 0.75,
+          "recall_at_3": 1.0,
+          "recall_at_5": 1.0,
+          "mrr": 0.8697916666666667,
+          "rank1_flip_rate_vs_natural": 0.28125
+        },
+        "short_desc": {
+          "top1": 0.75,
+          "recall_at_3": 0.9375,
+          "recall_at_5": 0.96875,
+          "mrr": 0.8450520833333333,
+          "rank1_flip_rate_vs_natural": 0.34375
+        }
+      }
+    },
+    "e5_plus_mdeberta": {
+      "mean_top1": 0.7326388888888888,
+      "min_top1": 0.4375,
+      "max_top1": 0.875,
+      "styles": {
+        "natural_desc": {
+          "top1": 0.78125,
+          "rank1_flip_rate_vs_natural": 0.0
+        },
+        "cross_lingual_desc": {
+          "top1": 0.8125,
+          "rank1_flip_rate_vs_natural": 0.15625
+        },
+        "implicit_desc": {
+          "top1": 0.4375,
+          "rank1_flip_rate_vs_natural": 0.625
+        },
+        "label_only": {
+          "top1": 0.875,
+          "rank1_flip_rate_vs_natural": 0.21875
+        },
+        "long_desc": {
+          "top1": 0.8125,
+          "rank1_flip_rate_vs_natural": 0.34375
+        },
+        "noisy_desc": {
+          "top1": 0.46875,
+          "rank1_flip_rate_vs_natural": 0.5625
+        },
+        "overlapping_desc": {
+          "top1": 0.8125,
+          "rank1_flip_rate_vs_natural": 0.28125
+        },
+        "paraphrase_desc": {
+          "top1": 0.71875,
+          "rank1_flip_rate_vs_natural": 0.21875
+        },
+        "short_desc": {
+          "top1": 0.875,
+          "rank1_flip_rate_vs_natural": 0.25
+        }
+      }
+    }
+  }
+}

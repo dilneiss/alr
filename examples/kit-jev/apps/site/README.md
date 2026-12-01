@@ -1,94 +1,93 @@
-# Site que Lê Intenções (versão genérica)
+# Site That Reads Intentions (generic version)
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-site.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar site`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-site.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar site`.
 
 
-Uma página de vendas longa mostra tudo para todo mundo, na mesma ordem. Esta começa com **quase tudo fechado**: cada
-seção do negócio é uma **porta** com um botão para abrir, e os itens de dentro também se abrem (percurso → etapa →
-subitens; cartão → descrição; pergunta → resposta). Cada abertura é um sinal forte do que a pessoa quer, e a página se
-monta para ela, na frente dela, dizendo por quê:
+A long sales page shows everything to everyone, in the same order. This one starts with **almost everything closed**: every
+section of the business is a **door** with a button to open it, and the items inside also open (path → step →
+subitems; card → description; question → answer). Every opening is a strong signal of what the person wants, and the page
+assembles itself for them, in front of them, saying why:
 
-- a próxima porta ganha a luz ciano→violeta e o selo «Para você · porque você abriu X e Y · 48%»;
-- as portas fechadas abaixo da tela se reordenam, e os itens que combinam sobem na lista aberta («✦ Para você»);
-- aparece «Sua trilha», o botão fixo muda de texto e a dúvida do momento ganha a resposta oficial do FAQ;
-- quem vai embora vê o resumo do que abriu, com o preço e as condições reais.
+- the next door gets the cyan→violet light and the badge «For you · because you opened X and Y · 48%»;
+- the closed doors below the fold reorder, and the matching items rise in the open list («✦ For you»);
+- «Your path» appears, the fixed button changes its text and the question of the moment gets the official FAQ answer;
+- anyone leaving sees a summary of what they opened, with the real price and terms.
 
-Todo o conteúdo vem de `public/dados/site.json`. Neste pacote ele descreve um negócio **fictício de exemplo**:
-**Casa Grão** (cafeteria de especialidade com clube de assinatura), com 10 seções, 39 itens nas listas e 5 simulações de visitante.
-A descrição de onde ele saiu está em `dev/descricao.txt`.
+All content comes from `public/dados/site.json`. In this package it describes a **fictional example business**:
+**Casa Grão** (a specialty coffee shop with a subscription club), with 10 sections, 39 list items and 5 visitor simulations.
+The description of where it came from is in `dev/descricao.txt`.
 
-## Por que é um bom uso do Jev
+## Why this is a good use of Jev
 
-A cada sinal que importa, o servidor faz **uma** chamada ao Jev com 7 a 9 perguntas. O Jev só escolhe entre itens
-reais do `site.json`; todo texto na tela sai do JSON ou dos modelos de frase do código, então a página nunca inventa
-preço, promessa ou depoimento. Isso só é viável com um modelo de decisão rápido e barato: a página reage a cada clique,
-várias vezes por minuto. Um LLM de texto levaria segundos, custaria dezenas de vezes mais e poderia inventar promessa
-de venda.
+At every signal that matters, the server makes **one** call to Jev with 7 to 9 questions. Jev only chooses among real
+items of `site.json`; every text on screen comes from the JSON or from the code's sentence templates, so the page never invents a
+price, a promise or a testimonial. This is only viable with a fast, cheap decision model: the page reacts to every click,
+several times a minute. A text LLM would take seconds, cost dozens of times more and could invent a sales promise.
 
-## As perguntas (1 chamada por sinal, `POST /api/decidir`)
+## The questions (1 call per signal, `POST /api/decidir`)
 
-| id | tipo | o que decide | opções |
+| id | type | what it decides | options |
 |---|---|---|---|
-| `perfil` | choice | quem é o visitante | `jev.perfis` do `site.json` + «indefinido» |
-| `interesse` | choice | o que ele mais quer agora | `jev.interesses` |
-| `proxima` | choice | a próxima seção **fechada** que vale abrir | só as seções ainda fechadas + «nenhuma» (some quando tudo já foi aberto) |
-| `destaque` | choice | o item a mostrar primeiro na lista aberta | os itens da lista que está na tela (só quando há uma) |
-| `objecao` | choice | a dúvida do momento | `jev.objecoes` (cada uma ligada a uma pergunta real do FAQ) + «nenhuma» |
-| `acao` | choice | o que a página faz agora | nenhuma, guiar, destacar_item, responder_objecao, montar_trilha, mostrar_prova (só com depoimentos), convidar, segurar_saida |
-| `trilha` | choice | por onde começar | os percursos da seção do tipo `trilhas` |
-| `depoimento` | choice | o depoimento mais parecido com o visitante | os depoimentos (só se a seção existir) |
-| `prob_entrar` | noul | chance de concluir nesta visita | sim / não |
+| `perfil` | choice | who the visitor is | `jev.perfis` from `site.json` + «undefined» |
+| `interesse` | choice | what they want most right now | `jev.interesses` |
+| `proxima` | choice | the next **closed** section worth opening | only sections still closed + «none» (disappears once everything is open) |
+| `destaque` | choice | the item to show first in the open list | the items of the list on screen (only when there is one) |
+| `objecao` | choice | the question of the moment | `jev.objecoes` (each tied to a real FAQ question) + «none» |
+| `acao` | choice | what the page does now | nenhuma, guiar, destacar_item, responder_objecao, montar_trilha, mostrar_prova (only with testimonials), convidar, segurar_saida |
+| `trilha` | choice | where to start | the paths of the `trilhas`-type section |
+| `depoimento` | choice | the testimonial closest to the visitor | the testimonials (only if the section exists) |
+| `prob_entrar` | noul | chance of converting on this visit | yes / no |
 
-O navegador manda só um resumo do comportamento (o que abriu, por quanto tempo, buscas, FAQ, preço, rolagem, saída);
-o servidor valida cada campo (`limpar`) antes de montar o estado. Os critérios de cada opção são a política de
-personalização e ficam no `site.json`.
+The browser sends only a behavior summary (what was opened, for how long, searches, FAQ, price, scroll, exit);
+the server validates every field (`limpar`) before assembling the state. The criteria of each option are the
+personalization policy and live in `site.json`.
 
-**Medido em 24/09/2026** (versão genérica, dois negócios de teste, 103 chamadas reais): 7,9 perguntas por chamada,
-p50 de 362 ms e p90 de 545 ms, ~3.300 tokens de entrada e **US$ 0,00014 por chamada**; uma simulação inteira custa
-~US$ 0,002.
+**Measured on 2026-09-24** (generic version, two test businesses, 103 real calls): 7.9 questions per call,
+p50 of 362 ms and p90 of 545 ms, ~3,300 input tokens and **US$ 0.00014 per call**; a whole simulation costs
+~US$ 0.002.
 
-## Como rodar
+## How to run
 
 ```bash
-# gateway do Jev no ar em :8787 (veja o README da raiz)
+# Jev gateway up on :8787 (see the root README)
 JEV_GATEWAY_URL=http://127.0.0.1:8787 PORT=4115 node apps/site/server.mjs
-# abra http://127.0.0.1:4115/  ·  ▶ «Simular visitante» (ou ?sim=<id>) roda um visitante fantasma com o Jev de verdade
+# open http://127.0.0.1:4115/  ·  ▶ «Simular visitante» (or ?sim=<id>) runs a ghost visitor against the real Jev
 ```
 
-Simulações deste exemplo (`?sim=<id>`): `iniciante` (🌱 Começando no café especial), `metodos` (⚗️ Fã de filtrados), `preco` (💸 De olho no preço), `saindo` (🚪 Indo embora), `rotina` (☕ Café todo dia em casa).
+Simulations of this example (`?sim=<id>`): `iniciante` (🌱 Starting in specialty coffee), `metodos` (⚗️ Pour-over fan), `preco` (💸 Watching the price), `saindo` (🚪 Leaving), `rotina` (☕ Coffee every day at home).
 
-## Trocar o negócio
+## Changing the business
 
-- `public/dados/site.json`: todo o texto da página, a política do Jev (perfis, interesses, objeções, critérios) e as
-  simulações. O servidor lê o arquivo na partida: reinicie o app depois de mudar.
-- `public/tema.css`: a paleta e as fontes (tokens de cor, `--f-tit` e `--f-txt`); os arquivos das fontes ficam em
-  `public/fonts/titulos.woff2` e `public/fonts/texto.woff2`. O `app.css` não tem cor nem fonte própria.
-- `dev/descricao.txt`: a descrição do negócio. `python3 apps/site/dev/validar_site.py` confere o `site.json` contra o
-  esquema, os mínimos e a descrição (números, nomes, preços e links precisam estar nela) e sai com 1 se houver erro.
-- `dev/exemplo/`: o par de referência (`descricao.txt` + `site.json`) do negócio de exemplo.
-- A pasta **“Prompts (para quem não programa)”**, ao lado deste pacote, tem o prompt que constrói este mesmo site para
-  outro negócio a partir de uma descrição em texto livre: o Claude Code escreve o `site.json`, escolhe a paleta e as
-  fontes e publica.
+- `public/dados/site.json`: all the page text, the Jev policy (profiles, interests, objections, criteria) and the
+  simulations. The server reads the file at startup: restart the app after changing it.
+- `public/tema.css`: the palette and the fonts (color tokens, `--f-tit` and `--f-txt`); the font files live in
+  `public/fonts/titulos.woff2` and `public/fonts/texto.woff2`. `app.css` has no colors or fonts of its own.
+- `dev/descricao.txt`: the business description. `python3 apps/site/dev/validar_site.py` checks `site.json` against the
+  schema, the minimums and the description (numbers, names, prices and links must be in it) and exits with 1 on error.
+- `dev/exemplo/`: the reference pair (`descricao.txt` + `site.json`) of the example business.
+- The **"Prompts (for people who do not code)"** folder, next to this package, holds the prompt that builds this same site for
+  another business from a free-text description: Claude Code writes the `site.json`, picks the palette and the
+  fonts and publishes it.
 
-## Arquivos
+## Files
 
 ```
-server.mjs              lê o site.json, valida os sinais (limpar), monta o estado e as perguntas; /api/config, /api/decidir, /api/stats
-public/index.html       esqueleto da página (topbar, portas, trilho do Jev, diálogos, Raio-X, simulações)
-public/app.js           entrada: carrega o site.json e o /api/config e monta página, camada do Jev e simulações
-public/core.js          estado da visita, utilidades, HTML com escape, eventos, ícones
-public/sinais.js        o rastreador: eventos e medições que viram o resumo enviado ao servidor
-public/pagina.js        as portas e o conteúdo por tipo de seção, listas com busca e filtros, formulário de demonstração
-public/jev.js           laço de decisão e as adaptações (porta recomendada, «Para você», Sua trilha, dúvida, saída, Raio-X)
-public/sims.js          simulações: cursor fantasma com eventos reais, seguindo os passos do site.json
-public/app.css          estilos (sem cor nem fonte: os tokens vêm do tema.css)
-public/tema.css, public/fonts/, public/dados/site.json    o negócio de exemplo
-dev/validar_site.py, dev/descricao.txt, dev/exemplo/      conferência do conteúdo
+server.mjs              reads site.json, validates the signals (limpar), assembles the state and the questions; /api/config, /api/decidir, /api/stats
+public/index.html       page skeleton (topbar, doors, Jev rail, dialogs, X-Ray, simulations)
+public/app.js           entry point: loads site.json and /api/config and builds the page, the Jev layer and the simulations
+public/core.js          visit state, utilities, escaped HTML, events, icons
+public/sinais.js        the tracker: events and measurements that become the summary sent to the server
+public/pagina.js        the doors and content per section type, lists with search and filters, demo form
+public/jev.js           decision loop and the adaptations (recommended door, «For you», Your path, question, exit, X-Ray)
+public/sims.js          simulations: ghost cursor with real events, following the steps in site.json
+public/app.css          styles (no color or font: the tokens come from tema.css)
+public/tema.css, public/fonts/, public/dados/site.json    the example business
+dev/validar_site.py, dev/descricao.txt, dev/exemplo/      content checking
 ```
 
-## Limitações conhecidas
+## Known limitations
 
-- O pagamento (ou contato) é **de demonstração**: nada é cobrado nem enviado.
-- O Jev é probabilístico: duas visitas iguais podem ter adaptações um pouco diferentes; o Raio-X mostra as
-  probabilidades de cada decisão.
-- Sem depoimentos reais na descrição, a seção vira «Exemplos de depoimentos», com um selo em cada cartão.
+- Payment (or contact) is a **demonstration**: nothing is charged or sent.
+- Jev is probabilistic: two identical visits may get slightly different adaptations; the X-Ray shows the
+  probability of each decision.
+- Without real testimonials in the description, the section becomes «Testimonial examples», with a badge on every card.

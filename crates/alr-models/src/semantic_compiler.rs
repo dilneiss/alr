@@ -25,10 +25,11 @@ pub const REPR_VERSION_V9_1: u32 = 2;
 pub const REPR_VERSION_V9_2: u32 = 3;
 pub const REPR_VERSION_V9_3: u32 = 4;
 pub const REPR_VERSION_V9_4: u32 = 5;
-pub const MAX_SEMANTIC_BYTES: usize = 32 * 1024 * 1024;
-pub const MAX_SEMANTIC_DIM: usize = 256;
+pub const REPR_VERSION_V9_5: u32 = 6;
+pub const MAX_SEMANTIC_BYTES: usize = 96 * 1024 * 1024;
+pub const MAX_SEMANTIC_DIM: usize = 384;
 pub const MAX_SEMANTIC_VOCAB: usize = 65_536;
-pub const MAX_SUBWORD_BUCKETS: usize = 32_768;
+pub const MAX_SUBWORD_BUCKETS: usize = 65_536;
 pub const MAX_TOKENS_PER_TEXT: usize = 48;
 pub const NUM_PAIRWISE_FEATURES: usize = 24;
 pub const NUM_EXTRA_PAIRWISE_FEATURES: usize = 12;
@@ -323,6 +324,8 @@ pub struct SemanticModelSpec {
     pub v93: Option<crate::semantic_v93::SemanticV93Spec>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub v94: Option<crate::semantic_v94::SemanticV94ScoreSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub v95: Option<crate::semantic_v95::SemanticV95Spec>,
 }
 
 /// Compact quantized candidate-conditioned semantic representation.
@@ -1533,6 +1536,9 @@ impl SemanticCompilerModel {
 
     /// Rank and make open-world choice decision over arbitrary candidate descriptions.
     pub fn decide(&self, query: &str, candidates: &[(String, String)]) -> SemanticChoiceOutcome {
+        if self.spec.repr_version >= REPR_VERSION_V9_5 && self.spec.v95.is_some() {
+            return crate::semantic_v95::decide_v95_choice(self, query, candidates);
+        }
         if self.spec.repr_version >= REPR_VERSION_V9_4 {
             if let Some(v94) = &self.spec.v94 {
                 if v94.choice_policy.is_some() {
@@ -1845,6 +1851,9 @@ impl SemanticCompilerModel {
         if let Some(v94) = &self.spec.v94 {
             v94.validate()?;
         }
+        if let Some(v95) = &self.spec.v95 {
+            v95.validate(self.spec.dim, self.spec.subword_buckets)?;
+        }
         if !self.spec.logit_temp.is_finite() || self.spec.logit_temp <= 0.0 {
             bail!("invalid semantic temperature");
         }
@@ -1908,6 +1917,12 @@ impl SemanticCompilerModel {
             .as_ref()
             .map(|v| v.weight_ram_bytes())
             .unwrap_or(0);
+        let v95_bytes = self
+            .spec
+            .v95
+            .as_ref()
+            .map(|v| v.weight_bytes())
+            .unwrap_or(0);
         self.vocab_q.len()
             + self.subword_q.len()
             + (self.spec.proj_q.len()
@@ -1931,6 +1946,7 @@ impl SemanticCompilerModel {
             + mh_bytes
             + v93_bytes
             + v94_bytes
+            + v95_bytes
     }
 
     /// Encode section body embedded into `ALRKA1` (u32 meta_len + json + vocab_q + subword_q).
@@ -3044,6 +3060,7 @@ pub fn train_semantic_model(
         router: None,
         v93: None,
         v94: None,
+        v95: None,
     };
     let model = SemanticCompilerModel {
         spec,

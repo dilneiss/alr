@@ -1,10 +1,10 @@
-# Modelo de Mundo, Exploração e Estado de Crença (Fase 7)
+# World Model, Exploration and Belief State (Phase 7)
 
 ## 1. BeliefState
-Sob observabilidade parcial, o agente não presume que o que está fora do campo de visão não existe. O `BeliefState` rastreia:
-- Entidades conhecidas e confirmadas.
-- Hipóteses espaciais (ex.: *"alvo provavelmente localizado atrás da barreira frontal"*).
-- Pontuação de incerteza quantitativa.
+Under partial observability, the agent does not assume that whatever is outside the field of view does not exist. `BeliefState` tracks:
+- Known and confirmed entities.
+- Spatial hypotheses (e.g. *"target probably located behind the frontal barrier"*).
+- Quantitative uncertainty score.
 
-## 2. Exploração Segura (Safe Exploration)
-Quando a incerteza é elevada e o ganho de informação compensa o risco, o planejador prioriza rotas de baixo risco para inspeção antes de avançar para áreas perigosas.
+## 2. Safe Exploration
+When uncertainty is high and the information gain outweighs the risk, the planner prioritizes low-risk routes for inspection before advancing into dangerous areas.

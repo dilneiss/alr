@@ -1,11 +1,11 @@
-# Generalização Espacial e Visual (Fase 7)
+# Spatial and Visual Generalization (Phase 7)
 
-## 1. Generalização Topológica
-O ALR comprova invariância frente a:
-- **Rotações**: Ambientes com orientação cardinal girada preservam a política relativa.
-- **Escalas**: Variações de dimensões mantêm as categorias de distância (`Immediate`, `Near`, `Medium`, `Far`).
-- **Deslocamentos de Posição**: Metas e obstáculos colocados em coordenadas inéditas.
+## 1. Topological Generalization
+ALR proves invariance against:
+- **Rotations**: Environments with a rotated cardinal orientation preserve the relative policy.
+- **Scales**: Dimensional variations keep the distance categories (`Immediate`, `Near`, `Medium`, `Far`).
+- **Position Shifts**: Targets and obstacles placed at unseen coordinates.
 
-## 2. Invariância Visual e Semântica de Objetos
-- A percepção visual (`Visual3DPerception`) não depende de valores exatos de RGB, mas de caixas delimitadoras e profundidade relativa.
-- Os alvos são identificados por categoria semântica (`Target`, `Artifact`, `Resource`), permitindo que a linguagem do usuário (*"encontre o artefato azul"*) mapeie diretamente para a capacidade apropriada via `GoalInterpreter`.
+## 2. Visual and Semantic Object Invariance
+- Visual perception (`Visual3DPerception`) does not depend on exact RGB values, but on bounding boxes and relative depth.
+- Targets are identified by semantic category (`Target`, `Artifact`, `Resource`), allowing the user's language (*"find the blue artifact"*) to map directly to the appropriate capability via `GoalInterpreter`.

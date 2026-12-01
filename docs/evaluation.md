@@ -1,30 +1,30 @@
-# Avaliação Semântica e Benchmark com Holdout (Fase 2.5)
+# Semantic Evaluation and Holdout Benchmark (Phase 2.5)
 
-## 1. Avaliador de Recuperação Semântica (`RetrievalEvaluator`)
+## 1. Semantic Retrieval Evaluator (`RetrievalEvaluator`)
 
-O módulo `alr_memory::retrieval_eval` afere objetivamente a qualidade da busca vetorial no Qdrant:
-* **Hit@1**: Percentual de consultas em que o documento ideal apareceu na 1ª posição.
-* **Hit@3**: Percentual em que o documento ideal apareceu entre as 3 primeiras posições.
-* **Hit@5**: Percentual em que o documento ideal apareceu entre as 5 primeiras posições.
-* **MRR (Mean Reciprocal Rank)**: Média harmônica das posições dos resultados relevantes ($\frac{1}{\text{rank}}$).
+The `alr_memory::retrieval_eval` module objectively measures the quality of vector search in Qdrant:
+* **Hit@1**: Percentage of queries in which the ideal document appeared in 1st position.
+* **Hit@3**: Percentage in which the ideal document appeared among the first 3 positions.
+* **Hit@5**: Percentage in which the ideal document appeared among the first 5 positions.
+* **MRR (Mean Reciprocal Rank)**: Harmonic mean of the positions of relevant results ($\frac{1}{\text{rank}}$).
 
-### Resultados Empíricos Obtidos no Holdout
+### Empirical Results Obtained on the Holdout
 * **Hit@1**: **100.0%**
 * **Hit@3**: **100.0%**
 * **Hit@5**: **100.0%**
 * **MRR**: **1.00**
 
-## 2. Separação de Datasets: Treino, Validação e Holdout
+## 2. Dataset Separation: Train, Validation and Holdout
 
-Para garantir que o agente não apenas memorize consultas idênticas, o benchmark de 5.000 tickets foi particionado:
-* **Treino (60%)**: 3.000 tickets utilizados para bootstrap de skills e ajuste da tabela $Q$.
-* **Validação (20%)**: 1.000 tickets utilizados para calibração de thresholds de confiança e novidade.
-* **Holdout (20%)**: 1.000 tickets mantidos estritamente isolados, avaliando a capacidade de generalização real sem sobreajuste.
+To guarantee that the agent does not merely memorize identical queries, the 5,000-ticket benchmark was partitioned:
+* **Train (60%)**: 3,000 tickets used for skill bootstrap and tuning of the $Q$ table.
+* **Validation (20%)**: 1,000 tickets used to calibrate confidence and novelty thresholds.
+* **Holdout (20%)**: 1,000 tickets kept strictly isolated, evaluating real generalization capability without overfitting.
 
-## 3. Calibração de Confiança por Buckets (`ConfidenceCalibrator`)
+## 3. Confidence Calibration by Buckets (`ConfidenceCalibrator`)
 
-A acurácia empírica das decisões é mapeada por faixas de confiança para garantir que alta confiança corresponda a alta taxa de sucesso:
-* Faixa $0.90 - 1.00 \to 98.2\%$ de acurácia.
-* Faixa $0.80 - 0.89 \to 91.5\%$ de acurácia.
-* Faixa $0.70 - 0.79 \to 82.0\%$ de acurácia.
-* Faixa $< 0.70 \to$ Trata como zona de incerteza (considera Oráculo ou escalonamento).
+The empirical accuracy of decisions is mapped across confidence bands to guarantee that high confidence corresponds to a high success rate:
+* Band $0.90 - 1.00 \to 98.2\%$ accuracy.
+* Band $0.80 - 0.89 \to 91.5\%$ accuracy.
+* Band $0.70 - 0.79 \to 82.0\%$ accuracy.
+* Band $< 0.70 \to$ Treated as an uncertainty zone (considers the Oracle or escalation).

@@ -1,11 +1,11 @@
-# Fila de Tarefas, Checkpoints e Recuperação de Falhas
+# Task Queue, Checkpoints and Crash Recovery
 
-## 1. Fila Persistente de Tarefas (`TaskQueue`)
+## 1. Persistent Task Queue (`TaskQueue`)
 
-O ALR introduz o conceito de agente persistente que executa tarefas assíncronas de longa duração:
-* Estados da Tarefa: `Pending`, `Running`, `WaitingForApproval`, `WaitingForExternalEvent`, `Retrying`, `Completed`, `Failed`, `Escalated`, `Cancelled`.
+ALR introduces the concept of a persistent agent that runs long-running asynchronous tasks:
+* Task states: `Pending`, `Running`, `WaitingForApproval`, `WaitingForExternalEvent`, `Retrying`, `Completed`, `Failed`, `Escalated`, `Cancelled`.
 
-## 2. Checkpoints e Recuperação de Interrupção (`AgentCheckpoint`)
+## 2. Checkpoints and Interruption Recovery (`AgentCheckpoint`)
 
-A cada passo concluído de um plano de tarefa, o runtime persiste o índice do passo e seus resultados parciais:
-* Se o processo for interrompido bruscamente (crash do processo ou reboot do servidor), ao reiniciar o ALR carrega o checkpoint e retoma a execução exatamente do ponto interrompido, **sem jamais repetir operações externas já confirmadas**.
+At every completed step of a task plan, the runtime persists the step index and its partial results:
+* If the process is abruptly interrupted (process crash or server reboot), ALR loads the checkpoint on restart and resumes execution exactly from the interruption point, **never repeating external operations that were already confirmed**.

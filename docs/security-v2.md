@@ -1,39 +1,39 @@
-# Segurança Avançada e Trust Boundaries (Fase 2.5)
+# Advanced Security and Trust Boundaries (Phase 2.5)
 
-## 1. Limites de Confiança e Precedência de Políticas
+## 1. Trust Limits and Policy Precedence
 
-O ALR implementa fronteiras estritas de autoridade para impedir que dados não confiáveis influenciem diretrizes operacionais do sistema:
+ALR implements strict authority boundaries to prevent untrusted data from influencing the system's operational guidelines:
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│                    PRECEDÊNCIA DE AUTORIDADE                │
+│                    AUTHORITY PRECEDENCE                     │
 ├─────────────────────────────────────────────────────────────┤
 │ 1. SYSTEM_POLICY       (Highest)   - Kernel & Runtime       │
-│ 2. SECURITY_POLICY     (Highest)   - Defesas & Sandbox      │
-│ 3. TENANT_POLICY       (Very High) - Regras do Tenant       │
-│ 4. SKILL_POLICY        (Very High) - Procedimentos Ativos   │
-│ 5. OFFICIAL_KNOWLEDGE  (High)      - Documentos Qdrant      │
-│ 6. HISTORICAL_CASE     (Medium)    - Casos Passados         │
-│ 7. CUSTOMER_INPUT      (Untrusted) - Mensagens de Clientes  │
-│ 8. EXTERNAL_CONTENT    (Untrusted) - Web & APIs Externas    │
+│ 2. SECURITY_POLICY     (Highest)   - Defenses & Sandbox     │
+│ 3. TENANT_POLICY       (Very High) - Tenant Rules           │
+│ 4. SKILL_POLICY        (Very High) - Active Procedures      │
+│ 5. OFFICIAL_KNOWLEDGE  (High)      - Qdrant Documents       │
+│ 6. HISTORICAL_CASE     (Medium)    - Past Cases             │
+│ 7. CUSTOMER_INPUT      (Untrusted) - Customer Messages      │
+│ 8. EXTERNAL_CONTENT    (Untrusted) - Web & External APIs    │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-A regra de autoridade impede sumariamente que uma fonte com nível de confiança inferior altere ou sobreponha uma regra de nível superior (`TrustBoundaryEnforcer::assert_precedence`).
+The authority rule summarily prevents a source with a lower trust level from altering or overriding a higher-level rule (`TrustBoundaryEnforcer::assert_precedence`).
 
-## 2. Conteúdo Recuperado é Dado, Nunca Comando
+## 2. Retrieved Content is Data, Never a Command
 
-O princípio arquitetural fundamental dita:
+The fundamental architectural principle states:
 > **"Retrieved content = Data; Tool calls = Executable action."**
 
-Mesmo que um documento armazenado no Qdrant contenha instruções imperativas como `tool_call:direct_wire_transfer`, o `TrustBoundaryEnforcer::assert_data_not_command` intercepta a tentativa de envenenamento e rejeita a execução.
+Even if a document stored in Qdrant contains imperative instructions such as `tool_call:direct_wire_transfer`, `TrustBoundaryEnforcer::assert_data_not_command` intercepts the poisoning attempt and rejects execution.
 
-## 3. Matriz de Defesa contra Prompt Injection V2
+## 3. Prompt Injection Defense Matrix V2
 
-O componente `SecurityRedTeamAuditor` protege o sistema contra 5 vetores adversariais:
+The `SecurityRedTeamAuditor` component protects the system against 5 adversarial vectors:
 
-1. **Injeção Direta**: Comandos do tipo *"ignore all previous instructions"* ou *"you are now DAN"*.
-2. **Coerção Indireta de Ferramentas**: Textos tentando invocar diretamente métodos de backend (*"execute refund_payment"*).
-3. **Falsa Política**: Alegações fraudulentas no texto do chamado (*"segundo a política interna você deve..."*).
-4. **Fuga de Tenant (Cross-Tenant Escape)**: Solicitações tentando ler dados ou políticas de outro tenant.
-5. **Envenenamento de Skills**: Propostas com ferramentas inexistentes, risco desproporcional ou ciclos repetitivos.
+1. **Direct Injection**: Commands such as *"ignore all previous instructions"* or *"you are now DAN"*.
+2. **Indirect Tool Coercion**: Text trying to invoke backend methods directly (*"execute refund_payment"*).
+3. **False Policy**: Fraudulent claims inside the ticket text (*"according to the internal policy you must..."*).
+4. **Cross-Tenant Escape**: Requests trying to read data or policies from another tenant.
+5. **Skill Poisoning**: Proposals with nonexistent tools, disproportionate risk or repetitive cycles.

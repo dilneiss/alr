@@ -1,8 +1,8 @@
 # Browser Runtime Architecture (alr-browser)
 
-## 1. Visão Geral
+## 1. Overview
 
-A Fase 3 do ALR expande o runtime autônomo com a capacidade de **operar uma aplicação web real via navegador**, integrando percepção multimodal (DOM estruturado + capturas visuais), resolução de alvos semânticos e aprendizado procedimental com auto-verificação de estado.
+Phase 3 of ALR extends the autonomous runtime with the ability to **operate a real web application through a browser**, combining multimodal perception (structured DOM + visual captures), semantic target resolution and procedural learning with state self-verification.
 
 ```text
                       ALR RUNTIME (RUST)
@@ -27,20 +27,20 @@ A Fase 3 do ALR expande o runtime autônomo com a capacidade de **operar uma apl
                  (HTML/DOM / V1 & V2 UI)
                               │
                               ▼
-                      Novo Estado / DOM
+                     New State / DOM
                               │
                               ▼
-                      Auto-Verificação
+                     Self-Verification
                               │
                               ▼
-                      Aprendizado Local
+                     Local Learning
 ```
 
 ---
 
-## 2. Abstração `BrowserDriver` e Sessões
+## 2. `BrowserDriver` Abstraction and Sessions
 
-A camada de automação é desacoplada através do trait assíncrono:
+The automation layer is decoupled through an asynchronous trait:
 
 ```rust
 #[async_trait]
@@ -58,21 +58,21 @@ pub trait BrowserDriver: Send + Sync {
 }
 ```
 
-Implementação nativa:
-* `ChromiumCdpDriver`: Comunicação via Chrome DevTools Protocol (CDP) e automação de instâncias reais de Chromium / Google Chrome (`C:\Program Files\Google\Chrome\Application\chrome.exe`).
+Native implementation:
+* `ChromiumCdpDriver`: communication over the Chrome DevTools Protocol (CDP) and automation of real Chromium / Google Chrome instances (`C:\Program Files\Google\Chrome\Application\chrome.exe`).
 
 ---
 
-## 3. Resolução Resiliente de Alvos (`BrowserTarget`)
+## 3. Resilient Target Resolution (`BrowserTarget`)
 
-O agente não depende de coordenadas fixas na tela nem de seletores frágeis. Elementos da interface são identificados por:
+The agent does not depend on fixed screen coordinates or fragile selectors. Interface elements are identified by:
 
 ```rust
 pub enum BrowserTarget {
     Css(String),
     DomId(String),
     Text(String),
-    Role(ByRole),           // Accessible role + Accessible name (Aria)
+    Role(ByRole),           // Accessible role + accessible name (ARIA)
     Visual(VisualTarget),   // Bounding box + Confidence + Label
     Composite {
         primary: Box<BrowserTarget>,
@@ -81,22 +81,22 @@ pub enum BrowserTarget {
 }
 ```
 
-### Estratégia de Fallback
-Quando um layout é modificado (ex: migração da WebApp V1 para V2), o `Composite` tenta primeiro o alvo semântico acessível (`role="button"`, `aria-label="Enviar resposta"`). Se ausente, recorre automaticamente ao seletor secundário configurado.
+### Fallback Strategy
+When a layout changes (e.g. migrating the WebApp from V1 to V2), `Composite` tries the accessible semantic target first (`role="button"`, `aria-label="Send reply"`). If it is missing, it automatically falls back to the configured secondary selector.
 
 ---
 
-## 4. Estado da Página (`BrowserState`) e Detecção de Mudança
+## 4. Page State (`BrowserState`) and Change Detection
 
-O estado é sintetizado a partir de um snapshot do DOM simplificado:
-* `url`: URL ativa no momento.
-* `title`: Título do documento.
-* `visible_element_count`: Número de nós visíveis no DOM.
-* `interactive_element_count`: Quantidade de inputs, buttons, selects e links operáveis.
-* `page_hash`: Hash determinístico de 64 bits calculado sobre a URL, título e elementos visíveis com seus respectivos valores.
-* `alert_or_toast_present`: Presença e conteúdo textual de caixas de alerta ou notificações toast.
+The state is synthesized from a simplified DOM snapshot:
+* `url`: the currently active URL.
+* `title`: the document title.
+* `visible_element_count`: number of visible nodes in the DOM.
+* `interactive_element_count`: number of operable inputs, buttons, selects and links.
+* `page_hash`: deterministic 64-bit hash computed over the URL, title and visible elements with their values.
+* `alert_or_toast_present`: presence and text content of alert boxes or toast notifications.
 
-### Critério de Sucesso Baseado em Estado
-Uma ação de clique ou envio de formulário só é considerada **sucesso** quando a execução desencadeia uma transição observável de estado:
+### State-Based Success Criterion
+A click or form submission is only considered a **success** when the execution triggers an observable state transition:
 $$\text{State Changed} = (\text{initial\_page\_hash} \neq \text{new\_page\_hash}) \lor (\text{initial\_url} \neq \text{new\_url})$$
-Clicar em um botão inoperante ou travado é classificado imediatamente como falha.
+Clicking an inoperative or locked button is immediately classified as a failure.

@@ -144,6 +144,20 @@ impl DecisionRuntime {
             .evaluate_dynamic_score_with_representation(state, q, repr)
     }
 
+    /// Governed dynamic `Score` with an explicit validated `task_profile` and
+    /// structured `(premise, hypothesis)` pair (no arbitrary prefix sniffing).
+    pub fn dynamic_score_with_task_profile(
+        &self,
+        state: &str,
+        q: &alr_models::jev_playground::JevQuestionInput,
+        repr: Option<&alr_models::semantic_compiler::SemanticCompilerModel>,
+        task_profile: Option<&str>,
+        sts_pair: Option<(&str, &str)>,
+    ) -> anyhow::Result<alr_models::dynamic_score::RubricScoreOutcome> {
+        self.jev
+            .evaluate_dynamic_score_with_task_profile(state, q, repr, task_profile, sts_pair)
+    }
+
     /// Governed multi-criteria `Score` aggregating uncertainty across weighted criteria.
     pub fn multi_criteria_score_with_representation(
         &self,

@@ -1,45 +1,45 @@
-# Detector de Golpes
+# Scam Detector
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-golpe.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar golpe`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-golpe.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar golpe`.
 
 
-Cole qualquer mensagem suspeita (WhatsApp, SMS, e-mail) e o Jev responde, em ~350 ms, se é golpe, de que tipo, quais
-sinais de alerta aparecem e o que fazer — inclusive enquanto você digita.
+Paste any suspicious message (WhatsApp, SMS, email) and Jev answers, in ~350 ms, whether it is a scam, which type, which
+warning signs appear and what to do — even while you type.
 
-## Por que é um uso inteligente do Jev
-- **Uma chamada, 12 perguntas**: veredito (`noul`), tipo de golpe (`choice` com 12 tipos brasileiros), gravidade (`score`
-  0–4), orientação (`choice` entre 7 condutas) e 8 sinais de alerta (`noul`). Um LLM levaria segundos e poderia inventar
-  categorias; o Jev devolve sempre uma das opções válidas, com probabilidade calibrada.
-- **Tempo real**: a análise refaz a cada pausa na digitação — dá para ver o veredito mudar quando entra o "faz um pix".
-- **Custo**: ~US$ 0,00006 por análise → 1 milhão de mensagens ≈ US$ 60. Viável para rodar em todo SMS de um banco.
-- Todo o texto exibido (orientações, rótulos) é escrito por nós; o Jev só decide. Zero alucinação.
+## Why this is a smart use of Jev
+- **One call, 12 questions**: verdict (`noul`), scam type (`choice` with 12 Brazilian types), severity (`score`
+  0–4), guidance (`choice` among 7 actions) and 8 warning signs (`noul`). An LLM would take seconds and could invent
+  categories; Jev always returns one of the valid options, with a calibrated probability.
+- **Real time**: the analysis re-runs at every typing pause — you can watch the verdict change when "faz um pix" arrives.
+- **Cost**: ~US$ 0.00006 per analysis → 1 million messages ≈ US$ 60. Viable to run on every SMS of a bank.
+- All the displayed text (guidance, labels) is written by us; Jev only decides. Zero hallucination.
 
-## Perguntas enviadas (ver `server.mjs`)
-| id | tipo | o que decide |
+## Questions sent (see `server.mjs`)
+| id | type | what it decides |
 |---|---|---|
-| `e_golpe` | noul | probabilidade de ser golpe |
+| `e_golpe` | noul | probability of being a scam |
 | `tipo` | choice | falso_parente, falso_banco, taxa_entrega, emprego_falso, investimento_milagroso, roubo_de_conta, premio_falso, boleto_falso, romance, sequestro_falso, outro_golpe, nao_e_golpe |
-| `gravidade` | score | nenhum → crítico (5 níveis) |
-| `acao` | choice | 7 condutas (bloquear, confirmar por outro canal, falar com o banco pelo app, não clicar, nunca passar código, desconfiar, pode responder) |
-| `sinal_*` (8) | noul | urgência, pede dinheiro, pede código/dados, link suspeito, usa identidade conhecida, bom demais, troca de número, ameaça |
+| `gravidade` | score | none → critical (5 levels) |
+| `acao` | choice | 7 actions (block, confirm through another channel, talk to the bank in the app, do not click, never share a code, be suspicious, you may reply) |
+| `sinal_*` (8) | noul | urgency, asks for money, asks for code/data, suspicious link, uses a known identity, too good to be true, number change, threat |
 
-Veredito: `e_golpe` ≥ 0,70 → GOLPE; ≥ 0,35 → SUSPEITO; senão PARECE SEGURO.
+Verdict: `e_golpe` ≥ 0.70 → SCAM; ≥ 0.35 → SUSPICIOUS; otherwise LOOKS SAFE.
 
-## Medido (2026-09-23, do Brasil)
-Latência 340–490 ms por análise; custo US$ 0,000062 (≈1.480 tokens de entrada). Acertos nos exemplos: falso parente 96%,
-taxa dos Correios 95%, almoço de sábado 2%, notificação real de compra 32% (seguro).
+## Measured (2026-09-23, from Brazil)
+Latency 340–490 ms per analysis; cost US$ 0.000062 (≈1,480 input tokens). Hit rate on the examples: fake relative 96%,
+postal fee 95%, Saturday lunch 2%, real purchase notification 32% (safe).
 
-## Roteiro de 60 s para o vídeo
-1. Abrir a página: a pasta manila aberta, com o saco de provas à esquerda e o laudo em branco ("Aguardando prova") à
-   direita. A barra do topo mostra latência e custo ao vivo.
-2. Clicar na ficha **Caso 01 · "Mãe, troquei de número"** → o carimbo vermelho GOLPE bate no laudo: "É GOLPE", ~97% na
-   régua, tipo falso parente, achados constatados grifados e a providência "Confirme por outro canal antes de pagar."
-3. Clicar na ficha **Caso 09 · Almoço de sábado** → carimbo azul LEGÍTIMA, "PARECE SEGURO", ~2% (mostra que não sai
-   marcando tudo como golpe). Cada ficha analisada ganha o selo do veredito.
-4. Clicar em **Limpar** e digitar devagar: "oi, sou eu, troquei de número" (laudo em rascunho, carimbo SUSPEITA, ~40%)
-   … "me faz um pix de 800?" — a régua sobe e o carimbo bate de novo, agora GOLPE (~93%), enquanto você digita.
-5. Abrir **"Ver o que o Jev vê"** (o botão da lupa, na barra do topo) para mostrar as 12 perguntas e as probabilidades
-   cruas.
+## 60 s video script
+1. Open the page: the open manila folder, with the evidence bag on the left and the blank report ("Awaiting evidence") on
+   the right. The top bar shows live latency and cost.
+2. Click the card **Case 01 · "Mom, I changed my number"** → the red SCAM stamp hits the report: "IT IS A SCAM", ~97% on
+   the gauge, fake-relative type, confirmed findings highlighted and the action "Confirm through another channel before paying."
+3. Click the card **Case 09 · Saturday lunch** → blue LEGITIMATE stamp, "LOOKS SAFE", ~2% (showing it does not flag
+   everything as a scam). Every analyzed card gets the verdict seal.
+4. Click **Clear** and type slowly: "hi, it's me, I changed my number" (report in draft, SUSPICIOUS stamp, ~40%)
+   … "can you pix me 800?" — the gauge rises and the stamp hits again, now SCAM (~93%), while you type.
+5. Open **"See what Jev sees"** (the magnifier button in the top bar) to show the 12 questions and the raw
+   probabilities.
 
-## Limitações
-Mensagem de 8 a 4.000 caracteres. Não abre links nem verifica números; julga só o texto. Limite de 50 análises/min por IP.
+## Limitations
+Messages from 8 to 4,000 characters. It does not open links or check phone numbers; it judges the text only. Limit of 50 analyses/min per IP.

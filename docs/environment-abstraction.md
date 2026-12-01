@@ -1,12 +1,12 @@
-# Abstração de Ambientes & Camada de Aterramento (Fase 7)
+# Environment Abstraction & Grounding Layer (Phase 7)
 
 ## 1. EnvironmentAdapter
-O trait `EnvironmentAdapter` (`alr-environment`) unifica todos os mundos sob uma mesma interface:
-- **`EnvironmentDescription`**: Descreve capacidades requeridas, restrições operacionais e limites de taxa de ação.
-- **`EnvironmentSignature`**: Vetor de características físicas, tipo de espaço de ação e observação, usado para calcular similaridade cosseno/Jaccard entre ambientes.
+The `EnvironmentAdapter` trait (`alr-environment`) unifies every world under a single interface:
+- **`EnvironmentDescription`**: Describes required capabilities, operational constraints and action rate limits.
+- **`EnvironmentSignature`**: Vector of physical features, action space type and observation type, used to compute cosine/Jaccard similarity between environments.
 
-## 2. AbstractState e AbstractAction
-Para evitar dependência frágil de coordenadas cartesianas absolutas:
-- **`AbstractState`**: Codifica relações topológicas e qualitativas (`RelativeDirection`, `DistanceCategory`, flags de colisão frontal/lateral).
-- **`AbstractAction`**: Ações cognitivas de alto nível (`Approach`, `Avoid`, `Search`, `Collect`, `Navigate`).
-- **`GroundingLayer`**: Converte `AbstractAction` em primitivas físicas reais (`ContinuousAction` 3D, eventos de mouse/teclado ou chamadas de API).
+## 2. AbstractState and AbstractAction
+To avoid a fragile dependency on absolute cartesian coordinates:
+- **`AbstractState`**: Encodes topological and qualitative relations (`RelativeDirection`, `DistanceCategory`, frontal/lateral collision flags).
+- **`AbstractAction`**: High-level cognitive actions (`Approach`, `Avoid`, `Search`, `Collect`, `Navigate`).
+- **`GroundingLayer`**: Converts `AbstractAction` into real physical primitives (3D `ContinuousAction`, mouse/keyboard events or API calls).

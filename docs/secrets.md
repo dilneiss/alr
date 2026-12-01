@@ -1,15 +1,15 @@
-# Gestão de Segredos e Redação Automática (SecretStore)
+# Secret Management and Automatic Redaction (SecretStore)
 
-## 1. Princípio de Referência Indireta (`SecretRef`)
+## 1. Indirect Reference Principle (`SecretRef`)
 
-A LLM e os planos de Skills **nunca recebem credenciais ou chaves de API em texto plano**. Toda autenticação é mediada por referências:
+The LLM and the Skill plans **never receive credentials or API keys in plain text**. Every authentication is mediated by references:
 ```json
 {
   "auth": { "secret_ref": "STRIPE_API_KEY" }
 }
 ```
-O runtime injeta o segredo no último momento antes do despacho da requisição HTTP.
+The runtime injects the secret at the last moment before dispatching the HTTP request.
 
-## 2. Redação Automática em Logs e Auditoria (`SecretRedactor`)
+## 2. Automatic Redaction in Logs and Audit (`SecretRedactor`)
 
-Qualquer token JWT (`Bearer ...`), chave de API (`api_key=...`) ou senha que trafegue em cabeçalhos ou corpos é automaticamente mascarado como `[REDACTED_TOKEN]` ou `[REDACTED_PASSWORD]` antes de atingir logs, Qdrant ou registros de auditoria.
+Any JWT token (`Bearer ...`), API key (`api_key=...`) or password traveling in headers or bodies is automatically masked as `[REDACTED_TOKEN]` or `[REDACTED_PASSWORD]` before reaching logs, Qdrant or audit records.

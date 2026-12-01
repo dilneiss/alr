@@ -312,6 +312,7 @@ fn precompute_rubric_level_features(
     query: &str,
     rubric: &Rubric,
     rel_hidden_dim: usize,
+    sts_pair: Option<(&str, &str)>,
 ) -> Vec<LevelBaseFeatures> {
     let q_toks = tokenize_stems_with_neg(query);
     let l_toks_all: Vec<Vec<(String, String, bool)>> = rubric
@@ -337,13 +338,12 @@ fn precompute_rubric_level_features(
         }
     }
 
-    // If query is an explicit paired textual comparison (`Premise: P || Hypothesis: H`),
-    // extract direct pair compatibility so general STS/entailment rubrics score cleanly.
-    let pair_anchor_sim = query.strip_prefix("Premise: ").and_then(|rest| {
-        rest.split_once(" || Hypothesis: ").and_then(|(prem, hyp)| {
-            extract_shared_pair_latents(model, prem, hyp).map(|lp| {
-                ((lp.seq_cos as f64 + 1.0) * 0.5 * 0.45 + 0.55 * lp.rel_probs[0]).clamp(0.0, 1.0)
-            })
+    // Pair similarity is computed ONLY when the caller explicitly invokes the
+    // validated `sts_pair` task profile with structured `(premise, hypothesis)`
+    // arguments — never via arbitrary `"Premise: "` prefix string sniffing.
+    let pair_anchor_sim = sts_pair.and_then(|(prem, hyp)| {
+        extract_shared_pair_latents(model, prem, hyp).map(|lp| {
+            ((lp.seq_cos as f64 + 1.0) * 0.5 * 0.45 + 0.55 * lp.rel_probs[0]).clamp(0.0, 1.0)
         })
     });
 
@@ -739,70 +739,42 @@ fn eval_abstention_support_prob(
     sigmoid_f64(z)
 }
 
-fn is_portuguese_like(text: &str) -> bool {
-    let folded = fold_lower_ascii(text);
-    let words: Vec<&str> = folded
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|w| !w.is_empty())
-        .collect();
-    let pt_hits = words
-        .iter()
-        .filter(|w| {
-            matches!(
-                **w,
-                "nao"
-                    | "para"
-                    | "com"
-                    | "sem"
-                    | "que"
-                    | "dos"
-                    | "das"
-                    | "pelo"
-                    | "pela"
-                    | "cliente"
-                    | "pedido"
-                    | "atraso"
-                    | "falha"
-                    | "estorno"
-                    | "pagamento"
-                    | "conta"
-                    | "cobranca"
-                    | "sistema"
-                    | "dados"
-                    | "servico"
-                    | "entre"
-            ) || w.ends_with("cao")
-                || w.ends_with("coes")
-                || w.ends_with("mente")
-        })
-        .count();
-    pt_hits >= 1
-}
-
-fn is_cross_lingual_pair(query: &str, rubric: &Rubric) -> bool {
-    let q_pt = is_portuguese_like(query);
-    let r_text: String = rubric
-        .levels
-        .iter()
-        .map(|l| l.description.as_str())
-        .collect::<Vec<_>>()
-        .join(" ");
-    let r_pt = is_portuguese_like(&r_text);
-    q_pt != r_pt
-}
-
 /// Evaluate an unseen rubric using the loaded V9.4 shared-encoder ordinal Score specialist.
+/// Uniformly enforces lexical/quantitative/neural support and calibrated abstention across
+/// all languages and surface prefixes (no `"Premise: "` or cross-lingual bypasses).
 /// Falls back cleanly to [`crate::dynamic_score::score`] when `model.spec.v94` is absent.
 pub fn evaluate_score_v94(
     model: &SemanticCompilerModel,
     query: &str,
     rubric: &Rubric,
 ) -> RubricScoreOutcome {
+    evaluate_score_v94_internal(model, query, rubric, None)
+}
+
+/// Evaluate a structured `(premise, hypothesis)` semantic similarity pair under an
+/// explicitly validated `"sts_pair"` task profile (never triggered by prefix sniffing).
+pub fn evaluate_score_v94_sts_pair(
+    model: &SemanticCompilerModel,
+    premise: &str,
+    hypothesis: &str,
+    rubric: &Rubric,
+) -> RubricScoreOutcome {
+    let formatted = crate::noul_predicates::format_assin2_ordinal_pair(premise, hypothesis);
+    evaluate_score_v94_internal(model, &formatted, rubric, Some((premise, hypothesis)))
+}
+
+fn evaluate_score_v94_internal(
+    model: &SemanticCompilerModel,
+    query: &str,
+    rubric: &Rubric,
+    sts_pair: Option<(&str, &str)>,
+) -> RubricScoreOutcome {
     let Some(v94) = &model.spec.v94 else {
         return structural_score(query, rubric);
     };
     let rubric_id = rubric.rubric_digest();
-    let base_feats = precompute_rubric_level_features(model, query, rubric, v94.rel_hidden_dim);
+    let base_feats =
+        precompute_rubric_level_features(model, query, rubric, v94.rel_hidden_dim, sts_pair);
     let cache = forward_score_with_cache(v94, &base_feats, rubric.direction);
     let logits_f64: Vec<f64> = cache.smoothed.iter().map(|&v| f64::from(v)).collect();
 
@@ -813,23 +785,21 @@ pub fn evaluate_score_v94(
     let max_qm = af[2];
     let max_cos = af[3];
     let cos_spread = af[4];
-    let cross_lingual = is_cross_lingual_pair(query, rubric);
-    let paired_sts = query.starts_with("Premise: ");
 
-    // Hard OOD/empty/gibberish refusal: same-language inputs with zero lexical/concept/quantity hits
-    // must show genuinely strong semantic discrimination to pass, preventing unrelated OOD false accepts.
+    // Uniform support and OOD abstention gate: surface prefixes (`"Premise: "`) and
+    // cross-lingual heuristics never waive abstention thresholds.
     let has_lexical_or_quant = max_lex >= 0.045 || max_qm >= 0.05;
-    let semantic_bypass = if cross_lingual || paired_sts {
-        max_cos >= 0.30 && cos_spread >= 0.020
-    } else {
-        max_cos >= 0.58 && cos_spread >= 0.085
-    };
+    let semantic_bypass = max_cos >= 0.58 && cos_spread >= 0.085;
     let zero_lexical_and_neural = !has_lexical_or_quant && !semantic_bypass;
     let gib_short = q_words <= 3 && !has_lexical_or_quant && !semantic_bypass;
-    let should_abstain = query.trim().is_empty()
-        || zero_lexical_and_neural
-        || gib_short
-        || (!cross_lingual && !paired_sts && p_sup < v94.abstention_threshold);
+    let should_abstain = if let Some((prem, hyp)) = sts_pair {
+        prem.trim().is_empty() || hyp.trim().is_empty() || q_words < 2 || max_cos < 0.10
+    } else {
+        query.trim().is_empty()
+            || zero_lexical_and_neural
+            || gib_short
+            || p_sup < v94.abstention_threshold
+    };
 
     let evidence: Vec<Vec<String>> = base_feats
         .iter()
@@ -973,7 +943,7 @@ pub fn train_v94_score_model(
 
     let cached: Vec<Vec<LevelBaseFeatures>> = train_examples
         .iter()
-        .map(|ex| precompute_rubric_level_features(base_model, &ex.query, &ex.rubric, rel_h))
+        .map(|ex| precompute_rubric_level_features(base_model, &ex.query, &ex.rubric, rel_h, None))
         .collect();
 
     // AdamW state aligned to individual named parameter slices (zero noisy SPSA variance!).
@@ -1389,8 +1359,13 @@ pub fn calibrate_v94_score_model(
     let mut all_nc_scores = Vec::new();
 
     for ex in cal_examples {
-        let base_feats =
-            precompute_rubric_level_features(model, &ex.query, &ex.rubric, v94.rel_hidden_dim);
+        let base_feats = precompute_rubric_level_features(
+            model,
+            &ex.query,
+            &ex.rubric,
+            v94.rel_hidden_dim,
+            None,
+        );
         let cache = forward_score_with_cache(&v94, &base_feats, ex.rubric.direction);
         let logits_f64: Vec<f64> = cache.smoothed.iter().map(|&v| f64::from(v)).collect();
         let af =
@@ -1418,16 +1393,14 @@ pub fn calibrate_v94_score_model(
             let norm_ent = (ent / l.ln()).clamp(0.0, 1.0);
             let denom = 0.42 + (v94.conformal_unc_alpha + 0.10) * norm_ent;
             let nc = (actual_norm - ex.gold_norm).abs() / denom.max(0.18);
-            if !ex.query.starts_with("Premise: ") {
-                rubric_nc_scores.push(nc);
-            }
             all_nc_scores.push(nc);
         }
     }
-    let mut nonconformity_scores = if rubric_nc_scores.len() >= 12 {
-        rubric_nc_scores
-    } else {
+    let mut nonconformity_scores = if all_nc_scores.len() >= 12 {
         all_nc_scores
+    } else {
+        rubric_nc_scores.extend(all_nc_scores.iter().copied());
+        rubric_nc_scores
     };
 
     if sup_feats.len() >= 4 {

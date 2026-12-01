@@ -1,0 +1,49 @@
+{
+  "component_breakdown_bytes": {
+    "dim": 96,
+    "fraction_frozen_in_v93_v94": 0.9226955817375415,
+    "subword_buckets": 12288,
+    "subword_q_int8_bytes": 1179648,
+    "v92_frozen_vocab_subword_projections": 7053336,
+    "v93_sequence_bigru_xattn_noul": 587336,
+    "v94_score_and_decoupled_choice": 2856,
+    "vocab_q_int8_bytes": 5305824,
+    "vocab_size": 55269
+  },
+  "oov_rates": {
+    "banking77": {
+      "cand_sample_tokens": 3600,
+      "cand_vocab_oov_rate": 0.0,
+      "query_tokens": 3336,
+      "query_vocab_oov_rate": 0.01588729016786572
+    },
+    "banking77_paraphrase": {
+      "cand_sample_tokens": 3600,
+      "cand_vocab_oov_rate": 0.08333333333333337,
+      "query_tokens": 3336,
+      "query_vocab_oov_rate": 0.01588729016786572
+    },
+    "v92_untouched_en": {
+      "cand_sample_tokens": 838,
+      "cand_vocab_oov_rate": 0.0,
+      "query_tokens": 864,
+      "query_vocab_oov_rate": 0.17013888888888884
+    },
+    "v92_untouched_pt_br": {
+      "cand_sample_tokens": 805,
+      "cand_vocab_oov_rate": 0.0,
+      "query_tokens": 867,
+      "query_vocab_oov_rate": 0.17762399077277968
+    }
+  },
+  "primary_candidate": "v94_dim96_seed11",
+  "schema": 1,
+  "structural_diagnosis": [
+    "V9.3 and V9.4 froze ALL V9.2 word embeddings (vocab_q), subword buckets (subword_q), and contextual projections (ctx_proj_*).",
+    "V9.3 BiGRU + CrossAttention trained exclusively on Noul 3-way entailment/contradiction/neutral pairs, NEVER on multi-candidate Choice contrastive ranking or multilingual paraphrase retrieval.",
+    "V9.4 Score froze both V9.2 and V9.3 representations and trained only 4-dim latent_proj + small level MLP + 16-weight direct_weights + 3x16 Choice policy heads.",
+    "Tokenization uses regex ASCII-folded word stems + FNV-1a hashed char n-grams rather than true multilingual SentencePiece/Unigram subword tokenization matching e5-small/mDeBERTa."
+  ],
+  "weight_ram_bytes_computed": 7644272,
+  "weight_ram_bytes_reported": 7644272
+}

@@ -1,152 +1,152 @@
-# 🎙️ ALR Copiloto de Call de Vendas (Google Meet + TypeSafe Jev System 1)
+# 🎙️ ALR Sales Call Copilot (Google Meet + TypeSafe Jev System 1)
 
-Copiloto local de inteligência de vendas em tempo real para chamadas no **Google Meet**. Escuta a reunião através de dois canais em simultâneo (seu microfone e o áudio da aba do Meet), classifica intenções e objeções em **sub-milissegundo** com a API canônica `/v1/systemone` do ALR (**custo zero de tokens, $0.00**), e exibe instantaneamente o card de combate com o **seu argumento pré-escrito** na tela.
+A local real-time sales intelligence copilot for **Google Meet** calls. It listens to the meeting through two channels at once (your microphone and the Meet tab audio), classifies intents and objections in **sub-milliseconds** with ALR's canonical `/v1/systemone` API (**zero token cost, $0.00**) and instantly shows the battle card with **your pre-written argument** on screen.
 
-> **Princípio:** O ALR **não** gera texto/copy: ele apenas decide com precisão cirúrgica qual objeção o cliente levantou e em qual fase a call está. O argumento é 100% seu.
+> **Principle:** ALR does **not** generate text or copy: it only decides with surgical precision which objection the customer raised and which phase the call is in. The argument is 100% yours.
 
 ---
 
-## ⚡ Como Rodar em 3 Passos
+## ⚡ How to Run in 3 Steps
 
-### Passo 1: Iniciar o Motor ALR System 1 (Porta 3000)
-Certifique-se de que o backend nativo do ALR está em execução:
+### Step 1: Start the ALR System 1 Engine (Port 3000)
+Make sure the native ALR backend is running:
 ```bash
 cargo run -p alr-cli -- playground --port 3000
 ```
-*(O endpoint oficial `/v1/systemone` estará pronto para receber decisões tipadas em microssegundos).*
+*(The official `/v1/systemone` endpoint will be ready to receive typed decisions in microseconds.)*
 
-### Passo 2: Configurar e Iniciar o Servidor do Copiloto (Porta 3001)
-Em outro terminal (na raiz do projeto):
+### Step 2: Configure and Start the Copilot Server (Port 3001)
+In another terminal (at the project root):
 ```bash
-# Copia o arquivo de configuração (se ainda não existir)
+# Copy the configuration file (if it does not exist yet)
 cp .env.example .env
 
-# Inicia o servidor Node.js puro (sem dependências)
+# Start the pure Node.js server (no dependencies)
 node server.js
 ```
 
-### Passo 3: Abrir no Google Chrome e Começar a Vender
-1. Abra no navegador: **[`http://localhost:3001`](http://localhost:3001)**
-2. Clique no botão grande **"🎙️ Começar a ouvir"**:
-   - Autorize o acesso ao seu microfone (Canal do Vendedor).
-   - Na janela de compartilhamento de tela, selecione a **Aba do Google Meet** e marque a opção **"Compartilhar áudio da aba"** (Canal do Cliente).
-3. Conduza sua call! Quando o cliente objetar, o card correspondente com o seu argumento aparecerá na hora no centro da tela.
-4. *(Opcional)* Você também pode testar a qualquer momento clicando nos **chips de teste rápido** no rodapé do painel central sem precisar abrir o Meet.
+### Step 3: Open in Google Chrome and Start Selling
+1. Open in your browser: **[`http://localhost:3001`](http://localhost:3001)**
+2. Click the big **"🎙️ Start listening"** button:
+   - Allow access to your microphone (Salesperson channel).
+   - In the screen-sharing window, select the **Google Meet tab** and check **"Share tab audio"** (Customer channel).
+3. Run your call! When the customer objects, the matching card with your argument appears immediately in the center of the screen.
+4. *(Optional)* You can also test at any time by clicking the **quick test chips** at the bottom of the center panel, without opening Meet.
 
 ---
 
-## 🧪 Rodar a Bateria de Testes Automatizada (20 Casos Reais)
+## 🧪 Run the Automated Test Battery (20 Real Cases)
 
-Para validar a acurácia, latência e custo do modelo de decisão em 20 falas reais de clientes:
+To validate accuracy, latency and cost of the decision model on 20 real customer lines:
 ```bash
 node teste.js
 ```
 
-### Resultados do Benchmark
+### Benchmark Results
 ```text
 =============================================================================
-🏆 RESUMO GERAL DO BENCHMARK DE VENDAS:
+🏆 SALES BENCHMARK SUMMARY:
 =============================================================================
-Decisões Processadas:     20 / 20
-Acurácia das Decisões:    100.0% (20/20)
-Latência Média do Motor:  ~715 µs (0.71 ms)
-Throughput Estimado:      ~1.400 decisões/segundo (1 core CPU)
-Latência Média HTTP:      ~3.2 ms
-Custo Total Acumulado:    $0.00 (Zero tokens consumidos)
+Decisions Processed:      20 / 20
+Decision Accuracy:        100.0% (20/20)
+Average Engine Latency:   ~715 µs (0.71 ms)
+Estimated Throughput:     ~1,400 decisions/second (1 CPU core)
+Average HTTP Latency:     ~3.2 ms
+Accumulated Total Cost:   $0.00 (zero tokens consumed)
 =============================================================================
 ```
 
 ---
 
-## 🛡️ As 7 Objeções Pré-Cadastradas (Agente de IA para PME)
+## 🛡️ The 7 Pre-registered Objections (AI Agent for SMBs)
 
-1. **💸 Tá caro:**
-   - *Gatilhos:* preço alto, cinco mil é muito, orçamento estourado, sem dinheiro, valor salgado, não cabe no bolso.
-   - *Argumento:* O agente não é custo, é um vendedor 24/7 sem encargos trabalhistas. Com 2 vendas a mais no mês ele já se paga sozinho.
-2. **🔧 Será que funciona pra mim:**
-   - *Gatilhos:* meu nicho, oficina mecânica, empresa pequena, específico, complexo, será que dá certo.
-   - *Argumento:* Não usamos respostas genéricas de ChatGPT: ele é treinado especificamente nas regras, catálogo e tabela de preços da sua empresa.
-3. **⏳ Não é o momento:**
-   - *Gatilhos:* agora não, ano que vem, depois, mês que vem, correria, sem tempo agora.
-   - *Argumento:* Justamente por você estar sem tempo é que você mais precisa: ele tira 2h diárias de atendimento repetitivo das suas costas hoje em 30 min de setup.
-4. **👥 Preciso falar com meu sócio:**
-   - *Gatilhos:* preciso falar com meu sócio, esposa, diretoria, alinhar, conselho, decidir junto.
-   - *Argumento:* Decisão estratégica precisa de alinhamento. Posso te mandar um vídeo de 2 min do agente respondendo para você encaminhar no WhatsApp dele agora?
-5. **⚠️ Já tentei e não deu certo:**
-   - *Gatilhos:* já tentei antes, outra empresa, deu errado, frustrado, chatbot antigo burro, dinheiro jogado fora.
-   - *Argumento:* Chatbot antigo de botões travava o cliente. Nosso agente é cognitivo e tem travas de segurança rigorosas para nunca inventar nada.
-6. **🤔 Vou pensar:**
-   - *Gatilhos:* vou pensar, analisar com calma, te dou um retorno, semana que vem, digerir proposta.
-   - *Argumento:* Pensar faz todo sentido! Mas normalmente é por dúvida de preço ou funcionamento. O que ficou pendente para darmos esse passo hoje?
-7. **🔒 Não confio:**
-   - *Gatilhos:* não confio, inteligência artificial alucina, medo de errar com cliente, vai inventar preço, queimar marca.
-   - *Argumento:* Ele tem travas rígidas de compliance: só responde o que você aprovar. Em dúvidas fora do escopo, ele transfere para humano na hora.
+1. **💸 It's expensive:**
+   - *Triggers:* high price, five thousand is a lot, over budget, no money, steep price, doesn't fit the budget.
+   - *Argument:* The agent is not a cost, it is a 24/7 salesperson with no payroll burden. Two extra sales a month and it pays for itself.
+2. **🔧 Will it work for me:**
+   - *Triggers:* my niche, auto shop, small company, specific, complex, will it really work.
+   - *Argument:* We do not use generic ChatGPT answers: it is trained specifically on your company rules, catalog and price list.
+3. **⏳ It's not the right moment:**
+   - *Triggers:* not now, next year, later, next month, swamped, no time right now.
+   - *Argument:* Being short on time is exactly why you need it: it takes 2h of repetitive support off your plate every day, starting today with a 30-min setup.
+4. **👥 I need to talk to my partner:**
+   - *Triggers:* need to talk to my partner, spouse, board, align, council, decide together.
+   - *Argument:* A strategic decision needs alignment. May I send you a 2-min video of the agent answering so you can forward it to their WhatsApp now?
+5. **⚠️ I tried it and it didn't work:**
+   - *Triggers:* tried before, another company, went wrong, frustrated, dumb old chatbot, money thrown away.
+   - *Argument:* The old button chatbot trapped customers. Our agent is cognitive and has strict safety locks so it never invents anything.
+6. **🤔 I'll think about it:**
+   - *Triggers:* I'll think about it, analyze calmly, get back to you, next week, digest the proposal.
+   - *Argument:* Thinking it over makes total sense! It is usually about price or how it works. What is still open for us to take that step today?
+7. **🔒 I don't trust it:**
+   - *Triggers:* I don't trust it, AI hallucinates, afraid of getting it wrong with a customer, it will make up prices, burn the brand.
+   - *Argument:* It has strict compliance locks: it only answers what you approve. For out-of-scope questions it hands off to a human immediately.
 
 ---
 
-## 🏗️ Arquitetura e Segurança de Dados
+## 🏗️ Architecture and Data Security
 
 ```mermaid
 flowchart TD
-    subgraph Browser ["Navegador Google Chrome"]
-        MIC["🎙️ Microfone (Você)"] --> WS1["Web Speech API (Canal 1)"]
-        MEET["🎧 Aba Meet (Cliente)"] --> WS2["Web Speech API (Canal 2)"]
-        WS2 --> CLIENT_LOGIC["Debounce + Cancelamento de Requisições Antigas"]
-        CLIENT_LOGIC --> POST_PROXY["POST /alr (Sem credenciais)"]
-        UI["HUD Visual / Card Central / Minhas Objeções (localStorage)"]
+    subgraph Browser ["Google Chrome Browser"]
+        MIC["🎙️ Microphone (You)"] --> WS1["Web Speech API (Channel 1)"]
+        MEET["🎧 Meet Tab (Customer)"] --> WS2["Web Speech API (Channel 2)"]
+        WS2 --> CLIENT_LOGIC["Debounce + Cancellation of Stale Requests"]
+        CLIENT_LOGIC --> POST_PROXY["POST /alr (No credentials)"]
+        UI["Visual HUD / Center Card / My Objections (localStorage)"]
     end
 
-    subgraph Backend ["Backend Node.js Puro (server.js)"]
-        POST_PROXY --> PROXY["Proxy Reverso Isolado"]
+    subgraph Backend ["Pure Node.js Backend (server.js)"]
+        POST_PROXY --> PROXY["Isolated Reverse Proxy"]
         DOTENV[".env (ALR_API_URL + ALR_API_KEY)"] --> PROXY
     end
 
-    subgraph ALR ["Motor ALR Nativo (Rust Axum)"]
-        PROXY --> SYSTEMONE["POST /v1/systemone (Sub-milissegundo, $0.00)"]
-        SYSTEMONE --> Q1["tem_objecao (Noul)"]
-        SYSTEMONE --> Q2["objecao (Choice)"]
-        SYSTEMONE --> Q3["fase (Choice)"]
-        SYSTEMONE --> Q4["terminou_de_falar (Noul)"]
+    subgraph ALR ["Native ALR Engine (Rust Axum)"]
+        PROXY --> SYSTEMONE["POST /v1/systemone (Sub-millisecond, $0.00)"]
+        SYSTEMONE --> Q1["has_objection (Noul)"]
+        SYSTEMONE --> Q2["objection (Choice)"]
+        SYSTEMONE --> Q3["phase (Choice)"]
+        SYSTEMONE --> Q4["finished_speaking (Noul)"]
     end
 
     SYSTEMONE --> POST_PROXY
     POST_PROXY --> UI
 ```
 
-### Regras Estritas de Decisão no Frontend
-- **Exibição do Card:** O card só é exibido se `tem_objecao >= 0.60` **E** `confianca >= 0.50` **E** `objecao !== 'nenhuma'`.
-- **Falas Cortadas:** Se `terminou_de_falar < 0.50`, aguarda o complemento da fala antes de disparar o card.
-- **Sem Repetição:** Não repete o mesmo card consecutivamente na tela.
-- **Cancelamento Automático:** Se uma fala nova chegar enquanto uma consulta preliminar estiver em trânsito, a resposta anterior é descartada via `requestId`.
-- **Segurança da Chave:** A chave `ALR_API_KEY` fica restrita ao `server.js` lendo do `.env`, nunca transitando pelo navegador.
+### Strict Frontend Decision Rules
+- **Card Display:** the card is only shown when `has_objection >= 0.60` **AND** `confidence >= 0.50` **AND** `objection !== 'none'`.
+- **Cut-off Speech:** if `finished_speaking < 0.50`, it waits for the rest of the sentence before firing the card.
+- **No Repetition:** the same card is never shown twice in a row.
+- **Automatic Cancellation:** if a new utterance arrives while a preliminary request is in flight, the previous response is discarded through `requestId`.
+- **Key Safety:** the `ALR_API_KEY` stays confined to `server.js`, read from `.env`, and never travels through the browser.
 
 ---
 
-## 🧠 Auto-Aprendizado por LLM (Ciclo Cognitivo do ALR)
+## 🧠 LLM Self-Learning (ALR Cognitive Cycle)
 
-O Copiloto implementa experimentalmente a tese central do ALR:
-> **"A LLM pode ensinar o agente, mas não precisa controlar permanentemente o agente."**
+The Copilot experimentally implements ALR's central thesis:
+> **"The LLM can teach the agent, but it does not need to permanently control the agent."**
 
-### Como Funciona o Ciclo:
-1. **Detecção de Novidade:** Durante a call, se o cliente levanta uma dúvida ou objeção inédita (ex: *"Vocês têm conformidade com a LGPD e assinam termo de sigilo?"*):
-   - O motor System 1 detecta alta probabilidade de objeção (`tem_objecao >= 0.60`).
-   - As 7 categorias padrão não atingem confiança suficiente (`objecao == 'nenhuma'` ou `confiança < 0.50`).
-2. **Acionamento do Professor LLM (Nível 5):**
-   - Se a chave `🧠 Auto-Aprender com LLM` estiver ativa na barra superior, o sistema aciona o endpoint `/alr/auto-learn`.
-   - O Professor LLM analisa o contexto da call, identifica a nova categoria (`Conformidade Jurídica & LGPD`), extrai os gatilhos e redige o **argumento de quebra ideal**.
-3. **Cristalização Imediata (Nível 2 - Active Learned Skill):**
-   - A nova objeção é salva instantaneamente no catálogo ativo (`localStorage`) e registrada na memória de regras do ALR com assinatura FNV-1a.
-   - O card surge na tela do vendedor com o badge `🧠 APRENDIDO POR LLM (Memorizado)`.
-4. **Reuso Sub-Milissegundo com Custo Zero ($0.00):**
-   - Na próxima vez que o cliente (ou outros clientes em chamadas futuras) mencionar LGPD, sigilo ou conformidade:
-   - **O ALR responde direto em < 1 ms via System 1, sem chamar a LLM novamente e com custo $0.00!**
+### How the Cycle Works:
+1. **Novelty Detection:** during the call, if the customer raises an unseen doubt or objection (e.g. *"Do you have GDPR compliance and do you sign an NDA?"*):
+   - The System 1 engine detects a high objection probability (`has_objection >= 0.60`).
+   - The 7 default categories do not reach enough confidence (`objection == 'none'` or `confidence < 0.50`).
+2. **LLM Teacher Activation (Level 5):**
+   - If the `🧠 Auto-learn with LLM` switch is on in the top bar, the system calls the `/alr/auto-learn` endpoint.
+   - The LLM Teacher analyzes the call context, identifies the new category (`Legal Compliance & GDPR`), extracts the triggers and writes the **ideal counter-argument**.
+3. **Immediate Crystallization (Level 2 — Active Learned Skill):**
+   - The new objection is saved instantly in the active catalog (`localStorage`) and recorded in the ALR rule memory with an FNV-1a signature.
+   - The card appears on the salesperson screen with the `🧠 LEARNED BY LLM (Memorized)` badge.
+4. **Sub-millisecond Reuse at Zero Cost ($0.00):**
+   - The next time the customer (or other customers in future calls) mentions GDPR, confidentiality or compliance:
+   - **ALR answers directly in < 1 ms through System 1, without calling the LLM again and at $0.00 cost!**
 
 ---
 
-## 🖥️ Integração no Playground Universal do ALR (`http://localhost:3000`)
+## 🖥️ Integration in the ALR Universal Playground (`http://localhost:3000`)
 
-O Copiloto de Call de Vendas também está integrado nativamente na interface principal do **Playground Universal do ALR**:
+The Sales Call Copilot is also natively integrated into the main **ALR Universal Playground** interface:
 
-1. **Menu Automação & OS:** Acesse a aba **`💼 Copiloto de Call de Vendas`** para ver o simulador ao vivo, métricas do motor e a estação interativa de auto-aprendizado.
-2. **Tutorial 12 Oficial:** Acesse a **Central de Guias & Tutoriais** (`12. Copiloto de Call de Vendas no Google Meet`) para leitura completa do guia com diagramas de arquitetura, contratos tipados e melhores práticas.
-3. **Estação de Auto-Aprendizado no Playground:** Permite submeter falas inéditas, acompanhar a formulação pelo Professor LLM, inspecionar a assinatura de estado e testar o botão **"🔄 Replay Imediato"** comprovando a resposta em 3 µs a $0.00.
+1. **Automation & OS menu:** open the **`💼 Sales Call Copilot`** tab to see the live simulator, engine metrics and the interactive self-learning station.
+2. **Official Tutorial 12:** open the **Guides & Tutorials Center** (`12. Sales Call Copilot on Google Meet`) for the full guide with architecture diagrams, typed contracts and best practices.
+3. **Self-Learning Station in the Playground:** submit unseen lines, follow the LLM Teacher formulation, inspect the state signature and test the **"🔄 Immediate Replay"** button proving the 3 µs answer at $0.00.

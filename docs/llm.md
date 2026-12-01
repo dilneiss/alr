@@ -1,15 +1,15 @@
 # LLM Teacher Oracle (alr-llm)
 
-## 1. Princípio do Oráculo Sob Demanda
+## 1. The On-Demand Oracle Principle
 
-No ALR, a LLM nunca é o condutor direto de ações rotineiras. Ela opera como um especialista sênior que é consultado somente quando o sistema:
-1. Detecta um estado com alta pontuação de novidade ($> 0.60$);
-2. Apresenta confiança composta insuficiente ($< 0.85$);
-3. Enfrenta falhas repetidas em uma região do espaço de estados.
+In ALR, the LLM is never the direct driver of routine actions. It operates as a senior specialist consulted only when the system:
+1. Detects a state with a high novelty score ($> 0.60$);
+2. Shows insufficient composite confidence ($< 0.85$);
+3. Hits repeated failures in a region of the state space.
 
-## 2. Saída Estruturada Obrigatória
+## 2. Mandatory Structured Output
 
-Respostas em texto livre são sumariamente proibidas na tomada de decisão. Toda resposta de qualquer LLM é tipada e estruturada via JSON Schema rígido:
+Free-text answers are summarily forbidden in decision making. Every response from any LLM is typed and structured through a strict JSON Schema:
 
 ```json
 {
@@ -21,38 +21,38 @@ Respostas em texto livre são sumariamente proibidas na tomada de decisão. Toda
   "action": {
     "type": "RIGHT"
   },
-  "reason": "Comida está à direita e não há perigo imediato",
+  "reason": "The food is to the right and there is no immediate danger",
   "confidence": 0.95
 }
 ```
 
-## 3. Validação em Duas Etapas (ProposalValidator)
+## 3. Two-Stage Validation (ProposalValidator)
 
-Antes que uma proposta de conhecimento se transforme em uma regra/skill executável, ela passa por:
+Before a knowledge proposal becomes an executable rule/skill, it goes through:
 
-1. **Validação Sintática**:
-   * Confiança no intervalo $[0.0, 1.0]$.
-   * Identificador de ação não-vazio e reconhecido pelo ambiente.
-   * Rejeição de tokens ou comandos anômalos.
+1. **Syntactic Validation**:
+   * Confidence within the $[0.0, 1.0]$ range.
+   * Non-empty action identifier recognized by the environment.
+   * Rejection of anomalous tokens or commands.
 
-2. **Validação Semântica (Safety Sandbox)**:
-   * Checagem contra os sensores de perigo do estado atual. Se o oráculo sugerir mover-se diretamente para uma célula já identificada como obstáculo ou corpo, a proposta é **rejeitada imediatamente**, registrando alerta na auditoria e impedindo o suicídio do agente.
+2. **Semantic Validation (Safety Sandbox)**:
+   * Check against the danger sensors of the current state. If the oracle suggests moving straight into a cell already identified as an obstacle or body, the proposal is **rejected immediately**, logging an audit alert and preventing the agent from killing itself.
 
-## 4. Ciclo de Vida do Conhecimento
+## 4. Knowledge Lifecycle
 
-Todo conhecimento gerado evolui através de uma máquina de estados finita:
+Every piece of generated knowledge evolves through a finite state machine:
 ```text
 PROPOSED ──► TESTING ──► VERIFIED ──► ACTIVE
                                           │
                                           ▼
                                      DEPRECATED
 ```
-Se uma skill ativa acumular taxa de sucesso inferior a 20% após 5 execuções, ela é automaticamente rebaixada para `Deprecated`.
+If an active skill accumulates a success rate below 20% after 5 executions, it is automatically demoted to `Deprecated`.
 
-## 5. Implementações Disponíveis
+## 5. Available Implementations
 
-* `MockLlmTeacher`: Implementação determinística em memória utilizada em CI, testes de integração e benchmarks sem custo de API ou conexão à internet.
-* `OpenAiCompatibleLlmTeacher`: Adapter assíncrono que consome qualquer endpoint compatível com OpenAI (`/chat/completions`), parametrizável via:
+* `MockLlmTeacher`: Deterministic in-memory implementation used in CI, integration tests and benchmarks with no API cost or internet connection.
+* `OpenAiCompatibleLlmTeacher`: Asynchronous adapter that consumes any OpenAI-compatible endpoint (`/chat/completions`), configurable via:
   * `LLM_BASE_URL`
   * `LLM_API_KEY`
   * `LLM_MODEL`

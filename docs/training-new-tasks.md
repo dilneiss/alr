@@ -1,44 +1,44 @@
-# Guia Oficial de Treinamento e Aprendizado de Novas Tarefas (ALR)
+# Official Training and New-Task Learning Guide (ALR)
 
-Este manual documenta o pipeline padrão do **Autonomous Learning Runtime (ALR)** para ensinar o sistema a dominar qualquer nova tarefa, seja em **jogos**, **automação de navegador**, **atendimento a chamados/APIs** ou **ambientes 3D corpóreos**.
+This manual documents the standard **Autonomous Learning Runtime (ALR)** pipeline for teaching the system to master any new task, whether in **games**, **browser automation**, **ticket/API support** or **embodied 3D environments**.
 
 ---
 
-## ⚡ Treinamento Direto por Skill (Para Agentes de IA / LLMs)
+## ⚡ Direct Skill-Based Training (For AI Agents / LLMs)
 
-O ALR possui uma **Skill dedicada** instalada no ecossistema de agentes:
+ALR ships a **dedicated Skill** installed in the agent ecosystem:
 ```text
 skill://alr-task-trainer
 ```
 
-Qualquer LLM, subagente ou engenheiro de IA pode acionar esta skill para aprender a criar e treinar novas tarefas imediatamente. A skill carrega as regras invioláveis de anti-reward hacking, o template completo do `EnvironmentAdapter` e os comandos CLI exatos de treino e validação.
+Any LLM, subagent or AI engineer can invoke this skill to learn how to create and train new tasks immediately. The skill carries the inviolable anti-reward-hacking rules, the complete `EnvironmentAdapter` template and the exact CLI commands for training and validation.
 
-### Como acionar a Skill:
-Basta solicitar ao agente:
-> *"Use a skill `alr-task-trainer` para criar e treinar uma nova tarefa de [jogo / browser / 3D / API]."*
+### How to invoke the Skill:
+Simply ask the agent:
+> *"Use the `alr-task-trainer` skill to create and train a new [game / browser / 3D / API] task."*
 
 ---
 
-## 1. O Ciclo de Vida do Aprendizado de uma Tarefa
+## 1. The Learning Lifecycle of a Task
 
-No ALR, uma tarefa não é programada de forma fixa. Ela passa pelo seguinte fluxo:
+In ALR, a task is not hard-coded. It goes through the following flow:
 
 ```text
-[Definir Ambiente] ──> [Modelar Recompensa] ──> [Treinamento em Sandbox] ──> [Cristalização Local] ──> [Validação em Holdout]
+[Define Environment] ──> [Model Reward] ──> [Train in Sandbox] ──> [Local Crystallization] ──> [Holdout Validation]
 ```
 
-1. **Abstração do Ambiente (`EnvironmentAdapter`):** O mundo expõe apenas `reset()`, `observe()` e `act()`.
-2. **Modelagem da Recompensa (`Reward Function`):** Penalidades para ações repetitivas e recompensas para progresso real.
-3. **Treinamento Acelerado:** O agente explora ações, detecta loops com o `LoopEvasionEngine` e atualiza sua tabela $Q(s, a)$.
-4. **Cristalização Local:** A política aprendida é persistida no SQLite e/ou destilada em modelo ONNX com assinatura SHA-256.
-5. **Portão de Aceitação em Holdout:** O agente é testado em layouts e condições que não estavam no treino para provar generalização.
+1. **Environment Abstraction (`EnvironmentAdapter`):** The world exposes only `reset()`, `observe()` and `act()`.
+2. **Reward Modeling (`Reward Function`):** Penalties for repetitive actions and rewards for real progress.
+3. **Accelerated Training:** The agent explores actions, detects loops with `LoopEvasionEngine` and updates its $Q(s, a)$ table.
+4. **Local Crystallization:** The learned policy is persisted in SQLite and/or distilled into an ONNX model with a SHA-256 signature.
+5. **Holdout Acceptance Gate:** The agent is tested on layouts and conditions that were not in training, to prove generalization.
 
 ---
 
-## 2. Passo a Passo: Como Criar e Treinar uma Nova Tarefa
+## 2. Step by Step: How to Create and Train a New Task
 
-### Passo 1: Implementar o `EnvironmentAdapter`
-Em qualquer crate ou módulo novo, implemente o trait:
+### Step 1: Implement the `EnvironmentAdapter`
+In any new crate or module, implement the trait:
 
 ```rust
 use alr_environment::{
@@ -48,17 +48,17 @@ use alr_environment::{
 use async_trait::async_trait;
 use anyhow::Result;
 
-pub struct MinhaNovaTarefa {
-    pub estado_atual: usize,
-    pub concluida: bool,
+pub struct MyNewTask {
+    pub current_state: usize,
+    pub completed: bool,
 }
 
 #[async_trait]
-impl EnvironmentAdapter for MinhaNovaTarefa {
+impl EnvironmentAdapter for MyNewTask {
     fn description(&self) -> EnvironmentDescription {
         EnvironmentDescription {
-            environment_id: "minha_tarefa_v1".to_string(),
-            name: "Minha Nova Tarefa".to_string(),
+            environment_id: "my_task_v1".to_string(),
+            name: "My New Task".to_string(),
             capabilities: vec!["navigate".to_string(), "interact".to_string()],
             action_space: ActionSpace::Discrete(vec!["Approach".into(), "Avoid".into(), "Interact".into()]),
             observation_space: ObservationSpace::StructuredOracle,
@@ -73,7 +73,7 @@ impl EnvironmentAdapter for MinhaNovaTarefa {
 
     fn signature(&self) -> EnvironmentSignature {
         EnvironmentSignature {
-            environment_id: "minha_tarefa_v1".to_string(),
+            environment_id: "my_task_v1".to_string(),
             action_space_kind: "Discrete".to_string(),
             observation_space_kind: "Structured".to_string(),
             physics_fidelity: 0.90,
@@ -82,8 +82,8 @@ impl EnvironmentAdapter for MinhaNovaTarefa {
     }
 
     async fn reset(&mut self, _seed: u64) -> Result<AbstractState> {
-        self.estado_atual = 0;
-        self.concluida = false;
+        self.current_state = 0;
+        self.completed = false;
         Ok(AbstractState::default())
     }
 
@@ -92,14 +92,14 @@ impl EnvironmentAdapter for MinhaNovaTarefa {
     }
 
     async fn act(&mut self, action: AbstractAction) -> Result<f32> {
-        self.estado_atual += 1;
-        let mut reward = -0.1; // Custo de tempo por passo para evitar loops
+        self.current_state += 1;
+        let mut reward = -0.1; // Time cost per step to prevent loops
 
         match action {
             AbstractAction::Approach => reward += 1.0,
             AbstractAction::Interact(_) => {
                 reward += 50.0;
-                self.concluida = true;
+                self.completed = true;
             }
             AbstractAction::Avoid => reward += 0.5,
             _ => reward -= 1.0,
@@ -109,41 +109,41 @@ impl EnvironmentAdapter for MinhaNovaTarefa {
     }
 
     fn is_terminal(&self) -> bool {
-        self.concluida
+        self.completed
     }
 }
 ```
 
 ---
 
-### Passo 2: Diretrizes para a Função de Recompensa (Evitar Reward Hacking)
+### Step 2: Reward Function Guidelines (Preventing Reward Hacking)
 
-* **Recompensa Positiva:** Concedida apenas na **conclusão comprovada** da meta ($+10.0$ a $+100.0$).
-* **Custo por Passo:** Pequena penalidade de tempo ($-0.05$ a $-0.1$) para impedir que o agente fique dando voltas no mesmo lugar.
-* **Penalidade de Colisão ou Falha:** Penalidade severa ($-50.0$ a $-100.0$) ao bater na parede ou cometer infração de segurança.
-* **Atenção:** Nunca recompense simplesmente por "tentar" ou por "clicar"; exija a verificação de pós-condição no estado real do mundo.
+* **Positive Reward:** Granted only on **proven completion** of the goal ($+10.0$ to $+100.0$).
+* **Cost per Step:** Small time penalty ($-0.05$ to $-0.1$) to stop the agent from circling in place.
+* **Collision or Failure Penalty:** Severe penalty ($-50.0$ to $-100.0$) for hitting a wall or committing a safety violation.
+* **Caution:** Never reward simply "trying" or "clicking"; require post-condition verification on the real world state.
 
 ---
 
-### Passo 3: Executando o Treinamento via CLI do ALR
+### Step 3: Running the Training through the ALR CLI
 
-O ALR fornece o assistente unificado de treinamento:
+ALR provides the unified training assistant:
 
 ```bash
-# Treinar tarefa de jogo (ex.: Snake, Tetris):
+# Train a game task (e.g. Snake, Tetris):
 cargo run -p alr-cli -- task train --type game --episodes 1000
 
-# Treinar procedimento de navegador (ex.: preenchimento de formulário, suporte web):
+# Train a browser procedure (e.g. form filling, web support):
 cargo run -p alr-cli -- task train --type browser --episodes 100
 
-# Treinar navegação espacial 3D:
+# Train 3D spatial navigation:
 cargo run -p alr-cli -- task train --type 3d --episodes 500
 
-# Treinar procedimento de helpdesk / suporte:
+# Train a helpdesk / support procedure:
 cargo run -p alr-cli -- task train --type support --episodes 200
 ```
 
-Durante o treino, o terminal exibe o avanço:
+During training, the terminal shows the progress:
 ```text
 =========================================================
        ALR TASK TRAINING ENGINE (GAME)
@@ -162,9 +162,9 @@ TRAINING COMPLETE: Policy crystallized & persisted to SQLite / ModelRegistry.
 
 ---
 
-## 3. Prevenção Universal de Loops Infinitos
+## 3. Universal Infinite Loop Prevention
 
-Se o agente entrar em oscilação durante qualquer tarefa, o **`LoopEvasionEngine`** atua automaticamente:
-1. **Curto Prazo:** Interrompe alternâncias de 2 ou 4 passos (ex.: `Cima` $\leftrightarrow$ `Baixo`), forçando um desvio perpendicular para a área de maior espaço livre por 3 ticks.
-2. **Estagnação Temporal:** Se o agente executar 25 passos sem progresso na meta, invalida o caminho atual e convoca o planejador ($A^*$) ou a LLM Oracle para gerar uma nova estratégia.
-3. **Persistência:** A correção é gravada no banco local para que o agente nunca mais repita o mesmo erro naquela situação.
+If the agent starts oscillating during any task, **`LoopEvasionEngine`** steps in automatically:
+1. **Short Term:** Interrupts 2-step or 4-step alternations (e.g. `Up` $\leftrightarrow$ `Down`), forcing a perpendicular detour towards the largest open area for 3 ticks.
+2. **Temporal Stagnation:** If the agent takes 25 steps without progress towards the goal, it invalidates the current path and calls in the planner ($A^*$) or the LLM Oracle to generate a new strategy.
+3. **Persistence:** The correction is written to the local database so the agent never repeats that same mistake in that situation.

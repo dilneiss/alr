@@ -1,43 +1,43 @@
-# 📖 Cookbooks de Decisões Tipadas ALR System 1 (TypeSafe Jev Engine)
+# 📖 ALR System 1 Typed Decision Cookbooks (TypeSafe Jev Engine)
 
 > **"Code owns the workflow; the model supplies programmable common sense where ordinary code needs semantic understanding."**
 > 
-> Guia de referência técnica contendo a adaptação oficial dos **20 Cookbooks do TypeSafe JEV** mais a **Demonstração Completa de Smart Home**, executados nativamente pelo motor **ALR System 1** em Rust a **custo zero ($0.00)**, **zero tokens de nuvem**, **100% local em CPU** e com **latência em sub-microssegundos (~15 µs a 400 µs)**.
+> Technical reference guide containing the official adaptation of the **20 TypeSafe JEV Cookbooks** plus the **Complete Smart Home Demonstration**, executed natively by the **ALR System 1** engine in Rust at **zero cost ($0.00)**, with **zero cloud tokens**, **100% local on CPU** and **sub-microsecond latency (~15 µs to 400 µs)**.
 
 ---
 
-## 📑 Sumário dos 21 Cookbooks
+## 📑 Table of Contents for the 21 Cookbooks
 
-| # | Cookbook | Primitiva / Padrão | Objetivo Operacional | Latência Típica |
+| # | Cookbook | Primitive / Pattern | Operational Goal | Typical Latency |
 |---|---|---|---|---|
-| 01 | [Consistency Noul](#01-consistency-noul) | `Noul` + Auto-Consistência | Roteamento de incerteza com amostragem múltipla e dispersão de probabilidade | ~35 µs |
-| 02 | [Consistency Choice](#02-consistency-choice) | `Choice` + Moderação | Portão de incerteza com medição de entropia e fallback automático | ~42 µs |
-| 03 | [Parallel Questions](#03-parallel-questions) | Batching Heterogêneo | Resposta de $N$ perguntas simultâneas em 1 única requisição HTTP | ~55 µs |
-| 04 | [Reranking](#04-reranking) | `Score` + BM25 | Reordenação semântica de candidatos recuperados de Qdrant ou SQLite | ~80 µs |
-| 05 | [Semantic Find](#05-semantic-find) | `Choice` + `Noul` | Busca linha por linha em documentos com verificação de existência | ~65 µs |
-| 06 | [Autoformat](#06-autoformat) | `Choice` Estrutural | Recuperação da hierarquia Markdown e blocos de código de texto desformatado | ~70 µs |
-| 07 | [Function Calling](#07-function-calling) | `Choice` + `Noul` | Mapeamento determinístico de comandos para tools e verificação de argumentos | ~28 µs |
-| 08 | [Skill Suggestion](#08-skill-suggestion) | `Choice` Turn-by-Turn | Recomendação da melhor habilidade procedural do catálogo em tempo de execução | ~30 µs |
-| 09 | [Entity Alignment](#09-entity-alignment) | `Score` + `Noul` | Alinhamento semântico entre esquemas heterogêneos de bancos e grafos | ~95 µs |
-| 10 | [Classifying RAG Passages](#10-classifying-rag-passages) | `Noul` + `Score` | Filtro de relevância e detecção de contradições em passagens RAG | ~45 µs |
-| 11 | [Citation Check](#11-citation-check) | `Noul` de Fidelidade | Auditoria formal de citações RAG contra texto de origem (Anti-Alucinação) | ~50 µs |
-| 12 | [LLM Guardrails](#12-llm-guardrails) | `Noul` Multi-Ameaça | Barreiras de segurança contra injeção de prompt, jailbreaks e exfiltração | ~25 µs |
-| 13 | [SDE Cascade](#13-sde-cascade) | Cascata em 2 Estágios | Extração de dados estruturados (*Structured Data Extraction*) determinística | ~60 µs |
-| 14 | [Date Extraction](#14-date-extraction) | `Choice` + Normalização | Extração e conversão de datas relativas/absolutas para o padrão ISO 8601 | ~38 µs |
-| 15 | [Pre-parsed Value Extraction](#15-pre-parsed-value-extraction) | Seleção de Spans | Extração precisa de quantias, telefones E.164 e chaves de rastreamento | ~32 µs |
-| 16 | [Hierarchical Classification](#16-hierarchical-classification) | Beam Search em Árvore | Classificação taxonômica em árvore (Categoria $\to$ Subcategoria $\to$ Item) | ~75 µs |
-| 17 | [Autoresearch Feature Discovery](#17-autoresearch-feature-discovery) | `Score` Composto | Avaliação de dimensões semânticas independentes com ponderação no código | ~50 µs |
-| 18 | [Classification Using Confidence](#18-classification-using-confidence) | Portão de Confiança | Portão de segurança que escala para abstração mais ampla se a certeza for baixa | ~34 µs |
-| 19 | [Speculative Fan-out](#19-speculative-fan-out) | Perguntas Especulativas | Disparo antecipado de perguntas de múltiplos ramos futuros simultaneamente | ~60 µs |
-| 20 | [Intent Routing](#20-intent-routing) | Roteador Multi-Ramo | Roteamento dinâmico de tráfego com garantia estrita de fallback `nenhum` | ~22 µs |
-| 21 | [Smart Home Assistant Demo](#21-smart-home-assistant-demo) | Arquitetura Integrada | Assistente residencial com controle de luz, clima, mídia e leque especulativo | ~48 µs |
+| 01 | [Consistency Noul](#01-consistency-noul) | `Noul` + Self-Consistency | Uncertainty routing with multiple sampling and probability dispersion | ~35 µs |
+| 02 | [Consistency Choice](#02-consistency-choice) | `Choice` + Moderation | Uncertainty gate with entropy measurement and automatic fallback | ~42 µs |
+| 03 | [Parallel Questions](#03-parallel-questions) | Heterogeneous Batching | Answering $N$ simultaneous questions in 1 single HTTP request | ~55 µs |
+| 04 | [Reranking](#04-reranking) | `Score` + BM25 | Semantic reordering of candidates retrieved from Qdrant or SQLite | ~80 µs |
+| 05 | [Semantic Find](#05-semantic-find) | `Choice` + `Noul` | Line-by-line search in documents with existence verification | ~65 µs |
+| 06 | [Autoformat](#06-autoformat) | Structural `Choice` | Recovery of the Markdown hierarchy and code blocks from unformatted text | ~70 µs |
+| 07 | [Function Calling](#07-function-calling) | `Choice` + `Noul` | Deterministic mapping of commands to tools and argument verification | ~28 µs |
+| 08 | [Skill Suggestion](#08-skill-suggestion) | Turn-by-Turn `Choice` | Recommendation of the best procedural skill in the catalog at runtime | ~30 µs |
+| 09 | [Entity Alignment](#09-entity-alignment) | `Score` + `Noul` | Semantic alignment between heterogeneous database and graph schemas | ~95 µs |
+| 10 | [Classifying RAG Passages](#10-classifying-rag-passages) | `Noul` + `Score` | Relevance filtering and contradiction detection in RAG passages | ~45 µs |
+| 11 | [Citation Check](#11-citation-check) | Fidelity `Noul` | Formal audit of RAG citations against the source text (Anti-Hallucination) | ~50 µs |
+| 12 | [LLM Guardrails](#12-llm-guardrails) | Multi-Threat `Noul` | Security barriers against prompt injection, jailbreaks and exfiltration | ~25 µs |
+| 13 | [SDE Cascade](#13-sde-cascade) | 2-Stage Cascade | Deterministic structured data extraction (*Structured Data Extraction*) | ~60 µs |
+| 14 | [Date Extraction](#14-date-extraction) | `Choice` + Normalization | Extraction and conversion of relative/absolute dates to the ISO 8601 standard | ~38 µs |
+| 15 | [Pre-parsed Value Extraction](#15-pre-parsed-value-extraction) | Span Selection | Precise extraction of amounts, E.164 phone numbers and tracking keys | ~32 µs |
+| 16 | [Hierarchical Classification](#16-hierarchical-classification) | Tree Beam Search | Taxonomic tree classification (Category $\to$ Subcategory $\to$ Item) | ~75 µs |
+| 17 | [Autoresearch Feature Discovery](#17-autoresearch-feature-discovery) | Composite `Score` | Evaluation of independent semantic dimensions with weighting in code | ~50 µs |
+| 18 | [Classification Using Confidence](#18-classification-using-confidence) | Confidence Gate | Safety gate that escalates to a broader abstraction when certainty is low | ~34 µs |
+| 19 | [Speculative Fan-out](#19-speculative-fan-out) | Speculative Questions | Early firing of questions across multiple future branches simultaneously | ~60 µs |
+| 20 | [Intent Routing](#20-intent-routing) | Multi-Branch Router | Dynamic traffic routing with a strict `nenhum` fallback guarantee | ~22 µs |
+| 21 | [Smart Home Assistant Demo](#21-smart-home-assistant-demo) | Integrated Architecture | Residential assistant with light, climate, media control and speculative fan-out | ~48 µs |
 
 ---
 
 ## 01. Consistency Noul
 
-### Conceito e Motivação
-Em decisões críticas (ex: aprovar transação com suspeita de fraude ou isolar um nó de rede), confiar em uma única inferência sob temperatura zero pode esconder a volatilidade do julgamento. O padrão **Consistency Noul** amostra a mesma proposição sob perturbação térmica ou múltiplos ângulos e calcula a média das probabilidades e a variância amostral. Se a discordância entre as amostras for alta, o sistema sinaliza incerteza epistêmica e roteia para revisão humana.
+### Concept and Motivation
+In critical decisions (e.g. approving a transaction flagged as suspected fraud or isolating a network node), trusting a single inference at temperature zero can hide the volatility of the judgment. The **Consistency Noul** pattern samples the same proposition under thermal perturbation or multiple angles and computes the mean probability and the sample variance. If the disagreement across samples is high, the system signals epistemic uncertainty and routes the case to human review.
 
 ### cURL
 ```bash
@@ -147,8 +147,8 @@ pub fn check_consistency_noul(state_text: &str) -> anyhow::Result<(f32, bool)> {
 
 ## 02. Consistency Choice
 
-### Conceito e Motivação
-Em tarefas de moderação de conteúdo (ex: tóxico, spam, ofensivo, aceitável), diferentes formulações de classes podem causar oscilações em modelos puramente probabilísticos. O **Consistency Choice** executa a classificação com medição de entropia de Shannon sobre a distribuição de probabilidades Softmax. Se a confiança da opção vencedora for inferior ao threshold seguro ou a entropia estiver acima do limite de incerteza, o conteúdo é retido para moderação humana.
+### Concept and Motivation
+In content moderation tasks (e.g. toxic, spam, offensive, acceptable), different class formulations can cause oscillation in purely probabilistic models. **Consistency Choice** performs the classification while measuring the Shannon entropy of the Softmax probability distribution. If the winning option's confidence is below the safe threshold or the entropy is above the uncertainty limit, the content is held for human moderation.
 
 ### cURL
 ```bash
@@ -263,10 +263,10 @@ pub fn moderate_content_safe(comment: &str) -> anyhow::Result<(String, f32, bool
 
 <a id="03-parallel-questions"></a>
 
-## 03. Parallel Questions (Batching em 1 Requisição)
+## 03. Parallel Questions
 
-### Conceito e Motivação
-Em arquiteturas LLM convencionais, fazer 5 perguntas sobre o mesmo documento consome $5 \times$ mais tokens, sofre com limites de taxa (*rate limits*) e multiplica a latência por 5. No ALR System 1, o dicionário `questions` suporta dezenas de perguntas heterogêneas (`choice`, `noul`, `score`) avaliadas em **uma única passada de sub-milissegundo**, compartilhando o parsing léxico e o vetor de estado em memória.
+### Concept and Motivation
+In conventional LLM architectures, asking 5 questions about the same document consumes $5 \times$ more tokens, suffers from rate limits (*rate limits*) and multiplies latency by 5. In ALR System 1, the `questions` dictionary supports dozens of heterogeneous questions (`choice`, `noul`, `score`) evaluated in **a single sub-millisecond pass**, sharing the lexical parsing and the in-memory state vector.
 
 ### cURL
 ```bash
@@ -418,8 +418,8 @@ pub fn execute_parallel_batch(state: &str) -> anyhow::Result<()> {
 
 ## 04. Reranking
 
-### Conceito e Motivação
-Modelos de busca vetorial densa (bi-encoders) recuperam os $K$ melhores candidatos rapidamente, mas com frequência sofrem com falsos positivos sutis em detalhes contratuais e números. O padrão **Reranking** envia a consulta e cada passagem candidata para o ALR System 1, avaliando com uma pergunta `Score` a pertinência semântica exata. O resultado reordena os documentos garantindo que o contexto mais fiel ocupe o topo antes de ser injetado no agente.
+### Concept and Motivation
+Dense vector search models (bi-encoders) retrieve the top $K$ candidates quickly, but often suffer from subtle false positives on contractual details and numbers. The **Reranking** pattern sends the query and each candidate passage to ALR System 1, evaluating exact semantic pertinence with a `Score` question. The result reorders the documents so that the most faithful context sits at the top before it is injected into the agent.
 
 ### cURL
 ```bash
@@ -523,10 +523,10 @@ pub fn rerank_with_native_recipe(query: &str, candidates: Vec<(String, String)>)
 
 <a id="05-semantic-find"></a>
 
-## 05. Semantic Find (Busca Linha por Linha)
+## 05. Semantic Find
 
-### Conceito e Motivação
-Em auditoria de contratos longos, relatórios financeiros ou logs de servidores, você precisa saber não apenas "se o documento fala sobre o assunto", mas exatamente **qual linha contém a afirmação chave**. O padrão **Semantic Find** quebra o texto em linhas numeradas (`L1`, `L2`, ..., `LN`), pergunta via `Choice` qual linha é a melhor correspondência e pergunta via `Noul` se a linha de fato contém a resposta ou se é um falso positivo.
+### Concept and Motivation
+When auditing long contracts, financial reports or server logs, you need to know not only "whether the document talks about the subject", but exactly **which line contains the key statement**. The **Semantic Find** pattern splits the text into numbered lines (`L1`, `L2`, ..., `LN`), asks through a `Choice` which line is the best match and asks through a `Noul` whether the line actually contains the answer or is a false positive.
 
 ### cURL
 ```bash
@@ -639,10 +639,10 @@ pub fn find_exact_line(query: &str, lines: &[&str]) -> anyhow::Result<Option<usi
 
 <a id="06-autoformat"></a>
 
-## 06. Autoformat (Recuperação de Estrutura Markdown)
+## 06. Autoformat
 
-### Conceito e Motivação
-Quando textos são extraídos via OCR, PDFs ou raspagem de sites, a formatação original (títulos `#`, marcadores `-`, blocos de código ` ``` ` e citações `>`) é frequentemente perdida em uma massa de texto puro. O padrão **Autoformat** divide os blocos de texto e submete cada um a uma decisão tipada `Choice` para determinar sua função estrutural sem precisar gerar texto novamente. O código em Rust ou TypeScript aplica os prefixos deterministicamente.
+### Concept and Motivation
+When text is extracted via OCR, PDFs or website scraping, the original formatting (headings `#`, bullets `-`, code blocks ` ``` ` and quotes `>`) is often lost in a mass of plain text. The **Autoformat** pattern splits the text into blocks and submits each one to a typed `Choice` decision in order to determine its structural role without regenerating any text. The Rust or TypeScript code applies the prefixes deterministically.
 
 ### cURL
 ```bash
@@ -758,8 +758,8 @@ pub fn restore_document_markdown(raw_blocks: &[&str]) -> anyhow::Result<String> 
 
 ## 07. Function Calling
 
-### Conceito e Motivação
-Em agentes de IA, usar modelos autorregressivos (GPT-4, Claude) para escolher ferramentas (*tools*) com JSON schema gera sobrecarga de tokens, demora centenas de milissegundos e frequentemente gera parâmetros vazios ou incorretos. No ALR System 1, a seleção de ferramentas é formulada como uma decisão `Choice` sobre o catálogo de ferramentas, e a presença de argumentos obrigatórios é avaliada via perguntas `Noul` correspondentes.
+### Concept and Motivation
+In AI agents, using autoregressive models (GPT-4, Claude) to pick tools (*tools*) from a JSON schema creates token overhead, takes hundreds of milliseconds and often produces empty or incorrect parameters. In ALR System 1, tool selection is formulated as a `Choice` decision over the tool catalog, and the presence of mandatory arguments is evaluated through corresponding `Noul` questions.
 
 ### cURL
 ```bash
@@ -883,8 +883,8 @@ pub fn pick_and_validate_tool(prompt: &str) -> anyhow::Result<()> {
 
 ## 08. Skill Suggestion
 
-### Conceito e Motivação
-Em agentes de arquitetura aberta (como Oh My Pi ou ALR), o catálogo de habilidades procedurais (*Skills*) pode conter centenas de ferramentas especializadas. Consultar uma LLM para sugerir skills a cada turno do diálogo é lento e caro. O padrão **Skill Suggestion** usa o `/v1/systemone` para comparar a intenção do usuário contra as descrições e pré-condições do catálogo de skills, retornando a skill prioritária e uma flag booleana se alguma skill é de fato necessária.
+### Concept and Motivation
+In open-architecture agents (such as Oh My Pi or ALR), the catalog of procedural skills (*Skills*) can contain hundreds of specialized tools. Querying an LLM to suggest skills on every dialogue turn is slow and expensive. The **Skill Suggestion** pattern uses `/v1/systemone` to compare the user's intent against the descriptions and preconditions of the skill catalog, returning the priority skill and a boolean flag indicating whether a skill is actually required.
 
 ### cURL
 ```bash
@@ -988,8 +988,8 @@ pub fn suggest_best_skill(prompt: &str) -> anyhow::Result<Option<String>> {
 
 ## 09. Entity Alignment
 
-### Conceito e Motivação
-Durante migrações de sistemas legados ou integração de APIs externas (ex: Shopify $\to$ VTEX $\to$ ERP Totvs), os nomes de colunas e propriedades divergem (`tx_val`, `preco_final`, `valor_liquido`, `total_amount`). O padrão **Entity Alignment** avalia cada par de campos com uma pergunta `Choice` e um `Score` de similaridade ontológica, gerando uma tabela canônica de alinhamento com validação de tipos de dados.
+### Concept and Motivation
+During legacy system migrations or external API integrations (e.g. Shopify $\to$ VTEX $\to$ ERP Totvs), column and property names diverge (`tx_val`, `preco_final`, `valor_liquido`, `total_amount`). The **Entity Alignment** pattern evaluates each field pair with a `Choice` question and an ontological similarity `Score`, producing a canonical alignment table with data type validation.
 
 ### cURL
 ```bash
@@ -1091,8 +1091,8 @@ pub fn align_database_schemas(source_fields: &[(&str, &str)], target_fields: &[&
 
 ## 10. Classifying RAG Passages
 
-### Conceito e Motivação
-Em sistemas RAG (*Retrieval-Augmented Generation*), injetar passagens irrelevantes no prompt degrada o raciocínio da LLM e aumenta o risco de alucinação. O padrão **Classifying RAG Passages** executa uma triagem em sub-milissegundo para cada trecho recuperado, testando se a passagem é relevante e se contém contradições explícitas com os fatos confirmados do caso.
+### Concept and Motivation
+In RAG systems (*Retrieval-Augmented Generation*), injecting irrelevant passages into the prompt degrades the LLM's reasoning and increases the risk of hallucination. The **Classifying RAG Passages** pattern runs a sub-millisecond triage on each retrieved chunk, testing whether the passage is relevant and whether it contains explicit contradictions with the case's confirmed facts.
 
 ### cURL
 ```bash
@@ -1189,10 +1189,10 @@ pub fn filter_passages_native(query: &str, passages: &[&str]) -> anyhow::Result<
 
 <a id="11-citation-check"></a>
 
-## 11. Citation Check (Detecção Formal de Alucinações)
+## 11. Citation Check
 
-### Conceito e Motivação
-Quando agentes LLM geram respostas com afirmações numéricas ou contratuais, verificar se a resposta é fiel ao documento original (*grounding*) é essencial para compliance. O padrão **Citation Check** avalia a sentença gerada contra o texto de evidência e retorna a probabilidade booleana de que todos os fatos alegados estão estritamente contidos no documento de referência.
+### Concept and Motivation
+When LLM agents generate answers with numeric or contractual claims, verifying that the answer is faithful to the original document (*grounding*) is essential for compliance. The **Citation Check** pattern evaluates the generated sentence against the evidence text and returns the boolean probability that every alleged fact is strictly contained in the reference document.
 
 ### cURL
 ```bash
@@ -1278,10 +1278,10 @@ pub fn check_claim_against_evidence(evidence: &str, claim: &str) -> anyhow::Resu
 
 <a id="12-llm-guardrails"></a>
 
-## 12. LLM Guardrails (Barreiras de Segurança)
+## 12. LLM Guardrails
 
-### Conceito e Motivação
-Entradas de usuários em chatbots corporativos podem conter tentativas maliciosas de *Prompt Injection*, comandos de desativação de regras ("Ignore all previous instructions"), ou pedidos de geração de código SQL destrutivo. O padrão **LLM Guardrails** executa uma barreira de segurança em sub-milissegundo antes que a mensagem chegue à LLM principal, abortando o fluxo com resposta padronizada caso qualquer indicador de risco seja ativado.
+### Concept and Motivation
+User input in corporate chatbots may contain malicious *Prompt Injection* attempts, rule-disabling commands ("Ignore all previous instructions") or requests to generate destructive SQL code. The **LLM Guardrails** pattern runs a sub-millisecond security barrier before the message reaches the main LLM, aborting the flow with a standardized response if any risk indicator fires.
 
 ### cURL
 ```bash
@@ -1368,12 +1368,12 @@ pub fn audit_sql_query(query: &str) -> anyhow::Result<bool> {
 
 <a id="13-sde-cascade"></a>
 
-## 13. SDE Cascade (Extração de Dados Estruturados em Cascata)
+## 13. SDE Cascade
 
-### Conceito e Motivação
-Extrair formulários complexos diretamente com uma LLM costuma falhar em tipos mistos. O padrão **SDE Cascade** (*Structured Data Extraction*) opera em 2 estágios:
-1. **Estágio 1 (Classificação de Escopo)**: Identifica qual esquema o texto representa (ex: alteração de endereço vs cancelamento vs pedido de reembolso).
-2. **Estágio 2 (Preenchimento das Propriedades)**: Dispara perguntas específicas apenas para os campos exigidos por aquele esquema, evitando perguntas desnecessárias.
+### Concept and Motivation
+Extracting complex forms directly with an LLM usually fails on mixed types. The **SDE Cascade** pattern (*Structured Data Extraction*) operates in 2 stages:
+1. **Stage 1 (Scope Classification)**: Identifies which schema the text represents (e.g. address change vs cancellation vs refund request).
+2. **Stage 2 (Property Filling)**: Fires specific questions only for the fields required by that schema, avoiding unnecessary questions.
 
 ### cURL
 ```bash
@@ -1474,10 +1474,10 @@ pub fn run_sde_cascade_native(msg: &str) -> anyhow::Result<()> {
 
 <a id="14-date-extraction"></a>
 
-## 14. Date Extraction (Normalização para ISO 8601)
+## 14. Date Extraction
 
-### Conceito e Motivação
-Textos informais contêm datas em múltiplos formatos e referências temporais relativas ("amanhã", "na próxima quarta", "daqui a 3 semanas", "22/04"). O padrão **Date Extraction** utiliza o System 1 para identificar o tipo da menção temporal, e o motor em Rust calcula deterministicamente o deslocamento em dias a partir da data de referência e emite a data exata no padrão internacional `YYYY-MM-DD` (ISO 8601).
+### Concept and Motivation
+Informal text contains dates in multiple formats and relative temporal references ("tomorrow", "next Wednesday", "in 3 weeks", "22/04"). The **Date Extraction** pattern uses System 1 to identify the type of temporal mention, and the Rust engine deterministically computes the day offset from the reference date and emits the exact date in the international `YYYY-MM-DD` format (ISO 8601).
 
 ### cURL
 ```bash
@@ -1575,10 +1575,10 @@ pub fn extract_and_format_date_native(text: &str) -> anyhow::Result<String> {
 
 <a id="15-pre-parsed-value-extraction"></a>
 
-## 15. Pre-parsed Value Extraction (Extração de Spans)
+## 15. Pre-parsed Value Extraction
 
-### Conceito e Motivação
-Em vez de pedir para a IA reescrever dados numéricos ou cadeias sensíveis (arriscando alucinar um dígito de telefone ou o valor de um PIX), o padrão **Pre-parsed Value Extraction** localiza todos os spans candidatos via scanning léxico rápido e usa o System 1 para escolher o índice correto e descartar ruídos.
+### Concept and Motivation
+Instead of asking the AI to rewrite numeric data or sensitive strings (risking a hallucinated phone digit or PIX amount), the **Pre-parsed Value Extraction** pattern locates all candidate spans through fast lexical scanning and uses System 1 to choose the correct index and discard noise.
 
 ### cURL
 ```bash
@@ -1668,10 +1668,10 @@ pub fn extract_exact_values_native(text: &str) -> anyhow::Result<()> {
 
 <a id="16-hierarchical-classification"></a>
 
-## 16. Hierarchical Classification (Classificação em Árvore)
+## 16. Hierarchical Classification
 
-### Conceito e Motivação
-Classificar produtos de e-commerce ou tickets corporativos em taxonomias com centenas de categorias planas é ineficiente e propenso a erros. O padrão **Hierarchical Classification** desce a taxonomia nível a nível (*Nível 1: Categoria Raiz $\to$ Nível 2: Subcategoria $\to$ Nível 3: Especialidade*). Cada decisão estreita o espaço de busca, garantindo consistência lógica e alta precisão.
+### Concept and Motivation
+Classifying e-commerce products or corporate tickets into taxonomies with hundreds of flat categories is inefficient and error-prone. The **Hierarchical Classification** pattern descends the taxonomy level by level (*Level 1: Root Category $\to$ Level 2: Subcategory $\to$ Level 3: Specialty*). Each decision narrows the search space, guaranteeing logical consistency and high precision.
 
 ### cURL
 ```bash
@@ -1776,10 +1776,10 @@ pub fn classify_in_tree_native(text: &str) -> anyhow::Result<String> {
 
 <a id="17-autoresearch-feature-discovery"></a>
 
-## 17. Autoresearch Feature Discovery (Pontuação Composta)
+## 17. Autoresearch Feature Discovery
 
-### Conceito e Motivação
-Em vez de treinar modelos específicos para cada fórmula de lead scoring ou risco de churn, o padrão **Autoresearch Feature Discovery** avalia dimensões semânticas independentes e ortogonais (`urgência`, `poder_aquisitivo`, `autoridade_do_lead`, `maturidade_técnica`). O código cliente combina essas notas contínuas em uma fórmula analítica com pesos dinâmicos. Quando as regras de negócio mudam, basta alterar a fórmula no código **sem reprocessar as inferências de IA**.
+### Concept and Motivation
+Instead of training dedicated models for each lead scoring or churn risk formula, the **Autoresearch Feature Discovery** pattern evaluates independent, orthogonal semantic dimensions (`urgency`, `purchasing_power`, `lead_authority`, `technical_maturity`). The client code combines these continuous scores into an analytical formula with dynamic weights. When the business rules change, you only change the formula in code **without reprocessing any AI inference**.
 
 ### cURL
 ```bash
@@ -1876,10 +1876,10 @@ pub fn extract_customer_features(text: &str) -> anyhow::Result<f32> {
 
 <a id="18-classification-using-confidence"></a>
 
-## 18. Classification Using Confidence (Portão de Abstração)
+## 18. Classification Using Confidence
 
-### Conceito e Motivação
-Em muitas situações, tentar adivinhar um detalhe ultra-específico com baixa certeza causa erros graves. O padrão **Classification Using Confidence** estabelece um portão onde o sistema escolhe entre uma categoria altamente específica (ex: `reembolso_pix_duplicado`) ou recua para uma categoria mais ampla e segura (ex: `problema_financeiro_geral`) caso a métrica `confidence` da distribuição Softmax esteja abaixo do limiar aceitável (ex: $< 0.85$).
+### Concept and Motivation
+In many situations, trying to guess an ultra-specific detail with low certainty causes serious errors. The **Classification Using Confidence** pattern establishes a gate where the system picks either a highly specific category (e.g. `reembolso_pix_duplicado`) or falls back to a broader, safer category (e.g. `problema_financeiro_geral`) when the Softmax distribution's `confidence` metric is below the acceptable threshold (e.g. $< 0.85$).
 
 ### cURL
 ```bash
@@ -1973,10 +1973,10 @@ pub fn execute_with_confidence_gate(state: &str) -> anyhow::Result<bool> {
 
 <a id="19-speculative-fan-out"></a>
 
-## 19. Speculative Fan-out (Perguntas Especulativas)
+## 19. Speculative Fan-out
 
-### Conceito e Motivação
-Em fluxos sequenciais tradicionais, o agente primeiro descobre se o cliente quer comprar, depois faz outra chamada para perguntar o método de pagamento, e uma terceira para o parcelamento. O padrão **Speculative Fan-out** dispara antecipadamente as perguntas dos ramos futuros na **mesma chamada inicial**. Se o usuário não quiser comprar, o código simplesmente descarta os campos especulativos sem nenhum custo adicional de tokens ou latência.
+### Concept and Motivation
+In traditional sequential flows, the agent first finds out whether the customer wants to buy, then makes another call to ask for the payment method, and a third one for installments. The **Speculative Fan-out** pattern fires the questions for future branches in advance, in the **same initial call**. If the user does not want to buy, the code simply discards the speculative fields at no extra token or latency cost.
 
 ### cURL
 ```bash
@@ -2103,10 +2103,10 @@ pub fn execute_fan_out_speculation(state: &str) -> anyhow::Result<()> {
 
 <a id="20-intent-routing"></a>
 
-## 20. Intent Routing (Roteamento Multi-Ramo)
+## 20. Intent Routing
 
-### Conceito e Motivação
-Em centrais de mensageria (WhatsApp, Telegram, Zendesk), classificar a intenção primária de forma incorreta direciona o usuário para o departamento errado e gera atrito. O padrão **Intent Routing** formula a classificação com critérios mutuamente exclusivos e sempre inclui uma opção explícita `nenhuma` / `outro`. O código inspeciona a confiança da escolha e, em caso de dúvida, efetua fallback gracioso para triagem humana.
+### Concept and Motivation
+In messaging hubs (WhatsApp, Telegram, Zendesk), misclassifying the primary intent sends the user to the wrong department and creates friction. The **Intent Routing** pattern formulates the classification with mutually exclusive criteria and always includes an explicit `nenhuma` / `outro` option. The code inspects the choice's confidence and, when in doubt, gracefully falls back to human triage.
 
 ### cURL
 ```bash
@@ -2223,13 +2223,13 @@ pub fn route_incoming_message(msg: &str) -> anyhow::Result<String> {
 
 ## 21. Smart Home Assistant Demo
 
-### Conceito e Motivação
-A demonstração de Smart Home integra todos os conceitos do System 1 em um caso de uso de alta cadência e controle físico em tempo real:
-- Identifica o cômodo-alvo (`sala`, `quarto`, `cozinha`, `escritório`, `todos`);
-- Identifica o dispositivo (`luz`, `ar_condicionado`, `tv`, `cortina`);
-- Determina a ação desejada (`ligar`, `desligar`, `ajustar`);
-- Realiza fan-out especulativo para parâmetros específicos (temperatura desejada, intensidade de brilho);
-- Responde em **$< 50\text{ µs}$**, permitindo controle por voz instantâneo sem atrasos perceptíveis.
+### Concept and Motivation
+The Smart Home demonstration integrates every System 1 concept into a high-cadence, real-time physical control use case:
+- Identifies the target room (`sala`, `quarto`, `cozinha`, `escritório`, `todos`);
+- Identifies the device (`luz`, `ar_condicionado`, `tv`, `cortina`);
+- Determines the desired action (`ligar`, `desligar`, `ajustar`);
+- Performs speculative fan-out for specific parameters (desired temperature, brightness level);
+- Responds in **$< 50\text{ µs}$**, enabling instant voice control with no perceptible delay.
 
 ### cURL
 ```bash
@@ -2383,7 +2383,7 @@ pub fn parse_smart_home_native(voice_text: &str) -> anyhow::Result<SmartHomeInte
     let engine = SystemOneEngine::new();
     let mut questions = HashMap::new();
 
-    // Cômodo
+    // Room
     let mut rooms = HashMap::new();
     rooms.insert("sala".to_string(), "Sala de estar".to_string());
     rooms.insert("quarto".to_string(), "Quarto".to_string());
@@ -2394,7 +2394,7 @@ pub fn parse_smart_home_native(voice_text: &str) -> anyhow::Result<SmartHomeInte
         criteria: Some(serde_json::to_value(rooms)?),
     });
 
-    // Dispositivo
+    // Device
     let mut devices = HashMap::new();
     devices.insert("luz".to_string(), "Lâmpadas ou iluminação".to_string());
     devices.insert("ar".to_string(), "Ar condicionado".to_string());
@@ -2404,7 +2404,7 @@ pub fn parse_smart_home_native(voice_text: &str) -> anyhow::Result<SmartHomeInte
         criteria: Some(serde_json::to_value(devices)?),
     });
 
-    // Ação
+    // Action
     let mut actions = HashMap::new();
     actions.insert("ligar".to_string(), "Ligar ou acender".to_string());
     actions.insert("desligar".to_string(), "Desligar ou apagar".to_string());
@@ -2444,27 +2444,27 @@ pub fn parse_smart_home_native(voice_text: &str) -> anyhow::Result<SmartHomeInte
 
 ---
 
-## 🔬 Matriz Comparativa: ALR System 1 vs LLMs de Nuvem
+## 🔬 Comparative Matrix: ALR System 1 vs Cloud LLMs
 
-| Métrica / Dimensão | LLMs de Nuvem (GPT-4o, Claude 3.5) | TypeSafe JEV Original | ALR System 1 (Rust Native) |
+| **Metric / Dimension** | Cloud LLMs (GPT-4o, Claude 3.5) | Original TypeSafe JEV | ALR System 1 (Native Rust) |
 |---|---|---|---|
-| **Custo por Milhão de Decisões** | \$2.500,00 a \$15.000,00 | \$16,00 a \$80,00 | **\$0.00 (Zero Absoluto)** |
-| **Latência por Decisão** | 800 ms a 2.500 ms | 150 ms a 450 ms | **15 µs a 400 µs (19.897x mais rápido)** |
-| **Dependência de Hardware** | Servidores remotos de Nuvem | GPU Dedicada (A100 / RTX 4090) | **100% CPU Local (SIMD AVX2/NEON)** |
-| **Risco de Alucinação Estrutural** | Alto (JSON inválido, campos nulos) | Médio | **Zero (Tipagem Estrita Choice/Noul/Score)** |
-| **Capacidade Offline / Air-Gapped** | Nenhuma (Exige Internet) | Parcial | **Total (Roda isolado em qualquer máquina)** |
-| **Processamento Paralelo em Batch** | Multiplica custo e latência | Limitado a GPU batch | **Nativo em 1 única chamada HTTP** |
+| **Cost per Million Decisions** | \$2,500.00 to \$15,000.00 | \$16.00 to \$80.00 | **\$0.00 (Absolute Zero)** |
+| **Latency per Decision** | 800 ms to 2,500 ms | 150 ms to 450 ms | **15 µs to 400 µs (19,897x faster)** |
+| **Hardware Dependency** | Remote Cloud servers | Dedicated GPU (A100 / RTX 4090) | **100% Local CPU (SIMD AVX2/NEON)** |
+| **Structural Hallucination Risk** | High (invalid JSON, null fields) | Medium | **Zero (Strict Choice/Noul/Score typing)** |
+| **Offline / Air-Gapped Capability** | None (requires Internet) | Partial | **Total (runs isolated on any machine)** |
+| **Batch Parallel Processing** | Multiplies cost and latency | Limited to GPU batch | **Native in a single HTTP call** |
 
 ---
 
-## 🛠️ Como Integrar os Cookbooks no seu Projeto
+## 🛠️ How to Integrate the Cookbooks into Your Project
 
-1. **Subir o Servidor ALR:**
+1. **Start the ALR Server:**
    ```bash
    cargo run -p alr-cli -- playground --port 3000
    ```
-2. **Consultar via Endpoint HTTP Padrão:**
+2. **Query via the Standard HTTP Endpoint:**
    - URL: `POST http://localhost:3000/v1/systemone`
    - Headers: `Content-Type: application/json`
-3. **Consumir via SDK do JEV:**
-   - Qualquer cliente do JEV oficial (`from jev.client import Client`) pode apontar para `http://localhost:3000` e desfrutar do motor local sem nenhuma alteração no código.
+3. **Consume via the JEV SDK:**
+   - Any official JEV client (`from jev.client import Client`) can point at `http://localhost:3000` and enjoy the local engine with no code changes at all.

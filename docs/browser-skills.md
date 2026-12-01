@@ -1,8 +1,8 @@
-# Procedural Skills para Navegador (alr-agent & alr-browser)
+# Procedural Skills for the Browser (alr-agent & alr-browser)
 
-## 1. Estrutura de uma BrowserSkill
+## 1. Structure of a BrowserSkill
 
-Em vez de armazenar meramente scripts imperativos, uma `BrowserSkill` define um plano declarativo contendo precondições, passos de ação resilientes e regras de auto-verificação:
+Rather than merely storing imperative scripts, a `BrowserSkill` defines a declarative plan containing preconditions, resilient action steps and self-verification rules:
 
 ```json
 {
@@ -14,19 +14,19 @@ Em vez de armazenar meramente scripts imperativos, uma `BrowserSkill` define um 
   ],
   "steps": [
     {
-      "description": "Clicar na caixa de resposta",
+      "description": "Click the reply box",
       "action_kind": "click",
       "target_role": "textbox",
       "target_name": "Resposta",
       "target_css": "#reply-message"
     },
     {
-      "description": "Digitar mensagem formal",
+      "description": "Type the formal message",
       "action_kind": "type",
       "input_value": "Seu reembolso foi processado com sucesso."
     },
     {
-      "description": "Submeter formulário",
+      "description": "Submit the form",
       "action_kind": "click",
       "target_role": "button",
       "target_name": "Enviar resposta",
@@ -41,21 +41,21 @@ Em vez de armazenar meramente scripts imperativos, uma `BrowserSkill` define um 
 
 ---
 
-## 2. Auto-Verificação (Self-Verification)
+## 2. Self-Verification
 
-O sucesso de uma tarefa no navegador nunca é inferido pelo simples retorno do clique. Toda skill valida explicitamente o DOM resultante:
-* `login_success`: Verifica se a URL contém `/dashboard` ou se o elemento `Painel` está visível.
-* `reply_sent`: Verifica a presença de notificação toast de sucesso ou a inclusão do novo balão de mensagem na lista de respostas do chamado.
-* `ticket_opened`: Verifica se a URL migrou para `/tickets/:id` e se o cabeçalho exibe o ID correspondente.
+The success of a browser task is never inferred from the mere return of the click. Every skill explicitly validates the resulting DOM:
+* `login_success`: Checks whether the URL contains `/dashboard` or whether the `Painel` element is visible.
+* `reply_sent`: Checks for the presence of a success toast notification or the inclusion of the new message bubble in the ticket's reply list.
+* `ticket_opened`: Checks whether the URL changed to `/tickets/:id` and whether the header shows the matching ID.
 
-Se o estado final não satisfizer a regra de verificação, a execução falha formalmente e aciona a rotina de reavaliação.
+If the final state does not satisfy the verification rule, execution fails formally and triggers the re-evaluation routine.
 
 ---
 
-## 3. Adaptação Dinâmica de Layout (V1 $\to$ V2)
+## 3. Dynamic Layout Adaptation (V1 $\to$ V2)
 
-Quando uma aplicação web sofre uma alteração visual ou técnica (como na transição da WebApp V1 para a V2):
-1. **Falha da Versão 1**: A `BrowserSkill:v1` tenta os seletores antigos e detecta que a ação não produziu a mudança de estado esperada.
-2. **Detecção de Drift**: O agente identifica a discrepância no DOM.
-3. **Reparo Automatizado (`repair_skill_for_v2`)**: A skill atualiza os identificadores acessíveis (de `btn-send-reply` para `btn-submit-response`) e incrementa a versão para `v2`.
-4. **Promoção e Reexecução**: A nova versão é ativada e executa com **zero chamadas à LLM**.
+When a web application undergoes a visual or technical change (as in the transition from WebApp V1 to V2):
+1. **Version 1 Failure**: `BrowserSkill:v1` tries the old selectors and detects that the action did not produce the expected state change.
+2. **Drift Detection**: The agent identifies the discrepancy in the DOM.
+3. **Automated Repair (`repair_skill_for_v2`)**: The skill updates the accessible identifiers (from `btn-send-reply` to `btn-submit-response`) and bumps the version to `v2`.
+4. **Promotion and Re-execution**: The new version is activated and runs with **zero LLM calls**.

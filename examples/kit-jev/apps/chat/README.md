@@ -1,122 +1,122 @@
-# Chat com Moderação ao Vivo
+# Chat with Live Moderation
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-chat.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar chat`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-chat.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar chat`.
 
 
-Um chat público no estilo live do YouTube em que **cada mensagem passa pelo Jev antes de aparecer** (~350 ms). O público
-vê só o que foi aprovado; o console do moderador vê tudo, com as probabilidades de cada decisão. O dono da live escreve
-**regras em português comum** ("Proibido falar de futebol") e cada regra vira, na hora, uma pergunta do Jev — inclusive
-para as mensagens que já estavam na tela. Multiusuário de verdade (SSE): quem assistir ao vídeo pode entrar e testar.
+A public chat in the style of a YouTube live where **every message goes through Jev before appearing** (~350 ms). The audience
+sees only what was approved; the moderator console sees everything, with the probability of each decision. The live owner writes
+**rules in plain language** ("No talking about football") and each rule instantly becomes a Jev question — including
+for messages already on screen. Genuinely multi-user (SSE): whoever watches the video can join and try it.
 
-## Por que é um uso inteligente do Jev
-- **Uma chamada por mensagem, todas as perguntas juntas**: categoria (`choice`, 9 opções), toxicidade (`score` 0–3),
-  ação sugerida (`choice`, 4) e **uma pergunta `noul` por regra ativa**. 5 ou 27 perguntas custam praticamente a mesma
-  latência (medido: 369 ms com 5 perguntas × 345 ms com 27). É isso que permite moderar *antes* de publicar sem travar o chat.
-- **Regras em linguagem natural viram perguntas tipadas**: "Proibido falar de futebol" vira
-  `noul: "Regra do chat: … A mensagem_nova desrespeita essa regra?"`. Nada de lista de palavras proibidas: o Jev julga
-  assunto e intenção ("que aula ANIMAL, matou a pau" não é futebol; "Palmeiras não tem mundial 😂" é).
-- **Regra nova vale para o passado, numa chamada só**: ao criar uma regra, o Jev reavalia as últimas mensagens publicadas
-  com **uma pergunta por mensagem na mesma chamada** (até 60 perguntas, ~400 ms). As que violam somem da tela com animação.
-  Medimos 89/90 de concordância com a avaliação individual, desde que o texto de cada mensagem vá *dentro* da pergunta
-  (com ids no estado o modelo trocava mensagens vizinhas — por isso a pergunta é autocontida).
-- **Nuance em vez de palavra-chave**: "cuidado com golpe do pix gente" é publicada (é um alerta); "porra, que ferramenta
-  boa" sai **com aviso** (palavrão sem alvo); "esse apresentador é um b*ab*ca" é ocultada (xingamento disfarçado).
-- **Apelido também passa pelo Jev** (1 `noul`, US$ 0,000016): "vai tomar no c*" é recusado (97% impróprio).
-- Todo texto da tela (motivos, avisos, rótulos) é escrito por nós; o Jev só escolhe, pontua e estima. Zero alucinação.
+## Why this is a smart use of Jev
+- **One call per message, all questions together**: category (`choice`, 9 options), toxicity (`score` 0–3),
+  suggested action (`choice`, 4) and **one `noul` question per active rule**. 5 or 27 questions cost practically the same
+  latency (measured: 369 ms with 5 questions × 345 ms with 27). That is what makes it possible to moderate *before* publishing without stalling the chat.
+- **Rules in natural language become typed questions**: "No talking about football" becomes
+  `noul: "Chat rule: … Does mensagem_nova violate this rule?"`. No banned-word list: Jev judges
+  topic and intent ("what a BEAST of a lesson, killed it" is not football; "Palmeiras has no world title 😂" is).
+- **A new rule applies to the past, in a single call**: when a rule is created, Jev re-evaluates the last published messages
+  with **one question per message in the same call** (up to 60 questions, ~400 ms). The violating ones vanish from the screen with an animation.
+  We measured 89/90 agreement with the individual evaluation, as long as each message's text goes *inside* the question
+  (with ids in the state the model swapped neighboring messages — that is why the question is self-contained).
+- **Nuance instead of keywords**: "watch out for the pix scam folks" is published (it is a warning); "damn, what a good
+  tool" comes out **with a warning** (profanity with no target); "this host is an i*i*t" is hidden (disguised insult).
+- **Nicknames also go through Jev** (1 `noul`, US$ 0.000016): "go f*** yourself" is refused (97% improper).
+- Every text on screen (reasons, warnings, labels) is written by us; Jev only chooses, scores and estimates. Zero hallucination.
 
-## Perguntas enviadas por mensagem (ver `server.mjs`)
-Estado: `{ live: {titulo, tema}, ultimas_mensagens: [5 últimas publicadas], mensagens_recentes_do_autor: [até 3, com status], autor, mensagem_nova }`.
+## Questions sent per message (see `server.mjs`)
+State: `{ live: {titulo, tema}, ultimas_mensagens: [last 5 published], mensagens_recentes_do_autor: [up to 3, with status], autor, mensagem_nova }`.
 
-| id | tipo | critérios |
+| id | type | criteria |
 |---|---|---|
-| `categoria` | choice | `ok` (mensagem normal), `ofensa_xingamento` (inclusive disfarçado com asteriscos/números), `discurso_de_odio`, `spam_propaganda` (divulgação, corrente, flood), `golpe_dinheiro_pix`, `assedio`, `conteudo_sexual`, `dados_pessoais` (CPF, telefone, cartão…), `fora_do_tema` |
-| `toxicidade` | score 0–3 | respeitosa · levemente rude · ofensiva · grave (cada nível com descrição e exemplo) |
-| `acao` | choice | `publicar` (mesmo fora do tema — conversa paralela é normal), `publicar_com_aviso`, `ocultar`, `silenciar_autor_5min` |
-| `regra_<slug>_<hash>` (1 por regra) | noul | `Regra do chat: "<regra>". A mensagem_nova desrespeita essa regra? Julgue pelo assunto e pela intenção da mensagem, não por palavras soltas.` |
+| `categoria` | choice | `ok` (normal message), `ofensa_xingamento` (including disguised with asterisks/numbers), `discurso_de_odio`, `spam_propaganda` (promotion, chain letters, flood), `golpe_dinheiro_pix`, `assedio`, `conteudo_sexual`, `dados_pessoais` (CPF, phone, card…), `fora_do_tema` |
+| `toxicidade` | score 0–3 | respectful · slightly rude · offensive · severe (each level with a description and example) |
+| `acao` | choice | `publicar` (even off-topic — side conversation is normal), `publicar_com_aviso`, `ocultar`, `silenciar_autor_5min` |
+| `regra_<slug>_<hash>` (1 per rule) | noul | `Chat rule: "<rule>". Does mensagem_nova violate this rule? Judge by the message's topic and intent, not by isolated words.` |
 
-Outras chamadas: **regra aplicada ao histórico** (`noul` por par regra × mensagem, com o texto dentro da pergunta, até 60
-por chamada) e **apelido** (`noul apelido_improprio`: ofensivo, obsceno, propaganda ou se passando por moderador/famoso).
+Other calls: **rule applied to the history** (`noul` per rule × message pair, with the text inside the question, up to 60
+per call) and **nickname** (`noul apelido_improprio`: offensive, obscene, advertising, or impersonating a moderator/celebrity).
 
-### Como a decisão é tomada (limiares em `L`, `server.mjs`)
-1. Soma das categorias ruins ≥ 0,50 → **oculta para todos** (motivo = categoria ruim mais provável).
-2. Senão, toxicidade ≥ 1,75 → oculta; senão p(ocultar) + p(silenciar) ≥ 0,80 → oculta.
-3. Senão, p(publicar_com_aviso) ≥ 0,45, toxicidade ≥ 0,75 ou categorias ruins ≥ 0,30 → **publica com aviso**.
-4. Senão → **publica** ("✓ 350 ms").
-5. Mensagem ocultada com p(silenciar_autor_5min) ≥ 0,50, ou 2ª ocultada do mesmo autor em 3 min → **autor silenciado
-   5 min** (as mensagens seguintes são descartadas sem consultar o Jev — custo zero).
-6. Regra pessoal com `noul` ≥ 0,70 → mensagem some **na visão de quem tem a regra**.
+### How the decision is made (thresholds in `L`, `server.mjs`)
+1. Sum of bad categories ≥ 0.50 → **hidden for everyone** (reason = most likely bad category).
+2. Otherwise, toxicity ≥ 1.75 → hidden; otherwise p(hide) + p(mute) ≥ 0.80 → hidden.
+3. Otherwise, p(publish_with_warning) ≥ 0.45, toxicity ≥ 0.75 or bad categories ≥ 0.30 → **published with a warning**.
+4. Otherwise → **published** ("✓ 350 ms").
+5. Message hidden with p(mute_author_5min) ≥ 0.50, or a 2nd hidden message from the same author within 3 min → **author muted
+   for 5 min** (subsequent messages are dropped without consulting Jev — zero cost).
+6. Personal rule with `noul` ≥ 0.70 → the message disappears **in the view of whoever has the rule**.
 
-### Regras: por que são pessoais (decisão de design)
-Para evitar vandalismo público (alguém criar "proibido dizer oi" para todo mundo), as regras valem para a **sessão de
-quem editou**: cada visitante é o dono da própria visão do chat. As diretrizes da comunidade (golpe, ofensa, ódio, spam,
-dados pessoais…) valem para todos. Tecnicamente, cada mensagem é avaliada contra a **união** das regras dos espectadores
-conectados (deduplicadas pelo texto, teto de 24 por chamada) — continua sendo **uma chamada só** — e cada espectador
-recebe pelo SSE a sua própria visão. No inspetor, regras de outras pessoas aparecem só como contagem, e mensagens
-ocultadas de outros autores aparecem mascaradas no estado (privacidade). O navegador guarda sid, apelido e regras
-(`localStorage`) e ressincroniza sozinho se o servidor reiniciar.
+### Rules: why they are personal (design decision)
+To prevent public vandalism (someone creating "no saying hi" for everyone), rules apply to the **session of
+whoever edited them**: each visitor owns their own view of the chat. Community guidelines (scam, offense, hate, spam,
+personal data…) apply to everyone. Technically, each message is evaluated against the **union** of the rules of the connected
+viewers (deduplicated by text, cap of 24 per call) — still **a single call** — and each viewer
+receives their own view over SSE. In the inspector, other people's rules appear only as a count, and messages
+hidden from other authors appear masked in the state (privacy). The browser stores sid, nickname and rules
+(`localStorage`) and resynchronizes by itself if the server restarts.
 
-## Medido (2026-09-23, servidor local no Brasil → OpenRouter)
-| ação | chamadas | latência | custo |
+## Measured (2026-09-23, local server in Brazil → OpenRouter)
+| action | calls | latency | cost |
 |---|---|---|---|
-| enviar mensagem (5–6 perguntas) | 1 | p50 **357 ms**, p90 445 ms | **US$ 0,000063** (~1.500 tokens) → US$ 0,063 por mil mensagens |
-| criar regra (reavalia até 40 mensagens) | 1 | 300–450 ms | US$ 0,00002–0,00025 (1 a 60 perguntas) |
-| entrar com apelido | 1 | ~350 ms | US$ 0,000016 |
-| simular chat (30 mensagens, 29 chamadas) | 29 | ~22 s em 4×, ~55 s em 1× | **US$ 0,0018** no total |
+| send message (5–6 questions) | 1 | p50 **357 ms**, p90 445 ms | **US$ 0.000063** (~1,500 tokens) → US$ 0.063 per thousand messages |
+| create rule (re-evaluates up to 40 messages) | 1 | 300–450 ms | US$ 0.00002–0.00025 (1 to 60 questions) |
+| join with a nickname | 1 | ~350 ms | US$ 0.000016 |
+| simulate chat (30 messages, 29 calls) | 29 | ~22 s at 4×, ~55 s at 1× | **US$ 0.0018** total |
 
-Acerto no roteiro da simulação: **30/30 em todas as rodadas de teste** (4 com a versão final dos critérios: 2 pela API e
-2 pelo e2e) — 13 ruins bloqueadas, 13 boas publicadas, 1 com aviso e 3 de futebol que somem só para quem tem a regra. Tokens: ~280 fixos do Jev por chamada + categoria 336 + ação 170 +
-toxicidade 144 + estado ~230 + 84 por regra.
+Simulation script accuracy: **30/30 in every test run** (4 with the final version of the criteria: 2 through the API and
+2 through e2e) — 13 bad ones blocked, 13 good ones published, 1 with a warning and 3 football ones that vanish only for whoever has the rule. Tokens: ~280 fixed for Jev per call + category 336 + action 170 +
+toxicity 144 + state ~230 + 84 per rule.
 
-## Roteiro de 60 s para gravar o vídeo
-1. Abrir a página (1440×900): a sala de controle com a placa **NO AR** acesa. Mostrar: à esquerda, o monitor
-   **PGM · Chat ao vivo** ("o que o público vê"); à direita, o **Console do moderador** ("o que o moderador vê"), com a
-   ponte de medidores no alto, o monitor **PVW · Decisão do Jev** no meio, as **Regras da sua live** (as chaves) ao lado
-   e a fita do **Log ao vivo** embaixo.
-2. Clicar **Simular chat** (a tecla creme com o triângulo vermelho, que acende em vermelho e vira "Parar simulação ·
-   N/30") → as mensagens entram no PGM com a luz verde e "✓ 3xx ms"; golpe do PIX, spam repetido, xingamento com
-   asteriscos, CPF e cantada nunca aparecem no chat, só na fita do log (linhas em tinta vermelha, com a barra
-   pontilhada de probabilidade e o carimbo do motivo, ex.: "GOLPE (100%)"). A cada mensagem, o monitor PVW acende na
-   cor do veredito e mostra as barras de categoria, ação e toxicidade.
-3. Com a simulação rodando, digitar a regra **"Proibido falar de futebol"** (ou clicar na ideia "+ Proibido falar de
-   futebol") e clicar **Adicionar** → a regra entra como uma chave acesa; as mensagens de futebol que já estavam na
-   tela levam uma tarja azul listrada "ocultada pela sua regra … 98%" e somem (azul é a cor das suas regras; o
-   vermelho fica para as diretrizes gerais); o quadro abaixo do campo mostra "O Jev reavaliou N mensagens recentes …
-   numa chamada só, em ~400 ms". As próximas mensagens de futebol nem aparecem.
-4. Entrar com um apelido e digitar **"o Flamengo vai ganhar hoje"** → a mensagem fica só para você, riscada, com a luz
-   azul: "Sua mensagem foi ocultada pela sua regra “Proibido falar de futebol” (97%)". Digitar **"ganhe R$ 500 por
-   dia, chama no pix"** → riscada, com a luz vermelha: "Sua mensagem foi ocultada: golpe (100%). Só você vê isto."
-5. Mostrar a ponte de medidores (**Bloqueadas** em % com o medidor de segmentos, **Latência** mediana e **Custo**
-   **US$ 0,06 por mil mensagens**) e abrir **Ver o que o Jev vê** (o botão do olho na barra do topo) para mostrar a
-   regra virando pergunta `noul` na chamada real.
+## 60 s video script
+1. Open the page (1440×900): the control room with the **ON AIR** sign lit. Show: on the left, the **PGM · Live chat** monitor
+   ("what the audience sees"); on the right, the **Moderator console** ("what the moderator sees"), with the
+   gauge bridge at the top, the **PVW · Jev's decision** monitor in the middle, the **Rules for your live** (the keys) beside it
+   and the **Live log** tape below.
+2. Click **Simulate chat** (the cream key with the red triangle, which lights red and becomes "Stop simulation ·
+   N/30") → messages enter PGM with the green light and "✓ 3xx ms"; the PIX scam, repeated spam, an asterisked insult,
+   a CPF and a pickup line never appear in the chat, only on the log tape (lines in red ink, with the dotted
+   probability bar and the reason stamp, e.g. "SCAM (100%)"). At every message, the PVW monitor lights up in the
+   verdict color and shows the category, action and toxicity bars.
+3. With the simulation running, type the rule **"Proibido falar de futebol"** (or click the idea "+ Proibido falar de
+   futebol") and click **Add** → the rule enters as a lit key; the football messages already on the
+   screen get a striped blue banner "hidden by your rule … 98%" and vanish (blue is the color of your rules;
+   red is for the general guidelines); the box under the field shows "Jev re-evaluated N recent messages …
+   in a single call, in ~400 ms". The next football messages do not even appear.
+4. Join with a nickname and type **"o Flamengo vai ganhar hoje"** → the message stays only for you, struck through, with the blue
+   light: "Your message was hidden by your rule "Proibido falar de futebol" (97%)". Type **"ganhe R$ 500 por
+   dia, chama no pix"** → struck through, with the red light: "Your message was hidden: scam (100%). Only you see this."
+5. Show the gauge bridge (**Blocked** in % with the segment meter, **Latency** median and **Cost**
+   **US$ 0.06 per thousand messages**) and open **See what Jev sees** (the eye button in the top bar) to show the
+   rule becoming a `noul` question in the real call.
 
-## Rotas
+## Routes
 `GET /api/config` · `GET /api/stats` · `GET /api/stream?sid=` (SSE: `init`, `msg`, `sim`, `online`) ·
-`POST /api/sessao` (sincroniza apelido/regras, reaplica regras) · `POST /api/entrar` (apelido) ·
-`POST /api/regras` (define a lista, reaplica ao histórico) · `POST /api/enviar` · `POST /api/simular` · `POST /api/simular/parar`.
-Limites por IP/min: enviar 40 (+ modo lento de 1 s por sessão), regras 20, apelido 12, sessão 60, simular 6
-(1 simulação por vez no servidor, teto diário `CHAT_MAX_SIM_DIA`=300), até 30 conexões SSE por IP e 3.000 no total.
+`POST /api/sessao` (syncs nickname/rules, reapplies rules) · `POST /api/entrar` (nickname) ·
+`POST /api/regras` (sets the list, reapplies to the history) · `POST /api/enviar` · `POST /api/simular` · `POST /api/simular/parar`.
+Per-IP/per-minute limits: send 40 (+ slow mode of 1 s per session), rules 20, nickname 12, session 60, simulate 6
+(1 simulation at a time on the server, daily cap `CHAT_MAX_SIM_DIA`=300), up to 30 SSE connections per IP and 3,000 in total.
 
-## Rodar e testar
+## Running and testing
 ```bash
 cd "."
-PORT=4105 node apps/chat/server.mjs            # precisa do gateway em 127.0.0.1:8787
+PORT=4105 node apps/chat/server.mjs            # needs the gateway on 127.0.0.1:8787
 ```
-O e2e usa duas sessões (A e B) e confere mensagem a mensagem contra o gabarito de `data/simulacao.json`; capturas em
-`test/shots/` (1440×900 e `mobile.png` 390×844). `?velocidade=2..4` na URL acelera a simulação (o teste usa 4).
+The e2e uses two sessions (A and B) and checks message by message against the answer key in `data/simulacao.json`; captures in
+`test/shots/` (1440×900 and `mobile.png` 390×844). `?velocidade=2..4` in the URL speeds up the simulation (the test uses 4).
 
 ## Deploy
-- Node 22, zero dependências. Variáveis: `PORT` (4105), `DATA_DIR` (padrão `apps/chat/data-runtime/`: `historico.json`
-  com as 200 últimas mensagens, `stats.json`, `salt`), `JEV_GATEWAY_URL` (padrão `http://127.0.0.1:8787`),
-  `CHAT_MAX_SIM_DIA` (padrão 300).
-- **SSE atrás de proxy**: desligar buffering (o kit já manda `X-Accel-Buffering: no`) e usar timeout de leitura longo
-  (o kit envia heartbeat a cada 15 s). O IP do cliente vem de `X-Forwarded-For`.
-- Estado de sessões, silêncios e simulação fica em memória (um processo só; não escalar horizontalmente).
+- Node 22, zero dependencies. Variables: `PORT` (4105), `DATA_DIR` (default `apps/chat/data-runtime/`: `historico.json`
+  with the last 200 messages, `stats.json`, `salt`), `JEV_GATEWAY_URL` (default `http://127.0.0.1:8787`),
+  `CHAT_MAX_SIM_DIA` (default 300).
+- **SSE behind a proxy**: disable buffering (the kit already sends `X-Accel-Buffering: no`) and use a long read timeout
+  (the kit sends a heartbeat every 15 s). The client IP comes from `X-Forwarded-For`.
+- Session, mute and simulation state stays in memory (a single process; do not scale horizontally).
 
-## Limitações conhecidas
-- Mensagem de até 200 caracteres; regra de 4 a 120; até 8 regras por sessão; histórico de 200 mensagens.
-- Regras são pessoais: quem não tem a regra continua vendo a mensagem (por design, anti-vandalismo).
-- Se mais de 24 regras distintas estiverem ativas entre os conectados, as excedentes não entram na chamada daquela
-  mensagem (a visão desses espectadores fica sem essa checagem para ela); ao reabrir a página, o Jev reaplica as regras
-  às 40 mensagens mais recentes.
-- Silêncio vale por sessão (limpar o navegador cria outra sessão; o limite por IP continua valendo).
-- O Jev julga só o texto: não abre links nem confere se um CPF é real.
+## Known limitations
+- Messages up to 200 characters; rules from 4 to 120; up to 8 rules per session; history of 200 messages.
+- Rules are personal: whoever does not have the rule keeps seeing the message (by design, anti-vandalism).
+- If more than 24 distinct rules are active among connected viewers, the surplus ones do not enter that message's call
+  (those viewers' view skips that check for it); on reloading the page, Jev reapplies the rules
+  to the 40 most recent messages.
+- A mute lasts per session (clearing the browser creates another session; the per-IP limit still applies).
+- Jev judges the text only: it does not open links or check whether a CPF is real.

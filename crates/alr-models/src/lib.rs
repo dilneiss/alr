@@ -44,6 +44,7 @@ pub mod semantic_v91;
 pub mod semantic_v92;
 pub mod semantic_v93;
 pub mod semantic_v94;
+pub mod semantic_v95;
 pub mod simd;
 pub mod systemone_api;
 pub mod teacher;

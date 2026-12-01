@@ -1,50 +1,50 @@
-# Busca que Entende
+# Search That Understands
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-busca.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar busca`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-busca.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar busca`.
 
 
-Busca de loja que entende o que você quer dizer. A cada pausa na digitação, o Jev dá uma nota de relevância para
-**cada um dos 120 produtos** do catálogo e reordena tudo — lado a lado com a busca tradicional por palavra-chave, que
-falha em frases como "presente pra minha mãe que ama jardinagem até 150 reais".
+Store search that understands what you mean. At every typing pause, Jev gives a relevance score to
+**each of the 120 products** in the catalog and reorders everything — side by side with the traditional keyword search, which
+fails on phrases like "gift for my mom who loves gardening under 150 reais".
 
-Na tela, com cara de catálogo de loja de departamentos dos anos 70: na capa, a barra de busca, 8 buscas-exemplo
-(1 clique) e o cupom **"O Jev entendeu"** (Intenção: Presente · Departamento: Jardim · Destinatário: Para a mãe ·
-Orçamento: Até R$ 150), com o **Recibo do Jev** embaixo; a **página de índice** do catálogo (120 quadradinhos por
-departamento que ganham a cor do nível que o Jev deu, com os 5 primeiros circulados a caneta e numerados); e os dois
-balcões: "Balcão 1 · Busca por palavra-chave" × "Balcão 2 · Busca com Jev". Cada resultado do Jev leva uma etiqueta de
-preço com o nível e mostra em que posição ele apareceria na busca comum ("não aparece" é o mais comum); cada resultado
-da busca comum ganha a etiqueta com o veredito do Jev ("✕ Jev: irrelevante"). No celular, os balcões e o índice viram
-as abas "Com Jev", "Palavra-chave" e "Catálogo".
+On screen, styled like a 1970s department store catalog: on the cover, the search bar, 8 example searches
+(1 click) and the **"Jev understood"** coupon (Intent: Gift · Department: Garden · Recipient: For mom ·
+Budget: Up to R$ 150), with the **Jev Receipt** underneath; the **index page** of the catalog (120 little squares per
+department that take on the color of the level Jev gave, with the top 5 circled in pen and numbered); and the two
+counters: "Counter 1 · Keyword search" × "Counter 2 · Search with Jev". Each Jev result carries a price
+tag with the level and shows where it would appear in the ordinary search ("not shown" is the most common); each result
+of the ordinary search gets a tag with Jev's verdict ("✕ Jev: irrelevant"). On mobile, the counters and the index become
+the tabs "With Jev", "Keyword" and "Catalog".
 
-## Por que é um uso inteligente do Jev
-- **O catálogo inteiro, não os 10 primeiros**: 120 perguntas `score` numa rodada, em 5 chamadas paralelas de 24
-  produtos. Não existe pré-filtro por palavra: o mordedor ultrarresistente (15º na busca comum) vira o 1º para
-  "meu cachorro destrói todos os brinquedos", e a pelúcia com apito (3º na busca comum) cai para "talvez".
-- **Entendimento tipado**: uma chamada separada com 5 `choice` (intenção, departamento, para quem, ocasião, faixa de
-  orçamento) preenche as linhas do cupom "O Jev entendeu". Funciona com gíria ("sem gastar muito" → econômico), inglês
-  e emoji. O valor exato do orçamento é lido por código (`orcamento.mjs`: "uns cem conto" vira "Uns R$ 100", com teto
-  de R$ 110); o Jev escolhe a faixa só quando o texto não traz um valor.
-- **Sabe dizer "não tenho"**: se nenhuma nota passa de "talvez", a página diz que nada no catálogo atende, em vez de
-  empurrar qualquer coisa ("passagem aérea para Paris", "🔥🔥🔥").
-- **Divisão de trabalho honesta**: o Jev não faz contas, então o **valor exato** do orçamento é lido do texto por código
-  (`orcamento.mjs`: "até 150 reais", "no máximo R$ 80", "cento e cinquenta", "entre 100 e 200", "2k") e os produtos
-  acima dele descem para o fim (aviso "Também combinam, mas passam de R$ 150,00: …" no pé do Balcão 2). Quando o texto
-  foge desses padrões, vale a faixa escolhida pelo Jev. Todo texto da tela é nosso; o Jev só pontua e escolhe.
-- **Barato e rápido**: ~US$ 0,0009 e ~0,6 s por busca completa do catálogo → 1 milhão de buscas ≈ US$ 900.
+## Why this is a smart use of Jev
+- **The whole catalog, not the first 10**: 120 `score` questions in one round, in 5 parallel calls of 24
+  products. There is no keyword pre-filter: the ultra-tough chew toy (15th in the ordinary search) becomes the 1st for
+  "my dog destroys every toy", and the plush toy with a squeaker (3rd in the ordinary search) drops to "maybe".
+- **Typed understanding**: a separate call with 5 `choice` questions (intent, department, for whom, occasion, budget range)
+  fills the lines of the "Jev understood" coupon. It works with slang ("without spending much" → cheap), English
+  and emoji. The exact budget value is read by code (`orcamento.mjs`: "about a hundred bucks" becomes "About R$ 100", capped
+  at R$ 110); Jev chooses the range only when the text does not carry a value.
+- **It can say "we don't have it"**: if no score goes above "maybe", the page says nothing in the catalog fits, instead of
+  pushing anything ("plane ticket to Paris", "🔥🔥🔥").
+- **Honest division of labor**: Jev does not do arithmetic, so the **exact value** of the budget is read from the text by code
+  (`orcamento.mjs`: "up to 150 reais", "at most R$ 80", "one hundred and fifty", "between 100 and 200", "2k") and products
+  above it drop to the end (notice "They also fit, but cost more than R$ 150.00: …" at the foot of Counter 2). When the text
+  falls outside those patterns, the range chosen by Jev applies. Every text on screen is ours; Jev only scores and chooses.
+- **Cheap and fast**: ~US$ 0.0009 and ~0.6 s for a full catalog search → 1 million searches ≈ US$ 900.
 
-## Perguntas enviadas (ver `server.mjs`)
-**Relevância — 120 perguntas `score`, uma por produto** (5 lotes de 24; o `state` leva a frase do cliente e as 24
-linhas de produto no formato `nome — descrição | R$ preço | departamento | para: público`):
+## Questions sent (see `server.mjs`)
+**Relevance — 120 `score` questions, one per product** (5 batches of 24; the `state` carries the customer's phrase and the 24
+product lines in the format `name — description | R$ price | department | for: audience`):
 
-| id | tipo | instrução | critérios (0 → 3) |
+| id | type | instruction | criteria (0 → 3) |
 |---|---|---|---|
-| `p001`…`p120` | score | "Quão bem o produto pXXX atende ao pedido do cliente?" | Irrelevante: não tem relação com o que a pessoa pediu · Talvez: tem alguma relação, mas não resolve bem o pedido · Boa opção: atende bem ao pedido · Perfeito: exatamente o que a pessoa procura, para a pessoa e a situação certas |
+| `p001`…`p120` | score | "How well does product pXXX serve the customer's request?" | Irrelevant: unrelated to what the person asked for · Maybe: somewhat related, but does not truly solve the request · Good option: serves the request well · Perfect: exactly what the person is looking for, for the right person and situation |
 
-Nível exibido na etiqueta de preço = nota arredondada; a porcentagem embaixo dela é a probabilidade desse nível.
+Level shown on the price tag = rounded score; the percentage under it is the probability of that level.
 
-**Entendimento — 1 chamada, 5 perguntas `choice`:**
+**Understanding — 1 call, 5 `choice` questions:**
 
-| id | opções |
+| id | options |
 |---|---|
 | `intencao` | presente, uso_proprio, reposicao, pesquisa |
 | `categoria` | casa, jardim, cozinha, eletronicos, esporte, camping, moda, beleza, pet, brinquedos, livros, papelaria, bem_estar, varias |
@@ -52,77 +52,77 @@ Nível exibido na etiqueta de preço = nota arredondada; a porcentagem embaixo d
 | `ocasiao` | aniversario, dia_das_maes, dia_dos_pais, natal, amigo_secreto, dia_dos_namorados, dia_das_criancas, viagem, nenhuma |
 | `orcamento` | sem_limite, barato, ate_50, ate_100, ate_150, ate_200, ate_300, ate_500, ate_1000, premium |
 
-Intenção e departamento aparecem sempre no cupom; destinatário e ocasião só com probabilidade ≥ 0,5; a faixa de
-orçamento escolhida pelo Jev só com ≥ 0,6 (e só quando o código não leu um valor no texto).
+Intent and department always appear on the coupon; recipient and occasion only with probability ≥ 0.5; the budget range
+chosen by Jev only with ≥ 0.6 (and only when the code has not read a value from the text).
 
-## Como o formato foi escolhido (medido em 2026-09-23)
-- **Tamanho do lote**: 20, 30, 40 e 60 produtos por chamada dão o mesmo top-5 nas 4 buscas de teste; erro médio da
-  nota contra 1 produto por chamada = 0,09–0,20 (escala 0–3). Ficou 24 porque cada chamada cabe inteira no inspetor.
-- **`score` × `noul`**: `noul` custa metade (~US$ 0,00043), mas comprime o topo (0,55–0,96) e perde os 4 níveis que a
-  tela mostra. Ficou `score`.
-- A busca por palavra-chave (`public/keyword.js`) é honesta: sem acento, sem palavras vazias, plural reduzido, prefixo
-  enquanto digita, pesos por campo (nome > departamento > público/descrição) com IDF e sinônimos de verdade
-  (cachorro = cão, acampar = camping, celular = smartphone…). Ela não sabe que quem ama jardinagem compra coisas de jardim.
+## How the format was chosen (measured on 2026-09-23)
+- **Batch size**: 20, 30, 40 and 60 products per call give the same top-5 on the 4 test searches; mean score error
+  against 1 product per call = 0.09–0.20 (scale 0–3). It settled on 24 because each call fits entirely in the inspector.
+- **`score` × `noul`**: `noul` costs half (~US$ 0.00043), but it compresses the top (0.55–0.96) and loses the 4 levels that the
+  screen shows. It stayed `score`.
+- The keyword search (`public/keyword.js`) is honest: accent-insensitive, stop words removed, plurals reduced, prefix
+  matching while typing, field weights (name > department > audience/description) with IDF and real synonyms
+  (dog = hound, camp = camping, cell phone = smartphone…). It does not know that someone who loves gardening buys garden things.
 
-## Latência e custo medidos
-| ação | chamadas | perguntas | tokens de entrada | custo | latência |
+## Measured latency and cost
+| action | calls | questions | input tokens | cost | latency |
 |---|---|---|---|---|---|
-| uma busca (catálogo inteiro + entendimento) | 6 em paralelo | 125 | ~21.500 | **US$ 0,00091** | **540–1.070 ms** no servidor (típico ~600 ms); clique → tela 570–1.110 ms |
-| só o entendimento | 1 | 5 | ~1.480 | US$ 0,000062 | 470–640 ms |
-| busca repetida (cache de 30 min) | 0 | — | — | US$ 0 | 5–50 ms (a tela mostra a medição original) |
+| one search (whole catalog + understanding) | 6 in parallel | 125 | ~21,500 | **US$ 0.00091** | **540–1,070 ms** on the server (typically ~600 ms); click → screen 570–1,110 ms |
+| understanding only | 1 | 5 | ~1,480 | US$ 0.000062 | 470–640 ms |
+| repeated search (30 min cache) | 0 | — | — | US$ 0 | 5–50 ms (the screen shows the original measurement) |
 
-Por chamada no gateway: p50 505 ms, p90 640 ms (514 chamadas, 0 erros). Gasto total de desenvolvimento e testes deste
-app: ~US$ 0,09. Cache em duas camadas: 30 min na aplicação (guarda a medição original, que a tela mostra) + cache do
-gateway (`cache: true`, 30 min); `?fresh=1` desliga as duas.
+Per call at the gateway: p50 505 ms, p90 640 ms (514 calls, 0 errors). Total spend on development and tests for this
+app: ~US$ 0.09. Two-layer cache: 30 min in the application (keeps the original measurement, which the screen shows) + gateway
+cache (`cache: true`, 30 min); `?fresh=1` disables both.
 
-Resultado do e2e (precisão@5 contra gabarito escrito à mão sobre `data/catalogo.json`):
+E2E result (precision@5 against a hand-written answer key over `data/catalogo.json`):
 
-| busca | Jev | palavra-chave |
+| search | Jev | keyword |
 |---|---|---|
-| presente pra minha mãe que ama jardinagem até 150 reais | 1,0 (todos ≤ R$ 150) | 0,6 (4 resultados, um é "sabonetes") |
-| acampar com criança no frio | 1,0 | 1,0 |
-| meu cachorro destrói todos os brinquedos | 1,0 | 0,4 (pelúcia em 3º) |
-| tenho insônia e acordo com qualquer barulho | 1,0 | 0,2 (1 resultado) |
-| gift for a coffee lover | 3/3 de café no topo | 0 resultados |
+| gift for my mom who loves gardening under 150 reais | 1.0 (all ≤ R$ 150) | 0.6 (4 results, one is "soaps") |
+| camping with a child in the cold | 1.0 | 1.0 |
+| my dog destroys every toy | 1.0 | 0.4 (plush toy in 3rd) |
+| I have insomnia and wake up at any noise | 1.0 | 0.2 (1 result) |
+| gift for a coffee lover | 3/3 coffee items on top | 0 results |
 
-## Roteiro de 60 s para o vídeo
-1. **0–5 s** — Tela inicial: a capa do catálogo ("Busca que Entende"), a barra de busca, o cupom "O Jev entendeu" em
-   branco, a página de índice com os 120 produtos apagados e os dois balcões vazios.
-2. **5–20 s** — Clique **"🌱 Mãe jardineira, até R$ 150"**. A página de índice pisca em mostarda e acende a fileira do
-   Jardim em tomate e mostarda, com os 5 primeiros circulados a caneta. O cupom se preenche: "Intenção … Presente ·
-   Departamento … Jardim · Destinatário … Para a mãe · Orçamento … Até R$ 150". No Balcão 1, a busca comum acha 4 itens
-   (um deles é o "Kit 4 sabonetes artesanais", com a etiqueta "✕ Jev: irrelevante"); no Balcão 2, a campainha toca e o
-   adesivo diz "11 boas opções", todas até R$ 150, com etiquetas "Perfeito" e várias com "busca comum: não aparece".
-   Mostre o Recibo do Jev: "120 produtos avaliados em ~600 ms · 6 chamadas em paralelo · 125 perguntas · custo
-   US$ 0,0009".
-3. **20–32 s** — Clique **"🐶 Cachorro destruidor"**: no Balcão 1, a busca comum põe a pelúcia com apito em 3º; no
-   Balcão 2, o Jev põe o mordedor de nylon em 1º ("busca comum: 15º").
-4. **32–44 s** — Apague e digite devagar **"tenho insônia e acordo com qualquer barulho"**: o Balcão 1 muda a cada letra
-   e acha 1 produto; o Balcão 2 atualiza nas pausas (ruído branco, protetor auricular, livro "Sono Profundo", fone com
-   cancelamento…).
-5. **44–52 s** — Clique **"☕ Em inglês"**: o Balcão 1 mostra "0 resultados"; o Balcão 2 acha café em grãos, moka e
-   moedor.
-6. **52–60 s** — Clique **"Ver o que o Jev vê"** (o botão com o ícone de olho, na barra do topo): as 6 chamadas reais,
-   as 125 perguntas e as probabilidades.
+## 60 s video script
+1. **0–5 s** — Landing screen: the catalog cover ("Search That Understands"), the search bar, the blank "Jev understood" coupon,
+   the index page with the 120 products greyed out and the two empty counters.
+2. **5–20 s** — Click **"🌱 Gardening mom, up to R$ 150"**. The index page blinks in mustard and lights the Garden row in
+   tomato and mustard, with the top 5 circled in pen. The coupon fills in: "Intent … Gift ·
+   Department … Garden · Recipient … For mom · Budget … Up to R$ 150". On Counter 1, the ordinary search finds 4 items
+   (one of them the "Kit of 4 handmade soaps", with the tag "✕ Jev: irrelevant"); on Counter 2, the bell rings and the
+   sticker says "11 good options", all up to R$ 150, with "Perfect" tags and several with "ordinary search: not shown".
+   Show the Jev Receipt: "120 products evaluated in ~600 ms · 6 parallel calls · 125 questions · cost
+   US$ 0.0009".
+3. **20–32 s** — Click **"🐶 Destructive dog"**: on Counter 1, the ordinary search puts the plush toy with a squeaker in 3rd; on
+   Counter 2, Jev puts the nylon chew toy in 1st ("ordinary search: 15th").
+4. **32–44 s** — Erase and type slowly **"I have insomnia and wake up at any noise"**: Counter 1 changes at every letter
+   and finds 1 product; Counter 2 updates at the pauses (white noise, earplugs, the book "Deep Sleep", noise-cancelling
+   headphones…).
+5. **44–52 s** — Click **"☕ In English"**: Counter 1 shows "0 results"; Counter 2 finds coffee beans, a moka pot and
+   a grinder.
+6. **52–60 s** — Click **"See what Jev sees"** (the button with the eye icon in the top bar): the 6 real calls,
+   the 125 questions and the probabilities.
 
-## Limitações conhecidas
-- Catálogo de demonstração fixo (120 produtos em `data/catalogo.json`), com emoji no lugar de foto.
-- O Jev julga cada produto pela linha de texto (nome, descrição, preço, departamento, público); não sabe estoque,
-  avaliações nem frete.
-- Orçamento: o código entende valores em reais ("até", "no máximo", "menos de", "entre X e Y", números por extenso,
-  "2k"); "under $30" é lido como R$ 30; preço mínimo ("acima de 500") não vira filtro — fica só a nota do Jev.
-- Busca automática depois de 550 ms de pausa e com 3+ letras (Enter busca com 2+); máximo 300 caracteres.
-- Cache em memória por 30 min por frase normalizada (zera ao reiniciar). Limite de 60 buscas/min por IP
-  (cada busca = 6 chamadas ao gateway). Se uma das 6 chamadas falhar, a busca mostra os produtos avaliados e avisa
-  quantos ficaram sem nota (resultado parcial não entra no cache).
+## Known limitations
+- Fixed demonstration catalog (120 products in `data/catalogo.json`), with emoji instead of photos.
+- Jev judges each product by its line of text (name, description, price, department, audience); it does not know stock,
+  reviews or shipping.
+- Budget: the code understands values in reais ("up to", "at most", "less than", "between X and Y", numbers spelled out,
+  "2k"); "under $30" is read as R$ 30; a minimum price ("above 500") does not become a filter — only Jev's score remains.
+- Automatic search after a 550 ms pause and with 3+ letters (Enter searches with 2+); maximum 300 characters.
+- In-memory cache for 30 min per normalized phrase (reset on restart). Limit of 60 searches/min per IP
+  (each search = 6 gateway calls). If one of the 6 calls fails, the search shows the evaluated products and warns
+  how many were left unscored (a partial result does not enter the cache).
 
-## Rodar e testar
+## Running and testing
 ```bash
 cd "."
-PORT=4111 node apps/busca/server.mjs        # Node 22, sem dependências npm
+PORT=4111 node apps/busca/server.mjs        # Node 22, no npm dependencies
 ```
-Variáveis de ambiente: `PORT` (padrão 4111), `JEV_GATEWAY_URL` (padrão `http://127.0.0.1:8787`), `DATA_DIR`
-(padrão `apps/busca/data-runtime/`; guarda só o contador `stats.json`). O proxy reverso deve repassar
-`X-Forwarded-For` (limite por IP). Arquivos: `server.mjs` (rotas e perguntas),
-`orcamento.mjs` (leitura do orçamento), `public/keyword.js` (busca comum), `public/app.js` (interface),
-`data/catalogo.json` (catálogo semente).
+Environment variables: `PORT` (default 4111), `JEV_GATEWAY_URL` (default `http://127.0.0.1:8787`), `DATA_DIR`
+(default `apps/busca/data-runtime/`; holds only the `stats.json` counter). The reverse proxy must forward
+`X-Forwarded-For` (per-IP limit). Files: `server.mjs` (routes and questions),
+`orcamento.mjs` (budget parsing), `public/keyword.js` (ordinary search), `public/app.js` (interface),
+`data/catalogo.json` (seed catalog).

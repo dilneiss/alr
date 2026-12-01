@@ -7,18 +7,18 @@
   "modelos_mb": 160
  },
  "categorias": {
-  "ao-vivo": "Ao vivo: fale, mostre o rosto, jogue",
-  "imediata": "IA imediata: a tela reage enquanto você usa",
-  "atendimento": "Atendimento e caixa de entrada",
-  "confianca": "Confiança e segurança",
-  "vendas": "Vendas, marketing e criadores",
-  "dados": "Dados e back-office",
-  "construtores": "Para quem constrói com IA",
-  "voz": "Voz e tempo real",
-  "educacao": "Educação",
-  "radares": "Radares e alertas",
-  "juridico": "Jurídico e setor público",
-  "casa-jogos": "Casa e jogos"
+  "ao-vivo": "Live: speak, show your face, play",
+  "imediata": "Instant AI: the screen reacts while you use it",
+  "atendimento": "Support and inbox",
+  "confianca": "Trust and safety",
+  "vendas": "Sales, marketing and creators",
+  "dados": "Data and back office",
+  "construtores": "For people building with AI",
+  "voz": "Voice and real time",
+  "educacao": "Education",
+  "radares": "Radars and alerts",
+  "juridico": "Legal and public sector",
+  "casa-jogos": "Home and games"
  },
  "apps": [
   {
@@ -28,213 +28,213 @@
    "titulo": "Mini Cluely",
    "emoji": "🫥",
    "categoria": "voz",
-   "resumo": "Vê sua tela, ouve a reunião e sopra a resposta na hora — numa janela que flutua por cima de qualquer app.",
-   "descricao": "~20 decisões por fala, já com a frase pela metade (quem falou, vale interromper?, que ajuda, que fato do seu contexto, termo mal transcrito?): o rascunho aparece antes do fim da frase. O modelo local (Qwen3-4B) só escreve quando o Jev manda; o Whisper revisa a transcrição.",
+   "resumo": "Sees your screen, hears the meeting and whispers the answer in the moment — in a window that floats above any app.",
+   "descricao": "~20 decisions per utterance, already working with the sentence half-finished (who spoke, is it worth interrupting, which help, which fact from your context, a mis-transcribed term?): the draft appears before the sentence ends. The local model (Qwen3-4B) only writes when Jev tells it to; Whisper reviews the transcription.",
    "marcas": [
-    "tela + voz",
-    "copiloto",
-    "modelo local"
+    "screen + voice",
+    "copilot",
+    "local model"
    ],
    "ram_mb": 220,
    "pesado": false,
    "precisa": [
-    "modelo de texto na nuvem"
+    "cloud text model"
    ],
-   "notas": "Usa microfone, áudio de uma aba e captura de tela do navegador (Chrome ou Edge). Com uma chave do ElevenLabs (opcional), a transcrição fica melhor. A 2ª camada de transcrição (Whisper local) vem desligada no kit.",
+   "notas": "Uses the microphone, audio from one tab and browser screen capture (Chrome or Edge). With an ElevenLabs key (optional), transcription improves. The second transcription layer (local Whisper) ships disabled in the kit.",
    "arquivo": "apps/cluely/ (servidor em apps/cluely/server.mjs, tela em apps/cluely/public/)",
-   "categoria_nome": "Voz e tempo real",
+   "categoria_nome": "Voice and real time",
    "categoria_ordem": 7
   },
   {
    "n": 2,
    "id": "estudio",
    "tipo": "obra",
-   "titulo": "Estúdio por Voz",
+   "titulo": "Voice Studio",
    "emoji": "🎙️",
    "categoria": "voz",
-   "resumo": "Fale do seu negócio e veja site, marca, carrosséis, e-mail marketing e anúncios nascerem juntos — depois peça ajustes por voz e volte a qualquer versão.",
-   "descricao": "89 decisões em 6 chamadas paralelas a cada pausa; diga “muda o logo pra…” e o Jev escolhe de novo só aquela peça; cada estado vira uma versão.",
+   "resumo": "Talk about your business and watch the site, brand, carousels, email marketing and ads be born together — then ask for changes by voice and go back to any version.",
+   "descricao": "89 decisions across 6 parallel calls on every pause; say \"change the logo to…\" and Jev picks that piece only again; every state becomes a version.",
    "marcas": [
-    "voz",
-    "tempo real",
-    "criação"
+    "voice",
+    "real time",
+    "creation"
    ],
    "ram_mb": 160,
    "pesado": false,
    "precisa": [
-    "modelo de texto na nuvem"
+    "cloud text model"
    ],
-   "notas": "Fale e veja site, marca, posts, e-mail e anúncios nascerem. O botão de texto escrito usa o modelo de texto na nuvem (Gemini 2.5 Flash-Lite pelo OpenRouter).",
+   "notas": "Speak and watch the site, brand, posts, email and ads come to life. The written-text button uses the cloud text model (Gemini 2.5 Flash-Lite via OpenRouter).",
    "arquivo": "apps/estudio/ (servidor em apps/estudio/server.mjs, tela em apps/estudio/public/)",
-   "categoria_nome": "Voz e tempo real",
+   "categoria_nome": "Voice and real time",
    "categoria_ordem": 7
   },
   {
    "n": 3,
    "id": "planilha",
    "tipo": "obra",
-   "titulo": "Planilha Preditiva",
+   "titulo": "Predictive Spreadsheet",
    "emoji": "📊",
    "categoria": "dados",
-   "resumo": "Crie uma coluna escrevendo só o título — o Jev preenche centenas de linhas em segundos.",
-   "descricao": "Escolhe o tipo da coluna a partir do título e classifica cada linha em lote (dezenas de perguntas por chamada).",
+   "resumo": "Create a column by typing only its title — Jev fills hundreds of rows in seconds.",
+   "descricao": "Picks the column type from its title and classifies every row in a batch (dozens of questions per call).",
    "marcas": [
-    "lote",
-    "dados",
-    "custo"
+    "batch",
+    "data",
+    "cost"
    ],
    "ram_mb": 110,
    "pesado": false,
    "precisa": [],
    "notas": "",
    "arquivo": "apps/planilha/ (servidor em apps/planilha/server.mjs, tela em apps/planilha/public/)",
-   "categoria_nome": "Dados e back-office",
+   "categoria_nome": "Data and back office",
    "categoria_ordem": 5
   },
   {
    "n": 4,
    "id": "form",
    "tipo": "obra",
-   "titulo": "Formulário que Qualifica",
+   "titulo": "Form that Qualifies",
    "emoji": "📝",
    "categoria": "vendas",
-   "resumo": "Um Typeform que qualifica o lead enquanto ele digita e escolhe o final: agenda, proposta ou conteúdo.",
-   "descricao": "A cada tecla: qualificação, BANT, chance de compra em 30 dias e próximo passo — numa chamada.",
+   "resumo": "A Typeform that qualifies the lead while they type and picks the ending: booking, proposal or content.",
+   "descricao": "On every keystroke: qualification, BANT, likelihood of purchase within 30 days and next step — in one call.",
    "marcas": [
-    "tempo real",
-    "vendas B2B"
+    "real time",
+    "B2B sales"
    ],
    "ram_mb": 100,
    "pesado": false,
    "precisa": [],
    "notas": "",
    "arquivo": "apps/form/ (servidor em apps/form/server.mjs, tela em apps/form/public/)",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 5,
    "id": "carro",
    "tipo": "obra",
-   "titulo": "Carro Autônomo",
+   "titulo": "Self-Driving Car",
    "emoji": "🚗",
    "categoria": "casa-jogos",
-   "resumo": "O Jev dirige: lê os sensores e decide acelerar, frear ou trocar de faixa várias vezes por segundo.",
-   "descricao": "Ação, motivo e nível de perigo a cada decisão, a partir de distâncias, semáforos e pedestres.",
+   "resumo": "Jev drives: reads the sensors and decides to accelerate, brake or change lanes several times a second.",
+   "descricao": "Action, reason and danger level on every decision, based on distances, traffic lights and pedestrians.",
    "marcas": [
-    "tempo real",
-    "controle"
+    "real time",
+    "control"
    ],
    "ram_mb": 110,
    "pesado": false,
    "precisa": [],
    "notas": "",
    "arquivo": "apps/carro/ (servidor em apps/carro/server.mjs, tela em apps/carro/public/)",
-   "categoria_nome": "Casa e jogos",
+   "categoria_nome": "Home and games",
    "categoria_ordem": 11
   },
   {
    "n": 6,
    "id": "cidade",
    "tipo": "obra",
-   "titulo": "Cidade Viva",
+   "titulo": "Living City",
    "emoji": "🏙️",
    "categoria": "casa-jogos",
-   "resumo": "48 moradores com cérebro Jev decidem o que fazer a cada hora — todos numa única chamada.",
-   "descricao": "48 perguntas de escolha por hora simulada; eventos escritos pelo público mudam o comportamento.",
+   "resumo": "48 residents with a Jev brain decide what to do every hour — all in a single call.",
+   "descricao": "48 choice questions per simulated hour; events written by the audience change the behavior.",
    "marcas": [
-    "multiagente",
-    "simulação"
+    "multi-agent",
+    "simulation"
    ],
    "ram_mb": 160,
    "pesado": false,
    "precisa": [],
    "notas": "",
    "arquivo": "apps/cidade/ (servidor em apps/cidade/server.mjs, tela em apps/cidade/public/)",
-   "categoria_nome": "Casa e jogos",
+   "categoria_nome": "Home and games",
    "categoria_ordem": 11
   },
   {
    "n": 7,
    "id": "chat",
    "tipo": "obra",
-   "titulo": "Chat com Moderação ao Vivo",
+   "titulo": "Chat with Live Moderation",
    "emoji": "💬",
    "categoria": "confianca",
-   "resumo": "Toda mensagem passa pelo Jev antes de aparecer. Regras escritas em português viram perguntas na hora.",
-   "descricao": "Categoria, toxicidade, violação de cada regra e ação (publicar, ocultar, silenciar) por mensagem.",
+   "resumo": "Every message goes through Jev before it appears. Rules written in plain English become questions on the spot.",
+   "descricao": "Category, toxicity, which rule was broken and the action (publish, hide, mute) for every message.",
    "marcas": [
-    "tempo real",
-    "multiusuário"
+    "real time",
+    "multi-user"
    ],
    "ram_mb": 110,
    "pesado": false,
    "precisa": [],
    "notas": "",
    "arquivo": "apps/chat/ (servidor em apps/chat/server.mjs, tela em apps/chat/public/)",
-   "categoria_nome": "Confiança e segurança",
+   "categoria_nome": "Trust and safety",
    "categoria_ordem": 3
   },
   {
    "n": 8,
    "id": "suporte",
    "tipo": "obra",
-   "titulo": "Central de Suporte",
+   "titulo": "Support Center",
    "emoji": "🎧",
    "categoria": "atendimento",
-   "resumo": "Cada ticket triado numa chamada: departamento, prioridade, frustração, reembolso e a resposta pronta certa.",
-   "descricao": "Departamento, prioridade, frustração, reembolso, risco de cancelamento e macro de resposta.",
+   "resumo": "Every ticket triaged in one call: department, priority, frustration, refund and the right canned reply.",
+   "descricao": "Department, priority, frustration, refund, churn risk and response macro.",
    "marcas": [
-    "atendimento",
-    "operação"
+    "support",
+    "operations"
    ],
    "ram_mb": 110,
    "pesado": false,
    "precisa": [],
    "notas": "",
    "arquivo": "apps/suporte/ (servidor em apps/suporte/server.mjs, tela em apps/suporte/public/)",
-   "categoria_nome": "Atendimento e caixa de entrada",
+   "categoria_nome": "Support and inbox",
    "categoria_ordem": 2
   },
   {
    "n": 9,
    "id": "escudo",
    "tipo": "obra",
-   "titulo": "Escudo de IA",
+   "titulo": "AI Shield",
    "emoji": "🛡️",
    "categoria": "confianca",
-   "resumo": "Firewall semântico contra prompt injection, jailbreak e SQL injection — lado a lado com um WAF de regex.",
-   "descricao": "Veredito, tipo de ataque, severidade e alvo de cada entrada antes de chegar ao sistema.",
+   "resumo": "Semantic firewall against prompt injection, jailbreak and SQL injection — side by side with a regex WAF.",
+   "descricao": "Verdict, attack type, severity and target of every entry before it reaches the system.",
    "marcas": [
-    "segurança"
+    "security"
    ],
    "ram_mb": 100,
    "pesado": false,
    "precisa": [],
-   "notas": "Alguns textos com cara de ataque (SQL, \"../\") podem ser barrados na borda do provedor do Jev: o app mostra o aviso e segue.",
+   "notas": "Some attack-looking texts (SQL, \"../\") may be blocked at Jev's provider edge: the app shows the warning and carries on.",
    "arquivo": "apps/escudo/ (servidor em apps/escudo/server.mjs, tela em apps/escudo/public/)",
-   "categoria_nome": "Confiança e segurança",
+   "categoria_nome": "Trust and safety",
    "categoria_ordem": 3
   },
   {
    "n": 10,
    "id": "qa",
    "tipo": "obra",
-   "titulo": "QA Adversarial",
+   "titulo": "Adversarial QA",
    "emoji": "🐞",
    "categoria": "construtores",
-   "resumo": "O Jev pilota um navegador de verdade tentando quebrar um site — e relata os bugs em um minuto.",
-   "descricao": "Próximo clique, valor malicioso para cada campo e triagem de cada anomalia encontrada.",
+   "resumo": "Jev pilots a real browser trying to break a site — and reports the bugs within a minute.",
+   "descricao": "Next click, malicious value for each field and triage of every anomaly found.",
    "marcas": [
-    "agente de navegador",
-    "testes"
+    "browser agent",
+    "testing"
    ],
    "ram_mb": 900,
    "pesado": true,
    "precisa": [],
-   "notas": "Roda um navegador de verdade (Playwright/Chromium) dentro da VPS: imagem de ~2 GB e ~1 GB de RAM. Prefira VPS de 8 GB ou mais.",
+   "notas": "Runs a real browser (Playwright/Chromium) inside the VPS: ~2 GB image and ~1 GB of RAM. Prefer a VPS with 8 GB or more.",
    "arquivo": "apps/qa/ (servidor em apps/qa/server.mjs, tela em apps/qa/public/)",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
@@ -244,50 +244,50 @@
    "titulo": "Escape Room",
    "emoji": "🗝️",
    "categoria": "casa-jogos",
-   "resumo": "Aventura de texto que entende qualquer coisa que você digita — e nunca quebra as regras do jogo.",
-   "descricao": "Transforma texto livre na ação válida do momento e lê o tom do jogador.",
+   "resumo": "A text adventure that understands anything you type — and never breaks the rules of the game.",
+   "descricao": "Turns free text into the valid action for the moment and reads the player's tone.",
    "marcas": [
-    "jogo",
-    "linguagem natural"
+    "game",
+    "natural language"
    ],
    "ram_mb": 100,
    "pesado": false,
    "precisa": [],
    "notas": "",
    "arquivo": "apps/escape/ (servidor em apps/escape/server.mjs, tela em apps/escape/public/)",
-   "categoria_nome": "Casa e jogos",
+   "categoria_nome": "Home and games",
    "categoria_ordem": 11
   },
   {
    "n": 12,
    "id": "vendas",
    "tipo": "obra",
-   "titulo": "Copiloto de Vendas",
+   "titulo": "Sales Copilot",
    "emoji": "🎙️",
    "categoria": "vendas",
-   "resumo": "Escuta a ligação e mostra o card certo a cada objeção do cliente, em tempo real.",
-   "descricao": "Objeção, sinal de compra, sentimento, estágio e melhor argumento a cada fala.",
+   "resumo": "Listens to the call and shows the right card for each customer objection, in real time.",
+   "descricao": "Objection, buying signal, sentiment, stage and best argument on every line.",
    "marcas": [
-    "voz",
-    "tempo real"
+    "voice",
+    "real time"
    ],
    "ram_mb": 110,
    "pesado": false,
    "precisa": [],
    "notas": "",
    "arquivo": "apps/vendas/ (servidor em apps/vendas/server.mjs, tela em apps/vendas/public/)",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 13,
    "id": "busca",
    "tipo": "obra",
-   "titulo": "Busca que Entende",
+   "titulo": "Search that Understands",
    "emoji": "🔎",
    "categoria": "imediata",
-   "resumo": "O Jev avalia o catálogo inteiro a cada busca: “presente pra mãe que ama jardinagem até R$ 150”.",
-   "descricao": "Relevância de cada produto para a intenção da frase, com restrições de preço e ocasião.",
+   "resumo": "Jev scores the whole catalog on every search: \"a gift for my mom who loves gardening, up to $50\".",
+   "descricao": "Relevance of each product to the intent in the sentence, with price and occasion constraints.",
    "marcas": [
     "e-commerce",
     "ranking"
@@ -297,302 +297,302 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/busca/ (servidor em apps/busca/server.mjs, tela em apps/busca/public/)",
-   "categoria_nome": "IA imediata: a tela reage enquanto você usa",
+   "categoria_nome": "Instant AI: the screen reacts while you use it",
    "categoria_ordem": 1
   },
   {
    "n": 14,
    "id": "golpe",
    "tipo": "obra",
-   "titulo": "Detector de Golpes",
+   "titulo": "Scam Detector",
    "emoji": "🚨",
    "categoria": "confianca",
-   "resumo": "Cole a mensagem suspeita: é golpe? de que tipo? que sinais? o que fazer? — em meio segundo.",
-   "descricao": "12 perguntas numa chamada: veredito, tipo, gravidade, conduta e 8 sinais de alerta.",
+   "resumo": "Paste the suspicious message: is it a scam? which kind? which signals? what to do? — in half a second.",
+   "descricao": "12 questions in one call: verdict, type, severity, conduct and 8 warning signs.",
    "marcas": [
-    "segurança",
-    "utilidade pública"
+    "security",
+    "public utility"
    ],
    "ram_mb": 100,
    "pesado": false,
    "precisa": [],
    "notas": "",
    "arquivo": "apps/golpe/ (servidor em apps/golpe/server.mjs, tela em apps/golpe/public/)",
-   "categoria_nome": "Confiança e segurança",
+   "categoria_nome": "Trust and safety",
    "categoria_ordem": 3
   },
   {
    "n": 15,
    "id": "comentarios",
    "tipo": "obra",
-   "titulo": "Comentários → Oportunidades",
+   "titulo": "Comments → Opportunities",
    "emoji": "▶️",
    "categoria": "vendas",
-   "resumo": "Cole um vídeo do YouTube: leads, dúvidas, pedidos de conteúdo e spam separados em segundos.",
-   "descricao": "Tipo, intenção de compra, necessidade de resposta e sentimento de centenas de comentários em lote.",
+   "resumo": "Paste a YouTube video: leads, questions, content requests and spam separated in seconds.",
+   "descricao": "Type, purchase intent, whether a reply is needed and the sentiment of hundreds of comments in a batch.",
    "marcas": [
-    "criadores",
-    "lote"
+    "creators",
+    "batch"
    ],
    "ram_mb": 110,
    "pesado": false,
    "precisa": [
-    "chave da YouTube Data API (grátis)"
+    "YouTube Data API key (free)"
    ],
-   "notas": "Lê os comentários de um vídeo do YouTube pela API oficial: sem a chave, o app abre mas não consegue buscar comentários.",
+   "notas": "Reads the comments of a YouTube video through the official API: without the key the app opens but cannot fetch comments.",
    "arquivo": "apps/comentarios/ (servidor em apps/comentarios/server.mjs, tela em apps/comentarios/public/)",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 16,
    "id": "tron",
    "tipo": "obra",
-   "titulo": "Tron: Você vs Jev",
+   "titulo": "Tron: You vs Jev",
    "emoji": "🏍️",
    "categoria": "casa-jogos",
-   "resumo": "Jogo de motos de luz contra o Jev, que decide cada curva em milissegundos.",
-   "descricao": "Seguir, virar à esquerda ou à direita a cada passo, lendo o espaço livre do tabuleiro.",
+   "resumo": "A light-cycle game against Jev, which decides every turn in milliseconds.",
+   "descricao": "Go straight, turn left or turn right on every step, reading the free space on the board.",
    "marcas": [
-    "jogo",
-    "tempo real"
+    "game",
+    "real time"
    ],
    "ram_mb": 160,
    "pesado": false,
    "precisa": [],
    "notas": "",
    "arquivo": "apps/tron/ (servidor em apps/tron/server.mjs, tela em apps/tron/public/)",
-   "categoria_nome": "Casa e jogos",
+   "categoria_nome": "Home and games",
    "categoria_ordem": 11
   },
   {
    "n": 17,
    "id": "site",
    "tipo": "obra",
-   "titulo": "Site que Lê Intenções",
+   "titulo": "Site that Reads Intent",
    "emoji": "🧠",
    "categoria": "vendas",
-   "resumo": "Uma página de vendas em que tudo abre por clique, e que se monta para quem visita conforme o que a pessoa abre.",
-   "descricao": "A cada abertura: quem é você, a próxima seção que vale abrir, o que destacar entre os itens reais do site, a sua dúvida e por onde começar.",
+   "resumo": "A sales page where everything opens by click, and that assembles itself for each visitor based on what they open.",
+   "descricao": "On every visit: who you are, the next section worth opening, what to highlight among the site's real items, your question and where to start.",
    "marcas": [
     "marketing",
-    "personalização"
+    "personalization"
    ],
    "ram_mb": 100,
    "pesado": false,
    "precisa": [],
-   "notas": "Versão genérica do \"Site que Lê Intenções\": o conteúdo sai de apps/site/public/dados/site.json (um negócio fictício de exemplo). Troque pelo seu.",
+   "notas": "Generic version of the \"Site That Reads Intentions\": the content comes from apps/site/public/dados/site.json (a fictional sample business). Swap it for yours.",
    "arquivo": "apps/site/ (servidor em apps/site/server.mjs, tela em apps/site/public/)",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 18,
    "id": "vitrine-rosto",
    "tipo": "modelo",
-   "titulo": "A Vitrine que Lê o Seu Rosto",
+   "titulo": "The Storefront that Reads Your Face",
    "emoji": "🛍️",
    "categoria": "ao-vivo",
-   "resumo": "Uma loja que percebe pela câmera quando você gosta, quando acha caro e quando perde o interesse, e muda a vitrine na hora.",
-   "descricao": "A câmera mede 8 sinais do seu rosto no próprio navegador (sorriso, testa franzida, olhar, distância…) e o código transforma os números em palavras; a cada 1,5 s o Jev lê essas palavras e o mouse e decide o que você sente, qual módulo a vitrine mostra e se vale interromper — 3 decisões em ~0,3 s, de uma lista fechada de módulos. Com um LLM seria lento e caro demais por visitante, por segundo. Para adaptar, troque o produto, os módulos e as regras no app.config.mjs.",
+   "resumo": "A store that notices from the camera when you like something, when you find it expensive and when you lose interest, and changes the storefront on the spot.",
+   "descricao": "The camera measures 8 signals of your face in the browser itself (smile, furrowed brow, gaze, distance…) and the code turns the numbers into words; every 1.5 s Jev reads those words and the mouse and decides what you feel, which module the showcase shows and whether it is worth interrupting — 3 decisions in ~0.3 s, from a closed list of modules. With an LLM it would be far too slow and expensive per visitor, per second. To adapt it, change the product, the modules and the rules in app.config.mjs.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "palco",
    "entrada": "camera",
    "ram_mb": 0,
    "pesado": false,
    "precisa": [],
-   "notas": "Usa a câmera do navegador; o leitor de rosto (MediaPipe) baixa ~9 MB na primeira vez. Sem câmera, dá para simular.",
+   "notas": "Uses the browser camera; the face reader (MediaPipe) downloads ~9 MB the first time. Without a camera you can simulate.",
    "arquivo": "apps/modelos/public/vitrine-rosto/app.config.mjs",
-   "categoria_nome": "Ao vivo: fale, mostre o rosto, jogue",
+   "categoria_nome": "Live: speak, show your face, play",
    "categoria_ordem": 0
   },
   {
    "n": 19,
    "id": "jev-adivinha",
    "tipo": "modelo",
-   "titulo": "O Jev Adivinha",
+   "titulo": "Jev Guesses",
    "emoji": "🔮",
    "categoria": "ao-vivo",
-   "resumo": "Descreva uma coisa sem dizer o nome: a cada pausa da sua fala, o Jev pesa 196 palpites e tenta acertar antes de você terminar.",
-   "descricao": "Você fala, e a cada pausa uma chamada só pesa 196 palpites em 8 categorias, em ~0,4 s. A corrida mostra as probabilidades calibradas do Jev, e ele só arrisca quando passa de 85%. Troque o catálogo pelos seus produtos e vira uma busca por descrição.",
+   "resumo": "Describe something without naming it: at every pause in your speech, Jev weighs 196 guesses and tries to get it right before you finish.",
+   "descricao": "You speak, and on every pause a single call weighs 196 guesses across 8 categories in ~0.4 s. The race shows Jev's calibrated probabilities, and it only commits above 85%. Swap the catalog for your products and it becomes a search by description.",
    "marcas": [
-    "imediato",
+    "instant",
     "volume",
-    "lista fechada",
-    "limiar"
+    "closed list",
+    "threshold"
    ],
    "motor": "palco",
    "entrada": "voz",
    "ram_mb": 0,
    "pesado": false,
    "precisa": [],
-   "notas": "Usa o microfone do navegador (Chrome, Edge ou Safari); também dá para digitar.",
+   "notas": "Uses the browser microphone (Chrome, Edge or Safari); you can also type.",
    "arquivo": "apps/modelos/public/jev-adivinha/app.config.mjs",
-   "categoria_nome": "Ao vivo: fale, mostre o rosto, jogue",
+   "categoria_nome": "Live: speak, show your face, play",
    "categoria_ordem": 0
   },
   {
    "n": 20,
    "id": "plateia-ao-vivo",
    "tipo": "modelo",
-   "titulo": "Plateia que Reage",
+   "titulo": "Audience that Reacts",
    "emoji": "🎭",
    "categoria": "ao-vivo",
-   "resumo": "Fale para 40 pessoas virtuais e veja cada uma reagir na hora: quem ri, quem boceja, quem se convence.",
-   "descricao": "Cada frase que você fala vai numa chamada só: o Jev julga a reação de cada pessoa da plateia pela ficha dela (rir, se empolgar, desconfiar, se perder, se irritar…), o tipo da frase e o gancho, em ~0,4 s e ~US$ 0,0006. É uma plateia inteira a cada frase, e a lista fechada de reações garante que cada rosto sempre tem uma expressão válida. Para adaptar, troque as fichas pelo seu público: alunos, banca de entrevista, clientes.",
+   "resumo": "Speak to 40 virtual people and watch each one react on the spot: who laughs, who yawns, who gets convinced.",
+   "descricao": "Every sentence you speak goes into a single call: Jev judges each audience member's reaction from their profile (laugh, get excited, grow suspicious, get lost, get annoyed…), the sentence type and the hook, in ~0.4 s and ~US$ 0.0006. It is a whole audience per sentence, and the closed list of reactions guarantees every face always has a valid expression. To adapt it, swap the profiles for your audience: students, interview panel, customers.",
    "marcas": [
-    "imediato",
+    "instant",
     "volume",
-    "lista fechada"
+    "closed list"
    ],
    "motor": "palco",
    "entrada": "voz",
    "ram_mb": 0,
    "pesado": false,
    "precisa": [],
-   "notas": "Usa o microfone do navegador (Chrome, Edge ou Safari); também dá para digitar.",
+   "notas": "Uses the browser microphone (Chrome, Edge or Safari); you can also type.",
    "arquivo": "apps/modelos/public/plateia-ao-vivo/app.config.mjs",
-   "categoria_nome": "Ao vivo: fale, mostre o rosto, jogue",
+   "categoria_nome": "Live: speak, show your face, play",
    "categoria_ordem": 0
   },
   {
    "n": 21,
    "id": "cena-nasce",
    "tipo": "modelo",
-   "titulo": "Fale e a Cena Nasce",
+   "titulo": "Speak and the Scene is Born",
    "emoji": "🎬",
    "categoria": "ao-vivo",
-   "resumo": "Conte uma história em voz alta e ela vira um desenho animado na sua frente: o cenário, os personagens e o tempo mudam enquanto você fala.",
-   "descricao": "A cada pausa da sua fala, uma chamada só ao Jev decide o lugar, a hora, o tempo, o clima da cena, o tempo (19 tipos: do granizo e do tornado à aurora boreal), quem está em cena (um sim ou não para cada um dos 1050 personagens e objetos — 643 do mundo real, com 200 objetos entre comida, armas, ferramentas, música, brinquedos e casa, e 407 do Minecraft) e o que cada um faz. A cena acompanha a frase, inclusive quando você muda de ideia no meio, e só desenha o que existe na lista (gerar imagem com IA levaria de 10 a 30 s por quadro). Adapte trocando o catálogo: personagens do seu livro infantil, o cenário de uma aula ou os produtos de uma vitrine.",
+   "resumo": "Tell a story out loud and it becomes an animated cartoon in front of you: the setting, the characters and the weather change while you speak.",
+   "descricao": "On every pause in your speech, a single Jev call decides the place, the time of day, the weather, the season of the scene, the climate (19 types: from hail and tornado to aurora borealis), who is on stage (one yes or no for each of the 1050 characters and objects — 643 from the real world, with 200 objects among food, weapons, tools, music, toys and home, and 407 from Minecraft) and what each one does. The scene follows the sentence, even when you change your mind halfway, and it only draws what exists in the list (generating images with AI would take 10 to 30 s per frame). Adapt it by swapping the catalog: characters from your children's book, a classroom setting or the products in a showcase.",
    "marcas": [
-    "imediato",
+    "instant",
     "volume",
-    "lista fechada",
-    "limiar"
+    "closed list",
+    "threshold"
    ],
    "motor": "palco",
    "entrada": "voz",
    "ram_mb": 0,
    "pesado": false,
    "precisa": [],
-   "notas": "Usa o microfone do navegador (Chrome, Edge ou Safari); também dá para digitar.",
+   "notas": "Uses the browser microphone (Chrome, Edge or Safari); you can also type.",
    "arquivo": "apps/modelos/public/cena-nasce/app.config.mjs",
-   "categoria_nome": "Ao vivo: fale, mostre o rosto, jogue",
+   "categoria_nome": "Live: speak, show your face, play",
    "categoria_ordem": 0
   },
   {
    "n": 22,
    "id": "convenca-porteiro",
    "tipo": "modelo",
-   "titulo": "Convença o Porteiro",
+   "titulo": "Convince the Doorman",
    "emoji": "🚪",
    "categoria": "ao-vivo",
-   "resumo": "Você precisa subir ao 302 e o Seu Valdir não deixa: convença o porteiro falando. Ele responde com a própria voz, em meio segundo.",
-   "descricao": "A cada frase sua, uma chamada só ao Jev classifica a tática (suborno, Vasco, educação…), mede o efeito na confiança e na paciência do porteiro, percebe contradição com o que você disse antes e escolhe a resposta dele numa lista fechada de 44 falas gravadas, que tocam na hora: conversa por voz em ~0,4 s, sem LLM escrevendo texto e sem o personagem sair do roteiro. Para adaptar, troque o porteiro por um cliente difícil, um recrutador ou um personagem do seu jogo e grave as suas falas.",
+   "resumo": "You need to get to apartment 302 and Mr. Valdir will not let you in: convince the doorman by talking. He answers with his own voice, in half a second.",
+   "descricao": "On every sentence, a single Jev call classifies the tactic (bribe, Vasco, politeness…), measures the effect on the doorman's trust and patience, spots contradictions with what you said before and picks his reply from a closed list of 44 recorded lines that play instantly: voice conversation in ~0.4 s, with no LLM writing text and the character never leaving the script. To adapt it, swap the doorman for a difficult client, a recruiter or a character from your game and record your own lines.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "palco",
    "entrada": "voz",
    "ram_mb": 0,
    "pesado": false,
    "precisa": [],
-   "notas": "Usa o microfone do navegador (Chrome, Edge ou Safari); também dá para digitar.",
+   "notas": "Uses the browser microphone (Chrome, Edge or Safari); you can also type.",
    "arquivo": "apps/modelos/public/convenca-porteiro/app.config.mjs",
-   "categoria_nome": "Ao vivo: fale, mostre o rosto, jogue",
+   "categoria_nome": "Live: speak, show your face, play",
    "categoria_ordem": 0
   },
   {
    "n": 23,
    "id": "editor-corta",
    "tipo": "modelo",
-   "titulo": "Editor que Corta Enquanto Você Fala",
+   "titulo": "Editor that Cuts While You Speak",
    "emoji": "✂️",
    "categoria": "ao-vivo",
-   "resumo": "Grave falando. Errou e recomeçou, ou disse \"corta isso\"? O erro já sai, e no fim você ouve a versão editada.",
-   "descricao": "Você aperta REC e fala. A cada frase que fecha, o Jev decide em ~0,3 s se ela fica ou sai (hesitação, bastidor, frase pela metade, repetição) e se ela é uma nova tentativa da anterior. O que é ordem sua o código cumpre sem perguntar: \"corta isso\", \"apaga essa parte\", \"esquece o que eu falei\", \"vou de novo\" tiram o que você acabou de dizer, mesmo ditos na mesma respiração; e quando você recomeça a mesma frase, só a última tentativa fica. A linha do tempo mostra os cortes na hora e, quando você para, a versão editada já está pronta para ouvir e baixar em .wav. Para adaptar, troque as regras de corte pelas do seu formato: podcast, aula, narração.",
+   "resumo": "Record by talking. Made a mistake and started over, or said \"cut that\"? The mistake is already gone, and at the end you hear the edited version.",
+   "descricao": "You hit REC and speak. On every finished sentence, Jev decides in ~0.3 s whether it stays or goes (hesitation, behind the scenes, half-sentence, repetition) and whether it is a new attempt at the previous one. Anything that is your order, the code obeys without asking: \"cut that\", \"delete that part\", \"forget what I said\", \"I'll go again\" remove what you just said, even mid-breath; and when you restart the same sentence, only the last attempt stays. The timeline shows the cuts live and, when you stop, the edited version is ready to listen to and download as .wav. To adapt it, swap the cutting rules for your format: podcast, class, narration.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "palco",
    "entrada": "voz",
    "ram_mb": 0,
    "pesado": false,
    "precisa": [],
-   "notas": "Usa o microfone do navegador (Chrome, Edge ou Safari); também dá para digitar.",
+   "notas": "Uses the browser microphone (Chrome, Edge or Safari); you can also type.",
    "arquivo": "apps/modelos/public/editor-corta/app.config.mjs",
-   "categoria_nome": "Ao vivo: fale, mostre o rosto, jogue",
+   "categoria_nome": "Live: speak, show your face, play",
    "categoria_ordem": 0
   },
   {
    "n": 24,
    "id": "narrador-futebol",
    "tipo": "modelo",
-   "titulo": "Narre o Jogo",
+   "titulo": "Narrate the Match",
    "emoji": "⚽",
    "categoria": "ao-vivo",
-   "resumo": "Narre uma partida imaginária e ela acontece na tela: a bola vai aonde você diz e o gol sai quando você grita.",
-   "descricao": "Você narra e a partida acontece: a cada pausa da fala, uma chamada só decide em ~0,35 s onde está a bola, quem tem a posse, o barulho da torcida e o lance novo, numa lista fechada de 19 (passe, chute, defesa, GOL, cartão, impedimento…). O placar é do código: só muda com o \"sim\" do Jev em \"gol novo?\" e \"gol anulado?\", e o mesmo gol nunca conta duas vezes. Para adaptar, troque os lances pelos eventos do seu caso: decisões e tarefas numa reunião, chamados num plantão, momentos de uma live.",
+   "resumo": "Narrate an imaginary match and it happens on screen: the ball goes where you say and the goal happens when you shout.",
+   "descricao": "You narrate and the match happens: on every pause, a single call decides in ~0.35 s where the ball is, who has possession, the crowd noise and the new play, from a closed list of 19 (pass, shot, save, GOAL, card, offside…). The score belongs to the code: it only changes with Jev's \"yes\" on \"new goal?\" and \"disallowed goal?\", and the same goal never counts twice. To adapt it, swap the plays for events in your case: decisions and tasks in a meeting, tickets in an on-call shift, moments in a livestream.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "palco",
    "entrada": "voz",
    "ram_mb": 0,
    "pesado": false,
    "precisa": [],
-   "notas": "Usa o microfone do navegador (Chrome, Edge ou Safari); também dá para digitar.",
+   "notas": "Uses the browser microphone (Chrome, Edge or Safari); you can also type.",
    "arquivo": "apps/modelos/public/narrador-futebol/app.config.mjs",
-   "categoria_nome": "Ao vivo: fale, mostre o rosto, jogue",
+   "categoria_nome": "Live: speak, show your face, play",
    "categoria_ordem": 0
   },
   {
    "n": 25,
    "id": "slides-seguem",
    "tipo": "modelo",
-   "titulo": "Slides que Seguem a Sua Fala",
+   "titulo": "Slides that Follow Your Speech",
    "emoji": "🎞️",
    "categoria": "ao-vivo",
-   "resumo": "Apresente sem clicar: o slide certo aparece quando você fala dele, e cada tópico acende quando você o menciona.",
-   "descricao": "Você apresenta falando e, a cada pausa, uma chamada só decide em ~0,35 s de qual slide você está falando, quais tópicos você já cobriu (eles acendem com marca-texto) e se você pediu \"próximo\", \"volta um\" ou \"vai pro slide 5\". O slide só troca acima de 70% de confiança (medido: saltos de verdade vêm com 97–100%; piada, \"deixa eu ver\" e conversa solta caem em \"manter\") e a escolha é numa lista fechada: nunca vai para um slide que não existe. Para adaptar, cole o seu deck em markdown (# título e - tópico) ou troque os DECKS no topo do app.config.mjs.",
+   "resumo": "Present without clicking: the right slide appears when you talk about it, and each topic lights up when you mention it.",
+   "descricao": "You present by speaking and, on every pause, a single call decides in ~0.35 s which slide you are talking about, which topics you have covered (they light up with a highlighter) and whether you asked for \"next\", \"go back one\" or \"go to slide 5\". The slide only changes above 70% confidence (measured: real jumps come in at 97–100%; a joke, \"let me see\" and small talk fall into \"keep\") and the choice comes from a closed list: it never goes to a slide that does not exist. To adapt it, paste your deck as markdown (# title and - topic) or swap the DECKS at the top of app.config.mjs.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "palco",
    "entrada": "voz",
    "ram_mb": 0,
    "pesado": false,
    "precisa": [],
-   "notas": "Usa o microfone do navegador (Chrome, Edge ou Safari); também dá para digitar.",
+   "notas": "Uses the browser microphone (Chrome, Edge or Safari); you can also type.",
    "arquivo": "apps/modelos/public/slides-seguem/app.config.mjs",
-   "categoria_nome": "Ao vivo: fale, mostre o rosto, jogue",
+   "categoria_nome": "Live: speak, show your face, play",
    "categoria_ordem": 0
   },
   {
    "n": 26,
    "id": "jogo-le-voce",
    "tipo": "modelo",
-   "titulo": "O Jogo que Lê Você",
+   "titulo": "The Game that Reads You",
    "emoji": "👾",
    "categoria": "ao-vivo",
-   "resumo": "Um jogo de nave que percebe se você está entediado, desafiado ou frustrado, e muda a próxima onda na hora.",
-   "descricao": "Você pilota uma nave neon e, a cada 4 segundos, o código põe o seu jeito de jogar em palavras (tiros levados, esquivas por um triz, tempo sem dano, se largou o controle) e o Jev decide em ~0,3 s como você está, qual das 7 ondas vem a seguir, se você ganha um escudo e a intensidade: jogue mal e o jogo ajuda, jogue bem e chega o chefe. Lista fechada de ondas e limiar na ajuda: o jogo nunca quebra nem espera a resposta. Para adaptar, troque as medidas e as ondas pelas fases do seu jogo, as perguntas do seu quiz ou as séries do seu treino.",
+   "resumo": "A spaceship game that notices whether you are bored, challenged or frustrated, and changes the next wave on the spot.",
+   "descricao": "You pilot a neon ship and, every 4 seconds, the code puts your play style into words (hits taken, near misses, time without damage, whether you let go of the controls) and Jev decides in ~0.3 s how you are doing, which of the 7 waves comes next, whether you get a shield and how intense it is: play badly and the game helps you, play well and the boss arrives. Closed list of waves and a help threshold: the game never breaks or waits for the answer. To adapt it, swap the measurements and waves for your game's stages, your quiz's questions or your workout's sets.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "palco",
    "entrada": "jogo",
@@ -601,46 +601,46 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/jogo-le-voce/app.config.mjs",
-   "categoria_nome": "Ao vivo: fale, mostre o rosto, jogue",
+   "categoria_nome": "Live: speak, show your face, play",
    "categoria_ordem": 0
   },
   {
    "n": 27,
    "id": "monte-seu-app",
    "tipo": "modelo",
-   "titulo": "O Hub que Ouve Você",
+   "titulo": "The Hub that Listens to You",
    "emoji": "👂",
    "categoria": "ao-vivo",
-   "resumo": "Conte o seu negócio e o seu problema em voz alta: os apps do hub se reorganizam enquanto você fala e o certo sobe para o topo.",
-   "descricao": "A cada pausa da sua fala, UMA chamada ao Jev monta o seu perfil (setor, canal e dor) e julga cada app do hub, um por um: \"este resolve o que você contou?\". São ~100 decisões em menos de um segundo, e a parede inteira troca de lugar enquanto você fala. Para adaptar, troque o catálogo pelos seus produtos ou serviços: \"descreva o que precisa e o certo sobe\".",
+   "resumo": "Tell it your business and your problem out loud: the hub apps rearrange while you speak and the right one rises to the top.",
+   "descricao": "On every pause in your speech, ONE Jev call builds your profile (sector, channel and pain) and judges every app in the hub, one by one: \"does this solve what you described?\". That is ~100 decisions in under a second, and the whole wall rearranges while you speak. To adapt it, swap the catalog for your products or services: \"describe what you need and the right one rises\".",
    "marcas": [
-    "imediato",
+    "instant",
     "volume",
-    "lista fechada",
-    "limiar"
+    "closed list",
+    "threshold"
    ],
    "motor": "palco",
    "entrada": "voz",
    "ram_mb": 0,
    "pesado": false,
    "precisa": [],
-   "notas": "Usa o microfone do navegador (Chrome, Edge ou Safari); também dá para digitar.",
+   "notas": "Uses the browser microphone (Chrome, Edge or Safari); you can also type.",
    "arquivo": "apps/modelos/public/monte-seu-app/app.config.mjs",
-   "categoria_nome": "Ao vivo: fale, mostre o rosto, jogue",
+   "categoria_nome": "Live: speak, show your face, play",
    "categoria_ordem": 0
   },
   {
    "n": 28,
    "id": "caixa-ferramenta",
    "tipo": "modelo",
-   "titulo": "Caixa que Vira Ferramenta",
+   "titulo": "Box that Becomes a Tool",
    "emoji": "🧰",
    "categoria": "imediata",
-   "resumo": "Uma caixa de texto só: “rachar 230 entre 4” vira divisor de conta, “25 min de foco” vira cronômetro, “100 dólares em reais” vira conversor.",
-   "descricao": "A cada pausa da digitação o Jev decide qual ferramenta a frase pede, entre sete opções fechadas (incluindo \"nenhuma\"), em menos de meio segundo. A conta é sempre do código: o Jev escolhe a ferramenta, o código lê os números e desenha o resultado.",
+   "resumo": "One text box: \"split 230 between 4\" becomes a bill splitter, \"25 min of focus\" becomes a timer, \"100 dollars in euros\" becomes a converter.",
+   "descricao": "On every typing pause Jev decides which tool the sentence asks for, among seven closed options (including \"none\"), in under half a second. The math always belongs to the code: Jev picks the tool, the code reads the numbers and draws the result.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -649,22 +649,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/caixa-ferramenta/app.config.mjs",
-   "categoria_nome": "IA imediata: a tela reage enquanto você usa",
+   "categoria_nome": "Instant AI: the screen reacts while you use it",
    "categoria_ordem": 1
   },
   {
    "n": 29,
    "id": "barra-comando",
    "tipo": "modelo",
-   "titulo": "Barra de Comando que Entende",
+   "titulo": "Command Bar that Understands",
    "emoji": "⌨️",
    "categoria": "imediata",
-   "resumo": "Um Ctrl+K que aceita qualquer frase (“cobra quem tá devendo”) e escolhe uma das ações reais do app, com as 3 mais prováveis à vista.",
-   "descricao": "A cada pausa da digitação o Jev escolhe entre as 11 ações do sistema de faturamento, ou \"nenhuma\", e estima se a ação é irreversível. Como a resposta é sempre uma opção da lista, o app nunca inventa um comando; quando a confiança é baixa, ele pergunta em vez de executar.",
+   "resumo": "A Ctrl+K that accepts any sentence (\"chase whoever owes me\") and picks one of the app's real actions, with the 3 most likely in view.",
+   "descricao": "On every typing pause Jev picks among the 11 actions of the billing system, or \"none\", and estimates whether the action is irreversible. Because the answer is always an option from the list, the app never invents a command; when confidence is low, it asks instead of executing.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -673,21 +673,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/barra-comando/app.config.mjs",
-   "categoria_nome": "IA imediata: a tela reage enquanto você usa",
+   "categoria_nome": "Instant AI: the screen reacts while you use it",
    "categoria_ordem": 1
   },
   {
    "n": 30,
    "id": "colar-preencher",
    "tipo": "modelo",
-   "titulo": "Colar e Preencher",
+   "titulo": "Paste and Fill",
    "emoji": "📋",
    "categoria": "imediata",
-   "resumo": "Cole uma assinatura de e-mail, um pedido do WhatsApp ou um cartão de visita, e cada linha cai no campo certo do cadastro.",
-   "descricao": "O texto colado vira uma pergunta por linha, todas na mesma chamada: o Jev aponta o campo de cada uma (ou \"ignorar\") e o valor sai do próprio texto, sem nada reescrito. Lista fechada de campos, resposta em menos de um segundo, para qualquer formato que a pessoa colar.",
+   "resumo": "Paste an email signature, a WhatsApp order or a business card, and every line lands in the right form field.",
+   "descricao": "The pasted text becomes one question per line, all in the same call: Jev points to each line's field (or \"ignore\") and the value comes from the text itself, with nothing rewritten. Closed list of fields, answer in under a second, for whatever format the person pastes.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -696,21 +696,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/colar-preencher/app.config.mjs",
-   "categoria_nome": "IA imediata: a tela reage enquanto você usa",
+   "categoria_nome": "Instant AI: the screen reacts while you use it",
    "categoria_ordem": 1
   },
   {
    "n": 31,
    "id": "painel-portugues",
    "tipo": "modelo",
-   "titulo": "Painel em Português",
+   "titulo": "Plain-Language Dashboard",
    "emoji": "📊",
    "categoria": "imediata",
-   "resumo": "Escreva a pergunta do seu jeito (“ticket médio por canal em Curitiba, mês passado”) e o gráfico aparece, sem SQL.",
-   "descricao": "A cada pausa da digitação o Jev escolhe 4 coisas numa chamada só: a métrica, a quebra, a região e o período, sempre entre colunas que existem. O código soma os dados e desenha o gráfico; se a pergunta pede um dado que o painel não tem, ele diz que não tem em vez de inventar.",
+   "resumo": "Write the question your own way (\"average ticket per channel in Curitiba, last month\") and the chart appears, with no SQL.",
+   "descricao": "On every typing pause Jev picks 4 things in a single call: the metric, the breakdown, the region and the period, always among columns that exist. The code aggregates the data and draws the chart; if the question asks for data the panel does not have, it says so instead of inventing it.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -719,21 +719,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/painel-portugues/app.config.mjs",
-   "categoria_nome": "IA imediata: a tela reage enquanto você usa",
+   "categoria_nome": "Instant AI: the screen reacts while you use it",
    "categoria_ordem": 1
   },
   {
    "n": 32,
    "id": "antes-de-enviar",
    "tipo": "modelo",
-   "titulo": "Antes de Enviar",
+   "titulo": "Before You Send",
    "emoji": "✉️",
    "categoria": "imediata",
-   "resumo": "Enquanto você escreve, o Jev avisa: tom ríspido, anexo esquecido, informação confidencial indo para a lista errada.",
-   "descricao": "A cada pausa da digitação o Jev relê o e-mail inteiro e responde 6 perguntas de uma vez, em menos de meio segundo. Nada de assistente que escreve por você: ele só aponta o que pode virar problema antes do clique em \"Enviar\".",
+   "resumo": "While you write, Jev warns you: harsh tone, forgotten attachment, confidential information going to the wrong list.",
+   "descricao": "On every typing pause Jev re-reads the whole email and answers 6 questions at once, in under half a second. No assistant writing for you: it only points out what may become a problem before the \"Send\" click.",
    "marcas": [
-    "imediato",
-    "limiar"
+    "instant",
+    "threshold"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -742,20 +742,20 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/antes-de-enviar/app.config.mjs",
-   "categoria_nome": "IA imediata: a tela reage enquanto você usa",
+   "categoria_nome": "Instant AI: the screen reacts while you use it",
    "categoria_ordem": 1
   },
   {
    "n": 33,
    "id": "termometro-prompt",
    "tipo": "modelo",
-   "titulo": "Termômetro de Prompt",
+   "titulo": "Prompt Thermometer",
    "emoji": "🌡️",
    "categoria": "imediata",
-   "resumo": "Enquanto você escreve um prompt, ele acende o que já tem (papel, contexto, formato, exemplo…) e dá a dica pronta do que falta.",
-   "descricao": "A cada pausa da digitação o Jev responde 8 perguntas numa chamada só: 7 sim ou não sobre os ingredientes de um bom prompt e uma nota de qualidade. Ele não reescreve nada: só aponta o que falta, e as dicas são textos prontos do app.",
+   "resumo": "While you write a prompt, it lights up what you already have (role, context, format, example...) and gives the ready-made tip for what is missing.",
+   "descricao": "On every typing pause Jev answers 8 questions in a single call: 7 yes/no about the ingredients of a good prompt and one quality score. It does not rewrite anything: it only points out what is missing, and the tips are ready-made texts from the app.",
    "marcas": [
-    "imediato"
+    "instant"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -764,20 +764,20 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/termometro-prompt/app.config.mjs",
-   "categoria_nome": "IA imediata: a tela reage enquanto você usa",
+   "categoria_nome": "Instant AI: the screen reacts while you use it",
    "categoria_ordem": 1
   },
   {
    "n": 34,
    "id": "filtro-feed",
    "tipo": "modelo",
-   "titulo": "Filtro de Feed",
+   "titulo": "Feed Filter",
    "emoji": "🧹",
    "categoria": "imediata",
-   "resumo": "Enquanto você rola, o Jev esconde o que você não quer ver — política, spoiler, IA caça-clique — e diz por quê.",
-   "descricao": "Você escreve as suas regras em português comum. O Jev lê cada post no instante em que ele aparece e decide se mostra ou esconde, com o motivo. Rodando a centavos por mil posts, dá para filtrar o feed inteiro, não uma amostra.",
+   "resumo": "While you scroll, Jev hides what you do not want to see — politics, spoilers, clickbait AI — and says why.",
+   "descricao": "You write your rules in plain language. Jev reads every post the instant it appears and decides whether to show or hide it, with the reason. Running at cents per thousand posts, you can filter the entire feed, not a sample.",
    "marcas": [
-    "imediato",
+    "instant",
     "volume"
    ],
    "motor": "fluxo",
@@ -787,21 +787,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/filtro-feed/app.config.mjs",
-   "categoria_nome": "IA imediata: a tela reage enquanto você usa",
+   "categoria_nome": "Instant AI: the screen reacts while you use it",
    "categoria_ordem": 1
   },
   {
    "n": 35,
    "id": "porteiro-notificacoes",
    "tipo": "modelo",
-   "titulo": "Porteiro de Notificações",
+   "titulo": "Notification Doorman",
    "emoji": "🔔",
    "categoria": "imediata",
-   "resumo": "Cada notificação que chega: interromper agora, juntar no resumo das 15h ou silenciar, conforme o que você está fazendo.",
-   "descricao": "O Jev lê cada notificação de WhatsApp, Slack, e-mail, banco e apps junto com a sua situação de agora e decide o destino, a urgência e se vem de alguém importante. O que ele decide com pouca confiança não some: vai para a raia \"Você decide\".",
+   "resumo": "Every incoming notification: interrupt now, bundle into the 3 pm digest or silence it, depending on what you are doing.",
+   "descricao": "Jev reads every WhatsApp, Slack, email, bank and app notification together with your current situation and decides the destination, the urgency and whether it comes from someone important. What it decides with low confidence does not disappear: it goes to the \"You decide\" lane.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -810,21 +810,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/porteiro-notificacoes/app.config.mjs",
-   "categoria_nome": "IA imediata: a tela reage enquanto você usa",
+   "categoria_nome": "Instant AI: the screen reacts while you use it",
    "categoria_ordem": 1
   },
   {
    "n": 36,
    "id": "recepcionista-whatsapp",
    "tipo": "modelo",
-   "titulo": "Recepcionista de WhatsApp",
+   "titulo": "WhatsApp Receptionist",
    "emoji": "🦷",
    "categoria": "atendimento",
-   "resumo": "Entende \"consigo amanhã depois do almoço, mas saio antes das 4\" e marca só em horário livre de verdade.",
-   "descricao": "A cada mensagem o Jev decide a intenção do paciente, escolhe UM dos horários livres da agenda (ou \"nenhum serve\", ou \"perguntar\") e percebe urgência. As respostas são modelos prontos da clínica: nada de horário inventado nem promessa que ninguém fez.",
+   "resumo": "Understands \"I can do tomorrow after lunch, but I leave before 4\" and books only real free slots.",
+   "descricao": "On every message Jev decides the patient's intent, picks ONE of the free slots in the calendar (or \"none works\", or \"ask\") and detects urgency. The replies are ready-made clinic templates: no invented slots and no promise nobody made.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -833,21 +833,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/recepcionista-whatsapp/app.config.mjs",
-   "categoria_nome": "Atendimento e caixa de entrada",
+   "categoria_nome": "Support and inbox",
    "categoria_ordem": 2
   },
   {
    "n": 37,
    "id": "inbox-organiza",
    "tipo": "modelo",
-   "titulo": "Inbox que se Organiza",
+   "titulo": "Inbox that Organizes Itself",
    "emoji": "📬",
    "categoria": "atendimento",
-   "resumo": "Cada e-mail vai para a pilha certa, com urgência e \"precisa de resposta?\" — e só arquiva sozinho quando tem certeza.",
-   "descricao": "O Jev lê cada e-mail que chega e decide o tipo, a urgência e se precisa de uma resposta escrita por alguém. O que vem com confiança baixa não é arquivado: vai para a pilha de revisão humana.",
+   "resumo": "Every email goes to the right pile, with urgency and \"needs a reply?\" — and it only archives on its own when it is sure.",
+   "descricao": "Jev reads every incoming email and decides the type, the urgency and whether it needs a reply written by a person. Low-confidence mail is not archived: it goes to the human review pile.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -856,22 +856,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/inbox-organiza/app.config.mjs",
-   "categoria_nome": "Atendimento e caixa de entrada",
+   "categoria_nome": "Support and inbox",
    "categoria_ordem": 2
   },
   {
    "n": 38,
    "id": "faq-nao-inventa",
    "tipo": "modelo",
-   "titulo": "FAQ que Não Inventa",
+   "titulo": "FAQ that Never Invents",
    "emoji": "📗",
    "categoria": "atendimento",
-   "resumo": "O chat do site responde só com o texto do seu FAQ, palavra por palavra, e passa para uma pessoa o que não está lá.",
-   "descricao": "A cada pergunta, o Jev escolhe qual resposta do FAQ responde de verdade, ou \"nenhuma\". Acima de 60% de confiança, o chat mostra o texto oficial; abaixo disso, chama a equipe. Como quem escreve é o seu FAQ, não existe prazo, preço ou promessa inventada.",
+   "resumo": "The site chat answers only from your FAQ text, word for word, and hands over to a person whatever is not there.",
+   "descricao": "On every question, Jev picks which FAQ answer really answers it, or \"none\". Above 60% confidence the chat shows the official text; below that, it calls the team. Because your FAQ does the writing, no deadline, price or promise is ever invented.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -880,21 +880,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/faq-nao-inventa/app.config.mjs",
-   "categoria_nome": "Atendimento e caixa de entrada",
+   "categoria_nome": "Support and inbox",
    "categoria_ordem": 2
   },
   {
    "n": 39,
    "id": "moderador-grupo",
    "tipo": "modelo",
-   "titulo": "Moderador de Grupo de WhatsApp",
+   "titulo": "WhatsApp Group Moderator",
    "emoji": "🛡️",
    "categoria": "atendimento",
-   "resumo": "Lê cada mensagem do grupo na hora: apaga golpe e ofensa, avisa quem foge do tema e responde as dúvidas de sempre.",
-   "descricao": "Cada mensagem passa pelo Jev com as regras do grupo escritas em português: deixar, avisar, apagar ou responder com o FAQ, com o motivo e o alerta de link suspeito. Decidindo em meio segundo, o golpe some antes de alguém clicar, e as regras mudam com um texto, sem programar nada.",
+   "resumo": "Reads every group message on the spot: deletes scams and abuse, warns whoever goes off topic and answers the usual questions.",
+   "descricao": "Every message goes through Jev with the group rules written in plain language: allow, warn, delete or reply with the FAQ, with the reason and a suspicious-link alert. Deciding in half a second, the scam disappears before anyone clicks, and the rules change with a text, without programming anything.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -903,21 +903,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/moderador-grupo/app.config.mjs",
-   "categoria_nome": "Atendimento e caixa de entrada",
+   "categoria_nome": "Support and inbox",
    "categoria_ordem": 2
   },
   {
    "n": 40,
    "id": "secretaria-agenda",
    "tipo": "modelo",
-   "titulo": "Secretária de Agenda",
+   "titulo": "Calendar Secretary",
    "emoji": "🗓️",
    "categoria": "atendimento",
-   "resumo": "Lê cada convite de reunião com as suas regras e decide: aceitar, propor outro horário, delegar, pedir a pauta ou recusar.",
-   "descricao": "O código confere a agenda e diz se o convite bate com outro compromisso; o Jev lê quem convida, a pauta e as suas regras escritas em português e escolhe o destino. O que vier com confiança baixa fica para você decidir, e as regras mudam com um texto.",
+   "resumo": "Reads every meeting invite against your rules and decides: accept, propose another time, delegate, ask for an agenda or decline.",
+   "descricao": "The code checks the calendar and says whether the invitation clashes with another commitment; Jev reads who is inviting, the agenda and your rules written in plain language and picks the destination. Low-confidence items are left for you to decide, and the rules change with a text.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -926,21 +926,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/secretaria-agenda/app.config.mjs",
-   "categoria_nome": "Atendimento e caixa de entrada",
+   "categoria_nome": "Support and inbox",
    "categoria_ordem": 2
   },
   {
    "n": 41,
    "id": "regua-cobranca",
    "tipo": "modelo",
-   "titulo": "Régua de Cobrança que Entende Respostas",
+   "titulo": "Dunning Sequence that Understands Replies",
    "emoji": "💸",
    "categoria": "atendimento",
-   "resumo": "Lê cada resposta ao lembrete de pagamento (\"pago sexta\", \"já paguei\", \"esse valor tá errado\") e deixa a próxima mensagem pronta.",
-   "descricao": "A régua manda o lembrete e o Jev lê cada resposta: promessa, já pagou, dificuldade, contestação, número errado ou outro, e se o cliente está agressivo. O código escolhe a próxima mensagem pelo modelo da raia; resposta agressiva pausa a régua e o que vier com confiança baixa vai para um atendente.",
+   "resumo": "Reads each reply to the payment reminder (\"paying Friday\", \"already paid\", \"that amount is wrong\") and gets the next message ready.",
+   "descricao": "The dunning ladder sends the reminder and Jev reads every reply: promise, already paid, hardship, dispute, wrong number or other, and whether the customer is aggressive. The code picks the next message from the lane model; an aggressive reply pauses the ladder and low-confidence items go to an agent.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -949,21 +949,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/regua-cobranca/app.config.mjs",
-   "categoria_nome": "Atendimento e caixa de entrada",
+   "categoria_nome": "Support and inbox",
    "categoria_ordem": 2
   },
   {
    "n": 42,
    "id": "cacador-compromissos",
    "tipo": "modelo",
-   "titulo": "Caçador de Compromissos",
+   "titulo": "Commitment Hunter",
    "emoji": "🎯",
    "categoria": "atendimento",
-   "resumo": "Lê as suas conversas e separa o que você prometeu, o que te prometeram e o \"vou ver\" que ninguém vai lembrar.",
-   "descricao": "Cada mensagem passa pelo Jev: tem compromisso? De quem para quem? É firme ou só um \"se der\"? E tem prazo? Lendo centenas de mensagens por centavos, nenhum \"mando amanhã\" se perde, e o que for ambíguo fica para você conferir.",
+   "resumo": "Reads your conversations and separates what you promised, what was promised to you and the \"I'll see\" nobody will remember.",
+   "descricao": "Every message goes through Jev: is there a commitment? From whom to whom? Is it firm or just an \"if I can\"? And is there a deadline? Reading hundreds of messages for cents, no \"I'll send it tomorrow\" gets lost, and anything ambiguous is left for you to check.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -972,21 +972,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/cacador-compromissos/app.config.mjs",
-   "categoria_nome": "Atendimento e caixa de entrada",
+   "categoria_nome": "Support and inbox",
    "categoria_ordem": 2
   },
   {
    "n": 43,
    "id": "monitor-chatbot",
    "tipo": "modelo",
-   "titulo": "Monitor do Chatbot",
+   "titulo": "Chatbot Monitor",
    "emoji": "🔍",
    "categoria": "atendimento",
-   "resumo": "Relê as conversas do seu chatbot e acha onde ele inventou desconto, travou num loop ou deixou um cliente furioso sem ajuda.",
-   "descricao": "Cada trecho de conversa passa pelo Jev com a política da loja do lado: resolvido, cliente irritado, bot inventou ou precisa de humano, com a gravidade. Custando centavos por mil conversas, dá para auditar todas, não uma amostra, e a política muda com um texto.",
+   "resumo": "Re-reads your chatbot conversations and finds where it invented a discount, got stuck in a loop or left an angry customer without help.",
+   "descricao": "Every stretch of conversation goes through Jev with the store policy alongside: resolved, angry customer, bot made something up or needs a human, with the severity. Costing cents per thousand conversations, you can audit all of them, not a sample, and the policy changes with a text.",
    "marcas": [
     "volume",
-    "lista fechada"
+    "closed list"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -995,21 +995,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/monitor-chatbot/app.config.mjs",
-   "categoria_nome": "Atendimento e caixa de entrada",
+   "categoria_nome": "Support and inbox",
    "categoria_ordem": 2
   },
   {
    "n": 44,
    "id": "garcom-whatsapp",
    "tipo": "modelo",
-   "titulo": "Garçom de WhatsApp",
+   "titulo": "WhatsApp Waiter",
    "emoji": "🍕",
    "categoria": "atendimento",
-   "resumo": "Anota o pedido de pizza conversando: entende \"2 calabresas grandes sem cebola\", pergunta o que faltou e fecha a conta certa.",
-   "descricao": "A cada mensagem o Jev escolhe, só entre o que existe no cardápio, o sabor, o tamanho, a bebida, a observação e a intenção. A quantidade sai de uma regra simples no código (\"2\", \"duas\", \"uma\") e a conta também: o Jev nunca soma, nem inventa sabor ou preço.",
+   "resumo": "Takes the pizza order in conversation: understands \"2 large pepperoni without onion\", asks for what is missing and closes the right bill.",
+   "descricao": "On every message Jev picks, only from what exists on the menu, the flavor, the size, the drink, the note and the intent. Quantity comes from a simple rule in the code (\"2\", \"two\", \"one\") and so does the bill: Jev never adds up, nor invents a flavor or a price.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -1018,21 +1018,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/garcom-whatsapp/app.config.mjs",
-   "categoria_nome": "Atendimento e caixa de entrada",
+   "categoria_nome": "Support and inbox",
    "categoria_ordem": 2
   },
   {
    "n": 45,
    "id": "cinto-agentes",
    "tipo": "modelo",
-   "titulo": "Cinto de Segurança para Agentes",
+   "titulo": "Seatbelt for Agents",
    "emoji": "🛡️",
    "categoria": "confianca",
-   "resumo": "Antes de cada ação do seu agente de IA, o Jev decide em 0,4 s: executar, pedir confirmação ou bloquear.",
-   "descricao": "Agentes erram de jeito caro: reembolso com valor errado, e-mail para a base inteira. Aqui cada ação proposta passa pelo Jev, que lê a política escrita em português e o pedido do cliente. Mude a política na tela e veja as decisões mudarem.",
+   "resumo": "Before every action of your AI agent, Jev decides in 0.4 s: execute, ask for confirmation or block.",
+   "descricao": "Agents fail in expensive ways: a refund with the wrong amount, an email to the entire base. Here every proposed action goes through Jev, which reads the policy written in plain language and the customer's request. Change the policy on screen and watch the decisions change.",
    "marcas": [
-    "imediato",
-    "limiar"
+    "instant",
+    "threshold"
    ],
    "motor": "agente",
    "entrada": null,
@@ -1041,21 +1041,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/cinto-agentes/app.config.mjs",
-   "categoria_nome": "Confiança e segurança",
+   "categoria_nome": "Trust and safety",
    "categoria_ordem": 3
   },
   {
    "n": 46,
    "id": "trava-comandos",
    "tipo": "modelo",
-   "titulo": "Trava de Comandos do Claude Code",
+   "titulo": "Claude Code Command Lock",
    "emoji": "🛑",
    "categoria": "confianca",
-   "resumo": "Antes de cada comando de terminal do agente, o Jev lê a política e decide em ~0,4 s: rodar, perguntar a você ou barrar.",
-   "descricao": "Agente de código erra de jeito caro: apaga a pasta errada, força um push na main, roda script baixado da internet. Aqui o código calcula os fatos (a pasta que o comando atinge de verdade, a branch, o domínio, o comando decodificado) e o Jev aplica a política escrita em português. Mude a política na tela e veja os vereditos mudarem.",
+   "resumo": "Before every terminal command from the agent, Jev reads the policy and decides in ~0.4 s: run it, ask you or block it.",
+   "descricao": "Coding agents fail in expensive ways: deleting the wrong folder, force-pushing to main, running a script downloaded from the internet. Here the code works out the facts (the folder the command actually hits, the branch, the domain, the decoded command) and Jev applies the policy written in plain language. Change the policy on screen and watch the verdicts change.",
    "marcas": [
-    "imediato",
-    "limiar"
+    "instant",
+    "threshold"
    ],
    "motor": "agente",
    "entrada": null,
@@ -1064,21 +1064,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/trava-comandos/app.config.mjs",
-   "categoria_nome": "Confiança e segurança",
+   "categoria_nome": "Trust and safety",
    "categoria_ordem": 3
   },
   {
    "n": 47,
    "id": "golpe-ligacao",
    "tipo": "modelo",
-   "titulo": "Alerta de Golpe na Ligação",
+   "titulo": "Call Scam Alert",
    "emoji": "📞",
    "categoria": "confianca",
-   "resumo": "No viva-voz, o Jev ouve quem ligou e avisa na hora: \"isso é golpe, não passe o código\".",
-   "descricao": "A cada frase de quem ligou (já transcrita), o Jev responde 9 perguntas numa passada só: os 6 sinais clássicos da falsa central, o risco e o tipo de golpe. O aviso aparece enquanto a pessoa ainda está na linha, não no dia seguinte. E a ligação de verdade do banco passa sem alarme falso, mesmo falando em \"senha\" e \"código\".",
+   "resumo": "On speakerphone, Jev listens to the caller and warns on the spot: \"this is a scam, do not give the code\".",
+   "descricao": "On every sentence from the caller (already transcribed), Jev answers 9 questions in a single pass: the 6 classic signs of a fake call center, the risk and the scam type. The warning appears while the person is still on the line, not the next day. And a real bank call goes through without a false alarm, even when it mentions \"password\" and \"code\".",
    "marcas": [
-    "imediato",
-    "limiar"
+    "instant",
+    "threshold"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -1087,21 +1087,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/golpe-ligacao/app.config.mjs",
-   "categoria_nome": "Confiança e segurança",
+   "categoria_nome": "Trust and safety",
    "categoria_ordem": 3
   },
   {
    "n": 48,
    "id": "pegadinhas-checkout",
    "tipo": "modelo",
-   "titulo": "Detector de Pegadinhas no Checkout",
+   "titulo": "Checkout Trap Detector",
    "emoji": "🕵️",
    "categoria": "confianca",
-   "resumo": "Antes de você clicar em \"Pagar\", o Jev lê a página linha por linha e marca a taxa escondida, a assinatura disfarçada e a pressa fabricada.",
-   "descricao": "Uma extensão do navegador manda o texto da página de pagamento e o Jev decide, numa passada só, o tipo de pegadinha de cada linha e um veredito geral. Quanto as pegadinhas custam é conta do código, não do Jev. \"Frete grátis\" no anúncio e frete cobrado no fim é o tipo de coisa que um filtro de palavras não pega.",
+   "resumo": "Before you click \"Pay\", Jev reads the page line by line and flags the hidden fee, the disguised subscription and the manufactured urgency.",
+   "descricao": "A browser extension sends the text of the payment page and Jev decides, in a single pass, the type of dark pattern on each line and an overall verdict. What the dark patterns cost is the code's job, not Jev's. \"Free shipping\" in the ad and shipping charged at the end is the kind of thing a word filter never catches.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -1110,21 +1110,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/pegadinhas-checkout/app.config.mjs",
-   "categoria_nome": "Confiança e segurança",
+   "categoria_nome": "Trust and safety",
    "categoria_ordem": 3
   },
   {
    "n": 49,
    "id": "antivazamento-prompt",
    "tipo": "modelo",
-   "titulo": "Antivazamento de Prompt",
+   "titulo": "Prompt Leak Guard",
    "emoji": "🔏",
    "categoria": "confianca",
-   "resumo": "Antes de o funcionário mandar o texto para o ChatGPT, o Jev aponta dado de cliente, senha, saúde ou segredo e o código mascara o que dá.",
-   "descricao": "A cada pausa da digitação o Jev relê o texto e responde 7 perguntas de uma vez: as 6 checagens e o veredito (pode enviar, mascarar ou não envie). O regex do código troca CPF, e-mail, chave e cartão por marcadores; o que regex nenhum pega, como o nome do cliente, uma cirurgia ou a margem do produto, quem aponta é o Jev.",
+   "resumo": "Before the employee sends the text to ChatGPT, Jev flags customer data, passwords, health data or secrets and the code masks what it can.",
+   "descricao": "On every typing pause Jev re-reads the text and answers 7 questions at once: the 6 checks and the verdict (safe to send, mask or do not send). The code's regex swaps ID numbers, email, key and card for placeholders; what no regex catches — the customer's name, a surgery or the product margin — is what Jev points out.",
    "marcas": [
-    "imediato",
-    "limiar"
+    "instant",
+    "threshold"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -1133,21 +1133,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/antivazamento-prompt/app.config.mjs",
-   "categoria_nome": "Confiança e segurança",
+   "categoria_nome": "Trust and safety",
    "categoria_ordem": 3
   },
   {
    "n": 50,
    "id": "avaliacoes-falsas",
    "tipo": "modelo",
-   "titulo": "Caçador de Avaliações Falsas",
+   "titulo": "Fake Review Hunter",
    "emoji": "⭐",
    "categoria": "confianca",
-   "resumo": "Toda avaliação da loja passa pelo Jev: genuína, incentivada, falsa ou fora do assunto — e você vê a nota de verdade do produto.",
-   "descricao": "O Jev lê cada avaliação junto com os sinais que a plataforma já calcula (compra verificada, idade da conta, texto repetido) e decide a raia, o nível de detalhe e se cita concorrente. O que vem com pouca confiança vai para uma pessoa. Ironia, gíria e \"ganhei em troca da minha opinião sincera\" não enganam: é linguagem, não palavra-chave.",
+   "resumo": "Every store review goes through Jev: genuine, incentivized, fake or off topic — and you see the product's real rating.",
+   "descricao": "Jev reads every review together with the signals the platform already computes (verified purchase, account age, repeated text) and decides the lane, the level of detail and whether it mentions a competitor. Low-confidence items go to a person. Irony, slang and \"I got it in exchange for my honest opinion\" do not fool it: it is language, not keywords.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1156,21 +1156,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/avaliacoes-falsas/app.config.mjs",
-   "categoria_nome": "Confiança e segurança",
+   "categoria_nome": "Trust and safety",
    "categoria_ordem": 3
   },
   {
    "n": 51,
    "id": "moderacao-marketplace",
    "tipo": "modelo",
-   "titulo": "Moderação de Anúncios de Marketplace",
+   "titulo": "Marketplace Listing Moderation",
    "emoji": "🛒",
    "categoria": "confianca",
-   "resumo": "Todo anúncio novo passa pelo Jev antes de ir ao ar: aprovado, proibido, falsificação, preço isca ou categoria errada.",
-   "descricao": "O código calcula quanto o preço está abaixo da média de mercado; o Jev lê o anúncio inteiro e aplica as regras da plataforma, na ordem. Com milhares de anúncios por dia, só o que vem com pouca confiança chega a um moderador humano.",
+   "resumo": "Every new listing goes through Jev before going live: approved, prohibited, counterfeit, bait price or wrong category.",
+   "descricao": "The code computes how far the price is below the market average; Jev reads the whole listing and applies the platform rules, in order. With thousands of listings per day, only low-confidence ones reach a human moderator.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1179,22 +1179,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/moderacao-marketplace/app.config.mjs",
-   "categoria_nome": "Confiança e segurança",
+   "categoria_nome": "Trust and safety",
    "categoria_ordem": 3
   },
   {
    "n": 52,
    "id": "orcamento-na-hora",
    "tipo": "modelo",
-   "titulo": "Orçamento na Hora",
+   "titulo": "Instant Quote",
    "emoji": "🚚",
    "categoria": "vendas",
-   "resumo": "O cliente descreve a mudança e a faixa de preço aparece enquanto ele escreve: tipo, porte e adicionais.",
-   "descricao": "A cada pausa da digitação o Jev classifica o pedido (tipo, volume e 5 adicionais) e o código calcula a faixa de preço pela tabela da empresa. O Jev nunca inventa preço: ele só escolhe numa lista fechada, e pedido incerto pede confirmação antes de virar orçamento.",
+   "resumo": "The customer describes the move and the price range appears while they type: type, size and extras.",
+   "descricao": "On every typing pause Jev classifies the request (type, volume and 5 add-ons) and the code computes the price range from the company's table. Jev never invents a price: it only picks from a closed list, and an uncertain request asks for confirmation before becoming a quote.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -1203,22 +1203,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/orcamento-na-hora/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 53,
    "id": "raio-x-anuncios",
    "tipo": "modelo",
-   "titulo": "Raio-X dos Anúncios dos Concorrentes",
+   "titulo": "Competitor Ad X-Ray",
    "emoji": "🔬",
    "categoria": "vendas",
-   "resumo": "Cole os anúncios dos concorrentes e veja qual ângulo todo mundo usa, qual ninguém usa e que gancho abre cada um.",
-   "descricao": "O Jev lê cada anúncio e decide o ângulo de venda (a raia), o tipo de gancho da primeira frase e o nível de agressividade. Com dezenas de anúncios por minuto, o resumo final mostra o ângulo saturado e o esquecido, que é onde a sua marca pode entrar.",
+   "resumo": "Paste your competitors' ads and see which angle everybody uses, which nobody uses and which hook opens each one.",
+   "descricao": "Jev reads every ad and decides the selling angle (the lane), the type of hook in the first line and the level of aggressiveness. With dozens of ads per minute, the final summary shows the saturated angle and the forgotten one, which is where your brand can step in.",
    "marcas": [
     "volume",
-    "lista fechada",
-    "limiar"
+    "closed list",
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1227,22 +1227,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/raio-x-anuncios/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 54,
    "id": "classificador-catalogo",
    "tipo": "modelo",
-   "titulo": "Classificador de Catálogo",
+   "titulo": "Catalog Classifier",
    "emoji": "🏷️",
    "categoria": "vendas",
-   "resumo": "A planilha do fornecedor chega bagunçada e cada produto cai na categoria certa, com público e aviso de título ruim.",
-   "descricao": "O Jev lê cada título de produto, do jeito que veio do fornecedor, e decide a categoria da loja, o público e se o título precisa ser reescrito antes de ir para o marketplace. Milhares de itens por minuto, sempre numa categoria que existe; o que fica em dúvida vai para revisão em vez de cair na categoria errada.",
+   "resumo": "The supplier spreadsheet arrives messy and every product lands in the right category, with audience and a bad-title warning.",
+   "descricao": "Jev reads every product title, exactly as it came from the supplier, and decides the store category, the audience and whether the title needs rewriting before going to the marketplace. Thousands of items per minute, always in a category that exists; anything uncertain goes to review instead of landing in the wrong category.",
    "marcas": [
     "volume",
-    "lista fechada",
-    "limiar"
+    "closed list",
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1251,22 +1251,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/classificador-catalogo/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 55,
    "id": "mesmo-produto",
    "tipo": "modelo",
-   "titulo": "Mesmo Produto?",
+   "titulo": "Same Product?",
    "emoji": "⚖️",
    "categoria": "vendas",
-   "resumo": "Confere se o anúncio do concorrente é o mesmo produto antes de comparar preço: pega 110 V × 220 V, 128 × 256 GB, cor e kit.",
-   "descricao": "Comparar preço de produtos diferentes leva a baixar preço à toa. Para cada par candidato, o Jev decide se é o mesmo produto, na mesma variação, e qual é a diferença. Só os pares acima de 70% de certeza entram na comparação de preço (linha verde); se falta um dado, como a voltagem, a certeza cai e o par fica de fora.",
+   "resumo": "Checks whether the competitor listing is the same product before comparing prices: catches 110 V vs 220 V, 128 vs 256 GB, color and bundle.",
+   "descricao": "Comparing the price of different products leads to pointless markdowns. For every candidate pair, Jev decides whether it is the same product, in the same variation, and what the difference is. Only pairs above 70% certainty enter the price comparison (green line); if a data point is missing, such as the voltage, certainty drops and the pair stays out.",
    "marcas": [
     "volume",
-    "limiar",
-    "lista fechada"
+    "threshold",
+    "closed list"
    ],
    "motor": "pares",
    "entrada": null,
@@ -1275,22 +1275,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/mesmo-produto/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 56,
    "id": "faxina-termos",
    "tipo": "modelo",
-   "titulo": "Faxina de Termos de Busca",
+   "titulo": "Search Term Cleanup",
    "emoji": "🧹",
    "categoria": "vendas",
-   "resumo": "O relatório de termos de busca do Google Ads passa pelo Jev: o que nunca vira aluno é negativado e a verba economizada aparece no fim.",
-   "descricao": "O Jev lê cada termo que acionou o anúncio e decide manter, negativar ou mandar para revisão, com a intenção de quem buscou. O código soma o gasto dos termos negativados com certeza alta: é a verba que deixa de ir para \"inglês grátis\" e \"tradutor\" todo mês.",
+   "resumo": "The Google Ads search term report goes through Jev: whatever never becomes a student is negated and the budget saved shows up at the end.",
+   "descricao": "Jev reads every term that triggered the ad and decides to keep, negate or send for review, with the searcher's intent. The code adds up the spend of confidently negated terms: that is the budget that stops going to \"free English\" and \"translator\" every month.",
    "marcas": [
     "volume",
-    "lista fechada",
-    "limiar"
+    "closed list",
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1299,21 +1299,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/faxina-termos/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 57,
    "id": "revisor-anuncio",
    "tipo": "modelo",
-   "titulo": "Revisor de Anúncio",
+   "titulo": "Ad Reviewer",
    "emoji": "🛡️",
    "categoria": "vendas",
-   "resumo": "Enquanto você escreve o anúncio, o Jev aponta o que faz a plataforma barrar e o que dá para ajustar antes de subir.",
-   "descricao": "A cada pausa da digitação o Jev relê o anúncio inteiro e responde 7 perguntas de uma vez: as 6 armadilhas que mais derrubam anúncio e o veredito. O veredito segue uma lista fechada de regras escrita na pergunta, e cada problema encontrado traz uma dica de correção pronta.",
+   "resumo": "While you write the ad, Jev flags what makes the platform reject it and what you can fix before submitting.",
+   "descricao": "On every typing pause Jev re-reads the whole ad and answers 7 questions at once: the 6 traps that most often sink an ad and the verdict. The verdict follows a closed list of rules written into the question, and every problem found comes with a ready-made fix tip.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -1322,22 +1322,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/revisor-anuncio/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 58,
    "id": "auditor-ligacoes",
    "tipo": "modelo",
-   "titulo": "Auditor de Ligações",
+   "titulo": "Call Auditor",
    "emoji": "🎧",
    "categoria": "vendas",
-   "resumo": "A cada fala da ligação o Jev confere o roteiro do vendedor e lê o cliente: objeção, interesse e o que falta fazer.",
-   "descricao": "Nas falas do vendedor o Jev confere os 6 itens do roteiro de vendas; nas do cliente, decide a objeção e o nível de interesse. Tudo dentro do tempo da conversa: a dica aparece logo depois da objeção, e o placar fecha a ligação com o que ficou faltando.",
+   "resumo": "On every call turn Jev checks the salesperson's script and reads the customer: objection, interest and what is still missing.",
+   "descricao": "On the salesperson's lines Jev checks the 6 items of the sales script; on the customer's lines, it decides the objection and the interest level. All within conversation time: the tip appears right after the objection, and the scoreboard closes the call with what was missing.",
    "marcas": [
-    "imediato",
+    "instant",
     "volume",
-    "lista fechada"
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -1346,21 +1346,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/auditor-ligacoes/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 59,
    "id": "pesquisa-temas",
    "tipo": "modelo",
-   "titulo": "Pesquisa Aberta → Temas",
+   "titulo": "Open Survey → Themes",
    "emoji": "📊",
    "categoria": "vendas",
-   "resumo": "Cada resposta aberta da pesquisa de NPS cai num tema fixo, com o sentimento, e no fim você vê o tema mais citado.",
-   "descricao": "Os temas são definidos uma vez; depois o Jev encaixa cada comentário num deles, mede o sentimento e acende o alerta de quem ameaça trocar de app. Custando centavos por mil respostas, dá para ler 100% da pesquisa em vez de uma amostra.",
+   "resumo": "Every open NPS survey answer lands in a fixed theme, with sentiment, and at the end you see the most cited theme.",
+   "descricao": "The themes are defined once; after that, Jev fits every comment into one of them, measures the sentiment and raises the alert for anyone threatening to switch apps. Costing cents per thousand answers, you can read 100% of the survey instead of a sample.",
    "marcas": [
     "volume",
-    "lista fechada"
+    "closed list"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1369,21 +1369,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/pesquisa-temas/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 60,
    "id": "alarme-crise-marca",
    "tipo": "modelo",
-   "titulo": "Alarme de Crise de Marca",
+   "titulo": "Brand Crisis Alarm",
    "emoji": "🚨",
    "categoria": "vendas",
-   "resumo": "Cada menção à marca nas redes, no Reclame Aqui e nas notícias vira crise, atenção, rotina ou elogio — e o alarme toca no que precisa de resposta hoje.",
-   "descricao": "O Jev lê cada menção que o monitoramento captura e decide o nível, o alcance e se a marca precisa responder ainda hoje. Palavra-chave não separa \"a air fryer da Vórtex pegou fogo\" de \"o vórtex polar chegou\"; o Jev separa, e o que fica em dúvida vai para uma pessoa.",
+   "resumo": "Every brand mention on social, on complaint sites and in the news becomes crisis, attention, routine or praise — and the alarm rings for what needs an answer today.",
+   "descricao": "Jev reads every mention the monitoring captures and decides the level, the reach and whether the brand needs to reply today. Keywords cannot tell \"the Vórtex air fryer caught fire\" from \"the polar vortex has arrived\"; Jev can, and anything uncertain goes to a person.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1392,21 +1392,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/alarme-crise-marca/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 61,
    "id": "casamenteiro-networking",
    "tipo": "modelo",
-   "titulo": "Casamenteiro de Networking",
+   "titulo": "Networking Matchmaker",
    "emoji": "🤝",
    "categoria": "vendas",
-   "resumo": "Cruza o que cada participante busca com o que os outros oferecem e sugere as apresentações com chance real de negócio.",
-   "descricao": "\"Busco embalagem compostável\" e \"vendo composto para horta\" têm palavras parecidas e nenhum negócio; \"frete refrigerado\" e \"laticínios com frete caro\" não têm palavra em comum e são um ótimo par. O Jev julga cada par pelo sentido, diz o motivo (cliente, fornecedor, parceria ou mentoria), e só os pares acima de 70% viram apresentação.",
+   "resumo": "Crosses what each attendee wants with what the others offer and suggests the introductions with real business potential.",
+   "descricao": "\"Looking for compostable packaging\" and \"I sell compost for gardens\" share words and no business; \"refrigerated shipping\" and \"dairy with expensive shipping\" share no words and are a great pair. Jev judges each pair by meaning, states the reason (customer, supplier, partnership or mentoring), and only pairs above 70% become an introduction.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "pares",
    "entrada": null,
@@ -1415,18 +1415,18 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/casamenteiro-networking/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 62,
    "id": "cacador-cortes",
    "tipo": "modelo",
-   "titulo": "Caçador de Cortes",
+   "titulo": "Clip Hunter",
    "emoji": "✂️",
    "categoria": "vendas",
-   "resumo": "Lê a transcrição do vídeo longo trecho a trecho e marca na linha do tempo os melhores cortes para Shorts.",
-   "descricao": "Cada trecho é avaliado de uma vez: é um bom corte ou depende do resto do vídeo? A primeira frase prende quem está rolando? Se sustenta sozinho? As estrelas na linha do tempo são os cortes que o Jev recomenda.",
+   "resumo": "Reads the long video transcript piece by piece and marks the best Shorts cuts on the timeline.",
+   "descricao": "Every segment is evaluated at once: is it a good cut or does it depend on the rest of the video? Does the first line hook whoever is scrolling? Does it stand on its own? The stars on the timeline are the cuts Jev recommends.",
    "marcas": [
     "volume"
    ],
@@ -1437,21 +1437,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/cacador-cortes/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 63,
    "id": "copiloto-live-commerce",
    "tipo": "modelo",
-   "titulo": "Copiloto de Live Commerce",
+   "titulo": "Live Commerce Copilot",
    "emoji": "🛍️",
    "categoria": "vendas",
-   "resumo": "Lê cada comentário do chat da live, entende \"quero esse no M\" e mostra o produto certo na tela, com o recado pronto para a apresentadora.",
-   "descricao": "Numa live de vendas o chat corre rápido demais para alguém ler tudo. A cada comentário o Jev decide a intenção (comprar, tamanho, preço, elogio, spam) e de qual dos 6 produtos se fala, até quando a pessoa diz \"esse\" ou \"o de antes\". O cartão do produto aparece sobre o vídeo e os recados para a apresentadora são textos da loja, com o preço da tabela.",
+   "resumo": "Reads every live chat comment, understands \"I want that one in M\" and shows the right product on screen, with the line ready for the host.",
+   "descricao": "In a sales livestream the chat moves too fast for anyone to read it all. On every comment Jev decides the intent (buy, size, price, compliment, spam) and which of the 6 products is being discussed, even when the person says \"this one\" or \"the one from before\". The product card appears over the video and the notes for the host are the store's texts, with the listed price.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -1460,21 +1460,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/copiloto-live-commerce/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 64,
    "id": "pula-publi",
    "tipo": "modelo",
-   "titulo": "Pula-Publi do YouTube",
+   "titulo": "YouTube Ad Skipper",
    "emoji": "⏭️",
    "categoria": "vendas",
-   "resumo": "Lê a transcrição do vídeo trecho a trecho e marca na linha do tempo a publi, a autopromoção, a abertura e o encerramento, com o tempo que dá para pular.",
-   "descricao": "Falar do produto testado é conteúdo; falar do banco que patrocina é publi, mesmo quando entra no meio de uma frase (\"e falando em barulho…\"). O Jev separa um do outro em cada trecho, as estrelas marcam a publi e o código soma quantos minutos dá para pular.",
+   "resumo": "Reads the video transcript piece by piece and marks on the timeline the sponsored segment, the self-promo, the intro and the outro, with the time you can skip.",
+   "descricao": "Talking about the product you tested is content; talking about the bank that sponsors you is an ad, even when it lands mid-sentence (\"and speaking of noise…\"). Jev separates one from the other in every segment, the stars mark the ad and the code adds up how many minutes you can skip.",
    "marcas": [
     "volume",
-    "lista fechada"
+    "closed list"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1483,21 +1483,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/pula-publi/app.config.mjs",
-   "categoria_nome": "Vendas, marketing e criadores",
+   "categoria_nome": "Sales, marketing and creators",
    "categoria_ordem": 4
   },
   {
    "n": 65,
    "id": "extrato-categoriza",
    "tipo": "modelo",
-   "titulo": "Extrato que se Categoriza",
+   "titulo": "Bank Statement that Categorizes Itself",
    "emoji": "🏦",
    "categoria": "dados",
-   "resumo": "Cada linha crua do extrato vai para a categoria certa, com \"é todo mês?\" e \"deduz no IR?\", e no fim você vê quanto paga de assinaturas.",
-   "descricao": "\"PAG*RANGOJA DELIVERY\", \"DM*TELAPLAY\" e \"DARF 0190\" não dizem nada para uma regra de texto. O Jev lê cada lançamento e escolhe a categoria numa lista fechada, marca o que se repete todo mês e o que pode ser deduzido no Imposto de Renda; as somas são do código. A comunidade categorizou 34 meses de extrato em 20 segundos.",
+   "resumo": "Every raw statement line goes to the right category, with \"is it monthly?\" and \"is it tax deductible?\", and at the end you see how much you pay in subscriptions.",
+   "descricao": "\"PAG*RANGOJA DELIVERY\", \"DM*TELAPLAY\" and \"DARF 0190\" mean nothing to a text rule. Jev reads every transaction and picks the category from a closed list, flags what repeats every month and what can be deducted on the income tax return; the totals belong to the code. The community categorized 34 months of statements in 20 seconds.",
    "marcas": [
     "volume",
-    "lista fechada"
+    "closed list"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1506,21 +1506,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/extrato-categoriza/app.config.mjs",
-   "categoria_nome": "Dados e back-office",
+   "categoria_nome": "Data and back office",
    "categoria_ordem": 5
   },
   {
    "n": 66,
    "id": "auditor-despesas",
    "tipo": "modelo",
-   "titulo": "Auditor de Despesas",
+   "titulo": "Expense Auditor",
    "emoji": "🧮",
    "categoria": "dados",
-   "resumo": "Cada pedido de reembolso é aprovado, vai para o gestor ou é recusado pela política da empresa, com a justificativa fraca e a categoria errada à vista.",
-   "descricao": "Os limites de valor ficam com o código, que já manda \"acima do limite: sim/não\" e \"comprovante: sim/não\". O Jev julga o que só a linguagem resolve: se é despesa pessoal, se a justificativa explica o trabalho e qual é a categoria real; o código compara com a declarada. O que fica em dúvida não é aprovado sozinho.",
+   "resumo": "Every reimbursement request is approved, sent to the manager or rejected by company policy, with the weak justification and wrong category in view.",
+   "descricao": "Amount limits stay with the code, which already sends \"above the limit: yes/no\" and \"receipt: yes/no\". Jev judges what only language can resolve: whether it is a personal expense, whether the justification explains the work and what the real category is; the code compares it with the declared one. Anything uncertain is not approved on its own.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1529,21 +1529,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/auditor-despesas/app.config.mjs",
-   "categoria_nome": "Dados e back-office",
+   "categoria_nome": "Data and back office",
    "categoria_ordem": 5
   },
   {
    "n": 67,
    "id": "deduplicador-cadastros",
    "tipo": "modelo",
-   "titulo": "Deduplicador de Cadastros",
+   "titulo": "Record Deduplicator",
    "emoji": "🧬",
    "categoria": "dados",
-   "resumo": "Junta cadastros repetidos entre duas listas, mesmo com apelido, erro de digitação e e-mail diferente.",
-   "descricao": "\"Zé Carlos Lima\" e \"José C. de Lima\" são a mesma pessoa? Regra de texto não resolve. O Jev compara cada par candidato e devolve a probabilidade de ser a mesma pessoa; as linhas verdes ligam os que deve juntar, e o que fica em dúvida não é juntado sozinho.",
+   "resumo": "Merges duplicate records across two lists, even with a nickname, a typo and a different email.",
+   "descricao": "\"Zé Carlos Lima\" and \"José C. de Lima\" are the same person? A text rule cannot solve that. Jev compares every candidate pair and returns the probability of being the same person; green lines link the ones that should be merged, and anything uncertain is not merged on its own.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "pares",
    "entrada": null,
@@ -1552,21 +1552,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/deduplicador-cadastros/app.config.mjs",
-   "categoria_nome": "Dados e back-office",
+   "categoria_nome": "Data and back office",
    "categoria_ordem": 5
   },
   {
    "n": 68,
    "id": "organizador-arquivos",
    "tipo": "modelo",
-   "titulo": "Organizador de Arquivos",
+   "titulo": "File Organizer",
    "emoji": "🗂️",
    "categoria": "dados",
-   "resumo": "Cada arquivo da pasta Downloads vai para a pasta certa pelo que ele É, não pela extensão, e o lixo é marcado para apagar.",
-   "descricao": "Duas fotos \".jpg\" podem ir para lugares diferentes: a fachada que você fotografou para um cliente vai para Projetos; o aniversário da vó vai para Fotos. O Jev lê o nome e um trecho de cada arquivo, escolhe a pasta numa lista fechada e marca o que pode ir para a lixeira; o que fica em dúvida espera por você.",
+   "resumo": "Every file in the Downloads folder goes to the right folder by what it IS, not by its extension, and junk is marked for deletion.",
+   "descricao": "Two \".jpg\" photos can belong in different places: the storefront you photographed for a client goes to Projects; grandma's birthday goes to Photos. Jev reads the name and a snippet of each file, picks the folder from a closed list and flags what can go to the trash; anything uncertain waits for you.",
    "marcas": [
     "volume",
-    "lista fechada"
+    "closed list"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1575,20 +1575,20 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/organizador-arquivos/app.config.mjs",
-   "categoria_nome": "Dados e back-office",
+   "categoria_nome": "Data and back office",
    "categoria_ordem": 5
   },
   {
    "n": 69,
    "id": "banco-de-provas",
    "tipo": "modelo",
-   "titulo": "Banco de Provas",
+   "titulo": "Proof Bench",
    "emoji": "🧪",
    "categoria": "construtores",
-   "resumo": "Antes de confiar no Jev, prove no seu caso: acerto, curva de calibração e o limiar que automatiza sem errar.",
-   "descricao": "Cole exemplos já rotulados do seu negócio. O Jev classifica todos sem ver o rótulo, e a tela mostra o acerto, se a confiança dele quer dizer alguma coisa (curva de calibração) e quanto dá para automatizar mantendo o acerto alto. É a resposta honesta para \"posso confiar?\".",
+   "resumo": "Before trusting Jev, prove it on your own case: accuracy, calibration curve and the threshold that automates without mistakes.",
+   "descricao": "Paste labeled examples from your business. Jev classifies all of them without seeing the label, and the screen shows the accuracy, whether its confidence means anything (calibration curve) and how much you can automate while keeping accuracy high. It is the honest answer to \"can I trust this?\".",
    "marcas": [
-    "limiar"
+    "threshold"
    ],
    "motor": "provas",
    "entrada": null,
@@ -1597,20 +1597,20 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/banco-de-provas/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 70,
    "id": "playground",
    "tipo": "modelo",
-   "titulo": "Playground do Jev",
+   "titulo": "Jev Playground",
    "emoji": "🛝",
    "categoria": "construtores",
-   "resumo": "Monte perguntas sem código, veja as probabilidades do Jev e leve o código pronto (curl, JavaScript, Python).",
-   "descricao": "O Jev recebe um estado (os dados) e perguntas tipadas: choice (escolher uma opção), score (nota numa escala) e noul (sim ou não). Aqui você monta tudo isso na tela, testa e copia o código para o seu projeto. É a porta de entrada para todos os outros apps.",
+   "resumo": "Build questions without code, see Jev's probabilities and take the ready-made code (curl, JavaScript, Python).",
+   "descricao": "Jev receives a state (the data) and typed questions: choice (pick an option), score (rate on a scale) and noul (yes or no). Here you assemble all of that on screen, test it and copy the code into your project. It is the entry point for every other app.",
    "marcas": [
-    "imediato"
+    "instant"
    ],
    "motor": "laboratorio",
    "entrada": null,
@@ -1619,21 +1619,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/playground/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 71,
    "id": "roteador-modelos",
    "tipo": "modelo",
-   "titulo": "Roteador de Modelos",
+   "titulo": "Model Router",
    "emoji": "🧭",
    "categoria": "construtores",
-   "resumo": "Antes da chamada cara, o Jev escolhe o modelo e o esforço certos para cada pedido — e mostra a economia.",
-   "descricao": "Mandar tudo para o modelo mais caro é o jeito mais rápido de queimar dinheiro. O Jev lê cada pedido em ~0,3 s, escolhe o modelo mais barato que resolve bem e avisa quando há dado sensível (que deve ficar no modelo local).",
+   "resumo": "Before the expensive call, Jev picks the right model and effort for each request — and shows the savings.",
+   "descricao": "Sending everything to the most expensive model is the fastest way to burn money. Jev reads every request in ~0.3 s, picks the cheapest model that solves it well and warns when there is sensitive data (which must stay on the local model).",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "agente",
    "entrada": null,
@@ -1642,21 +1642,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/roteador-modelos/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 72,
    "id": "compactacao-instantanea",
    "tipo": "modelo",
-   "titulo": "Compactação Instantânea",
+   "titulo": "Instant Compaction",
    "emoji": "🗜️",
    "categoria": "construtores",
-   "resumo": "Antes de o contexto do agente de código estourar, o Jev decide o que fica, o que vira 1 linha e o que sai — e mostra os tokens economizados.",
-   "descricao": "A sessão do agente encheu de saídas velhas: logs, buscas, arquivos que já mudaram. Em vez de pedir a um LLM que resuma tudo (lento e caro), o Jev lê cada resultado em lote e decide se ele fica, vira 1 linha ou sai; o que vem com pouca confiança não é mexido.",
+   "resumo": "Before the coding agent context overflows, Jev decides what stays, what becomes 1 line and what leaves — and shows the tokens saved.",
+   "descricao": "The agent session fills up with stale outputs: logs, searches, files that have already changed. Instead of asking an LLM to summarize everything (slow and expensive), Jev reads every result in a batch and decides whether it stays, becomes 1 line or leaves; anything low-confidence is left untouched.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1665,20 +1665,20 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/compactacao-instantanea/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 73,
    "id": "memoria-escolhe",
    "tipo": "modelo",
-   "titulo": "Memória que Escolhe o que Guardar",
+   "titulo": "Memory that Chooses What to Keep",
    "emoji": "🧠",
    "categoria": "construtores",
-   "resumo": "A cada mensagem, o Jev decide em ~0,3 s se vale guardar na memória do assistente, que tipo de lembrança é e se é dado sensível.",
-   "descricao": "Assistente que guarda tudo vira um depósito de lixo; o que não guarda nada irrita. Aqui o Jev julga cada mensagem do usuário (preferência, fato pessoal, tarefa pendente ou nada) e segura senha, documento e saúde até a pessoa autorizar, sem esperar um LLM pensar por 3 segundos.",
+   "resumo": "On every message, Jev decides in ~0.3 s whether it is worth storing in the assistant memory, what kind of memory it is and whether it is sensitive data.",
+   "descricao": "An assistant that stores everything becomes a landfill; one that stores nothing is annoying. Here Jev judges every user message (preference, personal fact, pending task or nothing) and withholds passwords, documents and health data until the person authorizes it, without waiting 3 seconds for an LLM to think.",
    "marcas": [
-    "imediato",
+    "instant",
     "volume"
    ],
    "motor": "conversa",
@@ -1688,21 +1688,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/memoria-escolhe/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 74,
    "id": "roteador-ferramentas",
    "tipo": "modelo",
-   "titulo": "Roteador de Ferramentas",
+   "titulo": "Tool Router",
    "emoji": "🧰",
    "categoria": "construtores",
-   "resumo": "Antes de o LLM ler as 16 ferramentas do agente, o Jev escolhe em ~0,3 s a que resolve o pedido — e o contexto cai de milhares de tokens para centenas.",
-   "descricao": "Agente com muitas ferramentas MCP gasta milhares de tokens só lendo a lista, e erra mais quando as opções se parecem. O Jev lê o pedido e passa ao LLM só a ferramenta certa; quando o pedido precisa de duas (gerar e enviar, consultar e marcar), passa as duas.",
+   "resumo": "Before the LLM reads the agent's 16 tools, Jev picks in ~0.3 s the one that solves the request — and the context drops from thousands of tokens to hundreds.",
+   "descricao": "An agent with many MCP tools burns thousands of tokens just reading the list, and errs more when the options look alike. Jev reads the request and hands the LLM only the right tool; when the request needs two (generate and send, look up and book), it hands over both.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "agente",
    "entrada": null,
@@ -1711,21 +1711,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/roteador-ferramentas/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 75,
    "id": "cache-semantico",
    "tipo": "modelo",
-   "titulo": "Cache Semântico",
+   "titulo": "Semantic Cache",
    "emoji": "💾",
    "categoria": "construtores",
-   "resumo": "Cada pergunta que chega é comparada com as já respondidas: se uma resposta guardada serve inteira, ela sai na hora, sem chamar o LLM.",
-   "descricao": "Embedding acha perguntas \"parecidas\", e é aí que o cache erra: \"prazo para pedir reembolso\" e \"quanto tempo demora o reembolso\" são vizinhas e pedem respostas diferentes. O Jev decide se a resposta guardada responde a nova pergunta por inteiro; na dúvida, a pergunta vai para o LLM.",
+   "resumo": "Every incoming question is compared with the ones already answered: if a stored answer fits entirely, it comes back on the spot, without calling the LLM.",
+   "descricao": "Embeddings find \"similar\" questions, and that is where caching goes wrong: \"deadline to request a refund\" and \"how long does the refund take\" are neighbors that need different answers. Jev decides whether the stored answer fully answers the new question; in doubt, the question goes to the LLM.",
    "marcas": [
-    "imediato",
-    "limiar"
+    "instant",
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1734,22 +1734,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/cache-semantico/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 76,
    "id": "responde-com-fonte",
    "tipo": "modelo",
-   "titulo": "Responde com a Fonte",
+   "titulo": "Answers with the Source",
    "emoji": "☕",
    "categoria": "construtores",
-   "resumo": "O cliente pergunta, o Jev escolhe o trecho do manual que responde e o assistente cita o texto exato, ou diz \"não achei\" em vez de inventar.",
-   "descricao": "Assistente que responde de memória inventa com toda a confiança. Aqui o Jev só escolhe qual dos trechos do manual responde a pergunta (ou \"nenhum\"); a resposta é o texto do próprio trecho, com a seção. Pergunta fora do manual vira \"não achei\" e vai para uma pessoa.",
+   "resumo": "The customer asks, Jev picks the manual excerpt that answers and the assistant quotes the exact text, or says \"I couldn't find it\" instead of inventing.",
+   "descricao": "An assistant answering from memory makes things up with total confidence. Here Jev only picks which manual excerpt answers the question (or \"none\"); the answer is the text of the excerpt itself, with the section. A question outside the manual becomes \"I could not find it\" and goes to a person.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -1758,21 +1758,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/responde-com-fonte/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 77,
    "id": "fonte-diz-isso",
    "tipo": "modelo",
-   "titulo": "A Fonte Diz Isso Mesmo?",
+   "titulo": "Does the Source Really Say That?",
    "emoji": "🔍",
    "categoria": "construtores",
-   "resumo": "Para cada afirmação com citação, o Jev confere se a frase citada sustenta o que foi dito, e mede o exagero.",
-   "descricao": "Texto escrito por IA (ou por gente com pressa) cita a fonte e diz outra coisa. O Jev compara cada afirmação com a frase citada e decide em lote: sustenta, em parte, não sustenta ou contradiz. O que vem com pouca confiança vai para uma pessoa conferir.",
+   "resumo": "For every claim with a citation, Jev checks whether the quoted sentence supports what was said, and measures the exaggeration.",
+   "descricao": "Text written by AI (or by people in a hurry) cites a source and says something else. Jev compares every claim with the cited sentence and decides in a batch: supports, partly supports, does not support or contradicts. Anything low-confidence goes to a person to check.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -1781,22 +1781,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/fonte-diz-isso/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 78,
    "id": "navegador-hibrido",
    "tipo": "modelo",
-   "titulo": "Navegador Híbrido",
+   "titulo": "Hybrid Browser",
    "emoji": "🌐",
    "categoria": "construtores",
-   "resumo": "O LLM planeja cada passo; o Jev acha o elemento certo da página em menos de meio segundo e, na dúvida, devolve o passo ao LLM.",
-   "descricao": "Cada objetivo do agente (\"preencher a cidade de partida\", \"tirar o aviso de cookies\") vira uma escolha entre os elementos da página. Com confiança alta o Jev resolve sozinho, rápido e barato; abaixo de 60% o carimbo vira \"LLM assume\" e o passo volta para o modelo grande.",
+   "resumo": "The LLM plans each step; Jev finds the right page element in under half a second and, when unsure, hands the step back to the LLM.",
+   "descricao": "Every agent goal (\"fill in the departure city\", \"dismiss the cookie banner\") becomes a choice among the page elements. With high confidence Jev solves it on its own, fast and cheap; below 60% the stamp becomes \"LLM takes over\" and the step goes back to the large model.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "agente",
    "entrada": null,
@@ -1805,21 +1805,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/navegador-hibrido/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 79,
    "id": "revisor-regras-codigo",
    "tipo": "modelo",
-   "titulo": "Revisor de Regras do Código",
+   "titulo": "Code Rule Reviewer",
    "emoji": "📏",
    "categoria": "construtores",
-   "resumo": "Cole o diff do PR: cada regra do time vira uma pergunta de sim ou não, e o Jev responde todas juntas em menos de um segundo.",
-   "descricao": "Lint de estilo o computador já faz; o difícil são as regras de bom senso do time: usar o logger, não deixar chave no código, migração com nota, texto de tela traduzido. Aqui cada regra é uma pergunta ao Jev sobre o diff, todas numa chamada só, e o veredito aponta quais regras o PR quebrou.",
+   "resumo": "Paste the PR diff: every team rule becomes a yes-or-no question, and Jev answers them all together in under a second.",
+   "descricao": "Style lint a machine already does; the hard part is the team's common-sense rules: use the logger, no keys in code, migration with a note, translated UI text. Here every rule is a question to Jev about the diff, all in a single call, and the verdict points out which rules the PR broke.",
    "marcas": [
     "volume",
-    "lista fechada"
+    "closed list"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -1828,22 +1828,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/revisor-regras-codigo/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 80,
    "id": "nlu-sem-treino",
    "tipo": "modelo",
-   "titulo": "NLU sem Treino",
+   "titulo": "NLU without Training",
    "emoji": "🗨️",
    "categoria": "construtores",
-   "resumo": "Escreva as intenções do seu bot em português e pronto: o Jev entende o cliente com gíria e erro de digitação, sem treinar nada.",
-   "descricao": "Em vez de centenas de frases de treino por intenção, as 12 intenções de um banco digital são só descrições em português, e o Jev escolhe a certa enquanto o cliente digita. Com confiança baixa o bot pergunta em vez de chutar, e golpe ou cliente furioso vão direto para uma pessoa.",
+   "resumo": "Write your bot intents in plain English and you are done: Jev understands the customer with slang and typos, without training anything.",
+   "descricao": "Instead of hundreds of training sentences per intent, a digital bank's 12 intents are just descriptions in plain language, and Jev picks the right one while the customer types. With low confidence the bot asks instead of guessing, and scams or furious customers go straight to a person.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -1852,22 +1852,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/nlu-sem-treino/app.config.mjs",
-   "categoria_nome": "Para quem constrói com IA",
+   "categoria_nome": "For people building with AI",
    "categoria_ordem": 6
   },
   {
    "n": 81,
    "id": "caixa-que-escuta",
    "tipo": "modelo",
-   "titulo": "Caixa que Escuta",
+   "titulo": "Counter that Listens",
    "emoji": "🏅",
    "categoria": "voz",
-   "resumo": "Ouve a conversa no balcão e mostra na tela do cliente o complemento certo, só quando é a hora.",
-   "descricao": "A cada fala, o Jev escolhe um produto da loja (ou nenhum), decide se é um bom momento para sugerir e percebe quando o cliente muda o pedido. Cliente reclamando ou com pressa não recebe oferta: a tela espera a hora certa.",
+   "resumo": "Hears the conversation at the counter and shows the customer screen the right add-on, only when the time is right.",
+   "descricao": "On every line, Jev picks a product from the store (or none), decides whether it is a good moment to suggest it and notices when the customer changes the order. A complaining or rushed customer gets no offer: the screen waits for the right moment.",
    "marcas": [
-    "imediato",
-    "limiar",
-    "lista fechada"
+    "instant",
+    "threshold",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -1876,22 +1876,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/caixa-que-escuta/app.config.mjs",
-   "categoria_nome": "Voz e tempo real",
+   "categoria_nome": "Voice and real time",
    "categoria_ordem": 7
   },
   {
    "n": 82,
    "id": "ura-que-entende",
    "tipo": "modelo",
-   "titulo": "URA que Entende",
+   "titulo": "IVR that Understands",
    "emoji": "☎️",
    "categoria": "voz",
-   "resumo": "O cliente fala do jeito dele (\"meu cartão não passa no mercado\") e a ligação vai para o setor certo, sem \"digite 1\".",
-   "descricao": "A cada frase, o Jev escolhe um setor de uma lista fechada e percebe irritação. Com confiança alta, a URA transfere; com confiança baixa, ela confirma antes; com o cliente irritado, ela chama um humano sem fila. Todas as frases da URA são prontas.",
+   "resumo": "The customer speaks their own way (\"my card won't go through at the store\") and the call goes to the right department, with no \"press 1\".",
+   "descricao": "On every sentence, Jev picks a department from a closed list and detects irritation. With high confidence the IVR transfers; with low confidence it confirms first; with an angry customer it calls a human with no queue. All the IVR lines are ready-made.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -1900,21 +1900,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/ura-que-entende/app.config.mjs",
-   "categoria_nome": "Voz e tempo real",
+   "categoria_nome": "Voice and real time",
    "categoria_ordem": 7
   },
   {
    "n": 83,
    "id": "agente-voz-turnos",
    "tipo": "modelo",
-   "titulo": "Agente de Voz que Sabe Quando Falar",
+   "titulo": "Voice Agent that Knows When to Speak",
    "emoji": "🎙️",
    "categoria": "voz",
-   "resumo": "O agente de voz espera quando você pensa, segue quando você diz \"uhum\" e para quando você diz \"peraí\".",
-   "descricao": "Cada pedaço de fala vai ao Jev, que decide em ~0,3 s se a pessoa terminou e que tipo de som foi aquilo: concordância, interrupção, pergunta, pausa para pensar ou fim de frase. É o que separa um agente que atropela o cliente de um que conversa.",
+   "resumo": "The voice agent waits when you are thinking, follows when you say \"uh-huh\" and stops when you say \"hold on\".",
+   "descricao": "Every chunk of speech goes to Jev, which decides in ~0.3 s whether the person has finished and what kind of sound that was: agreement, interruption, question, pause to think or end of sentence. It is what separates an agent that talks over the customer from one that holds a conversation.",
    "marcas": [
-    "imediato",
-    "limiar"
+    "instant",
+    "threshold"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -1923,22 +1923,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/agente-voz-turnos/app.config.mjs",
-   "categoria_nome": "Voz e tempo real",
+   "categoria_nome": "Voice and real time",
    "categoria_ordem": 7
   },
   {
    "n": 84,
    "id": "assistente-voz-age",
    "tipo": "modelo",
-   "titulo": "Assistente de Voz que Age",
+   "titulo": "Voice Assistant that Acts",
    "emoji": "🗣️",
    "categoria": "voz",
-   "resumo": "O microfone fica ligado: ele executa o que você pede ao computador e ignora o que você fala com a família ou no telefone.",
-   "descricao": "A cada frase transcrita, o Jev decide se ela foi dita PARA o computador e qual ação de uma lista fechada ela pede. \"Manda pra Carla que eu vou atrasar\" vira mensagem; \"pode mandar a proposta pro meu e-mail\", dito numa ligação, é ignorado. Na dúvida, o assistente pergunta antes.",
+   "resumo": "The microphone stays on: it executes what you ask of the computer and ignores what you say to your family or on the phone.",
+   "descricao": "On every transcribed sentence, Jev decides whether it was said TO the computer and which action from a closed list it asks for. \"Tell Carla I'll be late\" becomes a message; \"you can send the proposal to my email\", said during a call, is ignored. In doubt, the assistant asks first.",
    "marcas": [
-    "imediato",
-    "lista fechada",
-    "limiar"
+    "instant",
+    "closed list",
+    "threshold"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -1947,22 +1947,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/assistente-voz-age/app.config.mjs",
-   "categoria_nome": "Voz e tempo real",
+   "categoria_nome": "Voice and real time",
    "categoria_ordem": 7
   },
   {
    "n": 85,
    "id": "facilitador-reuniao",
    "tipo": "modelo",
-   "titulo": "Facilitador de Reunião",
+   "titulo": "Meeting Facilitator",
    "emoji": "🧭",
    "categoria": "voz",
-   "resumo": "Escuta a reunião, anota decisões e tarefas na hora, cobra dono e puxa o grupo de volta quando a conversa foge da pauta.",
-   "descricao": "Cada fala vai ao Jev, que escolhe o tipo dela numa lista fechada e diz se a tarefa tem responsável. A ata se monta sozinha durante a reunião: decisão registrada, tarefa sem dono cobrada na hora, fuga da pauta devolvida ao assunto.",
+   "resumo": "Listens to the meeting, notes decisions and tasks on the spot, chases owners and pulls the group back when the conversation leaves the agenda.",
+   "descricao": "Every line goes to Jev, which picks its type from a closed list and says whether the task has an owner. The minutes assemble themselves during the meeting: decisions recorded, ownerless tasks flagged on the spot, off-topic detours pulled back to the subject.",
    "marcas": [
-    "imediato",
+    "instant",
     "volume",
-    "lista fechada"
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -1971,21 +1971,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/facilitador-reuniao/app.config.mjs",
-   "categoria_nome": "Voz e tempo real",
+   "categoria_nome": "Voice and real time",
    "categoria_ordem": 7
   },
   {
    "n": 86,
    "id": "detector-falacias",
    "tipo": "modelo",
-   "titulo": "Detector de Falácias ao Vivo",
+   "titulo": "Live Fallacy Detector",
    "emoji": "🥊",
    "categoria": "voz",
-   "resumo": "Num debate ao vivo, cada fala recebe o nome da falácia que comete (ou nenhuma) e uma nota de força do argumento.",
-   "descricao": "O Jev escolhe a falácia numa lista fechada de nove (mais \"nenhuma\") e pontua a força do argumento numa escala de quatro níveis. Como ele só escolhe da lista, nenhum nome de falácia é inventado, e quem traz dado de verdade aparece como argumento forte.",
+   "resumo": "In a live debate, every statement gets the name of the fallacy it commits (or none) and an argument strength score.",
+   "descricao": "Jev picks the fallacy from a closed list of nine (plus \"none\") and scores the argument's strength on a four-level scale. Since it only picks from the list, no fallacy name is ever invented, and whoever brings real data shows up as a strong argument.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -1994,21 +1994,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/detector-falacias/app.config.mjs",
-   "categoria_nome": "Voz e tempo real",
+   "categoria_nome": "Voice and real time",
    "categoria_ordem": 7
   },
   {
    "n": 87,
    "id": "ajudante-conceitos",
    "tipo": "modelo",
-   "titulo": "Ajudante de Conceitos",
+   "titulo": "Concept Helper",
    "emoji": "💡",
    "categoria": "voz",
-   "resumo": "Na aula ou na reunião, quando alguém solta um termo como \"RAG\" ou \"churn\", aparece na hora um cartão explicando.",
-   "descricao": "A cada fala, o Jev escolhe qual termo do glossário apareceu (ou nenhum) e decide se ele é novo para a turma: se alguém já explicou, o cartão não aparece. A explicação vem do seu glossário, nunca do Jev, então nada é inventado.",
+   "resumo": "In class or in a meeting, when someone drops a term like \"RAG\" or \"churn\", a card explaining it appears on the spot.",
+   "descricao": "On every line, Jev picks which glossary term came up (or none) and decides whether it is new to the class: if someone has already explained it, the card does not appear. The explanation comes from your glossary, never from Jev, so nothing is invented.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -2017,22 +2017,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/ajudante-conceitos/app.config.mjs",
-   "categoria_nome": "Voz e tempo real",
+   "categoria_nome": "Voice and real time",
    "categoria_ordem": 7
   },
   {
    "n": 88,
    "id": "checagem-fonte",
    "tipo": "modelo",
-   "titulo": "Checagem com Fonte ao Vivo",
+   "titulo": "Live Source Check",
    "emoji": "🔎",
    "categoria": "voz",
-   "resumo": "Na palestra ou na call de vendas, quando alguém afirma algo que contradiz a ficha técnica, aparece na hora um cartão com o dado certo e a fonte.",
-   "descricao": "A cada fala, o Jev aponta qual fato verificado está em jogo (de uma lista fechada) e estima a chance de a fala o contradizer. Só acima de 60% surge o cartão ⚠️, com a frase e a fonte da sua base. Opinião, pergunta e arredondamento não disparam nada.",
+   "resumo": "At a talk or on a sales call, when someone claims something that contradicts the data sheet, a card with the right fact and its source appears on the spot.",
+   "descricao": "On every line, Jev points out which verified fact is at stake (from a closed list) and estimates the chance the line contradicts it. Only above 60% does the ⚠️ card appear, with the sentence and the source from your base. Opinion, questions and rounding trigger nothing.",
    "marcas": [
-    "imediato",
-    "limiar",
-    "lista fechada"
+    "instant",
+    "threshold",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -2041,22 +2041,22 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/checagem-fonte/app.config.mjs",
-   "categoria_nome": "Voz e tempo real",
+   "categoria_nome": "Voice and real time",
    "categoria_ordem": 7
   },
   {
    "n": 89,
    "id": "tutor-equivoco",
    "tipo": "modelo",
-   "titulo": "Tutor que Diagnostica o Equívoco",
+   "titulo": "Tutor that Diagnoses the Misconception",
    "emoji": "🌍",
    "categoria": "educacao",
-   "resumo": "O professor cola as respostas da turma e cada uma cai na raia do equívoco que a explica, com o próximo exercício certo para aquele aluno.",
-   "descricao": "O Jev não dá nota: ele escolhe, numa lista fechada de equívocos conhecidos, qual ideia explica a resposta de cada aluno. Resposta ambígua vai para o professor, e a conta da turma (quantos acertaram, qual equívoco domina) é feita pelo código.",
+   "resumo": "The teacher pastes the class answers and each one lands in the lane of the misconception that explains it, with the right next exercise for that student.",
+   "descricao": "Jev does not grade: it picks, from a closed list of known misconceptions, which idea explains each student's answer. An ambiguous answer goes to the teacher, and the class tally (how many got it right, which misconception dominates) is computed by the code.",
    "marcas": [
     "volume",
-    "lista fechada",
-    "limiar"
+    "closed list",
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -2065,21 +2065,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/tutor-equivoco/app.config.mjs",
-   "categoria_nome": "Educação",
+   "categoria_nome": "Education",
    "categoria_ordem": 8
   },
   {
    "n": 90,
    "id": "corretor-respostas",
    "tipo": "modelo",
-   "titulo": "Corretor de Respostas Abertas",
+   "titulo": "Open Answer Grader",
    "emoji": "📝",
    "categoria": "educacao",
-   "resumo": "Cada resposta aberta é conferida ponto a ponto contra o gabarito: completa, parcial ou incompleta, e o professor só revisa as incertas.",
-   "descricao": "O Jev responde, para cada resposta de aluno, se cada ponto-chave do gabarito apareceu (sim ou não) e em que nível ela fica. O código soma os pontos e compara com a nota: quando os dois não batem, ou a confiança é baixa, a resposta vai para o professor.",
+   "resumo": "Every open answer is checked point by point against the answer key: complete, partial or incomplete, and the teacher only reviews the uncertain ones.",
+   "descricao": "For every student answer, Jev says whether each key point of the answer key appeared (yes or no) and at what level it sits. The code adds up the points and compares with the grade: when the two disagree, or confidence is low, the answer goes to the teacher.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -2088,21 +2088,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/corretor-respostas/app.config.mjs",
-   "categoria_nome": "Educação",
+   "categoria_nome": "Education",
    "categoria_ordem": 8
   },
   {
    "n": 91,
    "id": "redacao-enem",
    "tipo": "modelo",
-   "titulo": "Redação ENEM ao Vivo",
+   "titulo": "Live Essay Coach",
    "emoji": "✍️",
    "categoria": "educacao",
-   "resumo": "Enquanto o aluno escreve, cada parágrafo é conferido: tem tese? tem repertório? a proposta de intervenção tem os 5 elementos?",
-   "descricao": "A cada pausa da digitação o Jev relê o parágrafo e responde 8 perguntas objetivas de uma vez, em menos de meio segundo. Ele não dá nota à redação inteira (é onde mais erra): diz o que está presente, e o código soma os pontos da Competência 5.",
+   "resumo": "While the student writes, each paragraph is checked: has a thesis? has evidence? does the intervention proposal have all 5 elements?",
+   "descricao": "On every typing pause Jev re-reads the paragraph and answers 8 objective questions at once, in under half a second. It does not grade the whole essay (that is where it errs most): it says what is present, and the code adds up the Competency 5 points.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -2111,21 +2111,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/redacao-enem/app.config.mjs",
-   "categoria_nome": "Educação",
+   "categoria_nome": "Education",
    "categoria_ordem": 8
   },
   {
    "n": 92,
    "id": "treino-atendimento",
    "tipo": "modelo",
-   "titulo": "Treino de Atendimento",
+   "titulo": "Support Training",
    "emoji": "🎧",
    "categoria": "educacao",
-   "resumo": "O aprendiz atende uma cliente irritada e, a cada resposta, vê a empatia, a política e como a cliente reagiria.",
-   "descricao": "A cada fala do aprendiz o Jev mede a empatia, confere se resolveu e se seguiu a política, e escolhe, numa lista fechada, como a cliente reage. A reação vira a próxima fala da cliente (texto pronto nosso): dá para treinar digitando, sem roteiro.",
+   "resumo": "The trainee handles an angry customer and, on every reply, sees the empathy, the policy and how the customer would react.",
+   "descricao": "On every trainee line Jev measures empathy, checks whether the issue was resolved and whether the policy was followed, and picks, from a closed list, how the customer reacts. The reaction becomes the customer's next line (text we provide): you can train by typing, with no script.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -2134,21 +2134,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/treino-atendimento/app.config.mjs",
-   "categoria_nome": "Educação",
+   "categoria_nome": "Education",
    "categoria_ordem": 8
   },
   {
    "n": 93,
    "id": "conversacao-ingles",
    "tipo": "modelo",
-   "titulo": "Conversação em Inglês",
+   "titulo": "English Conversation",
    "emoji": "🗣️",
    "categoria": "educacao",
-   "resumo": "O aluno conversa em inglês e, a cada fala, vê o nível estimado, o erro principal e a próxima pergunta, no nível certo para ele.",
-   "descricao": "A cada fala o Jev estima o nível (A1 a C1), escolhe o erro mais importante numa lista fechada e confere se o aluno respondeu à pergunta. O app usa isso para escolher a próxima pergunta de um banco por nível, ou repetir a mesma de um jeito mais simples. O inglês é a língua em que o Jev é mais forte.",
+   "resumo": "The student talks in English and, on every turn, sees the estimated level, the main mistake and the next question, at the right level for them.",
+   "descricao": "On every line Jev estimates the level (A1 to C1), picks the most important error from a closed list and checks whether the student answered the question. The app uses that to pick the next question from a per-level bank, or to repeat the same one more simply. English is the language where Jev is strongest.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -2157,21 +2157,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/conversacao-ingles/app.config.mjs",
-   "categoria_nome": "Educação",
+   "categoria_nome": "Education",
    "categoria_ordem": 8
   },
   {
    "n": 94,
    "id": "radar-noticias",
    "tipo": "modelo",
-   "titulo": "Radar de Notícias",
+   "titulo": "News Radar",
    "emoji": "📡",
    "categoria": "radares",
-   "resumo": "Centenas de manchetes de IA por hora caem em 4 níveis, e só o imperdível que é notícia nova vira alerta no WhatsApp.",
-   "descricao": "O Jev classifica cada manchete numa escala de 4 níveis (ruído, nicho, bom post, imperdível) e percebe quando é notícia requentada. A regra do alerta fica no código e usa a probabilidade do Jev. É o desenho do radar que já está no ar (AUC 0,958 em 259 manchetes rotuladas).",
+   "resumo": "Hundreds of AI headlines per hour fall into 4 tiers, and only the unmissable new story becomes a WhatsApp alert.",
+   "descricao": "Jev classifies every headline on a 4-level scale (noise, niche, good post, unmissable) and notices when the news is reheated. The alert rule lives in the code and uses Jev's probability. It is the radar design that is already live (AUC 0.958 on 259 labeled headlines).",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -2180,21 +2180,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/radar-noticias/app.config.mjs",
-   "categoria_nome": "Radares e alertas",
+   "categoria_nome": "Radars and alerts",
    "categoria_ordem": 9
   },
   {
    "n": 95,
    "id": "projetos-freelancer",
    "tipo": "modelo",
-   "titulo": "Caçador de Projetos para Freelancer",
+   "titulo": "Freelancer Project Hunter",
    "emoji": "🧲",
    "categoria": "radares",
-   "resumo": "Cada projeto novo da plataforma é lido contra o seu perfil em segundos: candidatar já, talvez ou pular, com alerta de golpe.",
-   "descricao": "O Jev lê cada projeto assim que ele é publicado e decide se combina com o que você faz, se o orçamento é justo para o escopo e se tem cara de golpe. Quem manda a proposta primeiro costuma levar: o aviso chega em segundos, e o golpe fica marcado em vermelho.",
+   "resumo": "Every new project on the platform is read against your profile in seconds: apply now, maybe or skip, with a scam warning.",
+   "descricao": "Jev reads every project as soon as it is published and decides whether it fits what you do, whether the budget is fair for the scope and whether it looks like a scam. Whoever sends the proposal first usually wins: the notice arrives in seconds, and scams are flagged in red.",
    "marcas": [
     "volume",
-    "imediato"
+    "instant"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -2203,18 +2203,18 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/projetos-freelancer/app.config.mjs",
-   "categoria_nome": "Radares e alertas",
+   "categoria_nome": "Radars and alerts",
    "categoria_ordem": 9
   },
   {
    "n": 96,
    "id": "jornal-so-seu",
    "tipo": "modelo",
-   "titulo": "Jornal Só Seu",
+   "titulo": "Your Own Newspaper",
    "emoji": "🗞️",
    "categoria": "radares",
-   "resumo": "Os artigos de vários jornais e newsletters chegam juntos e só fica o que bate com os seus interesses, escritos do seu jeito.",
-   "descricao": "Você descreve o que quer e o que não quer ler em português comum. O Jev lê cada artigo (veículo, título e resumo) e decide se ele fica no seu jornal, com o tema como motivo. Rodando a centavos por mil artigos, dá para filtrar todas as fontes, não só uma.",
+   "resumo": "Articles from several newspapers and newsletters arrive together and only what matches your interests stays, written your way.",
+   "descricao": "You describe what you want and do not want to read in plain language. Jev reads every article (outlet, headline and summary) and decides whether it belongs in your newspaper, with the topic as the reason. Running at cents per thousand articles, you can filter every source, not just one.",
    "marcas": [
     "volume"
    ],
@@ -2225,21 +2225,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/jornal-so-seu/app.config.mjs",
-   "categoria_nome": "Radares e alertas",
+   "categoria_nome": "Radars and alerts",
    "categoria_ordem": 9
   },
   {
    "n": 97,
    "id": "sinais-compra",
    "tipo": "modelo",
-   "titulo": "Radar de Sinais de Compra",
+   "titulo": "Buying Signal Radar",
    "emoji": "🎯",
    "categoria": "radares",
-   "resumo": "Posts, vagas e notícias das empresas-alvo viram sinal forte, médio ou nenhum, e o vendedor só é chamado quando vale a pena.",
-   "descricao": "O Jev lê cada post, vaga ou notícia das empresas que você quer vender e decide a força do sinal de compra e o tipo (contratando, captou dinheiro, expansão, reclamou do concorrente, troca de liderança…). O aviso ao vendedor é regra do código, só para sinal forte com folga.",
+   "resumo": "Posts, job openings and news from target companies become a strong signal, a medium one or none, and the salesperson is only called when it is worth it.",
+   "descricao": "Jev reads every post, job opening or news item from the companies you want to sell to and decides the strength of the buying signal and its type (hiring, raised money, expansion, complained about a competitor, leadership change…). The alert to the salesperson is a code rule, only for strong signals with margin.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -2248,21 +2248,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/sinais-compra/app.config.mjs",
-   "categoria_nome": "Radares e alertas",
+   "categoria_nome": "Radars and alerts",
    "categoria_ordem": 9
   },
   {
    "n": 98,
    "id": "contrato-lupa",
    "tipo": "modelo",
-   "titulo": "Contrato com Lupa",
+   "titulo": "Contract Under a Magnifier",
    "emoji": "🔍",
    "categoria": "juridico",
-   "resumo": "Antes de assinar, o Jev lê o contrato cláusula por cláusula e separa: pode seguir, atenção ou levar ao advogado.",
-   "descricao": "Cada cláusula é uma decisão separada: o assunto (multa, renovação, foro, exclusividade, dados…), se pesa só para um lado e em que pilha vai. O Jev não dá parecer jurídico (no LegalBench ele foi mal em interpretar): ele só sinaliza o que um advogado precisa ler, e o que vem com dúvida vai direto para o advogado.",
+   "resumo": "Before you sign, Jev reads the contract clause by clause and sorts it: you can proceed, watch out or take it to a lawyer.",
+   "descricao": "Every clause is a separate decision: the subject (penalty, renewal, jurisdiction, exclusivity, data…), whether it weighs on one side only and which pile it goes to. Jev does not give legal advice (it did poorly on LegalBench at interpretation): it only flags what a lawyer needs to read, and anything doubtful goes straight to the lawyer.",
    "marcas": [
     "volume",
-    "limiar"
+    "threshold"
    ],
    "motor": "fluxo",
    "entrada": null,
@@ -2271,21 +2271,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/contrato-lupa/app.config.mjs",
-   "categoria_nome": "Jurídico e setor público",
+   "categoria_nome": "Legal and public sector",
    "categoria_ordem": 10
   },
   {
    "n": 99,
    "id": "casa-indiretas",
    "tipo": "modelo",
-   "titulo": "Casa que Entende Indiretas",
+   "titulo": "House that Understands Hints",
    "emoji": "🏠",
    "categoria": "casa-jogos",
-   "resumo": "“Tá um forno aqui” liga o ar da sala; “amor, viu meu celular?” não liga nada. A casa entende a indireta e sabe quando não é com ela.",
-   "descricao": "A cada frase o Jev responde três perguntas numa chamada só: qual aparelho, qual ação e se a frase era mesmo para a casa, olhando a hora, quem está em casa e o estado de cada aparelho. Quando a confiança é baixa, ou a combinação não existe, a casa pergunta em vez de agir.",
+   "resumo": "\"It's an oven in here\" turns on the living room AC; \"honey, have you seen my phone?\" turns on nothing. The house gets the hint and knows when it is not about it.",
+   "descricao": "On every sentence Jev answers three questions in a single call: which device, which action and whether the sentence was really meant for the house, looking at the time, who is home and the state of each device. When confidence is low, or the combination does not exist, the house asks instead of acting.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "aovivo",
    "entrada": null,
@@ -2294,21 +2294,21 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/casa-indiretas/app.config.mjs",
-   "categoria_nome": "Casa e jogos",
+   "categoria_nome": "Home and games",
    "categoria_ordem": 11
   },
   {
    "n": 100,
    "id": "mestre-rpg",
    "tipo": "modelo",
-   "titulo": "Mestre de RPG que Não Quebra Regras",
+   "titulo": "RPG Master that Never Breaks the Rules",
    "emoji": "🎲",
    "categoria": "casa-jogos",
-   "resumo": "Os jogadores dizem o que fazem; o Jev escolhe a perícia, a dificuldade e a reação do NPC dentro das regras do mundo, e o código rola o d20.",
-   "descricao": "A cada ação o Jev decide quatro coisas numa chamada só: perícia, dificuldade, reação de quem está em cena e se a ação é impossível neste mundo. Canhão numa fantasia medieval é barrado antes do dado; o resto vira rolagem de verdade no código, com narração pronta.",
+   "resumo": "Players say what they do; Jev picks the skill, the difficulty and the NPC reaction within the world rules, and the code rolls the d20.",
+   "descricao": "On every action Jev decides four things in a single call: skill check, difficulty, reaction of whoever is in the scene and whether the action is impossible in this world. A cannon in medieval fantasy is blocked before the dice; the rest becomes a real roll in the code, with ready-made narration.",
    "marcas": [
-    "imediato",
-    "lista fechada"
+    "instant",
+    "closed list"
    ],
    "motor": "conversa",
    "entrada": null,
@@ -2317,7 +2317,7 @@
    "precisa": [],
    "notas": "",
    "arquivo": "apps/modelos/public/mestre-rpg/app.config.mjs",
-   "categoria_nome": "Casa e jogos",
+   "categoria_nome": "Home and games",
    "categoria_ordem": 11
   }
  ]

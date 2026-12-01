@@ -1,43 +1,43 @@
-# Suíte de Testes e Validação do ALR
+# ALR Test Suite and Validation
 
-## 1. Visão Geral
+## 1. Overview
 
-A suíte de testes do ALR é organizada em testes unitários por crate e testes fundamentais de integração no diretório raiz `tests/`.
+The ALR test suite is organized into per-crate unit tests and fundamental integration tests in the root `tests/` directory.
 
-Comando para execução:
+Command to run it:
 ```bash
 cargo test --workspace
 ```
 
 ---
 
-## 2. Testes Fundamentais de Integração (`tests/fundamental_tests.rs`)
+## 2. Fundamental Integration Tests (`tests/fundamental_tests.rs`)
 
 ### 1. `test_llm_teaches_once_then_local_execution`
-* **Objetivo**: Provar experimentalmente a transição de dependência da LLM para autonomia local.
-* **Cenário**: O agente encontra uma situação inédita (alta novidade), chama o Oráculo uma única vez (`calls = 1`), valida e armazena a skill. Quando a mesma situação se repete, o runtime decide via `LearnedSkill` com **0 novas chamadas** (`calls = 1`).
+* **Goal**: Experimentally prove the transition from LLM dependency to local autonomy.
+* **Scenario**: The agent encounters an unseen situation (high novelty), calls the Oracle exactly once (`calls = 1`), validates and stores the skill. When the same situation repeats, the runtime decides via `LearnedSkill` with **0 new calls** (`calls = 1`).
 
 ### 2. `test_knowledge_must_be_verified_before_activation`
-* **Objetivo**: Garantir que propostas defeituosas da LLM não sejam ativadas.
-* **Cenário**: Submete ao `ProposalValidator` propostas com confiança fora da faixa $[0.0, 1.0]$, ações proibidas e comandos que direcionam o agente para colisão frontal imediata. Todas são rejeitadas com erro semântico.
+* **Goal**: Ensure that defective LLM proposals are never activated.
+* **Scenario**: Submits to `ProposalValidator` proposals whose confidence falls outside the $[0.0, 1.0]$ range, forbidden actions and commands that steer the agent straight into a frontal collision. All of them are rejected with a semantic error.
 
 ### 3. `test_confidence_triggers_llm_fallback`
-* **Objetivo**: Validar que baixa confiança composta aciona o fallback para o oráculo quando permitido.
-* **Cenário**: Cria um estado com valores ambíguos na política e verifica se a fonte da decisão é `DecisionSource::Llm`.
+* **Goal**: Validate that low composite confidence triggers the fallback to the oracle when allowed.
+* **Scenario**: Builds a state with ambiguous values in the policy and checks whether the decision source is `DecisionSource::Llm`.
 
 ### 4. `test_known_state_does_not_call_llm`
-* **Objetivo**: Provar que estados familiares e com política consolidada operam com 0 chamadas à LLM.
-* **Cenário**: Popula o histórico de novidade e a tabela $Q$, disparando decisão autônoma com `DecisionSource::NeuralPolicy`.
+* **Goal**: Prove that familiar states with a consolidated policy operate with 0 LLM calls.
+* **Scenario**: Populates the novelty history and the $Q$ table, firing an autonomous decision with `DecisionSource::NeuralPolicy`.
 
 ### 5. `test_q_learning_improves_policy`
-* **Objetivo**: Demonstrar matematicamente que o treinamento por Q-Learning supera o baseline não-treinado.
-* **Cenário**: Executa uma bateria de episódios antes e depois do aprendizado sob a mesma seed determinística, provando aumento na pontuação e nos passos médios de sobrevivência.
+* **Goal**: Demonstrate mathematically that Q-Learning training beats the untrained baseline.
+* **Scenario**: Runs a battery of episodes before and after learning under the same deterministic seed, proving an increase in score and in average survival steps.
 
 ---
 
-## 3. Testes Unitários de Crates
+## 3. Crate Unit Tests
 
-* `alr-core`: Testes de conversão de ações, simetria de direções, distância $L_2$ de estados, cálculo de novidade e avaliação de confiança.
-* `alr-snake`: Testes de movimento do grid, colisão com paredes, colisão com o próprio corpo, pontuação por comida e proibição de reversão imediata de direção.
-* `alr-memory`: Testes de persistência em SQLite em memória com criação de tabelas, inserção e consulta de memórias procedurais.
-* `alr-execution`: Teste do controlador de teclado assíncrono via canais MPSC e disparo do botão de emergência.
+* `alr-core`: Tests for action conversion, direction symmetry, $L_2$ distance between states, novelty computation and confidence evaluation.
+* `alr-snake`: Tests for grid movement, wall collision, self collision, food scoring and the ban on immediate direction reversal.
+* `alr-memory`: Tests for in-memory SQLite persistence with table creation, insertion and querying of procedural memories.
+* `alr-execution`: Test of the asynchronous keyboard controller through MPSC channels and of the emergency button firing.

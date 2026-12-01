@@ -1,42 +1,42 @@
-# Guia de Visualização e Aprendizado Contínuo da Cobra (Snake)
+# Snake Visualization and Continuous Learning Guide
 
-## 1. Como Ver Visualmente o Jogo Acontecendo na Sua Tela
+## 1. How to Watch the Game Visually on Your Screen
 
-Para rodar a cobra e assistir ao jogo sendo desenhado em tempo real no seu terminal (PowerShell, CMD ou Windows Terminal):
+To run the snake and watch the game being drawn in real time in your terminal (PowerShell, CMD or Windows Terminal):
 
 ```powershell
 Set-Location D:\projetos\alr; C:\Users\dilne\.cargo\bin\cargo.exe run -p alr-cli -- snake --mode visual
 ```
 
-O jogo atualiza a tela continuamente a cada tick (~120ms), mostrando:
-- **`O`**: Cabeça da cobra.
-- **`o`**: Segmentos do corpo.
-- **`*`**: Comida gerada.
-- **`|` e `--`**: Paredes e limites do tabuleiro.
-- **Painel de Telemetria Superior**: Passo atual, pontuação acumulada, ação escolhida (`UP`, `DOWN`, `LEFT`, `RIGHT`), índice de confiança e fonte da decisão (`LearnedSkill`, `QTable` ou `LlmTeacher`).
+The game refreshes the screen continuously on every tick (~120ms), showing:
+- **`O`**: The snake head.
+- **`o`**: Body segments.
+- **`*`**: The generated food.
+- **`|` and `--`**: Walls and board boundaries.
+- **Top Telemetry Panel**: Current step, accumulated score, chosen action (`UP`, `DOWN`, `LEFT`, `RIGHT`), confidence index and decision source (`LearnedSkill`, `QTable` or `LlmTeacher`).
 
 ---
 
-## 2. Por Que Ela Bate na Parede e Como Fazer Evoluir?
+## 2. Why Does It Hit the Wall, and How to Make It Evolve?
 
-### O Que Aconteceu:
-No modo visual rápido inicial, a cobra estava usando uma tabela de políticas preliminar. Quando a cobra colide com a borda do tabuleiro ou com o próprio corpo:
-1. O ambiente emite uma recompensa fortemente negativa: **Penalidade de colisão/morte = `-100.0`**.
-2. Essa transição $(s, a, r, s')$ é registrada no histórico.
-3. No entanto, para que a cobra **nunca mais repita esse erro**, essa penalidade precisa atualizar o valor $Q(s,a)$ correspondente na sua **Q-Table** e ser salva no banco de dados SQLite (`alr_state.db`).
+### What Happened:
+In the initial fast visual mode, the snake was using a preliminary policy table. When the snake collides with the board edge or with its own body:
+1. The environment emits a strongly negative reward: **Collision/death penalty = `-100.0`**.
+2. That transition $(s, a, r, s')$ is recorded in the history.
+3. However, for the snake to **never repeat that mistake**, the penalty must update the corresponding $Q(s,a)$ value in its **Q-Table** and be saved to the SQLite database (`alr_state.db`).
 
-### Como Fazer a Cobra Aprender e Evoluir:
+### How to Make the Snake Learn and Evolve:
 
-Você tem duas formas de fazer a cobra aprender:
+You have two ways to make the snake learn:
 
-### Opção A: Treinamento Intensivo por Reforço (Recomendado)
-Execute um ciclo de treinamento de 500 ou 1.000 partidas. Nesse modo, a cobra joga milhares de rodadas em alta velocidade, explora caminhos, morre nas paredes centenas de vezes e recebe a penalidade de `-100.0`, aprendendo matematicamente que virar em direção à parede tem valor $Q$ péssimo:
+### Option A: Intensive Reinforcement Training (Recommended)
+Run a training cycle of 500 or 1,000 matches. In this mode the snake plays thousands of rounds at high speed, explores paths, dies against the walls hundreds of times and receives the `-100.0` penalty, learning mathematically that turning towards the wall has a terrible $Q$ value:
 
 ```powershell
 Set-Location D:\projetos\alr; C:\Users\dilne\.cargo\bin\cargo.exe run -p alr-cli -- snake --train --episodes 1000
 ```
 
-Durante o treinamento, você verá o progresso:
+During training you will see the progress:
 ```text
 Episode  200/1000 | Score:  12 | Steps:  142 | LLM Calls: 0 | Auto Rate: 100.0%
 Episode  400/1000 | Score:  24 | Steps:  310 | LLM Calls: 0 | Auto Rate: 100.0%
@@ -45,33 +45,33 @@ Episode 1000/1000 | Score:  65 | Steps:  890 | LLM Calls: 0 | Auto Rate: 100.0%
 Persisted updated Q-Table to SQLite.
 ```
 
-O conhecimento gerado é **salvo automaticamente no banco local SQLite** (`snake_q_table`).
+The generated knowledge is **automatically saved to the local SQLite database** (`snake_q_table`).
 
 ---
 
-### Opção B: Visualizar a Cobra Treinada
-Depois de rodar o comando de treino acima, rode novamente o modo visual:
+### Option B: Watch the Trained Snake
+After running the training command above, run visual mode again:
 
 ```powershell
 Set-Location D:\projetos\alr; C:\Users\dilne\.cargo\bin\cargo.exe run -p alr-cli -- snake --mode visual
 ```
 
-A mensagem no início do terminal confirmará:
+The message at the start of the terminal will confirm:
 ```text
 Restored existing Q-Table policy from SQLite database
 ```
-A cobra agora carregará a memória atualizada: ao se aproximar de uma parede, a ação que antes causava colisão terá $Q(s, a)$ negativo e ela automaticamente desviará para o espaço aberto!
+The snake now loads the updated memory: when approaching a wall, the action that used to cause a collision has a negative $Q(s, a)$ and it automatically veers into open space!
 
 ---
 
-### Opção C: Comparar o Antes e Depois via Benchmark
-Para ver numericamente a evolução da taxa de colisão e da pontuação média:
+### Option C: Compare Before and After via Benchmark
+To see numerically how the collision rate and average score evolve:
 
 ```powershell
 Set-Location D:\projetos\alr; C:\Users\dilne\.cargo\bin\cargo.exe run -p alr-cli -- snake --evaluate --episodes 100
 ```
 
-Você verá a tabela comparativa:
-* **Taxa de Colisão Inicial (Cold):** ~45%
-* **Taxa de Colisão Pós-Treino:** **< 2%**
-* **Pontuação Média:** Evolui de 3-5 comidas para **25-45 comidas por partida**.
+You will see the comparison table:
+* **Initial Collision Rate (Cold):** ~45%
+* **Post-Training Collision Rate:** **< 2%**
+* **Average Score:** Evolves from 3-5 foods to **25-45 foods per match**.

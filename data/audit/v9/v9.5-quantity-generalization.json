@@ -1,0 +1,287 @@
+{
+  "provenance": {
+    "dataset": "fresh_quantity_suite",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v9_5_full_eval.exe",
+    "executable_sha256": "c3fc54b8fbe6d1937c300c0c83909bdd1694fbbb8550defd192deed1bc9e92cc",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_5_full_eval",
+    "samples": 14,
+    "source_revision": "b005d47e5bc1b50f11b9afbff5e0c7ef87be5ef8",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "06fb8900c0fc7e96"
+  },
+  "schema": 1,
+  "v94_baseline": {
+    "details": [
+      {
+        "expected": "TRUE",
+        "id": "q95_01",
+        "ok": true,
+        "phenomenon": "unit_conversion_min_to_hr",
+        "pred": "TRUE",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_02",
+        "ok": true,
+        "phenomenon": "unit_conversion_g_to_kg_ptbr",
+        "pred": "FALSE",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_03",
+        "ok": false,
+        "phenomenon": "multi_entity_binding_tib_gib_mib",
+        "pred": "UNKNOWN",
+        "task": "noul"
+      },
+      {
+        "expected": "CONFLICTING_EVIDENCE",
+        "id": "q95_04",
+        "ok": true,
+        "phenomenon": "conflict_monetary_ptbr",
+        "pred": "CONFLICTING_EVIDENCE",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_05",
+        "ok": true,
+        "phenomenon": "incompatible_currency_brl_vs_usd",
+        "pred": "UNKNOWN",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_06",
+        "ok": false,
+        "phenomenon": "pp_vs_percent_incompatibility",
+        "pred": "FALSE",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_07",
+        "ok": true,
+        "phenomenon": "ambiguous_locale_number_no_unit",
+        "pred": "UNKNOWN",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_08",
+        "ok": true,
+        "phenomenon": "imperial_lb_to_kg",
+        "pred": "TRUE",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_09",
+        "ok": true,
+        "phenomenon": "duration_days_vs_hours_eur",
+        "pred": "TRUE",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_10",
+        "ok": true,
+        "phenomenon": "ms_to_sec",
+        "pred": "TRUE",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_11",
+        "ok": true,
+        "phenomenon": "entity_scoped_percentage_pt",
+        "pred": "FALSE",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_12",
+        "ok": true,
+        "phenomenon": "temp_unit_agreement",
+        "pred": "TRUE",
+        "task": "noul"
+      },
+      {
+        "abstained": false,
+        "id": "q95_13",
+        "ok": true,
+        "phenomenon": "",
+        "pred_norm": 0.962553194645878,
+        "target_norm": 1.0,
+        "task": "score"
+      },
+      {
+        "abstained": false,
+        "id": "q95_14",
+        "ok": true,
+        "phenomenon": "",
+        "pred_norm": 0.29007800284001345,
+        "target_norm": 0.0,
+        "task": "score"
+      }
+    ],
+    "noul_quantity": {
+      "denominator": 12,
+      "numerator": 10,
+      "rate": 0.8333333333333334
+    },
+    "score_quantity": {
+      "denominator": 2,
+      "numerator": 2,
+      "rate": 1.0
+    },
+    "total_fresh_quantity": {
+      "denominator": 14,
+      "numerator": 12,
+      "rate": 0.8571428571428571
+    }
+  },
+  "v95_primary": {
+    "details": [
+      {
+        "expected": "TRUE",
+        "id": "q95_01",
+        "ok": true,
+        "phenomenon": "unit_conversion_min_to_hr",
+        "pred": "TRUE",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_02",
+        "ok": true,
+        "phenomenon": "unit_conversion_g_to_kg_ptbr",
+        "pred": "FALSE",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_03",
+        "ok": false,
+        "phenomenon": "multi_entity_binding_tib_gib_mib",
+        "pred": "UNKNOWN",
+        "task": "noul"
+      },
+      {
+        "expected": "CONFLICTING_EVIDENCE",
+        "id": "q95_04",
+        "ok": false,
+        "phenomenon": "conflict_monetary_ptbr",
+        "pred": "UNKNOWN",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_05",
+        "ok": true,
+        "phenomenon": "incompatible_currency_brl_vs_usd",
+        "pred": "UNKNOWN",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_06",
+        "ok": false,
+        "phenomenon": "pp_vs_percent_incompatibility",
+        "pred": "FALSE",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_07",
+        "ok": true,
+        "phenomenon": "ambiguous_locale_number_no_unit",
+        "pred": "UNKNOWN",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_08",
+        "ok": true,
+        "phenomenon": "imperial_lb_to_kg",
+        "pred": "TRUE",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_09",
+        "ok": true,
+        "phenomenon": "duration_days_vs_hours_eur",
+        "pred": "TRUE",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_10",
+        "ok": true,
+        "phenomenon": "ms_to_sec",
+        "pred": "TRUE",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_11",
+        "ok": true,
+        "phenomenon": "entity_scoped_percentage_pt",
+        "pred": "FALSE",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_12",
+        "ok": false,
+        "phenomenon": "temp_unit_agreement",
+        "pred": "UNKNOWN",
+        "task": "noul"
+      },
+      {
+        "abstained": false,
+        "id": "q95_13",
+        "ok": true,
+        "phenomenon": "",
+        "pred_norm": 0.9781379409649584,
+        "target_norm": 1.0,
+        "task": "score"
+      },
+      {
+        "abstained": false,
+        "id": "q95_14",
+        "ok": true,
+        "phenomenon": "",
+        "pred_norm": 0.1593588773633493,
+        "target_norm": 0.0,
+        "task": "score"
+      }
+    ],
+    "noul_quantity": {
+      "denominator": 12,
+      "numerator": 8,
+      "rate": 0.6666666666666666
+    },
+    "score_quantity": {
+      "denominator": 2,
+      "numerator": 2,
+      "rate": 1.0
+    },
+    "total_fresh_quantity": {
+      "denominator": 14,
+      "numerator": 10,
+      "rate": 0.7142857142857143
+    }
+  }
+}

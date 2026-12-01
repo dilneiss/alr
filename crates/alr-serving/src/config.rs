@@ -137,6 +137,205 @@ pub enum CalibrationMode {
     Required,
 }
 
+/// How capability activation is governed for loaded semantic artifacts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CapabilityGovernanceMode {
+    /// Default production policy: every semantic capability (`choice`, `noul`,
+    /// `score`) must independently pass evaluation on trusted evidence, explicit
+    /// governance approval, policy/dataset/artifact/generation matching, and
+    /// unrevoked status before activation.
+    Strict,
+    /// Explicit legacy opt-in preserving pre-V9.5 bundled artifact behavior where
+    /// validating/promoting an artifact activates all structurally supported
+    /// semantic capabilities. Must never be enabled silently.
+    LegacyArtifactBundle,
+}
+
+impl CapabilityGovernanceMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Strict => "strict",
+            Self::LegacyArtifactBundle => "legacy_artifact_bundle",
+        }
+    }
+}
+
+/// Behavior when a dynamic capability has no authorized semantic grant.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CapabilityFallbackPolicy {
+    /// Fall back explicitly to the deterministic training-free baseline evaluator
+    /// and mark `capability_authorized = false` with an explicit reason.
+    FallbackToBaseline,
+    /// Refuse to guess when semantic authorization is missing/revoked and return
+    /// an abstained response (`abstained = true`, `capability_authorized = false`).
+    Abstain,
+}
+
+impl CapabilityFallbackPolicy {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::FallbackToBaseline => "fallback_to_baseline",
+            Self::Abstain => "abstain",
+        }
+    }
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_task_profiles() -> Vec<String> {
+    vec!["default".to_string()]
+}
+
+fn default_domains() -> Vec<String> {
+    vec!["*".to_string()]
+}
+
+/// Per-capability qualification policy thresholds and scope rules.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CapabilityPolicyConfig {
+    /// Minimum top-1 / primary accuracy required on the trusted capability dataset.
+    pub min_accuracy: f64,
+    /// Maximum acceptable false-acceptance rate on OOD / missing-candidate inputs.
+    pub max_far: f64,
+    /// Minimum exact agreement required for ordinal Score capability.
+    #[serde(default)]
+    pub min_exact_agreement: f64,
+    /// Maximum normalized MAE permitted for Score capability.
+    #[serde(default = "default_one")]
+    pub max_mae: f64,
+    /// Maximum expected calibration error permitted when configured.
+    #[serde(default = "default_one")]
+    pub max_ece: f64,
+    /// Minimum OOD abstention rate required on trusted negative/OOD inputs.
+    #[serde(default)]
+    pub min_ood_abstention: f64,
+    /// Action taken when no authorized semantic capability grant exists.
+    pub fallback_policy: CapabilityFallbackPolicy,
+    /// Domains allowed by this capability policy (`["*"]` permits any non-empty domain,
+    /// while grants themselves bind to a concrete tenant/domain scope).
+    #[serde(default = "default_domains")]
+    pub allowed_domains: Vec<String>,
+    /// Task profiles allowed under this capability policy (e.g. `["default"]`,
+    /// or `["default", "sts_pair"]` for Score pair similarity).
+    #[serde(default = "default_task_profiles")]
+    pub allowed_task_profiles: Vec<String>,
+    /// Require approver identity != capability evaluator identity.
+    #[serde(default = "default_true")]
+    pub require_distinct_approver: bool,
+}
+
+fn default_one() -> f64 {
+    1.0
+}
+
+impl CapabilityPolicyConfig {
+    pub fn default_choice() -> Self {
+        Self {
+            min_accuracy: 0.55,
+            max_far: 0.25,
+            min_exact_agreement: 0.0,
+            max_mae: 1.0,
+            max_ece: 0.35,
+            min_ood_abstention: 0.0,
+            fallback_policy: CapabilityFallbackPolicy::FallbackToBaseline,
+            allowed_domains: default_domains(),
+            allowed_task_profiles: default_task_profiles(),
+            require_distinct_approver: true,
+        }
+    }
+
+    pub fn default_noul() -> Self {
+        Self {
+            min_accuracy: 0.60,
+            max_far: 0.25,
+            min_exact_agreement: 0.0,
+            max_mae: 1.0,
+            max_ece: 0.35,
+            min_ood_abstention: 0.0,
+            fallback_policy: CapabilityFallbackPolicy::FallbackToBaseline,
+            allowed_domains: default_domains(),
+            allowed_task_profiles: default_task_profiles(),
+            require_distinct_approver: true,
+        }
+    }
+
+    pub fn default_score() -> Self {
+        Self {
+            min_accuracy: 0.50,
+            max_far: 0.30,
+            min_exact_agreement: 0.50,
+            max_mae: 0.30,
+            max_ece: 0.30,
+            min_ood_abstention: 0.50,
+            fallback_policy: CapabilityFallbackPolicy::FallbackToBaseline,
+            allowed_domains: default_domains(),
+            allowed_task_profiles: default_task_profiles(),
+            require_distinct_approver: true,
+        }
+    }
+
+    /// Deterministic SHA-256 digest binding a grant to exact policy thresholds & scopes.
+    pub fn digest(&self, capability: &str) -> String {
+        let canonical = serde_json::json!({
+            "schema": 1,
+            "capability": capability,
+            "min_accuracy": format!("{:.6}", self.min_accuracy),
+            "max_far": format!("{:.6}", self.max_far),
+            "min_exact_agreement": format!("{:.6}", self.min_exact_agreement),
+            "max_mae": format!("{:.6}", self.max_mae),
+            "max_ece": format!("{:.6}", self.max_ece),
+            "min_ood_abstention": format!("{:.6}", self.min_ood_abstention),
+            "fallback_policy": self.fallback_policy.as_str(),
+            "allowed_domains": self.allowed_domains,
+            "allowed_task_profiles": self.allowed_task_profiles,
+            "require_distinct_approver": self.require_distinct_approver,
+        });
+        alr_models::knowledge_artifact::sha256_hex(canonical.to_string().as_bytes())
+    }
+}
+
+/// Complete capability policies for `choice`, `noul`, and `score`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CapabilityPoliciesConfig {
+    #[serde(default = "CapabilityPolicyConfig::default_choice")]
+    pub choice: CapabilityPolicyConfig,
+    #[serde(default = "CapabilityPolicyConfig::default_noul")]
+    pub noul: CapabilityPolicyConfig,
+    #[serde(default = "CapabilityPolicyConfig::default_score")]
+    pub score: CapabilityPolicyConfig,
+}
+
+impl Default for CapabilityPoliciesConfig {
+    fn default() -> Self {
+        Self {
+            choice: CapabilityPolicyConfig::default_choice(),
+            noul: CapabilityPolicyConfig::default_noul(),
+            score: CapabilityPolicyConfig::default_score(),
+        }
+    }
+}
+
+impl CapabilityPoliciesConfig {
+    pub fn for_capability(&self, capability: &str) -> Option<&CapabilityPolicyConfig> {
+        match capability {
+            "choice" => Some(&self.choice),
+            "noul" => Some(&self.noul),
+            "score" => Some(&self.score),
+            _ => None,
+        }
+    }
+
+    pub fn policy_digest(&self, capability: &str) -> String {
+        self.for_capability(capability)
+            .map(|policy| policy.digest(capability))
+            .unwrap_or_else(|| alr_models::knowledge_artifact::sha256_hex(capability.as_bytes()))
+    }
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum ServeError {
     #[error("invalid value for {variable}: {message}")]
@@ -207,6 +406,10 @@ pub struct ServeConfig {
     pub teacher: crate::teacher::TeacherConfig,
     /// Governed learning policy. Disabled by default.
     pub learning: crate::learning::LearningSettings,
+    /// Capability activation governance mode (`Strict` by default).
+    pub capability_governance: CapabilityGovernanceMode,
+    /// Per-capability qualification thresholds, scopes and fallback policy.
+    pub capability_policies: CapabilityPoliciesConfig,
 }
 
 impl Default for ServeConfig {
@@ -249,6 +452,8 @@ impl Default for ServeConfig {
             revocation_hmac_key: None,
             teacher: crate::teacher::TeacherConfig::default(),
             learning: crate::learning::LearningSettings::default(),
+            capability_governance: CapabilityGovernanceMode::Strict,
+            capability_policies: CapabilityPoliciesConfig::default(),
         }
     }
 }
@@ -697,6 +902,29 @@ impl ServeConfig {
             .map_err(|message| ServeError::invalid("ALR_TEACHER", message))?;
         cfg.learning = crate::learning::LearningSettings::from_lookup(&lookup)
             .map_err(|message| ServeError::invalid("ALR_LEARNING", message))?;
+        if let Some(raw) = lookup("ALR_CAPABILITY_GOVERNANCE") {
+            cfg.capability_governance = match raw.trim().to_ascii_lowercase().as_str() {
+                "strict" => CapabilityGovernanceMode::Strict,
+                "legacy_artifact_bundle" => CapabilityGovernanceMode::LegacyArtifactBundle,
+                other => {
+                    return Err(ServeError::invalid(
+                        "ALR_CAPABILITY_GOVERNANCE",
+                        format!("`{other}` is not one of strict, legacy_artifact_bundle"),
+                    ))
+                }
+            };
+        }
+        if let Some(raw) = lookup("ALR_CAPABILITY_POLICIES") {
+            let trimmed = raw.trim();
+            if !trimmed.is_empty() {
+                cfg.capability_policies = serde_json::from_str(trimmed).map_err(|err| {
+                    ServeError::invalid(
+                        "ALR_CAPABILITY_POLICIES",
+                        format!("invalid JSON capability policies: {err}"),
+                    )
+                })?;
+            }
+        }
         if cfg.learning.enabled && !cfg.teacher.enabled {
             // Learning without a teacher is allowed (human feedback only), but the
             // operator must know the teacher tier will abstain.
@@ -752,6 +980,38 @@ impl ServeConfig {
             ));
         }
         self.validate_evidence()?;
+        self.validate_capability_policies()?;
+        Ok(())
+    }
+
+    fn validate_capability_policies(&self) -> Result<(), ServeError> {
+        for (name, policy) in [
+            ("choice", &self.capability_policies.choice),
+            ("noul", &self.capability_policies.noul),
+            ("score", &self.capability_policies.score),
+        ] {
+            for (field, val) in [
+                ("min_accuracy", policy.min_accuracy),
+                ("max_far", policy.max_far),
+                ("min_exact_agreement", policy.min_exact_agreement),
+                ("max_mae", policy.max_mae),
+                ("max_ece", policy.max_ece),
+                ("min_ood_abstention", policy.min_ood_abstention),
+            ] {
+                if !val.is_finite() || !(0.0..=1.0).contains(&val) {
+                    return Err(ServeError::invalid(
+                        "ALR_CAPABILITY_POLICIES",
+                        format!("{name}.{field}={val} must be finite within 0.0..=1.0"),
+                    ));
+                }
+            }
+            if policy.allowed_task_profiles.is_empty() {
+                return Err(ServeError::invalid(
+                    "ALR_CAPABILITY_POLICIES",
+                    format!("{name}.allowed_task_profiles must not be empty"),
+                ));
+            }
+        }
         Ok(())
     }
 

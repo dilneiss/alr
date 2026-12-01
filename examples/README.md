@@ -1,40 +1,40 @@
-# Kit JEV 100 Apps — exemplos dentro do ALR
+# Kit JEV 100 Apps — examples inside ALR
 
-Cópia de `D:/herd/maestros/anexos/kit-jev/kit-jev-100-apps` (biblioteca Maestros da IA),
-trazida para cá para servir de:
+A copy of `D:/herd/maestros/anexos/kit-jev/kit-jev-100-apps` (the Maestros da IA library),
+brought here to serve as:
 
-1. **Corpus de exemplos** das 16 bibliotecas de motion/HTML/Canvas, das 16 bibliotecas de
-   movimento e das ~100 telas (apps) que chamam decisões tipadas.
-2. **Banco de testes** do motor do ALR: cada app envia `state` + `questions` no mesmo
-   contrato do JEV (`{model, state, questions}` → `{answers}`), então dá para rodar
-   o mesmo app contra o ALR local e comparar com o JEV real.
+1. **Example corpus** for the 16 motion/HTML/Canvas libraries, the 16 movement libraries
+   and the ~100 screens (apps) that call typed decisions.
+2. **Test bench** for the ALR engine: every app sends `state` + `questions` on the same
+   contract as JEV (`{model, state, questions}` → `{answers}`), so the same app can run
+   against local ALR and be compared with the real JEV.
 
-## Como o ALR recebe o mesmo nível de resposta do JEV
+## How ALR reaches the same answer level as JEV
 
-O ALR tem duas camadas:
+ALR has two layers:
 
-| camada | quando | como |
+| layer | when | how |
 |---|---|---|
-| heurística local (System 1) | padrão, zero token | léxica, offline, ~1 ms |
-| professor (paridade JEV) | `ALR_TEACHER_URL` + `ALR_TEACHER_KEY` definidos | encaminha a decisão e devolve a resposta do JEV |
+| local heuristic (System 1) | default, zero tokens | lexical, offline, ~1 ms |
+| teacher (JEV parity) | `ALR_TEACHER_URL` + `ALR_TEACHER_KEY` set | forwards the decision and returns the JEV answer |
 
-O `scripts/serve.mjs` da biblioteca sobe o ALR já com o professor apontado para
-`http://127.0.0.1:5273/api/decide-jev` (rota que sempre usa o JEV), então os dois
-motores respondem igual — medido: `noul 0.64` no ALR e `noul 0.64` no JEV para o
-mesmo estado.
+The library's `scripts/serve.mjs` starts ALR with the teacher already pointed at
+`http://127.0.0.1:5273/api/decide-jev` (a route that always uses JEV), so both
+engines answer the same — measured: `noul 0.64` on ALR and `noul 0.64` on JEV for the
+same state.
 
-Diagnóstico do professor: `ALR_TEACHER_LOG` (o `serve.mjs` aponta para `data-alr-teacher.log`;
-rodando na mão, o padrão é `<tmp>/alr-teacher.log`). Só escreve quando algo falha.
+Teacher diagnostics: `ALR_TEACHER_LOG` (`serve.mjs` points it at `data-alr-teacher.log`;
+when run by hand, the default is `<tmp>/alr-teacher.log`). It only writes when something fails.
 
-O `state` aceita **string ou objeto** (`{"contexto": …, "tarefa": …}`) — é o que os apps mandam.
+`state` accepts **a string or an object** (`{"contexto": …, "tarefa": …}`) — that is what the apps send.
 
-## Rodar
+## Running
 
 ```bash
-# sem professor (heurística local)
+# without the teacher (local heuristic)
 D:/herd/alr-target/release/alr.exe playground --port 3000
 
-# com professor (paridade com o JEV)
+# with the teacher (parity with JEV)
 ALR_TEACHER_URL=http://127.0.0.1:5273/api/decide-jev \
 ALR_TEACHER_KEY=local \
 D:/herd/alr-target/release/alr.exe playground --port 3000
@@ -47,9 +47,9 @@ curl -X POST http://127.0.0.1:3000/api/v1/decisions \
        "questions":{"quer_comprar":{"type":"noul","instructions":"Intencao real de compra?"}}}'
 ```
 
-## Cuidado
+## Careful
 
-- `.gitignore` do kit continua valendo (não versionar mídia gerada).
-- O espelho é byte a byte igual ao original; conferir com `node scripts/check-sync.mjs`
-  no repositório maestros (ele compara este diretório com `anexos/kit-jev/kit-jev-100-apps`).
-- Este diretório é cópia de leitura: edite a versão em `maestros/anexos/kit-jev/`.
+- The kit's `.gitignore` still applies (do not version generated media).
+- The mirror is byte-for-byte identical to the original; check with `node scripts/check-sync.mjs`
+  in the maestros repository (it compares this directory with `anexos/kit-jev/kit-jev-100-apps`).
+- This directory is a read-only copy: edit the version in `maestros/anexos/kit-jev/`.

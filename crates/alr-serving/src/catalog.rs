@@ -110,33 +110,52 @@ impl KnowledgeCatalog {
 
         if let Some(active) = artifact_status.get("active") {
             let active_art = self.artifacts.active_artifact();
+            let choice_auth = self
+                .artifacts
+                .capability_authorization_state("choice", "default", "default");
+            let noul_auth = self
+                .artifacts
+                .capability_authorization_state("noul", "default", "default");
+            let score_auth = self
+                .artifacts
+                .capability_authorization_state("score", "default", "default");
             let has_sem_repr = active_art
                 .as_ref()
                 .is_some_and(|a| a.semantic_representation().is_some());
-            let has_sem_score = active_art
-                .as_ref()
-                .is_some_and(|a| a.supports_semantic_score());
-            let mut capabilities = vec!["choice".to_string(), "noul".to_string()];
-            if !has_sem_repr
-                || active_art.as_ref().is_some_and(|a| {
-                    a.capabilities
-                        .contains(&alr_models::knowledge_artifact::Capability::Score)
-                })
-            {
-                capabilities.push("score".to_string());
-            }
-            if has_sem_repr {
+            let mut capabilities = vec!["artifact".to_string()];
+            if choice_auth.authorized {
+                capabilities.push("choice".to_string());
                 capabilities.push("dynamic_choice".to_string());
-                capabilities.push("semantic_representation".to_string());
             }
-            if has_sem_score {
+            if noul_auth.authorized {
+                capabilities.push("noul".to_string());
+                capabilities.push("semantic_noul".to_string());
+            }
+            if score_auth.authorized {
+                capabilities.push("score".to_string());
                 capabilities.push("semantic_score".to_string());
+            }
+            if has_sem_repr
+                && (choice_auth.authorized || noul_auth.authorized || score_auth.authorized)
+            {
+                capabilities.push("semantic_representation".to_string());
             }
             let feature_schema = if has_sem_repr {
                 "alrka1_semantic_alrsr1_v1"
             } else {
                 "alrka1_sparse_v1"
             };
+            let mut meta = active.clone();
+            if let Some(obj) = meta.as_object_mut() {
+                obj.insert(
+                    "capability_states".to_string(),
+                    json!({
+                        "choice": choice_auth,
+                        "noul": noul_auth,
+                        "score": score_auth,
+                    }),
+                );
+            }
             out.push(KnowledgeDescriptor {
                 identity: format!(
                     "artifact:{}",
@@ -157,7 +176,7 @@ impl KnowledgeCatalog {
                 feature_schema: feature_schema.to_string(),
                 calibration: calibration.clone(),
                 lifecycle: "active".to_string(),
-                metadata: active.clone(),
+                metadata: meta,
             });
         }
 

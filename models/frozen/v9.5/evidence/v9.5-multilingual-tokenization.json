@@ -1,0 +1,483 @@
+{
+  "schema": 1,
+  "source_tokenizer": "models/semantic/e5-small/tokenizer.json (MIT, Unigram)",
+  "latin_pieces_available_in_e5": 113047,
+  "saved_vocab_files": {
+    "16384": "data\\cache\\v9_5_sp_vocab_16384.json",
+    "24576": "data\\cache\\v9_5_sp_vocab_24576.json",
+    "32768": "data\\cache\\v9_5_sp_vocab_32768.json"
+  },
+  "evaluation": {
+    "sp_v95_16384": {
+      "en": {
+        "rows": 51,
+        "word_oov_rate": 0.231467,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7171
+      },
+      "pt-BR": {
+        "rows": 41,
+        "word_oov_rate": 0.273585,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7811
+      },
+      "es_zero_shot": {
+        "rows": 6,
+        "word_oov_rate": 0.544304,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7848
+      },
+      "all": {
+        "rows": 98,
+        "word_oov_rate": 0.268504,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.748
+      }
+    },
+    "sp_v95_24576": {
+      "en": {
+        "rows": 51,
+        "word_oov_rate": 0.231467,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.6778
+      },
+      "pt-BR": {
+        "rows": 41,
+        "word_oov_rate": 0.273585,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7358
+      },
+      "es_zero_shot": {
+        "rows": 6,
+        "word_oov_rate": 0.544304,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7722
+      },
+      "all": {
+        "rows": 98,
+        "word_oov_rate": 0.268504,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7079
+      }
+    },
+    "sp_v95_32768": {
+      "en": {
+        "rows": 51,
+        "word_oov_rate": 0.231467,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.6626
+      },
+      "pt-BR": {
+        "rows": 41,
+        "word_oov_rate": 0.273585,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7264
+      },
+      "es_zero_shot": {
+        "rows": 6,
+        "word_oov_rate": 0.544304,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7215
+      },
+      "all": {
+        "rows": 98,
+        "word_oov_rate": 0.268504,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.6929
+      }
+    },
+    "sp_v95_16384_ascii_folded": {
+      "en": {
+        "rows": 51,
+        "word_oov_rate": 0.231467,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7171
+      },
+      "pt-BR": {
+        "rows": 41,
+        "word_oov_rate": 0.273585,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7811
+      },
+      "es_zero_shot": {
+        "rows": 6,
+        "word_oov_rate": 0.544304,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.7848
+      },
+      "all": {
+        "rows": 98,
+        "word_oov_rate": 0.268504,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.748
+      }
+    },
+    "full_e5_small_250002": {
+      "en": {
+        "rows": 51,
+        "word_oov_rate": 0.231467,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.525
+      },
+      "pt-BR": {
+        "rows": 41,
+        "word_oov_rate": 0.273585,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.6453
+      },
+      "es_zero_shot": {
+        "rows": 6,
+        "word_oov_rate": 0.544304,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.557
+      },
+      "all": {
+        "rows": 98,
+        "word_oov_rate": 0.268504,
+        "subword_oov_rate": 0.0,
+        "tokens_per_word": 1.5772
+      }
+    }
+  },
+  "accent_contrast_check": {
+    "total_pairs": 8,
+    "utf8_unigram_distinguished": 8,
+    "ascii_folded_distinguished": 0,
+    "pairs": [
+      {
+        "pair": [
+          "ação",
+          "acao"
+        ],
+        "utf8_distinct": true,
+        "ascii_folded_distinct": false,
+        "a_pieces": [
+          "▁",
+          "ação"
+        ],
+        "b_pieces": [
+          "▁a",
+          "cao"
+        ]
+      },
+      {
+        "pair": [
+          "não",
+          "nao"
+        ],
+        "utf8_distinct": true,
+        "ascii_folded_distinct": false,
+        "a_pieces": [
+          "▁não"
+        ],
+        "b_pieces": [
+          "▁na",
+          "o"
+        ]
+      },
+      {
+        "pair": [
+          "pão",
+          "pao"
+        ],
+        "utf8_distinct": true,
+        "ascii_folded_distinct": false,
+        "a_pieces": [
+          "▁p",
+          "ão"
+        ],
+        "b_pieces": [
+          "▁pa",
+          "o"
+        ]
+      },
+      {
+        "pair": [
+          "é",
+          "e"
+        ],
+        "utf8_distinct": true,
+        "ascii_folded_distinct": false,
+        "a_pieces": [
+          "▁é"
+        ],
+        "b_pieces": [
+          "▁e"
+        ]
+      },
+      {
+        "pair": [
+          "avó",
+          "avô"
+        ],
+        "utf8_distinct": true,
+        "ascii_folded_distinct": false,
+        "a_pieces": [
+          "▁av",
+          "ó"
+        ],
+        "b_pieces": [
+          "▁av",
+          "ô"
+        ]
+      },
+      {
+        "pair": [
+          "mês",
+          "mes"
+        ],
+        "utf8_distinct": true,
+        "ascii_folded_distinct": false,
+        "a_pieces": [
+          "▁mês"
+        ],
+        "b_pieces": [
+          "▁mes"
+        ]
+      },
+      {
+        "pair": [
+          "público",
+          "publico"
+        ],
+        "utf8_distinct": true,
+        "ascii_folded_distinct": false,
+        "a_pieces": [
+          "▁público"
+        ],
+        "b_pieces": [
+          "▁public",
+          "o"
+        ]
+      },
+      {
+        "pair": [
+          "está",
+          "esta"
+        ],
+        "utf8_distinct": true,
+        "ascii_folded_distinct": false,
+        "a_pieces": [
+          "▁está"
+        ],
+        "b_pieces": [
+          "▁esta"
+        ]
+      }
+    ]
+  },
+  "golden_samples_for_rust_parity": [
+    {
+      "text": "Push back tomorrow video pediatric checkup to Friday morning slot.",
+      "pieces_16k": [
+        "▁Pu",
+        "sh",
+        "▁back",
+        "▁tomorrow",
+        "▁video",
+        "▁pedi",
+        "at",
+        "ric",
+        "▁check",
+        "up",
+        "▁to",
+        "▁Friday",
+        "▁morning",
+        "▁slot",
+        "."
+      ],
+      "ids_16k": [
+        7604,
+        1458,
+        982,
+        1745,
+        2357,
+        3875,
+        795,
+        12272,
+        849,
+        863,
+        708,
+        3315,
+        1875,
+        7400,
+        4
+      ]
+    },
+    {
+      "text": "Agendar recoleta gratuita de sangue apos amostra chegar hemolisada ao laboratorio.",
+      "pieces_16k": [
+        "▁A",
+        "gen",
+        "dar",
+        "▁re",
+        "co",
+        "leta",
+        "▁gra",
+        "tu",
+        "ita",
+        "▁de",
+        "▁san",
+        "gue",
+        "▁",
+        "apos",
+        "▁a",
+        "mo",
+        "stra",
+        "▁chegar",
+        "▁hem",
+        "oli",
+        "s",
+        "ada",
+        "▁ao",
+        "▁labor",
+        "a",
+        "torio",
+        "."
+      ],
+      "ids_16k": [
+        25,
+        1306,
+        1345,
+        769,
+        824,
+        3257,
+        3417,
+        2271,
+        2141,
+        707,
+        3661,
+        1837,
+        8,
+        1067,
+        7,
+        1683,
+        2462,
+        7415,
+        6799,
+        8844,
+        5,
+        839,
+        830,
+        6869,
+        18,
+        1945,
+        4
+      ]
+    },
+    {
+      "text": "Pagar el arancel de aduana pendiente para liberar el paquete retenido en frontera.",
+      "pieces_16k": [
+        "▁Pag",
+        "ar",
+        "▁el",
+        "▁ar",
+        "an",
+        "cel",
+        "▁de",
+        "▁a",
+        "du",
+        "ana",
+        "▁",
+        "pendi",
+        "ente",
+        "▁para",
+        "▁libera",
+        "r",
+        "▁el",
+        "▁pa",
+        "que",
+        "te",
+        "▁reten",
+        "ido",
+        "▁en",
+        "▁front",
+        "era",
+        "."
+      ],
+      "ids_16k": [
+        10283,
+        742,
+        1621,
+        816,
+        797,
+        1071,
+        707,
+        7,
+        1169,
+        6073,
+        8,
+        8642,
+        3445,
+        731,
+        1832,
+        21,
+        1621,
+        1628,
+        814,
+        746,
+        7280,
+        1050,
+        753,
+        4341,
+        4313,
+        4
+      ]
+    },
+    {
+      "text": "Premise: O paciente recebeu alta às 14h30 sem complicações (R$ 450,00).",
+      "pieces_16k": [
+        "▁Pre",
+        "mise",
+        ":",
+        "▁O",
+        "▁paciente",
+        "▁recebe",
+        "u",
+        "▁alta",
+        "▁às",
+        "▁14",
+        "h",
+        "30",
+        "▁sem",
+        "▁com",
+        "plica",
+        "ções",
+        "▁(",
+        "R",
+        "$",
+        "▁4",
+        "50",
+        ",",
+        "00",
+        ")."
+      ],
+      "ids_16k": [
+        3065,
+        8709,
+        42,
+        23,
+        4431,
+        5386,
+        28,
+        2267,
+        2019,
+        2382,
+        56,
+        2356,
+        836,
+        737,
+        9570,
+        1597,
+        81,
+        186,
+        164,
+        41,
+        3474,
+        6,
+        9586,
+        4128
+      ]
+    }
+  ]
+}

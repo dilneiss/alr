@@ -22,6 +22,7 @@
 
 pub mod artifacts;
 pub mod auth;
+pub mod capability_evidence;
 pub mod cascade;
 pub mod catalog;
 pub mod config;
@@ -50,7 +51,9 @@ pub use artifacts::{
 pub use auth::{Auth, Principal, PrincipalSource};
 pub use catalog::{KnowledgeCatalog, KnowledgeDescriptor, KnowledgeKind};
 pub use config::{
-    ArtifactProfile, CalibrationMode, Permission, PrincipalConfig, ServeConfig, ServeError,
+    ArtifactProfile, CalibrationMode, CapabilityFallbackPolicy, CapabilityGovernanceMode,
+    CapabilityPoliciesConfig, CapabilityPolicyConfig, Permission, PrincipalConfig, ServeConfig,
+    ServeError,
 };
 pub use decision::DecisionRuntime;
 pub use evidence::{

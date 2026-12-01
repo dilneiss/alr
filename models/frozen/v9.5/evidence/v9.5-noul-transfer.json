@@ -1,0 +1,474 @@
+{
+  "provenance": {
+    "dataset": "noul_transfer",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v9_5_full_eval.exe",
+    "executable_sha256": "c3fc54b8fbe6d1937c300c0c83909bdd1694fbbb8550defd192deed1bc9e92cc",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_5_full_eval",
+    "samples": 0,
+    "source_revision": "b005d47e5bc1b50f11b9afbff5e0c7ef87be5ef8",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "06fb8900c0fc7e96"
+  },
+  "schema": 1,
+  "v94_baseline": {
+    "assin2_binary_entailment": {
+      "denominator": 490,
+      "numerator": 385,
+      "rate": 0.7857142857142857
+    },
+    "assin2_calibrated_match": {
+      "denominator": 490,
+      "numerator": 385,
+      "rate": 0.7857142857142857
+    },
+    "conflicting_precision": {
+      "denominator": 8,
+      "numerator": 3,
+      "rate": 0.375
+    },
+    "conflicting_recall": {
+      "denominator": 8,
+      "numerator": 3,
+      "rate": 0.375
+    },
+    "eval_78_4state": {
+      "denominator": 78,
+      "numerator": 50,
+      "rate": 0.6410256410256411
+    },
+    "eval_78_macro_f1": 0.5759557344064385,
+    "historical_quantity_regression": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "noul_single_call_ms": 0.8953849999999999,
+    "v87_controlled": {
+      "denominator": 33,
+      "numerator": 33,
+      "rate": 1.0
+    },
+    "v87_failures": [],
+    "v95_fresh_nli_3way": {
+      "denominator": 12,
+      "numerator": 4,
+      "rate": 0.3333333333333333
+    },
+    "v95_fresh_nli_4state": {
+      "denominator": 12,
+      "numerator": 3,
+      "rate": 0.25
+    },
+    "v95_fresh_nli_details": [
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "FALSE",
+        "id": "nli95_01",
+        "language": "en",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.020986800777504522,
+          0.3348298951213122,
+          0.6441833041011832
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "FALSE",
+        "id": "nli95_02",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.024238031369397568,
+          0.0037928686564334246,
+          0.971969099974169
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "FALSE",
+        "id": "nli95_03",
+        "language": "en",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.00009942677463626561,
+          0.49304164591391403,
+          0.5068589273114498
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "FALSE",
+        "id": "nli95_04",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_relation": "CONTRADICTION",
+        "pred_state": "CONFLICTING_EVIDENCE",
+        "probs": [
+          0.03546080646361438,
+          0.9211982078586347,
+          0.04334098567775091
+        ]
+      },
+      {
+        "gold_relation": "ENTAILMENT",
+        "gold_state": "TRUE",
+        "id": "nli95_05",
+        "language": "en",
+        "phenomenon": "paraphrase_entailment",
+        "pred_relation": "ENTAILMENT",
+        "pred_state": "TRUE",
+        "probs": [
+          0.968162526335308,
+          0.0034809233027832207,
+          0.02835655036190881
+        ]
+      },
+      {
+        "gold_relation": "ENTAILMENT",
+        "gold_state": "TRUE",
+        "id": "nli95_06",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_entailment",
+        "pred_relation": "ENTAILMENT",
+        "pred_state": "TRUE",
+        "probs": [
+          0.5819092579036923,
+          0.12154302385079614,
+          0.29654771824551157
+        ]
+      },
+      {
+        "gold_relation": "NEUTRAL",
+        "gold_state": "UNKNOWN",
+        "id": "nli95_07",
+        "language": "en",
+        "phenomenon": "unrelated_neutral",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.013620078634922135,
+          0.11860352066553183,
+          0.8677764006995461
+        ]
+      },
+      {
+        "gold_relation": "NEUTRAL",
+        "gold_state": "UNKNOWN",
+        "id": "nli95_08",
+        "language": "pt-BR",
+        "phenomenon": "unrelated_neutral",
+        "pred_relation": "ENTAILMENT",
+        "pred_state": "TRUE",
+        "probs": [
+          0.8925005759699152,
+          0.024896954027849694,
+          0.08260247000223514
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "CONFLICTING_EVIDENCE",
+        "id": "nli95_09",
+        "language": "en",
+        "phenomenon": "source_conflict_en",
+        "pred_relation": "ENTAILMENT",
+        "pred_state": "TRUE",
+        "probs": [
+          0.9909384923087836,
+          0.004077678461047374,
+          0.004983829230169012
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "CONFLICTING_EVIDENCE",
+        "id": "nli95_10",
+        "language": "pt-BR",
+        "phenomenon": "source_conflict_pt",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.011271142494054415,
+          0.30228972066136595,
+          0.6864391368445797
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "FALSE",
+        "id": "nli95_11",
+        "language": "es",
+        "phenomenon": "es_zero_shot_contradiction",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.14783336596655994,
+          0.10580299755597167,
+          0.7463636364774684
+        ]
+      },
+      {
+        "gold_relation": "ENTAILMENT",
+        "gold_state": "TRUE",
+        "id": "nli95_12",
+        "language": "es",
+        "phenomenon": "es_zero_shot_entailment",
+        "pred_relation": "CONTRADICTION",
+        "pred_state": "FALSE",
+        "probs": [
+          0.022789761871497165,
+          0.9444225626124261,
+          0.03278767551607676
+        ]
+      }
+    ]
+  },
+  "v95_primary": {
+    "assin2_binary_entailment": {
+      "denominator": 490,
+      "numerator": 390,
+      "rate": 0.7959183673469388
+    },
+    "assin2_calibrated_match": {
+      "denominator": 490,
+      "numerator": 395,
+      "rate": 0.8061224489795918
+    },
+    "conflicting_precision": {
+      "denominator": 6,
+      "numerator": 3,
+      "rate": 0.5
+    },
+    "conflicting_recall": {
+      "denominator": 8,
+      "numerator": 3,
+      "rate": 0.375
+    },
+    "eval_78_4state": {
+      "denominator": 78,
+      "numerator": 47,
+      "rate": 0.6025641025641025
+    },
+    "eval_78_macro_f1": 0.5465367965367965,
+    "historical_quantity_regression": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "noul_single_call_ms": 4.0411,
+    "v87_controlled": {
+      "denominator": 33,
+      "numerator": 32,
+      "rate": 0.9696969696969697
+    },
+    "v87_failures": [
+      {
+        "expected": "unknown",
+        "observed": "true",
+        "probs": [
+          0.6667233224295155,
+          0.012082608128238104,
+          0.3211940694422463
+        ],
+        "proposition": "did the customer pay for express shipping?",
+        "reason": "entailed",
+        "state": "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct."
+      }
+    ],
+    "v95_fresh_nli_3way": {
+      "denominator": 12,
+      "numerator": 4,
+      "rate": 0.3333333333333333
+    },
+    "v95_fresh_nli_4state": {
+      "denominator": 12,
+      "numerator": 3,
+      "rate": 0.25
+    },
+    "v95_fresh_nli_details": [
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "FALSE",
+        "id": "nli95_01",
+        "language": "en",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_relation": "ENTAILMENT",
+        "pred_state": "TRUE",
+        "probs": [
+          0.5696265468916729,
+          0.13681405107470213,
+          0.293559402033625
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "FALSE",
+        "id": "nli95_02",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.018853606272349277,
+          0.03724797575307146,
+          0.9438984179745793
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "FALSE",
+        "id": "nli95_03",
+        "language": "en",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.2619794930072812,
+          0.034078557044248496,
+          0.7039419499484704
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "FALSE",
+        "id": "nli95_04",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.06611708526343303,
+          0.07551859564834093,
+          0.858364319088226
+        ]
+      },
+      {
+        "gold_relation": "ENTAILMENT",
+        "gold_state": "TRUE",
+        "id": "nli95_05",
+        "language": "en",
+        "phenomenon": "paraphrase_entailment",
+        "pred_relation": "ENTAILMENT",
+        "pred_state": "TRUE",
+        "probs": [
+          0.8252018313888467,
+          0.0041900399251374384,
+          0.17060812868601583
+        ]
+      },
+      {
+        "gold_relation": "ENTAILMENT",
+        "gold_state": "TRUE",
+        "id": "nli95_06",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_entailment",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.029791691441381878,
+          0.011404429311707522,
+          0.9588038792469107
+        ]
+      },
+      {
+        "gold_relation": "NEUTRAL",
+        "gold_state": "UNKNOWN",
+        "id": "nli95_07",
+        "language": "en",
+        "phenomenon": "unrelated_neutral",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.006866145542618433,
+          0.03250766416676822,
+          0.9606261902906134
+        ]
+      },
+      {
+        "gold_relation": "NEUTRAL",
+        "gold_state": "UNKNOWN",
+        "id": "nli95_08",
+        "language": "pt-BR",
+        "phenomenon": "unrelated_neutral",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.025514307760593408,
+          0.05169591522285849,
+          0.9227897770165482
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "CONFLICTING_EVIDENCE",
+        "id": "nli95_09",
+        "language": "en",
+        "phenomenon": "source_conflict_en",
+        "pred_relation": "CONTRADICTION",
+        "pred_state": "FALSE",
+        "probs": [
+          0.031997664386362486,
+          0.6352205760663003,
+          0.3327817595473372
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "CONFLICTING_EVIDENCE",
+        "id": "nli95_10",
+        "language": "pt-BR",
+        "phenomenon": "source_conflict_pt",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.0037247454881986198,
+          0.0312227534319115,
+          0.9650525010798899
+        ]
+      },
+      {
+        "gold_relation": "CONTRADICTION",
+        "gold_state": "FALSE",
+        "id": "nli95_11",
+        "language": "es",
+        "phenomenon": "es_zero_shot_contradiction",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.02121317551275769,
+          0.017959398335204803,
+          0.9608274261520375
+        ]
+      },
+      {
+        "gold_relation": "ENTAILMENT",
+        "gold_state": "TRUE",
+        "id": "nli95_12",
+        "language": "es",
+        "phenomenon": "es_zero_shot_entailment",
+        "pred_relation": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs": [
+          0.019525150188203062,
+          0.02120100856297481,
+          0.9592738412488221
+        ]
+      }
+    ]
+  }
+}

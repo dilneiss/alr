@@ -1,10 +1,10 @@
-# Ambiente Real 3D Renderizado & Jogos Externos (Fase 7)
+# Real Rendered 3D Environment & External Games (Phase 7)
 
 ## 1. Real 3D Lab
-O `Real3DRenderedLab` simula um ambiente renderizado com iluminação, texturas, ângulo de câmera e física rígida. A avaliação no Modo Visual ocorre estritamente por imagem/câmera, sem acesso ao estado privilegiado do motor de jogo.
+`Real3DRenderedLab` simulates a rendered environment with lighting, textures, camera angles and rigid physics. Evaluation in Visual Mode happens strictly through image/camera, with no access to the game engine's privileged state.
 
 ## 2. External Game Adapter
-O `ExternalGameAdapter` conecta o ALR a jogos 3D externos (sandbox, offline e single-player):
-- Interação puramente baseada na tela e envio de teclado/mouse.
-- Zero uso de cheats, APIs ocultas ou leitura de memória interna.
-- Demonstração empírica de transferência da capacidade de navegação para um jogo não visto no treino.
+`ExternalGameAdapter` connects ALR to external 3D games (sandbox, offline and single-player):
+- Interaction based purely on the screen plus keyboard/mouse input.
+- Zero use of cheats, hidden APIs or internal memory reads.
+- Empirical demonstration of transferring the navigation capability to a game unseen in training.

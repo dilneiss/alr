@@ -2760,6 +2760,7 @@ pub fn train_semantic_model_v91(
         router: None,
         v93: None,
         v94: None,
+        v95: None,
     };
 
     let model = SemanticCompilerModel {

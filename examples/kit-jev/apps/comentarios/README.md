@@ -1,122 +1,122 @@
-# Comentários → Oportunidades
+# Comments → Opportunities
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-comentarios.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar comentarios`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-comentarios.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar comentarios`.
 
 
-Cole o link de um vídeo do YouTube: o app baixa até 300 comentários pela API oficial e o Jev lê todos em segundos,
-separando **leads**, **dúvidas sem resposta do canal**, **pedidos de vídeo**, críticas e **spam**. O resultado chega ao
-vivo, lote por lote, como a primeira página de um jornal: o mosaico (um quadradinho por comentário) vai acendendo com a
-cor do sentimento e a marca de lápis azul da oportunidade, enquanto a manchete, "Em números", a distribuição por tipo e
-as colunas se preenchem.
+Paste a YouTube video link: the app downloads up to 300 comments through the official API and Jev reads all of them in seconds,
+separating **leads**, **questions the channel has not answered**, **video requests**, criticism and **spam**. The result arrives
+live, batch by batch, like the front page of a newspaper: the mosaic (one little square per comment) lights up with the
+sentiment color and the blue pencil mark of opportunity, while the headline, "In numbers", the distribution by type and
+the columns fill in.
 
-Na tela (redação de jornal: papel-jornal, tinta preta e o lápis azul do editor, que só aparece onde o Jev decidiu algo):
-4 **pautas prontas** (os vídeos recentes do canal configurado (YOUTUBE_CANAL_ID) com mais comentários + o vídeo do David Ondrej que apresentou
-o Jev), a **pauta** (cabeçalho do vídeo) com barra de progresso, a **manchete** (a maior oportunidade da edição, com o
-número circulado a lápis), **Em números** (comentários, % positivos, leads, sem resposta, pedidos de vídeo, críticas,
-spam), o mosaico, o **Humor do público** (barra de sentimento), a **Distribuição por tipo** (clique filtra), o **Resumo
-da edição**, escrito por template a partir dos números, as 5 colunas (**Leads quentes**, **Dúvidas sem resposta**,
-**Pedidos de vídeo**, **Críticas** e **Spam para remover**; cada item com autor, curtidas, respostas, "canal respondeu"
-e link direto para o comentário no YouTube) e os **Classificados** (todos os comentários, com abas por
-tipo/oportunidade, ordenação e **Exportar CSV**).
+On screen (a newsroom: newsprint, black ink and the editor's blue pencil, which only appears where Jev decided something):
+4 **ready assignments** (the recent videos of the configured channel (YOUTUBE_CANAL_ID) with the most comments + the David Ondrej video that introduced
+Jev), the **assignment** (video header) with a progress bar, the **headline** (the biggest opportunity of the edition, with the
+number circled in pencil), **In numbers** (comments, % positive, leads, unanswered, video requests, criticism,
+spam), the mosaic, the **Audience mood** (sentiment bar), the **Distribution by type** (click filters), the **Edition
+summary**, written from templates based on the numbers, the 5 columns (**Hot leads**, **Unanswered questions**,
+**Video requests**, **Criticism** and **Spam to remove**; each item with author, likes, replies, "channel replied"
+and a direct link to the comment on YouTube) and the **Classifieds** (all comments, with tabs by
+type/opportunity, sorting and **Export CSV**).
 
-## Por que é um uso inteligente do Jev
-- **Centenas de decisões por segundo**: 4 perguntas por comentário, 20 comentários por chamada, 6 chamadas em paralelo.
-  155 comentários = 620 decisões em ~0,9 s, por ~US$ 0,003. Cada resposta é sempre uma das opções válidas, com
-  probabilidade — nada de categoria inventada nem texto para interpretar.
-- **Sai probabilidade, não opinião**: cada lista é uma regra sobre números calibrados — "merece resposta" ≥ 0,6 **e** o
-  canal ainda não respondeu (dado da API), lead = interesse em comprar ≥ 0,55. 0,5 é "não sei" e fica de fora.
-  No vídeo do Jev, ele marca como spam 6 dos 8 comentários-robô que empurram o livro "The Erased Book of Wealth by
-  Leon Price" (até 93%) e separa pergunta retórica ("What exactly is revolutionary here?", merece resposta 0,49 — fica
-  de fora) de pergunta de verdade ("how does this compare to other classification models", 0,78).
-- **Funciona em português e inglês** com os mesmos critérios em português.
-- Todo texto da tela (rótulos, resumo, mensagens) é nosso; o Jev só escolhe, pontua e estima.
+## Why this is a smart use of Jev
+- **Hundreds of decisions per second**: 4 questions per comment, 20 comments per call, 6 calls in parallel.
+  155 comments = 620 decisions in ~0.9 s, for ~US$ 0.003. Every answer is always one of the valid options, with a
+  probability — no invented category and no text to interpret.
+- **Probability comes out, not opinion**: every list is a rule over calibrated numbers — "deserves a reply" ≥ 0.6 **and** the
+  channel has not replied yet (API data), lead = purchase interest ≥ 0.55. 0.5 is "I don't know" and stays out.
+  On the Jev video, it flags as spam 6 of the 8 bot comments pushing the book "The Erased Book of Wealth by
+  Leon Price" (up to 93%) and separates rhetorical questions ("What exactly is revolutionary here?", deserves a reply 0.49 — it stays
+  out) from real questions ("how does this compare to other classification models", 0.78).
+- **Works in Portuguese and English** with the same criteria written in plain language.
+- Every text on screen (labels, summary, messages) is ours; Jev only chooses, scores and estimates.
 
-## Perguntas enviadas (ver `server.mjs`, função `perguntasPara`)
-Por comentário `cNNN` (o `state` leva `{ video: {titulo, canal}, comentarios: { c001: "texto (até 500 caracteres)", … } }`):
+## Questions sent (see `server.mjs`, function `perguntasPara`)
+Per comment `cNNN` (the `state` carries `{ video: {titulo, canal}, comentarios: { c001: "text (up to 500 characters)", … } }`):
 
-| id | tipo | instrução | critérios |
+| id | type | instruction | criteria |
 |---|---|---|---|
-| `cNNN_tipo` | choice | "Tipo do comentário cNNN" | pergunta: pergunta ou pedido de ajuda · elogio: elogio ou agradecimento · critica_construtiva: crítica respeitosa ou sugestão de melhoria · reclamacao: reclamação ou raiva, sem sugestão · pedido_de_conteudo: pede um vídeo ou tema novo · intencao_de_compra: quer comprar, assinar ou contratar; pergunta preço ou link · compartilha_experiencia: conta experiência ou dá opinião · piada_meme: piada, meme ou ironia · spam_golpe: spam, golpe, autopromoção ou bot · outro: outro |
-| `cNNN_resp` | noul | "cNNN merece resposta do criador (pergunta real, pedido de ajuda, problema ou interesse em comprar)?" | — |
-| `cNNN_compra` | noul | "O autor de cNNN quer comprar, assinar, contratar ou entrar em curso/comunidade, ou pede preço/link?" | — |
-| `cNNN_sent` | score | "Sentimento de cNNN" | muito negativo · negativo · neutro · positivo · muito positivo |
+| `cNNN_tipo` | choice | "Type of comment cNNN" | pergunta: question or request for help · elogio: praise or thanks · critica_construtiva: respectful criticism or improvement suggestion · reclamacao: complaint or anger, without a suggestion · pedido_de_conteudo: asks for a new video or topic · intencao_de_compra: wants to buy, subscribe or hire; asks for price or link · compartilha_experiencia: shares an experience or gives an opinion · piada_meme: joke, meme or irony · spam_golpe: spam, scam, self-promotion or bot · outro: other |
+| `cNNN_resp` | noul | "Does cNNN deserve a reply from the creator (real question, request for help, problem or purchase interest)?" | — |
+| `cNNN_compra` | noul | "Does the author of cNNN want to buy, subscribe, hire or join a course/community, or ask for a price/link?" | — |
+| `cNNN_sent` | score | "Sentiment of cNNN" | very negative · negative · neutral · positive · very positive |
 
-Regras da tela: **lead** = `compra` ≥ 0,55 (ou tipo intencao_de_compra; calibrado nos vídeos de teste: o lead real
-ficou em 0,59–0,62 em rodadas diferentes e o comentário ambíguo "i got approved from the waitlist" em 0,50); **sem resposta** = `resp` ≥ 0,6 e sem resposta
-do canal entre as respostas que a API devolve; **pedido de vídeo** = tipo pedido_de_conteudo (ou ≥ 0,4 entre os 3 mais
-prováveis); **crítica** = tipo mais provável critica_construtiva ou reclamacao (coluna Críticas); **spam** = tipo spam_golpe;
-**positivo** = sentimento arredondado ≥ 3. Comentários do próprio canal são
-ignorados.
+Screen rules: **lead** = `compra` ≥ 0.55 (or type intencao_de_compra; calibrated on the test videos: the real lead
+came out at 0.59–0.62 across runs and the ambiguous comment "i got approved from the waitlist" at 0.50); **unanswered** = `resp` ≥ 0.6 and no channel
+reply among the replies the API returns; **video request** = type pedido_de_conteudo (or ≥ 0.4 among the 3 most
+likely); **criticism** = most likely type critica_construtiva or reclamacao (Criticism column); **spam** = type spam_golpe;
+**positive** = rounded sentiment ≥ 3. Comments from the channel itself are
+ignored.
 
-## Como o formato foi escolhido (medido em 2026-09-23 com comentários reais)
-- **Custo por tipo de pergunta** (20 comentários por chamada): `choice` de 10 opções ≈ 247 tokens por comentário (cada
-  opção custa ~20 tokens, com descrição longa ou curta), `score` de 5 níveis ≈ 56, `noul` 12–30.
-- **Critérios longos × curtos**: 578 → 416 tokens por comentário, com 85–92% de concordância no tipo e 95–97% no
-  "merece resposta" (80 comentários, PT e EN). Ficaram os curtos.
-- **Lote de 20 × 1 comentário por chamada** (40 comentários, formato final): "merece resposta" igual em 40/40, lead em
-  39/40, nível de sentimento em 37/40, tipo em 32/40 (as divergências são casos ambíguos: "outro" × "opinião",
-  "piada" × "elogio"). O lote custa 40% menos que 20 chamadas avulsas. Lote de 40 dá a mesma concordância; 20 gera
-  mais passos de progresso ao vivo.
+## How the format was chosen (measured on 2026-09-23 with real comments)
+- **Cost per question type** (20 comments per call): `choice` with 10 options ≈ 247 tokens per comment (each
+  option costs ~20 tokens, with a long or short description), `score` with 5 levels ≈ 56, `noul` 12–30.
+- **Long × short criteria**: 578 → 416 tokens per comment, with 85–92% agreement on type and 95–97% on
+  "deserves a reply" (80 comments, PT and EN). The short ones stayed.
+- **Batch of 20 × 1 comment per call** (40 comments, final format): "deserves a reply" identical in 40/40, lead in
+  39/40, sentiment level in 37/40, type in 32/40 (the disagreements are ambiguous cases: "other" × "opinion",
+  "joke" × "praise"). The batch costs 40% less than 20 separate calls. A batch of 40 gives the same agreement; 20 generates
+  more live progress steps.
 
-## Latência e custo medidos
-| ação | chamadas | decisões | custo | tempo |
+## Measured latency and cost
+| action | calls | decisions | cost | time |
 |---|---|---|---|---|
-| analisar f6We53TnkbU (155 comentários) | 8 (6 em paralelo) | 620 | **US$ 0,0028** | Jev **0,85–1,9 s** (típico ~0,9 s); clique → fim 1,7–3,0 s (inclui ~0,8 s do YouTube na 1ª vez) |
-| analisar lhaPanvj2Vg — Maestros (144) | 8 | 576 | **US$ 0,0027** | Jev 0,83–1,3 s; clique → fim 1,6–2,4 s |
-| repetir um vídeo na mesma hora (cache) | 0 | — | US$ 0 | instantâneo (a tela mostra a medição original) |
+| analyze f6We53TnkbU (155 comments) | 8 (6 in parallel) | 620 | **US$ 0.0028** | Jev **0.85–1.9 s** (typically ~0.9 s); click → end 1.7–3.0 s (includes ~0.8 s of YouTube the first time) |
+| analyze lhaPanvj2Vg — Maestros (144) | 8 | 576 | **US$ 0.0027** | Jev 0.83–1.3 s; click → end 1.6–2.4 s |
+| repeat a video within the hour (cache) | 0 | — | US$ 0 | instant (the screen shows the original measurement) |
 
-Por chamada: p50 490 ms, p90 753 ms (186 chamadas, 0 erros; a latência varia com a carga do gateway, que é
-compartilhado pelos 15 apps). ~416 tokens por comentário → US$ 0,0000175 por comentário (300 comentários ≈ US$ 0,005;
-1 milhão ≈ US$ 17,50). Gasto total de desenvolvimento e testes: ~US$ 0,05.
+Per call: p50 490 ms, p90 753 ms (186 calls, 0 errors; latency varies with gateway load, which is
+shared by the 15 apps). ~416 tokens per comment → US$ 0.0000175 per comment (300 comments ≈ US$ 0.005;
+1 million ≈ US$ 17.50). Total development and test spend: ~US$ 0.05.
 
-**Atenção ao teto de US$ 0,002 por ação do brief comum**: uma análise nova passa dele quando o vídeo tem mais de ~115
-comentários. Classificar em 10 tipos custa no mínimo ~370 tokens por comentário (medido acima), então não há formato
-com os 10 tipos que caiba no teto para 300 comentários — o brief do app já previa ~US$ 0,003. Mitigações: cache de 1 h
-por vídeo (exemplos só custam na 1ª análise da hora), análise compartilhada (duas pessoas no mesmo vídeo ao mesmo tempo
-pagam uma vez), no máximo 4 análises novas simultâneas no servidor (as demais entram numa fila de até 40) e 6 análises
-novas por minuto por IP.
+**Watch out for the US$ 0.002 per action cap in the common brief**: a fresh analysis exceeds it when the video has more than ~115
+comments. Classifying into 10 types costs at least ~370 tokens per comment (measured above), so no format with the 10 types fits the cap for 300 comments —
+the app's brief already expected ~US$ 0.003. Mitigations: 1 h cache
+per video (examples only cost on the first analysis of the hour), shared analysis (two people on the same video at the same time
+pay once), at most 4 simultaneous fresh analyses on the server (the rest join a queue of up to 40) and 6 fresh
+analyses per minute per IP.
 
-Cota do YouTube (10.000 unidades/dia): 4 unidades por vídeo novo (1 `videos.list` + até 3 `commentThreads.list`); a
-lista de exemplos gasta ~13 unidades a cada 12 h.
+YouTube quota (10,000 units/day): 4 units per new video (1 `videos.list` + up to 3 `commentThreads.list`); the
+example list spends ~13 units every 12 h.
 
-## Roteiro de 60 s para o vídeo
-1. **0–6 s** — Tela inicial, a primeira página do jornal: o nome "Comentários → Oportunidades" com a seta riscada a
-   lápis azul, a "Pauta do dia" ("Cole o link de um vídeo…") e as 4 "Pautas prontas" com miniatura.
-2. **6–20 s** — Clique na pauta **"Build Anything with Jev, Here’s How" (David Ondrej)**. A página rola sozinha até a
-   edição: o mosaico de ~150 quadradinhos acende em blocos de 20, a ponta do lápis corre na barra e o relógio marca ~1 s.
-   Mostre o fechamento ao lado da pauta: "153 comentários em ~0,9 s", "por US$ 0,0027" e "8 lotes · 6 em paralelo · 612
-   decisões".
-3. **20–35 s** — Leia a manchete ("~20 perguntas esperam resposta do canal", com o número circulado a lápis) e "Em
-   números". Role até as colunas: "Dúvidas sem resposta" (cada uma com o % de "merece resposta" circulado) e "Spam para
-   remover" (os robôs do livro "The Erased Book of Wealth", riscados a lápis). Clique em "abrir no YouTube ↗" num deles.
-4. **35–50 s** — Suba e clique na pauta **"Por que estão abandonando o Claude?"** (ou cole o link de um vídeo do Maestros
-   da IA): 144 comentários em português, a manchete vira "1 lead quente" ("espero em breve ter condições de consumir os
-   seus produtos", ~60%) e a coluna "Dúvidas sem resposta" fica como espaço reservado — o canal responde tudo.
-5. **50–60 s** — Clique em **"Exportar CSV"** (na faixa dos Classificados) e na lupa **"Ver o que o Jev vê"** (as 8
-   chamadas reais, com as perguntas).
+## 60 s video script
+1. **0–6 s** — Landing screen, the newspaper front page: the title "Comments → Opportunities" with the arrow struck through in
+   blue pencil, the "Today's assignment" ("Paste a video link…") and the 4 "Ready assignments" with thumbnails.
+2. **6–20 s** — Click the assignment **"Build Anything with Jev, Here's How" (David Ondrej)**. The page scrolls by itself to the
+   edition: the mosaic of ~150 little squares lights up in blocks of 20, the pencil tip runs along the bar and the clock reads ~1 s.
+   Show the credits next to the assignment: "153 comments in ~0.9 s", "for US$ 0.0027" and "8 batches · 6 in parallel · 612
+   decisions".
+3. **20–35 s** — Read the headline ("~20 questions awaiting a channel reply", with the number circled in pencil) and "In
+   numbers". Scroll to the columns: "Unanswered questions" (each with the circled % of "deserves a reply") and "Spam to
+   remove" (the book bots "The Erased Book of Wealth", struck through in pencil). Click "open on YouTube ↗" on one of them.
+4. **35–50 s** — Scroll up and click the assignment **"Por que estão abandonando o Claude?"** (or paste a link from a Maestros
+   da IA video): 144 comments in Portuguese, the headline becomes "1 hot lead" ("espero em breve ter condições de consumir os
+   seus produtos", ~60%) and the "Unanswered questions" column stays as reserved space — the channel answers everything.
+5. **50–60 s** — Click **"Export CSV"** (in the Classifieds strip) and the magnifier **"See what Jev sees"** (the 8
+   real calls, with the questions).
 
-## Limitações conhecidas
-- Até 300 conversas (3 páginas da API, ordem de relevância); respostas a comentários não são classificadas.
-- "Canal respondeu" usa as até 5 respostas que a API devolve junto de cada conversa: em conversas com mais de 5
-  respostas, uma resposta do canal pode não aparecer.
-- Vídeos privados, removidos ou com comentários desativados mostram erro amigável. Link de canal, playlist ou de outro
-  site é recusado na própria página.
-- Cada comentário vai ao Jev com até 500 caracteres (a tela mostra até 1.200).
-- Cache em disco (1 h) em `DATA_DIR`; arquivos com mais de 6 h são apagados automaticamente.
+## Known limitations
+- Up to 300 threads (3 API pages, relevance order); replies to comments are not classified.
+- "Channel replied" uses the up to 5 replies the API returns with each thread: on threads with more than 5
+  replies, a channel reply may not show up.
+- Private, removed or comments-disabled videos show a friendly error. A channel, playlist or other
+  site link is rejected on the page itself.
+- Each comment goes to Jev with up to 500 characters (the screen shows up to 1,200).
+- Disk cache (1 h) in `DATA_DIR`; files older than 6 h are deleted automatically.
 
-## Rodar e testar
+## Running and testing
 ```bash
 cd "."
-PORT=4113 node apps/comentarios/server.mjs     # Node 22, sem dependências npm
+PORT=4113 node apps/comentarios/server.mjs     # Node 22, no npm dependencies
 ```
-Variáveis de ambiente: **`YOUTUBE_API_KEY`** (obrigatória em produção; em desenvolvimento, se ausente, lê
-`DATA_DIR` (padrão `apps/comentarios/data-runtime/`; guarda comentários, análises e miniaturas em cache e o
-`stats.json` — precisa ser gravável). O servidor faz requisições de saída para `www.googleapis.com` (API) e
-`i.ytimg.com` (miniaturas, servidas pelo próprio app em `/api/thumb/:id`). A página não chama nenhum domínio externo.
-**Proxy reverso**: `/api/analisar` é streaming (NDJSON, um evento por linha, dura ~1–3 s) — o proxy não pode
-bufferizar nem comprimir essa rota (o app já envia `X-Accel-Buffering: no`; no Caddy/Traefik, sem `encode` nela) e
-deve repassar `X-Forwarded-For` (limite por IP).
-Arquivos: `server.mjs` (rotas, perguntas, streaming NDJSON, fila, cache), `youtube.mjs` (API e extração do ID do
-link), `public/app.js` (interface), `public/jornal.css` (a identidade de jornal: papel, tinta e o lápis azul),
-`public/fonts/` (Newsreader e Libre Franklin em `.woff2`, servidas pelo próprio app; licença OFL em `OFL.txt`),
-`data/exemplos.json` (lista-semente usada se a API falhar ao montar os exemplos).
+Environment variables: **`YOUTUBE_API_KEY`** (required in production; in development, if absent, it reads
+`DATA_DIR` (default `apps/comentarios/data-runtime/`; holds cached comments, analyses and thumbnails and the
+`stats.json` — must be writable). The server makes outbound requests to `www.googleapis.com` (API) and
+`i.ytimg.com` (thumbnails, served by the app itself at `/api/thumb/:id`). The page does not call any external domain.
+**Reverse proxy**: `/api/analisar` is streaming (NDJSON, one event per line, lasts ~1–3 s) — the proxy must not
+buffer or compress that route (the app already sends `X-Accel-Buffering: no`; in Caddy/Traefik, no `encode` on it) and
+must forward `X-Forwarded-For` (per-IP limit).
+Files: `server.mjs` (routes, questions, NDJSON streaming, queue, cache), `youtube.mjs` (API and link ID
+extraction), `public/app.js` (interface), `public/jornal.css` (the newspaper identity: paper, ink and the blue pencil),
+`public/fonts/` (Newsreader and Libre Franklin in `.woff2`, served by the app itself; OFL license in `OFL.txt`),
+`data/exemplos.json` (seed list used if the API fails while building the examples).

@@ -1,67 +1,67 @@
-# Especificação Técnica de Design: ALR Flagship High-Performance & Open-Source Universal Runtime
+# Technical Design Specification: ALR Flagship High-Performance & Open-Source Universal Runtime
 
-**Data:** 2026-09-23  
-**Status:** Aprovado para Implementação  
-**Autor:** ALR Core Team  
-**Módulos Envolvidos:** `crates/alr-sandbox` (novo), `crates/alr-models`, `crates/alr-core`, `crates/alr-connectors`, `crates/alr-agent`, `crates/alr-cli`, `static/alr_cockpit.html`, `tests/phase15_flagship_performance_tests.rs`
-
----
-
-## 1. Visão Geral e Motivação
-
-O **Autonomous Learning Runtime (ALR)** consolidou 21 crates em Rust, 158 testes automatizados, suporte a 20 nichos de mercado com custo zero de tokens e capacidades em múltiplos domínios (jogos físicos, automação web CDP, mundos 3D e governança corporativa).
-
-O objetivo desta especificação é elevar o ALR a um **projeto Open Source de referência global no ecossistema de Inteligência Artificial e Agentes**, demonstrando na prática a premissa central:
-> **"A LLM pode ensinar o agente, mas não precisa controlar permanentemente o agente."**
-
-Para atrair desenvolvedores, pesquisadores e empresas que buscam alternativas viáveis ao custo proibitivo de tokens em nuvem, o ALR receberá quatro aprimoramentos técnicos fundamentais:
-1. **Aceleração por Hardware (SIMD & Lock-Free Buffers):** Normalização vetorial e cálculo de distâncias euclidianas/cosseno com instruções AVX2/AVX-512 e ARM NEON sem alocações dinâmicas no caminho crítico, atingindo latências de inferência e decisão abaixo de $1\text{ µs}$.
-2. **Isolamento e Segurança Formal via WASM (WebAssembly Skill Sandbox):** Execução segura de procedimentos aprendidos em instâncias isoladas com memória linear estrita de $32\text{ MB}$, medição de ciclos (*gas metering*) para prevenir loops infinitos e segurança baseada em permissões (*capability-based access*).
-3. **Hub Omnichannel de Ultra-Alta Demanda (20 Nichos & Webhooks Assíncronos):** Gateway nativo de mensageria para WhatsApp, Telegram e Webhooks capaz de sustentar $> 70.000\text{ msg/s}$ com $0$ tokens de LLM e interpolação dinâmica de entidades com 12 artigos canônicos de base de conhecimento.
-4. **Cockpit Web Unificado de Observabilidade & Auto-Aprendizado (`static/alr_cockpit.html`):** Uma vitrine interativa executável em navegador mostrando telemetria de CPU/RAM, mapa dos 20 nichos, medidor de ROI financeiro em dólares e console para ensinar e re-cristalizar skills ao vivo.
+**Date:** 2026-09-23  
+**Status:** Approved for Implementation  
+**Author:** ALR Core Team  
+**Modules Involved:** `crates/alr-sandbox` (new), `crates/alr-models`, `crates/alr-core`, `crates/alr-connectors`, `crates/alr-agent`, `crates/alr-cli`, `static/alr_cockpit.html`, `tests/phase15_flagship_performance_tests.rs`
 
 ---
 
-## 2. Arquitetura Modular e Limites dos Componentes
+## 1. Overview and Motivation
 
-O design estende o workspace Cargo sem introduzir código inseguro (*zero `unsafe` no código de negócio*) e mantendo retrocompatibilidade total com as 14 fases anteriores.
+The **Autonomous Learning Runtime (ALR)** has consolidated 21 Rust crates, 158 automated tests, support for 20 market niches at zero token cost and capabilities across multiple domains (physical games, CDP web automation, 3D worlds and corporate governance).
+
+The goal of this specification is to elevate ALR into a **globally referenced Open Source project in the Artificial Intelligence and Agents ecosystem**, demonstrating the central premise in practice:
+> **"The LLM can teach the agent, but it does not need to permanently control the agent."**
+
+To attract developers, researchers and companies looking for viable alternatives to the prohibitive cost of cloud tokens, ALR will receive four fundamental technical enhancements:
+1. **Hardware Acceleration (SIMD & Lock-Free Buffers):** Vector normalization and euclidean/cosine distance computation with AVX2/AVX-512 and ARM NEON instructions and no dynamic allocations on the critical path, reaching inference and decision latencies below $1\text{ µs}$.
+2. **Formal Isolation and Security via WASM (WebAssembly Skill Sandbox):** Safe execution of learned procedures in isolated instances with strict $32\text{ MB}$ linear memory, cycle measurement (*gas metering*) to prevent infinite loops and capability-based access security.
+3. **Ultra-High-Demand Omnichannel Hub (20 Niches & Asynchronous Webhooks):** Native messaging gateway for WhatsApp, Telegram and Webhooks able to sustain $> 70,000\text{ msg/s}$ with $0$ LLM tokens and dynamic entity interpolation across 12 canonical knowledge base articles.
+4. **Unified Web Cockpit for Observability & Auto-Learning (`static/alr_cockpit.html`):** An interactive showcase runnable in the browser showing CPU/RAM telemetry, a map of the 20 niches, a financial ROI meter in dollars and a console for teaching and re-crystallizing skills live.
+
+---
+
+## 2. Modular Architecture and Component Boundaries
+
+The design extends the Cargo workspace without introducing unsafe code (*zero `unsafe` in business code*) and keeping full backward compatibility with the 14 previous phases.
 
 ```mermaid
 flowchart TD
-    subgraph S1 [1. Ingestão & Percepção]
-        Inbound[WhatsApp / Webhooks / Sensores / Canvas] --> IngestBuffer[Lock-Free Circular Ring Buffer<br/>SPSC / MPMC Atômico]
+    subgraph S1 [1. Ingestion & Perception]
+        Inbound[WhatsApp / Webhooks / Sensors / Canvas] --> IngestBuffer[Lock-Free Circular Ring Buffer<br/>SPSC / MPMC Atomic]
     end
 
-    subgraph S2 [2. Núcleo Cognitivo de Alta Performance]
+    subgraph S2 [2. High-Performance Cognitive Core]
         IngestBuffer --> SIMD[SIMD Vectorized Normalizer<br/>AVX2 / AVX-512 / ARM NEON]
-        SIMD --> DecisionEngine{Hierarquia Rígida<br/>Sistema 1 Typed Decisions}
+        SIMD --> DecisionEngine{Strict Hierarchy<br/>System 1 Typed Decisions}
     end
 
-    subgraph S3 [3. Sandbox Seguro & Execução]
+    subgraph S3 [3. Safe Sandbox & Execution]
         DecisionEngine -- Procedural Skill --> Sandbox[WASM Skill Sandbox Runtime<br/>32 MB Linear Memory + Gas Metering]
-        DecisionEngine -- Regra Determinística --> Shield[Cycle Safety Shield]
-        DecisionEngine -- Incerteza / Inédito --> LLM[LLM Teacher Oracle Fallback]
+        DecisionEngine -- Deterministic Rule --> Shield[Cycle Safety Shield]
+        DecisionEngine -- Uncertainty / Unseen --> LLM[LLM Teacher Oracle Fallback]
     end
 
-    subgraph S4 [4. Persistência & Vitrine Open Source]
+    subgraph S4 [4. Persistence & Open Source Showcase]
         Sandbox & Shield --> SQLite[SQLite WAL + Qdrant]
-        SQLite --> Cockpit[ALR Unified Cockpit Web UI<br/>Telemetria & Auto-Aprendizado]
+        SQLite --> Cockpit[ALR Unified Cockpit Web UI<br/>Telemetry & Auto-Learning]
     end
 ```
 
 ---
 
-## 3. Especificação do WASM Skill Sandbox (`crates/alr-sandbox`)
+## 3. WASM Skill Sandbox Specification (`crates/alr-sandbox`)
 
-Para garantir segurança de nível empresarial ao permitir que agentes aprendam e executem procedimentos gerados por LLM, as skills procedurais não serão mais apenas vetores de passos JSON no host, mas poderão ser verificadas e executadas dentro de um sandbox WebAssembly.
+To guarantee enterprise-grade security while allowing agents to learn and execute LLM-generated procedures, procedural skills will no longer be just JSON step vectors on the host: they can be verified and executed inside a WebAssembly sandbox.
 
-### 3.1 Contrato da Estrutura de Sandbox
+### 3.1 Sandbox Structure Contract
 ```rust
 pub struct WasmSandboxConfig {
-    pub max_memory_bytes: usize, // Padrão: 32 MB (512 páginas WASM)
-    pub max_execution_gas: u64,  // Limite estrito de ciclos de computação
-    pub timeout_millis: u64,     // Timeout determinístico (50 ms)
-    pub allowed_capabilities: Vec<String>, // Whitelist de ferramentas autorizadas
+    pub max_memory_bytes: usize, // Default: 32 MB (512 WASM pages)
+    pub max_execution_gas: u64,  // Strict computation cycle limit
+    pub timeout_millis: u64,     // Deterministic timeout (50 ms)
+    pub allowed_capabilities: Vec<String>, // Allowlist of authorized tools
 }
 
 pub struct WasmSkillSandbox {
@@ -81,23 +81,23 @@ impl WasmSkillSandbox {
 }
 ```
 
-### 3.2 Invariantes de Segurança do Sandbox
-1. **Isolamento de Memória Linear:** O container WASM não compartilha espaço de endereçamento com a memória do host Rust. Ponteiros inválidos dentro do sandbox causam *trap* imediato sem afetar o runtime.
-2. **Proteção contra DoS e Loops Infinitos (*Gas Metering*):** Cada instrução computacional decrementa o contador de *gas*. Se o procedimento esgotar o orçamento ou exceder $50\text{ ms}$, é interrompido com `WasmSandboxError::GasExhausted`.
-3. **Princípio do Menor Privilégio (*Capability-Based Access*):** O sandbox não tem acesso a chamadas de sistema (`syscalls`), rede arbitrária ou arquivos locais. Apenas ferramentas explicitamente declaradas na lista branca da skill podem ser acionadas.
+### 3.2 Sandbox Safety Invariants
+1. **Linear Memory Isolation:** The WASM container does not share an address space with the Rust host memory. Invalid pointers inside the sandbox cause an immediate *trap* without affecting the runtime.
+2. **DoS and Infinite Loop Protection (*Gas Metering*):** Every computational instruction decrements the *gas* counter. If the procedure exhausts its budget or exceeds $50\text{ ms}$, it is interrupted with `WasmSandboxError::GasExhausted`.
+3. **Least Privilege Principle (*Capability-Based Access*):** The sandbox has no access to system calls (`syscalls`), arbitrary network or local files. Only tools explicitly declared in the skill's allowlist can be invoked.
 
 ---
 
-## 4. Especificação de SIMD Vectorizer & Lock-Free Buffer
+## 4. SIMD Vectorizer & Lock-Free Buffer Specification
 
 ### 4.1 SIMD Vectorized Feature Normalizer (`alr-models` & `alr-core`)
-A normalização $L_2$ de vetores e cálculo de similaridade cosseno de estados é o gargalo matemático do loop de decisão em alta frequência.
+$L_2$ vector normalization and state cosine similarity computation are the mathematical bottleneck of the high-frequency decision loop.
 
 ```rust
 pub struct SimdFeatureVectorizer;
 
 impl SimdFeatureVectorizer {
-    /// Normalização L2 acelerada por instruções SIMD com fallback escalar
+    /// SIMD-accelerated L2 normalization with scalar fallback
     pub fn normalize_l2(features: &mut [f32]) {
         #[cfg(target_arch = "x86_64")]
         {
@@ -108,19 +108,19 @@ impl SimdFeatureVectorizer {
         Self::normalize_l2_scalar(features);
     }
 
-    /// Cálculo de distância Euclidiana L2 em nanosegundos
+    /// Euclidean L2 distance computation in nanoseconds
     pub fn distance_l2(a: &[f32], b: &[f32]) -> f32;
 
-    /// Produto escalar (Dot Product) vetorizado
+    /// Vectorized Dot Product
     pub fn dot_product(a: &[f32], b: &[f32]) -> f32;
 }
 ```
 
-* **Garantia de Desempenho:** Cálculo de distância $L_2$ e normalização executados em menos de **$100\text{ ns}$** para vetores de até 64 dimensões.
-* **Portabilidade:** Detecção dinâmica em tempo de execução via `is_x86_feature_detected!`, permitindo que o mesmo binário execute tanto em servidores modernos com AVX-512 quanto em hardware modesto sem travar.
+* **Performance Guarantee:** $L_2$ distance computation and normalization run in under **$100\text{ ns}$** for vectors of up to 64 dimensions.
+* **Portability:** Dynamic runtime detection via `is_x86_feature_detected!`, allowing the same binary to run on modern AVX-512 servers as well as modest hardware without crashing.
 
 ### 4.2 Lock-Free SPSC/MPMC Circular Ring Buffer (`alr-execution` / `alr-core`)
-Para permitir que filas de mensagens externas (WhatsApp, Webhooks, sensores de tela) alimentem o motor de decisão sem contenção de mutexes:
+To allow external message queues (WhatsApp, Webhooks, screen sensors) to feed the decision engine with no mutex contention:
 ```rust
 pub struct LockFreeRingBuffer<T, const CAP: usize> {
     buffer: Box<[std::mem::MaybeUninit<T>; CAP]>,
@@ -128,14 +128,14 @@ pub struct LockFreeRingBuffer<T, const CAP: usize> {
     tail: std::sync::atomic::AtomicUsize,
 }
 ```
-* **Latência de Enfileiramento:** Sub-microssegundo ($< 500\text{ ns}$).
-* **Garantia de Concorrência:** Operações atômicas com ordenação `Acquire`/`Release` sem *poison errors* ou esperas bloqueantes.
+* **Enqueue Latency:** Sub-microsecond ($< 500\text{ ns}$).
+* **Concurrency Guarantee:** Atomic operations with `Acquire`/`Release` ordering, with no *poison errors* or blocking waits.
 
 ---
 
-## 5. Especificação do Hub Omnichannel & 20 Nichos de Negócio
+## 5. Omnichannel Hub & 20 Business Niches Specification
 
-O sistema consolida a cobertura de 20 nichos de mercado mapeados:
+The system consolidates coverage of the 20 mapped market niches:
 1. `Ecommerce` (`KB-ECOMM-01`)
 2. `Fintech` (`KB-FINTECH-01`)
 3. `Saas` (`KB-SAAS-01`)
@@ -157,39 +157,39 @@ O sistema consolida a cobertura de 20 nichos de mercado mapeados:
 19. `EventTicketing` (`KB-EVENT-01`)
 20. `Construction` (`KB-CONST-01`)
 
-### 5.1 Pipeline de Processamento em Tempo Real:
-* **Entrada:** Payload JSON de webhook HTTP (Meta Cloud API, Evolution API, Z-API, Baileys).
-* **Higienização:** Verificação de integridade e sanitização contra injeções de prompt pelo `TrustBoundaryEnforcer`.
-* **Roteamento de Nicho:** Detecção em $3\text{ µs}$ via `NicheRegistry::detect_niche`.
-* **Síntese Resolutiva:** `ResponsePatternLearner::synthesize_for_niche` interpolando entidades dinâmicas.
-* **Saída:** Mensagem resolutiva formatada enviada de volta ao webhook com **0 tokens consumidos**.
+### 5.1 Real-Time Processing Pipeline:
+* **Input:** JSON payload from an HTTP webhook (Meta Cloud API, Evolution API, Z-API, Baileys).
+* **Sanitization:** Integrity check and sanitization against prompt injections by `TrustBoundaryEnforcer`.
+* **Niche Routing:** Detection in $3\text{ µs}$ via `NicheRegistry::detect_niche`.
+* **Resolution Synthesis:** `ResponsePatternLearner::synthesize_for_niche` interpolating dynamic entities.
+* **Output:** Formatted resolution message sent back to the webhook with **0 tokens consumed**.
 
 ---
 
-## 6. Especificação da Vitrine Open Source: Cockpit Web Unificado (`static/alr_cockpit.html`)
+## 6. Open Source Showcase Specification: Unified Web Cockpit (`static/alr_cockpit.html`)
 
-Um painel profissional moderno de nível empresarial executável localmente no navegador:
-* **Métricas em Tempo Real:** Throughput (msg/s), latência instantânea (µs), economia acumulada de tokens e dólares.
-* **Cockpit dos 20 Nichos:** Carrossel visual com badges interativos para trocar de contexto instantaneamente.
-* **Simulador de Carga Massiva (1 Milhão):** Botão interativo para disparar e assistir em tempo real ao processamento de 1 milhão de requisições com zero chamadas externas.
-* **Console de Auto-Aprendizado Dinâmico:** Formulário ao vivo onde o usuário pode alterar templates de resposta e verificar a cristalização imediata no SQLite sem reiniciar o servidor.
-
----
-
-## 7. Estratégia de Testes e Validação Automatizada (`tests/phase15_flagship_performance_tests.rs`)
-
-Uma nova suíte de testes de integração e performance será criada cobrindo:
-1. `test_simd_vectorization_vs_scalar_correctness`: Comprova equivalência matemática exata entre operações SIMD e escalares.
-2. `test_lock_free_ring_buffer_concurrency`: Testa envio e consumo concorrente de 100.000 itens sem perda de dados.
-3. `test_wasm_sandbox_isolation_and_gas_metering`: Comprova interrupção limpa por limite de gas de skills em loop infinito.
-4. `test_wasm_sandbox_memory_safety_boundary`: Comprova barreira estrita de memória linear ($32\text{ MB}$).
-5. `test_twenty_niches_high_throughput_stress`: Valida a execução de lote contínuo nos 20 nichos mantendo $0$ tokens e $> 20.000\text{ msg/s}$ em modo de teste debug.
+A modern, enterprise-grade professional panel runnable locally in the browser:
+* **Real-Time Metrics:** Throughput (msg/s), instantaneous latency (µs), accumulated token and dollar savings.
+* **Cockpit of the 20 Niches:** Visual carousel with interactive badges to switch context instantly.
+* **Massive Load Simulator (1 Million):** Interactive button to fire and watch the processing of 1 million requests in real time with zero external calls.
+* **Dynamic Auto-Learning Console:** Live form where the user can change response templates and verify immediate crystallization in SQLite without restarting the server.
 
 ---
 
-## 8. Critérios de Aceitação e Garantias Invioláveis
+## 7. Test Strategy and Automated Validation (`tests/phase15_flagship_performance_tests.rs`)
 
-* **Compilação e Tipagem:** `cargo check --workspace` com zero erros.
-* **Linting e Qualidade:** `cargo fmt --check` e `cargo clippy --workspace --all-targets --all-features -- -D warnings` limpos com **zero warnings**.
-* **Zero Regressões:** Todos os 158 testes das fases anteriores + os novos testes da Fase 15 devem passar com $100\%$ de sucesso.
-* **Inviolabilidade do Princípio Central:** Procedimentos aprendidos e rotinas resolvidas devem sempre registrar `tokens_used: 0` e `llm_called: false`.
+A new integration and performance test suite will be created covering:
+1. `test_simd_vectorization_vs_scalar_correctness`: Proves exact mathematical equivalence between SIMD and scalar operations.
+2. `test_lock_free_ring_buffer_concurrency`: Tests concurrent production and consumption of 100,000 items with no data loss.
+3. `test_wasm_sandbox_isolation_and_gas_metering`: Proves clean interruption by gas limit for skills stuck in an infinite loop.
+4. `test_wasm_sandbox_memory_safety_boundary`: Proves the strict linear memory barrier ($32\text{ MB}$).
+5. `test_twenty_niches_high_throughput_stress`: Validates continuous batch execution across the 20 niches while keeping $0$ tokens and $> 20,000\text{ msg/s}$ in debug test mode.
+
+---
+
+## 8. Acceptance Criteria and Inviolable Guarantees
+
+* **Compilation and Typing:** `cargo check --workspace` with zero errors.
+* **Linting and Quality:** `cargo fmt --check` and `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean with **zero warnings**.
+* **Zero Regressions:** All 158 tests from the previous phases plus the new Phase 15 tests must pass with $100\%$ success.
+* **Inviolability of the Central Principle:** Learned procedures and resolved routines must always record `tokens_used: 0` and `llm_called: false`.

@@ -1,164 +1,164 @@
-# QA Adversarial
+# Adversarial QA
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-qa.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar qa`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-qa.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar qa`.
 
 
-Um testador de QA incansável. O Jev pilota um **navegador de verdade** (Chromium via Playwright), decide onde clicar e o
-que digitar para **quebrar** uma lojinha cheia de bugs plantados, roda oráculos que detectam sintomas e faz a **triagem**
-de cada defeito — encontrando os **9 bugs plantados em ~40 s por menos de US$ 0,005**. Você assiste tudo ao vivo:
-a tela do navegador, cada decisão do Jev com suas probabilidades, e o placar de bugs subindo.
+A tireless QA tester. Jev drives a **real browser** (Chromium via Playwright), decides where to click and what to
+type to **break** a small store full of planted bugs, runs oracles that detect symptoms and **triages** each
+defect — finding all **9 planted bugs in ~40 s for under US$ 0.005**. You watch everything live:
+the browser screen, every Jev decision with its probabilities, and the bug scoreboard going up.
 
-É a demonstração exata do argumento do vídeo: testes adversariais que ninguém colocava no CI porque um LLM era lento e
-caro demais — com o Jev viram uma passada de centavos.
+It is the exact demonstration of the video's argument: adversarial tests nobody put in CI because an LLM was too slow and
+too expensive — with Jev they become a few cents per pass.
 
-## Componentes
+## Components
 
-1. **Alvo: "Loja Bugada"** (`/alvo/`) — um mini e-commerce de verdade (vitrine, produto, carrinho, cupom, frete, checkout,
-   busca, newsletter) servido pelo próprio app, com **9 bugs plantados de propósito** e documentados em `data/bugs.json`
-   (o agente **não** lê esse arquivo — ele serve só para medir o placar). Cada bug está marcado com `BUG PLANTADO` no código.
-2. **Agente** (`agent.mjs`) — dirige o Chromium, monta o estado da tela (até ~40 elementos interativos visíveis), pergunta
-   ao Jev **numa única chamada** qual ação e quais valores têm mais chance de revelar um bug novo, executa no navegador, e
-   roda oráculos automáticos. Cada sintoma detectado vai ao Jev para triagem.
-3. **Painel** (`public/index.html`, `public/app.js`, `public/qa.css` e `public/fonts/`, com as fontes Spectral e Azeret
-   Mono em `.woff2`) — uma coleção entomológica num laboratório. Botão "Testar a Loja Bugada" (o triângulo de play fica
-   desenhado na cabeça de um alfinete vermelho). Ao vivo por SSE: o **microscópio** mostra as screenshots do navegador do
-   Jev; o **caderno de laboratório** anota cada decisão com a probabilidade; a **gaveta de espécimes** tem uma bandeja por
-   bug plantado, e o espécime é alfinetado nela quando o Jev confirma o bug; o **registro dos espécimes** traz a ficha de
-   cada bug, com severidade e evidência; a **ficha de catalogação** mostra o placar "X/9", passos, tempo e custo; e o
-   **relatório de coleta** fecha o teste.
+1. **Target: "Buggy Store"** (`/alvo/`) — a real mini e-commerce site (showcase, product, cart, coupon, shipping, checkout,
+   search, newsletter) served by the app itself, with **9 deliberately planted bugs** documented in `data/bugs.json`
+   (the agent does **not** read that file — it exists only to measure the scoreboard). Each bug is marked with `BUG PLANTADO` in the code.
+2. **Agent** (`agent.mjs`) — drives Chromium, assembles the screen state (up to ~40 visible interactive elements), asks
+   Jev **in a single call** which action and which values are most likely to reveal a new bug, executes it in the browser, and
+   runs automatic oracles. Every detected symptom goes to Jev for triage.
+3. **Panel** (`public/index.html`, `public/app.js`, `public/qa.css` and `public/fonts/`, with the Spectrum and Azeret
+   Mono fonts in `.woff2`) — an entomology collection in a laboratory. The "Test the Buggy Store" button (the play triangle is
+   drawn on the head of a red pin). Live over SSE: the **microscope** shows screenshots of Jev's browser; the **lab
+   notebook** records each decision with its probability; the **specimen drawer** has one tray per
+   planted bug, and the specimen is pinned into it when Jev confirms the bug; the **specimen register** holds the record of
+   each bug, with severity and evidence; the **catalog card** shows the "X/9" scoreboard, steps, time and cost; and the
+   **collection report** closes the test.
 
-## Por que é um uso inteligente do Jev
+## Why this is a smart use of Jev
 
-- **O Jev é o piloto, não um enfeite.** Ele não gera texto: recebe o estado da página e **escolhe** a próxima ação entre
-  as reais daquela tela, **escolhe** o valor de ataque para cada campo e **pontua/classifica** cada bug — sempre uma opção
-  válida, com probabilidade calibrada. Um LLM de texto poderia inventar um seletor que não existe ou uma categoria fora da
-  lista; o Jev, não.
-- **Uma chamada decide o passo inteiro.** Num passo com 3 campos visíveis, a chamada de decisão junta ~15 perguntas
-  (1 de ação + 1 de estratégia + 1 valor por campo) e o Jev responde todas em paralelo, na latência de uma. Idem na triagem
-  (3 perguntas juntas).
-- **Barato o bastante para rodar no CI.** Uma execução completa (~55 chamadas, ~185 perguntas) custa **~US$ 0,005**. Rodar
-  isso a cada commit é trivial — que é justamente o ponto do vídeo.
-- **Transparência total:** o botão "Ver o que o Jev vê" (com a lupa desenhada, na barra do topo) mostra as chamadas reais
-  (estado + perguntas + respostas).
+- **Jev is the pilot, not decoration.** It generates no text: it receives the page state and **chooses** the next action among
+  the real ones on that screen, **chooses** the attack value for each field and **scores/classifies** each bug — always a valid
+  option, with a calibrated probability. A text LLM could invent a selector that does not exist or a category outside the
+  list; Jev cannot.
+- **One call decides the whole step.** In a step with 3 visible fields, the decision call bundles ~15 questions
+  (1 action + 1 strategy + 1 value per field) and Jev answers all of them in parallel, at the latency of one. Same in triage
+  (3 questions together).
+- **Cheap enough to run in CI.** A full run (~55 calls, ~185 questions) costs **~US$ 0.005**. Running
+  it on every commit is trivial — which is exactly the video's point.
+- **Full transparency:** the "See what Jev sees" button (with the drawn magnifier, in the top bar) shows the real calls
+  (state + questions + answers).
 
-## As perguntas exatas enviadas ao Jev
+## The exact questions sent to Jev
 
-### 1) Decisão — uma chamada por passo (`agent.mjs`)
+### 1) Decision — one call per step (`agent.mjs`)
 
-| id | tipo | o que decide | critérios |
+| id | type | what it decides | criteria |
 |---|---|---|---|
-| `proxima_acao` | `choice` | qual ação executar agora | montado ao vivo: cada elemento visível (`e1`, `e2`, …) com rótulo/tipo/estado (`[NOVO]`, `[já testado: …]`, `[já clicado N×]`), mais `voltar`, `ir_para_inicio` e um `<id>_x2` para **clique duplo** em cada botão |
-| `estrategia` | `choice` | postura de ataque | `explorar_novas_telas`, `atacar_formulario`, `testar_limites`, `repetir_acao_rapido` |
-| `valor_<id>` | `choice` | qual valor digitar em cada campo visível | `vazio`, `zero`, `negativo`, `numero_enorme`, `texto_muito_longo`, `caracteres_especiais`, `emoji`, `sql_injection`, `script_xss`, `email_invalido`, `valor_normal` (cada um com descrição concreta do que expõe) |
+| `proxima_acao` | `choice` | which action to execute now | built live: every visible element (`e1`, `e2`, …) with label/type/state (`[NOVO]`, `[já testado: …]`, `[já clicado N×]`), plus `voltar`, `ir_para_inicio` and an `<id>_x2` for **double click** on every button |
+| `estrategia` | `choice` | attack posture | `explorar_novas_telas`, `atacar_formulario`, `testar_limites`, `repetir_acao_rapido` |
+| `valor_<id>` | `choice` | which value to type into each visible field | `vazio`, `zero`, `negativo`, `numero_enorme`, `texto_muito_longo`, `caracteres_especiais`, `emoji`, `sql_injection`, `script_xss`, `email_invalido`, `valor_normal` (each with a concrete description of what it exposes) |
 
-Instrução de `proxima_acao` (resumo): *"Você é um testador de QA adversarial: seu objetivo é QUEBRAR esta loja e achar o
-próximo bug. Prefira campos/botões ainda não testados, links `[NOVO]` e o clique duplo em botões de confirmar/enviar."*
-Instrução de `valor_*`: *"Qual valor tem mais chance de expor um defeito — quebrando o site OU revelando validação fraca
-(aceitar algo que deveria recusar)? Escolha um valor NOVO."*
+`proxima_acao` instruction (summary): *"You are an adversarial QA tester: your goal is to BREAK this store and find the
+next bug. Prefer fields/buttons not yet tested, `[NOVO]` links and double clicks on confirm/send buttons."*
+`valor_*` instruction: *"Which value is most likely to expose a defect — either breaking the site OR revealing weak validation
+(accepting something it should refuse)? Choose a NEW value."*
 
-O estado enviado inclui: URL e texto visível da página, o dicionário de elementos, as últimas ações, os bugs já encontrados
-e as páginas já visitadas — para o Jev não repetir o que não deu em nada.
+The state sent includes: URL and visible page text, the element dictionary, the last actions, the bugs already found
+and the pages already visited — so Jev does not repeat what led nowhere.
 
-### 2) Triagem — uma chamada por sintoma detectado por um oráculo
+### 2) Triage — one call per symptom detected by an oracle
 
-| id | tipo | o que decide | critérios |
+| id | type | what it decides | criteria |
 |---|---|---|---|
-| `bug_real` | `noul` | é um bug de verdade? (limiar 0,5) | `true`: defeito real / `false`: ruído ou esperado |
-| `severidade` | `score` | gravidade (0–3) | cosmético · moderado · grave · crítico |
-| `categoria` | `choice` | tipo do bug | `crash_js`, `erro_servidor`, `calculo_errado`, `validacao_fraca`, `layout_quebrado`, `link_quebrado`, `duplicidade`, `outro_problema` |
+| `bug_real` | `noul` | is it a real bug? (threshold 0.5) | `true`: real defect / `false`: noise or expected |
+| `severidade` | `score` | severity (0–3) | cosmetic · moderate · serious · critical |
+| `categoria` | `choice` | bug type | `crash_js`, `erro_servidor`, `calculo_errado`, `validacao_fraca`, `layout_quebrado`, `link_quebrado`, `duplicidade`, `outro_problema` |
 
-**Os oráculos (código, não o Jev)** detectam os sintomas: erro de JS não tratado (`pageerror`/console), resposta HTTP ≥ 400,
-texto `NaN`/`undefined`/`R$ -` na tela, estouro de layout (a etiqueta de entrega), entrada inválida aceita (e-mail `a@`), e
-pedido duplicado após clique duplo. O Jev decide se cada sintoma é bug real, a severidade e a categoria.
+**The oracles (code, not Jev)** detect the symptoms: unhandled JS error (`pageerror`/console), HTTP response ≥ 400,
+`NaN`/`undefined`/`R$ -` text on screen, layout overflow (the shipping label), invalid input accepted (email `a@`), and
+duplicate order after a double click. Jev decides whether each symptom is a real bug, its severity and its category.
 
-## Os 9 bugs plantados no alvo
+## The 9 bugs planted in the target
 
-`quantidade negativa aceita` (total negativo) · `quantidade vazia → R$ NaN` · `cupom com caracteres especiais derruba o JS`
-(regex sem escape) · `busca vazia → HTTP 500` · `nome longo estoura a etiqueta` · `newsletter aceita "a@"` ·
-`link da vitrine → 404` · `"calcular frete" lança exceção` (match sem null-check) · `clique duplo em finalizar cria 2 pedidos`.
+`negative quantity accepted` (negative total) · `empty quantity → R$ NaN` · `coupon with special characters crashes the JS`
+(regex without escaping) · `empty search → HTTP 500` · `long name overflows the label` · `newsletter accepts "a@"` ·
+`showcase link → 404` · `"calculate shipping" throws` (match without null-check) · `double click on checkout creates 2 orders`.
 
-## Medido (2026-09-23, servidor local; do Boston deve ser menor)
+## Measured (2026-09-23, local server; from Boston it should be lower)
 
-- **Execução completa:** encontra **9/9 bugs** (mínimo do aceite é 5), em **~40 s**, **~48 passos**, **~55 chamadas ao Jev**
-  (~185 perguntas). Reprodutível: 5 execuções seguidas deram 9/9.
-- **Por chamada ao Jev:** latência **p50 354 ms / p90 452 ms**, ~2.200 tokens de entrada.
-- **Custo por execução: ~US$ 0,0050** (decisão ~US$ 0,0001/passo; triagem ~US$ 0,00004/bug). 1.000 execuções ≈ US$ 5.
-- **Screenshots:** JPEG q55, ~48 KB por passo, transmitidos por SSE.
+- **Full run:** finds **9/9 bugs** (the acceptance minimum is 5), in **~40 s**, **~48 steps**, **~55 Jev calls**
+  (~185 questions). Reproducible: 5 consecutive runs gave 9/9.
+- **Per Jev call:** latency **p50 354 ms / p90 452 ms**, ~2,200 input tokens.
+- **Cost per run: ~US$ 0.0050** (decision ~US$ 0.0001/step; triage ~US$ 0.00004/bug). 1,000 runs ≈ US$ 5.
+- **Screenshots:** JPEG q55, ~48 KB per step, streamed over SSE.
 
-## Roteiro de 60 s para o vídeo
+## 60 s video script
 
-1. Abrir a página: a bancada do laboratório. A topbar mostra latência e custo do Jev ao vivo. À direita, a ficha de
-   catalogação com o placar **0/9** e a gaveta de espécimes com as 9 bandejas vazias, "aguardando coleta".
-2. Clicar em **"Testar a Loja Bugada"**. Na lâmina do microscópio aparecem o selo **"ao vivo"** e o contador de passos, e a
-   tela do navegador do Jev começa a se mexer sozinha.
-3. Narrar o caderno de laboratório, embaixo: cada linha é uma decisão do Jev (ação + estratégia + a probabilidade da
-   escolha + latência). Quando ele dá **clique duplo em "Finalizar pedido"**, a tela mostra **dois pedidos** seguidos (ex.:
-   #1001 e #1002): bug de duplicidade, e o número do passo ganha um círculo vermelho.
-4. Ver o placar subir e as bandejas da gaveta recebendo os espécimes: o alfinete é cravado e aparece a etiqueta com o nome
-   científico, o passo, o tempo e a certeza do Jev (**Busca vazia → 500**, **Cupom quebra o JS**, **R$ NaN**, **Nome longo
-   estoura**…). Cada bug também ganha uma ficha no registro dos espécimes, com a evidência (o stack do erro, o HTTP 500, o
-   "R$ NaN") e a severidade dada pelo Jev.
-5. Ao terminar (~40 s), o **relatório de coleta** é preso com um alfinete sobre o microscópio: **"Teste concluído — 9/9 bugs
-   encontrados"**, com tempo, passos, custo e chamadas ao Jev. Abrir **"Ver o que o Jev vê"** (a lupa na barra do topo) para
-   mostrar as perguntas e respostas cruas — a prova de que é o Jev decidindo cada passo.
+1. Open the page: the laboratory bench. The topbar shows Jev's latency and cost live. On the right, the catalog card with the
+   **0/9** scoreboard and the specimen drawer with the 9 empty trays, "awaiting collection".
+2. Click **"Test the Buggy Store"**. On the microscope slide the **"live"** seal and the step counter appear, and
+   Jev's browser screen starts moving on its own.
+3. Narrate the lab notebook below: each line is a Jev decision (action + strategy + the probability of the
+   choice + latency). When it **double clicks "Place order"**, the screen shows **two orders** in a row (e.g.
+   #1001 and #1002): a duplicate-order bug, and that step number gets a red circle.
+4. Watch the scoreboard rise and the drawer trays receive specimens: the pin is driven in and the label appears with the
+   scientific name, the step, the time and Jev's certainty (**Empty search → 500**, **Coupon crashes the JS**, **R$ NaN**, **Long name
+   overflows**…). Each bug also gets a record in the specimen register, with the evidence (the error stack, the HTTP 500, the
+   "R$ NaN") and the severity given by Jev.
+5. When it finishes (~40 s), the **collection report** is pinned over the microscope: **"Test complete — 9/9 bugs
+   found"**, with time, steps, cost and Jev calls. Open **"See what Jev sees"** (the magnifier in the top bar) to
+   show the raw questions and answers — the proof that Jev is deciding every step.
 
-## Limitações conhecidas
+## Known limitations
 
-- **Só testa o alvo interno** (`/alvo/`). Nunca aceita URL externa — evita abuso.
-- **1 execução por vez.** Quem chega no meio assiste a atual; enfileiramos no máximo algumas execuções seguintes (uma por
-  IP). Teto de 70 passos ou 120 s por execução; para se ninguém está olhando (SSE sem clientes) via orçamento do gateway.
-- O placar 9/9 mede os bugs **plantados**; o agente também pode reportar achados "extras" legítimos (marcados como tal).
-- O agente é deliberadamente adversarial e determinístico o bastante para a demo, mas o Jev é estocástico: a ordem dos
-  passos muda a cada execução (a cobertura 9/9 se mantém).
+- **It only tests the internal target** (`/alvo/`). It never accepts an external URL — that avoids abuse.
+- **1 run at a time.** Anyone arriving mid-run watches the current one; we queue at most a few following runs (one per
+  IP). Cap of 70 steps or 120 s per run; it stops if nobody is watching (SSE with no clients) via the gateway budget.
+- The 9/9 scoreboard measures the **planted** bugs; the agent may also report legitimate "extra" findings (marked as such).
+- The agent is deliberately adversarial and deterministic enough for the demo, but Jev is stochastic: the order of
+  steps changes on every run (9/9 coverage holds).
 
-## Rodar e testar
+## Running and testing
 
 ```bash
-cd apps/qa && npm install           # instala playwright@1.57.0 (Chromium 1200 já em cache)
+cd apps/qa && npm install           # installs playwright@1.57.0 (Chromium 1200 already cached)
 cd ../.. && PORT=4108 node apps/qa/server.mjs
 ```
 
-Capturas do teste em `apps/qa/test/shots/` (`01-inicio`, `02-testando`, `03-final`, `04-inspetor`, `mobile`).
+Test captures in `apps/qa/test/shots/` (`01-inicio`, `02-testando`, `03-final`, `04-inspetor`, `mobile`).
 
-## Deploy (para o integrador)
+## Deploy (for the integrator)
 
-- **Única exceção à regra de zero-npm:** este app depende de `playwright@1.57.0` (`apps/qa/package.json`), instalado dentro
-  de `apps/qa/`.
-- **Imagem base:** `mcr.microsoft.com/playwright:v1.57.0-noble` (já traz o Chromium 1200 e todas as libs de sistema).
-  O container precisa de: `npm ci` em `apps/qa/`, Node 22, acesso ao gateway do Jev (`JEV_GATEWAY_URL`), e rodar como um
-  usuário sem privilégios — o agente já lança o Chromium com `--no-sandbox` e `--disable-dev-shm-usage`.
-- **Variáveis de ambiente:** `PORT` (4108), `JEV_GATEWAY_URL` (default `http://127.0.0.1:8787`), `SELF_URL` (URL pública do
-  próprio app, para o agente abrir `/alvo/`; default `http://127.0.0.1:$PORT`), `QA_MAX_STEPS` (70), `QA_MAX_MS` (120000).
-- **Recursos:** ~1 vCPU e ~512 MB–1 GB de RAM por execução (um Chromium headless por vez). Sem estado em disco: os pedidos
-  do alvo vivem em memória (limpos por hora). Não grava em `data/`.
+- **The only exception to the zero-npm rule:** this app depends on `playwright@1.57.0` (`apps/qa/package.json`), installed inside
+  `apps/qa/`.
+- **Base image:** `mcr.microsoft.com/playwright:v1.57.0-noble` (it already brings Chromium 1200 and all system libs).
+  The container needs: `npm ci` in `apps/qa/`, Node 22, access to the Jev gateway (`JEV_GATEWAY_URL`), and to run as an
+  unprivileged user — the agent already launches Chromium with `--no-sandbox` and `--disable-dev-shm-usage`.
+- **Environment variables:** `PORT` (4108), `JEV_GATEWAY_URL` (default `http://127.0.0.1:8787`), `SELF_URL` (public URL of
+  the app itself, so the agent can open `/alvo/`; default `http://127.0.0.1:$PORT`), `QA_MAX_STEPS` (70), `QA_MAX_MS` (120000).
+- **Resources:** ~1 vCPU and ~512 MB–1 GB of RAM per run (one headless Chromium at a time). No state on disk: the target's
+  orders live in memory (cleared hourly). It does not write to `data/`.
 
-## Intenções em qualquer site (camada viva do Site que Lê Intenções)
-O painel e a Loja Bugada carregam `<script src="/_jev/intencoes.js" defer data-contexto="…">`: a versão **genérica** da
-camada do `jev-ux`. O script é o mesmo para qualquer página e se configura sozinho:
-- **O que lê da página:** título, seções (`h1`–`h3`) e o botão principal. O botão principal é o maior e mais destacado, com
-  verbo de ação e fora do cabeçalho e do rodapé. `data-cta="#seletor"` ou `data-jev-cta` no elemento forçam a escolha.
-- **O que mede do visitante:** só contagens. São rolagem (inclusive rápida demais), sobe e desce, tempo parado,
-  passagens e cliques no botão principal, cliques de raiva, cliques fora de botões, **cliques em botões que não fazem
-  nada** (sem mudança na página em 0,9 s), focos, envios e erros de formulário **sem valores**, cópias e saída pelo topo.
-- **O que o Jev decide:** 3 perguntas numa chamada (`shared/server/intencoes.mjs`, rota `POST /_jev/intencoes/decidir`,
-  60/min por IP). São `estado`, `reacao` e `prob_acao`:
-  - **estados:** explorando, lendo com interesse, hesitando, procurando, com pressa, frustrado, pronto para agir,
-    prestes a sair;
-  - **reações:** nenhuma, boas-vindas, resumir a página, destacar a ação principal, convidar a rolar, oferecer ajuda,
-    pedir desculpas e ajudar, segurar a saída, chamar a atenção, reconhecer o interesse.
-- **O que aparece:** borda colorida pelo estado (vermelha pulsando quando frustrado, com linhas de velocidade na
-  rolagem rápida), a turma pixel na borda de baixo, o **Bit** com frases prontas e botões (atalhos para as seções, "me
-  leva lá") e um contorno no elemento certo. O contorno é roxo no botão principal e vermelho tracejado no botão que não
-  respondeu, com um agente de mochila a jato levando a maleta de socorro.
-- **Regras de código:** a reação precisa de 50% ou mais e de combinar com o estado. Espera 7 s entre falas (2,5 s se a
-  fala nova for mais urgente) e não repete. Não interrompe quem está agindo, e nada substitui uma pergunta do Bit ainda
-  sem resposta. A memória fica só na aba (`sessionStorage`), sem cookies. Clicar no Bit silencia.
-- **Robôs não veem a camada:** navegadores de automação (`navigator.webdriver`, como o Chromium do próprio QA) não a
-  carregam, então os testes do QA seguem idênticos. A execução de 23/09 achou 9/9 bugs em 33,8 s, e as telas do robô
-  saíram sem o Bit. `?intencoes=1` força a camada e `?intencoes=0` desliga.
+## Intentions on any site (live layer of the Site That Reads Intentions)
+The panel and the Buggy Store load `<script src="/_jev/intencoes.js" defer data-contexto="…">`: the **generic** version of the
+`jev-ux` layer. The script is the same for any page and configures itself:
+- **What it reads from the page:** title, sections (`h1`–`h3`) and the main button. The main button is the biggest and most prominent, with
+  an action verb and outside the header and footer. `data-cta="#selector"` or `data-jev-cta` on the element force the choice.
+- **What it measures from the visitor:** counts only. Scroll (including too fast), going up and down, idle time,
+  passes and clicks on the main button, rage clicks, clicks outside buttons, **clicks on buttons that do
+  nothing** (no page change within 0.9 s), focuses, submits and form errors **without values**, copies and exit through the top.
+- **What Jev decides:** 3 questions in one call (`shared/server/intencoes.mjs`, route `POST /_jev/intencoes/decidir`,
+  60/min per IP). They are `estado`, `reacao` and `prob_acao`:
+  - **states:** exploring, reading with interest, hesitating, searching, in a hurry, frustrated, ready to act,
+    about to leave;
+  - **reactions:** none, welcome, summarize the page, highlight the main action, invite to scroll, offer help,
+    apologize and help, hold the exit, draw attention, acknowledge the interest.
+- **What appears:** a border colored by state (red and pulsing when frustrated, with speed lines on
+  fast scroll), the pixel crowd at the bottom edge, **Bit** with ready-made lines and buttons (shortcuts to sections, "take
+  me there") and an outline on the right element. The outline is purple on the main button and dashed red on the button that did not
+  respond, with a jetpack agent carrying the rescue case.
+- **Code rules:** a reaction needs 50% or more and must match the state. It waits 7 s between lines (2.5 s if the new
+  line is more urgent) and does not repeat. It does not interrupt someone who is acting, and nothing replaces a Bit question still
+  unanswered. Memory stays in the tab (`sessionStorage`), no cookies. Clicking Bit silences it.
+- **Robots do not see the layer:** automation browsers (`navigator.webdriver`, like QA's own Chromium) do not
+  load it, so QA's tests stay identical. The 09/23 run found 9/9 bugs in 33.8 s, and the robot screens
+  came out without Bit. `?intencoes=1` forces the layer and `?intencoes=0` disables it.
 
-Cena para o vídeo: no carrinho da Loja Bugada, digite um CEP inválido e clique em "Calcular frete" (bug plantado: o
-botão não faz nada). Em ~1 s a borda fica vermelha, o botão ganha contorno tracejado, o agente de socorro voa até ele e
-o Bit pede desculpas: *"Esse clique em “Calcular frete” não fez nada, né? 😅"*. O Jev escolheu "pedir desculpas e
-ajudar" com 90–92%. Em outro site nosso, basta a mesma linha de script e `registrarIntencoes(app)` no servidor. Fora
-do showcase, o site precisa de uma rota equivalente com a chave do Jev.
+Video scene: in the Buggy Store cart, type an invalid ZIP code and click "Calculate shipping" (planted bug: the
+button does nothing). In ~1 s the border turns red, the button gets a dashed outline, the rescue agent flies to it and
+Bit apologizes: *"That click on "Calcular frete" didn't do anything, did it? 😅"*. Jev chose "apologize and
+help" with 90–92%. On another of our sites, the same line of script and `registrarIntencoes(app)` on the server are enough. Outside
+the showcase, the site needs an equivalent route with the Jev key.

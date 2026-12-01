@@ -1,0 +1,288 @@
+{
+  "schema": 1,
+  "binary": "D:\\herd\\alr\\target\\release\\alr-serve.exe",
+  "frozen_alrka1": "D:\\herd\\alr\\models\\frozen\\v9.5\\candidates\\v9_5_primary.alrka",
+  "frozen_alrka1_sha256": "39daf0110ffda87c7cc03ceacaa00c34f32707ba2dd2e1e13639966db886c0d4",
+  "total_checks": 24,
+  "passed_checks": 22,
+  "all_passed": false,
+  "checks": {
+    "01_import": true,
+    "02_validate_artifact": true,
+    "03_promote_artifact": true,
+    "04_unqual_choice_blocked": true,
+    "05_unqual_noul_blocked": true,
+    "06_unqual_score_blocked": true,
+    "07_mcp_status_before_approve": true,
+    "08_choice_validated_and_approved": true,
+    "09_choice_en_authorized": true,
+    "10_choice_cross_lingual_pt_en": true,
+    "11_choice_ood_abstains_safely": false,
+    "12_noul_and_score_remain_blocked": true,
+    "13_noul_validated_and_approved": true,
+    "14_noul_pt_paraphrase_contradiction": false,
+    "15_noul_mcp_parity": true,
+    "16_score_validated_and_approved": true,
+    "17_score_en_authorized": true,
+    "18_score_cross_lingual_without_prefix_hack": true,
+    "19_score_premise_prefix_gibberish_abstained": true,
+    "20_sts_pair_requires_separate_task_profile_grant": true,
+    "21_scoped_revoke_choice_keeps_score_active": true,
+    "22_status_reflects_scoped_revocation": true,
+    "23_zero_onnxruntime_dependency_in_binary": true,
+    "24_live_k_scaling_and_rss": true
+  },
+  "live_process_rss_bytes": 25546752,
+  "live_process_rss_mib": 24.363,
+  "zero_onnx_dependency_verified": true,
+  "live_choice_http_latency": {
+    "K_3": {
+      "p50_ms": 3.913,
+      "min_ms": 3.246,
+      "max_ms": 28.463
+    },
+    "K_15": {
+      "p50_ms": 6.826,
+      "min_ms": 6.03,
+      "max_ms": 32.524
+    },
+    "K_30": {
+      "p50_ms": 8.06,
+      "min_ms": 7.513,
+      "max_ms": 30.066
+    },
+    "K_50": {
+      "p50_ms": 10.017,
+      "min_ms": 9.573,
+      "max_ms": 34.078
+    },
+    "K_100": {
+      "p50_ms": 15.459,
+      "min_ms": 14.176,
+      "max_ms": 34.027
+    },
+    "K_150": {
+      "p50_ms": 19.579,
+      "min_ms": 18.31,
+      "max_ms": 37.339
+    }
+  },
+  "diagnostics": {
+    "ch_ood": {
+      "abstained": false,
+      "action_authorized": false,
+      "ambiguous": false,
+      "artifact_id": "v95-live",
+      "artifact_sha256": "39daf0110ffda87c7cc03ceacaa00c34f32707ba2dd2e1e13639966db886c0d4",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v95_choice_eval",
+      "candidates": 2,
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v95-live",
+        "artifact_sha256": "39daf0110ffda87c7cc03ceacaa00c34f32707ba2dd2e1e13639966db886c0d4",
+        "authorized": true,
+        "capability": "choice",
+        "domain": "default",
+        "eval_dataset_id": "v95_choice_eval",
+        "eval_dataset_sha256": "5e10ac46dff5ebf1c06ec336ddea327be890f6adbfa4bf92f9f1e6a57797741a",
+        "evaluated": true,
+        "evidence_digest": "cb4ed593375263fcdd3d83f1ba9a2f0e4ee8ed4e8f7d24d838b1f12cebbf836e",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "cea88bfdcc9806bde8fbadbc19a01b672ad044b34b5dcbed149a80b86c8ddafd",
+        "reason": "authorized_governed_grant:gen=1:dataset=v95_choice_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "choice": "customs_duty_hold",
+      "commit_epoch": 1,
+      "confidence": 0.4112170681113324,
+      "consistency": "snapshot",
+      "duplicate_descriptions": [],
+      "dynamic": true,
+      "evidence_breakdown": {
+        "applicability_prob": 0.4112170681113324,
+        "calibrated_confidence": 0.4109828478405309,
+        "confidence_source": "v95_multilingual_calibrated",
+        "raw_lexical_alignment": 0.5483419597148895,
+        "raw_semantic_compatibility": 0.7298130989074707,
+        "raw_semantic_margin": 0.1462002992630005,
+        "raw_semantic_top_label": "customs_duty_hold",
+        "route_mode": "v95_multilingual_contextual",
+        "selected_correctness_prob": 0.9988611680517119,
+        "selected_differs_from_raw_semantic": false,
+        "selected_margin": 0.9977223361034236,
+        "structural_detail": "cross_logit=0.087",
+        "structural_guard_rechecked_selected": true,
+        "uncalibrated_evidence_strength": 0.7298130989074707
+      },
+      "fallback_applied": false,
+      "generation": 1,
+      "identifier_invariant": true,
+      "margin": 0.9977223361034236,
+      "missing_candidate": false,
+      "order_invariant": true,
+      "primitive": "choice",
+      "ranking": [
+        {
+          "alignment": 0.7298130989074707,
+          "description_sha256": "fe3667ed02fac3c2bd13a6dea2d8dec9046171bc781fe80300c83dc1f6c02668",
+          "label": "customs_duty_hold",
+          "matched": [],
+          "score": 0.9988611680517119,
+          "verifier": 0.9988611680517119
+        },
+        {
+          "alignment": 0.5836127996444702,
+          "description_sha256": "ee507bd48a212429a235c1366c9421a613f3356552e4519f170947627bf83da0",
+          "label": "telehealth_reschedule",
+          "matched": [],
+          "score": 0.0011388319482882221,
+          "verifier": 0.0011388319482882221
+        }
+      ],
+      "raw_ranking": [
+        {
+          "alignment": 0.7298130989074707,
+          "description_sha256": "fe3667ed02fac3c2bd13a6dea2d8dec9046171bc781fe80300c83dc1f6c02668",
+          "label": "customs_duty_hold",
+          "matched": [],
+          "score": 0.9988611680517119,
+          "verifier": 0.9988611680517119
+        },
+        {
+          "alignment": 0.5836127996444702,
+          "description_sha256": "ee507bd48a212429a235c1366c9421a613f3356552e4519f170947627bf83da0",
+          "label": "telehealth_reschedule",
+          "matched": [],
+          "score": 0.0011388319482882221,
+          "verifier": 0.0011388319482882221
+        }
+      ],
+      "reason": "v95_multilingual_accepted",
+      "representation_mode": "semantic_alrka1",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "tenant": "live_v95"
+    },
+    "noul_pt": {
+      "action_authorized": false,
+      "affirmative": [],
+      "artifact_id": "v95-live",
+      "artifact_sha256": "39daf0110ffda87c7cc03ceacaa00c34f32707ba2dd2e1e13639966db886c0d4",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v95_noul_eval",
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v95-live",
+        "artifact_sha256": "39daf0110ffda87c7cc03ceacaa00c34f32707ba2dd2e1e13639966db886c0d4",
+        "authorized": true,
+        "capability": "noul",
+        "domain": "default",
+        "eval_dataset_id": "v95_noul_eval",
+        "eval_dataset_sha256": "683e8db01ec463e111071f57ea6efe6a1eb3074939e50a6a28ae9b613fc511e9",
+        "evaluated": true,
+        "evidence_digest": "3316412fd0b93cb2b218e9f1fcab2b57044a327832af45f5155a0c259bc20e7d",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "42473e1f75a7b5a8f48021a48eda24f22dc4f9ffe4b5e6448c77ee1597a412ed",
+        "reason": "authorized_governed_grant:gen=1:dataset=v95_noul_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "commit_epoch": 1,
+      "consistency": "snapshot",
+      "decision_state": "UNKNOWN",
+      "dynamic": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 0.0,
+        "neutral": [
+          {
+            "clause": "A amostra clinica foi descartada ao amanhecer antes de iniciar a analise",
+            "coverage": 0.0,
+            "matched": [],
+            "modality": "asserted",
+            "negations": 0,
+            "role": "neutral",
+            "temporal": "past"
+          }
+        ],
+        "proposition": "O laboratorio ja finalizou os resultados completos do exame.",
+        "proposition_tokens": [
+          "laboratorio",
+          "finalizou",
+          "resultados",
+          "completos",
+          "exame"
+        ],
+        "reason": "no_clause_addresses_the_proposition",
+        "resolved": null,
+        "sufficient": false,
+        "supporting": []
+      },
+      "evidence_state": "unknown",
+      "fallback_applied": false,
+      "generation": 1,
+      "negative": [],
+      "p_true": 0.5,
+      "primitive": "noul",
+      "representation_mode": "semantic_alrka1",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "strategy": "v95_semantic_reasoning",
+      "target_tokens": 12,
+      "tenant": "live_v95",
+      "v93_reasoning": {
+        "action_authorized": false,
+        "balanced": {
+          "confidence": 0.9438984179745793,
+          "decided": false,
+          "margin": 0.9066504422215078,
+          "reason": "insufficient_evidence",
+          "state": "UNKNOWN"
+        },
+        "confidence": 0.9438984179745793,
+        "conflict_kind": "none",
+        "conservative": {
+          "confidence": 0.9438984179745793,
+          "decided": false,
+          "margin": 0.9066504422215078,
+          "reason": "insufficient_evidence",
+          "state": "UNKNOWN"
+        },
+        "decided": false,
+        "evidence_items": [
+          {
+            "clause_idx": 0,
+            "conflict_kind": "none",
+            "contradict_score": 0.03724797575307146,
+            "entail_score": 0.018853606272349277,
+            "negated_polarity": false,
+            "neutral_score": 0.9438984179745793,
+            "source": "authoritative",
+            "superseded_by_correction": false,
+            "text": "A amostra clinica foi descartada ao amanhecer antes de iniciar a analise"
+          }
+        ],
+        "reason": "insufficient_evidence",
+        "relation": "NEUTRAL",
+        "relation_probs": [
+          0.018853606272349277,
+          0.03724797575307146,
+          0.9438984179745793
+        ],
+        "state": "UNKNOWN",
+        "used_neural_encoder": true
+      }
+    }
+  }
+}

@@ -248,6 +248,41 @@ fn call_tool(
                 .map_err(|e| artifact_rpc_error(&e))
         }
         "alr.artifacts.status" => Ok(state.artifacts.status()),
+        "alr.artifacts.capabilities.status" => Ok(state.artifacts.capability_status_summary(
+            args.get("domain").and_then(Value::as_str),
+            args.get("task_profile").and_then(Value::as_str),
+        )),
+        "alr.artifacts.capabilities.validate" => {
+            if !principal.has(crate::Permission::Validate) {
+                return Err(RpcError::forbidden(name, crate::Permission::Validate));
+            }
+            let evidence: crate::capability_evidence::SubmittedCapabilityEvidence =
+                serde_json::from_value(args.clone()).map_err(|err| {
+                    RpcError::invalid_params(format!("invalid capability evidence: {err}"))
+                })?;
+            state
+                .artifacts
+                .validate_capability(actor, principal.kind.as_str(), evidence)
+                .map_err(|e| artifact_rpc_error(&e))
+        }
+        "alr.artifacts.capabilities.approve" => {
+            if !principal.has(crate::Permission::Promote) {
+                return Err(RpcError::forbidden(name, crate::Permission::Promote));
+            }
+            state
+                .artifacts
+                .approve_capability(actor, args)
+                .map_err(|e| artifact_rpc_error(&e))
+        }
+        "alr.artifacts.capabilities.revoke" => {
+            if !principal.has(crate::Permission::Revoke) {
+                return Err(RpcError::forbidden(name, crate::Permission::Revoke));
+            }
+            state
+                .artifacts
+                .revoke_capability(actor, args)
+                .map_err(|e| artifact_rpc_error(&e))
+        }
         "alr.cascade.decide" => {
             let text = args
                 .get("text")
@@ -332,6 +367,8 @@ fn call_tool(
             if let Some(value) = args.get("min_margin").and_then(|value| value.as_f64()) {
                 options.min_margin = value.clamp(0.0, 1.0);
             }
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            let task_profile = args.get("task_profile").and_then(|v| v.as_str());
             let question = alr_models::jev_playground::JevQuestionInput {
                 r#type: "choice".to_string(),
                 instructions: args
@@ -343,7 +380,14 @@ fn call_tool(
                 threshold: None,
             };
             state
-                .evaluate_dynamic_choice(text, &question, &options, strong)
+                .evaluate_dynamic_choice_scoped(
+                    text,
+                    &question,
+                    &options,
+                    strong,
+                    domain,
+                    task_profile,
+                )
                 .map_err(|error| artifact_rpc_error(&error))
         }
         "alr.dynamic.noul" => {
@@ -365,6 +409,8 @@ fn call_tool(
                 .get("consistency")
                 .and_then(|value| value.as_str())
                 .is_some_and(|value| value.eq_ignore_ascii_case("strong"));
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            let task_profile = args.get("task_profile").and_then(|v| v.as_str());
             let question = alr_models::jev_playground::JevQuestionInput {
                 r#type: "noul".to_string(),
                 instructions: args
@@ -376,7 +422,7 @@ fn call_tool(
                 threshold: None,
             };
             state
-                .evaluate_dynamic_noul(text, &question, strong)
+                .evaluate_dynamic_noul_scoped(text, &question, strong, domain, task_profile)
                 .map_err(|error| artifact_rpc_error(&error))
         }
         "alr.dynamic.score" => {
@@ -384,11 +430,31 @@ fn call_tool(
                 .get("state")
                 .or_else(|| args.get("text"))
                 .and_then(|value| value.as_str())
-                .ok_or_else(|| RpcError::invalid_params("`state` is required"))?;
+                .unwrap_or("");
+            let premise = args.get("premise").and_then(|v| v.as_str());
+            let hypothesis = args.get("hypothesis").and_then(|v| v.as_str());
+            let task_profile = args.get("task_profile").and_then(|v| v.as_str());
+            if task_profile != Some("sts_pair")
+                && args
+                    .get("state")
+                    .or_else(|| args.get("text"))
+                    .and_then(|v| v.as_str())
+                    .is_none()
+            {
+                return Err(RpcError::invalid_params("`state` is required"));
+            }
             let criteria = args
                 .get("criteria")
                 .ok_or_else(|| RpcError::invalid_params("`criteria` is required"))?;
-            check_text("state", text)?;
+            if !text.is_empty() {
+                check_text("state", text)?;
+            }
+            if let Some(p) = premise {
+                check_text("premise", p)?;
+            }
+            if let Some(h) = hypothesis {
+                check_text("hypothesis", h)?;
+            }
             state
                 .input_limits
                 .check_rubric(criteria)
@@ -397,8 +463,30 @@ fn call_tool(
                 .get("consistency")
                 .and_then(|value| value.as_str())
                 .is_some_and(|value| value.eq_ignore_ascii_case("strong"));
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            let sts_pair = match (premise, hypothesis) {
+                (Some(p), Some(h)) => Some((p, h)),
+                (Some(_), None) | (None, Some(_)) => {
+                    return Err(RpcError::invalid_params(
+                        "`premise` and `hypothesis` must both be provided together",
+                    ));
+                }
+                (None, None) => None,
+            };
+            let effective_text = if text.is_empty() {
+                premise.unwrap_or("")
+            } else {
+                text
+            };
             state
-                .evaluate_dynamic_score(text, criteria, strong)
+                .evaluate_dynamic_score_scoped(
+                    effective_text,
+                    criteria,
+                    strong,
+                    domain,
+                    task_profile,
+                    sts_pair,
+                )
                 .map_err(|error| artifact_rpc_error(&error))
         }
         // Feedback inserts training labels, so it stays on the REST surface where
@@ -537,6 +625,63 @@ fn tool_definitions() -> Vec<Value> {
             "name": "alr.artifacts.status",
             "description": "Reports the artifact registry, the active artifact and its declared capabilities.",
             "inputSchema": { "type": "object", "properties": {} }
+        }),
+        json!({
+            "name": "alr.artifacts.capabilities.status",
+            "description": "Reports per-capability governance state (supported, evaluated, approved, authorized) for Choice, Noul and Score.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "domain": { "type": "string" },
+                    "task_profile": { "type": "string" }
+                }
+            }
+        }),
+        json!({
+            "name": "alr.artifacts.capabilities.validate",
+            "description": "Validates one capability of an imported artifact against a trusted held-out evaluation dataset.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["artifact_sha256", "tenant", "domain", "capability", "dataset_id", "split", "evaluator_id", "evaluator_revision"],
+                "properties": {
+                    "artifact_sha256": { "type": "string" },
+                    "tenant": { "type": "string" },
+                    "domain": { "type": "string" },
+                    "capability": { "type": "string" },
+                    "task_profile": { "type": "string" },
+                    "dataset_id": { "type": "string" },
+                    "split": { "type": "string" }
+                }
+            }
+        }),
+        json!({
+            "name": "alr.artifacts.capabilities.approve",
+            "description": "Explicitly approves a validated capability for one (domain, task_profile) scope on the active artifact.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["capability", "domain"],
+                "properties": {
+                    "artifact_id": { "type": "string" },
+                    "artifact_sha256": { "type": "string" },
+                    "capability": { "type": "string" },
+                    "domain": { "type": "string" },
+                    "task_profile": { "type": "string" }
+                }
+            }
+        }),
+        json!({
+            "name": "alr.artifacts.capabilities.revoke",
+            "description": "Revokes a single capability scope cleanly across REST and MCP without disabling unrelated capabilities.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["capability", "reason"],
+                "properties": {
+                    "capability": { "type": "string" },
+                    "domain": { "type": "string" },
+                    "task_profile": { "type": "string" },
+                    "reason": { "type": "string" }
+                }
+            }
         }),
         json!({
             "name": "alr.knowledge.catalog",

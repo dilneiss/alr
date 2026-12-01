@@ -1,12 +1,12 @@
-# Runtime de Produção Experimental (ALR Daemon)
+# Experimental Production Runtime (ALR Daemon)
 
-## 1. Operação Contínua e Event-Driven
+## 1. Continuous, Event-Driven Operation
 
-Na Fase 4, o ALR pode operar como um **daemon autônomo contínuo**, recebendo eventos de webhooks, enfileirando tarefas na `TaskQueue`, recuperando conhecimento no Qdrant, executando planos de skills com conectores externos e auditando os resultados sem intervenção constante de operadores.
+In Phase 4, ALR can operate as a **continuous autonomous daemon**, receiving webhook events, enqueueing tasks in the `TaskQueue`, retrieving knowledge from Qdrant, executing skill plans with external connectors and auditing the results without constant operator intervention.
 
-## 2. Encerramento Gracioso (Graceful Shutdown)
+## 2. Graceful Shutdown
 
-Ao receber sinais de término do sistema operacional (`SIGTERM` / `Ctrl+C`):
-1. O runtime interrompe o recebimento de novas tarefas.
-2. Salva o checkpoint atual de todas as tarefas em execução.
-3. Aguarda a drenagem e encerra as conexões de forma segura, garantindo integridade transacional no SQLite e no Qdrant.
+When receiving operating system termination signals (`SIGTERM` / `Ctrl+C`):
+1. The runtime stops accepting new tasks.
+2. It saves the current checkpoint of every running task.
+3. It waits for drain and closes connections safely, guaranteeing transactional integrity in SQLite and Qdrant.

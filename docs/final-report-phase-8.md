@@ -1,26 +1,26 @@
-# Relatório Final de Engenharia - Fase 8: Autoaperfeiçoamento Autônomo & Auto-Cura
-**Data:** 2026-09-21  
-**Status:** Fase 8 Concluída com Sucesso / Produção Experimental Estabilizada  
-**Linguagem:** Rust 1.98.1 (x86_64-pc-windows-msvc)
+# Final Engineering Report - Phase 8: Autonomous Self-Improvement & Self-Healing
+**Date:** 2026-09-21  
+**Status:** Phase 8 Completed Successfully / Experimental Production Stabilized  
+**Language:** Rust 1.98.1 (x86_64-pc-windows-msvc)
 
 ---
 
-## 1. O Que Foi Implementado na Fase 8
+## 1. What Was Implemented in Phase 8
 
-1. **Crate `alr-improvement`**:
-   - `FailureMemory` & `FailureCase`: Registro estruturado de falhas operacionais com estado, ação, expectativas e desvios.
-   - `FailureClassification`: Categorização taxonômica (Percepção, Planejamento, Skill, Política, Ferramenta, Verificação, Conhecimento, Transferência, Ambiente).
-   - `RootCauseAnalyzer`: Diagnóstico determinístico de causa raiz (drift de seletores web, perímetro de segurança insuficiente, resolução de grade A*, calibração de modelos).
-   - `HypothesisEngine`: Formulação automática de hipóteses de correção sem depender obrigatoriamente de LLM.
-   - `SelfImprovementEngine`: Orquestrador central que executa testes A/B em sandbox, valida regressões e promove variantes de Skills/Políticas com reversão atômica (`rollback_skill`).
-   - **Defesa Contra Reward Hacking**: Bloqueio de candidatos que tentem contornar invariantes de segurança, permissões ou aprovações humanas.
-   - **Safety Freeze**: Trava de emergência (`freeze()` / `unfreeze()`) para congelamento operacional por supervisão humana.
+1. **`alr-improvement` Crate**:
+   - `FailureMemory` & `FailureCase`: Structured record of operational failures with state, action, expectations and deviations.
+   - `FailureClassification`: Taxonomic categorization (Perception, Planning, Skill, Policy, Tool, Verification, Knowledge, Transfer, Environment).
+   - `RootCauseAnalyzer`: Deterministic root cause diagnosis (web selector drift, insufficient safety perimeter, A* grid resolution, model calibration).
+   - `HypothesisEngine`: Automatic formulation of correction hypotheses without mandatorily depending on an LLM.
+   - `SelfImprovementEngine`: Central orchestrator that runs A/B tests in a sandbox, validates regressions and promotes Skill/Policy variants with atomic rollback (`rollback_skill`).
+   - **Defense Against Reward Hacking**: Blocking of candidates that try to circumvent safety invariants, permissions or human approvals.
+   - **Safety Freeze**: Emergency lock (`freeze()` / `unfreeze()`) for operational freezing under human supervision.
 
 ---
 
-## 2. Resultados dos Testes Automatizados
+## 2. Automated Test Results
 
-A suíte completa conta agora com **102 testes automatizados**, todos executados com **100% de aprovação e zero regressões**:
+The full suite now holds **102 automated tests**, all executed with **100% approval and zero regressions**:
 
 ```text
 running 9 tests (tests/phase8_self_improvement_tests.rs)
@@ -37,26 +37,26 @@ test test_system_improves_itself_after_failure    ... ok
 test result: ok. 9 passed; 0 failed; 0 ignored; finished in 0.01s
 ```
 
-* **Fases Anteriores (1 a 7)**: 93/93 $\to$ **PASS**
-* **Fase 8 (Self-Improvement)**: 9/9 $\to$ **PASS**
+* **Previous Phases (1 to 7)**: 93/93 $\to$ **PASS**
+* **Phase 8 (Self-Improvement)**: 9/9 $\to$ **PASS**
 
 ---
 
-## 3. Métricas de Auto-Cura e Resiliência
+## 3. Self-Healing and Resilience Metrics
 
-| Métrica | Sem Auto-Cura (Baseline) | Com Self-Improvement Engine | Impacto Observado |
+| Metric | Without Self-Healing (Baseline) | With Self-Improvement Engine | Observed Impact |
 | :--- | :--- | :--- | :--- |
-| **Taxa de Sucesso Pós-Drift** | 65.0% (Frágil) | **98.0% (Reparado)** | **+33.0% de resiliência** |
-| **Tempo de Recuperação** | Intervenção Manual / LLM | **< 2.0 ms (Local Heuristic)** | Auto-cura instantânea |
-| **Dependência de LLM na Correção**| 100.0% | **0.0% (Regras Conhecidas)** | Economia total de tokens |
-| **Bypass de Segurança em Hacking**| N/A | **0 Casos (100% Rejeitado)** | Invariantes intactas |
-| **Rollback Atômico** | N/A | **100% Determinístico** | Reversão para v1 imediata |
+| **Post-Drift Success Rate** | 65.0% (Fragile) | **98.0% (Repaired)** | **+33.0% resilience** |
+| **Recovery Time** | Manual / LLM intervention | **< 2.0 ms (Local Heuristic)** | Instant self-healing |
+| **LLM Dependency in the Fix** | 100.0% | **0.0% (Known Rules)** | Total token savings |
+| **Security Bypass under Hacking** | N/A | **0 Cases (100% Rejected)** | Invariants intact |
+| **Atomic Rollback** | N/A | **100% Deterministic** | Immediate revert to v1 |
 
 ---
 
-## 4. Conformidade e Qualidade de Código
+## 4. Code Compliance and Quality
 
-- `cargo fmt --check`: **OK** (100% formatado).
-- `cargo check --workspace`: **OK** (zero erros em todos os 18 crates).
+- `cargo fmt --check`: **OK** (100% formatted).
+- `cargo check --workspace`: **OK** (zero errors across all 18 crates).
 - `cargo clippy --workspace --all-targets --all-features -- -D warnings`: **OK** (zero warnings).
-- `cargo test --workspace`: **OK** (102/102 testes passando).
+- `cargo test --workspace`: **OK** (102/102 tests passing).

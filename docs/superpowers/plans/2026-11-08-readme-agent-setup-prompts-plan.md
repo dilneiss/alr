@@ -67,7 +67,7 @@ Insert right after line 20 (after the introductory quote block and before `<div 
 
 ### Prompts to Include
 
-1. **Prompt 1: Instalação Automática, Autostart no Boot e Playground ao Vivo**
+1. **Prompt 1: Automatic Installation, Boot Autostart and Live Playground**
    - Instructs the receiving agent to:
      - Detect OS (`uname -s` / `$env:OS`), architecture, and if Linux, read `/etc/os-release` to distinguish Ubuntu/Debian from Fedora/Arch.
      - Check and install required prerequisites (`git`, `curl`, build tools, Rust 1.80+ via `rustup` or official package managers).
@@ -82,7 +82,7 @@ Insert right after line 20 (after the introductory quote block and before `<div 
      - Open default browser pointing to `http://localhost:3000`.
      - Report concrete service status, PID, port, and how to stop/restart.
 
-2. **Prompt 2: Atualização Manual Imediata**
+2. **Prompt 2: Immediate Manual Update**
    - Instructs the receiving agent to:
      - Locate ALR checkout and active service.
      - Scope discard policy: Run `git reset --hard HEAD` within the ALR directory to discard tracked local code edits as requested, explicitly avoiding `git clean -fd` to preserve `.env`, SQLite databases (`alr_state.db`, `trading.db`), and user files.
@@ -92,7 +92,7 @@ Insert right after line 20 (after the introductory quote block and before `<div 
      - Verify `http://localhost:3000` health check.
      - Report new commit hash and service uptime.
 
-3. **Prompt 3: Atualização Automática Diária**
+3. **Prompt 3: Daily Automatic Update**
    - Instructs the receiving agent to:
      - Create an idempotent scheduled job set to run once per calendar day:
        - Windows: Scheduled task running daily.
@@ -100,7 +100,7 @@ Insert right after line 20 (after the introductory quote block and before `<div 
        - macOS: `launchd` calendar interval (`StartCalendarInterval`).
      - The daily script:
        - Checks `git fetch origin main`.
-       - If `git rev-parse HEAD` == `git rev-parse @{u}`, logs "Sem atualizações hoje" and exits without touching the service.
+       - If `git rev-parse HEAD` == `git rev-parse @{u}`, logs "No updates today" and exits without touching the service.
        - If updates exist: discards tracked edits, pulls, recompiles, restarts service, tests `http://localhost:3000`.
        - If build fails: keeps old binary running, logs failure, and alerts.
      - Outputs exact command to inspect logs and command to disable the daily update timer.

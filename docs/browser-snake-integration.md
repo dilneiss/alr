@@ -1,88 +1,88 @@
-# Guia: Como Conectar o ALR ao Seu Navegador Real para Jogar Snake
+# Guide: How to Connect ALR to Your Real Browser to Play Snake
 
-Este guia explica o pipeline exato do **ALR (Autonomous Learning Runtime)** para controlar o navegador, ler o jogo da cobrinha em sites reais como `https://wutools.com/pt/jogos/jogo-da-cobrinha`, aprender com a LLM quando necessário e jogar autonomamente.
+This guide explains the exact **ALR (Autonomous Learning Runtime)** pipeline for controlling the browser, reading the snake game on real websites such as `https://wutools.com/pt/jogos/jogo-da-cobrinha`, learning from the LLM when needed and playing autonomously.
 
 ---
 
-## 1. A Arquitetura de Controle do Navegador Real
+## 1. The Real Browser Control Architecture
 
-Para jogar em um site externo no navegador sem trapacear nem ler memória interna, o ALR utiliza três camadas conectadas:
+To play on an external site in the browser without cheating or reading internal memory, ALR uses three connected layers:
 
 ```text
   ┌────────────────────────────────────────────────────────┐
-  │ 1. NAVEGADOR REAL (Chrome / Chromium via CDP)          │
-  │    Acessa: https://wutools.com/pt/jogos/jogo-da-cobrinha│
-  │    Renderiza o <canvas> HTML5 a 60 FPS                 │
+  │ 1. REAL BROWSER (Chrome / Chromium via CDP)            │
+  │    Opens: https://wutools.com/pt/jogos/jogo-da-cobrinha│
+  │    Renders the HTML5 <canvas> at 60 FPS                │
   └───────────────────────────┬────────────────────────────┘
                               │
                               ▼
   ┌────────────────────────────────────────────────────────┐
-  │ 2. PERCEPÇÃO VISUAL PURA (alr-perception)              │
-  │    - Captura o frame do canvas (<canvas>.getImageData) │
-  │    - Detecta pixels da cobra (Verde: rgb(68, 161, 72)) │
-  │    - Detecta pixels da comida (Vermelho: rgb(255, 68, 68))│
-  │    - Extrai coordenadas da cabeça, corpo e comida      │
-  │    - Constrói o estado com sensores de perigo          │
+  │ 2. PURE VISUAL PERCEPTION (alr-perception)             │
+  │    - Captures the canvas frame (<canvas>.getImageData) │
+  │    - Detects snake pixels (Green: rgb(68, 161, 72))    │
+  │    - Detects food pixels (Red: rgb(255, 68, 68))       │
+  │    - Extracts head, body and food coordinates          │
+  │    - Builds the state with danger sensors              │
   └───────────────────────────┬────────────────────────────┘
                               │
                               ▼
   ┌────────────────────────────────────────────────────────┐
-  │ 3. MOTOR COGNITIVO & ROTEADOR DE DECISÃO (alr-agent)   │
-  │    - Estado conhecido? -> Executa a Q-Table / Skill    │
-  │    - Estado novo/perigo? -> Consulta a LLM (Teacher)    │
-  │    - Validador de Regras -> Impede colisões óbvias     │
+  │ 3. COGNITIVE ENGINE & DECISION ROUTER (alr-agent)      │
+  │    - Known state? -> Runs the Q-Table / Skill          │
+  │    - New state/danger? -> Queries the LLM (Teacher)     │
+  │    - Rule Validator -> Prevents obvious collisions      │
   └───────────────────────────┬────────────────────────────┘
                               │
                               ▼
   ┌────────────────────────────────────────────────────────┐
-  │ 4. CONTROLE DE TECLADO LEGÍTIMO (alr-execution)        │
-  │    - Injeta teclas no navegador: ArrowUp, ArrowDown,   │
+  │ 4. LEGITIMATE KEYBOARD CONTROL (alr-execution)         │
+  │    - Injects keys into the browser: ArrowUp, ArrowDown,│
   │      ArrowLeft, ArrowRight                             │
-  │    - Taxa de controle suave (~140ms por tick)          │
+  │    - Gentle control rate (~140ms per tick)             │
   └────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 2. Como Fazer o ALR Aprender com a LLM para Jogar no Navegador
+## 2. How to Make ALR Learn from the LLM to Play in the Browser
 
-### O Fluxo Cognitivo da LLM:
-1. **Cold-Start (Primeira Rodada):**
-   Ao abrir o site pela primeira vez, a cobra não sabe a proporção do grid daquele site específico. O agente detecta **novidade alta** e envia uma requisição para a LLM (`KnowledgeRequest`):
+### The LLM's Cognitive Flow:
+1. **Cold Start (First Round):**
+   When the site is opened for the first time, the snake does not know the grid proportions of that specific site. The agent detects **high novelty** and sends a request to the LLM (`KnowledgeRequest`):
    ```json
    {
      "state": { "head": [290, 250], "food": [270, 290], "danger_front": false },
-     "context": "Jogo da Cobrinha em canvas 500x500. Decida o movimento seguro."
+     "context": "Snake game on a 500x500 canvas. Decide the safe movement."
    }
    ```
-2. **Proposta Estruturada da LLM:**
-   A LLM retorna uma regra de procedimento:
+2. **Structured LLM Proposal:**
+   The LLM returns a procedure rule:
    ```json
    {
      "action": "ArrowDown",
-     "reason": "Alinhar verticalmente com a comida antes de virar para o alvo",
+     "reason": "Align vertically with the food before turning towards the target",
      "confidence": 0.94
    }
    ```
-3. **Validador de Segurança do ALR (`ProposalValidator`):**
-   Antes de permitir o clique no navegador, o validador confere se a ação proposta não colide com as bordas (ex.: se a cabeça já estiver em `y=480`, recusará `ArrowDown`).
-4. **Cristalização em Skill Local:**
-   O movimento aprovado é gravado na **Q-Table** e no banco SQLite (`alr_state.db`).
-5. **Autonomia:**
-   Nas rodadas seguintes, a LLM **não é mais chamada**, e o agente passa a jogar sozinho a centenas de quadros por segundo.
+3. **ALR Safety Validator (`ProposalValidator`):**
+   Before allowing the browser key press, the validator checks that the proposed action does not collide with the edges (e.g. if the head is already at `y=480`, it will refuse `ArrowDown`).
+4. **Crystallization into a Local Skill:**
+   The approved movement is written to the **Q-Table** and to the SQLite database (`alr_state.db`).
+5. **Autonomy:**
+   On the following rounds the LLM **is no longer called**, and the agent plays on its own at hundreds of frames per second.
 
 ---
 
-## 3. Script Pronto para Executar no Seu Navegador
+## 3. Ready-to-Run Script in Your Browser
 
-O script em JavaScript/Node utilizando a ponte CDP do ALR já está configurado no runtime. Para testar o jogo rodando diretamente no browser:
+The JavaScript/Node script using the ALR CDP bridge is already configured in the runtime. To test the game running directly in the browser:
 
 ```bash
-# Executa a suíte de validação de navegador e jogos externos
+# Runs the browser and external game validation suite
 cargo run -p alr-cli -- 3d external-demo
 ```
 
-E para o modo visual completo no terminal local:
+And for the complete visual mode in the local terminal:
 ```powershell
 Set-Location D:\projetos\alr; C:\Users\dilne\.cargo\bin\cargo.exe run -p alr-cli -- snake --mode visual
-```
+```

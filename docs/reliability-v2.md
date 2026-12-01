@@ -1,12 +1,12 @@
-# Confiabilidade V2: Circuit Breaker e Verificação de Pós-Condição
+# Reliability V2: Circuit Breaker and Post-Condition Verification
 
-## 1. Circuit Breaker para Conectores Externos
+## 1. Circuit Breaker for External Connectors
 
-Para evitar que falhas prolongadas de provedores externos saturem o agente:
-* **Closed**: Operação normal.
-* **Open**: Disparado após $N$ falhas consecutivas (padrão 3 ou 5). Novas chamadas são bloqueadas imediatamente com `Circuit Breaker Active`.
-* **Half-Open**: Após janela de resfriamento, autoriza uma chamada de teste para verificar se o provedor se recuperou.
+To prevent prolonged external provider failures from saturating the agent:
+* **Closed**: Normal operation.
+* **Open**: Tripped after $N$ consecutive failures (default 3 or 5). New calls are blocked immediately with `Circuit Breaker Active`.
+* **Half-Open**: After the cooldown window, it authorizes a single probe call to check whether the provider has recovered.
 
-## 2. Idempotência em Conectores de Escrita
+## 2. Idempotency in Write Connectors
 
-Conectores REST injetam o cabeçalho `Idempotency-Key` em operações de mutação, garantindo que retries por falha temporária de rede não criem transações duplicadas no provedor externo.
+REST connectors inject the `Idempotency-Key` header on mutation operations, guaranteeing that retries caused by a temporary network failure do not create duplicate transactions on the external provider.

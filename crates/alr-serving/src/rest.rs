@@ -105,6 +105,22 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/knowledge/rollback", post(knowledge_rollback))
         .route("/v1/knowledge/revoke", post(knowledge_revoke))
         .route("/v1/artifacts/status", get(artifacts_status))
+        .route(
+            "/v1/artifacts/capabilities/status",
+            get(artifacts_capabilities_status).post(artifacts_capabilities_status_post),
+        )
+        .route(
+            "/v1/artifacts/capabilities/validate",
+            post(artifacts_capabilities_validate),
+        )
+        .route(
+            "/v1/artifacts/capabilities/approve",
+            post(artifacts_capabilities_approve),
+        )
+        .route(
+            "/v1/artifacts/capabilities/revoke",
+            post(artifacts_capabilities_revoke),
+        )
         .route("/v1/artifacts/decide", post(artifacts_decide))
         .route("/v1/artifacts/import", post(artifacts_import))
         .route("/v1/artifacts/validate", post(artifacts_validate))
@@ -594,6 +610,8 @@ async fn dynamic_choice(
         options.min_margin = value.clamp(0.0, 1.0);
     }
     let strong = is_strong_consistency(&headers, &body);
+    let domain = body.get("domain").and_then(|v| v.as_str());
+    let task_profile = body.get("task_profile").and_then(|v| v.as_str());
     let question = alr_models::jev_playground::JevQuestionInput {
         r#type: "choice".to_string(),
         instructions: body
@@ -604,7 +622,14 @@ async fn dynamic_choice(
         criteria: Some(criteria.clone()),
         threshold: None,
     };
-    let value = state.evaluate_dynamic_choice(text, &question, &options, strong)?;
+    let value = state.evaluate_dynamic_choice_scoped(
+        text,
+        &question,
+        &options,
+        strong,
+        domain,
+        task_profile,
+    )?;
     Ok(Json(value))
 }
 
@@ -647,6 +672,8 @@ async fn dynamic_noul(
         .check_proposition(proposition)
         .map_err(input_error)?;
     let strong = is_strong_consistency(&headers, &body);
+    let domain = body.get("domain").and_then(|v| v.as_str());
+    let task_profile = body.get("task_profile").and_then(|v| v.as_str());
     let question = alr_models::jev_playground::JevQuestionInput {
         r#type: "noul".to_string(),
         instructions: body
@@ -657,7 +684,8 @@ async fn dynamic_noul(
         criteria: body.get("criteria").cloned(),
         threshold: None,
     };
-    let value = state.evaluate_dynamic_noul(text, &question, strong)?;
+    let value =
+        state.evaluate_dynamic_noul_scoped(text, &question, strong, domain, task_profile)?;
     Ok(Json(value))
 }
 
@@ -673,21 +701,160 @@ async fn dynamic_score(
         .get("state")
         .or_else(|| body.get("text"))
         .and_then(|value| value.as_str())
-        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`state` is required"))?;
+        .unwrap_or("");
+    let premise = body.get("premise").and_then(|v| v.as_str());
+    let hypothesis = body.get("hypothesis").and_then(|v| v.as_str());
+    let task_profile = body.get("task_profile").and_then(|v| v.as_str());
+    if task_profile != Some("sts_pair")
+        && body
+            .get("state")
+            .or_else(|| body.get("text"))
+            .and_then(|v| v.as_str())
+            .is_none()
+    {
+        return Err(ApiError::new(
+            StatusCode::BAD_REQUEST,
+            "`state` is required",
+        ));
+    }
     let criteria = body
         .get("criteria")
         .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`criteria` is required"))?;
-    state
-        .input_limits
-        .check_text("state", text)
-        .map_err(input_error)?;
+    if !text.is_empty() {
+        state
+            .input_limits
+            .check_text("state", text)
+            .map_err(input_error)?;
+    }
+    if let Some(p) = premise {
+        state
+            .input_limits
+            .check_text("premise", p)
+            .map_err(input_error)?;
+    }
+    if let Some(h) = hypothesis {
+        state
+            .input_limits
+            .check_text("hypothesis", h)
+            .map_err(input_error)?;
+    }
     state
         .input_limits
         .check_rubric(criteria)
         .map_err(input_error)?;
     let strong = is_strong_consistency(&headers, &body);
-    let value = state.evaluate_dynamic_score(text, criteria, strong)?;
+    let domain = body.get("domain").and_then(|v| v.as_str());
+    let sts_pair = match (premise, hypothesis) {
+        (Some(p), Some(h)) => Some((p, h)),
+        (Some(_), None) | (None, Some(_)) => {
+            return Err(ApiError::new(
+                StatusCode::BAD_REQUEST,
+                "`premise` and `hypothesis` must both be provided together",
+            ));
+        }
+        (None, None) => None,
+    };
+    let effective_text = if text.is_empty() {
+        premise.unwrap_or("")
+    } else {
+        text
+    };
+    let value = state.evaluate_dynamic_score_scoped(
+        effective_text,
+        criteria,
+        strong,
+        domain,
+        task_profile,
+        sts_pair,
+    )?;
     Ok(Json(value))
+}
+
+async fn artifacts_capabilities_status(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    axum::extract::Query(params): axum::extract::Query<std::collections::BTreeMap<String, String>>,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.artifacts.capability_status_summary(
+        params.get("domain").map(String::as_str),
+        params.get("task_profile").map(String::as_str),
+    )))
+}
+
+async fn artifacts_capabilities_status_post(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.artifacts.capability_status_summary(
+        body.get("domain").and_then(Value::as_str),
+        body.get("task_profile").and_then(Value::as_str),
+    )))
+}
+
+async fn artifacts_capabilities_validate(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Validate)?;
+    state.count_request();
+    if let Some(claimed) = body.get("validator").and_then(Value::as_str) {
+        if claimed != principal.actor {
+            return Err(ApiError::new(
+                StatusCode::FORBIDDEN,
+                "validator identity comes from the authenticated credential, not the request body",
+            ));
+        }
+    }
+    let evidence: crate::capability_evidence::SubmittedCapabilityEvidence =
+        serde_json::from_value(body.clone()).map_err(|err| {
+            ApiError::new(
+                StatusCode::BAD_REQUEST,
+                format!("invalid capability evidence payload: {err}"),
+            )
+        })?;
+    Ok(Json(state.artifacts.validate_capability(
+        &principal.actor,
+        principal.kind.as_str(),
+        evidence,
+    )?))
+}
+
+async fn artifacts_capabilities_approve(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Promote)?;
+    state.count_request();
+    Ok(Json(
+        state
+            .artifacts
+            .approve_capability(&principal.actor, &body)?,
+    ))
+}
+
+async fn artifacts_capabilities_revoke(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Revoke)?;
+    state.count_request();
+    Ok(Json(
+        state.artifacts.revoke_capability(&principal.actor, &body)?,
+    ))
 }
 
 async fn cascade_status(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {

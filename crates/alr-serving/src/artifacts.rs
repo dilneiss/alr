@@ -17,11 +17,17 @@
 //!   registry first, and bumps the decision cache epoch.
 //! * Revocation clears the active artifact and documents the snapshot boundary.
 
-use crate::config::{ArtifactProfile, ServeConfig};
+use crate::capability_evidence::{
+    verify_capability_evaluation, CapabilityOperatingPoint, SubmittedCapabilityEvidence,
+    VerifiedCapabilityEvaluation,
+};
+use crate::config::{
+    ArtifactProfile, CapabilityFallbackPolicy, CapabilityGovernanceMode, ServeConfig,
+};
 use crate::decision::DecisionRuntime;
 use crate::evidence::{
-    self, EvaluationDatasetConfig, EvaluatorConfig, EvidenceMode, EvidencePolicy,
-    SubmittedEvidence, VerifiedEvaluation,
+    self, dataset_digest, hmac_sha256, EvaluationDatasetConfig, EvaluatorConfig, EvidenceMode,
+    EvidencePolicy, SubmittedEvidence, VerifiedEvaluation,
 };
 use alr_models::knowledge_artifact::{sha256_hex, KnowledgeArtifact};
 use anyhow::{bail, Context, Result};
@@ -120,6 +126,143 @@ pub struct ArtifactRecord {
     pub capabilities: Vec<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CapabilityEvidenceUse {
+    pub evidence_digest: String,
+    pub artifact_sha256: String,
+    pub capability: String,
+    pub domain: String,
+    pub task_profile: String,
+    pub verified_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CapabilityGrant {
+    pub artifact_id: String,
+    pub artifact_sha256: String,
+    pub tenant: String,
+    pub domain: String,
+    pub capability: String,
+    pub task_profile: String,
+    pub policy_digest: String,
+    pub eval_dataset_id: String,
+    pub eval_dataset_sha256: String,
+    pub evidence_digest: String,
+    pub evaluator_id: String,
+    pub operating_point: CapabilityOperatingPoint,
+    pub active_generation: u64,
+    pub approved_by: String,
+    pub approved_at: String,
+    #[serde(default)]
+    pub revoked: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revoked_reason: Option<String>,
+    pub grant_sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hmac_sha256: Option<String>,
+}
+
+impl CapabilityGrant {
+    fn compute_seal_sha256(&self) -> String {
+        let canonical = json!({
+            "schema": "alr-capability-grant-v1",
+            "artifact_id": self.artifact_id,
+            "artifact_sha256": self.artifact_sha256,
+            "tenant": self.tenant,
+            "domain": self.domain,
+            "capability": self.capability,
+            "task_profile": self.task_profile,
+            "policy_digest": self.policy_digest,
+            "eval_dataset_id": self.eval_dataset_id,
+            "eval_dataset_sha256": self.eval_dataset_sha256,
+            "evidence_digest": self.evidence_digest,
+            "evaluator_id": self.evaluator_id,
+            "operating_point": {
+                "samples": self.operating_point.samples,
+                "known_samples": self.operating_point.known_samples,
+                "ood_samples": self.operating_point.ood_samples,
+                "accepted": self.operating_point.accepted,
+                "accuracy": format!("{:.6}", self.operating_point.accuracy),
+                "far": format!("{:.6}", self.operating_point.far),
+                "exact_agreement": format!("{:.6}", self.operating_point.exact_agreement),
+                "mae": format!("{:.6}", self.operating_point.mae),
+                "ece": format!("{:.6}", self.operating_point.ece),
+                "ood_abstention": format!("{:.6}", self.operating_point.ood_abstention),
+                "coverage": format!("{:.6}", self.operating_point.coverage),
+            },
+            "active_generation": self.active_generation,
+            "approved_by": self.approved_by,
+            "approved_at": self.approved_at,
+            "revoked": self.revoked,
+            "revoked_reason": self.revoked_reason,
+        });
+        sha256_hex(canonical.to_string().as_bytes())
+    }
+
+    pub fn seal(&mut self, hmac_key: Option<&str>) {
+        self.grant_sha256 = self.compute_seal_sha256();
+        self.hmac_sha256 = hmac_key.map(|k| {
+            let mac = hmac_sha256(k.as_bytes(), self.grant_sha256.as_bytes());
+            let mut out = String::with_capacity(64);
+            for b in mac {
+                out.push_str(&format!("{b:02x}"));
+            }
+            out
+        });
+    }
+
+    pub fn verify_seal(&self, hmac_key: Option<&str>) -> Result<(), String> {
+        let expected = self.compute_seal_sha256();
+        if self.grant_sha256 != expected {
+            return Err(format!(
+                "capability grant SHA-256 mismatch for `{}` ({}/{}/{})",
+                self.artifact_id, self.capability, self.domain, self.task_profile
+            ));
+        }
+        if let Some(k) = hmac_key {
+            let mac = hmac_sha256(k.as_bytes(), expected.as_bytes());
+            let mut expected_hmac = String::with_capacity(64);
+            for b in mac {
+                expected_hmac.push_str(&format!("{b:02x}"));
+            }
+            let provided = self.hmac_sha256.as_deref().ok_or_else(|| {
+                "capability grant missing required HMAC integrity tag".to_string()
+            })?;
+            if provided != expected_hmac {
+                return Err(format!(
+                    "capability grant HMAC verification failed for `{}`",
+                    self.artifact_id
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Complete four-state capability authorization status returned for status APIs and requests.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CapabilityAuthorizationView {
+    pub capability: String,
+    pub domain: String,
+    pub task_profile: String,
+    pub governance_mode: String,
+    pub fallback_policy: CapabilityFallbackPolicy,
+    pub supported: bool,
+    pub evaluated: bool,
+    pub passed_policy: bool,
+    pub approved: bool,
+    pub authorized: bool,
+    pub active_generation: u64,
+    pub artifact_id: Option<String>,
+    pub artifact_sha256: Option<String>,
+    pub policy_digest: String,
+    pub eval_dataset_id: Option<String>,
+    pub eval_dataset_sha256: Option<String>,
+    pub evidence_digest: Option<String>,
+    pub revocation_state: String,
+    pub reason: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 struct RegistryFile {
     #[serde(default)]
@@ -130,6 +273,12 @@ struct RegistryFile {
     records: Vec<ArtifactRecord>,
     #[serde(default)]
     evidence_ledger: Vec<EvidenceUse>,
+    #[serde(default)]
+    capability_evaluations: Vec<VerifiedCapabilityEvaluation>,
+    #[serde(default)]
+    capability_grants: Vec<CapabilityGrant>,
+    #[serde(default)]
+    capability_evidence_ledger: Vec<CapabilityEvidenceUse>,
 }
 
 #[derive(Debug, Clone)]
@@ -241,6 +390,7 @@ pub struct ArtifactService {
     dataset_trust: RwLock<std::collections::BTreeMap<String, DatasetTrustRecord>>,
     evaluators: Vec<EvaluatorConfig>,
     evidence_mode: EvidenceMode,
+    serve_config: ServeConfig,
     registry: RwLock<RegistryFile>,
     served: RwLock<ServedState>,
     revocation: Arc<crate::revocation::RevocationGuard>,
@@ -372,6 +522,7 @@ impl ArtifactService {
             dataset_trust: RwLock::new(dataset_trust),
             evaluators: config.evaluators.clone(),
             evidence_mode: config.evidence_mode,
+            serve_config: config.clone(),
             registry: RwLock::new(registry.clone()),
             served: RwLock::new(ServedState {
                 generation,
@@ -389,6 +540,34 @@ impl ArtifactService {
             // Quarantine invalidates all caches and never loads any active artifact.
             decision.bump_skill_bank();
             return Ok(service);
+        }
+        // Verify tamper-evident integrity of persisted capability grants and sync ledger revocations.
+        for grant in &registry.capability_grants {
+            if let Err(err) = grant.verify_seal(config.revocation_hmac_key.as_deref()) {
+                service.revocation.flag_quarantine(format!(
+                    "tampered capability grant detected in artifact registry: {err}"
+                ));
+                service.sync_quarantine_state();
+                return Ok(service);
+            }
+            if !grant.revoked
+                && service
+                    .revocation
+                    .check_capability_revoked(
+                        &grant.artifact_sha256,
+                        &grant.capability,
+                        &grant.domain,
+                        &grant.task_profile,
+                    )
+                    .is_some()
+            {
+                service.revocation.flag_quarantine(format!(
+                    "restored capability grant `{}` ({}/{}/{}) conflicts with persistent revocation ledger",
+                    grant.artifact_id, grant.capability, grant.domain, grant.task_profile
+                ));
+                service.sync_quarantine_state();
+                return Ok(service);
+            }
         }
         let _ = initial_restore_gen;
         if let Some(active_id) = registry.active.clone() {
@@ -1362,6 +1541,895 @@ impl ArtifactService {
     /// Execute a request-time dynamic-choice evaluation against an atomic snapshot of any active
     /// `SemanticRepresentation` (`ALRSR1`) artifact, falling back cleanly to `None` (`R0`) when
     /// no semantic artifact is active, while enforcing quarantine and `strong` consistency.
+    /// Inspect whether a capability is authorized for `(domain, task_profile)` against the
+    /// currently active artifact under the configured governance mode and policies.
+    pub fn capability_authorization_state(
+        &self,
+        capability: &str,
+        domain: &str,
+        task_profile: &str,
+    ) -> CapabilityAuthorizationView {
+        let (quarantined, snap_active, snap_gen) = {
+            let s = self.served.read();
+            (s.quarantined, s.active.clone(), s.generation)
+        };
+        self.compute_capability_authorization(
+            quarantined,
+            snap_active.as_ref(),
+            snap_gen,
+            capability,
+            domain,
+            task_profile,
+        )
+    }
+
+    fn compute_capability_authorization(
+        &self,
+        served_quarantined: bool,
+        snap_active: Option<&Active>,
+        snap_gen: u64,
+        capability: &str,
+        domain: &str,
+        task_profile: &str,
+    ) -> CapabilityAuthorizationView {
+        let policy = self
+            .serve_config
+            .capability_policies
+            .for_capability(capability)
+            .cloned()
+            .unwrap_or_else(crate::config::CapabilityPolicyConfig::default_choice);
+        let policy_digest = policy.digest(capability);
+        let gov_mode = self.serve_config.capability_governance;
+
+        let mut view = CapabilityAuthorizationView {
+            capability: capability.to_string(),
+            domain: domain.to_string(),
+            task_profile: task_profile.to_string(),
+            governance_mode: gov_mode.as_str().to_string(),
+            fallback_policy: policy.fallback_policy,
+            supported: false,
+            evaluated: false,
+            passed_policy: false,
+            approved: false,
+            authorized: false,
+            active_generation: snap_gen,
+            artifact_id: snap_active.map(|a| a.artifact_id.clone()),
+            artifact_sha256: snap_active.map(|a| a.sha256.clone()),
+            policy_digest: policy_digest.clone(),
+            eval_dataset_id: None,
+            eval_dataset_sha256: None,
+            evidence_digest: None,
+            revocation_state: "unrevoked".to_string(),
+            reason: "no_active_artifact".to_string(),
+        };
+
+        if served_quarantined || self.revocation.is_quarantined() {
+            view.revocation_state = "quarantined".to_string();
+            view.reason = "runtime_quarantined".to_string();
+            return view;
+        }
+        let Some(active) = snap_active else {
+            return view;
+        };
+
+        let explicit_supported = match capability {
+            "choice" => active.artifact.supports_semantic_choice(),
+            "noul" => active.artifact.supports_semantic_noul(),
+            "score" => active.artifact.supports_semantic_score(),
+            _ => false,
+        };
+        let legacy_supported = gov_mode == CapabilityGovernanceMode::LegacyArtifactBundle
+            && match capability {
+                "choice" => active.artifact.semantic_representation().is_some(),
+                "noul" => active
+                    .artifact
+                    .semantic_representation()
+                    .is_some_and(|r| r.spec.v93.is_some()),
+                "score" => explicit_supported,
+                _ => false,
+            };
+        let supported = explicit_supported || legacy_supported;
+        view.supported = explicit_supported;
+        if !supported {
+            view.reason = format!("artifact_does_not_support_semantic_{capability}");
+            return view;
+        }
+
+        if let Some(rev_reason) = self.revocation.check_capability_revoked(
+            &active.sha256,
+            capability,
+            domain,
+            task_profile,
+        ) {
+            view.revocation_state = "revoked".to_string();
+            view.reason = rev_reason;
+            return view;
+        }
+
+        // Legacy compatibility path: only entered when explicitly configured via
+        // `ALR_CAPABILITY_GOVERNANCE=legacy_artifact_bundle` (off by default).
+        if gov_mode == CapabilityGovernanceMode::LegacyArtifactBundle {
+            view.authorized = true;
+            view.reason = "authorized_legacy_artifact_bundle_opt_in".to_string();
+            return view;
+        }
+
+        // Strict governed activation checks: policy scope, independent verified evaluation,
+        // distinct governance approval, integrity seal, active generation, policy digest,
+        // pinned dataset digest, and unrevoked status.
+        if !policy
+            .allowed_domains
+            .iter()
+            .any(|d| d == "*" || d == domain)
+        {
+            view.reason = format!("domain `{domain}` not allowed by capability policy");
+            return view;
+        }
+        if !policy
+            .allowed_task_profiles
+            .iter()
+            .any(|p| p == task_profile)
+        {
+            view.reason = format!("task_profile `{task_profile}` not allowed by capability policy");
+            return view;
+        }
+
+        let reg = self.registry.read();
+        let eval_opt = reg
+            .capability_evaluations
+            .iter()
+            .rev()
+            .find(|e| {
+                e.artifact_sha256 == active.sha256
+                    && e.tenant == self.tenant
+                    && e.domain == domain
+                    && e.capability == capability
+                    && e.task_profile == task_profile
+            })
+            .cloned();
+        let grant_opt = reg
+            .capability_grants
+            .iter()
+            .rev()
+            .find(|g| {
+                g.artifact_sha256 == active.sha256
+                    && g.tenant == self.tenant
+                    && g.domain == domain
+                    && g.capability == capability
+                    && g.task_profile == task_profile
+            })
+            .cloned();
+        drop(reg);
+
+        if let Some(ev) = &eval_opt {
+            view.evaluated = true;
+            view.passed_policy = ev.passed_policy && ev.policy_digest == policy_digest;
+            view.eval_dataset_id = Some(ev.dataset_id.clone());
+            view.eval_dataset_sha256 = Some(ev.dataset_sha256.clone());
+            view.evidence_digest = Some(ev.evidence_digest.clone());
+        } else {
+            view.reason = format!(
+                "capability `{capability}` not independently evaluated for domain `{domain}` task_profile `{task_profile}`"
+            );
+            return view;
+        }
+
+        let Some(grant) = grant_opt else {
+            view.reason = if view.passed_policy {
+                format!(
+                    "capability `{capability}` evaluated for domain `{domain}` task_profile `{task_profile}` but awaiting explicit approval"
+                )
+            } else {
+                format!(
+                    "capability `{capability}` failed policy thresholds or policy changed after evaluation"
+                )
+            };
+            return view;
+        };
+
+        if let Err(err) = grant.verify_seal(self.serve_config.revocation_hmac_key.as_deref()) {
+            view.revocation_state = "tampered_grant".to_string();
+            view.reason = format!("capability grant integrity check failed: {err}");
+            return view;
+        }
+        if grant.revoked {
+            view.revocation_state = "revoked".to_string();
+            view.reason = grant
+                .revoked_reason
+                .clone()
+                .unwrap_or_else(|| "capability_grant_revoked".to_string());
+            return view;
+        }
+        view.approved = true;
+
+        if grant.active_generation != snap_gen {
+            view.reason = format!(
+                "capability grant active_generation ({}) does not match active serving generation ({snap_gen})",
+                grant.active_generation
+            );
+            return view;
+        }
+        if grant.policy_digest != policy_digest {
+            view.reason = format!(
+                "capability policy digest changed ({} != {}) since grant approval",
+                grant.policy_digest, policy_digest
+            );
+            return view;
+        }
+        let Some(ev) = eval_opt else {
+            return view;
+        };
+        if !ev.passed_policy || ev.evidence_digest != grant.evidence_digest {
+            view.reason = "matching passed evaluation evidence missing for grant".to_string();
+            return view;
+        }
+        if ev.policy_digest != policy_digest {
+            view.reason = "evaluation policy digest is stale relative to active policy".to_string();
+            return view;
+        }
+        if !crate::capability_evidence::check_policy_thresholds(
+            capability,
+            &policy,
+            &grant.operating_point,
+        )
+        .is_empty()
+        {
+            view.reason =
+                "approved operating point does not satisfy active policy thresholds".to_string();
+            return view;
+        }
+
+        // Re-verify pinned evaluation dataset trust and live digest on disk.
+        let ds_ok = {
+            let trust_ok = self
+                .dataset_trust(&grant.eval_dataset_id)
+                .is_some_and(|t| t.trust.is_trusted());
+            let ds_cfg = self
+                .datasets
+                .read()
+                .iter()
+                .find(|d| d.dataset_id == grant.eval_dataset_id)
+                .cloned();
+            if !trust_ok {
+                Err(format!(
+                    "evaluation dataset `{}` is no longer trusted",
+                    grant.eval_dataset_id
+                ))
+            } else if let Some(ds) = ds_cfg {
+                match dataset_digest(&ds.path) {
+                    Ok(actual) if actual == grant.eval_dataset_sha256 && ds.sha256 == actual => {
+                        Ok(())
+                    }
+                    Ok(actual) => Err(format!(
+                        "evaluation dataset `{}` digest mismatch (grant {} vs live {actual})",
+                        grant.eval_dataset_id, grant.eval_dataset_sha256
+                    )),
+                    Err(e) => Err(format!(
+                        "cannot hash evaluation dataset `{}`: {e}",
+                        grant.eval_dataset_id
+                    )),
+                }
+            } else {
+                Err(format!(
+                    "pinned evaluation dataset `{}` missing from configuration",
+                    grant.eval_dataset_id
+                ))
+            }
+        };
+        if let Err(err) = ds_ok {
+            view.reason = err;
+            return view;
+        }
+
+        view.authorized = true;
+        view.reason = format!(
+            "authorized_governed_grant:gen={snap_gen}:dataset={}",
+            grant.eval_dataset_id
+        );
+        view
+    }
+
+    /// Independently validate one semantic capability (`choice`, `noul`, `score`) of an imported
+    /// artifact against a trusted held-out dataset and active capability policy.
+    pub fn validate_capability(
+        &self,
+        actor: &str,
+        evaluator_kind: &str,
+        mut evidence: SubmittedCapabilityEvidence,
+    ) -> Result<Value, ArtifactError> {
+        let _guard = self.access.lock();
+        self.ensure_not_quarantined()?;
+
+        let cap = evidence.capability.trim().to_ascii_lowercase();
+        let domain = evidence.domain.trim().to_string();
+        let task_profile = evidence.task_profile.trim().to_string();
+        if domain == "*" || domain.is_empty() {
+            return Err(ArtifactError::Governance(
+                "capability validation requires an explicit concrete `domain` (wildcards are forbidden)"
+                    .to_string(),
+            ));
+        }
+        evidence.capability = cap.clone();
+        evidence.domain = domain.clone();
+        evidence.task_profile = task_profile.clone();
+
+        let rec = {
+            let reg = self.registry.read();
+            reg.records
+                .iter()
+                .find(|r| r.sha256 == evidence.artifact_sha256)
+                .cloned()
+                .ok_or_else(|| {
+                    ArtifactError::NotFound(format!(
+                        "no imported artifact with sha256 `{}`",
+                        evidence.artifact_sha256
+                    ))
+                })?
+        };
+        if rec.state == ArtifactState::Revoked {
+            return Err(ArtifactError::Conflict(format!(
+                "artifact `{}` is revoked",
+                rec.artifact_id
+            )));
+        }
+        if let Some(reason) = self
+            .revocation
+            .check_digest_or_id_revoked(Some(&rec.artifact_id), Some(&rec.sha256))
+        {
+            return Err(ArtifactError::Conflict(reason));
+        }
+        let raw = std::fs::read(self.artifact_path(&rec.sha256))
+            .map_err(|e| ArtifactError::Io(e.to_string()))?;
+        if sha256_hex(&raw) != rec.sha256 {
+            return Err(ArtifactError::Invalid(
+                "stored artifact digest changed on disk".to_string(),
+            ));
+        }
+        let artifact = KnowledgeArtifact::from_bytes(&raw)
+            .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
+
+        let trust_ok = self
+            .dataset_trust(&evidence.dataset_id)
+            .is_some_and(|t| t.trust.is_trusted());
+        let datasets = self.datasets.read().clone();
+        let evaluated_at = alr_models::knowledge_artifact::now_iso8601();
+
+        let verified = verify_capability_evaluation(
+            &self.serve_config,
+            &artifact,
+            &self.decision,
+            &rec.sha256,
+            evaluator_kind,
+            actor,
+            &evaluated_at,
+            &evidence,
+            &datasets,
+            &self.evaluators,
+            trust_ok,
+        )
+        .map_err(|err| ArtifactError::Governance(err.to_string()))?;
+
+        {
+            let mut reg = self.registry.write();
+            if let Some(prev) = reg
+                .capability_evidence_ledger
+                .iter()
+                .find(|u| u.evidence_digest == verified.evidence_digest)
+            {
+                if prev.artifact_sha256 != verified.artifact_sha256
+                    || prev.capability != verified.capability
+                    || prev.domain != verified.domain
+                    || prev.task_profile != verified.task_profile
+                {
+                    return Err(ArtifactError::Governance(format!(
+                        "capability evidence digest `{}` cannot be replayed across artifacts, capabilities, domains, or task profiles",
+                        verified.evidence_digest
+                    )));
+                }
+            } else {
+                reg.capability_evidence_ledger.push(CapabilityEvidenceUse {
+                    evidence_digest: verified.evidence_digest.clone(),
+                    artifact_sha256: verified.artifact_sha256.clone(),
+                    capability: verified.capability.clone(),
+                    domain: verified.domain.clone(),
+                    task_profile: verified.task_profile.clone(),
+                    verified_at: evaluated_at.clone(),
+                });
+            }
+            reg.capability_evaluations.retain(|e| {
+                !(e.artifact_sha256 == verified.artifact_sha256
+                    && e.tenant == verified.tenant
+                    && e.domain == verified.domain
+                    && e.capability == verified.capability
+                    && e.task_profile == verified.task_profile)
+            });
+            reg.capability_evaluations.push(verified.clone());
+        }
+        self.persist()
+            .map_err(|e| ArtifactError::Io(e.to_string()))?;
+
+        Ok(json!({
+            "tenant": self.tenant,
+            "artifact_id": rec.artifact_id,
+            "artifact_sha256": rec.sha256,
+            "capability": verified.capability,
+            "domain": verified.domain,
+            "task_profile": verified.task_profile,
+            "supported": true,
+            "evaluated": true,
+            "passed_policy": verified.passed_policy,
+            "approved": false,
+            "authorized": false,
+            "policy_digest": verified.policy_digest,
+            "policy_failures": verified.policy_failures,
+            "evaluation": verified,
+        }))
+    }
+
+    /// Explicitly approve a validated capability of the currently active artifact for one
+    /// `(domain, task_profile)` scope under the active serving generation and policy digest.
+    pub fn approve_capability(&self, actor: &str, body: &Value) -> Result<Value, ArtifactError> {
+        let _guard = self.access.lock();
+        self.ensure_not_quarantined()?;
+
+        let capability = body
+            .get("capability")
+            .and_then(Value::as_str)
+            .map(|s| s.trim().to_ascii_lowercase())
+            .ok_or_else(|| ArtifactError::Invalid("`capability` is required".to_string()))?;
+        if !matches!(capability.as_str(), "choice" | "noul" | "score") {
+            return Err(ArtifactError::Invalid(format!(
+                "unsupported capability `{capability}`"
+            )));
+        }
+        let domain = body
+            .get("domain")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty() && *s != "*")
+            .ok_or_else(|| {
+                ArtifactError::Governance(
+                    "concrete non-wildcard `domain` is required for capability approval"
+                        .to_string(),
+                )
+            })?
+            .to_string();
+        let task_profile = body
+            .get("task_profile")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("default")
+            .to_string();
+
+        let (active_id, active_sha, active_gen) = {
+            let served = self.served.read();
+            let active = served.active.as_ref().ok_or_else(|| {
+                ArtifactError::Governance(
+                    "an artifact must be active before approving capability grants".to_string(),
+                )
+            })?;
+            (
+                active.artifact_id.clone(),
+                active.sha256.clone(),
+                served.generation,
+            )
+        };
+        if let Some(req_id) = body.get("artifact_id").and_then(Value::as_str) {
+            if req_id != active_id {
+                return Err(ArtifactError::Conflict(format!(
+                    "requested artifact_id `{req_id}` is not the currently active artifact `{active_id}`"
+                )));
+            }
+        }
+        if let Some(req_sha) = body.get("artifact_sha256").and_then(Value::as_str) {
+            if req_sha != active_sha {
+                return Err(ArtifactError::Conflict(format!(
+                    "requested artifact_sha256 `{req_sha}` does not match active `{active_sha}`"
+                )));
+            }
+        }
+
+        if let Some(rev) = self.revocation.check_capability_revoked(
+            &active_sha,
+            &capability,
+            &domain,
+            &task_profile,
+        ) {
+            return Err(ArtifactError::Conflict(rev));
+        }
+
+        let policy = self
+            .serve_config
+            .capability_policies
+            .for_capability(&capability)
+            .ok_or_else(|| ArtifactError::Invalid("missing policy for capability".to_string()))?;
+        let policy_digest = policy.digest(&capability);
+
+        let eval = {
+            let reg = self.registry.read();
+            reg.capability_evaluations
+                .iter()
+                .rev()
+                .find(|e| {
+                    e.artifact_sha256 == active_sha
+                        && e.tenant == self.tenant
+                        && e.domain == domain
+                        && e.capability == capability
+                        && e.task_profile == task_profile
+                })
+                .cloned()
+                .ok_or_else(|| {
+                    ArtifactError::Governance(format!(
+                        "capability `{capability}` for domain `{domain}` task_profile `{task_profile}` \
+                         has not been independently evaluated for active artifact `{active_id}`"
+                    ))
+                })?
+        };
+        if !eval.passed_policy {
+            return Err(ArtifactError::Governance(format!(
+                "cannot approve capability `{capability}` because policy checks failed: {}",
+                eval.policy_failures.join("; ")
+            )));
+        }
+        if eval.policy_digest != policy_digest {
+            return Err(ArtifactError::Governance(
+                "capability evaluation policy_digest does not match current active policy; re-validate capability"
+                    .to_string(),
+            ));
+        }
+        if policy.require_distinct_approver
+            && (actor == eval.evaluated_by || actor == eval.evaluator_id)
+        {
+            return Err(ArtifactError::Governance(format!(
+                "separate accountability forbids `{actor}` from approving a capability evaluation they executed"
+            )));
+        }
+
+        // Re-verify live dataset trust & digest before granting approval.
+        let ds_trusted = self
+            .dataset_trust(&eval.dataset_id)
+            .is_some_and(|t| t.trust.is_trusted());
+        let ds_live_sha = self
+            .datasets
+            .read()
+            .iter()
+            .find(|d| d.dataset_id == eval.dataset_id)
+            .and_then(|d| dataset_digest(&d.path).ok());
+        if !ds_trusted || ds_live_sha.as_deref() != Some(eval.dataset_sha256.as_str()) {
+            return Err(ArtifactError::Governance(format!(
+                "evaluation dataset `{}` trust or digest changed since validation",
+                eval.dataset_id
+            )));
+        }
+
+        let mut grant = CapabilityGrant {
+            artifact_id: active_id.clone(),
+            artifact_sha256: active_sha.clone(),
+            tenant: self.tenant.clone(),
+            domain: domain.clone(),
+            capability: capability.clone(),
+            task_profile: task_profile.clone(),
+            policy_digest,
+            eval_dataset_id: eval.dataset_id.clone(),
+            eval_dataset_sha256: eval.dataset_sha256.clone(),
+            evidence_digest: eval.evidence_digest.clone(),
+            evaluator_id: eval.evaluator_id.clone(),
+            operating_point: eval.operating_point.clone(),
+            active_generation: active_gen,
+            approved_by: actor.to_string(),
+            approved_at: alr_models::knowledge_artifact::now_iso8601(),
+            revoked: false,
+            revoked_reason: None,
+            grant_sha256: String::new(),
+            hmac_sha256: None,
+        };
+        grant.seal(self.serve_config.revocation_hmac_key.as_deref());
+
+        {
+            let mut reg = self.registry.write();
+            reg.capability_grants.retain(|g| {
+                !(g.artifact_sha256 == grant.artifact_sha256
+                    && g.tenant == grant.tenant
+                    && g.domain == grant.domain
+                    && g.capability == grant.capability
+                    && g.task_profile == grant.task_profile)
+            });
+            reg.capability_grants.push(grant.clone());
+        }
+        self.persist()
+            .map_err(|e| ArtifactError::Io(e.to_string()))?;
+        self.invalidate_caches();
+
+        let view = self.capability_authorization_state(&capability, &domain, &task_profile);
+        Ok(json!({
+            "tenant": self.tenant,
+            "grant": grant,
+            "capability_state": view,
+        }))
+    }
+
+    /// Revoke only a specific capability scope (`(capability, domain, task_profile)`)
+    /// without disabling unrelated capabilities on the active artifact.
+    pub fn revoke_capability(&self, actor: &str, body: &Value) -> Result<Value, ArtifactError> {
+        let _guard = self.access.lock();
+        self.ensure_not_quarantined()?;
+
+        let capability = body
+            .get("capability")
+            .and_then(Value::as_str)
+            .map(|s| s.trim().to_ascii_lowercase())
+            .ok_or_else(|| ArtifactError::Invalid("`capability` is required".to_string()))?;
+        if !matches!(capability.as_str(), "choice" | "noul" | "score") {
+            return Err(ArtifactError::Invalid(format!(
+                "unsupported capability `{capability}`"
+            )));
+        }
+        let domain = body
+            .get("domain")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("default")
+            .to_string();
+        let task_profile = body
+            .get("task_profile")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("default")
+            .to_string();
+        let reason = body
+            .get("reason")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| ArtifactError::Invalid("`reason` is required".to_string()))?
+            .to_string();
+
+        let (active_id, active_sha, active_gen) = {
+            let s = self.served.read();
+            let a = s.active.as_ref().ok_or_else(|| {
+                ArtifactError::Governance(
+                    "no active artifact for capability revocation".to_string(),
+                )
+            })?;
+            (a.artifact_id.clone(), a.sha256.clone(), s.generation)
+        };
+        let target_sha = body
+            .get("artifact_sha256")
+            .and_then(Value::as_str)
+            .unwrap_or(&active_sha)
+            .to_string();
+
+        let entry = self
+            .revocation
+            .record_capability_revocation(
+                actor,
+                &active_id,
+                &target_sha,
+                &capability,
+                &domain,
+                &task_profile,
+                active_gen,
+                &reason,
+            )
+            .map_err(ArtifactError::Io)?;
+
+        {
+            let hmac_key = self.serve_config.revocation_hmac_key.as_deref();
+            let mut reg = self.registry.write();
+            for grant in reg.capability_grants.iter_mut() {
+                if grant.artifact_sha256 == target_sha
+                    && grant.capability == capability
+                    && grant.domain == domain
+                    && grant.task_profile == task_profile
+                {
+                    grant.revoked = true;
+                    grant.revoked_reason = Some(reason.clone());
+                    grant.seal(hmac_key);
+                }
+            }
+        }
+        self.persist()
+            .map_err(|e| ArtifactError::Io(e.to_string()))?;
+        self.served.write().commit_epoch += 1;
+        self.invalidate_caches();
+
+        Ok(json!({
+            "tenant": self.tenant,
+            "artifact_id": active_id,
+            "artifact_sha256": target_sha,
+            "capability": capability,
+            "domain": domain,
+            "task_profile": task_profile,
+            "revoked": true,
+            "revoked_by": actor,
+            "reason": reason,
+            "revocation_seq": entry.seq,
+        }))
+    }
+
+    /// Structured per-capability governance status across `choice`, `noul`, and `score`.
+    pub fn capability_status_summary(
+        &self,
+        domain: Option<&str>,
+        task_profile: Option<&str>,
+    ) -> Value {
+        let domain_str = domain.unwrap_or("default");
+        let profile_str = task_profile.unwrap_or("default");
+        let (quarantined, snap_active, snap_gen) = {
+            let s = self.served.read();
+            (s.quarantined, s.active.clone(), s.generation)
+        };
+        let mut matrix = serde_json::Map::new();
+        for cap in ["choice", "noul", "score"] {
+            let view = self.compute_capability_authorization(
+                quarantined,
+                snap_active.as_ref(),
+                snap_gen,
+                cap,
+                domain_str,
+                profile_str,
+            );
+            matrix.insert(cap.to_string(), json!(view));
+        }
+        let reg = self.registry.read();
+        json!({
+            "tenant": self.tenant,
+            "governance_mode": self.serve_config.capability_governance.as_str(),
+            "domain": domain_str,
+            "task_profile": profile_str,
+            "active_generation": snap_gen,
+            "capabilities": matrix,
+            "evaluations": reg.capability_evaluations,
+            "grants": reg.capability_grants,
+            "revocations": self.revocation.revoked_capability_entries(),
+        })
+    }
+
+    /// Execute one dynamic request (`choice`, `noul`, `score`) through a unified governed gate.
+    ///
+    /// Semantic weights are forwarded to `f` ONLY when `CapabilityAuthorizationView.authorized`
+    /// is `true` for `(capability, domain, task_profile)`. Unqualified, stale, wrong-domain,
+    /// policy-invalidated, or revoked capabilities are never passed as active semantic models.
+    pub fn evaluate_capability_with_consistency<T>(
+        &self,
+        capability: &str,
+        domain: &str,
+        task_profile: &str,
+        strong: bool,
+        f: impl FnOnce(
+            Option<&alr_models::semantic_compiler::SemanticCompilerModel>,
+            &CapabilityAuthorizationView,
+        ) -> Result<T, ArtifactError>,
+        build_payload: impl FnOnce(
+            T,
+            DynamicChoiceArtifactProvenance,
+            CapabilityAuthorizationView,
+        ) -> Value,
+    ) -> Result<Value, ArtifactError> {
+        self.fire_hook(RaceBoundary::BeforeSnapshot);
+        let (quarantined, snap_active, snap_gen, snap_epoch) = {
+            let state = self.served.read();
+            if state.quarantined || self.revocation.is_quarantined() {
+                return Err(ArtifactError::Quarantined(format!(
+                    "runtime is quarantined awaiting Admin restore reconciliation: {}",
+                    self.revocation.quarantine_reasons().join("; ")
+                )));
+            }
+            (
+                state.quarantined,
+                state.active.clone(),
+                state.generation,
+                state.commit_epoch,
+            )
+        };
+        let rev_seq_before = self.revocation.revocation_seq();
+        let auth_before = self.compute_capability_authorization(
+            quarantined,
+            snap_active.as_ref(),
+            snap_gen,
+            capability,
+            domain,
+            task_profile,
+        );
+        self.fire_hook(RaceBoundary::AfterSnapshot);
+        self.fire_hook(RaceBoundary::DuringInference);
+
+        let repr = if auth_before.authorized {
+            snap_active
+                .as_ref()
+                .and_then(|a| a.artifact.semantic_representation())
+        } else {
+            None
+        };
+        let outcome = f(repr, &auth_before)?;
+        self.fire_hook(RaceBoundary::AfterInference);
+
+        if strong {
+            self.fire_hook(RaceBoundary::BeforeValidation);
+            let (c_quar, c_active, c_gen, c_epoch) = {
+                let commit_guard = self.served.read();
+                if commit_guard.quarantined || self.revocation.is_quarantined() {
+                    return Err(ArtifactError::Quarantined(
+                        "runtime entered restore quarantine before decision commit".to_string(),
+                    ));
+                }
+                let same_active = match (&commit_guard.active, &snap_active) {
+                    (None, None) => true,
+                    (Some(cur), Some(prev)) => {
+                        cur.artifact_id == prev.artifact_id
+                            && cur.sha256 == prev.sha256
+                            && cur.generation == prev.generation
+                    }
+                    _ => false,
+                };
+                if commit_guard.generation != snap_gen || !same_active {
+                    return Err(ArtifactError::Conflict(format!(
+                        "active knowledge generation changed from {} to {} while dynamic `{capability}` was computed; retry against the new generation",
+                        snap_gen, commit_guard.generation
+                    )));
+                }
+                (
+                    commit_guard.quarantined,
+                    commit_guard.active.clone(),
+                    commit_guard.generation,
+                    commit_guard.commit_epoch,
+                )
+            };
+            let rev_seq_after = self.revocation.revocation_seq();
+            if rev_seq_after != rev_seq_before {
+                return Err(ArtifactError::Conflict(format!(
+                    "revocation sequence changed from {rev_seq_before} to {rev_seq_after} while dynamic `{capability}` was computed; retry against the updated state"
+                )));
+            }
+            let auth_after = self.compute_capability_authorization(
+                c_quar,
+                c_active.as_ref(),
+                c_gen,
+                capability,
+                domain,
+                task_profile,
+            );
+            if auth_after.authorized != auth_before.authorized
+                || auth_after.revocation_state != auth_before.revocation_state
+                || auth_after.policy_digest != auth_before.policy_digest
+            {
+                return Err(ArtifactError::Conflict(format!(
+                    "capability `{capability}` authorization changed during strong evaluation ({} -> {})",
+                    auth_before.reason, auth_after.reason
+                )));
+            }
+            self.fire_hook(RaceBoundary::AfterValidationBeforeCommit);
+            let prov = DynamicChoiceArtifactProvenance {
+                tenant: self.tenant.clone(),
+                artifact_id: snap_active.as_ref().map(|a| a.artifact_id.clone()),
+                artifact_sha256: snap_active.as_ref().map(|a| a.sha256.clone()),
+                generation: snap_gen,
+                commit_epoch: c_epoch,
+                revocation_seq: rev_seq_after,
+                restore_generation: self.revocation.restore_generation(),
+                consistency: "strong",
+                semantic_representation_used: repr.is_some(),
+            };
+            return Ok(build_payload(outcome, prov, auth_after));
+        }
+
+        let prov = DynamicChoiceArtifactProvenance {
+            tenant: self.tenant.clone(),
+            artifact_id: snap_active.as_ref().map(|a| a.artifact_id.clone()),
+            artifact_sha256: snap_active.as_ref().map(|a| a.sha256.clone()),
+            generation: snap_gen,
+            commit_epoch: snap_epoch,
+            revocation_seq: rev_seq_before,
+            restore_generation: self.revocation.restore_generation(),
+            consistency: "snapshot",
+            semantic_representation_used: repr.is_some(),
+        };
+        Ok(build_payload(outcome, prov, auth_before))
+    }
+
     pub fn evaluate_dynamic_with_consistency<T>(
         &self,
         strong: bool,
@@ -1370,82 +2438,17 @@ impl ArtifactService {
         ) -> Result<T, ArtifactError>,
         build_payload: impl FnOnce(T, DynamicChoiceArtifactProvenance) -> Value,
     ) -> Result<Value, ArtifactError> {
-        self.fire_hook(RaceBoundary::BeforeSnapshot);
-        let (snap_active, snap_gen, snap_epoch) = {
-            let state = self.served.read();
-            if state.quarantined || self.revocation.is_quarantined() {
-                return Err(ArtifactError::Quarantined(format!(
-                    "runtime is quarantined awaiting Admin restore reconciliation: {}",
-                    self.revocation.quarantine_reasons().join("; ")
-                )));
-            }
-            (state.active.clone(), state.generation, state.commit_epoch)
-        };
-        self.fire_hook(RaceBoundary::AfterSnapshot);
-        self.fire_hook(RaceBoundary::DuringInference);
-        let repr = snap_active
-            .as_ref()
-            .and_then(|a| a.artifact.semantic_representation());
-        let outcome = f(repr)?;
-        self.fire_hook(RaceBoundary::AfterInference);
-
-        if strong {
-            self.fire_hook(RaceBoundary::BeforeValidation);
-            let commit_guard = self.served.read();
-            if commit_guard.quarantined || self.revocation.is_quarantined() {
-                return Err(ArtifactError::Quarantined(
-                    "runtime entered restore quarantine before decision commit".to_string(),
-                ));
-            }
-            let same_active = match (&commit_guard.active, &snap_active) {
-                (None, None) => true,
-                (Some(cur), Some(prev)) => {
-                    cur.artifact_id == prev.artifact_id
-                        && cur.sha256 == prev.sha256
-                        && cur.generation == prev.generation
-                }
-                _ => false,
-            };
-            if commit_guard.generation != snap_gen || !same_active {
-                return Err(ArtifactError::Conflict(format!(
-                    "active knowledge generation changed from {} to {} while dynamic decision was computed; retry against the new generation",
-                    snap_gen, commit_guard.generation
-                )));
-            }
-            self.fire_hook(RaceBoundary::AfterValidationBeforeCommit);
-            let prov = DynamicChoiceArtifactProvenance {
-                tenant: self.tenant.clone(),
-                artifact_id: snap_active.as_ref().map(|a| a.artifact_id.clone()),
-                artifact_sha256: snap_active.as_ref().map(|a| a.sha256.clone()),
-                generation: snap_gen,
-                commit_epoch: commit_guard.commit_epoch,
-                revocation_seq: self.revocation.revocation_seq(),
-                restore_generation: self.revocation.restore_generation(),
-                consistency: "strong",
-                semantic_representation_used: repr.is_some(),
-            };
-            let payload = build_payload(outcome, prov);
-            drop(commit_guard);
-            return Ok(payload);
-        }
-
-        let prov = DynamicChoiceArtifactProvenance {
-            tenant: self.tenant.clone(),
-            artifact_id: snap_active.as_ref().map(|a| a.artifact_id.clone()),
-            artifact_sha256: snap_active.as_ref().map(|a| a.sha256.clone()),
-            generation: snap_gen,
-            commit_epoch: snap_epoch,
-            revocation_seq: self.revocation.revocation_seq(),
-            restore_generation: self.revocation.restore_generation(),
-            consistency: "snapshot",
-            semantic_representation_used: repr.is_some(),
-        };
-        Ok(build_payload(outcome, prov))
+        self.evaluate_capability_with_consistency(
+            "choice",
+            "default",
+            "default",
+            strong,
+            |repr, _| f(repr),
+            |outcome, prov, _| build_payload(outcome, prov),
+        )
     }
 
-    /// Execute a request-time dynamic `Score` evaluation under strict capability checking:
-    /// an active `SemanticRepresentation` is forwarded ONLY when the `ALRKA1` artifact explicitly
-    /// declares `Capability::Score` alongside a valid V9.4 Score head (`supports_semantic_score()`).
+    /// Execute a request-time dynamic `Score` evaluation under strict capability governance.
     pub fn evaluate_dynamic_score_with_consistency<T>(
         &self,
         strong: bool,
@@ -1454,84 +2457,14 @@ impl ArtifactService {
         ) -> Result<T, ArtifactError>,
         build_payload: impl FnOnce(T, DynamicChoiceArtifactProvenance, bool) -> Value,
     ) -> Result<Value, ArtifactError> {
-        self.fire_hook(RaceBoundary::BeforeSnapshot);
-        let (snap_active, snap_gen, snap_epoch) = {
-            let state = self.served.read();
-            if state.quarantined || self.revocation.is_quarantined() {
-                return Err(ArtifactError::Quarantined(format!(
-                    "runtime is quarantined awaiting Admin restore reconciliation: {}",
-                    self.revocation.quarantine_reasons().join("; ")
-                )));
-            }
-            (state.active.clone(), state.generation, state.commit_epoch)
-        };
-        self.fire_hook(RaceBoundary::AfterSnapshot);
-        self.fire_hook(RaceBoundary::DuringInference);
-        let score_declared = snap_active
-            .as_ref()
-            .is_some_and(|a| a.artifact.supports_semantic_score());
-        let repr = if score_declared {
-            snap_active
-                .as_ref()
-                .and_then(|a| a.artifact.semantic_representation())
-        } else {
-            None
-        };
-        let outcome = f(repr)?;
-        self.fire_hook(RaceBoundary::AfterInference);
-
-        if strong {
-            self.fire_hook(RaceBoundary::BeforeValidation);
-            let commit_guard = self.served.read();
-            if commit_guard.quarantined || self.revocation.is_quarantined() {
-                return Err(ArtifactError::Quarantined(
-                    "runtime entered restore quarantine before decision commit".to_string(),
-                ));
-            }
-            let same_active = match (&commit_guard.active, &snap_active) {
-                (None, None) => true,
-                (Some(cur), Some(prev)) => {
-                    cur.artifact_id == prev.artifact_id
-                        && cur.sha256 == prev.sha256
-                        && cur.generation == prev.generation
-                }
-                _ => false,
-            };
-            if commit_guard.generation != snap_gen || !same_active {
-                return Err(ArtifactError::Conflict(format!(
-                    "active knowledge generation changed from {} to {} while dynamic score was computed; retry against the new generation",
-                    snap_gen, commit_guard.generation
-                )));
-            }
-            self.fire_hook(RaceBoundary::AfterValidationBeforeCommit);
-            let prov = DynamicChoiceArtifactProvenance {
-                tenant: self.tenant.clone(),
-                artifact_id: snap_active.as_ref().map(|a| a.artifact_id.clone()),
-                artifact_sha256: snap_active.as_ref().map(|a| a.sha256.clone()),
-                generation: snap_gen,
-                commit_epoch: commit_guard.commit_epoch,
-                revocation_seq: self.revocation.revocation_seq(),
-                restore_generation: self.revocation.restore_generation(),
-                consistency: "strong",
-                semantic_representation_used: repr.is_some(),
-            };
-            let payload = build_payload(outcome, prov, score_declared);
-            drop(commit_guard);
-            return Ok(payload);
-        }
-
-        let prov = DynamicChoiceArtifactProvenance {
-            tenant: self.tenant.clone(),
-            artifact_id: snap_active.as_ref().map(|a| a.artifact_id.clone()),
-            artifact_sha256: snap_active.as_ref().map(|a| a.sha256.clone()),
-            generation: snap_gen,
-            commit_epoch: snap_epoch,
-            revocation_seq: self.revocation.revocation_seq(),
-            restore_generation: self.revocation.restore_generation(),
-            consistency: "snapshot",
-            semantic_representation_used: repr.is_some(),
-        };
-        Ok(build_payload(outcome, prov, score_declared))
+        self.evaluate_capability_with_consistency(
+            "score",
+            "default",
+            "default",
+            strong,
+            |repr, _| f(repr),
+            |outcome, prov, auth| build_payload(outcome, prov, auth.authorized),
+        )
     }
 
     pub fn verify_freshness(
@@ -1667,9 +2600,11 @@ impl ArtifactService {
     pub fn status(&self) -> Value {
         let registry = self.registry.read().clone();
         let served = self.served.read().clone();
+        let cap_summary = self.capability_status_summary(None, None);
         json!({
             "tenant": self.tenant,
             "profile": self.profile.as_str(),
+            "capability_governance": self.serve_config.capability_governance.as_str(),
             "generation": served.generation,
             "commit_epoch": served.commit_epoch,
             "restore": self.revocation.status_json(),
@@ -1685,6 +2620,7 @@ impl ArtifactService {
             "min_accuracy": self.min_accuracy,
             "max_far": self.max_far,
             "evaluation_datasets": self.dataset_trust_records(),
+            "capabilities": cap_summary["capabilities"],
         })
     }
 

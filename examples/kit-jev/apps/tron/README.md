@@ -1,112 +1,112 @@
-# Tron: Você vs Jev
+# Tron: You vs Jev
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-tron.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar tron`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-tron.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar tron`.
 
 
-Motos de luz numa arena neon 48×32 contra uma IA que decide **cada curva**. A cada passo, o Jev recebe os sensores da
-arena e escolhe `seguir_reto`, `virar_esquerda` ou `virar_direita` — e a moto obedece. É o caso "personagem de jogo
-controlado pelo Jev": decisões tipadas, em milissegundos, com as probabilidades visíveis ao lado da moto.
+Light cycles in a neon 48×32 arena against an AI that decides **every turn**. At every step, Jev receives the arena
+sensors and chooses `seguir_reto`, `virar_esquerda` or `virar_direita` — and the bike obeys. It is the "game character
+controlled by Jev" case: typed decisions, in milliseconds, with the probabilities visible next to the bike.
 
-A tela é um gabinete de fliperama de 1982: letreiro de neon, a arena numa tela de tubo e, no painel de controle, os três
-modos como botões de fliperama: **Você vs Jev** (laranja; setas/WASD; no celular, deslize ou D-pad), **Jev vs Robô
-clássico** (amarelo; heurística de espaço livre) e **Jev vs Jev** (ciano; uma única chamada decide as duas motos). Nas
-laterais, as telas **Cérebro do Jev**, **Tempo real** e **Recordes do dia** (vitórias de Você × Jev, Jev × Robô clássico e
-Jev × Jev, com iniciais de 3 letras: JEV, HUM, ROB, AZU, ROS).
+The screen is a 1982 arcade cabinet: neon marquee, the arena on a CRT screen and, on the control panel, the three
+modes as arcade buttons: **You vs Jev** (orange; arrows/WASD; on mobile, swipe or D-pad), **Jev vs Classic bot**
+(yellow; free-space heuristic) and **Jev vs Jev** (cyan; a single call decides both bikes). On the
+sides, the **Jev's brain**, **Real time** and **Records of the day** screens (You × Jev, Jev × Classic bot and
+Jev × Jev wins, with 3-letter initials: JEV, HUM, ROB, AZU, ROS).
 
-## Por que é um uso inteligente do Jev
-- **Controle em tempo real com decisão tipada**: o Jev não gera texto nem inventa movimentos — devolve uma das 3 opções
-  válidas, com probabilidade, em ~350 ms. O HUD ao lado da moto mostra ↑/↰/↱ com as porcentagens a cada passo.
-- **Sensores calculados por código, decisão pelo Jev**: para cada opção o servidor mede se BATE, o **espaço acessível**
-  (flood fill), o **território** (casas que você alcança antes do oponente, BFS dos dois lados), a vantagem de território,
-  o risco de batida de frente e quantas casas livres ficam em linha reta. O Jev pesa o trade-off: o robô clássico só
-  maximiza espaço e segue reto; o Jev corta o caminho do oponente quando o território compensa (`modo: atacar`).
-- **Honestidade de tempo real**: o tick se ajusta à latência medida; se a decisão chega depois do tick, a moto usa o
-  piloto automático (a opção com mais espaço) e isso aparece como barra vermelha e no "% no tempo".
-- **Jev vs Jev numa chamada**: 4 perguntas (movimento + modo de cada moto) avaliadas em paralelo, mesma latência de 1.
-- **Barato**: US$ 0,00004 por decisão (~920 tokens). Uma partida inteira contra o robô (≈130 passos) ≈ US$ 0,005.
+## Why this is a smart use of Jev
+- **Real-time control with a typed decision**: Jev generates no text and invents no moves — it returns one of the 3 valid
+  options, with a probability, in ~350 ms. The HUD next to the bike shows ↑/↰/↱ with the percentages at every step.
+- **Sensors computed by code, decision by Jev**: for each option the server measures whether it CRASHES, the **reachable space**
+  (flood fill), the **territory** (cells you reach before the opponent, BFS on both sides), the territory advantage,
+  the head-on collision risk and how many free cells remain in a straight line. Jev weighs the trade-off: the classic bot only
+  maximizes space and goes straight; Jev cuts off the opponent when the territory pays off (`modo: atacar`).
+- **Real-time honesty**: the tick adjusts to the measured latency; if the decision arrives after the tick, the bike uses the
+  autopilot (the option with the most space) and that shows up as a red bar and in "% on time".
+- **Jev vs Jev in one call**: 4 questions (movement + mode for each bike) evaluated in parallel, same latency as 1.
+- **Cheap**: US$ 0.00004 per decision (~920 tokens). A whole match against the bot (≈130 steps) ≈ US$ 0.005.
 
-## Perguntas enviadas (ver `engine.mjs → perguntasMoto` e `visaoMoto`)
-Uma chamada por passo. `state` = regras + `voce` (cor, coluna/linha, direção) + `oponente` (posição relativa: "7 casas à
-frente e 3 à direita", distância, para onde vai) + `situacao` (disputando a mesma região / regiões separadas) + `opcoes`
-com, para cada movimento: `BATE na parede/no próprio rastro/no rastro do oponente (derrota)` **ou**
+## Questions sent (see `engine.mjs → perguntasMoto` and `visaoMoto`)
+One call per step. `state` = rules + `voce` (color, column/row, direction) + `oponente` (relative position: "7 cells
+ahead and 3 to the right", distance, where it is heading) + `situacao` (fighting over the same region / separate regions) + `opcoes`
+with, for each movement: `CRASHES into the wall/own trail/opponent's trail (defeat)` **or**
 `{ casa, espaco, beco, territorio, territorio_oponente, vantagem, livre_em_frente }`.
 
-| id | tipo | critérios |
+| id | type | criteria |
 |---|---|---|
-| `movimento` | choice | `seguir_reto`, `virar_esquerda`, `virar_direita` — instrução: nunca uma opção que BATE; evitar risco de frente e beco; preferir mais espaço; com espaços parecidos, mais vantagem de território |
-| `modo` | choice | `sobreviver` (separados/apertado), `atacar` (dá para cortar o oponente), `fugir` (oponente perto / risco de frente) |
+| `movimento` | choice | `seguir_reto`, `virar_esquerda`, `virar_direita` — instruction: never an option that CRASHES; avoid head-on risk and dead ends; prefer more space; with similar spaces, more territory advantage |
+| `modo` | choice | `sobreviver` (separate/tight), `atacar` (you can cut off the opponent), `fugir` (opponent close / head-on risk) |
 
-No Jev vs Jev: `movimento_azul`, `modo_azul`, `movimento_rosa`, `modo_rosa` na mesma chamada, com `moto_azul` e `moto_rosa`
-no `state`.
+In Jev vs Jev: `movimento_azul`, `modo_azul`, `movimento_rosa`, `modo_rosa` in the same call, with `moto_azul` and `moto_rosa`
+in the `state`.
 
-## Tempo real (servidor autoritativo)
-- Um processo de partida por jogo: tick → aplica movimentos → envia o estado por **SSE** → **pede já a decisão do próximo
-  tick** (pipeline) → agenda o próximo tick. Teclas do humano chegam por `POST` com buffer de 2 comandos (meia-volta ignorada).
-- **Prazo adaptativo**: `T = max(p90 + 90 ms, p95 + 40 ms)` das últimas 40 decisões; sobe 25 ms quando uma decisão atrasa,
-  desce devagar quando sobra folga (limites 240–700 ms). Na contagem regressiva, a primeira resposta já calibra o prazo.
-- Regra da arena: a partir do passo 30, se as motos ficam em **regiões isoladas**, vence quem tem mais espaço livre
-  (evita finais longos de "preencher espaço"). Largadas sorteadas e nunca espelhadas (senão dois Jevs jogariam simétrico).
-- Economia: partida pausa sozinha com a aba oculta ou sem espectador (SSE fechado) e é descartada após 30 s; teto de
-  700 passos por partida, 2 partidas simultâneas por IP, 16 no servidor; 12 partidas novas/min por IP. Se o orçamento do
-  gateway acabar, novas partidas recebem aviso e as em andamento seguem no piloto automático (contado como fora do tempo).
+## Real time (authoritative server)
+- One match process per game: tick → apply movements → send the state over **SSE** → **request the next tick's decision right away**
+  (pipeline) → schedule the next tick. Human keys arrive via `POST` with a 2-command buffer (U-turns ignored).
+- **Adaptive period**: `T = max(p90 + 90 ms, p95 + 40 ms)` over the last 40 decisions; it rises 25 ms when a decision is late
+  and falls slowly when there is slack (bounds 240–700 ms). During the countdown, the first response already calibrates the period.
+- Arena rule: from step 30 on, if the bikes end up in **isolated regions**, whoever has more free space wins
+  (avoids long "fill the space" endgames). Starts are randomized and never mirrored (otherwise two Jevs would play symmetrically).
+- Savings: a match pauses by itself when the tab is hidden or there is no spectator (SSE closed) and is discarded after 30 s; cap of
+  700 steps per match, 2 simultaneous matches per IP, 16 on the server; 12 new matches/min per IP. If the gateway
+  budget runs out, new matches get a notice and those in progress continue on autopilot (counted as out of time).
 
-## Medido (2026-09-23, gateway local → OpenRouter, a partir do Brasil)
-| modo | latência por chamada (p50 / p90 / p95) | tokens | custo |
+## Measured (2026-09-23, local gateway → OpenRouter, from Brazil)
+| mode | latency per call (p50 / p90 / p95) | tokens | cost |
 |---|---|---|---|
-| 1 Jev (vs você / vs robô) | 354 / 425 / 444 ms | ~920 | US$ 0,000039 por decisão |
-| Jev vs Jev (2 motos, 1 chamada) | 376 / 467 / 516 ms | ~1.520 | US$ 0,000064 por passo |
+| 1 Jev (vs you / vs bot) | 354 / 425 / 444 ms | ~920 | US$ 0.000039 per decision |
+| Jev vs Jev (2 bikes, 1 call) | 376 / 467 / 516 ms | ~1,520 | US$ 0.000064 per step |
 
-- e2e final (37 verificações, 0 falhas, 0 erros de console): Jev vs Robô com **83 decisões, 98,8% no tempo, vitória do
-  Jev** (US$ 0,0032); Jev vs Jev **100% no tempo**; Você vs Jev: teclas ↑, A, ↓ viram a moto e a meia-volta é ignorada.
-  Execuções anteriores: 138 decisões/100% e 134 decisões/98,5% — o Jev venceu o robô clássico em todas as 5 partidas do dia.
-- Prazo do tick medido do Brasil: ~510–570 ms (o jogo anda ~2 casas/s). No servidor em Boston a latência deve cair e o
-  tick acompanha sozinho (a meta do brief é ~250 ms; o piso é 240 ms).
+- Final e2e (37 checks, 0 failures, 0 console errors): Jev vs Bot with **83 decisions, 98.8% on time, Jev wins**
+  (US$ 0.0032); Jev vs Jev **100% on time**; You vs Jev: the ↑, A, ↓ keys turn the bike and the U-turn is ignored.
+  Earlier runs: 138 decisions/100% and 134 decisions/98.5% — Jev beat the classic bot in all 5 matches of the day.
+- Tick period measured from Brazil: ~510–570 ms (the game moves ~2 cells/s). On a server in Boston the latency should drop and the
+  tick follows by itself (the brief's target is ~250 ms; the floor is 240 ms).
 
-## Roteiro de 60 s para o vídeo
-1. (0–5 s) Página inicial: o gabinete liga (o letreiro TRON acende em neon, a tela de tubo abre do meio) e a tela pisca
-   "INSIRA FICHA". Apertar o botão amarelo **Jev vs Robô clássico** no painel de controle.
-2. (5–25 s) Contagem 3-2-1-VAI!. Mostrar o **quadro ao lado da moto azul** (JEV, o modo, "295 ms" e as setas ↑ ↰ ↱ com
-   barras e %) e a tela **Cérebro do Jev · moto azul**: a decisão em neon ("SEGUIR RETO", "96% de certeza · 295 ms · chegou
-   no tempo ✓"), as barras de LED, a tabela espaço/território/situação (com `BATE` em vermelho quando uma opção bate) e a
-   plaqueta **MODO: ATACAR** na borda de cima quando ele corta o robô.
-3. (25–35 s) Apontar a tela verde **Tempo real**: cada barra é uma decisão, verde = chegou antes do prazo (a linha âmbar
-   tracejada "prazo 518 ms"), vermelha = atrasou; "no tempo 100%", "custo da partida US$ 0,0006".
-4. (35–45 s) Tela de fim: "O JEV VENCEU" em neon, o motivo ("Regiões isoladas: Jev ficou com 816 casas livres e Robô
-   clássico com 522. Vence quem tem mais espaço.") e os 6 números (duração, passos, decisões, no tempo, latência média,
-   custo); o "Jev" do letreiro pisca.
-5. (45–60 s) **Trocar modo** → botão laranja **Você vs Jev**: jogar com as setas até bater (ou vencer!) e mostrar os
-   **Recordes do dia** à esquerda ("1º JEV … 10 · 2º HUM … 00"). Opcional: o botão ciano **Jev vs Jev** para mostrar dois
-   cérebros decidindo na mesma chamada.
+## 60 s video script
+1. (0–5 s) Landing page: the cabinet powers on (the TRON marquee lights in neon, the CRT screen opens from the middle) and the screen blinks
+   "INSERT COIN". Press the yellow **Jev vs Classic bot** button on the control panel.
+2. (5–25 s) Countdown 3-2-1-GO!. Show the **panel next to the blue bike** (JEV, the mode, "295 ms" and the arrows ↑ ↰ ↱ with
+   bars and %) and the **Jev's brain · blue bike** screen: the decision in neon ("GO STRAIGHT", "96% certainty · 295 ms · arrived
+   on time ✓"), the LED bars, the space/territory/situation table (with `CRASH` in red when an option crashes) and the
+   **MODE: ATTACK** plaque on the top edge when it cuts off the bot.
+3. (25–35 s) Point at the green **Real time** screen: each bar is a decision, green = arrived before the deadline (the dashed amber
+   line "518 ms deadline"), red = late; "on time 100%", "match cost US$ 0.0006".
+4. (35–45 s) End screen: "JEV WINS" in neon, the reason ("Isolated regions: Jev kept 816 free cells and Classic bot
+   kept 522. Whoever has more space wins.") and the 6 numbers (duration, steps, decisions, on time, average latency,
+   cost); the "Jev" in the marquee blinks.
+5. (45–60 s) **Switch mode** → orange **You vs Jev** button: play with the arrows until you crash (or win!) and show the
+   **Records of the day** on the left ("1st JEV … 10 · 2nd HUM … 00"). Optional: the cyan **Jev vs Jev** button to show two
+   brains deciding in the same call.
 
-## Rodar e testar
+## Running and testing
 ```bash
 cd "."
-PORT=4114 node apps/tron/server.mjs      # gateway do Jev em http://127.0.0.1:8787
+PORT=4114 node apps/tron/server.mjs      # Jev gateway at http://127.0.0.1:8787
 ```
-Capturas: `test/shots/01-inicio.png`, `02-jev-vs-robo.png`, `03-fim-robo.png`, `04-voce-vs-jev.png`, `05-fim-humano.png`,
+Captures: `test/shots/01-inicio.png`, `02-jev-vs-robo.png`, `03-fim-robo.png`, `04-voce-vs-jev.png`, `05-fim-humano.png`,
 `06-jev-vs-jev.png`, `mobile.png`.
 
-## Arquivos
-- `engine.mjs` — arena, colisões simultâneas, BFS/flood fill, território, regiões isoladas, robô clássico (e fallback),
-  `visaoMoto` (o `state` do Jev) e `perguntasMoto`.
-- `server.mjs` — partidas (tick adaptativo, pipeline de decisões, pausa, abandono, placar), rotas:
+## Files
+- `engine.mjs` — arena, simultaneous collisions, BFS/flood fill, territory, isolated regions, classic bot (and fallback),
+  `visaoMoto` (Jev's `state`) and `perguntasMoto`.
+- `server.mjs` — matches (adaptive tick, decision pipeline, pause, abandonment, scoreboard), routes:
   `POST /api/partida {modo}`, `GET /api/partida/:id/sse`, `POST /api/partida/:id/tecla {dir 0-3}`,
   `POST /api/partida/:id/pausa {pausar}`, `POST /api/partida/:id/sair`, `GET /api/info`.
-- `public/` — `index.html` (o gabinete: letreiro, tela de tubo, painel de controle e as telas laterais), `tron.css`
-  (identidade de fliperama de 1982), `app.js` (canvas em camadas: grade, brilho, núcleo, motos interpoladas, partículas;
-  HUD de probabilidades; painéis; teclado, deslize e D-pad).
-- `public/fonts/` — `tilt-neon-latin-400.woff2` (letreiro e títulos) e `share-tech-mono-latin-400.woff2` (textos e
-  leituras), servidas pelo próprio app.
+- `public/` — `index.html` (the cabinet: marquee, CRT screen, control panel and the side screens), `tron.css`
+  (1982 arcade identity), `app.js` (layered canvas: grid, glow, core, interpolated bikes, particles;
+  probability HUD; panels; keyboard, swipe and D-pad).
+- `public/fonts/` — `tilt-neon-latin-400.woff2` (marquee and titles) and `share-tech-mono-latin-400.woff2` (texts and
+  readouts), served by the app itself.
 
 ## Deploy
-- Node 22, zero dependências. `PORT=4114`, `JEV_GATEWAY_URL` (padrão `http://127.0.0.1:8787`), `DATA_DIR` (padrão
-  `apps/tron/data-runtime/`, gitignored) com `placar.json` (placar do dia, fuso de São Paulo).
-- SSE: o proxy precisa deixar a conexão aberta e sem buffer (o kit já manda `X-Accel-Buffering: no`; no nginx use
-  `proxy_buffering off` e `proxy_read_timeout` ≥ 5 min).
-- Partidas vivem em memória: reiniciar o processo encerra as partidas em andamento.
+- Node 22, zero dependencies. `PORT=4114`, `JEV_GATEWAY_URL` (default `http://127.0.0.1:8787`), `DATA_DIR` (default
+  `apps/tron/data-runtime/`, gitignored) with `placar.json` (scoreboard of the day, São Paulo timezone).
+- SSE: the proxy must keep the connection open and unbuffered (the kit already sends `X-Accel-Buffering: no`; in nginx use
+  `proxy_buffering off` and `proxy_read_timeout` ≥ 5 min).
+- Matches live in memory: restarting the process ends matches in progress.
 
-## Limitações conhecidas
-- O ritmo do jogo depende da latência do Jev (≈2 casas/s medindo do Brasil). Com latência alta o tick sobe até 700 ms.
-- O Jev decide com o estado do passo anterior (como qualquer jogador com reação): uma curva súbita do humano no mesmo
-  passo pode causar batida de frente.
-- Placar do dia e partidas são por servidor; não há ranking de jogadores.
+## Known limitations
+- The game's pace depends on Jev's latency (≈2 cells/s measuring from Brazil). With high latency the tick rises to 700 ms.
+- Jev decides with the previous step's state (like any player with reaction time): a sudden human turn on the same
+  step can cause a head-on crash.
+- The scoreboard of the day and matches are per server; there is no player ranking.

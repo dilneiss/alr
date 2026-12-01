@@ -1,40 +1,40 @@
-# 📡 Documentação Completa da API — Autonomous Learning Runtime (ALR)
+# 📡 Complete API Documentation — Autonomous Learning Runtime (ALR)
 
-> **Referência Oficial de Endpoints HTTP REST, System 1 (`/v1/systemone`), Recipes JEV, Casos de Domínio, AgentScope Ops, Trading Desk Quantitativo e Servidor MCP (JSON-RPC 2.0).**
+> **Official Reference for the HTTP REST Endpoints, System 1 (`/v1/systemone`), JEV Recipes, Domain Cases, AgentScope Ops, Quantitative Trading Desk and the MCP Server (JSON-RPC 2.0).**
 
-O **Autonomous Learning Runtime (ALR)** expõe uma arquitetura de APIs de altíssima performance construída em **Rust (Axum + Tokio)**, projetada para operar com **latência de sub-microssegundos ($\sim 10\text{ µs}$ em CPU)** e **custo zero de tokens ($\$0.00$)** nas operações rotineiras do System 1.
-
----
-
-## 📑 Índice Geral
-
-1. [Visão Geral dos Servidores e Portas](#-1-visão-geral-dos-servidores-e-portas)
-2. [API Canônica System 1 & Compatibilidade JEV (`/v1/systemone`)](#-2-api-canônica-system-1--compatibilidade-jev-v1systemone)
-3. [Motor de Decisões Tipadas & Grafo de Raciocínio DAG](#-3-motor-de-decisões-tipadas--grafo-de-raciocínio-dag)
-4. [As 15 Recipes Especializadas de Decisão do JEV](#-4-as-15-recipes-especializadas-de-decisão-do-jev)
-5. [Os 5 Casos Reais de Domínio do JEV](#-5-os-5-casos-reais-de-domínio-do-jev)
-6. [Gerenciamento de Contexto, Offloading & Background Tasks (AgentScope)](#-6-gerenciamento-de-contexto-offloading--background-tasks-agentscope)
-7. [Protocolo A2A (Agent-to-Agent), HitL & Diff Preview](#-7-protocolo-a2a-agent-to-agent-hitl--diff-preview)
-8. [Workbench CSV em Lote, E-Commerce & Otimizador de Rotas (VRP-TW)](#-8-workbench-csv-em-lote-e-commerce--otimizador-de-rotas-vrp-tw)
-9. [Visão Computacional, Câmera CCTV, Controle OS, Browser & Auto-QA](#-9-visão-computacional-câmera-cctv-controle-os-browser--auto-qa)
-10. [Explorador e Inspetor de Bancos de Dados (SQLite WAL & Qdrant Vetorial)](#-10-explorador-e-inspetor-de-bancos-de-dados-sqlite-wal--qdrant-vetorial)
-21. [API da Mesa de Operações Quantitativa — Trading Desk (Porta 3800)](#-11-api-da-mesa-de-operações-quantitativa--trading-desk-porta-3800)
-22. [Servidor Model Context Protocol — MCP (JSON-RPC 2.0)](#-12-servidor-model-context-protocol--mcp-json-rpc-20)
-23. [API do WhatsApp Previdenciário: Triagem, Viabilidade & Handover Legal](#-13-api-do-whatsapp-previdenciário-triagem-viabilidade--handover-legal)
+**Autonomous Learning Runtime (ALR)** exposes a very high-performance API architecture built in **Rust (Axum + Tokio)**, designed to operate with **sub-microsecond latency ($\sim 10\text{ µs}$ on CPU)** and **zero token cost ($\$0.00$)** on routine System 1 operations.
 
 ---
 
-## 🌐 1. Visão Geral dos Servidores e Portas
+## 📑 General Index
 
-| Servidor | Porta Padrão | URL Base | Comando de Inicialização |
+1. [Servers and Ports Overview](#-1-servers-and-ports-overview)
+2. [Canonical System 1 API & JEV Compatibility (`/v1/systemone`)](#-2-canonical-system-1-api--jev-compatibility-v1systemone)
+3. [Typed Decision Engine & DAG Reasoning Graph](#-3-typed-decision-engine--dag-reasoning-graph)
+4. [The 15 Specialized JEV Decision Recipes](#-4-the-15-specialized-jev-decision-recipes)
+5. [The 5 Real JEV Domain Cases](#-5-the-5-real-jev-domain-cases)
+6. [Context Management, Offloading & Background Tasks (AgentScope)](#-6-context-management-offloading--background-tasks-agentscope)
+7. [A2A Protocol (Agent-to-Agent), HitL & Diff Preview](#-7-a2a-protocol-agent-to-agent-hitl--diff-preview)
+8. [Batch CSV Workbench, E-Commerce & Route Optimizer (VRP-TW)](#-8-batch-csv-workbench-e-commerce--route-optimizer-vrp-tw)
+9. [Computer Vision, CCTV Camera, OS Control, Browser & Auto-QA](#-9-computer-vision-cctv-camera-os-control-browser--auto-qa)
+10. [Database Explorer and Inspector (SQLite WAL & Qdrant Vector)](#-10-database-explorer-and-inspector-sqlite-wal--qdrant-vector)
+11. [Quantitative Trading Desk API (Port 3800)](#-11-quantitative-trading-desk-api-port-3800)
+12. [Model Context Protocol Server — MCP (JSON-RPC 2.0)](#-12-model-context-protocol-server--mcp-json-rpc-20)
+13. [Social Security WhatsApp API: Triage, Viability & Legal Handover](#-13-social-security-whatsapp-api-triage-viability--legal-handover)
+
+---
+
+## 🌐 1. Servers and Ports Overview
+
+| Server | Default Port | Base URL | Startup Command |
 | :--- | :---: | :--- | :--- |
-| **Playground Universal & System 1 API** | `3000` | `http://localhost:3000` | `cargo run -p alr-cli -- playground` |
-| **Live Trading Desk (Multi-Ativo)** | `3800` | `http://localhost:3800` | `cargo run -p alr-cli -- trading-desk --port 3800` |
-| **Servidor MCP (JSON-RPC 2.0)** | `4000` | `http://localhost:4000/mcp` | `cargo run -p alr-cli -- mcp --port 4000` |
+| **Universal Playground & System 1 API** | `3000` | `http://localhost:3000` | `cargo run -p alr-cli -- playground` |
+| **Live Trading Desk (Multi-Asset)** | `3800` | `http://localhost:3800` | `cargo run -p alr-cli -- trading-desk --port 3800` |
+| **MCP Server (JSON-RPC 2.0)** | `4000` | `http://localhost:4000/mcp` | `cargo run -p alr-cli -- mcp --port 4000` |
 
-### Healthcheck de Prontidão
+### Readiness Healthcheck
 - **Endpoint:** `GET /health`
-- **Resposta (`200 OK`):**
+- **Response (`200 OK`):**
 ```json
 {
   "status": "healthy",
@@ -45,52 +45,53 @@ O **Autonomous Learning Runtime (ALR)** expõe uma arquitetura de APIs de altís
 
 ---
 
-## ⚡ 2. API Canônica System 1 & Compatibilidade JEV (`/v1/systemone`)
+## ⚡ 2. Canonical System 1 API & JEV Compatibility (`/v1/systemone`)
 
-Totalmente compatível com clientes HTTP, SDKs do **TypeSafe Jev / Open-Jev** (`from jev.client import Client`) e o adaptador **`JevClassifierModel` do AgentScope**. Calcula probabilidades calibradas diretamente sobre candidatos sem geração autoregressiva lenta.
+Fully compatible with HTTP clients, the **TypeSafe Jev / Open-Jev** SDKs (`from jev.client import Client`) and the AgentScope **`JevClassifierModel`** adapter. It computes calibrated probabilities directly over candidates, without slow autoregressive generation.
 
 ### `POST /v1/systemone`
 
-Suporta simultaneamente os **3 tipos canônicos de perguntas** em uma mesma chamada:
-1. **`choice`**: Seleção categórica entre candidatos descritos em `criteria` (mapa chave $\to$ descrição), retornando distribuição Softmax que soma exatamente $1.0$ e `confidence` oficial $\frac{\max(p) - 1/K}{1 - 1/K}$.
-2. **`noul`**: Probabilidade booleana direta ($0.0$ a $1.0$) para proposições binárias (`Yes`/`No`).
-3. **`score`**: Avaliação ordinal de $2$ a $10$ níveis descritivos em `criteria` (array), retornando o valor esperado contínuo $\sum i \cdot p_i$, mapa `legend` e `confidence` modal.
+Supports the **3 canonical question types** simultaneously in a single call:
 
-#### Exemplo de Requisição (`cURL`)
+1. **`choice`**: Categorical selection among candidates described in `criteria` (map key $\to$ description), returning a Softmax distribution that sums exactly to $1.0$ and the official `confidence` $\frac{\max(p) - 1/K}{1 - 1/K}$.
+2. **`noul`**: Direct boolean probability ($0.0$ to $1.0$) for binary propositions (`Yes`/`No`).
+3. **`score`**: Ordinal evaluation of $2$ to $10$ descriptive levels in `criteria` (array), returning the continuous expected value $\sum i \cdot p_i$, a `legend` map and modal `confidence`.
+
+#### Request Example (`cURL`)
 ```bash
 curl -X POST http://localhost:3000/v1/systemone \
   -H "Content-Type: application/json" \
   -d '{
-    "state": "Meu pagamento PIX de R$ 14.400 foi debitado mas o saldo não entrou. Quero estorno imediato ou vou acionar o Procon!",
+    "state": "My R$ 14,400 PIX payment was debited but the balance never arrived. I want an immediate refund or I will file a complaint with Procon!",
     "temperature": 1.0,
     "questions": {
       "team_route": {
         "type": "choice",
-        "instructions": "Qual equipe deve atender a demanda do cliente?",
+        "instructions": "Which team should handle the customer request?",
         "criteria": {
-          "billing": "Cobranças, reembolsos, estornos e faturas",
-          "tech_support": "Erros no software, bugs e problemas de login",
-          "sales": "Contratação de novos planos e cotação enterprise"
+          "billing": "Charges, refunds, chargebacks and invoices",
+          "tech_support": "Software errors, bugs and login problems",
+          "sales": "New plan purchases and enterprise quotes"
         }
       },
       "is_urgent": {
         "type": "noul",
-        "instructions": "O cliente expressa urgência ou risco crítico?"
+        "instructions": "Does the customer express urgency or critical risk?"
       },
       "frustration_level": {
         "type": "score",
-        "instructions": "Avalie o nível de frustração do cliente.",
+        "instructions": "Rate the customer frustration level.",
         "criteria": [
-          "Calmo e colaborativo",
-          "Insatisfeito mas educado",
-          "Extremamente irritado com ameaças legais"
+          "Calm and cooperative",
+          "Dissatisfied but polite",
+          "Extremely angry with legal threats"
         ]
       }
     }
   }'
 ```
 
-#### Exemplo de Resposta (`200 OK`)
+#### Response Example (`200 OK`)
 ```json
 {
   "answers": {
@@ -124,9 +125,9 @@ curl -X POST http://localhost:3000/v1/systemone \
       },
       "confidence": 0.72,
       "legend": {
-        "0": "Calmo e colaborativo",
-        "1": "Insatisfeito mas educado",
-        "2": "Extremamente irritado com ameaças legais"
+        "0": "Calm and cooperative",
+        "1": "Dissatisfied but polite",
+        "2": "Extremely angry with legal threats"
       }
     }
   },
@@ -137,22 +138,22 @@ curl -X POST http://localhost:3000/v1/systemone \
 
 ---
 
-## 🧠 3. Motor de Decisões Tipadas & Grafo de Raciocínio DAG
+## 🧠 3. Typed Decision Engine & DAG Reasoning Graph
 
-Endpoints voltados à tomada de decisão enriquecida com **Linha do Tempo Vertical de Raciocínio (`reasoning_graph`)** e **Comparativo de Custos (`cost_comparison`)**.
+Endpoints for decision-making enriched with a **Vertical Reasoning Timeline (`reasoning_graph`)** and a **Cost Comparison (`cost_comparison`)**.
 
-| Método | Rota | Descrição |
+| Method | Route | Description |
 | :---: | :--- | :--- |
-| `GET` | `/api/presets` | Retorna todos os 15 presets interativos configurados no Playground (incluindo *Agent Guardrail*, *Support Routing*, *Lead Qualification*, *JEV Customer Workflow*, *JEV Drone Safety*, *AgentScope Tool Offload*, *Crypto Trading*, *QA Automation*, etc.). |
-| `POST` | `/api/v1/decisions` | Avalia uma requisição `JevDecisionRequest` e retorna as probabilidades calibradas junto com a árvore visual de nós DAG (`JevReasoningNode`) explicando cada etapa pela qual a decisão passou. |
-| `POST` | `/api/decision` | Alias direto para `/api/v1/decisions`. |
-| `POST` | `/v1/chat/completions` | Endpoint de compatibilidade para clientes que enviam requisições no caminho padrão OpenAI. |
-| `GET` | `/api/v1/kit/catalog` | Catálogo dos 100 apps do Kit JEV (`examples/kit-jev`): 83 modelos com decisões, exemplos reais e gabarito, além das 17 obras interativas. Requer sessão do Playground ou `Authorization: Bearer <ALR_API_KEY>`. |
-| `POST` | `/api/v1/kit/test-all` | Executa os 83 modelos do kit no motor local do ALR (2.000+ perguntas tipadas), compara com o gabarito declarado e devolve latência, acertos e falhas por app. |
+| `GET` | `/api/presets` | Returns all 15 interactive presets configured in the Playground (including *Agent Guardrail*, *Support Routing*, *Lead Qualification*, *JEV Customer Workflow*, *JEV Drone Safety*, *AgentScope Tool Offload*, *Crypto Trading*, *QA Automation*, etc.). |
+| `POST` | `/api/v1/decisions` | Evaluates a `JevDecisionRequest` and returns the calibrated probabilities together with the visual DAG node tree (`JevReasoningNode`) explaining each step the decision went through. |
+| `POST` | `/api/decision` | Direct alias for `/api/v1/decisions`. |
+| `POST` | `/v1/chat/completions` | Compatibility endpoint for clients that send requests on the standard OpenAI path. |
+| `GET` | `/api/v1/kit/catalog` | Catalog of the 100 JEV Kit apps (`examples/kit-jev`): 83 models with decisions, real examples and answer keys, plus the 17 interactive works. Requires a Playground session or `Authorization: Bearer <ALR_API_KEY>`. |
+| `POST` | `/api/v1/kit/test-all` | Runs the 83 kit models on the local ALR engine (2,000+ typed questions), compares them against the declared answer keys and returns latency, hits and failures per app. |
 
-> 🧪 **Página `/kit`:** o catálogo também pode ser explorado visualmente em `http://localhost:3000/kit`, com o botão **Testar os 83 modelos com o ALR**. O catálogo é gerado por `node scripts/build_kit_jev_100.mjs` e salvo em `data/kit_jev_100.json`.
+> 🧪 **`/kit` page:** the catalog can also be explored visually at `http://localhost:3000/kit`, using the **Test the 83 models with ALR** button. The catalog is generated by `node scripts/build_kit_jev_100.mjs` and saved to `data/kit_jev_100.json`.
 
-#### Exemplo de Requisição (`POST /api/v1/decisions`)
+#### Request Example (`POST /api/v1/decisions`)
 ```bash
 curl -X POST http://localhost:3000/api/v1/decisions \
   -H "Content-Type: application/json" \
@@ -171,36 +172,36 @@ curl -X POST http://localhost:3000/api/v1/decisions \
 
 ---
 
-## 🔬 4. As 15 Recipes Especializadas de Decisão do JEV
+## 🔬 4. The 15 Specialized JEV Decision Recipes
 
-Todas as 15 ferramentas analíticas do cookbook do JEV implementadas nativamente em Rust com execução em $< 20\text{ µs}$:
+All 15 analytical tools from the JEV cookbook, implemented natively in Rust and executing in $< 20\text{ µs}$:
 
-| # | Método & Rota | Payload JSON de Entrada | O que Retorna |
+| # | Method & Route | Input JSON Payload | What It Returns |
 | :-: | :--- | :--- | :--- |
-| **1** | `POST /api/v1/recipes/amount` | `{ "text": "Contrato de R$ 14.400,50" }` | Moeda (`BRL`/`USD`/`EUR`), símbolo, valor float (`14400.50`), formatação e latência. |
-| **2** | `POST /api/v1/recipes/phone` | `{ "text": "WhatsApp (11) 98455-1234" }` | Formato E.164 (`+5511984551234`), DDD, flag `is_mobile`, validade ANATEL e confiança. |
-| **3** | `POST /api/v1/recipes/entity-align` | `{ "fields": ["cli_nome", "vlr_total", "doc_cpf"] }` | Mapeamento para campos canônicos (`customer_name`, `total_amount`, `tax_id`) e tipos SQL. |
-| **4** | `POST /api/v1/recipes/citation-check` | `{ "answer": "...", "context": "..." }` | `faithfulness_score` (0.0 a 1.0), claims suportadas e lista de alucinações detectadas. |
-| **5** | `POST /api/v1/recipes/sql-guard` | `{ "sql": "SELECT * FROM users; DROP TABLE x;" }` | Nível de segurança (`SafeReadOnly`, `GovernedMutation`, `DestructiveBlocked`, `InjectionThreat`). |
-| **6** | `POST /api/v1/recipes/rerank` | `{ "query": "prazo estorno", "passages": {"p1": "...", "p2": "..."} }` | Passagens ordenadas decrescentemente por score com nível de relevância e probabilidades. |
-| **7** | `POST /api/v1/recipes/semantic-search` | `{ "query": "quando expira?", "lines": {"L1": "...", "L2": "..."} }` | ID da melhor linha (`best_line_id`), texto, flag booleana `has_answer` e probabilidade. |
-| **8** | `POST /api/v1/recipes/rag-filter` | `{ "query": "garantia", "passages": {"d1": "...", "d2": "..."} }` | Auditoria trifásica por passagem (`is_relevant`, `is_contradiction`, `has_prompt_injection`) e contexto purificado. |
-| **9** | `POST /api/v1/recipes/date-extract` | `{ "text": "Vence amanhã", "reference_date": "2026-09-25" }` | Menções extraídas normalizadas para ISO 8601 (`2026-09-26`) e `offset_days`. |
-| **10** | `POST /api/v1/recipes/structure-recovery` | `{ "blocks": ["Título", "fn main() {}", "- Item"] }` | Papel de cada bloco (`heading`, `code`, `bullet`, `paragraph`) e documento Markdown reconstruído. |
-| **11** | `POST /api/v1/recipes/function-calling` | `{ "text": "Ajuste a lâmpada da mesa para brilho baixo" }` | Ferramenta selecionada, argumentos resolvidos, argumentos ausentes (`missing_arguments`) e `requires_review`. |
-| **12** | `POST /api/v1/recipes/skill-suggest` | `{ "text": "Extrair tabelas de um PDF financeiro" }` | Flag booleana `is_skill_needed`, `top_skill` recomendada e ranking ponderado do catálogo. |
-| **13** | `POST /api/v1/recipes/hierarchy` | `{ "text": "Lâmpada LED recarregável de mesa" }` | Caminho completo na árvore taxonômica (`full_path`), nó folha (`leaf_category_id`) e confiança. |
-| **14** | `POST /api/v1/recipes/verification` | `{ "source_text": "Contrato Acme R$ 25.000 via PIX" }` | Verificação campo a campo (`all_fields_verified`) comprovando se os valores constam na fonte. |
-| **15** | `POST /api/v1/recipes/features` | `{ "text": "A entrega atrasou mas o produto é ótimo!" }` | Scores calibrados: `urgency_score`, `satisfaction_score`, `churn_probability`, `complexity_score`, `is_financial`, `is_legal_threat`. |
+| **1** | `POST /api/v1/recipes/amount` | `{ "text": "Contract worth R$ 14,400.50" }` | Currency (`BRL`/`USD`/`EUR`), symbol, float value (`14400.50`), formatting and latency. |
+| **2** | `POST /api/v1/recipes/phone` | `{ "text": "WhatsApp (11) 98455-1234" }` | E.164 format (`+5511984551234`), area code, `is_mobile` flag, ANATEL validity and confidence. |
+| **3** | `POST /api/v1/recipes/entity-align` | `{ "fields": ["cli_nome", "vlr_total", "doc_cpf"] }` | Mapping to canonical fields (`customer_name`, `total_amount`, `tax_id`) and SQL types. |
+| **4** | `POST /api/v1/recipes/citation-check` | `{ "answer": "...", "context": "..." }` | `faithfulness_score` (0.0 to 1.0), supported claims and the list of detected hallucinations. |
+| **5** | `POST /api/v1/recipes/sql-guard` | `{ "sql": "SELECT * FROM users; DROP TABLE x;" }` | Safety level (`SafeReadOnly`, `GovernedMutation`, `DestructiveBlocked`, `InjectionThreat`). |
+| **6** | `POST /api/v1/recipes/rerank` | `{ "query": "refund deadline", "passages": {"p1": "...", "p2": "..."} }` | Passages sorted by descending score with relevance level and probabilities. |
+| **7** | `POST /api/v1/recipes/semantic-search` | `{ "query": "when does it expire?", "lines": {"L1": "...", "L2": "..."} }` | Best line ID (`best_line_id`), text, boolean `has_answer` flag and probability. |
+| **8** | `POST /api/v1/recipes/rag-filter` | `{ "query": "warranty", "passages": {"d1": "...", "d2": "..."} }` | Three-phase audit per passage (`is_relevant`, `is_contradiction`, `has_prompt_injection`) and the purified context. |
+| **9** | `POST /api/v1/recipes/date-extract` | `{ "text": "Due tomorrow", "reference_date": "2026-09-25" }` | Extracted mentions normalized to ISO 8601 (`2026-09-26`) and `offset_days`. |
+| **10** | `POST /api/v1/recipes/structure-recovery` | `{ "blocks": ["Title", "fn main() {}", "- Item"] }` | Role of each block (`heading`, `code`, `bullet`, `paragraph`) and the reconstructed Markdown document. |
+| **11** | `POST /api/v1/recipes/function-calling` | `{ "text": "Set the desk lamp to low brightness" }` | Selected tool, resolved arguments, missing arguments (`missing_arguments`) and `requires_review`. |
+| **12** | `POST /api/v1/recipes/skill-suggest` | `{ "text": "Extract tables from a financial PDF" }` | Boolean `is_skill_needed` flag, recommended `top_skill` and a weighted ranking of the catalog. |
+| **13** | `POST /api/v1/recipes/hierarchy` | `{ "text": "Rechargeable LED desk lamp" }` | Full path in the taxonomy tree (`full_path`), leaf node (`leaf_category_id`) and confidence. |
+| **14** | `POST /api/v1/recipes/verification` | `{ "source_text": "Acme contract R$ 25,000 via PIX" }` | Field-by-field verification (`all_fields_verified`) proving whether the values appear in the source. |
+| **15** | `POST /api/v1/recipes/features` | `{ "text": "The delivery was late but the product is great!" }` | Calibrated scores: `urgency_score`, `satisfaction_score`, `churn_probability`, `complexity_score`, `is_financial`, `is_legal_threat`. |
 
 ---
 
-## 🛡️ 5. Os 5 Casos Reais de Domínio do JEV
+## 🛡️ 5. The 5 Real JEV Domain Cases
 
-Motores de decisão de domínio com políticas de conformidade e governança estática:
+Domain decision engines with compliance policies and static governance:
 
-### 5.1. Formulários de Atendimento de E-Commerce (`POST /api/v1/domain/customer-workflow`)
-Suporta os 4 fluxos (`workflow`: `"refund"`, `"replacement"`, `"address"`, `"cancel"`):
+### 5.1 E-Commerce Support Forms (`POST /api/v1/domain/customer-workflow`)
+Supports the 4 flows (`workflow`: `"refund"`, `"replacement"`, `"address"`, `"cancel"`):
 ```bash
 curl -X POST http://localhost:3000/api/v1/domain/customer-workflow \
   -H "Content-Type: application/json" \
@@ -209,26 +210,26 @@ curl -X POST http://localhost:3000/api/v1/domain/customer-workflow \
     "order_id": "ORD-98721",
     "amount": 450.00,
     "days": 7,
-    "reason": "Produto não atendeu expectativas"
+    "reason": "Product did not meet expectations"
   }'
 ```
 
-### 5.2. Supervisão de Ações no DOM do Browser (`POST /api/v1/domain/browser-supervise`)
-Intercepta cliques ou mutações em elementos de alto risco ("Excluir Conta", "Transferir Saldo", "Desativar 2FA"):
+### 5.2 Browser DOM Action Supervision (`POST /api/v1/domain/browser-supervise`)
+Intercepts clicks or mutations on high-risk elements ("Delete Account", "Transfer Balance", "Disable 2FA"):
 ```bash
 curl -X POST http://localhost:3000/api/v1/domain/browser-supervise \
   -H "Content-Type: application/json" \
   -d '{
     "tag": "button",
     "element_id": "btn-delete-acc",
-    "text_content": "Excluir Conta Permanentemente",
+    "text_content": "Permanently Delete Account",
     "is_visible": true,
     "is_enabled": true
   }'
 ```
 
-### 5.3. Telemetria e Risco de Drones (`POST /api/v1/domain/drone-telemetry`)
-Avalia altitude, velocidade vertical, bateria, satélites GPS e distância de obstáculo LIDAR (`< 2.0m` aciona `EmergencyBrake`; bateria `< 15%` aciona `ReturnToHome`):
+### 5.3 Drone Telemetry and Risk (`POST /api/v1/domain/drone-telemetry`)
+Evaluates altitude, vertical speed, battery, GPS satellites and LIDAR obstacle distance (`< 2.0m` triggers `EmergencyBrake`; battery `< 15%` triggers `ReturnToHome`):
 ```bash
 curl -X POST http://localhost:3000/api/v1/domain/drone-telemetry \
   -H "Content-Type: application/json" \
@@ -242,8 +243,8 @@ curl -X POST http://localhost:3000/api/v1/domain/drone-telemetry \
   }'
 ```
 
-### 5.4. Detecção de Falha Silenciosa em API (`POST /api/v1/domain/silent-failure`)
-Audita respostas HTTP com status `200 OK` em busca de corpos vazios (`{}`), HTML de erro disfarçado ou códigos velados (`rate_limit_exceeded`, `token_expired`):
+### 5.4 Silent API Failure Detection (`POST /api/v1/domain/silent-failure`)
+Audits HTTP responses with a `200 OK` status looking for empty bodies (`{}`), disguised error HTML or veiled codes (`rate_limit_exceeded`, `token_expired`):
 ```bash
 curl -X POST http://localhost:3000/api/v1/domain/silent-failure \
   -H "Content-Type: application/json" \
@@ -254,101 +255,101 @@ curl -X POST http://localhost:3000/api/v1/domain/silent-failure \
   }'
 ```
 
-### 5.5. Classificação de Segmentos de Mídia (`POST /api/v1/domain/media-segment`)
-Classifica transcrições de vídeo/podcast em `SponsorPaid`, `SelfPromotion`, `ContentPrimary` ou `IntroOutro`:
+### 5.5 Media Segment Classification (`POST /api/v1/domain/media-segment`)
+Classifies video/podcast transcripts as `SponsorPaid`, `SelfPromotion`, `ContentPrimary` or `IntroOutro`:
 ```bash
 curl -X POST http://localhost:3000/api/v1/domain/media-segment \
   -H "Content-Type: application/json" \
   -d '{
-    "text": "Este vídeo é patrocinado por NordVPN! Use o código ALR20 no link da descrição."
+    "text": "This video is sponsored by NordVPN! Use code ALR20 at the link in the description."
   }'
 ```
 
 ---
 
-## 📦 6. Gerenciamento de Contexto, Offloading & Background Tasks (AgentScope)
+## 📦 6. Context Management, Offloading & Background Tasks (AgentScope)
 
-| Método | Rota | Descrição |
+| Method | Route | Description |
 | :---: | :--- | :--- |
-| `POST` | `/api/v1/context/offload` | Recebe `{ "tool_name": "...", "raw_output": "..." }`. Se o payload exceder $1\text{ KB}$, salva no storage com hash SHA-256 e retorna referência `ref://payload_...` e resumo estruturado. |
-| `POST` | `/api/v1/context/compact` | Recebe `{ "turns": [...] }` e compacta turnos intermediários de ferramentas, preservando o objetivo inicial do usuário e os 2 últimos turnos ativos. |
-| `POST` | `/api/v1/tasks/background-submit` | Despacha uma tarefa demorada em segundo plano (`agent_id`, `tool_name`, `description`, `simulated_ms`, `payload_result`) e emite `WakeupNotification` ao concluir. |
-| `GET` | `/api/v1/tasks/background-list` | Lista todas as tarefas em segundo plano registradas e seus respectivos estados (`Running`, `Completed`, `Failed`, `Canceled`). |
+| `POST` | `/api/v1/context/offload` | Receives `{ "tool_name": "...", "raw_output": "..." }`. If the payload exceeds $1\text{ KB}$, it is saved to storage with a SHA-256 hash and the endpoint returns a `ref://payload_...` reference plus a structured summary. |
+| `POST` | `/api/v1/context/compact` | Receives `{ "turns": [...] }` and compacts intermediate tool turns, preserving the user's initial goal and the last 2 active turns. |
+| `POST` | `/api/v1/tasks/background-submit` | Dispatches a long-running task in the background (`agent_id`, `tool_name`, `description`, `simulated_ms`, `payload_result`) and emits a `WakeupNotification` on completion. |
+| `GET` | `/api/v1/tasks/background-list` | Lists every registered background task and its state (`Running`, `Completed`, `Failed`, `Canceled`). |
 
 ---
 
-## 🤖 7. Protocolo A2A (Agent-to-Agent), HitL & Diff Preview
+## 🤖 7. A2A Protocol (Agent-to-Agent), HitL & Diff Preview
 
-| Método | Rota | Descrição |
+| Method | Route | Description |
 | :---: | :--- | :--- |
-| `POST` | `/api/v1/a2a/pipeline` | Executa o pipeline colaborativo entre Agente de Triagem, Agente Financeiro e Agente de Governança/Risco com chave de idempotência e card de aprovação humana (`HitlApprovalCard`). |
-| `POST` | `/api/v1/a2a/diff` | Recebe `{ "original": "...", "proposed": "..." }` e gera o relatório de diff linha a linha (`Added`, `Removed`, `Unchanged`) antes de aplicar mutações críticas. |
+| `POST` | `/api/v1/a2a/pipeline` | Runs the collaborative pipeline between the Triage Agent, the Finance Agent and the Governance/Risk Agent with an idempotency key and a human approval card (`HitlApprovalCard`). |
+| `POST` | `/api/v1/a2a/diff` | Receives `{ "original": "...", "proposed": "..." }` and produces a line-by-line diff report (`Added`, `Removed`, `Unchanged`) before applying critical mutations. |
 
 ---
 
-## 📊 8. Workbench CSV em Lote, E-Commerce & Otimizador de Rotas (VRP-TW)
+## 📊 8. Batch CSV Workbench, E-Commerce & Route Optimizer (VRP-TW)
 
-| Método | Rota | Descrição |
+| Method | Route | Description |
 | :---: | :--- | :--- |
-| `POST` | `/api/v1/workbench/process-csv` | Processa planilhas CSV inteiras em CPU ($> 50.000\text{ linhas/s}$) atribuindo categorias, probabilidades e confiança a cada linha. |
-| `POST` | `/api/v1/ecommerce/categorize` | Classifica um único produto (`title`, `description`, `price`, `brand`) na taxonomia de e-commerce. |
-| `POST` | `/api/v1/ecommerce/batch` | Classifica um lote de produtos em paralelo e retorna estatísticas de throughput e distribuição de métodos. |
-| `GET` | `/api/v1/ecommerce/taxonomy` | Retorna as categorias e regras determinísticas da taxonomia de e-commerce. |
-| `POST` | `/api/v1/routes/optimize` | Calcula a rota ótima urbana (VRP-TW) para 25 a 75 paradas com coordenadas reais, CEP inicial, regime de tráfego, tempo de descarga e limite de turno de 8h. |
+| `POST` | `/api/v1/workbench/process-csv` | Processes entire CSV spreadsheets on CPU ($> 50,000\text{ rows/s}$), assigning categories, probabilities and confidence to each row. |
+| `POST` | `/api/v1/ecommerce/categorize` | Classifies a single product (`title`, `description`, `price`, `brand`) within the e-commerce taxonomy. |
+| `POST` | `/api/v1/ecommerce/batch` | Classifies a batch of products in parallel and returns throughput statistics and the method distribution. |
+| `GET` | `/api/v1/ecommerce/taxonomy` | Returns the categories and deterministic rules of the e-commerce taxonomy. |
+| `POST` | `/api/v1/routes/optimize` | Computes the optimal urban route (VRP-TW) for 25 to 75 stops with real coordinates, a starting ZIP code, traffic regime, unloading time and an 8h shift limit. |
 
 ---
 
-## 👁️ 9. Visão Computacional, Câmera CCTV, Controle OS, Browser & Auto-QA
+## 👁️ 9. Computer Vision, CCTV Camera, OS Control, Browser & Auto-QA
 
-| Método | Rota | Descrição |
+| Method | Route | Description |
 | :---: | :--- | :--- |
-| `POST` | `/api/v1/vision/attributes` | Extrai paleta de cores dominante, brilho, contraste, aspect ratio e verifica anomalias visuais a partir de imagem Base64 ou preset. |
-| `POST` | `/api/v1/cctv/process-frame` | Analisa frames consecutivos de câmera CCTV, detectando movimento, bounding boxes e invasão de zonas de perímetro restrito (Tripwire). |
-| `POST` | `/api/v1/perception/screen-error` | Inspeciona buffers de tela em busca de modais críticos de erro ou telas azuis (BSOD). |
-| `POST` | `/api/v1/os/mouse` | Move o cursor ou executa clique físico/simulado (`x`, `y`, `action`, `dry_run`) respeitando rate limit de 20 Hz. |
-| `POST` | `/api/v1/os/keyboard` | Envia digitação de texto ou teclas de atalho com validação de segurança. |
-| `POST` | `/api/v1/os/emergency` | Ativa ou reseta o `GlobalEmergencyStop` atômico que trava imediatamente todos os controladores físicos. |
-| `POST` | `/api/v1/browser/simulate` | Executa ações estruturadas de navegador com verificação de pós-condição no DOM. |
-| `POST` | `/api/v1/qa/run-demo` | Executa baterias de testes E2E em páginas Web (com auto-cura *Self-Healing* de seletores quebrados) e em processos CLI. |
-| `POST` | `/api/v1/models/ood` | Avalia escore de novidade via Distância de Mahalanobis e dispara Abstenção Segura se $> 0.60$. |
+| `POST` | `/api/v1/vision/attributes` | Extracts the dominant color palette, brightness, contrast, aspect ratio and checks for visual anomalies from a Base64 image or a preset. |
+| `POST` | `/api/v1/cctv/process-frame` | Analyzes consecutive CCTV camera frames, detecting motion, bounding boxes and intrusion into restricted perimeter zones (Tripwire). |
+| `POST` | `/api/v1/perception/screen-error` | Inspects screen buffers for critical error modals or blue screens (BSOD). |
+| `POST` | `/api/v1/os/mouse` | Moves the cursor or performs a physical/simulated click (`x`, `y`, `action`, `dry_run`) subject to a 20 Hz rate limit. |
+| `POST` | `/api/v1/os/keyboard` | Sends text typing or shortcut keys with safety validation. |
+| `POST` | `/api/v1/os/emergency` | Activates or resets the atomic `GlobalEmergencyStop` that immediately locks every physical controller. |
+| `POST` | `/api/v1/browser/simulate` | Executes structured browser actions with post-condition verification on the DOM. |
+| `POST` | `/api/v1/qa/run-demo` | Runs E2E test suites on web pages (with *Self-Healing* of broken selectors) and on CLI processes. |
+| `POST` | `/api/v1/models/ood` | Evaluates the novelty score using the Mahalanobis distance and triggers a Safe Abstention if $> 0.60$. |
 
 ---
 
-## 🗄️ 10. Explorador e Inspetor de Bancos de Dados (SQLite WAL & Qdrant Vetorial)
+## 🗄️ 10. Database Explorer and Inspector (SQLite WAL & Qdrant Vector)
 
-| Método | Rota | Parâmetros / Query | Descrição |
+| Method | Route | Parameters / Query | Description |
 | :---: | :--- | :--- | :--- |
-| `GET` | `/api/v1/db/stores` | — | Lista todos os bancos operacionais SQLite (`alr_memory.db`, `support.db`, `trading.db`) e o motor vetorial Qdrant (`http://localhost:6333`). |
-| `GET` | `/api/v1/db/tables` | `?store=sqlite_memory` | Lista todas as tabelas SQLite ou coleções vetoriais Qdrant com contagem de registros e colunas. |
-| `GET` | `/api/v1/db/data` | `?store=...&table=...&limit=50&offset=0&search=...` | Retorna os registros paginados da tabela ou pontos vetoriais com payloads JSON completos. |
-| `POST` | `/api/v1/db/query` | `{ "store": "...", "table": "...", "search": "..." }` | Executa consulta filtrada de inspeção segura (Read-Only). |
+| `GET` | `/api/v1/db/stores` | — | Lists every operational SQLite database (`alr_memory.db`, `support.db`, `trading.db`) and the Qdrant vector engine (`http://localhost:6333`). |
+| `GET` | `/api/v1/db/tables` | `?store=sqlite_memory` | Lists every SQLite table or Qdrant vector collection with its record count and columns. |
+| `GET` | `/api/v1/db/data` | `?store=...&table=...&limit=50&offset=0&search=...` | Returns paginated table records or vector points with their full JSON payloads. |
+| `POST` | `/api/v1/db/query` | `{ "store": "...", "table": "...", "search": "..." }` | Runs a filtered, read-only inspection query. |
 
 ---
 
-## 📈 11. API da Mesa de Operações Quantitativa — Trading Desk (Porta 3800)
+## 📈 11. Quantitative Trading Desk API (Port 3800)
 
-Servidor dedicado para operação multi-ativo em tempo real (BTC, ETH, SOL, BNB, XRP, ADA, DOGE) com **Decisão Inteligente de Confluência Quádrupla JEV System 1** e **Dimensionamento Dinâmico de Kelly**.
+Dedicated server for real-time multi-asset trading (BTC, ETH, SOL, BNB, XRP, ADA, DOGE) with **JEV System 1 Quadruple Confluence Intelligent Decision** and **Dynamic Kelly Sizing**.
 
-| Método | Rota | Descrição |
+| Method | Route | Description |
 | :---: | :--- | :--- |
-| `GET` | `/api/v1/desk/status` | Retorna o estado completo da mesa: capital total, PnL realizado/não-realizado, drawdown, posições abertas, indicadores técnicos (RSI, EMA9/21, MACD, Bollinger, SuperTrend, ATR) e a decisão probabilística `JevTradingDecision`. |
-| `GET` | `/api/v1/desk/candles` | Query `?symbol=BTCUSDT&limit=60`. Retorna o histórico de velas OHLCV e o livro de ofertas L2 (bids/asks/spread). |
-| `POST` | `/api/v1/desk/close-position` | Recebe `{ "symbol": "BTCUSDT" }` e encerra imediatamente a posição aberta a mercado (1-Click Close). |
-| `POST` | `/api/v1/desk/emergency-stop` | Aciona o **Panic Kill Switch**: fecha todas as posições abertas nos 7 ativos e bloqueia novas entradas. |
-| `POST` | `/api/v1/desk/reset-strategy` | Restaura o estado da carteira e reinicia os motores de execução. |
-| `POST` | `/api/v1/desk/adjust-stops` | Recebe `{ "symbol": "BTCUSDT", "stop_loss": 63500.0, "take_profit": 67000.0 }` e atualiza os limites da posição ativa. |
-| `POST` | `/api/v1/desk/set-max-trade-usd` | Recebe `{ "max_trade_usd": 5000.0 }` e define o teto máximo em dólares alocado por operação. |
-| `GET` | `/api/v1/desk/sizing-comparison` | Query `?entry_price=65000&stop_loss=63700`. Retorna a simulação comparativa 'What-If' entre diferentes políticas de tamanho de lote. |
-| `GET` | `/api/v1/desk/logs` | Retorna os eventos operacionais estruturados da mesa de trading. |
-| `GET` | `/api/v1/desk/logs/raw` | Retorna o log bruto para auditoria externa. |
+| `GET` | `/api/v1/desk/status` | Returns the complete desk state: total capital, realized/unrealized PnL, drawdown, open positions, technical indicators (RSI, EMA9/21, MACD, Bollinger, SuperTrend, ATR) and the probabilistic `JevTradingDecision`. |
+| `GET` | `/api/v1/desk/candles` | Query `?symbol=BTCUSDT&limit=60`. Returns the OHLCV candle history and the L2 order book (bids/asks/spread). |
+| `POST` | `/api/v1/desk/close-position` | Receives `{ "symbol": "BTCUSDT" }` and immediately closes the open position at market (1-Click Close). |
+| `POST` | `/api/v1/desk/emergency-stop` | Triggers the **Panic Kill Switch**: closes every open position across the 7 assets and blocks new entries. |
+| `POST` | `/api/v1/desk/reset-strategy` | Restores the portfolio state and restarts the execution engines. |
+| `POST` | `/api/v1/desk/adjust-stops` | Receives `{ "symbol": "BTCUSDT", "stop_loss": 63500.0, "take_profit": 67000.0 }` and updates the active position limits. |
+| `POST` | `/api/v1/desk/set-max-trade-usd` | Receives `{ "max_trade_usd": 5000.0 }` and sets the maximum dollar ceiling allocated per trade. |
+| `GET` | `/api/v1/desk/sizing-comparison` | Query `?entry_price=65000&stop_loss=63700`. Returns the 'What-If' comparison simulation between different position-size policies. |
+| `GET` | `/api/v1/desk/logs` | Returns the structured operational events of the trading desk. |
+| `GET` | `/api/v1/desk/logs/raw` | Returns the raw log for external auditing. |
 
 ---
 
-## 🔌 12. Servidor Model Context Protocol — MCP (JSON-RPC 2.0)
+## 🔌 12. Model Context Protocol Server — MCP (JSON-RPC 2.0)
 
-Permite que clientes MCP externos (Claude Desktop, IDEs, agentes federados) descubram e invoquem capacidades do ALR via JSON-RPC 2.0 sobre HTTP (`POST /mcp`).
+Lets external MCP clients (Claude Desktop, IDEs, federated agents) discover and invoke ALR capabilities over JSON-RPC 2.0 on HTTP (`POST /mcp`).
 
-### 12.1. Listar Ferramentas (`tools/list`)
+### 12.1 List Tools (`tools/list`)
 ```bash
 curl -X POST http://localhost:4000/mcp \
   -H "Content-Type: application/json" \
@@ -359,13 +360,13 @@ curl -X POST http://localhost:4000/mcp \
   }'
 ```
 
-### 12.2. Invocar Ferramenta (`tools/call`)
-Ferramentas disponíveis:
-- `alr.environment.list`: Lista os ambientes de simulação e holdout (`env_A` a `env_E`, `ext_3d`).
-- `alr.capability.list`: Lista as competências transferíveis cristalizadas no runtime.
-- `alr.capability.transfer`: Avalia e transfere uma competência para um ambiente alvo (`capability_id`, `target_env`).
-- `alr.3d.observe`: Inspeciona o estado espacial atual do laboratório 3D.
-- `alr.metrics`: Retorna as métricas globais de autonomia, taxa de acerto e economia de tokens.
+### 12.2 Invoke a Tool (`tools/call`)
+Available tools:
+- `alr.environment.list`: Lists the simulation and holdout environments (`env_A` to `env_E`, `ext_3d`).
+- `alr.capability.list`: Lists the transferable capabilities crystallized in the runtime.
+- `alr.capability.transfer`: Evaluates and transfers a capability to a target environment (`capability_id`, `target_env`).
+- `alr.3d.observe`: Inspects the current spatial state of the 3D lab.
+- `alr.metrics`: Returns the global autonomy, hit-rate and token-savings metrics.
 
 ```bash
 curl -X POST http://localhost:4000/mcp \
@@ -383,55 +384,55 @@ curl -X POST http://localhost:4000/mcp \
 
 ---
 
-## ⚖️ 13. API do WhatsApp Previdenciário: Triagem, Viabilidade & Handover Legal
+## ⚖️ 13. Social Security WhatsApp API: Triage, Viability & Legal Handover
 
-Motor inteligente para escritórios de advocacia previdenciária rodando nativamente no ALR com latência de sub-milissegundo, extração de entidades (Lei 8.213/91, EC 103/2019), cálculo do score de viabilidade judicial/administrativa e transição direta com link `wa.me` para o advogado responsável.
+Intelligent engine for social security law firms running natively in ALR with sub-millisecond latency, entity extraction (Law 8.213/91, EC 103/2019), judicial/administrative viability score calculation and a direct handover with a `wa.me` link to the responsible lawyer.
 
-### 13.1. Enviar Mensagem do Lead (`POST /api/v1/leads/message`)
-Processa a mensagem do cliente, atualiza o dossiê de entidades em tempo real e retorna a resposta formatada com o link de transição caso o lead atinja o limiar de qualificação ($\ge 70\%$).
+### 13.1 Send the Lead Message (`POST /api/v1/leads/message`)
+Processes the client message, updates the entity dossier in real time and returns the formatted reply with the handover link once the lead reaches the qualification threshold ($\ge 70\%$).
 
 ```bash
 curl -X POST http://localhost:3000/api/v1/leads/message \
   -H "Content-Type: application/json" \
   -d '{
-    "message": "Quero me aposentar, tenho 35 anos de contribuição e o INSS negou"
+    "message": "I want to retire, I have 35 years of contributions and INSS denied my claim"
   }'
 ```
 
-**Resposta (`200 OK` em sub-milissegundo):**
+**Response (`200 OK` in sub-millisecond time):**
 ```json
 {
   "success": true,
-  "reply": "Compreendo perfeitamente, Carlos! Com 35 anos de contribuição, seu direito à Aposentadoria por Tempo de Contribuição é muito forte e a negativa formal do INSS abre caminho direto para nossa atuação judicial com tutela de urgência. Vou encaminhar agora mesmo seu caso ao nosso advogado especialista!",
+  "reply": "I understand completely, Carlos! With 35 years of contributions, your entitlement to Retirement by Contribution Time is very strong and the formal INSS denial opens a direct path to judicial action with urgent relief. I am forwarding your case to our specialist lawyer right now!",
   "lead": {
     "id": "lead_carlos_01",
     "name": "Carlos",
-    "benefit_type": "Aposentadoria por Tempo de Contribuição",
+    "benefit_type": "Retirement by Contribution Time",
     "contribution_years": 35.0,
     "has_inss_denial": true,
     "qualification_score": 90.0,
     "status": "QualifiedHighPriority"
   },
   "handover": {
-    "lawyer_whatsapp_link": "https://wa.me/5511987654321?text=Ol%C3%A1%20Dr(a)...",
-    "summary": "Lead previdenciário com negativa formal do INSS e 35 anos de contribuição."
+    "lawyer_whatsapp_link": "https://wa.me/5511987654321?text=Hello%20Dr(a)...",
+    "summary": "Social security lead with a formal INSS denial and 35 years of contributions."
   }
 }
 ```
 
-### 13.2. Auto-Aprendizado de Teses Legais no Qdrant (`POST /api/v1/leads/auto-learn`)
-Quando uma dúvida inédita sobre regras de transição ou carência é apresentada, o ALR consulta o Professor LLM especialista e cristaliza a resposta com embeddings vetoriais de 1536 dimensões no Qdrant. As consultas subsequentes respondem diretamente da memória em $\sim 18\text{ µs}$ com custo zero ($\$0.00$).
+### 13.2 Auto-Learning of Legal Arguments in Qdrant (`POST /api/v1/leads/auto-learn`)
+When an unprecedented question about transition rules or contribution periods comes up, ALR queries the specialist LLM Teacher and crystallizes the answer as 1536-dimensional vector embeddings in Qdrant. Subsequent queries are answered straight from memory in $\sim 18\text{ µs}$ at zero cost ($\$0.00$).
 
 ```bash
 curl -X POST http://localhost:3000/api/v1/leads/auto-learn \
   -H "Content-Type: application/json" \
   -d '{
-    "question": "Qual a idade mínima da regra de transição do pedágio de 100% para mulher?"
+    "question": "What is the minimum age under the 100% toll transition rule for women?"
   }'
 ```
 
-### 13.3. Validação do Dossiê com LLM Especialista (`POST /api/v1/leads/validate-llm`)
-Audita formalmente as premissas jurídicas do dossiê extraído antes da distribuição da ação ou do agendamento com o sócio:
+### 13.3 Dossier Validation with a Specialist LLM (`POST /api/v1/leads/validate-llm`)
+Formally audits the legal premises of the extracted dossier before filing the lawsuit or scheduling a meeting with the partner:
 
 ```bash
 curl -X POST http://localhost:3000/api/v1/leads/validate-llm \
@@ -439,6 +440,6 @@ curl -X POST http://localhost:3000/api/v1/leads/validate-llm \
   -d '{}'
 ```
 
-### 13.4. Inspecionar e Resetar Lead (`GET /api/v1/leads/current` & `POST /api/v1/leads/reset`)
-- `GET /api/v1/leads/current`: Retorna o estado atual do lead em atendimento.
-- `POST /api/v1/leads/reset`: Reseta para um cenário demonstrativo (`denied_retirement`, `bpc_loas`, `auxilio_doenca`, `junk_out_of_scope` ou `clean`).
+### 13.4 Inspect and Reset the Lead (`GET /api/v1/leads/current` & `POST /api/v1/leads/reset`)
+- `GET /api/v1/leads/current`: Returns the current state of the lead being served.
+- `POST /api/v1/leads/reset`: Resets to a demo scenario (`denied_retirement`, `bpc_loas`, `auxilio_doenca`, `junk_out_of_scope` or `clean`).

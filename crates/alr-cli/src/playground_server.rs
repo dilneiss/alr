@@ -1276,7 +1276,7 @@ impl JevPlaygroundServer {
             ))
     }
 
-    /// Inicia o servidor HTTP e escuta requisições
+    /// Starts the HTTP server and listens for requests.
     pub async fn run(&self) -> Result<()> {
         load_dotenv();
         let mut generated_password = None;
@@ -1297,16 +1297,16 @@ impl JevPlaygroundServer {
         println!("  - URL Local:     http://localhost:{}", self.port);
         println!("  - Bind:          {}", addr);
         println!(
-            "  - Login:         http://localhost:{}/login (senha obrigatória)",
+            "  - Login:         http://localhost:{}/login (password required)",
             self.port
         );
         match &generated_password {
             Some(password) => println!(
-                "  - Senha gerada:  {}  (defina ALR_PLAYGROUND_PASSWORD no .env para fixar)",
+                "  - Generated password: {}  (set ALR_PLAYGROUND_PASSWORD in .env to pin it)",
                 password
             ),
             None => {
-                println!("  - Autenticação:  senha carregada de ALR_PLAYGROUND_PASSWORD (.env)")
+                println!("  - Authentication: password loaded from ALR_PLAYGROUND_PASSWORD (.env)")
             }
         }
         println!(
@@ -1315,13 +1315,13 @@ impl JevPlaygroundServer {
                 .map(|value| !value.trim().is_empty())
                 .unwrap_or(false)
             {
-                "ALR_API_KEY configurada (Bearer aceito)"
+                "ALR_API_KEY configured (Bearer accepted)"
             } else {
-                "ALR_API_KEY ausente (apenas a senha do Playground protege a API)"
+                "ALR_API_KEY missing (only the Playground password protects the API)"
             }
         );
-        println!("  - Módulos:       Decisões Tipadas, Arena 8 Jogos, Mouse/Teclado OS, Web CDP,");
-        println!("                   Marketing Ops, Segurança CCTV/OOD, Trading, WhatsApp Desk");
+        println!("  - Modules:       Typed Decisions, Arena 8 Games, OS Mouse/Keyboard, Web CDP,");
+        println!("                   Marketing Ops, CCTV/OOD Security, Trading, WhatsApp Desk");
         println!("========================================================================\n");
 
         axum::serve(listener, app).await?;
@@ -1368,7 +1368,8 @@ async fn handle_health() -> Json<serde_json::Value> {
         "version": "1.13",
         "engine": "ALR System 1 Rust Local Inference",
         "cost": "$0.0000000",
-        "idioma": "pt-BR",
+        "language": "en",
+        "languages": ["en", "pt-BR"],
         "modules": [
             "typed_decisions", "games_arena_8", "os_mouse_control", "os_keyboard_control",
             "browser_automation_cdp", "marketing_ops_9", "cctv_surveillance", "screen_error_500",
@@ -1653,7 +1654,7 @@ async fn require_playground_password(
     (
         StatusCode::UNAUTHORIZED,
         Json(serde_json::json!({
-            "error": "Playground protegido: faça login em /login com a senha definida em ALR_PLAYGROUND_PASSWORD (arquivo .env). Clientes de API podem usar o cabeçalho 'Authorization: Bearer <ALR_API_KEY>'."
+            "error": "Protected Playground: sign in at /login with the password defined in ALR_PLAYGROUND_PASSWORD (the .env file). API clients may use the 'Authorization: Bearer <ALR_API_KEY>' header."
         })),
     )
         .into_response()
@@ -1678,7 +1679,7 @@ async fn handle_login(Json(payload): Json<serde_json::Value>) -> axum::response:
         tokio::time::sleep(std::time::Duration::from_millis(500)).await;
         return (
             StatusCode::UNAUTHORIZED,
-            Json(serde_json::json!({ "success": false, "error": "Senha incorreta." })),
+            Json(serde_json::json!({ "success": false, "error": "Incorrect password." })),
         )
             .into_response();
     }
@@ -1721,7 +1722,7 @@ fn login_page_html() -> &'static str {
 }
 
 const LOGIN_PAGE: &str = r#####"<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1826,10 +1827,10 @@ const LOGIN_PAGE: &str = r#####"<!DOCTYPE html>
                     return;
                 }
                 const dados = await resposta.json().catch(() => ({}));
-                erro.textContent = dados.error || 'Senha incorreta.';
+                erro.textContent = dados.error || 'Incorrect password.';
                 campo.select();
             } catch (_) {
-                erro.textContent = 'Falha de conexão com o Playground.';
+                erro.textContent = 'Connection to the Playground failed.';
             } finally {
                 botao.disabled = false;
             }
@@ -3748,10 +3749,13 @@ async fn handle_index() -> Html<String> {
     Html(render_playground_html())
 }
 
-/// Gera o HTML/CSS/JS standalone de alta fidelidade visual 100% em Português com todos os módulos e widgets explicativos
+/// Builds the standalone, high-fidelity HTML/CSS/JS page with every module and explanatory widget.
+///
+/// Portuguese is the source language of the markup; `static/alr-i18n-en.json` translates the
+/// rendered text in place, so the page is served in English by default and offers a PT switch.
 pub fn render_playground_html() -> String {
     r#####"<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9251,7 +9255,7 @@ pub fn render_playground_html() -> String {
                     <!-- Output JSON View -->
                     <div class="panel-content" id="output-json-container" style="display: none; position: relative;">
                         <button class="copy-json-btn" id="btn-copy-json">Copiar JSON</button>
-                        <pre class="json-pre-viewer" id="output-json-raw">// A resposta JSON do motor ALR aparecerá aqui após executar</pre>
+                        <pre class="json-pre-viewer" id="output-json-raw">// The ALR engine JSON response will appear here after running</pre>
                     </div>
 
                     <!-- cURL Tutorial Panel -->
@@ -11877,7 +11881,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 <div>Envie requisições diretas ao seu nó ALR local em Rust para obter probabilidades calibradas e System 1 decisions em sub-milissegundos:</div>
                 
                 <div style="font-weight: 600; color: #ffffff;">Exemplo cURL (Pronto para copiar e rodar no terminal):</div>
-                <div class="curl-box-wrap" id="curl-code-snippet">curl -X POST http://localhost:3000/api/v1/decisions \
+                <div class="curl-box-wrap" id="curl-code-snippet" data-i18n-skip>curl -X POST http://localhost:3000/api/v1/decisions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "alr/typed-judge-1.13",

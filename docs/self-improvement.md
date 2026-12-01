@@ -1,28 +1,28 @@
-# Autoaperfeiçoamento Autônomo & Auto-Cura (Fase 8)
+# Autonomous Self-Improvement & Self-Healing (Phase 8)
 
-## 1. Visão Geral
-A Fase 8 implementa o **Self-Improvement Engine** (`alr-improvement`), permitindo que o ALR detecte automaticamente falhas em tempo de execução, formule hipóteses, realize experimentos controlados em sandbox, avalie regressões e promova ou reverta melhorias em artefatos governados (Skills, Policies, Parâmetros e Modelos).
+## 1. Overview
+Phase 8 implements the **Self-Improvement Engine** (`alr-improvement`), allowing ALR to automatically detect runtime failures, formulate hypotheses, run controlled experiments in a sandbox, evaluate regressions and promote or revert improvements on governed artifacts (Skills, Policies, Parameters and Models).
 
-## 2. Imutabilidade de Código vs Autoaperfeiçoamento de Conhecimento
-O ALR segue uma regra estrita: **o código-fonte da aplicação permanece imutável em tempo de execução**. A evolução ocorre exclusivamente sobre artefatos versionados e auditáveis, garantindo reprodutibilidade e prevenção contra execução arbitrária.
+## 2. Code Immutability vs Knowledge Self-Improvement
+ALR follows a strict rule: **the application source code stays immutable at runtime**. Evolution happens exclusively on versioned, auditable artifacts, guaranteeing reproducibility and prevention against arbitrary execution.
 
-## 3. Fluxo do Ciclo de Auto-Cura
+## 3. Self-Healing Cycle Flow
 ```text
-FALHA OPERACIONAL (Browser, Suporte, 3D ou Modelo)
+OPERATIONAL FAILURE (Browser, Support, 3D or Model)
        │
        ▼
-ANÁLISE DE CAUSA RAIZ (RootCauseAnalyzer)
+ROOT CAUSE ANALYSIS (RootCauseAnalyzer)
        │
        ▼
-GERAÇÃO DE HIPÓTESE (HypothesisEngine - heurística local ou LLM)
+HYPOTHESIS GENERATION (HypothesisEngine - local heuristic or LLM)
        │
        ▼
-EXPERIMENTO CONTROLADO (Controlled Sandbox A/B)
+CONTROLLED EXPERIMENT (Controlled A/B Sandbox)
        │
        ▼
-SUÍTE DE REGRESSÃO & INVARIANTES DE SEGURANÇA
+REGRESSION SUITE & SAFETY INVARIANTS
        │
    ┌───┴───┐
    ▼       ▼
-REJEIÇÃO PROMOÇÃO CANARY (v1 -> v2)
-```
+REJECTION CANARY PROMOTION (v1 -> v2)
+```

@@ -1,53 +1,53 @@
-# Roadmap de Evolução Arquitetural
+# Architectural Evolution Roadmap
 
-O ALR foi projetado com forte desacoplamento via traits e tipos abstratos no crate `alr-core`. Isso permite expandir o runtime para casos de uso corporativos e ambientes complexos sem reescrever o núcleo de decisão e aprendizado.
+ALR was designed with strong decoupling through traits and abstract types in the `alr-core` crate. That allows the runtime to expand into enterprise use cases and complex environments without rewriting the decision and learning core.
 
 ```text
 ┌──────────────────────────────────────────────────────────┐
-│ V1: Snake & Benchmark (Concluído)                        │
-│ - Q-Learning tabular + Replay Buffer                     │
-│ - SQLite WAL para memórias e skills                      │
-│ - Percepção visual por captura e detector de grid        │
-│ - Mock LLM Teacher & Servidor MCP para OpenCode          │
+│ V1: Snake & Benchmark (Completed)                        │
+│ - Tabular Q-Learning + Replay Buffer                     │
+│ - SQLite WAL for memories and skills                     │
+│ - Visual perception through capture and grid detector    │
+│ - Mock LLM Teacher & MCP Server for OpenCode             │
 └────────────────────────────┬─────────────────────────────┘
                              │
                              ▼
 ┌──────────────────────────────────────────────────────────┐
 │ V2: Qdrant Vector Memory                                 │
-│ - Implementação de `MemoryStore` para Qdrant             │
-│ - Embeddings locais de estados e histórico               │
-│ - Busca de similaridade k-NN semântica escalável         │
+│ - `MemoryStore` implementation for Qdrant                │
+│ - Local embeddings of states and history                 │
+│ - Scalable semantic k-NN similarity search               │
 └────────────────────────────┬─────────────────────────────┘
                              │
                              ▼
 ┌──────────────────────────────────────────────────────────┐
 │ V3: Autonomous Customer Support Agent                    │
-│ - Abstração: Ticket -> Intent -> Memory Retrieval        │
-│ - Geração de respostas com validação semântica prévia    │
-│ - Oráculo consultado apenas para exceções e casos novos  │
+│ - Abstraction: Ticket -> Intent -> Memory Retrieval      │
+│ - Answer generation with prior semantic validation       │
+│ - Oracle consulted only for exceptions and new cases     │
 └────────────────────────────┬─────────────────────────────┘
                              │
                              ▼
 ┌──────────────────────────────────────────────────────────┐
 │ V4: Browser & Desktop Full OS Automation                 │
-│ - Integração com drivers nativos de automação de UI      │
-│ - Reconhecimento de elementos visuais arbitrários        │
-│ - Controle seguro de mouse e teclado com sandbox         │
+│ - Integration with native UI automation drivers          │
+│ - Recognition of arbitrary visual elements               │
+│ - Safe mouse and keyboard control inside a sandbox       │
 └────────────────────────────┬─────────────────────────────┘
                              │
                              ▼
 ┌──────────────────────────────────────────────────────────┐
-│ V5: Redes Neurais Locais & ONNX Runtime                  │
-│ - Implementação do trait `LocalModel` via ONNX           │
-│ - Deep Q-Networks (DQN) e Actor-Critic locais em GPU/NPU │
-│ - Decisões em sub-milissegundo para jogos e robótica     │
+│ V5: Local Neural Networks & ONNX Runtime                 │
+│ - `LocalModel` trait implementation over ONNX            │
+│ - Local Deep Q-Networks (DQN) and Actor-Critic on GPU/NPU│
+│ - Sub-millisecond decisions for games and robotics        │
 └────────────────────────────┬─────────────────────────────┘
                              │
                              ▼
 ┌──────────────────────────────────────────────────────────┐
-│ V6: Ambientes 3D e Simuladores                           │
-│ - Integração com Three.js, Unreal Engine ou Bevy         │
-│ - Observações tridimensionais (Posição 3D, Velocidade)   │
-│ - Aprendizado contínuo em espaço contínuo de ações       │
+│ V6: 3D Environments and Simulators                       │
+│ - Integration with Three.js, Unreal Engine or Bevy       │
+│ - Three-dimensional observations (3D position, velocity) │
+│ - Continuous learning in a continuous action space       │
 └──────────────────────────────────────────────────────────┘
 ```

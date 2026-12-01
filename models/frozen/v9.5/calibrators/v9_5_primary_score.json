@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "v9_5_primary_score",
+  "dataset_id": "assin2",
+  "fitted_on_split": "heldout_cal",
+  "selection_basis": "v9.5_disjoint_cal",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 376,
+  "cal_nll": 0.25,
+  "cal_ece": 0.12511076970425655
+}

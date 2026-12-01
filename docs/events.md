@@ -1,30 +1,30 @@
-# Webhooks, EventStore e Deduplicação (alr-connectors)
+# Webhooks, EventStore and Deduplication (alr-connectors)
 
-## 1. Pipeline de Eventos Inbound
+## 1. Inbound Event Pipeline
 
 ```text
 Incoming Webhook (HTTP POST)
              │
              ▼
-Validação de Assinatura HMAC-SHA256 (WebhookValidator)
+HMAC-SHA256 Signature Validation (WebhookValidator)
              │
              ▼
-Cálculo de Hash Determinístico do Payload
+Deterministic Payload Hash Computation
              │
              ▼
-Deduplicação no EventStore (Exactly-Once)
+Deduplication in the EventStore (Exactly-Once)
              │
              ▼
-Enfileiramento na TaskQueue (AgentTask)
+Enqueueing in the TaskQueue (AgentTask)
 ```
 
-## 2. Validação de Assinatura Criptográfica
+## 2. Cryptographic Signature Validation
 
-Webhooks não-assinados são rejeitados:
+Unsigned webhooks are rejected:
 ```rust
 WebhookValidator::verify_signature(secret, &payload_bytes, &hex_signature)?;
 ```
 
-## 3. Deduplicação Estrita
+## 3. Strict Deduplication
 
-Se o mesmo evento for reenviado por retries de rede do provedor externo, o `EventStore` detecta o hash idêntico e descarta a duplicação, garantindo que **uma única tarefa lógica seja criada**.
+If the same event is resent because of network retries from the external provider, the `EventStore` detects the identical hash and discards the duplicate, guaranteeing that **exactly one logical task is created**.

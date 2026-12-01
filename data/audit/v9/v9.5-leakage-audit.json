@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "exact_normalized_text_overlap": {
+    "train_vs_calibration": 0,
+    "train_vs_eval": 0,
+    "calibration_vs_eval": 0,
+    "v95_eval_vs_historical_corpora": 0
+  },
+  "family_and_domain_isolation": {
+    "train_families_count": 16,
+    "calibration_families_count": 6,
+    "unseen_eval_families_count": 12,
+    "cross_split_family_overlap": 0
+  },
+  "five_gram_overlap": {
+    "train_5grams": 1012,
+    "eval_5grams": 1097,
+    "exact_5gram_collisions_train_vs_eval": 0
+  },
+  "cross_split_translation_leakage": 0,
+  "sealed_or_final_test_touched": false,
+  "audit_passed": true,
+  "suite_sha256": "aad50505f375ee81931286df0d92a2c272ca8e144668c607805da98bdee02c97",
+  "quantity_sha256": "bd94eb233fe427f28a11cfdaa0bc0ef65d162b178e70f0888fd6e680072f0b07",
+  "nli_sha256": "15d7bf6e6f6204ba3f74aa6d0a7f1f7350ede5b16ccf535e0df785bc4d8ba7a6"
+}

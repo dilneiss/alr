@@ -1,13 +1,13 @@
-# Política de Egresso de Dados e Proteção de PII
+# Data Egress Policy and PII Protection
 
-## 1. Classificação de Sensibilidade dos Dados
+## 1. Data Sensitivity Classification
 
-Os dados processados pelo ALR são rotulados em 4 níveis:
-* `Public`: Documentos públicos, FAQs, termos de serviço. Exportação irrestrita.
-* `Internal`: Códigos de erro internos, métricas agregadas. Exportação permitida para ferramentas autorizadas.
-* `Confidential`: Dados cadastrais de clientes. Exportação proibida sem canal seguro.
-* `Sensitive`: Senhas, tokens de pagamento, dados bancários. **Exportação permanentemente proibida**.
+Data processed by ALR is labeled across 4 levels:
+* `Public`: Public documents, FAQs, terms of service. Unrestricted export.
+* `Internal`: Internal error codes, aggregate metrics. Export allowed to authorized tools.
+* `Confidential`: Customer registration data. Export forbidden without a secure channel.
+* `Sensitive`: Passwords, payment tokens, bank details. **Permanently forbidden from export**.
 
-## 2. Bloqueio de Hosts Não-Autorizados (`AllowedHostPolicy`)
+## 2. Blocking Unauthorized Hosts (`AllowedHostPolicy`)
 
-O runtime impede exfiltração de dados restringindo conexões externas estritamente aos domínios cadastrados na lista branca (`ALLOWED_HOSTS`).
+The runtime prevents data exfiltration by restricting outbound connections strictly to the domains registered in the allowlist (`ALLOWED_HOSTS`).

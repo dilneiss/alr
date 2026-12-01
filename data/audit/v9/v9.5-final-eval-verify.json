@@ -1,0 +1,70 @@
+{
+  "evaluated_count": 0,
+  "final_eval_root": null,
+  "input_files_unchanged": true,
+  "ledger_recorded": false,
+  "manifest_format": "v5_v6_frozen_manifest",
+  "manifest_sha256": "3d796246865a6e0f8973c6d25e1af465ae8a110af49d439d1bc2772f99f20c34",
+  "outcomes": [
+    {
+      "artifact_format": "knowledge_artifact_alrka1",
+      "candidate_id": "v9_5_primary_alrka1",
+      "dataset_id": "banking77",
+      "declared_capabilities": [
+        "choice",
+        "alrka1"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "c880ceccba2d9eb07f1cd0b10c47e43e01a4fa9931249f4f08a8d03a82561990"
+    },
+    {
+      "artifact_format": "semantic_choice",
+      "candidate_id": "v9_5_primary_choice",
+      "dataset_id": "banking77",
+      "declared_capabilities": [
+        "choice",
+        "dynamic_choice",
+        "semantic_representation"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "1a3cf60dd94713cb9b7a7a9e423c1c3cdf60946d712392188f1e76d77adce054"
+    },
+    {
+      "artifact_format": "semantic_noul",
+      "candidate_id": "v9_5_primary_noul",
+      "dataset_id": "assin2",
+      "declared_capabilities": [
+        "noul",
+        "four_state_evidence",
+        "semantic_representation"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "df44cea91a64c2ba411a49be56e637b16c9386304d1929009c9f6ed8602e8eb6"
+    },
+    {
+      "artifact_format": "semantic_score",
+      "candidate_id": "v9_5_primary_score",
+      "dataset_id": "assin2",
+      "declared_capabilities": [
+        "score",
+        "dynamic_score",
+        "semantic_representation"
+      ],
+      "input_files_unchanged": true,
+      "manifest_format": "v5_v6_frozen_manifest",
+      "status": "verified_only",
+      "verified_sha256": "666abaf097e8c2880cafb2b75611edd4b057dd6815f6549133b727841d8acd47"
+    }
+  ],
+  "reports": [],
+  "schema": 2,
+  "submission_manifest": "models/frozen/v9.5/submission-manifest.json",
+  "unsupported_count": 0,
+  "verify_only": true
+}

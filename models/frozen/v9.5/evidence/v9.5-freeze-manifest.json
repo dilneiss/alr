@@ -1,0 +1,14 @@
+{
+  "alrka1_bytes": 6122538,
+  "alrka1_sha256": "39daf0110ffda87c7cc03ceacaa00c34f32707ba2dd2e1e13639966db886c0d4",
+  "alrsr1_bytes": 6617262,
+  "alrsr1_sha256": "35184deaafe548a4a09292665fe867d8fcfa8009c7b84cf86216de2b808dd672",
+  "frozen_at": "unix:1796154913",
+  "manifest_sha256": "fe53a12cb3c321c495538f9b0949a9102f34b3aca9c7fb61dc4804c1aedcad4d",
+  "schema": 1,
+  "snapshot_id": "b005d47e5bc1-4a879652e42d6c42e6cd0471",
+  "submission_manifest": "models/frozen/v9.5/submission-manifest.json",
+  "verdict": "HELD_BACK_FROM_DEFAULT_PRODUCTION",
+  "verify_only_passed": true,
+  "weight_ram_bytes": 5332064
+}

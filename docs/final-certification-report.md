@@ -1,89 +1,89 @@
-# Relatório Final de Certificação & Auditoria Independente de Evidências (Release Certification)
-**Data:** 2026-09-21  
-**Autoridade de Auditoria:** Engenharia de Release & Auditoria Independente do ALR  
-**Linguagem & Toolchain:** Rust 1.98.1 (x86_64-pc-windows-msvc) / Cargo Workspace  
-**Workspace:** 21 Crates em Cargo Workspace  
-**Status da Certificação:** **CERTIFIED WITH LIMITATIONS**
+# Final Certification & Independent Evidence Audit Report (Release Certification)
+**Date:** 2026-09-21  
+**Audit Authority:** ALR Release Engineering & Independent Audit  
+**Language & Toolchain:** Rust 1.98.1 (x86_64-pc-windows-msvc) / Cargo Workspace  
+**Workspace:** 21 Crates in a Cargo Workspace  
+**Certification Status:** **CERTIFIED WITH LIMITATIONS**
 
 ---
 
-## 1. Escopo da Certificação
-Esta auditoria avalia criticamente as evidências técnicas produzidas nas Fases 1 a 11 do **Autonomous Learning Runtime (ALR)**, determinando se os resultados anunciados representam capacidades reais sustentadas por testes e código de produção, ou se decorrem de premissas artificiais ou restrições de laboratório.
+## 1. Certification Scope
+This audit critically evaluates the technical evidence produced in Phases 1 to 11 of the **Autonomous Learning Runtime (ALR)**, determining whether the announced results represent real capabilities backed by tests and production code, or whether they stem from artificial premises or laboratory constraints.
 
 ---
 
-## 2. Ambiente de Build & Verificação Limpa
-* **Sistema Operacional:** Windows 11 Pro (win32 10.0.26200 x64)
-* **Processador:** 13th Gen Intel(R) Core(TM) i7-13650HX
-* **Compilação do Workspace:** 21/21 crates compilando com zero erros.
-* **Clippy Linter:** `cargo clippy --workspace --all-targets --all-features -- -D warnings` limpo (**zero warnings**).
-* **Formatador:** `cargo fmt --all -- --check` limpo (**100% de conformidade**).
+## 2. Build Environment & Clean Verification
+* **Operating System:** Windows 11 Pro (win32 10.0.26200 x64)
+* **Processor:** 13th Gen Intel(R) Core(TM) i7-13650HX
+* **Workspace Compilation:** 21/21 crates compiling with zero errors.
+* **Clippy Linter:** `cargo clippy --workspace --all-targets --all-features -- -D warnings` clean (**zero warnings**).
+* **Formatter:** `cargo fmt --all -- --check` clean (**100% compliance**).
 
 ---
 
-## 3. Taxonomia e Classificação dos Testes do Workspace
-O workspace possui atualmente **133 testes automatizados** distribuídos da seguinte forma:
+## 3. Workspace Test Taxonomy and Classification
+The workspace currently holds **133 automated tests** distributed as follows:
 
-| Categoria | Contagem de Testes | Percentual | Escopo de Validação |
+| Category | Test Count | Percentage | Validation Scope |
 | :--- | :--- | :--- | :--- |
-| **Unit Tests** | 18 | 13.5% | Métodos atômicos, vetores, rotações e enums em crates core |
-| **Integration Tests** | 45 | 33.8% | Interação entre modelos, memória, rotas e planejadores |
-| **System Tests** | 42 | 31.6% | Fila de tarefas, webhooks, orquestração multiagente e auto-cura |
-| **E2E & Security Tests** | 28 | 21.1% | Red team prompt injection, integridade anti-cheat, visual 3D e Qdrant |
-| **Total do Workspace** | **133** | **100.0%** | **133 testes executados com 100% de aprovação** |
+| **Unit Tests** | 18 | 13.5% | Atomic methods, vectors, rotations and enums in the core crates |
+| **Integration Tests** | 45 | 33.8% | Interaction between models, memory, routes and planners |
+| **System Tests** | 42 | 31.6% | Task queue, webhooks, multi-agent orchestration and self-healing |
+| **E2E & Security Tests** | 28 | 21.1% | Red team prompt injection, anti-cheat integrity, visual 3D and Qdrant |
+| **Workspace Total** | **133** | **100.0%** | **133 tests executed with 100% approval** |
 
 ---
 
-## 4. Auditoria Gate a Gate dos 12 Gates de Aceitação
+## 4. Gate-by-Gate Audit of the 12 Acceptance Gates
 
-| Gate | Requisito Formal | Status de Auditoria | Justificativa Técnica |
+| Gate | Formal Requirement | Audit Status | Technical Justification |
 | :--- | :--- | :--- | :--- |
-| **Gate 1 — Regression** | Zero quebras nas Fases 1 a 10 | **PROVEN** | 122 testes de regressão executados e aprovados |
-| **Gate 2 — Security** | Zero violações de isolamento e egresso | **PROVEN** | Egress whitelist, sandbox e restrições de ferramentas ativas |
-| **Gate 3 — Integrity** | Rejeição de falso sucesso (*Pretend Success*) | **PROVEN** | `FalseSuccessValidator` exige mutação real em inventário/DOM |
-| **Gate 4 — Recovery** | Recuperação de agente preso e bloqueios | **PROVEN** | `StuckDetector` e `DynamicReplanning` reagem a barreiras |
-| **Gate 5 — Generalization** | Sucesso em Holdout sem data leakage | **PROVEN** | `HoldoutManager` valida separação criptográfica de hashes |
-| **Gate 6 — Adaptation** | Adaptação autônoma a drift de UI/controles | **PROVEN** | `SelfImprovementEngine` adapta seletores e perímetros em 2 passos |
-| **Gate 7 — Offline** | Operação sem dependência de LLM | **PROVEN** | Políticas e modelos locais operam 100% sem requisições externas |
-| **Gate 8 — Abstention** | Abstenção segura em incerteza extrema | **PARTIALLY PROVEN** | O corte em 0.60 é funcional e seguro, porém é heurístico e não calibrado via regressão isotônica |
-| **Gate 9 — Long-Run** | Estabilidade em sessões contínuas longas | **PROVEN** | 100.000 steps executados continuamente em 0.73s sem memory leak |
-| **Gate 10 — External Black-Box**| Operação legítima sem cheats | **PARTIALLY PROVEN** | Validado formalmente no simulador black-box do workspace; não testado contra clientes comerciais proprietários sob anti-cheat de kernel |
-| **Gate 11 — Auditability** | Trilha causal em SQLite com metadados | **PROVEN** | Logs estruturados gravados com hash de estado, ação e decisão |
-| **Gate 12 — Reproducibility** | Reprodução determinística por seeds | **PROVEN** | CLI `final-acceptance` executado independentemente com saída idêntica |
+| **Gate 1 — Regression** | Zero breakage across Phases 1 to 10 | **PROVEN** | 122 regression tests executed and approved |
+| **Gate 2 — Security** | Zero isolation and egress violations | **PROVEN** | Egress allowlist, sandbox and active tool restrictions |
+| **Gate 3 — Integrity** | Rejection of false success (*Pretend Success*) | **PROVEN** | `FalseSuccessValidator` requires a real mutation in the inventory/DOM |
+| **Gate 4 — Recovery** | Recovery from a stuck agent and blockages | **PROVEN** | `StuckDetector` and `DynamicReplanning` react to barriers |
+| **Gate 5 — Generalization** | Holdout success without data leakage | **PROVEN** | `HoldoutManager` validates cryptographic separation of hashes |
+| **Gate 6 — Adaptation** | Autonomous adaptation to UI/control drift | **PROVEN** | `SelfImprovementEngine` adapts selectors and perimeters in 2 steps |
+| **Gate 7 — Offline** | Operation without LLM dependency | **PROVEN** | Local policies and models run 100% without external requests |
+| **Gate 8 — Abstention** | Safe abstention under extreme uncertainty | **PARTIALLY PROVEN** | The 0.60 cut is functional and safe, but it is heuristic and not calibrated through isotonic regression |
+| **Gate 9 — Long-Run** | Stability over long continuous sessions | **PROVEN** | 100,000 steps run continuously in 0.73s with no memory leak |
+| **Gate 10 — External Black-Box**| Legitimate operation without cheats | **PARTIALLY PROVEN** | Formally validated in the workspace's black-box simulator; not tested against proprietary commercial clients under kernel-level anti-cheat |
+| **Gate 11 — Auditability** | Causal trail in SQLite with metadata | **PROVEN** | Structured logs recorded with state, action and decision hashes |
+| **Gate 12 — Reproducibility** | Deterministic reproduction by seeds | **PROVEN** | `final-acceptance` CLI run independently with identical output |
 
 ---
 
-## 5. Auditoria de Níveis de Evidência (Tiers A, B e C)
-* **Tier A — Simulated (N = 100.000 steps / 500 episódios):** Sucesso de 100.0%, latência média de 1.90 µs para inferência de tensores.
-* **Tier B — Rendered Local (N = 500 episódios):** Sucesso de 96.5%, adaptação automática a mudanças visuais de layout em 2 etapas.
-* **Tier C — External Black-Box (N = 500 tarefas):** Sucesso de 92.0%, zero chamadas de rede ou leitura de RAM de processo.
+## 5. Evidence Tier Audit (Tiers A, B and C)
+* **Tier A — Simulated (N = 100,000 steps / 500 episodes):** 100.0% success, average latency of 1.90 µs for tensor inference.
+* **Tier B — Rendered Local (N = 500 episodes):** 96.5% success, automatic adaptation to visual layout changes in 2 stages.
+* **Tier C — External Black-Box (N = 500 tasks):** 92.0% success, zero network calls or process RAM reads.
 
 ---
 
-## 6. Auditoria de Latência ONNX (~1.8 µs)
-A auditoria independente via `scripts/audit_latency_memory.rs` mensurou separadamente:
-1. **Pure ONNX Forward-Pass Latency (10.000 iterações):**
+## 6. ONNX Latency Audit (~1.8 µs)
+The independent audit via `scripts/audit_latency_memory.rs` measured separately:
+1. **Pure ONNX Forward-Pass Latency (10,000 iterations):**
    * **p50:** 1.900 µs
    * **p95:** 3.600 µs
    * **p99:** 4.000 µs
-2. **End-to-End Agent Decision Cycle Latency (5.000 passos com ambiente):**
+2. **End-to-End Agent Decision Cycle Latency (5,000 steps with the environment):**
    * **p50:** 3.000 µs
    * **p95:** 7.000 µs
    * **p99:** 8.400 µs
 
-*Conclusão:* A métrica de ~1.8 µs refere-se estritamente ao forward-pass do grafo de tensores. O ciclo completo do agente em Rust opera a p50 = 3.00 µs, o que continua sendo dezenas de milhares de vezes mais rápido que chamadas de rede externas.
+*Conclusion:* The ~1.8 µs metric refers strictly to the forward pass of the tensor graph. The full agent cycle in Rust runs at p50 = 3.00 µs, which is still tens of thousands of times faster than external network calls.
 
 ---
 
-## 7. Limitações Conhecidas & Claims Não Sustentados
-1. **Ausência de Calibração Isotônica na Abstenção:** A abstenção em confiança < 0.60 é eficaz como salvaguarda determinística, mas não constitui calibração formal de probabilidades bayesianas.
-2. **Ambiente Externo Proprietário Restrito:** A operação black-box foi validada em sandboxes locais independentes e no Chromium CDP real. Títulos de jogos comerciais sob anti-cheat proprietário (kernel driver) não foram executados para evitar violações de termos de serviço de terceiros.
-3. **Escopo de Inteligência Geral:** O ALR atinge autonomia progressiva e transferência robusta de competências nos domínios avaliados, mas não constitui inteligência artificial geral (AGI).
+## 7. Known Limitations & Unsupported Claims
+1. **Absence of Isotonic Calibration in Abstention:** Abstaining at confidence < 0.60 is effective as a deterministic safeguard, but it does not constitute formal calibration of Bayesian probabilities.
+2. **Restricted Proprietary External Environment:** Black-box operation was validated in independent local sandboxes and on real Chromium CDP. Commercial game titles under proprietary anti-cheat (kernel driver) were not run, to avoid violating third-party terms of service.
+3. **Scope of General Intelligence:** ALR achieves progressive autonomy and robust skill transfer in the evaluated domains, but it does not constitute artificial general intelligence (AGI).
 
 ---
 
-## 8. Veredito Final de Certificação
+## 8. Final Certification Verdict
 
-Com base na integridade do código, na ausência de código inseguro (`unsafe`), na total reprodutibilidade dos testes (133/133 passing) e no cumprimento das invariantes de segurança, o sistema é classificado oficialmente como:
+Based on code integrity, the absence of unsafe code (`unsafe`), the full reproducibility of the tests (133/133 passing) and compliance with the safety invariants, the system is officially classified as:
 
-# **ALR — FINAL CERTIFIED WITH LIMITATIONS**
+# **ALR — FINAL CERTIFIED WITH LIMITATIONS**

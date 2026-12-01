@@ -2465,8 +2465,8 @@ fn eval_v8_frozen_variant(
                 "ALRSR1 semantic representation",
             )?;
             let repr = load_semantic_repr_file(&r_abs)?;
-            if repr.spec.v94.is_none() {
-                bail!("SemanticScoreSpec requires `spec.v94` inside loaded ALRSR1 representation");
+            if repr.spec.v94.is_none() && repr.spec.v95.is_none() {
+                bail!("SemanticScoreSpec requires `spec.v94` or `spec.v95` inside loaded ALRSR1 representation");
             }
             let weight_ram = repr.weight_ram_bytes();
             if dataset_id == "assin2" {
@@ -2474,9 +2474,22 @@ fn eval_v8_frozen_variant(
                 let mut preds = Vec::with_capacity(items.len());
                 let mut lats = Vec::with_capacity(items.len());
                 for item in &items {
-                    let paired = format_assin2_ordinal_pair(&item.premise, &item.hypothesis);
                     let t0 = Instant::now();
-                    let out = crate::semantic_v94::evaluate_score_v94(&repr, &paired, &rubric);
+                    let out = if repr.spec.v95.is_some() {
+                        crate::semantic_v95::evaluate_score_v95_sts_pair(
+                            &repr,
+                            &item.premise,
+                            &item.hypothesis,
+                            &rubric,
+                        )
+                    } else {
+                        crate::semantic_v94::evaluate_score_v94_sts_pair(
+                            &repr,
+                            &item.premise,
+                            &item.hypothesis,
+                            &rubric,
+                        )
+                    };
                     lats.push(t0.elapsed().as_micros());
                     preds.push(OrdinalFinalPrediction {
                         id: item.id.clone(),
@@ -2504,7 +2517,11 @@ fn eval_v8_frozen_variant(
                 let mut lats = Vec::with_capacity(items.len());
                 for item in &items {
                     let t0 = Instant::now();
-                    let out = crate::semantic_v94::evaluate_score_v94(&repr, &item.text, &rubric);
+                    let out = if repr.spec.v95.is_some() {
+                        crate::semantic_v95::evaluate_score_v95(&repr, &item.text, &rubric)
+                    } else {
+                        crate::semantic_v94::evaluate_score_v94(&repr, &item.text, &rubric)
+                    };
                     lats.push(t0.elapsed().as_micros());
                     preds.push(OrdinalFinalPrediction {
                         id: item.id.clone(),
@@ -2946,13 +2963,17 @@ fn eval_noul_spec_variant(
         let mut lats = Vec::with_capacity(items.len());
         for item in &items {
             let t0 = Instant::now();
-            let (st, p_true, conf) = if semantic_repr.is_some() {
-                let out = crate::noul_v93::evaluate_noul_v93(
-                    &item.state,
-                    &item.proposition,
-                    semantic_repr,
-                    None,
-                );
+            let (st, p_true, conf) = if let Some(repr) = semantic_repr {
+                let out = if repr.spec.v95.is_some() {
+                    crate::semantic_v95::evaluate_noul_v95(&item.state, &item.proposition, repr)
+                } else {
+                    crate::noul_v93::evaluate_noul_v93(
+                        &item.state,
+                        &item.proposition,
+                        Some(repr),
+                        None,
+                    )
+                };
                 lats.push(t0.elapsed().as_micros());
                 (
                     out.state,
@@ -2993,13 +3014,17 @@ fn eval_noul_spec_variant(
         let mut lats = Vec::with_capacity(items.len());
         for item in &items {
             let t0 = Instant::now();
-            let (predicted, abstained, p_true, conf) = if semantic_repr.is_some() {
-                let out = crate::noul_v93::evaluate_noul_v93(
-                    &item.premise,
-                    &item.hypothesis,
-                    semantic_repr,
-                    None,
-                );
+            let (predicted, abstained, p_true, conf) = if let Some(repr) = semantic_repr {
+                let out = if repr.spec.v95.is_some() {
+                    crate::semantic_v95::evaluate_noul_v95(&item.premise, &item.hypothesis, repr)
+                } else {
+                    crate::noul_v93::evaluate_noul_v93(
+                        &item.premise,
+                        &item.hypothesis,
+                        Some(repr),
+                        None,
+                    )
+                };
                 lats.push(t0.elapsed().as_micros());
                 let (pred, abs) = match out.state {
                     NoulDecisionState::True => (Some(Assin2Entailment::Entailment), false),

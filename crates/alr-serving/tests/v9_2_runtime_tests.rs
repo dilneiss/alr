@@ -148,6 +148,7 @@ fn build_config(data_dir: &Path, auth_dir: Option<&Path>, eval_root: &Path) -> S
         revocation_require_authority: auth_dir.is_some(),
         revocation_authority_id: "v92-authority".into(),
         revocation_hmac_key: Some(HMAC_KEY.into()),
+        capability_governance: alr_serving::CapabilityGovernanceMode::LegacyArtifactBundle,
         ..Default::default()
     }
 }

@@ -1,9 +1,12 @@
 /*
- * ALR Playground i18n (PT-BR <-> EN).
+ * ALR Playground i18n (EN <-> PT-BR).
  *
  * The server renders Portuguese as the source language. This layer translates
  * text nodes and a small set of attributes in place, keeps the original values
  * so the user can switch back, and observes dynamically inserted content.
+ *
+ * English is the default language. Portuguese is opt-in, either through the
+ * PT | EN switcher, the `?lang=pt` query parameter or the stored preference.
  *
  * Technical content (script/style/pre/code/textarea and .cli-code-block) is
  * never translated.
@@ -15,7 +18,7 @@
     'script,style,pre,code,kbd,samp,textarea,[data-i18n-skip],.cli-code-block,.code-block,.json-view,.mono';
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
   var dictionary = {};
-  var current = 'pt';
+  var current = 'en';
   var applying = false;
   var textOriginals = new WeakMap();
   var attrOriginals = new WeakMap();
@@ -31,7 +34,17 @@
     [/^Falha ao\s+/i, 'Failed to '],
     [/^Concluído$/i, 'Completed'],
     [/^Carregando\.\.\.$/i, 'Loading...'],
-    [/^Processando\.\.\.$/i, 'Processing...']
+    [/^Processando\.\.\.$/i, 'Processing...'],
+    [/^(\d+)\s+decisões$/i, '$1 decisions'],
+    [/^(\d+)\s+lotes? de exemplo$/i, '$1 example batches'],
+    [/^(\d+)\s+apps de decisão tipada$/i, '$1 typed-decision apps'],
+    [/^(\d+)\s+apps completos do kit$/i, '$1 complete apps from the kit'],
+    [/^(\d+)\s+de\s+(\d+)$/i, '$1 of $2'],
+    [/^Gerado em (.+)$/i, 'Generated on $1'],
+    [/^Não foi possível carregar o catálogo: (.+)$/i, 'Could not load the catalog: $1'],
+    [/^Falha no teste dos modelos: (.+)$/i, 'Model test failed: $1'],
+    [/^erro: (.+)$/i, 'error: $1'],
+    [/^ALR ok · (\d+) perguntas em (.+)$/i, 'ALR ok · $1 questions in $2']
   ];
 
   function normalize(value) {
@@ -162,7 +175,7 @@
   }
 
   function setLanguage(lang, persist) {
-    current = lang === 'en' ? 'en' : 'pt';
+    current = lang === 'pt' ? 'pt' : 'en';
     if (persist !== false) {
       try {
         localStorage.setItem('alr_lang', current);
@@ -186,12 +199,12 @@
     wrap.id = 'alr-lang-switch';
     wrap.setAttribute('data-i18n-skip', '');
     wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', 'Idioma / Language');
+    wrap.setAttribute('aria-label', 'Language');
     wrap.className = 'alr-lang-switch';
     wrap.innerHTML =
-      '<button type="button" data-lang="pt" title="Português">PT</button>' +
+      '<button type="button" data-lang="en" title="English">EN</button>' +
       '<span aria-hidden="true">|</span>' +
-      '<button type="button" data-lang="en" title="English">EN</button>';
+      '<button type="button" data-lang="pt" title="Português">PT</button>';
 
     var host = document.querySelector('.topbar-actions-group');
     if (host) {
@@ -255,17 +268,17 @@
     installStyles();
     buildSwitcher();
     observe();
-    var saved = 'pt';
+    // English is the default. Only an explicit choice switches to Portuguese.
+    var saved = 'en';
     var urlLang = null;
     try {
       urlLang = new URLSearchParams(window.location.search).get('lang');
     } catch (_) {}
     try {
       var stored = localStorage.getItem('alr_lang');
-      var browserEn = (navigator.language || '').toLowerCase().indexOf('en') === 0;
-      saved = urlLang === 'en' || urlLang === 'pt' ? urlLang : stored || (browserEn ? 'en' : 'pt');
+      saved = urlLang === 'en' || urlLang === 'pt' ? urlLang : stored === 'pt' ? 'pt' : 'en';
     } catch (_) {
-      saved = urlLang === 'en' ? 'en' : 'pt';
+      saved = urlLang === 'pt' ? 'pt' : 'en';
     }
     fetch('/static/alr-i18n-en.json', { cache: 'no-cache' })
       .then(function (response) { return response.ok ? response.json() : {}; })
@@ -274,7 +287,8 @@
         setLanguage(saved, urlLang === 'en' || urlLang === 'pt');
       })
       .catch(function () {
-        setLanguage('pt', false);
+        dictionary = {};
+        setLanguage('en', false);
       });
   }
 

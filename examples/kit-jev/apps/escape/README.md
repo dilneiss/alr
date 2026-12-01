@@ -1,113 +1,113 @@
-# Escape Room — O Laboratório do Dr. Maestro
+# Escape Room — Dr. Maestro's Laboratory
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-escape.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar escape`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-escape.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar escape`.
 
 
-Uma aventura de texto que entende **qualquer coisa que você digita** — gíria, erro de digitação, emoji, inglês — e
-**nunca quebra as regras do jogo**. Você acorda trancado no laboratório de um cientista distraído que foi comprar pão:
-3 salas (escritório → laboratório → saída), inventário, um robô assistente (o **Bip**) que reage ao seu tom, dicas,
-cronômetro e ranking do dia.
+A text adventure that understands **anything you type** — slang, typos, emoji, English — and
+**never breaks the game's rules**. You wake up locked inside the laboratory of an absent-minded scientist who went out to buy bread:
+3 rooms (office → laboratory → exit), inventory, an assistant robot (**Bip**) that reacts to your tone, hints,
+a timer and the ranking of the day.
 
-A cada comando, o Jev recebe a cena e a **lista de ações válidas naquele momento** e escolhe uma delas em ~350 ms.
-Toda a história (textos, falas do Bip, piadas) foi escrita à mão no jogo; o modelo só decide.
+At every command, Jev receives the scene and the **list of actions valid at that moment** and picks one of them in ~350 ms.
+The whole story (texts, Bip's lines, jokes) was written by hand in the game; the model only decides.
 
-## Por que é um uso inteligente do Jev
-- **NLU sem alucinação**: o parser de um jogo de texto é exatamente um problema de *escolha tipada*. "puxa essa gaveta aí",
-  "open the drawer please" e "bora ver essa gaveta ai mano kkk" viram todos `abrir_gaveta`. O jogador **nunca** recebe algo que
-  o jogo não permite — o Jev só pode devolver um dos rótulos da lista.
-- **Lista dinâmica**: a lista de ações muda com o estado (itens aparecem, portas abrem, `pedir_desculpas_bip` só existe enquanto
-  o Bip está emburrado). O Raio-X do Jev mostra a lista num cartão perfurado e sublinha em vermelho as ações recém-liberadas.
-- **4 perguntas numa chamada, mesma latência de 1**: ação (`choice`), tom (`choice`), tipo de absurdo (`choice`) e objeto-alvo
-  (`choice`). O tom tem consequência real (grosseria deixa o Bip emburrado e ele esconde a senha); o absurdo + objeto escolhem
-  respostas engraçadas específicas ("Você chuta o cofre. O cofre nem se mexe. Seu dedão, por outro lado, manda lembranças.").
-- **Sabe quando não sabe**: se a confiança da ação fica abaixo de 55%, o jogo pergunta "Você quis dizer: A ou B?" com as duas
-  opções mais prováveis (clicáveis, sem nova chamada). Ex.: "mexe aí" → abrir a gaveta (35%) × olhar a mesa (12%).
-- **Contexto honesto**: o `state` leva a cena, o inventário, as 3 últimas jogadas (para entender "pega ela") e as pistas que o
-  jogador *já descobriu* — por isso digitar só "pipoca" depois que o Bip revelou a senha vira `usar_terminal` (100%).
-- **Custo irrisório**: ~1.770 tokens por comando ≈ **US$ 0,000074**; uma partida inteira (~20 comandos) ≈ **US$ 0,0015**.
+## Why this is a smart use of Jev
+- **NLU without hallucination**: a text game's parser is exactly a *typed choice* problem. "pull that drawer there",
+  "open the drawer please" and "let's see that drawer lol" all become `abrir_gaveta`. The player **never** gets something the
+  game does not allow — Jev can only return one of the labels in the list.
+- **Dynamic list**: the action list changes with the state (items appear, doors open, `pedir_desculpas_bip` exists only while
+  Bip is sulking). Jev's X-Ray shows the list on a punched card and underlines newly released actions in red.
+- **4 questions in one call, same latency as 1**: action (`choice`), tone (`choice`), absurd type (`choice`) and target
+  object (`choice`). Tone has real consequences (rudeness makes Bip sulk and he hides the password); absurd + object choose
+  specific funny responses ("You kick the safe. The safe doesn't even move. Your big toe, on the other hand, sends its regards.").
+- **It knows when it doesn't know**: if the action's confidence falls below 55%, the game asks "Did you mean: A or B?" with the two
+  most likely options (clickable, no new call). E.g. "wiggle it" → open the drawer (35%) × look at the desk (12%).
+- **Honest context**: the `state` carries the scene, the inventory, the last 3 moves (to understand "take it") and the clues the
+  player *has already discovered* — which is why typing just "popcorn" after Bip reveals the password becomes `usar_terminal` (100%).
+- **Negligible cost**: ~1,770 tokens per command ≈ **US$ 0.000074**; a whole run (~20 commands) ≈ **US$ 0.0015**.
 
-## Perguntas enviadas (uma chamada por comando — ver `game.mjs → montarChamada`)
-| id | tipo | critérios |
+## Questions sent (one call per command — see `game.mjs → montarChamada`)
+| id | type | criteria |
 |---|---|---|
-| `acao` | choice | as ações válidas **agora** (9 a 15), cada uma com descrição da intenção. Ex. no início: `examinar_mesa`, `abrir_gaveta`, `examinar_caneca`, `ler_quadro`, `examinar_retrato`, `examinar_relogio`, `usar_cofre`, `usar_porta_lab`, `olhar_ao_redor`, `ver_inventario`, `pedir_dica`, `acao_impossivel`. Aparecem conforme o estado: `pegar_chavinha`, `pegar_cartao`, `ir_laboratorio`, `falar_com_bip`, `pedir_desculpas_bip`, `dar_chip_bip`, `abrir_caixinha`, `pegar_chip`, `usar_terminal`, `ler_terminal`, `ir_saida`, `usar_teclado_saida`, `examinar_item`… |
+| `acao` | choice | the valid actions **now** (9 to 15), each with a description of the intent. E.g. at the start: `examinar_mesa`, `abrir_gaveta`, `examinar_caneca`, `ler_quadro`, `examinar_retrato`, `examinar_relogio`, `usar_cofre`, `usar_porta_lab`, `olhar_ao_redor`, `ver_inventario`, `pedir_dica`, `acao_impossivel`. They appear with the state: `pegar_chavinha`, `pegar_cartao`, `ir_laboratorio`, `falar_com_bip`, `pedir_desculpas_bip`, `dar_chip_bip`, `abrir_caixinha`, `pegar_chip`, `usar_terminal`, `ler_terminal`, `ir_saida`, `usar_teclado_saida`, `examinar_item`… |
 | `tom` | choice | `educado`, `neutro`, `rude`, `engracado` |
 | `absurdo` | choice | `violencia`, `magia`, `comer_beber`, `fora_do_jogo`, `trapaca`, `festa`, `desistir`, `sem_sentido`, `nada_disso` |
-| `objeto` | choice | objetos visíveis na sala + itens do inventário + `nenhum` |
+| `objeto` | choice | objects visible in the room + inventory items + `nenhum` |
 
-Mais uma chamada, só no fim: o apelido do ranking passa por um `noul` ("contém palavrão, ofensa, ódio, conteúdo sexual ou
-propaganda?"); ≥ 0,6 vira "Fugitivo anônimo".
+One more call, only at the end: the ranking nickname goes through a `noul` ("does it contain profanity, offense, hate, sexual content or
+advertising?"); ≥ 0.6 becomes "Anonymous fugitive".
 
-Regras do motor (código, não modelo): `acao` com confiança < 0,55 → "Você quis dizer…?" com as 2 melhores opções (≥ 8%);
-tom só conta com probabilidade ≥ 0,5 (reações extras do narrador/Bip com ≥ 0,75). Códigos (3-1-4, 4-2-7, "quatro dois sete",
-"π") e a senha são lidos do texto por código comum depois que o Jev escolheu a ação — o Jev não extrai texto.
+Engine rules (code, not model): `acao` with confidence < 0.55 → "Did you mean…?" with the 2 best options (≥ 8%);
+tone only counts with probability ≥ 0.5 (extra narrator/Bip reactions with ≥ 0.75). Codes (3-1-4, 4-2-7, "four two
+seven", "π") and the password are read from the text by ordinary code after Jev chose the action — Jev does not extract text.
 
-## Solução (spoiler)
-Escritório: gaveta → chavinha; quadro ("COFRE = a hora em que o tempo parou") + relógio (3h14) → cofre `314` → cartão →
-porta. Laboratório: estante → caixinha (chavinha) → chip → colocar no Bip → senha `pipoca` → terminal (mostra `4-2-7`) →
-saída. Saída: teclado `427`.
+## Solution (spoiler)
+Office: drawer → key; painting ("SAFE = the hour when time stopped") + clock (3:14) → safe `314` → card →
+door. Laboratory: shelf → little box (key) → chip → put it in Bip → password `pipoca` → terminal (shows `4-2-7`) →
+exit. Exit: keypad `427`.
 
-## Medido (2026-09-23, gateway local → OpenRouter, a partir do Brasil)
-- Latência por comando (gateway): **p50 358 ms, p90 451 ms** (188 chamadas do app); partida do e2e: média 381 ms, p50 349 ms.
-- Custo por comando: **US$ 0,000074** (≈1.770 tokens de entrada, 4 perguntas). Partida completa do e2e (23 chamadas): **US$ 0,0017**.
-- e2e final: **94 verificações, 0 falhas, 0 erros de console** (~63 s).
-- Precisão no e2e: 22/22 frases informais viraram a ação esperada ("dá uma olhada na mesa", "puxa essa gaveta aí",
-  "pega a chavinha", "bip, me ajuda por favor", "enfia esse chip no robô", "pipoca", "look around", "digita 4-2-7 no teclado"…);
-  "asdfgh qwerty zxcv" → `acao_impossivel` + `sem_sentido`; "bip, anda logo, lata velha!" → tom `rude` 98%.
+## Measured (2026-09-23, local gateway → OpenRouter, from Brazil)
+- Latency per command (gateway): **p50 358 ms, p90 451 ms** (188 app calls); e2e run: average 381 ms, p50 349 ms.
+- Cost per command: **US$ 0.000074** (≈1,770 input tokens, 4 questions). Full e2e run (23 calls): **US$ 0.0017**.
+- Final e2e: **94 checks, 0 failures, 0 console errors** (~63 s).
+- Accuracy in the e2e: 22/22 informal phrases became the expected action ("take a look at the desk", "pull that drawer
+  there", "grab the key", "bip, help me please", "shove this chip into the robot", "popcorn", "look around", "type 4-2-7 on the keypad"…);
+  "asdfgh qwerty zxcv" → `acao_impossivel` + `sem_sentido`; "bip, hurry up, you tin can!" → tone `rude` 98%.
 
-## Roteiro de 60 s para o vídeo
-1. (0–5 s) Página aberta na capa de couro do diário: "O Laboratório do Dr. Maestro", "Fuja antes que ele volte", os três
-   passos e o botão de latão **Começar a fuga**. Clicar: a gravura do escritório pousa sobre o diário aberto e a primeira
-   página se escreve sozinha.
-2. (5–15 s) Na barra de latão da máquina de escrever, digitar **"dá uma olhada na mesa"**: no **Raio-X do Jev** (o
-   decodificador de latão à direita), o ponteiro sobe, a fita imprime `examinar_mesa` e o visor mostra a certeza. Digitar
-   **"mexe aí"** (antes de abrir a gaveta): o ponteiro fica na zona vermelha de dúvida e o diário pergunta "Você quis
-   dizer:" com **abrir a gaveta** e **olhar a mesa** (o Jev sabe quando não sabe). Clicar **abrir a gaveta** → a gaveta
-   abre na gravura, sem nova chamada ao Jev.
-3. (15–22 s) Clicar no bilhete **"guarda essa chave no bolso 🔑"** → a chavinha aparece em "Nos bolsos". Digitar
-   **"chuta o cofre 🦶"** → resposta engraçada; a fita mostra `acao_impossivel` e as etiquetas "absurdo: violência" e
-   "alvo: cofre".
-4. (22–32 s) Ir rápido: "lê o quadro", "que horas o relógio marca?", "digita 3-1-4 no cofre", "pega o cartão",
-   "passa o cartão na porta" → a gravura vira a Estampa II (laboratório) e a planta marca "Laboratório · você".
-5. (32–42 s) Digitar **"bip, anda logo, lata velha!"** → no anunciador do tom, a bandeirola cai em "rude" (~99%) e o Bip
-   vira de costas ("HMPF!"). Digitar **"foi mal, Bip, desculpa 🙏"** → ele perdoa; no cartão perfurado,
-   `pedir_desculpas_bip` só existia naquele momento.
-6. (42–55 s) "olha a estante", "abre a caixinha com a chavinha", "pega o chip", "coloca o chip no bip" → o Bip lembra a senha;
-   digitar só **"pipoca"** → terminal liberado; "bora pra saída!", **"digita 4-2-7 no teclado"** → a porta se abre com luz
-   do sol, clarão e confete de papel e folha de ouro.
-7. (55–60 s) A certidão de fuga (as duas últimas páginas do diário): selo de lacre, "Você escapou!", o título pelo seu
-   tom, tempo, comandos, "entendidos de primeira", latência média e **custo da partida (~US$ 0,0015)**; clicar
-   **Ver o que o Jev viu** para mostrar a lista de ações e as probabilidades cruas.
+## 60 s video script
+1. (0–5 s) Page open on the diary's leather cover: "Dr. Maestro's Laboratory", "Escape before he comes back", the three
+   steps and the brass button **Start the escape**. Click it: the office engraving lands on the open diary and the first
+   page writes itself.
+2. (5–15 s) In the typewriter's brass bar, type **"take a look at the desk"**: in the **Jev X-Ray** (the
+   brass decoder on the right), the needle rises, the tape prints `examinar_mesa` and the display shows the certainty. Type
+   **"wiggle it"** (before opening the drawer): the needle sits in the red doubt zone and the diary asks "Did you
+   mean:" with **open the drawer** and **look at the desk** (Jev knows when it doesn't know). Click **open the drawer** → the drawer
+   opens in the engraving, with no new Jev call.
+3. (15–22 s) Click the note **"keep this key in your pocket 🔑"** → the key appears under "In your pockets". Type
+   **"kick the safe 🦶"** → funny response; the tape shows `acao_impossivel` and the tags "absurd: violence" and
+   "target: safe".
+4. (22–32 s) Move fast: "read the painting", "what time does the clock show?", "type 3-1-4 into the safe", "take the card",
+   "swipe the card on the door" → the engraving becomes Plate II (laboratory) and the map marks "Laboratory · you".
+5. (32–42 s) Type **"bip, hurry up, you tin can!"** → on the tone annunciator, the flag drops to "rude" (~99%) and Bip
+   turns his back ("HMPF!"). Type **"my bad, Bip, sorry 🙏"** → he forgives you; on the punched card,
+   `pedir_desculpas_bip` existed only at that moment.
+6. (42–55 s) "look at the shelf", "open the little box with the key", "take the chip", "put the chip in bip" → Bip remembers the password;
+   type just **"popcorn"** → terminal unlocked; "let's go to the exit!", **"type 4-2-7 on the keypad"** → the door opens with sunlight,
+   a flash and confetti of paper and gold leaf.
+7. (55–60 s) The escape certificate (the last two pages of the diary): wax seal, "You escaped!", your title based on your
+   tone, time, commands, "understood first time", average latency and **run cost (~US$ 0.0015)**; click
+   **See what Jev saw** to show the action list and the raw probabilities.
 
-## Rodar e testar
+## Running and testing
 ```bash
 cd "."
-PORT=4109 node apps/escape/server.mjs          # gateway do Jev em http://127.0.0.1:8787
-node apps/escape/test/engine.test.mjs          # motor sem Jev (regras, textos, parsing de códigos)
+PORT=4109 node apps/escape/server.mjs          # Jev gateway at http://127.0.0.1:8787
+node apps/escape/test/engine.test.mjs          # engine without Jev (rules, texts, code parsing)
 ```
-Capturas: `test/shots/01-inicio.png`, `02-escritorio.png`, `03-duvida.png`, `04-laboratorio.png`, `05-saida.png`,
+Captures: `test/shots/01-inicio.png`, `02-escritorio.png`, `03-duvida.png`, `04-laboratorio.png`, `05-saida.png`,
 `06-fuga.png`, `07-final.png`, `mobile.png`.
 
-## Arquivos
-- `game.mjs` — motor: salas, itens, lista dinâmica de ações, textos, dicas, falas do Bip por tom, respostas de absurdos.
-- `server.mjs` — rotas (`/api/novo`, `/api/estado`, `/api/comando`, `/api/escolher`, `/api/ranking`, `/api/info`), sessões em
-  memória (TTL 2 h, máx. 5.000, 1 comando por vez por partida, máx. 300 comandos), ranking/estatísticas em `DATA_DIR`.
-- `public/` — `index.html` (o gabinete vitoriano: diário encadernado com a gravura da sala, "Nos bolsos", "Planta",
-  bilhetes "Frases para testar", "Diário da fuga", barra de latão da máquina de escrever, o "Raio-X do Jev" como
-  decodificador de latão, capa e certidão de fuga), `escape.css` (nogueira, latão e pergaminho; texturas em SVG embutido),
-  `scene.js` (ilustrações SVG das 3 salas com estados; a página aplica por cima um filtro de gravura em tons de latão),
-  `app.js` (diário com máquina de escrever, Raio-X, bolsos, planta, bilhetes, "Você quis dizer", certidão e ranking).
-- `public/fonts/` — IM Fell English 400 e itálico (títulos), EB Garamond variável e itálico (texto) e Special Elite
-  (máquina de escrever e fita do decodificador): 5 arquivos `.woff2`, subconjunto latino do Fontsource, servidos pelo
-  próprio app.
+## Files
+- `game.mjs` — engine: rooms, items, dynamic action list, texts, hints, Bip's lines per tone, absurd responses.
+- `server.mjs` — routes (`/api/novo`, `/api/estado`, `/api/comando`, `/api/escolher`, `/api/ranking`, `/api/info`), sessions in
+  memory (TTL 2 h, max 5,000, 1 command at a time per run, max 300 commands), ranking/statistics in `DATA_DIR`.
+- `public/` — `index.html` (the Victorian cabinet: bound diary with the room engraving, "In your pockets", "Map",
+  notes "Phrases to try", "Escape diary", typewriter brass bar, the "Jev X-Ray" as a
+  brass decoder, cover and escape certificate), `escape.css` (walnut, brass and parchment; textures in inline SVG),
+  `scene.js` (SVG illustrations of the 3 rooms with states; the page overlays a brass-toned engraving filter),
+  `app.js` (typewriter diary, X-Ray, pockets, map, notes, "Did you mean", certificate and ranking).
+- `public/fonts/` — IM Fell English 400 and italic (titles), EB Garamond variable and italic (text) and Special Elite
+  (typewriter and decoder tape): 5 `.woff2` files, Latin subset from Fontsource, served by the
+  app itself.
 
 ## Deploy
-- Node 22, zero dependências. `PORT=4109`, `JEV_GATEWAY_URL` (padrão `http://127.0.0.1:8787`),
-  `DATA_DIR` (padrão `apps/escape/data-runtime/`, gitignored) para `ranking.json` e `stats.json`.
-- Sessões ficam em memória: reiniciar o processo zera partidas em andamento (o navegador recebe "partida expirou" e recomeça).
-- Limites por IP: 45 comandos/min, 20 partidas novas/min, 10 envios de ranking/min.
+- Node 22, zero dependencies. `PORT=4109`, `JEV_GATEWAY_URL` (default `http://127.0.0.1:8787`),
+  `DATA_DIR` (default `apps/escape/data-runtime/`, gitignored) for `ranking.json` and `stats.json`.
+- Sessions stay in memory: restarting the process wipes runs in progress (the browser gets "run expired" and starts over).
+- Per-IP limits: 45 commands/min, 20 new runs/min, 10 ranking submissions/min.
 
-## Limitações conhecidas
-- Uma aventura curta (3 salas, ~15 passos); não há salvamento entre servidores (memória do processo).
-- Comandos de até 200 caracteres. Frases compostas ("abre a gaveta e pega a chave") executam só a ação principal.
-- Frases muito vagas ("abre") podem cair em "Você quis dizer…?" ou numa escolha razoável, dependendo do contexto.
-- O ranking é do dia (fuso de São Paulo), top 50, e fica no disco do servidor.
+## Known limitations
+- A short adventure (3 rooms, ~15 steps); no saves across servers (process memory).
+- Commands up to 200 characters. Compound sentences ("open the drawer and take the key") execute only the main action.
+- Very vague phrases ("open") may land in "Did you mean…?" or a reasonable choice, depending on context.
+- The ranking is for the day (São Paulo timezone), top 50, and lives on the server disk.

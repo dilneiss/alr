@@ -1,157 +1,156 @@
-# Planilha Preditiva
+# Predictive Spreadsheet
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-planilha.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar planilha`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-planilha.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar planilha`.
 
 
-Uma planilha em que você cria uma coluna **escrevendo só o título**, e o Jev preenche todas as linhas em lote, em
-menos de 1 segundo. Digite `Quer comprar?` no cabeçalho de 124 leads do Instagram, aperte Enter e a coluna se enche em
-onda: *"124 linhas em 0,5 s · 124 decisões · US$ 0,00055 · 10 mil linhas custariam US$ 0,044"*.
+A spreadsheet where you create a column by **writing only the title**, and Jev fills every row in a batch, in
+under 1 second. Type `Quer comprar?` over 124 Instagram leads, press Enter and the column fills in a
+wave: *"124 rows in 0.5 s · 124 decisions · US$ 0.00055 · 10 thousand rows would cost US$ 0.044"*.
 
-Três planilhas prontas (dados escritos à mão, pt-BR): **Leads do Instagram** (124 DMs: compra, preço, elogio, spam,
-parceria, reclamação, dúvida técnica, curiosos, inglês/espanhol), **Avaliações da loja** (150 avaliações com nota 1–5,
-incluindo ironia e sarcasmo) e **Candidatos a Dev** (80 perfis para uma vaga full-stack). Também dá para **importar um
-CSV** (colar ou enviar arquivo, até 300 linhas × 12 colunas, com detecção do separador `;` `,` tab `|`).
+Three ready-made spreadsheets (hand-written data, pt-BR): **Instagram Leads** (124 DMs: purchase, price, praise, spam,
+partnership, complaint, technical question, curious onlookers, English/Spanish), **Store reviews** (150 reviews rated 1–5,
+including irony and sarcasm) and **Dev Candidates** (80 profiles for a full-stack role). You can also **import a
+CSV** (paste or upload, up to 300 rows × 12 columns, with `;` `,` tab `|` separator detection).
 
-## Por que é um uso inteligente do Jev
-- **É o demo de lote + custo.** Cada chamada leva ~21–25 linhas no `state` (ids `r1`, `r2`…) e **uma pergunta por
-  linha**. Seis chamadas em paralelo preenchem a planilha inteira numa única "onda" de ~0,5 s. Medimos que o lote **não
-  perde qualidade** em relação a uma linha por chamada e deixa o custo por linha **4,6× menor** (veja "Medido").
-- **O título vira pergunta tipada.** `Quer comprar?` → `noul` (probabilidade de sim). `Tema: preço, entrega…` →
-  `choice` com essas opções + "outro". Qualquer outro título (`Urgência`, `Fit para a vaga`, `Risco de cancelar`…) →
-  uma **pergunta `choice` "meta"** em que o Jev escolhe, entre 23 modelos de coluna escritos por nós, o que a pessoa
-  quis dizer. A tela mostra "O Jev entendeu «Urgência» como: Escala de urgência (0–4) — 100%" e um menu para trocar o tipo.
-- **Nada é inventado.** O Jev nunca escreve texto. Rótulos, níveis e categorias são nossos; o Jev só escolhe, pontua e
-  estima. Toda célula tem probabilidades reais (clique na linha → painel com as barras e o lote/latência/custo da chamada
-  que a decidiu). Incerteza aparece como incerteza: `valor???` fica como "? incerto" com o carimbo de 59%, não como "sim".
+## Why this is a smart use of Jev
+- **It is the batch + cost demo.** Each call carries ~21–25 rows in the `state` (ids `r1`, `r2`…) and **one question per
+  row**. Six parallel calls fill the whole spreadsheet in a single ~0.5 s "wave". We measured that batching **does not
+  lose quality** compared to one row per call, and makes the cost per row **4.6× lower** (see "Measured").
+- **The title becomes a typed question.** `Quer comprar?` → `noul` (probability of yes). `Tema: preço, entrega…` →
+  `choice` with those options + "outro". Any other title (`Urgência`, `Fit para a vaga`, `Risco de cancelar`…) →
+  a **"meta" `choice` question** where Jev picks, among 23 column models written by us, what the person
+  meant. The screen shows "Jev understood «Urgência» as: Urgency scale (0–4) — 100%" and a menu to change the type.
+- **Nothing is invented.** Jev never writes text. Labels, levels and categories are ours; Jev only chooses, scores and
+  estimates. Every cell has real probabilities (click the row → panel with the bars and the batch/latency/cost of the call
+  that decided it). Uncertainty shows up as uncertainty: `valor???` stays as "? uncertain" with a 59% stamp, not as "yes".
 
-## Como funciona (fluxo)
-1. Enter no cabeçalho **Nova coluna IA** (o campo com o lápis, à direita da tabela) → `POST /api/coluna`
+## How it works (flow)
+1. Enter on the **New AI column** header (the field with the pencil, to the right of the table) → `POST /api/coluna`
    `{ planilha | importada, titulo, modelo? }`.
-2. Se o título não cai numa regra (`?` ou `Prefixo: a, b`), o servidor faz a pergunta meta (1 chamada, ~1.900 tokens).
-3. O servidor devolve **NDJSON em streaming**: `tipo` → `plano` → `lote` (um por chamada, conforme chega) → `fim`.
-   Lotes de `ceil(n/6)` linhas (mín. 8, máx. 25) com concorrência 6. Se o navegador desconecta, os lotes que ainda não
-   saíram não são disparados.
-4. O navegador pinta as células em onda: cada uma passa do lápis à tinta e ganha um carimbo com a probabilidade (a onda
-   de um lote começa em até 0,6 s e assenta em ~1,5 s; o tempo mostrado é o real, medido na chegada do último lote),
-   atualiza a barra de distribuição do cabeçalho e registra cada chamada no inspetor.
-5. Ordenar (clique no título), filtrar (menu ⋯ ou clique num segmento da barrinha do cabeçalho), buscar, painel da
-   linha (↑/↓ navegam), trocar tipo, refazer, remover, exportar CSV (`;`, BOM, vírgula decimal: abre certo no Excel).
+2. If the title does not fall into a rule (`?` or `Prefix: a, b`), the server asks the meta question (1 call, ~1,900 tokens).
+3. The server returns **streaming NDJSON**: `tipo` → `plano` → `lote` (one per call, as it arrives) → `fim`.
+   Batches of `ceil(n/6)` rows (min 8, max 25) with concurrency 6. If the browser disconnects, batches that have not gone out yet are not fired.
+4. The browser paints the cells in a wave: each one goes from pencil to ink and gets a stamp with the probability (a batch's wave
+   starts within 0.6 s and settles in ~1.5 s; the time shown is the real one, measured when the last batch arrives),
+   updates the header distribution bar and logs every call in the inspector.
+5. Sort (click the title), filter (⋯ menu or click a segment of the header mini-bar), search, row panel (↑/↓ navigate), change type,
+   redo, remove, export CSV (`;`, BOM, decimal comma: opens correctly in Excel).
 
-## Perguntas enviadas ao Jev (ver `lib/colunas.mjs`)
-**Lote (uma por linha).** `state = { planilha, contexto, coluna_nova, linhas: { r1: {Nome, Cidade, Seguidores, "Mensagem na DM"}, … } }`
-- Regra `?` → `{"type":"noul","instructions":"Linha r7: Quer comprar?"}`
-- Regra `Prefixo: a, b, c` → `{"type":"choice","instructions":"Linha r7: qual opção de \"Tema\" melhor descreve esta linha?","criteria":{"preço":"Tema: preço", …, "outro":"Nenhuma das outras opções se aplica a esta linha"}}`
-- Modelo → `{"type": <kind>, "instructions": "Linha r7: <pergunta do modelo>", "criteria": <níveis ou opções descritas>}`
+## Questions sent to Jev (see `lib/colunas.mjs`)
+**Batch (one per row).** `state = { planilha, contexto, coluna_nova, linhas: { r1: {Nome, Cidade, Seguidores, "Mensagem na DM"}, … } }`
+- Rule `?` → `{"type":"noul","instructions":"Row r7: Quer comprar?"}`
+- Rule `Prefix: a, b, c` → `{"type":"choice","instructions":"Row r7: which option of \"Tema\" best describes this row?","criteria":{"preço":"Theme: price", …, "outro":"None of the other options applies to this row"}}`
+- Model → `{"type": <kind>, "instructions": "Row r7: <model question>", "criteria": <described levels or options>}`
 
-**Meta (uma por coluna sem regra).** `choice` "modelo" com 23 critérios (descrição + títulos de exemplo de cada modelo),
-com `state = { titulo_da_nova_coluna, planilha, contexto, colunas_existentes, exemplo_de_linha }`.
+**Meta (one per column without a rule).** `choice` "modelo" with 23 criteria (description + example titles for each model),
+with `state = { titulo_da_nova_coluna, planilha, contexto, colunas_existentes, exemplo_de_linha }`.
 
-| modelo | tipo | níveis / opções |
+| model | type | levels / options |
 |---|---|---|
-| `urgencia` | score 0–4 | nenhuma · baixa · média · alta · crítica |
-| `sentimento` | choice | positivo · neutro · negativo · misto |
-| `intencao_compra` | score 0–3 | nenhuma · curioso · interessado · pronto |
-| `prioridade` | score 0–3 | baixa · normal · alta · máxima |
-| `risco_churn` | score 0–4 | nenhum · baixo · médio · alto · crítico |
-| `senioridade` | score 0–4 | estágio · júnior · pleno · sênior · especialista |
-| `fit_vaga` | score 0–4 | nenhum · fraco · parcial · bom · excelente (usa a vaga descrita no `contexto`) |
-| `tom` | score 0–4 | muito informal → muito formal |
-| `toxicidade` | score 0–3 | respeitoso · ríspido · ofensivo · abusivo |
-| `qualidade_escrita` | score 0–4 | péssima → excelente |
-| `idioma` | choice | português · inglês · espanhol · outro |
-| `spam`, `reembolso`, `concorrente`, `sarcasmo` | noul | é spam/golpe? · pede reembolso/troca? · menciona concorrente? · é irônico? |
-| `intencao` | choice | comprar · saber preço · parceria · suporte · elogio · spam · outro |
-| `assunto` | choice | produto · preço · entrega · atendimento · dúvida técnica · comercial · outro |
-| `problema` | choice | nenhum · atraso · defeito · tamanho · diferente do anúncio · atendimento · cobrança · outro |
-| `proxima_acao` | choice | enviar link de compra · enviar preço · passar ao suporte · passar a parcerias · agradecer · ignorar / bloquear · pedir detalhes |
+| `urgencia` | score 0–4 | none · low · medium · high · critical |
+| `sentimento` | choice | positive · neutral · negative · mixed |
+| `intencao_compra` | score 0–3 | none · curious · interested · ready |
+| `prioridade` | score 0–3 | low · normal · high · maximum |
+| `risco_churn` | score 0–4 | none · low · medium · high · critical |
+| `senioridade` | score 0–4 | internship · junior · mid · senior · specialist |
+| `fit_vaga` | score 0–4 | none · weak · partial · good · excellent (uses the role described in `contexto`) |
+| `tom` | score 0–4 | very informal → very formal |
+| `toxicidade` | score 0–3 | respectful · curt · offensive · abusive |
+| `qualidade_escrita` | score 0–4 | terrible → excellent |
+| `idioma` | choice | Portuguese · English · Spanish · other |
+| `spam`, `reembolso`, `concorrente`, `sarcasmo` | noul | is it spam/a scam? · asking for a refund/exchange? · mentions a competitor? · is it ironic? |
+| `intencao` | choice | buy · ask the price · partnership · support · praise · spam · other |
+| `assunto` | choice | product · price · delivery · service · technical question · sales · other |
+| `problema` | choice | none · delay · defect · size · different from the listing · service · billing · other |
+| `proxima_acao` | choice | send purchase link · send price · hand to support · hand to partnerships · thank · ignore / block · ask for details |
 | `nota_prevista` | score 1–5 | 1 ★ … 5 ★ |
-| `potencial` | score 0–4 | nenhum → muito alto |
-| `escala` (genérico) | score 0–4 | "quanto esta linha demonstra «título»": nada · pouco · médio · bastante · total |
-| `simnao` (genérico) | noul | "para esta linha, é verdade que «título»?" |
+| `potencial` | score 0–4 | none → very high |
+| `escala` (generic) | score 0–4 | "how much does this row show «title»": nothing · little · medium · a lot · total |
+| `simnao` (generic) | noul | "for this row, is it true that «title»?" |
 
-Cada nível/opção tem uma descrição concreta no código (ex.: urgência "Alta: precisa de resposta ainda hoje (venda
-quente, problema bloqueante)"). Acima de 150 linhas entra o **modo compacto**: as descrições vão uma única vez no
-`state` e cada pergunta leva só os rótulos curtos (~10–26% menos tokens; concordância de 94–96% com o modo completo).
+Each level/option has a concrete description in the code (e.g. urgency "High: needs an answer today (hot sale,
+blocking problem)"). Above 150 rows the **compact mode** kicks in: the descriptions go once in the
+`state` and each question carries only the short labels (~10–26% fewer tokens; 94–96% agreement with the full mode).
 
-## Medido (2026-09-23, do Brasil, gateway local → OpenRouter)
-**Tamanho do lote** (`test/bench_lotes.mjs`, 20 linhas rotuladas à mão por caso):
+## Measured (2026-09-23, from Brazil, local gateway → OpenRouter)
+**Batch size** (`test/bench_lotes.mjs`, 20 rows hand-labeled per case):
 
-| linhas/chamada | "Quer comprar?" acertos · concorda c/ 1 por chamada · \|Δp\| | "Tema" acertos | latência/chamada | tokens/linha |
+| rows/call | "Quer comprar?" hits · agrees with 1 per call · \|Δp\| | "Tema" hits | latency/call | tokens/row |
 |---|---|---|---|---|
 | 1 | 19/20 · 20/20 · — | 18/20 | 280–603 ms | 447–520 |
-| 10 | 19/20 · 20/20 · 0,024 | 19/20 | 305–379 ms | 126–212 |
-| 20 | 19/20 · 20/20 · 0,043 | 19/20 | 325–451 ms | 108–195 |
-| 40 | 19/20 · 20/20 · 0,040 | 19/20 | 326–368 ms | 97–187 |
+| 10 | 19/20 · 20/20 · 0.024 | 19/20 | 305–379 ms | 126–212 |
+| 20 | 19/20 · 20/20 · 0.043 | 19/20 | 325–451 ms | 108–195 |
+| 40 | 19/20 · 20/20 · 0.040 | 19/20 | 326–368 ms | 97–187 |
 
-O único "erro" em "Quer comprar?" era do rótulo: a faculdade que quer *licenciar* o curso (o Jev deu 0,75). Planilha
-inteira (124 linhas, concorrência 6): lote de 10 = 976 ms; 20 = 708 ms; 30 = 381 ms. Escolha: `ceil(n/6)` linhas,
-entre 8 e 25, para caber numa onda de 6 chamadas.
+The only "miss" on "Quer comprar?" was the label's: the college that wants to *license* the course (Jev gave 0.75). Whole
+spreadsheet (124 rows, concurrency 6): batch of 10 = 976 ms; 20 = 708 ms; 30 = 381 ms. Choice: `ceil(n/6)` rows,
+between 8 and 25, to fit in a wave of 6 calls.
 
-**Pergunta meta** (`test/bench_modelos.mjs`): 40/40 títulos no modelo certo (inclusive "Urgency", "Temperatura do lead",
-"Grosseria", "Match", "Sabe cloud"), p50 433 ms, ~1.900 tokens, US$ 0,00008 por coluna.
+**Meta question** (`test/bench_modelos.mjs`): 40/40 titles on the right model (including "Urgency", "Lead temperature",
+"Rudeness", "Match", "Knows cloud"), p50 433 ms, ~1,900 tokens, US$ 0.00008 per column.
 
-**Por ação** (e2e, tempo = do envio até o último lote):
+**Per action** (e2e, time = from submit to the last batch):
 
-| ação | linhas | tempo | custo | 10 mil linhas |
+| action | rows | time | cost | 10 thousand rows |
 |---|---|---|---|---|
-| Leads · "Quer comprar?" (sim/não) | 124 | 0,43–0,69 s | US$ 0,00055 | US$ 0,044 |
-| Leads · "Urgência" (+ meta ~300–400 ms) | 124 | 0,58–0,60 s | US$ 0,0012 | US$ 0,097 |
-| Avaliações · "Tema: preço, entrega, qualidade, atendimento" | 150 | 0,46–0,68 s | US$ 0,0012 | US$ 0,081 |
-| Candidatos · "Fit para a vaga" (+ meta) | 80 | 0,52–0,68 s | US$ 0,00078 | US$ 0,097 |
-| Importada (12 chamados) · "Urgência" | 12 | 0,34–0,51 s | US$ 0,00014 | — |
-| Pior caso: 300 linhas de 480 caracteres | 300 | ~1,0 s (2 ondas) | sim/não US$ 0,0016 · escala US$ 0,0024 · 7 categorias US$ 0,0036 | — |
+| Leads · "Quer comprar?" (yes/no) | 124 | 0.43–0.69 s | US$ 0.00055 | US$ 0.044 |
+| Leads · "Urgência" (+ meta ~300–400 ms) | 124 | 0.58–0.60 s | US$ 0.0012 | US$ 0.097 |
+| Reviews · "Tema: preço, entrega, qualidade, atendimento" | 150 | 0.46–0.68 s | US$ 0.0012 | US$ 0.081 |
+| Candidates · "Fit para a vaga" (+ meta) | 80 | 0.52–0.68 s | US$ 0.00078 | US$ 0.097 |
+| Imported (12 rows) · "Urgência" | 12 | 0.34–0.51 s | US$ 0.00014 | — |
+| Worst case: 300 rows of 480 characters | 300 | ~1.0 s (2 waves) | yes/no US$ 0.0016 · scale US$ 0.0024 · 7 categories US$ 0.0036 | — |
 
-Qualidade no e2e: as 21 DMs de quem claramente quer comprar ficam ≥ 70% (spam/elogio/reclamação: 48/48 < 30%);
-"Tema" bate com o rótulo manual em 97/98 avaliações; fit médio dos candidatos ideais 3,7 vs. 0,7 dos fora do perfil.
-Latência do Jev medida no gateway local (todas as 742 chamadas deste app no desenvolvimento, 0 erros): p50 389 ms,
-p90 530 ms. Gasto total de Jev para construir e testar o app: US$ 0,094.
+e2e quality: the 21 DMs from people clearly wanting to buy stay ≥ 70% (spam/praise/complaint: 48/48 < 30%);
+"Tema" matches the manual label on 97/98 reviews; average fit of the ideal candidates 3.7 vs. 0.7 for off-profile ones.
+Jev latency measured at the local gateway (all 742 calls of this app during development, 0 errors): p50 389 ms,
+p90 530 ms. Total Jev spend to build and test the app: US$ 0.094.
 
-## Roteiro de 60 s para o vídeo
-1. **0–5 s** — Abrir a página, o livro-razão verde com a margem vermelha: "uma planilha comum, 124 leads que chegaram
-   na DM".
-2. **5–15 s** — Clicar no cabeçalho em branco **Nova coluna IA** (o campo com o lápis, à direita da tabela), digitar
-   `Quer comprar?`, Enter. A coluna passa do lápis à tinta em onda, com um carimbo de % em cada célula; ler a linha de
-   totais (Σ): "124 linhas em 0,5 s · US$ 0,0005 · 10 mil linhas custariam US$ 0,04".
-3. **15–22 s** — Clicar no título **Quer comprar?** (ordena: compradores no topo) e numa linha com **✓ sim** → o painel
-   da linha abre à direita com o carimbo de 94%.
-4. **22–32 s** — Digitar `Urgência`, Enter → "O Jev entendeu «Urgência» como: Escala de urgência (0–4) — 100%".
-5. **32–42 s** — Aba-índice **B · Avaliações da loja** → sugestão a lápis **Tema: preço, entrega, qualidade,
-   atendimento** → clicar no segmento azul-petróleo da barrinha do cabeçalho para filtrar só "entrega".
-6. **42–52 s** — Aba-índice **C · Candidatos a Dev** → sugestão **Fit para a vaga** → clicar no título para ordenar.
-7. **52–60 s** — **Ver o que o Jev vê** (o botão da lupa, na capa verde do topo): mostrar as 21 perguntas de um lote e
-   as probabilidades; fechar no contador de decisões e custo da topbar.
+## 60 s video script
+1. **0–5 s** — Open the page, the green ledger with the red margin: "an ordinary spreadsheet, 124 leads that arrived
+   in the DM".
+2. **5–15 s** — Click the blank **New AI column** header (the field with the pencil, to the right of the table), type
+   `Quer comprar?`, Enter. The column goes from pencil to ink in a wave, with a % stamp on every cell; read the
+   totals line (Σ): "124 rows in 0.5 s · US$ 0.0005 · 10 thousand rows would cost US$ 0.04".
+3. **15–22 s** — Click the **Quer comprar?** title (sorts: buyers on top) and then a row with **✓ sim** → the row
+   panel opens on the right with the 94% stamp.
+4. **22–32 s** — Type `Urgência`, Enter → "Jev understood «Urgência» as: Urgency scale (0–4) — 100%".
+5. **32–42 s** — Index tab **B · Store reviews** → pencil suggestion **Tema: preço, entrega, qualidade,
+   atendimento** → click the petrol-blue segment of the header mini-bar to filter only "entrega".
+6. **42–52 s** — Index tab **C · Dev candidates** → suggestion **Fit para a vaga** → click the title to sort.
+7. **52–60 s** — **See what Jev sees** (the magnifier button on the green cover at the top): show the 21 questions of one batch and
+   the probabilities; close on the decision and cost counter in the topbar.
 
-Atalho para gravar: `/?planilha=avaliacoes&coluna=Tema: preço, entrega, qualidade, atendimento` já abre a aba e digita a coluna.
+Recording shortcut: `/?planilha=avaliacoes&coluna=Tema: preço, entrega, qualidade, atendimento` opens the tab and types the column.
 
-## Limitações conhecidas
-- O Jev decide, mas não explica o porquê (por design); o painel mostra as probabilidades, não justificativas.
-- Uma coluna IA lê só as colunas de origem (colunas IA não se encadeiam).
-- Limites: 300 linhas × 12 colunas de origem, 8 colunas IA por planilha, 500 caracteres por célula, 80 no título,
-  12 categorias de até 40 caracteres. Em planilhas grandes, o texto de cada linha é cortado para caber no orçamento
-  (60 mil caracteres por coluna; mínimo de 240 por linha).
-- Custo típico de US$ 0,0005–0,0015 por coluna; o pior caso (300 linhas longas × 7 categorias) mede US$ 0,0036.
-- As colunas vivem só no navegador (recarregar apaga). O servidor guarda apenas contadores agregados (`/api/stats`).
-- CSV: primeira linha = cabeçalho; UTF-8 ou Windows-1252; arquivo de até 3 MB. Corpo acima de 2,5 MB é cortado pelo
-  kit compartilhado com reset de conexão (o app nunca envia tanto).
-- Limite por IP: 30 colunas/min (rajada de 8), além do limite do gateway.
+## Known limitations
+- Jev decides but does not explain why (by design); the panel shows probabilities, not justifications.
+- An AI column reads only the source columns (AI columns do not chain).
+- Limits: 300 rows × 12 source columns, 8 AI columns per spreadsheet, 500 characters per cell, 80 in the title,
+  12 categories of up to 40 characters. On large spreadsheets, each row's text is truncated to fit the budget
+  (60 thousand characters per column; minimum of 240 per row).
+- Typical cost of US$ 0.0005–0.0015 per column; the worst case (300 long rows × 7 categories) measures US$ 0.0036.
+- Columns live only in the browser (reloading clears them). The server stores only aggregate counters (`/api/stats`).
+- CSV: first row = header; UTF-8 or Windows-1252; file up to 3 MB. Bodies above 2.5 MB are cut by the
+  shared kit with a connection reset (the app never sends that much).
+- Per-IP limit: 30 columns/min (burst of 8), on top of the gateway limit.
 
-## Rodar, testar e publicar
+## Running, testing and publishing
 ```bash
 cd "."
-PORT=4101 node apps/planilha/server.mjs            # Node 22, zero dependências
-node apps/planilha/test/bench_lotes.mjs            # benchmark de tamanho de lote (~US$ 0,01)
-node apps/planilha/test/bench_modelos.mjs          # 40 títulos → modelo (~US$ 0,003)
+PORT=4101 node apps/planilha/server.mjs            # Node 22, zero dependencies
+node apps/planilha/test/bench_lotes.mjs            # batch size benchmark (~US$ 0.01)
+node apps/planilha/test/bench_modelos.mjs          # 40 titles → model (~US$ 0.003)
 ```
-- Variáveis: `PORT` (4101), `JEV_GATEWAY_URL` (`http://127.0.0.1:8787`), `DATA_DIR` (padrão `apps/planilha/data-runtime/`,
-  só `stats.json`; está no `.gitignore` do app).
-- Proxy reverso: `/api/coluna` responde **NDJSON em streaming** (sem Content-Length) com `Cache-Control: no-store,
-  no-transform` e `X-Accel-Buffering: no`: o `encode` do Caddy do `deploy/` respeita `no-transform` (não comprime)
-  e o `reverse_proxy` descarrega respostas sem Content-Length na hora; no nginx, `proxy_buffering off`. (Não havia
-  Caddy nesta máquina: confira no smoke test que os lotes chegam aos poucos.) O corpo da requisição
-  chega a ~1,8 MB em importações grandes (Caddy não limita por padrão; no nginx, `client_max_body_size 3m`). Repasse
-  `X-Forwarded-For`, porque o limite por IP depende dele (o Caddy já repassa).
-- Docker (`deploy/Dockerfile.app`): nada a acrescentar — a imagem leva `lib/` e `data/`, usa `PORT=3000` e `DATA_DIR=/data`.
+- Variables: `PORT` (4101), `JEV_GATEWAY_URL` (`http://127.0.0.1:8787`), `DATA_DIR` (default `apps/planilha/data-runtime/`,
+  only `stats.json`; it is in the app's `.gitignore`).
+- Reverse proxy: `/api/coluna` responds with **streaming NDJSON** (no Content-Length) with `Cache-Control: no-store,
+  no-transform` and `X-Accel-Buffering: no`: the `encode` of the `deploy/` Caddy respects `no-transform` (does not compress)
+  and `reverse_proxy` flushes responses without Content-Length immediately; in nginx, `proxy_buffering off`. (There was no
+  Caddy on this machine: check in the smoke test that the batches arrive gradually.) The request body
+  reaches ~1.8 MB on large imports (Caddy does not limit by default; in nginx, `client_max_body_size 3m`). Forward
+  `X-Forwarded-For`, because the per-IP limit depends on it (Caddy already forwards it).
+- Docker (`deploy/Dockerfile.app`): nothing to add — the image carries `lib/` and `data/`, uses `PORT=3000` and `DATA_DIR=/data`.
 
-## Arquivos
-`server.mjs` (rotas, lotes, stream) · `lib/colunas.mjs` (regras do título, 23 modelos, perguntas) · `data/*.json`
-manuais), `test/bench_*.mjs`, `test/shots/`.
+## Files
+`server.mjs` (routes, batches, stream) · `lib/colunas.mjs` (title rules, 23 models, questions) · `data/*.json`
+(hand-written data), `test/bench_*.mjs`, `test/shots/`.

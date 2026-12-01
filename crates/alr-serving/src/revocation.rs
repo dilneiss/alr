@@ -37,6 +37,7 @@ pub enum RevocationKind {
     Artifact,
     Skill,
     LearningCandidate,
+    Capability,
     RestoreReconcile,
 }
 
@@ -379,8 +380,10 @@ impl RevocationGuard {
         });
 
         if let Some(intent) = &pending_revocation {
-            if let Some(sha) = &intent.sha256 {
-                checkpoint.revoked_digests.insert(sha.clone());
+            if intent.kind != RevocationKind::Capability {
+                if let Some(sha) = &intent.sha256 {
+                    checkpoint.revoked_digests.insert(sha.clone());
+                }
             }
             match intent.kind {
                 RevocationKind::Artifact => {
@@ -398,6 +401,7 @@ impl RevocationGuard {
                         .revoked_candidate_ids
                         .insert(intent.target_id.clone());
                 }
+                RevocationKind::Capability => {}
                 RevocationKind::RestoreReconcile => {}
             }
         }
@@ -875,11 +879,13 @@ impl RevocationGuard {
             }
         }
 
-        if let Some(sha) = sha256 {
-            guard.checkpoint.revoked_digests.insert(sha.to_string());
-        }
-        if let Some(id) = artifact_id {
-            guard.checkpoint.revoked_artifact_ids.insert(id.to_string());
+        if kind != RevocationKind::Capability {
+            if let Some(sha) = sha256 {
+                guard.checkpoint.revoked_digests.insert(sha.to_string());
+            }
+            if let Some(id) = artifact_id {
+                guard.checkpoint.revoked_artifact_ids.insert(id.to_string());
+            }
         }
         if let Some(sid) = skill_id {
             guard.checkpoint.revoked_skill_ids.insert(sid.to_string());
@@ -1103,6 +1109,103 @@ impl RevocationGuard {
             revoked_artifact_ids: merged_artifacts,
             revoked_skill_ids: merged_skills,
         })
+    }
+
+    /// Canonical revocation target key for `(capability, domain, task_profile)`.
+    pub fn capability_revocation_key(capability: &str, domain: &str, task_profile: &str) -> String {
+        format!("{capability}|{domain}|{task_profile}")
+    }
+
+    /// Record a permanent revocation scoped to one `(artifact_sha256, capability, domain, task_profile)`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn record_capability_revocation(
+        &self,
+        actor: &str,
+        artifact_id: &str,
+        artifact_sha256: &str,
+        capability: &str,
+        domain: &str,
+        task_profile: &str,
+        generation: u64,
+        reason: &str,
+    ) -> Result<RevocationEntry, String> {
+        let key = Self::capability_revocation_key(capability, domain, task_profile);
+        self.record_revocation(
+            RevocationKind::Capability,
+            &key,
+            Some(artifact_id),
+            Some(artifact_sha256),
+            None,
+            None,
+            generation,
+            None,
+            None,
+            actor,
+            reason,
+        )
+    }
+
+    /// Returns `Some(reason)` when the artifact digest or `(capability, domain, task_profile)`
+    /// grant has been revoked in either the local or authority ledger.
+    pub fn check_capability_revoked(
+        &self,
+        artifact_sha256: &str,
+        capability: &str,
+        domain: &str,
+        task_profile: &str,
+    ) -> Option<String> {
+        let key = Self::capability_revocation_key(capability, domain, task_profile);
+        let guard = self.inner.lock();
+        if guard.checkpoint.revoked_digests.contains(artifact_sha256) {
+            return Some(format!(
+                "artifact digest `{artifact_sha256}` is globally revoked"
+            ));
+        }
+        for entry in guard.ledger.iter().rev() {
+            if entry.kind == RevocationKind::Capability
+                && entry.target_id == key
+                && (entry.sha256.as_deref() == Some(artifact_sha256)
+                    || entry.sha256.as_deref() == Some("*"))
+            {
+                return Some(format!(
+                    "capability `{capability}` for domain `{domain}` task_profile `{task_profile}` \
+                     was revoked at seq {} by `{}`: {}",
+                    entry.seq, entry.revoked_by, entry.reason
+                ));
+            }
+        }
+        for entry in guard.authority_ledger.iter().rev() {
+            if entry.kind == RevocationKind::Capability
+                && entry.target_id == key
+                && (entry.sha256.as_deref() == Some(artifact_sha256)
+                    || entry.sha256.as_deref() == Some("*"))
+            {
+                return Some(format!(
+                    "capability `{capability}` for domain `{domain}` task_profile `{task_profile}` \
+                     is revoked in authority ledger (seq {})",
+                    entry.seq
+                ));
+            }
+        }
+        None
+    }
+
+    /// All capability revocation entries persisted in the local revocation ledger.
+    pub fn revoked_capability_entries(&self) -> Vec<(String, Option<String>, u64, String)> {
+        let guard = self.inner.lock();
+        guard
+            .ledger
+            .iter()
+            .filter(|e| e.kind == RevocationKind::Capability)
+            .map(|e| {
+                (
+                    e.target_id.clone(),
+                    e.sha256.clone(),
+                    e.seq,
+                    e.reason.clone(),
+                )
+            })
+            .collect()
     }
 
     fn persist_checkpoints_locked(&self, state: &RevocationState) -> Result<(), String> {

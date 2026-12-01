@@ -1,25 +1,25 @@
-# Especificação Técnica de Design: Sistema Universal de Detecção e Evasão de Loops & Pipeline de Treinamento para Novas Tarefas
+# Technical Design Specification: Universal Loop Detection and Evasion System & New Task Training Pipeline
 
-**Data:** 2026-09-22  
-**Status:** Aprovado para Implementação  
-**Autor:** ALR Core Team  
-**Módulos Envolvidos:** `crates/alr-agent`, `crates/alr-core`, `crates/alr-spatial`, `crates/alr-cli`, `scripts/play_in_browser.js`
-
----
-
-## 1. Visão Geral e Motivação
-
-Durante os testes empíricos do agente autônomo operando o jogo da cobrinha em navegadores reais e ambientes espaciais, observou-se um comportamento patológico de **oscilação simétrica em mínimos locais**: o agente alternava continuamente entre direções opostas (ex.: `Cima` $\leftrightarrow$ `Baixo`), ficando preso no mesmo local sem avançar em direção ao próximo objetivo.
-
-Este documento formaliza a arquitetura do **`LoopEvasionEngine`**, um mecanismo universal multicamadas de detecção e evasão de loops infinitos aplicável a todo o ecossistema do ALR (jogos, automação web, procedimentos de suporte, ambientes 3D), bem como o **Manual e CLI de Treinamento para Novas Tarefas**, permitindo que o operador ensine o runtime a resolver novos desafios de forma determinística e governada.
+**Date:** 2026-09-22  
+**Status:** Approved for Implementation  
+**Author:** ALR Core Team  
+**Modules Involved:** `crates/alr-agent`, `crates/alr-core`, `crates/alr-spatial`, `crates/alr-cli`, `scripts/play_in_browser.js`
 
 ---
 
-## 2. Arquitetura do Detector e Evasor de Loops (`LoopEvasionEngine`)
+## 1. Overview and Motivation
 
-O componente residirá em `crates/alr-agent/src/reliability.rs` e será integrado ao loop principal do agente e ao script do navegador.
+During the empirical tests of the autonomous agent operating the snake game in real browsers and spatial environments, a pathological behavior of **symmetric oscillation around local minima** was observed: the agent alternated continuously between opposite directions (e.g. `Up` $\leftrightarrow$ `Down`), getting stuck in the same place without advancing towards the next objective.
 
-### 2.1 Estrutura de Dados
+This document formalizes the architecture of **`LoopEvasionEngine`**, a universal multi-layered infinite-loop detection and evasion mechanism applicable across the entire ALR ecosystem (games, web automation, support procedures, 3D environments), as well as the **Training Manual and CLI for New Tasks**, allowing the operator to teach the runtime to solve new challenges deterministically and under governance.
+
+---
+
+## 2. Architecture of the Loop Detector and Evader (`LoopEvasionEngine`)
+
+The component will live in `crates/alr-agent/src/reliability.rs` and will be integrated into the agent's main loop and the browser script.
+
+### 2.1 Data Structure
 ```rust
 pub struct LoopEvasionEngine {
     action_history: Vec<String>,
@@ -33,68 +33,68 @@ pub struct LoopEvasionEngine {
 }
 ```
 
-### 2.2 Camadas de Detecção
-1. **Detecção de Oscilação de Ação Curta (2 a 4 passos):**
-   - Rastreia repetições imediatas $A \leftrightarrow B \leftrightarrow A \leftrightarrow B$.
-   - Rastreia ciclos de 4 passos $A \to B \to C \to D \to A \to B \to C \to D$.
-2. **Detecção de Estagnação de Estado Espacial/Hash:**
-   - Mantém um histórico das últimas $N$ posições $(x, y)$ ou hashes de estado `State::feature_hash()`.
-   - Se o mesmo estado for revisitado mais de 2 vezes sem recompensa positiva, o alarme de loop espacial é ativado.
-3. **Monitor de Falta de Progresso (Progress Watchdog):**
-   - Conta o número de passos desde a última mutação válida de objetivo (ex.: comer comida, clique com transição de URL, avanço de submeta).
-   - Limite configurável: 25 passos em jogos, 15 passos em navegação web.
+### 2.2 Detection Layers
+1. **Short Action Oscillation Detection (2 to 4 steps):**
+   - Tracks immediate repetitions $A \leftrightarrow B \leftrightarrow A \leftrightarrow B$.
+   - Tracks 4-step cycles $A \to B \to C \to D \to A \to B \to C \to D$.
+2. **Spatial/State Hash Stagnation Detection:**
+   - Keeps a history of the last $N$ positions $(x, y)$ or of `State::feature_hash()` state hashes.
+   - If the same state is revisited more than 2 times with no positive reward, the spatial loop alarm fires.
+3. **Progress Watchdog:**
+   - Counts the number of steps since the last valid objective mutation (e.g. eating food, a click with URL transition, subgoal advancement).
+   - Configurable limit: 25 steps in games, 15 steps in web navigation.
 
-### 2.3 Protocolo de Evasão em Dois Níveis
-* **Nível 1 (Evasão Local - Tentativas 1 e 2):**
-  - O runtime bloqueia temporariamente as ações que causaram a oscilação.
-  - Força uma manobra ortogonal/perpendicular em direção à área de maior espaço livre.
-  - Mantém a manobra forçada por 3 ticks consecutivos para quebrar a simetria espacial.
-  - Execução 100% local, latência $< 1$ µs, zero consumo de tokens.
-* **Nível 2 (Escalonamento Cognitivo - Tentativa 3+):**
-  - Zera temporariamente a confiança da política para o estado atual.
-  - Aciona o planejador hierárquico ($A^*$) ou a LLM Oracle para gerar uma nova rota desatada.
-  - Grava a experiência corrigida no buffer de aprendizado da Q-Table/SQLite.
-
----
-
-## 3. Integração no Navegador Real (`scripts/play_in_browser.js`)
-
-O script de controle em tempo real da cobrinha em `https://wutools.com/pt/jogos/jogo-da-cobrinha` incorporará:
-1. Ring buffer das últimas 6 posições da cabeça $(x, y)$.
-2. Verificador de simetria de distância: quando a distância horizontal e vertical for idêntica, prioriza a direção com maior margem até as bordas (0 a 500 px).
-3. Evasão anti-vai-e-vem: se alternar entre duas direções opostas em menos de 4 frames, trava essas direções por 3 frames e força um giro lateral em direção ao centro do canvas.
+### 2.3 Two-Level Evasion Protocol
+* **Level 1 (Local Evasion - Attempts 1 and 2):**
+  - The runtime temporarily blocks the actions that caused the oscillation.
+  - Forces an orthogonal/perpendicular maneuver towards the area with the most open space.
+  - Keeps the forced maneuver for 3 consecutive ticks to break the spatial symmetry.
+  - Fully local execution, latency $< 1$ µs, zero token consumption.
+* **Level 2 (Cognitive Escalation - Attempt 3+):**
+  - Temporarily zeroes the policy confidence for the current state.
+  - Calls in the hierarchical planner ($A^*$) or the LLM Oracle to generate a new untangled route.
+  - Stores the corrected experience in the Q-Table/SQLite learning buffer.
 
 ---
 
-## 4. Pipeline e Guia de Treinamento para Novas Tarefas
+## 3. Integration in the Real Browser (`scripts/play_in_browser.js`)
 
-### 4.1 Documentação (`docs/training-new-tasks.md`)
-O manual documentará a receita padrão do ALR para qualquer novo ambiente:
-1. **Modelagem do Ambiente via `EnvironmentAdapter`:**
-   - Implementar `reset(seed)`, `observe()` e `act(action)`.
-2. **Desenho da Função de Recompensa:**
-   - Evitar reward hacking (penalidade de tempo $-0.1$, recompensa de progresso $+10.0$, penalidade de colisão/erro $-100.0$).
-3. **Execução de Treinamento Acelerado:**
-   - Rodar episódios em modo headless com atualização contínua da Q-Table.
-4. **Cristalização e Persistência:**
-   - Salvamento automático em SQLite e exportação opcional para artefato `.onnx` verificado por SHA-256.
-5. **Portão de Aceitação em Holdout:**
-   - Validação em mapas/layouts inéditos para garantir generalização real.
+The real-time snake control script at `https://wutools.com/pt/jogos/jogo-da-cobrinha` will incorporate:
+1. Ring buffer of the last 6 head positions $(x, y)$.
+2. Distance symmetry checker: when the horizontal and vertical distances are identical, it prioritizes the direction with the greater margin to the edges (0 to 500 px).
+3. Back-and-forth evasion: if it alternates between two opposite directions in fewer than 4 frames, it locks those directions for 3 frames and forces a sideways turn towards the center of the canvas.
 
-### 4.2 Assistente CLI de Treinamento
-Expansão do binário `alr-cli`:
+---
+
+## 4. Pipeline and Training Guide for New Tasks
+
+### 4.1 Documentation (`docs/training-new-tasks.md`)
+The manual documents the standard ALR recipe for any new environment:
+1. **Environment Modeling via `EnvironmentAdapter`:**
+   - Implement `reset(seed)`, `observe()` and `act(action)`.
+2. **Reward Function Design:**
+   - Avoid reward hacking (time penalty $-0.1$, progress reward $+10.0$, collision/error penalty $-100.0$).
+3. **Accelerated Training Execution:**
+   - Run episodes in headless mode with continuous Q-Table updates.
+4. **Crystallization and Persistence:**
+   - Automatic save to SQLite and optional export to a `.onnx` artifact verified by SHA-256.
+5. **Holdout Acceptance Gate:**
+   - Validation on unseen maps/layouts to guarantee real generalization.
+
+### 4.2 Training CLI Assistant
+Expansion of the `alr-cli` binary:
 ```bash
 cargo run -p alr-cli -- task train --type <game|browser|support|3d> --episodes <N>
 ```
-Executa o treinamento em sandbox fechado com telemetria em tempo real e persistência automática.
+Runs the training in a closed sandbox with real-time telemetry and automatic persistence.
 
 ---
 
-## 5. Plano de Testes & Verificação
+## 5. Test and Verification Plan
 
-1. `test_loop_evasion_detects_two_step_oscillation`: Prova detecção de $A \leftrightarrow B$.
-2. `test_loop_evasion_forces_orthogonal_escape`: Prova que a ação forçada quebra a estagnação.
-3. `test_loop_evasion_escalates_to_planner_after_threshold`: Prova o escalonamento em nível 2.
-4. `test_browser_snake_evasion_logic`: Validação da lógica de prevenção no script do navegador.
-5. `test_task_training_cli_flow`: Validação do comando CLI de treino para novas tarefas.
-6. Regressão total: 133 testes existentes devem permanecer 100% aprovados.
+1. `test_loop_evasion_detects_two_step_oscillation`: Proves detection of $A \leftrightarrow B$.
+2. `test_loop_evasion_forces_orthogonal_escape`: Proves that the forced action breaks the stagnation.
+3. `test_loop_evasion_escalates_to_planner_after_threshold`: Proves the level 2 escalation.
+4. `test_browser_snake_evasion_logic`: Validation of the prevention logic in the browser script.
+5. `test_task_training_cli_flow`: Validation of the training CLI command for new tasks.
+6. Full regression: the 133 existing tests must remain 100% approved.

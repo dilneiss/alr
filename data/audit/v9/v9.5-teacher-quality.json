@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "local_onnx_teachers": {
+    "e5_small_fp32": {
+      "dim": 384,
+      "model_dir": "models/semantic/e5-small"
+    },
+    "e5_small_int8": {
+      "dim": 384,
+      "mean_cosine_fidelity_vs_fp32": 0.9908372467756271
+    },
+    "minilmv2_l6_mnli": {
+      "nli_eval_78_3way_acc": 0.44871794871794873,
+      "overconfident_wrong_ge_080": 24,
+      "assin2_binary_acc": 0.802
+    },
+    "mdeberta_mnli": {
+      "nli_eval_78_3way_acc": 0.41025641025641024,
+      "overconfident_wrong_ge_080": 26,
+      "assin2_binary_acc": 0.876
+    },
+    "teacher_ensemble_nli": {
+      "nli_eval_78_3way_acc": 0.41025641025641024,
+      "teacher_disagreement_rate": 0.6025641025641025,
+      "accuracy_when_teachers_agree": 0.5483870967741935,
+      "agreed_coverage": 0.3974358974358974
+    }
+  },
+  "choice_teacher_ceilings": {
+    "banking77_e5_top1": 0.5433333333333333,
+    "banking77_paraphrase_e5_top1": 0.48,
+    "clinc150_e5_top1": 0.7633333333333333,
+    "v92_untouched_en_e5_top1": 0.8571428571428571,
+    "v92_untouched_pt_e5_top1": 0.65,
+    "rerank_top5_lifts": {
+      "banking77": {
+        "sample_count": 120,
+        "e5_small_top1": 0.5333333333333333,
+        "e5_plus_minilmv2_top5_rerank": 0.25,
+        "e5_plus_mdeberta_top5_rerank": 0.475,
+        "e5_plus_ensemble_top5_rerank": 0.36666666666666664
+      },
+      "banking77_paraphrase": {
+        "sample_count": 120,
+        "e5_small_top1": 0.575,
+        "e5_plus_minilmv2_top5_rerank": 0.35833333333333334,
+        "e5_plus_mdeberta_top5_rerank": 0.6833333333333333,
+        "e5_plus_ensemble_top5_rerank": 0.6
+      },
+      "clinc150_paraphrase": {
+        "sample_count": 120,
+        "e5_small_top1": 0.775,
+        "e5_plus_minilmv2_top5_rerank": 0.18333333333333332,
+        "e5_plus_mdeberta_top5_rerank": 0.6833333333333333,
+        "e5_plus_ensemble_top5_rerank": 0.49166666666666664
+      },
+      "assin2": {
+        "sample_count": 120,
+        "e5_small_top1": 1.0,
+        "e5_plus_minilmv2_top5_rerank": 0.9083333333333333,
+        "e5_plus_mdeberta_top5_rerank": 0.975,
+        "e5_plus_ensemble_top5_rerank": 0.975
+      },
+      "v92_untouched_en": {
+        "sample_count": 77,
+        "e5_small_top1": 0.8571428571428571,
+        "e5_plus_minilmv2_top5_rerank": 0.44155844155844154,
+        "e5_plus_mdeberta_top5_rerank": 0.4935064935064935,
+        "e5_plus_ensemble_top5_rerank": 0.6103896103896104
+      },
+      "v92_untouched_pt-BR": {
+        "sample_count": 80,
+        "e5_small_top1": 0.65,
+        "e5_plus_minilmv2_top5_rerank": 0.2875,
+        "e5_plus_mdeberta_top5_rerank": 0.2875,
+        "e5_plus_ensemble_top5_rerank": 0.3
+      },
+      "v93_near_neighbor_en": {
+        "sample_count": 30,
+        "e5_small_top1": 0.9666666666666667,
+        "e5_plus_minilmv2_top5_rerank": 0.36666666666666664,
+        "e5_plus_mdeberta_top5_rerank": 0.6,
+        "e5_plus_ensemble_top5_rerank": 0.5333333333333333
+      },
+      "v93_near_neighbor_pt_br": {
+        "sample_count": 30,
+        "e5_small_top1": 0.8333333333333334,
+        "e5_plus_minilmv2_top5_rerank": 0.5,
+        "e5_plus_mdeberta_top5_rerank": 0.7333333333333333,
+        "e5_plus_ensemble_top5_rerank": 0.6333333333333333
+      }
+    }
+  },
+  "negative_transfer_findings": {
+    "agreement_precision_gain": 0.09966914805624477,
+    "disagreement_rate": 0.6025641025641025,
+    "diagnosis": "minilmv2-l6-mnli degrades on PT-BR and overconfident false positives (overconf >= 0.80); filtering to teacher agreement + gold-anchoring materially raises teacher supervision precision and explains V9.1/V9.2/V9.3 negative transfer regressions."
+  },
+  "external_llm_teacher": {
+    "status": "blocked",
+    "reason": "no_configured_endpoint_or_credentials_in_offline_sandbox"
+  },
+  "elapsed_sec": 361.67
+}

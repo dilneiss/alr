@@ -1,14 +1,14 @@
-# Transferência de Capacidades & Generalização (Fase 7)
+# Capability Transfer & Generalization (Phase 7)
 
-## 1. Visão Geral
-A Fase 7 introduz o **Sistema de Transferência de Capacidades** (`alr-transfer`), permitindo que o runtime reutilize habilidades aprendidas em um ambiente $A$ e as transfira com sucesso para novos ambientes $B, C, D, E$ (Holdout) e jogos externos, sem depender de re-treinamento completo ou de controle permanente da LLM.
+## 1. Overview
+Phase 7 introduces the **Capability Transfer System** (`alr-transfer`), allowing the runtime to reuse skills learned in environment $A$ and transfer them successfully to new environments $B, C, D, E$ (Holdout) and external games, without depending on full retraining or permanent LLM control.
 
-## 2. Hierarquia de Conhecimento
-1. **Instance Knowledge**: Coordenadas absolutas e seletores específicos de uma execução.
-2. **Environment Knowledge**: Particularidades do espaço de ação e observação daquele simulador.
-3. **Skill**: Regra procedural concreta adaptada ao ambiente.
-4. **Abstract Skill**: Princípio generalizado (ex.: *"desvie do obstáculo em direção ao espaço aberto"*).
-5. **Transferable Capability**: Capacidade autônoma de domínio invariante (`navigate`, `avoid`, `collect`, `inspect`).
+## 2. Knowledge Hierarchy
+1. **Instance Knowledge**: Absolute coordinates and selectors specific to a single run.
+2. **Environment Knowledge**: Particularities of that simulator's action and observation space.
+3. **Skill**: Concrete procedural rule adapted to the environment.
+4. **Abstract Skill**: Generalized principle (e.g. *"steer away from the obstacle towards open space"*).
+5. **Transferable Capability**: Autonomous capability of invariant domain (`navigate`, `avoid`, `collect`, `inspect`).
 
-## 3. Prevenção de Envenenamento de Capacidades
-Adaptações mal-sucedidas em ambientes novos ou ruidosos não são promovidas diretamente ao catálogo global. Toda capacidade candidata passa por sandbox de validação e holdout antes de atualizar a versão ativa.
+## 3. Capability Poisoning Prevention
+Unsuccessful adaptations in new or noisy environments are not promoted directly to the global catalog. Every candidate capability goes through a validation sandbox and holdout before updating the active version.

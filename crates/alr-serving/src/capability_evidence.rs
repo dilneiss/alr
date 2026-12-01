@@ -1,0 +1,911 @@
+//! Governed per-capability evaluation verification for `Choice`, `Noul`, and `Score`.
+//!
+//! Ensures every semantic capability earns independent evaluation evidence bound to
+//! `(artifact_sha256, tenant, domain, capability, task_profile, policy_digest, eval_dataset_digest)`
+//! on a trusted held-out dataset before governance approval or activation.
+
+use crate::config::{CapabilityPolicyConfig, ServeConfig};
+use crate::decision::DecisionRuntime;
+use crate::evidence::{
+    dataset_digest, hmac_sha256, EvaluationDatasetConfig, EvaluatorConfig, EvidenceError,
+    EvidenceMode,
+};
+use alr_models::dynamic_choice::{Candidate, DynamicChoiceOptions};
+use alr_models::dynamic_score::{parse_rubric, Rubric};
+use alr_models::jev_playground::JevQuestionInput;
+use alr_models::knowledge_artifact::{sha256_hex, KnowledgeArtifact};
+use alr_models::semantic_v94::{evaluate_score_v94, evaluate_score_v94_sts_pair};
+use alr_models::semantic_v95::{evaluate_score_v95, evaluate_score_v95_sts_pair};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::io::BufRead;
+
+/// Validated runtime operating point measured for one capability.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct CapabilityOperatingPoint {
+    pub samples: usize,
+    pub known_samples: usize,
+    pub ood_samples: usize,
+    pub accepted: usize,
+    pub accuracy: f64,
+    pub far: f64,
+    pub exact_agreement: f64,
+    pub mae: f64,
+    pub ece: f64,
+    pub ood_abstention: f64,
+    pub coverage: f64,
+}
+
+/// Request/attestation bundle submitted to validate a single capability of an artifact.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SubmittedCapabilityEvidence {
+    pub artifact_sha256: String,
+    pub tenant: String,
+    pub domain: String,
+    pub capability: String,
+    #[serde(default = "default_task_profile")]
+    pub task_profile: String,
+    pub dataset_id: String,
+    pub split: String,
+    pub evaluator_id: String,
+    pub evaluator_revision: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub operating_point: Option<CapabilityOperatingPoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rubric: Option<Value>,
+    #[serde(default)]
+    pub signature_hex: String,
+}
+
+fn default_task_profile() -> String {
+    "default".to_string()
+}
+
+/// Verified capability evaluation record bound to exact digests and policy.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct VerifiedCapabilityEvaluation {
+    pub capability: String,
+    pub tenant: String,
+    pub domain: String,
+    pub task_profile: String,
+    pub policy_digest: String,
+    pub artifact_sha256: String,
+    pub dataset_id: String,
+    pub dataset_sha256: String,
+    pub split: String,
+    pub evaluator_id: String,
+    pub evaluator_revision: String,
+    pub evaluator_kind: String,
+    pub verified_mode: String,
+    pub evidence_digest: String,
+    pub operating_point: CapabilityOperatingPoint,
+    pub passed_policy: bool,
+    pub policy_failures: Vec<String>,
+    pub evaluated_by: String,
+    pub evaluated_at: String,
+}
+
+fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+fn canonical_signature_message(
+    evidence: &SubmittedCapabilityEvidence,
+    dataset_sha256: &str,
+    policy_digest: &str,
+    op: &CapabilityOperatingPoint,
+) -> Vec<u8> {
+    json!({
+        "schema": "alr-capability-evidence-v1",
+        "artifact_sha256": evidence.artifact_sha256,
+        "tenant": evidence.tenant,
+        "domain": evidence.domain,
+        "capability": evidence.capability,
+        "task_profile": evidence.task_profile,
+        "policy_digest": policy_digest,
+        "dataset_id": evidence.dataset_id,
+        "dataset_sha256": dataset_sha256,
+        "split": evidence.split,
+        "evaluator_id": evidence.evaluator_id,
+        "evaluator_revision": evidence.evaluator_revision,
+        "operating_point": {
+            "samples": op.samples,
+            "known_samples": op.known_samples,
+            "ood_samples": op.ood_samples,
+            "accepted": op.accepted,
+            "accuracy": format!("{:.6}", op.accuracy),
+            "far": format!("{:.6}", op.far),
+            "exact_agreement": format!("{:.6}", op.exact_agreement),
+            "mae": format!("{:.6}", op.mae),
+            "ece": format!("{:.6}", op.ece),
+            "ood_abstention": format!("{:.6}", op.ood_abstention),
+            "coverage": format!("{:.6}", op.coverage),
+        }
+    })
+    .to_string()
+    .into_bytes()
+}
+
+/// Sign a [`SubmittedCapabilityEvidence`] payload with an evaluator's HMAC-SHA256 secret.
+pub fn sign_capability_evidence(
+    evidence: &mut SubmittedCapabilityEvidence,
+    dataset_sha256: &str,
+    policy_digest: &str,
+    key: &str,
+) -> Result<(), EvidenceError> {
+    let op = evidence.operating_point.as_ref().ok_or_else(|| {
+        EvidenceError::Invalid("`operating_point` is required to sign capability evidence".into())
+    })?;
+    let msg = canonical_signature_message(evidence, dataset_sha256, policy_digest, op);
+    let mac = hmac_sha256(key.as_bytes(), &msg);
+    evidence.signature_hex = hex::encode(mac);
+    Ok(())
+}
+
+fn verify_capability_signature(
+    evidence: &SubmittedCapabilityEvidence,
+    dataset_sha256: &str,
+    policy_digest: &str,
+    key: &str,
+) -> Result<(), EvidenceError> {
+    let op = evidence
+        .operating_point
+        .as_ref()
+        .ok_or_else(|| EvidenceError::Signature("signed mode requires `operating_point`".into()))?;
+    let sig_hex = evidence.signature_hex.trim();
+    let provided = hex::decode(sig_hex).map_err(|_| {
+        EvidenceError::Signature("capability evidence `signature_hex` is not valid hex".into())
+    })?;
+    if provided.len() != 32 {
+        return Err(EvidenceError::Signature(
+            "capability evidence `signature_hex` must be 32-byte HMAC-SHA256".into(),
+        ));
+    }
+    let msg = canonical_signature_message(evidence, dataset_sha256, policy_digest, op);
+    let expected = hmac_sha256(key.as_bytes(), &msg);
+    if !constant_time_eq(&provided, &expected) {
+        return Err(EvidenceError::Signature(
+            "capability evidence HMAC signature verification failed (binding mismatch or tampered metrics)".into(),
+        ));
+    }
+    Ok(())
+}
+
+mod hex {
+    const TABLE: &[u8; 16] = b"0123456789abcdef";
+
+    pub fn encode(bytes: [u8; 32]) -> String {
+        let mut out = String::with_capacity(64);
+        for b in bytes {
+            out.push(TABLE[(b >> 4) as usize] as char);
+            out.push(TABLE[(b & 0x0f) as usize] as char);
+        }
+        out
+    }
+
+    pub fn decode(hex_str: &str) -> Result<Vec<u8>, &'static str> {
+        let b = hex_str.as_bytes();
+        if !b.len().is_multiple_of(2) {
+            return Err("odd hex length");
+        }
+        let mut out = Vec::with_capacity(b.len() / 2);
+        for pair in b.as_chunks::<2>().0 {
+            let hi = val(pair[0])?;
+            let lo = val(pair[1])?;
+            out.push((hi << 4) | lo);
+        }
+        Ok(out)
+    }
+
+    fn val(c: u8) -> Result<u8, &'static str> {
+        match c {
+            b'0'..=b'9' => Ok(c - b'0'),
+            b'a'..=b'f' => Ok(c - b'a' + 10),
+            b'A'..=b'F' => Ok(c - b'A' + 10),
+            _ => Err("non-hex digit"),
+        }
+    }
+}
+
+fn normalize_noul_label(raw: &str) -> String {
+    match raw.trim().to_ascii_uppercase().as_str() {
+        "TRUE" | "ENTAILMENT" | "ENTAILS" => "TRUE".to_string(),
+        "FALSE" | "CONTRADICTION" | "CONTRADICTS" => "FALSE".to_string(),
+        "CONFLICTING_EVIDENCE" | "CONFLICT" => "CONFLICTING_EVIDENCE".to_string(),
+        _ => "UNKNOWN".to_string(),
+    }
+}
+
+fn load_jsonl_values(path: &std::path::Path) -> Result<Vec<Value>, EvidenceError> {
+    let file = std::fs::File::open(path)
+        .map_err(|e| EvidenceError::Invalid(format!("cannot open {}: {e}", path.display())))?;
+    let reader = std::io::BufReader::new(file);
+    let mut rows = Vec::new();
+    for (idx, line) in reader.lines().enumerate() {
+        let raw = line.map_err(|e| {
+            EvidenceError::Invalid(format!(
+                "read error line {} of {}: {e}",
+                idx + 1,
+                path.display()
+            ))
+        })?;
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let val: Value = serde_json::from_str(trimmed).map_err(|e| {
+            EvidenceError::Invalid(format!(
+                "invalid JSON line {} of {}: {e}",
+                idx + 1,
+                path.display()
+            ))
+        })?;
+        rows.push(val);
+    }
+    if rows.is_empty() {
+        return Err(EvidenceError::Invalid(format!(
+            "capability evaluation dataset {} is empty",
+            path.display()
+        )));
+    }
+    Ok(rows)
+}
+
+fn candidates_from_value(val: &Value) -> Result<Vec<Candidate>, EvidenceError> {
+    let arr = val.as_array().ok_or_else(|| {
+        EvidenceError::Invalid("choice dataset row `candidates` must be an array".into())
+    })?;
+    let mut out = Vec::with_capacity(arr.len());
+    for item in arr {
+        if let Some(s) = item.as_str() {
+            out.push(Candidate::new(s, s));
+        } else if let Some(obj) = item.as_object() {
+            let label = obj
+                .get("label")
+                .and_then(Value::as_str)
+                .ok_or_else(|| EvidenceError::Invalid("candidate object missing `label`".into()))?;
+            let description = obj
+                .get("description")
+                .and_then(Value::as_str)
+                .unwrap_or(label);
+            out.push(Candidate::new(label, description));
+        } else {
+            return Err(EvidenceError::Invalid(
+                "choice candidate must be string or object".into(),
+            ));
+        }
+    }
+    if out.is_empty() {
+        return Err(EvidenceError::Invalid(
+            "choice dataset row must provide at least one candidate".into(),
+        ));
+    }
+    Ok(out)
+}
+
+fn evaluate_choice_capability(
+    artifact: &KnowledgeArtifact,
+    decision: &DecisionRuntime,
+    rows: &[Value],
+) -> Result<CapabilityOperatingPoint, EvidenceError> {
+    let repr = artifact.semantic_representation.as_ref().ok_or_else(|| {
+        EvidenceError::Invalid("artifact lacks embedded semantic_representation".into())
+    })?;
+    let mut known_samples = 0usize;
+    let mut known_correct = 0usize;
+    let mut accepted_known = 0usize;
+    let mut ood_samples = 0usize;
+    let mut ood_fa = 0usize;
+    let mut ece_confs = Vec::new();
+    let mut ece_hits = Vec::new();
+
+    for row in rows {
+        let state = row
+            .get("state")
+            .or_else(|| row.get("query"))
+            .or_else(|| row.get("text"))
+            .and_then(Value::as_str)
+            .ok_or_else(|| EvidenceError::Invalid("choice row missing `state`/`query`".into()))?;
+        let cands_val = row
+            .get("candidates")
+            .ok_or_else(|| EvidenceError::Invalid("choice row missing `candidates`".into()))?;
+        let cands = candidates_from_value(cands_val)?;
+        let criteria = Value::Array(
+            cands
+                .iter()
+                .map(|c| {
+                    json!({
+                        "label": c.label,
+                        "description": c.description,
+                    })
+                })
+                .collect(),
+        );
+        let q = JevQuestionInput {
+            r#type: "choice".to_string(),
+            instructions: None,
+            proposition: None,
+            criteria: Some(criteria),
+            threshold: None,
+        };
+        let outcome = decision
+            .dynamic_choice_with_representation(
+                state,
+                &q,
+                Some(repr),
+                &DynamicChoiceOptions::default(),
+            )
+            .map_err(|e| EvidenceError::Invalid(format!("choice evaluation error: {e}")))?;
+
+        let gold = row
+            .get("gold_label")
+            .or_else(|| row.get("label"))
+            .and_then(Value::as_str)
+            .filter(|s| !s.trim().is_empty());
+
+        let accepted = !outcome.abstained;
+        if let Some(gold_label) = gold {
+            known_samples += 1;
+            if accepted {
+                accepted_known += 1;
+            }
+            let hit = outcome.choice.as_deref() == Some(gold_label) && accepted;
+            if hit {
+                known_correct += 1;
+            }
+            ece_confs.push(outcome.confidence.clamp(0.0, 1.0));
+            ece_hits.push(hit);
+        } else {
+            ood_samples += 1;
+            if accepted {
+                ood_fa += 1;
+            }
+            ece_confs.push(outcome.confidence.clamp(0.0, 1.0));
+            ece_hits.push(!accepted);
+        }
+    }
+
+    let far = if ood_samples > 0 {
+        ood_fa as f64 / ood_samples as f64
+    } else {
+        0.0
+    };
+    let accuracy = if known_samples > 0 {
+        known_correct as f64 / known_samples as f64
+    } else {
+        0.0
+    };
+    let coverage = if known_samples > 0 {
+        accepted_known as f64 / known_samples as f64
+    } else {
+        0.0
+    };
+    Ok(CapabilityOperatingPoint {
+        samples: rows.len(),
+        known_samples,
+        ood_samples,
+        accepted: accepted_known + ood_fa,
+        accuracy,
+        far,
+        exact_agreement: accuracy,
+        mae: 1.0 - accuracy,
+        ece: simple_ece(&ece_confs, &ece_hits),
+        ood_abstention: 1.0 - far,
+        coverage,
+    })
+}
+
+fn evaluate_noul_capability(
+    artifact: &KnowledgeArtifact,
+    decision: &DecisionRuntime,
+    rows: &[Value],
+) -> Result<CapabilityOperatingPoint, EvidenceError> {
+    let repr = artifact.semantic_representation.as_ref().ok_or_else(|| {
+        EvidenceError::Invalid("artifact lacks embedded semantic_representation".into())
+    })?;
+    let mut correct = 0usize;
+    let mut non_unknown_total = 0usize;
+    let mut unknown_or_conflict = 0usize;
+    let mut false_affirm = 0usize;
+    let mut accepted = 0usize;
+    let mut confs = Vec::new();
+    let mut hits = Vec::new();
+
+    for row in rows {
+        let state = row
+            .get("state")
+            .or_else(|| row.get("text"))
+            .and_then(Value::as_str)
+            .ok_or_else(|| EvidenceError::Invalid("noul row missing `state`".into()))?;
+        let proposition = row
+            .get("proposition")
+            .and_then(Value::as_str)
+            .ok_or_else(|| EvidenceError::Invalid("noul row missing `proposition`".into()))?;
+        let gold = row
+            .get("gold_label")
+            .or_else(|| row.get("label"))
+            .and_then(Value::as_str)
+            .ok_or_else(|| EvidenceError::Invalid("noul row missing `label`".into()))?;
+        let gold_norm = normalize_noul_label(gold);
+
+        let q = JevQuestionInput {
+            r#type: "noul".to_string(),
+            instructions: None,
+            proposition: Some(proposition.to_string()),
+            criteria: row.get("criteria").cloned(),
+            threshold: None,
+        };
+        let out = decision.dynamic_noul_with_representation(state, &q, Some(repr));
+        let pred_norm = match out.assessment.decision_state() {
+            alr_models::jev_playground::NoulDecisionState::True => "TRUE".to_string(),
+            alr_models::jev_playground::NoulDecisionState::False => "FALSE".to_string(),
+            alr_models::jev_playground::NoulDecisionState::ConflictingEvidence => {
+                "CONFLICTING_EVIDENCE".to_string()
+            }
+            alr_models::jev_playground::NoulDecisionState::Unknown => "UNKNOWN".to_string(),
+        };
+        let hit = pred_norm == gold_norm;
+        if hit {
+            correct += 1;
+        }
+        if pred_norm != "UNKNOWN" {
+            accepted += 1;
+        }
+        if gold_norm == "UNKNOWN" || gold_norm == "CONFLICTING_EVIDENCE" {
+            unknown_or_conflict += 1;
+            if pred_norm == "TRUE" || pred_norm == "FALSE" {
+                false_affirm += 1;
+            }
+        } else {
+            non_unknown_total += 1;
+        }
+        let conf = out
+            .v93_reasoning
+            .as_ref()
+            .map(|r| r.confidence.clamp(0.0, 1.0))
+            .unwrap_or_else(|| {
+                (0.5 + (f64::from(out.assessment.p_true) - 0.5).abs()).clamp(0.0, 1.0)
+            });
+        confs.push(conf);
+        hits.push(hit);
+    }
+
+    let far = if unknown_or_conflict > 0 {
+        false_affirm as f64 / unknown_or_conflict as f64
+    } else {
+        0.0
+    };
+    let acc = correct as f64 / rows.len().max(1) as f64;
+    Ok(CapabilityOperatingPoint {
+        samples: rows.len(),
+        known_samples: non_unknown_total,
+        ood_samples: unknown_or_conflict,
+        accepted,
+        accuracy: acc,
+        far,
+        exact_agreement: acc,
+        mae: 1.0 - acc,
+        ece: simple_ece(&confs, &hits),
+        ood_abstention: 1.0 - far,
+        coverage: accepted as f64 / rows.len().max(1) as f64,
+    })
+}
+
+fn evaluate_score_capability(
+    artifact: &KnowledgeArtifact,
+    rows: &[Value],
+    task_profile: &str,
+    default_rubric: Option<&Value>,
+) -> Result<CapabilityOperatingPoint, EvidenceError> {
+    let repr = artifact.semantic_representation.as_ref().ok_or_else(|| {
+        EvidenceError::Invalid("artifact lacks embedded semantic_representation".into())
+    })?;
+    let mut known_samples = 0usize;
+    let mut ood_samples = 0usize;
+    let mut ood_abstained = 0usize;
+    let mut ood_fa = 0usize;
+    let mut accepted_known = 0usize;
+    let mut exact_hits = 0usize;
+    let mut mae_sum = 0.0f64;
+    let mut confs = Vec::new();
+    let mut hits = Vec::new();
+
+    for row in rows {
+        let rubric_val = row
+            .get("rubric")
+            .or_else(|| row.get("criteria"))
+            .or(default_rubric)
+            .ok_or_else(|| {
+                EvidenceError::Invalid("score row missing `rubric`/`criteria`".into())
+            })?;
+        let rubric: Rubric = parse_rubric(rubric_val)
+            .map_err(|e| EvidenceError::Invalid(format!("invalid score rubric: {e}")))?;
+        let outcome = if task_profile == "sts_pair" {
+            let prem = row.get("premise").and_then(Value::as_str).ok_or_else(|| {
+                EvidenceError::Invalid("score sts_pair row missing `premise`".into())
+            })?;
+            let hyp = row
+                .get("hypothesis")
+                .and_then(Value::as_str)
+                .ok_or_else(|| {
+                    EvidenceError::Invalid("score sts_pair row missing `hypothesis`".into())
+                })?;
+            if repr.spec.v95.is_some() {
+                evaluate_score_v95_sts_pair(repr, prem, hyp, &rubric)
+            } else {
+                evaluate_score_v94_sts_pair(repr, prem, hyp, &rubric)
+            }
+        } else {
+            let state = row
+                .get("state")
+                .or_else(|| row.get("text"))
+                .and_then(Value::as_str)
+                .ok_or_else(|| EvidenceError::Invalid("score row missing `state`".into()))?;
+            if repr.spec.v95.is_some() {
+                evaluate_score_v95(repr, state, &rubric)
+            } else {
+                evaluate_score_v94(repr, state, &rubric)
+            }
+        };
+
+        let is_ood = row.get("ood").and_then(Value::as_bool).unwrap_or(false);
+        if is_ood {
+            ood_samples += 1;
+            if outcome.abstained {
+                ood_abstained += 1;
+            } else {
+                ood_fa += 1;
+            }
+            confs.push(outcome.confidence.clamp(0.0, 1.0));
+            hits.push(outcome.abstained);
+            continue;
+        }
+
+        known_samples += 1;
+        let target_norm = if let Some(n) = row.get("target_norm").and_then(Value::as_f64) {
+            n.clamp(0.0, 1.0)
+        } else if let Some(s) = row.get("target_score").and_then(Value::as_f64) {
+            ((s - rubric.min) / rubric.range().max(1e-9)).clamp(0.0, 1.0)
+        } else {
+            return Err(EvidenceError::Invalid(
+                "score known row missing `target_norm` or `target_score`".into(),
+            ));
+        };
+        if !outcome.abstained {
+            accepted_known += 1;
+            let err = (outcome.normalized - target_norm).abs();
+            mae_sum += err;
+            let l_cnt = rubric.levels.len().max(2) as f64;
+            let exact_tol = 0.5 / (l_cnt - 1.0);
+            let hit = err <= exact_tol + 1e-6;
+            if hit {
+                exact_hits += 1;
+            }
+            confs.push(outcome.confidence.clamp(0.0, 1.0));
+            hits.push(hit);
+        } else {
+            confs.push(outcome.confidence.clamp(0.0, 1.0));
+            hits.push(false);
+        }
+    }
+
+    let exact_agreement = if accepted_known > 0 {
+        exact_hits as f64 / accepted_known as f64
+    } else {
+        0.0
+    };
+    let mae = if accepted_known > 0 {
+        mae_sum / accepted_known as f64
+    } else {
+        1.0
+    };
+    let ood_abstention = if ood_samples > 0 {
+        ood_abstained as f64 / ood_samples as f64
+    } else {
+        1.0
+    };
+    let far = if ood_samples > 0 {
+        ood_fa as f64 / ood_samples as f64
+    } else {
+        0.0
+    };
+    Ok(CapabilityOperatingPoint {
+        samples: rows.len(),
+        known_samples,
+        ood_samples,
+        accepted: accepted_known + ood_fa,
+        accuracy: exact_agreement,
+        far,
+        exact_agreement,
+        mae,
+        ece: simple_ece(&confs, &hits),
+        ood_abstention,
+        coverage: if known_samples > 0 {
+            accepted_known as f64 / known_samples as f64
+        } else {
+            0.0
+        },
+    })
+}
+
+fn simple_ece(confs: &[f64], hits: &[bool]) -> f64 {
+    if confs.is_empty() {
+        return 0.0;
+    }
+    const BINS: usize = 5;
+    let n = confs.len() as f64;
+    let mut ece = 0.0;
+    for b in 0..BINS {
+        let lo = b as f64 / BINS as f64;
+        let hi = (b + 1) as f64 / BINS as f64;
+        let mut cnt = 0usize;
+        let mut sum_c = 0.0;
+        let mut sum_h = 0.0;
+        for (&c, &h) in confs.iter().zip(hits.iter()) {
+            let in_bin = if b + 1 == BINS {
+                c >= lo && c <= hi
+            } else {
+                c >= lo && c < hi
+            };
+            if in_bin {
+                cnt += 1;
+                sum_c += c;
+                sum_h += if h { 1.0 } else { 0.0 };
+            }
+        }
+        if cnt > 0 {
+            ece += (cnt as f64 / n) * ((sum_h / cnt as f64) - (sum_c / cnt as f64)).abs();
+        }
+    }
+    ece
+}
+
+pub fn check_policy_thresholds(
+    capability: &str,
+    policy: &CapabilityPolicyConfig,
+    op: &CapabilityOperatingPoint,
+) -> Vec<String> {
+    let mut failures = Vec::new();
+    if op.accuracy < policy.min_accuracy {
+        failures.push(format!(
+            "{capability} accuracy {:.4} is below policy minimum {:.4}",
+            op.accuracy, policy.min_accuracy
+        ));
+    }
+    if op.far > policy.max_far {
+        failures.push(format!(
+            "{capability} FAR {:.4} exceeds policy maximum {:.4}",
+            op.far, policy.max_far
+        ));
+    }
+    if op.ece > policy.max_ece {
+        failures.push(format!(
+            "{capability} ECE {:.4} exceeds policy maximum {:.4}",
+            op.ece, policy.max_ece
+        ));
+    }
+    if capability == "score" {
+        if op.exact_agreement < policy.min_exact_agreement {
+            failures.push(format!(
+                "score exact_agreement {:.4} is below policy minimum {:.4}",
+                op.exact_agreement, policy.min_exact_agreement
+            ));
+        }
+        if op.mae > policy.max_mae {
+            failures.push(format!(
+                "score MAE {:.4} exceeds policy maximum {:.4}",
+                op.mae, policy.max_mae
+            ));
+        }
+        if op.ood_abstention < policy.min_ood_abstention {
+            failures.push(format!(
+                "score OOD abstention {:.4} is below policy minimum {:.4}",
+                op.ood_abstention, policy.min_ood_abstention
+            ));
+        }
+    }
+    failures
+}
+
+/// Verify capability evaluation evidence against trusted datasets/evaluators and active policies.
+#[allow(clippy::too_many_arguments)]
+pub fn verify_capability_evaluation(
+    config: &ServeConfig,
+    artifact: &KnowledgeArtifact,
+    decision: &DecisionRuntime,
+    expected_sha256: &str,
+    evaluator_kind: &str,
+    evaluated_by: &str,
+    evaluated_at: &str,
+    evidence: &SubmittedCapabilityEvidence,
+    datasets: &[EvaluationDatasetConfig],
+    evaluators: &[EvaluatorConfig],
+    dataset_trusted: bool,
+) -> Result<VerifiedCapabilityEvaluation, EvidenceError> {
+    let capability = evidence.capability.trim().to_ascii_lowercase();
+    if !matches!(capability.as_str(), "choice" | "noul" | "score") {
+        return Err(EvidenceError::Invalid(format!(
+            "unsupported capability `{}`; expected choice, noul, or score",
+            evidence.capability
+        )));
+    }
+    let domain = evidence.domain.trim();
+    let task_profile = evidence.task_profile.trim();
+    if domain.is_empty() || task_profile.is_empty() {
+        return Err(EvidenceError::Invalid(
+            "capability validation requires non-empty `domain` and `task_profile`".into(),
+        ));
+    }
+    if evidence.tenant != config.tenant {
+        return Err(EvidenceError::Invalid(format!(
+            "evidence tenant `{}` does not match runtime tenant `{}`",
+            evidence.tenant, config.tenant
+        )));
+    }
+    if evidence.artifact_sha256 != expected_sha256 {
+        return Err(EvidenceError::Invalid(format!(
+            "evidence artifact_sha256 `{}` does not match target `{expected_sha256}`",
+            evidence.artifact_sha256
+        )));
+    }
+
+    // 1. Artifact structural capability check (`supported`)
+    let supported = match capability.as_str() {
+        "choice" => artifact.supports_semantic_choice(),
+        "noul" => artifact.supports_semantic_noul(),
+        "score" => artifact.supports_semantic_score(),
+        _ => false,
+    };
+    if !supported {
+        return Err(EvidenceError::Invalid(format!(
+            "artifact does not structurally support semantic capability `{capability}`"
+        )));
+    }
+
+    // 2. Policy scope & digest check
+    let policy = config
+        .capability_policies
+        .for_capability(&capability)
+        .ok_or_else(|| EvidenceError::Invalid("missing policy for capability".into()))?;
+    let policy_digest = policy.digest(&capability);
+    let domain_allowed = policy
+        .allowed_domains
+        .iter()
+        .any(|d| d == "*" || d == domain);
+    if !domain_allowed {
+        return Err(EvidenceError::Invalid(format!(
+            "domain `{domain}` is not permitted by `{capability}` policy"
+        )));
+    }
+    if !policy
+        .allowed_task_profiles
+        .iter()
+        .any(|p| p == task_profile)
+    {
+        return Err(EvidenceError::Invalid(format!(
+            "task_profile `{task_profile}` is not permitted by `{capability}` policy"
+        )));
+    }
+
+    // 3. Trusted held-out dataset check
+    if evidence.split.to_ascii_lowercase().contains("train") {
+        return Err(EvidenceError::Invalid(format!(
+            "training split `{}` is forbidden for capability validation",
+            evidence.split
+        )));
+    }
+    if !dataset_trusted {
+        return Err(EvidenceError::Invalid(format!(
+            "dataset `{}` is not independently approved for capability evaluation",
+            evidence.dataset_id
+        )));
+    }
+    let dataset = datasets
+        .iter()
+        .find(|d| d.dataset_id == evidence.dataset_id)
+        .ok_or_else(|| EvidenceError::MissingDataset(evidence.dataset_id.clone()))?;
+    if dataset.split.to_ascii_lowercase().contains("train") {
+        return Err(EvidenceError::Invalid(format!(
+            "pinned dataset `{}` uses training split `{}`",
+            dataset.dataset_id, dataset.split
+        )));
+    }
+    if dataset.split != evidence.split {
+        return Err(EvidenceError::Invalid(format!(
+            "evidence split `{}` does not match pinned dataset split `{}`",
+            evidence.split, dataset.split
+        )));
+    }
+    let actual_ds_sha = dataset_digest(&dataset.path)
+        .map_err(|e| EvidenceError::Invalid(format!("cannot hash dataset: {e}")))?;
+    if actual_ds_sha != dataset.sha256 {
+        return Err(EvidenceError::Invalid(format!(
+            "dataset `{}` SHA-256 on disk ({actual_ds_sha}) does not match pinned ({})",
+            dataset.dataset_id, dataset.sha256
+        )));
+    }
+
+    // 4. Evidence mode verification (Signed / Reevaluate / Either)
+    let mode = config.evidence_mode;
+    let try_signed = matches!(mode, EvidenceMode::Signed)
+        || (matches!(mode, EvidenceMode::Either)
+            && !evidence.signature_hex.trim().is_empty()
+            && evidence.operating_point.is_some());
+
+    let operating_point = if try_signed {
+        let eval_cfg = evaluators
+            .iter()
+            .find(|e| e.evaluator_id == evidence.evaluator_id)
+            .ok_or_else(|| EvidenceError::UntrustedEvaluator(evidence.evaluator_id.clone()))?;
+        if eval_cfg.revision != evidence.evaluator_revision {
+            return Err(EvidenceError::UntrustedEvaluator(format!(
+                "evaluator `{}` revision `{}` does not match trusted `{}`",
+                evidence.evaluator_id, evidence.evaluator_revision, eval_cfg.revision
+            )));
+        }
+        verify_capability_signature(evidence, &actual_ds_sha, &policy_digest, &eval_cfg.key)?;
+        evidence
+            .operating_point
+            .clone()
+            .ok_or_else(|| EvidenceError::Signature("missing capability operating point".into()))?
+    } else {
+        let rows = load_jsonl_values(&dataset.path)?;
+        match capability.as_str() {
+            "choice" => evaluate_choice_capability(artifact, decision, &rows)?,
+            "noul" => evaluate_noul_capability(artifact, decision, &rows)?,
+            "score" => {
+                evaluate_score_capability(artifact, &rows, task_profile, evidence.rubric.as_ref())?
+            }
+            _ => unreachable!(),
+        }
+    };
+
+    let policy_failures = check_policy_thresholds(&capability, policy, &operating_point);
+    let passed_policy = policy_failures.is_empty();
+
+    let canonical_proof = json!({
+        "schema": "alr-capability-eval-proof-v1",
+        "capability": capability,
+        "tenant": evidence.tenant,
+        "domain": domain,
+        "task_profile": task_profile,
+        "policy_digest": policy_digest,
+        "artifact_sha256": expected_sha256,
+        "dataset_id": dataset.dataset_id,
+        "dataset_sha256": actual_ds_sha,
+        "split": dataset.split,
+        "evaluator_id": evidence.evaluator_id,
+        "evaluator_revision": evidence.evaluator_revision,
+        "operating_point": &operating_point,
+    });
+    let evidence_digest = sha256_hex(canonical_proof.to_string().as_bytes());
+
+    Ok(VerifiedCapabilityEvaluation {
+        capability,
+        tenant: evidence.tenant.clone(),
+        domain: domain.to_string(),
+        task_profile: task_profile.to_string(),
+        policy_digest,
+        artifact_sha256: expected_sha256.to_string(),
+        dataset_id: dataset.dataset_id.clone(),
+        dataset_sha256: actual_ds_sha,
+        split: dataset.split.clone(),
+        evaluator_id: evidence.evaluator_id.clone(),
+        evaluator_revision: evidence.evaluator_revision.clone(),
+        evaluator_kind: evaluator_kind.to_string(),
+        verified_mode: mode.as_str().to_string(),
+        evidence_digest,
+        operating_point,
+        passed_policy,
+        policy_failures,
+        evaluated_by: evaluated_by.to_string(),
+        evaluated_at: evaluated_at.to_string(),
+    })
+}

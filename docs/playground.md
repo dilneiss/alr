@@ -19,7 +19,7 @@ cargo run -p alr-cli -- quickstart
 
 | Resource | Type | Description | How to Access / Run |
 | :--- | :---: | :--- | :--- |
-| [`docs/quickstart-3-minutos.md`](quickstart-3-minutos.md) | 📄 Document | 180s step-by-step tutorial: Install $\to$ Configure $\to$ Train | Read directly on GitHub / Markdown |
+| [`docs/quickstart-3-minutes.md`](quickstart-3-minutes.md) | 📄 Document | 180s step-by-step tutorial: Install $\to$ Configure $\to$ Train | Read directly on GitHub / Markdown |
 | [`docs/api-reference.md`](api-reference.md) | 📡 API Reference | Complete documentation of all REST endpoints, `/v1/systemone`, 15 Recipes, Domains, Trading Desk and MCP | Read directly or in the **📡 API Docs** tab of the Playground (`http://localhost:3000`) |
 | [`docs/cookbooks-reference.md`](cookbooks-reference.md) | 📖 Cookbooks | Exhaustive guide to the 20 official TypeSafe JEV Cookbooks + Smart Home Demo adapted for ALR System 1 | Read directly on GitHub / Markdown |
 | [`static/install_and_usage.html`](../static/install_and_usage.html) | 🖥️ Interactive Web | Visual installation guide with OS selector (Win/Linux/Mac) and CLI simulator | `cargo run -p alr-cli -- install-guide` |
@@ -33,7 +33,7 @@ cargo run -p alr-cli -- quickstart
 
 ### ⚗️ Universal Playground & Web Cockpit
 
-ALR ships an **interactive Universal Playground** on port `3000` (`cargo run -p alr-cli -- playground --port 3000`), combining typed decisions in sub-milliseconds, calibrated probability visualization with a DAG Timeline, a Canvas game arena, a SQLite/Qdrant database explorer and token savings telemetry ($0.00 vs $0.0025 Cloud LLM). The UI is available in **Portuguese and English** through the **PT | EN selector at the top right** (or `?lang=en`); the choice is stored in the browser.
+ALR ships an **interactive Universal Playground** on port `3000` (`cargo run -p alr-cli -- playground --port 3000`), combining typed decisions in sub-milliseconds, calibrated probability visualization with a DAG Timeline, a Canvas game arena, a SQLite/Qdrant database explorer and token savings telemetry ($0.00 vs $0.0025 Cloud LLM). The UI is **English-first and bilingual**: it opens in English and switches to Portuguese through the **EN | PT selector at the top right** (or `?lang=pt`; `?lang=en` forces English). The choice is stored in the browser. `node scripts/i18n_audit.mjs --check` fails the build when a user-facing string is missing from `static/alr-i18n-en.json`.
 
 The Playground also exposes the **JEV Kit 100** at `http://localhost:3000/kit`: the 100 kit apps (`examples/kit-jev`) with the 83 decision models built by the kit's own `lib/decidir.mjs` and executed on the local ALR engine, including the 42 models with a declared answer key. Run `node scripts/build_kit_jev_100.mjs` to regenerate the catalog after changing the kit.
 

@@ -1,0 +1,143 @@
+{
+  "provenance": {
+    "dataset": "score_transfer",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v9_5_full_eval.exe",
+    "executable_sha256": "c3fc54b8fbe6d1937c300c0c83909bdd1694fbbb8550defd192deed1bc9e92cc",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_5_full_eval",
+    "samples": 0,
+    "source_revision": "b005d47e5bc1b50f11b9afbff5e0c7ef87be5ef8",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "06fb8900c0fc7e96"
+  },
+  "schema": 1,
+  "v94_baseline": {
+    "assin2_sts_explicit": {
+      "accepted_exact": 0.0,
+      "accepted_within_one": 1.0,
+      "coverage": 0.0020408163265306124,
+      "interval_80_coverage": 1.0,
+      "spearman": 0.0,
+      "total": 490
+    },
+    "invariance_checks": {
+      "direction_enum_supported": true,
+      "monotone": true,
+      "normalized_diff_under_affine_scale": 0.0,
+      "scale_invariant": true
+    },
+    "prefix_bypass_safety": {
+      "gibberish_premise_abstained": true,
+      "raw_prefixed_assin_accepted": 1
+    },
+    "score_single_call_ms": 2.86638,
+    "v94_score_suite": {
+      "accepted": 86,
+      "accepted_exact": 0.5930232558139535,
+      "accepted_within_one": 0.7674418604651163,
+      "coverage": 0.7478260869565218,
+      "ece": 0.1735647165747181,
+      "g8_cross_lingual": {
+        "accepted": 13,
+        "coverage": 0.37142857142857144,
+        "exact": 0.6923076923076923,
+        "total": 35
+      },
+      "interval_80_coverage": 0.872093023255814,
+      "mean_interval_width_norm": 0.5142136334192363,
+      "norm_mae": 0.1493279069767441,
+      "ood_abstention": 0.625,
+      "ood_total": 8,
+      "spearman": 0.7651983728524264,
+      "total": 115
+    },
+    "v95_multilingual_score": {
+      "accepted": 6,
+      "accepted_exact": 0.3333333333333333,
+      "accepted_within_one": 0.6666666666666666,
+      "coverage": 1.0,
+      "ece": 0.3252515337981559,
+      "g8_cross_lingual": {
+        "accepted": 3,
+        "coverage": 1.0,
+        "exact": 0.3333333333333333,
+        "total": 3
+      },
+      "interval_80_coverage": 0.8333333333333334,
+      "mean_interval_width_norm": 0.6279221213982955,
+      "norm_mae": 0.21304166666666668,
+      "ood_abstention": 0.6666666666666666,
+      "ood_total": 3,
+      "spearman": 0.5002164033860247,
+      "total": 6
+    }
+  },
+  "v95_primary": {
+    "assin2_sts_explicit": {
+      "accepted_exact": 0.6265306122448979,
+      "accepted_within_one": 0.8510204081632653,
+      "coverage": 1.0,
+      "interval_80_coverage": 0.9061224489795918,
+      "spearman": 0.6896731527767413,
+      "total": 490
+    },
+    "invariance_checks": {
+      "direction_enum_supported": true,
+      "monotone": true,
+      "normalized_diff_under_affine_scale": 0.0,
+      "scale_invariant": true
+    },
+    "prefix_bypass_safety": {
+      "gibberish_premise_abstained": true,
+      "raw_prefixed_assin_accepted": 0
+    },
+    "score_single_call_ms": 3.5960449999999993,
+    "v94_score_suite": {
+      "accepted": 83,
+      "accepted_exact": 0.5903614457831325,
+      "accepted_within_one": 0.7831325301204819,
+      "coverage": 0.7217391304347827,
+      "ece": 0.27173658159541736,
+      "g8_cross_lingual": {
+        "accepted": 21,
+        "coverage": 0.6,
+        "exact": 0.47619047619047616,
+        "total": 35
+      },
+      "interval_80_coverage": 0.8674698795180723,
+      "mean_interval_width_norm": 0.5271046837933715,
+      "norm_mae": 0.14996217187294905,
+      "ood_abstention": 0.75,
+      "ood_total": 8,
+      "spearman": 0.7179484783587197,
+      "total": 115
+    },
+    "v95_multilingual_score": {
+      "accepted": 5,
+      "accepted_exact": 1.0,
+      "accepted_within_one": 1.0,
+      "coverage": 0.8333333333333334,
+      "ece": 0.08828610236760558,
+      "g8_cross_lingual": {
+        "accepted": 2,
+        "coverage": 0.6666666666666666,
+        "exact": 1.0,
+        "total": 3
+      },
+      "interval_80_coverage": 1.0,
+      "mean_interval_width_norm": 0.42564968471805553,
+      "norm_mae": 0.005649684718055504,
+      "ood_abstention": 0.6666666666666666,
+      "ood_total": 3,
+      "spearman": 0.9486832980505138,
+      "total": 6
+    }
+  }
+}

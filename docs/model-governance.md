@@ -1,20 +1,20 @@
-# Governança de Modelos Locais & Ciclo de Vida (Fase 5)
+# Local Model Governance & Lifecycle (Phase 5)
 
-## 1. Registry & Versionamento
-O `ModelRegistry` controla versões de modelos treinados para cada tarefa (`snake_move_policy`, `support_intent_classifier`, etc.):
-- **Estados**: `InTraining`, `Validation`, `Active`, `Deprecated`.
-- **Ativação**: Apenas modelos com acurácia validada em Holdout e com assinatura SHA-256 íntegra são promovidos a `Active`.
-- **Rollback Instantâneo**: Suporte a rollback para versões estáveis anteriores via CLI (`cargo run -p alr-cli -- model rollback --name <NAME> --version <VER>`) ou MCP (`alr.model.rollback`).
+## 1. Registry & Versioning
+`ModelRegistry` tracks versions of models trained for each task (`snake_move_policy`, `support_intent_classifier`, etc.):
+- **States**: `InTraining`, `Validation`, `Active`, `Deprecated`.
+- **Activation**: Only models with accuracy validated on a Holdout and an intact SHA-256 signature are promoted to `Active`.
+- **Instant Rollback**: Support for rolling back to previous stable versions via CLI (`cargo run -p alr-cli -- model rollback --name <NAME> --version <VER>`) or MCP (`alr.model.rollback`).
 
 ## 2. Model Cards
-Cada modelo registrado possui um `ModelCard` declarando:
-- Finalidade e escopo de atuação.
-- Hash dos dados de treino.
-- Limitações conhecidas e modos de falha documentados.
-- Classe de risco e métricas de acurácia.
+Every registered model has a `ModelCard` declaring:
+- Purpose and scope of operation.
+- Hash of the training data.
+- Known limitations and documented failure modes.
+- Risk class and accuracy metrics.
 
-## 3. Avaliação e Métricas
-O `ModelEvaluator` calcula:
-- Acurácia em Treino, Validação e Holdout.
-- Latência média por inferência (em nanossegundos).
-- Taxa de abstenção por drift distributivo.
+## 3. Evaluation and Metrics
+`ModelEvaluator` computes:
+- Accuracy on Train, Validation and Holdout.
+- Average latency per inference (in nanoseconds).
+- Abstention rate due to distributional drift.

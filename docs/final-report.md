@@ -1,89 +1,89 @@
-# Relatório Final do Agente: Autonomous Learning Runtime (ALR)
+# Final Agent Report: Autonomous Learning Runtime (ALR)
 
-**Data**: 2026-09-21  
-**Status**: Produção Experimental / V1 Entregue  
-**Linguagem**: Rust 1.98.1 (x86_64-pc-windows-msvc)  
-
----
-
-## 1. O que foi Implementado
-
-Foi construído do zero um runtime de agentes autônomos completo em Rust, organizado em um Cargo Workspace desacoplado composto por **10 crates**:
-
-1. `alr-core`: Tipos fundamentais (`State`, `Action`, `Decision`, `Experience`, `Skill`), cálculo de distância euclidiana, `ConfidenceEngine` multi-fatorial e `DensityNoveltyDetector` com $k$-NN.
-2. `alr-memory`: Abstração de persistência assíncrona `MemoryStore` com implementação completa em **SQLite** sob modo WAL, contemplando tabelas para memórias, episódios, experiências de transição, propostas do oráculo, auditoria de decisões e estados de política.
-3. `alr-learning`: Motor de aprendizado por reforço tabular **Q-Learning**, buffer circular de **Experience Replay** ($5.000$ transições) e sistema de avaliação contínua com **Reward Shaping**.
-4. `alr-llm`: Interface `LlmTeacher` com **MockLlmTeacher** determinístico (sem custos e sem dependência de internet) e **OpenAiCompatibleLlmTeacher** configurável por variáveis de ambiente.
-5. `alr-perception`: Módulo de processamento de imagem com pixels RGBA, capturador de tela (`ScreenCapturer`) e detector por visão computacional do Snake (`VisualSnakeDetector`) que mapeia cores de cabeça, corpo e comida em coordenadas discretas.
-6. `alr-execution`: Controlador de teclado seguro (`SafeInputController`) implementando rate limiting configurável (20 Hz), injeção via canais assíncronos e **trava atômica de parada de emergência**.
-7. `alr-snake`: Jogo Snake completo com grid configurável, suporte a seeds determinísticas, motor de colisão com paredes e autocisão, cálculo de pontuação, renderizador gráfico visual e cenários de teste pré-montados.
-8. `alr-agent`: Loop principal de decisão autônoma (`AgentLoop`), máquina de estados do conhecimento, orquestrador de partidas (`EpisodeOrchestrator`) e validador de dois níveis (`ProposalValidator`) sintático e semântico.
-9. `alr-mcp`: Servidor Model Context Protocol (MCP) com roteamento JSON-RPC sobre HTTP/Axum expondo ferramentas completas para orquestração via **OpenCode**.
-10. `alr-cli`: Binário consolidado com suporte a múltiplos subcomandos (`snake`, `train`, `evaluate`, `memory`, `skills`, `metrics`, `demo`, `replay`, `mcp`).
+**Date**: 2026-09-21  
+**Status**: Experimental Production / V1 Delivered  
+**Language**: Rust 1.98.1 (x86_64-pc-windows-msvc)  
 
 ---
 
-## 2. Arquitetura
+## 1. What Was Implemented
 
-O sistema opera sob o princípio de **autonomia local com oráculo esporádico**:
+A complete autonomous agent runtime was built from scratch in Rust, organized as a decoupled Cargo Workspace composed of **10 crates**:
+
+1. `alr-core`: Fundamental types (`State`, `Action`, `Decision`, `Experience`, `Skill`), euclidean distance computation, a multi-factor `ConfidenceEngine` and a `DensityNoveltyDetector` using $k$-NN.
+2. `alr-memory`: `MemoryStore` asynchronous persistence abstraction with a complete **SQLite** implementation in WAL mode, covering tables for memories, episodes, transition experiences, oracle proposals, decision audit and policy states.
+3. `alr-learning`: Tabular **Q-Learning** reinforcement learning engine, **Experience Replay** ring buffer ($5,000$ transitions) and a continuous evaluation system with **Reward Shaping**.
+4. `alr-llm`: `LlmTeacher` interface with a deterministic **MockLlmTeacher** (no cost, no internet dependency) and an **OpenAiCompatibleLlmTeacher** configurable through environment variables.
+5. `alr-perception`: Image processing module with RGBA pixels, screen capturer (`ScreenCapturer`) and computer-vision Snake detector (`VisualSnakeDetector`) that maps head, body and food colors into discrete coordinates.
+6. `alr-execution`: Safe keyboard controller (`SafeInputController`) implementing configurable rate limiting (20 Hz), injection through asynchronous channels and an **atomic emergency stop lock**.
+7. `alr-snake`: Complete Snake game with configurable grid, deterministic seed support, wall and self-collision engine, score computation, visual renderer and pre-built test scenarios.
+8. `alr-agent`: Main autonomous decision loop (`AgentLoop`), knowledge state machine, match orchestrator (`EpisodeOrchestrator`) and two-level syntactic and semantic validator (`ProposalValidator`).
+9. `alr-mcp`: Model Context Protocol (MCP) server with JSON-RPC routing over HTTP/Axum exposing complete tools for orchestration via **OpenCode**.
+10. `alr-cli`: Consolidated binary supporting multiple subcommands (`snake`, `train`, `evaluate`, `memory`, `skills`, `metrics`, `demo`, `replay`, `mcp`).
+
+---
+
+## 2. Architecture
+
+The system operates on the principle of **local autonomy with a sporadic oracle**:
 ```text
                      ┌─────────────────────┐
                      │     LLM Oracle      │
-                     │  (Teacher / Guia)   │
+                     │  (Teacher / Guide)  │
                      └──────────┬──────────┘
-                                │ Proposta Estruturada
+                                │ Structured Proposal
                                 ▼
                      ┌─────────────────────┐
                      │  ProposalValidator  │
-                     │ (Sintaxe + Sandbox) │
+                     │ (Syntax + Sandbox)  │
                      └──────────┬──────────┘
-                                │ Aprovado
+                                │ Approved
                                 ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                  AUTONOMOUS RUNTIME (RUST)                  │
 │                                                             │
-│  PERCEPÇÃO ──► ESTADO ──► MEMÓRIA ──► POLÍTICA ──► AÇÃO    │
-│       ▲           ▲          ▲           ▲          │       │
-│       │           │          │           │          ▼       │
-│       └───────────┴──────────┴──── LEARNING ◄── RESULTADO   │
+│   PERCEPTION ──► STATE ──► MEMORY ──► POLICY ──► ACTION     │
+│       ▲           ▲          ▲          ▲          │        │
+│       │           │          │          │          ▼        │
+│       └───────────┴──────────┴──── LEARNING ◄── RESULT      │
 │                                                             │
-│              CONFIANÇA (C) / NOVIDADE (N)                   │
+│              CONFIDENCE (C) / NOVELTY (N)                   │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-Hierarquia estrita de decisão:
-1. Política Determinística Validada
-2. Skill / Regra Aprendida Ativa
-3. Memória Episódica / Procedural
-4. Política Local (Q-Table)
-5. LLM Teacher (Último recurso em cold-start ou anomalia)
+Strict decision hierarchy:
+1. Validated Deterministic Policy
+2. Active Learned Skill / Rule
+3. Episodic / Procedural Memory
+4. Local Policy (Q-Table)
+5. LLM Teacher (Last resort on cold start or anomaly)
 
 ---
 
-## 3. Componentes e Responsabilidades
+## 3. Components and Responsibilities
 
-* **Core**: Puro, sem I/O de rede ou banco de dados. Manipula apenas vetores de features e tipos de domínio.
-* **ProposalValidator**: Bloqueia propostas incorretas da LLM, impedindo suicídios e comandos ilegais antes de gravar no banco de dados.
-* **SkillManager**: Controla a transição de status (`Proposed` $\to$ `Testing` $\to$ `Verified` $\to$ `Active` $\to$ `Deprecated`).
-
----
-
-## 4. Banco de Dados (SQLite com WAL)
-
-Esquema implementado com 7 tabelas relacionais em SQLite:
-* `memories`: Memórias episódicas, semânticas e procedurais com ID UUID v4.
-* `skills`: Regras aprendidas com taxa de sucesso, contagem de execuções e condições em JSON.
-* `episodes`: Histórico detalhado de cada partida (seed, score, passos, chamadas LLM, taxa de autonomia).
-* `experiences`: Gravação minuciosa de cada passo $(s, a, r, s')$ para replay de episódios.
-* `knowledge_proposals`: Log de auditoria das propostas emitidas pelo Oráculo.
-* `policy_states`: Serialização da matriz $Q$ para retenção persistente do aprendizado.
-* `decisions_audit`: Rastreabilidade completa de cada decisão (hash do estado, confiança, novidade, fonte).
+* **Core**: Pure, with no network or database I/O. Handles only feature vectors and domain types.
+* **ProposalValidator**: Blocks incorrect LLM proposals, preventing suicides and illegal commands before they are written to the database.
+* **SkillManager**: Controls status transitions (`Proposed` $\to$ `Testing` $\to$ `Verified` $\to$ `Active` $\to$ `Deprecated`).
 
 ---
 
-## 5. Sistema de Memória
+## 4. Database (SQLite with WAL)
 
-Implementado através do trait assíncrono `MemoryStore`:
+Schema implemented with 7 relational tables in SQLite:
+* `memories`: Episodic, semantic and procedural memories with a UUID v4 ID.
+* `skills`: Learned rules with success rate, execution count and conditions in JSON.
+* `episodes`: Detailed history of each match (seed, score, steps, LLM calls, autonomy rate).
+* `experiences`: Meticulous recording of every step $(s, a, r, s')$ for episode replay.
+* `knowledge_proposals`: Audit log of the proposals issued by the Oracle.
+* `policy_states`: Serialization of the $Q$ matrix for persistent retention of learning.
+* `decisions_audit`: Complete traceability of every decision (state hash, confidence, novelty, source).
+
+---
+
+## 5. Memory System
+
+Implemented through the asynchronous `MemoryStore` trait:
 ```rust
 #[async_trait]
 pub trait MemoryStore: Send + Sync {
@@ -94,140 +94,140 @@ pub trait MemoryStore: Send + Sync {
     async fn delete(&self, id: MemoryId) -> Result<()>;
 }
 ```
-A arquitetura permite plugar o **Qdrant** ou outro banco vetorial futuramente sem alterar uma única linha de código do `alr-agent`.
+The architecture allows plugging in **Qdrant** or another vector database later without changing a single line of code in `alr-agent`.
 
 ---
 
-## 6. Sistema de Confiança (ConfidenceEngine)
+## 6. Confidence System (ConfidenceEngine)
 
-A confiança não é arbitrária; ela pondera múltiplos fatores empíricos:
+Confidence is not arbitrary; it weighs multiple empirical factors:
 $$\text{Score} = (S \times 0.30) + (H \times 0.40) + (D \times 0.15) + (M \times 0.15) - (N \times 0.15) - (C \times 0.15)$$
-* $S$: Similaridade histórica
-* $H$: Taxa histórica de sucesso da ação
-* $D$: Densidade de observações na região
-* $M$: Margem da política local
-* $N$: Penalidade por novidade
-* $C$: Conflito entre políticas
+* $S$: Historical similarity
+* $H$: Historical success rate of the action
+* $D$: Density of observations in the region
+* $M$: Local policy margin
+* $N$: Novelty penalty
+* $C$: Conflict between policies
 
 ---
 
-## 7. Detecção de Novidade (DensityNoveltyDetector)
+## 7. Novelty Detection (DensityNoveltyDetector)
 
-Implementado com base na média da distância Euclidiana $L_2$ para os $k$ vizinhos mais próximos no espaço de estados já vivenciados.
-* Cold start: Novidade $= 1.0$ (dispara consulta ao professor).
-* Estados já explorados: Novidade $\approx 0.0$ (execução autônoma imediata).
+Implemented based on the average Euclidean $L_2$ distance to the $k$ nearest neighbors in the state space already experienced.
+* Cold start: Novelty $= 1.0$ (triggers a query to the teacher).
+* Already explored states: Novelty $\approx 0.0$ (immediate autonomous execution).
 
 ---
 
 ## 8. LLM Teacher
 
-* **MockLlmTeacher**: Responde deterministicamente a situações do jogo, permitindo testes em ambientes sem internet ou chaves de API.
-* **OpenAiCompatibleLlmTeacher**: Conecta-se a qualquer provedor compatível via HTTP, forçando `json_object` e validando o JSON Schema estrito.
+* **MockLlmTeacher**: Responds deterministically to game situations, allowing tests in environments with no internet or API keys.
+* **OpenAiCompatibleLlmTeacher**: Connects to any compatible provider over HTTP, forcing `json_object` and validating the strict JSON Schema.
 
 ---
 
-## 9. Motor de Aprendizagem (Q-Learning)
+## 9. Learning Engine (Q-Learning)
 
-* Atualização de Bellman online a cada passo.
-* Amostragem em lote a partir do buffer de replay para reforço de experiências passadas.
-* Recompensa balanceada: comer comida ($+10$), sobreviver ($+1$), aproximar ($+1.5$), afastar ($-1.5$), colisão ($-100$).
-
----
-
-## 10. Snake e Percepção Visual
-
-No modo visual, o agente processa os pixels do jogo em tempo de execução:
-1. `SnakeVisualRenderer` desenha o frame em `RawImage` (RGBA).
-2. `VisualSnakeDetector` escaneia o tabuleiro identificando centróides de cor da cobra e da comida.
-3. As coordenadas detectadas geram o vetor de features do estado.
-4. O agente decide a direção e injeta o comando via `SafeInputController`.
+* Online Bellman update at every step.
+* Batch sampling from the replay buffer to reinforce past experiences.
+* Balanced reward: eating food ($+10$), surviving ($+1$), approaching ($+1.5$), moving away ($-1.5$), collision ($-100$).
 
 ---
 
-## 11. Resultados Reais do Benchmark
+## 10. Snake and Visual Perception
 
-Medição empírica executada em hardware real (Windows 11, Intel Core i7-13650HX):
+In visual mode, the agent processes the game pixels at runtime:
+1. `SnakeVisualRenderer` draws the frame into a `RawImage` (RGBA).
+2. `VisualSnakeDetector` scans the board identifying color centroids of the snake and the food.
+3. The detected coordinates generate the state feature vector.
+4. The agent decides the direction and injects the command via `SafeInputController`.
 
-| Métrica | Política Baseline (Não-treinada) | Política Treinada (100 Episódios) | Variação / Ganho |
+---
+
+## 11. Real Benchmark Results
+
+Empirical measurement run on real hardware (Windows 11, Intel Core i7-13650HX):
+
+| Metric | Baseline Policy (Untrained) | Trained Policy (100 Episodes) | Variation / Gain |
 |---|---|---|---|
-| **Pontuação Média** | **0.03** | **26.52** | **+88.300%** |
-| **Pontuação Mediana** | 0.00 | 25.00 | +2.500% |
-| **Melhor Pontuação** | 1.00 | 55.00 | **55x maior** |
-| **Passos Médios de Sobrevivência** | 10.0 | 387.2 | **+3.772%** |
-| **Taxa de Decisão Autônoma** | 100.0% | **99.8%** | Alta autonomia mantida |
-| **Chamadas à LLM por Episódio** | 0.00 | 0.03 (só no início) | Redução de 99.9% vs ReAct |
+| **Average Score** | **0.03** | **26.52** | **+88,300%** |
+| **Median Score** | 0.00 | 25.00 | +2,500% |
+| **Best Score** | 1.00 | 55.00 | **55x higher** |
+| **Average Survival Steps** | 10.0 | 387.2 | **+3,772%** |
+| **Autonomous Decision Rate** | 100.0% | **99.8%** | High autonomy maintained |
+| **LLM Calls per Episode** | 0.00 | 0.03 (start only) | 99.9% reduction vs ReAct |
 
 ---
 
-## 12. Testes Executados e Aprovados
+## 12. Executed and Passing Tests
 
-* **13 Testes Unitários** cobrindo todos os módulos do workspace.
-* **5 Testes Fundamentais de Integração**:
-  1. `test_llm_teaches_once_then_local_execution` $\to$ **PASS** (1 chamada no início, 0 na repetição).
-  2. `test_knowledge_must_be_verified_before_activation` $\to$ **PASS** (propostas suicidas rejeitadas).
-  3. `test_confidence_triggers_llm_fallback` $\to$ **PASS** (baixa confiança aciona o oráculo).
-  4. `test_known_state_does_not_call_llm` $\to$ **PASS** (estados conhecidos com 0 chamadas).
-  5. `test_q_learning_improves_policy` $\to$ **PASS** (melhoria comprovada sob seed idêntica).
-* **Conformidade de Código**:
-  * `cargo fmt --check` $\to$ 100% formatado.
-  * `cargo clippy --workspace --all-targets --all-features -- -D warnings` $\to$ **Zero advertências**.
-
----
-
-## 13. Problemas Encontrados e Resolvidos
-
-1. **Incompatibilidade de Locks (Parking Lot Rule)**:
-   * *Problema*: Regra de engenharia exigia o uso de `parking_lot::Mutex` em vez do padrão de `std::sync::Mutex` em estruturas síncronas.
-   * *Solução*: Todos os módulos foram refatorados para `parking_lot`, garantindo locks mais leves e sem necessidade de `unwrap()` de envenenamento.
-2. **Desalinhamento de Coordenadas Relativas**:
-   * *Problema*: O validador semântico rejeitou temporariamente propostas válidas porque a interpretação de perigo à esquerda/direita utilizava convenção cardinal absoluta ao invés de relativa ao vetor frontal da cobra.
-   * *Solução*: Sincronização exata das matrizes de rotação no `SnakeEnvironment`, no `MockLlmTeacher` e no `ProposalValidator`.
-3. **Resiliência do Validador no Loop de Decisão**:
-   * *Problema*: Rejeição de proposta do oráculo gerava pânico ao desempacotar o erro.
-   * *Solução*: Implementado fallback suave: se o oráculo propor uma ação perigosa, o validador a descarta e o agente recorre à melhor opção da política local com log de aviso.
+* **13 Unit Tests** covering every module of the workspace.
+* **5 Fundamental Integration Tests**:
+  1. `test_llm_teaches_once_then_local_execution` $\to$ **PASS** (1 call at the start, 0 on repetition).
+  2. `test_knowledge_must_be_verified_before_activation` $\to$ **PASS** (suicidal proposals rejected).
+  3. `test_confidence_triggers_llm_fallback` $\to$ **PASS** (low confidence triggers the oracle).
+  4. `test_known_state_does_not_call_llm` $\to$ **PASS** (known states with 0 calls).
+  5. `test_q_learning_improves_policy` $\to$ **PASS** (improvement proven under an identical seed).
+* **Code Compliance**:
+  * `cargo fmt --check` $\to$ 100% formatted.
+  * `cargo clippy --workspace --all-targets --all-features -- -D warnings` $\to$ **Zero warnings**.
 
 ---
 
-## 14. Limitações Conhecidas
+## 13. Problems Found and Resolved
 
-* O ambiente Snake utiliza discretização em grid; para mundos com física contínua será necessário transicionar para aproximação funcional contínua (DQN/PPO).
-* O armazenamento vetorial com busca semântica em grande escala dependerá da integração do Qdrant na V2.
+1. **Lock Incompatibility (Parking Lot Rule)**:
+   * *Problem*: The engineering rule required `parking_lot::Mutex` instead of the `std::sync::Mutex` default in synchronous structures.
+   * *Solution*: All modules were refactored to `parking_lot`, providing lighter locks with no poisoning `unwrap()`.
+2. **Relative Coordinate Misalignment**:
+   * *Problem*: The semantic validator temporarily rejected valid proposals because the interpretation of left/right danger used an absolute cardinal convention instead of one relative to the snake's frontal vector.
+   * *Solution*: Exact synchronization of the rotation matrices in `SnakeEnvironment`, `MockLlmTeacher` and `ProposalValidator`.
+3. **Validator Resilience in the Decision Loop**:
+   * *Problem*: Rejecting an oracle proposal panicked while unwrapping the error.
+   * *Solution*: Implemented a soft fallback: if the oracle proposes a dangerous action, the validator discards it and the agent falls back to the best local policy option with a warning log.
 
 ---
 
-## 15. Como Executar
+## 14. Known Limitations
+
+* The Snake environment uses grid discretization; for continuous-physics worlds it will be necessary to transition to continuous functional approximation (DQN/PPO).
+* Large-scale vector storage with semantic search will depend on the Qdrant integration in V2.
+
+---
+
+## 15. How to Run
 
 ```bash
-# Prova de conceito completa
+# Complete proof of concept
 cargo run -p alr-cli -- demo
 
-# Treinamento do Snake
+# Snake training
 cargo run -p alr-cli -- snake --train --episodes 100
 
-# Avaliação comparativa
+# Comparative evaluation
 cargo run -p alr-cli -- snake --evaluate --episodes 100
 
-# Modo de percepção visual
+# Visual perception mode
 cargo run -p alr-cli -- snake --mode visual
 
-# Inspeção do painel de métricas
+# Metrics dashboard inspection
 cargo run -p alr-cli -- metrics
 ```
 
 ---
 
-## 16. Integração com o OpenCode
+## 16. OpenCode Integration
 
-Iniciar o servidor MCP:
+Start the MCP server:
 ```bash
 cargo run -p alr-cli -- mcp --port 3000
 ```
-Registrar no cliente MCP sob JSON-RPC HTTP ou Stdio via `cargo run -p alr-cli -- mcp`. O OpenCode passa a poder acionar ferramentas como `alr.observe`, `alr.teach`, `alr.metrics` e `alr.snake.run_episode`.
+Register it in the MCP client over JSON-RPC HTTP or Stdio via `cargo run -p alr-cli -- mcp`. OpenCode can then trigger tools such as `alr.observe`, `alr.teach`, `alr.metrics` and `alr.snake.run_episode`.
 
 ---
 
-## 17. Próximas Evoluções (V2+)
+## 17. Next Evolutions (V2+)
 
-* **V2**: Conectar `QdrantMemoryStore` para busca semântica em milhões de memórias de conversas e tickets.
-* **V3**: Agente autônomo para suporte a clientes e triagem de tickets sem consumo desenfreado de tokens de LLM.
-* **V5**: Integração com ONNX Runtime para redes neurais profundas locais aceleradas por hardware (NPU/GPU).
+* **V2**: Connect `QdrantMemoryStore` for semantic search across millions of conversation and ticket memories.
+* **V3**: Autonomous agent for customer support and ticket triage without runaway LLM token consumption.
+* **V5**: ONNX Runtime integration for local deep neural networks accelerated by hardware (NPU/GPU).

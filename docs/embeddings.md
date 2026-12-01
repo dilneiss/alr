@@ -1,12 +1,12 @@
-# Provedores de Embeddings e Normalização (alr-memory)
+# Embedding Providers and Normalization (alr-memory)
 
-## 1. Visão Geral
+## 1. Overview
 
-Na Fase 2.5, o ALR evoluiu para suportar tanto provedores em memória para testes offline e CI determinístico quanto provedores de embeddings reais via APIs REST compatíveis (OpenAI `text-embedding-3-small`, Ollama, vLLM, LMStudio).
+In Phase 2.5, ALR evolved to support both in-memory providers for offline tests and deterministic CI, and real embedding providers through OpenAI-compatible REST APIs (OpenAI `text-embedding-3-small`, Ollama, vLLM, LMStudio).
 
-## 2. Abstração `EmbeddingProvider`
+## 2. The `EmbeddingProvider` Abstraction
 
-O domínio manipula estritamente o trait:
+The domain works strictly through the trait:
 
 ```rust
 #[async_trait]
@@ -16,25 +16,25 @@ pub trait EmbeddingProvider: Send + Sync {
 }
 ```
 
-## 3. Implementações
+## 3. Implementations
 
 * **`MockEmbeddingProvider`**:
-  * Utilizado para testes unitários, testes de integração e benchmarks offline.
-  * Gera representações vetoriais de 64 dimensões com clusters semânticos ancorados em tópicos (`reembolso`, `duplicidade`, `senha`, `cancelamento`).
-  * Aplica normalização Euclidiana $L_2$ estrita.
+  * Used for unit tests, integration tests and offline benchmarks.
+  * Produces 64-dimensional vector representations with semantic clusters anchored on topics (`reembolso`, `duplicidade`, `senha`, `cancelamento`).
+  * Applies strict Euclidean $L_2$ normalization.
 
 * **`OpenAICompatibleEmbeddingProvider`**:
-  * Conecta-se a endpoints HTTP compatíveis com `/embeddings`.
-  * Valida estritamente a dimensão de retorno contra a dimensão configurada.
-  * Reordena os resultados pelo índice para preservar a correspondência com a lista de entrada.
-  * Aplica normalização $L_2$ padronizada antes de retornar os vetores.
+  * Connects to HTTP endpoints compatible with `/embeddings`.
+  * Strictly validates the returned dimension against the configured dimension.
+  * Reorders results by index to preserve the correspondence with the input list.
+  * Applies standardized $L_2$ normalization before returning the vectors.
 
-## 4. Configuração via Ambiente
+## 4. Environment Configuration
 
 ```env
 EMBEDDING_BASE_URL=https://api.openai.com/v1
-EMBEDDING_API_KEY=sua-chave
+EMBEDDING_API_KEY=your-key
 EMBEDDING_MODEL=text-embedding-3-small
 EMBEDDING_DIMENSIONS=1536
 EMBEDDING_TIMEOUT_MS=15000
-```
+```

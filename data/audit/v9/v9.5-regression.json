@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "cargo_fmt_check_passed": true,
+  "clippy_toolchains": {
+    "rustc_1_98_1_warnings": 0,
+    "rustc_1_100_0_warnings": 0
+  },
+  "workspace_tests": {
+    "command": "cargo test --workspace --offline --locked --no-fail-fast",
+    "targets": 142,
+    "passed": 878,
+    "failed": 2,
+    "ignored": 1,
+    "failing_tests": [
+      {
+        "target": "crates/alr-cli/../../tests/cognitive_evolution_tests.rs:287",
+        "test": "test_frozen_split_is_complete_disjoint_and_tamper_evident",
+        "reason": "Pre-existing uncommitted maintainer translation of data/kit_jev_100.json alters SHA-256 vs frozen data/splits/kit-jev-v1.json (expected efce977ca9e87d68758a62f3de4dde5f93424c1d6ef46bc6cb308962cfb6043d, got 5798549b385161c1f93daf728c596e3942d775bf8080445fd9e9c476808a2f52); preserved per repository policy."
+      },
+      {
+        "target": "crates/alr-cli/../../tests/v3_semantic_integrity_tests.rs:91",
+        "test": "partitions_are_disjoint_and_sealed_is_guarded",
+        "reason": "Same pre-existing data/kit_jev_100.json catalog SHA-256 mismatch against historical data/splits/kit-jev-v2.json."
+      }
+    ]
+  },
+  "binaries": {
+    "alr_serve_minimal_bytes": 9848832,
+    "alr_cli_bytes": 44945408,
+    "alr_serve_normal_crates": 125,
+    "zero_onnx_dependency": true
+  }
+}

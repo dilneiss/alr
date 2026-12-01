@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "governance_model": {
+    "default_mode": "strict",
+    "explicit_legacy_opt_in_mode": "legacy_artifact_bundle",
+    "four_distinct_states": [
+      "supported",
+      "evaluated",
+      "approved",
+      "authorized"
+    ],
+    "grant_binding_tuple": [
+      "artifact_sha256",
+      "tenant",
+      "domain",
+      "capability",
+      "task_profile",
+      "policy_digest",
+      "eval_dataset_digest",
+      "evaluation_evidence",
+      "approved_operating_point",
+      "active_generation",
+      "revocation_state"
+    ],
+    "fallback_policies": [
+      "fallback_to_baseline",
+      "abstain"
+    ],
+    "separate_accountability_enforced": true,
+    "tamper_evident_grant_seal": "sha256+optional_hmac_sha256",
+    "evidence_replay_protection": "capability_evidence_ledger_unique_digest_tuple"
+  },
+  "status_endpoints": {
+    "rest": [
+      "GET/POST /v1/artifacts/capabilities/status",
+      "POST /v1/artifacts/capabilities/validate",
+      "POST /v1/artifacts/capabilities/approve",
+      "POST /v1/artifacts/capabilities/revoke"
+    ],
+    "mcp": [
+      "alr.artifacts.capabilities.status",
+      "alr.artifacts.capabilities.validate",
+      "alr.artifacts.capabilities.approve",
+      "alr.artifacts.capabilities.revoke"
+    ]
+  },
+  "action_authorized_invariant": false,
+  "verified_post_fix_live": true
+}

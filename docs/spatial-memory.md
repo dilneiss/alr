@@ -1,14 +1,14 @@
-# Memória Espacial & Navegação (Fase 6)
+# Spatial Memory & Navigation (Phase 6)
 
-## 1. Representação Estruturada
-A memória espacial (`alr-spatial`) descarta a dependência exclusiva de embeddings para dados físicos e de trajetória:
-* **Landmarks**: Coordenadas estruturadas (`Vec3`), rótulo semântico e raio de atuação.
-* **Visited Points**: Grade de posições já exploradas para evitar loops e redundância.
-* **Hazard Map**: Registro persistente de áreas com dano ou colisões prévias.
-* **Spatial Routes**: Sequências de waypoints validadas e ponderadas por taxa de sucesso.
+## 1. Structured Representation
+Spatial memory (`alr-spatial`) drops the exclusive dependency on embeddings for physical and trajectory data:
+* **Landmarks**: Structured coordinates (`Vec3`), semantic label and action radius.
+* **Visited Points**: Grid of positions already explored, to avoid loops and redundancy.
+* **Hazard Map**: Persistent record of areas with previous damage or collisions.
+* **Spatial Routes**: Waypoint sequences validated and weighted by success rate.
 
-## 2. Navegação A* e Desvio Dinâmico
-* **`AStarNavigator`**: Planejamento determinístico de rota ótima em grade espacial.
-* **`CollisionPredictor`**: Projeção de trajetória linear do agente e obstáculos móveis nos próximos $T$ segundos.
-* **`StuckDetector`**: Detecção de estagnação por delta de posição acumulada inferior ao limiar.
-* **`DynamicReplanning`**: Invalidação imediata da rota quando um obstáculo intercepta qualquer waypoint futuro.
+## 2. A* Navigation and Dynamic Avoidance
+* **`AStarNavigator`**: Deterministic optimal route planning on a spatial grid.
+* **`CollisionPredictor`**: Linear trajectory projection for the agent and moving obstacles over the next $T$ seconds.
+* **`StuckDetector`**: Stall detection through an accumulated position delta below the threshold.
+* **`DynamicReplanning`**: Immediate route invalidation when an obstacle intercepts any future waypoint.

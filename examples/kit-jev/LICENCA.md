@@ -1,37 +1,37 @@
-# Termos de uso do Kit Jev · 100 apps
+# Kit Jev · 100 apps terms of use
 
-Kit feito e distribuído pela **Maestros da IA**. Ao usar o kit ou qualquer parte dele, você aceita estes termos.
+The kit is made and distributed by **Maestros da IA**. By using the kit or any part of it, you accept these terms.
 
-## 1. O que você pode fazer
-- Usar os apps no seu negócio ou no de clientes seus, com ou sem fins comerciais.
-- Ler, estudar, adaptar e modificar o código e os apps à vontade.
-- Exportar apps para os seus projetos (`node kit/jev-kit.mjs exportar`) e integrá-los a sites e sistemas seus.
+## 1. What you may do
+- Use the apps in your own business or in your clients' businesses, with or without commercial purpose.
+- Read, study, adapt and modify the code and the apps freely.
+- Export apps into your projects (`node kit/jev-kit.mjs exportar`) and integrate them into your own sites and systems.
 
-## 2. A condição: VPS da Hostinger
-- O kit e os apps só podem ser usados por quem tem uma **VPS da Hostinger** ativa, verificada pelo portão do kit na API
-  oficial da Hostinger. Os apps rodam nessa VPS, ou num computador da mesma pessoa com o carimbo do portão.
-- Não é permitido remover, desativar ou contornar o portão (`kit/lib/portao.mjs`, os carimbos `portao.json` e as
-  checagens do gateway e dos servidores dos apps), nem distribuir versões que façam isso.
-- O link da Hostinger neste kit (https://www.hostg.xyz/SHK4Y) é um link de parceiro da Maestros da IA. O cupom
-  MAESTROS10 dá desconto a você.
+## 2. The condition: a Hostinger VPS
+- The kit and the apps may only be used by someone with an active **Hostinger VPS**, verified by the kit gate against the official
+  Hostinger API. The apps run on that VPS, or on a computer belonging to the same person holding the gate stamp.
+- It is not permitted to remove, disable or circumvent the gate (`kit/lib/portao.mjs`, the `portao.json` stamps and the
+  gateway and app-server checks), nor to distribute versions that do so.
+- The Hostinger link in this kit (https://www.hostg.xyz/SHK4Y) is a Maestros da IA partner link. The coupon
+  MAESTROS10 gives you a discount.
 
-## 3. O que não pode
-- Revender, sublicenciar ou redistribuir o kit, inteiro ou em partes, como produto, pacote de modelos ou curso.
-  Distribuir os apps que você construiu para o seu negócio ou para um cliente, dentro destas regras, pode.
-- Usar o **Jev** ou as respostas dele para treinar, ajustar ou destilar outro modelo, nem para criar um produto
-  concorrente. Essa regra é dos termos da TypeSafe, dona do Jev, e vale também pelo OpenRouter.
-- Usar os apps para enganar pessoas, coletar dados sem base legal ou violar leis (incluindo a LGPD).
+## 3. What you may not do
+- Resell, sublicense or redistribute the kit, in whole or in part, as a product, model pack or course.
+  Distributing the apps you built for your business or for a client, within these rules, is allowed.
+- Use **Jev** or its answers to train, fine-tune or distill another model, nor to create a competing product. This rule comes from
+  the TypeSafe terms, Jev's owner, and also applies through OpenRouter.
+- Use the apps to deceive people, collect data without a legal basis or break laws (including the LGPD).
 
-## 4. Sem garantia
-O kit é fornecido "como está", sem garantia de funcionamento, de disponibilidade de terceiros (Hostinger, OpenRouter,
-TypeSafe) ou de adequação a um fim específico. Os custos de VPS, OpenRouter, domínio e serviços opcionais são seus. Os
-dados que os seus apps processam são de sua responsabilidade. Defina os tetos de gasto (`node kit/jev-kit.mjs orcamento`)
-e revise cada app antes de usar com clientes de verdade.
+## 4. No warranty
+The kit is provided "as is", with no warranty of operation, of third-party availability (Hostinger, OpenRouter,
+TypeSafe) or of fitness for a specific purpose. VPS, OpenRouter, domain and optional service costs are yours. The
+data your apps process is your responsibility. Set spending caps (`node kit/jev-kit.mjs orcamento`)
+and review each app before using it with real clients.
 
-## 5. Componentes de terceiros
-- **Fontes:** SIL Open Font License 1.1 ou Apache 2.0, com a licença de cada família em `LICENCAS.txt` (ou `OFL.txt`)
-  na pasta `fonts` de cada app e em `apps/modelos/public/_motor/fontes/`.
-- **MediaPipe** (leitor de rosto do app Vitrine que Lê o Seu Rosto): Apache 2.0, carregado pelo navegador.
-- **Imagens Docker** usadas na VPS: Caddy (Apache 2.0), Node.js (MIT) e Playwright (Apache 2.0, só no app QA
-  Adversarial).
-- **Serviços:** Jev (TypeSafe), pelo OpenRouter, e o modelo de texto pelo OpenRouter (padrão: Gemini 2.5 Flash-Lite). Valem os termos de cada um.
+## 5. Third-party components
+- **Fonts:** SIL Open Font License 1.1 or Apache 2.0, with each family's license in `LICENCAS.txt` (or `OFL.txt`)
+  inside each app's `fonts` folder and in `apps/modelos/public/_motor/fontes/`.
+- **MediaPipe** (the face reader of the app Vitrine que Lê o Seu Rosto): Apache 2.0, loaded by the browser.
+- **Docker images** used on the VPS: Caddy (Apache 2.0), Node.js (MIT) and Playwright (Apache 2.0, only in the QA
+  Adversarial app).
+- **Services:** Jev (TypeSafe), through OpenRouter, and the text model through OpenRouter (default: Gemini 2.5 Flash-Lite). Each one's terms apply.

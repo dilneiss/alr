@@ -1,100 +1,100 @@
-# Formulário que Qualifica
+# Form That Qualifies
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-form.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar form`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-form.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar form`.
 
 
-Um formulário estilo Typeform (uma pergunta por vez, atalhos de teclado, transições) para a captação de uma consultoria
-de **implementação de IA para empresas**. Enquanto o lead digita, a **prancheta do vendedor** ("Visão do vendedor", à direita)
-mostra o Jev reavaliando o lead a cada pausa: qualificação, BANT, chance de compra em 30 dias, se é curioso/estudante,
-a área do processo e o **próximo passo comercial**. O **final do formulário muda** conforme o próximo passo escolhido, e
-a aba **Leads** é o painel do vendedor com todos os envios **ordenados pelo Jev**.
+A Typeform-style form (one question at a time, keyboard shortcuts, transitions) for lead capture by an **AI implementation**
+consultancy for companies. While the lead types, the **salesperson's clipboard** ("Salesperson view", on the right)
+shows Jev re-evaluating the lead at every pause: qualification, BANT, chance of buying within 30 days, whether they are
+a curious onlooker/student, the process area and the **next commercial step**. The **end of the form changes** according
+to the chosen next step, and the **Leads** tab is the salesperson's panel with all submissions **ordered by Jev**.
 
-Recria (e supera) o exemplo do vídeo "Build Anything with Jev" (minuto 17): em vez de uma nota só, são 9 decisões
-tipadas por chamada, um gráfico da evolução do lead pergunta a pergunta e 5 finais diferentes.
+It recreates (and surpasses) the example from the "Build Anything with Jev" video (minute 17): instead of a single score,
+there are 9 typed decisions per call, a chart of the lead's evolution question by question and 5 different endings.
 
-## Por que é um uso inteligente do Jev
-- **Tempo real de verdade**: a cada pausa na digitação (debounce 350 ms, no máximo 1 s entre avaliações enquanto se
-  digita sem parar) o estado inteiro — respostas até agora + a resposta sendo digitada — vai para o Jev e as 9 perguntas
-  voltam juntas em ~360 ms. Dá para ver a "Necessidade" pular de 0 para 2,9 no meio da frase "…18 atendentes só para isso".
-  Um LLM gerativo levaria segundos por avaliação e custaria dezenas de vezes mais.
-- **Os critérios são a política comercial**: BANT, "o que é lead quente" e "quando oferecer curso em vez de reunião"
-  estão escritos em português nos critérios (ver `server.mjs`). Mudar a política = editar um texto, sem treinar nada.
-- **Decisões, não texto**: o Jev só escolhe/pontua. Todos os textos dos finais (proposta, agenda, curso, material) são
-  templates nossos preenchidos com as respostas do lead e com a área que o Jev classificou → zero alucinação.
-- **Robustez**: o envio final é reavaliado no servidor (o cliente não consegue forjar a nota) e inclui uma pergunta
-  `improprio` — envios ofensivos/spam/"asdf" ficam ocultos para os outros visitantes no painel de leads compartilhado.
-- **Custo**: ~US$ 0,00008 por avaliação; qualificar um lead inteiro (≈ 20 avaliações ao vivo) custa ~US$ 0,002.
+## Why this is a smart use of Jev
+- **Real real-time**: at every typing pause (350 ms debounce, at most 1 s between evaluations while typing without
+  stopping) the whole state — answers so far + the answer being typed — goes to Jev and the 9 questions
+  come back together in ~360 ms. You can watch "Need" jump from 0 to 2.9 in the middle of the sentence "…18 support
+  agents just for that". A generative LLM would take seconds per evaluation and cost dozens of times more.
+- **The criteria are the commercial policy**: BANT, "what a hot lead is" and "when to offer a course instead of a meeting"
+  are written in plain language in the criteria (see `server.mjs`). Changing the policy = editing a text, no training at all.
+- **Decisions, not text**: Jev only chooses/scores. All the ending texts (proposal, calendar, course, material) are
+  our templates filled with the lead's answers and the area Jev classified → zero hallucination.
+- **Robustness**: the final submission is re-evaluated on the server (the client cannot forge the score) and includes an
+  `improprio` question — offensive/spam/"asdf" submissions stay hidden from other visitors in the shared leads panel.
+- **Cost**: ~US$ 0.00008 per evaluation; qualifying a whole lead (≈ 20 live evaluations) costs ~US$ 0.002.
 
-## Perguntas enviadas ao Jev (uma chamada; `server.mjs → perguntas()`)
-Estado: `{ contexto, respostas_do_lead: { "nome e empresa": …, "cargo": …, …, "quem participa da decisão": … } }`
-(perguntas ainda não respondidas vão como `"(ainda não respondida)"`).
+## Questions sent to Jev (one call; `server.mjs → perguntas()`)
+State: `{ contexto, respostas_do_lead: { "nome e empresa": …, "cargo": …, …, "quem participa da decisão": … } }`
+(unanswered questions come as `"(still unanswered)"`).
 
-| id | tipo | critérios (resumo) |
+| id | type | criteria (summary) |
 |---|---|---|
-| `qualificacao` | choice | `altamente_qualificado` (empresa real, dor cara, verba > R$ 20 mil, decisor, ≤ 3 meses) · `qualificado` (bom lead com um ponto fraco) · `morno` (interesse imaturo) · `desqualificado` (estudante, curioso, fora do escopo, teste) |
-| `orcamento` | score 0–3 | sem verba · pequeno/incerto (≤ R$ 5 mil) · razoável (R$ 5–50 mil) · alto e disponível (> R$ 50 mil) |
-| `autoridade` | score 0–3 | nenhuma · influenciador · decide junto · decisor final |
-| `necessidade` | score 0–3 | nenhuma · vaga · clara · crítica (volume alto, custo relevante) |
-| `urgencia_prazo` | score 0–3 | sem prazo · longo (> 6 meses) · médio (2–6 meses) · urgente (≤ 60 dias / data definida) |
-| `compra_30_dias` | noul | vai contratar em até 30 dias? |
-| `curioso_ou_estudante` | noul | estudante/curioso/sem empresa? |
+| `qualificacao` | choice | `altamente_qualificado` (real company, expensive pain, budget > R$ 20k, decision maker, ≤ 3 months) · `qualificado` (good lead with one weak point) · `morno` (immature interest) · `desqualificado` (student, curious, out of scope, test) |
+| `orcamento` | score 0–3 | no budget · small/uncertain (≤ R$ 5k) · reasonable (R$ 5–50k) · high and available (> R$ 50k) |
+| `autoridade` | score 0–3 | none · influencer · decides together · final decision maker |
+| `necessidade` | score 0–3 | none · vague · clear · critical (high volume, relevant cost) |
+| `urgencia_prazo` | score 0–3 | no deadline · long (> 6 months) · medium (2–6 months) · urgent (≤ 60 days / defined date) |
+| `compra_30_dias` | noul | will they buy within 30 days? |
+| `curioso_ou_estudante` | noul | student/curious/no company? |
 | `proximo_passo` | choice | `agendar_reuniao_especialista` · `enviar_proposta_expressa` · `oferecer_curso_online` · `nutrir_com_conteudo` · `descartar_com_educacao` |
-| `area` | choice | atendimento · vendas · marketing · financeiro · operações · RH · dados/TI · indefinido |
-| `improprio` (só no envio) | noul | ofensa, conteúdo sexual, ódio, spam ou teste sem sentido |
+| `area` | choice | support · sales · marketing · finance · operations · HR · data/IT · undefined |
+| `improprio` (submission only) | noul | offense, sexual content, hate, spam or a meaningless test |
 
-Derivados no código (transparentes): **lead score** = 100 × (60% × valor esperado da qualificação [1; 0,7; 0,35; 0] +
-40% × média do BANT/3). O gráfico mostra P(`altamente_qualificado`) e o lead score depois de cada pergunta, com um
-ponto ao vivo (tracejado) enquanto se digita.
+Derived in code (transparent): **lead score** = 100 × (60% × expected qualification value [1; 0.7; 0.35; 0] +
+40% × BANT average/3). The chart shows P(`altamente_qualificado`) and the lead score after each question, with a
+live point (dashed) while typing.
 
-## Medido (2026-09-23, gateway local → OpenRouter, do Brasil)
-| ação | chamadas | latência | custo |
+## Measured (2026-09-23, local gateway → OpenRouter, from Brazil)
+| action | calls | latency | cost |
 |---|---|---|---|
-| avaliação ao vivo (1 pausa na digitação) | 1 × 9 perguntas | p50 361 ms · p90 448 ms (280–700 ms) | US$ 0,000082 (~1.960 tokens) |
-| resposta de botão (porte/verba) | 1 × 9 | idem | US$ 0,000083 |
-| envio final (reavaliação + `improprio`) | 1 × 10 | ~350 ms | US$ 0,000089 |
-| preset "CEO decidido" completo (digitação animada) | 24 chamadas / 217 decisões | — | US$ 0,0020 |
-| preset "Estudante curioso" completo | 17 chamadas | — | US$ 0,0014 |
-| preset com "Pular animação" | 8 chamadas | — | US$ 0,00067 |
+| live evaluation (1 typing pause) | 1 × 9 questions | p50 361 ms · p90 448 ms (280–700 ms) | US$ 0.000082 (~1,960 tokens) |
+| button answer (segment/budget) | 1 × 9 | same | US$ 0.000083 |
+| final submission (re-evaluation + `improprio`) | 1 × 10 | ~350 ms | US$ 0.000089 |
+| full "Decided CEO" preset (animated typing) | 24 calls / 217 decisions | — | US$ 0.0020 |
+| full "Curious student" preset | 17 calls | — | US$ 0.0014 |
+| preset with "Skip animation" | 8 calls | — | US$ 0.00067 |
 
-Resultados dos presets (reprodutíveis): CEO → altamente qualificado 100%, BANT 3/3/3/3, **agendar reunião** (curva
-0% → 2% → 7% → 33% → 76% → 100%); Estudante → desqualificado 100% já na 1ª resposta, **descartar com educação**;
-Gerente sem orçamento → qualificado 92–94%, **nutrir com conteúdo** (inclui modelo para convencer a diretoria, porque
-autoridade < 2); Dona de loja → **oferecer curso online**. Inglês ("COO, 20k invoices…") → altamente qualificado;
-lixo ("asdf") → desqualificado com `improprio` 0,99 (oculto no painel público).
+Preset results (reproducible): CEO → highly qualified 100%, BANT 3/3/3/3, **schedule meeting** (curve
+0% → 2% → 7% → 33% → 76% → 100%); Student → disqualified 100% on the 1st answer already, **dismiss politely**;
+Manager without budget → qualified 92–94%, **nurture with content** (includes a template to convince the board, because
+authority < 2); Store owner → **offer the online course**. English ("COO, 20k invoices…") → highly qualified;
+garbage ("asdf") → disqualified with `improprio` 0.99 (hidden in the public panel).
 
-## Roteiro de 60 s para o vídeo (1440×900)
-1. (0–5 s) Abrir a página: a ficha (formulário) à esquerda e a prancheta do vendedor vazia à direita ("Aguardando…");
-   ao carregar, os ponteiros dos mostradores fazem o autoteste.
-2. (5–35 s) Em "Preencher como:", clicar **CEO decidido**. As letras aparecem uma a uma e a lâmpada AO VIVO do prendedor
-   pisca a cada leitura; apontar a prancheta: ao digitar o processo, o ponteiro da Necessidade gira para ~2,9 e o
-   bilhete do próximo passo vira "Agendar reunião com especialista"; na verba a curva do papel milimetrado sobe; em
-   "antes da Black Friday" o ponteiro da Urgência vai a 3,0 e a curva chega a 100%. (Se quiser encurtar: "Pular
-   animação".)
-3. (35–42 s) No final, mostrar a agenda personalizada ("Agente de atendimento 24h no WhatsApp para a Transportadora
-   Rota Sul…"), clicar um horário → **Confirmar horário** → "Reunião confirmada".
-4. (42–52 s) Clicar **Estudante curioso** e deixar digitar 2–3 respostas: a prancheta já cai para o selo "frio" e
-   "Desqualificado" (100% na ponta fria da régua) na primeira resposta; clicar "Pular animação" → final "Obrigado,
-   Lucas!" (descartar com educação).
-5. (52–60 s) Abrir a aba **Leads**: CEO no topo com score 100 e "Reunião marcada", estudante no fim; abrir
-   "Ver o que o Jev vê" (a lupa da barra do topo) para mostrar as 9 perguntas e as probabilidades cruas.
+## 60 s video script (1440×900)
+1. (0–5 s) Open the page: the form on the left and the empty salesperson clipboard on the right ("Waiting…");
+   on load, the gauge needles run a self-test.
+2. (5–35 s) Under "Fill as:", click **Decided CEO**. The letters appear one by one and the LIVE lamp on the clip
+   blinks at every reading; point at the clipboard: when the process is typed, the Need needle turns to ~2.9 and the
+   next-step note becomes "Schedule a meeting with a specialist"; on the budget the graph-paper curve rises; on
+   "before Black Friday" the Urgency needle goes to 3.0 and the curve reaches 100%. (To shorten: "Skip
+   animation".)
+3. (35–42 s) At the end, show the personalized calendar ("24h WhatsApp support agent for Transportadora
+   Rota Sul…"), click a time slot → **Confirm time** → "Meeting confirmed".
+4. (42–52 s) Click **Curious student** and let 2–3 answers be typed: the clipboard already drops to the "cold" badge and
+   "Disqualified" (100% at the cold end of the gauge) on the first answer; click "Skip animation" → ending "Thank you,
+   Lucas!" (dismiss politely).
+5. (52–60 s) Open the **Leads** tab: CEO at the top with score 100 and "Meeting booked", the student at the bottom; open
+   "See what Jev sees" (the magnifier in the top bar) to show the 9 questions and the raw probabilities.
 
-## Rotas
-`GET /api/config` (campos, presets, rótulos) · `POST /api/avaliar` (ao vivo, 150/min por IP) · `POST /api/enviar`
-(12/min) · `POST /api/reservar` e `POST /api/acao-final` (20/min; só o navegador que enviou o lead) · `GET /api/leads`.
-Leads em `DATA_DIR/leads.json` (máx. 500, apaga > 7 dias, escrita atômica).
+## Routes
+`GET /api/config` (fields, presets, labels) · `POST /api/avaliar` (live, 150/min per IP) · `POST /api/enviar`
+(12/min) · `POST /api/reservar` and `POST /api/acao-final` (20/min; only the browser that submitted the lead) · `GET /api/leads`.
+Leads in `DATA_DIR/leads.json` (max 500, deletes > 7 days, atomic write).
 
 ## Deploy
-- `PORT` (padrão 4102), `DATA_DIR` (padrão `apps/form/data-runtime/`, criada sozinha), `JEV_GATEWAY_URL`
-  (padrão `http://127.0.0.1:8787`). Node 22, zero dependências npm. Sem estado em memória que precise de disco além de
-  `leads.json` (o custo acumulado por preenchimento fica em memória, com teto de 5.000 entradas / 3 h).
-- O painel de leads é **compartilhado entre visitantes** (é a ideia do "painel do vendedor"); o aviso "demo — não use
-  dados reais" aparece no formulário e no painel. O dono de um envio é identificado por um id aleatório no
-  `localStorage` do navegador.
+- `PORT` (default 4102), `DATA_DIR` (default `apps/form/data-runtime/`, created automatically), `JEV_GATEWAY_URL`
+  (default `http://127.0.0.1:8787`). Node 22, zero npm dependencies. No in-memory state that needs disk beyond
+  `leads.json` (the accumulated cost per filling stays in memory, capped at 5,000 entries / 3 h).
+- The leads panel is **shared between visitors** (that is the point of the "salesperson panel"); the notice "demo — do not use
+  real data" appears on the form and in the panel. The owner of a submission is identified by a random id in the
+  browser's `localStorage`.
 
-## Limitações conhecidas
-- Respostas de 2 a 120/240/1.200 caracteres (conforme o campo). O Jev julga só o texto — não verifica empresa, CNPJ nem
-  valores.
-- A agenda é simulada (dias úteis seguintes, alguns horários marcados como ocupados de forma determinística) e nenhum
-  e-mail/convite é enviado. O "curso" e o "material" são ofertas fictícias.
-- O limite por IP (150 avaliações/min) é folgado para digitação humana; redes com muitos usuários atrás do mesmo IP
-  podem ver a mensagem "Calma! Muitas requisições seguidas".
+## Known limitations
+- Answers from 2 to 120/240/1,200 characters (depending on the field). Jev judges the text only — it does not verify the
+  company, CNPJ or values.
+- The calendar is simulated (the following business days, some slots deterministically marked as taken) and no
+  email/invite is sent. The "course" and the "material" are fictional offers.
+- The per-IP limit (150 evaluations/min) is loose for human typing; networks with many users behind the same IP
+  may see the message "Easy! Too many requests in a row".

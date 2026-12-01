@@ -1,0 +1,413 @@
+{
+  "schema": 1,
+  "train_families": {
+    "tr_card_double_debit": {
+      "desc_en": "Customer noticed two identical settled debit entries from one point-of-sale checkout",
+      "alt_en": "Dual duplicate charge on bank card statement for a single merchant tap",
+      "desc_pt": "Cliente identificou dois lancamentos identicos cobrados no cartao para uma unica compra",
+      "alt_pt": "Cobranca duplicada na fatura do cartao apos pagamento unico no estabelecimento",
+      "en_queries": [
+        "Why was my checking card debited twice at the bakery counter?",
+        "My monthly bill displays identical twin amounts from the same grocery terminal.",
+        "I tapped once on the subway kiosk yet saw two cleared withdrawals.",
+        "One bookstore receipt turned into two posted bank deductions today."
+      ],
+      "pt_queries": [
+        "Passei o cartao uma vez na padaria e descontaram o valor duas vezes.",
+        "Na minha fatura aparecem dois debitos iguais do mesmo mercado na mesma hora.",
+        "Aproximei o cartao na catraca e gerou duas cobrancas confirmadas.",
+        "Um unico pedido na livraria virou duas cobrancas lancadas hoje."
+      ]
+    },
+    "tr_wire_pre_clearing_abort": {
+      "desc_en": "Stop and recall a newly submitted outbound wire instruction before settlement completes",
+      "alt_en": "Abort pending outgoing funds transfer prior to clearing house finality",
+      "desc_pt": "Interromper e cancelar ordem de transferencia de saida antes da liquidacao bancaria",
+      "alt_pt": "Estornar remessa recem-enviada enquanto ainda aguarda compensacao",
+      "en_queries": [
+        "Halt the international wire I keyed in three minutes ago while it is still queued.",
+        "Can ops intercept an outgoing ACH payout that has not settled with the receiver?",
+        "Recall my scheduled supplier remittance before the clearing batch fires.",
+        "Stop the outbound wire immediately because the routing number had a typo."
+      ],
+      "pt_queries": [
+        "Interrompa a TED internacional que enviei agora pouco antes de compensar.",
+        "Ainda da tempo de segurar uma transferencia em processamento antes de cair no destino?",
+        "Cancelar remessa agendada para fornecedor antes do fechamento do lote.",
+        "Bloquear envio imediato pois digitei um digito errado na conta de destino."
+      ]
+    },
+    "tr_portal_lockout_unlock": {
+      "desc_en": "Restore customer web and mobile portal access after automatic wrong-passcode lock",
+      "alt_en": "Clear credential suspension following repeated invalid sign-in attempts",
+      "desc_pt": "Desbloquear acesso ao aplicativo e portal web apos suspensao por tentativas de senha",
+      "alt_pt": "Restaurar entrada na conta bloqueada por excesso de erros de autenticacao",
+      "en_queries": [
+        "My login screen froze after typing the old PIN three times.",
+        "Portal disabled sign-in due to multiple incorrect password retries this morning.",
+        "Unlock mobile banking access blocked when my keyboard caps lock tripped me up.",
+        "Account sign-in shows temporary security lock from wrong passcode."
+      ],
+      "pt_queries": [
+        "O aplicativo travou meu login depois que errei a senha antiga tres vezes.",
+        "Acesso ao portal suspenso por excesso de tentativas incorretas hoje cedo.",
+        "Destravar conta bloqueada quando digitei o codigo errado no teclado.",
+        "Tela inicial informa bloqueio temporario por falhas seguidas de senha."
+      ]
+    },
+    "tr_merchant_split_refund": {
+      "desc_en": "Process partial or full reimbursement when returned retail goods are confirmed by seller",
+      "alt_en": "Issue customer money back after merchant inspection confirms returned parcel",
+      "desc_pt": "Liberar reembolso ao comprador apos loja confirmar recebimento do item devolvido",
+      "alt_pt": "Creditar estorno na conta depois da vistoria positiva de devolucao",
+      "en_queries": [
+        "The clothing store confirmed receiving my returned jacket when do I get my money back?",
+        "Track my approved return payout since the warehouse signed for the box Monday.",
+        "Seller accepted both returned shoes and promised refund within two business days.",
+        "Waiting for store return credit to post to my original payment method."
+      ],
+      "pt_queries": [
+        "A loja confirmou a entrega da jaqueta devolvida quando cai o estorno?",
+        "Acompanhar credito de devolucao pois o galpao recebeu o pacote na segunda.",
+        "Vendedor aprovou a devolucao do produto e informou reembolso em dois dias.",
+        "Aguardando devolucao do valor pago retornar para a forma de pagamento original."
+      ]
+    },
+    "tr_credit_cap_expansion": {
+      "desc_en": "Evaluate customer application for higher monthly or temporary travel card spending ceiling",
+      "alt_en": "Raise authorized purchasing credit line on active payment instrument",
+      "desc_pt": "Analisar solicitacao de aumento do limite de credito mensal ou temporario para viagem",
+      "alt_pt": "Elevar teto de gastos autorizado no cartao ativo do titular",
+      "en_queries": [
+        "Can I bump my card credit ceiling from three thousand to five thousand next week?",
+        "Need temporary spending limit lift while booking overseas hotel and flights.",
+        "Request permanent credit line expansion based on updated salary stub.",
+        "My purchase declined solely because monthly cap is too tight."
+      ],
+      "pt_queries": [
+        "Posso subir o teto de credito do meu cartao de tres mil para cinco mil na proxima semana?",
+        "Preciso de limite extra temporario para pagar passagens e hotel no exterior.",
+        "Solicitar aumento definitivo da linha de credito com meu novo contracheque.",
+        "A compra foi recusada apenas porque atingi o limite mensal baixo."
+      ]
+    },
+    "tr_fx_spread_audit": {
+      "desc_en": "Explain foreign currency exchange rate conversion markup or cross-border surcharge",
+      "alt_en": "Clarify overseas multi-currency spread and international settlement fee breakdown",
+      "desc_pt": "Esclarecer taxa de conversao cambial e encargo internacional cobrado em compra estrangeira",
+      "alt_pt": "Detalhar cotacao aplicada e tarifa de moeda estrangeira na fatura",
+      "en_queries": [
+        "Why was I charged four percent extra above mid-market rate in Tokyo?",
+        "Breakdown of euro-to-dollar conversion fee shown on hotel checkout bill.",
+        "Explain dynamic currency conversion fee added during airport terminal purchase.",
+        "Unexpected cross-border fee appeared alongside my London tube fare."
+      ],
+      "pt_queries": [
+        "Por que cobraram quatro por cento acima da cotacao comercial na compra em Toquio?",
+        "Detalhamento do IOF e taxa cambial de euro para real no extrato do hotel.",
+        "Explicar tarifa de conversao dinamica adicionada na maquininha do aeroporto.",
+        "Apareceu encargo internacional inesperado junto da passagem em Londres."
+      ]
+    },
+    "tr_stolen_plastic_hotlist": {
+      "desc_en": "Immediately deactivate stolen or lost physical payment card and mail replacement",
+      "alt_en": "Emergency freeze of misplaced plastic card plus dispatch of fresh card number",
+      "desc_pt": "Bloquear definitivamente cartao fisico roubado ou extraviado e emitir segunda via",
+      "alt_pt": "Cancelamento emergencial por perda de plastico com envio de novo cartao",
+      "en_queries": [
+        "Someone pickpocketed my purse on the train freeze my blue debit plastic right now.",
+        "Dropped my physical credit card at the stadium gate please hotlist and send a replacement.",
+        "My wallet disappeared at the gym cancel the stolen card before contactless charges happen.",
+        "Lost card emergency: permanently shut down old PAN and courier a new chip card."
+      ],
+      "pt_queries": [
+        "Levaram minha bolsa no metro congele imediatamente meu cartao fisico de debito.",
+        "Derrubei meu cartao de credito no estadio cancele o plastico e mande segunda via.",
+        "Minha carteira sumiu na academia inutilize o cartao perdido antes de usarem por aproximacao.",
+        "Emergencia de perda: desativar o numero antigo e entregar novo cartao com chip."
+      ]
+    },
+    "tr_recurring_autopay_stop": {
+      "desc_en": "Cancel ongoing subscription billing authorization and halt upcoming auto-renewal debits",
+      "alt_en": "Opt out of recurring monthly or annual software membership renewals",
+      "desc_pt": "Cancelar cobranca recorrente de assinatura e impedir novas renovacoes automaticas",
+      "alt_pt": "Encerrar autorizacao de debito periodico antes do proximo ciclo de cobranca",
+      "en_queries": [
+        "Stop charging me every fifth of the month for the cloud fitness membership.",
+        "Turn off annual auto-renewal for my design suite license immediately.",
+        "Cancel recurring digital magazine debit so next month is not billed.",
+        "I deleted the music service weeks ago revoke their standing payment mandate."
+      ],
+      "pt_queries": [
+        "Pare de cobrar todo dia cinco essa assinatura de academia online no meu cartao.",
+        "Desativar renovacao automatica anual da licenca do editor imediatamente.",
+        "Cancelar debito mensal da revista digital antes que feche a proxima fatura.",
+        "Exclui o aplicativo de musica ha semanas revogue a cobranca recorrente."
+      ]
+    },
+    "tr_webhook_sig_mismatch": {
+      "desc_en": "Debug failing merchant webhook HMAC signature validation or TLS endpoint timeout",
+      "alt_en": "Troubleshoot rejected developer event callback authentication and retry queue",
+      "desc_pt": "Depurar falha de assinatura HMAC em webhook ou timeout TLS no endpoint do parceiro",
+      "alt_pt": "Corrigir rejeicao de autenticacao em notificacao de evento HTTP para desenvolvedor",
+      "en_queries": [
+        "Our staging webhook server keeps returning 401 on HMAC header digest checks.",
+        "Settlement notifications stopped arriving because our callback endpoint timed out.",
+        "Rotate signing secret for webhook consumer and replay dead-lettered events.",
+        "Why is X-Signature verification failing on raw UTF-8 JSON payloads?"
+      ],
+      "pt_queries": [
+        "Nosso servidor de homologacao devolve 401 na validacao HMAC do cabecalho de webhook.",
+        "Notificacoes de liquidacao pararam por timeout no nosso endpoint HTTPS de retorno.",
+        "Rotacionar chave secreta de assinatura e reenviar eventos da fila de erro.",
+        "Por que a checagem da assinatura esta quebrando ao ler o corpo bruto JSON?"
+      ]
+    },
+    "tr_kyc_document_review": {
+      "desc_en": "Upload and verify government photo ID or proof of address for onboarding compliance",
+      "alt_en": "Complete identity verification documents check to lift account onboarding hold",
+      "desc_pt": "Enviar e validar documento oficial com foto ou comprovante de endereco na analise cadastral",
+      "alt_pt": "Concluir conferencia documental KYC para liberar cadastro da conta",
+      "en_queries": [
+        "Uploaded my passport scan and utility invoice when will identity approval clear?",
+        "Onboarding status says blurry driver license photo please let me re-submit front and back.",
+        "How do I attach a PDF bank statement for proof of residency check?",
+        "Account creation paused waiting for KYC selfie and national ID check."
+      ],
+      "pt_queries": [
+        "Enviei foto do passaporte e conta de luz quando conclui a aprovacao cadastral?",
+        "Cadastro acusou foto da CNH sem foco preciso reenviar frente e verso nitidos.",
+        "Onde anexo o PDF do comprovante de residencia para validacao de identidade?",
+        "Abertura da conta parada aguardando conferencia de selfie e RG."
+      ]
+    },
+    "tr_invoice_tax_id_edit": {
+      "desc_en": "Correct corporate tax ID number or billing address printed on finalized PDF invoice",
+      "alt_en": "Reissue fiscal receipt with updated VAT registration or company legal name",
+      "desc_pt": "Corrigir CNPJ ou razao social e emitir nova nota fiscal ou recibo PDF atualizado",
+      "alt_pt": "Retificar documento fiscal emitido com dados incorretos de faturamento",
+      "en_queries": [
+        "Our accounting department needs the January invoice reissued under our new VAT number.",
+        "Billing PDF shows old headquarters street address update fiscal document details.",
+        "Fix typo in legal entity name printed on last quarter invoice receipt.",
+        "Can you attach purchase order reference PO-882 onto the commercial invoice?"
+      ],
+      "pt_queries": [
+        "A contabilidade precisa da nota fiscal de janeiro reemitida com o novo CNPJ da matriz.",
+        "O recibo em PDF saiu com endereco antigo da empresa atualizar dados fiscais.",
+        "Corrigir erro de digitacao na razao social impressa na fatura do trimestre.",
+        "Consigo incluir o codigo da ordem de compra na nota emitida?"
+      ]
+    },
+    "tr_api_rate_quota_429": {
+      "desc_en": "Investigate HTTP 429 burst throttling and request higher API concurrency limits",
+      "alt_en": "Resolve rate-limit rejections across production integration tokens",
+      "desc_pt": "Diagnosticar erro HTTP 429 por excesso de requisicoes e ampliar cota de concorrencia da API",
+      "alt_pt": "Tratar bloqueio de taxa por segundo em integracoes de producao",
+      "en_queries": [
+        "Our checkout workers started receiving HTTP 429 too many requests during flash sale.",
+        "How many requests per minute does the standard bearer key allow before backoff?",
+        "Request emergency API rate quota bump for nightly batch ledger sync.",
+        "Inspect Retry-After headers spiking on telemetry endpoint since release 3.4."
+      ],
+      "pt_queries": [
+        "Nossos workers de checkout passaram a receber HTTP 429 durante a promocao relampago.",
+        "Quantas chamadas por minuto a chave padrao suporta antes de limitar taxa?",
+        "Solicitar aumento emergencial de cota da API para conciliacao em lote noturna.",
+        "Analisar cabecalhos Retry-After disparando no servico desde o deploy."
+      ]
+    },
+    "tr_sla_outage_credit": {
+      "desc_en": "Calculate and apply service-level availability rebate after verified downtime incident",
+      "alt_en": "Process SLA uptime guarantee credit compensation on enterprise monthly statement",
+      "desc_pt": "Calcular e conceder credito compensatorio por violacao de SLA apos indisponibilidade",
+      "alt_pt": "Aplicar desconto contratual referente a janela de queda confirmada do sistema",
+      "en_queries": [
+        "Database region outage lasted 45 minutes under contract we qualify for SLA rebate credit.",
+        "Apply enterprise uptime guarantee compensation for Tuesday service degradation.",
+        "Generate official incident availability certificate and billing credit note.",
+        "Monthly invoice misses the promised 15% SLA downtime credit adjustment."
+      ],
+      "pt_queries": [
+        "A queda na regiao durou 45 minutos pelo contrato temos direito ao credito de SLA.",
+        "Aplicar compensacao garantida por indisponibilidade de terca na fatura mensal.",
+        "Emitir laudo oficial de disponibilidade junto com o abatimento contratual.",
+        "Na cobranca deste mes faltou lancar os 15 por cento de desconto por queda."
+      ]
+    },
+    "tr_direct_debit_bounce": {
+      "desc_en": "Handle returned ACH or direct debit collection caused by insufficient funds or closed bank",
+      "alt_en": "Resolve failed scheduled pull payment and arrange retry after funding top-up",
+      "desc_pt": "Tratar falha e estorno de debito automatico por saldo insuficiente ou conta encerrada",
+      "alt_pt": "Regularizar cobranca programada devolvida e reagendar nova tentativa",
+      "en_queries": [
+        "Scheduled utility autopay bounced back with insufficient balance code R01.",
+        "My new salary deposit arrived today trigger a retry for the failed direct debit.",
+        "Electricity bill debit returned because I switched primary checking institutions.",
+        "Avoid late penalty after unexpected bank pull rejection due to timing gap."
+      ],
+      "pt_queries": [
+        "O debito automatico da conta voltou por saldo insuficiente na madrugada.",
+        "Meu salario caiu hoje dispare nova tentativa da cobranca que havia falhado.",
+        "A parcela foi devolvida pois mudei de banco principal nesta semana.",
+        "Evitar multa de atraso apos devolucao inesperada do debito programado."
+      ]
+    },
+    "tr_parcel_courier_delay": {
+      "desc_en": "Track overdue courier shipment stuck in transit hub past promised delivery date",
+      "alt_en": "Investigate stalled logistics tracking event with no movement over five days",
+      "desc_pt": "Rastrear encomenda atrasada e parada em centro de distribuicao alem do prazo",
+      "alt_pt": "Abrir apuracao logistica para entrega sem atualizacao de trajeto",
+      "en_queries": [
+        "Tracking status froze at Memphis sorting center six days past guaranteed arrival.",
+        "Open carrier trace for overdue priority parcel showing label created only.",
+        "Delivery driver marked attempted delivery while reception desk was staffed all day.",
+        "Order was due Thursday still sitting unscanned in regional depot."
+      ],
+      "pt_queries": [
+        "O rastreamento travou no centro de triagem ha seis dias apos o prazo prometido.",
+        "Abrir protocolo na transportadora para pedido atrasado sem movimentacao.",
+        "Entregador alegou destinatario ausente mas a portaria ficou aberta o dia inteiro.",
+        "Entrega prevista para quinta continua sem leitura no galpao regional."
+      ]
+    },
+    "tr_pin_unblock_atm": {
+      "desc_en": "Reset forgotten debit PIN or unblock contactless chip after failed ATM terminal attempts",
+      "alt_en": "Re-enable locked four-digit card PIN at cash dispenser or retail POS",
+      "desc_pt": "Redefinir ou desbloquear senha numerica de quatro digitos bloqueada em caixa ou maquininha",
+      "alt_pt": "Liberar PIN do chip apos tres erros presenciais no terminal",
+      "en_queries": [
+        "Card chip rejected at grocery keypad after locking the 4-digit PIN twice.",
+        "Forgot cash machine passcode how do I reveal or change it inside mobile settings?",
+        "ATM retained contactless tap capability until PIN counter resets.",
+        "Reset locked chip PIN without canceling my physical card plastic."
+      ],
+      "pt_queries": [
+        "O chip foi recusado na maquininha porque errei a senha de quatro digitos.",
+        "Esqueci a senha numerica do saque como redefino direto pelo celular?",
+        "Terminal pediu desbloqueio de PIN do chip apos erro de digitacao.",
+        "Destravar senha do cartao fisico sem cancelar o plastico atual."
+      ]
+    }
+  },
+  "calibration_families": {
+    "cal_device_session_revoke": {
+      "desc_en": "Sign out all unrecognized mobile phones and revoke compromised active session tokens",
+      "alt_en": "Force global logout of untrusted browsers from security dashboard",
+      "desc_pt": "Encerrar todas as sessoes remotas desconectadas e revogar tokens de aparelhos desconhecidos",
+      "alt_pt": "Forcar saida geral de navegadores suspeitos no painel de seguranca"
+    },
+    "cal_cryptowallet_tag_missing": {
+      "desc_en": "Recover deposited crypto transfer sent without required destination memo or tag",
+      "alt_en": "Credit unallocated blockchain deposit lacking destination memo identifier",
+      "desc_pt": "Recuperar deposito em cripto enviado sem memo ou tag obrigatoria de destino",
+      "alt_pt": "Localizar transferencia em blockchain parada por ausencia de identificador memo"
+    },
+    "cal_installment_early_payoff": {
+      "desc_en": "Calculate interest rebate and settle remaining monthly financing installments early",
+      "alt_en": "Request full early prepayment quote with proportional interest discount",
+      "desc_pt": "Calcular desconto proporcional de juros para quitacao antecipada de parcelamento",
+      "alt_pt": "Antecipar parcelas restantes de financiamento com abatimento financeiro"
+    },
+    "cal_mfa_hardware_key_pair": {
+      "desc_en": "Enroll or replace FIDO2 security hardware passkey for administrator two-factor login",
+      "alt_en": "Register physical authenticator dongle and drop broken SMS fallback",
+      "desc_pt": "Cadastrar ou substituir chave fisica FIDO2 de segundo fator na conta administrativa",
+      "alt_pt": "Vincular dispositivo token passkey para autenticacao forte sem SMS"
+    },
+    "cal_loyalty_points_expire_extend": {
+      "desc_en": "Check expiration cutoff and recover recently lapsed rewards mileage points",
+      "alt_en": "Audit points ledger expiry schedule and reinstate grace-period rewards",
+      "desc_pt": "Consultar validade e solicitar reativacao de pontos de fidelidade recem-expirados",
+      "alt_pt": "Verificar saldo de milhas a vencer e restaurar pontuacao do programa"
+    },
+    "cal_virtual_card_single_use": {
+      "desc_en": "Generate disposable one-time virtual card number for safe untrusted web merchant checkout",
+      "alt_en": "Create single-transaction ephemeral card credential auto-expiring after charge",
+      "desc_pt": "Emitir cartao virtual temporario de uso unico que se apaga apos primeira compra",
+      "alt_pt": "Gerar numeracao descartavel online para compra segura em site novo"
+    }
+  },
+  "unseen_eval_families": {
+    "ev_telehealth_reschedule": {
+      "desc_en": "Move an upcoming video physician consultation to a later date or time slot",
+      "alt_en": "Modify scheduled remote clinic doctor appointment window prior to check-in",
+      "desc_pt": "Remarcar consulta medica por video para outro dia ou horario disponivel",
+      "alt_pt": "Alterar agenda de teleatendimento clinico antes do horario marcado"
+    },
+    "ev_telehealth_no_show_fee_waive": {
+      "desc_en": "Contest or waive missed consultation penalty fee after verified technical connection drop",
+      "alt_en": "Reimburse automated no-show charge caused by platform outage during telehealth call",
+      "desc_pt": "Solicitar isencao de multa por ausencia em teleconsulta devido a falha de conexao",
+      "alt_pt": "Estornar taxa de nao comparecimento quando o video caiu durante o atendimento"
+    },
+    "ev_clinical_lab_retest": {
+      "desc_en": "Schedule free sample recollection after clinical blood tube arrived hemolyzed at laboratory",
+      "alt_en": "Rebook specimen draw following rejected diagnostic lab sample quality failure",
+      "desc_pt": "Agendar recoleta gratuita de sangue apos amostra chegar hemolisada ao laboratorio",
+      "alt_pt": "Refazer coleta de exame clinico por material inadequado sem custo adicional"
+    },
+    "ev_customs_duty_hold": {
+      "desc_en": "Pay import tariff clearance assessment blocking international parcel at border customs",
+      "alt_en": "Submit commercial valuation docs and settle customs VAT to release held freight",
+      "desc_pt": "Pagar taxa alfandegaria e enviar declaracao de conteudo para liberar encomenda retida na receita",
+      "alt_pt": "Desembaracar mercadoria importada parada na fiscalizacao mediante guia aduaneira"
+    },
+    "ev_customs_return_abandon": {
+      "desc_en": "Decline import tariff assessment and instruct carrier to return unpaid parcel to sender",
+      "alt_en": "Refuse customs duties on international delivery so courier ships goods back",
+      "desc_pt": "Recusar recolhimento de imposto aduaneiro e solicitar devolucao do pacote ao remetente",
+      "alt_pt": "Desistir da importacao retida na alfandega autorizando retorno a origem"
+    },
+    "ev_cloud_gpu_quota_increase": {
+      "desc_en": "Request elevated multi-GPU training instance allocation limit in cloud compute project",
+      "alt_en": "Approve project capacity boost for A100/H100 accelerator cluster scaling",
+      "desc_pt": "Solicitar ampliacao de cota de placas GPU de treinamento no projeto de nuvem",
+      "alt_pt": "Aprovar aumento de capacidade para alocacao de aceleradores no cluster"
+    },
+    "ev_cloud_gpu_preempted_spot": {
+      "desc_en": "Investigate sudden termination of preemptible spot worker node with checkpoint recovery check",
+      "alt_en": "Diagnose capacity eviction on low-cost spot VM interrupting overnight batch run",
+      "desc_pt": "Diagnosticar desligamento repentino de instancia spot preemptivel interrompendo treino",
+      "alt_pt": "Verificar encerramento automatico por demanda em maquina virtual interrompida"
+    },
+    "ev_payroll_withholding_adjust": {
+      "desc_en": "Update employee W-4 dependents or monthly salary tax withholding percentage election",
+      "alt_en": "Modify payroll income deduction bracket effective on upcoming biweekly paycheck",
+      "desc_pt": "Atualizar numero de dependentes ou faixa de retencao de imposto na folha salarial",
+      "alt_pt": "Corrigir desconto de IRRF aplicado no holerite do proximo pagamento mensal"
+    },
+    "ev_payroll_bank_split_direct": {
+      "desc_en": "Split net employee paycheck across checking and savings bank accounts by percentage",
+      "alt_en": "Route payroll direct deposit net salary into two separate routing destinations",
+      "desc_pt": "Dividir credito liquido do salario entre conta corrente e poupanca em percentual fixo",
+      "alt_pt": "Ratear deposito de pagamento mensal entre duas instituicoes bancarias"
+    },
+    "ev_hotel_late_checkout_waiver": {
+      "desc_en": "Extend hotel room key validity until 4 PM on departure day without half-night fee",
+      "alt_en": "Grant complimentary late departure hour extension for loyalty member stay",
+      "desc_pt": "Prorrogar horario de saida do quarto ate as dezesseis horas sem diaria adicional",
+      "alt_pt": "Conceder checkout tardio de cortesia no dia do encerramento da hospedagem"
+    },
+    "ev_rental_deposit_escrow_release": {
+      "desc_en": "Release tenant security bond from residential escrow after move-out walkthrough inspection",
+      "alt_en": "Disburse damage deposit back to departing lessee following landlord clearance sign-off",
+      "desc_pt": "Liberar caucao locaticia depositada em garantia apos vistoria final sem danos no imovel",
+      "alt_pt": "Devolver deposito de aluguel retido mediante termo de entrega de chaves assinado"
+    },
+    "ev_fleet_charger_connector_jam": {
+      "desc_en": "Remotely unlock jammed Type-2 CCS charging plug trapped inside vehicle inlet port",
+      "alt_en": "Dispatch remote hard reset command freeing physical fast-charger cable latch",
+      "desc_pt": "Destravar remotamente conector de recarga rapida preso no bocal do veiculo eletrico",
+      "alt_pt": "Reiniciar totem de carregamento para soltar trava fisica do cabo conectado"
+    }
+  },
+  "counts": {
+    "total_suite_rows": 242,
+    "train_rows": 128,
+    "calibration_rows": 16,
+    "eval_rows": 98,
+    "fresh_quantity_rows": 14,
+    "nli_3way_rows": 12
+  }
+}

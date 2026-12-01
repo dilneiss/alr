@@ -1,36 +1,36 @@
-# Motor de Aprendizagem e Replay (alr-learning)
+# Learning and Replay Engine (alr-learning)
 
-## 1. Algoritmo Q-Learning Tabular
+## 1. Tabular Q-Learning Algorithm
 
-Para o ambiente Snake, o runtime utiliza um algoritmo tabular de Aprendizado por Reforço com atualização de Bellman:
+For the Snake environment, the runtime uses a tabular Reinforcement Learning algorithm with the Bellman update:
 
 $$Q(s, a) \leftarrow Q(s, a) + \alpha \left[ r + \gamma \max_{a'} Q(s', a') - Q(s, a) \right]$$
 
-Onde:
-* $\alpha = 0.2$ (Taxa de aprendizado).
-* $\gamma = 0.9$ (Fator de desconto temporal).
-* $\epsilon = 0.1$ (Taxa de exploração gulosa).
+Where:
+* $\alpha = 0.2$ (Learning rate).
+* $\gamma = 0.9$ (Temporal discount factor).
+* $\epsilon = 0.1$ (Greedy exploration rate).
 
-### Representação do Estado
-O estado é discretizado em uma chave condensada unívoca:
+### State Representation
+The state is discretized into a single condensed key:
 $$\text{state\_key} = \text{"danger\_front\_left\_right\_food\_up\_down\_left\_right\_direction"}$$
-Isso mapeia um espaço compacto de estados críticos que evita a explosão combinatória sem perder a capacidade de navegação em direção à comida.
+This maps a compact space of critical states that avoids the combinatorial explosion without losing the ability to navigate towards the food.
 
-## 2. Função de Recompensa (Reward Shaping)
+## 2. Reward Function (Reward Shaping)
 
-O sistema de recompensa foi calibrado para promover sobrevivência e eficácia sem induzir comportamentos degenerados (como loops infinitos):
+The reward system was calibrated to promote survival and effectiveness without inducing degenerate behaviors (such as infinite loops):
 
-| Evento | Recompensa | Justificativa |
+| Event | Reward | Rationale |
 |---|---|---|
-| Comer Comida | $+10.0$ | Objetivo principal atingido |
-| Sobreviver ao Passo | $+1.0$ | Incentivo primário de longevidade |
-| Aproximação da Comida | $+1.5$ | Recompensa direcional (distância Manhattan diminuiu) |
-| Afastamento da Comida | $-1.5$ | Penalidade por perda de progresso |
-| Colisão com Parede / Corpo | $-100.0$ | Falha terminal catastrófica |
+| Eating Food | $+10.0$ | Primary objective achieved |
+| Surviving the Step | $+1.0$ | Primary longevity incentive |
+| Approaching Food | $+1.5$ | Directional reward (Manhattan distance decreased) |
+| Moving Away from Food | $-1.5$ | Penalty for lost progress |
+| Collision with Wall / Body | $-100.0$ | Catastrophic terminal failure |
 
 ## 3. Experience Replay Buffer
 
-As transições são guardadas na memória em um buffer circular de $5.000$ experiências:
+Transitions are kept in memory in a ring buffer of $5,000$ experiences:
 ```rust
 pub struct Experience {
     pub state: State,
@@ -40,11 +40,11 @@ pub struct Experience {
     pub terminal: bool,
 }
 ```
-O buffer permite treino offline (`PolicyTrainer::replay_train`), reprocessando partidas gravadas no SQLite para acelerar a convergência sem requisições adicionais ao ambiente.
+The buffer enables offline training (`PolicyTrainer::replay_train`), reprocessing matches recorded in SQLite to speed up convergence without extra requests to the environment.
 
-## 4. Métricas de Avaliação da Política
+## 4. Policy Evaluation Metrics
 
-O módulo `alr_learning::evaluation` monitora continuamente:
-* `mean_reward`: Média aritmética de recompensa por transição.
-* `terminal_states`: Quantidade de colisões no conjunto amostrado.
-* `mean_max_q`: Valor esperado dos estados alcançados.
+The `alr_learning::evaluation` module continuously monitors:
+* `mean_reward`: Arithmetic mean reward per transition.
+* `terminal_states`: Number of collisions in the sampled set.
+* `mean_max_q`: Expected value of the reached states.

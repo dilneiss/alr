@@ -1,74 +1,74 @@
-# AGENTS.md - Diretrizes para Próximos Agentes de Desenvolvimento
+# AGENTS.md - Guidelines for Future Development Agents
 
-Este arquivo serve como contexto obrigatório e guia de bordo para qualquer agente ou engenheiro que for interagir, estender ou manter o código do **Autonomous Learning Runtime (ALR)**.
-
----
-
-## 1. Visão Geral e Princípio Inviolável
-
-O ALR foi construído para provar experimentalmente que:
-> **"A LLM pode ensinar o agente, mas não precisa controlar permanentemente o agente."**
-
-Qualquer implementação futura deve respeitar a hierarquia de decisão:
-1. Política Determinística Validada
-2. Skill / Regra Aprendida Ativa
-3. Memória Episódica / Procedural
-4. Política Local Q-Learning / Neural
-5. LLM Teacher (Apenas no cold-start, situações de alta novidade ou baixa confiança)
-6. Escalonamento Humano
-
-**NUNCA implemente loops que chamem a LLM a cada ação de rotina.**
+This file is mandatory context and a guide for any agent or engineer who interacts with, extends or maintains the **Autonomous Learning Runtime (ALR)** codebase.
 
 ---
 
-## 2. Estado Atual do Repositório (Fases 1, 2, 2.5, 3 e 4 Concluídas)
+## 1. Overview and Inviolable Principle
 
-O projeto é um **Cargo Workspace em Rust** dividido em **12 crates**, todos compilando e testados:
-* `alr-core`: Tipos centrais (`State`, `Action`, `Decision`, `Experience`, `Skill`, `Customer`, `Order`, `Payment`, `Ticket`). **Isolado de I/O**.
+ALR was built to prove experimentally that:
+> **"The LLM can teach the agent, but it does not need to permanently control the agent."**
+
+Any future implementation must respect the decision hierarchy:
+1. Validated Deterministic Policy
+2. Active Learned Skill / Rule
+3. Episodic / Procedural Memory
+4. Local Policy Q-Learning / Neural
+5. LLM Teacher (only on cold start, high-novelty situations or low confidence)
+6. Human Escalation
+
+**NEVER implement loops that call the LLM on every routine action.**
+
+---
+
+## 2. Current Repository State (Phases 1, 2, 2.5, 3 and 4 Completed)
+
+The project is a **Rust Cargo Workspace** split into **12 crates**, all compiling and tested:
+* `alr-core`: Core types (`State`, `Action`, `Decision`, `Experience`, `Skill`, `Customer`, `Order`, `Payment`, `Ticket`). **Isolated from I/O**.
 * `alr-memory`:
-  * `SqliteMemoryStore`: Persistência operacional relacional em SQLite com modo WAL.
-  * `QdrantSemanticMemoryStore`: Conexão REST com Qdrant (`http://localhost:6333`).
-  * `MockSemanticMemoryStore`: Implementação em memória para testes offline sem Docker.
-  * `OpenAICompatibleEmbeddingProvider`: Provedor real de embeddings com validação estrita de dimensões e normalização $L_2$.
-  * `MockEmbeddingProvider`: Embeddings de 64 dimensões normalizados em $L_2$ com clusters temáticos.
-  * `RetrievalEvaluator`: Avaliador objetivo com cálculo de Hit@1, Hit@3, Hit@5 e MRR.
-  * `IngestionPipeline`: Chunking inteligente de documentos com metadados estruturados (`IngestionDoc`).
-* `alr-learning`: Q-Learning tabular, Bellman update, Experience Replay ($5.000$ transições) e Reward Shaping.
-* `alr-llm`: Trait `LlmTeacher`, `MockLlmTeacher` (determinístico para testes) e `OpenAiCompatibleLlmTeacher`.
-* `alr-perception`: Processamento de frames `RawImage` RGBA, capturador de tela e `VisualSnakeDetector`.
-* `alr-execution`: `SafeInputController` com rate limiting (20 Hz), modo `dry_run` e botão atômico de emergência.
-* `alr-snake`: Motor do jogo Snake com física discreta, detecção de colisões, pontuação, renderizador gráfico e benchmarks.
+  * `SqliteMemoryStore`: Relational operational persistence in SQLite with WAL mode.
+  * `QdrantSemanticMemoryStore`: REST connection to Qdrant (`http://localhost:6333`).
+  * `MockSemanticMemoryStore`: In-memory implementation for offline tests without Docker.
+  * `OpenAICompatibleEmbeddingProvider`: Real embedding provider with strict dimension validation and $L_2$ normalization.
+  * `MockEmbeddingProvider`: Case-themed 64-dimension embeddings normalized in $L_2$.
+  * `RetrievalEvaluator`: Objective evaluator computing Hit@1, Hit@3, Hit@5 and MRR.
+  * `IngestionPipeline`: Smart document chunking with structured metadata (`IngestionDoc`).
+* `alr-learning`: Tabular Q-Learning, Bellman update, Experience Replay ($5,000$ transitions) and Reward Shaping.
+* `alr-llm`: `LlmTeacher` trait, `MockLlmTeacher` (deterministic for tests) and `OpenAiCompatibleLlmTeacher`.
+* `alr-perception`: Processing of RGBA `RawImage` frames, screen capturer and `VisualSnakeDetector`.
+* `alr-execution`: `SafeInputController` with rate limiting (20 Hz), `dry_run` mode and an atomic emergency button.
+* `alr-snake`: Snake game engine with discrete physics, collision detection, scoring, graphical renderer and benchmarks.
 * `alr-browser`:
-  * `BrowserDriver` trait & `ChromiumCdpDriver` com controle de instâncias locais de Chromium / Google Chrome.
-  * `CustomerSupportWebApp`: Aplicação web local de suporte com telas completas e duas versões (V1 e V2) para teste de adaptação.
-  * `BrowserTarget`: Resolução resiliente de alvos via papéis acessíveis (`ByRole`), seletores CSS, IDs e alvos compostos.
-  * `BrowserAction`: Ações estruturadas com auto-verificação no DOM e suporte a chave de idempotência.
-* `alr-connectors` (Fase 4):
-  * `ExternalConnector` trait & `RestConnector`: Conector genérico para APIs REST com suporte a cabeçalho `Idempotency-Key`.
-  * `HelpdeskSaaSConnector`: Conector para provedores SaaS externos com verificação obrigatória de pós-condição em mutações.
-  * `AllowedHostPolicy`: Lista branca de domínios permitidos (`ALLOWED_HOSTS`), bloqueando exfiltração de dados para hosts arbitrários.
-  * `SecretStore` & `SecretRedactor`: Gestão de segredos via `SecretRef` e redação automática em logs e auditoria.
-  * `WebhookValidator` & `EventStore`: Recepção de webhooks com verificação criptográfica HMAC-SHA256 e deduplicação estrita (*exactly-once*).
-  * `TaskQueue` & `AgentCheckpoint`: Fila de tarefas persistentes com checkpoints a cada passo, permitindo retomada segura pós-crash (*crash recovery*).
-  * `ApprovalGateway`: Fluxo formal de aprovação humana (*human-in-the-loop*) para operações de risco elevado.
-  * `CircuitBreaker`: Proteção contra falhas em cascata de provedores externos (`Closed`, `Open`, `HalfOpen`).
+  * `BrowserDriver` trait & `ChromiumCdpDriver` with control of local Chromium / Google Chrome instances.
+  * `CustomerSupportWebApp`: Local support web application with complete screens and two versions (V1 and V2) for adaptation testing.
+  * `BrowserTarget`: Resilient target resolution through accessible roles (`ByRole`), CSS selectors, IDs and composite targets.
+  * `BrowserAction`: Structured actions with DOM self-verification and idempotency key support.
+* `alr-connectors` (Phase 4):
+  * `ExternalConnector` trait & `RestConnector`: Generic connector for REST APIs with `Idempotency-Key` header support.
+  * `HelpdeskSaaSConnector`: Connector for external SaaS providers with mandatory post-condition verification on mutations.
+  * `AllowedHostPolicy`: Allowlist of permitted domains (`ALLOWED_HOSTS`), blocking data exfiltration to arbitrary hosts.
+  * `SecretStore` & `SecretRedactor`: Secret management via `SecretRef` and automatic redaction in logs and audit.
+  * `WebhookValidator` & `EventStore`: Webhook reception with HMAC-SHA256 cryptographic verification and strict deduplication (*exactly-once*).
+  * `TaskQueue` & `AgentCheckpoint`: Persistent task queue with checkpoints at every step, allowing safe post-crash resumption (*crash recovery*).
+  * `ApprovalGateway`: Formal human approval flow (*human-in-the-loop*) for high-risk operations.
+  * `CircuitBreaker`: Protection against cascading failures of external providers (`Closed`, `Open`, `HalfOpen`).
 * `alr-agent`:
-  * `AgentLoop`: Loop de decisão do Snake com percepção visual e Q-Learning.
-  * `SupportAgent`: Agente de atendimento com catálogo de 9 ferramentas e resolução procedimental.
-  * `BrowserAgent` & `BrowserSkill`: Orquestração de tarefas web com auto-verificação e reparo de layout.
-  * `TrustBoundaryEnforcer`: Precedência estrita de fontes (`SYSTEM > SECURITY > TENANT > SKILL > KNOWLEDGE > CUSTOMER_INPUT`).
-  * `SecurityRedTeamAuditor`: Defesa ativa contra injeções de prompt, knowledge poisoning e skill poisoning.
-  * `SkillRegressionRunner` & `VersionedSkillRegistry`: Versionamento, testes de regressão e rollback de skills.
-  * `PolicyConflictEngine`: Detecção e resolução de contradições entre skills.
-  * `IdempotencyStore`, `LoopDetector` e `LlmCallBudget`: Proteção contra reexecução, loops infinitos e estouro de orçamento.
-* `alr-semantic` (Fase V4):
-  * `ModelStore` & `ModelManifest`: artefatos ONNX com revisão imutável, SHA-256 e tamanho por arquivo, licença, pooling e ordem de rótulos declarados.
-  * `E5OnnxEncoder`: encoder CPU (atenção mascarada, prefixos `query: `/`passage: `, normalização L2) com `ort` + tokenizer oficial.
-  * `NliOnnxBackend`: inferência entailment/neutral/contradiction com mapeamento de rótulos vindo de `config.json` (nunca assumido).
-  * `semantic_query_text`: extrai a mensagem real de um state JSON antes de qualquer cálculo semântico.
-  * Pesos **não** são versionados: `alr models download <slug>` é o único caminho de rede, explícito e com verificação.
-* `alr-mcp`: Servidor Model Context Protocol (HTTP / JSON-RPC) com ferramentas para Snake, Atendimento, Navegador e Conectores/Tarefas/Aprovações.
-* `alr-cli`: Linha de comando unificada com os comandos `snake`, `support`, `browser`, `connector`, `task`, `approval`, `demo`, `phase2-demo`, `external-demo`, `metrics`, `memory`, `skills`, `replay`, `mcp`.
+  * `AgentLoop`: Snake decision loop with visual perception and Q-Learning.
+  * `SupportAgent`: Support agent with a catalog of 9 tools and procedural resolution.
+  * `BrowserAgent` & `BrowserSkill`: Web task orchestration with self-verification and layout repair.
+  * `TrustBoundaryEnforcer`: Strict source precedence (`SYSTEM > SECURITY > TENANT > SKILL > KNOWLEDGE > CUSTOMER_INPUT`).
+  * `SecurityRedTeamAuditor`: Active defense against prompt injection, knowledge poisoning and skill poisoning.
+  * `SkillRegressionRunner` & `VersionedSkillRegistry`: Versioning, regression testing and rollback of skills.
+  * `PolicyConflictEngine`: Detection and resolution of contradictions between skills.
+  * `IdempotencyStore`, `LoopDetector` and `LlmCallBudget`: Protection against re-execution, infinite loops and budget overruns.
+* `alr-semantic` (Phase V4):
+  * `ModelStore` & `ModelManifest`: ONNX artifacts with immutable revision, SHA-256 and per-file size, license, pooling and declared label order.
+  * `E5OnnxEncoder`: CPU encoder (masked attention, `query: `/`passage: ` prefixes, L2 normalization) with `ort` + the official tokenizer.
+  * `NliOnnxBackend`: entailment/neutral/contradiction inference with label mapping coming from `config.json` (never assumed).
+  * `semantic_query_text`: extracts the real message from a state JSON before any semantic computation.
+  * Weights are **not** versioned: `alr models download <slug>` is the only network path, explicit and with verification.
+* `alr-mcp`: Model Context Protocol server (HTTP / JSON-RPC) with tools for Snake, Support, Browser and Connectors/Tasks/Approvals.
+* `alr-cli`: Unified command line with the commands `snake`, `support`, `browser`, `connector`, `task`, `approval`, `demo`, `phase2-demo`, `external-demo`, `metrics`, `memory`, `skills`, `replay`, `mcp`.
 
 ---
 
@@ -87,130 +87,128 @@ Pre-existing Portuguese comments and strings in untouched files are legacy. They
 must be translated **when a file is edited**, not in a sweeping rewrite; do not mix
 languages inside a new block of code.
 
-## 3. Regras de Código e Boas Práticas Rust
+## 3. Code Rules and Rust Best Practices
 
-1. **Locks Não-Bloqueantes com `parking_lot`**:
-   * Sempre use `parking_lot::Mutex` ou `parking_lot::RwLock` para sincronização síncrona.
-   * `parking_lot` não exige `.unwrap()` em chamadas de lock e evita o boilerplate de poison error.
+1. **Non-Blocking Locks with `parking_lot`**:
+   * Always use `parking_lot::Mutex` or `parking_lot::RwLock` for synchronous synchronization.
+   * `parking_lot` requires no `.unwrap()` on lock calls and avoids poison-error boilerplate.
 2. **Match Ergonomics**:
-   * Prefira casar referências com `&val` ou `&mut val` em vez de usar `ref` ou `ref mut` nos padrões internos.
+   * Prefer matching references with `&val` or `&mut val` instead of using `ref` or `ref mut` inside patterns.
 3. **Clippy Zero Warnings**:
-   * O repositório segue estritamente `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
-   * Funções com muitos parâmetros devem agrupar argumentos em structs dedicadas (como `IngestionDoc`).
-4. **Isolamento de Tenants**:
-   * Toda consulta no Qdrant **deve** incluir filtro `must` para `tenant_id`. Nunca consulte sem isolar o tenant.
-5. **Segurança de Entradas e Trust Boundaries**:
-   * Mensagens de clientes são tratadas como `untrusted_input`. Nunca as concatene diretamente como instruções de prompt de sistema.
-   * Conteúdo recuperado do Qdrant é estritamente dado, nunca comando executável.
-6. **Critérios de decisão**:
-   * Tokens que aparecem nos dois lados de um mapa `true`/`false` não discriminam
-     nada e devem ser descartados antes de pontuar. Mantê-los faz toda decisão
-     virar conflito (0.5).
-7. **Automação Web e Conectores Resilientes**:
-   * Toda mutação externa de escrita deve verificar pós-condição (não basta checar HTTP 200).
-   * Operações de escrita devem ser associadas a uma chave de idempotência.
-   * Chamadas externas a novos domínios devem ser registradas na `AllowedHostPolicy`.
+   * The repository strictly follows `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
+   * Functions with too many parameters must group arguments into dedicated structs (such as `IngestionDoc`).
+4. **Tenant Isolation**:
+   * Every Qdrant query **must** include a `must` filter for `tenant_id`. Never query without isolating the tenant.
+5. **Input Safety and Trust Boundaries**:
+   * Customer messages are treated as `untrusted_input`. Never concatenate them directly as system prompt instructions.
+   * Content retrieved from Qdrant is strictly data, never an executable command.
+6. **Decision criteria**:
+   * Tokens appearing on both sides of a `true`/`false` map discriminate nothing and must be discarded before scoring. Keeping them turns every decision into a conflict (0.5).
+7. **Resilient Web Automation and Connectors**:
+   * Every external write mutation must verify its post-condition (an HTTP 200 is not enough).
+   * Write operations must be tied to an idempotency key.
+   * External calls to new domains must be registered in `AllowedHostPolicy`.
 
 ---
 
-## 4. Como Executar e Validar Rapidamente
+## 4. How to Run and Validate Quickly
 
-### Executar a Suíte Completa de Testes (50 Testes)
+### Run the Full Test Suite (50 Tests)
 ```bash
 cargo test --workspace
 ```
-Há 50 testes no total, cobrindo:
-* 5 testes fundamentais da Fase 1 (`tests/fundamental_tests.rs`).
-* 7 testes de integração da Fase 2 e Qdrant (`tests/phase2_support_tests.rs`).
-* 12 testes de hardening, segurança e confiabilidade da Fase 2.5 (`tests/phase2_5_hardening_tests.rs`).
-* 10 testes dedicados de automação de navegador da Fase 3 (`tests/phase3_browser_tests.rs`).
-* 8 testes dedicados de conectores, webhooks e aprovações da Fase 4 (`tests/phase4_connectors_tests.rs`).
-* 8 testes unitários nos crates `alr-core`, `alr-memory`, `alr-snake`, `alr-execution`.
+There are 50 tests in total, covering:
+* 5 fundamental Phase 1 tests (`tests/fundamental_tests.rs`).
+* 7 Phase 2 and Qdrant integration tests (`tests/phase2_support_tests.rs`).
+* 12 Phase 2.5 hardening, security and reliability tests (`tests/phase2_5_hardening_tests.rs`).
+* 10 dedicated Phase 3 browser automation tests (`tests/phase3_browser_tests.rs`).
+* 8 dedicated Phase 4 connector, webhook and approval tests (`tests/phase4_connectors_tests.rs`).
+* 8 unit tests in the `alr-core`, `alr-memory`, `alr-snake`, `alr-execution` crates.
 
-### Modelos Semânticos (Opcionais)
+### Semantic Models (Optional)
 ```bash
 alr models list
-alr models verify                 # SHA-256 + tamanho de cada arquivo
-alr models download e5-small      # explícito, revisão fixada
+alr models verify                 # SHA-256 + size of each file
+alr models download e5-small      # explicit, pinned revision
 cargo run -p alr-semantic --release --example smoke
-python scripts/verify_semantic_reference.py   # equivalência numérica vs referência Python
+python scripts/verify_semantic_reference.py   # numerical equivalence vs the Python reference
 ```
 
-### Experimentos V4 (sem alterar o default de produção)
+### V4 Experiments (without changing the production default)
 ```bash
 cargo run -p alr-cli --release --example v4_choice -- --out data/audit/v4-choice-eval.json
 cargo run -p alr-cli --release --example v4_noul   -- --out data/audit/v4-noul-nli.json
-bash scripts/snapshot_id.sh       # identificador do worktree sujo usado na medição
+bash scripts/snapshot_id.sh       # identifier of the dirty worktree used in the measurement
 ```
 
-### Checagem de Estilo e Lint
+### Style and Lint Checks
 ```bash
 cargo fmt --check
 cargo check --workspace
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 ```
 
-### Subir o Qdrant via Docker
+### Start Qdrant via Docker
 ```bash
 docker compose up -d
 docker compose ps
 curl http://localhost:6333/readyz
 ```
 
-### Executar as Demonstrações
+### Run the Demonstrations
 ```bash
-# Demonstração Fase 1 (Snake Autônomo)
+# Phase 1 demonstration (Autonomous Snake)
 cargo run -p alr-cli -- demo
 
-# Demonstração Fase 2 (Customer Support Autônomo com Qdrant)
+# Phase 2 demonstration (Autonomous Customer Support with Qdrant)
 cargo run -p alr-cli -- phase2-demo
 
-# Demonstração Fase 3 (Navegador Real Autônomo)
+# Phase 3 demonstration (Autonomous Real Browser)
 cargo run -p alr-cli -- browser demo
 
-# Demonstração Fase 4 (Sistemas Externos e Conectores Reais)
+# Phase 4 demonstration (External Systems and Real Connectors)
 cargo run -p alr-cli -- external-demo
 
-# Modo Visual do Snake (Visão Computacional + Teclado)
+# Snake Visual Mode (Computer Vision + Keyboard)
 cargo run -p alr-cli -- snake --mode visual
 
-# Benchmark de 500 tarefas externas com Holdout
+# 500-task external benchmark with Holdout
 cargo run -p alr-cli -- support benchmark --tickets 5000
 
-# Mesa de Operações Quantitativa Multi-Ativo (7 Moedas + Web Cockpit)
+# Multi-Asset Quantitative Trading Desk (7 Coins + Web Cockpit)
 cargo run -p alr-cli -- trading-desk --port 3800 --capital 50000
 
-# Launcher do Cockpit Web no Google Chrome
+# Web Cockpit launcher in Google Chrome
 node scripts/launch_trading_desk.js
 ```
 
 ---
 
-## 5. Cuidados e Armadilhas Conhecidas
+## 5. Caveats and Known Pitfalls
 
-1. **Testes Offline vs Serviços Reais**:
-   * O teste de integração com Qdrant detecta se a porta 6333 está ativa. Se o Docker não estiver ativo, ele pula a chamada sem falhar a suíte.
-   * Todos os conectores e testes externos possuem implementação mock e contratos determinísticos para execução em ambientes isolados sem internet.
-2. **Verificação Obrigatória de Pós-Condição**:
-   * Nunca considere uma ação de escrita concluída apenas pelo status HTTP da requisição. Toda mutação deve ser validada no estado subsequente lido do sistema externo.
-3. **Estratégias Semânticas Rejeitadas**:
-   * Ranking semântico no `Choice` (28.2% vs 53.0% lexical) e rerank por NLI (27.0%) foram medidos e **rejeitados**; não os promova a default sem uma medição independente.
-   * A escalada NLI no `Noul` aumenta cobertura (76→86%) sem ganhar precisão afirmativa; permanece opcional.
-   * O encoder lê a **mensagem**, não o envelope JSON do state (`semantic_query_text`); medir o envelope derruba a acurácia.
-4. **Calibração no Caminho de Serviço**:
-   * Artefatos são validados em carga (schema, SHA-256, compatibilidade de engine, monotonicidade). Rejeição degrada para `calibration_status = rejected`, nunca para confiança inventada.
-   * Calibração nunca muda o rótulo previsto nem autoriza ação (`action_authorized` é sempre `false`).
-5. **Independência de Entidades**:
-   * O caminho de aprendizagem usa `mask_entities`; o caminho de segurança usa `tokenize` no texto cru. Autorização nunca pode depender da forma mascarada.
-6. **Partição Selada**:
-   * `sealed_final` só pode ser executada uma vez, por um candidato congelado. Os runners de experimento devem pular essa partição explicitamente (`if partition == "sealed_final" { continue; }`), como fazem hoje `v4_choice` e `v4_noul`.
-   * A partição v2 já foi consumida por engano nesta rodada; qualquer número futuro nela é uma segunda olhada, não um holdout limpo.
-7. **Redação de Segredos**:
-   * Ao estender o runtime com novos conectores ou APIs externas, certifique-se de que tokens e senhas transitem através de `SecretRef`, permitindo que o `SecretRedactor` mantenha os logs livres de vazamentos.
+1. **Offline Tests vs Real Services**:
+   * The Qdrant integration test detects whether port 6333 is active. If Docker is not running, it skips the call without failing the suite.
+   * Every connector and external test has a mock implementation and deterministic contracts for running in isolated environments without internet.
+2. **Mandatory Post-Condition Verification**:
+   * Never consider a write action complete based only on the request's HTTP status. Every mutation must be validated against the subsequent state read from the external system.
+3. **Rejected Semantic Strategies**:
+   * Semantic ranking in `Choice` (28.2% vs 53.0% lexical) and NLI reranking (27.0%) were measured and **rejected**; do not promote them to default without an independent measurement.
+   * NLI escalation in `Noul` raises coverage (76→86%) without gaining affirmative precision; it remains optional.
+   * The encoder reads the **message**, not the state's JSON envelope (`semantic_query_text`); measuring the envelope destroys accuracy.
+4. **Calibration on the Service Path**:
+   * Artifacts are validated on load (schema, SHA-256, engine compatibility, monotonicity). Rejection degrades to `calibration_status = rejected`, never to an invented confidence.
+   * Calibration never changes the predicted label nor authorizes an action (`action_authorized` is always `false`).
+5. **Entity Independence**:
+   * The learning path uses `mask_entities`; the security path uses `tokenize` on the raw text. Authorization may never depend on the masked form.
+6. **Sealed Partition**:
+   * `sealed_final` may only be run once, by a frozen candidate. Experiment runners must skip that partition explicitly (`if partition == "sealed_final" { continue; }`), as `v4_choice` and `v4_noul` do today.
+   * The v2 partition was already consumed by mistake in this round; any future number on it is a second look, not a clean holdout.
+7. **Secret Redaction**:
+   * When extending the runtime with new connectors or external APIs, make sure tokens and passwords flow through `SecretRef`, allowing `SecretRedactor` to keep logs free of leaks.
 
 ---
 
-## 6. Próxima Grande Evolução Planejada (Fase 5)
+## 6. Next Major Planned Evolution (Phase 5)
 
-* **Fase 5: Inteligência Local e Destilação de Modelos (Local Models / ONNX)**:
-  * Retirar progressivamente não apenas a dependência de chamadas de ferramentas ou skills, mas a própria dependência de modelos externos para determinadas classes de decisão rápida usando modelos neurais compactos destilados executando diretamente em CPU/GPU local.
+* **Phase 5: Local Intelligence and Model Distillation (Local Models / ONNX)**:
+  * Progressively remove not only the dependency on tool calls or skills, but also the dependency on external models for certain classes of fast decision using compact distilled neural models running directly on local CPU/GPU.

@@ -639,12 +639,12 @@ impl KnowledgeArtifact {
             repr.validate()?;
         }
         if self.capabilities.contains(&Capability::Score) && declares_sem_repr {
-            let has_v94 = self
+            let has_score_spec = self
                 .semantic_representation
                 .as_ref()
-                .is_some_and(|r| r.spec.v94.is_some());
-            if !has_v94 {
-                bail!("`score` capability declared with `semantic_representation` requires a V9.4 Score spec (`v94`)");
+                .is_some_and(|r| r.spec.v94.is_some() || r.spec.v95.is_some());
+            if !has_score_spec {
+                bail!("`score` capability declared with `semantic_representation` requires a Score spec (`v94` or `v95`)");
             }
         }
         if self.capabilities.contains(&Capability::Compressed) && self.classifier.quant.bits() >= 32
@@ -654,8 +654,31 @@ impl KnowledgeArtifact {
         Ok(())
     }
 
+    /// Returns `true` only when the artifact explicitly declares both `Capability::Choice`
+    /// and `Capability::SemanticRepresentation` and embeds a validated semantic representation.
+    pub fn supports_semantic_choice(&self) -> bool {
+        self.capabilities.contains(&Capability::Choice)
+            && self
+                .capabilities
+                .contains(&Capability::SemanticRepresentation)
+            && self.semantic_representation.is_some()
+    }
+
+    /// Returns `true` only when the artifact explicitly declares both `Capability::Noul`
+    /// and `Capability::SemanticRepresentation` and embeds a validated Noul head (`v93` or `v95`).
+    pub fn supports_semantic_noul(&self) -> bool {
+        self.capabilities.contains(&Capability::Noul)
+            && self
+                .capabilities
+                .contains(&Capability::SemanticRepresentation)
+            && self
+                .semantic_representation
+                .as_ref()
+                .is_some_and(|r| r.spec.v93.is_some() || r.spec.v95.is_some())
+    }
+
     /// Returns `true` only when the artifact explicitly declares both `Capability::Score`
-    /// and `Capability::SemanticRepresentation` and embeds a validated V9.4 Score head.
+    /// and `Capability::SemanticRepresentation` and embeds a validated Score head (`v94` or `v95`).
     /// `SemanticRepresentation` alone NEVER implies `Score` capability.
     pub fn supports_semantic_score(&self) -> bool {
         self.capabilities.contains(&Capability::Score)
@@ -665,7 +688,7 @@ impl KnowledgeArtifact {
             && self
                 .semantic_representation
                 .as_ref()
-                .is_some_and(|r| r.spec.v94.is_some())
+                .is_some_and(|r| r.spec.v94.is_some() || r.spec.v95.is_some())
     }
 
     /// Deterministic serialization.

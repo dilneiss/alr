@@ -1,10 +1,10 @@
-# Arquitetura do ALR (Autonomous Learning Runtime)
+# ALR Architecture (Autonomous Learning Runtime)
 
-## 1. Visão Geral
+## 1. Overview
 
-O ALR foi desenhado segundo o princípio da **independência de oráculos externos para ação contínua**. Seu objetivo central é garantir que a inteligência de alto nível (LLM) atue como um professor esporádico, enquanto a execução cotidiana ocorra a nível de máquina nativa em Rust.
+ALR was designed around the principle of **independence from external oracles for continuous action**. Its central goal is to ensure that high-level intelligence (the LLM) acts as a sporadic teacher, while day-to-day execution happens at native machine level in Rust.
 
-## 2. Diagrama de Módulos e Responsabilidades
+## 2. Module and Responsibility Diagram
 
 ```text
 ┌───────────────────────────────────────────────────────────┐
@@ -27,22 +27,22 @@ O ALR foi desenhado segundo o princípio da **independência de oráculos extern
   (Visual Detector)      (Game Engine)     (Safe Keyboard)
 ```
 
-## 3. Fluxo de Decisão Hierárquico
+## 3. Hierarchical Decision Flow
 
-A cada frame ou ciclo de percepção:
-1. **Percepção**: O ambiente emite uma imagem bruta (`RawImage`) ou observação do grid.
-2. **Construção do Estado**: O vetor de features $S = [d_{front}, d_{left}, d_{right}, f_{up}, f_{down}, f_{left}, f_{right}, dir]$ é montado.
-3. **Cálculo de Novidade**: O `DensityNoveltyDetector` avalia a distância Euclidiana $L_2$ em relação aos $K$ vizinhos mais próximos no espaço de estados já observados.
-4. **Resgate de Skills**: O `SkillManager` verifica se existe uma regra ativa memorizada que cubra o hash do estado.
-5. **Predição da Política**: A $Q$-Table local computa $Q(s, a)$ para todas as ações válidas e calcula uma distribuição Softmax.
-6. **Avaliação de Confiança**: O `ConfidenceEngine` pondera histórico, densidade, margem da política e novidade.
-7. **Bifurcação de Decisão**:
-   * Se $C \ge \text{threshold}$ e estado familiar $\to$ **Decisão Local Autônoma**.
-   * Se $C < \text{threshold}$ ou novidade extrema $\to$ **Consulta ao LLM Teacher**.
-8. **Validação Rigorosa**: Caso a LLM retorne uma proposta, esta é submetida a verificação sintática e semântica antes de ser promovida para `Active`.
-9. **Execução Segura**: A ação passa pelo `SafeInputController` com limitador de taxa e trava de emergência.
-10. **Aprendizagem**: A transição $(s, a, r, s')$ é persistida no SQLite e atualiza $Q(s, a)$.
+On every frame or perception cycle:
+1. **Perception**: the environment emits a raw image (`RawImage`) or a grid observation.
+2. **State Construction**: the feature vector $S = [d_{front}, d_{left}, d_{right}, f_{up}, f_{down}, f_{left}, f_{right}, dir]$ is assembled.
+3. **Novelty Computation**: `DensityNoveltyDetector` evaluates the Euclidean $L_2$ distance against the $K$ nearest neighbors in the already observed state space.
+4. **Skill Retrieval**: `SkillManager` checks whether an active memorized rule covers the state hash.
+5. **Policy Prediction**: the local $Q$-Table computes $Q(s, a)$ for every valid action and derives a Softmax distribution.
+6. **Confidence Assessment**: `ConfidenceEngine` weighs history, density, policy margin and novelty.
+7. **Decision Fork**:
+   * If $C \ge \text{threshold}$ and the state is familiar $\to$ **Autonomous Local Decision**.
+   * If $C < \text{threshold}$ or novelty is extreme $\to$ **LLM Teacher Consultation**.
+8. **Rigorous Validation**: if the LLM returns a proposal, it goes through syntactic and semantic verification before being promoted to `Active`.
+9. **Safe Execution**: the action passes through `SafeInputController` with rate limiting and an emergency lock.
+10. **Learning**: the transition $(s, a, r, s')$ is persisted in SQLite and updates $Q(s, a)$.
 
-## 4. Isolamento do Core
+## 4. Core Isolation
 
-O crate `alr-core` não possui qualquer dependência de bibliotecas de GUI, provedores HTTP de LLM ou bancos de dados específicos. Toda a persistência é mediada pelo trait `MemoryStore`, viabilizando no futuro a adição de backends vetoriais (ex: Qdrant) sem alterações de domínio.
+The `alr-core` crate has no dependency on GUI libraries, HTTP LLM providers or specific databases. All persistence is mediated by the `MemoryStore` trait, making it possible to add vector backends (e.g. Qdrant) later without touching the domain.

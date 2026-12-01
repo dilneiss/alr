@@ -1,0 +1,44 @@
+{
+  "reconciliations": [
+    {
+      "metric": "Noul four-state accuracy on v9_3_reasoning_suite (78 rows)",
+      "root_cause": "V9.4 replaced the shared quantity.rs engine inside noul_v93.rs, fixing policy-bound false conflicts on v93r-noul-eval-0149..0158 (quantity 2/10 -> 10/10, lifting total 44/78 -> 50/78).",
+      "v93_historical": 0.5641025641025641,
+      "v94_replay_of_v93_dim96_seed11": 0.6410256410256411,
+      "v94_winner": 0.6410256410256411
+    },
+    {
+      "metric": "Noul Macro F1 & Conflicting precision",
+      "root_cause": "Eliminating 6 false quantity conflicts cut CONFLICTING_EVIDENCE FPs from 11 -> 5 while holding 3/8 TP recall.",
+      "v93_historical_macro_f1": 0.5165224133426598,
+      "v94_replay_macro_f1": 0.5759557344064385,
+      "v94_winner_macro_f1": 0.5759557344064385
+    },
+    {
+      "metric": "Choice v93_dim96_seed11 replay drift",
+      "root_cause": "V9.4 expanded concept_lexicon.rs with dismissive_blame and declined_unresolved, which altered sparse R0/expanded token counts on frozen v93_dim96_seed11 replay.",
+      "v93_historical": {
+        "banking77_cr": 0.20333333333333337,
+        "banking77_mfar": 0.12,
+        "clinc150_cr": 0.25,
+        "legacy_en_cr": 0.3582089552238806,
+        "legacy_pt_cr": 0.3208955223880597
+      },
+      "v94_replay_of_v93_dim96_seed11": {
+        "banking77_cr": 0.20333333333333334,
+        "banking77_mfar": 0.13,
+        "banking77_top1": 0.62,
+        "clinc150_cr": 0.25,
+        "legacy_en_cr": 0.35074626865671643,
+        "legacy_pt_cr": 0.31343283582089554
+      }
+    },
+    {
+      "five_seed_reported_in_v94": "57.07% +- 1.83% across seeds [11, 23, 37, 51, 71]",
+      "metric": "Exact single-seed v94_dim96_seed11 vs five-seed mean separation",
+      "note": "Primary candidate v94_dim96_seed11 single-seed numbers and five-seed aggregates are tracked strictly separately.",
+      "v94_dim96_seed11_exact": 0.55
+    }
+  ],
+  "schema": 1
+}

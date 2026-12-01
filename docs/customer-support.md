@@ -1,48 +1,48 @@
-# Autonomous Customer Support (Fase 2)
+# Autonomous Customer Support (Phase 2)
 
-## 1. Visão Geral
+## 1. Overview
 
-O módulo de Atendimento ao Cliente demonstra a capacidade do ALR de generalizar para ambientes corporativos reais, resolvendo tickets através de **procedimentos operacionais e chamadas a ferramentas externas**, reduzindo progressivamente a dependência de LLMs.
+The Customer Support module demonstrates ALR's ability to generalize to real corporate environments by resolving tickets through **operational procedures and external tool calls**, progressively reducing dependence on LLMs.
 
-## 2. Modelos de Domínio
+## 2. Domain Models
 
-* `Customer`: Cliente com identificador, tenant, plano e status da conta.
-* `Order`: Pedido com valor, moeda, itens e status (`Completed`, `Processing`, `Cancelled`, `Refunded`).
-* `Payment`: Transação financeira com identificador de gateway e status (`Approved`, `Pending`, `RefundPending`, `ChargedTwice`).
-* `Ticket`: Solicitação de suporte com histórico de mensagens, notas internas e prioridade.
+* `Customer`: customer with identifier, tenant, plan and account status.
+* `Order`: order with amount, currency, items and status (`Completed`, `Processing`, `Cancelled`, `Refunded`).
+* `Payment`: financial transaction with a gateway identifier and status (`Approved`, `Pending`, `RefundPending`, `ChargedTwice`).
+* `Ticket`: support request with message history, internal notes and priority.
 
-## 3. Catálogo de Ferramentas de Suporte (Support Tools)
+## 3. Support Tool Catalog
 
-### Ferramentas de Leitura (Read-Only - Risco Baixo)
-1. `get_customer`: Busca cadastro do cliente por ID ou e-mail.
-2. `get_order`: Consulta dados de pedidos e mercadorias.
-3. `get_payment`: Inspeciona o estado da transação no gateway de pagamento.
-4. `search_knowledge`: Busca semântica vetorial em políticas e FAQs no Qdrant.
-5. `search_similar_tickets`: Recupera soluções de casos passados similares.
-6. `get_refund_policy`: Retorna termos, prazos e políticas de estorno.
+### Read Tools (Read-Only — Low Risk)
+1. `get_customer`: looks up the customer record by ID or email.
+2. `get_order`: queries order and item data.
+3. `get_payment`: inspects the transaction state in the payment gateway.
+4. `search_knowledge`: vector semantic search over policies and FAQs in Qdrant.
+5. `search_similar_tickets`: retrieves solutions from similar past cases.
+6. `get_refund_policy`: returns terms, deadlines and refund policies.
 
-### Ferramentas de Escrita (Write Tools - Risco Médio)
-7. `send_ticket_reply`: Envia resposta final ao cliente e encerra o ticket.
-8. `add_ticket_note`: Registra notas de auditoria interna para a equipe humana.
-9. `escalate_ticket`: Transfere o ticket para operadores humanos nível 2 com justificativa formal.
+### Write Tools (Medium Risk)
+7. `send_ticket_reply`: sends the final answer to the customer and closes the ticket.
+8. `add_ticket_note`: records internal audit notes for the human team.
+9. `escalate_ticket`: transfers the ticket to level-2 human operators with a formal justification.
 
-## 4. Classificação de Intenções (Intents)
+## 4. Intent Classification
 
-* `RefundPending`: Pedidos cancelados aguardando estorno.
-* `DuplicateCharge`: Cobrança dupla no cartão de crédito.
-* `PaymentFailed`: Recusa de transação pela adquirente.
-* `OrderCancelled`: Cancelamento voluntário de pedido.
-* `OrderNotReceived`: Atraso na entrega logística.
-* `InvoiceQuestion`: Solicitação de segunda via de nota fiscal.
-* `SubscriptionQuestion`: Dúvidas sobre planos e recorrência.
-* `PasswordReset`: Recuperação e redefinição de credenciais de acesso.
-* `TechnicalIssue`: Falhas técnicas, bugs ou mensagens anômalas.
-* `Unknown`: Casos novos sem padrão prévio.
+* `RefundPending`: cancelled orders awaiting a refund.
+* `DuplicateCharge`: duplicate charge on the credit card.
+* `PaymentFailed`: transaction declined by the acquirer.
+* `OrderCancelled`: voluntary order cancellation.
+* `OrderNotReceived`: logistics delivery delay.
+* `InvoiceQuestion`: request for a duplicate invoice.
+* `SubscriptionQuestion`: questions about plans and recurrence.
+* `PasswordReset`: access credential recovery and reset.
+* `TechnicalIssue`: technical failures, bugs or anomalous messages.
+* `Unknown`: new cases without a previous pattern.
 
-## 5. Estratégia de Resolução
+## 5. Resolution Strategy
 
-1. **Active Skill**: Executa plano de ferramentas memorizado localmente.
-2. **Verified Procedure**: Executa procedimento testado via simulação prévia.
-3. **Retrieval + Rule**: Aplica política extraída da base do Qdrant.
-4. **LLM Oracle Fallback**: Sintetiza nova proposta de procedimento em casos inéditos.
-5. **Human Escalation**: Acionado em caso de falha de ferramentas, risco crítico ou dados contraditórios.
+1. **Active Skill**: runs a locally memorized tool plan.
+2. **Verified Procedure**: runs a procedure validated through prior simulation.
+3. **Retrieval + Rule**: applies a policy extracted from the Qdrant base.
+4. **LLM Oracle Fallback**: synthesizes a new procedure proposal for unseen cases.
+5. **Human Escalation**: triggered on tool failure, critical risk or contradictory data.

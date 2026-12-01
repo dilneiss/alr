@@ -1,14 +1,14 @@
-# Procedural Skills e Memória Procedural (alr-agent)
+# Procedural Skills and Procedural Memory (alr-agent)
 
-## 1. Do Conhecimento Declarativo ao Procedural
+## 1. From Declarative to Procedural Knowledge
 
-Modelos tradicionais memorizam apenas fatos estáticos (*"o que é"*). O ALR introduz **Memória Procedural**, que armazena sequências executáveis (*"como resolver"*):
+Traditional models memorize only static facts (*"what it is"*). ALR introduces **Procedural Memory**, which stores executable sequences (*"how to solve it"*):
 
 ```json
 {
   "name": "handle_refund_pending",
   "version": 1,
-  "description": "Resolve tickets de reembolso em processamento",
+  "description": "Resolves tickets about refunds in processing",
   "target_intent": "refund_pending",
   "steps": [
     {
@@ -35,23 +35,23 @@ Modelos tradicionais memorizam apenas fatos estáticos (*"o que é"*). O ALR int
 }
 ```
 
-## 2. Ciclo de Vida e Versionamento de Skills
+## 2. Skill Lifecycle and Versioning
 
-Toda skill procedural passa por um ciclo de validação estrito:
+Every procedural skill goes through a strict validation cycle:
 
 ```text
 PROPOSED ──► VALIDATION ──► SIMULATION ──► ACTIVE
                                               │
-                                              ▼ (falhas sucessivas)
+                                              ▼ (successive failures)
                                          DEPRECATED
 ```
 
-1. **Proposed**: Proposta recebida do LLM Teacher em resposta a um ticket inédito.
-2. **Validation**: Validação de parâmetros, tipos e ferramentas registradas.
-3. **Simulation**: Execução seca no sandbox de simulação (`is_simulation = true`).
-4. **Active**: Habilitada para execução local imediata com 0 chamadas à LLM.
-5. **Deprecated**: Se a taxa de sucesso cair abaixo de 50% após 3 execuções reais, a skill é revogada para reavaliação.
+1. **Proposed**: Proposal received from the LLM Teacher in response to an unseen ticket.
+2. **Validation**: Validation of parameters, types and registered tools.
+3. **Simulation**: Dry run in the simulation sandbox (`is_simulation = true`).
+4. **Active**: Enabled for immediate local execution with 0 LLM calls.
+5. **Deprecated**: If the success rate drops below 50% after 3 real executions, the skill is revoked for re-evaluation.
 
-## 3. Rollback e Mitigação de Skill Drift
+## 3. Rollback and Skill Drift Mitigation
 
-Quando políticas da empresa são atualizadas no Qdrant com nova versão de documento, skills antigas vinculadas à versão superada podem ser rebaixadas para `Deprecated`, forçando o agente a solicitar uma orientação atualizada ao Oráculo.
+When company policies are updated in Qdrant with a new document version, old skills bound to the superseded version may be demoted to `Deprecated`, forcing the agent to request updated guidance from the Oracle.
