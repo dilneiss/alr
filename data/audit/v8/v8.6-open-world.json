@@ -1,5 +1,5 @@
 {
-  "generated_at": "unix:1795952414",
+  "generated_at": "unix:1796095890",
   "method": "confidence threshold on the closed-set classifier",
   "note": "an unseen label has no correct closed-set answer, so only abstention can be right for those rows",
   "points": [

@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "local_onnx_models": [
+    "e5-small",
+    "minilmv2-l6-mnli",
+    "mdeberta-mnli"
+  ],
+  "external_llm_teacher": {
+    "status": "blocked",
+    "configured_api_key": false,
+    "reason": "Offline environment with no external OpenAI-compatible credentials or live teacher endpoint."
+  },
+  "v94_score_cal_36": {
+    "e5_small": {
+      "rows": 36,
+      "mae_levels": 0.88517,
+      "rmse_levels": 1.08706,
+      "norm_mae": 0.24727,
+      "exact": 0.36111,
+      "within_one": 0.52778,
+      "spearman": 0.53614,
+      "kendall": 0.42258
+    },
+    "minilmv2_l6_mnli": {
+      "rows": 36,
+      "mae_levels": 0.93861,
+      "rmse_levels": 1.18143,
+      "norm_mae": 0.25959,
+      "exact": 0.30556,
+      "within_one": 0.52778,
+      "spearman": 0.41395,
+      "kendall": 0.31693
+    },
+    "mdeberta_mnli": {
+      "rows": 36,
+      "mae_levels": 0.69475,
+      "rmse_levels": 0.93637,
+      "norm_mae": 0.19088,
+      "exact": 0.5,
+      "within_one": 0.77778,
+      "spearman": 0.68729,
+      "kendall": 0.56344
+    },
+    "d4_multi_teacher": {
+      "rows": 36,
+      "mae_levels": 0.79836,
+      "rmse_levels": 1.00958,
+      "norm_mae": 0.2209,
+      "exact": 0.36111,
+      "within_one": 0.75,
+      "spearman": 0.61461,
+      "kendall": 0.50357
+    },
+    "timing_ms_per_item": {
+      "e5_small": 8.146,
+      "minilmv2_l6_mnli": 18.022,
+      "mdeberta_mnli": 178.675
+    }
+  },
+  "kit_jev_calibration_68_labeled": {
+    "e5_small": {
+      "rows": 68,
+      "mae_levels": 1.11061,
+      "rmse_levels": 1.21607,
+      "norm_mae": 0.41874,
+      "exact": 0.14706,
+      "within_one": 0.42647,
+      "spearman": -0.16785,
+      "kendall": -0.1348
+    },
+    "minilmv2_l6_mnli": {
+      "rows": 68,
+      "mae_levels": 1.158,
+      "rmse_levels": 1.40809,
+      "norm_mae": 0.43048,
+      "exact": 0.29412,
+      "within_one": 0.41176,
+      "spearman": -0.18487,
+      "kendall": -0.15038
+    },
+    "mdeberta_mnli": {
+      "rows": 68,
+      "mae_levels": 1.10614,
+      "rmse_levels": 1.32158,
+      "norm_mae": 0.41281,
+      "exact": 0.30882,
+      "within_one": 0.41176,
+      "spearman": 0.18721,
+      "kendall": 0.15158
+    },
+    "d4_multi_teacher": {
+      "rows": 68,
+      "mae_levels": 1.09641,
+      "rmse_levels": 1.29888,
+      "norm_mae": 0.41079,
+      "exact": 0.27941,
+      "within_one": 0.39706,
+      "spearman": 0.07416,
+      "kendall": 0.05811
+    },
+    "timing_ms_per_item": {
+      "e5_small": 22.619,
+      "minilmv2_l6_mnli": 37.312,
+      "mdeberta_mnli": 382.635
+    }
+  },
+  "v94_score_train_92_sanity": {
+    "e5_small": {
+      "rows": 92,
+      "mae_levels": 0.99582,
+      "rmse_levels": 1.16462,
+      "norm_mae": 0.27373,
+      "exact": 0.28261,
+      "within_one": 0.53261,
+      "spearman": 0.64665,
+      "kendall": 0.50556
+    },
+    "minilmv2_l6_mnli": {
+      "rows": 92,
+      "mae_levels": 1.13046,
+      "rmse_levels": 1.32733,
+      "norm_mae": 0.31011,
+      "exact": 0.22826,
+      "within_one": 0.45652,
+      "spearman": 0.30347,
+      "kendall": 0.22291
+    },
+    "mdeberta_mnli": {
+      "rows": 92,
+      "mae_levels": 0.85565,
+      "rmse_levels": 1.0852,
+      "norm_mae": 0.23238,
+      "exact": 0.34783,
+      "within_one": 0.65217,
+      "spearman": 0.59824,
+      "kendall": 0.47889
+    },
+    "d4_multi_teacher": {
+      "rows": 92,
+      "mae_levels": 0.94478,
+      "rmse_levels": 1.12164,
+      "norm_mae": 0.25742,
+      "exact": 0.29348,
+      "within_one": 0.5,
+      "spearman": 0.56528,
+      "kendall": 0.43889
+    },
+    "timing_ms_per_item": {
+      "e5_small": 8.892,
+      "minilmv2_l6_mnli": 18.266,
+      "mdeberta_mnli": 190.803
+    }
+  },
+  "leakage_guarantee": "Eval split and sealed_final never touched for teacher calibration or target caching."
+}

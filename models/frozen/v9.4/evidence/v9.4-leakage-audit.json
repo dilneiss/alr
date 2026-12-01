@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "v94_score_suite_counts": {
+    "train": 92,
+    "cal": 36,
+    "eval": 123
+  },
+  "v94_eval_abstain_rows": 8,
+  "v94_eval_scored_rows": 115,
+  "multi_criteria_cases": 3,
+  "monotonicity_pairs": 4,
+  "paraphrase_pairs": 5,
+  "disjoint_rubric_families": {
+    "train_families": 5,
+    "cal_families": 4,
+    "eval_families": 16,
+    "train_eval_family_overlap": 0,
+    "cal_eval_family_overlap": 0,
+    "train_cal_family_overlap": 0
+  },
+  "text_overlap": {
+    "train_eval_exact_norm": 0,
+    "cal_eval_exact_norm": 0,
+    "train_eval_5gram": 0,
+    "cal_eval_5gram": 0
+  },
+  "assin2_sts_clean_counts": {
+    "train": 5498,
+    "cal_clean": 1002,
+    "val_clean": 490
+  },
+  "kit_jev_non_sealed_score_counts": {
+    "sealed_final_skipped_apps": 35,
+    "validation_score_questions": 44,
+    "calibration_score_questions": 144,
+    "calibration_score_labeled": 68,
+    "validation_score_labeled": 12
+  },
+  "sealed_final_untouched": true,
+  "zero_leakage_passed": true
+}

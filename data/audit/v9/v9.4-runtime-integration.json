@@ -1,0 +1,456 @@
+{
+  "schema": 1,
+  "checks_passed": [
+    "pre_promotion_structural_score_fallback",
+    "v93_without_score_capability_cannot_fake_score",
+    "corrupt_v94_artifact_rejected",
+    "live_score_scale_and_direction_invariance",
+    "live_score_rest_mcp_parity",
+    "live_multi_criteria_and_ood_abstention",
+    "live_v94_noul_quant_and_decoupled_choice",
+    "revocation_fallback_to_structural_score"
+  ],
+  "all_passed": true,
+  "action_authorized_always_false": true,
+  "sample_score_response": {
+    "abstained": false,
+    "action_authorized": false,
+    "applicable_rubric_id": "rubric-72e326c542e4",
+    "artifact_id": "v9_4_winner",
+    "artifact_sha256": "ff924b5cbdbd4057bfd62d9275024e12f35870ec19228e77d9cb69f982aa598e",
+    "calibration_status": "calibrated_conformal",
+    "commit_epoch": 2,
+    "confidence": 0.99,
+    "consistency": "strong",
+    "contradicting_evidence": [],
+    "dynamic": true,
+    "evidence": [
+      [],
+      [],
+      [
+        "checkout",
+        "c:order"
+      ],
+      [
+        "outage",
+        "major",
+        "blocking",
+        "orders",
+        "c:order",
+        "c:outage"
+      ],
+      []
+    ],
+    "evidence_strength": 0.9977330635665612,
+    "generation": 2,
+    "interval_80": [
+      2.321948097167409,
+      3.677964595052231
+    ],
+    "level": 3,
+    "level_label": "3",
+    "levels": 5,
+    "monotone": true,
+    "monotone_violations": 0,
+    "multi_criteria": false,
+    "normalized": 0.749989086527455,
+    "predictive_uncertainty": 0.001178603539670185,
+    "primitive": "score",
+    "probabilities": [
+      5.965509717986706e-06,
+      8.108026608999452e-07,
+      2.801260677920414e-05,
+      0.9999613342297669,
+      3.876851075099041e-06
+    ],
+    "reason": "v94_D3_mdeberta_teacher",
+    "representation_mode": "semantic_alrka1_v94",
+    "restore_generation": 0,
+    "revocation_seq": 0,
+    "score": 3.0,
+    "score_capability_declared": true,
+    "score_distribution": [
+      5.965509717986706e-06,
+      8.108026608999452e-07,
+      2.801260677920414e-05,
+      0.9999613342297669,
+      3.876851075099041e-06
+    ],
+    "supporting_evidence": [
+      "blocking",
+      "c:order",
+      "c:outage",
+      "checkout",
+      "major",
+      "orders",
+      "outage"
+    ],
+    "tenant": "default"
+  },
+  "sample_multi_criteria_response": {
+    "abstained": false,
+    "action_authorized": false,
+    "artifact_id": "v9_4_winner",
+    "artifact_sha256": "ff924b5cbdbd4057bfd62d9275024e12f35870ec19228e77d9cb69f982aa598e",
+    "commit_epoch": 2,
+    "consistency": "snapshot",
+    "criteria_breakdown": [
+      {
+        "criterion_id": "empathy",
+        "critical": true,
+        "outcome": {
+          "abstained": false,
+          "action_authorized": false,
+          "applicable_rubric_id": "rubric-561fd716154d",
+          "calibration_status": "calibrated_conformal",
+          "confidence": 0.8736604101517006,
+          "contradicting_evidence": [],
+          "evidence": [
+            [],
+            [],
+            [],
+            [
+              "sincere",
+              "apology"
+            ]
+          ],
+          "evidence_strength": 0.863121628545418,
+          "interval_80": [
+            1.8751840270124216,
+            3.0
+          ],
+          "level": 3,
+          "level_label": "3",
+          "levels": 4,
+          "monotone": true,
+          "monotone_violations": 0,
+          "normalized": 0.9065337533364874,
+          "predictive_uncertainty": 0.26531830931130046,
+          "probabilities": [
+            0.05575613619058206,
+            0.04254687776107413,
+            0.028036575896643212,
+            0.8736604101517006
+          ],
+          "reason": "v94_D3_mdeberta_teacher",
+          "score": 2.72,
+          "score_distribution": [
+            0.05575613619058206,
+            0.04254687776107413,
+            0.028036575896643212,
+            0.8736604101517006
+          ],
+          "supporting_evidence": [
+            "apology",
+            "sincere"
+          ]
+        },
+        "weight": 1.0
+      },
+      {
+        "criterion_id": "resolution",
+        "critical": true,
+        "outcome": {
+          "abstained": false,
+          "action_authorized": false,
+          "applicable_rubric_id": "rubric-eafee45da9dc",
+          "calibration_status": "calibrated_conformal",
+          "confidence": 0.99,
+          "contradicting_evidence": [
+            "negated:refund"
+          ],
+          "evidence": [
+            [
+              "c:refund"
+            ],
+            [],
+            [
+              "refund",
+              "c:refund"
+            ],
+            [
+              "immediate",
+              "complete",
+              "refund",
+              "confirmation",
+              "sent",
+              "c:refund"
+            ]
+          ],
+          "evidence_strength": 0.9967145298056426,
+          "interval_80": [
+            2.4916368994218283,
+            3.0
+          ],
+          "level": 3,
+          "level_label": "3",
+          "levels": 4,
+          "monotone": true,
+          "monotone_violations": 0,
+          "normalized": 0.9999919734491423,
+          "predictive_uncertainty": 0.0015356400414881682,
+          "probabilities": [
+            6.1570896371376804e-06,
+            9.6020072393177e-07,
+            3.6879822141733243e-06,
+            0.9999891947274248
+          ],
+          "reason": "v94_D3_mdeberta_teacher",
+          "score": 3.0,
+          "score_distribution": [
+            6.1570896371376804e-06,
+            9.6020072393177e-07,
+            3.6879822141733243e-06,
+            0.9999891947274248
+          ],
+          "supporting_evidence": [
+            "c:refund",
+            "complete",
+            "confirmation",
+            "immediate",
+            "refund",
+            "sent"
+          ]
+        },
+        "weight": 2.0
+      }
+    ],
+    "dynamic": true,
+    "generation": 2,
+    "interval_80": [
+      84.9914323658671,
+      100.0
+    ],
+    "multi_criteria": true,
+    "overall_normalized": 0.9688888888888889,
+    "overall_score": 96.889,
+    "predictive_uncertainty": 0.088445361675478,
+    "primitive": "score",
+    "representation_mode": "semantic_alrka1_v94",
+    "restore_generation": 0,
+    "revocation_seq": 0,
+    "rubric_id": "cs_reply_mc",
+    "score_capability_declared": true,
+    "tenant": "default",
+    "uncertainty_reason": null
+  },
+  "sample_ood_response": {
+    "abstained": true,
+    "action_authorized": false,
+    "applicable_rubric_id": "rubric-72e326c542e4",
+    "artifact_id": "v9_4_winner",
+    "artifact_sha256": "ff924b5cbdbd4057bfd62d9275024e12f35870ec19228e77d9cb69f982aa598e",
+    "calibration_status": "calibrated_conformal",
+    "commit_epoch": 2,
+    "confidence": 0.0,
+    "consistency": "snapshot",
+    "contradicting_evidence": [],
+    "dynamic": true,
+    "evidence": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "evidence_strength": 0.2438722976329468,
+    "generation": 2,
+    "interval_80": [
+      0.0,
+      4.0
+    ],
+    "level": 2,
+    "level_label": "2",
+    "levels": 5,
+    "monotone": true,
+    "monotone_violations": 0,
+    "multi_criteria": false,
+    "normalized": 0.5,
+    "predictive_uncertainty": 1.0,
+    "primitive": "score",
+    "probabilities": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "reason": "v94_insufficient_or_unsupported_rubric",
+    "representation_mode": "semantic_alrka1_v94",
+    "restore_generation": 0,
+    "revocation_seq": 0,
+    "score": 2.0,
+    "score_capability_declared": true,
+    "score_distribution": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "supporting_evidence": [],
+    "tenant": "default",
+    "uncertainty_reason": "abstained_p_support=0.244_below_thresh=0.440"
+  },
+  "sample_noul_quant_response": {
+    "action_authorized": false,
+    "affirmative": [
+      "Payment fee rose from 10% to 12% yesterday"
+    ],
+    "artifact_id": "v9_4_winner",
+    "artifact_sha256": "ff924b5cbdbd4057bfd62d9275024e12f35870ec19228e77d9cb69f982aa598e",
+    "commit_epoch": 2,
+    "consistency": "snapshot",
+    "decision_state": "TRUE",
+    "dynamic": true,
+    "evidence": {
+      "conflict": "none",
+      "contradicting": [],
+      "coverage": 0.0,
+      "neutral": [
+        {
+          "clause": "Payment fee rose from 10% to 12% yesterday",
+          "coverage": 0.25,
+          "matched": [
+            "fee"
+          ],
+          "modality": "asserted",
+          "negations": 0,
+          "role": "neutral",
+          "temporal": "past"
+        }
+      ],
+      "proposition": "The fee increased by 2 percentage points",
+      "proposition_tokens": [
+        "fee",
+        "increased",
+        "percentage",
+        "points"
+      ],
+      "reason": "no_clause_addresses_the_proposition",
+      "resolved": null,
+      "sufficient": false,
+      "supporting": []
+    },
+    "evidence_state": "affirmative",
+    "generation": 2,
+    "negative": [],
+    "p_true": 0.9900000095367432,
+    "primitive": "noul",
+    "representation_mode": "semantic_alrka1",
+    "restore_generation": 0,
+    "revocation_seq": 0,
+    "strategy": "v93_semantic_reasoning",
+    "target_tokens": 8,
+    "tenant": "default",
+    "v93_reasoning": {
+      "action_authorized": false,
+      "balanced": {
+        "confidence": 0.9969480576669892,
+        "decided": true,
+        "margin": 0.9938972892900875,
+        "reason": "entailed",
+        "state": "TRUE"
+      },
+      "confidence": 0.9969480576669892,
+      "conflict_kind": "none",
+      "conservative": {
+        "confidence": 0.9969480576669892,
+        "decided": true,
+        "margin": 0.9938972892900875,
+        "reason": "entailed",
+        "state": "TRUE"
+      },
+      "decided": true,
+      "evidence_items": [
+        {
+          "clause_idx": 0,
+          "conflict_kind": "none",
+          "contradict_score": 9.782967575164432e-06,
+          "entail_score": 0.9969480576669892,
+          "negated_polarity": false,
+          "neutral_score": 0.003042159365435672,
+          "source": "authoritative",
+          "superseded_by_correction": false,
+          "text": "Payment fee rose from 10% to 12% yesterday"
+        }
+      ],
+      "reason": "entailed",
+      "relation": "ENTAILMENT",
+      "relation_probs": [
+        0.9969480576669892,
+        1.1739561090197319e-06,
+        0.00305076837690174
+      ],
+      "state": "TRUE",
+      "used_neural_encoder": true
+    }
+  },
+  "sample_choice_response": {
+    "abstained": false,
+    "action_authorized": false,
+    "ambiguous": false,
+    "artifact_id": "v9_4_winner",
+    "artifact_sha256": "ff924b5cbdbd4057bfd62d9275024e12f35870ec19228e77d9cb69f982aa598e",
+    "candidates": 3,
+    "choice": "dup_charge",
+    "commit_epoch": 2,
+    "confidence": 0.9283244387511864,
+    "consistency": "snapshot",
+    "duplicate_descriptions": [],
+    "dynamic": true,
+    "evidence_breakdown": {
+      "applicability_prob": 0.9982538725756637,
+      "calibrated_confidence": 0.9283244387511864,
+      "confidence_source": "v94_decoupled_lexical_trust_sem",
+      "raw_lexical_alignment": 1.0,
+      "raw_semantic_compatibility": 0.588308340053265,
+      "raw_semantic_margin": 0.25690559051616796,
+      "raw_semantic_top_label": "dup_charge",
+      "route_mode": "v94_lexical_trust",
+      "selected_correctness_prob": 0.9283244387511864,
+      "selected_differs_from_raw_semantic": false,
+      "selected_margin": 0.25690559051616796,
+      "structural_detail": "dom=lexical_trust rp=[1.00,0.00,0.00] p=0.928 thr=0.600 conflict=false rel_diff=0.997",
+      "structural_guard_rechecked_selected": true,
+      "uncalibrated_evidence_strength": 1.0
+    },
+    "generation": 2,
+    "identifier_invariant": true,
+    "margin": 0.25690559051616796,
+    "missing_candidate": false,
+    "order_invariant": true,
+    "primitive": "choice",
+    "ranking": [
+      {
+        "alignment": 1.0,
+        "description_sha256": "94142b04ca7ce008",
+        "label": "dup_charge",
+        "matched": [],
+        "score": 0.588308340053265,
+        "verifier": 0.588308340053265
+      },
+      {
+        "alignment": 0.45318111777305603,
+        "description_sha256": "6c61cb806481d311",
+        "label": "cancel_wire",
+        "matched": [],
+        "score": 0.3314027495370971,
+        "verifier": 0.3314027495370971
+      },
+      {
+        "alignment": 0.33074021339416504,
+        "description_sha256": "6336d9221c1c56ff",
+        "label": "login_lock",
+        "matched": [],
+        "score": 0.3080564155477469,
+        "verifier": 0.3080564155477469
+      }
+    ],
+    "reason": "v94_lexical_trust_accepted",
+    "representation_mode": "semantic_alrka1",
+    "restore_generation": 0,
+    "revocation_seq": 0,
+    "tenant": "default"
+  }
+}

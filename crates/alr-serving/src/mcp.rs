@@ -393,18 +393,13 @@ fn call_tool(
                 .input_limits
                 .check_rubric(criteria)
                 .map_err(|error| RpcError::invalid_params(error.to_string()))?;
-            let question = alr_models::jev_playground::JevQuestionInput {
-                r#type: "score".to_string(),
-                instructions: None,
-                proposition: None,
-                criteria: Some(criteria.clone()),
-                threshold: None,
-            };
-            let outcome = state
-                .decision
-                .dynamic_score(text, &question)
-                .map_err(|error| RpcError::invalid_params(error.to_string()))?;
-            serde_json::to_value(outcome).map_err(|error| RpcError::internal(error.to_string()))
+            let strong = args
+                .get("consistency")
+                .and_then(|value| value.as_str())
+                .is_some_and(|value| value.eq_ignore_ascii_case("strong"));
+            state
+                .evaluate_dynamic_score(text, criteria, strong)
+                .map_err(|error| artifact_rpc_error(&error))
         }
         // Feedback inserts training labels, so it stays on the REST surface where
         // the `learn` permission and independent validator are enforced. MCP

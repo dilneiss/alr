@@ -11,7 +11,7 @@
     "answered_outside_set": 2,
     "rows": 12
   },
-  "generated_at": "unix:1795952410",
+  "generated_at": "unix:1796095888",
   "held_out_domain": "travel",
   "interpretation": "cross-domain transfer is only defensible through abstention here: the closed-set model assigns its nearest known label, the description-driven path declines",
   "setup": "classifier and candidate set trained on banking, ecommerce, software and support; travel rows are never trained",

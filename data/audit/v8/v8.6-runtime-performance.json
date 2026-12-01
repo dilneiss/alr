@@ -1,18 +1,18 @@
 {
   "classify_us": {
-    "p50": 58.1,
-    "p95": 76.69999999999999,
-    "p99": 87.3,
+    "p50": 47.2,
+    "p95": 84.8,
+    "p99": 171.29999999999998,
     "samples": 840
   },
-  "generated_at": "unix:1795952415",
+  "generated_at": "unix:1796095890",
   "host": "windows",
   "note": "debug build; release numbers for the serving path are measured separately by the deployment benchmarks",
   "profile": "debug example binary, single thread",
   "verifier_6_candidates_us": {
-    "p50": 250.60000000000002,
-    "p95": 298.3,
-    "p99": 307.7,
+    "p50": 306.1,
+    "p95": 513.0,
+    "p99": 558.6999999999999,
     "samples": 200
   }
 }

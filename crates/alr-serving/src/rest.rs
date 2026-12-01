@@ -685,23 +685,8 @@ async fn dynamic_score(
         .input_limits
         .check_rubric(criteria)
         .map_err(input_error)?;
-    let question = alr_models::jev_playground::JevQuestionInput {
-        r#type: "score".to_string(),
-        instructions: None,
-        proposition: None,
-        criteria: Some(criteria.clone()),
-        threshold: None,
-    };
-    let outcome = state
-        .decision
-        .dynamic_score(text, &question)
-        .map_err(|error| ApiError::new(StatusCode::BAD_REQUEST, error.to_string()))?;
-    let mut value = serde_json::to_value(outcome).unwrap_or(Value::Null);
-    if let Some(object) = value.as_object_mut() {
-        object.insert("primitive".to_string(), json!("score"));
-        object.insert("dynamic".to_string(), json!(true));
-        object.insert("action_authorized".to_string(), json!(false));
-    }
+    let strong = is_strong_consistency(&headers, &body);
+    let value = state.evaluate_dynamic_score(text, criteria, strong)?;
     Ok(Json(value))
 }
 

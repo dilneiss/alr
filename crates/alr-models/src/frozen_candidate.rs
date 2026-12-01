@@ -162,6 +162,14 @@ pub enum FrozenModelArtifact {
         dataset_id: String,
         rubric: Rubric,
     },
+    /// V9.4 shared-encoder ordinal `Score` representation (`ALRSR1` with `spec.v94`)
+    /// evaluating previously unseen rubrics and ASSIN2 STS without ONNX runtime deps.
+    SemanticScoreSpec {
+        dataset_id: String,
+        rubric: Rubric,
+        representation_path: String,
+        representation_sha256: String,
+    },
     NoulFourStateEvidence {
         dataset_id: String,
     },
@@ -221,6 +229,7 @@ impl FrozenModelArtifact {
             | Self::DynamicChoiceSpec { .. }
             | Self::SemanticChoiceSpec { .. }
             | Self::DynamicScoreSpec { .. }
+            | Self::SemanticScoreSpec { .. }
             | Self::NoulFourStateEvidence { .. }
             | Self::SemanticNoulSpec { .. }
             | Self::PredicateExprSpec { .. }
@@ -488,6 +497,11 @@ impl FrozenSubmissionManifest {
                         }
                     }
                     FrozenModelArtifact::SemanticNoulSpec {
+                        representation_path,
+                        representation_sha256,
+                        ..
+                    }
+                    | FrozenModelArtifact::SemanticScoreSpec {
                         representation_path,
                         representation_sha256,
                         ..
@@ -1091,6 +1105,13 @@ pub fn inspect_candidate_file(path: &Path) -> Result<CandidateInspection> {
                 "dynamic_score",
                 Some(dataset_id.clone()),
                 vec!["score", "dynamic_score"],
+                true,
+                None,
+            ),
+            FrozenModelArtifact::SemanticScoreSpec { dataset_id, .. } => (
+                "semantic_score",
+                Some(dataset_id.clone()),
+                vec!["score", "dynamic_score", "semantic_representation"],
                 true,
                 None,
             ),
@@ -2420,6 +2441,85 @@ fn eval_v8_frozen_variant(
                     latencies_us: &lats,
                     artifact_disk_bytes: artifact_bytes,
                     weight_ram_bytes: 0,
+                    encoder_calls: 0,
+                };
+                Ok(Ok(handle.score_ordinal_text_full(
+                    &dataset_id,
+                    &preds,
+                    rubric.min,
+                    &meta,
+                )?))
+            }
+        }
+        FrozenModelArtifact::SemanticScoreSpec {
+            dataset_id,
+            rubric,
+            representation_path,
+            representation_sha256,
+        } => {
+            let r_abs = verify_safe_rel_and_digest(
+                base_dir,
+                &representation_path,
+                &representation_sha256,
+                candidate_id,
+                "ALRSR1 semantic representation",
+            )?;
+            let repr = load_semantic_repr_file(&r_abs)?;
+            if repr.spec.v94.is_none() {
+                bail!("SemanticScoreSpec requires `spec.v94` inside loaded ALRSR1 representation");
+            }
+            let weight_ram = repr.weight_ram_bytes();
+            if dataset_id == "assin2" {
+                let items = handle.unlabeled_assin2_inputs()?;
+                let mut preds = Vec::with_capacity(items.len());
+                let mut lats = Vec::with_capacity(items.len());
+                for item in &items {
+                    let paired = format_assin2_ordinal_pair(&item.premise, &item.hypothesis);
+                    let t0 = Instant::now();
+                    let out = crate::semantic_v94::evaluate_score_v94(&repr, &paired, &rubric);
+                    lats.push(t0.elapsed().as_micros());
+                    preds.push(OrdinalFinalPrediction {
+                        id: item.id.clone(),
+                        expected_score: out.score - rubric.min,
+                        predicted_level: out.level,
+                        top_confidence: calibrator.apply(out.confidence),
+                        abstained: out.abstained,
+                    });
+                }
+                let meta = FinalEvalExecMeta {
+                    candidate_id,
+                    submission_manifest_sha256: manifest_sha256,
+                    latencies_us: &lats,
+                    artifact_disk_bytes: artifact_bytes,
+                    weight_ram_bytes: weight_ram,
+                    encoder_calls: 0,
+                };
+                Ok(Ok(
+                    handle.score_assin2_ordinal_full(&preds, rubric.min, &meta)?
+                ))
+            } else {
+                let items: Vec<UnlabeledEvalItem> =
+                    handle.unlabeled_ordinal_text_inputs(&dataset_id)?;
+                let mut preds = Vec::with_capacity(items.len());
+                let mut lats = Vec::with_capacity(items.len());
+                for item in &items {
+                    let t0 = Instant::now();
+                    let out = crate::semantic_v94::evaluate_score_v94(&repr, &item.text, &rubric);
+                    lats.push(t0.elapsed().as_micros());
+                    preds.push(OrdinalFinalPrediction {
+                        id: item.id.clone(),
+                        expected_score: out.score - rubric.min,
+                        predicted_level: out.level,
+                        top_confidence: calibrator.apply(out.confidence),
+                        abstained: out.abstained,
+                    });
+                }
+                let meta = FinalEvalExecMeta {
+                    candidate_id,
+                    submission_manifest_sha256: manifest_sha256,
+                    latencies_us: &lats,
+                    artifact_disk_bytes: artifact_bytes,
+                    weight_ram_bytes: weight_ram,
                     encoder_calls: 0,
                 };
                 Ok(Ok(handle.score_ordinal_text_full(

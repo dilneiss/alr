@@ -58,7 +58,7 @@
     "mean_confidence": 0.6916862126402382,
     "rows": 268
   },
-  "generated_at": "unix:1795952409",
+  "generated_at": "unix:1796095887",
   "learning_curve": [
     {
       "accuracy_mean": 0.458955223880597,

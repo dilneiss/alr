@@ -1,0 +1,34 @@
+{
+  "artifacts": {
+    "v9_4_dim128.alrsr1": {
+      "disk_bytes": 13894623,
+      "sha256": "a16603977ada6f8d604b096ad45ab153565719541ae237832c0ac4fe60c059cd",
+      "weight_ram_bytes": 10314384
+    },
+    "v9_4_dim64_matched.alrsr1": {
+      "disk_bytes": 7203597,
+      "sha256": "accb00f08abffaed386e43da5300c5687d43fd22b9ede31c14ce43116ae41c52",
+      "weight_ram_bytes": 5227344
+    },
+    "v9_4_winner.alrka": {
+      "disk_bytes": 10163800,
+      "sha256": "ff924b5cbdbd4057bfd62d9275024e12f35870ec19228e77d9cb69f982aa598e",
+      "weight_ram_bytes": 7644357
+    },
+    "v9_4_winner.alrsr1": {
+      "disk_bytes": 10161547,
+      "sha256": "b1c8a495eb3bfb4b6a889bcde5d2cd6f7a02f6678625ffd59c5196c4d37d5232",
+      "weight_ram_bytes": 7644272
+    }
+  },
+  "candidates_count": 5,
+  "frozen_at": "unix:1796128528",
+  "manifest_sha256": "7bcf43cbf112af035bf1267c2b352d3556730309ee3f32c33177161d8a421472",
+  "noul_capability_promoted": true,
+  "overall_default_promotion": false,
+  "schema": 1,
+  "score_capability_promoted": true,
+  "snapshot_id": "72c59a97d6a7-4243bc65ec57636f38834c3c",
+  "submission_manifest": "models/frozen/v9.4/submission-manifest.json",
+  "verify_only_passed": true
+}

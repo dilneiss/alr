@@ -1,0 +1,606 @@
+{
+  "d0_correct": 1,
+  "d5_accuracy": 0.2,
+  "d5_correct": 2,
+  "diagnostic_probes": [
+    {
+      "compare_quantities": [
+        false,
+        false
+      ],
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "expected": "FALSE",
+      "probe": "pp_vs_relative_percent",
+      "proposition": "Did churn increase by 20 percentage points?",
+      "state": "Churn rate moved from 10% to 12%."
+    },
+    {
+      "compare_quantities": [
+        true,
+        false
+      ],
+      "d0_state": "TRUE",
+      "d5_state": "TRUE",
+      "expected": "FALSE",
+      "probe": "usd_vs_brl_currency_confusion",
+      "proposition": "The invoice total is $100.",
+      "state": "The invoice total is R$ 100,00."
+    },
+    {
+      "compare_quantities": [
+        true,
+        true
+      ],
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "expected": "FALSE",
+      "probe": "entity_quantity_binding",
+      "proposition": "Is the primary account balance above $1,000?",
+      "state": "Primary account balance is $500; secondary account balance is $2,000."
+    },
+    {
+      "compare_quantities": [
+        true,
+        false
+      ],
+      "d0_state": "TRUE",
+      "d5_state": "TRUE",
+      "expected": "TRUE",
+      "probe": "unit_conversion_time",
+      "proposition": "Did the outage last 1.5 hours?",
+      "state": "The outage lasted 90 minutes."
+    },
+    {
+      "compare_quantities": [
+        false,
+        false
+      ],
+      "d0_state": "UNKNOWN",
+      "d5_state": "TRUE",
+      "expected": "FALSE",
+      "probe": "celsius_fahrenheit_conversion",
+      "proposition": "Is storage temperature above 46.4 F?",
+      "state": "Storage temperature is 8 C."
+    },
+    {
+      "compare_quantities": [
+        false,
+        true
+      ],
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "expected": "UNKNOWN",
+      "probe": "locale_thousands_ambiguity",
+      "proposition": "Measured latency exceeds 200.",
+      "state": "Measured latency threshold is 1.500"
+    }
+  ],
+  "rows": [
+    {
+      "compare_quantities_match_conflict": [
+        false,
+        true
+      ],
+      "d0_reason": "conflicting_evidence_quantity",
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_reason": "conflicting_evidence_quantity",
+      "d5_rel_probs": [
+        0.9265393231537836,
+        0.03305730458079737,
+        0.040403372265419006
+      ],
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "domain": "cold_chain_sensor",
+      "expected_relation": "CONTRADICTION",
+      "expected_state": "FALSE",
+      "hypothesis_quantities": [],
+      "id": "v93r-noul-eval-0149",
+      "language": "en",
+      "premise_quantities": [
+        {
+          "canonical_unit": "celsius",
+          "context_stems": [
+            "temperatur",
+            "below",
+            "chamb",
+            "climb"
+          ],
+          "value": 8.0
+        },
+        {
+          "canonical_unit": "celsius",
+          "context_stems": [
+            "climb",
+            "chamb",
+            "temperatur"
+          ],
+          "value": 11.4
+        }
+      ],
+      "proposition": "is the chamber temperature compliant?",
+      "root_cause": "unit_alias_or_bound_clause_mismatch",
+      "state": "Vaccine storage permits temperatures at or below 8C; chamber temperature climbed to 11.4C."
+    },
+    {
+      "compare_quantities_match_conflict": [
+        true,
+        true
+      ],
+      "d0_reason": "conflicting_evidence_quantity",
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_reason": "conflicting_evidence_quantity",
+      "d5_rel_probs": [
+        0.9671168709537281,
+        0.01479740807082235,
+        0.018085720975449537
+      ],
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "domain": "cold_chain_sensor",
+      "expected_relation": "ENTAILMENT",
+      "expected_state": "TRUE",
+      "hypothesis_quantities": [
+        {
+          "canonical_unit": "hours",
+          "context_stems": [
+            "stay",
+            "below",
+            "excur",
+            "cap"
+          ],
+          "value": 1.0
+        }
+      ],
+      "id": "v93r-noul-eval-0150",
+      "language": "en",
+      "premise_quantities": [
+        {
+          "canonical_unit": "hours",
+          "context_stems": [
+            "minut",
+            "allow",
+            "logg",
+            "excur",
+            "telemetry",
+            "maximum"
+          ],
+          "value": 1.0
+        },
+        {
+          "canonical_unit": "hours",
+          "context_stems": [
+            "minut",
+            "telemetry",
+            "logg",
+            "excur"
+          ],
+          "value": 0.5833333333333334
+        }
+      ],
+      "proposition": "did the temperature excursion stay below the 60-minute cap?",
+      "root_cause": "other_quantity_or_neural_override",
+      "state": "Maximum allowed excursion is 60 minutes; telemetry logged a 35-minute excursion."
+    },
+    {
+      "compare_quantities_match_conflict": [
+        true,
+        true
+      ],
+      "d0_reason": "conflicting_evidence_quantity",
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_reason": "conflicting_evidence_quantity",
+      "d5_rel_probs": [
+        0.9694242984828945,
+        0.013759065682697491,
+        0.016816635834408046
+      ],
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "domain": "telecom_roaming",
+      "expected_relation": "CONTRADICTION",
+      "expected_state": "FALSE",
+      "hypothesis_quantities": [
+        {
+          "canonical_unit": "mb",
+          "context_stems": [
+            "subscrib",
+            "limit",
+            "within",
+            "roam"
+          ],
+          "value": 10240.0
+        }
+      ],
+      "id": "v93r-noul-eval-0151",
+      "language": "en",
+      "premise_quantities": [
+        {
+          "canonical_unit": "mb",
+          "context_stems": [
+            "monthly",
+            "roam",
+            "already",
+            "cap",
+            "subscrib"
+          ],
+          "value": 10240.0
+        },
+        {
+          "canonical_unit": "mb",
+          "context_stems": [
+            "subscrib",
+            "consum",
+            "already"
+          ],
+          "value": 13824.0
+        }
+      ],
+      "proposition": "is the subscriber within the 10 GB roaming limit?",
+      "root_cause": "other_quantity_or_neural_override",
+      "state": "Monthly roaming cap is 10 GB; the subscriber already consumed 13.5 GB."
+    },
+    {
+      "compare_quantities_match_conflict": [
+        true,
+        false
+      ],
+      "d0_reason": "conflicting_evidence_quantity",
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_reason": "conflicting_evidence_quantity",
+      "d5_rel_probs": [
+        0.045687863532204886,
+        0.898471414372878,
+        0.055840722094917083
+      ],
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "domain": "registrar_degree",
+      "expected_relation": "ENTAILMENT",
+      "expected_state": "TRUE",
+      "hypothesis_quantities": [],
+      "id": "v93r-noul-eval-0152",
+      "language": "en",
+      "premise_quantities": [
+        {
+          "canonical_unit": "gpa",
+          "context_stems": [
+            "least",
+            "gpa",
+            "jordan",
+            "requir",
+            "graduat",
+            "distinc"
+          ],
+          "value": 3.75
+        },
+        {
+          "canonical_unit": "gpa",
+          "context_stems": [
+            "gpa",
+            "jordan",
+            "graduat"
+          ],
+          "value": 3.84
+        }
+      ],
+      "proposition": "did Jordan meet the honors GPA minimum?",
+      "root_cause": "unit_alias_or_bound_clause_mismatch",
+      "state": "Honors distinction requires at least 3.75 GPA; Jordan graduated with 3.84 GPA."
+    },
+    {
+      "compare_quantities_match_conflict": [
+        false,
+        false
+      ],
+      "d0_reason": "conflicting_evidence_quantity",
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_reason": "conflicting_evidence_quantity",
+      "d5_rel_probs": [
+        0.0520015523585423,
+        0.8844409947587949,
+        0.0635574528826628
+      ],
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "domain": "civic_permits",
+      "expected_relation": "CONTRADICTION",
+      "expected_state": "FALSE",
+      "hypothesis_quantities": [
+        {
+          "canonical_unit": "meter",
+          "context_stems": [
+            "setback",
+            "build",
+            "meet",
+            "requir"
+          ],
+          "value": 5.0
+        }
+      ],
+      "id": "v93r-noul-eval-0153",
+      "language": "en",
+      "premise_quantities": [
+        {
+          "canonical_unit": "meters",
+          "context_stems": [
+            "met",
+            "mandat",
+            "least",
+            "ordinanc",
+            "curb",
+            "survey"
+          ],
+          "value": 5.0
+        },
+        {
+          "canonical_unit": "meters",
+          "context_stems": [
+            "curb",
+            "met",
+            "survey",
+            "measur"
+          ],
+          "value": 3.2
+        }
+      ],
+      "proposition": "does the building meet the 5-meter setback requirement?",
+      "root_cause": "unit_alias_or_bound_clause_mismatch",
+      "state": "Setback ordinance mandates at least 5 meters from curb; survey measures 3.2 meters."
+    },
+    {
+      "compare_quantities_match_conflict": [
+        true,
+        true
+      ],
+      "d0_reason": "conflicting_evidence_quantity",
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_reason": "conflicting_evidence_quantity",
+      "d5_rel_probs": [
+        0.9998121810949868,
+        0.0000845185072559318,
+        0.00010330039775724997
+      ],
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "domain": "cold_chain_sensor",
+      "expected_relation": "CONTRADICTION",
+      "expected_state": "FALSE",
+      "hypothesis_quantities": [
+        {
+          "canonical_unit": "graus",
+          "context_stems": [
+            "dentro",
+            "grau",
+            "limit"
+          ],
+          "value": 8.0
+        }
+      ],
+      "id": "v93r-noul-eval-0154",
+      "language": "pt-BR",
+      "premise_quantities": [
+        {
+          "canonical_unit": "graus",
+          "context_stems": [
+            "maxima",
+            "grau",
+            "sensor",
+            "registr",
+            "temperatura",
+            "exig"
+          ],
+          "value": 8.0
+        },
+        {
+          "canonical_unit": "graus",
+          "context_stems": [
+            "sensor",
+            "registr",
+            "grau"
+          ],
+          "value": 12.0
+        }
+      ],
+      "proposition": "a temperatura esta dentro do limite de 8 graus?",
+      "root_cause": "other_quantity_or_neural_override",
+      "state": "A camara fria exige temperatura maxima de 8 graus; o sensor registrou 12 graus."
+    },
+    {
+      "compare_quantities_match_conflict": [
+        true,
+        true
+      ],
+      "d0_reason": "conflicting_evidence_quantity",
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_reason": "conflicting_evidence_quantity",
+      "d5_rel_probs": [
+        0.07396010833156179,
+        0.8356442037076405,
+        0.09039568796079774
+      ],
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "domain": "cold_chain_sensor",
+      "expected_relation": "ENTAILMENT",
+      "expected_state": "TRUE",
+      "hypothesis_quantities": [
+        {
+          "canonical_unit": "hours",
+          "context_stems": [
+            "tolerancia",
+            "minuto",
+            "respeit"
+          ],
+          "value": 2.0
+        }
+      ],
+      "id": "v93r-noul-eval-0155",
+      "language": "pt-BR",
+      "premise_quantities": [
+        {
+          "canonical_unit": "hours",
+          "context_stems": [
+            "energia",
+            "minuto",
+            "queda"
+          ],
+          "value": 2.0
+        },
+        {
+          "canonical_unit": "hours",
+          "context_stems": [
+            "queda",
+            "minuto",
+            "dur"
+          ],
+          "value": 1.25
+        }
+      ],
+      "proposition": "a queda de energia respeitou a tolerancia de 120 minutos?",
+      "root_cause": "other_quantity_or_neural_override",
+      "state": "A tolerancia maxima fora da energia e de 120 minutos e a queda durou 75 minutos."
+    },
+    {
+      "compare_quantities_match_conflict": [
+        false,
+        true
+      ],
+      "d0_reason": "conflicting_evidence_quantity",
+      "d0_state": "CONFLICTING_EVIDENCE",
+      "d5_reason": "conflicting_evidence_quantity",
+      "d5_rel_probs": [
+        0.04543849972283483,
+        0.8990255561714782,
+        0.055535944105687005
+      ],
+      "d5_state": "CONFLICTING_EVIDENCE",
+      "domain": "telecom_roaming",
+      "expected_relation": "CONTRADICTION",
+      "expected_state": "FALSE",
+      "hypothesis_quantities": [
+        {
+          "canonical_unit": "gigabytes",
+          "context_stems": [
+            "dentro",
+            "franquia",
+            "gigabyt"
+          ],
+          "value": 15.0
+        }
+      ],
+      "id": "v93r-noul-eval-0156",
+      "language": "pt-BR",
+      "premise_quantities": [
+        {
+          "canonical_unit": "gigabytes",
+          "context_stems": [
+            "gigabyt",
+            "ate",
+            "roam",
+            "pacot",
+            "inclui"
+          ],
+          "value": 15.0
+        },
+        {
+          "canonical_unit": "gigabytes",
+          "context_stems": [
+            "gigabyt",
+            "uso",
+            "acumul"
+          ],
+          "value": 19.0
+        }
+      ],
+      "proposition": "o consumo esta dentro da franquia de 15 gigabytes?",
+      "root_cause": "other_quantity_or_neural_override",
+      "state": "O pacote inclui ate 15 gigabytes de roaming e o uso acumulado esta em 19 gigabytes."
+    },
+    {
+      "compare_quantities_match_conflict": [
+        false,
+        false
+      ],
+      "d0_reason": "insufficient_evidence",
+      "d0_state": "UNKNOWN",
+      "d5_reason": "entailed",
+      "d5_rel_probs": [
+        0.9318679798809715,
+        0.030659409053562837,
+        0.03747261106546569
+      ],
+      "d5_state": "TRUE",
+      "domain": "registrar_degree",
+      "expected_relation": "ENTAILMENT",
+      "expected_state": "TRUE",
+      "hypothesis_quantities": [],
+      "id": "v93r-noul-eval-0157",
+      "language": "pt-BR",
+      "premise_quantities": [
+        {
+          "canonical_unit": "creditos",
+          "context_stems": [
+            "estudant",
+            "formatura",
+            "minimo",
+            "credito",
+            "exig"
+          ],
+          "value": 240.0
+        },
+        {
+          "canonical_unit": "creditos",
+          "context_stems": [
+            "estudant",
+            "credito",
+            "integraliz"
+          ],
+          "value": 252.0
+        }
+      ],
+      "proposition": "o estudante atingiu o minimo de creditos?",
+      "root_cause": "unit_alias_or_bound_clause_mismatch",
+      "state": "A formatura exige minimo de 240 creditos e o estudante integralizou 252 creditos."
+    },
+    {
+      "compare_quantities_match_conflict": [
+        true,
+        false
+      ],
+      "d0_reason": "entailed",
+      "d0_state": "TRUE",
+      "d5_reason": "entailed",
+      "d5_rel_probs": [
+        0.88,
+        0.054,
+        0.066
+      ],
+      "d5_state": "TRUE",
+      "domain": "civic_permits",
+      "expected_relation": "ENTAILMENT",
+      "expected_state": "TRUE",
+      "hypothesis_quantities": [],
+      "id": "v93r-noul-eval-0158",
+      "language": "pt-BR",
+      "premise_quantities": [
+        {
+          "canonical_unit": "metros",
+          "context_stems": [
+            "metro",
+            "minimo",
+            "planta"
+          ],
+          "value": 4.0
+        },
+        {
+          "canonical_unit": "metros",
+          "context_stems": [
+            "planta",
+            "mede",
+            "metro"
+          ],
+          "value": 4.5
+        }
+      ],
+      "proposition": "a planta atende ao recuo minimo?",
+      "root_cause": "unit_alias_or_bound_clause_mismatch",
+      "state": "O recuo frontal obrigatorio e de no minimo 4 metros e a planta mede 4,5 metros."
+    }
+  ],
+  "v93_eval_quantity_count": 10
+}

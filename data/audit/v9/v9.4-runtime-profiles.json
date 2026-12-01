@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "binaries": {
+    "minimal_alr_serve_bytes": 8806912,
+    "minimal_links_onnxruntime": false,
+    "semantic_alr_serve_bytes": 31365120,
+    "alr_cli_bytes": 44560896
+  },
+  "artifact_disk_bytes": {
+    "v9_4_winner_alrka": 10163800,
+    "v9_4_winner_alrsr1": 10161547
+  },
+  "rss_mib": {
+    "idle": 7.359,
+    "loaded_v94": 22.543
+  },
+  "keepalive_latency_ms": {
+    "score": {
+      "n": 35,
+      "p50_ms": 3.107,
+      "p95_ms": 3.761,
+      "p99_ms": 3.98
+    },
+    "multi_criteria_score": {
+      "n": 35,
+      "p50_ms": 3.807,
+      "p95_ms": 4.438,
+      "p99_ms": 4.519
+    },
+    "noul": {
+      "n": 35,
+      "p50_ms": 0.514,
+      "p95_ms": 0.665,
+      "p99_ms": 0.736
+    },
+    "choice_3_cands": {
+      "n": 35,
+      "p50_ms": 1.081,
+      "p95_ms": 1.229,
+      "p99_ms": 1.312
+    }
+  }
+}

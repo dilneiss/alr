@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "v93_dim96_seed11": {
+    "assin2_490_3way": {
+      "denominator": 490,
+      "numerator": 385,
+      "rate": 0.7857142857142857
+    },
+    "conflicting_precision": {
+      "denominator": 8,
+      "numerator": 3,
+      "rate": 0.375
+    },
+    "conflicting_recall": {
+      "denominator": 8,
+      "numerator": 3,
+      "rate": 0.375
+    },
+    "contradiction": {
+      "denominator": 5,
+      "numerator": 1,
+      "rate": 0.2
+    },
+    "eval_78_balanced": {
+      "denominator": 78,
+      "numerator": 50,
+      "rate": 0.6410256410256411
+    },
+    "macro_f1": 0.5759557344064385,
+    "phenomena_breakdown": {
+      "affirmation": {
+        "denominator": 10,
+        "numerator": 4,
+        "rate": 0.4
+      },
+      "antonym": {
+        "denominator": 11,
+        "numerator": 5,
+        "rate": 0.45454545454545453
+      },
+      "compatible_clauses": {
+        "denominator": 3,
+        "numerator": 2,
+        "rate": 0.6666666666666666
+      },
+      "conditional": {
+        "denominator": 4,
+        "numerator": 4,
+        "rate": 1.0
+      },
+      "contradiction": {
+        "denominator": 5,
+        "numerator": 1,
+        "rate": 0.2
+      },
+      "correction": {
+        "denominator": 5,
+        "numerator": 3,
+        "rate": 0.6
+      },
+      "double_negation": {
+        "denominator": 1,
+        "numerator": 1,
+        "rate": 1.0
+      },
+      "entity_scope": {
+        "denominator": 12,
+        "numerator": 7,
+        "rate": 0.5833333333333334
+      },
+      "hypothetical": {
+        "denominator": 4,
+        "numerator": 4,
+        "rate": 1.0
+      },
+      "implicit_negation": {
+        "denominator": 2,
+        "numerator": 1,
+        "rate": 0.5
+      },
+      "missing_context": {
+        "denominator": 6,
+        "numerator": 2,
+        "rate": 0.3333333333333333
+      },
+      "multi_word_negation": {
+        "denominator": 2,
+        "numerator": 2,
+        "rate": 1.0
+      },
+      "negated_proposition": {
+        "denominator": 4,
+        "numerator": 4,
+        "rate": 1.0
+      },
+      "negation": {
+        "denominator": 7,
+        "numerator": 6,
+        "rate": 0.8571428571428571
+      },
+      "negation_scope": {
+        "denominator": 2,
+        "numerator": 2,
+        "rate": 1.0
+      },
+      "negative_concord_pt": {
+        "denominator": 2,
+        "numerator": 2,
+        "rate": 1.0
+      },
+      "paraphrase": {
+        "denominator": 7,
+        "numerator": 4,
+        "rate": 0.5714285714285714
+      },
+      "quantity": {
+        "denominator": 10,
+        "numerator": 10,
+        "rate": 1.0
+      },
+      "quoted_hedged": {
+        "denominator": 2,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "role_swap": {
+        "denominator": 6,
+        "numerator": 3,
+        "rate": 0.5
+      },
+      "self_contradiction": {
+        "denominator": 3,
+        "numerator": 2,
+        "rate": 0.6666666666666666
+      },
+      "source_attribution": {
+        "denominator": 7,
+        "numerator": 2,
+        "rate": 0.2857142857142857
+      },
+      "temporal": {
+        "denominator": 8,
+        "numerator": 4,
+        "rate": 0.5
+      }
+    },
+    "quantity_reasoning": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "source_attribution": {
+      "denominator": 7,
+      "numerator": 2,
+      "rate": 0.2857142857142857
+    },
+    "v87_controlled": {
+      "denominator": 33,
+      "numerator": 33,
+      "rate": 1.0
+    }
+  },
+  "v94_dim96_seed11": {
+    "assin2_490_3way": {
+      "denominator": 490,
+      "numerator": 385,
+      "rate": 0.7857142857142857
+    },
+    "conflicting_precision": {
+      "denominator": 8,
+      "numerator": 3,
+      "rate": 0.375
+    },
+    "conflicting_recall": {
+      "denominator": 8,
+      "numerator": 3,
+      "rate": 0.375
+    },
+    "contradiction": {
+      "denominator": 5,
+      "numerator": 1,
+      "rate": 0.2
+    },
+    "eval_78_balanced": {
+      "denominator": 78,
+      "numerator": 50,
+      "rate": 0.6410256410256411
+    },
+    "macro_f1": 0.5759557344064385,
+    "phenomena_breakdown": {
+      "affirmation": {
+        "denominator": 10,
+        "numerator": 4,
+        "rate": 0.4
+      },
+      "antonym": {
+        "denominator": 11,
+        "numerator": 5,
+        "rate": 0.45454545454545453
+      },
+      "compatible_clauses": {
+        "denominator": 3,
+        "numerator": 2,
+        "rate": 0.6666666666666666
+      },
+      "conditional": {
+        "denominator": 4,
+        "numerator": 4,
+        "rate": 1.0
+      },
+      "contradiction": {
+        "denominator": 5,
+        "numerator": 1,
+        "rate": 0.2
+      },
+      "correction": {
+        "denominator": 5,
+        "numerator": 3,
+        "rate": 0.6
+      },
+      "double_negation": {
+        "denominator": 1,
+        "numerator": 1,
+        "rate": 1.0
+      },
+      "entity_scope": {
+        "denominator": 12,
+        "numerator": 7,
+        "rate": 0.5833333333333334
+      },
+      "hypothetical": {
+        "denominator": 4,
+        "numerator": 4,
+        "rate": 1.0
+      },
+      "implicit_negation": {
+        "denominator": 2,
+        "numerator": 1,
+        "rate": 0.5
+      },
+      "missing_context": {
+        "denominator": 6,
+        "numerator": 2,
+        "rate": 0.3333333333333333
+      },
+      "multi_word_negation": {
+        "denominator": 2,
+        "numerator": 2,
+        "rate": 1.0
+      },
+      "negated_proposition": {
+        "denominator": 4,
+        "numerator": 4,
+        "rate": 1.0
+      },
+      "negation": {
+        "denominator": 7,
+        "numerator": 6,
+        "rate": 0.8571428571428571
+      },
+      "negation_scope": {
+        "denominator": 2,
+        "numerator": 2,
+        "rate": 1.0
+      },
+      "negative_concord_pt": {
+        "denominator": 2,
+        "numerator": 2,
+        "rate": 1.0
+      },
+      "paraphrase": {
+        "denominator": 7,
+        "numerator": 4,
+        "rate": 0.5714285714285714
+      },
+      "quantity": {
+        "denominator": 10,
+        "numerator": 10,
+        "rate": 1.0
+      },
+      "quoted_hedged": {
+        "denominator": 2,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "role_swap": {
+        "denominator": 6,
+        "numerator": 3,
+        "rate": 0.5
+      },
+      "self_contradiction": {
+        "denominator": 3,
+        "numerator": 2,
+        "rate": 0.6666666666666666
+      },
+      "source_attribution": {
+        "denominator": 7,
+        "numerator": 2,
+        "rate": 0.2857142857142857
+      },
+      "temporal": {
+        "denominator": 8,
+        "numerator": 4,
+        "rate": 0.5
+      }
+    },
+    "quantity_reasoning": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "source_attribution": {
+      "denominator": 7,
+      "numerator": 2,
+      "rate": 0.2857142857142857
+    },
+    "v87_controlled": {
+      "denominator": 33,
+      "numerator": 33,
+      "rate": 1.0
+    }
+  }
+}

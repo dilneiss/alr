@@ -8,7 +8,7 @@
     ]
   },
   "engine": "JevTypedJudgeEngine::evaluate_dynamic_choice (and the verified variant)",
-  "generated_at": "unix:1795952414",
+  "generated_at": "unix:1796095889",
   "invariance": {
     "checks": 40,
     "identifier_invariance_rate": 1.0,
@@ -17,9 +17,9 @@
     "order_invariant": 40
   },
   "latency_us": {
-    "p50": 5232.0,
-    "p95": 6186.299999999999,
-    "p99": 6546.200000000001,
+    "p50": 1128.0,
+    "p95": 1320.5,
+    "p99": 1493.6000000000001,
     "samples": 280
   },
   "per_language": [

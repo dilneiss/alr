@@ -638,11 +638,34 @@ impl KnowledgeArtifact {
         if let Some(repr) = &self.semantic_representation {
             repr.validate()?;
         }
+        if self.capabilities.contains(&Capability::Score) && declares_sem_repr {
+            let has_v94 = self
+                .semantic_representation
+                .as_ref()
+                .is_some_and(|r| r.spec.v94.is_some());
+            if !has_v94 {
+                bail!("`score` capability declared with `semantic_representation` requires a V9.4 Score spec (`v94`)");
+            }
+        }
         if self.capabilities.contains(&Capability::Compressed) && self.classifier.quant.bits() >= 32
         {
             bail!("compressed declared without quantized weights");
         }
         Ok(())
+    }
+
+    /// Returns `true` only when the artifact explicitly declares both `Capability::Score`
+    /// and `Capability::SemanticRepresentation` and embeds a validated V9.4 Score head.
+    /// `SemanticRepresentation` alone NEVER implies `Score` capability.
+    pub fn supports_semantic_score(&self) -> bool {
+        self.capabilities.contains(&Capability::Score)
+            && self
+                .capabilities
+                .contains(&Capability::SemanticRepresentation)
+            && self
+                .semantic_representation
+                .as_ref()
+                .is_some_and(|r| r.spec.v94.is_some())
     }
 
     /// Deterministic serialization.

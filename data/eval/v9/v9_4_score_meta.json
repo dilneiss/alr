@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "paraphrase_pairs": [
+    {
+      "id_a": "v94-score-eval-0234",
+      "id_b": "v94-score-eval-0235",
+      "gold_level": 0
+    },
+    {
+      "id_a": "v94-score-eval-0236",
+      "id_b": "v94-score-eval-0237",
+      "gold_level": 1
+    },
+    {
+      "id_a": "v94-score-eval-0238",
+      "id_b": "v94-score-eval-0239",
+      "gold_level": 2
+    },
+    {
+      "id_a": "v94-score-eval-0240",
+      "id_b": "v94-score-eval-0241",
+      "gold_level": 3
+    },
+    {
+      "id_a": "v94-score-eval-0242",
+      "id_b": "v94-score-eval-0243",
+      "gold_level": 4
+    }
+  ],
+  "monotonicity_pairs": [
+    {
+      "language": "en",
+      "rubric": {
+        "direction": "ascending",
+        "min": 0.0,
+        "max": 4.0,
+        "levels": [
+          "normal operation without errors",
+          "minor visual typo",
+          "moderate delay requiring retry",
+          "major outage blocking orders",
+          "critical data breach and fund loss"
+        ]
+      },
+      "text_before": "Payment flow completed normally without delay.",
+      "text_after": "Payment checkout experienced major outage blocking orders for hours.",
+      "expectation": "worsening_must_increase"
+    },
+    {
+      "language": "en",
+      "rubric": {
+        "direction": "ascending",
+        "min": 0.0,
+        "max": 4.0,
+        "levels": [
+          "normal operation without errors",
+          "minor visual typo",
+          "moderate delay requiring retry",
+          "major outage blocking orders",
+          "critical data breach and fund loss"
+        ]
+      },
+      "text_before": "Customer data was leaked and unauthorized funds were lost in critical breach.",
+      "text_after": "Minor visual typo appeared briefly in receipt footer.",
+      "expectation": "improving_must_decrease"
+    },
+    {
+      "language": "pt-BR",
+      "rubric": {
+        "direction": "ascending",
+        "min": 0.0,
+        "max": 4.0,
+        "levels": [
+          "operacao normal sem impacto",
+          "erro visual leve sem prejuizo",
+          "atraso moderado exigindo nova tentativa",
+          "falha grave bloqueando pedidos",
+          "perda critica de dados e fraude"
+        ]
+      },
+      "text_before": "Pequeno erro visual leve no rodape sem prejuizo ao fluxo.",
+      "text_after": "Falha grave bloqueando pedidos e paralisando o faturamento.",
+      "expectation": "worsening_must_increase"
+    },
+    {
+      "language": "en",
+      "rubric": {
+        "direction": "descending",
+        "min": 0.0,
+        "max": 4.0,
+        "levels": [
+          "normal operation completed without errors",
+          "minor visual typo on receipt",
+          "moderate delay requiring retry",
+          "major outage blocking orders",
+          "critical data breach and fund loss"
+        ]
+      },
+      "text_before": "Major outage blocking orders across region.",
+      "text_after": "Normal operation completed without errors.",
+      "expectation": "improving_on_descending_must_increase_score"
+    }
+  ],
+  "multi_criteria_cases": [
+    {
+      "language": "en",
+      "title": "Customer service reply & refund handling",
+      "text": "The agent politely apologized for the 2-day outage, immediately credited the $50 chargeback reversal cleanly, and linked a clear tracking receipt.",
+      "criteria": [
+        {
+          "criterion_id": "empathy",
+          "weight": 1.0,
+          "expected_level": 3,
+          "rubric": {
+            "direction": "ascending",
+            "min": 0.0,
+            "max": 3.0,
+            "levels": [
+              "rude: dismissive blame shifting",
+              "curt: abrupt formulaic reply without acknowledgment",
+              "courteous: polite acknowledgment of inconvenience",
+              "empathetic: warm personalized apology addressing impact clearly"
+            ]
+          }
+        },
+        {
+          "criterion_id": "resolution",
+          "weight": 2.0,
+          "expected_level": 3,
+          "rubric": {
+            "direction": "ascending",
+            "min": 0.0,
+            "max": 3.0,
+            "levels": [
+              "unresolved: no refund or fix offered",
+              "partial: promised follow-up without settlement action",
+              "resolved_slow: credited refund pending manual verification",
+              "resolved_complete: credited reversal immediately with tracking confirmation"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "title": "Incomplete rude response",
+      "text": "Not our fault your card declined; wait until next month and stop emailing.",
+      "criteria": [
+        {
+          "criterion_id": "empathy",
+          "weight": 1.0,
+          "expected_level": 0,
+          "rubric": {
+            "direction": "ascending",
+            "min": 0.0,
+            "max": 3.0,
+            "levels": [
+              "rude: dismissive blame shifting",
+              "curt: abrupt formulaic reply without acknowledgment",
+              "courteous: polite acknowledgment of inconvenience",
+              "empathetic: warm personalized apology addressing impact clearly"
+            ]
+          }
+        },
+        {
+          "criterion_id": "resolution",
+          "weight": 2.0,
+          "expected_level": 0,
+          "rubric": {
+            "direction": "ascending",
+            "min": 0.0,
+            "max": 3.0,
+            "levels": [
+              "unresolved: no refund or fix offered",
+              "partial: promised follow-up without settlement action",
+              "resolved_slow: credited refund pending manual verification",
+              "resolved_complete: credited reversal immediately with tracking confirmation"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "language": "pt-BR",
+      "title": "Atendimento com empatia e estorno parcial",
+      "text": "Pedimos sinceras desculpas pelo transtorno no frete; registramos sua solicitacao para analise posterior sem estorno imediato.",
+      "criteria": [
+        {
+          "criterion_id": "empatia",
+          "weight": 1.0,
+          "expected_level": 3,
+          "rubric": {
+            "direction": "ascending",
+            "min": 0.0,
+            "max": 3.0,
+            "levels": [
+              "grosseiro: culpa cliente e ignora problema",
+              "seco: resposta mecanica sem reconhecimento",
+              "educado: agradece contato com tom neutro",
+              "empatico: pede sinceras desculpas reconhecendo transtorno"
+            ]
+          }
+        },
+        {
+          "criterion_id": "resolucao",
+          "weight": 1.0,
+          "expected_level": 1,
+          "rubric": {
+            "direction": "ascending",
+            "min": 0.0,
+            "max": 3.0,
+            "levels": [
+              "sem_solucao: nega atendimento e encerra",
+              "parcial: registra solicitacao para analise posterior sem estorno imediato",
+              "resolvido_lento: estorno aprovado aguardando prazo bancario",
+              "resolvido_completo: estorno imediato e comprovante anexado"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

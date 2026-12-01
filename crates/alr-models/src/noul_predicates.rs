@@ -166,56 +166,44 @@ pub fn parse_numeric_with_unit(v: &Value) -> Option<(f64, Option<String>)> {
     }
 }
 
-pub fn parse_numeric_str(raw: &str) -> Option<(f64, Option<String>)> {
-    let s = raw.trim();
-    if s.is_empty() {
-        return None;
-    }
-    let lower = s.to_ascii_lowercase();
-    let unit = if lower.contains('%') || lower.contains("pct") || lower.contains("percent") {
-        Some("%".to_string())
-    } else if lower.contains("cents") || lower.contains("centavos") {
-        Some("cents".to_string())
-    } else if lower.contains("r$")
-        || lower.contains("brl")
-        || lower.contains('$')
-        || lower.contains("usd")
-        || lower.contains("eur")
-    {
-        Some("currency".to_string())
-    } else if let Some((secs, _u)) = parse_duration_seconds_with_tag(s) {
-        return Some((secs, Some("seconds".to_string())));
-    } else {
-        None
-    };
+use crate::quantity::{
+    convert_quantity_decimal, parse_unit_id, parse_value_with_typed_unit, CurrencyCode,
+    DecimalValue, LocaleAmbiguity, UnitFamily, UnitId,
+};
 
-    let filtered: String = s
-        .chars()
-        .filter(|c| c.is_ascii_digit() || matches!(c, '.' | ',' | '-'))
-        .collect();
-    if filtered.is_empty() || filtered == "-" || filtered == "." || filtered == "," {
+pub fn parse_numeric_str(raw: &str) -> Option<(f64, Option<String>)> {
+    let (dec, unit_id, amb) = parse_value_with_typed_unit(raw)?;
+    if amb == LocaleAmbiguity::Ambiguous {
         return None;
     }
-    // Handle both US (`1,250.50`) and BR/EU (`1.250,50`) separators cleanly.
-    let canonical = if filtered.contains(',') && filtered.contains('.') {
-        let last_c = filtered.rfind(',');
-        let last_d = filtered.rfind('.');
-        if last_c > last_d {
-            filtered.replace('.', "").replace(',', ".")
-        } else {
-            filtered.replace(',', "")
-        }
-    } else if filtered.contains(',') {
-        let parts: Vec<&str> = filtered.split(',').collect();
-        if parts.len() == 2 && parts[1].len() <= 2 {
-            filtered.replace(',', ".")
-        } else {
-            filtered.replace(',', "")
-        }
-    } else {
-        filtered
+    let val = match unit_id {
+        UnitId::Millisecond
+        | UnitId::Second
+        | UnitId::Minute
+        | UnitId::Hour
+        | UnitId::Day
+        | UnitId::Week => unit_id.to_base(dec).ok()?.to_f64(),
+        _ => dec.to_f64(),
     };
-    canonical.parse::<f64>().ok().map(|n| (n, unit))
+    let legacy_unit = match unit_id {
+        UnitId::Percent => Some("%".to_string()),
+        UnitId::PercentagePoint => Some("pp".to_string()),
+        UnitId::CurrencyCents(_) => Some("cents".to_string()),
+        UnitId::CurrencyMajor(CurrencyCode::Usd) => Some("usd".to_string()),
+        UnitId::CurrencyMajor(CurrencyCode::Brl) => Some("brl".to_string()),
+        UnitId::CurrencyMajor(CurrencyCode::Eur) => Some("eur".to_string()),
+        UnitId::CurrencyMajor(CurrencyCode::Gbp) => Some("gbp".to_string()),
+        UnitId::CurrencyMajor(CurrencyCode::GenericCurrency) => Some("currency".to_string()),
+        UnitId::Millisecond
+        | UnitId::Second
+        | UnitId::Minute
+        | UnitId::Hour
+        | UnitId::Day
+        | UnitId::Week => Some("seconds".to_string()),
+        UnitId::Dimensionless => None,
+        other => Some(other.family().canonical_tag()),
+    };
+    Some((val, legacy_unit))
 }
 
 fn convert_to_target_unit(
@@ -223,56 +211,36 @@ fn convert_to_target_unit(
     src_unit: Option<&str>,
     target_unit: Option<&str>,
 ) -> Option<f64> {
-    match (src_unit, target_unit) {
-        (_, None) | (None, Some("currency")) | (None, Some("%")) => Some(val),
-        (Some(su), Some(tu)) if su == tu => Some(val),
-        (Some("cents"), Some("currency" | "usd" | "brl" | "dollars")) => Some(val / 100.0),
-        (Some("currency" | "usd" | "brl" | "dollars"), Some("cents")) => Some(val * 100.0),
-        (Some("seconds"), Some("seconds" | "s")) => Some(val),
-        (Some("seconds"), Some("minutes" | "m" | "min")) => Some(val / 60.0),
-        (Some("seconds"), Some("hours" | "h" | "hr")) => Some(val / 3600.0),
-        (Some("seconds"), Some("days" | "d")) => Some(val / 86400.0),
-        (Some("currency"), Some("usd" | "brl" | "eur")) => Some(val),
-        (Some(_), Some(_)) => None,
-        (None, Some(_)) => Some(val),
+    if !val.is_finite() {
+        return None;
     }
+    match (src_unit, target_unit) {
+        (_, None) => return Some(val),
+        (Some(su), Some(tu)) if su == tu => return Some(val),
+        (None, Some("currency" | "%" | "pp")) => return Some(val),
+        (None, Some(_)) => return Some(val),
+        _ => {}
+    }
+    let src_s = src_unit?;
+    let tgt_s = target_unit?;
+    let src_id = parse_unit_id(src_s, None);
+    let tgt_id = parse_unit_id(tgt_s, None);
+    if matches!(src_id, UnitId::Dimensionless) && matches!(tgt_id, UnitId::Dimensionless) {
+        return if src_s == tgt_s { Some(val) } else { None };
+    }
+    let dec = DecimalValue::from_f64_rounded(val, 6).ok()?;
+    convert_quantity_decimal(dec, src_id, tgt_id)
+        .ok()
+        .map(|d| d.to_f64())
 }
 
 fn parse_duration_seconds_with_tag(raw: &str) -> Option<(f64, &'static str)> {
-    let lower = raw.trim().to_ascii_lowercase();
-    let num_end = lower
-        .char_indices()
-        .take_while(|&(_, c)| c.is_ascii_digit() || matches!(c, '.' | ',' | ' '))
-        .map(|(i, c)| i + c.len_utf8())
-        .last()?;
-    let num_str = lower[..num_end].trim().replace(',', ".");
-    let val: f64 = num_str.parse().ok()?;
-    let unit_str = lower[num_end..].trim();
-    if matches!(
-        unit_str,
-        "s" | "sec" | "secs" | "second" | "seconds" | "segundo" | "segundos"
-    ) {
-        Some((val, "seconds"))
-    } else if matches!(
-        unit_str,
-        "m" | "min" | "mins" | "minute" | "minutes" | "minuto" | "minutos"
-    ) {
-        Some((val * 60.0, "seconds"))
-    } else if matches!(
-        unit_str,
-        "h" | "hr" | "hrs" | "hour" | "hours" | "hora" | "horas"
-    ) {
-        Some((val * 3600.0, "seconds"))
-    } else if matches!(unit_str, "d" | "day" | "days" | "dia" | "dias") {
-        Some((val * 86400.0, "seconds"))
-    } else if matches!(
-        unit_str,
-        "w" | "wk" | "week" | "weeks" | "semana" | "semanas"
-    ) {
-        Some((val * 604800.0, "seconds"))
-    } else {
-        None
+    let (dec, unit_id, amb) = parse_value_with_typed_unit(raw)?;
+    if amb == LocaleAmbiguity::Ambiguous || unit_id.family() != UnitFamily::Duration {
+        return None;
     }
+    let secs = unit_id.to_base(dec).ok()?.to_f64();
+    Some((secs, "seconds"))
 }
 
 /// Parse `YYYY-MM-DD` or `DD/MM/YYYY` into `(year, month, day)`.

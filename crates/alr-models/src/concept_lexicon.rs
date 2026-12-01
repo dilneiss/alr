@@ -503,6 +503,44 @@ const CONCEPTS: &[Concept] = &[
             "cobranca duplicada",
         ],
     },
+    Concept {
+        id: "dismissive_blame",
+        terms: &[
+            "rude",
+            "dismissive",
+            "blame",
+            "blaming",
+            "fault",
+            "grosseiro",
+            "grosseira",
+            "culpa",
+            "culpando",
+            "ignora",
+            "desrespeito",
+        ],
+        phrases: &["not our fault", "stop emailing", "nao e nossa culpa"],
+    },
+    Concept {
+        id: "declined_unresolved",
+        terms: &[
+            "unresolved",
+            "declined",
+            "refused",
+            "denied",
+            "rejected",
+            "recusado",
+            "recusada",
+            "negado",
+            "negada",
+            "sem solucao",
+        ],
+        phrases: &[
+            "no refund",
+            "sem estorno",
+            "nao resolvido",
+            "wait until next month",
+        ],
+    },
 ];
 
 /// Folded term (single token) -> concept ids.

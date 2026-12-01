@@ -1443,6 +1443,97 @@ impl ArtifactService {
         Ok(build_payload(outcome, prov))
     }
 
+    /// Execute a request-time dynamic `Score` evaluation under strict capability checking:
+    /// an active `SemanticRepresentation` is forwarded ONLY when the `ALRKA1` artifact explicitly
+    /// declares `Capability::Score` alongside a valid V9.4 Score head (`supports_semantic_score()`).
+    pub fn evaluate_dynamic_score_with_consistency<T>(
+        &self,
+        strong: bool,
+        f: impl FnOnce(
+            Option<&alr_models::semantic_compiler::SemanticCompilerModel>,
+        ) -> Result<T, ArtifactError>,
+        build_payload: impl FnOnce(T, DynamicChoiceArtifactProvenance, bool) -> Value,
+    ) -> Result<Value, ArtifactError> {
+        self.fire_hook(RaceBoundary::BeforeSnapshot);
+        let (snap_active, snap_gen, snap_epoch) = {
+            let state = self.served.read();
+            if state.quarantined || self.revocation.is_quarantined() {
+                return Err(ArtifactError::Quarantined(format!(
+                    "runtime is quarantined awaiting Admin restore reconciliation: {}",
+                    self.revocation.quarantine_reasons().join("; ")
+                )));
+            }
+            (state.active.clone(), state.generation, state.commit_epoch)
+        };
+        self.fire_hook(RaceBoundary::AfterSnapshot);
+        self.fire_hook(RaceBoundary::DuringInference);
+        let score_declared = snap_active
+            .as_ref()
+            .is_some_and(|a| a.artifact.supports_semantic_score());
+        let repr = if score_declared {
+            snap_active
+                .as_ref()
+                .and_then(|a| a.artifact.semantic_representation())
+        } else {
+            None
+        };
+        let outcome = f(repr)?;
+        self.fire_hook(RaceBoundary::AfterInference);
+
+        if strong {
+            self.fire_hook(RaceBoundary::BeforeValidation);
+            let commit_guard = self.served.read();
+            if commit_guard.quarantined || self.revocation.is_quarantined() {
+                return Err(ArtifactError::Quarantined(
+                    "runtime entered restore quarantine before decision commit".to_string(),
+                ));
+            }
+            let same_active = match (&commit_guard.active, &snap_active) {
+                (None, None) => true,
+                (Some(cur), Some(prev)) => {
+                    cur.artifact_id == prev.artifact_id
+                        && cur.sha256 == prev.sha256
+                        && cur.generation == prev.generation
+                }
+                _ => false,
+            };
+            if commit_guard.generation != snap_gen || !same_active {
+                return Err(ArtifactError::Conflict(format!(
+                    "active knowledge generation changed from {} to {} while dynamic score was computed; retry against the new generation",
+                    snap_gen, commit_guard.generation
+                )));
+            }
+            self.fire_hook(RaceBoundary::AfterValidationBeforeCommit);
+            let prov = DynamicChoiceArtifactProvenance {
+                tenant: self.tenant.clone(),
+                artifact_id: snap_active.as_ref().map(|a| a.artifact_id.clone()),
+                artifact_sha256: snap_active.as_ref().map(|a| a.sha256.clone()),
+                generation: snap_gen,
+                commit_epoch: commit_guard.commit_epoch,
+                revocation_seq: self.revocation.revocation_seq(),
+                restore_generation: self.revocation.restore_generation(),
+                consistency: "strong",
+                semantic_representation_used: repr.is_some(),
+            };
+            let payload = build_payload(outcome, prov, score_declared);
+            drop(commit_guard);
+            return Ok(payload);
+        }
+
+        let prov = DynamicChoiceArtifactProvenance {
+            tenant: self.tenant.clone(),
+            artifact_id: snap_active.as_ref().map(|a| a.artifact_id.clone()),
+            artifact_sha256: snap_active.as_ref().map(|a| a.sha256.clone()),
+            generation: snap_gen,
+            commit_epoch: snap_epoch,
+            revocation_seq: self.revocation.revocation_seq(),
+            restore_generation: self.revocation.restore_generation(),
+            consistency: "snapshot",
+            semantic_representation_used: repr.is_some(),
+        };
+        Ok(build_payload(outcome, prov, score_declared))
+    }
+
     pub fn verify_freshness(
         &self,
         expected_artifact_id: Option<&str>,

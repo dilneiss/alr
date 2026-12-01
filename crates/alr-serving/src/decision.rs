@@ -132,6 +132,29 @@ impl DecisionRuntime {
         self.jev.evaluate_dynamic_score(state, q)
     }
 
+    /// Governed dynamic `Score` optionally evaluated with an explicit V9.4 `Capability::Score`
+    /// `SemanticRepresentation` (`ALRSR1` with `spec.v94`), falling back cleanly to `dynamic_score::score`.
+    pub fn dynamic_score_with_representation(
+        &self,
+        state: &str,
+        q: &alr_models::jev_playground::JevQuestionInput,
+        repr: Option<&alr_models::semantic_compiler::SemanticCompilerModel>,
+    ) -> anyhow::Result<alr_models::dynamic_score::RubricScoreOutcome> {
+        self.jev
+            .evaluate_dynamic_score_with_representation(state, q, repr)
+    }
+
+    /// Governed multi-criteria `Score` aggregating uncertainty across weighted criteria.
+    pub fn multi_criteria_score_with_representation(
+        &self,
+        state: &str,
+        criteria: &serde_json::Value,
+        repr: Option<&alr_models::semantic_compiler::SemanticCompilerModel>,
+    ) -> anyhow::Result<alr_models::dynamic_score::MultiCriteriaScoreOutcome> {
+        self.jev
+            .evaluate_multi_criteria_score_with_representation(state, criteria, repr)
+    }
+
     /// Typed `Noul` over a previously unseen proposition (V8.7).
     pub fn dynamic_noul(
         &self,

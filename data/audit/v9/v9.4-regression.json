@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "targets": 141,
+  "passed": 875,
+  "failed": 0,
+  "ignored": 1,
+  "fmt_passed": true,
+  "clippy_1_98_1_zero_warnings": true,
+  "clippy_1_100_0_zero_warnings": true
+}

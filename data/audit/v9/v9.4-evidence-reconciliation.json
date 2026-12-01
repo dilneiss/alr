@@ -1,0 +1,78 @@
+{
+  "assin2_reported_78_57_reconciliation": {
+    "d0_structural_only_rate": {
+      "denominator": 490,
+      "numerator": 390,
+      "rate": 0.7959183673469388
+    },
+    "d5_full_rate": {
+      "denominator": 490,
+      "numerator": 385,
+      "rate": 0.7857142857142857
+    },
+    "dataset": "data/datasets/dev_export/assin2/validation.jsonl (490 clean rows after 10 excluded_val_ids)",
+    "ground_truth_labels": "binary entailment (244 entailment, 246 none) plus 5-level similarity 1.0..5.0",
+    "metric_name": "binary_entailed_vs_non_3way (NEUTRAL or CONTRADICTION predicted maps to none)"
+  },
+  "dependency_and_footprint_reconciliation": {
+    "alr_serve_minimal_direct_deps": 5,
+    "alr_serve_minimal_no_dev_deps": 127,
+    "alr_serve_minimal_normal_unique_deps": 125,
+    "loaded_rss_mib": 21.602,
+    "minimal_executable_bytes": 8535040,
+    "weight_ram_bytes": 7641416
+  },
+  "schema": 1,
+  "v86_dynamic_score_reconciliation": {
+    "flat_uniform_rows": 10,
+    "original_json_abstained_count": 8,
+    "original_json_overall_all_24_mae": 1.2464583333333332,
+    "original_json_overall_within_one": 0.5416666666666666,
+    "per_language_key_bug_in_v86_json": {
+      "actual_predicate_used_in_harness": "(outcome.score - level).abs() < 0.5 (exact level agreement, not <= 1.0)",
+      "json_key": "per_language_exact_within_one_level",
+      "recorded_values": {
+        "en": {
+          "rows": 15,
+          "within_one_level": 0.2
+        },
+        "pt-BR": {
+          "rows": 9,
+          "within_one_level": 0.1111111111111111
+        }
+      },
+      "true_within_one_en": 0.6,
+      "true_within_one_pt_br": 0.4444444444444444
+    },
+    "reproduced_accepted_16": {
+      "exact_count": 3,
+      "exact_pct": 0.1875,
+      "kendall": 0.566551652181001,
+      "mae": 1.3071875,
+      "rmse": 1.5078891910548333,
+      "rows": 16,
+      "spearman": 0.6441387060493272,
+      "within_one_count": 7,
+      "within_one_pct": 0.4375
+    },
+    "reproduced_all_24": {
+      "exact_count": 4,
+      "exact_pct": 0.16666666666666666,
+      "kendall": 0.5504148859169656,
+      "mae": 1.2464583333333332,
+      "rmse": 1.4343941374903435,
+      "spearman": 0.6283218374150698,
+      "within_one_count": 13,
+      "within_one_pct": 0.5416666666666666
+    },
+    "root_cause_pava_density_bug": "dynamic_score::score applies isotonic_increasing on raw per-level match densities before softmax, flattening every below-top evidence pattern (e.g. level 0,1,2) into uniform probabilities [0.2; 5] with score = 2.0"
+  },
+  "v93_4state_eval_size": {
+    "conflicting_evidence_eval_rows": 8,
+    "conflicting_evidence_fp": 11,
+    "conflicting_evidence_tp": 3,
+    "eval_noul_4state_rows": 78,
+    "suite_file": "data/eval/v9/v9_3_reasoning_suite.jsonl",
+    "total_rows": 305
+  }
+}

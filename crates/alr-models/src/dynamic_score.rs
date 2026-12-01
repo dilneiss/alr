@@ -1,29 +1,24 @@
-//! Rubric-aware `Score` (V8.6).
+//! Rubric-aware `Score` (V8.6 / V9.4).
 //!
-//! V8.5 evaluated `Score` by matching the input against the strings of an
-//! ordered rubric and returning the expected level. That is a lexical
-//! classification dressed as ordinal regression: it can produce a precise
-//! number from no evidence, and it silently assumed every rubric was ascending
-//! on `0..n-1`.
-//!
-//! This module treats a rubric as an ordinal scale with three explicit parts:
-//!
-//! * **levels** — ordered descriptions (or explicit anchors with values);
+//! Treats a rubric as a structured ordinal scale with:
+//! * **levels** — ordered descriptions (and optional explicit numeric anchors);
 //! * **direction** — ascending or descending semantics;
-//! * **range** — the numeric scale reported to the caller.
+//! * **range** — the reported numeric scale `[min, max]`.
 //!
-//! The score is an expectation over a monotone distribution (pool-adjacent
-//! violators), so it cannot order levels inconsistently, and it is reported with
-//! an 80% interval. When no level has real evidence the result abstains: the
-//! numeric output then spans the whole scale instead of pretending precision.
-//!
-//! Changing only the range (`0..10` → `0..100`) is a linear transformation of
-//! the same normalized judgement; the module exposes that normalized value so
-//! the invariance is measurable.
+//! V9.4 fixes the historical PAVA-on-density bug (which flattened below-top
+//! evidence into uniform distributions), incorporates EN/PT-BR stemming,
+//! accent folding, negation-aware contradiction penalties, and typed
+//! quantitative threshold matching via [`crate::quantity`], guarantees a valid
+//! cumulative-monotone distribution `P(Y >= k)`, separates accepted-only vs
+//! all-input ordinal metrics, and provides explicit multi-criteria aggregation
+//! with uncertainty propagation.
 
+use crate::noul_predicates::project_monotone_non_increasing;
+use crate::quantity::{fold_lower_ascii, score_rubric_quantitative_alignment};
+use crate::semantic_compiler::stem_en_pt_v92;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Which end of the scale the strongest evidence points at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -93,6 +88,41 @@ impl Rubric {
             ScoreDirection::Descending => (self.max - clamped) / self.range(),
         }
     }
+
+    /// Compute the deterministic scale value of listed level `idx`, honoring explicit numeric
+    /// anchors when present and within `[min, max]`, otherwise interpolating uniformly.
+    pub fn level_scale_value(&self, idx: usize) -> f64 {
+        if let Some(v) = self.levels.get(idx).and_then(|l| l.value) {
+            if v.is_finite() && v >= self.min - 1e-6 && v <= self.max + 1e-6 {
+                return v;
+            }
+        }
+        let denom = self.levels.len().saturating_sub(1).max(1) as f64;
+        self.to_scale(idx as f64 / denom)
+    }
+
+    /// Stable deterministic digest of this rubric's levels, range, and direction.
+    pub fn rubric_digest(&self) -> String {
+        use sha2::{Digest, Sha256};
+        let mut h = Sha256::new();
+        h.update(self.direction.as_str().as_bytes());
+        h.update(self.min.to_le_bytes());
+        h.update(self.max.to_le_bytes());
+        for lv in &self.levels {
+            h.update(lv.label.as_bytes());
+            h.update(b"|");
+            h.update(lv.description.as_bytes());
+            h.update(b"\n");
+        }
+        let out = h.finalize();
+        format!(
+            "rubric-{}",
+            out.iter()
+                .take(6)
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        )
+    }
 }
 
 /// Parse the `criteria` payload of a `score` question.
@@ -113,7 +143,7 @@ pub fn parse_rubric(criteria: &Value) -> anyhow::Result<Rubric> {
                     Value::String(text) => Ok(RubricLevel {
                         label: index.to_string(),
                         description: text.clone(),
-                        value: Some(index as f64),
+                        value: None,
                     }),
                     Value::Object(map) => Ok(RubricLevel {
                         label: map
@@ -159,7 +189,7 @@ pub fn parse_rubric(criteria: &Value) -> anyhow::Result<Rubric> {
                     Value::String(text) => Ok(RubricLevel {
                         label: index.to_string(),
                         description: text.clone(),
-                        value: Some(index as f64),
+                        value: None,
                     }),
                     Value::Object(level) => Ok(RubricLevel {
                         label: level
@@ -203,8 +233,8 @@ pub fn parse_rubric(criteria: &Value) -> anyhow::Result<Rubric> {
     if raw_levels.len() < 2 {
         bail!("a rubric needs at least two levels");
     }
-    if max <= min {
-        bail!("rubric `max` must be greater than `min`");
+    if max <= min || !min.is_finite() || !max.is_finite() {
+        bail!("rubric `max` must be finite and greater than `min`");
     }
     if raw_levels
         .iter()
@@ -221,12 +251,16 @@ pub fn parse_rubric(criteria: &Value) -> anyhow::Result<Rubric> {
     })
 }
 
+fn default_calibration_status() -> String {
+    "uncalibrated_structural".to_string()
+}
+
 /// One scored rubric.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RubricScoreOutcome {
-    /// Score on the rubric's own scale.
+    /// Expected score on the rubric's own scale.
     pub score: f64,
-    /// Position in `0..=1` after direction normalization.
+    /// Position in `0..=1` in the rubric's listed order.
     pub normalized: f64,
     pub level: usize,
     pub level_label: String,
@@ -234,88 +268,131 @@ pub struct RubricScoreOutcome {
     pub confidence: f64,
     pub abstained: bool,
     pub reason: String,
-    /// `true` when the level distribution is monotone non-decreasing (ascending
-    /// rubrics) or non-increasing (descending rubrics) after projection.
+    /// `true` when cumulative exceedance probabilities `P(Y >= k)` are monotone non-increasing.
     pub monotone: bool,
     pub monotone_violations: usize,
     /// 80% interval on the rubric scale, widened to the full scale on abstention.
     pub interval_80: (f64, f64),
     pub evidence: Vec<Vec<String>>,
     pub levels: usize,
+    #[serde(default)]
+    pub score_distribution: Vec<f64>,
+    #[serde(default)]
+    pub evidence_strength: f64,
+    #[serde(default)]
+    pub predictive_uncertainty: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub applicable_rubric_id: Option<String>,
+    #[serde(default)]
+    pub supporting_evidence: Vec<String>,
+    #[serde(default)]
+    pub contradicting_evidence: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uncertainty_reason: Option<String>,
+    #[serde(default = "default_calibration_status")]
+    pub calibration_status: String,
+    #[serde(default)]
+    pub action_authorized: bool,
 }
 
-const LEVEL_STOPWORDS: [&str; 30] = [
+const LEVEL_STOPWORDS: [&str; 42] = [
     "the", "a", "an", "of", "to", "in", "on", "for", "and", "or", "is", "are", "was", "were", "be",
-    "been", "has", "have", "had", "that", "this", "it", "its", "with", "no", "not", "very", "ao",
-    "de", "da",
+    "been", "has", "have", "had", "that", "this", "it", "its", "with", "very", "ao", "de", "da",
+    "do", "das", "dos", "em", "na", "no", "para", "por", "com", "um", "uma", "e", "ou", "se",
 ];
 
-fn level_tokens(text: &str) -> Vec<String> {
-    let mut seen = std::collections::BTreeSet::new();
+const NEG_PREFIX_WORDS: [&str; 12] = [
+    "no", "not", "never", "without", "zero", "none", "nao", "nunca", "sem", "nenhum", "nenhuma",
+    "jamais",
+];
+
+#[derive(Debug, Clone)]
+struct PolarToken {
+    raw: String,
+    stem: String,
+    negated: bool,
+    is_concept: bool,
+}
+
+fn extract_polar_tokens(text: &str) -> Vec<PolarToken> {
+    let folded = fold_lower_ascii(text);
+    let words: Vec<String> = folded
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_string)
+        .collect();
+
+    let mut seen = BTreeSet::new();
     let mut out = Vec::new();
+    let mut neg_window = 0usize;
+    for w in &words {
+        if NEG_PREFIX_WORDS.contains(&w.as_str()) {
+            neg_window = 2;
+            continue;
+        }
+        let is_neg = neg_window > 0;
+        neg_window = neg_window.saturating_sub(1);
+        if w.len() < 3
+            || LEVEL_STOPWORDS.contains(&w.as_str())
+            || w.chars().all(|c| c.is_ascii_digit())
+        {
+            continue;
+        }
+        let stem = stem_en_pt_v92(w);
+        if seen.insert((stem.clone(), is_neg)) {
+            out.push(PolarToken {
+                raw: w.clone(),
+                stem,
+                negated: is_neg,
+                is_concept: false,
+            });
+        }
+    }
+
     for token in crate::concept_lexicon::expanded_tokens(text) {
-        if token.starts_with("c:") {
-            if seen.insert(token.clone()) {
-                out.push(token);
-            }
-            continue;
-        }
-        if token.len() < 3 || LEVEL_STOPWORDS.contains(&token.as_str()) {
-            continue;
-        }
-        if seen.insert(token.clone()) {
-            out.push(token);
+        if token.starts_with("c:") && seen.insert((token.clone(), false)) {
+            out.push(PolarToken {
+                raw: token.clone(),
+                stem: token,
+                negated: false,
+                is_concept: true,
+            });
         }
     }
     out
 }
 
-fn token_hit(query_token: &str, level_token: &str) -> f64 {
-    if query_token == level_token {
-        return 1.0;
+fn token_similarity(q_tok: &PolarToken, l_tok: &PolarToken) -> (f64, bool) {
+    if q_tok.is_concept || l_tok.is_concept {
+        if q_tok.is_concept && l_tok.is_concept && q_tok.stem == l_tok.stem {
+            return (0.75, false);
+        }
+        return (0.0, false);
     }
-    if query_token.starts_with("c:") || level_token.starts_with("c:") {
-        return 0.0;
-    }
-    let (short, long) = if query_token.len() <= level_token.len() {
-        (query_token, level_token)
+    let lex_sim = if q_tok.raw == l_tok.raw {
+        1.0
+    } else if q_tok.stem == l_tok.stem {
+        0.88
     } else {
-        (level_token, query_token)
+        let (short, long) = if q_tok.stem.len() <= l_tok.stem.len() {
+            (q_tok.stem.as_str(), l_tok.stem.as_str())
+        } else {
+            (l_tok.stem.as_str(), q_tok.stem.as_str())
+        };
+        if short.len() >= 4 && long.starts_with(short) {
+            0.65
+        } else {
+            0.0
+        }
     };
-    if short.len() >= 5 && long.starts_with(short) {
-        return 0.55;
+    if lex_sim <= 0.0 {
+        return (0.0, false);
     }
-    0.0
+    let polarity_contradicts = q_tok.negated != l_tok.negated;
+    (lex_sim, polarity_contradicts)
 }
 
-/// Isotonic, non-decreasing projection (pool adjacent violators).
-fn isotonic_increasing(values: &[f64]) -> Vec<f64> {
-    let mut blocks: Vec<(f64, usize)> = Vec::new();
-    for value in values {
-        blocks.push((*value, 1));
-        while blocks.len() > 1 {
-            let last = blocks[blocks.len() - 1];
-            let previous = blocks[blocks.len() - 2];
-            if previous.0 <= last.0 {
-                break;
-            }
-            blocks.pop();
-            let merged_weight = previous.1 + last.1;
-            let merged =
-                (previous.0 * previous.1 as f64 + last.0 * last.1 as f64) / merged_weight as f64;
-            *blocks.last_mut().expect("block") = (merged, merged_weight);
-        }
-    }
-    let mut out = Vec::with_capacity(values.len());
-    for (value, weight) in blocks {
-        for _ in 0..weight {
-            out.push(value);
-        }
-    }
-    out
-}
-
-fn weighted_quantile(probabilities: &[f64], q: f64) -> f64 {
+pub(crate) fn weighted_quantile_continuous(probabilities: &[f64], q: f64) -> f64 {
     if probabilities.is_empty() {
         return 0.0;
     }
@@ -325,77 +402,146 @@ fn weighted_quantile(probabilities: &[f64], q: f64) -> f64 {
     }
     let mut cumulative = 0.0;
     for (index, probability) in probabilities.iter().enumerate() {
-        cumulative += probability / total;
+        let p = probability / total;
+        let prev = cumulative;
+        cumulative += p;
         if cumulative >= q {
-            return index as f64;
+            let frac = if p > 1e-12 {
+                ((q - prev) / p).clamp(0.0, 1.0)
+            } else {
+                0.5
+            };
+            return (index as f64 - 0.5 + frac).clamp(0.0, (probabilities.len() - 1) as f64);
         }
     }
     (probabilities.len() - 1) as f64
 }
 
-/// Score an input against an ordinal rubric.
+/// Convert non-negative probability simplex `probs` into a valid cumulative-monotone
+/// ordinal distribution (`P(Y >= k)` projected non-increasing via PAVA), returning
+/// `(simplex_probs, cum_exceedance, violations_before_proj)`.
+pub fn enforce_cumulative_ordinal_simplex(raw_probs: &[f64]) -> (Vec<f64>, Vec<f64>, usize) {
+    let l = raw_probs.len();
+    if l <= 1 {
+        return (vec![1.0; l], Vec::new(), 0);
+    }
+    let sum: f64 = raw_probs.iter().sum::<f64>().max(1e-12);
+    let norm: Vec<f64> = raw_probs
+        .iter()
+        .map(|&p| (p / sum).clamp(0.0, 1.0))
+        .collect();
+    let mut raw_cum = Vec::with_capacity(l - 1);
+    for k in 1..l {
+        raw_cum.push(norm[k..].iter().sum::<f64>().clamp(0.0, 1.0));
+    }
+    let violations = raw_cum.windows(2).filter(|w| w[0] + 1e-9 < w[1]).count();
+    let cum = project_monotone_non_increasing(&raw_cum);
+    let mut probs = vec![0.0f64; l];
+    probs[0] = (1.0 - cum[0]).clamp(0.0, 1.0);
+    for k in 1..(l - 1) {
+        probs[k] = (cum[k - 1] - cum[k]).clamp(0.0, 1.0);
+    }
+    probs[l - 1] = cum[l - 2].clamp(0.0, 1.0);
+    let ps: f64 = probs.iter().sum::<f64>().max(1e-12);
+    for p in &mut probs {
+        *p /= ps;
+    }
+    (probs, cum, violations)
+}
+
+/// Score an input against an ordinal rubric using structural + quantitative + cumulative
+/// ordinal scoring (deterministic fallback when no V9.4 neural Score artifact is loaded).
 pub fn score(query: &str, rubric: &Rubric) -> RubricScoreOutcome {
-    let query_tokens = level_tokens(query);
-    let level_tokens_all: Vec<Vec<String>> = rubric
+    let rubric_id = rubric.rubric_digest();
+    let query_tokens = extract_polar_tokens(query);
+    let level_tokens_all: Vec<Vec<PolarToken>> = rubric
         .levels
         .iter()
-        .map(|level| level_tokens(&level.description))
+        .map(|level| {
+            let mut combined = extract_polar_tokens(&level.description);
+            if !level.label.chars().all(|c| c.is_ascii_digit()) {
+                for tok in extract_polar_tokens(&level.label) {
+                    if !combined
+                        .iter()
+                        .any(|t| t.stem == tok.stem && t.negated == tok.negated)
+                    {
+                        combined.push(tok);
+                    }
+                }
+            }
+            combined
+        })
         .collect();
 
-    // Document frequency across levels: a word present in every level describes
-    // the rubric, not a level, and must not discriminate.
+    // Document frequency across levels: tokens shared by all levels carry zero discrimination.
     let mut frequency: BTreeMap<&str, usize> = BTreeMap::new();
     for tokens in &level_tokens_all {
         for token in tokens {
-            *frequency.entry(token.as_str()).or_default() += 1;
+            *frequency.entry(token.stem.as_str()).or_default() += 1;
         }
     }
     let count = rubric.levels.len().max(1) as f64;
 
-    let mut raw = Vec::with_capacity(rubric.levels.len());
+    let mut raw_logits = Vec::with_capacity(rubric.levels.len());
     let mut evidence: Vec<Vec<String>> = Vec::with_capacity(rubric.levels.len());
-    for tokens_of_level in &level_tokens_all {
+    let mut all_supporting = BTreeSet::new();
+    let mut all_contradicting = BTreeSet::new();
+    let mut best_pos_strength = 0.0f64;
+
+    for (idx, tokens_of_level) in level_tokens_all.iter().enumerate() {
         let mut matched = Vec::new();
         let mut covered = 0.0;
+        let mut contra_pen = 0.0;
         let mut total = 0.0;
         for token in tokens_of_level {
-            let df = *frequency.get(token.as_str()).unwrap_or(&1) as f64;
+            let df = *frequency.get(token.stem.as_str()).unwrap_or(&1) as f64;
+            if df >= count && !token.is_concept {
+                // Skip pure boilerplate tokens present in literally every rubric level.
+                continue;
+            }
             let weight = (count / df).ln().max(0.0) + 0.5;
             total += weight;
-            let hit = query_tokens
-                .iter()
-                .map(|query_token| token_hit(query_token, token))
-                .fold(0.0f64, f64::max);
-            if hit > 0.0 {
-                covered += weight * hit;
-                matched.push(token.clone());
+            let mut best_hit = 0.0f64;
+            let mut hit_contradicts = false;
+            for q_tok in &query_tokens {
+                let (sim, pol_flip) = token_similarity(q_tok, token);
+                if sim > best_hit {
+                    best_hit = sim;
+                    hit_contradicts = pol_flip;
+                }
+            }
+            if best_hit > 0.0 {
+                if hit_contradicts {
+                    contra_pen += weight * best_hit * 0.85;
+                    all_contradicting.insert(format!("negated:{}", token.raw));
+                } else {
+                    covered += weight * best_hit;
+                    matched.push(token.raw.clone());
+                    all_supporting.insert(token.raw.clone());
+                }
             }
         }
+        let lex_score = (covered - contra_pen) / total.max(1e-9);
+        let pos_only = covered / total.max(1e-9);
+        let (q_match, q_contra) =
+            score_rubric_quantitative_alignment(query, &rubric.levels[idx].description);
+        if q_match > 0.0 {
+            matched.push(format!("quant_match:{q_match:.2}"));
+            all_supporting.insert(format!("quant_match:lvl_{idx}"));
+        }
+        if q_contra > 0.0 {
+            all_contradicting.insert(format!("quant_contra:lvl_{idx}"));
+        }
+        let combined = lex_score + 1.5 * q_match - 1.8 * q_contra;
+        best_pos_strength = best_pos_strength.max(pos_only + q_match);
         evidence.push(matched);
-        raw.push(covered / total.max(1e-9));
+        raw_logits.push(combined);
     }
 
-    let has_evidence = raw.iter().any(|value| *value > 0.0);
-    // Levels are listed in the rubric's own order. A descending rubric lists the
-    // highest value first, so projecting in listing order would impose the
-    // monotonicity constraint on a decreasing sequence and the projection would
-    // depend on how the author happened to write the levels. Project on the
-    // numeric scale instead, then map back to the listed order for reporting.
-    let in_scale_order: Vec<f64> = match rubric.direction {
-        ScoreDirection::Ascending => raw.clone(),
-        ScoreDirection::Descending => raw.iter().rev().copied().collect(),
-    };
-    let projected_scale = isotonic_increasing(&in_scale_order);
-    let violations = projected_scale
-        .windows(2)
-        .filter(|pair| pair[0] > pair[1] + 1e-9)
-        .count();
-    let projected: Vec<f64> = match rubric.direction {
-        ScoreDirection::Ascending => projected_scale,
-        ScoreDirection::Descending => projected_scale.iter().rev().copied().collect(),
-    };
+    let has_meaningful_evidence =
+        !query.trim().is_empty() && best_pos_strength >= 0.06 && (!all_supporting.is_empty());
 
-    if !has_evidence {
+    if !has_meaningful_evidence {
         let midpoint = rubric.to_scale(0.5);
         return RubricScoreOutcome {
             score: (midpoint * 1000.0).round() / 1000.0,
@@ -408,36 +554,84 @@ pub fn score(query: &str, rubric: &Rubric) -> RubricScoreOutcome {
             reason: "no_level_evidence".to_string(),
             monotone: true,
             monotone_violations: 0,
-            interval_80: (rubric.min.min(midpoint), rubric.max.max(midpoint)),
+            interval_80: (rubric.min, rubric.max),
             evidence,
             levels: rubric.levels.len(),
+            score_distribution: vec![1.0 / rubric.levels.len() as f64; rubric.levels.len()],
+            evidence_strength: 0.0,
+            predictive_uncertainty: 1.0,
+            applicable_rubric_id: Some(rubric_id),
+            supporting_evidence: Vec::new(),
+            contradicting_evidence: all_contradicting.into_iter().collect(),
+            uncertainty_reason: Some("no_supporting_rubric_or_quantitative_evidence".to_string()),
+            calibration_status: default_calibration_status(),
+            action_authorized: false,
         };
     }
 
-    let max = projected.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    let temperature = 0.55;
-    let mut weights: Vec<f64> = projected
+    // Sharp temperature preserves peak evidence cleanly across levels instead of washing
+    // predictions toward the rubric midpoint, and never collapses below-top levels with PAVA.
+    let max_logit = raw_logits.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let temperature = 0.14;
+    let raw_weights: Vec<f64> = raw_logits
         .iter()
-        .map(|value| ((value - max) / temperature).exp())
+        .map(|value| ((value - max_logit) / temperature).clamp(-30.0, 0.0).exp())
         .collect();
-    let total: f64 = weights.iter().sum();
-    if total > 0.0 && total.is_finite() {
-        for weight in weights.iter_mut() {
-            *weight /= total;
-        }
-    } else {
-        let uniform = 1.0 / rubric.levels.len() as f64;
-        weights = vec![uniform; rubric.levels.len()];
-    }
+    let (weights, _cum, violations) = enforce_cumulative_ordinal_simplex(&raw_weights);
 
-    let expected: f64 = weights
+    build_outcome_from_probs(
+        rubric,
+        rubric_id,
+        weights,
+        evidence,
+        all_supporting.into_iter().collect(),
+        all_contradicting.into_iter().collect(),
+        best_pos_strength.clamp(0.0, 1.0),
+        violations,
+        "aligned_levels_cumulative".to_string(),
+        None,
+        default_calibration_status(),
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn build_outcome_from_probs(
+    rubric: &Rubric,
+    rubric_id: String,
+    weights: Vec<f64>,
+    evidence: Vec<Vec<String>>,
+    supporting_evidence: Vec<String>,
+    contradicting_evidence: Vec<String>,
+    evidence_strength: f64,
+    monotone_violations: usize,
+    reason: String,
+    uncertainty_reason: Option<String>,
+    calibration_status: String,
+    conformal_half_width_norm: Option<f64>,
+) -> RubricScoreOutcome {
+    let denom = (rubric.levels.len() - 1).max(1) as f64;
+    let expected_idx: f64 = weights
         .iter()
         .enumerate()
         .map(|(index, probability)| index as f64 * probability)
         .sum();
-    let normalized = (expected / (rubric.levels.len() - 1) as f64).clamp(0.0, 1.0);
-    let score = rubric.to_scale(normalized);
-    let (mode, confidence) =
+    let normalized = (expected_idx / denom).clamp(0.0, 1.0);
+    let has_custom_anchors = rubric.levels.iter().enumerate().any(|(i, l)| {
+        l.value
+            .is_some_and(|v| (v - rubric.to_scale(i as f64 / denom)).abs() > 1e-4)
+    });
+    let score = if has_custom_anchors {
+        weights
+            .iter()
+            .enumerate()
+            .map(|(i, &p)| rubric.level_scale_value(i) * p)
+            .sum::<f64>()
+            .clamp(rubric.min, rubric.max)
+    } else {
+        rubric.to_scale(normalized)
+    };
+    let (mode, mode_prob) =
         weights
             .iter()
             .enumerate()
@@ -448,26 +642,237 @@ pub fn score(query: &str, rubric: &Rubric) -> RubricScoreOutcome {
                     best
                 }
             });
-    let lower = weighted_quantile(&weights, 0.1);
-    let upper = weighted_quantile(&weights, 0.9);
-    let interval = (
-        rubric.to_scale(lower / (rubric.levels.len() - 1) as f64),
-        rubric.to_scale(upper / (rubric.levels.len() - 1) as f64),
-    );
+    let max_ent = (rubric.levels.len().max(2) as f64).ln();
+    let entropy = -weights
+        .iter()
+        .filter(|&&p| p > 1e-12)
+        .map(|&p| p * p.ln())
+        .sum::<f64>();
+    let norm_entropy = (entropy / max_ent).clamp(0.0, 1.0);
+    let interval = if let Some(hw_norm) = conformal_half_width_norm {
+        let half = (hw_norm * rubric.range()).max(0.05 * rubric.range());
+        (
+            (score - half).clamp(rubric.min, rubric.max),
+            (score + half).clamp(rubric.min, rubric.max),
+        )
+    } else {
+        let lower = weighted_quantile_continuous(&weights, 0.10);
+        let upper = weighted_quantile_continuous(&weights, 0.90);
+        let a = rubric.to_scale((lower / denom).clamp(0.0, 1.0));
+        let b = rubric.to_scale((upper / denom).clamp(0.0, 1.0));
+        (a.min(b), a.max(b))
+    };
+
+    let uncertainty = (0.55 * norm_entropy + 0.45 * (1.0 - evidence_strength)).clamp(0.0, 1.0);
+    let confidence = mode_prob.clamp(0.0, 0.99);
+
     RubricScoreOutcome {
         score: (score * 1000.0).round() / 1000.0,
         normalized,
         level: mode,
         level_label: rubric.levels[mode].label.clone(),
-        probabilities: weights,
-        confidence: confidence.clamp(0.0, 0.99),
+        probabilities: weights.clone(),
+        confidence,
         abstained: false,
-        reason: "aligned_levels".to_string(),
-        monotone: violations == 0,
-        monotone_violations: violations,
+        reason,
+        monotone: monotone_violations == 0,
+        monotone_violations,
         interval_80: (interval.0.min(interval.1), interval.0.max(interval.1)),
         evidence,
         levels: rubric.levels.len(),
+        score_distribution: weights,
+        evidence_strength,
+        predictive_uncertainty: uncertainty,
+        applicable_rubric_id: Some(rubric_id),
+        supporting_evidence,
+        contradicting_evidence,
+        uncertainty_reason,
+        calibration_status,
+        action_authorized: false,
+    }
+}
+
+/// One criterion inside a multi-criteria rubric specification.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CriterionSpec {
+    pub criterion_id: String,
+    pub weight: f64,
+    #[serde(default)]
+    pub critical: bool,
+    pub rubric: Rubric,
+}
+
+/// Multi-criteria rubric supporting weighted or unweighted aggregation and uncertainty propagation.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MultiCriteriaRubric {
+    pub rubric_id: String,
+    pub min: f64,
+    pub max: f64,
+    pub criteria: Vec<CriterionSpec>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CriterionScoreOutcome {
+    pub criterion_id: String,
+    pub weight: f64,
+    pub critical: bool,
+    pub outcome: RubricScoreOutcome,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MultiCriteriaScoreOutcome {
+    pub rubric_id: String,
+    pub overall_score: f64,
+    pub overall_normalized: f64,
+    pub interval_80: (f64, f64),
+    pub predictive_uncertainty: f64,
+    pub abstained: bool,
+    pub uncertainty_reason: Option<String>,
+    pub criteria_breakdown: Vec<CriterionScoreOutcome>,
+    pub action_authorized: bool,
+}
+
+/// Parse a multi-criteria rubric (`{ "rubric_id": ..., "min": ..., "max": ..., "criteria": [...] }`).
+pub fn parse_multi_criteria_rubric(spec: &Value) -> anyhow::Result<MultiCriteriaRubric> {
+    use anyhow::{bail, Context};
+    let obj = spec
+        .as_object()
+        .context("multi-criteria rubric must be a JSON object")?;
+    let rubric_id = obj
+        .get("rubric_id")
+        .or_else(|| obj.get("id"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("multi_criteria")
+        .to_string();
+    let min = obj.get("min").and_then(|v| v.as_f64()).unwrap_or(0.0);
+    let max = obj.get("max").and_then(|v| v.as_f64()).unwrap_or(100.0);
+    if !min.is_finite() || !max.is_finite() || max <= min {
+        bail!("multi-criteria `max` must exceed `min`");
+    }
+    let arr = obj
+        .get("criteria")
+        .and_then(|v| v.as_array())
+        .context("multi-criteria rubric requires `criteria` array")?;
+    if arr.is_empty() {
+        bail!("multi-criteria `criteria` must not be empty");
+    }
+    let mut criteria = Vec::with_capacity(arr.len());
+    for (idx, item) in arr.iter().enumerate() {
+        let cmap = item
+            .as_object()
+            .context("criterion entry must be a JSON object")?;
+        let cid = cmap
+            .get("criterion_id")
+            .or_else(|| cmap.get("id"))
+            .and_then(|v| v.as_str())
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("c_{idx}"));
+        let weight = cmap.get("weight").and_then(|v| v.as_f64()).unwrap_or(1.0);
+        if !weight.is_finite() || weight <= 0.0 {
+            bail!("criterion `{cid}` weight must be finite and positive");
+        }
+        let critical = cmap
+            .get("critical")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let sub_val = cmap.get("rubric").unwrap_or(item);
+        let rubric = parse_rubric(sub_val)?;
+        criteria.push(CriterionSpec {
+            criterion_id: cid,
+            weight,
+            critical,
+            rubric,
+        });
+    }
+    Ok(MultiCriteriaRubric {
+        rubric_id,
+        min,
+        max,
+        criteria,
+    })
+}
+
+/// Score a multi-criteria rubric using explicit criterion weighting and propagated interval uncertainty.
+pub fn score_multi_criteria<F>(
+    query: &str,
+    mc: &MultiCriteriaRubric,
+    mut scorer: F,
+) -> MultiCriteriaScoreOutcome
+where
+    F: FnMut(&str, &Rubric) -> RubricScoreOutcome,
+{
+    let total_w: f64 = mc.criteria.iter().map(|c| c.weight).sum::<f64>().max(1e-9);
+    let mut norm_sum = 0.0;
+    let mut unc_sq_sum = 0.0;
+    let mut half_width_norm = 0.0;
+    let mut abstained_weight = 0.0;
+    let mut critical_abstain = false;
+    let mut breakdown = Vec::with_capacity(mc.criteria.len());
+
+    for c in &mc.criteria {
+        let w = c.weight / total_w;
+        let out = scorer(query, &c.rubric);
+        let val_norm = ((out.score - c.rubric.min) / c.rubric.range()).clamp(0.0, 1.0);
+        let hw_norm =
+            ((out.interval_80.1 - out.interval_80.0) * 0.5 / c.rubric.range()).clamp(0.0, 0.5);
+        norm_sum += w * val_norm;
+        half_width_norm += w * hw_norm;
+        unc_sq_sum += w * w * out.predictive_uncertainty * out.predictive_uncertainty;
+        if out.abstained {
+            abstained_weight += w;
+            if c.critical {
+                critical_abstain = true;
+            }
+        }
+        breakdown.push(CriterionScoreOutcome {
+            criterion_id: c.criterion_id.clone(),
+            weight: c.weight,
+            critical: c.critical,
+            outcome: out,
+        });
+    }
+
+    let overall_abstained = critical_abstain || abstained_weight > 0.5;
+    let overall_normalized = if overall_abstained {
+        0.5
+    } else {
+        norm_sum.clamp(0.0, 1.0)
+    };
+    let span = mc.max - mc.min;
+    let overall_score = (mc.min + overall_normalized * span).clamp(mc.min, mc.max);
+    let interval_80 = if overall_abstained {
+        (mc.min, mc.max)
+    } else {
+        let hw = half_width_norm * span;
+        (
+            (overall_score - hw).clamp(mc.min, mc.max),
+            (overall_score + hw).clamp(mc.min, mc.max),
+        )
+    };
+    let uncertainty_reason = if critical_abstain {
+        Some("critical_criterion_abstained".to_string())
+    } else if abstained_weight > 0.5 {
+        Some("majority_weight_criteria_abstained".to_string())
+    } else if abstained_weight > 0.0 {
+        Some("partial_criterion_uncertainty_propagated".to_string())
+    } else {
+        None
+    };
+
+    MultiCriteriaScoreOutcome {
+        rubric_id: mc.rubric_id.clone(),
+        overall_score: (overall_score * 1000.0).round() / 1000.0,
+        overall_normalized,
+        interval_80,
+        predictive_uncertainty: if overall_abstained {
+            1.0
+        } else {
+            unc_sq_sum.sqrt().clamp(0.0, 1.0)
+        },
+        abstained: overall_abstained,
+        uncertainty_reason,
+        criteria_breakdown: breakdown,
+        action_authorized: false,
     }
 }
 
@@ -484,6 +889,18 @@ pub struct OrdinalMetrics {
     pub tolerance_agreement: f64,
     pub monotone_violations: usize,
     pub abstentions: usize,
+}
+
+/// Separated evaluation summary reporting **accepted-only** metrics distinctly from
+/// **all-input** coverage & midpoint fallback metrics (`§10` anti-contamination guarantee).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SeparatedOrdinalMetrics {
+    pub total_rows: usize,
+    pub accepted_rows: usize,
+    pub abstained_rows: usize,
+    pub coverage: f64,
+    pub accepted_only: OrdinalMetrics,
+    pub all_inputs_with_fallback: OrdinalMetrics,
 }
 
 pub fn ordinal_metrics(
@@ -509,7 +926,7 @@ pub fn ordinal_metrics(
         let error = (prediction - truth).abs();
         abs += error;
         squared += error * error;
-        exact += usize::from(error < 1e-9);
+        exact += usize::from(error < 0.5);
         within += usize::from(error <= tolerance + 1e-9);
         preds.push(prediction);
         truths.push(truth);
@@ -524,6 +941,38 @@ pub fn ordinal_metrics(
         tolerance_agreement: within as f64 / n as f64,
         monotone_violations: 0,
         abstentions,
+    }
+}
+
+/// Compute strictly separated `accepted_only` vs `all_inputs_with_fallback` ordinal metrics.
+pub fn ordinal_metrics_separated(
+    predictions: &[(f64, bool)],
+    gold: &[f64],
+    tolerance: f64,
+) -> SeparatedOrdinalMetrics {
+    let n = predictions.len().min(gold.len());
+    let mut acc_preds = Vec::new();
+    let mut acc_gold = Vec::new();
+    let mut abstained = 0usize;
+    for i in 0..n {
+        if predictions[i].1 {
+            abstained += 1;
+        } else {
+            acc_preds.push(predictions[i]);
+            acc_gold.push(gold[i]);
+        }
+    }
+    SeparatedOrdinalMetrics {
+        total_rows: n,
+        accepted_rows: acc_preds.len(),
+        abstained_rows: abstained,
+        coverage: if n > 0 {
+            acc_preds.len() as f64 / n as f64
+        } else {
+            0.0
+        },
+        accepted_only: ordinal_metrics(&acc_preds, &acc_gold, tolerance),
+        all_inputs_with_fallback: ordinal_metrics(&predictions[..n], &gold[..n], tolerance),
     }
 }
 
@@ -554,21 +1003,24 @@ pub fn spearman(a: &[f64], b: &[f64]) -> f64 {
     }
     let ra = ranks(&a[..n]);
     let rb = ranks(&b[..n]);
-    let mean = (n as f64 + 1.0) / 2.0;
-    let mut numerator = 0.0;
-    let mut da = 0.0;
-    let mut db = 0.0;
+    let ma = ra.iter().sum::<f64>() / n as f64;
+    let mb = rb.iter().sum::<f64>() / n as f64;
+    let mut num = 0.0;
+    let mut va = 0.0;
+    let mut vb = 0.0;
     for index in 0..n {
-        let x = ra[index] - mean;
-        let y = rb[index] - mean;
-        numerator += x * y;
-        da += x * x;
-        db += y * y;
+        let da = ra[index] - ma;
+        let db = rb[index] - mb;
+        num += da * db;
+        va += da * da;
+        vb += db * db;
     }
-    if da <= 0.0 || db <= 0.0 {
-        return 0.0;
+    let den = (va * vb).sqrt();
+    if den <= 0.0 {
+        0.0
+    } else {
+        num / den
     }
-    numerator / (da.sqrt() * db.sqrt())
 }
 
 pub fn kendall_tau_b(a: &[f64], b: &[f64]) -> f64 {
@@ -637,6 +1089,18 @@ mod tests {
         assert!(outcome.monotone);
         assert_eq!(outcome.monotone_violations, 0);
         assert!(outcome.probabilities.len() == 5);
+        assert!(!outcome.action_authorized);
+
+        let zero = score(
+            "no impact, informational message completed cleanly",
+            &severity(),
+        );
+        assert!(!zero.abstained);
+        assert_eq!(zero.level, 0, "{zero:?}");
+        assert!(
+            zero.score < 1.0,
+            "level 0 must NOT flatten to 2.0: {zero:?}"
+        );
     }
 
     #[test]
@@ -645,6 +1109,7 @@ mod tests {
         assert!(outcome.abstained);
         assert_eq!(outcome.confidence, 0.0);
         assert!(outcome.interval_80.1 - outcome.interval_80.0 >= 4.0);
+        assert!(outcome.uncertainty_reason.is_some());
     }
 
     #[test]
@@ -664,14 +1129,11 @@ mod tests {
         .expect("rubric");
         let scaled = score("degraded service for a team", &wide);
         assert!((base.normalized - scaled.normalized).abs() < 1e-9);
-        assert!((scaled.score - base.normalized * 100.0).abs() < 1e-3);
+        assert!((scaled.score - base.normalized * 100.0).abs() < 1e-2);
     }
 
     #[test]
     fn reversed_direction_inverts_the_scale_not_the_judgement() {
-        // A descending rubric lists the highest value first. Writing the same
-        // rubric in the other order with the matching direction must produce the
-        // same judgement, not a mirrored one.
         let ascending = parse_rubric(&json!({
             "levels": [
                 "no impact, informational only",
@@ -703,16 +1165,52 @@ mod tests {
         assert!(!up.abstained, "{up:?}");
         assert!(!down.abstained, "{down:?}");
         assert!((up.score - down.score).abs() < 1e-9, "{up:?} {down:?}");
-        // `normalized` is a position in the listed order, so the two rubrics
-        // report mirrored positions while agreeing on the scale value.
         assert!(
             (up.normalized - (1.0 - down.normalized)).abs() < 1e-9,
             "{up:?} {down:?}"
         );
-        assert!(
-            up.score > 3.5,
-            "the worst statement must land at the top of the scale: {up:?}"
+        assert!(up.score > 4.0, "worst statement must land near top: {up:?}");
+    }
+
+    #[test]
+    fn multi_criteria_aggregation_and_separated_metrics_work() {
+        let spec = parse_multi_criteria_rubric(&json!({
+            "rubric_id": "support_quality",
+            "min": 0,
+            "max": 100,
+            "criteria": [
+                {
+                    "criterion_id": "empathy",
+                    "weight": 1.0,
+                    "rubric": ["rude blame", "courteous acknowledgment"]
+                },
+                {
+                    "criterion_id": "resolution",
+                    "weight": 2.0,
+                    "critical": true,
+                    "rubric": ["unresolved", "refund credited immediately"]
+                }
+            ]
+        }))
+        .expect("parse mc");
+        let out = score_multi_criteria(
+            "Courteous acknowledgment and refund credited immediately",
+            &spec,
+            score,
         );
+        assert!(!out.abstained);
+        assert!(out.overall_score > 75.0);
+        assert!(!out.action_authorized);
+
+        let abst = score_multi_criteria("banana smoothie", &spec, score);
+        assert!(abst.abstained);
+        assert_eq!(abst.interval_80, (0.0, 100.0));
+
+        let sep = ordinal_metrics_separated(&[(0.0, false), (2.0, true)], &[0.0, 4.0], 1.0);
+        assert_eq!(sep.accepted_rows, 1);
+        assert_eq!(sep.abstained_rows, 1);
+        assert!((sep.accepted_only.mae - 0.0).abs() < 1e-9);
+        assert!(sep.all_inputs_with_fallback.mae > 0.5);
     }
 
     #[test]

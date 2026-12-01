@@ -1,0 +1,140 @@
+{
+  "cases": [
+    {
+      "case": "primary_vs_secondary_usd_false",
+      "expected": "FALSE",
+      "noul_reason": "contradicted",
+      "noul_v94_state": "FALSE",
+      "passed": true,
+      "proposition": "Is the primary account balance above $1,000?",
+      "quant_reason": "typed_quantity_comparison",
+      "quant_verdict": "false",
+      "state": "Primary account balance is $500; secondary account balance is $2,000."
+    },
+    {
+      "case": "secondary_vs_primary_usd_true",
+      "expected": "TRUE",
+      "noul_reason": "entailed",
+      "noul_v94_state": "TRUE",
+      "passed": true,
+      "proposition": "Is the secondary account balance above $1,000?",
+      "quant_reason": "typed_quantity_comparison",
+      "quant_verdict": "true",
+      "state": "Primary account balance is $500; secondary account balance is $2,000."
+    },
+    {
+      "case": "pp_vs_relative_pct_false",
+      "expected": "FALSE",
+      "noul_reason": "contradicted",
+      "noul_v94_state": "FALSE",
+      "passed": true,
+      "proposition": "Did churn increase by 20 percentage points?",
+      "quant_reason": "percentage_point_delta_check",
+      "quant_verdict": "false",
+      "state": "Churn rate moved from 10% to 12%."
+    },
+    {
+      "case": "pp_delta_true",
+      "expected": "TRUE",
+      "noul_reason": "entailed",
+      "noul_v94_state": "TRUE",
+      "passed": true,
+      "proposition": "Did churn increase by 2 percentage points?",
+      "quant_reason": "percentage_point_delta_check",
+      "quant_verdict": "true",
+      "state": "Churn rate moved from 10% to 12%."
+    },
+    {
+      "case": "rel_pct_delta_true",
+      "expected": "TRUE",
+      "noul_reason": "entailed",
+      "noul_v94_state": "TRUE",
+      "passed": true,
+      "proposition": "Did churn increase by 20%?",
+      "quant_reason": "relative_percentage_delta_check",
+      "quant_verdict": "true",
+      "state": "Churn rate moved from 10% to 12%."
+    },
+    {
+      "case": "usd_vs_brl_isolation_false",
+      "expected": "FALSE",
+      "noul_reason": "contradicted",
+      "noul_v94_state": "FALSE",
+      "passed": true,
+      "proposition": "The invoice total is $100.",
+      "quant_reason": "incompatible_currency_units",
+      "quant_verdict": "false",
+      "state": "The invoice total is R$ 100,00."
+    },
+    {
+      "case": "celsius_fahrenheit_bound_false",
+      "expected": "FALSE",
+      "noul_reason": "contradicted",
+      "noul_v94_state": "FALSE",
+      "passed": true,
+      "proposition": "Is storage temperature above 46.4 F?",
+      "quant_reason": "typed_quantity_comparison",
+      "quant_verdict": "false",
+      "state": "Storage temperature is 8 C."
+    },
+    {
+      "case": "celsius_fahrenheit_equal_true",
+      "expected": "TRUE",
+      "noul_reason": "entailed",
+      "noul_v94_state": "TRUE",
+      "passed": true,
+      "proposition": "Is storage temperature 46.4 F?",
+      "quant_reason": "typed_quantity_comparison",
+      "quant_verdict": "true",
+      "state": "Storage temperature is 8 C."
+    },
+    {
+      "case": "locale_ambiguous_1_500_unknown",
+      "expected": "UNKNOWN",
+      "noul_reason": "epistemic_uncertainty_or_conditional",
+      "noul_v94_state": "UNKNOWN",
+      "passed": true,
+      "proposition": "Measured latency exceeds 200.",
+      "quant_reason": "locale_decimal_thousands_ambiguity",
+      "quant_verdict": "unknown",
+      "state": "Measured latency threshold is 1.500"
+    },
+    {
+      "case": "genuine_same_entity_conflict",
+      "expected": "CONFLICTING_EVIDENCE",
+      "noul_reason": "conflicting_evidence_quantity",
+      "noul_v94_state": "CONFLICTING_EVIDENCE",
+      "passed": true,
+      "proposition": "Is invoice charge $120?",
+      "quant_reason": "conflicting_same_slot_observations",
+      "quant_verdict": "conflicting_evidence",
+      "state": "Billing log states invoice charge is $120. Payment gateway states invoice charge is $185."
+    },
+    {
+      "case": "pt_br_entity_scoping",
+      "expected": "FALSE",
+      "noul_reason": "contradicted",
+      "noul_v94_state": "FALSE",
+      "passed": true,
+      "proposition": "A conta principal tem saldo acima de R$ 1.000,00?",
+      "quant_reason": "typed_quantity_comparison",
+      "quant_verdict": "false",
+      "state": "O saldo da conta principal e R$ 400,00; o saldo da conta reserva e R$ 3.500,00."
+    },
+    {
+      "case": "pt_br_pp_vs_percent",
+      "expected": "TRUE",
+      "noul_reason": "entailed",
+      "noul_v94_state": "TRUE",
+      "passed": true,
+      "proposition": "A inadimplencia aumentou 1 ponto percentual?",
+      "quant_reason": "percentage_point_delta_check",
+      "quant_verdict": "true",
+      "state": "A inadimplencia subiu de 4% para 5%."
+    }
+  ],
+  "passed": 12,
+  "rate": 1.0,
+  "schema": 1,
+  "total": 12
+}

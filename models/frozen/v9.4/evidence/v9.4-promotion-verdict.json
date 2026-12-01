@@ -1,0 +1,45 @@
+{
+  "overall_default_production_promoted": false,
+  "per_capability_verdicts": {
+    "choice": {
+      "assin2_cr": 0.7540983606557377,
+      "assin2_mfar": 0.16666666666666666,
+      "banking77_cr": 0.21666666666666667,
+      "banking77_mfar": 0.18,
+      "clinc150_cr": 0.2633333333333333,
+      "clinc150_mfar": 0.1,
+      "near_neighbor_en_cr": 0.5333333333333333,
+      "near_neighbor_en_mfar": 0.04,
+      "near_neighbor_pt_cr": 0.4666666666666667,
+      "near_neighbor_pt_mfar": 0.12,
+      "open_world_production_gate_passed": false,
+      "specialist_decoupling_fixed": true
+    },
+    "noul": {
+      "assin2_3way_rate": 0.7857142857142857,
+      "eval_78_correct": 50,
+      "promoted": true,
+      "v87_controlled_rate": 1.0
+    },
+    "quantitative_engine": {
+      "noul_qty_eval_rate": 1.0,
+      "promoted": true
+    },
+    "score": {
+      "direction_invariant": true,
+      "five_seed_mean_exact": 0.5707395216150977,
+      "interval_80_coverage": 0.82,
+      "monotonicity_4_of_4": true,
+      "multi_criteria_3_of_3": true,
+      "ood_abstain_rate": 0.625,
+      "promoted_for_score_capability": true,
+      "s1_structural_exact": 0.42168674698795183,
+      "scale_invariant": true,
+      "suite_accepted_exact": 0.55,
+      "suite_within_one": 0.74
+    }
+  },
+  "primary_candidate": "v94_dim96_seed11",
+  "promotion_notes": "Score capability, typed Quantitative engine, Noul non-regression, and near-neighbor Choice specialist decoupling all passed; OpenWorld Banking77/CLINC150 default Choice promotion gates (CR>=52%/55%) remain honestly below target, preserving Capability-scoped promotion discipline.",
+  "schema": 1
+}

@@ -18,12 +18,12 @@
     {
       "bytes": 1831,
       "file": "v8.6-calibration.json",
-      "sha256": "e0c13f8ef936e6a249e70c143f69b659d17f9193a1360c5c2c019b6e10abd613"
+      "sha256": "6d5101c89fb8d5fe94bdcb4bddcf9778fb2819455c90b1125a76fd90be4ea567"
     },
     {
       "bytes": 9579,
       "file": "v8.6-capability-baseline.json",
-      "sha256": "86fabaa19691eee372c1e34b1f53810b1e60e10d75513383c181a419bee765cf"
+      "sha256": "85ef425d5a59c9ffab652842f03da7fb1880d463336331be234b62651aecaf4f"
     },
     {
       "bytes": 136,
@@ -33,37 +33,37 @@
     {
       "bytes": 822,
       "file": "v8.6-compact-verifier.json",
-      "sha256": "9d676e247d0be0f79270185675cd12f2ccbcaee50db51525284204d3eefedb13"
+      "sha256": "ea59f76023b92aa6259c2f177c60eff1fe3aca3657d8853a9b2c179cd65648fd"
     },
     {
       "bytes": 773,
       "file": "v8.6-cross-domain-transfer.json",
-      "sha256": "2c7c49ebe935d14e614f6192d540ea22ca0559b4c98dfd92cfdc720e767dc3dc"
+      "sha256": "83af8a19983308ae8f8aea71297affc50184b5ce383b7e0b7264e896d59dc15c"
     },
     {
       "bytes": 1418,
       "file": "v8.6-cross-language-transfer.json",
-      "sha256": "2937730ef2679df0fa3ccf89e38949e75be0c1e435533b29c0bd29b3857cdf6f"
+      "sha256": "e02e16a8ad17fbbcbf3d9b26c5c334d4b4801e61c7ee0ec18369c6031c250dbd"
     },
     {
-      "bytes": 2711,
+      "bytes": 2701,
       "file": "v8.6-dynamic-choice.json",
-      "sha256": "2a3f9457878696bea0a6cad7912f7aa075a52721e7721a84fe01c767dc15b8ba"
+      "sha256": "b39b2865bf9d4d7435c0c402b0112c839e39f2be3c1cd242c6895e6aa4b256c6"
     },
     {
-      "bytes": 6250,
+      "bytes": 6218,
       "file": "v8.6-dynamic-noul.json",
-      "sha256": "74820ad2c2f02a15173061322ebb5363ff52af992bca43c5193575f95a61f70a"
+      "sha256": "efb7c9d8616dae8d4a8c967fd9723245fc8b7ea7625b0d402ed81f252a73f918"
     },
     {
-      "bytes": 7547,
+      "bytes": 7545,
       "file": "v8.6-dynamic-score.json",
-      "sha256": "c079f46a79d8ad0962c360dc15d585c6b80e2309b6258274df82023b00fb6093"
+      "sha256": "b687fba48c403324704ed614b5d18a0acfe6b08b8ea49bd68b329f6e807ad61b"
     },
     {
-      "bytes": 3089,
+      "bytes": 4172,
       "file": "v8.6-evidence-manifest.json",
-      "sha256": "2f5d5b46fc96da9655642ef108f73d3e2a39114c0d5f7a5e64d9fac768f912bc"
+      "sha256": "6bcc2b89e2ba417f12ba1d9c2d5b479efa62b7b93db945357d9f0af2219e5108"
     },
     {
       "bytes": 7,
@@ -73,7 +73,7 @@
     {
       "bytes": 8501,
       "file": "v8.6-generalization.json",
-      "sha256": "e4ec471a9d0ddee777a8af042676952915c0873bee74bd56920510f1c9ca0d4f"
+      "sha256": "c1e272c194fc7a2663a4f8392c8becbfba88acd17b972e014ed2c5d57c0e2f7f"
     },
     {
       "bytes": 5342,
@@ -88,27 +88,27 @@
     {
       "bytes": 1881,
       "file": "v8.6-learning-curves.json",
-      "sha256": "a3f1a38a9418001ef1e85d36e5bb56d4fbdb8d3c30d0dda7658f0834448a920c"
+      "sha256": "e8b4bd51a051d8518ae46373f7ad6dfef36c946c1f3399fbfe7242ab392a0c22"
     },
     {
       "bytes": 1587,
       "file": "v8.6-open-world.json",
-      "sha256": "b720c1f35c1097989ec3211bdb6f150232fa6008027ce5b05676b5dc9164b825"
+      "sha256": "1f89dea857a5c82905bb1ec5c7b7b0cdd659472232bd570a68ad9be62b355045"
     },
     {
       "bytes": 1065,
       "file": "v8.6-regression.json",
-      "sha256": "81010d6543c1b3691a1ef8d8cc7ff0ad9ddd1bf3051a621807fc5a9b1b5ef5c4"
+      "sha256": "ad9a12ff56be927bf05f122df752bcefcfa7fd5472ffd6502eaa5952faa2387a"
     },
     {
       "bytes": 458,
       "file": "v8.6-runtime-performance.json",
-      "sha256": "78d54cb782d43e7a5740af1831b987fd72057cf98e30e694e1a82a0459088d18"
+      "sha256": "2b5365d453a5c125c38ea6a2e261bf4a2c84fb12e257d02fd45c2f9d33e1db39"
     },
     {
       "bytes": 1903,
       "file": "v8.6-teacher-quality.json",
-      "sha256": "542030ae9b6c69b783bbfc815a00565911173ae5c6bdf18407ac5527894c1be2"
+      "sha256": "3e55fb5d934eeed728a3f6c0ac56e468ccb5aa4f881bd24be0c8f5902602b8f8"
     },
     {
       "bytes": 88865,
@@ -116,7 +116,7 @@
       "sha256": "bb758d8eee4cb751803ed09d4b6a86f24918059fcec118079b592799deb737db"
     }
   ],
-  "generated_at": "unix:1795952415",
+  "generated_at": "unix:1796095890",
   "note": "this manifest is written last and lists the files present at that moment, including itself",
   "suite_files": [
     {

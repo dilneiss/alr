@@ -138,6 +138,25 @@ impl InputLimits {
 
     /// Validate and bound a `score` rubric. Returns the level count.
     pub fn check_rubric(&self, criteria: &Value) -> Result<usize, InputLimitError> {
+        // Multi-criteria Score rubric: `{ "rubric_id": ..., "min": ..., "max": ..., "criteria": [ { "rubric": ... } ] }`
+        if let Some(sub_arr) = criteria.get("criteria").and_then(Value::as_array) {
+            if sub_arr.len() > self.max_rubric_levels {
+                return Err(InputLimitError(format!(
+                    "{} criteria supplied; the limit is {}",
+                    sub_arr.len(),
+                    self.max_rubric_levels
+                )));
+            }
+            let mut total_levels = 0usize;
+            for item in sub_arr {
+                let sub = item.get("rubric").unwrap_or(item);
+                total_levels += self.check_rubric(sub)?;
+            }
+            alr_models::dynamic_score::parse_multi_criteria_rubric(criteria).map_err(|error| {
+                InputLimitError(format!("invalid multi-criteria `criteria`: {error}"))
+            })?;
+            return Ok(total_levels);
+        }
         let levels = rubric_levels(criteria);
         let count = levels
             .map(|items| items.len())

@@ -8,7 +8,7 @@
     ],
     "reason": "no_level_evidence"
   },
-  "generated_at": "unix:1795952414",
+  "generated_at": "unix:1796095889",
   "invariance": {
     "direction_invariant": true,
     "direction_max_score_gap": 0.0,
@@ -17,8 +17,8 @@
     "range_max_normalized_gap": 0.0
   },
   "latency_us": {
-    "p50": 198.4,
-    "p95": 272.6,
+    "p50": 84.4,
+    "p95": 92.7,
     "samples": 24
   },
   "monotonicity": {

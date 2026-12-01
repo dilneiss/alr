@@ -1,0 +1,228 @@
+{
+  "conversion_matrix": {
+    "cases": [
+      {
+        "actual": 1.5,
+        "case": "duration_min_to_hr",
+        "expected": 1.5,
+        "passed": true
+      },
+      {
+        "actual": 9000.0,
+        "case": "duration_hr_to_sec",
+        "expected": 9000.0,
+        "passed": true
+      },
+      {
+        "actual": 2000.0,
+        "case": "mass_kg_to_g",
+        "expected": 2000.0,
+        "passed": true
+      },
+      {
+        "actual": 4.5359237,
+        "case": "mass_lb_to_kg",
+        "expected": 4.5359237,
+        "passed": true
+      },
+      {
+        "actual": 8.04672,
+        "case": "dist_mi_to_km",
+        "expected": 8.04672,
+        "passed": true
+      },
+      {
+        "actual": 2048.0,
+        "case": "data_gib_to_mib",
+        "expected": 2048.0,
+        "passed": true
+      },
+      {
+        "actual": 10000.0,
+        "case": "data_gb_to_mb",
+        "expected": 10000.0,
+        "passed": true
+      },
+      {
+        "actual": 46.4,
+        "case": "temp_c_to_f",
+        "expected": 46.4,
+        "passed": true
+      },
+      {
+        "actual": 19.9999998,
+        "case": "temp_f_to_c",
+        "expected": 20.0,
+        "passed": true
+      },
+      {
+        "actual": 273.15,
+        "case": "temp_c_to_k",
+        "expected": 273.15,
+        "passed": true
+      },
+      {
+        "actual": 25.99,
+        "case": "cents_to_usd",
+        "expected": 25.99,
+        "passed": true
+      },
+      {
+        "actual": null,
+        "case": "cross_currency_brl_to_usd_rejected",
+        "expected": null,
+        "passed": true
+      },
+      {
+        "actual": null,
+        "case": "cross_family_pct_to_pp_rejected",
+        "expected": null,
+        "passed": true
+      },
+      {
+        "actual": null,
+        "case": "cross_family_mass_to_distance_rejected",
+        "expected": null,
+        "passed": true
+      }
+    ],
+    "passed": 14,
+    "rate": 1.0,
+    "total": 14
+  },
+  "locale_1_500_ambiguous": true,
+  "locale_pt_brl_1250_50_exact": true,
+  "noul_eval_quantity_10": {
+    "d0": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "d5": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "rows": [
+      {
+        "d0": "FALSE",
+        "d0_reason": "contradicted",
+        "d5": "FALSE",
+        "d5_reason": "contradicted",
+        "domain": "cold_chain_sensor",
+        "expected": "FALSE",
+        "id": "v93r-noul-eval-0149",
+        "language": "en"
+      },
+      {
+        "d0": "TRUE",
+        "d0_reason": "entailed",
+        "d5": "TRUE",
+        "d5_reason": "entailed",
+        "domain": "cold_chain_sensor",
+        "expected": "TRUE",
+        "id": "v93r-noul-eval-0150",
+        "language": "en"
+      },
+      {
+        "d0": "FALSE",
+        "d0_reason": "contradicted",
+        "d5": "FALSE",
+        "d5_reason": "contradicted",
+        "domain": "telecom_roaming",
+        "expected": "FALSE",
+        "id": "v93r-noul-eval-0151",
+        "language": "en"
+      },
+      {
+        "d0": "TRUE",
+        "d0_reason": "entailed",
+        "d5": "TRUE",
+        "d5_reason": "entailed",
+        "domain": "registrar_degree",
+        "expected": "TRUE",
+        "id": "v93r-noul-eval-0152",
+        "language": "en"
+      },
+      {
+        "d0": "FALSE",
+        "d0_reason": "contradicted",
+        "d5": "FALSE",
+        "d5_reason": "contradicted",
+        "domain": "civic_permits",
+        "expected": "FALSE",
+        "id": "v93r-noul-eval-0153",
+        "language": "en"
+      },
+      {
+        "d0": "FALSE",
+        "d0_reason": "contradicted",
+        "d5": "FALSE",
+        "d5_reason": "contradicted",
+        "domain": "cold_chain_sensor",
+        "expected": "FALSE",
+        "id": "v93r-noul-eval-0154",
+        "language": "pt-BR"
+      },
+      {
+        "d0": "TRUE",
+        "d0_reason": "entailed",
+        "d5": "TRUE",
+        "d5_reason": "entailed",
+        "domain": "cold_chain_sensor",
+        "expected": "TRUE",
+        "id": "v93r-noul-eval-0155",
+        "language": "pt-BR"
+      },
+      {
+        "d0": "FALSE",
+        "d0_reason": "contradicted",
+        "d5": "FALSE",
+        "d5_reason": "contradicted",
+        "domain": "telecom_roaming",
+        "expected": "FALSE",
+        "id": "v93r-noul-eval-0156",
+        "language": "pt-BR"
+      },
+      {
+        "d0": "TRUE",
+        "d0_reason": "entailed",
+        "d5": "TRUE",
+        "d5_reason": "entailed",
+        "domain": "registrar_degree",
+        "expected": "TRUE",
+        "id": "v93r-noul-eval-0157",
+        "language": "pt-BR"
+      },
+      {
+        "d0": "TRUE",
+        "d0_reason": "entailed",
+        "d5": "TRUE",
+        "d5_reason": "entailed",
+        "domain": "civic_permits",
+        "expected": "TRUE",
+        "id": "v93r-noul-eval-0158",
+        "language": "pt-BR"
+      }
+    ]
+  },
+  "noul_v87_controlled_33": {
+    "denominator": 33,
+    "numerator": 33,
+    "rate": 1.0
+  },
+  "noul_v93_eval_78": {
+    "d0": {
+      "denominator": 78,
+      "numerator": 45,
+      "rate": 0.5769230769230769
+    },
+    "d5": {
+      "denominator": 78,
+      "numerator": 50,
+      "rate": 0.6410256410256411
+    }
+  },
+  "predicate_cross_currency_abstained": true,
+  "schema": 1
+}

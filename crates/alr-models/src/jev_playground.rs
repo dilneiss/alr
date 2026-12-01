@@ -4732,12 +4732,52 @@ impl JevTypedJudgeEngine {
         state: &str,
         q: &JevQuestionInput,
     ) -> Result<crate::dynamic_score::RubricScoreOutcome> {
+        self.evaluate_dynamic_score_with_representation(state, q, None)
+    }
+
+    /// Governed rubric-aware `Score` optionally backed by an explicit V9.4 `SemanticRepresentation`
+    /// (`ALRSR1` with `v94`), falling back cleanly to `dynamic_score::score` when absent.
+    pub fn evaluate_dynamic_score_with_representation(
+        &self,
+        state: &str,
+        q: &JevQuestionInput,
+        repr: Option<&crate::semantic_compiler::SemanticCompilerModel>,
+    ) -> Result<crate::dynamic_score::RubricScoreOutcome> {
         let criteria = q
             .criteria
             .as_ref()
             .ok_or_else(|| anyhow::anyhow!("dynamic score requires `criteria` (rubric)"))?;
         let rubric = crate::dynamic_score::parse_rubric(criteria)?;
-        Ok(crate::dynamic_score::score(state, &rubric))
+        if let Some(model) = repr.filter(|r| r.spec.v94.is_some()) {
+            Ok(crate::semantic_v94::evaluate_score_v94(
+                model, state, &rubric,
+            ))
+        } else {
+            Ok(crate::dynamic_score::score(state, &rubric))
+        }
+    }
+
+    /// Multi-criteria rubric evaluation with uncertainty propagation across weighted criteria,
+    /// optionally accelerated by an explicit V9.4 `SemanticRepresentation`.
+    pub fn evaluate_multi_criteria_score_with_representation(
+        &self,
+        state: &str,
+        criteria: &serde_json::Value,
+        repr: Option<&crate::semantic_compiler::SemanticCompilerModel>,
+    ) -> Result<crate::dynamic_score::MultiCriteriaScoreOutcome> {
+        let rubric = crate::dynamic_score::parse_multi_criteria_rubric(criteria)?;
+        let active_v94 = repr.filter(|r| r.spec.v94.is_some());
+        Ok(crate::dynamic_score::score_multi_criteria(
+            state,
+            &rubric,
+            |q_text, sub| {
+                if let Some(model) = active_v94 {
+                    crate::semantic_v94::evaluate_score_v94(model, q_text, sub)
+                } else {
+                    crate::dynamic_score::score(q_text, sub)
+                }
+            },
+        ))
     }
 
     /// Typed `Noul` judgement over a previously unseen proposition, keeping the

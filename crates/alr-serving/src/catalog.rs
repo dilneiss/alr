@@ -113,14 +113,24 @@ impl KnowledgeCatalog {
             let has_sem_repr = active_art
                 .as_ref()
                 .is_some_and(|a| a.semantic_representation().is_some());
-            let mut capabilities = vec![
-                "choice".to_string(),
-                "noul".to_string(),
-                "score".to_string(),
-            ];
+            let has_sem_score = active_art
+                .as_ref()
+                .is_some_and(|a| a.supports_semantic_score());
+            let mut capabilities = vec!["choice".to_string(), "noul".to_string()];
+            if !has_sem_repr
+                || active_art.as_ref().is_some_and(|a| {
+                    a.capabilities
+                        .contains(&alr_models::knowledge_artifact::Capability::Score)
+                })
+            {
+                capabilities.push("score".to_string());
+            }
             if has_sem_repr {
                 capabilities.push("dynamic_choice".to_string());
                 capabilities.push("semantic_representation".to_string());
+            }
+            if has_sem_score {
+                capabilities.push("semantic_score".to_string());
             }
             let feature_schema = if has_sem_repr {
                 "alrka1_semantic_alrsr1_v1"

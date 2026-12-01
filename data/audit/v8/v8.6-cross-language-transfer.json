@@ -1,6 +1,6 @@
 {
   "direction": "train on one language, evaluate on the other without target-language examples",
-  "generated_at": "unix:1795952410",
+  "generated_at": "unix:1796095888",
   "note": "the suite's EN and PT-BR templates are separate authored paraphrases, so this measures transfer of the concept lexicon and shared vocabulary, not translation quality",
   "results": [
     {

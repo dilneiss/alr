@@ -9,11 +9,14 @@
 
 use crate::jev_playground::NoulDecisionState;
 use crate::noul_evidence::ANTONYMS;
-use crate::noul_predicates::parse_numeric_str;
+use crate::quantity::{
+    evaluate_quantitative_entailment, extract_quantity_evidence, has_genuine_quantity_conflict,
+    ComparatorKind, QuantitativeVerdict,
+};
 use crate::semantic_compiler::SemanticCompilerModel;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::HashSet;
 
 pub const NUM_STRUCTURAL_REL_FEATURES: usize = 12;
 
@@ -421,11 +424,27 @@ fn split_discourse_clauses(text: &str) -> Vec<String> {
     let normalized = text
         .replace('\r', "\n")
         .replace(['!', '?'], ".")
-        .replace(";", ". ")
+        .replace(';', ". ")
         .replace(" -> ", ". ")
         .replace('\n', ". ");
+    let mut sentences = Vec::new();
+    let mut sent_start = 0usize;
+    let bytes = normalized.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b'.' {
+            let prev_digit = i > 0 && bytes[i - 1].is_ascii_digit();
+            let next_digit = i + 1 < bytes.len() && bytes[i + 1].is_ascii_digit();
+            if !(prev_digit && next_digit) {
+                sentences.push(&normalized[sent_start..i]);
+                sent_start = i + 1;
+            }
+        }
+    }
+    if sent_start < normalized.len() {
+        sentences.push(&normalized[sent_start..]);
+    }
     let mut raw_pieces = Vec::new();
-    for sent in normalized.split('.') {
+    for sent in sentences {
         let s = sent.trim();
         if s.is_empty() {
             continue;
@@ -496,7 +515,18 @@ fn split_discourse_clauses(text: &str) -> Vec<String> {
             let mut search_from = 0usize;
             while let Some(pos) = lower[search_from..].find(conj) {
                 let abs_pos = search_from + pos;
-                if abs_pos > 5 && abs_pos + conj.len() + 5 < lower.len() {
+                let pt_copula_e = conj == " e " && {
+                    let rhs = lower[abs_pos + conj.len()..].trim_start();
+                    rhs.starts_with("de ")
+                        || rhs.starts_with("no ")
+                        || rhs.starts_with("na ")
+                        || rhs.starts_with("um ")
+                        || rhs.starts_with("uma ")
+                        || rhs.starts_with("ate ")
+                        || rhs.starts_with("ao ")
+                        || rhs.starts_with("em ")
+                };
+                if !pt_copula_e && abs_pos > 5 && abs_pos + conj.len() + 5 < lower.len() {
                     let left_wc = lower[..abs_pos].split_whitespace().count();
                     let right_wc = lower[abs_pos + conj.len()..].split_whitespace().count();
                     if left_wc >= min_words && right_wc >= min_words {
@@ -1096,461 +1126,28 @@ pub enum QtyCmp {
     LessThan,
 }
 
-fn parse_raw_decimal_token(raw: &str) -> Option<(f64, String)> {
-    let mut s = raw.trim().to_ascii_lowercase();
-    let mut prefix_currency = false;
-    if let Some(rest) = s.strip_prefix("r$") {
-        s = rest.to_string();
-        prefix_currency = true;
-    } else if s.starts_with('$') || s.starts_with('€') || s.starts_with('£') {
-        s = s.chars().skip(1).collect();
-        prefix_currency = true;
-    }
-    let digit_start = s.find(|c: char| c.is_ascii_digit())?;
-    if digit_start > 0 {
-        return None;
-    }
-    let mut digit_end = 0usize;
-    for (i, ch) in s.char_indices() {
-        if ch.is_ascii_digit() || matches!(ch, '.' | ',') {
-            digit_end = i + ch.len_utf8();
-        } else {
-            break;
-        }
-    }
-    let num_raw = s[..digit_end].trim_end_matches(['.', ',']);
-    let unit_tail = s[digit_end..]
-        .trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '%')
-        .to_string();
-    if num_raw.is_empty() {
-        return None;
-    }
-    // Distinguish thousands separators (`4.250` / `1,500`) from decimals (`2.5` / `2,5`).
-    let normalized = if num_raw.contains(',') && num_raw.contains('.') {
-        num_raw.replace(',', "")
-    } else if num_raw.matches(',').count() == 1 {
-        let parts: Vec<&str> = num_raw.split(',').collect();
-        if parts.len() == 2 && parts[1].len() == 3 && !parts[0].is_empty() {
-            format!("{}{}", parts[0], parts[1])
-        } else {
-            num_raw.replace(',', ".")
-        }
-    } else if num_raw.matches('.').count() == 1 {
-        let parts: Vec<&str> = num_raw.split('.').collect();
-        if parts.len() == 2 && parts[1].len() == 3 && prefix_currency {
-            format!("{}{}", parts[0], parts[1])
-        } else {
-            num_raw.to_string()
-        }
-    } else {
-        num_raw.to_string()
-    };
-    let v: f64 = normalized.parse().ok()?;
-    let unit = if !unit_tail.is_empty() {
-        unit_tail
-    } else if prefix_currency {
-        "currency".to_string()
-    } else {
-        String::new()
-    };
-    Some((v, unit))
-}
-
-fn scale_canonical_unit(val: f64, unit_raw: &str, fallback: &str) -> (f64, String) {
-    let u = if !unit_raw.is_empty() {
-        unit_raw
-    } else {
-        fallback
-    };
-    match u {
-        "tb" => (val * 1024.0 * 1024.0, "mb".to_string()),
-        "gb" => (val * 1024.0, "mb".to_string()),
-        "mb" => (val, "mb".to_string()),
-        "kb" => (val / 1024.0, "mb".to_string()),
-        "kg" => (val * 1000.0, "grams".to_string()),
-        "g" | "grams" | "gramas" => (val, "grams".to_string()),
-        "days" | "day" | "dias" | "dia" => (val * 24.0, "hours".to_string()),
-        "hours" | "hour" | "horas" | "hora" | "h" | "hr" | "hrs" => (val, "hours".to_string()),
-        "minutes" | "minute" | "min" | "minutos" | "minuto" => (val / 60.0, "hours".to_string()),
-        "ms" => (val / 1000.0, "seconds".to_string()),
-        "s" | "sec" | "secs" | "seconds" | "segundos" => (val, "seconds".to_string()),
-        "%" | "pct" | "percent" | "porcento" => (val, "percent".to_string()),
-        "reais" | "dollars" | "brl" | "usd" | "eur" | "currency" => (val, "currency".to_string()),
-        "c" | "celsius" => (val, "celsius".to_string()),
-        "" => (val, "scalar".to_string()),
-        other => (val, other.to_string()),
-    }
-}
-
 pub fn extract_quantities(text: &str) -> Vec<ParsedQuantity> {
-    let raw_toks: Vec<String> = fold_ascii_lower(text)
-        .split_whitespace()
-        .map(|s| {
-            s.trim_matches(|c: char| {
-                matches!(
-                    c,
-                    '(' | ')' | '[' | ']' | '"' | '\'' | ';' | ':' | '!' | '?'
-                )
-            })
-            .trim_end_matches(['.', ','])
-            .to_string()
+    extract_quantity_evidence(text)
+        .into_iter()
+        .map(|ev| ParsedQuantity {
+            value: ev.canonical_f64,
+            canonical_unit: ev.unit_family.canonical_tag(),
+            comparator: match ev.comparator {
+                ComparatorKind::Exact => QtyCmp::Exact,
+                ComparatorKind::AtLeast => QtyCmp::AtLeast,
+                ComparatorKind::GreaterThan => QtyCmp::GreaterThan,
+                ComparatorKind::AtMost => QtyCmp::AtMost,
+                ComparatorKind::LessThan => QtyCmp::LessThan,
+            },
+            context_stems: ev.context_stems,
         })
-        .filter(|s| !s.is_empty())
-        .collect();
-
-    let mut out = Vec::new();
-    for (idx, w) in raw_toks.iter().enumerate() {
-        if !w.chars().any(|c| c.is_ascii_digit()) {
-            continue;
-        }
-        let prev = idx
-            .checked_sub(1)
-            .and_then(|i| raw_toks.get(i))
-            .map(String::as_str)
-            .unwrap_or("");
-        let prev2 = idx
-            .checked_sub(2)
-            .and_then(|i| raw_toks.get(i))
-            .map(String::as_str)
-            .unwrap_or("");
-        let prev3 = idx
-            .checked_sub(3)
-            .and_then(|i| raw_toks.get(i))
-            .map(String::as_str)
-            .unwrap_or("");
-        let next = raw_toks.get(idx + 1).map(String::as_str).unwrap_or("");
-        if w.starts_with('#')
-            || matches!(
-                prev,
-                "order"
-                    | "pedido"
-                    | "ticket"
-                    | "id"
-                    | "invoice"
-                    | "fatura"
-                    | "account"
-                    | "conta"
-                    | "plan"
-                    | "plano"
-                    | "tier"
-                    | "version"
-                    | "versao"
-                    | "protocol"
-                    | "protocolo"
-                    | "contract"
-                    | "contrato"
-                    | "node"
-                    | "region"
-                    | "user"
-            )
-        {
-            continue;
-        }
-        let parsed = if let Some((v, attached_unit)) = parse_raw_decimal_token(w) {
-            let extra_cur =
-                if attached_unit.is_empty() && matches!(prev, "r$" | "$" | "usd" | "brl" | "eur") {
-                    "currency"
-                } else {
-                    ""
-                };
-            let next_clean = if attached_unit.is_empty() && extra_cur.is_empty() {
-                next
-            } else if !attached_unit.is_empty() {
-                attached_unit.as_str()
-            } else {
-                extra_cur
-            };
-            Some(scale_canonical_unit(v, next_clean, ""))
-        } else {
-            parse_numeric_str(w)
-                .map(|(v, u)| scale_canonical_unit(v, u.as_deref().unwrap_or(""), next))
-        };
-
-        if let Some((val, unit)) = parsed {
-            let window_prev = format!("{prev3} {prev2} {prev}");
-            let cmp = if window_prev.contains("no more than")
-                || window_prev.contains("at most")
-                || window_prev.contains("up to")
-                || window_prev.contains("does not exceed")
-                || window_prev.contains("not exceed")
-                || window_prev.contains("no maximo")
-                || window_prev.contains("nao excedeu")
-                || window_prev.contains("nao ultrapassou")
-                || prev == "max"
-                || prev == "maximum"
-                || prev == "ate"
-            {
-                QtyCmp::AtMost
-            } else if window_prev.contains("at least")
-                || window_prev.contains("greater than or equal")
-                || window_prev.contains("pelo menos")
-                || window_prev.contains("no minimo")
-                || window_prev.contains("ao menos")
-                || prev == "minimum"
-                || prev == "min"
-            {
-                QtyCmp::AtLeast
-            } else if window_prev.contains("more than")
-                || window_prev.contains("greater than")
-                || window_prev.contains("mais de")
-                || window_prev.contains("maior que")
-                || window_prev.contains("acima de")
-                || window_prev.contains("superior a")
-                || matches!(
-                    prev,
-                    "above"
-                        | "over"
-                        | "exceed"
-                        | "exceeds"
-                        | "exceeded"
-                        | "exceeding"
-                        | "acima"
-                        | "ultrapassou"
-                        | "excedeu"
-                        | "superou"
-                )
-            {
-                QtyCmp::GreaterThan
-            } else if window_prev.contains("less than")
-                || window_prev.contains("fewer than")
-                || window_prev.contains("menos de")
-                || window_prev.contains("menor que")
-                || window_prev.contains("abaixo de")
-                || window_prev.contains("inferior a")
-                || matches!(prev, "under" | "below" | "abaixo")
-            {
-                QtyCmp::LessThan
-            } else {
-                QtyCmp::Exact
-            };
-
-            let mut ctx = HashSet::new();
-            let lo = idx.saturating_sub(4);
-            let hi = (idx + 5).min(raw_toks.len());
-            for cw in &raw_toks[lo..hi] {
-                if !cw.chars().any(|c| c.is_ascii_digit())
-                    && !STOPWORDS_EN_PT.contains(&cw.as_str())
-                    && cw.len() >= 3
-                {
-                    ctx.insert(stem_content_en_pt(cw));
-                }
-            }
-            out.push(ParsedQuantity {
-                value: val,
-                canonical_unit: unit,
-                comparator: cmp,
-                context_stems: ctx,
-            });
-        }
-    }
-    out
-}
-
-/// Evaluates in-premise ceiling/minimum bounds vs observed counts when the hypothesis asks a threshold predicate without repeating numbers.
-fn compare_in_premise_bounds(premise: &str, hypothesis: &str) -> Option<(bool, bool)> {
-    let h_fold = fold_ascii_lower(hypothesis);
-    let asks_within = h_fold.contains("within ")
-        || h_fold.contains("under the limit")
-        || h_fold.contains("below limit")
-        || h_fold.contains("met the")
-        || h_fold.contains("meet the")
-        || h_fold.contains("complies")
-        || h_fold.contains("compliant")
-        || h_fold.contains("passed")
-        || h_fold.contains("sufficient")
-        || h_fold.contains("atende")
-        || h_fold.contains("cumpriu")
-        || h_fold.contains("respeit")
-        || h_fold.contains("dentro do limite")
-        || h_fold.contains("abaixo do limite")
-        || h_fold.contains("suficiente")
-        || h_fold.contains("no limite");
-    let asks_exceeded = h_fold.contains("exceed")
-        || h_fold.contains("over the limit")
-        || h_fold.contains("above limit")
-        || h_fold.contains("violat")
-        || h_fold.contains("ultrapass")
-        || h_fold.contains("exced")
-        || h_fold.contains("acima do limite")
-        || h_fold.contains("fora do limite")
-        || h_fold.contains("insufficient")
-        || h_fold.contains("insuficiente");
-    if !asks_within && !asks_exceeded {
-        return None;
-    }
-
-    let p_qs = extract_quantities(premise);
-    if p_qs.len() < 2 {
-        return None;
-    }
-    let mut upper_bounds = Vec::new();
-    let mut lower_bounds = Vec::new();
-    let mut observed_vals = Vec::new();
-    for q in &p_qs {
-        let is_up = q.context_stems.iter().any(|s| {
-            matches!(
-                s.as_str(),
-                "cap"
-                    | "ceil"
-                    | "ceiling"
-                    | "limit"
-                    | "max"
-                    | "maximum"
-                    | "quot"
-                    | "quota"
-                    | "tet"
-                    | "teto"
-                    | "maxim"
-                    | "threshold"
-                    | "allow"
-                    | "permit"
-                    | "sla"
-            )
-        }) || matches!(q.comparator, QtyCmp::AtMost | QtyCmp::LessThan);
-        let is_low = q.context_stems.iter().any(|s| {
-            matches!(
-                s.as_str(),
-                "minim" | "minimum" | "requir" | "requer" | "least" | "pis"
-            )
-        }) || matches!(q.comparator, QtyCmp::AtLeast);
-        if is_up {
-            upper_bounds.push((q.value, q.canonical_unit.as_str()));
-        } else if is_low {
-            lower_bounds.push((q.value, q.canonical_unit.as_str()));
-        } else {
-            observed_vals.push((q.value, q.canonical_unit.as_str()));
-        }
-    }
-
-    if let (Some(&(cap, cap_u)), Some(&(act, act_u))) = (upper_bounds.first(), observed_vals.last())
-    {
-        if cap_u == act_u || cap_u == "scalar" || act_u == "scalar" {
-            let ok = act <= cap + 1e-6;
-            return Some(if asks_within { (ok, !ok) } else { (!ok, ok) });
-        }
-    }
-    if let (Some(&(min_req, min_u)), Some(&(act, act_u))) =
-        (lower_bounds.first(), observed_vals.last())
-    {
-        if min_u == act_u || min_u == "scalar" || act_u == "scalar" {
-            let ok = act + 1e-6 >= min_req;
-            return Some(if asks_within { (ok, !ok) } else { (!ok, ok) });
-        }
-    }
-    None
+        .collect()
 }
 
 /// Returns `(entailed, contradicted)` quantity status between premise and hypothesis.
 pub fn compare_quantities(premise: &str, hypothesis: &str) -> (bool, bool) {
-    let p_qs = extract_quantities(premise);
-    let h_qs = extract_quantities(hypothesis);
-    if h_qs.is_empty() {
-        return compare_in_premise_bounds(premise, hypothesis).unwrap_or((false, false));
-    }
-    if p_qs.is_empty() {
-        return (false, false);
-    }
-    let p_stems: Vec<String> = content_stems(premise);
-    let h_stems: Vec<String> = content_stems(hypothesis);
-    let topic_shared = p_stems.iter().any(|p| {
-        h_stems.iter().any(|h| {
-            p == h || (p.len() >= 4 && h.len() >= 4 && p.as_bytes()[..4] == h.as_bytes()[..4])
-        })
-    }) || p_qs.iter().any(|pq| {
-        h_qs.iter()
-            .any(|hq| pq.canonical_unit != "scalar" && pq.canonical_unit == hq.canonical_unit)
-    });
-    if !topic_shared {
-        return (false, false);
-    }
-
-    let mut any_entail = false;
-    let mut any_contra = false;
-    for hq in &h_qs {
-        let has_ctx_hit = p_qs.iter().any(|pq| {
-            (pq.canonical_unit == hq.canonical_unit
-                || pq.canonical_unit == "scalar"
-                || hq.canonical_unit == "scalar")
-                && !pq.context_stems.is_disjoint(&hq.context_stems)
-        });
-        for pq in &p_qs {
-            let compatible_unit = pq.canonical_unit == hq.canonical_unit
-                || pq.canonical_unit == "scalar"
-                || hq.canonical_unit == "scalar";
-            if !compatible_unit {
-                continue;
-            }
-            let ctx_shared = pq.context_stems.intersection(&hq.context_stems).count();
-            let same_typed_unit =
-                pq.canonical_unit != "scalar" && pq.canonical_unit == hq.canonical_unit;
-            if ctx_shared == 0
-                && (has_ctx_hit || (!same_typed_unit && (p_qs.len() > 1 || h_qs.len() > 1)))
-            {
-                continue;
-            }
-            let pv = pq.value;
-            let hv = hq.value;
-            let tol = (hv.abs() * 1e-4).max(1e-6);
-            match hq.comparator {
-                QtyCmp::GreaterThan => {
-                    if pv > hv + tol {
-                        any_entail = true;
-                    } else if matches!(
-                        pq.comparator,
-                        QtyCmp::Exact | QtyCmp::LessThan | QtyCmp::AtMost
-                    ) {
-                        any_contra = true;
-                    }
-                }
-                QtyCmp::AtLeast => {
-                    if pv + tol >= hv {
-                        any_entail = true;
-                    } else if matches!(
-                        pq.comparator,
-                        QtyCmp::Exact | QtyCmp::LessThan | QtyCmp::AtMost
-                    ) {
-                        any_contra = true;
-                    }
-                }
-                QtyCmp::LessThan => {
-                    if pv + tol < hv {
-                        any_entail = true;
-                    } else if matches!(
-                        pq.comparator,
-                        QtyCmp::Exact | QtyCmp::GreaterThan | QtyCmp::AtLeast
-                    ) {
-                        any_contra = true;
-                    }
-                }
-                QtyCmp::AtMost => {
-                    if pv <= hv + tol {
-                        any_entail = true;
-                    } else if matches!(
-                        pq.comparator,
-                        QtyCmp::Exact | QtyCmp::GreaterThan | QtyCmp::AtLeast
-                    ) {
-                        any_contra = true;
-                    }
-                }
-                QtyCmp::Exact => {
-                    if matches!(pq.comparator, QtyCmp::Exact) {
-                        if (pv - hv).abs() <= tol {
-                            any_entail = true;
-                        } else {
-                            any_contra = true;
-                        }
-                    } else if (matches!(pq.comparator, QtyCmp::GreaterThan) && hv <= pv + tol)
-                        || (matches!(pq.comparator, QtyCmp::LessThan) && hv + tol >= pv)
-                        || (matches!(pq.comparator, QtyCmp::AtLeast) && hv + tol < pv)
-                        || (matches!(pq.comparator, QtyCmp::AtMost) && hv > pv + tol)
-                    {
-                        any_contra = true;
-                    }
-                }
-            }
-        }
-    }
-    (any_entail, any_contra)
+    let out = evaluate_quantitative_entailment(premise, hypothesis);
+    (out.entail_flag, out.contradict_flag)
 }
 
 #[derive(Debug, Clone)]
@@ -2032,7 +1629,8 @@ pub fn evaluate_noul_v93(
         .map(|c| c.text.as_str())
         .collect::<Vec<_>>()
         .join(". ");
-    let (joint_qty_ent, joint_qty_con) = compare_quantities(&joined_active, &prop_decl);
+    let joint_quant = evaluate_quantitative_entailment(&joined_active, &prop_decl);
+    let (joint_qty_ent, joint_qty_con) = (joint_quant.entail_flag, joint_quant.contradict_flag);
 
     let neural_per_clause: Vec<[f64; 3]> = repr
         .and_then(|m| {
@@ -2050,8 +1648,6 @@ pub fn evaluate_noul_v93(
 
     let mut slots = Vec::with_capacity(clauses.len());
     let mut detected_conflict = ConflictKind::None;
-    let mut active_quantities: BTreeMap<String, Vec<f64>> = BTreeMap::new();
-    let mut all_clause_quantities: BTreeMap<String, Vec<f64>> = BTreeMap::new();
 
     struct ClauseVoteTmp {
         idx: usize,
@@ -2130,31 +1726,6 @@ pub fn evaluate_noul_v93(
         } else {
             cl.negated_polarity
         };
-
-        // Track multi-clause numeric inconsistencies across factual + reported claims.
-        for q in extract_quantities(&inner_text) {
-            let allow_qty = cl.is_factual || cl.source == EvidenceSourceTag::ReportedClaim;
-            if !allow_qty {
-                continue;
-            }
-            all_clause_quantities
-                .entry(q.canonical_unit.clone())
-                .or_default()
-                .push(q.value);
-            if !q.context_stems.is_empty() {
-                let mut key_parts: Vec<String> = q
-                    .context_stems
-                    .iter()
-                    .filter(|s| h_stems.contains(*s))
-                    .cloned()
-                    .collect();
-                key_parts.sort();
-                if !key_parts.is_empty() {
-                    let key = format!("{}:{}", q.canonical_unit, key_parts.join("+"));
-                    active_quantities.entry(key).or_default().push(q.value);
-                }
-            }
-        }
 
         let [mut pe, mut pc, mut pn] = if used_neural {
             neural_per_clause[idx]
@@ -2354,60 +1925,29 @@ pub fn evaluate_noul_v93(
         best_con = best_con.min(0.18);
     }
 
-    // Check unresolved multi-clause internal contradiction.
-    let prop_has_qty = !extract_quantities(proposition).is_empty()
-        || h_stems.iter().any(|s| {
-            matches!(
-                s.as_str(),
-                "exceed"
-                    | "limit"
-                    | "total"
-                    | "amount"
-                    | "valor"
-                    | "taxa"
-                    | "fee"
-                    | "weight"
-                    | "peso"
-                    | "temp"
-                    | "temperatur"
-                    | "balance"
-                    | "saldo"
-                    | "quota"
-                    | "latenc"
-                    | "delay"
-                    | "atras"
-                    | "praz"
-                    | "time"
-                    | "hor"
-                    | "dia"
-            )
-        });
-    let mut qty_internal_conflict = active_quantities.values().any(|vals| {
-        if vals.len() < 2 {
-            return false;
+    // Use typed quantitative consistency: never treat policy bounds vs observed readings,
+    // percentage transitions, or distinct entity accounts as an internal source conflict.
+    let qty_internal_conflict = match joint_quant.verdict {
+        QuantitativeVerdict::ConflictingEvidence => true,
+        QuantitativeVerdict::True | QuantitativeVerdict::False | QuantitativeVerdict::Unknown => {
+            false
         }
-        let min_v = vals.iter().copied().fold(f64::INFINITY, f64::min);
-        let max_v = vals.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-        (max_v - min_v) > (max_v.abs() * 0.01).max(1e-6)
-    });
-    if !qty_internal_conflict && prop_has_qty {
-        qty_internal_conflict = all_clause_quantities.values().any(|vals| {
-            if vals.len() < 2 {
-                return false;
-            }
-            let min_v = vals.iter().copied().fold(f64::INFINITY, f64::min);
-            let max_v = vals.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-            (max_v - min_v) > (max_v.abs() * 0.01).max(1e-6)
-        });
-    }
+        QuantitativeVerdict::NotApplicable => has_genuine_quantity_conflict(&joined_active),
+    };
+    let quant_force_unknown =
+        !qty_internal_conflict && matches!(joint_quant.verdict, QuantitativeVerdict::Unknown);
+
     if !qty_internal_conflict {
-        if joint_qty_ent && !joint_qty_con {
-            best_ent = best_ent.max(0.88);
-            best_con *= 0.20;
-        } else if joint_qty_con {
-            best_con = best_con.max(0.88);
-            best_ent *= 0.20;
+        if joint_quant.verdict == QuantitativeVerdict::True {
+            best_ent = best_ent.max(0.95);
+            best_con *= 0.12;
+        } else if joint_quant.verdict == QuantitativeVerdict::False {
+            best_con = best_con.max(0.95);
+            best_ent *= 0.12;
             detected_conflict = ConflictKind::Quantity;
+        } else if quant_force_unknown {
+            best_ent = best_ent.min(0.25);
+            best_con = best_con.min(0.25);
         }
     }
 
@@ -2418,6 +1958,7 @@ pub fn evaluate_noul_v93(
         !h_stems.is_empty() && h_stems.iter().all(|s| union_factual_stems.contains(s));
     if !joint_qty_ent
         && !joint_qty_con
+        && !quant_force_unknown
         && h_stems.len() >= 3
         && best_matching_recall < 0.50
         && !union_all_covered
@@ -2432,8 +1973,14 @@ pub fn evaluate_noul_v93(
         }
     }
 
-    let clause_pair_conflict =
-        !factual_support_clauses.is_empty() && !factual_contra_clauses.is_empty();
+    let quant_resolved_cleanly = !qty_internal_conflict
+        && matches!(
+            joint_quant.verdict,
+            QuantitativeVerdict::True | QuantitativeVerdict::False | QuantitativeVerdict::Unknown
+        );
+    let clause_pair_conflict = !quant_resolved_cleanly
+        && !factual_support_clauses.is_empty()
+        && !factual_contra_clauses.is_empty();
     let reported_vs_factual_conflict = (reported_support && !factual_contra_clauses.is_empty())
         || (reported_contra && !factual_support_clauses.is_empty())
         || (reported_support && reported_contra);
@@ -2448,7 +1995,9 @@ pub fn evaluate_noul_v93(
 
     let entity_blocked = any_entity_mismatch && !any_entity_match;
     let force_unknown = !has_conflict
-        && (entity_blocked || (max_matching_factual_overlap == 0 && max_nonfactual_overlap > 0));
+        && (quant_force_unknown
+            || entity_blocked
+            || (max_matching_factual_overlap == 0 && max_nonfactual_overlap > 0));
 
     // Aggregate clean 3-way distribution across active factual clauses (or all clauses if none factual).
     let (agg_pe, agg_pc, agg_pn) = if best_ent == 0.0 && best_con == 0.0 {

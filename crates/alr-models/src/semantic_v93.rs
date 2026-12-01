@@ -1146,6 +1146,35 @@ fn softmax_vec(scores: &[f32]) -> Vec<f32> {
     exps.into_iter().map(|e| e / sum).collect()
 }
 
+#[derive(Debug, Clone)]
+pub(crate) struct SharedPairLatents {
+    pub(crate) seq_cos: f32,
+    pub(crate) rel_probs: [f64; 3],
+    pub(crate) mlp_hidden: Vec<f32>,
+}
+
+/// Expose frozen V9.3 neural sequence + cross-attention latents for downstream specialists (V9.4 Score)
+/// without duplicating embedding weights or mutating V9.3 Noul predictions.
+pub(crate) fn extract_shared_pair_latents(
+    model: &SemanticCompilerModel,
+    premise: &str,
+    hypothesis: &str,
+) -> Option<SharedPairLatents> {
+    let v93 = model.spec.v93.as_ref()?;
+    let cache = forward_relation_neural(v93, model, premise, hypothesis);
+    let rel_probs = softmax3(cache.logits, v93.rel_temperature);
+    let mut seq_cos = 0.0f32;
+    let c_dim = v93.ctx_dim;
+    if cache.p_pool.len() == c_dim && cache.h_pool.len() == c_dim {
+        seq_cos = dot(&cache.p_pool, &cache.h_pool).clamp(-1.0, 1.0);
+    }
+    Some(SharedPairLatents {
+        seq_cos,
+        rel_probs,
+        mlp_hidden: cache.mlp_hidden,
+    })
+}
+
 /// Predict calibrated 3-way probabilities `[p_entailment, p_contradiction, p_neutral]`
 /// using the loaded V9.3 model (`SemanticV93Spec`).
 pub fn predict_relation_with_model(
@@ -2335,7 +2364,7 @@ pub fn fit_platt_1d(logits: &[f64], labels: &[f64], weights: &[f64]) -> (f64, f6
 /// Standardizes features per regime, optimizes L2-regularized weighted logistic regression,
 /// and folds `(mean, std)` algebraically back into raw `(weights, bias)` so inference runs
 /// cleanly without changing `ChoiceRegimeHeadSpec`.
-fn fit_standardized_weighted_logistic_l2(
+pub(crate) fn fit_standardized_weighted_logistic_l2(
     xs: &[Vec<f64>],
     ys: &[f64],
     ws: &[f64],

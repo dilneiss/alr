@@ -1,0 +1,51 @@
+{
+  "cases": [
+    {
+      "abs_error": 12.244,
+      "action_authorized": false,
+      "gold_overall": 100.0,
+      "interval_80": [
+        73.25360178534882,
+        100.0
+      ],
+      "language": "en",
+      "passed": true,
+      "predicted_overall": 87.756,
+      "predictive_uncertainty": 0.0767954046421406,
+      "title": "Customer service reply & refund handling"
+    },
+    {
+      "abs_error": 13.8,
+      "action_authorized": false,
+      "gold_overall": 0.0,
+      "interval_80": [
+        0.0,
+        37.00246581969664
+      ],
+      "language": "en",
+      "passed": true,
+      "predicted_overall": 13.8,
+      "predictive_uncertainty": 0.34288617457183446,
+      "title": "Incomplete rude response"
+    },
+    {
+      "abs_error": 0.04966666666665276,
+      "action_authorized": false,
+      "gold_overall": 66.66666666666666,
+      "interval_80": [
+        53.76925598183049,
+        79.46407735150287
+      ],
+      "language": "pt-BR",
+      "passed": true,
+      "predicted_overall": 66.617,
+      "predictive_uncertainty": 0.0077655960199243396,
+      "title": "Atendimento com empatia e estorno parcial"
+    }
+  ],
+  "gibberish_multi_criteria_abstained": true,
+  "gibberish_uncertainty": 1.0,
+  "passed": 3,
+  "schema": 1,
+  "total": 3
+}

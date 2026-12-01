@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "v9_4_winner_score_assin2",
+  "dataset_id": "assin2",
+  "fitted_on_split": "heldout_cal",
+  "selection_basis": "v9.4_score_conformal_plus_decoupled_choice",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 800,
+  "cal_nll": 0.6797495887038087,
+  "cal_ece": 0.1894423487912111
+}

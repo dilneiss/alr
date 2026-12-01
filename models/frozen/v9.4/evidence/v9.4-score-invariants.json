@@ -1,0 +1,48 @@
+{
+  "action_authorized": false,
+  "ascending_vs_descending_score_gap": 0.0,
+  "direction_invariant": true,
+  "max_normalized_scale_gap": 0.0,
+  "monotonicity_details": [
+    {
+      "expectation": "worsening_must_increase",
+      "language": "en",
+      "passed": true,
+      "score_after": 3.0,
+      "score_before": 0.205
+    },
+    {
+      "expectation": "improving_must_decrease",
+      "language": "en",
+      "passed": true,
+      "score_after": 1.0,
+      "score_before": 3.998
+    },
+    {
+      "expectation": "worsening_must_increase",
+      "language": "pt-BR",
+      "passed": true,
+      "score_after": 3.0,
+      "score_before": 1.0
+    },
+    {
+      "expectation": "improving_on_descending_must_increase_score",
+      "language": "en",
+      "passed": true,
+      "score_after": 4.0,
+      "score_before": 1.0
+    }
+  ],
+  "monotonicity_pairs_passed": 4,
+  "monotonicity_pairs_total": 4,
+  "scale_invariant": true,
+  "scales_tested": [
+    "0_1",
+    "0_4",
+    "1_5",
+    "0_10",
+    "0_100",
+    "neg10_pos10"
+  ],
+  "schema": 1
+}

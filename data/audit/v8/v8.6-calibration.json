@@ -73,7 +73,7 @@
   ],
   "brier": 0.11315303201305617,
   "ece_10_bins": 0.06011071371116859,
-  "generated_at": "unix:1795952414",
+  "generated_at": "unix:1796095890",
   "note": "calibration is measured on the controlled suite; it is not projected onto the production artefact calibration path",
   "rows": 280
 }

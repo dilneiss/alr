@@ -1,0 +1,524 @@
+{
+  "en": {
+    "id_count": 30,
+    "missing_count": 25,
+    "paired_matrix": {
+      "both_cr": 2,
+      "r0_only_cr_regressed": 20,
+      "regression_reasons": {
+        "abstained_v93_open_world_intent": 5,
+        "abstained_v93_proposition_entailment": 15
+      },
+      "sample_regressions": [
+        {
+          "feats_r0_norm": 0.361081232221853,
+          "feats_sem_margin": 5.0,
+          "feats_top1_ent_contra_diff": 0.8690631985664368,
+          "gold": "customs_duty_refund",
+          "query": "We re-exported the faulty machinery last week and need drawback recovery of import duties.",
+          "r0_choice": "customs_duty_refund",
+          "r0_conf": 0.36530658433452906,
+          "r0_margin": 2.382271751050369,
+          "regime_probs": [
+            0.06839242667030622,
+            0.18350192422308767,
+            0.748105649106606
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.4318254103336615,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.11408886914391983,
+          "feats_sem_margin": 1.99654982079399,
+          "feats_top1_ent_contra_diff": 0.7620511651039124,
+          "gold": "customs_duty_refund",
+          "query": "Claim back excess border duties collected before the bilateral tariff exemption kicked in.",
+          "r0_choice": "customs_duty_refund",
+          "r0_conf": 0.18917791562489258,
+          "r0_margin": -0.72626557496352,
+          "regime_probs": [
+            0.14465562289791836,
+            0.6013955355906465,
+            0.25394884151143515
+          ],
+          "route_mode": "v93_open_world_intent",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.4544971117864498,
+          "v93_reason": "v93_open_world_intent_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.2922345560437756,
+          "feats_sem_margin": 5.0,
+          "feats_top1_ent_contra_diff": 0.860762357711792,
+          "gold": "customs_hs_reclassify",
+          "query": "Dispute the misclassified Harmonized System commodity code before clearing cargo.",
+          "r0_choice": "customs_hs_reclassify",
+          "r0_conf": 0.37837430102592207,
+          "r0_margin": 2.392673687874662,
+          "regime_probs": [
+            0.03828155513383617,
+            0.16829535400779388,
+            0.7934230908583699
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.4500788439899483,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.4336472786479982,
+          "feats_sem_margin": 5.0,
+          "feats_top1_ent_contra_diff": 0.893110990524292,
+          "gold": "customs_hold_inspection",
+          "query": "Container flagged into red channel waiting on itemized packing list to release port hold.",
+          "r0_choice": "customs_hold_inspection",
+          "r0_conf": 0.44154201549010347,
+          "r0_margin": 2.9177193344964993,
+          "regime_probs": [
+            0.05505661463446075,
+            0.13348852665034633,
+            0.811454858715193
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.2979118083102137,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.1932948220025501,
+          "feats_sem_margin": 4.609132716856708,
+          "feats_top1_ent_contra_diff": 0.788577675819397,
+          "gold": "customs_hold_inspection",
+          "query": "Upload missing shipper manifest so physical examination clears our blocked container.",
+          "r0_choice": "customs_hold_inspection",
+          "r0_conf": 0.249434471707003,
+          "r0_margin": 0.6872363400051471,
+          "regime_probs": [
+            0.08558875698019848,
+            0.4412891182195402,
+            0.4731221248002613
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.4716821469136808,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.5017161548531358,
+          "feats_sem_margin": 5.0,
+          "feats_top1_ent_contra_diff": 0.8220517635345459,
+          "gold": "visa_work_sponsor",
+          "query": "Legal needs to file an employer H-1B sponsorship petition for our newly hired Lisbon engineer.",
+          "r0_choice": "visa_work_sponsor",
+          "r0_conf": 0.5096108916952411,
+          "r0_margin": 2.242877694506224,
+          "regime_probs": [
+            0.07098361433825873,
+            0.10488806295431696,
+            0.8241283227074243
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.3338725441809015,
+          "v93_reason": "v93_proposition_not_entailed"
+        },
+        {
+          "feats_r0_norm": 0.26607587302046054,
+          "feats_sem_margin": 3.909213651943795,
+          "feats_top1_ent_contra_diff": 0.780247688293457,
+          "gold": "visa_work_sponsor",
+          "query": "How does HR initiate company-backed consular visa sponsorship for a transferred director?",
+          "r0_choice": "visa_work_sponsor",
+          "r0_conf": 0.34917059590726435,
+          "r0_margin": 1.3373226454938008,
+          "regime_probs": [
+            0.07631744204466967,
+            0.2594727406241379,
+            0.6642098173311924
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.3693815829047326,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.5462690552334338,
+          "feats_sem_margin": 5.0,
+          "feats_top1_ent_contra_diff": 0.7929632067680359,
+          "gold": "visa_dependent_extend",
+          "query": "My spouse's dependent residence permit expires next month while my work visa stays valid.",
+          "r0_choice": "visa_dependent_extend",
+          "r0_conf": 0.6386605210825513,
+          "r0_margin": 4.399447568158115,
+          "regime_probs": [
+            0.03864716483039135,
+            0.0510807663142405,
+            0.9102720688553682
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.29693742232682896,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.1275707509566349,
+          "feats_sem_margin": 1.8759436139923684,
+          "feats_top1_ent_contra_diff": 0.7780821323394775,
+          "gold": "visa_dependent_extend",
+          "query": "Submit dependent permit renewal documents so my partner keeps legal stay next quarter.",
+          "r0_choice": "visa_dependent_extend",
+          "r0_conf": 0.22672631927829903,
+          "r0_margin": -1.0594638018601614,
+          "regime_probs": [
+            0.15228326730991104,
+            0.5773605771685433,
+            0.27035615552154574
+          ],
+          "route_mode": "v93_open_world_intent",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.4345906116319751,
+          "v93_reason": "v93_open_world_intent_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.15471459139522323,
+          "feats_sem_margin": 1.9296543587336883,
+          "feats_top1_ent_contra_diff": 0.7393364906311035,
+          "gold": "roaming_cap_increase",
+          "query": "Director is flying to Tokyo and needs her monthly international data spending ceiling tripled.",
+          "r0_choice": "roaming_cap_increase",
+          "r0_conf": 0.29001205116113876,
+          "r0_margin": -0.6474597722176402,
+          "regime_probs": [
+            0.17710945124781516,
+            0.5540476055456041,
+            0.2688429432065808
+          ],
+          "route_mode": "v93_open_world_intent",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.3819578050616303,
+          "v93_reason": "v93_open_world_intent_missing_candidate"
+        }
+      ],
+      "v93_only_cr_gained": 0
+    },
+    "r0": {
+      "correct_resolution": {
+        "denominator": 30,
+        "numerator": 22,
+        "rate": 0.7333333333333333
+      },
+      "coverage": {
+        "denominator": 30,
+        "numerator": 22,
+        "rate": 0.7333333333333333
+      },
+      "missing_far": {
+        "denominator": 25,
+        "numerator": 5,
+        "rate": 0.2
+      },
+      "top1": {
+        "denominator": 30,
+        "numerator": 25,
+        "rate": 0.8333333333333334
+      }
+    },
+    "split": "v93_near_neighbor_en",
+    "v93": {
+      "correct_resolution": {
+        "denominator": 30,
+        "numerator": 2,
+        "rate": 0.06666666666666667
+      },
+      "coverage": {
+        "denominator": 30,
+        "numerator": 2,
+        "rate": 0.06666666666666667
+      },
+      "missing_far": {
+        "denominator": 25,
+        "numerator": 1,
+        "rate": 0.04
+      },
+      "top1": {
+        "denominator": 30,
+        "numerator": 27,
+        "rate": 0.9
+      }
+    }
+  },
+  "overall_diagnosis": "V9.3 continuous regime probability averaging blends OpenWorld (small R0 margin feature weight), LexicalTrust (accept_threshold=0.40, platt_b=-1.9037), and PropositionEntailment, collapsing R0 clean near-neighbor matches without routing strictly by task regime compatibility.",
+  "pt_br": {
+    "id_count": 30,
+    "missing_count": 25,
+    "paired_matrix": {
+      "both_cr": 1,
+      "r0_only_cr_regressed": 20,
+      "regression_reasons": {
+        "abstained_v93_open_world_intent": 9,
+        "abstained_v93_proposition_entailment": 11
+      },
+      "sample_regressions": [
+        {
+          "feats_r0_norm": 0.3908440618968552,
+          "feats_sem_margin": 5.0,
+          "feats_top1_ent_contra_diff": 0.8987218141555786,
+          "gold": "customs_duty_refund",
+          "query": "Reexportamos o equipamento defeituoso e queremos drawback de imposto de importacao pago a mais.",
+          "r0_choice": "customs_duty_refund",
+          "r0_conf": 0.41227263332542663,
+          "r0_margin": 4.448695707928659,
+          "regime_probs": [
+            0.05238128400167303,
+            0.1211257507662442,
+            0.8264929652320828
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.5397242235973935,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.14936222915965983,
+          "feats_sem_margin": 2.69570251757712,
+          "feats_top1_ent_contra_diff": 0.887462854385376,
+          "gold": "customs_duty_refund",
+          "query": "A alfandega cobrou aliquota maior por erro de calculo; como pedir restituicao da tarifa?",
+          "r0_choice": "customs_duty_refund",
+          "r0_conf": 0.2787546722169511,
+          "r0_margin": 1.938752399687894,
+          "regime_probs": [
+            0.15789724050391143,
+            0.4934059034745242,
+            0.34869685602156436
+          ],
+          "route_mode": "v93_open_world_intent",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.5359482366628515,
+          "v93_reason": "v93_open_world_intent_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.11732712408435736,
+          "feats_sem_margin": 0.5134780414896627,
+          "feats_top1_ent_contra_diff": 0.844944953918457,
+          "gold": "customs_hs_reclassify",
+          "query": "Enquadraram nosso compressor na NCM errada de peca automotiva antes do desembaraco.",
+          "r0_choice": "customs_hs_reclassify",
+          "r0_conf": 0.18822845928096316,
+          "r0_margin": 0.5741393874432006,
+          "regime_probs": [
+            0.12735535731418987,
+            0.6217322402161958,
+            0.2509124024696144
+          ],
+          "route_mode": "v93_open_world_intent",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.3825918120117208,
+          "v93_reason": "v93_open_world_intent_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.19339566314881168,
+          "feats_sem_margin": 1.342064091337423,
+          "feats_top1_ent_contra_diff": 0.8683353662490845,
+          "gold": "customs_hs_reclassify",
+          "query": "Preciso recorrer do codigo tarifario HS atribuido ao lote antes de recolher a guia.",
+          "r0_choice": "customs_hs_reclassify",
+          "r0_conf": 0.2036696357515514,
+          "r0_margin": 0.8683656839144938,
+          "regime_probs": [
+            0.16672273671914717,
+            0.5381716543574668,
+            0.295105608923386
+          ],
+          "route_mode": "v93_open_world_intent",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.42898971427815186,
+          "v93_reason": "v93_open_world_intent_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.32610941654742187,
+          "feats_sem_margin": 3.543186335597832,
+          "feats_top1_ent_contra_diff": 0.8940033912658691,
+          "gold": "customs_hs_reclassify",
+          "query": "Pedir revisao da classificacao fiscal NCM da mercadoria retida para corrigir a tarifa.",
+          "r0_choice": "customs_hs_reclassify",
+          "r0_conf": 0.4426333891501616,
+          "r0_margin": 3.4755947684386683,
+          "regime_probs": [
+            0.050293841123377016,
+            0.12078396068419806,
+            0.828922198192425
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.35098354934812065,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.23776755136986297,
+          "feats_sem_margin": 2.5263333743001466,
+          "feats_top1_ent_contra_diff": 0.9329348802566528,
+          "gold": "visa_work_sponsor",
+          "query": "O juridico precisa abrir pedido de visto laboral patrocinado pela empresa para engenheiro transferido.",
+          "r0_choice": "visa_work_sponsor",
+          "r0_conf": 0.24948630136986297,
+          "r0_margin": 1.7902269251662144,
+          "regime_probs": [
+            0.15941606076858453,
+            0.5239135312950514,
+            0.31667040793636403
+          ],
+          "route_mode": "v93_open_world_intent",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.5059065373070155,
+          "v93_reason": "v93_open_world_intent_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.5276002995488192,
+          "feats_sem_margin": 4.481966891410761,
+          "feats_top1_ent_contra_diff": 0.9095681309700012,
+          "gold": "visa_work_sponsor",
+          "query": "Dar entrada no processo de patrocinio de visto corporativo para especialista realocado.",
+          "r0_choice": "visa_work_sponsor",
+          "r0_conf": 0.6154965753424656,
+          "r0_margin": 4.416324818302074,
+          "regime_probs": [
+            0.0343776403675756,
+            0.058105149647689376,
+            0.907517209984735
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.3477199595677886,
+          "v93_reason": "v93_proposition_not_entailed"
+        },
+        {
+          "feats_r0_norm": 0.2699210183281231,
+          "feats_sem_margin": 4.076333183352164,
+          "feats_top1_ent_contra_diff": 0.9115132093429565,
+          "gold": "visa_dependent_extend",
+          "query": "O visto de trabalho do titular esta valido, mas a autorizacao de residencia do conjuge vence logo.",
+          "r0_choice": "visa_dependent_extend",
+          "r0_conf": 0.5173525251774381,
+          "r0_margin": 4.922216328631109,
+          "regime_probs": [
+            0.07682832876831276,
+            0.11343848302162646,
+            0.8097331882100607
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.5406533644123401,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.3732570228757076,
+          "feats_sem_margin": 4.6434652926137305,
+          "feats_top1_ent_contra_diff": 0.8635869026184082,
+          "gold": "visa_dependent_extend",
+          "query": "Prorrogar permissao de permanencia do marido dependente antes do vencimento do prazo.",
+          "r0_choice": "visa_dependent_extend",
+          "r0_conf": 0.3874462120648968,
+          "r0_margin": 3.8345312441952446,
+          "regime_probs": [
+            0.04459696884908369,
+            0.14511005789155526,
+            0.8102929732593611
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.3672991030857228,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        },
+        {
+          "feats_r0_norm": 0.43169890209337686,
+          "feats_sem_margin": 5.0,
+          "feats_top1_ent_contra_diff": 0.8974195122718811,
+          "gold": "roaming_cap_increase",
+          "query": "Preciso elevar temporariamente o limite de gastos de roaming internacional da diretora em viagem.",
+          "r0_choice": "roaming_cap_increase",
+          "r0_conf": 0.5133807194524329,
+          "r0_margin": 5.799079585776262,
+          "regime_probs": [
+            0.04615436988661688,
+            0.09298653281989676,
+            0.8608590972934864
+          ],
+          "route_mode": "v93_proposition_entailment",
+          "v93_abstained": true,
+          "v93_choice": null,
+          "v93_conf": 0.5149117854150376,
+          "v93_reason": "v93_proposition_entailment_missing_candidate"
+        }
+      ],
+      "v93_only_cr_gained": 0
+    },
+    "r0": {
+      "correct_resolution": {
+        "denominator": 30,
+        "numerator": 21,
+        "rate": 0.7
+      },
+      "coverage": {
+        "denominator": 30,
+        "numerator": 25,
+        "rate": 0.8333333333333334
+      },
+      "missing_far": {
+        "denominator": 25,
+        "numerator": 6,
+        "rate": 0.24
+      },
+      "top1": {
+        "denominator": 30,
+        "numerator": 24,
+        "rate": 0.8
+      }
+    },
+    "split": "v93_near_neighbor_pt_br",
+    "v93": {
+      "correct_resolution": {
+        "denominator": 30,
+        "numerator": 1,
+        "rate": 0.03333333333333333
+      },
+      "coverage": {
+        "denominator": 30,
+        "numerator": 1,
+        "rate": 0.03333333333333333
+      },
+      "missing_far": {
+        "denominator": 25,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "top1": {
+        "denominator": 30,
+        "numerator": 22,
+        "rate": 0.7333333333333333
+      }
+    }
+  },
+  "schema": 1
+}

@@ -306,6 +306,64 @@ impl AppState {
             },
         )
     }
+
+    /// Canonical dynamic `Score` entrypoint shared between REST (`/v1/dynamic/score`) and MCP
+    /// (`alr.dynamic.score`). Only dispatches to V9.4 semantic scoring when the active `ALRKA1`
+    /// artifact explicitly declares `Capability::Score` alongside a valid V9.4 representation.
+    pub fn evaluate_dynamic_score(
+        &self,
+        text: &str,
+        criteria: &serde_json::Value,
+        strong: bool,
+    ) -> std::result::Result<serde_json::Value, crate::artifacts::ArtifactError> {
+        let is_multi_criteria = criteria
+            .get("criteria")
+            .and_then(|v| v.as_array())
+            .is_some();
+        self.artifacts.evaluate_dynamic_score_with_consistency(
+            strong,
+            |repr| {
+                if is_multi_criteria {
+                    let mc = self
+                        .decision
+                        .multi_criteria_score_with_representation(text, criteria, repr)
+                        .map_err(|err| crate::artifacts::ArtifactError::Invalid(err.to_string()))?;
+                    serde_json::to_value(mc)
+                        .map_err(|err| crate::artifacts::ArtifactError::Invalid(err.to_string()))
+                } else {
+                    let question = alr_models::jev_playground::JevQuestionInput {
+                        r#type: "score".to_string(),
+                        instructions: None,
+                        proposition: None,
+                        criteria: Some(criteria.clone()),
+                        threshold: None,
+                    };
+                    let outcome = self
+                        .decision
+                        .dynamic_score_with_representation(text, &question, repr)
+                        .map_err(|err| crate::artifacts::ArtifactError::Invalid(err.to_string()))?;
+                    serde_json::to_value(outcome)
+                        .map_err(|err| crate::artifacts::ArtifactError::Invalid(err.to_string()))
+                }
+            },
+            |mut value, prov, score_declared| {
+                let repr_mode = if prov.semantic_representation_used {
+                    "semantic_alrka1_v94"
+                } else {
+                    "structural_v94_fallback"
+                };
+                if let Some(object) = value.as_object_mut() {
+                    Self::stamp_dynamic_provenance(object, "score", repr_mode, prov);
+                    object.insert("multi_criteria".to_string(), json!(is_multi_criteria));
+                    object.insert(
+                        "score_capability_declared".to_string(),
+                        json!(score_declared),
+                    );
+                }
+                value
+            },
+        )
+    }
 }
 
 /// Run the headless runtime until SIGINT/SIGTERM.

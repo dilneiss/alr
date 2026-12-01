@@ -67,7 +67,7 @@
       ]
     }
   ],
-  "generated_at": "unix:1795952410",
+  "generated_at": "unix:1796095888",
   "metric": "closed-set accuracy on covered evaluation rows",
   "note": "budgets are deterministic strided subsamples of the family-balanced train split",
   "seed": 17

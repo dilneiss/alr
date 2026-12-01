@@ -1,192 +1,193 @@
 {
-  "agreement": 0.4166666666666667,
+  "agreement": 1.0,
   "cases": [
     {
       "agrees": true,
       "evidence_state": "negative",
       "expected": "false",
       "observed": "false",
-      "p_true": 0.1599999964237213,
+      "p_true": 0.10000000149011612,
       "phenomena": [
         "negation"
       ],
       "proposition": "was the parcel delivered?",
       "state": "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.",
-      "strategy": "noul_predicate_evidence"
+      "strategy": "noul_typed_evidence"
     },
     {
       "agrees": true,
       "evidence_state": "negative",
       "expected": "false",
       "observed": "false",
-      "p_true": 0.1599999964237213,
+      "p_true": 0.10000000149011612,
       "phenomena": [
         "negation",
         "temporal"
       ],
       "proposition": "was the parcel delivered on time?",
       "state": "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.",
-      "strategy": "noul_predicate_evidence"
+      "strategy": "noul_typed_evidence"
     },
     {
-      "agrees": false,
-      "evidence_state": "affirmative",
+      "agrees": true,
+      "evidence_state": "conflicting",
       "expected": "conflicting_evidence",
-      "observed": "true",
-      "p_true": 0.9100000262260437,
+      "observed": "conflicting_evidence",
+      "p_true": 0.5,
       "phenomena": [
         "contradiction"
       ],
       "proposition": "was the address wrong?",
       "state": "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.",
-      "strategy": "noul_predicate_evidence"
+      "strategy": "noul_evidence_conflict"
     },
     {
-      "agrees": false,
-      "evidence_state": "affirmative",
+      "agrees": true,
+      "evidence_state": "insufficient",
       "expected": "unknown",
-      "observed": "true",
-      "p_true": 0.8799999952316284,
+      "observed": "unknown",
+      "p_true": 0.5,
       "phenomena": [
         "missing_context"
       ],
       "proposition": "did the customer pay for express shipping?",
       "state": "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.",
-      "strategy": "noul_predicate_evidence"
-    },
-    {
-      "agrees": false,
-      "evidence_state": "affirmative",
-      "expected": "false",
-      "observed": "true",
-      "p_true": 0.9300000071525574,
-      "phenomena": [
-        "negation"
-      ],
-      "proposition": "was there a duplicate charge?",
-      "state": "The payment was approved. No duplicate charge exists on the statement.",
-      "strategy": "noul_predicate_evidence"
-    },
-    {
-      "agrees": true,
-      "evidence_state": "affirmative",
-      "expected": "true",
-      "observed": "true",
-      "p_true": 0.9399999976158142,
-      "phenomena": [
-        "positive"
-      ],
-      "proposition": "was the payment approved?",
-      "state": "The payment was approved. No duplicate charge exists on the statement.",
-      "strategy": "noul_predicate_evidence"
+      "strategy": "noul_evidence_insufficient"
     },
     {
       "agrees": true,
       "evidence_state": "negative",
       "expected": "false",
       "observed": "false",
-      "p_true": 0.17000000178813934,
+      "p_true": 0.10000000149011612,
       "phenomena": [
         "negation"
       ],
-      "proposition": "was the refund issued?",
-      "state": "The refund was never issued and the customer is still waiting.",
-      "strategy": "noul_predicate_evidence"
+      "proposition": "was there a duplicate charge?",
+      "state": "The payment was approved. No duplicate charge exists on the statement.",
+      "strategy": "noul_typed_evidence"
     },
     {
       "agrees": true,
       "evidence_state": "affirmative",
       "expected": "true",
       "observed": "true",
-      "p_true": 0.949999988079071,
+      "p_true": 0.8999999761581421,
+      "phenomena": [
+        "positive"
+      ],
+      "proposition": "was the payment approved?",
+      "state": "The payment was approved. No duplicate charge exists on the statement.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence_state": "negative",
+      "expected": "false",
+      "observed": "false",
+      "p_true": 0.10000000149011612,
+      "phenomena": [
+        "negation"
+      ],
+      "proposition": "was the refund issued?",
+      "state": "The refund was never issued and the customer is still waiting.",
+      "strategy": "noul_typed_evidence"
+    },
+    {
+      "agrees": true,
+      "evidence_state": "affirmative",
+      "expected": "true",
+      "observed": "true",
+      "p_true": 0.8999999761581421,
       "phenomena": [
         "positive",
         "indirect"
       ],
       "proposition": "is the customer waiting for a refund?",
       "state": "The refund was never issued and the customer is still waiting.",
-      "strategy": "noul_predicate_evidence"
+      "strategy": "noul_typed_evidence"
     },
     {
-      "agrees": false,
-      "evidence_state": "negative",
+      "agrees": true,
+      "evidence_state": "insufficient",
       "expected": "unknown",
-      "observed": "false",
-      "p_true": 0.17000000178813934,
+      "observed": "unknown",
+      "p_true": 0.5,
       "phenomena": [
         "conditional",
         "hypothetical"
       ],
       "proposition": "did the parcel arrive?",
       "state": "If the parcel does not arrive by friday the customer will ask for a refund.",
-      "strategy": "noul_predicate_evidence"
+      "strategy": "noul_evidence_insufficient"
     },
     {
-      "agrees": false,
-      "evidence_state": "insufficient",
+      "agrees": true,
+      "evidence_state": "affirmative",
       "expected": "true",
-      "observed": "unknown",
-      "p_true": 0.5,
+      "observed": "true",
+      "p_true": 0.8999999761581421,
       "phenomena": [
         "quoted_speech"
       ],
       "proposition": "was the card blocked?",
       "state": "The agent wrote: \"the card was blocked\" and asked for a callback.",
-      "strategy": "noul_quoted_or_hypothetical_abstain"
+      "strategy": "noul_typed_evidence"
     },
     {
-      "agrees": false,
-      "evidence_state": "affirmative",
+      "agrees": true,
+      "evidence_state": "negative",
       "expected": "false",
-      "observed": "true",
-      "p_true": 0.8799999952316284,
+      "observed": "false",
+      "p_true": 0.10000000149011612,
       "phenomena": [
         "double_negation"
       ],
       "proposition": "can the customer pay?",
       "state": "The card was not unblocked, so the customer still cannot pay.",
-      "strategy": "noul_predicate_evidence"
+      "strategy": "noul_typed_evidence"
     },
     {
-      "agrees": false,
-      "evidence_state": "insufficient",
+      "agrees": true,
+      "evidence_state": "negative",
       "expected": "false",
-      "observed": "unknown",
-      "p_true": 0.5,
+      "observed": "false",
+      "p_true": 0.10000000149011612,
       "phenomena": [
         "double_negation",
         "negation_scope"
       ],
       "proposition": "was the charge reversed?",
       "state": "Nothing was refunded and the charge was not reversed either.",
-      "strategy": "noul_uncertainty_abstain"
+      "strategy": "noul_typed_evidence"
     }
   ],
-  "cases_agreeing": 5,
+  "cases_agreeing": 12,
   "cases_total": 12,
   "decision_state_distribution": {
-    "false": 4,
-    "true": 6,
+    "conflicting_evidence": 1,
+    "false": 6,
+    "true": 3,
     "unknown": 2
   },
   "engine": "JevTypedJudgeEngine::evaluate_dynamic_noul (four distinct decision states)",
-  "generated_at": "unix:1795952414",
+  "generated_at": "unix:1796095889",
   "note": "the proposition set is authored with its expected state; an 'unknown' answer to a question the text does not settle is correct behaviour, not a miss",
   "per_phenomenon": {
     "conditional": {
-      "agrees": 0,
+      "agrees": 1,
       "cases": 1
     },
     "contradiction": {
-      "agrees": 0,
+      "agrees": 1,
       "cases": 1
     },
     "double_negation": {
-      "agrees": 0,
+      "agrees": 2,
       "cases": 2
     },
     "hypothetical": {
-      "agrees": 0,
+      "agrees": 1,
       "cases": 1
     },
     "indirect": {
@@ -194,15 +195,15 @@
       "cases": 1
     },
     "missing_context": {
-      "agrees": 0,
+      "agrees": 1,
       "cases": 1
     },
     "negation": {
-      "agrees": 3,
+      "agrees": 4,
       "cases": 4
     },
     "negation_scope": {
-      "agrees": 0,
+      "agrees": 1,
       "cases": 1
     },
     "positive": {
@@ -210,7 +211,7 @@
       "cases": 2
     },
     "quoted_speech": {
-      "agrees": 0,
+      "agrees": 1,
       "cases": 1
     },
     "temporal": {
