@@ -200,9 +200,13 @@ const V93_EXTRA_ANTONYMS: &[(&str, &str)] = &[
     ("released", "frozen"),
     ("released", "blocked"),
     ("released", "locked"),
+    ("free", "blocked"),
+    ("unlocked", "locked"),
     ("liberado", "retido"),
     ("liberado", "congelado"),
     ("liberado", "bloqueado"),
+    ("livre", "bloqueado"),
+    ("livres", "bloqueados"),
     ("liberada", "retida"),
     ("cleared", "held"),
     ("cleared", "detained"),
@@ -797,6 +801,23 @@ fn strip_reporting_prefix(text: &str) -> String {
     trimmed.to_string()
 }
 
+fn contains_word_prefix_marker(haystack: &str, marker: &str) -> bool {
+    let mut start = 0usize;
+    while let Some(rel) = haystack[start..].find(marker) {
+        let pos = start + rel;
+        let prev_ok = pos == 0
+            || !haystack[..pos]
+                .chars()
+                .next_back()
+                .is_some_and(|c| c.is_ascii_alphanumeric());
+        if prev_ok {
+            return true;
+        }
+        start = pos + marker.len();
+    }
+    false
+}
+
 /// Clause decomposition + source/modality/correction tagging + bilingual polarity detection.
 pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
     let text = normalize_state_text_for_noul(raw_state);
@@ -811,12 +832,18 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
             || folded.contains("even though")
             || folded.contains("embora ");
         let is_conditional = !is_even_if
-            && (CONDITIONAL_MARKERS.iter().any(|m| folded.contains(m))
+            && (CONDITIONAL_MARKERS
+                .iter()
+                .any(|m| contains_word_prefix_marker(&folded, m))
                 || folded.starts_with("se ")
                 || folded.contains(", se "));
-        let is_hedged = HEDGED_MARKERS.iter().any(|m| folded.contains(m));
+        let is_hedged = HEDGED_MARKERS
+            .iter()
+            .any(|m| contains_word_prefix_marker(&folded, m));
         let is_reported = !is_conditional && !is_hedged && has_reporting_attribution_frame(&folded);
-        let is_correction = CORRECTION_MARKERS.iter().any(|m| folded.contains(m));
+        let is_correction = CORRECTION_MARKERS
+            .iter()
+            .any(|m| contains_word_prefix_marker(&folded, m));
         let is_past = (folded.contains("previously")
             || folded.contains("initially")
             || folded.contains("formerly")
@@ -1327,7 +1354,11 @@ pub fn extract_named_entities(text: &str) -> Vec<String> {
                 || (tok.chars().any(|c| c.is_ascii_alphabetic())
                     && tok.chars().any(|c| c.is_ascii_digit()))
                 || (prev_is_id_noun && tok.chars().any(|c| c.is_ascii_digit()));
-            if is_code_id || (has_upper_mid && !STOPWORDS_EN_PT.contains(&low.as_str())) {
+            let is_unit_symbol = crate::quantity::parse_unit_id(&low, None)
+                != crate::quantity::UnitId::Dimensionless;
+            if is_code_id
+                || (!is_unit_symbol && has_upper_mid && !STOPWORDS_EN_PT.contains(&low.as_str()))
+            {
                 out.push(low.clone());
             }
         } else if tok.len() == 1
@@ -1632,13 +1663,28 @@ pub fn evaluate_noul_v93(
     let joint_quant = evaluate_quantitative_entailment(&joined_active, &prop_decl);
     let (joint_qty_ent, joint_qty_con) = (joint_quant.entail_flag, joint_quant.contradict_flag);
 
+    let is_v96 =
+        repr.is_some_and(|m| m.spec.repr_version >= crate::semantic_v95::REPR_VERSION_V9_6);
     let neural_per_clause: Vec<[f64; 3]> = repr
         .and_then(|m| {
             if m.spec.repr_version >= crate::semantic_v95::REPR_VERSION_V9_5 && m.spec.v95.is_some()
             {
-                let texts: Vec<&str> = clauses.iter().map(|c| c.text.as_str()).collect();
+                let texts: Vec<&str> = if is_v96
+                    && clauses.len() == 1
+                    && clauses[0].is_factual
+                    && !raw_state.trim_start().starts_with('{')
+                {
+                    vec![raw_state.trim()]
+                } else {
+                    clauses.iter().map(|c| c.text.as_str()).collect()
+                };
+                let prop_nn = if is_v96 {
+                    proposition.trim()
+                } else {
+                    prop_decl.as_str()
+                };
                 Some(crate::semantic_v95::predict_noul_relations_v95(
-                    m, &texts, &prop_decl,
+                    m, &texts, prop_nn,
                 ))
             } else if m.spec.v93.is_some() {
                 let texts: Vec<&str> = clauses.iter().map(|c| c.text.as_str()).collect();
@@ -1882,7 +1928,9 @@ pub fn evaluate_noul_v93(
         }
         let topic_relevant = t.overlap >= 1
             || t.has_struct_link
-            || (max_matching_factual_overlap == 0 && t.pe.max(t.pc) >= 0.72);
+            || (max_matching_factual_overlap == 0
+                && t.pe.max(t.pc) >= 0.72
+                && (t.pe - t.pc).abs() >= 0.35);
         if !topic_relevant {
             continue;
         }
@@ -1896,11 +1944,16 @@ pub fn evaluate_noul_v93(
             if t.pc > best_con {
                 best_con = t.pc;
             }
-            if t.pe > t.pc
+            if (t.pe > t.pc
                 && (t.pe >= 0.39
-                    || (t.best_recall >= 0.60 && !t.has_struct_conflict && t.neg_match_h))
+                    || (t.best_recall >= 0.60 && !t.has_struct_conflict && t.neg_match_h)))
+                || (!t.has_struct_conflict
+                    && !t.has_antonym
+                    && t.neg_match_h
+                    && t.overlap >= 3
+                    && t.best_recall >= 0.45)
             {
-                factual_support_clauses.push((t.idx, t.pe));
+                factual_support_clauses.push((t.idx, t.pe.max(0.42)));
             }
             if t.pc > t.pe && (t.pc >= 0.39 || t.has_struct_conflict) {
                 factual_contra_clauses.push((t.idx, t.pc, t.ck));
@@ -1971,10 +2024,12 @@ pub fn evaluate_noul_v93(
         && !any_struct_conflict
         && max_matching_factual_overlap > 0
     {
-        if best_ent < 0.88 {
+        let neural_threshold = if used_neural { 0.72 } else { 0.88 };
+        let neural_margin_ok = !used_neural || (best_ent - best_con).abs() >= 0.35;
+        if best_ent < neural_threshold || !neural_margin_ok {
             best_ent = best_ent.min(0.45);
         }
-        if best_con < 0.88 {
+        if best_con < neural_threshold || !neural_margin_ok {
             best_con = best_con.min(0.45);
         }
     }
@@ -2005,14 +2060,46 @@ pub fn evaluate_noul_v93(
             || entity_blocked
             || (max_matching_factual_overlap == 0 && max_nonfactual_overlap > 0));
 
-    // Aggregate clean 3-way distribution across active factual clauses (or all clauses if none factual).
-    let (agg_pe, agg_pc, agg_pn) = if best_ent == 0.0 && best_con == 0.0 {
-        if let Some(first) = slots.first() {
-            (
-                first.entail_score,
-                first.contradict_score,
-                first.neutral_score,
+    if best_ent == 0.0
+        && best_con == 0.0
+        && is_v96
+        && !force_unknown
+        && !has_conflict
+        && clauses.len() > 1
+        && clauses
+            .iter()
+            .filter(|c| !c.superseded)
+            .all(|c| c.is_factual)
+        && !raw_state.trim_start().starts_with('{')
+    {
+        if let Some(m) = repr {
+            if let Some(&[wpe, wpc, _wpn]) = crate::semantic_v95::predict_noul_relations_v95(
+                m,
+                &[raw_state.trim()],
+                proposition.trim(),
             )
+            .first()
+            {
+                if wpe.max(wpc) >= 0.72 && (wpe - wpc).abs() >= 0.35 {
+                    best_ent = wpe;
+                    best_con = wpc;
+                }
+            }
+        }
+    }
+
+    // Aggregate clean 3-way distribution across active factual clauses (or NEUTRAL prior when none match).
+    let (agg_pe, agg_pc, agg_pn) = if best_ent == 0.0 && best_con == 0.0 {
+        if has_conflict || reported_support || reported_contra {
+            if let Some(first) = slots.first() {
+                (
+                    first.entail_score,
+                    first.contradict_score,
+                    first.neutral_score,
+                )
+            } else {
+                (0.05, 0.05, 0.90)
+            }
         } else {
             (0.05, 0.05, 0.90)
         }
@@ -2145,5 +2232,44 @@ mod tests {
             None,
         );
         assert_eq!(out_ent.state, NoulDecisionState::Unknown);
+    }
+
+    #[test]
+    fn test_v96_quantity_precedence_and_zero_overlap_neutral_guard() {
+        let q03 = evaluate_noul_v93(
+            "Primary storage volume free space is 2560 MiB; secondary scratch disk free space is 512 MiB.",
+            "Secondary scratch disk exceeds 2 GiB.",
+            None,
+            None,
+        );
+        assert_eq!(q03.state, NoulDecisionState::False, "q95_03: {q03:?}");
+
+        let q04 = evaluate_noul_v93(
+            "Auditoria A afirma saldo bloqueado de R$ 1.800,00; auditoria B registra saldo livre de R$ 1.800,00 na mesma conta.",
+            "O saldo encontra-se bloqueado segundo todas as auditorias.",
+            None,
+            None,
+        );
+        assert_eq!(
+            q04.state,
+            NoulDecisionState::ConflictingEvidence,
+            "q95_04: {q04:?}"
+        );
+
+        let q06 = evaluate_noul_v93(
+            "Service uptime dropped 4 percentage points from 99% to 95%.",
+            "Uptime dropped by 4 percent.",
+            None,
+            None,
+        );
+        assert_eq!(q06.state, NoulDecisionState::Unknown, "q95_06: {q06:?}");
+
+        let q12 = evaluate_noul_v93(
+            "Medical freezer temperature rose to 293.15 Kelvin briefly; backup alarm logs confirm sensor reading exceeded +15 Celsius threshold.",
+            "Temperature exceeded threshold cleanly without contradiction.",
+            None,
+            None,
+        );
+        assert_eq!(q12.state, NoulDecisionState::True, "q95_12: {q12:?}");
     }
 }

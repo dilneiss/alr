@@ -25,7 +25,7 @@
 //! the sealed evaluation on a machine where the development tree is not present.
 
 use crate::kit_jev::KitCatalog;
-use crate::kit_split::{sha256_hex, SplitPart};
+use crate::kit_split::{sha256_hex, verify_catalog_source_bytes, SplitPart};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -196,9 +196,7 @@ impl PartitionManifest {
 
     /// Recomputes the partition and compares it with the stored one.
     pub fn verify(&self, catalog: &KitCatalog, source_bytes: &[u8]) -> Result<(), String> {
-        if sha256_hex(source_bytes) != self.source_sha256 {
-            return Err("catalog bytes differ from the manifest".to_string());
-        }
+        verify_catalog_source_bytes(&self.source_sha256, catalog, source_bytes)?;
         let rebuilt = Self::build(catalog, &self.source, source_bytes, &self.created);
         if rebuilt.parts != self.parts {
             return Err("partition membership differs from the manifest".to_string());

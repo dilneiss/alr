@@ -219,8 +219,8 @@
     },
     "d5": {
       "denominator": 78,
-      "numerator": 50,
-      "rate": 0.6410256410256411
+      "numerator": 51,
+      "rate": 0.6538461538461539
     }
   },
   "predicate_cross_currency_abstained": true,

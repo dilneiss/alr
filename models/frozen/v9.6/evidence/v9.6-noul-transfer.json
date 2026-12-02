@@ -1,0 +1,503 @@
+{
+  "provenance": {
+    "dataset": "noul_transfer",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v9_6_full_eval.exe",
+    "executable_sha256": "b37963fe23ad7b72c7873bac584fc92d3bb3d2049e7a2b71d822fa80bdc0b0c1",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_6_full_eval",
+    "samples": 0,
+    "source_revision": "8373fb5cb067dc1141092c8ad5b1816fa036dd93",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "fc4e1c2b3ba56e9a"
+  },
+  "schema": 1,
+  "v95_primary": {
+    "assin2_binary_entailment": {
+      "denominator": 490,
+      "numerator": 388,
+      "rate": 0.7918367346938775
+    },
+    "assin2_calibrated_match": {
+      "denominator": 490,
+      "numerator": 393,
+      "rate": 0.8020408163265306
+    },
+    "eval_78_4state": {
+      "denominator": 78,
+      "numerator": 46,
+      "rate": 0.5897435897435898
+    },
+    "eval_78_macro_f1": 0.53125,
+    "historical_quantity_regression": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "noul_single_call_ms": 7.0122599999999995,
+    "v87_controlled": {
+      "denominator": 33,
+      "numerator": 33,
+      "rate": 1.0
+    },
+    "v95_fresh_nli_3way": {
+      "denominator": 12,
+      "numerator": 4,
+      "rate": 0.3333333333333333
+    },
+    "v95_fresh_nli_4state": {
+      "denominator": 12,
+      "numerator": 4,
+      "rate": 0.3333333333333333
+    },
+    "v95_fresh_nli_details": [
+      {
+        "gold": "FALSE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_01",
+        "language": "en",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.05,
+          0.05,
+          0.9
+        ]
+      },
+      {
+        "gold": "FALSE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_02",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.05,
+          0.05,
+          0.9
+        ]
+      },
+      {
+        "gold": "FALSE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_03",
+        "language": "en",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.05,
+          0.05,
+          0.9
+        ]
+      },
+      {
+        "gold": "FALSE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_04",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.05,
+          0.05,
+          0.9
+        ]
+      },
+      {
+        "gold": "TRUE",
+        "gold_rel": "ENTAILMENT",
+        "id": "nli95_05",
+        "language": "en",
+        "phenomenon": "paraphrase_entailment",
+        "pred_rel": "ENTAILMENT",
+        "pred_state": "TRUE",
+        "probs_e_c_n": [
+          0.8252018313888467,
+          0.0041900399251374384,
+          0.17060812868601583
+        ]
+      },
+      {
+        "gold": "TRUE",
+        "gold_rel": "ENTAILMENT",
+        "id": "nli95_06",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_entailment",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.05,
+          0.05,
+          0.9
+        ]
+      },
+      {
+        "gold": "UNKNOWN",
+        "gold_rel": "NEUTRAL",
+        "id": "nli95_07",
+        "language": "en",
+        "phenomenon": "unrelated_neutral",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.05,
+          0.05,
+          0.9
+        ]
+      },
+      {
+        "gold": "UNKNOWN",
+        "gold_rel": "NEUTRAL",
+        "id": "nli95_08",
+        "language": "pt-BR",
+        "phenomenon": "unrelated_neutral",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.05,
+          0.05,
+          0.9
+        ]
+      },
+      {
+        "gold": "CONFLICTING_EVIDENCE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_09",
+        "language": "en",
+        "phenomenon": "source_conflict_en",
+        "pred_rel": "CONTRADICTION",
+        "pred_state": "CONFLICTING_EVIDENCE",
+        "probs_e_c_n": [
+          0.031997664386362486,
+          0.6352205760663003,
+          0.3327817595473372
+        ]
+      },
+      {
+        "gold": "CONFLICTING_EVIDENCE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_10",
+        "language": "pt-BR",
+        "phenomenon": "source_conflict_pt",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.0037247454881986198,
+          0.0312227534319115,
+          0.9650525010798899
+        ]
+      },
+      {
+        "gold": "FALSE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_11",
+        "language": "es",
+        "phenomenon": "es_zero_shot_contradiction",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.02121317551275769,
+          0.017959398335204803,
+          0.9608274261520375
+        ]
+      },
+      {
+        "gold": "TRUE",
+        "gold_rel": "ENTAILMENT",
+        "id": "nli95_12",
+        "language": "es",
+        "phenomenon": "es_zero_shot_entailment",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.019525150188203062,
+          0.02120100856297481,
+          0.9592738412488221
+        ]
+      }
+    ],
+    "v95_fresh_quantity_noul": {
+      "denominator": 12,
+      "numerator": 12,
+      "rate": 1.0
+    },
+    "v95_fresh_quantity_total": {
+      "denominator": 14,
+      "numerator": 14,
+      "rate": 1.0
+    },
+    "v96_transfer_noul_4state": {
+      "denominator": 58,
+      "numerator": 9,
+      "rate": 0.15517241379310345
+    },
+    "v96_transfer_noul_by_lang": {
+      "en": {
+        "denominator": 21,
+        "numerator": 6,
+        "rate": 0.2857142857142857
+      },
+      "es": {
+        "denominator": 13,
+        "numerator": 1,
+        "rate": 0.07692307692307693
+      },
+      "pt-BR": {
+        "denominator": 24,
+        "numerator": 2,
+        "rate": 0.08333333333333333
+      }
+    }
+  },
+  "v96_primary": {
+    "assin2_binary_entailment": {
+      "denominator": 490,
+      "numerator": 384,
+      "rate": 0.7836734693877551
+    },
+    "assin2_calibrated_match": {
+      "denominator": 490,
+      "numerator": 386,
+      "rate": 0.7877551020408163
+    },
+    "eval_78_4state": {
+      "denominator": 78,
+      "numerator": 41,
+      "rate": 0.5256410256410257
+    },
+    "eval_78_macro_f1": 0.4688271604938272,
+    "historical_quantity_regression": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "noul_single_call_ms": 29.49268,
+    "v87_controlled": {
+      "denominator": 33,
+      "numerator": 23,
+      "rate": 0.696969696969697
+    },
+    "v95_fresh_nli_3way": {
+      "denominator": 12,
+      "numerator": 10,
+      "rate": 0.8333333333333334
+    },
+    "v95_fresh_nli_4state": {
+      "denominator": 12,
+      "numerator": 10,
+      "rate": 0.8333333333333334
+    },
+    "v95_fresh_nli_details": [
+      {
+        "gold": "FALSE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_01",
+        "language": "en",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_rel": "CONTRADICTION",
+        "pred_state": "FALSE",
+        "probs_e_c_n": [
+          0.058159346801028314,
+          0.870757007108826,
+          0.07108364609014571
+        ]
+      },
+      {
+        "gold": "FALSE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_02",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_rel": "CONTRADICTION",
+        "pred_state": "FALSE",
+        "probs_e_c_n": [
+          0.00038615595913178463,
+          0.9587863647900675,
+          0.0408274792508007
+        ]
+      },
+      {
+        "gold": "FALSE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_03",
+        "language": "en",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_rel": "CONTRADICTION",
+        "pred_state": "FALSE",
+        "probs_e_c_n": [
+          0.00025627496351164224,
+          0.9993891512442271,
+          0.00035457379226124365
+        ]
+      },
+      {
+        "gold": "FALSE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_04",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_contradiction",
+        "pred_rel": "CONTRADICTION",
+        "pred_state": "FALSE",
+        "probs_e_c_n": [
+          0.000024370681799434986,
+          0.8339449701652267,
+          0.16603065915297383
+        ]
+      },
+      {
+        "gold": "TRUE",
+        "gold_rel": "ENTAILMENT",
+        "id": "nli95_05",
+        "language": "en",
+        "phenomenon": "paraphrase_entailment",
+        "pred_rel": "ENTAILMENT",
+        "pred_state": "TRUE",
+        "probs_e_c_n": [
+          0.9695187106217644,
+          0.01371658022020601,
+          0.016764709158029564
+        ]
+      },
+      {
+        "gold": "TRUE",
+        "gold_rel": "ENTAILMENT",
+        "id": "nli95_06",
+        "language": "pt-BR",
+        "phenomenon": "paraphrase_entailment",
+        "pred_rel": "CONTRADICTION",
+        "pred_state": "FALSE",
+        "probs_e_c_n": [
+          0.013441125439647407,
+          0.9472353038738244,
+          0.03932357068652822
+        ]
+      },
+      {
+        "gold": "UNKNOWN",
+        "gold_rel": "NEUTRAL",
+        "id": "nli95_07",
+        "language": "en",
+        "phenomenon": "unrelated_neutral",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.05,
+          0.05,
+          0.9
+        ]
+      },
+      {
+        "gold": "UNKNOWN",
+        "gold_rel": "NEUTRAL",
+        "id": "nli95_08",
+        "language": "pt-BR",
+        "phenomenon": "unrelated_neutral",
+        "pred_rel": "NEUTRAL",
+        "pred_state": "UNKNOWN",
+        "probs_e_c_n": [
+          0.05,
+          0.05,
+          0.9
+        ]
+      },
+      {
+        "gold": "CONFLICTING_EVIDENCE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_09",
+        "language": "en",
+        "phenomenon": "source_conflict_en",
+        "pred_rel": "ENTAILMENT",
+        "pred_state": "CONFLICTING_EVIDENCE",
+        "probs_e_c_n": [
+          0.8769816839461346,
+          0.05535824222423942,
+          0.06766007382962595
+        ]
+      },
+      {
+        "gold": "CONFLICTING_EVIDENCE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_10",
+        "language": "pt-BR",
+        "phenomenon": "source_conflict_pt",
+        "pred_rel": "CONTRADICTION",
+        "pred_state": "FALSE",
+        "probs_e_c_n": [
+          0.10226521280256246,
+          0.7666896269000504,
+          0.13104516029738716
+        ]
+      },
+      {
+        "gold": "FALSE",
+        "gold_rel": "CONTRADICTION",
+        "id": "nli95_11",
+        "language": "es",
+        "phenomenon": "es_zero_shot_contradiction",
+        "pred_rel": "CONTRADICTION",
+        "pred_state": "FALSE",
+        "probs_e_c_n": [
+          3.012247268441162e-6,
+          0.7657857230063017,
+          0.2342112647464299
+        ]
+      },
+      {
+        "gold": "TRUE",
+        "gold_rel": "ENTAILMENT",
+        "id": "nli95_12",
+        "language": "es",
+        "phenomenon": "es_zero_shot_entailment",
+        "pred_rel": "ENTAILMENT",
+        "pred_state": "TRUE",
+        "probs_e_c_n": [
+          0.9346493723208552,
+          0.029407782455615157,
+          0.03594284522352963
+        ]
+      }
+    ],
+    "v95_fresh_quantity_noul": {
+      "denominator": 12,
+      "numerator": 12,
+      "rate": 1.0
+    },
+    "v95_fresh_quantity_total": {
+      "denominator": 14,
+      "numerator": 14,
+      "rate": 1.0
+    },
+    "v96_transfer_noul_4state": {
+      "denominator": 58,
+      "numerator": 15,
+      "rate": 0.25862068965517243
+    },
+    "v96_transfer_noul_by_lang": {
+      "en": {
+        "denominator": 21,
+        "numerator": 8,
+        "rate": 0.38095238095238093
+      },
+      "es": {
+        "denominator": 13,
+        "numerator": 3,
+        "rate": 0.23076923076923078
+      },
+      "pt-BR": {
+        "denominator": 24,
+        "numerator": 4,
+        "rate": 0.16666666666666666
+      }
+    }
+  }
+}

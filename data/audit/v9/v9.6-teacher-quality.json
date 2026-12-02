@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "label_mapping_verified_from_config": true,
+  "mdeberta_perm_ent_neu_con": [
+    0,
+    1,
+    2
+  ],
+  "minilmv2_perm_ent_neu_con": [
+    0,
+    1,
+    2
+  ],
+  "assin2_validation_500": {
+    "mdeberta_binary_acc": 0.876,
+    "minilmv2_binary_acc": 0.802,
+    "ensemble_050_050_binary_acc": 0.862
+  },
+  "v93_reasoning_cal_28": {
+    "mdeberta_3way_acc": 0.42857142857142855,
+    "minilmv2_3way_acc": 0.5357142857142857,
+    "ensemble_050_050_3way_acc": 0.39285714285714285
+  },
+  "eval_time_sec": 30.16,
+  "finding": "Zero-shot NLI teachers achieve 87.6% on ASSIN2 but only 42.9%-53.6% on structured Noul reasoning; V9.6 weights clean gold targets at 0.80 with 0.20 calibrated teacher soft smoothing."
+}

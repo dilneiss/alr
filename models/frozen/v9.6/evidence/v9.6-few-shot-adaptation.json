@@ -1,0 +1,121 @@
+{
+  "provenance": {
+    "dataset": "few_shot_0_to_100",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v9_6_full_eval.exe",
+    "executable_sha256": "b37963fe23ad7b72c7873bac584fc92d3bb3d2049e7a2b71d822fa80bdc0b0c1",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_6_full_eval",
+    "samples": 0,
+    "source_revision": "8373fb5cb067dc1141092c8ad5b1816fa036dd93",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "0bc3cbc1ebc8a16a"
+  },
+  "schema": 1,
+  "v95_primary": {
+    "adaptation_mechanism": "non_parametric_local_prototype_centroid_frozen_backbone",
+    "base_clinc150_top1_retention": 0.4166666666666667,
+    "base_weights_mutated": false,
+    "catastrophic_forgetting_delta": 0.0,
+    "curve": [
+      {
+        "accuracy": 0.55,
+        "shots_total_per_domain": 0,
+        "total_eval_queries": 20,
+        "zero_shot_top1": 0.75
+      },
+      {
+        "accuracy": 0.7,
+        "shots_total_per_domain": 1,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      },
+      {
+        "accuracy": 0.65,
+        "shots_total_per_domain": 5,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      },
+      {
+        "accuracy": 0.7,
+        "shots_total_per_domain": 10,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      },
+      {
+        "accuracy": 0.75,
+        "shots_total_per_domain": 20,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      },
+      {
+        "accuracy": 0.65,
+        "shots_total_per_domain": 50,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      },
+      {
+        "accuracy": 0.7,
+        "shots_total_per_domain": 100,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      }
+    ]
+  },
+  "v96_primary": {
+    "adaptation_mechanism": "non_parametric_local_prototype_centroid_frozen_backbone",
+    "base_clinc150_top1_retention": 0.53,
+    "base_weights_mutated": false,
+    "catastrophic_forgetting_delta": 0.0,
+    "curve": [
+      {
+        "accuracy": 0.35,
+        "shots_total_per_domain": 0,
+        "total_eval_queries": 20,
+        "zero_shot_top1": 0.85
+      },
+      {
+        "accuracy": 0.8,
+        "shots_total_per_domain": 1,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      },
+      {
+        "accuracy": 0.85,
+        "shots_total_per_domain": 5,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      },
+      {
+        "accuracy": 0.9,
+        "shots_total_per_domain": 10,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      },
+      {
+        "accuracy": 0.9,
+        "shots_total_per_domain": 20,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      },
+      {
+        "accuracy": 0.95,
+        "shots_total_per_domain": 50,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      },
+      {
+        "accuracy": 0.95,
+        "shots_total_per_domain": 100,
+        "total_eval_queries": 20,
+        "zero_shot_top1": null
+      }
+    ]
+  }
+}

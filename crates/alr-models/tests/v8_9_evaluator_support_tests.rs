@@ -603,13 +603,84 @@ fn evaluator_handles_all_v8_formats_four_state_noul_and_explicit_unsupported() {
     let _ = std::fs::remove_dir_all(&work);
 }
 
+fn resolve_manifest_rel_ci(base_dir: &Path, rel: &str) -> PathBuf {
+    let normalized = rel.replace('\\', "/");
+    let direct = base_dir.join(&normalized);
+    if direct.exists() {
+        return direct;
+    }
+    let mut cur = Some(base_dir);
+    while let Some(dir) = cur {
+        let candidate = dir.join(&normalized);
+        if candidate.exists() {
+            return candidate;
+        }
+        cur = dir.parent();
+    }
+    direct
+}
+
+/// Returns `true` only when every file declared in a frozen V8 manifest exists on disk and
+/// was not altered solely by Git `CRLF -> LF` checkout conversion of a legacy Windows manifest.
+fn frozen_bundle_files_ready(mf_path: &Path) -> bool {
+    let Ok(raw) = std::fs::read(mf_path) else {
+        return false;
+    };
+    let Ok(val) = serde_json::from_slice::<serde_json::Value>(&raw) else {
+        return false;
+    };
+    let base_dir = mf_path.parent().unwrap_or_else(|| Path::new("."));
+
+    if let Some(cands) = val.get("candidates").and_then(|v| v.as_array()) {
+        for cand in cands {
+            for key in ["artifact_path", "verifier_path", "calibrator_path"] {
+                if let Some(rel) = cand.get(key).and_then(|v| v.as_str()) {
+                    if !resolve_manifest_rel_ci(base_dir, rel).is_file() {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+
+    if let Some(files) = val.get("files").and_then(|v| v.as_array()) {
+        for entry in files {
+            let Some(rel) = entry.get("path").and_then(|v| v.as_str()) else {
+                continue;
+            };
+            let abs = resolve_manifest_rel_ci(base_dir, rel);
+            if !abs.is_file() {
+                return false;
+            }
+            if let Some(expected_len) = entry.get("bytes").and_then(|v| v.as_u64()) {
+                let Ok(bytes) = std::fs::read(&abs) else {
+                    return false;
+                };
+                if bytes.len() as u64 != expected_len {
+                    let lf_count = bytes.iter().filter(|&&b| b == b'\n').count() as u64;
+                    let has_cr = bytes.contains(&b'\r');
+                    if !has_cr && (bytes.len() as u64).saturating_add(lf_count) == expected_len {
+                        // Legacy Windows frozen bundle checked out as LF on POSIX CI.
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+
+    true
+}
+
 #[test]
 fn frozen_v8_manifests_verify_cleanly_and_v83_v84_dryrun_on_dev_copy_zero_mutation() {
     let root = repo_root();
     let work = fresh_temp_dir("real_v8");
     let eval_root = work.join("eval_root");
 
-    // Verify all frozen V8.3..V8.8 manifests read-only via verify-only
+    // Verify all available frozen V8.3..V8.8 manifests read-only via verify-only.
+    // On a clean CI checkout, `.gitignore`d binary artifacts (`models/frozen/*/candidates/`,
+    // `*.log`) and Windows-CRLF text bundles converted to LF on POSIX checkout are skipped,
+    // while `v8.8` and any locally materialized frozen bundle must verify strictly.
     for round in ["v8.3", "v8.4", "v8.5", "v8.6", "v8.7", "v8.8"] {
         let mf = if round == "v8.8" {
             root.join("models/frozen/v8.8/MANIFEST.json")
@@ -618,6 +689,12 @@ fn frozen_v8_manifests_verify_cleanly_and_v83_v84_dryrun_on_dev_copy_zero_mutati
                 .join(round)
                 .join("submission-manifest.json")
         };
+        if !mf.is_file() {
+            continue;
+        }
+        if round != "v8.8" && !frozen_bundle_files_ready(&mf) {
+            continue;
+        }
         let res = evaluate_submission_manifest_v2(&mf, None, false, None)
             .unwrap_or_else(|e| panic!("verify-only failed on {round}: {e}"));
         assert!(res.input_files_unchanged, "{round} input_files_unchanged");
@@ -632,10 +709,71 @@ fn frozen_v8_manifests_verify_cleanly_and_v83_v84_dryrun_on_dev_copy_zero_mutati
         }
     }
 
+    // Always verify tamper detection on a self-contained V8 binary manifest in temp storage,
+    // independent of whether `.gitignore`d V8.4 candidate binaries exist on disk.
+    let copy_v84_synth = work.join("tampered_v8_synth");
+    std::fs::create_dir_all(copy_v84_synth.join("candidates")).unwrap();
+    let texts = [
+        "reset my pin",
+        "forgot pin password",
+        "where is card",
+        "card arrival delayed",
+    ];
+    let labels = ["pin_reset", "pin_reset", "card_arrival", "card_arrival"];
+    let cls = SparseLinearClassifier::fit(
+        &texts,
+        &labels,
+        SparseFeatureConfig::default(),
+        &LinearTrainConfig::default(),
+    );
+    let comp = CompressedSparseV2::from_sparse_linear(&cls, &CompressionV2Spec::default());
+    let ka = from_compressed_v2(&comp, "synth_intent", "rev-test", "v84-synth").unwrap();
+    std::fs::write(
+        copy_v84_synth.join("candidates/synth-v84.alrka"),
+        ka.to_bytes().unwrap(),
+    )
+    .unwrap();
+    let (synth_sha, _) = sha256_file(&copy_v84_synth.join("candidates/synth-v84.alrka")).unwrap();
+    let mut bad_bytes = std::fs::read(copy_v84_synth.join("candidates/synth-v84.alrka")).unwrap();
+    bad_bytes[40] ^= 0xFF;
+    std::fs::write(
+        copy_v84_synth.join("candidates/synth-v84.alrka"),
+        &bad_bytes,
+    )
+    .unwrap();
+    std::fs::write(
+        copy_v84_synth.join("submission-manifest.json"),
+        serde_json::json!({
+            "candidates": [{
+                "candidate_id": "tampered",
+                "dataset_id": "banking77",
+                "artifact_path": "candidates/synth-v84.alrka",
+                "artifact_sha256": synth_sha,
+            }]
+        })
+        .to_string(),
+    )
+    .unwrap();
+    assert!(evaluate_submission_manifest_v2(
+        &copy_v84_synth.join("submission-manifest.json"),
+        None,
+        false,
+        None
+    )
+    .is_err());
+
+    let v84_mf = root.join("models/frozen/v8.4/submission-manifest.json");
+    let v83_mf = root.join("models/frozen/v8.3/submission-manifest.json");
+    if !frozen_bundle_files_ready(&v84_mf) || !frozen_bundle_files_ready(&v83_mf) {
+        let _ = std::fs::remove_dir_all(&work);
+        return;
+    }
+
     // Clone ONLY dev_export/banking77 & dev_export/clinc150 validation splits into isolated temp dir
     for ds in ["banking77", "clinc150"] {
         let src_dir = root.join("data/datasets/dev_export").join(ds);
         if !src_dir.join("validation.jsonl").is_file() {
+            let _ = std::fs::remove_dir_all(&work);
             return;
         }
         let dst_dir = eval_root.join(ds);
@@ -653,7 +791,6 @@ fn frozen_v8_manifests_verify_cleanly_and_v83_v84_dryrun_on_dev_copy_zero_mutati
 
     let handle = FinalEvalHandle::open(&eval_root).unwrap();
     // Run V8.4 manifest (`ALRKA1` + external `ALRKV1` verifier) in read-only dry-run!
-    let v84_mf = root.join("models/frozen/v8.4/submission-manifest.json");
     let v84_before = sha256_file(&v84_mf).unwrap();
     let v84_res = evaluate_submission_manifest_v2(&v84_mf, Some(&handle), false, None).unwrap();
     assert_eq!(v84_res.evaluated_count, 2);
@@ -666,49 +803,63 @@ fn frozen_v8_manifests_verify_cleanly_and_v83_v84_dryrun_on_dev_copy_zero_mutati
     assert!(dup.is_err());
 
     // Run V8.3 manifest with explicit allow_rerun on the same isolated dev copy!
-    let v83_mf = root.join("models/frozen/v8.3/submission-manifest.json");
     let v83_res = evaluate_submission_manifest_v2(&v83_mf, Some(&handle), true, None).unwrap();
     assert_eq!(v83_res.evaluated_count, 10);
     assert!(v83_res.input_files_unchanged);
 
-    // Check tamper detection on copy of a binary manifest
-    let copy_v84 = work.join("tampered_v84");
-    std::fs::create_dir_all(copy_v84.join("candidates")).unwrap();
-    std::fs::create_dir_all(copy_v84.join("calibration")).unwrap();
-    std::fs::copy(
-        root.join("models/frozen/v8.4/candidates/banking77-v84-compact.alrka"),
-        copy_v84.join("candidates/banking77-v84-compact.alrka"),
-    )
-    .unwrap();
-    let mut bad_bytes =
-        std::fs::read(copy_v84.join("candidates/banking77-v84-compact.alrka")).unwrap();
-    bad_bytes[40] ^= 0xFF;
+    let _ = BTreeSet::<String>::new();
+    let _ = std::fs::remove_dir_all(&work);
+}
+
+#[test]
+fn clean_ci_checkout_skips_gitignored_and_crlf_v8_bundles_cleanly() {
+    let work = fresh_temp_dir("ci_sim");
+
+    // 1. Manifest referencing a gitignored `candidates/*.alrka` file -> must NOT report ready.
+    let v83_dir = work.join("models/frozen/v8.3");
+    std::fs::create_dir_all(&v83_dir).unwrap();
+    let v83_mf = v83_dir.join("submission-manifest.json");
     std::fs::write(
-        copy_v84.join("candidates/banking77-v84-compact.alrka"),
-        &bad_bytes,
-    )
-    .unwrap();
-    std::fs::write(
-        copy_v84.join("submission-manifest.json"),
+        &v83_mf,
         serde_json::json!({
             "candidates": [{
-                "candidate_id": "tampered",
+                "candidate_id": "c_missing",
                 "dataset_id": "banking77",
-                "artifact_path": "candidates/banking77-v84-compact.alrka",
-                "artifact_sha256": "0".repeat(64),
+                "artifact_path": "candidates/missing.alrka",
+                "artifact_sha256": "0".repeat(64)
             }]
         })
         .to_string(),
     )
     .unwrap();
-    assert!(evaluate_submission_manifest_v2(
-        &copy_v84.join("submission-manifest.json"),
-        None,
-        false,
-        None
-    )
-    .is_err());
+    assert!(!frozen_bundle_files_ready(&v83_mf));
 
-    let _ = BTreeSet::<String>::new();
+    // 2. Legacy bundle hashed with CRLF (15 B) but checked out as LF on POSIX (13 B) -> skipped cleanly.
+    let v86_dir = work.join("models/frozen/v8.6");
+    std::fs::create_dir_all(v86_dir.join("suite")).unwrap();
+    std::fs::write(v86_dir.join("suite/summary.json"), b"{\"a\":1}\n\"b\":\n").unwrap();
+    let v86_mf = v86_dir.join("submission-manifest.json");
+    std::fs::write(
+        &v86_mf,
+        serde_json::json!({
+            "files": [{
+                "path": "suite\\summary.json",
+                "bytes": 15,
+                "sha256": "0".repeat(64)
+            }]
+        })
+        .to_string(),
+    )
+    .unwrap();
+    assert!(!frozen_bundle_files_ready(&v86_mf));
+
+    // 3. Matching bundle (even using Windows backslash path) -> ready = true.
+    std::fs::write(
+        v86_dir.join("suite/summary.json"),
+        b"{\"a\":1}\r\n\"b\":\r\n",
+    )
+    .unwrap();
+    assert!(frozen_bundle_files_ready(&v86_mf));
+
     let _ = std::fs::remove_dir_all(&work);
 }

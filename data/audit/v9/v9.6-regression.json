@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "cargo_fmt_check": "passed",
+  "clippy_1_98_1": "passed_zero_warnings",
+  "clippy_1_100_0": "passed_zero_warnings",
+  "minimal_no_default_features_alr_cli": "passed (641 tree lines, 0 forbidden ONNX/GPU deps)",
+  "minimal_no_default_features_alr_serve": "passed (234 tree lines, 0 forbidden ONNX/GPU deps)",
+  "workspace_test_run": {
+    "targets": 143,
+    "passed": 890,
+    "failed": 2,
+    "ignored": 1,
+    "failures": [
+      "phase13_whatsapp_omnichannel_tests::test_high_volume_stress_throughput (debug parallel CPU contention; passed 7/7 standalone)",
+      "phase25_binance_testnet_tests::test_binance_kline_download_and_technical_confluence (pre-existing Binance/klines len 29 vs 40, also failed standalone)"
+    ]
+  },
+  "v96_integration_tests": {
+    "target": "v9_6_transfer_and_safety_tests",
+    "passed": 5,
+    "failed": 0
+  }
+}

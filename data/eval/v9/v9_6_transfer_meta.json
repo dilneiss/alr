@@ -1,0 +1,1868 @@
+{
+  "schema": 1,
+  "suite": "v9_6_knowledge_transfer_and_compositional",
+  "counts": {
+    "total_rows": 775,
+    "train_rows": 368,
+    "calibration_rows": 108,
+    "eval_rows": 299,
+    "eval_choice_unseen": 96,
+    "eval_missing_multi_k": 80,
+    "eval_compositional_choice": 48,
+    "eval_noul_4state": 58,
+    "eval_score_rubric": 17,
+    "few_shot_domains": 2
+  },
+  "train_families": {
+    "v96_tr_maritime_berth_slot": {
+      "domain": "maritime_freight",
+      "desc_en": "Reserve deepwater container quay berth window for incoming cargo vessel",
+      "desc_pt": "Reservar janela de atracacao em berco portuaria para navio cargueiro",
+      "en": [
+        "Book pier three container crane berthing window for Tuesday tide.",
+        "Assign terminal dock arrival slot to container ship MV Meridian.",
+        "Our feeder vessel needs an open deep-draft quay schedule tomorrow morning.",
+        "Confirm harbor pilot and container wharf docking time assignment."
+      ],
+      "pt": [
+        "Agendar horario de atracacao no cais tres para o navio porta-conteiner.",
+        "Solicitar janela operacional no berco de carga para chegada na mare alta.",
+        "Nosso navio alimentador precisa de espaco livre no terminal amanha cedo.",
+        "Confirmar disponibilidade do cais profundo e praticagem para descarga."
+      ]
+    },
+    "v96_tr_maritime_bill_lading": {
+      "domain": "maritime_freight",
+      "desc_en": "Amend consignee details or container seal count on master ocean bill of lading",
+      "desc_pt": "Retificar dados do consignatario ou numero de lacre no conhecimento maritimo BL",
+      "en": [
+        "Update consignee notify party address on negotiable ocean bill of lading.",
+        "Fix mistyped container seal serial number inside master sea waybill.",
+        "Issue telex release endorsement altering port importer name on freight BL.",
+        "Correct gross cargo weight figure printed on draft ocean shipping document."
+      ],
+      "pt": [
+        "Corrigir endereco da empresa importadora no conhecimento de embarque BL.",
+        "Ajustar codigo do lacre do conteiner registrado na via original maritima.",
+        "Emitir telex release alterando o consignatario da carga oceanica.",
+        "Retificar peso bruto declarado no rascunho do conhecimento naval."
+      ]
+    },
+    "v96_tr_agri_soil_probe": {
+      "domain": "agri_iot",
+      "desc_en": "Recalibrate underground moisture salinity probe telemetry drift across crop plots",
+      "desc_pt": "Recalibrar sonda de umidade e salinidade do solo com desvio de leitura nos talhoes",
+      "en": [
+        "Field moisture sensor in orchard plot seven reads zero after heavy rain.",
+        "Adjust capacitance baseline on LoRaWAN root-zone soil probe node.",
+        "Synchronize salinity conductivity offset across vineyard telemetry stations.",
+        "Soil depth sensor twelve reports frozen moisture percentage despite irrigation."
+      ],
+      "pt": [
+        "Sensor de umidade enterrado no talhao sete marca zero apos chuva forte.",
+        "Calibrar leitura de condutividade eletrica na sonda agricola de raiz.",
+        "Corrigir desvio de medicao nas estacoes de solo da lavoura norte.",
+        "Equipamento de campo doze congelou percentual hidrico apos irrigacao."
+      ]
+    },
+    "v96_tr_agri_irrigation_valve": {
+      "domain": "agri_iot",
+      "desc_en": "Open stuck solenoid drip irrigation sector valve or halt mainline pressure surge",
+      "desc_pt": "Destravar valvula solenoide de gotejamento agricola ou conter pico de pressao na rede",
+      "en": [
+        "Drip manifold valve four stays jammed shut when evening watering kicks off.",
+        "Clear hydraulic solenoid lockup on central pivot irrigation branch B.",
+        "Main pump reports excess line pressure because greenfield valve refused opening.",
+        "Shut down pressurized drip sector leaking along hillside terrace lines."
+      ],
+      "pt": [
+        "Valvula solenoide quatro de irrigacao por gotejamento travou fechada.",
+        "Acionar abertura remota do registro hidraulico no pivo central B.",
+        "Bomba principal acusa sobrepressao pois a comportinha de campo nao abriu.",
+        "Interromper vazamento na tubulacao pressurizada da estufa oeste."
+      ]
+    },
+    "v96_tr_grid_bess_curtail": {
+      "domain": "energy_microgrid",
+      "desc_en": "Dispatch stationary battery energy storage discharge during utility peak grid event",
+      "desc_pt": "Despachar descarga de banco estacionario de baterias em evento de pico eletrico",
+      "en": [
+        "Trigger two-megawatt lithium battery bank injection to clip afternoon peak demand.",
+        "Switch facility microgrid storage from charging standby to peak shaving export.",
+        "Activate utility demand-response battery discharge profile for transformer relief.",
+        "Release stored megawatt-hours from BESS container during grid frequency sag."
+      ],
+      "pt": [
+        "Ativar injecao do banco estacionario de litio para cortar demanda de ponta.",
+        "Alternar inversor de baterias de carregamento para fornecimento a rede local.",
+        "Executar despacho de alivio energetico na subestacao industrial.",
+        "Liberar carga armazenada nos conteineres BESS durante queda de frequencia."
+      ]
+    },
+    "v96_tr_grid_tariff_tou": {
+      "domain": "energy_microgrid",
+      "desc_en": "Review time-of-use off-peak kilowatt tariff bracket and reactive power factor penalty",
+      "desc_pt": "Revisar enquadramento tarifario fora de ponta e multa por baixo fator de potencia",
+      "en": [
+        "Why did utility bill apply reactive capacitor penalty charges this billing month?",
+        "Check summer peak versus midnight off-peak rate multiplier on industrial meter.",
+        "Switch plant feeder contract from flat commercial tariff to green time-of-use.",
+        "Inspect kVARh reactive energy surcharge lines on factory electric statement."
+      ],
+      "pt": [
+        "Por que a concessionaria cobrou multa de excedente reativo na conta de luz?",
+        "Conferir tarifa horosazonal de ponta contra madrugada no medidor da fabrica.",
+        "Solicitar migracao contratual para modalidade tarifaria verde horaria.",
+        "Analisar lancamento de energia reativa excedente na fatura mensal."
+      ]
+    },
+    "v96_tr_permit_zoning_variance": {
+      "domain": "municipal_permits",
+      "desc_en": "File commercial land-use setback variance application with municipal planning board",
+      "desc_pt": "Protocolar pedido de excecao de recuo urbano junto ao conselho municipal de zoneamento",
+      "en": [
+        "Submit side-lot setback exception paperwork before retail annex construction starts.",
+        "Request municipal zoning board hearing for light-industrial height waiver.",
+        "Upload boundary survey plat supporting commercial parking variance filing.",
+        "Check review queue status for urban commercial land-use waiver docket."
+      ],
+      "pt": [
+        "Enviar documentacao de variancia de recuo lateral antes da obra comercial.",
+        "Solicitar audiencia no conselho urbano para dispensa de gabarito.",
+        "Anexar levantamento planialtimetrico ao requerimento de excecao de uso.",
+        "Consultar andamento do processo de alteracao de zoneamento na prefeitura."
+      ]
+    },
+    "v96_tr_permit_fire_sprinkler": {
+      "domain": "municipal_permits",
+      "desc_en": "Schedule wet-pipe fire sprinkler hydrostatic test for occupancy permit clearance",
+      "desc_pt": "Agendar vistoria hidrostatica de sprinklers contra incendio para alvara de ocupacao",
+      "en": [
+        "Book municipal fire marshal witness check for warehouse overhead sprinkler pressure test.",
+        "Riser valve manifold passed contractor flush and needs occupancy safety sign-off.",
+        "Reschedule failed basement foam suppression inspection after nozzle replacement.",
+        "Verify wet-standpipe pressure gauge log required by building safety inspector."
+      ],
+      "pt": [
+        "Marcar vistoria dos bombeiros para teste hidrostatico da rede de sprinklers.",
+        "Tubulacao de combate a incendio foi pressurizada e aguarda laudo de alvara.",
+        "Reagendar inspecao de chuveiros automaticos apos troca dos bicos.",
+        "Conferir laudo de pressao dos hidrantes exigido para habite-se comercial."
+      ]
+    },
+    "v96_tr_pharma_cold_excursion": {
+      "domain": "pharma_coldchain",
+      "desc_en": "Quarantine refrigerated biologics vial shipment after storage thermal excursion breach",
+      "desc_pt": "Colocar lote biologico refrigerado em quarentena apos desvio termico de conservacao",
+      "en": [
+        "Cryo-logger recorded nine degrees Celsius for forty minutes on insulin pallet.",
+        "Place vaccine carton batch on QA quarantine hold pending stability calculation.",
+        "Freeze distribution release for mRNA vials exposed to door-open temperature spike.",
+        "Evaluate thermal excursion data chart from airport cold storage holding room."
+      ],
+      "pt": [
+        "Registrador termico marcou nove graus por quarenta minutos na caixa fria.",
+        "Bloquear lote de vacinas em quarentena tecnica ate parecer de estabilidade.",
+        "Reter expedicao de ampolas biologicas expostas a variacao fora de faixa.",
+        "Auditar curva de temperatura registrada no transporte refrigerado aereo."
+      ]
+    },
+    "v96_tr_pharma_batch_serialize": {
+      "domain": "pharma_coldchain",
+      "desc_en": "Register GS1 pharmaceutical unit serialization barcode hash with national traceability",
+      "desc_pt": "Registrar codigos seriais GS1 de medicamentos junto ao sistema nacional de rastreabilidade",
+      "en": [
+        "Upload carton parent-child aggregation XML tree for serialized oncology boxes.",
+        "Decommission damaged GS1 DataMatrix blister pack serial number in pharmacy portal.",
+        "Resolve rejected national drug traceability transmission batch due to GTIN mismatch.",
+        "Confirm cryptographic crypto-code verification status on sterile ampoule lot."
+      ],
+      "pt": [
+        "Transmitir arvore de agregacao GS1 das caixas seriais de medicamentos.",
+        "Dar baixa em cartela avariada com codigo DataMatrix na rastreabilidade.",
+        "Corrigir erro de rejeicao no envio de seriais farmaceuticos por GTIN.",
+        "Validar autenticacao dos codigos individuais impressos no lote esteril."
+      ]
+    },
+    "v96_tr_factoring_receivable": {
+      "domain": "b2b_factoring",
+      "desc_en": "Accelerate early invoice factoring payout disbursement against verified corporate buyer",
+      "desc_pt": "Antecipar desembolso de recebiveis comerciais contra sacado corporativo aprovado",
+      "en": [
+        "Advance eighty-five percent cash liquidity today on verified OEM parts invoice.",
+        "Select approved trade receivables batch to liquidate early before sixty-day maturity.",
+        "Track factoring advance wire payout after debtor confirmed goods acceptance.",
+        "Submit fresh B2B wholesale billing file for same-day working capital discounting."
+      ],
+      "pt": [
+        "Antecipar recebimento de duplicatas ja aceitas pelo cliente corporativo.",
+        "Selecionar bordero de notas fiscais para desconto imediato hoje.",
+        "Acompanhar TED de antecipacao apos confirmacao de entrega pelo sacado.",
+        "Enviar remessa de titulos a receber para adiantamento de capital de giro."
+      ]
+    },
+    "v96_tr_factoring_buyer_limit": {
+      "domain": "b2b_factoring",
+      "desc_en": "Review corporate debtor concentration credit ceiling on commercial trade factoring facility",
+      "desc_pt": "Revisar limite de concentracao de risco por sacado na carteira de recebiveis",
+      "en": [
+        "Raise factoring concentration cap for our largest automotive retail buyer account.",
+        "Check why invoices billed to Meridian Logistics hit debtor exposure freeze.",
+        "Request trade credit underwriter expansion for seasonal fourth-quarter receivables.",
+        "Unblock buyer credit risk basket after overdue previous invoice settled cleanly."
+      ],
+      "pt": [
+        "Ampliar teto de exposicao para nosso maior sacado na operacao de fomento.",
+        "Verificar por que notas da transportadora bateram limite de credito.",
+        "Solicitar nova analise cadastral do pagador para operar carteira sazonal.",
+        "Liberar limite travado apos liquidacao de boleto vencido do comprador."
+      ]
+    }
+  },
+  "calibration_families": {
+    "v96_cal_aviation_mel_deferral": {
+      "domain": "aviation_mro",
+      "desc_en": "Log airframe minimum equipment list MEL maintenance deferral interval before dispatch",
+      "desc_pt": "Registrar diferimento tecnico MEL de aeronave e prazo maximo de voo antes da decolagem",
+      "en": [
+        "Record Category C MEL placard for non-essential cabin galley oven defect prior to pushback.",
+        "Check remaining calendar flight hours under active auxiliary power unit MEL item.",
+        "Extend airframe minor avionics deferral window with chief inspector sign-off."
+      ],
+      "pt": [
+        "Abrir diferimento MEL categoria C por falha secundaria na cabine antes do voo.",
+        "Consultar horas restantes de operacao no item MEL da unidade auxiliar APU.",
+        "Solicitar prorrogacao de prazo tecnico MEL com aval do inspetor chefe."
+      ]
+    },
+    "v96_cal_aviation_hangar_tow": {
+      "domain": "aviation_mro",
+      "desc_en": "Coordinate wing-walker tug tow clearance from remote apron stand into maintenance hangar",
+      "desc_pt": "Coordenar autorizacao de reboque de aeronave do patio remoto para o hangar de manutencao",
+      "en": [
+        "Assign towbar crew and wing-walker clearance across taxiway Lima to Bay Four.",
+        "Confirm brake rider cockpit headset check before pushing jet into maintenance bay.",
+        "Schedule overnight tug repositioning after de-icing pad completion."
+      ],
+      "pt": [
+        "Alocar equipe de trator e sinaleiros de asa para reboque pela pista de taxi.",
+        "Confirmar tecnico nos freios da cabine antes de entrar no box de revisao.",
+        "Agendar movimentacao noturna do aviao do patio remoto para o hangar dois."
+      ]
+    },
+    "v96_cal_ip_trademark_class": {
+      "domain": "ip_filing",
+      "desc_en": "Select Nice classification goods classes and respond to trademark examiner office action",
+      "desc_pt": "Definir classes de produtos de Nice e responder exigencia de exame de marca",
+      "en": [
+        "Submit legal response contesting likelihood-of-confusion office action in Class 9.",
+        "Add Class 42 cloud software specification lines to pending brand trademark filing.",
+        "Check opposition publication window deadline on national trademark registry."
+      ],
+      "pt": [
+        "Protocolar manifestacao contra indeferimento por colidencia na classe nove.",
+        "Incluir especificacao de software em nuvem no pedido de registro de marca.",
+        "Acompanhar prazo de oposicao apos publicacao da marca na revista oficial."
+      ]
+    },
+    "v96_cal_ip_prior_art_pct": {
+      "domain": "ip_filing",
+      "desc_en": "File PCT international patent prior-art citation statement or national phase entry",
+      "desc_pt": "Apresentar citacoes de anterioridade em patente PCT ou ingressar na fase nacional",
+      "en": [
+        "Upload translated prior-art European search references before thirty-month PCT cutoff.",
+        "Correct inventor priority claim date on international PCT patent application.",
+        "Initiate Brazilian national phase patent entry from published international dossier."
+      ],
+      "pt": [
+        "Anexar documentos de anterioridade antes do prazo de trinta meses do PCT.",
+        "Corrigir data de prioridade unionista na peticao internacional de patente.",
+        "Solicitar entrada na fase nacional brasileira do deposito internacional."
+      ]
+    },
+    "v96_cal_aqua_dissolved_o2": {
+      "domain": "aquaculture",
+      "desc_en": "Respond to low dissolved oxygen tank alert and trigger emergency paddlewheel aerators",
+      "desc_pt": "Atuar em alerta de oxigenio dissolvido baixo no tanque acionando aeradores de emergencia",
+      "en": [
+        "Pond four oxygen concentration slipped below four mg per liter activate emergency aerators.",
+        "Calibrate optical dissolved-oxygen membrane probe drifting in hatchery nursery tank.",
+        "Log liquid oxygen diffuser valve boost during midnight warm-water event."
+      ],
+      "pt": [
+        "Oxigenio do viveiro quatro caiu abaixo do limite ligue aeradores auxiliares.",
+        "Calibrar sensor optico de oxigenio dissolvido no berario de alevinos.",
+        "Registrar abertura de oxigenio liquido emergencial durante noite quente."
+      ]
+    },
+    "v96_cal_aqua_feed_hopper": {
+      "domain": "aquaculture",
+      "desc_en": "Inspect clogged offshore pellet feed blower pipe or adjust biomass ration schedule",
+      "desc_pt": "Desobstruir duto pneumatico de racao maritima ou ajustar tabela de alimentacao por biomassa",
+      "en": [
+        "Selector rotary valve jammed pellet stream to Atlantic net pen six during dawn feeding.",
+        "Recalculate daily kilogram feed curve following fingerling weight sampling survey.",
+        "Clear moisture lump blocking automated pneumatic feed dispenser hose."
+      ],
+      "pt": [
+        "Soprador de racao entupiu a tubulacao do tanque-rede seis na alimentacao.",
+        "Atualizar taxa diaria de racao pela nova biometria de crescimento dos peixes.",
+        "Destravar rosca dosadora bloqueada por umidade no silo flutuante."
+      ]
+    }
+  },
+  "unseen_eval_families": {
+    "v96_ev_vet_teleconsult": {
+      "domain": "veterinary_telemedicine",
+      "desc_en": "Schedule remote veterinary triage video consultation or share pet dosage chart",
+      "desc_pt": "Agendar teleatendimento veterinario por video ou enviar prescricao de dose do pet",
+      "en": [
+        "Book evening video call with licensed veterinarian for limping labrador retriever.",
+        "Upload dog ear inflammation photos ahead of remote vet triage session.",
+        "Need clinician review on post-surgery antibiotic weight dosage for indoor cat."
+      ],
+      "pt": [
+        "Marcar consulta por video com veterinario para cachorro mancando da pata.",
+        "Enviar fotos da orelha do pet antes da teleorientacao veterinaria agendada.",
+        "Confirmar dosagem correta do antibiotico por quilo para gato operado."
+      ],
+      "es": [
+        "Programar videoconsulta veterinaria remota para perro con cojera repentina.",
+        "Subir fotografia de alergia en mascota antes de la cita con el veterinario."
+      ]
+    },
+    "v96_ev_vet_vaccine_titer": {
+      "domain": "veterinary_telemedicine",
+      "desc_en": "Issue official laboratory rabies serology antibody titer certificate for pet travel",
+      "desc_pt": "Emitir laudo oficial de sorologia antirrabica veterinaria para transporte internacional",
+      "en": [
+        "Download stamped FAVN rabies antibody blood test document for EU airline pet import.",
+        "Check microchip matching date printed on veterinary serology export certificate.",
+        "Order authenticated official laboratory seal on pet immunity titer paperwork."
+      ],
+      "pt": [
+        "Baixar certificado de titulacao de anticorpos antirrabicos para viagem aerea.",
+        "Conferir numero do microchip no laudo sorologico exigido pela alfandega.",
+        "Solicitar autenticacao oficial do exame laboratorial de imunidade animal."
+      ],
+      "es": [
+        "Descargar certificado serologico oficial de anticuerpos antirrabicos de mascota.",
+        "Verificar codigo de microchip impreso en el informe veterinario de viaje."
+      ]
+    },
+    "v96_ev_robotics_lidar_drift": {
+      "domain": "robotics_firmware",
+      "desc_en": "Recalibrate warehouse AMR laser LiDAR wheel odometry SLAM map coordinate drift",
+      "desc_pt": "Recalibrar odometria de rodas e alinhamento de nuvem LiDAR em robo autonomo AMR",
+      "en": [
+        "Autonomous pallet bot nine drifts twenty centimeters left of aisle SLAM fiducials.",
+        "Run floor reflective-marker laser extrinsic alignment routine on AMR unit twelve.",
+        "Clear stale occupancy grid voxel noise skewing robot corridor localization."
+      ],
+      "pt": [
+        "Robo movel de armazem desvia vinte centimetros do corredor no mapa SLAM.",
+        "Executar calibracao extrinseca entre scanner LiDAR e encoder das rodas.",
+        "Limpar ruido no mapa de ocupacao que prejudica navegacao autonoma."
+      ],
+      "es": [
+        "Recalibrar odometria y desviacion del sensor laser LiDAR en robot de almacen.",
+        "Alinear coordenadas del mapa SLAM tras cambio de ruedas en unidad autonoma."
+      ]
+    },
+    "v96_ev_robotics_estop_clear": {
+      "domain": "robotics_firmware",
+      "desc_en": "Reset tripped safety light-curtain interlock or emergency bumper E-stop on AGV",
+      "desc_pt": "Rearmar cortina otica de seguranca ou trava fisica E-stop acionada no veiculo AGV",
+      "en": [
+        "Clear latched dual-channel safety relay fault after technician checked pallet bay.",
+        "AGV fleet cart stays immobile reporting safety bumper strip contact cleared false.",
+        "Verify PLC perimeter light-curtain reset handshake before resuming robot dispatch."
+      ],
+      "pt": [
+        "Desarmar falha dupla no rele de seguranca apos liberacao da celula robotica.",
+        "Carrinho autonomo permanece parado acusando parachoque E-stop travado.",
+        "Confirmar rearme da barreira de luz perimetral para retomar operacao."
+      ],
+      "es": [
+        "Restablecer parada de emergencia E-stop y cortina optica de seguridad en AGV.",
+        "Confirmar reinicio del rele de seguridad tras despejar zona de trabajo robotica."
+      ]
+    },
+    "v96_ev_solar_ppa_curtailment": {
+      "domain": "solar_ppa",
+      "desc_en": "Adjust commercial rooftop solar PPA zero-export grid feed-in curtailment cap",
+      "desc_pt": "Ajustar limitador de injecao zero na rede do inversor solar sob contrato PPA",
+      "en": [
+        "Utility reverse-power relay tripped because rooftop inverters exceeded thirty-kW cap.",
+        "Update SCADA dynamic export throttle curve for weekend low-load factory hours.",
+        "Remove temporary zero-export firmware limit after utility bidirectional meter install."
+      ],
+      "pt": [
+        "Rele de potencia reversa desarmou por injecao solar acima do permitido na rede.",
+        "Configurar curva dinamica de controle de exportacao no controlador da usina.",
+        "Remover limitacao de injecao zero apos instalacao do medidor bidirecional."
+      ],
+      "es": [
+        "Configurar limite de inyeccion cero a la red en inversor fotovoltaico comercial.",
+        "Ajustar curva SCADA de vertido solar en planta bajo contrato PPA."
+      ]
+    },
+    "v96_ev_solar_string_arcfault": {
+      "domain": "solar_ppa",
+      "desc_en": "Diagnose DC photovoltaic string AFCI arc-fault circuit trip or ground insulation alarm",
+      "desc_pt": "Diagnosticar desarme AFCI de arco eletrico em string solar ou falha de isolacao DC",
+      "en": [
+        "Inverter array string B locked out reporting high-frequency DC arc-fault signature.",
+        "Check rooftop wet conduit megaohm insulation resistance reading before manual reset.",
+        "Isolate corroded MC4 connector pair triggering ground-fault Riso shutdown alarm."
+      ],
+      "pt": [
+        "String B do inversor desligou acusando deteccao de arco eletrico corrente continua.",
+        "Medir resistencia de isolacao Riso apos chuva antes de religar arranjo solar.",
+        "Isolar conector fotovoltaico oxidado que gera alarme de falta a terra DC."
+      ],
+      "es": [
+        "Diagnosticar disparo por falla de arco electrico AFCI en rama fotovoltaica DC.",
+        "Revisar resistencia de aislamiento a tierra antes de rearmar inversor solar."
+      ]
+    },
+    "v96_ev_actuarial_loss_run": {
+      "domain": "actuarial_claims",
+      "desc_en": "Generate certified five-year commercial casualty claims loss-run history report",
+      "desc_pt": "Gerar relatorio certificado de sinistralidade historica de cinco anos para seguro empresarial",
+      "en": [
+        "Download underwriter-stamped five-year property claim payout ledger for renewal quote.",
+        "Fix open reserve dollar amount error shown on corporate fleet loss-run PDF.",
+        "Request zero-claim attestation letter covering prior general liability policy term."
+      ],
+      "pt": [
+        "Emitir historico de sinistralidade de cinco anos assinado pela seguradora.",
+        "Corrigir valor de reserva aberta em sinistro antigo no extrato de renovacao.",
+        "Solicitar declaracao oficial de ausencia de sinistros da apolice anterior."
+      ],
+      "es": [
+        "Descargar informe certificado de siniestralidad historica de cinco anos.",
+        "Solicitar carta oficial de cero siniestros para renovacion de poliza."
+      ]
+    },
+    "v96_ev_actuarial_endorsement": {
+      "domain": "actuarial_claims",
+      "desc_en": "Process mid-term commercial insurance policy endorsement adding subsidiary site",
+      "desc_pt": "Emitir endosso de apolice vigente para incluir nova filial ou equipamento segurado",
+      "en": [
+        "Add newly leased cold warehouse address as additional insured location mid-policy.",
+        "Remove sold heavy excavator chassis serial number from active contractor inland policy.",
+        "Issue certificate of insurance naming municipal landlord as loss payee endorsement."
+      ],
+      "pt": [
+        "Incluir endereco de novo galpao alugado mediante endosso na apolice ativa.",
+        "Excluir chassi de maquina vendida da cobertura patrimonial empresarial vigente.",
+        "Emitir certificado de seguro incluindo locador como beneficiario no endosso."
+      ],
+      "es": [
+        "Procesar endoso de poliza para incorporar nueva sede comercial asegurada.",
+        "Excluir vehiculo vendido mediante modificacion de poliza empresarial vigente."
+      ]
+    },
+    "v96_ev_registrar_deferral": {
+      "domain": "university_registrar",
+      "desc_en": "Approve admitted graduate student matriculation deferral to next academic semester",
+      "desc_pt": "Autorizar adiamento de matricula de aluno aprovado para o proximo semestre letivo",
+      "en": [
+        "Postpone fall masters admission start term by one academic year holding scholarship.",
+        "Transfer paid tuition seat reservation deposit from September entry to January intake.",
+        "Submit medical visa delay letter requesting graduate registration deferral."
+      ],
+      "pt": [
+        "Adiar ingresso de estudante aprovado no mestrado para o periodo seguinte.",
+        "Transferir taxa de reserva de vaga da turma de marco para agosto sem perda.",
+        "Protocolar justificativa de visto para trancamento previo de matricula inicial."
+      ],
+      "es": [
+        "Solicitar aplazamiento de matricula universitaria admitida al siguiente semestre.",
+        "Trasladar deposito de reserva academica a la convocatoria del proximo periodo."
+      ]
+    },
+    "v96_ev_registrar_diploma_seal": {
+      "domain": "university_registrar",
+      "desc_en": "Verify cryptographic university degree hash or issue digital academic diploma seal",
+      "desc_pt": "Validar assinatura criptografica de diploma digital universitario ou selo academico",
+      "en": [
+        "Employer portal cannot verify graduate degree XML digital signature checksum.",
+        "Reissue official blockchain-verifiable academic credential QR verification link.",
+        "Confirm notarized registrar electronic stamp on bilingual engineering diploma PDF."
+      ],
+      "pt": [
+        "Empresa contratante nao conseguiu validar codigo XML do diploma digital.",
+        "Gerar novo QR code autenticado para consulta publica do certificado graduado.",
+        "Confirmar assinatura ICP-Brasil da secretaria academica no PDF do diploma."
+      ],
+      "es": [
+        "Verificar codigo QR y firma electronica oficial del titulo universitario.",
+        "Reemitir credencial academica digital autenticada para verificacion laboral."
+      ]
+    },
+    "v96_ev_ticketing_ada_swap": {
+      "domain": "event_ticketing",
+      "desc_en": "Exchange general admission concert tickets into wheelchair accessible companion seating",
+      "desc_pt": "Trocar ingressos comuns de show por assentos acessiveis para cadeirante e acompanhante",
+      "en": [
+        "Relocate upper-balcony floor passes to wheelchair elevator platform row after leg cast.",
+        "Pair companion mobility seat next to accessible ADA riser bay at no markup.",
+        "Audit step-free stadium gate access entry notes attached to reserved seating order."
+      ],
+      "pt": [
+        "Substituir ingressos de arquibancada por espaco reservado para cadeirante.",
+        "Vincular assento de acompanhante ao lado do setor acessivel sem taxa extra.",
+        "Confirmar portao com rampa e acesso sem escadas para setor adaptado."
+      ],
+      "es": [
+        "Cambiar entradas generales por localidad accesible en silla de ruedas y acompanante.",
+        "Reubicar boletos de grada a zona adaptada sin escalones en el recinto."
+      ]
+    },
+    "v96_ev_ticketing_wristband_rfid": {
+      "domain": "event_ticketing",
+      "desc_en": "Deactivate lost festival cashless RFID wristband chip and migrate remaining wallet credit",
+      "desc_pt": "Bloquear pulseira RFID cashless perdida no festival e transferir saldo restante",
+      "en": [
+        "My festival NFC bracelet snapped during concert transfer unused bar balance to new tag.",
+        "Bind replacement RFID wristband UID after locking stolen cashless admission chip.",
+        "Reclaim unspent cashless balance from synced festival wallet after event closing."
+      ],
+      "pt": [
+        "Minha pulseira NFC do evento soltou transferir creditos de consumo para nova.",
+        "Desativar chip RFID extraviado e parear codigo substituto na bilheteria.",
+        "Solicitar reembolso do saldo residual nao gasto na pulseira apos o show."
+      ],
+      "es": [
+        "Desactivar pulsera RFID cashless extraviada y migrar saldo a etiqueta nueva.",
+        "Solicitar devolucion de saldo no utilizado en billetera NFC del festival."
+      ]
+    }
+  },
+  "compositional_train_cells": [
+    {
+      "action": "freeze",
+      "entity": "harbor_tug_dispatch",
+      "slug": "comp_freeze_harbor_tug_dispatch"
+    },
+    {
+      "action": "freeze",
+      "entity": "isotope_courier_permit",
+      "slug": "comp_freeze_isotope_courier_permit"
+    },
+    {
+      "action": "freeze",
+      "entity": "orchard_frost_fan",
+      "slug": "comp_freeze_orchard_frost_fan"
+    },
+    {
+      "action": "freeze",
+      "entity": "quarry_blast_clearance",
+      "slug": "comp_freeze_quarry_blast_clearance"
+    },
+    {
+      "action": "renew",
+      "entity": "geothermal_well_lease",
+      "slug": "comp_renew_geothermal_well_lease"
+    },
+    {
+      "action": "renew",
+      "entity": "harbor_tug_dispatch",
+      "slug": "comp_renew_harbor_tug_dispatch"
+    },
+    {
+      "action": "renew",
+      "entity": "blade_warranty",
+      "slug": "comp_renew_blade_warranty"
+    },
+    {
+      "action": "renew",
+      "entity": "orchard_frost_fan",
+      "slug": "comp_renew_orchard_frost_fan"
+    },
+    {
+      "action": "cancel",
+      "entity": "geothermal_well_lease",
+      "slug": "comp_cancel_geothermal_well_lease"
+    },
+    {
+      "action": "cancel",
+      "entity": "isotope_courier_permit",
+      "slug": "comp_cancel_isotope_courier_permit"
+    },
+    {
+      "action": "cancel",
+      "entity": "blade_warranty",
+      "slug": "comp_cancel_blade_warranty"
+    },
+    {
+      "action": "cancel",
+      "entity": "quarry_blast_clearance",
+      "slug": "comp_cancel_quarry_blast_clearance"
+    },
+    {
+      "action": "audit",
+      "entity": "harbor_tug_dispatch",
+      "slug": "comp_audit_harbor_tug_dispatch"
+    },
+    {
+      "action": "audit",
+      "entity": "isotope_courier_permit",
+      "slug": "comp_audit_isotope_courier_permit"
+    },
+    {
+      "action": "audit",
+      "entity": "orchard_frost_fan",
+      "slug": "comp_audit_orchard_frost_fan"
+    },
+    {
+      "action": "audit",
+      "entity": "quarry_blast_clearance",
+      "slug": "comp_audit_quarry_blast_clearance"
+    },
+    {
+      "action": "export",
+      "entity": "geothermal_well_lease",
+      "slug": "comp_export_geothermal_well_lease"
+    },
+    {
+      "action": "export",
+      "entity": "harbor_tug_dispatch",
+      "slug": "comp_export_harbor_tug_dispatch"
+    },
+    {
+      "action": "export",
+      "entity": "blade_warranty",
+      "slug": "comp_export_blade_warranty"
+    },
+    {
+      "action": "export",
+      "entity": "orchard_frost_fan",
+      "slug": "comp_export_orchard_frost_fan"
+    },
+    {
+      "action": "expedite",
+      "entity": "geothermal_well_lease",
+      "slug": "comp_expedite_geothermal_well_lease"
+    },
+    {
+      "action": "expedite",
+      "entity": "isotope_courier_permit",
+      "slug": "comp_expedite_isotope_courier_permit"
+    },
+    {
+      "action": "expedite",
+      "entity": "blade_warranty",
+      "slug": "comp_expedite_blade_warranty"
+    },
+    {
+      "action": "expedite",
+      "entity": "quarry_blast_clearance",
+      "slug": "comp_expedite_quarry_blast_clearance"
+    }
+  ],
+  "compositional_eval_cells": [
+    {
+      "action": "freeze",
+      "entity": "geothermal_well_lease",
+      "slug": "comp_freeze_geothermal_well_lease"
+    },
+    {
+      "action": "freeze",
+      "entity": "blade_warranty",
+      "slug": "comp_freeze_blade_warranty"
+    },
+    {
+      "action": "renew",
+      "entity": "isotope_courier_permit",
+      "slug": "comp_renew_isotope_courier_permit"
+    },
+    {
+      "action": "renew",
+      "entity": "quarry_blast_clearance",
+      "slug": "comp_renew_quarry_blast_clearance"
+    },
+    {
+      "action": "cancel",
+      "entity": "harbor_tug_dispatch",
+      "slug": "comp_cancel_harbor_tug_dispatch"
+    },
+    {
+      "action": "cancel",
+      "entity": "orchard_frost_fan",
+      "slug": "comp_cancel_orchard_frost_fan"
+    },
+    {
+      "action": "audit",
+      "entity": "geothermal_well_lease",
+      "slug": "comp_audit_geothermal_well_lease"
+    },
+    {
+      "action": "audit",
+      "entity": "blade_warranty",
+      "slug": "comp_audit_blade_warranty"
+    },
+    {
+      "action": "export",
+      "entity": "isotope_courier_permit",
+      "slug": "comp_export_isotope_courier_permit"
+    },
+    {
+      "action": "export",
+      "entity": "quarry_blast_clearance",
+      "slug": "comp_export_quarry_blast_clearance"
+    },
+    {
+      "action": "expedite",
+      "entity": "harbor_tug_dispatch",
+      "slug": "comp_expedite_harbor_tug_dispatch"
+    },
+    {
+      "action": "expedite",
+      "entity": "orchard_frost_fan",
+      "slug": "comp_expedite_orchard_frost_fan"
+    }
+  ],
+  "few_shot_episodes": [
+    {
+      "domain": "greenhouse_climate",
+      "candidates": [
+        {
+          "label": "vent_ridge_open",
+          "description": "Automate roof ridge vent actuators when glasshouse heat exceeds setpoint"
+        },
+        {
+          "label": "shade_screen_deploy",
+          "description": "Draw aluminized thermal shade curtain over glasshouse bays at high irradiance"
+        },
+        {
+          "label": "co2_enrichment_dose",
+          "description": "Inject supplemental carbon dioxide gas inside sealed tomato growing bay"
+        },
+        {
+          "label": "fog_misting_pulse",
+          "description": "Activate high-pressure evaporative misting nozzles for leaf vapor deficit"
+        },
+        {
+          "label": "root_ec_flush",
+          "description": "Flush hydroponic rockwool drip lines lowering excessive nutrient salt buildup"
+        }
+      ],
+      "support": [
+        {
+          "text": "Roof louver angle needs opening in bay 11 due to midday solar heat buildup.",
+          "label": "vent_ridge_open",
+          "shot_idx": 0
+        },
+        {
+          "text": "Motorized skylight vent stuck closed while greenhouse canopy warms rapidly (11).",
+          "label": "vent_ridge_open",
+          "shot_idx": 1
+        },
+        {
+          "text": "Set glasshouse ridge roof opening step wider during warm breeze cycle 11.",
+          "label": "vent_ridge_open",
+          "shot_idx": 2
+        },
+        {
+          "text": "Open south roof vents automatically whenever indoor thermometer clears target (11).",
+          "label": "vent_ridge_open",
+          "shot_idx": 3
+        },
+        {
+          "text": "Roof louver angle needs opening in bay 21 due to midday solar heat buildup.",
+          "label": "vent_ridge_open",
+          "shot_idx": 4
+        },
+        {
+          "text": "Motorized skylight vent stuck closed while greenhouse canopy warms rapidly (21).",
+          "label": "vent_ridge_open",
+          "shot_idx": 5
+        },
+        {
+          "text": "Set glasshouse ridge roof opening step wider during warm breeze cycle 21.",
+          "label": "vent_ridge_open",
+          "shot_idx": 6
+        },
+        {
+          "text": "Open south roof vents automatically whenever indoor thermometer clears target (21).",
+          "label": "vent_ridge_open",
+          "shot_idx": 7
+        },
+        {
+          "text": "Roof louver angle needs opening in bay 31 due to midday solar heat buildup.",
+          "label": "vent_ridge_open",
+          "shot_idx": 8
+        },
+        {
+          "text": "Motorized skylight vent stuck closed while greenhouse canopy warms rapidly (31).",
+          "label": "vent_ridge_open",
+          "shot_idx": 9
+        },
+        {
+          "text": "Set glasshouse ridge roof opening step wider during warm breeze cycle 31.",
+          "label": "vent_ridge_open",
+          "shot_idx": 10
+        },
+        {
+          "text": "Open south roof vents automatically whenever indoor thermometer clears target (31).",
+          "label": "vent_ridge_open",
+          "shot_idx": 11
+        },
+        {
+          "text": "Roof louver angle needs opening in bay 41 due to midday solar heat buildup.",
+          "label": "vent_ridge_open",
+          "shot_idx": 12
+        },
+        {
+          "text": "Motorized skylight vent stuck closed while greenhouse canopy warms rapidly (41).",
+          "label": "vent_ridge_open",
+          "shot_idx": 13
+        },
+        {
+          "text": "Set glasshouse ridge roof opening step wider during warm breeze cycle 41.",
+          "label": "vent_ridge_open",
+          "shot_idx": 14
+        },
+        {
+          "text": "Open south roof vents automatically whenever indoor thermometer clears target (41).",
+          "label": "vent_ridge_open",
+          "shot_idx": 15
+        },
+        {
+          "text": "Roof louver angle needs opening in bay 51 due to midday solar heat buildup.",
+          "label": "vent_ridge_open",
+          "shot_idx": 16
+        },
+        {
+          "text": "Motorized skylight vent stuck closed while greenhouse canopy warms rapidly (51).",
+          "label": "vent_ridge_open",
+          "shot_idx": 17
+        },
+        {
+          "text": "Set glasshouse ridge roof opening step wider during warm breeze cycle 51.",
+          "label": "vent_ridge_open",
+          "shot_idx": 18
+        },
+        {
+          "text": "Open south roof vents automatically whenever indoor thermometer clears target (51).",
+          "label": "vent_ridge_open",
+          "shot_idx": 19
+        },
+        {
+          "text": "Pull overhead reflective shading screen across flower bench block 11.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 20
+        },
+        {
+          "text": "Deploy black-out photoperiod curtain over chrysanthemum greenhouse zone 11.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 21
+        },
+        {
+          "text": "Reduce direct sun scorch on young seedlings by extending canopy shade cloth 11.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 22
+        },
+        {
+          "text": "Close motorized thermal overhead screen at dusk to hold radiant crop warmth 11.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 23
+        },
+        {
+          "text": "Pull overhead reflective shading screen across flower bench block 21.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 24
+        },
+        {
+          "text": "Deploy black-out photoperiod curtain over chrysanthemum greenhouse zone 21.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 25
+        },
+        {
+          "text": "Reduce direct sun scorch on young seedlings by extending canopy shade cloth 21.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 26
+        },
+        {
+          "text": "Close motorized thermal overhead screen at dusk to hold radiant crop warmth 21.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 27
+        },
+        {
+          "text": "Pull overhead reflective shading screen across flower bench block 31.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 28
+        },
+        {
+          "text": "Deploy black-out photoperiod curtain over chrysanthemum greenhouse zone 31.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 29
+        },
+        {
+          "text": "Reduce direct sun scorch on young seedlings by extending canopy shade cloth 31.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 30
+        },
+        {
+          "text": "Close motorized thermal overhead screen at dusk to hold radiant crop warmth 31.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 31
+        },
+        {
+          "text": "Pull overhead reflective shading screen across flower bench block 41.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 32
+        },
+        {
+          "text": "Deploy black-out photoperiod curtain over chrysanthemum greenhouse zone 41.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 33
+        },
+        {
+          "text": "Reduce direct sun scorch on young seedlings by extending canopy shade cloth 41.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 34
+        },
+        {
+          "text": "Close motorized thermal overhead screen at dusk to hold radiant crop warmth 41.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 35
+        },
+        {
+          "text": "Pull overhead reflective shading screen across flower bench block 51.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 36
+        },
+        {
+          "text": "Deploy black-out photoperiod curtain over chrysanthemum greenhouse zone 51.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 37
+        },
+        {
+          "text": "Reduce direct sun scorch on young seedlings by extending canopy shade cloth 51.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 38
+        },
+        {
+          "text": "Close motorized thermal overhead screen at dusk to hold radiant crop warmth 51.",
+          "label": "shade_screen_deploy",
+          "shot_idx": 39
+        },
+        {
+          "text": "Boost dissolved carbon dioxide ppm enrichment inside sealed cucumber bay 11.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 40
+        },
+        {
+          "text": "Calibrate infrared CO2 dosing regulator feeding greenhouse exhaust blower 11.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 41
+        },
+        {
+          "text": "Pause flue gas CO2 injection automatically whenever roof vents open past limit 11.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 42
+        },
+        {
+          "text": "Increase morning photosynthesis carbon dioxide target to nine hundred ppm (11).",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 43
+        },
+        {
+          "text": "Boost dissolved carbon dioxide ppm enrichment inside sealed cucumber bay 21.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 44
+        },
+        {
+          "text": "Calibrate infrared CO2 dosing regulator feeding greenhouse exhaust blower 21.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 45
+        },
+        {
+          "text": "Pause flue gas CO2 injection automatically whenever roof vents open past limit 21.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 46
+        },
+        {
+          "text": "Increase morning photosynthesis carbon dioxide target to nine hundred ppm (21).",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 47
+        },
+        {
+          "text": "Boost dissolved carbon dioxide ppm enrichment inside sealed cucumber bay 31.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 48
+        },
+        {
+          "text": "Calibrate infrared CO2 dosing regulator feeding greenhouse exhaust blower 31.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 49
+        },
+        {
+          "text": "Pause flue gas CO2 injection automatically whenever roof vents open past limit 31.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 50
+        },
+        {
+          "text": "Increase morning photosynthesis carbon dioxide target to nine hundred ppm (31).",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 51
+        },
+        {
+          "text": "Boost dissolved carbon dioxide ppm enrichment inside sealed cucumber bay 41.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 52
+        },
+        {
+          "text": "Calibrate infrared CO2 dosing regulator feeding greenhouse exhaust blower 41.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 53
+        },
+        {
+          "text": "Pause flue gas CO2 injection automatically whenever roof vents open past limit 41.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 54
+        },
+        {
+          "text": "Increase morning photosynthesis carbon dioxide target to nine hundred ppm (41).",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 55
+        },
+        {
+          "text": "Boost dissolved carbon dioxide ppm enrichment inside sealed cucumber bay 51.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 56
+        },
+        {
+          "text": "Calibrate infrared CO2 dosing regulator feeding greenhouse exhaust blower 51.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 57
+        },
+        {
+          "text": "Pause flue gas CO2 injection automatically whenever roof vents open past limit 51.",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 58
+        },
+        {
+          "text": "Increase morning photosynthesis carbon dioxide target to nine hundred ppm (51).",
+          "label": "co2_enrichment_dose",
+          "shot_idx": 59
+        },
+        {
+          "text": "High-pressure misting boom failed to fire humidity burst over propagation tray 11.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 60
+        },
+        {
+          "text": "Maintain leaf-to-air vapor pressure deficit using ten-second overhead fogging pulse 11.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 61
+        },
+        {
+          "text": "Clean mineral scale clogging fine brass evaporative fog nozzles in bay 11.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 62
+        },
+        {
+          "text": "Schedule intermittent propagation fog bursts for unrooted basil cuttings (11).",
+          "label": "fog_misting_pulse",
+          "shot_idx": 63
+        },
+        {
+          "text": "High-pressure misting boom failed to fire humidity burst over propagation tray 21.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 64
+        },
+        {
+          "text": "Maintain leaf-to-air vapor pressure deficit using ten-second overhead fogging pulse 21.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 65
+        },
+        {
+          "text": "Clean mineral scale clogging fine brass evaporative fog nozzles in bay 21.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 66
+        },
+        {
+          "text": "Schedule intermittent propagation fog bursts for unrooted basil cuttings (21).",
+          "label": "fog_misting_pulse",
+          "shot_idx": 67
+        },
+        {
+          "text": "High-pressure misting boom failed to fire humidity burst over propagation tray 31.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 68
+        },
+        {
+          "text": "Maintain leaf-to-air vapor pressure deficit using ten-second overhead fogging pulse 31.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 69
+        },
+        {
+          "text": "Clean mineral scale clogging fine brass evaporative fog nozzles in bay 31.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 70
+        },
+        {
+          "text": "Schedule intermittent propagation fog bursts for unrooted basil cuttings (31).",
+          "label": "fog_misting_pulse",
+          "shot_idx": 71
+        },
+        {
+          "text": "High-pressure misting boom failed to fire humidity burst over propagation tray 41.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 72
+        },
+        {
+          "text": "Maintain leaf-to-air vapor pressure deficit using ten-second overhead fogging pulse 41.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 73
+        },
+        {
+          "text": "Clean mineral scale clogging fine brass evaporative fog nozzles in bay 41.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 74
+        },
+        {
+          "text": "Schedule intermittent propagation fog bursts for unrooted basil cuttings (41).",
+          "label": "fog_misting_pulse",
+          "shot_idx": 75
+        },
+        {
+          "text": "High-pressure misting boom failed to fire humidity burst over propagation tray 51.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 76
+        },
+        {
+          "text": "Maintain leaf-to-air vapor pressure deficit using ten-second overhead fogging pulse 51.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 77
+        },
+        {
+          "text": "Clean mineral scale clogging fine brass evaporative fog nozzles in bay 51.",
+          "label": "fog_misting_pulse",
+          "shot_idx": 78
+        },
+        {
+          "text": "Schedule intermittent propagation fog bursts for unrooted basil cuttings (51).",
+          "label": "fog_misting_pulse",
+          "shot_idx": 79
+        },
+        {
+          "text": "Flush stagnant fertilizer salts out of hydroponic slab drippers on bench 11.",
+          "label": "root_ec_flush",
+          "shot_idx": 80
+        },
+        {
+          "text": "Lower elevated root-zone electrical conductivity reading via clean water leach 11.",
+          "label": "root_ec_flush",
+          "shot_idx": 81
+        },
+        {
+          "text": "Clear high EC salt spike around pepper rockwool cubes before root tip burn 11.",
+          "label": "root_ec_flush",
+          "shot_idx": 82
+        },
+        {
+          "text": "Recalculate drain-to-waste clear water flush cycle after potassium feed excess (11).",
+          "label": "root_ec_flush",
+          "shot_idx": 83
+        },
+        {
+          "text": "Flush stagnant fertilizer salts out of hydroponic slab drippers on bench 21.",
+          "label": "root_ec_flush",
+          "shot_idx": 84
+        },
+        {
+          "text": "Lower elevated root-zone electrical conductivity reading via clean water leach 21.",
+          "label": "root_ec_flush",
+          "shot_idx": 85
+        },
+        {
+          "text": "Clear high EC salt spike around pepper rockwool cubes before root tip burn 21.",
+          "label": "root_ec_flush",
+          "shot_idx": 86
+        },
+        {
+          "text": "Recalculate drain-to-waste clear water flush cycle after potassium feed excess (21).",
+          "label": "root_ec_flush",
+          "shot_idx": 87
+        },
+        {
+          "text": "Flush stagnant fertilizer salts out of hydroponic slab drippers on bench 31.",
+          "label": "root_ec_flush",
+          "shot_idx": 88
+        },
+        {
+          "text": "Lower elevated root-zone electrical conductivity reading via clean water leach 31.",
+          "label": "root_ec_flush",
+          "shot_idx": 89
+        },
+        {
+          "text": "Clear high EC salt spike around pepper rockwool cubes before root tip burn 31.",
+          "label": "root_ec_flush",
+          "shot_idx": 90
+        },
+        {
+          "text": "Recalculate drain-to-waste clear water flush cycle after potassium feed excess (31).",
+          "label": "root_ec_flush",
+          "shot_idx": 91
+        },
+        {
+          "text": "Flush stagnant fertilizer salts out of hydroponic slab drippers on bench 41.",
+          "label": "root_ec_flush",
+          "shot_idx": 92
+        },
+        {
+          "text": "Lower elevated root-zone electrical conductivity reading via clean water leach 41.",
+          "label": "root_ec_flush",
+          "shot_idx": 93
+        },
+        {
+          "text": "Clear high EC salt spike around pepper rockwool cubes before root tip burn 41.",
+          "label": "root_ec_flush",
+          "shot_idx": 94
+        },
+        {
+          "text": "Recalculate drain-to-waste clear water flush cycle after potassium feed excess (41).",
+          "label": "root_ec_flush",
+          "shot_idx": 95
+        },
+        {
+          "text": "Flush stagnant fertilizer salts out of hydroponic slab drippers on bench 51.",
+          "label": "root_ec_flush",
+          "shot_idx": 96
+        },
+        {
+          "text": "Lower elevated root-zone electrical conductivity reading via clean water leach 51.",
+          "label": "root_ec_flush",
+          "shot_idx": 97
+        },
+        {
+          "text": "Clear high EC salt spike around pepper rockwool cubes before root tip burn 51.",
+          "label": "root_ec_flush",
+          "shot_idx": 98
+        },
+        {
+          "text": "Recalculate drain-to-waste clear water flush cycle after potassium feed excess (51).",
+          "label": "root_ec_flush",
+          "shot_idx": 99
+        }
+      ],
+      "eval_queries": [
+        {
+          "text": "Roof vents stayed shut as canopy air crossed thirty-two Celsius.",
+          "label": "vent_ridge_open"
+        },
+        {
+          "text": "Open hinged ridge glass flaps to vent excessive summer noon heat.",
+          "label": "vent_ridge_open"
+        },
+        {
+          "text": "Retract or close thermal overhead shading curtains during peak sun glare.",
+          "label": "shade_screen_deploy"
+        },
+        {
+          "text": "Engage automated aluminized canopy screen protecting delicate orchids.",
+          "label": "shade_screen_deploy"
+        },
+        {
+          "text": "Pump pure CO2 gas enrichment into tightly shut daytime tomato dome.",
+          "label": "co2_enrichment_dose"
+        },
+        {
+          "text": "Maintain optimal parts-per-million carbon dioxide levels around leafy greens.",
+          "label": "co2_enrichment_dose"
+        },
+        {
+          "text": "Trigger fine mist fogger pulse raising humidity on seedling benches.",
+          "label": "fog_misting_pulse"
+        },
+        {
+          "text": "Evaporative mist nozzles need short burst to lower harsh VPD stress.",
+          "label": "fog_misting_pulse"
+        },
+        {
+          "text": "Rinse elevated mineral salt EC levels from coco-coir hydroponic drainage.",
+          "label": "root_ec_flush"
+        },
+        {
+          "text": "Run pure water leach cycle resetting excess nutrient conductivity at roots.",
+          "label": "root_ec_flush"
+        }
+      ]
+    },
+    {
+      "domain": "museum_conservation",
+      "candidates": [
+        {
+          "label": "rh_silica_buffer",
+          "description": "Recharge conditioned silica gel humidity cassettes inside display vitrines"
+        },
+        {
+          "label": "lux_uv_filter",
+          "description": "Dim gallery LED spotlight lux output or replace UV acrylic glazing shield"
+        },
+        {
+          "label": "anoxia_pest_chamber",
+          "description": "Initiate low-oxygen nitrogen anoxia chamber cycle treating wood beetle"
+        },
+        {
+          "label": "condition_courier_log",
+          "description": "Complete traveling artwork condition inspection checklist at museum crate arrival"
+        },
+        {
+          "label": "mount_brass_bracket",
+          "description": "Fabricate inert padded museum mount cradle supporting fragile ceramic artifact"
+        }
+      ],
+      "support": [
+        {
+          "text": "Replace saturated silica gel trays stabilizing fifty percent RH inside vitrine 11.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 0
+        },
+        {
+          "text": "Seal leaky acrylic showcase gasket leaking dry winter gallery air into cabinet 11.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 1
+        },
+        {
+          "text": "Bake conditioned art-sorb humidity cassette tiles back to moisture setpoint (11).",
+          "label": "rh_silica_buffer",
+          "shot_idx": 2
+        },
+        {
+          "text": "Inspect hygrometer spike inside parchment manuscript display case number 11.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 3
+        },
+        {
+          "text": "Replace saturated silica gel trays stabilizing fifty percent RH inside vitrine 21.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 4
+        },
+        {
+          "text": "Seal leaky acrylic showcase gasket leaking dry winter gallery air into cabinet 21.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 5
+        },
+        {
+          "text": "Bake conditioned art-sorb humidity cassette tiles back to moisture setpoint (21).",
+          "label": "rh_silica_buffer",
+          "shot_idx": 6
+        },
+        {
+          "text": "Inspect hygrometer spike inside parchment manuscript display case number 21.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 7
+        },
+        {
+          "text": "Replace saturated silica gel trays stabilizing fifty percent RH inside vitrine 31.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 8
+        },
+        {
+          "text": "Seal leaky acrylic showcase gasket leaking dry winter gallery air into cabinet 31.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 9
+        },
+        {
+          "text": "Bake conditioned art-sorb humidity cassette tiles back to moisture setpoint (31).",
+          "label": "rh_silica_buffer",
+          "shot_idx": 10
+        },
+        {
+          "text": "Inspect hygrometer spike inside parchment manuscript display case number 31.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 11
+        },
+        {
+          "text": "Replace saturated silica gel trays stabilizing fifty percent RH inside vitrine 41.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 12
+        },
+        {
+          "text": "Seal leaky acrylic showcase gasket leaking dry winter gallery air into cabinet 41.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 13
+        },
+        {
+          "text": "Bake conditioned art-sorb humidity cassette tiles back to moisture setpoint (41).",
+          "label": "rh_silica_buffer",
+          "shot_idx": 14
+        },
+        {
+          "text": "Inspect hygrometer spike inside parchment manuscript display case number 41.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 15
+        },
+        {
+          "text": "Replace saturated silica gel trays stabilizing fifty percent RH inside vitrine 51.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 16
+        },
+        {
+          "text": "Seal leaky acrylic showcase gasket leaking dry winter gallery air into cabinet 51.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 17
+        },
+        {
+          "text": "Bake conditioned art-sorb humidity cassette tiles back to moisture setpoint (51).",
+          "label": "rh_silica_buffer",
+          "shot_idx": 18
+        },
+        {
+          "text": "Inspect hygrometer spike inside parchment manuscript display case number 51.",
+          "label": "rh_silica_buffer",
+          "shot_idx": 19
+        },
+        {
+          "text": "Reduce gallery illumination intensity under fifty lux limit on watercolor folio 11.",
+          "label": "lux_uv_filter",
+          "shot_idx": 20
+        },
+        {
+          "text": "Swap yellowed ultraviolet filtering film over north sunlit exhibition skylight 11.",
+          "label": "lux_uv_filter",
+          "shot_idx": 21
+        },
+        {
+          "text": "Calibrate UV irradiance meter measuring fugitive textile tapestry exposure 11.",
+          "label": "lux_uv_filter",
+          "shot_idx": 22
+        },
+        {
+          "text": "Lower timed gallery spotlight dimming curve protecting light-sensitive prints (11).",
+          "label": "lux_uv_filter",
+          "shot_idx": 23
+        },
+        {
+          "text": "Reduce gallery illumination intensity under fifty lux limit on watercolor folio 21.",
+          "label": "lux_uv_filter",
+          "shot_idx": 24
+        },
+        {
+          "text": "Swap yellowed ultraviolet filtering film over north sunlit exhibition skylight 21.",
+          "label": "lux_uv_filter",
+          "shot_idx": 25
+        },
+        {
+          "text": "Calibrate UV irradiance meter measuring fugitive textile tapestry exposure 21.",
+          "label": "lux_uv_filter",
+          "shot_idx": 26
+        },
+        {
+          "text": "Lower timed gallery spotlight dimming curve protecting light-sensitive prints (21).",
+          "label": "lux_uv_filter",
+          "shot_idx": 27
+        },
+        {
+          "text": "Reduce gallery illumination intensity under fifty lux limit on watercolor folio 31.",
+          "label": "lux_uv_filter",
+          "shot_idx": 28
+        },
+        {
+          "text": "Swap yellowed ultraviolet filtering film over north sunlit exhibition skylight 31.",
+          "label": "lux_uv_filter",
+          "shot_idx": 29
+        },
+        {
+          "text": "Calibrate UV irradiance meter measuring fugitive textile tapestry exposure 31.",
+          "label": "lux_uv_filter",
+          "shot_idx": 30
+        },
+        {
+          "text": "Lower timed gallery spotlight dimming curve protecting light-sensitive prints (31).",
+          "label": "lux_uv_filter",
+          "shot_idx": 31
+        },
+        {
+          "text": "Reduce gallery illumination intensity under fifty lux limit on watercolor folio 41.",
+          "label": "lux_uv_filter",
+          "shot_idx": 32
+        },
+        {
+          "text": "Swap yellowed ultraviolet filtering film over north sunlit exhibition skylight 41.",
+          "label": "lux_uv_filter",
+          "shot_idx": 33
+        },
+        {
+          "text": "Calibrate UV irradiance meter measuring fugitive textile tapestry exposure 41.",
+          "label": "lux_uv_filter",
+          "shot_idx": 34
+        },
+        {
+          "text": "Lower timed gallery spotlight dimming curve protecting light-sensitive prints (41).",
+          "label": "lux_uv_filter",
+          "shot_idx": 35
+        },
+        {
+          "text": "Reduce gallery illumination intensity under fifty lux limit on watercolor folio 51.",
+          "label": "lux_uv_filter",
+          "shot_idx": 36
+        },
+        {
+          "text": "Swap yellowed ultraviolet filtering film over north sunlit exhibition skylight 51.",
+          "label": "lux_uv_filter",
+          "shot_idx": 37
+        },
+        {
+          "text": "Calibrate UV irradiance meter measuring fugitive textile tapestry exposure 51.",
+          "label": "lux_uv_filter",
+          "shot_idx": 38
+        },
+        {
+          "text": "Lower timed gallery spotlight dimming curve protecting light-sensitive prints (51).",
+          "label": "lux_uv_filter",
+          "shot_idx": 39
+        },
+        {
+          "text": "Purge oxygen below half percent with humidified nitrogen inside pest bag 11.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 40
+        },
+        {
+          "text": "Quarantine carved oak altar chair suspected of active woodworm powderpost beetle (11).",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 41
+        },
+        {
+          "text": "Extend anoxic nitrogen fumigation soak timer to twenty-one days for sculpture 11.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 42
+        },
+        {
+          "text": "Check oxygen scrubber sachet status inside sealed wool tapestry chamber 11.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 43
+        },
+        {
+          "text": "Purge oxygen below half percent with humidified nitrogen inside pest bag 21.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 44
+        },
+        {
+          "text": "Quarantine carved oak altar chair suspected of active woodworm powderpost beetle (21).",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 45
+        },
+        {
+          "text": "Extend anoxic nitrogen fumigation soak timer to twenty-one days for sculpture 21.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 46
+        },
+        {
+          "text": "Check oxygen scrubber sachet status inside sealed wool tapestry chamber 21.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 47
+        },
+        {
+          "text": "Purge oxygen below half percent with humidified nitrogen inside pest bag 31.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 48
+        },
+        {
+          "text": "Quarantine carved oak altar chair suspected of active woodworm powderpost beetle (31).",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 49
+        },
+        {
+          "text": "Extend anoxic nitrogen fumigation soak timer to twenty-one days for sculpture 31.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 50
+        },
+        {
+          "text": "Check oxygen scrubber sachet status inside sealed wool tapestry chamber 31.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 51
+        },
+        {
+          "text": "Purge oxygen below half percent with humidified nitrogen inside pest bag 41.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 52
+        },
+        {
+          "text": "Quarantine carved oak altar chair suspected of active woodworm powderpost beetle (41).",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 53
+        },
+        {
+          "text": "Extend anoxic nitrogen fumigation soak timer to twenty-one days for sculpture 41.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 54
+        },
+        {
+          "text": "Check oxygen scrubber sachet status inside sealed wool tapestry chamber 41.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 55
+        },
+        {
+          "text": "Purge oxygen below half percent with humidified nitrogen inside pest bag 51.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 56
+        },
+        {
+          "text": "Quarantine carved oak altar chair suspected of active woodworm powderpost beetle (51).",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 57
+        },
+        {
+          "text": "Extend anoxic nitrogen fumigation soak timer to twenty-one days for sculpture 51.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 58
+        },
+        {
+          "text": "Check oxygen scrubber sachet status inside sealed wool tapestry chamber 51.",
+          "label": "anoxia_pest_chamber",
+          "shot_idx": 59
+        },
+        {
+          "text": "Photograph fine paint craquelure prior to signing international loan arrival report 11.",
+          "label": "condition_courier_log",
+          "shot_idx": 60
+        },
+        {
+          "text": "Wait twenty-four hours before uncrating acclimatized oil canvas crate number 11.",
+          "label": "condition_courier_log",
+          "shot_idx": 61
+        },
+        {
+          "text": "Record minor frame corner abrasion observed during incoming exhibition unwrapping 11.",
+          "label": "condition_courier_log",
+          "shot_idx": 62
+        },
+        {
+          "text": "Log shock-watch impact indicator status on museum courier shipping manifest (11).",
+          "label": "condition_courier_log",
+          "shot_idx": 63
+        },
+        {
+          "text": "Photograph fine paint craquelure prior to signing international loan arrival report 21.",
+          "label": "condition_courier_log",
+          "shot_idx": 64
+        },
+        {
+          "text": "Wait twenty-four hours before uncrating acclimatized oil canvas crate number 21.",
+          "label": "condition_courier_log",
+          "shot_idx": 65
+        },
+        {
+          "text": "Record minor frame corner abrasion observed during incoming exhibition unwrapping 21.",
+          "label": "condition_courier_log",
+          "shot_idx": 66
+        },
+        {
+          "text": "Log shock-watch impact indicator status on museum courier shipping manifest (21).",
+          "label": "condition_courier_log",
+          "shot_idx": 67
+        },
+        {
+          "text": "Photograph fine paint craquelure prior to signing international loan arrival report 31.",
+          "label": "condition_courier_log",
+          "shot_idx": 68
+        },
+        {
+          "text": "Wait twenty-four hours before uncrating acclimatized oil canvas crate number 31.",
+          "label": "condition_courier_log",
+          "shot_idx": 69
+        },
+        {
+          "text": "Record minor frame corner abrasion observed during incoming exhibition unwrapping 31.",
+          "label": "condition_courier_log",
+          "shot_idx": 70
+        },
+        {
+          "text": "Log shock-watch impact indicator status on museum courier shipping manifest (31).",
+          "label": "condition_courier_log",
+          "shot_idx": 71
+        },
+        {
+          "text": "Photograph fine paint craquelure prior to signing international loan arrival report 41.",
+          "label": "condition_courier_log",
+          "shot_idx": 72
+        },
+        {
+          "text": "Wait twenty-four hours before uncrating acclimatized oil canvas crate number 41.",
+          "label": "condition_courier_log",
+          "shot_idx": 73
+        },
+        {
+          "text": "Record minor frame corner abrasion observed during incoming exhibition unwrapping 41.",
+          "label": "condition_courier_log",
+          "shot_idx": 74
+        },
+        {
+          "text": "Log shock-watch impact indicator status on museum courier shipping manifest (41).",
+          "label": "condition_courier_log",
+          "shot_idx": 75
+        },
+        {
+          "text": "Photograph fine paint craquelure prior to signing international loan arrival report 51.",
+          "label": "condition_courier_log",
+          "shot_idx": 76
+        },
+        {
+          "text": "Wait twenty-four hours before uncrating acclimatized oil canvas crate number 51.",
+          "label": "condition_courier_log",
+          "shot_idx": 77
+        },
+        {
+          "text": "Record minor frame corner abrasion observed during incoming exhibition unwrapping 51.",
+          "label": "condition_courier_log",
+          "shot_idx": 78
+        },
+        {
+          "text": "Log shock-watch impact indicator status on museum courier shipping manifest (51).",
+          "label": "condition_courier_log",
+          "shot_idx": 79
+        },
+        {
+          "text": "Cover custom bent brass support clips with acid-free heat-shrink barrier tubing 11.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 80
+        },
+        {
+          "text": "Design discreet seismic weight-balanced mount cradle for ancient clay amphora 11.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 81
+        },
+        {
+          "text": "Apply inert ethylene-vinyl acetate foam padding inside sculpture armature bracket 11.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 82
+        },
+        {
+          "text": "Adjust custom powder-coated steel hanging cleat supporting heavy bronze relief 11.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 83
+        },
+        {
+          "text": "Cover custom bent brass support clips with acid-free heat-shrink barrier tubing 21.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 84
+        },
+        {
+          "text": "Design discreet seismic weight-balanced mount cradle for ancient clay amphora 21.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 85
+        },
+        {
+          "text": "Apply inert ethylene-vinyl acetate foam padding inside sculpture armature bracket 21.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 86
+        },
+        {
+          "text": "Adjust custom powder-coated steel hanging cleat supporting heavy bronze relief 21.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 87
+        },
+        {
+          "text": "Cover custom bent brass support clips with acid-free heat-shrink barrier tubing 31.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 88
+        },
+        {
+          "text": "Design discreet seismic weight-balanced mount cradle for ancient clay amphora 31.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 89
+        },
+        {
+          "text": "Apply inert ethylene-vinyl acetate foam padding inside sculpture armature bracket 31.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 90
+        },
+        {
+          "text": "Adjust custom powder-coated steel hanging cleat supporting heavy bronze relief 31.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 91
+        },
+        {
+          "text": "Cover custom bent brass support clips with acid-free heat-shrink barrier tubing 41.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 92
+        },
+        {
+          "text": "Design discreet seismic weight-balanced mount cradle for ancient clay amphora 41.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 93
+        },
+        {
+          "text": "Apply inert ethylene-vinyl acetate foam padding inside sculpture armature bracket 41.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 94
+        },
+        {
+          "text": "Adjust custom powder-coated steel hanging cleat supporting heavy bronze relief 41.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 95
+        },
+        {
+          "text": "Cover custom bent brass support clips with acid-free heat-shrink barrier tubing 51.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 96
+        },
+        {
+          "text": "Design discreet seismic weight-balanced mount cradle for ancient clay amphora 51.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 97
+        },
+        {
+          "text": "Apply inert ethylene-vinyl acetate foam padding inside sculpture armature bracket 51.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 98
+        },
+        {
+          "text": "Adjust custom powder-coated steel hanging cleat supporting heavy bronze relief 51.",
+          "label": "mount_brass_bracket",
+          "shot_idx": 99
+        }
+      ],
+      "eval_queries": [
+        {
+          "text": "Display showcase relative humidity jumped above safe parchment conservation band.",
+          "label": "rh_silica_buffer"
+        },
+        {
+          "text": "Swap exhausted ProSorb moisture buffer cartridges inside coin vitrine.",
+          "label": "rh_silica_buffer"
+        },
+        {
+          "text": "Watercolors exceed recommended seasonal lux exposure tighten UV lighting dimmer.",
+          "label": "lux_uv_filter"
+        },
+        {
+          "text": "Install anti-ultraviolet museum glass blocking harmful gallery daylight rays.",
+          "label": "lux_uv_filter"
+        },
+        {
+          "text": "Seal antique wooden chest inside nitrogen gas anoxia tent eliminating insects.",
+          "label": "anoxia_pest_chamber"
+        },
+        {
+          "text": "Monitor low-oxygen pest eradication cycle on infested historical textiles.",
+          "label": "anoxia_pest_chamber"
+        },
+        {
+          "text": "Document canvas surface scratches before signing museum exhibition loan receipt.",
+          "label": "condition_courier_log"
+        },
+        {
+          "text": "Inspect acclimated crate shock loggers during international painting courier handoff.",
+          "label": "condition_courier_log"
+        },
+        {
+          "text": "Craft padded non-reactive brass armature supporting cracked terracotta jar.",
+          "label": "mount_brass_bracket"
+        },
+        {
+          "text": "Line custom seismic display mount bracket with inert conservation barrier film.",
+          "label": "mount_brass_bracket"
+        }
+      ]
+    }
+  ]
+}

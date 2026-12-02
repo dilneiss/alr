@@ -590,13 +590,14 @@ fn load_semantic_repr_file(path: &Path) -> Result<SemanticCompilerModel> {
 }
 
 fn resolve_rel_path(base_dir: &Path, rel: &str) -> PathBuf {
-    let direct = base_dir.join(rel);
+    let normalized = rel.replace('\\', "/");
+    let direct = base_dir.join(&normalized);
     if direct.exists() {
         return direct;
     }
     let mut cur = Some(base_dir);
     while let Some(dir) = cur {
-        let candidate = dir.join(rel);
+        let candidate = dir.join(&normalized);
         if candidate.exists() {
             return candidate;
         }
@@ -3093,5 +3094,32 @@ fn artifact_decision_to_pred(
         calibrated_top_prob: cal_p,
         probs: BTreeMap::new(),
         abstained: !dec.accepted,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::resolve_rel_path;
+
+    #[test]
+    fn resolve_rel_path_normalizes_windows_separators() {
+        let unique = format!(
+            "alr_fc_sep_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        );
+        let root = std::env::temp_dir().join(unique);
+        let nested = root.join("nested/sub");
+        std::fs::create_dir_all(&nested).unwrap();
+        let target = root.join("evidence/sample.json");
+        std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+        std::fs::write(&target, b"{}").unwrap();
+
+        let resolved = resolve_rel_path(&nested, r"evidence\sample.json");
+        assert_eq!(resolved, target);
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

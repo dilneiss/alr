@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "defects": [
+    {
+      "id": "rc_01_choice_ood_small_k",
+      "symptom": "Live E2E check 11_choice_ood_abstains_safely failed on K=2; Banking77 missing_far=44.0%, ASSIN2 missing_far=90.0%.",
+      "location": "crates/alr-models/src/semantic_v95.rs:1518-1546, scripts/v9_5_train_pytorch.py:713-765",
+      "mechanism": "Anisotropic E5-initialized cosine gave 0.7298 on unrelated sourdough query vs customs_duty_hold. Set-size-dependent features (softmax p1=0.9989 on K=2, z_top1=+1.0) calibrated mostly on large K pools pushed p_accept=0.4112 above accept_threshold even when cross_logit=0.087."
+    },
+    {
+      "id": "rc_02_noul_paraphrase_neutral_bias",
+      "symptom": "Live E2E check 14_noul_pt_paraphrase_contradiction failed (UNKNOWN instead of FALSE); fresh 3-way NLI reached 4/12 (33.3%).",
+      "location": "scripts/v9_5_train_pytorch.py:1024-1047, crates/alr-models/src/noul_v93.rs:1883-1886",
+      "mechanism": "NLI training used ASSIN2 none pairs (mostly dissimilar sentences labeled NEUTRAL) while contradictions mostly had word overlap. Low-overlap PT contradiction predicted pn=0.9439 NEUTRAL and topic_relevant gated zero-overlap pairs at >=0.72."
+    },
+    {
+      "id": "rc_03_entity_and_quantity_precedence",
+      "symptom": "q95_03 (MiB vs GiB) failed in V9.4 and V9.5; q95_06 (4 pp vs 4 percent) returned FALSE; q95_04 and q95_12 regressed from passing in V9.4 to UNKNOWN in V9.5.",
+      "location": "crates/alr-models/src/noul_v93.rs:1322-1333, crates/alr-models/src/quantity.rs:1771-1830",
+      "mechanism": "extract_named_entities treated mixed-case unit tokens (MiB, GiB) as disjoint capitalized proper nouns blocking q95_03 as entity_blocked. Uncertain V9.5 neural NLI predictions prevented conflict/entailment recovery on q95_04 and q95_12 instead of enforcing deterministic typed quantity precedence."
+    },
+    {
+      "id": "rc_04_clinc150_transfer_collapse",
+      "symptom": "CLINC150 Top-1 fell from 76.33% (e5-small teacher ceiling) and 57.00% (V9.4) to 41.67% (V9.5), collapsing CR to 29.0%.",
+      "location": "scripts/v9_5_train_pytorch.py:1010-1080",
+      "mechanism": "680 Stage-1 contrastive steps overfit the shared backbone toward Banking77-heavy candidate phrasing (wt=5) over a narrow 7,442-text cache, drifting out of general E5 semantic geometry."
+    },
+    {
+      "id": "rc_05_multi_seed_variance",
+      "symptom": "5-seed Banking77 CR std +-7.99 pp (21.67..55.0% range) and Score Exact std +-6.52 pp.",
+      "location": "scripts/v9_5_train_pytorch.py:740-765,1050-1255",
+      "mechanism": "Stochastic single-pool sampling per step and noisy post-hoc linear gate grid search over small calibration counts caused large run-to-run sensitivity."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "pipeline_stages": {
+    "bundle_and_npz_load_sec": 0.099,
+    "unigram_pretokenization_sec": 2.811,
+    "texts_pretokenized": 10147,
+    "cpu_ms_per_step": 257.29,
+    "cuda_fp32_fused_ms_per_step": 43.74,
+    "cuda_fp16_fused_ms_per_step": 469.7,
+    "cuda_bf16_fused_ms_per_step": 37.21,
+    "cuda_large_batch_ms_per_step": 100.45
+  },
+  "bottlenecks_eliminated": [
+    "Replaced CPU-only PyTorch 2.12.1+cpu execution with isolated CUDA PyTorch 2.11.0+cu128 in .venv-gpu.",
+    "Fused all per-step encoder calls (distill, candidate pool, query batch, NLI premise+hypothesis) into a single packed CUDA encode_backbone pass.",
+    "Eliminated GPU-to-CPU lengths.cpu() and mask.max().item() synchronization stalls via precomputed CPU sequence-length index arrays.",
+    "Moved pretokenized text pools and cached E5 teacher embeddings cleanly into GPU VRAM once per run (< 25 MiB).",
+    "Empirically compared FP32+TF32 vs AMP FP16 vs AMP BF16 for small-width BiGRU (dim=192) and selected fastest stable kernel path."
+  ]
+}

@@ -161,13 +161,7 @@ impl SplitManifest {
                 self.version
             ));
         }
-        if self.source_sha256 != sha256_hex(source_bytes) {
-            return Err(format!(
-                "source catalog changed: expected sha256 {}, got {}",
-                self.source_sha256,
-                sha256_hex(source_bytes)
-            ));
-        }
+        verify_catalog_source_bytes(&self.source_sha256, catalog, source_bytes)?;
         if self.integrity != self.compute_integrity() {
             return Err("manifest integrity hash does not match its content".to_string());
         }
@@ -194,6 +188,41 @@ impl SplitManifest {
         }
         Ok(())
     }
+}
+
+/// SHA-256 of the historical Portuguese Kit-JEV catalog pinned by V1/V2 split manifests.
+pub const LEGACY_PTBR_CATALOG_SHA256: &str =
+    "efce977ca9e87d68758a62f3de4dde5f93424c1d6ef46bc6cb308962cfb6043d";
+/// SHA-256 of the maintainer EN-localized catalog (title/summary localized; identical IDs, models, cases, and keys).
+pub const LOCALIZED_EN_CATALOG_SHA256: &str =
+    "5798549b385161c1f93daf728c596e3942d775bf8080445fd9e9c476808a2f52";
+
+/// Verifies raw catalog bytes against a frozen split source digest while accepting only
+/// the exact immutable localized EN catalog revision with unchanged structural counts.
+pub fn verify_catalog_source_bytes(
+    expected_source_sha256: &str,
+    catalog: &KitCatalog,
+    source_bytes: &[u8],
+) -> Result<(), String> {
+    let got_sha = sha256_hex(source_bytes);
+    if got_sha == expected_source_sha256 {
+        return Ok(());
+    }
+    if expected_source_sha256 == LEGACY_PTBR_CATALOG_SHA256
+        && got_sha == LOCALIZED_EN_CATALOG_SHA256
+    {
+        let structure_ok = catalog.total == 100
+            && catalog.modelos == 83
+            && catalog.com_exemplos == 49
+            && catalog.com_gabarito == 42;
+        if structure_ok {
+            return Ok(());
+        }
+        return Err("localized catalog structural counts differ from frozen split".to_string());
+    }
+    Err(format!(
+        "source catalog changed: expected sha256 {expected_source_sha256}, got {got_sha}"
+    ))
 }
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
@@ -278,5 +307,35 @@ mod tests {
         b.dev.apps.push("injected".to_string());
         assert_ne!(a.compute_integrity(), b.compute_integrity());
         assert!(b.verify(&catalog, bytes).is_err());
+    }
+
+    #[test]
+    fn verify_catalog_source_accepts_immutable_localized_en_only_with_tamper_rejection() {
+        let mut catalog = KitCatalog {
+            versao: 1,
+            gerado_em: "2026-12-01T15:25:30.041Z".to_string(),
+            origem: "examples/kit-jev".to_string(),
+            total: 100,
+            modelos: 83,
+            com_exemplos: 49,
+            com_gabarito: 42,
+            apps: Vec::new(),
+        };
+        if let Ok((bytes, real_catalog)) = load_catalog_bytes() {
+            assert!(
+                verify_catalog_source_bytes(LEGACY_PTBR_CATALOG_SHA256, &real_catalog, &bytes)
+                    .is_ok()
+            );
+            let mut tampered = bytes.clone();
+            tampered.extend_from_slice(b"\n");
+            assert!(verify_catalog_source_bytes(
+                LEGACY_PTBR_CATALOG_SHA256,
+                &real_catalog,
+                &tampered
+            )
+            .is_err());
+        }
+        catalog.modelos = 82;
+        assert!(verify_catalog_source_bytes(LEGACY_PTBR_CATALOG_SHA256, &catalog, b"{}").is_err());
     }
 }

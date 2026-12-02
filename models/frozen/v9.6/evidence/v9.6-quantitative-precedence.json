@@ -1,0 +1,314 @@
+{
+  "provenance": {
+    "dataset": "fresh_quantity_and_v87",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v9_6_phase_a_verify.exe",
+    "executable_sha256": "395541ff278514f5f06e61a24c86e652173b6eb8494d7c7ecbb1b57b7fe526ad",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_6_phase_a_verify",
+    "samples": 14,
+    "source_revision": "8373fb5cb067dc1141092c8ad5b1816fa036dd93",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "47c493946e2cbf05"
+  },
+  "schema": 1,
+  "standalone_after_fix": {
+    "details": [
+      {
+        "expected": "TRUE",
+        "id": "q95_01",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "unit_conversion_min_to_hr",
+        "pred": "TRUE",
+        "reason": "entailed",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_02",
+        "language": "pt-BR",
+        "ok": true,
+        "phenomenon": "unit_conversion_g_to_kg_ptbr",
+        "pred": "FALSE",
+        "reason": "contradicted",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_03",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "multi_entity_binding_tib_gib_mib",
+        "pred": "FALSE",
+        "reason": "contradicted",
+        "task": "noul"
+      },
+      {
+        "expected": "CONFLICTING_EVIDENCE",
+        "id": "q95_04",
+        "language": "pt-BR",
+        "ok": true,
+        "phenomenon": "conflict_monetary_ptbr",
+        "pred": "CONFLICTING_EVIDENCE",
+        "reason": "conflicting_evidence_polarity",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_05",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "incompatible_currency_brl_vs_usd",
+        "pred": "UNKNOWN",
+        "reason": "epistemic_uncertainty_or_conditional",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_06",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "pp_vs_percent_incompatibility",
+        "pred": "UNKNOWN",
+        "reason": "epistemic_uncertainty_or_conditional",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_07",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "ambiguous_locale_number_no_unit",
+        "pred": "UNKNOWN",
+        "reason": "epistemic_uncertainty_or_conditional",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_08",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "imperial_lb_to_kg",
+        "pred": "TRUE",
+        "reason": "entailed",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_09",
+        "language": "pt-BR",
+        "ok": true,
+        "phenomenon": "duration_days_vs_hours_eur",
+        "pred": "TRUE",
+        "reason": "entailed",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_10",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "ms_to_sec",
+        "pred": "TRUE",
+        "reason": "entailed",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_11",
+        "language": "pt-BR",
+        "ok": true,
+        "phenomenon": "entity_scoped_percentage_pt",
+        "pred": "FALSE",
+        "reason": "contradicted",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_12",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "temp_unit_agreement",
+        "pred": "TRUE",
+        "reason": "entailed",
+        "task": "noul"
+      },
+      {
+        "id": "q95_13",
+        "note": "structural_skipped",
+        "ok": true,
+        "task": "score"
+      },
+      {
+        "id": "q95_14",
+        "note": "structural_skipped",
+        "ok": true,
+        "task": "score"
+      }
+    ],
+    "passed": 14,
+    "rate": 1.0,
+    "total": 14
+  },
+  "v87_with_frozen_v95_after_fix": {
+    "failures": [],
+    "passed": 33,
+    "rate": 1.0,
+    "total": 33
+  },
+  "v95_frozen_before_fix": {
+    "noul_quantity": "8/12",
+    "total_fresh_quantity": "10/14",
+    "v87_controlled": "32/33"
+  },
+  "with_frozen_v95_after_fix": {
+    "details": [
+      {
+        "expected": "TRUE",
+        "id": "q95_01",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "unit_conversion_min_to_hr",
+        "pred": "TRUE",
+        "reason": "entailed",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_02",
+        "language": "pt-BR",
+        "ok": true,
+        "phenomenon": "unit_conversion_g_to_kg_ptbr",
+        "pred": "FALSE",
+        "reason": "contradicted",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_03",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "multi_entity_binding_tib_gib_mib",
+        "pred": "FALSE",
+        "reason": "contradicted",
+        "task": "noul"
+      },
+      {
+        "expected": "CONFLICTING_EVIDENCE",
+        "id": "q95_04",
+        "language": "pt-BR",
+        "ok": true,
+        "phenomenon": "conflict_monetary_ptbr",
+        "pred": "CONFLICTING_EVIDENCE",
+        "reason": "conflicting_evidence_polarity",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_05",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "incompatible_currency_brl_vs_usd",
+        "pred": "UNKNOWN",
+        "reason": "epistemic_uncertainty_or_conditional",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_06",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "pp_vs_percent_incompatibility",
+        "pred": "UNKNOWN",
+        "reason": "epistemic_uncertainty_or_conditional",
+        "task": "noul"
+      },
+      {
+        "expected": "UNKNOWN",
+        "id": "q95_07",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "ambiguous_locale_number_no_unit",
+        "pred": "UNKNOWN",
+        "reason": "epistemic_uncertainty_or_conditional",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_08",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "imperial_lb_to_kg",
+        "pred": "TRUE",
+        "reason": "entailed",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_09",
+        "language": "pt-BR",
+        "ok": true,
+        "phenomenon": "duration_days_vs_hours_eur",
+        "pred": "TRUE",
+        "reason": "entailed",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_10",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "ms_to_sec",
+        "pred": "TRUE",
+        "reason": "entailed",
+        "task": "noul"
+      },
+      {
+        "expected": "FALSE",
+        "id": "q95_11",
+        "language": "pt-BR",
+        "ok": true,
+        "phenomenon": "entity_scoped_percentage_pt",
+        "pred": "FALSE",
+        "reason": "contradicted",
+        "task": "noul"
+      },
+      {
+        "expected": "TRUE",
+        "id": "q95_12",
+        "language": "en",
+        "ok": true,
+        "phenomenon": "temp_unit_agreement",
+        "pred": "TRUE",
+        "reason": "entailed",
+        "task": "noul"
+      },
+      {
+        "abstained": false,
+        "id": "q95_13",
+        "ok": true,
+        "pred_norm": 0.9781379409649584,
+        "target_norm": 1.0,
+        "task": "score"
+      },
+      {
+        "abstained": false,
+        "id": "q95_14",
+        "ok": true,
+        "pred_norm": 0.1593588773633493,
+        "target_norm": 0.0,
+        "task": "score"
+      }
+    ],
+    "passed": 14,
+    "rate": 1.0,
+    "total": 14
+  }
+}

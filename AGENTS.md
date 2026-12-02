@@ -108,6 +108,19 @@ languages inside a new block of code.
    * Every external write mutation must verify its post-condition (an HTTP 200 is not enough).
    * Write operations must be tied to an idempotency key.
    * External calls to new domains must be registered in `AllowedHostPolicy`.
+8. **CI Clean-Checkout & Cross-Platform Parity**:
+   * Manifest path resolution must normalize legacy Windows separators (`\` -> `/`) before joining/comparing paths.
+   * Workspace tests verifying historical frozen bundles on CI must guard `.gitignore`d directories (`candidates/`, `artifacts/`, `*.log`, `data/datasets/dev_export/`) and legacy CRLF-hashed text manifests checked out as LF on POSIX, while testing synthetic byte-tampering and committed POSIX-clean bundles (`v8.8+`) unconditionally.
+   * Avoid `.exe`, `powershell`, or backslash literals in cross-platform tests, and validate `--no-default-features` alongside full-feature dual-toolchain checks.
+
+---
+
+## 3.1 ALR Development Acceleration Policy (Non-Negotiable)
+
+* **GPU Acceleration Is Offline-Dev-Only**: CUDA, PyTorch, and dedicated GPU hardware are authorized exclusively for offline development, training, distillation, teacher supervision preparation, and research experiments.
+* **Production Runtime Is 100% CPU-Only**: Deployed ALR inference, serving (`alr-serve`, REST, MCP), calibration, operational learning, knowledge compilation, and artifact loading MUST execute entirely in pure Rust on CPU.
+* **Forbidden Production Dependencies**: Never add a production dependency (direct, optional, or feature-gated) on CUDA, ROCm, cuDNN, DirectML, Vulkan compute, GPU execution providers, PyTorch, TensorFlow, GPU drivers, or graphics hardware.
+* **Artifact Boundary & Minimal Profile**: GPU-assisted development produces portable `ALRSR1` / `ALRKA1` (and related pure-Rust) artifacts executed by the CPU runtime. Preserve the ONNX-free minimal profile (`cargo tree -p alr-cli --no-default-features -e normal` must show zero `ort`/`tokenizers`/`ndarray`/GPU crates).
 
 ---
 
@@ -144,8 +157,10 @@ bash scripts/snapshot_id.sh       # identifier of the dirty worktree used in the
 ### Style and Lint Checks
 ```bash
 cargo fmt --check
-cargo check --workspace
-cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo check --workspace --locked
+cargo check -p alr-cli --bin alr --no-default-features --locked
+cargo tree -p alr-cli --no-default-features -e normal --locked
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 ```
 
 ### Start Qdrant via Docker

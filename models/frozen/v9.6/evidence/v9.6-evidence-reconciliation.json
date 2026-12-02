@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "reconciliations": [
+    {
+      "topic": "Locked single-seed vs 5-seed V9.5 separation",
+      "locked_seed11": {
+        "banking77_cr": 0.55,
+        "clinc150_cr": 0.29,
+        "score_exact": 0.5903614457831325,
+        "noul_78_acc": 0.6025641025641025
+      },
+      "five_seed_mean_std": {
+        "banking77_cr": "0.3960 +- 0.0799",
+        "clinc150_cr": "0.2100 +- 0.0452",
+        "score_exact": "0.6916 +- 0.0652",
+        "noul_78_acc": "0.6103 +- 0.0174"
+      },
+      "note": "Locked seed-11 Banking77 CR (55.0%) exceeded the 5-seed mean (39.6%) by +15.4 pp due to stochastic Stage-1 sampling and post-hoc threshold variance, whereas Score Exact seed-11 (59.0%) trailed the 5-seed mean (69.2%). Both are tracked separately."
+    },
+    {
+      "topic": "Fresh quantity regression V9.4 (12/14) -> V9.5 (10/14)",
+      "v94_failures": ["q95_03 (UNKNOWN instead of FALSE)", "q95_06 (FALSE instead of UNKNOWN)"],
+      "v95_failures": ["q95_03 (UNKNOWN)", "q95_04 (UNKNOWN instead of CONFLICTING_EVIDENCE)", "q95_06 (FALSE)", "q95_12 (UNKNOWN instead of TRUE)"],
+      "note": "V9.5 lost q95_04 and q95_12 because uncertain neural NLI logits masked typed evidence without deterministic quantity precedence."
+    },
+    {
+      "topic": "Kit-JEV catalog localization vs frozen V1/V2 split SHA-256",
+      "legacy_ptbr_sha256": "efce977ca9e87d68758a62f3de4dde5f93424c1d6ef46bc6cb308962cfb6043d",
+      "maintainer_en_sha256": "5798549b385161c1f93daf728c596e3942d775bf8080445fd9e9c476808a2f52",
+      "diff_summary": "Only app titulo, resumo, and top-level gerado_em changed across 100 apps in commit 8373fb5; all IDs, model flags, casos, smoke schemas, and esperado keys remained byte-identical.",
+      "resolution": "Preserved maintainer EN translation and historical V1/V2 split digests; verify_catalog_source_bytes validates exact legacy bytes OR the exact immutable EN revision with intact structural counts while rejecting any tampering."
+    },
+    {
+      "topic": "Linux x86_64 clean-checkout CI V8 manifest failure",
+      "root_causes": [
+        "v8.3..v8.5 manifests reference gitignored candidates/ binaries.",
+        "v8.7 submission-manifest.json contains Windows backslashes and gitignored evidence/*.log paths.",
+        "v8.5..v8.7 text manifests pin CRLF sizes/hashes while Git stores i/lf on POSIX CI."
+      ],
+      "resolution": "Normalized backslash separators in frozen_candidate::resolve_rel_path; updated v8_9_evaluator_support_tests with synthetic tamper verification, LF-vs-CRLF clean CI skip checks, and unconditional verification of POSIX-clean v8.8+."
+    }
+  ]
+}

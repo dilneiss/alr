@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "exact_normalized_text_overlap": {
+    "train_vs_calibration": 0,
+    "train_vs_eval": 0,
+    "calibration_vs_eval": 0,
+    "eval_and_cal_and_fewshot_vs_historical": 0,
+    "train_vs_historical": 0
+  },
+  "family_and_domain_isolation": {
+    "train_families_count": 12,
+    "calibration_families_count": 6,
+    "unseen_eval_families_count": 12,
+    "historical_family_collisions": 0
+  },
+  "compositional_isolation": {
+    "train_action_entity_cells": 24,
+    "eval_action_entity_cells": 12,
+    "cell_overlap": 0
+  },
+  "five_gram_overlap": {
+    "train_noncomp_5grams": 997,
+    "eval_noncomp_5grams": 991,
+    "exact_5gram_collisions_train_vs_eval": 0
+  },
+  "sealed_or_final_test_touched": false,
+  "raw_files_read": false,
+  "audit_passed": true,
+  "suite_sha256": "aa654f53829651daa71261440249534704e1d5ccb188b0163f767a7f16dbeb39",
+  "meta_sha256": "f38eb7fb683f8e1d410c2c5d80eae7c34c0126fdc40817c32f1b312396736ab9",
+  "train_bundle_text_count": 17891,
+  "train_bundle_vs_forbidden_cal_val_eval": 0,
+  "clinc150_tr_queries": 8995,
+  "banking77_tr_queries": 4145,
+  "pair_app_examples_count": 5894,
+  "noul_train_count": 2276,
+  "score_train_count": 164
+}

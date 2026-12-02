@@ -1,0 +1,156 @@
+{
+  "provenance": {
+    "dataset": "compositional_holdout",
+    "executable": "D:\\herd\\alr\\target\\release\\examples\\v9_6_full_eval.exe",
+    "executable_sha256": "b37963fe23ad7b72c7873bac584fc92d3bb3d2049e7a2b71d822fa80bdc0b0c1",
+    "hardware": {
+      "arch": "x86_64",
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_6_full_eval",
+    "samples": 0,
+    "source_revision": "8373fb5cb067dc1141092c8ad5b1816fa036dd93",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "28d171fe0d58de8e"
+  },
+  "r0_lexical": {
+    "choice_partial_component_missing_trap_far": 0.75,
+    "choice_unseen_action_entity_en_pt": {
+      "brier": 0.012199155513058996,
+      "correct_resolution": 1.0,
+      "coverage": 1.0,
+      "ece": 0.10676808762167989,
+      "id_count": 24,
+      "missing_count": 12,
+      "missing_far": 0.75,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "selective_accuracy": 1.0,
+      "split": "comp_choice_en_pt",
+      "top1": 1.0,
+      "top1_lost_to_abstention": 0.0,
+      "wrong_accepted_rate": 0.0
+    },
+    "choice_unseen_action_entity_es_zeroshot": {
+      "brier": 0.0,
+      "correct_resolution": 0.0,
+      "coverage": 0.0,
+      "ece": 0.0,
+      "id_count": 12,
+      "missing_count": 0,
+      "missing_far": 0.0,
+      "recall_at_3": 0.9166666666666666,
+      "recall_at_5": 1.0,
+      "selective_accuracy": 0.0,
+      "split": "comp_choice_es",
+      "top1": 0.5,
+      "top1_lost_to_abstention": 1.0,
+      "wrong_accepted_rate": 0.0
+    },
+    "noul_compositional_4state": {
+      "denominator": 0,
+      "numerator": 0,
+      "rate": null
+    },
+    "noul_role_swap_holdout": {
+      "denominator": 0,
+      "numerator": 0,
+      "rate": null
+    }
+  },
+  "schema": 1,
+  "v95_primary": {
+    "choice_partial_component_missing_trap_far": 1.0,
+    "choice_unseen_action_entity_en_pt": {
+      "brier": 0.00046307396812551616,
+      "correct_resolution": 1.0,
+      "coverage": 1.0,
+      "ece": 0.017912187383257838,
+      "id_count": 24,
+      "missing_count": 12,
+      "missing_far": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "selective_accuracy": 1.0,
+      "split": "comp_choice_en_pt",
+      "top1": 1.0,
+      "top1_lost_to_abstention": 0.0,
+      "wrong_accepted_rate": 0.0
+    },
+    "choice_unseen_action_entity_es_zeroshot": {
+      "brier": 0.18654993768697392,
+      "correct_resolution": 0.08333333333333333,
+      "coverage": 0.25,
+      "ece": 0.41608302690215604,
+      "id_count": 12,
+      "missing_count": 0,
+      "missing_far": 0.0,
+      "recall_at_3": 0.5833333333333334,
+      "recall_at_5": 0.6666666666666666,
+      "selective_accuracy": 0.3333333333333333,
+      "split": "comp_choice_es",
+      "top1": 0.16666666666666666,
+      "top1_lost_to_abstention": 0.5,
+      "wrong_accepted_rate": 0.16666666666666666
+    },
+    "noul_compositional_4state": {
+      "denominator": 20,
+      "numerator": 4,
+      "rate": 0.2
+    },
+    "noul_role_swap_holdout": {
+      "denominator": 9,
+      "numerator": 0,
+      "rate": 0.0
+    }
+  },
+  "v96_primary": {
+    "choice_partial_component_missing_trap_far": 0.16666666666666666,
+    "choice_unseen_action_entity_en_pt": {
+      "brier": 0.00004520855956796522,
+      "correct_resolution": 1.0,
+      "coverage": 1.0,
+      "ece": 0.006538740260292553,
+      "id_count": 24,
+      "missing_count": 12,
+      "missing_far": 0.16666666666666666,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "selective_accuracy": 1.0,
+      "split": "comp_choice_en_pt",
+      "top1": 1.0,
+      "top1_lost_to_abstention": 0.0,
+      "wrong_accepted_rate": 0.0
+    },
+    "choice_unseen_action_entity_es_zeroshot": {
+      "brier": 0.006713887004274368,
+      "correct_resolution": 0.5,
+      "coverage": 0.5,
+      "ece": 0.07456522925186385,
+      "id_count": 12,
+      "missing_count": 0,
+      "missing_far": 0.0,
+      "recall_at_3": 0.9166666666666666,
+      "recall_at_5": 1.0,
+      "selective_accuracy": 1.0,
+      "split": "comp_choice_es",
+      "top1": 0.8333333333333334,
+      "top1_lost_to_abstention": 0.4,
+      "wrong_accepted_rate": 0.0
+    },
+    "noul_compositional_4state": {
+      "denominator": 20,
+      "numerator": 4,
+      "rate": 0.2
+    },
+    "noul_role_swap_holdout": {
+      "denominator": 9,
+      "numerator": 0,
+      "rate": 0.0
+    }
+  }
+}

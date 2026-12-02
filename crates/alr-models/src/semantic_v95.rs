@@ -30,9 +30,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 pub const REPR_VERSION_V9_5: u32 = 6;
+pub const REPR_VERSION_V9_6: u32 = 7;
 pub const V95_MAX_SEQ_LEN: usize = 64;
 pub const V95_SENT_DIM: usize = 384;
 pub const V95_NUM_ACCEPT_FEATURES: usize = 10;
+pub const V96_NUM_ACCEPT_FEATURES: usize = 12;
 pub const V95_NUM_SCORE_PAIR_FEATURES: usize = 7;
 pub const V95_NUM_SCORE_OOD_FEATURES: usize = 6;
 
@@ -478,6 +480,157 @@ pub struct ScoreHeadV95 {
     pub conformal_q90_norm: f64,
 }
 
+/// Optional disentangled Noul+Score ESIM cross-attention branch (`~90 KB` INT8).
+/// Prevents Choice/PairApp contrastive gradients from interfering with NLI/Score reasoning.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NoulCrossSpecV96 {
+    pub xa_proj: QMatV95,
+    pub xa_bias: Vec<f32>,
+    pub esim_w: QMatV95,
+    pub esim_b: Vec<f32>,
+    pub cross_hidden_w: QMatV95,
+    pub cross_hidden_b: Vec<f32>,
+}
+
+impl NoulCrossSpecV96 {
+    /// Validate disentangled Noul cross-attention tensor dimensions and finiteness.
+    pub fn validate(
+        &self,
+        model_dim: usize,
+        cross_dim: usize,
+        esim_hidden: usize,
+        cross_hidden: usize,
+    ) -> Result<()> {
+        self.xa_proj.validate("v96.noul_cross.xa_proj")?;
+        self.esim_w.validate("v96.noul_cross.esim_w")?;
+        self.cross_hidden_w
+            .validate("v96.noul_cross.cross_hidden_w")?;
+        if self.xa_proj.rows != cross_dim
+            || self.xa_proj.cols != model_dim
+            || self.xa_bias.len() != cross_dim
+            || self.esim_w.rows != esim_hidden
+            || self.esim_w.cols != 4 * cross_dim
+            || self.esim_b.len() != esim_hidden
+            || self.cross_hidden_w.rows != cross_hidden
+            || self.cross_hidden_w.cols != 4 * esim_hidden
+            || self.cross_hidden_b.len() != cross_hidden
+        {
+            bail!("v96 noul_cross matrix dims mismatch");
+        }
+        if self
+            .xa_bias
+            .iter()
+            .chain(self.esim_b.iter())
+            .chain(self.cross_hidden_b.iter())
+            .any(|v| !v.is_finite())
+        {
+            bail!("v96 noul_cross biases contain non-finite floats");
+        }
+        Ok(())
+    }
+
+    /// Return byte size of quantized and float vectors in `noul_cross`.
+    pub fn weight_bytes(&self) -> usize {
+        self.xa_proj.weight_bytes()
+            + self.esim_w.weight_bytes()
+            + self.cross_hidden_w.weight_bytes()
+            + (self.xa_bias.len() + self.esim_b.len() + self.cross_hidden_b.len())
+                * std::mem::size_of::<f32>()
+    }
+}
+
+/// Optional V9.6 extensions preserved backward-compatibly inside `SemanticV95Spec`:
+/// - `sent_mean`: 384-d train-corpus mean vector subtracted to remove E5 anisotropy in cosine checks.
+/// - `w_pair_app` / `b_pair_app`: dedicated ESIM cross-attention binary pair-applicability head.
+/// - `accept_weights_v96`..`platt_b_v96`: 12-feature `K`-invariant Choice/OOD acceptance gate.
+/// - `noul_cross`: optional dedicated ESIM cross-attention trunk for Noul/Score (zero Choice conflict).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct V96ExtensionsSpec {
+    pub schema: u32,
+    pub sent_mean: Vec<f32>,
+    pub w_pair_app: Vec<f32>,
+    pub b_pair_app: f32,
+    pub accept_weights_v96: [f64; V96_NUM_ACCEPT_FEATURES],
+    pub accept_bias_v96: f64,
+    pub accept_threshold_v96: f64,
+    pub min_pair_app_floor: f64,
+    pub min_cos_centered_floor: f64,
+    pub platt_a_v96: f64,
+    pub platt_b_v96: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub noul_cross: Option<NoulCrossSpecV96>,
+}
+
+impl V96ExtensionsSpec {
+    /// Validate V9.6 extension vectors and scalars against encoder dims.
+    pub fn validate(
+        &self,
+        model_dim: usize,
+        cross_dim: usize,
+        esim_hidden: usize,
+        cross_hidden: usize,
+    ) -> Result<()> {
+        if self.sent_mean.len() != V95_SENT_DIM || self.sent_mean.iter().any(|v| !v.is_finite()) {
+            bail!("v96 sent_mean dims or values invalid");
+        }
+        if self.w_pair_app.len() != cross_hidden
+            || self.w_pair_app.iter().any(|v| !v.is_finite())
+            || !self.b_pair_app.is_finite()
+        {
+            bail!("v96 pair_app head dims or values invalid");
+        }
+        if self.accept_weights_v96.iter().any(|v| !v.is_finite())
+            || !self.accept_bias_v96.is_finite()
+            || !self.accept_threshold_v96.is_finite()
+            || !self.min_pair_app_floor.is_finite()
+            || !self.min_cos_centered_floor.is_finite()
+            || !self.platt_a_v96.is_finite()
+            || !self.platt_b_v96.is_finite()
+        {
+            bail!("v96 choice gate parameters contain non-finite floats");
+        }
+        if let Some(nc) = &self.noul_cross {
+            nc.validate(model_dim, cross_dim, esim_hidden, cross_hidden)?;
+        }
+        Ok(())
+    }
+
+    /// Return byte size of V9.6 extension weight vectors.
+    pub fn weight_bytes(&self) -> usize {
+        (self.sent_mean.len() + self.w_pair_app.len()) * std::mem::size_of::<f32>()
+            + self
+                .noul_cross
+                .as_ref()
+                .map_or(0, NoulCrossSpecV96::weight_bytes)
+    }
+
+    /// Compute cosine similarity after subtracting the train-corpus mean cone `sent_mean`.
+    pub fn centered_cosine(&self, a: &[f32], b: &[f32]) -> f64 {
+        if self.sent_mean.len() != V95_SENT_DIM
+            || a.len() != V95_SENT_DIM
+            || b.len() != V95_SENT_DIM
+        {
+            return f64::from(dot_f32(a, b));
+        }
+        let mut dot_ab = 0.0_f64;
+        let mut norm_a = 0.0_f64;
+        let mut norm_b = 0.0_f64;
+        for i in 0..V95_SENT_DIM {
+            let da = f64::from(a[i] - self.sent_mean[i]);
+            let db = f64::from(b[i] - self.sent_mean[i]);
+            dot_ab += da * db;
+            norm_a += da * da;
+            norm_b += db * db;
+        }
+        let denom = (norm_a * norm_b).sqrt();
+        if denom > 1e-12 {
+            (dot_ab / denom).clamp(-1.0, 1.0)
+        } else {
+            f64::from(dot_f32(a, b))
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SemanticV95Spec {
     pub schema: u32,
@@ -522,6 +675,8 @@ pub struct SemanticV95Spec {
     pub choice_gate: ChoiceGateCalibratorV95,
     pub noul_cal: NoulCalibrationV95,
     pub score_head: ScoreHeadV95,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub v96: Option<V96ExtensionsSpec>,
     #[serde(skip)]
     runtime_cache: Arc<RwLock<Option<Arc<UnigramRuntimeV95>>>>,
 }
@@ -544,6 +699,9 @@ struct UnigramRuntimeV95 {
     xa_proj: Option<F32Mat>,
     esim_w: Option<F32Mat>,
     cross_hidden_w: Option<F32Mat>,
+    noul_xa_proj: Option<F32Mat>,
+    noul_esim_w: Option<F32Mat>,
+    noul_cross_hidden_w: Option<F32Mat>,
     text_cache: RwLock<HashMap<String, Arc<EncodedTextV95>>>,
 }
 
@@ -588,6 +746,9 @@ impl UnigramRuntimeV95 {
             xa_proj: None,
             esim_w: None,
             cross_hidden_w: None,
+            noul_xa_proj: None,
+            noul_esim_w: None,
+            noul_cross_hidden_w: None,
             text_cache: RwLock::new(HashMap::new()),
         }
     }
@@ -601,6 +762,11 @@ impl UnigramRuntimeV95 {
         rt.xa_proj = Some(F32Mat::from_qmat(&spec.xa_proj));
         rt.esim_w = Some(F32Mat::from_qmat(&spec.esim_w));
         rt.cross_hidden_w = Some(F32Mat::from_qmat(&spec.cross_hidden_w));
+        if let Some(nc) = spec.v96.as_ref().and_then(|v| v.noul_cross.as_ref()) {
+            rt.noul_xa_proj = Some(F32Mat::from_qmat(&nc.xa_proj));
+            rt.noul_esim_w = Some(F32Mat::from_qmat(&nc.esim_w));
+            rt.noul_cross_hidden_w = Some(F32Mat::from_qmat(&nc.cross_hidden_w));
+        }
         rt
     }
 
@@ -729,6 +895,7 @@ pub struct EncodedTextV95 {
     pub sent_vec: [f32; V95_SENT_DIM],
     pub tok_vecs: Vec<f32>,
     pub xa_vecs: Vec<f32>,
+    pub noul_xa_vecs: Vec<f32>,
 }
 
 impl SemanticV95Spec {
@@ -797,6 +964,14 @@ impl SemanticV95Spec {
         {
             bail!("v95 cross-attention head dims mismatch");
         }
+        if let Some(ext) = &self.v96 {
+            ext.validate(
+                self.dim,
+                self.cross_dim,
+                self.esim_hidden,
+                self.cross_hidden,
+            )?;
+        }
         Ok(())
     }
 
@@ -829,7 +1004,8 @@ impl SemanticV95Spec {
             + self.w_cross_score.len()
             + self.w_nli.iter().map(Vec::len).sum::<usize>())
             * std::mem::size_of::<f32>();
-        layer_bytes + mats + vecs
+        let v96_bytes = self.v96.as_ref().map_or(0, V96ExtensionsSpec::weight_bytes);
+        layer_bytes + mats + vecs + v96_bytes
     }
 
     fn runtime(&self) -> Arc<UnigramRuntimeV95> {
@@ -883,7 +1059,7 @@ impl SemanticV95Spec {
         }
         let built = Arc::new(self.encode_text(model, text));
         let mut cache = rt.text_cache.write();
-        if cache.len() >= 4096 {
+        if cache.len() >= 8192 {
             cache.clear();
         }
         cache.insert(text.to_string(), Arc::clone(&built));
@@ -1049,6 +1225,12 @@ impl SemanticV95Spec {
         let xa_rt = rt.xa_proj.as_ref().expect("xa_proj");
         let mut tok_vecs = vec![0.0_f32; seq_len * self.tok_dim];
         let mut xa_vecs = vec![0.0_f32; seq_len * self.cross_dim];
+        let noul_cross_spec = self.v96.as_ref().and_then(|v| v.noul_cross.as_ref());
+        let mut noul_xa_vecs = if noul_cross_spec.is_some() {
+            vec![0.0_f32; seq_len * self.cross_dim]
+        } else {
+            Vec::new()
+        };
         for t in 0..seq_len {
             let xt = &x[t * d..(t + 1) * d];
             let t_dst = &mut tok_vecs[t * self.tok_dim..(t + 1) * self.tok_dim];
@@ -1056,6 +1238,10 @@ impl SemanticV95Spec {
             l2_normalize_inplace(t_dst);
             let x_dst = &mut xa_vecs[t * self.cross_dim..(t + 1) * self.cross_dim];
             xa_rt.matvec_add(xt, Some(&self.xa_bias), x_dst);
+            if let (Some(nc), Some(nxa_rt)) = (noul_cross_spec, rt.noul_xa_proj.as_ref()) {
+                let nx_dst = &mut noul_xa_vecs[t * self.cross_dim..(t + 1) * self.cross_dim];
+                nxa_rt.matvec_add(xt, Some(&nc.xa_bias), nx_dst);
+            }
         }
 
         EncodedTextV95 {
@@ -1063,6 +1249,7 @@ impl SemanticV95Spec {
             sent_vec,
             tok_vecs,
             xa_vecs,
+            noul_xa_vecs,
         }
     }
 
@@ -1074,8 +1261,22 @@ impl SemanticV95Spec {
             return (0.0, 0.0);
         }
         let td = self.tok_dim;
-        let mut row_max_a = vec![f32::NEG_INFINITY; la];
-        let mut col_max_b = vec![f32::NEG_INFINITY; lb];
+        let mut stack_a = [f32::NEG_INFINITY; 128];
+        let mut stack_b = [f32::NEG_INFINITY; 128];
+        let mut heap_a = Vec::new();
+        let mut heap_b = Vec::new();
+        let row_max_a: &mut [f32] = if la <= 128 {
+            &mut stack_a[..la]
+        } else {
+            heap_a.resize(la, f32::NEG_INFINITY);
+            &mut heap_a
+        };
+        let col_max_b: &mut [f32] = if lb <= 128 {
+            &mut stack_b[..lb]
+        } else {
+            heap_b.resize(lb, f32::NEG_INFINITY);
+            &mut heap_b
+        };
         for (i, ma) in row_max_a.iter_mut().enumerate() {
             let va = &a.tok_vecs[i * td..(i + 1) * td];
             for (j, mb) in col_max_b.iter_mut().enumerate() {
@@ -1100,136 +1301,216 @@ impl SemanticV95Spec {
         a: &EncodedTextV95,
         b: &EncodedTextV95,
     ) -> (f64, [f64; 3], f64) {
+        let (choice_logit, _, nli_probs, score_logit) = self.cross_attend_pair_full(a, b);
+        (choice_logit, nli_probs, score_logit)
+    }
+}
+
+struct EsimCrossBranchRef<'a> {
+    dx: usize,
+    hx: usize,
+    cross_hidden: usize,
+    esim_rt: &'a F32Mat,
+    esim_b: &'a [f32],
+    cross_rt: &'a F32Mat,
+    cross_hidden_b: &'a [f32],
+}
+
+fn compute_esim_cross_hidden(
+    xa_a: &[f32],
+    la: usize,
+    xa_b: &[f32],
+    lb: usize,
+    branch: &EsimCrossBranchRef<'_>,
+) -> Vec<f32> {
+    let dx = branch.dx;
+    let hx = branch.hx;
+    let scale = 1.0 / (dx as f32).sqrt();
+    let mut mat = vec![0.0_f32; la * lb];
+    for i in 0..la {
+        let va = &xa_a[i * dx..(i + 1) * dx];
+        for j in 0..lb {
+            let vb = &xa_b[j * dx..(j + 1) * dx];
+            mat[i * lb + j] = dot_f32(va, vb) * scale;
+        }
+    }
+
+    let mut pair_vec = vec![0.0_f32; 4 * dx];
+    let mut esim_out = vec![0.0_f32; hx];
+    let mut mean_a = vec![0.0_f32; hx];
+    let mut max_a = vec![f32::NEG_INFINITY; hx];
+    let mut aligned = vec![0.0_f32; dx];
+    let mut weights = vec![0.0_f32; la.max(lb)];
+
+    for i in 0..la {
+        let row = &mat[i * lb..(i + 1) * lb];
+        let m = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        let mut sum_w = 0.0_f32;
+        for (j, &r) in row.iter().enumerate() {
+            let e = (r - m).exp();
+            weights[j] = e;
+            sum_w += e;
+        }
+        let inv = 1.0 / sum_w.max(1e-8);
+        aligned.fill(0.0);
+        for (j, &wt) in weights[..lb].iter().enumerate() {
+            let wj = wt * inv;
+            let vb = &xa_b[j * dx..(j + 1) * dx];
+            for k in 0..dx {
+                aligned[k] += wj * vb[k];
+            }
+        }
+        let va = &xa_a[i * dx..(i + 1) * dx];
+        for k in 0..dx {
+            pair_vec[k] = va[k];
+            pair_vec[dx + k] = aligned[k];
+            pair_vec[2 * dx + k] = (va[k] - aligned[k]).abs();
+            pair_vec[3 * dx + k] = va[k] * aligned[k];
+        }
+        branch
+            .esim_rt
+            .matvec_add(&pair_vec, Some(branch.esim_b), &mut esim_out);
+        for (k, &v) in esim_out.iter().enumerate() {
+            let g = gelu_tanh(v);
+            mean_a[k] += g;
+            if g > max_a[k] {
+                max_a[k] = g;
+            }
+        }
+    }
+    for v in mean_a.iter_mut() {
+        *v /= la as f32;
+    }
+
+    let mut mean_b = vec![0.0_f32; hx];
+    let mut max_b = vec![f32::NEG_INFINITY; hx];
+    for j in 0..lb {
+        let mut m = f32::NEG_INFINITY;
+        for i in 0..la {
+            let val = mat[i * lb + j];
+            if val > m {
+                m = val;
+            }
+        }
+        let mut sum_w = 0.0_f32;
+        for i in 0..la {
+            let e = (mat[i * lb + j] - m).exp();
+            weights[i] = e;
+            sum_w += e;
+        }
+        let inv = 1.0 / sum_w.max(1e-8);
+        aligned.fill(0.0);
+        for (i, &wt) in weights[..la].iter().enumerate() {
+            let wi = wt * inv;
+            let va = &xa_a[i * dx..(i + 1) * dx];
+            for k in 0..dx {
+                aligned[k] += wi * va[k];
+            }
+        }
+        let vb = &xa_b[j * dx..(j + 1) * dx];
+        for k in 0..dx {
+            pair_vec[k] = vb[k];
+            pair_vec[dx + k] = aligned[k];
+            pair_vec[2 * dx + k] = (vb[k] - aligned[k]).abs();
+            pair_vec[3 * dx + k] = vb[k] * aligned[k];
+        }
+        branch
+            .esim_rt
+            .matvec_add(&pair_vec, Some(branch.esim_b), &mut esim_out);
+        for (k, &v) in esim_out.iter().enumerate() {
+            let g = gelu_tanh(v);
+            mean_b[k] += g;
+            if g > max_b[k] {
+                max_b[k] = g;
+            }
+        }
+    }
+    for v in mean_b.iter_mut() {
+        *v /= lb as f32;
+    }
+
+    let mut pooled = vec![0.0_f32; 4 * hx];
+    pooled[..hx].copy_from_slice(&mean_a);
+    pooled[hx..2 * hx].copy_from_slice(&max_a);
+    pooled[2 * hx..3 * hx].copy_from_slice(&mean_b);
+    pooled[3 * hx..].copy_from_slice(&max_b);
+
+    let mut hc = vec![0.0_f32; branch.cross_hidden];
+    branch
+        .cross_rt
+        .matvec_add(&pooled, Some(branch.cross_hidden_b), &mut hc);
+    for v in hc.iter_mut() {
+        *v = gelu_tanh(*v);
+    }
+    hc
+}
+
+impl SemanticV95Spec {
+    /// Bidirectional token-level ESIM cross-attention producing
+    /// `(choice_logit, pair_app_logit, nli_probs[3], score_logit)`.
+    pub fn cross_attend_pair_full(
+        &self,
+        a: &EncodedTextV95,
+        b: &EncodedTextV95,
+    ) -> (f64, f64, [f64; 3], f64) {
         let la = a.token_count;
         let lb = b.token_count;
         let dx = self.cross_dim;
         let hx = self.esim_hidden;
         if la == 0 || lb == 0 {
-            return (0.0, [0.1, 0.8, 0.1], 0.0);
+            return (0.0, 0.0, [0.1, 0.8, 0.1], 0.0);
         }
         let rt = self.runtime();
-        let esim_rt = rt.esim_w.as_ref().expect("esim_w");
-        let cross_rt = rt.cross_hidden_w.as_ref().expect("cross_hidden_w");
-        let scale = 1.0 / (dx as f32).sqrt();
-        let mut mat = vec![0.0_f32; la * lb];
-        for i in 0..la {
-            let va = &a.xa_vecs[i * dx..(i + 1) * dx];
-            for j in 0..lb {
-                let vb = &b.xa_vecs[j * dx..(j + 1) * dx];
-                mat[i * lb + j] = dot_f32(va, vb) * scale;
-            }
-        }
+        let choice_branch = EsimCrossBranchRef {
+            dx,
+            hx,
+            cross_hidden: self.cross_hidden,
+            esim_rt: rt.esim_w.as_ref().expect("esim_w"),
+            esim_b: &self.esim_b,
+            cross_rt: rt.cross_hidden_w.as_ref().expect("cross_hidden_w"),
+            cross_hidden_b: &self.cross_hidden_b,
+        };
+        let hc_choice = compute_esim_cross_hidden(&a.xa_vecs, la, &b.xa_vecs, lb, &choice_branch);
 
-        let mut pair_vec = vec![0.0_f32; 4 * dx];
-        let mut esim_out = vec![0.0_f32; hx];
-        let mut mean_a = vec![0.0_f32; hx];
-        let mut max_a = vec![f32::NEG_INFINITY; hx];
-        let mut aligned = vec![0.0_f32; dx];
-        let mut weights = vec![0.0_f32; la.max(lb)];
+        let hc_noul_opt = match (
+            self.v96.as_ref().and_then(|v| v.noul_cross.as_ref()),
+            rt.noul_esim_w.as_ref(),
+            rt.noul_cross_hidden_w.as_ref(),
+        ) {
+            (Some(nc), Some(nesim_rt), Some(ncross_rt))
+                if a.noul_xa_vecs.len() == la * dx && b.noul_xa_vecs.len() == lb * dx =>
+            {
+                let noul_branch = EsimCrossBranchRef {
+                    dx,
+                    hx,
+                    cross_hidden: self.cross_hidden,
+                    esim_rt: nesim_rt,
+                    esim_b: &nc.esim_b,
+                    cross_rt: ncross_rt,
+                    cross_hidden_b: &nc.cross_hidden_b,
+                };
+                Some(compute_esim_cross_hidden(
+                    &a.noul_xa_vecs,
+                    la,
+                    &b.noul_xa_vecs,
+                    lb,
+                    &noul_branch,
+                ))
+            }
+            _ => None,
+        };
+        let hc_noul = hc_noul_opt.as_deref().unwrap_or(&hc_choice);
 
-        // A attended by B
-        for i in 0..la {
-            let row = &mat[i * lb..(i + 1) * lb];
-            let m = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-            let mut sum_w = 0.0_f32;
-            for (j, &r) in row.iter().enumerate() {
-                let e = (r - m).exp();
-                weights[j] = e;
-                sum_w += e;
-            }
-            let inv = 1.0 / sum_w.max(1e-8);
-            aligned.fill(0.0);
-            for (j, &wt) in weights[..lb].iter().enumerate() {
-                let wj = wt * inv;
-                let vb = &b.xa_vecs[j * dx..(j + 1) * dx];
-                for k in 0..dx {
-                    aligned[k] += wj * vb[k];
-                }
-            }
-            let va = &a.xa_vecs[i * dx..(i + 1) * dx];
-            for k in 0..dx {
-                pair_vec[k] = va[k];
-                pair_vec[dx + k] = aligned[k];
-                pair_vec[2 * dx + k] = (va[k] - aligned[k]).abs();
-                pair_vec[3 * dx + k] = va[k] * aligned[k];
-            }
-            esim_rt.matvec_add(&pair_vec, Some(&self.esim_b), &mut esim_out);
-            for (k, &v) in esim_out.iter().enumerate() {
-                let g = gelu_tanh(v);
-                mean_a[k] += g;
-                if g > max_a[k] {
-                    max_a[k] = g;
-                }
-            }
-        }
-        for v in mean_a.iter_mut() {
-            *v /= la as f32;
-        }
-
-        // B attended by A
-        let mut mean_b = vec![0.0_f32; hx];
-        let mut max_b = vec![f32::NEG_INFINITY; hx];
-        for j in 0..lb {
-            let mut m = f32::NEG_INFINITY;
-            for i in 0..la {
-                let val = mat[i * lb + j];
-                if val > m {
-                    m = val;
-                }
-            }
-            let mut sum_w = 0.0_f32;
-            for i in 0..la {
-                let e = (mat[i * lb + j] - m).exp();
-                weights[i] = e;
-                sum_w += e;
-            }
-            let inv = 1.0 / sum_w.max(1e-8);
-            aligned.fill(0.0);
-            for (i, &wt) in weights[..la].iter().enumerate() {
-                let wi = wt * inv;
-                let va = &a.xa_vecs[i * dx..(i + 1) * dx];
-                for k in 0..dx {
-                    aligned[k] += wi * va[k];
-                }
-            }
-            let vb = &b.xa_vecs[j * dx..(j + 1) * dx];
-            for k in 0..dx {
-                pair_vec[k] = vb[k];
-                pair_vec[dx + k] = aligned[k];
-                pair_vec[2 * dx + k] = (vb[k] - aligned[k]).abs();
-                pair_vec[3 * dx + k] = vb[k] * aligned[k];
-            }
-            esim_rt.matvec_add(&pair_vec, Some(&self.esim_b), &mut esim_out);
-            for (k, &v) in esim_out.iter().enumerate() {
-                let g = gelu_tanh(v);
-                mean_b[k] += g;
-                if g > max_b[k] {
-                    max_b[k] = g;
-                }
-            }
-        }
-        for v in mean_b.iter_mut() {
-            *v /= lb as f32;
-        }
-
-        let mut pooled = vec![0.0_f32; 4 * hx];
-        pooled[..hx].copy_from_slice(&mean_a);
-        pooled[hx..2 * hx].copy_from_slice(&max_a);
-        pooled[2 * hx..3 * hx].copy_from_slice(&mean_b);
-        pooled[3 * hx..].copy_from_slice(&max_b);
-
-        let mut hc = vec![0.0_f32; self.cross_hidden];
-        cross_rt.matvec_add(&pooled, Some(&self.cross_hidden_b), &mut hc);
-        for v in hc.iter_mut() {
-            *v = gelu_tanh(*v);
-        }
-
-        let choice_logit = f64::from(dot_f32(&self.w_cross_choice, &hc) + self.b_cross_choice);
-        let score_logit = f64::from(dot_f32(&self.w_cross_score, &hc) + self.b_cross_score);
+        let choice_logit =
+            f64::from(dot_f32(&self.w_cross_choice, &hc_choice) + self.b_cross_choice);
+        let pair_app_logit = self.v96.as_ref().map_or(0.0, |ext| {
+            f64::from(dot_f32(&ext.w_pair_app, &hc_choice) + ext.b_pair_app)
+        });
+        let score_logit = f64::from(dot_f32(&self.w_cross_score, hc_noul) + self.b_cross_score);
         let temp = self.noul_cal.temp.max(0.1);
         let mut nli_logits = [0.0_f64; 3];
         for (cls, slot) in nli_logits.iter_mut().enumerate() {
-            *slot = f64::from(dot_f32(&self.w_nli[cls], &hc) + self.b_nli[cls]) / temp;
+            *slot = f64::from(dot_f32(&self.w_nli[cls], hc_noul) + self.b_nli[cls]) / temp;
         }
         let max_nl = nli_logits.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         let e0 = (nli_logits[0] - max_nl).exp();
@@ -1238,7 +1519,7 @@ impl SemanticV95Spec {
         let esum = (e0 + e1 + e2).max(1e-12);
         let nli_probs = [e0 / esum, e1 / esum, e2 / esum];
 
-        (choice_logit, nli_probs, score_logit)
+        (choice_logit, pair_app_logit, nli_probs, score_logit)
     }
 }
 
@@ -1356,10 +1637,12 @@ pub fn decide_v95_choice(
         label: String,
         desc_sha: String,
         cos384: f64,
+        cos_centered: f64,
         ms_q2c: f64,
         ms_c2q: f64,
         fast_score: f64,
         cross_logit: f64,
+        pair_app_logit: f64,
         nli_ent: f64,
         nli_con: f64,
         cmd_neg_conflict: f64,
@@ -1368,6 +1651,7 @@ pub fn decide_v95_choice(
     }
 
     let w_rank = &v95.choice_gate.rank_weights;
+    let has_v96 = v95.v96.is_some();
     let mut evals: Vec<CandEval> = candidates
         .iter()
         .map(|(label, desc)| {
@@ -1378,6 +1662,9 @@ pub fn decide_v95_choice(
             };
             let c_enc = v95.encode_text_cached(model, &desc_text);
             let cos384 = f64::from(dot_f32(&q_enc.sent_vec, &c_enc.sent_vec));
+            let cos_centered = v95.v96.as_ref().map_or(cos384, |ext| {
+                ext.centered_cosine(&q_enc.sent_vec, &c_enc.sent_vec)
+            });
             let (ms_q2c, ms_c2q) = v95.maxsim_pair(&q_enc, &c_enc);
             let pair_struct = extract_pair_structural_features(&q_clean, &desc_text);
             let c_intent = extract_intent_representation(&desc_text);
@@ -1387,16 +1674,19 @@ pub fn decide_v95_choice(
             } else {
                 0.0
             };
-            let fast_score = w_rank[0] * cos384 + w_rank[1] * ms_q2c + w_rank[2] * ms_c2q
+            let sim_rank = if has_v96 { cos_centered } else { cos384 };
+            let fast_score = w_rank[0] * sim_rank + w_rank[1] * ms_q2c + w_rank[2] * ms_c2q
                 - 0.65 * cmd_neg_conflict;
             CandEval {
                 label: label.clone(),
                 desc_sha: sha256_hex(desc),
                 cos384,
+                cos_centered,
                 ms_q2c,
                 ms_c2q,
                 fast_score,
                 cross_logit: 0.0,
+                pair_app_logit: 0.0,
                 nli_ent: 0.33,
                 nli_con: 0.33,
                 cmd_neg_conflict,
@@ -1415,8 +1705,9 @@ pub fn decide_v95_choice(
     let top_k = v95.choice_gate.rerank_top_k.max(2).min(evals.len());
     let mut raw_cross = Vec::with_capacity(top_k);
     for item in evals.iter_mut().take(top_k) {
-        let (c_logit, nli_p, _) = v95.cross_attend_pair(&q_enc, &item.enc);
+        let (c_logit, pair_app_logit, nli_p, _) = v95.cross_attend_pair_full(&q_enc, &item.enc);
         item.cross_logit = c_logit;
+        item.pair_app_logit = pair_app_logit;
         item.nli_ent = nli_p[0];
         item.nli_con = nli_p[2];
         raw_cross.push(c_logit);
@@ -1429,10 +1720,21 @@ pub fn decide_v95_choice(
     for item in evals.iter_mut().take(top_k) {
         // Non-negative bounded Cross-Attention refinement keeps top_k cleanly above non-shortlisted items.
         let cross_bonus = sigmoid_f64(item.cross_logit - mean_cross);
-        item.final_logit = w_rank[0] * item.cos384
+        let sim_term = if has_v96 {
+            item.cos_centered
+        } else {
+            item.cos384
+        };
+        let app_bonus = if has_v96 {
+            w_rank[4] * sigmoid_f64(item.pair_app_logit)
+        } else {
+            0.0
+        };
+        item.final_logit = w_rank[0] * sim_term
             + w_rank[1] * item.ms_q2c
             + w_rank[2] * item.ms_c2q
             + w_rank[3] * cross_bonus
+            + app_bonus
             - 0.75 * item.cmd_neg_conflict;
     }
 
@@ -1458,7 +1760,7 @@ pub fn decide_v95_choice(
         .map(|(e, &ex)| {
             let mut phi = [0.0_f64; NUM_PAIRWISE_FEATURES];
             phi[0] = e.cos384;
-            phi[1] = e.cos384;
+            phi[1] = e.cos_centered;
             phi[2] = e.ms_q2c;
             phi[3] = e.ms_c2q;
             phi[4] = if e.ms_q2c + e.ms_c2q > 1e-6 {
@@ -1472,7 +1774,7 @@ pub fn decide_v95_choice(
                 description_sha256: e.desc_sha.clone(),
                 raw_logit: e.final_logit,
                 compatibility_prob: (ex / exp_sum).clamp(0.0, 1.0),
-                dense_cosine: e.cos384,
+                dense_cosine: if has_v96 { e.cos_centered } else { e.cos384 },
                 maxsim_coverage: e.ms_q2c,
                 lexical_support: (e.nli_ent - e.nli_con).clamp(-1.0, 1.0),
                 role_penalty: e.cmd_neg_conflict,
@@ -1489,7 +1791,19 @@ pub fn decide_v95_choice(
         p1
     };
     let margin_cos = if evals.len() > 1 {
-        (top1.cos384 - evals[1].cos384).max(0.0)
+        let s0 = if has_v96 {
+            top1.cos_centered
+        } else {
+            top1.cos384
+        };
+        let s1 = if has_v96 {
+            evals[1].cos_centered
+        } else {
+            evals[1].cos384
+        };
+        (s0 - s1).max(0.0)
+    } else if has_v96 {
+        top1.cos_centered.max(0.0)
     } else {
         top1.cos384.max(0.0)
     };
@@ -1515,61 +1829,144 @@ pub fn decide_v95_choice(
         && (evals[0].desc_sha == evals[1].desc_sha
             || (evals[0].final_logit - evals[1].final_logit).abs() < 1e-4);
 
-    let accept_feats: [f64; V95_NUM_ACCEPT_FEATURES] = [
-        top1.cos384,
-        top1.ms_q2c,
-        top1.ms_c2q,
-        sigmoid_f64(top1.cross_logit),
-        p1,
-        (top1.final_logit
-            - evals
-                .get(1)
-                .map_or(top1.final_logit - 1.0, |b| b.final_logit))
-        .clamp(-1.0, 4.0),
-        margin_cos,
-        margin_cross,
-        z_top1,
-        top1.cmd_neg_conflict,
-    ];
-    let gate = &v95.choice_gate;
-    let mut raw_acc = gate.accept_bias;
-    for (&w, &x) in gate.accept_weights.iter().zip(accept_feats.iter()) {
-        raw_acc += w * x;
-    }
-    let p_accept = sigmoid_f64(gate.platt_a * raw_acc + gate.platt_b);
+    let (
+        p_accept,
+        passes_floor,
+        thr_eff,
+        structural_detail,
+        route_mode,
+        confidence_source,
+        reject_reason,
+        accept_reason,
+        raw_compat,
+    ) = if let Some(v96) = &v95.v96 {
+        let k_f = evals.len() as f64;
+        let pair_app_p1 = sigmoid_f64(top1.pair_app_logit);
+        let second_pair_app_p = evals.get(1).map_or(0.0, |b| sigmoid_f64(b.pair_app_logit));
+        let margin_pair_app = if evals.len() > 1 {
+            (pair_app_p1 - second_pair_app_p).clamp(-0.5, 1.0)
+        } else {
+            pair_app_p1 * 0.5
+        };
+        let k_excess_p1 = ((p1 * k_f).max(1e-6).ln() / 5.5).clamp(0.0, 1.0);
+        let cc_mean = evals.iter().map(|e| e.cos_centered).sum::<f64>() / k_f;
+        let cc_var = evals
+            .iter()
+            .map(|e| {
+                let d = e.cos_centered - cc_mean;
+                d * d
+            })
+            .sum::<f64>()
+            / k_f;
+        let cc_std = cc_var.sqrt().max(0.04);
+        let z_cc = ((top1.cos_centered - cc_mean) / cc_std).clamp(-2.0, 6.0);
+        let k_damped_z = z_cc * ((k_f - 1.0) / (k_f + 2.0));
+        let margin_cc = if evals.len() > 1 {
+            (top1.cos_centered - evals[1].cos_centered).max(0.0)
+        } else {
+            top1.cos_centered.max(0.0)
+        };
+        let accept_feats_v96: [f64; V96_NUM_ACCEPT_FEATURES] = [
+            top1.cos_centered,
+            top1.cos384,
+            top1.ms_q2c,
+            top1.ms_c2q,
+            pair_app_p1,
+            sigmoid_f64(top1.cross_logit),
+            k_excess_p1,
+            margin_cc,
+            k_damped_z,
+            margin_pair_app,
+            (top1.nli_ent - top1.nli_con).clamp(-1.0, 1.0),
+            top1.cmd_neg_conflict,
+        ];
+        let mut raw_acc = v96.accept_bias_v96;
+        for (&w, &x) in v96.accept_weights_v96.iter().zip(accept_feats_v96.iter()) {
+            raw_acc += w * x;
+        }
+        let p_acc = sigmoid_f64(v96.platt_a_v96 * raw_acc + v96.platt_b_v96);
+        let floor_ok = pair_app_p1 >= v96.min_pair_app_floor
+            && (top1.cos_centered >= v96.min_cos_centered_floor
+                || top1.ms_q2c >= v95.choice_gate.min_cos_floor + 0.10);
+        (
+            p_acc,
+            floor_ok,
+            v96.accept_threshold_v96,
+            format!(
+                "cross_logit={:.3},pair_app={:.3},cos_c={:.3}",
+                top1.cross_logit, pair_app_p1, top1.cos_centered
+            ),
+            "v96_transfer_compositional",
+            "v96_k_invariant_calibrated",
+            "v96_calibrated_missing_or_ood",
+            "v96_multilingual_accepted",
+            top1.cos_centered,
+        )
+    } else {
+        let accept_feats: [f64; V95_NUM_ACCEPT_FEATURES] = [
+            top1.cos384,
+            top1.ms_q2c,
+            top1.ms_c2q,
+            sigmoid_f64(top1.cross_logit),
+            p1,
+            (top1.final_logit
+                - evals
+                    .get(1)
+                    .map_or(top1.final_logit - 1.0, |b| b.final_logit))
+            .clamp(-1.0, 4.0),
+            margin_cos,
+            margin_cross,
+            z_top1,
+            top1.cmd_neg_conflict,
+        ];
+        let gate = &v95.choice_gate;
+        let mut raw_acc = gate.accept_bias;
+        for (&w, &x) in gate.accept_weights.iter().zip(accept_feats.iter()) {
+            raw_acc += w * x;
+        }
+        let p_acc = sigmoid_f64(gate.platt_a * raw_acc + gate.platt_b);
+        let floor_ok =
+            top1.cos384 >= gate.min_cos_floor || top1.ms_q2c >= gate.min_cos_floor + 0.08;
+        (
+            p_acc,
+            floor_ok,
+            gate.accept_threshold,
+            format!("cross_logit={:.3}", top1.cross_logit),
+            "v95_multilingual_contextual",
+            "v95_multilingual_calibrated",
+            "v95_calibrated_missing_or_ood",
+            "v95_multilingual_accepted",
+            top1.cos384,
+        )
+    };
 
-    let passes_floor =
-        top1.cos384 >= gate.min_cos_floor || top1.ms_q2c >= gate.min_cos_floor + 0.08;
-    let accepted = !ambiguous
-        && top1.cmd_neg_conflict < 0.5
-        && passes_floor
-        && p_accept >= gate.accept_threshold;
+    let accepted = !ambiguous && top1.cmd_neg_conflict < 0.5 && passes_floor && p_accept >= thr_eff;
 
     let reason = if ambiguous {
         "ambiguous_top_candidates".to_string()
     } else if top1.cmd_neg_conflict >= 0.5 {
         "command_negation_guard".to_string()
-    } else if !passes_floor || p_accept < gate.accept_threshold {
-        "v95_calibrated_missing_or_ood".to_string()
+    } else if !passes_floor || p_accept < thr_eff {
+        reject_reason.to_string()
     } else {
-        "v95_multilingual_accepted".to_string()
+        accept_reason.to_string()
     };
 
     let evidence = DecisionEvidenceBreakdown {
         raw_lexical_alignment: (top1.ms_q2c + top1.ms_c2q) * 0.5,
-        raw_semantic_compatibility: top1.cos384,
+        raw_semantic_compatibility: raw_compat,
         applicability_prob: Some(p_accept),
         selected_correctness_prob: Some(p1),
         calibrated_confidence: Some((p_accept * p1.sqrt()).clamp(0.0, 1.0)),
-        uncalibrated_evidence_strength: top1.cos384,
-        confidence_source: "v95_multilingual_calibrated".to_string(),
+        uncalibrated_evidence_strength: raw_compat,
+        confidence_source: confidence_source.to_string(),
         raw_semantic_top_label: Some(top1.label.clone()),
         raw_semantic_margin: margin_cos,
         selected_margin: margin_prob,
         selected_differs_from_raw_semantic: false,
         structural_guard_rechecked_selected: true,
-        structural_detail: Some(format!("cross_logit={:.3}", top1.cross_logit)),
-        route_mode: Some("v95_multilingual_contextual".to_string()),
+        structural_detail: Some(structural_detail),
+        route_mode: Some(route_mode.to_string()),
     };
 
     SemanticChoiceOutcome {
@@ -1971,6 +2368,340 @@ mod tests {
                 ]
             );
         }
+    }
+
+    fn dummy_qmat(rows: usize, cols: usize, diag_scale: f32) -> QMatV95 {
+        let mut data = vec![0_i8; rows * cols];
+        let scales = vec![diag_scale.abs() / 127.0; rows];
+        if diag_scale != 0.0 {
+            let m = rows.min(cols);
+            for i in 0..m {
+                data[i * cols + i] = if diag_scale > 0.0 { 127 } else { -127 };
+            }
+        }
+        QMatV95 {
+            rows,
+            cols,
+            scales,
+            data,
+        }
+    }
+
+    fn build_synthetic_v96_model(sent_mean_cone: f32, b_pair_app: f32) -> SemanticCompilerModel {
+        use crate::semantic_compiler::{
+            train_semantic_model, ContrastiveGroup, SemanticTrainConfig, REPR_VERSION_V9_6,
+        };
+        let cfg = SemanticTrainConfig {
+            dim: 16,
+            subword_buckets: 64,
+            epochs: 1,
+            ..SemanticTrainConfig::default()
+        };
+        let dummy_groups = vec![ContrastiveGroup {
+            query: "import".to_string(),
+            candidate_descriptions: vec!["import".to_string(), "reset".to_string()],
+            positive_index: Some(0),
+            teacher_probs: None,
+        }];
+        let mut model = train_semantic_model(&dummy_groups, None, &[], &cfg).expect("dummy train");
+        let d = 16usize;
+        let sub_buckets = 64usize;
+        let mut sp_pieces: Vec<String> = (0..sub_buckets).map(|i| format!("tok{i}")).collect();
+        sp_pieces[0] = "<s>".to_string();
+        sp_pieces[1] = "<pad>".to_string();
+        sp_pieces[2] = "</s>".to_string();
+        sp_pieces[3] = "<unk>".to_string();
+        sp_pieces[4] = "▁sourdough".to_string();
+        sp_pieces[5] = "▁import".to_string();
+        sp_pieces[6] = "▁reset".to_string();
+        let sp_scores = vec![-1.0_f32; sub_buckets];
+
+        // Distinguish pieces 4, 5, 6 into orthogonal subword embedding dimensions 1, 2, 3,
+        // giving piece 5 (`▁import`) a weak dim-1 leakage so K=2 OOD scores don't tie exactly.
+        model.subword_q.fill(0);
+        model.spec.subword_scales.fill(1.0 / 127.0);
+        for &(pid, comp) in &[(4usize, 1usize), (5, 2), (6, 3)] {
+            model.subword_q[pid * d + comp] = 127;
+            model.subword_q[pid * d] = 40;
+        }
+        model.subword_q[5 * d + 1] = 15;
+
+        let mut sent_bias = vec![0.0_f32; V95_SENT_DIM];
+        sent_bias[0] = sent_mean_cone;
+        let mut sent_mean = vec![0.0_f32; V95_SENT_DIM];
+        // Match the typical normalized common cone component along dimension 0.
+        let cone_norm = (sent_mean_cone * sent_mean_cone + 0.16_f32).sqrt().max(1.0);
+        sent_mean[0] = sent_mean_cone / cone_norm;
+
+        let cross_hidden = 8usize;
+        let v95 = SemanticV95Spec {
+            schema: 1,
+            model_tag: "unit_v96_synth".to_string(),
+            dim: d,
+            tok_dim: 8,
+            cross_dim: 8,
+            esim_hidden: 8,
+            cross_hidden,
+            max_seq_len: 16,
+            unk_id: 3,
+            sp_pieces,
+            sp_scores,
+            pos_emb: dummy_qmat(16, d, 0.0),
+            emb_scale: 1.0,
+            ln0_g: vec![1.0; d],
+            ln0_b: vec![0.0; d],
+            conv_w: vec![0.0; 3 * d],
+            conv_b: vec![0.0; d],
+            ln1_g: vec![1.0; d],
+            ln1_b: vec![0.0; d],
+            layers: Vec::new(),
+            attn_pool_w: vec![0.0; d],
+            attn_pool_b: 0.0,
+            cls_mix: 0.0,
+            sent_proj: dummy_qmat(V95_SENT_DIM, d, 0.6),
+            sent_bias,
+            tok_proj: dummy_qmat(8, d, 0.5),
+            tok_bias: vec![0.0; 8],
+            xa_proj: dummy_qmat(8, d, 0.5),
+            xa_bias: vec![0.0; 8],
+            esim_w: dummy_qmat(8, 32, 0.2),
+            esim_b: vec![0.0; 8],
+            cross_hidden_w: dummy_qmat(cross_hidden, 32, 0.2),
+            cross_hidden_b: vec![0.0; cross_hidden],
+            w_cross_choice: vec![0.1; cross_hidden],
+            b_cross_choice: 0.0,
+            w_nli: [
+                vec![0.0; cross_hidden],
+                vec![0.1; cross_hidden],
+                vec![0.0; cross_hidden],
+            ],
+            b_nli: [0.0, 0.5, 0.0],
+            w_cross_score: vec![0.1; cross_hidden],
+            b_cross_score: 0.0,
+            choice_gate: ChoiceGateCalibratorV95 {
+                rank_weights: [1.5, 0.1, 0.1, 0.2, 0.2],
+                accept_weights: [0.0; V95_NUM_ACCEPT_FEATURES],
+                accept_bias: 0.0,
+                platt_a: 1.0,
+                platt_b: 0.0,
+                accept_threshold: 0.5,
+                min_cos_floor: 0.25,
+                rerank_top_k: 4,
+                score_temp: 0.25,
+            },
+            noul_cal: NoulCalibrationV95 {
+                temp: 1.0,
+                entail_threshold: 0.5,
+                contradict_threshold: 0.5,
+                min_margin: 0.15,
+            },
+            score_head: ScoreHeadV95 {
+                pair_weights: [1.0, 0.2, 0.2, 0.3, 0.1, 0.2, -0.2],
+                pair_temp: 1.0,
+                ood_weights: [1.0; V95_NUM_SCORE_OOD_FEATURES],
+                ood_bias: -1.0,
+                ood_threshold: 0.5,
+                min_cos_floor: 0.2,
+                conformal_q80_norm: 0.2,
+                conformal_q90_norm: 0.3,
+            },
+            v96: Some(V96ExtensionsSpec {
+                schema: 1,
+                sent_mean,
+                w_pair_app: vec![0.0; cross_hidden],
+                b_pair_app,
+                accept_weights_v96: [3.0, 0.5, 0.5, 0.5, 4.0, 0.5, 1.5, 1.5, 0.5, 1.0, 0.5, -4.0],
+                accept_bias_v96: -4.0,
+                accept_threshold_v96: 0.55,
+                min_pair_app_floor: 0.35,
+                min_cos_centered_floor: 0.25,
+                platt_a_v96: 1.0,
+                platt_b_v96: 0.0,
+                noul_cross: None,
+            }),
+            runtime_cache: Arc::new(RwLock::new(None)),
+        };
+
+        model.spec.repr_version = REPR_VERSION_V9_6;
+        model.spec.v95 = Some(v95);
+        model
+    }
+
+    #[test]
+    fn v96_extensions_serde_roundtrip_tamper_and_weight_bytes() {
+        let mut model = build_synthetic_v96_model(1.6, 0.5);
+        let base_v95_bytes = {
+            let mut m95 = model.clone();
+            m95.spec.repr_version = REPR_VERSION_V9_5;
+            if let Some(ref mut spec) = m95.spec.v95 {
+                spec.v96 = None;
+            }
+            let raw95 = m95.to_bytes().expect("encode v95 compat");
+            let dec95 = SemanticCompilerModel::from_bytes(&raw95).expect("decode v95 compat");
+            assert!(dec95.spec.v95.as_ref().unwrap().v96.is_none());
+            dec95.spec.v95.as_ref().unwrap().weight_bytes()
+        };
+
+        let raw96 = model.to_bytes().expect("encode v96");
+        let dec96 = SemanticCompilerModel::from_bytes(&raw96).expect("decode v96");
+        let v96_spec = dec96.spec.v95.as_ref().unwrap();
+        let ext = v96_spec.v96.as_ref().expect("v96 present after roundtrip");
+        assert_eq!(ext.schema, 1);
+        assert_eq!(ext.sent_mean.len(), V95_SENT_DIM);
+        assert_eq!(ext.w_pair_app.len(), 8);
+        assert_eq!(
+            v96_spec.weight_bytes(),
+            base_v95_bytes + (V95_SENT_DIM + 8) * std::mem::size_of::<f32>()
+        );
+
+        // Centered cosine removes a shared offset cone from orthogonal directions.
+        let mut a = vec![0.0_f32; V95_SENT_DIM];
+        let mut b = vec![0.0_f32; V95_SENT_DIM];
+        a[0] = 0.9;
+        a[1] = (1.0_f32 - 0.81).sqrt();
+        b[0] = 0.9;
+        b[2] = (1.0_f32 - 0.81).sqrt();
+        assert!(dot_f32(&a, &b) > 0.80);
+        let ext_zero_cone = V96ExtensionsSpec {
+            schema: 1,
+            sent_mean: {
+                let mut m = vec![0.0_f32; V95_SENT_DIM];
+                m[0] = 0.9;
+                m
+            },
+            ..ext.clone()
+        };
+        assert!(ext_zero_cone.centered_cosine(&a, &b).abs() < 1e-4);
+
+        // Validation guards reject corrupted v96 extension shapes and non-finite weights.
+        model
+            .spec
+            .v95
+            .as_mut()
+            .unwrap()
+            .v96
+            .as_mut()
+            .unwrap()
+            .sent_mean
+            .pop();
+        assert!(model.validate().is_err());
+
+        let mut bad_nan = build_synthetic_v96_model(1.6, 0.5);
+        bad_nan
+            .spec
+            .v95
+            .as_mut()
+            .unwrap()
+            .v96
+            .as_mut()
+            .unwrap()
+            .accept_weights_v96[0] = f64::NAN;
+        assert!(bad_nan.validate().is_err());
+    }
+
+    #[test]
+    fn v96_choice_k2_ood_abstention_via_centered_cosine_and_pair_app() {
+        // Orthogonal off-topic query (`sourdough`) vs K=2 unrelated tools (`import`, `reset`)
+        // with high raw cosine anisotropy (sent_mean_cone = 1.8 -> cos384 > 0.72), but low centered
+        // cosine & low pair applicability -> cleanly abstains even when K=2.
+        let ood_model = build_synthetic_v96_model(1.8, -2.5);
+        let cands = vec![
+            ("pay_import_duty".to_string(), "import".to_string()),
+            ("reset_2fa".to_string(), "reset".to_string()),
+        ];
+        let ood_out = decide_v95_choice(&ood_model, "sourdough", &cands);
+        assert!(
+            ood_out.choice.is_none(),
+            "K=2 OOD must abstain: {ood_out:?}"
+        );
+        assert!(ood_out.abstained);
+        assert!(ood_out.missing_candidate);
+        assert_eq!(ood_out.reason, "v96_calibrated_missing_or_ood");
+        let ev = ood_out.decision_evidence.as_ref().expect("evidence");
+        assert_eq!(ev.confidence_source, "v96_k_invariant_calibrated");
+        assert!(ood_out.ranking[0].dense_cosine < 0.25);
+
+        // In-domain query (`import`) with positive pair applicability cleanly accepts at K=2.
+        let id_model = build_synthetic_v96_model(1.8, 2.5);
+        let id_out = decide_v95_choice(&id_model, "import", &cands);
+        assert_eq!(id_out.choice.as_deref(), Some("pay_import_duty"));
+        assert!(!id_out.abstained);
+        assert_eq!(id_out.reason, "v96_multilingual_accepted");
+    }
+
+    #[test]
+    fn v96_disentangled_noul_cross_branch_isolation_and_roundtrip() {
+        let mut model = build_synthetic_v96_model(1.6, 0.5);
+        let nc = {
+            NoulCrossSpecV96 {
+                xa_proj: dummy_qmat(8, model.spec.dim, 0.25),
+                xa_bias: vec![0.0; 8],
+                esim_w: dummy_qmat(8, 32, 0.4),
+                esim_b: vec![0.1; 8],
+                cross_hidden_w: dummy_qmat(8, 32, 0.35),
+                cross_hidden_b: vec![0.25; 8],
+            }
+        };
+        let expected_extra_bytes = nc.weight_bytes();
+        let base_bytes = model.spec.v95.as_ref().unwrap().weight_bytes();
+        {
+            let v95 = model.spec.v95.as_mut().unwrap();
+            v95.w_cross_choice = vec![1.0; 8];
+            v95.w_nli = [vec![1.0; 8], vec![0.0; 8], vec![-1.0; 8]];
+            v95.v96.as_mut().unwrap().noul_cross = Some(nc);
+        }
+        let with_nc_bytes = model.spec.v95.as_ref().unwrap().weight_bytes();
+        assert_eq!(with_nc_bytes, base_bytes + expected_extra_bytes);
+
+        let raw = model.to_bytes().expect("encode disentangled v96");
+        let dec = SemanticCompilerModel::from_bytes(&raw).expect("decode disentangled v96");
+        let v95_dec = dec.spec.v95.as_ref().unwrap();
+        assert!(v95_dec.v96.as_ref().unwrap().noul_cross.is_some());
+
+        let enc_a = v95_dec.encode_text(&dec, "import");
+        let enc_b = v95_dec.encode_text(&dec, "reset");
+        assert_eq!(
+            enc_a.noul_xa_vecs.len(),
+            enc_a.token_count * v95_dec.cross_dim
+        );
+        let (ch_before, _, nli_before, sc_before) = v95_dec.cross_attend_pair_full(&enc_a, &enc_b);
+
+        // Changing Noul cross weights alters NLI/Score while leaving Choice completely invariant.
+        let mut alt = dec.clone();
+        alt.spec
+            .v95
+            .as_mut()
+            .unwrap()
+            .v96
+            .as_mut()
+            .unwrap()
+            .noul_cross
+            .as_mut()
+            .unwrap()
+            .cross_hidden_b = vec![2.0; 8];
+        alt.spec.v95.as_mut().unwrap().clear_text_cache();
+        let alt_v95 = alt.spec.v95.as_ref().unwrap();
+        let enc_a2 = alt_v95.encode_text(&alt, "import");
+        let enc_b2 = alt_v95.encode_text(&alt, "reset");
+        let (ch_after, _, nli_after, sc_after) = alt_v95.cross_attend_pair_full(&enc_a2, &enc_b2);
+        assert!((ch_after - ch_before).abs() < 1e-10);
+        assert!((sc_after - sc_before).abs() > 0.1);
+        assert!((nli_after[0] - nli_before[0]).abs() > 1e-4);
+
+        // Tamper guard catches shape mismatch inside noul_cross.
+        alt.spec
+            .v95
+            .as_mut()
+            .unwrap()
+            .v96
+            .as_mut()
+            .unwrap()
+            .noul_cross
+            .as_mut()
+            .unwrap()
+            .xa_bias
+            .pop();
+        assert!(alt.validate().is_err());
     }
 
     use std::path::PathBuf;

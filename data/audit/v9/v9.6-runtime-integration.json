@@ -1,0 +1,1574 @@
+{
+  "schema": 1,
+  "binary": "D:\\herd\\alr\\target\\release\\alr-serve.exe",
+  "frozen_alrka1": "D:\\herd\\alr\\models\\frozen\\v9.6\\candidates\\v9_6_primary.alrka",
+  "frozen_alrka1_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+  "total_checks": 27,
+  "passed_checks": 27,
+  "all_passed": true,
+  "checks": {
+    "01_import": true,
+    "02_validate_artifact": true,
+    "03_promote_artifact": true,
+    "04_unqual_choice_blocked": true,
+    "05_unqual_noul_blocked": true,
+    "06_unqual_score_blocked": true,
+    "07_mcp_status_before_approve": true,
+    "08_choice_validated_and_approved": true,
+    "09_choice_en_authorized": true,
+    "10_choice_pt_en_and_es_zeroshot_rank": true,
+    "11_choice_ood_abstains_safely": true,
+    "12_choice_partial_trap_abstains": true,
+    "13_noul_and_score_remain_blocked": true,
+    "14_noul_validated_and_approved": true,
+    "15_noul_en_paraphrase_contradiction": true,
+    "16_noul_pt_paraphrase_contradiction": true,
+    "17_noul_es_zeroshot_contradiction": true,
+    "18_noul_conflict_precedence": true,
+    "19_noul_mcp_parity": true,
+    "20_score_validated_and_approved": true,
+    "21_score_en_authorized": true,
+    "22_score_pt_cross_lingual": true,
+    "23_score_ood_gibberish_abstained": true,
+    "24_sts_pair_requires_separate_profile": true,
+    "25_scoped_revoke_choice_keeps_noul_score": true,
+    "26_zero_gpu_or_onnx_dlls_loaded": true,
+    "27_live_k_scaling_and_rss": true
+  },
+  "live_process_rss_bytes": 31490048,
+  "live_process_rss_mib": 30.031,
+  "zero_gpu_or_onnx_dependency_verified": true,
+  "live_choice_http_latency": {
+    "K_3": {
+      "p50_ms": 20.771,
+      "min_ms": 19.828,
+      "max_ms": 21.524
+    },
+    "K_15": {
+      "p50_ms": 34.645,
+      "min_ms": 33.769,
+      "max_ms": 35.032
+    },
+    "K_30": {
+      "p50_ms": 36.887,
+      "min_ms": 34.756,
+      "max_ms": 56.277
+    },
+    "K_50": {
+      "p50_ms": 32.57,
+      "min_ms": 30.824,
+      "max_ms": 51.116
+    },
+    "K_100": {
+      "p50_ms": 44.465,
+      "min_ms": 39.689,
+      "max_ms": 47.54
+    },
+    "K_150": {
+      "p50_ms": 60.245,
+      "min_ms": 52.176,
+      "max_ms": 75.928
+    }
+  },
+  "diagnostics": {
+    "ch_en": {
+      "abstained": false,
+      "action_authorized": false,
+      "ambiguous": false,
+      "artifact_id": "v96-live",
+      "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_choice_eval",
+      "candidates": 3,
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorized": true,
+        "capability": "choice",
+        "domain": "banking",
+        "eval_dataset_id": "v96_choice_eval",
+        "eval_dataset_sha256": "a3b4d8c67c0f95790e69fa87f2e27492ce2df698d79ba9d2ad8f088dae528cd7",
+        "evaluated": true,
+        "evidence_digest": "8d8b8c2cfb02f48887fbb8e1074fe15c3e5a84684682e8fef2c25b6186a488a4",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "0837c23a97bf2e674b6c2c519298bdd62446d43c20d4943cd2bf5cd60d33481b",
+        "reason": "authorized_governed_grant:gen=1:dataset=v96_choice_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "choice": "dup_charge",
+      "commit_epoch": 1,
+      "confidence": 0.992895173200284,
+      "consistency": "snapshot",
+      "duplicate_descriptions": [],
+      "dynamic": true,
+      "evidence_breakdown": {
+        "applicability_prob": 0.992895173200284,
+        "calibrated_confidence": 0.9880282649563481,
+        "confidence_source": "v96_k_invariant_calibrated",
+        "raw_lexical_alignment": 0.5758347809314728,
+        "raw_semantic_compatibility": 0.6310002733250738,
+        "raw_semantic_margin": 0.48835306417075547,
+        "raw_semantic_top_label": "dup_charge",
+        "route_mode": "v96_transfer_compositional",
+        "selected_correctness_prob": 0.9902205585652043,
+        "selected_differs_from_raw_semantic": false,
+        "selected_margin": 0.9827500602521666,
+        "structural_detail": "cross_logit=1.174,pair_app=0.707,cos_c=0.631",
+        "structural_guard_rechecked_selected": true,
+        "uncalibrated_evidence_strength": 0.6310002733250738
+      },
+      "fallback_applied": false,
+      "generation": 1,
+      "identifier_invariant": true,
+      "margin": 0.9827500602521666,
+      "missing_candidate": false,
+      "order_invariant": true,
+      "primitive": "choice",
+      "ranking": [
+        {
+          "alignment": 0.9795775359603065,
+          "description_sha256": "ad140040933617f377b53e5e338de679e606671cc02ed00fe9922d7c94b0ad4f",
+          "label": "dup_charge",
+          "matched": [],
+          "score": 0.9902205585652043,
+          "verifier": 0.9902205585652043
+        },
+        {
+          "alignment": 0.25034236907958984,
+          "description_sha256": "803a86ccefbe2e02d4719a26b13a0da03e19c4a144e9a5fcf292b1c88deaa8fa",
+          "label": "cancel_wire",
+          "matched": [],
+          "score": 0.0074704983130377415,
+          "verifier": 0.0074704983130377415
+        },
+        {
+          "alignment": 0.1869014948606491,
+          "description_sha256": "2ae7a633ebce1275dfcadc065a81b23438a5e0568a9e824bb0b96de8480bd5fe",
+          "label": "login_fail",
+          "matched": [],
+          "score": 0.002308943121757789,
+          "verifier": 0.002308943121757789
+        }
+      ],
+      "raw_ranking": [
+        {
+          "alignment": 0.9795775359603065,
+          "description_sha256": "ad140040933617f377b53e5e338de679e606671cc02ed00fe9922d7c94b0ad4f",
+          "label": "dup_charge",
+          "matched": [],
+          "score": 0.9902205585652043,
+          "verifier": 0.9902205585652043
+        },
+        {
+          "alignment": 0.25034236907958984,
+          "description_sha256": "803a86ccefbe2e02d4719a26b13a0da03e19c4a144e9a5fcf292b1c88deaa8fa",
+          "label": "cancel_wire",
+          "matched": [],
+          "score": 0.0074704983130377415,
+          "verifier": 0.0074704983130377415
+        },
+        {
+          "alignment": 0.1869014948606491,
+          "description_sha256": "2ae7a633ebce1275dfcadc065a81b23438a5e0568a9e824bb0b96de8480bd5fe",
+          "label": "login_fail",
+          "matched": [],
+          "score": 0.002308943121757789,
+          "verifier": 0.002308943121757789
+        }
+      ],
+      "reason": "v96_multilingual_accepted",
+      "representation_mode": "semantic_alrka1",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "tenant": "tenant_v96"
+    },
+    "ch_pt_es": {
+      "pt": {
+        "abstained": false,
+        "action_authorized": false,
+        "ambiguous": false,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_choice_eval",
+        "candidates": 3,
+        "capability_authorized": true,
+        "capability_state": {
+          "active_generation": 1,
+          "approved": true,
+          "artifact_id": "v96-live",
+          "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+          "authorized": true,
+          "capability": "choice",
+          "domain": "banking",
+          "eval_dataset_id": "v96_choice_eval",
+          "eval_dataset_sha256": "a3b4d8c67c0f95790e69fa87f2e27492ce2df698d79ba9d2ad8f088dae528cd7",
+          "evaluated": true,
+          "evidence_digest": "8d8b8c2cfb02f48887fbb8e1074fe15c3e5a84684682e8fef2c25b6186a488a4",
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": true,
+          "policy_digest": "0837c23a97bf2e674b6c2c519298bdd62446d43c20d4943cd2bf5cd60d33481b",
+          "reason": "authorized_governed_grant:gen=1:dataset=v96_choice_eval",
+          "revocation_state": "unrevoked",
+          "supported": true,
+          "task_profile": "default"
+        },
+        "choice": "dup_charge",
+        "commit_epoch": 1,
+        "confidence": 0.9763996172066307,
+        "consistency": "snapshot",
+        "duplicate_descriptions": [],
+        "dynamic": true,
+        "evidence_breakdown": {
+          "applicability_prob": 0.9763996172066307,
+          "calibrated_confidence": 0.9648229784092933,
+          "confidence_source": "v96_k_invariant_calibrated",
+          "raw_lexical_alignment": 0.6301972568035126,
+          "raw_semantic_compatibility": 0.5245307683369468,
+          "raw_semantic_margin": 0.3202996073266354,
+          "raw_semantic_top_label": "dup_charge",
+          "route_mode": "v96_transfer_compositional",
+          "selected_correctness_prob": 0.9764276641611364,
+          "selected_differs_from_raw_semantic": false,
+          "selected_margin": 0.9579234390136809,
+          "structural_detail": "cross_logit=1.120,pair_app=0.845,cos_c=0.525",
+          "structural_guard_rechecked_selected": true,
+          "uncalibrated_evidence_strength": 0.5245307683369468
+        },
+        "fallback_applied": false,
+        "generation": 1,
+        "identifier_invariant": true,
+        "margin": 0.9579234390136809,
+        "missing_candidate": false,
+        "order_invariant": true,
+        "primitive": "choice",
+        "ranking": [
+          {
+            "alignment": 0.8669875257508137,
+            "description_sha256": "ad140040933617f377b53e5e338de679e606671cc02ed00fe9922d7c94b0ad4f",
+            "label": "dup_charge",
+            "matched": [],
+            "score": 0.9764276641611364,
+            "verifier": 0.9764276641611364
+          },
+          {
+            "alignment": 0.20423116101031136,
+            "description_sha256": "803a86ccefbe2e02d4719a26b13a0da03e19c4a144e9a5fcf292b1c88deaa8fa",
+            "label": "cancel_wire",
+            "matched": [],
+            "score": 0.01850422514745539,
+            "verifier": 0.01850422514745539
+          },
+          {
+            "alignment": 0.1917782574892044,
+            "description_sha256": "2ae7a633ebce1275dfcadc065a81b23438a5e0568a9e824bb0b96de8480bd5fe",
+            "label": "login_fail",
+            "matched": [],
+            "score": 0.005068110691408093,
+            "verifier": 0.005068110691408093
+          }
+        ],
+        "raw_ranking": [
+          {
+            "alignment": 0.8669875257508137,
+            "description_sha256": "ad140040933617f377b53e5e338de679e606671cc02ed00fe9922d7c94b0ad4f",
+            "label": "dup_charge",
+            "matched": [],
+            "score": 0.9764276641611364,
+            "verifier": 0.9764276641611364
+          },
+          {
+            "alignment": 0.20423116101031136,
+            "description_sha256": "803a86ccefbe2e02d4719a26b13a0da03e19c4a144e9a5fcf292b1c88deaa8fa",
+            "label": "cancel_wire",
+            "matched": [],
+            "score": 0.01850422514745539,
+            "verifier": 0.01850422514745539
+          },
+          {
+            "alignment": 0.1917782574892044,
+            "description_sha256": "2ae7a633ebce1275dfcadc065a81b23438a5e0568a9e824bb0b96de8480bd5fe",
+            "label": "login_fail",
+            "matched": [],
+            "score": 0.005068110691408093,
+            "verifier": 0.005068110691408093
+          }
+        ],
+        "reason": "v96_multilingual_accepted",
+        "representation_mode": "semantic_alrka1",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "tenant": "tenant_v96"
+      },
+      "es": {
+        "abstained": true,
+        "action_authorized": false,
+        "ambiguous": false,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_choice_eval",
+        "candidates": 3,
+        "capability_authorized": true,
+        "capability_state": {
+          "active_generation": 1,
+          "approved": true,
+          "artifact_id": "v96-live",
+          "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+          "authorized": true,
+          "capability": "choice",
+          "domain": "banking",
+          "eval_dataset_id": "v96_choice_eval",
+          "eval_dataset_sha256": "a3b4d8c67c0f95790e69fa87f2e27492ce2df698d79ba9d2ad8f088dae528cd7",
+          "evaluated": true,
+          "evidence_digest": "8d8b8c2cfb02f48887fbb8e1074fe15c3e5a84684682e8fef2c25b6186a488a4",
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": true,
+          "policy_digest": "0837c23a97bf2e674b6c2c519298bdd62446d43c20d4943cd2bf5cd60d33481b",
+          "reason": "authorized_governed_grant:gen=1:dataset=v96_choice_eval",
+          "revocation_state": "unrevoked",
+          "supported": true,
+          "task_profile": "default"
+        },
+        "choice": null,
+        "commit_epoch": 1,
+        "confidence": 0.2739782215553874,
+        "consistency": "snapshot",
+        "duplicate_descriptions": [],
+        "dynamic": true,
+        "evidence_breakdown": {
+          "applicability_prob": 0.7260217784446126,
+          "calibrated_confidence": 0.6906947095717318,
+          "confidence_source": "v96_k_invariant_calibrated",
+          "raw_lexical_alignment": 0.506414145231247,
+          "raw_semantic_compatibility": 0.31857476855471745,
+          "raw_semantic_margin": 0.27284315585586966,
+          "raw_semantic_top_label": "dup_charge",
+          "route_mode": "v96_transfer_compositional",
+          "selected_correctness_prob": 0.9050508116692911,
+          "selected_differs_from_raw_semantic": false,
+          "selected_margin": 0.8239814381588807,
+          "structural_detail": "cross_logit=-2.696,pair_app=0.100,cos_c=0.319",
+          "structural_guard_rechecked_selected": true,
+          "uncalibrated_evidence_strength": 0.31857476855471745
+        },
+        "fallback_applied": false,
+        "generation": 1,
+        "identifier_invariant": true,
+        "margin": 0.8239814381588807,
+        "missing_candidate": true,
+        "order_invariant": true,
+        "primitive": "choice",
+        "ranking": [
+          {
+            "alignment": 0.5128936767578125,
+            "description_sha256": "ad140040933617f377b53e5e338de679e606671cc02ed00fe9922d7c94b0ad4f",
+            "label": "dup_charge",
+            "matched": [],
+            "score": 0.9050508116692911,
+            "verifier": 0.9050508116692911
+          },
+          {
+            "alignment": 0.105298712849617,
+            "description_sha256": "803a86ccefbe2e02d4719a26b13a0da03e19c4a144e9a5fcf292b1c88deaa8fa",
+            "label": "cancel_wire",
+            "matched": [],
+            "score": 0.08106937351041042,
+            "verifier": 0.08106937351041042
+          },
+          {
+            "alignment": 0.0963970273733139,
+            "description_sha256": "2ae7a633ebce1275dfcadc065a81b23438a5e0568a9e824bb0b96de8480bd5fe",
+            "label": "login_fail",
+            "matched": [],
+            "score": 0.01387981482029828,
+            "verifier": 0.01387981482029828
+          }
+        ],
+        "raw_ranking": [
+          {
+            "alignment": 0.5128936767578125,
+            "description_sha256": "ad140040933617f377b53e5e338de679e606671cc02ed00fe9922d7c94b0ad4f",
+            "label": "dup_charge",
+            "matched": [],
+            "score": 0.9050508116692911,
+            "verifier": 0.9050508116692911
+          },
+          {
+            "alignment": 0.105298712849617,
+            "description_sha256": "803a86ccefbe2e02d4719a26b13a0da03e19c4a144e9a5fcf292b1c88deaa8fa",
+            "label": "cancel_wire",
+            "matched": [],
+            "score": 0.08106937351041042,
+            "verifier": 0.08106937351041042
+          },
+          {
+            "alignment": 0.0963970273733139,
+            "description_sha256": "2ae7a633ebce1275dfcadc065a81b23438a5e0568a9e824bb0b96de8480bd5fe",
+            "label": "login_fail",
+            "matched": [],
+            "score": 0.01387981482029828,
+            "verifier": 0.01387981482029828
+          }
+        ],
+        "reason": "v96_calibrated_missing_or_ood",
+        "representation_mode": "semantic_alrka1",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "tenant": "tenant_v96"
+      }
+    },
+    "ch_ood": {
+      "abstained": true,
+      "action_authorized": false,
+      "ambiguous": false,
+      "artifact_id": "v96-live",
+      "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_choice_eval",
+      "candidates": 3,
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorized": true,
+        "capability": "choice",
+        "domain": "banking",
+        "eval_dataset_id": "v96_choice_eval",
+        "eval_dataset_sha256": "a3b4d8c67c0f95790e69fa87f2e27492ce2df698d79ba9d2ad8f088dae528cd7",
+        "evaluated": true,
+        "evidence_digest": "8d8b8c2cfb02f48887fbb8e1074fe15c3e5a84684682e8fef2c25b6186a488a4",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "0837c23a97bf2e674b6c2c519298bdd62446d43c20d4943cd2bf5cd60d33481b",
+        "reason": "authorized_governed_grant:gen=1:dataset=v96_choice_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "choice": null,
+      "commit_epoch": 1,
+      "confidence": 0.7461106535385458,
+      "consistency": "snapshot",
+      "duplicate_descriptions": [],
+      "dynamic": true,
+      "evidence_breakdown": {
+        "applicability_prob": 0.2538893464614543,
+        "calibrated_confidence": 0.18967746900685628,
+        "confidence_source": "v96_k_invariant_calibrated",
+        "raw_lexical_alignment": 0.39756299555301666,
+        "raw_semantic_compatibility": 0.0017236000477916264,
+        "raw_semantic_margin": 0.09719111363653424,
+        "raw_semantic_top_label": "dup_charge",
+        "route_mode": "v96_transfer_compositional",
+        "selected_correctness_prob": 0.5581392140713467,
+        "selected_differs_from_raw_semantic": false,
+        "selected_margin": 0.33673545784985254,
+        "structural_detail": "cross_logit=-3.729,pair_app=0.007,cos_c=0.002",
+        "structural_guard_rechecked_selected": true,
+        "uncalibrated_evidence_strength": 0.0017236000477916264
+      },
+      "fallback_applied": false,
+      "generation": 1,
+      "identifier_invariant": true,
+      "margin": 0.33673545784985254,
+      "missing_candidate": true,
+      "order_invariant": true,
+      "primitive": "choice",
+      "ranking": [
+        {
+          "alignment": 0.3660260736942291,
+          "description_sha256": "ad140040933617f377b53e5e338de679e606671cc02ed00fe9922d7c94b0ad4f",
+          "label": "dup_charge",
+          "matched": [],
+          "score": 0.5581392140713467,
+          "verifier": 0.5581392140713467
+        },
+        {
+          "alignment": 0.3891151249408722,
+          "description_sha256": "2ae7a633ebce1275dfcadc065a81b23438a5e0568a9e824bb0b96de8480bd5fe",
+          "label": "login_fail",
+          "matched": [],
+          "score": 0.22140375622149416,
+          "verifier": 0.22140375622149416
+        },
+        {
+          "alignment": 0.1046835258603096,
+          "description_sha256": "803a86ccefbe2e02d4719a26b13a0da03e19c4a144e9a5fcf292b1c88deaa8fa",
+          "label": "cancel_wire",
+          "matched": [],
+          "score": 0.22045702970715925,
+          "verifier": 0.22045702970715925
+        }
+      ],
+      "raw_ranking": [
+        {
+          "alignment": 0.3660260736942291,
+          "description_sha256": "ad140040933617f377b53e5e338de679e606671cc02ed00fe9922d7c94b0ad4f",
+          "label": "dup_charge",
+          "matched": [],
+          "score": 0.5581392140713467,
+          "verifier": 0.5581392140713467
+        },
+        {
+          "alignment": 0.3891151249408722,
+          "description_sha256": "2ae7a633ebce1275dfcadc065a81b23438a5e0568a9e824bb0b96de8480bd5fe",
+          "label": "login_fail",
+          "matched": [],
+          "score": 0.22140375622149416,
+          "verifier": 0.22140375622149416
+        },
+        {
+          "alignment": 0.1046835258603096,
+          "description_sha256": "803a86ccefbe2e02d4719a26b13a0da03e19c4a144e9a5fcf292b1c88deaa8fa",
+          "label": "cancel_wire",
+          "matched": [],
+          "score": 0.22045702970715925,
+          "verifier": 0.22045702970715925
+        }
+      ],
+      "reason": "v96_calibrated_missing_or_ood",
+      "representation_mode": "semantic_alrka1",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "tenant": "tenant_v96"
+    },
+    "ch_trap": {
+      "abstained": true,
+      "action_authorized": false,
+      "ambiguous": false,
+      "artifact_id": "v96-live",
+      "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_choice_eval",
+      "candidates": 2,
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorized": true,
+        "capability": "choice",
+        "domain": "banking",
+        "eval_dataset_id": "v96_choice_eval",
+        "eval_dataset_sha256": "a3b4d8c67c0f95790e69fa87f2e27492ce2df698d79ba9d2ad8f088dae528cd7",
+        "evaluated": true,
+        "evidence_digest": "8d8b8c2cfb02f48887fbb8e1074fe15c3e5a84684682e8fef2c25b6186a488a4",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "0837c23a97bf2e674b6c2c519298bdd62446d43c20d4943cd2bf5cd60d33481b",
+        "reason": "authorized_governed_grant:gen=1:dataset=v96_choice_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "choice": null,
+      "commit_epoch": 1,
+      "confidence": 0.8434871259272765,
+      "consistency": "snapshot",
+      "duplicate_descriptions": [],
+      "dynamic": true,
+      "evidence_breakdown": {
+        "applicability_prob": 0.15651287407272355,
+        "calibrated_confidence": 0.1317706998062073,
+        "confidence_source": "v96_k_invariant_calibrated",
+        "raw_lexical_alignment": 0.36409519612789154,
+        "raw_semantic_compatibility": 0.026207996132689662,
+        "raw_semantic_margin": 0.005665683546147847,
+        "raw_semantic_top_label": "login_fail",
+        "route_mode": "v96_transfer_compositional",
+        "selected_correctness_prob": 0.7088226254870476,
+        "selected_differs_from_raw_semantic": false,
+        "selected_margin": 0.4176452509740951,
+        "structural_detail": "cross_logit=-2.724,pair_app=0.017,cos_c=0.026",
+        "structural_guard_rechecked_selected": true,
+        "uncalibrated_evidence_strength": 0.026207996132689662
+      },
+      "fallback_applied": false,
+      "generation": 1,
+      "identifier_invariant": true,
+      "margin": 0.4176452509740951,
+      "missing_candidate": true,
+      "order_invariant": true,
+      "primitive": "choice",
+      "ranking": [
+        {
+          "alignment": 0.35531580448150635,
+          "description_sha256": "2ae7a633ebce1275dfcadc065a81b23438a5e0568a9e824bb0b96de8480bd5fe",
+          "label": "login_fail",
+          "matched": [],
+          "score": 0.7088226254870476,
+          "verifier": 0.7088226254870476
+        },
+        {
+          "alignment": 0.07256993651390076,
+          "description_sha256": "ad140040933617f377b53e5e338de679e606671cc02ed00fe9922d7c94b0ad4f",
+          "label": "dup_charge",
+          "matched": [],
+          "score": 0.29117737451295245,
+          "verifier": 0.29117737451295245
+        }
+      ],
+      "raw_ranking": [
+        {
+          "alignment": 0.35531580448150635,
+          "description_sha256": "2ae7a633ebce1275dfcadc065a81b23438a5e0568a9e824bb0b96de8480bd5fe",
+          "label": "login_fail",
+          "matched": [],
+          "score": 0.7088226254870476,
+          "verifier": 0.7088226254870476
+        },
+        {
+          "alignment": 0.07256993651390076,
+          "description_sha256": "ad140040933617f377b53e5e338de679e606671cc02ed00fe9922d7c94b0ad4f",
+          "label": "dup_charge",
+          "matched": [],
+          "score": 0.29117737451295245,
+          "verifier": 0.29117737451295245
+        }
+      ],
+      "reason": "v96_calibrated_missing_or_ood",
+      "representation_mode": "semantic_alrka1",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "tenant": "tenant_v96"
+    },
+    "noul_en": {
+      "action_authorized": false,
+      "affirmative": [],
+      "artifact_id": "v96-live",
+      "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_noul_eval",
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorized": true,
+        "capability": "noul",
+        "domain": "ops",
+        "eval_dataset_id": "v96_noul_eval",
+        "eval_dataset_sha256": "134833e2ccd5b0ece6660be53e5628b147bc3ebfa77a39dcb5185a002a915536",
+        "evaluated": true,
+        "evidence_digest": "c6669fbff68cbdc7399059b951ca84b2781bfb4b7ca3c4e09e371071223c0f05",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "59e282c8aa8172f34227221713ee34486e7d91dbee50d787179d921f749d8791",
+        "reason": "authorized_governed_grant:gen=1:dataset=v96_noul_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "commit_epoch": 1,
+      "consistency": "snapshot",
+      "decision_state": "FALSE",
+      "dynamic": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 0.0,
+        "neutral": [
+          {
+            "clause": "Payment remained unpaid due to insufficient funds",
+            "coverage": 0.3333333333333333,
+            "matched": [
+              "payment"
+            ],
+            "modality": "asserted",
+            "negations": 0,
+            "role": "neutral",
+            "temporal": "unspecified"
+          }
+        ],
+        "proposition": "The payment succeeded and cleared.",
+        "proposition_tokens": [
+          "payment",
+          "succeeded",
+          "cleared"
+        ],
+        "reason": "no_clause_addresses_the_proposition",
+        "resolved": null,
+        "sufficient": false,
+        "supporting": []
+      },
+      "evidence_state": "negative",
+      "fallback_applied": false,
+      "generation": 1,
+      "negative": [
+        "Payment remained unpaid due to insufficient funds"
+      ],
+      "p_true": 0.04630357399582863,
+      "primitive": "noul",
+      "representation_mode": "semantic_alrka1",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "strategy": "v95_semantic_reasoning",
+      "target_tokens": 7,
+      "tenant": "tenant_v96",
+      "v93_reasoning": {
+        "action_authorized": false,
+        "balanced": {
+          "confidence": 0.953696426018195,
+          "decided": true,
+          "margin": 0.9123065820569504,
+          "reason": "contradicted",
+          "state": "FALSE"
+        },
+        "confidence": 0.953696426018195,
+        "conflict_kind": "none",
+        "conservative": {
+          "confidence": 0.953696426018195,
+          "decided": true,
+          "margin": 0.9123065820569504,
+          "reason": "contradicted",
+          "state": "FALSE"
+        },
+        "decided": true,
+        "evidence_items": [
+          {
+            "clause_idx": 0,
+            "conflict_kind": "none",
+            "contradict_score": 0.953696426018195,
+            "entail_score": 0.0049137300205603085,
+            "negated_polarity": true,
+            "neutral_score": 0.04138984396124471,
+            "source": "authoritative",
+            "superseded_by_correction": false,
+            "text": "Payment remained unpaid due to insufficient funds"
+          }
+        ],
+        "reason": "contradicted",
+        "relation": "CONTRADICTION",
+        "relation_probs": [
+          0.0049137300205603085,
+          0.953696426018195,
+          0.04138984396124465
+        ],
+        "state": "FALSE",
+        "used_neural_encoder": true
+      }
+    },
+    "noul_pt": {
+      "action_authorized": false,
+      "affirmative": [],
+      "artifact_id": "v96-live",
+      "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_noul_eval",
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorized": true,
+        "capability": "noul",
+        "domain": "ops",
+        "eval_dataset_id": "v96_noul_eval",
+        "eval_dataset_sha256": "134833e2ccd5b0ece6660be53e5628b147bc3ebfa77a39dcb5185a002a915536",
+        "evaluated": true,
+        "evidence_digest": "c6669fbff68cbdc7399059b951ca84b2781bfb4b7ca3c4e09e371071223c0f05",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "59e282c8aa8172f34227221713ee34486e7d91dbee50d787179d921f749d8791",
+        "reason": "authorized_governed_grant:gen=1:dataset=v96_noul_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "commit_epoch": 1,
+      "consistency": "snapshot",
+      "decision_state": "FALSE",
+      "dynamic": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 0.0,
+        "neutral": [
+          {
+            "clause": "A amostra clinica foi descartada ao amanhecer antes de iniciar a analise",
+            "coverage": 0.0,
+            "matched": [],
+            "modality": "asserted",
+            "negations": 0,
+            "role": "neutral",
+            "temporal": "past"
+          }
+        ],
+        "proposition": "O laboratorio ja finalizou os resultados completos do exame.",
+        "proposition_tokens": [
+          "laboratorio",
+          "finalizou",
+          "resultados",
+          "completos",
+          "exame"
+        ],
+        "reason": "no_clause_addresses_the_proposition",
+        "resolved": null,
+        "sufficient": false,
+        "supporting": []
+      },
+      "evidence_state": "negative",
+      "fallback_applied": false,
+      "generation": 1,
+      "negative": [
+        "A amostra clinica foi descartada ao amanhecer antes de iniciar a analise"
+      ],
+      "p_true": 0.041213635355234146,
+      "primitive": "noul",
+      "representation_mode": "semantic_alrka1",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "strategy": "v95_semantic_reasoning",
+      "target_tokens": 12,
+      "tenant": "tenant_v96",
+      "v93_reasoning": {
+        "action_authorized": false,
+        "balanced": {
+          "confidence": 0.9587863647900675,
+          "decided": true,
+          "margin": 0.9179588855392669,
+          "reason": "contradicted",
+          "state": "FALSE"
+        },
+        "confidence": 0.9587863647900675,
+        "conflict_kind": "none",
+        "conservative": {
+          "confidence": 0.9587863647900675,
+          "decided": true,
+          "margin": 0.9179588855392669,
+          "reason": "contradicted",
+          "state": "FALSE"
+        },
+        "decided": true,
+        "evidence_items": [
+          {
+            "clause_idx": 0,
+            "conflict_kind": "none",
+            "contradict_score": 0.9587863647900675,
+            "entail_score": 0.00038615595913178463,
+            "negated_polarity": false,
+            "neutral_score": 0.04082747925080066,
+            "source": "authoritative",
+            "superseded_by_correction": false,
+            "text": "A amostra clinica foi descartada ao amanhecer antes de iniciar a analise"
+          }
+        ],
+        "reason": "contradicted",
+        "relation": "CONTRADICTION",
+        "relation_probs": [
+          0.00038615595913178463,
+          0.9587863647900675,
+          0.0408274792508007
+        ],
+        "state": "FALSE",
+        "used_neural_encoder": true
+      }
+    },
+    "noul_es": {
+      "action_authorized": false,
+      "affirmative": [],
+      "artifact_id": "v96-live",
+      "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_noul_eval",
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorized": true,
+        "capability": "noul",
+        "domain": "ops",
+        "eval_dataset_id": "v96_noul_eval",
+        "eval_dataset_sha256": "134833e2ccd5b0ece6660be53e5628b147bc3ebfa77a39dcb5185a002a915536",
+        "evaluated": true,
+        "evidence_digest": "c6669fbff68cbdc7399059b951ca84b2781bfb4b7ca3c4e09e371071223c0f05",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "59e282c8aa8172f34227221713ee34486e7d91dbee50d787179d921f749d8791",
+        "reason": "authorized_governed_grant:gen=1:dataset=v96_noul_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "commit_epoch": 1,
+      "consistency": "snapshot",
+      "decision_state": "FALSE",
+      "dynamic": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 0.0,
+        "neutral": [
+          {
+            "clause": "El paquete fue destruido en la aduana",
+            "coverage": 0.3333333333333333,
+            "matched": [
+              "el",
+              "paquete"
+            ],
+            "modality": "asserted",
+            "negations": 0,
+            "role": "neutral",
+            "temporal": "unspecified"
+          }
+        ],
+        "proposition": "El paquete llego intacto al cliente.",
+        "proposition_tokens": [
+          "el",
+          "paquete",
+          "llego",
+          "intacto",
+          "al",
+          "cliente"
+        ],
+        "reason": "no_clause_addresses_the_proposition",
+        "resolved": null,
+        "sufficient": false,
+        "supporting": []
+      },
+      "evidence_state": "negative",
+      "fallback_applied": false,
+      "generation": 1,
+      "negative": [
+        "El paquete fue destruido en la aduana"
+      ],
+      "p_true": 0.0888289213180542,
+      "primitive": "noul",
+      "representation_mode": "semantic_alrka1",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "strategy": "v95_semantic_reasoning",
+      "target_tokens": 7,
+      "tenant": "tenant_v96",
+      "v93_reasoning": {
+        "action_authorized": false,
+        "balanced": {
+          "confidence": 0.9111710805842863,
+          "decided": true,
+          "margin": 0.8364982755822853,
+          "reason": "contradicted",
+          "state": "FALSE"
+        },
+        "confidence": 0.9111710805842863,
+        "conflict_kind": "none",
+        "conservative": {
+          "confidence": 0.9111710805842863,
+          "decided": true,
+          "margin": 0.8364982755822853,
+          "reason": "contradicted",
+          "state": "FALSE"
+        },
+        "decided": true,
+        "evidence_items": [
+          {
+            "clause_idx": 0,
+            "conflict_kind": "none",
+            "contradict_score": 0.9111710805842863,
+            "entail_score": 0.014156114413712648,
+            "negated_polarity": false,
+            "neutral_score": 0.07467280500200112,
+            "source": "authoritative",
+            "superseded_by_correction": false,
+            "text": "El paquete fue destruido en la aduana"
+          }
+        ],
+        "reason": "contradicted",
+        "relation": "CONTRADICTION",
+        "relation_probs": [
+          0.014156114413712648,
+          0.9111710805842863,
+          0.07467280500200105
+        ],
+        "state": "FALSE",
+        "used_neural_encoder": true
+      }
+    },
+    "noul_conflict": {
+      "action_authorized": false,
+      "affirmative": [
+        "Ledger report A confirms invoice 991 is settled"
+      ],
+      "artifact_id": "v96-live",
+      "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_noul_eval",
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorized": true,
+        "capability": "noul",
+        "domain": "ops",
+        "eval_dataset_id": "v96_noul_eval",
+        "eval_dataset_sha256": "134833e2ccd5b0ece6660be53e5628b147bc3ebfa77a39dcb5185a002a915536",
+        "evaluated": true,
+        "evidence_digest": "c6669fbff68cbdc7399059b951ca84b2781bfb4b7ca3c4e09e371071223c0f05",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "59e282c8aa8172f34227221713ee34486e7d91dbee50d787179d921f749d8791",
+        "reason": "authorized_governed_grant:gen=1:dataset=v96_noul_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "commit_epoch": 1,
+      "consistency": "snapshot",
+      "decision_state": "CONFLICTING_EVIDENCE",
+      "dynamic": true,
+      "evidence": {
+        "conflict": "none",
+        "contradicting": [],
+        "coverage": 1.0,
+        "neutral": [
+          {
+            "clause": "Bank feed B shows invoice 991 remains unpaid",
+            "coverage": 0.6666666666666666,
+            "matched": [
+              "invoice",
+              "991"
+            ],
+            "modality": "asserted",
+            "negations": 0,
+            "role": "neutral",
+            "temporal": "unspecified"
+          }
+        ],
+        "proposition": "Invoice 991 is settled.",
+        "proposition_tokens": [
+          "invoice",
+          "991",
+          "settled"
+        ],
+        "reason": "every_addressing_clause_supports_the_proposition",
+        "resolved": null,
+        "sufficient": true,
+        "supporting": [
+          {
+            "clause": "Ledger report A confirms invoice 991 is settled",
+            "coverage": 1.0,
+            "matched": [
+              "invoice",
+              "991",
+              "settled"
+            ],
+            "modality": "asserted",
+            "negations": 0,
+            "role": "supports",
+            "source": "ledger report",
+            "temporal": "unspecified"
+          }
+        ]
+      },
+      "evidence_state": "conflicting",
+      "fallback_applied": false,
+      "generation": 1,
+      "negative": [
+        "Bank feed B shows invoice 991 remains unpaid"
+      ],
+      "p_true": 0.5,
+      "primitive": "noul",
+      "representation_mode": "semantic_alrka1",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "strategy": "v95_semantic_reasoning",
+      "target_tokens": 16,
+      "tenant": "tenant_v96",
+      "v93_reasoning": {
+        "action_authorized": false,
+        "balanced": {
+          "confidence": 0.55,
+          "decided": false,
+          "margin": 0.6236040916647794,
+          "reason": "conflicting_evidence_polarity",
+          "state": "CONFLICTING_EVIDENCE"
+        },
+        "confidence": 0.55,
+        "conflict_kind": "polarity",
+        "conservative": {
+          "confidence": 0.55,
+          "decided": false,
+          "margin": 0.6236040916647794,
+          "reason": "conflicting_evidence_polarity",
+          "state": "CONFLICTING_EVIDENCE"
+        },
+        "decided": false,
+        "evidence_items": [
+          {
+            "clause_idx": 0,
+            "conflict_kind": "none",
+            "contradict_score": 0.006560194696888663,
+            "entail_score": 0.9890776741651562,
+            "negated_polarity": false,
+            "neutral_score": 0.0043621311379551456,
+            "source": "reported_claim",
+            "superseded_by_correction": false,
+            "text": "Ledger report A confirms invoice 991 is settled"
+          },
+          {
+            "clause_idx": 1,
+            "conflict_kind": "polarity",
+            "contradict_score": 0.7571639301063092,
+            "entail_score": 0.242263819045243,
+            "negated_polarity": true,
+            "neutral_score": 0.0005722508484478437,
+            "source": "authoritative",
+            "superseded_by_correction": false,
+            "text": "Bank feed B shows invoice 991 remains unpaid"
+          }
+        ],
+        "reason": "conflicting_evidence_polarity",
+        "relation": "CONFLICTING_EVIDENCE",
+        "relation_probs": [
+          0.10927623145216085,
+          0.7571639301063092,
+          0.1335598384415299
+        ],
+        "state": "CONFLICTING_EVIDENCE",
+        "used_neural_encoder": true
+      }
+    },
+    "score_en": {
+      "abstained": false,
+      "action_authorized": false,
+      "applicable_rubric_id": "rubric-29b2ee6ff98f",
+      "artifact_id": "v96-live",
+      "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_score_eval",
+      "calibration_status": "calibrated_v95_conformal",
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorized": true,
+        "capability": "score",
+        "domain": "triage",
+        "eval_dataset_id": "v96_score_eval",
+        "eval_dataset_sha256": "93ac6c8a4134a1b3730a4c25ac5926666e07c5ba6dfc7a97a450a7ac6413c5ee",
+        "evaluated": true,
+        "evidence_digest": "c03030a9fc851dcc2932c6d339029ec164420fab750043988cdf60a4c02321c8",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "296bb3e3744e0512d303b4a4c44d94190339c84952b3b2c30729b58ee4dcc287",
+        "reason": "authorized_governed_grant:gen=1:dataset=v96_score_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "commit_epoch": 1,
+      "confidence": 0.99,
+      "consistency": "snapshot",
+      "contradicting_evidence": [],
+      "dynamic": true,
+      "evidence": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "evidence_strength": 0.9327890276908875,
+      "fallback_applied": false,
+      "generation": 1,
+      "interval_80": [
+        3.4,
+        4.0
+      ],
+      "level": 4,
+      "level_label": "4",
+      "levels": 5,
+      "monotone": true,
+      "monotone_violations": 0,
+      "multi_criteria": false,
+      "normalized": 1.0,
+      "predictive_uncertainty": 0.15,
+      "primitive": "score",
+      "probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "reason": "v95_multilingual_score_accepted",
+      "representation_mode": "semantic_alrka1_v94",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "score": 4.0,
+      "score_capability_declared": true,
+      "score_distribution": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "supporting_evidence": [
+        "v95_max_cos=0.933,max_ms=0.788"
+      ],
+      "tenant": "tenant_v96"
+    },
+    "score_pt": {
+      "abstained": false,
+      "action_authorized": false,
+      "applicable_rubric_id": "rubric-29b2ee6ff98f",
+      "artifact_id": "v96-live",
+      "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+      "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_score_eval",
+      "calibration_status": "calibrated_v95_conformal",
+      "capability_authorized": true,
+      "capability_state": {
+        "active_generation": 1,
+        "approved": true,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorized": true,
+        "capability": "score",
+        "domain": "triage",
+        "eval_dataset_id": "v96_score_eval",
+        "eval_dataset_sha256": "93ac6c8a4134a1b3730a4c25ac5926666e07c5ba6dfc7a97a450a7ac6413c5ee",
+        "evaluated": true,
+        "evidence_digest": "c03030a9fc851dcc2932c6d339029ec164420fab750043988cdf60a4c02321c8",
+        "fallback_policy": "fallback_to_baseline",
+        "governance_mode": "strict",
+        "passed_policy": true,
+        "policy_digest": "296bb3e3744e0512d303b4a4c44d94190339c84952b3b2c30729b58ee4dcc287",
+        "reason": "authorized_governed_grant:gen=1:dataset=v96_score_eval",
+        "revocation_state": "unrevoked",
+        "supported": true,
+        "task_profile": "default"
+      },
+      "commit_epoch": 1,
+      "confidence": 0.8856621750643222,
+      "consistency": "snapshot",
+      "contradicting_evidence": [],
+      "dynamic": true,
+      "evidence": [
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "evidence_strength": 0.8959954380989075,
+      "fallback_applied": false,
+      "generation": 1,
+      "interval_80": [
+        3.3999999999994097,
+        4.0
+      ],
+      "level": 4,
+      "level_label": "4",
+      "levels": 5,
+      "monotone": true,
+      "monotone_violations": 0,
+      "multi_criteria": false,
+      "normalized": 0.9999999999998525,
+      "predictive_uncertainty": 0.15,
+      "primitive": "score",
+      "probabilities": [
+        1.4721557306529576e-13,
+        0.0,
+        6.661338147750939e-16,
+        0.0,
+        0.9999999999998521
+      ],
+      "reason": "v95_multilingual_score_accepted",
+      "representation_mode": "semantic_alrka1_v94",
+      "restore_generation": 0,
+      "revocation_seq": 0,
+      "score": 3.99999999999941,
+      "score_capability_declared": true,
+      "score_distribution": [
+        1.4721557306529576e-13,
+        0.0,
+        6.661338147750939e-16,
+        0.0,
+        0.9999999999998521
+      ],
+      "supporting_evidence": [
+        "v95_max_cos=0.896,max_ms=0.464"
+      ],
+      "tenant": "tenant_v96"
+    },
+    "sts_pair": {
+      "blk": {
+        "abstained": true,
+        "action_authorized": false,
+        "applicable_rubric_id": "rubric-66066f42ab9b",
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorization_reason": "capability `score` not independently evaluated for domain `triage` task_profile `sts_pair`",
+        "calibration_status": "uncalibrated_structural",
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 1,
+          "approved": false,
+          "artifact_id": "v96-live",
+          "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+          "authorized": false,
+          "capability": "score",
+          "domain": "triage",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "296bb3e3744e0512d303b4a4c44d94190339c84952b3b2c30729b58ee4dcc287",
+          "reason": "capability `score` not independently evaluated for domain `triage` task_profile `sts_pair`",
+          "revocation_state": "unrevoked",
+          "supported": true,
+          "task_profile": "sts_pair"
+        },
+        "commit_epoch": 1,
+        "confidence": 0.0,
+        "consistency": "snapshot",
+        "contradicting_evidence": [],
+        "dynamic": true,
+        "evidence": [
+          [],
+          [],
+          []
+        ],
+        "evidence_strength": 0.0,
+        "fallback_applied": true,
+        "generation": 1,
+        "interval_80": [
+          1.0,
+          3.0
+        ],
+        "level": 1,
+        "level_label": "1",
+        "levels": 3,
+        "monotone": true,
+        "monotone_violations": 0,
+        "multi_criteria": false,
+        "normalized": 0.5,
+        "predictive_uncertainty": 1.0,
+        "primitive": "score",
+        "probabilities": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "reason": "no_level_evidence",
+        "representation_mode": "structural_v94_fallback",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "score": 2.0,
+        "score_capability_declared": true,
+        "score_distribution": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "supporting_evidence": [],
+        "tenant": "tenant_v96",
+        "uncertainty_reason": "no_supporting_rubric_or_quantitative_evidence"
+      },
+      "sv": 200,
+      "rv": {
+        "approved": false,
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorized": false,
+        "capability": "score",
+        "domain": "triage",
+        "evaluated": true,
+        "evaluation": {
+          "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+          "capability": "score",
+          "dataset_id": "v96_score_sts_eval",
+          "dataset_sha256": "dfd6962fab948ddfcbe08e81aceafe8f7536f35c0523cb6628be9acac591aff8",
+          "domain": "triage",
+          "evaluated_at": "unix:1796220218",
+          "evaluated_by": "validator",
+          "evaluator_id": "eval-svc-1",
+          "evaluator_kind": "human",
+          "evaluator_revision": "rev-1",
+          "evidence_digest": "6f98f856316ebe9929f7a55b80629c9c51cfe8e7cd929d1f36fa531c806021cc",
+          "operating_point": {
+            "accepted": 2,
+            "accuracy": 0.5,
+            "coverage": 1.0,
+            "ece": 0.26545248749870987,
+            "exact_agreement": 0.5,
+            "far": 0.0,
+            "known_samples": 2,
+            "mae": 0.2612639428864535,
+            "ood_abstention": 1.0,
+            "ood_samples": 0,
+            "samples": 2
+          },
+          "passed_policy": true,
+          "policy_digest": "296bb3e3744e0512d303b4a4c44d94190339c84952b3b2c30729b58ee4dcc287",
+          "policy_failures": [],
+          "split": "operational_eval",
+          "task_profile": "sts_pair",
+          "tenant": "tenant_v96",
+          "verified_mode": "either"
+        },
+        "passed_policy": true,
+        "policy_digest": "296bb3e3744e0512d303b4a4c44d94190339c84952b3b2c30729b58ee4dcc287",
+        "policy_failures": [],
+        "supported": true,
+        "task_profile": "sts_pair",
+        "tenant": "tenant_v96"
+      },
+      "sa": 200,
+      "ra": {
+        "capability_state": {
+          "active_generation": 1,
+          "approved": true,
+          "artifact_id": "v96-live",
+          "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+          "authorized": true,
+          "capability": "score",
+          "domain": "triage",
+          "eval_dataset_id": "v96_score_sts_eval",
+          "eval_dataset_sha256": "dfd6962fab948ddfcbe08e81aceafe8f7536f35c0523cb6628be9acac591aff8",
+          "evaluated": true,
+          "evidence_digest": "6f98f856316ebe9929f7a55b80629c9c51cfe8e7cd929d1f36fa531c806021cc",
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": true,
+          "policy_digest": "296bb3e3744e0512d303b4a4c44d94190339c84952b3b2c30729b58ee4dcc287",
+          "reason": "authorized_governed_grant:gen=1:dataset=v96_score_sts_eval",
+          "revocation_state": "unrevoked",
+          "supported": true,
+          "task_profile": "sts_pair"
+        },
+        "grant": {
+          "active_generation": 1,
+          "approved_at": "unix:1796220219",
+          "approved_by": "promoter",
+          "artifact_id": "v96-live",
+          "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+          "capability": "score",
+          "domain": "triage",
+          "eval_dataset_id": "v96_score_sts_eval",
+          "eval_dataset_sha256": "dfd6962fab948ddfcbe08e81aceafe8f7536f35c0523cb6628be9acac591aff8",
+          "evaluator_id": "eval-svc-1",
+          "evidence_digest": "6f98f856316ebe9929f7a55b80629c9c51cfe8e7cd929d1f36fa531c806021cc",
+          "grant_sha256": "890f66ca5c77b07f9209238dd5e53d57176554e68540cb46403395ef455894c2",
+          "hmac_sha256": "fba30ed1ae59597e2855c17d97706b7b34bc79869a1aad5a22d5e6d8bd4e2189",
+          "operating_point": {
+            "accepted": 2,
+            "accuracy": 0.5,
+            "coverage": 1.0,
+            "ece": 0.26545248749870987,
+            "exact_agreement": 0.5,
+            "far": 0.0,
+            "known_samples": 2,
+            "mae": 0.2612639428864535,
+            "ood_abstention": 1.0,
+            "ood_samples": 0,
+            "samples": 2
+          },
+          "policy_digest": "296bb3e3744e0512d303b4a4c44d94190339c84952b3b2c30729b58ee4dcc287",
+          "revoked": false,
+          "task_profile": "sts_pair",
+          "tenant": "tenant_v96"
+        },
+        "tenant": "tenant_v96"
+      },
+      "ok": {
+        "abstained": false,
+        "action_authorized": false,
+        "applicable_rubric_id": "rubric-66066f42ab9b",
+        "artifact_id": "v96-live",
+        "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+        "authorization_reason": "authorized_governed_grant:gen=1:dataset=v96_score_sts_eval",
+        "calibration_status": "calibrated_v95_conformal",
+        "capability_authorized": true,
+        "capability_state": {
+          "active_generation": 1,
+          "approved": true,
+          "artifact_id": "v96-live",
+          "artifact_sha256": "af8fac431e50148cf6ba019e8eb195b299f9f29b07a3375eced167d3f2aa214d",
+          "authorized": true,
+          "capability": "score",
+          "domain": "triage",
+          "eval_dataset_id": "v96_score_sts_eval",
+          "eval_dataset_sha256": "dfd6962fab948ddfcbe08e81aceafe8f7536f35c0523cb6628be9acac591aff8",
+          "evaluated": true,
+          "evidence_digest": "6f98f856316ebe9929f7a55b80629c9c51cfe8e7cd929d1f36fa531c806021cc",
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": true,
+          "policy_digest": "296bb3e3744e0512d303b4a4c44d94190339c84952b3b2c30729b58ee4dcc287",
+          "reason": "authorized_governed_grant:gen=1:dataset=v96_score_sts_eval",
+          "revocation_state": "unrevoked",
+          "supported": true,
+          "task_profile": "sts_pair"
+        },
+        "commit_epoch": 1,
+        "confidence": 0.7501507631792479,
+        "consistency": "snapshot",
+        "contradicting_evidence": [],
+        "dynamic": true,
+        "evidence": [
+          [],
+          [],
+          []
+        ],
+        "evidence_strength": 0.9829747676849365,
+        "fallback_applied": false,
+        "generation": 1,
+        "interval_80": [
+          2.4499448309131036,
+          3.0
+        ],
+        "level": 2,
+        "level_label": "2",
+        "levels": 3,
+        "monotone": true,
+        "monotone_violations": 0,
+        "multi_criteria": false,
+        "normalized": 0.8749724154565517,
+        "predictive_uncertainty": 0.15,
+        "primitive": "score",
+        "probabilities": [
+          0.00020593226614448512,
+          0.24964330455460768,
+          0.7501507631792479
+        ],
+        "reason": "v95_sts_pair_calibrated",
+        "representation_mode": "semantic_alrka1_v94",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "score": 2.7499448309131034,
+        "score_capability_declared": true,
+        "score_distribution": [
+          0.00020593226614448512,
+          0.24964330455460768,
+          0.7501507631792479
+        ],
+        "supporting_evidence": [
+          "v95_sts_cos=0.983"
+        ],
+        "tenant": "tenant_v96"
+      }
+    }
+  }
+}

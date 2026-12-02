@@ -26,6 +26,7 @@ pub const REPR_VERSION_V9_2: u32 = 3;
 pub const REPR_VERSION_V9_3: u32 = 4;
 pub const REPR_VERSION_V9_4: u32 = 5;
 pub const REPR_VERSION_V9_5: u32 = 6;
+pub const REPR_VERSION_V9_6: u32 = 7;
 pub const MAX_SEMANTIC_BYTES: usize = 96 * 1024 * 1024;
 pub const MAX_SEMANTIC_DIM: usize = 384;
 pub const MAX_SEMANTIC_VOCAB: usize = 65_536;

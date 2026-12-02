@@ -1014,6 +1014,9 @@ fn split_token_number_and_unit(
         s = rest;
     }
 
+    if let Some(rest) = s.strip_prefix('+') {
+        s = rest;
+    }
     if s.is_empty() || !s.chars().any(|c| c.is_ascii_digit()) {
         return None;
     }
@@ -1257,11 +1260,16 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
 
         let is_delta_clause = clause.contains("increase")
             || clause.contains("decrease")
+            || clause.contains("dropped by")
+            || clause.contains("fell by")
+            || clause.contains("rose by")
+            || clause.contains("reduced by")
             || clause.contains("moved from")
             || clause.contains("dropped from")
             || clause.contains("rose from")
             || clause.contains("subiu de")
             || clause.contains("caiu de")
+            || clause.contains("caiu em")
             || clause.contains("passou de")
             || clause.contains("variacao")
             || clause.contains("delta");
@@ -1492,6 +1500,7 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
             } else if is_to_after {
                 QuantityRole::AfterValue
             } else if !is_observed_span
+                && !matches!(cmp, ComparatorKind::AtLeast)
                 && (matches!(cmp, ComparatorKind::AtMost | ComparatorKind::LessThan)
                     || (is_policy_span
                         && (local_span.contains("below")
@@ -1499,6 +1508,7 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
                             || local_span.contains("maxima")
                             || local_span.contains("cap")
                             || local_span.contains("limit")
+                            || local_span.contains("threshold")
                             || local_span.contains("tolerancia")
                             || local_span.contains("franquia")
                             || local_span.contains("inclui")
@@ -1805,12 +1815,26 @@ pub fn evaluate_quantitative_entailment(
                     unknown_flag: !e && !c,
                 };
             } else if hq.unit_family == UnitFamily::Percentage && hq.is_delta_query {
+                let explicit_pp_conflation = p_ev.iter().any(|pq| {
+                    pq.unit_family == UnitFamily::PercentagePoint
+                        && (pq.canonical_f64.abs() - hq.canonical_f64.abs()).abs() <= 1e-4
+                });
                 let (e, c) = check_numeric_relation(
                     rel_delta.abs(),
                     ComparatorKind::Exact,
                     hq.canonical_f64.abs(),
                     hq.comparator,
                 );
+                if explicit_pp_conflation && !e {
+                    return QuantitativeComparisonOutcome {
+                        verdict: QuantitativeVerdict::Unknown,
+                        reason: "pp_vs_percent_incompatibility".to_string(),
+                        entail_flag: false,
+                        contradict_flag: false,
+                        conflict_flag: false,
+                        unknown_flag: true,
+                    };
+                }
                 return QuantitativeComparisonOutcome {
                     verdict: if e {
                         QuantitativeVerdict::True

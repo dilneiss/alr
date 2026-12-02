@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "timestamp_utc": "2026-12-01T21:19:43Z",
+  "policy": "GPU authorized ONLY for offline development/training/research; production ALR runtime is strictly 100% pure-Rust CPU-only.",
+  "cpu": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "machine": "AMD64",
+    "logical_cpus": 20,
+    "cpu_model": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "physical_cores": 14
+  },
+  "ram": {
+    "total_bytes": 68388864000,
+    "available_bytes": 34892759040,
+    "total_gib": 63.69,
+    "available_gib": 32.5
+  },
+  "gpu": {
+    "pytorch_version": "2.11.0+cu128",
+    "cuda_available": true,
+    "cuda_build_version": "12.8",
+    "cudnn_available": true,
+    "cudnn_version": 91900,
+    "device_count": 1,
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+        "compute_capability": "8.6",
+        "multi_processor_count": 20,
+        "total_vram_bytes": 6441926656,
+        "free_vram_bytes": 5411700736,
+        "total_vram_mib": 6143.5,
+        "free_vram_mib": 5161.0,
+        "bf16_supported": true
+      }
+    ],
+    "nvidia_smi": [
+      {
+        "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+        "driver_version": "596.08",
+        "memory_total": "6144 MiB",
+        "memory_free": "3506 MiB",
+        "memory_used": "2496 MiB",
+        "compute_cap": "8.6",
+        "utilization": "55 %"
+      }
+    ]
+  },
+  "smoke_test_passed": true,
+  "post_smoke_cuda_free_mib": 3307.0,
+  "post_smoke_cuda_total_mib": 6143.5
+}
