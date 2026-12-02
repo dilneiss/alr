@@ -1,0 +1,127 @@
+{
+  "ablations": [
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.16333333333333333,
+      "coverage": 0.17333333333333334,
+      "level": "L0_FrozenZeroShot",
+      "missing_far": 0.02,
+      "p50_latency_ms": 24.858399999999996,
+      "selective_accuracy": 0.9423076923076923,
+      "teacher_call_rate": 0.8266666666666667,
+      "top1": 0.5366666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.16333333333333333,
+      "coverage": 0.17333333333333334,
+      "level": "L1_CentroidEma_N60",
+      "missing_far": 0.02,
+      "p50_latency_ms": 22.306099999999997,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9423076923076923,
+      "teacher_call_rate": 0.8266666666666667,
+      "top1": 0.5366666666666666
+    },
+    {
+      "adapter_bytes": 94482,
+      "adapter_labels": 30,
+      "correct_resolution": 0.5,
+      "coverage": 0.51,
+      "level": "L2_CentroidEma_N250",
+      "missing_far": 0.08,
+      "p50_latency_ms": 24.1978,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9803921568627451,
+      "teacher_call_rate": 0.6066666666666667,
+      "top1": 0.81
+    },
+    {
+      "adapter_bytes": 232722,
+      "adapter_labels": 30,
+      "correct_resolution": 0.5066666666666667,
+      "coverage": 0.52,
+      "level": "L3_MultiPrototype_N250",
+      "missing_far": 0.08,
+      "p50_latency_ms": 22.117600000000003,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9743589743589743,
+      "teacher_call_rate": 0.5866666666666667,
+      "top1": 0.81
+    },
+    {
+      "adapter_bytes": 245010,
+      "adapter_labels": 30,
+      "correct_resolution": 0.5066666666666667,
+      "coverage": 0.52,
+      "level": "L4_MultiPrototypeHardNeg_N250",
+      "missing_far": 0.08,
+      "p50_latency_ms": 25.2873,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9743589743589743,
+      "teacher_call_rate": 0.5866666666666667,
+      "top1": 0.81
+    },
+    {
+      "adapter_bytes": 252765,
+      "adapter_labels": 31,
+      "correct_resolution": 0.5066666666666667,
+      "coverage": 0.52,
+      "level": "L5_MultiProto_HardNeg_OOD_N250",
+      "missing_far": 0.08,
+      "p50_latency_ms": 21.4159,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9743589743589743,
+      "teacher_call_rate": 0.5866666666666667,
+      "top1": 0.81
+    },
+    {
+      "adapter_bytes": 252765,
+      "adapter_labels": 31,
+      "correct_resolution": 0.5833333333333334,
+      "coverage": 0.6,
+      "level": "L6_Governed_Validation_Quarantine",
+      "missing_far": 0.08,
+      "p50_latency_ms": 25.8299,
+      "quarantined_injected_conflicts": 1,
+      "selective_accuracy": 0.9722222222222222,
+      "teacher_call_rate": 0.5133333333333333,
+      "top1": 0.8233333333333334
+    },
+    {
+      "adapter_bytes": 252765,
+      "adapter_labels": 31,
+      "correct_resolution": 0.5833333333333334,
+      "coverage": 0.6,
+      "level": "L7_Persisted_Restart_Full_N500",
+      "missing_far": 0.08,
+      "p50_latency_ms": 25.675,
+      "quarantined_injected_conflicts": 1,
+      "selective_accuracy": 0.9722222222222222,
+      "teacher_call_rate": 0.5133333333333333,
+      "top1": 0.8233333333333334
+    }
+  ],
+  "provenance": {
+    "dataset": "continual_ablations_L0_to_L7",
+    "executable": "v9_7_full_eval.exe",
+    "executable_sha256": "9bb40fb5353f44564f1a5725a8df7430c60329e96ddc2fcf7376f1bec2fa1833",
+    "hardware": {
+      "arch": "x86_64",
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_7_full_eval",
+    "samples": 8,
+    "source_revision": "3b8c4cc0d49597e09c9d497c0ad3ec95cf69b786",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "28e5b93803991870"
+  },
+  "schema": 1
+}

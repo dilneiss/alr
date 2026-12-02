@@ -3,11 +3,11 @@
 
 export default {
   id: 'porteiro-notificacoes',
-  titulo: 'Porteiro de Notificações',
+  titulo: 'Notification Doorman',
   emoji: '🔔',
   categoria: 'imediata',
   ordem: 8,
-  resumo: 'Cada notificação que chega: interromper agora, juntar no resumo das 15h ou silenciar, conforme o que você está fazendo.',
+  resumo: 'Every incoming notification: interrupt now, bundle it into the 3 pm digest or silence it, depending on what you are doing.',
   descricao: 'O Jev lê cada notificação de WhatsApp, Slack, e-mail, banco e apps junto com a sua situação de agora e decide o destino, a urgência e se vem de alguém importante. O que ele decide com pouca confiança não some: vai para a raia "Você decide".',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

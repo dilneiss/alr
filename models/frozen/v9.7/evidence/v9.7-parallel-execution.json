@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "cpu_workers": 14,
+  "A6_sequential_wall_sec": 10.2046,
+  "A6_components": {
+    "cpu_wall_sec": 0.4983,
+    "gpu_wall_sec": 5.1987
+  },
+  "A7_concurrent_wall_sec": 9.3905,
+  "A7_components": {
+    "cpu_wall_sec": 0.4931,
+    "gpu_wall_sec": 5.1162
+  },
+  "dag_parallel_speedup": 1.087,
+  "shared_target_lock_avoided": true,
+  "deterministic_output_verified": true
+}

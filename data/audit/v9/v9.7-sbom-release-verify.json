@@ -1,0 +1,85 @@
+{
+  "schema": 2,
+  "version": "0.1.0",
+  "crate_count_in_sbom": 335,
+  "cyclonedx_file": "alr-v97.cdx.json",
+  "spdx_file": "alr-v97.spdx.json",
+  "tree_checks": {
+    "alr-cli-minimal": {
+      "minimal_onnx_free": true,
+      "gpu_deps_found": []
+    },
+    "alr-serve-minimal": {
+      "minimal_onnx_free": true,
+      "gpu_deps_found": []
+    },
+    "alr-cli-default": {
+      "minimal_onnx_free": false,
+      "gpu_deps_found": []
+    },
+    "alr-serve-semantic": {
+      "minimal_onnx_free": false,
+      "gpu_deps_found": []
+    }
+  },
+  "cpu_only_verified": true,
+  "onnx_free_minimal_verified": true,
+  "smoke": {
+    "installed_sha256": "9217f7a83e2aa10b9c501ea85894353f986bd88227d76a615b8eba0b8930b898",
+    "binary_bytes": 24050176,
+    "decide_offline_ok": true,
+    "upgrade_rollback_verified": true,
+    "uninstall_clean": true,
+    "serve_smoke": {
+      "binary_bytes": 10510336,
+      "sha256": "e2a2f1a2312aaa20e4f0047ae4ab6cf6f31b07e2551d55654bea4b1192c3cf14",
+      "help_ok": true
+    }
+  },
+  "minimal_cli_imports": [
+    "ws2_32.dll",
+    "api-ms-win-core-synch-l1-2-0.dll",
+    "kernel32.dll",
+    "ntdll.dll",
+    "bcryptprimitives.dll",
+    "user32.dll",
+    "bcrypt.dll",
+    "advapi32.dll",
+    "VCRUNTIME140.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-utility-l1-1-0.dll",
+    "api-ms-win-crt-time-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll"
+  ],
+  "minimal_serve_imports": [
+    "ws2_32.dll",
+    "kernel32.dll",
+    "api-ms-win-core-synch-l1-2-0.dll",
+    "ntdll.dll",
+    "bcryptprimitives.dll",
+    "VCRUNTIME140.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll"
+  ],
+  "semantic_binary_imports": [
+    "ws2_32.dll",
+    "kernel32.dll",
+    "api-ms-win-core-synch-l1-2-0.dll",
+    "ntdll.dll",
+    "bcryptprimitives.dll",
+    "VCRUNTIME140.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll"
+  ],
+  "sha256_manifest": "SHA256SUMS.txt"
+}

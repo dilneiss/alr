@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "bundle_file": "data/cache/v9_6_train_bundle_v2.json",
+  "bundle_load_sec": 0.225,
+  "pretokenization_cache": {
+    "cold_build_ms": 6344.77,
+    "warm_load_ms": 15.14,
+    "cache_hit_speedup": 419.07,
+    "cache_key": "f2f274187a999ef1",
+    "cache_file": "data/cache/v9_7/pretok_f2f274187a999ef1.npz",
+    "cache_bytes": 6753874,
+    "texts": 20843
+  },
+  "reused_persistent_artifacts": [
+    "data/cache/v9_6_train_bundle_v2.json",
+    "data/cache/v9_6_train_e5_embs_v2.npy",
+    "data/cache/v9_6_cal_bundle.json",
+    "data/cache/v9_5_e5_subword_init.npz",
+    "data/cache/v9_7/pretok_f2f274187a999ef1.npz"
+  ]
+}

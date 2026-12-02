@@ -1,252 +1,253 @@
-# Estúdio por Voz
+# Studio by Voice
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-estudio.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar estudio`. Aqui, o texto é escrito por um modelo na nuvem (Gemini 2.5 Flash-Lite pelo OpenRouter, via gateway), no lugar do modelo local citado abaixo; a transcrição Whisper do servidor vem desligada.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-estudio.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar estudio`. Here, the text is written by a cloud model (Gemini 2.5 Flash-Lite through OpenRouter, via the gateway) instead of the local model mentioned below; the server-side Whisper transcription is turned off.
 
 
-**“Fale do seu negócio e veja tudo nascer.”** A pessoa fala (ou simula uma fala, ou digita) e **5 peças se montam ao
-mesmo tempo, mudando enquanto ela fala**:
+**"Talk about your business and watch everything come to life."** The person speaks (or simulates speech, or types) and **5 assets assemble at the
+same time, changing while they speak**:
 
-1. **Site** — landing page de verdade (topo, seções, CTA, rodapé), rolável e responsiva, que dá para **ampliar** e **baixar** como um HTML único;
-2. **Identidade visual** — logo em 10 estilos, paleta de 5 cores e par de fontes;
-3. **3 carrosséis de Instagram, 6 lâminas cada** — papéis e formatos diferentes (apresentação, venda, relacionamento) num
-   estilo visual de série (editorial, impacto, minimalista, colagem, luxo ou dados), com legenda e hashtags;
-4. **E-mail marketing** — template master (tipo, assunto, cabeçalho, destaque e blocos escolhidos pelo Jev) e a
-   **assinatura de e-mail** com a marca para os e-mails pessoais; o e-mail baixa em HTML de tabelas e a assinatura copia para o Gmail;
-5. **Anúncios de display** — kit de banners nos tamanhos padrão (300×250, 728×90, 160×600, 320×50, 300×600, 970×250),
-   animados, que também aparecem aplicados num site de exemplo e baixam num HTML único.
+1. **Website** — a real landing page (hero, sections, CTA, footer), scrollable and responsive, which can be **enlarged** and **downloaded** as a single HTML file;
+2. **Visual identity** — logo in 10 styles, a 5-color palette and a font pair;
+3. **3 Instagram carousels, 6 slides each** — different roles and formats (presentation, sales, relationship) in a series
+   visual style (editorial, impact, minimalist, collage, luxury or data), with caption and hashtags;
+4. **Email marketing** — master template (type, subject, header, highlight and blocks chosen by Jev) and the
+   **email signature** with the brand for personal emails; the email downloads as table HTML and the signature copies to Gmail;
+5. **Display ads** — banner kit in the standard sizes (300×250, 728×90, 160×600, 320×50, 300×600, 970×250),
+   animated, also shown applied on an example site and downloadable as a single HTML file.
 
-A cada pausa da fala (parcial do reconhecimento de voz), a transcrição vai para o servidor, que dispara **6 chamadas
-paralelas ao Jev** — uma por grupo, **89 perguntas tipadas** no total — e devolve cada grupo por SSE assim que ele
-chega. Cada painel acende ao receber a sua parte; a fita no topo mostra as 6 chamadas voando e chegando.
+At every speech pause (speech recognition partial), the transcript goes to the server, which fires **6 parallel
+calls to Jev** — one per group, **89 typed questions** in total — and returns each group over SSE as soon as it
+arrives. Each panel lights up when it receives its part; the tape at the top shows the 6 calls flying and arriving.
 
-## Por que é um uso inteligente do Jev
+## Why this is a smart use of Jev
 
-- **O Jev é o diretor de arte, não um enfeite.** *Toda* escolha criativa é uma pergunta com critérios descritivos e a fala
-  no `state`: 26 paletas descritas em palavras (“preto, vermelho e branco com cara de rock”), 13 pares de fontes descritos,
-  **80 ícones** descritos, 30 títulos, 37 ganchos de post com lacunas, 9 layouts de topo, 16 seções, 13 CTAs, 26 slogans,
-  6 tons de voz, 8 modelos de mensagem… **Não existe regra “palavra → escolha” no código.** O código só extrai *literais*
-  (o nome depois de “se chama / chamada / o nome é” e a cidade de uma lista) e busca o texto da opção que o Jev escolheu.
-- **Decide enquanto a pessoa fala.** 89 decisões em ~0,5 s cabem entre duas pausas da fala. Na frase “…clima rock and roll…
-  **mas pensando bem, quero algo mais sofisticado, pra casal**”, paleta, fontes, título, ícone, CTA (“Reservar mesa”),
-  faixa de preço e o tipo de e-mail viram no meio da frase (o `state` diz: “se a pessoa mudar de ideia, vale o que disse por último”).
-- **Decisões conjuntas pelas probabilidades, não por regras.** Formato × gancho de cada post são combinados pelo produto
-  das probabilidades entre pares compatíveis (sem repetir formato entre carrosséis; o mesmo vale para tipo × assunto do
-  e-mail e conceito × título dos anúncios); as variantes da seção de oferta
-  (cardápio × serviços × planos) ficam com a mais provável; a densidade (score) define quantas seções aprovadas entram.
-- **Outra versão sem nova chamada** (tecla amarela com o dado): sorteia (temperatura 1,25) só entre opções que o Jev considerou boas (≥ 5 % e ≥ 8 % da
-  1ª), mantém segmento/objetivo, e o aviso mostra “2ª opção do Jev, 47 %”. O Raio-X marca as sorteadas com o ícone do dado.
-- **Transparência:** a gaveta **Raio-X** (tecla verde) com as 89 decisões (pergunta, escolha, probabilidade, 2º lugar, latência por grupo) e o
-  inspetor do kit com as 6 chamadas reais.
-- **Divisão de trabalho com o LLM local:** o Jev decide *estrutura, estilo e tom* em meio segundo e por centavos de
-  centavo; o modelo local (tecla azul “Escrever textos com IA local”) só reescreve 11 textos livres **usando as decisões do Jev** como briefing, em streaming.
-- **Custo:** ~US$ 0,001 por atualização (6 chamadas, 89 perguntas) → uma frase falada de ~10 s ≈ US$ 0,005 →
-  mil estúdios ≈ US$ 5.
+- **Jev is the art director, not decoration.** *Every* creative choice is a question with descriptive criteria and the speech
+  in the `state`: 26 palettes described in words ("black, red and white with a rock attitude"), 13 described font pairs,
+  **80 icons** described, 30 titles, 37 post hooks with gaps, 9 hero layouts, 16 sections, 13 CTAs, 26 slogans,
+  6 tones of voice, 8 message templates… **There is no "word → choice" rule in the code.** The code only extracts *literals*
+  (the name after "it's called / named / the name is" and the city from a list) and looks up the text of the option Jev chose.
+- **It decides while the person speaks.** 89 decisions in ~0.5 s fit between two speech pauses. In the sentence "…rock and roll vibe…
+  **but thinking about it, I want something more sophisticated, for couples**", palette, fonts, title, icon, CTA ("Book a table"),
+  price range and email type change mid-sentence (the `state` says: "if the person changes their mind, the last thing they said wins").
+- **Joint decisions through probabilities, not rules.** Format × hook of each post are combined by the product
+  of probabilities across compatible pairs (no repeated format between carousels; the same for email type × subject and
+  concept × title of the ads); the variants of the offer section
+  (menu × services × plans) go to the most likely; density (score) defines how many approved sections are included.
+- **Another version without a new call** (yellow key with the die): draws (temperature 1.25) only among options Jev considered good (≥ 5% and ≥ 8% of the
+  1st), keeps segment/goal, and the notice shows "Jev's 2nd option, 47%". The X-Ray marks the drawn ones with the die icon.
+- **Transparency:** the **X-Ray** drawer (green key) with the 89 decisions (question, choice, probability, runner-up, latency per group) and the
+  kit inspector with the 6 real calls.
+- **Division of labor with the local LLM:** Jev decides *structure, style and tone* in half a second and for fractions of a
+  cent; the local model (blue key "Write texts with local AI") only rewrites 11 free texts **using Jev's decisions** as a briefing, streaming.
+- **Cost:** ~US$ 0.001 per update (6 calls, 89 questions) → a ~10 s spoken sentence ≈ US$ 0.005 →
+  a thousand studios ≈ US$ 5.
 
-## Comandos por voz, travas e versões (2026-09-23, noite)
-Depois que algo foi criado, a pessoa pode continuar falando **ou mandar mudar uma peça**. Isso funciona por voz,
-simulado ou digitado no campo “Ajuste” (tecla “Aplicar”):
-- **Roteador do Jev:** cada frase que termina vai para `POST /api/rota`, que faz 2 perguntas: `tipo` e `alvo`.
+## Voice commands, locks and versions (2026-09-23, evening)
+Once something has been created, the person can keep speaking **or ask to change one asset**. This works by voice,
+simulated or typed into the "Adjust" field ("Apply" key):
+- **Jev's router:** every finished sentence goes to `POST /api/rota`, which asks 2 questions: `tipo` and `alvo`.
   - `tipo`: descrever_negocio · comando_de_edicao · desfazer · fixar · outra.
-  - `alvo`: logo · cores · fontes · slogan · site · posts (carrosséis) · email · anuncios · tudo · nenhum.
-  - As parciais também são roteadas dentro do `/api/decidir`, em paralelo com as 6 chamadas. Se a fala é comando, as
-    decisões daquela rodada são descartadas, e a fita mostra "comando".
-  - Frases de comando **não entram** na descrição do negócio e aparecem destacadas na transcrição, sobre fita crepe,
-    com ícone de alvo (comando), de desfazer ou de cadeado (fixar).
-  - Teste de 12 falas: 30 de 30 campos certos.
-- **Comando:** `POST /api/comando` pergunta de novo só as decisões da peça pedida, com a opção **manter** em cada
-  uma. Assim, "muda o logo pra ficar tipo selo de cervejaria" mexe no estilo, na moldura e na montagem, e mantém o
-  ícone. O resultado fica **🔒 travado**: descrever mais o negócio não desfaz o pedido. Um clique na fita da trava
-  (a fita crepe “🔒 logo ✕” colada no monitor) destrava. "Outra versão" respeita as travas.
-- **Desfazer e fixar:** "volta as cores de antes" procura, nas versões guardadas, a última paleta diferente da atual e
-  a aplica travada. "Gostei, pode manter" trava a peça como está.
-- **Versões:** cada fala concluída, comando, desfazer, outra versão, texto da IA e restauração vira uma **versão guardada no
-  servidor**. A receita tem as decisões do Jev, as trocas, as travas, a descrição e os textos. Ela fica em
-  `DATA_DIR/projetos/<id>/vNNNN.json`, com o logo em SVG ao lado.
-  - Rotas: `POST /api/projetos`, `GET /api/projetos[/:id]` e `POST|GET /api/projetos/:id/versoes[/:vid][/logo]`.
-  - A gaveta **Versões** (tecla creme, com o número de versões) mostra a linha do tempo com o logo e as cores de cada versão. Dá para voltar **Tudo**,
-    trazer **só uma peça** (logo, cores, fontes, site, carrosséis, e-mail, anúncios), que volta travada, e **baixar o site ou o logo em SVG**
-    de qualquer versão.
-  - O link `?projeto=<id>` reabre o projeto. "Novo negócio" (ao lado de "Simular fala") começa outro. Com algo criado, o microfone **continua**
-    o projeto em vez de apagar.
-  - A miniatura do logo é o único HTML que volta do servidor. O servidor recusa SVG com script, `foreignObject`,
-    eventos (`on…=`) ou links externos, e serve o arquivo com CSP `sandbox` e `nosniff`. No navegador, a miniatura
-    ainda passa por uma lista fechada de elementos e atributos (`svgSeguro` em `app.mjs`) antes de entrar na página.
-  - Com 3 travas ou mais no mesmo painel (só a identidade chega lá), as fitas viram um grupo numa linha só, para
-    não cobrir o logo.
-- **Fala simulada "🎯 Ajustes por voz":**
-  1. descreve a hamburgueria;
-  2. "Agora muda o logo pra ficar minimalista, só o nome grandão": o estilo vira "só o nome", 🔒;
-  3. "Gostei desse logo, pode manter": 🔒;
-  4. "Troca as cores pra algo mais escuro e elegante": a paleta vira luxo, 🔒;
-  5. "Na verdade, volta as cores de antes": ↩ volta a paleta anterior.
+  - `alvo`: logo · cores · fontes · slogan · site · posts · email · anuncios · tudo · nenhum.
+  - Partials are also routed inside `/api/decidir`, in parallel with the 6 calls. If the speech is a command, that
+    round's decisions are discarded, and the tape shows "command".
+  - Command sentences **do not enter** the business description and appear highlighted in the transcript, on masking tape,
+    with a target icon (command), undo icon or padlock (lock).
+  - Test of 12 sentences: 30 of 30 fields right.
+- **Command:** `POST /api/comando` asks again only the decisions of the requested asset, with the **keep** option in each
+  one. So "change the logo to look like a brewery stamp" changes the style, the frame and the assembly, and keeps the
+  icon. The result stays **🔒 locked**: describing the business further does not undo the request. A click on the lock's tape
+  (the masking tape "🔒 logo ✕" stuck on the monitor) unlocks it. "Another version" respects the locks.
+- **Undo and lock:** "go back to the previous colors" looks, among the saved versions, for the last palette different from the current one and
+  applies it locked. "I liked it, keep it" locks the asset as it is.
+- **Versions:** every finished speech, command, undo, another version, AI text and restore becomes a **version saved on
+  the server**. The recipe has Jev's decisions, the swaps, the locks, the description and the texts. It lives in
+  `DATA_DIR/projetos/<id>/vNNNN.json`, with the logo as SVG beside it.
+  - Routes: `POST /api/projetos`, `GET /api/projetos[/:id]` and `POST|GET /api/projetos/:id/versoes[/:vid][/logo]`.
+  - The **Versions** drawer (cream key, with the version count) shows the timeline with each version's logo and colors. You can go back to **Everything**,
+    bring **only one asset** (logo, colors, fonts, site, carousels, email, ads), which comes back locked, and **download the site or the logo as SVG**
+    from any version.
+  - The `?projeto=<id>` link reopens the project. "New business" (next to "Simulate speech") starts another one. With something created, the microphone **continues**
+    the project instead of wiping it.
+  - The logo thumbnail is the only HTML that comes back from the server. The server refuses SVG with script, `foreignObject`,
+    events (`on…=`) or external links, and serves the file with the `sandbox` and `nosniff` CSP. In the browser, the thumbnail
+    still goes through a closed list of elements and attributes (`svgSeguro` in `app.mjs`) before entering the page.
+  - With 3 or more locks in the same panel (only identity gets there), the tapes become a group on a single line, so as
+    not to cover the logo.
+- **Simulated speech "🎯 Ajustes por voz":**
+  1. describes the burger place;
+  2. "Now change the logo to something minimalist, just the name huge": the style becomes "name only", 🔒;
+  3. "I liked this logo, keep it": 🔒;
+  4. "Change the colors to something darker and more elegant": the palette becomes luxury, 🔒;
+  5. "Actually, go back to the previous colors": ↩ goes back to the previous palette.
 
-## Peças v3 (2026-09-24): carrosséis, e-mail marketing, anúncios e site de agência
-O cartão de visita e o WhatsApp saíram. O pedido era "qualquer template tem de parecer trabalho de muito esforço".
-- **Carrosséis** (`js/carrossel.mjs`, `js/carrossel-lam.mjs`, `css/carrossel.css`):
-  - 3 carrosséis de 6 lâminas (1:1) em 13 formatos, com roteiros próprios, e 6 estilos de série que mudam a linguagem inteira: editorial de revista, pôster de impacto, suíço, colagem, luxo e dados.
-  - Navegação por setas, pontos, teclado e arraste; o avanço automático é em CSS.
-  - Visão ampliada: um kit por marca, com celular, as 18 lâminas e as decisões do Jev.
-- **E-mail marketing** (`js/email.mjs`, `css/email.css`):
-  - O template master mostra 5 tipos, 4 cabeçalhos, 5 destaques e 6 blocos num cliente de e-mail, com anotações do que o Jev escolheu.
-  - A assinatura tem 5 layouts × 5 banners.
-  - A tecla verde de baixar (no cabeçalho do monitor) leva o e-mail em HTML de tabelas (Mailchimp, RD Station, Brevo), sem SVG nem `data:`.
-  - A tecla amarela de copiar copia a assinatura para colar no Gmail.
-- **Anúncios de display** (`js/anuncios.mjs`, `css/anuncios.css`):
-  - 6 formatos IAB (300×250, 728×90, 160×600, 320×50, 300×600, 970×250), cada um com composição própria.
-  - 6 estilos × 6 esquemas de cor × 6 selos × 4 animações CSS, que respeitam "reduzir movimento".
-  - Visão ampliada com os banners num portal de notícias e a prancha técnica a 100%.
-  - A tecla verde de baixar leva o kit HTML5 num arquivo só.
-- **Site** (`js/site.mjs`, `js/site-arte.mjs`):
-  - Os 9 topos ganharam composições próprias.
-  - A galeria virou um ensaio ilustrado com 6 cenas.
-  - O antes e depois mostra a mesma cena apagada e viva, com cortina.
-  - Seções numeradas, divisórias no estilo da ilustração, rodapé completo e nome da marca em texto (não é mais cortado).
-- **Coerência dos dados:**
-  - os anos de casa dos números do pacote seguem o tempo de mercado que o Jev decidiu;
-  - o botão secundário do topo nunca repete o principal;
-  - a página declara as 20 famílias de fonte (antes só 4 existiam; no Windows as outras caíam na fonte do sistema).
+## v3 assets (2026-09-24): carousels, email marketing, ads and agency site
+The business card and WhatsApp are gone. The request was "any template has to look like the work of a lot of effort".
+- **Carousels** (`js/carrossel.mjs`, `js/carrossel-lam.mjs`, `css/carrossel.css`):
+  - 3 carousels of 6 slides (1:1) in 13 formats, each with its own script, and 6 series styles that change the whole language: magazine
+    editorial, impact poster, Swiss, collage, luxury and data.
+  - Navigation by arrows, dots, keyboard and drag; automatic advance is in CSS.
+  - Enlarged view: one kit per brand, with a phone, the 18 slides and Jev's decisions.
+- **Email marketing** (`js/email.mjs`, `css/email.css`):
+  - The master template shows 5 types, 4 headers, 5 highlights and 6 blocks in an email client, with notes on what Jev chose.
+  - The signature has 5 layouts × 5 banners.
+  - The green download key (in the monitor header) exports the email as table HTML (Mailchimp, RD Station, Brevo), without SVG or `data:`.
+  - The yellow copy key copies the signature for pasting into Gmail.
+- **Display ads** (`js/anuncios.mjs`, `css/anuncios.css`):
+  - 6 IAB formats (300×250, 728×90, 160×600, 320×50, 300×600, 970×250), each with its own composition.
+  - 6 styles × 6 color schemes × 6 badges × 4 CSS animations that respect "reduce motion".
+  - Enlarged view with the banners on a news portal and the technical sheet at 100%.
+  - The green download key exports the HTML5 kit as a single file.
+- **Website** (`js/site.mjs`, `js/site-arte.mjs`):
+  - The 9 heroes got their own compositions.
+  - The gallery became an illustrated essay with 6 scenes.
+  - The before and after shows the same scene greyed out and alive, with a curtain.
+  - Numbered sections, dividers in the illustration style, a full footer and the brand name as text (no longer cropped).
+- **Data coherence:**
+  - the tenure years in the package numbers follow the time in business Jev decided;
+  - the secondary hero button never repeats the main one;
+  - the page declares the 20 font families (before, only 4 existed; on Windows the others fell back to the system font).
 
-## Design v2 (2026-09-23, noite)
-- **10 estilos de logo** (pergunta nova `estilo`, 83ª decisão): clássico, só o nome, bloco sólido, carimbo artesanal
-  (tinta gasta feita com filtros SVG), monograma de luxo, geométrico Bauhaus, pôster empilhado, manuscrito, ícone de
-  app e orgânico (`public/js/logos.mjs`). Cada um desenha também o símbolo usado em avatar, menu, e-mail e banners.
-  - Com os 9 exemplos, o Jev escolheu: carimbo para a hamburgueria e a pizzaria, monograma 95% para a clínica
-    premium, bloco para a consultoria B2B e para o pet shop, manuscrito para o inglês infantil.
-  - Comandos: "tipo Chanel" vira monograma e "tipo app de banco" vira ícone de app.
-- **17 pares de fontes próprias** (OFL, `public/fonts/`, 644 KB, só o subconjunto latino). As fontes de sistema que
-  só existem no Mac saíram: Bodoni Moda, Jost, Archivo, Figtree, Nunito, Fraunces, Dancing Script, Zilla Slab, Cinzel,
-  Courier Prime, Crimson Pro, Marcellus, Space Mono, Syne, Caveat, Righteous, mais as 4 que já existiam. Há 4 pares
-  novos: mono brutalista, retrô anos 70, expressiva artística e letra de mão.
-- **Ícones de apoio na ilustração:** o 2º e o 3º lugar da própria decisão do ícone entram na cena do topo do site e
-  dos posts, só com 2% ou mais. Exemplos: hambúrguer + chama + guitarra na hamburgueria rock; gota + brilho +
-  estetoscópio na clínica. Não é pergunta nova nem custo extra.
-- Direção de arte inspirada nos modelos "taste" do [OpenDesign](https://github.com/nexu-io/open-design) (Apache-2.0).
-  O OpenDesign é feito para agentes que escrevem código. Aqui o Jev só escolhe, então as regras viraram opções e
-  desenhos nossos, sem copiar marcas reais.
+## Design v2 (2026-09-23, evening)
+- **10 logo styles** (new `estilo` question, the 83rd decision): classic, name only, solid block, handcrafted stamp
+  (worn ink made with SVG filters), luxury monogram, Bauhaus geometric, stacked poster, manuscript, app
+  icon and organic (`public/js/logos.mjs`). Each one also draws the symbol used in avatar, menu, email and banners.
+  - With the 9 examples, Jev chose: stamp for the burger place and the pizzeria, 95% monogram for the premium
+    clinic, block for the B2B consultancy and the pet shop, manuscript for the kids' English school.
+  - Commands: "Chanel-like" becomes a monogram and "bank app-like" becomes an app icon.
+- **17 own font pairs** (OFL, `public/fonts/`, 644 KB, Latin subset only). The system fonts that
+  only exist on the Mac are gone: Bodoni Moda, Jost, Archivo, Figtree, Nunito, Fraunces, Dancing Script, Zilla Slab, Cinzel,
+  Courier Prime, Crimson Pro, Marcellus, Space Mono, Syne, Caveat, Righteous, plus the 4 that already existed. There are 4 new
+  pairs: brutalist mono, 70s retro, expressive artistic and handwriting.
+- **Supporting icons in the illustration:** the 2nd and 3rd place of the icon decision itself enter the hero scene of the site and
+  of the posts, only with 2% or more. Examples: burger + flame + guitar in the rock burger place; drop + sparkle +
+  stethoscope in the clinic. It is not a new question nor extra cost.
+- Art direction inspired by the "taste" templates of [OpenDesign](https://github.com/nexu-io/open-design) (Apache-2.0).
+  OpenDesign is made for agents that write code. Here Jev only chooses, so the rules became options and
+  our own drawings, without copying real brands.
 
-## Perguntas enviadas (89 por atualização, 6 chamadas em paralelo)
+## Questions sent (89 per update, 6 parallel calls)
 
-`state` de todas as chamadas: `{ fala_da_pessoa, contexto }` — o contexto diz que é transcrição de voz ao vivo (pode estar
-incompleta), para que servem as decisões e que vale o que a pessoa disse por último. Critérios completos:
-`public/lib/biblioteca.mjs`, `public/lib/icones.mjs` e `public/lib/perguntas.mjs`.
+`state` of every call: `{ fala_da_pessoa, contexto }` — the context says it is a live voice transcript (may be
+incomplete), what the decisions are for, and that the last thing the person said wins. Full criteria:
+`public/lib/biblioteca.mjs`, `public/lib/icones.mjs` and `public/lib/perguntas.mjs`.
 
-**🧠 Entendimento** — 10 perguntas numa chamada
+**🧠 Understanding** — 10 questions in one call
 
-| id | tipo | decide | opções (o critério completo de cada uma está no código) |
+| id | type | decides | options (the full criterion of each is in the code) |
 |---|---|---|---|
-| `seg` | choice | Segmento | Hamburgueria, Pizzaria, Restaurante, Cafeteria, Confeitaria, Comida saudável, Bar e cervejaria, Eventos e festas, Pousada, Fotografia, Moda, Clínica de estética… (33 opções) |
-| `pers` | choice | Personalidade da marca | Rebelde, Sofisticada, Acolhedora, Divertida, Natural, Especialista, Moderna, Tradicional, Energética, Delicada, Lúdica |
-| `pub` | choice | Público principal | Jovens, Famílias, Casais, Mulheres, Homens, Empresas (B2B), Crianças, Tutores de pets, Alta renda, 50+, Público geral |
-| `obj` | choice | Objetivo principal | Vender online, Delivery, Agendamentos, Orçamentos, Captar contatos, Visitas à loja, Seguidores |
-| `canal` | choice | Canal principal | WhatsApp, Instagram, Site / loja online, Apps de delivery, Telefone, Presencial, LinkedIn / e-mail |
-| `preco` | score | Faixa de preço | popular, acessível, médio, premium, luxo |
-| `mat` | score | Tempo de mercado | começando, novo, alguns anos, consolidado, tradicional |
-| `dif` | choice | Diferencial em destaque | Qualidade, Rapidez, Preço, Experiência, Exclusividade, Praticidade, Confiança, Resultado, Comunidade |
-| `oferta` | choice | Oferta de boas-vindas | Cupom de 10%, Entrega grátis, Avaliação gratuita, Aula grátis, Diagnóstico grátis, Brinde, Desconto no pacote, Sobremesa grátis, Sem oferta |
-| `emoji` | score | Emojis | nenhum, poucos, moderados, muitos |
+| `seg` | choice | Segment | Burger place, Pizzeria, Restaurant, Café, Bakery, Healthy food, Bar and brewery, Events and parties, Inn, Photography, Fashion, Aesthetics clinic… (33 options) |
+| `pers` | choice | Brand personality | Rebellious, Sophisticated, Welcoming, Fun, Natural, Expert, Modern, Traditional, Energetic, Delicate, Playful |
+| `pub` | choice | Main audience | Young people, Families, Couples, Women, Men, Companies (B2B), Children, Pet owners, High income, 50+, General audience |
+| `obj` | choice | Main goal | Sell online, Delivery, Appointments, Quotes, Capture contacts, Store visits, Followers |
+| `canal` | choice | Main channel | WhatsApp, Instagram, Website / online store, Delivery apps, Phone, In person, LinkedIn / email |
+| `preco` | score | Price range | popular, affordable, mid, premium, luxury |
+| `mat` | score | Time in business | starting out, new, a few years, established, traditional |
+| `dif` | choice | Featured differentiator | Quality, Speed, Price, Experience, Exclusivity, Convenience, Trust, Results, Community |
+| `oferta` | choice | Welcome offer | 10% coupon, Free delivery, Free assessment, Free class, Free diagnosis, Free gift, Package discount, Free dessert, No offer |
+| `emoji` | score | Emojis | none, few, moderate, many |
 
-**🌐 Site** — 28 perguntas numa chamada
+**🌐 Website** — 28 questions in one call
 
-| id | tipo | decide | opções (o critério completo de cada uma está no código) |
+| id | type | decides | options (the full criterion of each is in the code) |
 |---|---|---|---|
-| `hero` | choice | Layout do topo | Texto + ilustração, Central de impacto, Cinematográfico, Editorial, Cartões flutuantes, Minimalista, Lúdico, Com formulário, Mosaico vitrine |
-| `titulo` | choice | Título do site | Sem frescura. Com muita atitude., Aumenta o volume: chegou o que faltava., Quebrando regras desde o primeiro dia., Os detalhes fazem toda a diferença., Uma experiência feita para ser lembrada., Para quem aprecia o que é raro., Feito com carinho, como em casa., O cantinho favorito do bairro., Cuidado de verdade, do jeito que você merece., Bora deixar o seu dia mais feliz?, Dá vontade de sorrir só de olhar., Do jeito que a natureza fez.… (30 opções) |
-| `cta` | choice | Botão principal | Pedir pelo WhatsApp, Pedir delivery, Comprar agora, Agendar horário, Agendar avaliação gratuita, Solicitar orçamento, Falar com um especialista, Reservar mesa, Agendar aula experimental, Como chegar, Seguir no Instagram, Baixar material gratuito… (13 opções) |
-| `img` | choice | Estilo de ilustração | Flat colorido, Traço fino, Vidro e brilho, Geométrico, Retrô, Orgânico, Adesivos |
-| `dens` | score | Densidade | mínimo, arejado, equilibrado, completo, denso |
-| `btn` | choice | Estilo dos botões | Pílula, Cantos suaves, Reto, Contorno, Bloco com sombra, Gradiente |
-| `cantos` | choice | Cantos dos blocos | Retos, Suaves, Bem redondos |
-| `textura` | choice | Textura de fundo | Lisa, Granulado, Pontilhado, Linhas finas |
-| `sec_*` (16) | noul | Seção… | Cardápio / catálogo, Serviços, Planos e pacotes, Como funciona, Agenda online, Delivery, Depoimentos, Antes e depois, Equipe, Nossa história, Galeria, Números, Logos de clientes, Perguntas frequentes, Endereço e mapa, Captura de contato |
-| `selo_*` (4) | noul | Selo no topo… | Nota ⭐, Prazo, Tempo de casa, Garantia |
+| `hero` | choice | Hero layout | Text + illustration, Impact center, Cinematic, Editorial, Floating cards, Minimalist, Playful, With form, Showcase mosaic |
+| `titulo` | choice | Site title | No frills. Full attitude., Turn it up: what was missing has arrived., Breaking rules since day one., The details make all the difference., An experience made to be remembered., For those who appreciate what is rare., Made with care, like at home., The neighborhood's favorite spot., Real care, the way you deserve., Shall we make your day happier?, You smile just by looking at it., The way nature made it.… (30 options) |
+| `cta` | choice | Main button | Order on WhatsApp, Order delivery, Buy now, Book a time, Book a free assessment, Request a quote, Talk to a specialist, Book a table, Book a trial class, Get directions, Follow on Instagram, Download the free guide… (13 options) |
+| `img` | choice | Illustration style | Colorful flat, Thin line, Glass and glow, Geometric, Retro, Organic, Stickers |
+| `dens` | score | Density | minimal, airy, balanced, complete, dense |
+| `btn` | choice | Button style | Pill, Soft corners, Square, Outline, Block with shadow, Gradient |
+| `cantos` | choice | Block corners | Square, Soft, Very round |
+| `textura` | choice | Background texture | Smooth, Grain, Dots, Fine lines |
+| `sec_*` (16) | noul | Section… | Menu / catalog, Services, Plans and packages, How it works, Online booking, Delivery, Testimonials, Before and after, Team, Our story, Gallery, Numbers, Client logos, FAQ, Address and map, Contact capture |
+| `selo_*` (4) | noul | Hero badge… | ⭐ Rating, Deadline, Tenure, Guarantee |
 
-**🎨 Identidade visual** — 8 perguntas numa chamada
+**🎨 Visual identity** — 8 questions in one call
 
-| id | tipo | decide | opções (o critério completo de cada uma está no código) |
+| id | type | decides | options (the full criterion of each is in the code) |
 |---|---|---|---|
-| `paleta` | choice | Paleta de cores | Rock noturno, Terracota e mostarda, Cantina italiana, Nude e dourado, Preto e dourado, Vinho e creme, Sálvia e madeira, Menta fresca, Tropical, Café e caramelo, Pastel doce, Cores de brinquedo… (26 opções) |
-| `fonte` | choice | Par de fontes | Didone de revista, Serifa editorial, Pôster condensado, Geométrica moderna, Grotesca técnica, Humanista acolhedora, Arredondada fofa, Cursiva artesanal, Slab de letreiro, Letreiro vintage, Serifa clássica, Sensorial leve… (17 opções) |
-| `icone` | choice | Ícone do logo | Hambúrguer, Pizza, Xícara de café, Cupcake, Garfo e faca, Prato servido, Chapéu de chef, Tigela, Taça de vinho, Caneca de chope, Sorvete, Trigo… (80 opções) |
-| `forma` | choice | Moldura do símbolo | Círculo, Quadrado arredondado, Hexágono, Escudo, Selo circular, Forma orgânica, Sem moldura |
-| `disp` | choice | Montagem do logo | Horizontal, Empilhado, Emblema, Monograma, Assinatura |
-| `caixa` | choice | Caixa do nome | CAIXA ALTA, Iniciais maiúsculas, minúsculas |
-| `estilo` | choice | Estilo do logo | Clássico, Só o nome, Bloco sólido, Carimbo artesanal, Monograma de luxo, Geométrico Bauhaus, Pôster empilhado, Manuscrito, Ícone de app, Orgânico |
-| `slogan` | choice | Slogan | Sabor que vira memória., Feito com alma., Do nosso jeito, pro seu dia., Qualidade que se sente., Cuidado que transforma., Simples assim., Paixão em cada detalhe., Confiança que gera resultado., Inteligência que faz crescer., Bem-estar de verdade., Tradição e sabor desde sempre., Alto volume, alto sabor.… (26 opções) |
+| `paleta` | choice | Color palette | Night rock, Terracotta and mustard, Italian tavern, Nude and gold, Black and gold, Wine and cream, Sage and wood, Fresh mint, Tropical, Coffee and caramel, Sweet pastel, Toy colors… (26 options) |
+| `fonte` | choice | Font pair | Magazine Didone, Editorial serif, Condensed poster, Modern geometric, Technical grotesque, Welcoming humanist, Cute rounded, Handcrafted script, Signage slab, Vintage signage, Classic serif, Light sensory… (17 options) |
+| `icone` | choice | Logo icon | Burger, Pizza, Coffee cup, Cupcake, Fork and knife, Plated dish, Chef hat, Bowl, Wine glass, Beer mug, Ice cream, Wheat… (80 options) |
+| `forma` | choice | Symbol frame | Circle, Rounded square, Hexagon, Shield, Circular stamp, Organic shape, No frame |
+| `disp` | choice | Logo assembly | Horizontal, Stacked, Emblem, Monogram, Signature |
+| `caixa` | choice | Name case | UPPERCASE, Title Case, lowercase |
+| `estilo` | choice | Logo style | Classic, Name only, Solid block, Handcrafted stamp, Luxury monogram, Bauhaus geometric, Stacked poster, Manuscript, App icon, Organic |
+| `slogan` | choice | Slogan | Flavor that becomes memory., Made with soul., Our way, for your day., Quality you can feel., Care that transforms., Simple as that., Passion in every detail., Trust that delivers results., Intelligence that grows., Real well-being., Tradition and flavor since forever., High volume, high flavor.… (26 options) |
 
-**📸 Carrosséis** — 22 perguntas numa chamada
+**📸 Carousels** — 22 questions in one call
 
-| id | tipo | decide | opções (o critério completo de cada uma está no código) |
+| id | type | decides | options (the full criterion of each is in the code) |
 |---|---|---|---|
-| `car_estilo` | choice | Estilo dos carrosséis | Editorial de revista, Pôster de impacto, Minimalista suíço, Colagem divertida, Luxo discreto, Dados e precisão |
-| `pN_fmt` (3) | choice | formato | Manifesto, Motivos, Apresentação, Nossa história |
-| `pN_hook` (3) | choice | capa | {nome} chegou{em_cidade}!, Muito prazer: {nome}., Conheça {nome} em 6 lâminas, Não é só {produto}. É experiência., Nosso compromisso: {ang}., No que a gente acredita, O segredo? {Ang}., 3 motivos para escolher {nome}, Por que tanta gente volta?, Como tudo começou, Por trás de cada detalhe, Feito {para_publico}.… (13 opções) |
-| `pN_ang` (3) | choice | diferencial | Qualidade, Rapidez, Preço, Experiência, Exclusividade, Praticidade, Confiança, Resultado, Comunidade |
-| `pN_bg` (3) | choice | cores | Cor sólida, Degradê, Escuro, Papel claro, Padrão de ícones, Ilustração |
-| `pN_item` (3) | choice | item em destaque | Carro-chefe, Premium, Mais acessível, Novidade |
-| `pN_leg` (3) | choice | legenda | Curta e direta, História, Lista com emojis, Pergunta, Urgência, Educativa |
-| `pN_cta` (3) | choice | chamada | Link na bio, Chama no direct, Peça pelo WhatsApp, Comenta aqui, Salva pra não esquecer, Marca quem precisa ver, Agende pelo link da bio |
+| `car_estilo` | choice | Carousel style | Magazine editorial, Impact poster, Swiss minimalist, Fun collage, Discreet luxury, Data and precision |
+| `pN_fmt` (3) | choice | format | Manifesto, Reasons, Presentation, Our story |
+| `pN_hook` (3) | choice | cover | {nome} has arrived{em_cidade}!, Nice to meet you: {nome}., Meet {nome} in 6 slides, It's not just {produto}. It's experience., Our commitment: {ang}., What we believe in, The secret? {Ang}., 3 reasons to choose {nome}, Why do so many people come back?, How it all began, Behind every detail, Made {para_publico}.… (13 options) |
+| `pN_ang` (3) | choice | differentiator | Quality, Speed, Price, Experience, Exclusivity, Convenience, Trust, Results, Community |
+| `pN_bg` (3) | choice | colors | Solid color, Gradient, Dark, Light paper, Icon pattern, Illustration |
+| `pN_item` (3) | choice | featured item | Signature, Premium, Most affordable, New |
+| `pN_leg` (3) | choice | caption | Short and direct, Story, List with emojis, Question, Urgency, Educational |
+| `pN_cta` (3) | choice | call to action | Link in bio, DM us, Order on WhatsApp, Comment here, Save so you don't forget, Tag someone who needs to see this, Book through the link in bio |
 
-**✉️ E-mail marketing** — 14 perguntas numa chamada
+**✉️ Email marketing** — 14 questions in one call
 
-| id | tipo | decide | opções (o critério completo de cada uma está no código) |
+| id | type | decides | options (the full criterion of each is in the code) |
 |---|---|---|---|
-| `em_tipo` | choice | E-mail · tipo | Boas-vindas, Newsletter do mês, Promoção, Lançamento, Reengajamento |
-| `em_assunto` | choice | E-mail · assunto | {nome}: seu presente de boas-vindas {e1:🎁}, Ganhe {oferta_curta} no seu primeiro pedido, Que bom ter você por aqui {e1:💛}, O que rolou em {mes} por aqui {e1:✨}, Bastidores, dica e novidades de {mes}, {dica_t} (e mais novidades), Só hoje: {oferta_curta} {e1:⏰}, Últimas horas para garantir {oferta_curta}, {item0} por {preco0}. Só esta semana., Chegou: {item3} {e1:🚀}, Em primeira mão para você: {item3}, Faz tempo que você não aparece {e1:🥺}… (13 opções) |
-| `em_cabecalho` | choice | E-mail · cabeçalho | Faixa de cor, Logo e menu, Logo grande, Barra fina |
-| `em_hero` | choice | E-mail · destaque | Ilustração + título, Título gigante, Cupom em destaque, Produto em cartão, Carta pessoal |
-| `em_cta` | choice | E-mail · botão | Fazer meu pedido, Agendar meu horário, Quero meu desconto, Ver {itens_lower}, Falar com a equipe, Conhecer as novidades |
-| `em_b_*` (6) | noul | E-mail · bloco… | Grade de produtos, Depoimento, Como funciona, Dica útil, Números, Prazo da oferta |
-| `ass_layout` | choice | Assinatura · layout | Clássica, Empilhada, Com banner, Minimalista, Cartão |
-| `ass_banner` | choice | Assinatura · banner | Oferta, Slogan, Avaliação, Agenda aberta, Sem banner |
-| `ass_pessoa` | choice | Assinatura · quem assina | Quem lidera, Atendimento, A equipe |
+| `em_tipo` | choice | Email · type | Welcome, Monthly newsletter, Promotion, Launch, Re-engagement |
+| `em_assunto` | choice | Email · subject | {nome}: your welcome gift {e1:🎁}, Get {oferta_curta} on your first order, Great to have you here {e1:💛}, What happened in {mes} around here {e1:✨}, Behind the scenes, a tip and {mes} news, {dica_t} (and more news), Today only: {oferta_curta} {e1:⏰}, Last hours to secure {oferta_curta}, {item0} for {preco0}. This week only., It's here: {item3} {e1:🚀}, First hand for you: {item3}, It's been a while {e1:🥺}… (13 options) |
+| `em_cabecalho` | choice | Email · header | Color strip, Logo and menu, Large logo, Thin bar |
+| `em_hero` | choice | Email · highlight | Illustration + title, Giant title, Featured coupon, Product in a card, Personal letter |
+| `em_cta` | choice | Email · button | Place my order, Book my time, I want my discount, See {itens_lower}, Talk to the team, Discover the news |
+| `em_b_*` (6) | noul | Email · block… | Product grid, Testimonial, How it works, Useful tip, Numbers, Offer deadline |
+| `ass_layout` | choice | Signature · layout | Classic, Stacked, With banner, Minimalist, Card |
+| `ass_banner` | choice | Signature · banner | Offer, Slogan, Review, Open schedule, No banner |
+| `ass_pessoa` | choice | Signature · signer | The leadership, Support, The team |
 
-**📣 Anúncios** — 7 perguntas numa chamada
+**📣 Ads** — 7 questions in one call
 
-| id | tipo | decide | opções (o critério completo de cada uma está no código) |
+| id | type | decides | options (the full criterion of each is in the code) |
 |---|---|---|---|
-| `ad_conceito` | choice | Anúncio · conceito | Oferta, Produto em destaque, Marca, Prova social, Urgência, Perto de você, Novidade |
-| `ad_titulo` | choice | Anúncio · título | {oferta_curta} no primeiro pedido, Ganhe {oferta_curta} hoje, {item0} por {preco0}, Deu vontade de {produto}?, {Ang}., {slogan}, Não é só {produto}. É experiência., {num_v} {num_r}, Quem conhece, volta., Últimas vagas da semana, Só hoje: {oferta_curta}, {Cat} pertinho de você{em_cidade}… (13 opções) |
-| `ad_estilo` | choice | Anúncio · estilo | Produto em destaque, Tipográfico, Dividido, Cupom, Premium escuro, Depoimento |
-| `ad_cta` | choice | Anúncio · botão | Peça agora, Agende já, Compre agora, Quero o desconto, Saiba mais, Fale com a gente, Ver {itens_lower} |
-| `ad_selo` | choice | Anúncio · selo | Entrega grátis, Nota alta, Novo, Só hoje, Garantia, Sem selo |
-| `ad_fundo` | choice | Anúncio · cores | Cor sólida, Degradê, Escuro, Papel claro, Padrão de ícones, Ilustração |
-| `ad_anim` | choice | Anúncio · animação | Sequência de 3 quadros, Revelar, Botão pulsando, Estático |
+| `ad_conceito` | choice | Ad · concept | Offer, Featured product, Brand, Social proof, Urgency, Near you, New |
+| `ad_titulo` | choice | Ad · title | {oferta_curta} on your first order, Get {oferta_curta} today, {item0} for {preco0}, Craving {produto}?, {Ang}., {slogan}, It's not just {produto}. It's experience., {num_v} {num_r}, Those who try it come back., Last spots of the week, Today only: {oferta_curta}, {Cat} right near you{em_cidade}… (13 options) |
+| `ad_estilo` | choice | Ad · style | Featured product, Typographic, Split, Coupon, Premium dark, Testimonial |
+| `ad_cta` | choice | Ad · button | Order now, Book now, Buy now, I want the discount, Learn more, Talk to us, See {itens_lower} |
+| `ad_selo` | choice | Ad · badge | Free delivery, High rating, New, Today only, Guarantee, No badge |
+| `ad_fundo` | choice | Ad · colors | Solid color, Gradient, Dark, Light paper, Icon pattern, Illustration |
+| `ad_anim` | choice | Ad · animation | 3-frame sequence, Reveal, Pulsing button, Static |
 
-Os textos que aparecem nas peças vêm de bibliotecas escritas para o app: `public/lib/biblioteca.mjs` (títulos,
-capas dos carrosséis, slogans, assuntos de e-mail, títulos de anúncio) e **33 pacotes de segmento** em `public/lib/seg-*.mjs` (cardápio/serviços com preços,
-9 diferenciais por segmento, depoimentos, FAQ, passos, números, equipe, dica, bastidores, antes/depois…). Os preços
-seguem o `score` de faixa de preço do Jev; o ano de fundação segue o `score` de tempo de mercado.
+The texts that appear in the assets come from libraries written for the app: `public/lib/biblioteca.mjs` (titles,
+carousel covers, slogans, email subjects, ad titles) and **33 segment packages** in `public/lib/seg-*.mjs` (menu/services with prices,
+9 differentiators per segment, testimonials, FAQ, steps, numbers, team, tip, behind the scenes, before/after…). Prices
+follow Jev's price range `score`; the founding year follows the time in business `score`.
 
-## Medido (2026-09-23, Mac no Brasil → gateway :8787 → OpenRouter)
+## Measured (2026-09-23, Mac in Brazil → gateway :8787 → OpenRouter)
 
-| métrica | valor |
+| metric | value |
 |---|---|
-| Latência por atualização (6 chamadas em paralelo desde a v3; medido com 5 na v2) | p50 **503 ms**, máx 1.375 ms (35 atualizações do e2e); cada grupo 330–620 ms |
-| Custo por atualização | **~US$ 0,00098** na v3 (6 chamadas, ~23 mil tokens de entrada); era US$ 0,000789 com 5 chamadas |
-| Atualizações durante a fala da hamburgueria (~10 s, microfone falso palavra por palavra) | 4 durante + 1 final; 4 versões diferentes dos artefatos |
-| Paráfrases (pizzaria “jeito 1” × “jeito 2”) | 18/18 decisões iguais (segmento, objetivo, paleta, fontes, ícone, layout, CTA, tom…) |
-| ✍️ IA local — Qwen3-30B-A3B (llama.cpp no VPS, via túnel) | 8/8 campos em 27–33 s · 18–19 tok/s · 370–415 tokens · 1º token 5–11 s · R$ 0 por uso |
-| ✍️ IA local — Ollama qwen2.5:3b (dev) | 8/8 campos em 7,8 s · 40 tok/s (texto mais fraco; mesmo fluxo) |
+| Latency per update (6 parallel calls since v3; measured with 5 in v2) | p50 **503 ms**, max 1,375 ms (35 e2e updates); each group 330–620 ms |
+| Cost per update | **~US$ 0.00098** in v3 (6 calls, ~23k input tokens); it was US$ 0.000789 with 5 calls |
+| Updates during the burger place speech (~10 s, fake microphone word by word) | 4 during + 1 final; 4 different versions of the assets |
+| Paraphrases (pizzeria "way 1" × "way 2") | 18/18 identical decisions (segment, goal, palette, fonts, icon, layout, CTA, tone…) |
+| ✍️ Local AI — Qwen3-30B-A3B (llama.cpp on the VPS, via tunnel) | 8/8 fields in 27–33 s · 18–19 tok/s · 370–415 tokens · 1st token 5–11 s · R$ 0 per use |
+| ✍️ Local AI — Ollama qwen2.5:3b (dev) | 8/8 fields in 7.8 s · 40 tok/s (weaker text; same flow) |
 
-## Roteiro de 60 s para o vídeo (1440×900)
+## 60 s video script (1440×900)
 
-1. **0–5 s** — Abrir a página. Primeiro frame: a fita crepe “Estúdio por Voz”, a tecla vermelha **MIC**, o ponteiro do
-   VU meter varrendo a escala, os 5 monitores “sem sinal” e a fita “89 decisões por pausa”.
-2. **5–20 s** — Tocar na tecla **MIC** e falar (ou no cartucho **🍔 Hamburgueria rock**): o ponteiro do VU dança, a
-   transcrição corre em creme e cinza, cabos coloridos saem da fala até os monitores, os 6 canais da fita acendem com a
-   latência de cada chamada, os knobs giram, o contador rola até 89 e site, logo, carrosséis, e-mail e banners se
-   montam **e mudam durante a frase**. Os carrosséis passam lâmina por lâmina e os banners animam.
-3. **20–30 s** — Cartucho **🔄 Mudei de ideia**: no “…mas pensando bem, quero algo mais sofisticado, pra casal” tudo vira
-   ao vivo — paleta, fontes, estilo dos carrosséis, tipo de e-mail e conceito dos anúncios.
-4. **30–40 s** — **Ampliar** os carrosséis (as 18 lâminas grandes), o e-mail (template master num cliente de e-mail +
-   assinatura em uso) e os banners (aplicados num portal de notícias).
-5. **40–46 s** — Dizer “muda o e-mail para uma promoção” ou “deixa os anúncios mais premium” (ou escrever no campo
-   **Ajuste** e tocar em **Aplicar**): o Jev refaz só aquela peça e cola no monitor a fita “🔒 e-mail”.
-6. **46–52 s** — Tecla verde **Raio-X**: rolar as 89 decisões com probabilidade e 2º lugar. Fechar.
-7. **52–60 s** — No monitor do e-mail, a tecla verde de baixar (HTML de tabelas) e a amarela de copiar a assinatura para o
-   Gmail; no dos anúncios, a tecla verde de baixar o kit de banners.
+1. **0–5 s** — Open the page. First frame: the masking tape "Studio by Voice", the red **MIC** key, the VU meter
+   needle sweeping the scale, the 5 "no signal" monitors and the tape "89 decisions per pause".
+2. **5–20 s** — Press the **MIC** key and speak (or the cartridge **🍔 Rock burger place**): the VU needle dances, the
+   transcript runs in cream and grey, colored cables leave the speech toward the monitors, the 6 channels on the tape light up with each
+   call's latency, the knobs spin, the counter rolls to 89 and site, logo, carousels, email and banners
+   assemble **and change during the sentence**. The carousels advance slide by slide and the banners animate.
+3. **20–30 s** — Cartridge **🔄 I changed my mind**: on "…but thinking about it, I want something more sophisticated, for couples" everything changes
+   live — palette, fonts, carousel style, email type and ad concept.
+4. **30–40 s** — **Enlarge** the carousels (the 18 large slides), the email (master template in an email client +
+   signature in use) and the banners (applied on a news portal).
+5. **40–46 s** — Say "change the email to a promotion" or "make the ads more premium" (or type in the **Adjust** field
+   and press **Apply**): Jev redoes only that asset and sticks the "🔒 email" tape on the monitor.
+6. **46–52 s** — Green **X-Ray** key: scroll the 89 decisions with probability and runner-up. Close it.
+7. **52–60 s** — On the email monitor, the green download key (table HTML) and the yellow key to copy the signature to
+   Gmail; on the ads monitor, the green key to download the banner kit.
 
-## Como rodar
+## How to run
 
 ```bash
 cd "."
@@ -255,70 +256,70 @@ LOCAL_LLM_URL=http://127.0.0.1:8088/v1 LOCAL_LLM_MODEL=qwen3-30b-a3b PORT=4116 \
   node apps/estudio/server.mjs > scratch/logs/estudio.log 2>&1 &
 ```
 
-O e2e cria projetos de verdade. Depois de rodar em produção, tire-os da lista "Projetos anteriores" movendo os
-arquivos criados na janela do teste para uma pasta de arquivo (a lista só lê `projetos/<10 letras>.json`):
+The e2e creates real projects. After running it in production, remove them from the "Previous projects" list by moving the
+files created during the test window into an archive folder (the list only reads `projetos/<10 letters>.json`):
 `/var/lib/docker/volumes/jev_estudio_data/_data/projetos/_testes-e2e-AAAA-MM-DD/`.
 
-Atalhos: `/?exemplo=burger` (ou `virada`, `clinica`, `pet`, `b2b`, `ingles`, `pizzaA`, `pizzaB`) começa a fala simulada;
-`/?texto=...` gera direto de um texto.
+Shortcuts: `/?exemplo=burger` (or `virada`, `clinica`, `pet`, `b2b`, `ingles`, `pizzaA`, `pizzaB`) starts the simulated speech;
+`/?texto=...` generates straight from a text.
 
-## Deploy (para o integrador)
+## Deploy (for the integrator)
 
-- **Node 22, zero dependências npm.** O `Dockerfile.app` padrão serve (`CMD node server.mjs`). ~60 MB de RAM.
-- **Variáveis de ambiente:** `PORT` (4116 local / 3000 no container), `JEV_GATEWAY_URL` (http://gateway:8787),
-  `DATA_DIR` (/data — `stats.json` com contadores e `projetos/` com as versões), `LOCAL_LLM_URL` (produção: http://llm:8080/v1),
-  `LOCAL_LLM_MODEL` (qwen3-30b-a3b), opcionais `LOCAL_LLM_LABEL`, `LOCAL_LLM_MAX_QUEUE` (8), `SIM_LIVE_PER_IP_HOUR` (120 —
-  depois disso as falas *simuladas* usam o cache de 30 min do gateway), `MAX_UPDATES_PER_SESSION` (260).
-- Registrado em `apps.json`, `deploy/ready.json` e no DNS (`jev-estudio`). Publicar: `deploy/deploy.sh app-estudio`.
-- **Streaming:** `POST /api/decidir` e `POST /api/escrever` respondem `text/event-stream`; o Caddyfile gerado já não
-  comprime `/api/*` nem `text/event-stream` — nada a mudar.
-- **Microfone exige HTTPS** (o domínio já tem). No Chrome, o reconhecimento de voz do navegador manda o áudio para o Google;
-  só o texto chega ao servidor.
-- **Fontes embutidas** (OFL, em `public/fonts/`, 25 arquivos .woff2, 654 KB: as 20 famílias das marcas e a
-  Instrument Sans da interface; ver "Design v2"). No HTML e no logo baixados
-  entram em base64 só as do par escolhido.
-- **Gasto previsto:** ~US$ 0,0008 por atualização; limite de 70 atualizações/min por IP na rota e 260 por sessão de página.
+- **Node 22, zero npm dependencies.** The default `Dockerfile.app` works (`CMD node server.mjs`). ~60 MB of RAM.
+- **Environment variables:** `PORT` (4116 locally / 3000 in the container), `JEV_GATEWAY_URL` (http://gateway:8787),
+  `DATA_DIR` (/data — `stats.json` with counters and `projetos/` with the versions), `LOCAL_LLM_URL` (production: http://llm:8080/v1),
+  `LOCAL_LLM_MODEL` (qwen3-30b-a3b), optional `LOCAL_LLM_LABEL`, `LOCAL_LLM_MAX_QUEUE` (8), `SIM_LIVE_PER_IP_HOUR` (120 —
+  after that, *simulated* speeches use the gateway's 30 min cache), `MAX_UPDATES_PER_SESSION` (260).
+- Registered in `apps.json`, `deploy/ready.json` and DNS (`jev-estudio`). Publish: `deploy/deploy.sh app-estudio`.
+- **Streaming:** `POST /api/decidir` and `POST /api/escrever` respond with `text/event-stream`; the generated Caddyfile already does not
+  compress `/api/*` or `text/event-stream` — nothing to change.
+- **The microphone requires HTTPS** (the domain already has it). In Chrome, the browser's speech recognition sends the audio to Google;
+  only the text reaches the server.
+- **Embedded fonts** (OFL, in `public/fonts/`, 25 .woff2 files, 654 KB: the 20 brand families and the
+  Instrument Sans of the interface; see "Design v2"). In the downloaded HTML and logo
+  only the chosen pair goes in base64.
+- **Expected spend:** ~US$ 0.0008 per update; limit of 70 updates/min per IP on the route and 260 per page session.
 
-## Limitações conhecidas
+## Known limitations
 
-- **Voz:** Web Speech API funciona no Chrome, Edge e Safari; no Firefox o botão explica e sobra a simulação e a caixa de
-  texto. Permissão negada / sem microfone / sem internet → mensagem clara e o botão volta ao estado desligado.
-- **Nome e cidade** são literais: o nome só vem da fala com “se chama / chamada / o nome é / batizada de”; senão aparece
-  um nome **provisório** do segmento (em itálico, “sugestão”) que dá para editar. Cidades: ~100 cidades brasileiras.
-- **É um rascunho:** telefone “(DDD) 99999-0000”, endereço “Rua das Palmeiras, 240”, nota 4,9, números e logos de
-  clientes são *placeholders* de modelo, não dados reais; o domínio, os e-mails e o @ sugeridos são fictícios.
-- **E-mail baixado:** HTML de tabelas com estilos inline, sem SVG nem imagens (o Gmail remove SVG e `data:`), por isso as
-  ilustrações do painel viram blocos de cor e tipografia no arquivo. Imagens de verdade precisam ser hospedadas.
-- **Segmentos:** 32 tipos + “outro” (conteúdo genérico). Com fala curta ou ambígua o Jev oscila entre opções próximas
-  (ex.: pet shop — “sálvia” 28 % × “cores de brinquedo” 23 %); o Raio-X mostra isso.
-- **Fontes:** o estúdio usa 20 famílias próprias (OFL, em `public/fonts/`), iguais em qualquer computador. No e-mail
-  baixado e na assinatura, os clientes de e-mail usam a fonte de reserva (Arial/Georgia), porque não carregam fontes próprias.
-- **IA local:** uma geração por vez no servidor (fila compartilhada com os outros apps); o 1º token leva 5–11 s na CPU do
-  VPS; limite de 8 pedidos/min por IP e 1 escrita simultânea por pessoa. Se o modelo estiver carregando, o botão explica e
-  os textos da biblioteca continuam. Se o segmento mudar depois, os textos da IA são descartados.
-- **Microfone de verdade no teste automático:** o e2e prova o caminho do microfone com um reconhecedor injetado (parciais
-  palavra por palavra). Tentei também o Chrome do sistema em headless com áudio falso (`--use-file-for-fake-audio-capture`
-  + WAV da voz Luciana): o `webkitSpeechRecognition` existe e o botão entra em “Ouvindo…”, mas o serviço de voz do Google
-  não devolve transcrição em modo headless — fica para o teste manual na gravação.
-- Latência medida do Brasil; do servidor em Boston deve ser menor.
+- **Voice:** the Web Speech API works in Chrome, Edge and Safari; in Firefox the button explains and leaves the simulation and the text
+  box. Permission denied / no microphone / no internet → clear message and the button returns to the off state.
+- **Name and city** are literals: the name only comes from speech with "it's called / named / the name is / baptized"; otherwise a
+  **provisional** name of the segment appears (in italics, "suggestion") that can be edited. Cities: ~100 Brazilian cities.
+- **It is a draft:** phone "(DDD) 99999-0000", address "Rua das Palmeiras, 240", 4.9 rating, numbers and client logos are
+  model *placeholders*, not real data; the suggested domain, emails and @ are fictitious.
+- **Downloaded email:** table HTML with inline styles, no SVG or images (Gmail strips SVG and `data:`), which is why the
+  panel illustrations become color blocks and typography in the file. Real images need to be hosted.
+- **Segments:** 32 types + "other" (generic content). With short or ambiguous speech Jev oscillates between close options
+  (e.g. pet shop — "sage" 28% × "toy colors" 23%); the X-Ray shows that.
+- **Fonts:** the studio uses 20 own families (OFL, in `public/fonts/`), identical on any computer. In the downloaded email
+  and signature, email clients fall back to the reserve font (Arial/Georgia), because they do not load custom fonts.
+- **Local AI:** one generation at a time on the server (queue shared with the other apps); the 1st token takes 5–11 s on the
+  VPS CPU; limit of 8 requests/min per IP and 1 simultaneous write per person. If the model is loading, the button explains and
+  the library texts remain. If the segment changes later, the AI texts are discarded.
+- **A real microphone in the automated test:** the e2e proves the microphone path with an injected recognizer (partials
+  word by word). I also tried the system Chrome in headless with fake audio (`--use-file-for-fake-audio-capture`
+  + a WAV of the Luciana voice): `webkitSpeechRecognition` exists and the button enters "Listening…", but Google's voice service
+  does not return a transcript in headless mode — that stays for the manual test during recording.
+- Latency measured from Brazil; from the Boston server it should be lower.
 
-## Arquivos
+## Files
 
 ```
-server.mjs                 13 rotas: /api/config, /api/stats, /api/local, /api/decidir (SSE, 6 chamadas paralelas), /api/escrever
-                           (SSE, modelo local), /api/rota, /api/comando, /api/projetos (criar/listar/abrir) e as versões
-                           (/api/projetos/:id/versoes, uma versão, o logo SVG da versão)
-data/exemplos.json         as 9 falas dos cartuchos de “Simular fala” (inclui o par de paráfrases)
+server.mjs                 13 routes: /api/config, /api/stats, /api/local, /api/decidir (SSE, 6 parallel calls), /api/escrever
+                           (SSE, local model), /api/rota, /api/comando, /api/projetos (create/list/open) and the versions
+                           (/api/projetos/:id/versoes, one version, the version's SVG logo)
+data/exemplos.json         the 9 speeches of the "Simulate speech" cartridges (includes the paraphrase pair)
 public/index.html, style.css
-public/lib/biblioteca.mjs  opções + critérios (paletas, fontes, títulos, ganchos, CTAs, tons…)  ← a “política” do Jev
-public/lib/icones.mjs      80 ícones SVG desenhados para o app, cada um com critério
-public/lib/perguntas.mjs   as 89 perguntas em 6 grupos (servidor e Raio-X usam o mesmo arquivo)
-public/lib/seg-*.mjs       33 pacotes de texto por segmento
-public/lib/escritor.mjs    prompt do modelo local + leitor tolerante de “CAMPO: valor”
-public/js/app.mjs          controlador (fala → atualização → SSE → painéis, Raio-X, outra versão, IA local, baixar)
-public/js/contexto.mjs     respostas do Jev → contexto (extração literal de nome/cidade, decisões conjuntas, sorteio)
-public/js/site.mjs, marca.mjs, logos.mjs, arte.mjs   site, identidade e ilustrações
-public/js/carrossel.mjs, email.mjs, anuncios.mjs + public/css/   carrosséis, e-mail marketing e banners
-public/dev/galeria.html, public/dev/fixtures/   galeria de conferência com decisões reais do Jev (12 negócios); dev/ tem o brief e a captura
-public/js/voz.mjs          microfone (Web Speech) + fala simulada pelo mesmo caminho
+public/lib/biblioteca.mjs  options + criteria (palettes, fonts, titles, hooks, CTAs, tones…)  ← Jev's "policy"
+public/lib/icones.mjs      80 SVG icons drawn for the app, each with a criterion
+public/lib/perguntas.mjs   the 89 questions in 6 groups (server and X-Ray use the same file)
+public/lib/seg-*.mjs       33 text packages per segment
+public/lib/escritor.mjs    local model prompt + tolerant "FIELD: value" reader
+public/js/app.mjs          controller (speech → update → SSE → panels, X-Ray, another version, local AI, download)
+public/js/contexto.mjs     Jev's answers → context (literal name/city extraction, joint decisions, draw)
+public/js/site.mjs, marca.mjs, logos.mjs, arte.mjs   site, identity and illustrations
+public/js/carrossel.mjs, email.mjs, anuncios.mjs + public/css/   carousels, email marketing and banners
+public/dev/galeria.html, public/dev/fixtures/   review gallery with real Jev decisions (12 businesses); dev/ has the brief and the capture
+public/js/voz.mjs          microphone (Web Speech) + simulated speech through the same path
 ```

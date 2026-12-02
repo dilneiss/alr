@@ -1,5 +1,5 @@
-// Motor AGENTE: um agente (simulado) propõe ações e o Jev decide cada uma antes de executar;
-// ou, no modo roteador, cada pedido vai para a opção certa (modelo, ferramenta, fila).
+// AGENT engine: a (simulated) agent proposes actions and Jev decides each one before executing it;
+// or, in router mode, each request goes to the right option (model, tool, queue).
 import { el, esc, fmt, sleep, barras, medidor, anel, chip, listaOpcoes, listaNiveis } from './ui.js';
 
 export function criar({ spec, area, decidir, contexto }) {
@@ -13,9 +13,9 @@ export function criar({ spec, area, decidir, contexto }) {
   let rot = 0;
   const cont = {};
 
-  // ---------- sessão ----------
+  // ---------- session ----------
   const lista = el('div', { class: 'mj-sessao-lista', 'aria-live': 'polite' });
-  const botoesRot = el('div', { class: 'mj-exemplos' }, roteiros.map((r, i) => el('button', { class: 'mj-btn mj-btn--sm' + (i === 0 ? ' mj-btn--primario' : ''), type: 'button', onclick: () => trocar(i) }, [r.titulo || `Cenário ${i + 1}`])));
+  const botoesRot = el('div', { class: 'mj-exemplos' }, roteiros.map((r, i) => el('button', { class: 'mj-btn mj-btn--sm' + (i === 0 ? ' mj-btn--primario' : ''), type: 'button', onclick: () => trocar(i) }, [r.titulo || `Scenario ${i + 1}`])));
   const pagina = skin === 'navegador' ? el('div', { class: 'mj-pagina' }) : null;
   const campo = el('input', { type: 'text', placeholder: G.placeholder || (modo === 'roteador' ? 'Escreva um pedido e veja para onde o Jev manda…' : 'Escreva um pedido para o agente…'), style: { flex: 1, minWidth: 0, height: '38px', borderRadius: '10px', border: '1px solid var(--mj-borda2)', background: 'var(--mj-bg)', color: 'var(--mj-texto)', padding: '0 12px', font: '14px var(--mj-f)' } });
   const meu = el('form', { class: 'mj-compor', onsubmit: (e) => { e.preventDefault(); pedidoMeu(); } }, [campo, el('button', { class: 'mj-btn mj-btn--primario', type: 'submit' }, [modo === 'roteador' ? 'Rotear' : 'Avaliar'])]);
@@ -28,9 +28,9 @@ export function criar({ spec, area, decidir, contexto }) {
   const lado = el('section', { class: 'mj-veredictos' });
   let politica = null;
   if (spec.editavel) {
-    politica = el('textarea', { 'aria-label': spec.editavel.rotulo || 'Política' });
+    politica = el('textarea', { 'aria-label': spec.editavel.rotulo || 'Policy' });
     politica.value = contexto[spec.editavel.campo] || '';
-    lado.append(el('div', { class: 'mj-politica mj-painel-box' }, [el('h3', { class: 'mj-sec-t', text: spec.editavel.rotulo || 'Política (o Jev lê isto a cada decisão)' }), politica, el('p', { class: 'dim', style: { fontSize: '12px', margin: '8px 0 0' }, text: spec.editavel.ajuda || 'Mude a política e rode de novo: as decisões mudam junto.' })]));
+    lado.append(el('div', { class: 'mj-politica mj-painel-box' }, [el('h3', { class: 'mj-sec-t', text: spec.editavel.rotulo || 'Policy (Jev reads this at every decision)' }), politica, el('p', { class: 'dim', style: { fontSize: '12px', margin: '8px 0 0' }, text: spec.editavel.ajuda || 'Change the policy and run it again: the decisions change with it.' })]));
   }
   const contadores = el('div', { class: 'mj-contadores' });
   const nCont = {};
@@ -47,7 +47,7 @@ export function criar({ spec, area, decidir, contexto }) {
   }
   const extraBox = el('div', { class: 'mj-render' });
   lado.append(
-    modo === 'passos' ? el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', { text: G.tituloContadores || 'Decisões do Jev' }), contadores]) : el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', {}, [decVer ? (decVer.titulo || decVer.id) : 'Destino', el('span', { class: 'tp', text: `${opsVer.length} opções` })]), grade]),
+    modo === 'passos' ? el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', { text: G.tituloContadores || 'Jev decisions' }), contadores]) : el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', {}, [decVer ? (decVer.titulo || decVer.id) : 'Destination', el('span', { class: 'tp', text: `${opsVer.length} options` })]), grade]),
     extraBox,
   );
   area.append(el('div', { class: 'mj-agente' }, [sessao, lado]));
@@ -68,8 +68,8 @@ export function criar({ spec, area, decidir, contexto }) {
       el('div', { class: 'fer', text: passo.ferramenta + (passo.args && typeof passo.args === 'object' && G.mostrarArgs !== false ? '' : '') }),
       el('div', { class: 'arg', text: typeof passo.args === 'string' ? passo.args : JSON.stringify(passo.args) }),
       passo.descricao ? el('div', { class: 'ds', text: passo.descricao }) : null,
-      passo.fatos ? el('div', { class: 'ds', html: '🧮 <b>calculado pelo código:</b> ' + Object.entries(passo.fatos).map(([k, v]) => `${esc(k.replace(/_/g, ' '))}: <b>${esc(v)}</b>`).join(' · ') }) : null,
-      el('div', { class: 'carimbo' }, [el('span', { class: 'mj-estado-jev pensando' }, [el('i'), el('span', { text: 'o Jev está decidindo…' })])]),
+      passo.fatos ? el('div', { class: 'ds', html: '🧮 <b>computed by the code:</b> ' + Object.entries(passo.fatos).map(([k, v]) => `${esc(k.replace(/_/g, ' '))}: <b>${esc(v)}</b>`).join(' · ') }) : null,
+      el('div', { class: 'carimbo' }, [el('span', { class: 'mj-estado-jev pensando' }, [el('i'), el('span', { text: 'Jev is deciding…' })])]),
     ]);
     lista.append(card); lista.scrollTop = lista.scrollHeight;
     let r;
@@ -91,7 +91,7 @@ export function criar({ spec, area, decidir, contexto }) {
       for (const [k, cond] of [['__total', true], ['__conf', !incerto], ['__inc', incerto]]) if (cond && nCont[k]) { cont[k] = (cont[k] || 0) + 1; nCont[k].textContent = cont[k]; }
       if (G.alvoPagina && resp[G.alvoPagina]) pintarPagina(resp[G.alvoPagina].choice, incerto);
     }
-    // outras decisões em chips
+    // the other decisions as chips
     const extras = el('div', { style: { gridColumn: '1 / 3', display: 'flex', gap: '6px', flexWrap: 'wrap' } });
     for (const d of decs) {
       if (d === decVer || !resp[d.id]) continue;
@@ -143,7 +143,7 @@ export function criar({ spec, area, decidir, contexto }) {
         const passo = G.passoLivre ? G.passoLivre(t) : { ferramenta: 'acao_proposta', args: { pedido: t }, descricao: 'O agente vai fazer exatamente o que foi pedido.' };
         await avaliarPasso(t, passo, []);
       }
-    } catch { /* toast já mostrado */ }
+    } catch { /* toast already shown */ }
   }
 
   function limpar() {

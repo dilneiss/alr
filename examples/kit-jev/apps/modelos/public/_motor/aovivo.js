@@ -1,5 +1,5 @@
-// Motor AO VIVO: a cada pausa da digitação o Jev reavalia o texto inteiro e o painel muda na hora.
-// É a "IA imediata": decide dentro do tempo da interação, sem a pessoa pedir.
+// LIVE engine: at every typing pause Jev re-evaluates the whole text and the panel changes right away.
+// It is "immediate AI": it decides within the interaction time, without being asked.
 import { el, esc, fmt, sleep, barras, medidor, anel, chip, digitar, listaOpcoes, listaNiveis, debounce, toast } from './ui.js';
 
 export function criar({ spec, area, decidir, contexto }) {
@@ -9,7 +9,7 @@ export function criar({ spec, area, decidir, contexto }) {
   const minimo = A.minimo ?? 6;
   let seq = 0, ultima = null, ultimoTexto = '';
 
-  // papel padrão de cada decisão
+  // default role of each decision
   let primeiraChoice = true;
   for (const d of decs) {
     if (d.papel) continue;
@@ -21,13 +21,13 @@ export function criar({ spec, area, decidir, contexto }) {
 
   // ---------- editor ----------
   const campo = el('textarea', { placeholder: A.placeholder || 'Escreva aqui…', 'aria-label': A.rotulo || 'Texto', spellcheck: 'false', class: A.mono ? 'mono' : '' });
-  const estadoJev = el('span', { class: 'mj-estado-jev' }, [el('i'), el('span', { text: 'esperando você escrever' })]);
+  const estadoJev = el('span', { class: 'mj-estado-jev' }, [el('i'), el('span', { text: 'waiting for you to type' })]);
   const cab = el('div', { class: 'mj-editor-cab' }, [el('span', { class: 'bolas' }, [el('i'), el('i'), el('i')]), el('span', { text: A.janela || spec.titulo }), el('span', { style: { marginLeft: 'auto' } }, [estadoJev])]);
   const campos = A.cabecalho ? el('div', { class: 'mj-editor-campos' }, Object.entries(A.cabecalho).map(([k, v]) => el('div', {}, [el('span', { text: k }), el('b', { text: v, style: { fontWeight: 500 } })]))) : null;
   const botoesEx = el('div', { class: 'mj-exemplos' }, exemplos.map((ex, i) => el('button', { class: 'mj-btn mj-btn--sm', type: 'button', onclick: () => usarExemplo(i) }, [ex.titulo || `Exemplo ${i + 1}`])));
   const editor = el('section', { class: 'mj-editor mj-painel-box skin-' + (A.skin || 'padrao') }, [
     cab, campos, campo,
-    el('div', { class: 'mj-editor-pe' }, [el('span', { class: 'dim', text: A.dica || 'O Jev reavalia a cada pausa da digitação.' }), botoesEx]),
+    el('div', { class: 'mj-editor-pe' }, [el('span', { class: 'dim', text: A.dica || 'Jev re-evaluates at every typing pause.' }), botoesEx]),
   ]);
 
   // ---------- painel ----------
@@ -46,7 +46,7 @@ export function criar({ spec, area, decidir, contexto }) {
       const corpo = el('div'); widgets[d.id] = corpo; painel.append(corpo);
     } else if (d.papel === 'checklist' && !boxCheck) {
       boxCheck = el('div', { class: 'mj-check' });
-      painel.append(el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', {}, [A.tituloChecklist || 'O que o Jev confere', el('span', { class: 'tp', text: `${checklist.length} perguntas sim/não` })]), boxCheck]));
+      painel.append(el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', {}, [A.tituloChecklist || 'What Jev checks', el('span', { class: 'tp', text: `${checklist.length} yes/no questions` })]), boxCheck]));
       for (const c of checklist) {
         const it = el('div', { class: 'mj-check-item', title: c.pergunta, style: { '--tom': c.tom === 'bom' ? 'var(--mj-bom)' : c.tom === 'medio' ? 'var(--mj-medio)' : 'var(--mj-ruim)' } }, [el('span', { class: 'bx', text: '' }), el('span', { text: c.rotulo || c.titulo || c.id }), el('span', { class: 'p', text: '—' })]);
         widgets[c.id] = it; boxCheck.append(it);
@@ -54,14 +54,14 @@ export function criar({ spec, area, decidir, contexto }) {
     } else if (d.papel === 'linhas' && !widgets.__linhas) {
       const corpo = el('div', { class: 'mj-linhas' });
       widgets.__linhas = corpo;
-      painel.append(el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', {}, [A.tituloLinhas || 'Linha por linha', el('span', { class: 'tp', text: 'uma decisão por linha' })]), corpo]));
+      painel.append(el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', {}, [A.tituloLinhas || 'Line by line', el('span', { class: 'tp', text: 'one decision per line' })]), corpo]));
     }
   }
-  const trilha = el('div', { class: 'mj-trilha', 'aria-hidden': 'true' }, [el('span', { text: 'avaliações:' })]);
+  const trilha = el('div', { class: 'mj-trilha', 'aria-hidden': 'true' }, [el('span', { text: 'checks:' })]);
 
   area.append(el('div', { class: 'mj-aovivo' }, [editor, painel]), trilha);
 
-  // ---------- avaliação ----------
+  // ---------- evaluation ----------
   const avaliar = debounce(() => avaliarAgora(), A.debounce ?? 420);
   campo.addEventListener('input', () => {
     if (campo.value.trim().length >= minimo) { marcar('pensando', 'digitando…'); avaliar(); }
@@ -75,12 +75,12 @@ export function criar({ spec, area, decidir, contexto }) {
     if (texto.length < minimo) return null;
     if (!forcar && texto === ultimoTexto && ultima) return ultima;
     const meu = ++seq;
-    marcar('pensando', 'o Jev está lendo…');
+    marcar('pensando', 'Jev is reading…');
     let r;
-    // spec.estadoAtual(texto): o estado que a página acumulou (ex.: aparelhos já ligados) vai junto e substitui o campo spec.editavel.campo do contexto
+    // spec.estadoAtual(texto): the state the page accumulated (e.g. devices already on) goes along and replaces the spec.editavel.campo field of the context
     const ajustes = typeof spec.estadoAtual === 'function' ? spec.estadoAtual(texto) : undefined;
     try { r = await decidir({ texto, ajustes }, 'texto atual'); }
-    catch { marcar('', 'falhou — tente de novo'); return null; }
+    catch { marcar('', 'failed — try again'); return null; }
     if (meu !== seq) return r; // chegou uma resposta mais nova
     ultimoTexto = texto; ultima = r;
     marcar('ok', `decidido em ${fmt.ms(r.latencia_ms)}`);
@@ -116,7 +116,7 @@ export function criar({ spec, area, decidir, contexto }) {
       } else if (d.papel === 'medidor') {
         const nv = listaNiveis(d);
         w.innerHTML = '';
-        w.append(medidor(a, nv, { inverter: d.inverter }), el('p', { class: 'dim', style: { margin: '8px 0 0', fontSize: '12.5px' }, text: (nv[Math.round(a.score)] || {}).desc && (nv[Math.round(a.score)] || {}).desc !== (nv[Math.round(a.score)] || {}).rotulo ? nv[Math.round(a.score)].desc : `nota contínua ${fmt.num(a.score, 2)} de ${nv.length - 1}` }));
+        w.append(medidor(a, nv, { inverter: d.inverter }), el('p', { class: 'dim', style: { margin: '8px 0 0', fontSize: '12.5px' }, text: (nv[Math.round(a.score)] || {}).desc && (nv[Math.round(a.score)] || {}).desc !== (nv[Math.round(a.score)] || {}).rotulo ? nv[Math.round(a.score)].desc : `continuous score ${fmt.num(a.score, 2)} of ${nv.length - 1}` }));
       } else if (d.papel === 'checklist') {
         const lim = d.limiar ?? 0.5;
         const sim = a.noul >= lim;
@@ -168,7 +168,7 @@ export function criar({ spec, area, decidir, contexto }) {
   }
 
   if (exemplos[0] && !A.comecarVazio) { campo.value = exemplos[0].texto; setTimeout(() => avaliarAgora(true).catch(() => {}), 350); }
-  else if (typeof spec.render === 'function') { try { render.innerHTML = spec.render({ respostas: {} }, '', contexto) || ''; } catch (e) { console.warn(e); } }   // começa vazio, mas o painel já aparece
+  else if (typeof spec.render === 'function') { try { render.innerHTML = spec.render({ respostas: {} }, '', contexto) || ''; } catch (e) { console.warn(e); } }   // starts empty, but the panel already shows up
   return { tocar };
 }
 void esc; void toast;

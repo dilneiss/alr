@@ -1,16 +1,16 @@
-// Motor "palco": o app traz a própria tela (o arquivo de spec.palco.modulo, na pasta do app) e o motor dá o resto:
-// as chamadas ao Jev (jogadas), a voz, a fita das chamadas, os efeitos de som, o inspetor, a demonstração e o pacote.
+// "Stage" engine: the app brings its own screen (the spec.palco.modulo file, in the app folder) and the engine does the rest:
+// the calls to Jev (moves), the voice, the call tape, the sound effects, the inspector, the demonstration and the package.
 //
-// O módulo do app exporta: montar(api) → { tocar(sinal) }   (tocar = a demonstração automática do ▶)
+// The app module exports: montar(api) → { tocar(sinal) }   (tocar = the automatic ▶ demonstration)
 //   api.jev(jogada, dados, rotulo, { silencioso }) → respostas do Jev ({ chave: resposta }) — as perguntas saem da jogada
-//                                     no app.config.mjs; silencioso: falha sem aviso na tela (chamadas periódicas de jogo)
-//   api.ultima()                    → uma versão de api.jev em que só a resposta da chamada MAIS NOVA vale (as velhas viram null)
-//   api.voz.barraVoz({...})         → microfone + digitação + exemplos (ver voz.js); api.voz.SR = o reconhecedor de voz
-//                                     do navegador (null quando não há: aí só digitação e exemplos)
+//                                     in app.config.mjs; silencioso: fails with no on-screen warning (periodic game calls)
+//   api.ultima()                    → a version of api.jev where only the NEWEST call's answer counts (older ones become null)
+//   api.voz.barraVoz({...})         → microphone + typing + examples (see voz.js); api.voz.SR = the browser's speech recognizer
+//                                     (null when there is none: then only typing and examples)
 //   api.som                         → efeitos de som (pop, acerto, erro, apito, torcida… e laser, explosao, poder)
 //   api.ui                          → el, esc, fmt, toast, modal, sleep, debounce, reduzMovimento, barras, anel
-//   api.fita                        → a fita que mostra cada chamada chegando (latência, decisões, custo)
-//   api.area, api.spec, api.contexto, api.url(caminho) → endereço de um arquivo da pasta do app
+//   api.fita                        → the tape that shows each call arriving (latency, decisions, cost)
+//   api.area, api.spec, api.contexto, api.url(caminho) → address of a file in the app folder
 import { el, esc, fmt, toast, modal, sleep, debounce, reduzMovimento, barras, anel, topo, confiancaDe, nivelDe } from './ui.js';
 import * as voz from './voz.js';
 import { som } from './som.js';
@@ -28,8 +28,8 @@ function criarFita() {
   function add(r) {
     const d = r && r._jev; if (!d) return;
     const p = el('span', { class: 'mj-fita-p' + (d.cached ? ' cache' : ''), html:
-      `<i>⚡</i><b>${esc(d.cached ? 'cache' : fmt.ms(d.latency_ms))}</b><span>${fmt.int(d.n_questions)} ${d.n_questions === 1 ? 'decisão' : 'decisões'}</span><span>${esc(fmt.usd(d.cost))}</span>` });
-    for (const v of no.children) v.classList.add('velha');   // a mais nova fica sempre nítida (legível no vídeo)
+      `<i>⚡</i><b>${esc(d.cached ? 'cache' : fmt.ms(d.latency_ms))}</b><span>${fmt.int(d.n_questions)} ${d.n_questions === 1 ? 'decision' : 'decisions'}</span><span>${esc(fmt.usd(d.cost))}</span>` });
+    for (const v of no.children) v.classList.add('velha');   // the newest one always stays sharp (readable on video)
     no.prepend(p);
     while (no.children.length > 3) no.lastChild.remove();
   }

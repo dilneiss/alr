@@ -2742,6 +2742,24 @@ impl ArtifactService {
         let _ = self.root.metadata();
         Ok(canonical)
     }
+
+    /// Invoke `f` with a shared borrow of the active artifact's `SemanticCompilerModel`
+    /// when one is loaded and the runtime is neither quarantined nor revoked.
+    pub fn with_active_semantic_representation<T>(
+        &self,
+        f: impl FnOnce(Option<&alr_models::semantic_compiler::SemanticCompilerModel>) -> T,
+    ) -> T {
+        let guard = self.served.read();
+        let repr = if guard.quarantined || self.revocation.is_quarantined() {
+            None
+        } else {
+            guard
+                .active
+                .as_ref()
+                .and_then(|a| a.artifact.semantic_representation())
+        };
+        f(repr)
+    }
 }
 
 impl ArtifactProfile {

@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "audit_timestamp_utc": "2026-12-02T15:21:00Z",
+  "historical_observations": {
+    "ci_recent_runs_inspected": 15,
+    "ci_consecutive_failures_v8_3_to_v9_5": 14,
+    "latest_ci_run_id": 46904568014,
+    "latest_ci_conclusion": "success",
+    "latest_ci_commit_short": "3b8c4cc",
+    "historical_release_workflow_runs": 0,
+    "historical_git_tags": 0,
+    "historical_github_releases": 0,
+    "tracked_pyc_files_before_cleanup": 15,
+    "tracked_pyc_files_after_cleanup": 0
+  },
+  "defects_identified": [
+    {
+      "id": "ci_rel_01_fail_open_sbom",
+      "location": ".github/workflows/release.yml:36",
+      "description": "SBOM and minimal verification step masked failures via `|| true`."
+    },
+    {
+      "id": "ci_rel_02_fail_open_audit",
+      "location": ".github/workflows/release.yml:38",
+      "description": "`cargo audit` had `continue-on-error: true`, hiding dependency vulnerability failures."
+    },
+    {
+      "id": "ci_rel_03_no_auto_main_prerelease",
+      "location": ".github/workflows/release.yml:3-8,115",
+      "description": "Release publishing only ran on manual tag pushes or manual dispatch; pushes to main never produced automated pre-releases."
+    },
+    {
+      "id": "ci_rel_04_missing_serve_binaries",
+      "location": ".github/workflows/release.yml:82-90",
+      "description": "Only `alr-cli` (`alr`) was built and packaged; headless `alr-serve` minimal and semantic CPU-only binaries were omitted."
+    },
+    {
+      "id": "ci_rel_05_skipped_postbuild_smoke",
+      "location": ".github/workflows/release.yml:101",
+      "description": "`generate_sbom_and_verify_release.py` ran with `--no-build` and no binary paths, skipping real smoke verification of release artifacts."
+    },
+    {
+      "id": "ci_rel_06_windows_certutil_format",
+      "location": ".github/workflows/release.yml:105",
+      "description": "Windows builds used `certutil -hashfile` producing non-`sha256sum` output and skipped the minimal executable."
+    },
+    {
+      "id": "ci_rel_07_permissions_concurrency_python",
+      "location": ".github/workflows/ci.yml, .github/workflows/release.yml",
+      "description": "Missing workflow-level `contents: read`, missing `concurrency` controls, missing Python setup across Windows/Linux, and missing tracked `.pyc` / YAML policy gates."
+    }
+  ],
+  "remediation": {
+    "fail_open_directives_remaining": 0,
+    "permissions_least_privilege": true,
+    "concurrency_guarded": true,
+    "automated_main_prerelease_tag_format": "v<semver>-dev.<run_number>.<short_sha>",
+    "packaged_binaries_per_target": [
+      "alr-<target>",
+      "alr-<target>-minimal",
+      "alr-serve-<target>-minimal",
+      "alr-serve-<target>-semantic"
+    ],
+    "sbom_formats": ["CycloneDX-1.5", "SPDX-2.3"],
+    "checksum_manifest": "SHA256SUMS.txt (GNU sha256sum validated fail-closed via `sha256sum -c`)",
+    "cpu_only_enforced": true,
+    "experimental_qualification_disclosed_automatically": true
+  },
+  "local_preflight_validation": {
+    "workflow_yaml_parse": "passed",
+    "tracked_pyc_count": 0,
+    "sbom_crate_count": 335,
+    "minimal_cli_onnx_free": true,
+    "minimal_serve_onnx_free": true,
+    "gpu_crates_in_production_profiles": [],
+    "cargo_audit_vulnerabilities": 0,
+    "cargo_audit_unmaintained_warnings": 3,
+    "workspace_tests": {
+      "targets": 144,
+      "passed": 894,
+      "failed": 0,
+      "ignored": 1
+    }
+  }
+}

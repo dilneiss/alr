@@ -1,5 +1,5 @@
-// Motor CONVERSA: um roteiro (WhatsApp, ligação, reunião, aula, live, balcão, RPG…) roda na tela;
-// o Jev julga cada fala de quem deve ser analisado e o app reage (alerta, cartão, resposta pronta escolhida pelo Jev).
+// CONVERSATION engine: a script (WhatsApp, call, meeting, class, live, counter, RPG…) plays on screen;
+// Jev judges each line of whoever must be analyzed and the app reacts (alert, card, ready reply chosen by Jev).
 import { el, esc, fmt, sleep, barras, medidor, anel, chip, listaOpcoes, listaNiveis, topo } from './ui.js';
 
 export function criar({ spec, area, decidir, contexto }) {
@@ -29,10 +29,10 @@ export function criar({ spec, area, decidir, contexto }) {
   const btEnviar = el('button', { class: 'mj-btn mj-btn--primario', type: 'submit' }, ['Enviar']);
   const compor = el('form', { class: 'mj-compor', onsubmit: (e) => { e.preventDefault(); enviarMeu(); } }, [quemSel, campo, btEnviar]);
   const extraTopo = skin === 'live' ? el('div', { class: 'mj-live-video' }, [el('span', { class: 'ao-vivo', text: 'AO VIVO' }), el('span', { text: C.avatar || '🎥' })]) : null;
-  const telaCliente = skin === 'balcao' ? el('div', { class: 'mj-tela-cliente' }, [el('div', {}, [el('div', { class: 'rot', text: C.rotuloTela || 'Tela do cliente' }), el('div', { class: 'dim', style: { fontSize: '13px', marginTop: '6px' }, text: 'A sugestão aparece aqui só quando o Jev acha que é a hora.' })])]) : null;
+  const telaCliente = skin === 'balcao' ? el('div', { class: 'mj-tela-cliente' }, [el('div', {}, [el('div', { class: 'rot', text: C.rotuloTela || 'Client screen' }), el('div', { class: 'dim', style: { fontSize: '13px', marginTop: '6px' }, text: 'The suggestion appears here only when Jev thinks it is time.' })])]) : null;
   const palco = el('section', { class: 'mj-palco mj-painel-box skin-' + skin }, [cab, extraTopo, msgs, telaCliente, compor]);
 
-  // ---------- análise ----------
+  // ---------- analysis ----------
   const placarDecs = decs.filter((d) => ['checklist', 'medidor', 'destaque', 'contador'].includes(d.papel));
   const placarBox = el('div', { class: 'grade' });
   const widgets = {};
@@ -117,7 +117,7 @@ export function criar({ spec, area, decidir, contexto }) {
       } else {
         const sim = a.noul >= (d.limiar ?? 0.5);
         if (sim && d.alerta) alerta = true;
-        val = el('span', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, [anel(a.noul, { tamanho: 26, cor: sim ? (d.tom === 'bom' ? 'var(--mj-bom)' : 'var(--mj-ruim)') : 'var(--mj-dim)' }), el('span', { class: sim ? '' : 'dim', text: sim ? (d.rotuloSim || 'sim') : (d.rotuloNao || 'não') })]);
+        val = el('span', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, [anel(a.noul, { tamanho: 26, cor: sim ? (d.tom === 'bom' ? 'var(--mj-bom)' : 'var(--mj-ruim)') : 'var(--mj-dim)' }), el('span', { class: sim ? '' : 'dim', text: sim ? (d.rotuloSim || 'yes') : (d.rotuloNao || 'no') })]);
       }
       linhas.push(el('div', { class: 'lin' }, [el('span', { text: d.titulo || d.id }), val]));
     }
@@ -141,7 +141,7 @@ export function criar({ spec, area, decidir, contexto }) {
         w.corpo.innerHTML = '';
         w.corpo.append(el('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, [
           anel(max, { tamanho: 36, cor: ja ? (d.tom === 'bom' ? 'var(--mj-bom)' : 'var(--mj-ruim)') : 'var(--mj-dim)' }),
-          el('b', { style: { color: ja ? (d.tom === 'bom' ? 'var(--mj-bom)' : 'var(--mj-ruim)') : 'var(--mj-mudo)' }, text: ja ? (d.rotuloSim || 'apareceu') : (d.rotuloNao || 'ainda não') }),
+          el('b', { style: { color: ja ? (d.tom === 'bom' ? 'var(--mj-bom)' : 'var(--mj-ruim)') : 'var(--mj-mudo)' }, text: ja ? (d.rotuloSim || 'found it') : (d.rotuloNao || 'not yet') }),
         ]));
       } else if (d.papel === 'medidor') {
         const nv = listaNiveis(d);
@@ -151,7 +151,7 @@ export function criar({ spec, area, decidir, contexto }) {
       } else if (d.papel === 'destaque') {
         const ops = listaOpcoes(d, contexto); const o = ops.find((x) => x.id === a.choice) || { rotulo: a.choice };
         w.corpo.className = ''; w.corpo.innerHTML = '';
-        w.corpo.append(el('div', { class: 'mj-destaque troca', style: { marginBottom: '6px' } }, [el('span', { class: 'ic', style: { width: '40px', height: '40px', fontSize: '20px' }, text: o.icone || '✦' }), el('div', {}, [el('div', { class: 'nm', style: { fontSize: '16px' }, text: o.rotulo }), el('div', { class: 'ds', text: fmt.pct(a.probabilities?.[a.choice]) + ' de confiança' })])]));
+        w.corpo.append(el('div', { class: 'mj-destaque troca', style: { marginBottom: '6px' } }, [el('span', { class: 'ic', style: { width: '40px', height: '40px', fontSize: '20px' }, text: o.icone || '✦' }), el('div', {}, [el('div', { class: 'nm', style: { fontSize: '16px' }, text: o.rotulo }), el('div', { class: 'ds', text: fmt.pct(a.probabilities?.[a.choice]) + ' confidence' })])]));
       } else if (d.papel === 'contador') {
         const lim = d.limiar ?? 0.5;
         const n = w.hist.filter((x) => (x.type === 'noul' ? x.noul >= lim : true)).length;
@@ -164,7 +164,7 @@ export function criar({ spec, area, decidir, contexto }) {
   async function fala(quem, texto, sinal) {
     const no = balao(quem, texto);
     const registro = { quem: (part[quem] && part[quem].nome) || quem, texto };
-    // o Jev julga a fala atual com o histórico ATÉ ela (a fala vai em fala_atual, sem duplicar)
+    // Jev judges the current line with the history UP TO it (the line goes in fala_atual, without duplicating)
     if (!analisar.includes(quem)) { historico.push(registro); if (historico.length > 12) historico.shift(); }
     if (analisar.includes(quem)) {
       const resp = await analisarFala(quem, texto, no);
@@ -190,14 +190,14 @@ export function criar({ spec, area, decidir, contexto }) {
   async function enviarMeu() {
     const t = campo.value.trim(); if (!t) return;
     campo.value = ''; btEnviar.disabled = true;
-    try { await fala(quemSel ? quemSel.value : voce, t); } catch { /* toast já mostrado */ } finally { btEnviar.disabled = false; campo.focus(); }
+    try { await fala(quemSel ? quemSel.value : voce, t); } catch { /* toast already shown */ } finally { btEnviar.disabled = false; campo.focus(); }
   }
 
   function limpar() {
     msgs.innerHTML = ''; cards.innerHTML = ''; historico = []; estadoApp = {}; nAnalises = 0;
     analise.querySelector('.mj-sec-t .n').textContent = '';
     for (const d of placarDecs) { widgets[d.id].hist = []; widgets[d.id].corpo.className = 'dim'; widgets[d.id].corpo.textContent = 'aguardando…'; }
-    if (telaCliente) telaCliente.innerHTML = `<div><div class="rot">${esc(C.rotuloTela || 'Tela do cliente')}</div><div class="dim" style="font-size:13px;margin-top:6px">A sugestão aparece aqui só quando o Jev acha que é a hora.</div></div>`;
+    if (telaCliente) telaCliente.innerHTML = `<div><div class="rot">${esc(C.rotuloTela || 'Client screen')}</div><div class="dim" style="font-size:13px;margin-top:6px">The suggestion appears here only when Jev thinks it is time.</div></div>`;
     extraTopo?.querySelector('.produto')?.remove();
     if (C.abertura) balao('__sistema', C.abertura, { classe: 'sistema' });
   }
@@ -210,13 +210,13 @@ export function criar({ spec, area, decidir, contexto }) {
     if (window.MJ && window.MJ.tocar) window.MJ.tocar();
   }
 
-  // regras editáveis (spec.editavel): o texto vai junto em cada chamada e substitui o campo do contexto
+  // editable rules (spec.editavel): the text goes along in every call and replaces the context field
   if (spec.editavel) {
     const ta = el('textarea', { 'aria-label': spec.editavel.rotulo || 'Regras' });
     ta.value = contexto[spec.editavel.campo] || '';
     regrasTa = ta;
     cab.querySelector('.roteiros').prepend(el('button', { class: 'mj-btn mj-btn--sm mj-btn--ghost', type: 'button', onclick: () => {
-      const box = el('div', {}, [el('p', { class: 'dim', text: spec.editavel.ajuda || 'O Jev lê este texto em cada decisão. Mude e mande uma fala nova.' }), ta]);
+      const box = el('div', {}, [el('p', { class: 'dim', text: spec.editavel.ajuda || 'Jev reads this text at every decision. Change it and send a new line.' }), ta]);
       ta.style.cssText = 'width:100%;min-height:180px;border-radius:10px;border:1px solid var(--mj-borda2);background:var(--mj-bg);color:var(--mj-texto);font:13px/1.5 var(--mj-f);padding:10px';
       import('./ui.js').then(({ modal }) => modal(spec.editavel.rotulo || 'Regras', box, { largo: true }));
     } }, ['✎ ' + (spec.editavel.botao || 'Regras')]));

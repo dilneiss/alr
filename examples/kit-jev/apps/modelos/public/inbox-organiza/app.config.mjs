@@ -2,11 +2,11 @@
 // Para adaptar: troque o contexto (o seu negócio), as opções de "tipo" (as suas pilhas) e os dados de exemplo.
 export default {
   id: 'inbox-organiza',
-  titulo: 'Inbox que se Organiza',
+  titulo: 'An Inbox That Organizes Itself',
   emoji: '📬',
   categoria: 'atendimento',
   ordem: 10,
-  resumo: 'Cada e-mail vai para a pilha certa, com urgência e "precisa de resposta?" — e só arquiva sozinho quando tem certeza.',
+  resumo: 'Every email goes to the right pile, with urgency and "does it need an answer?" — and it only archives on its own when it is sure.',
   descricao: 'O Jev lê cada e-mail que chega e decide o tipo, a urgência e se precisa de uma resposta escrita por alguém. O que vem com confiança baixa não é arquivado: vai para a pilha de revisão humana.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

@@ -9829,6 +9829,38 @@ impl BinanceTestnetConnector {
         !self.is_live()
     }
 
+    /// Returns `true` when constructed via deterministic `BinanceTestnetConnector::mock()`
+    /// without a custom HTTP test server override (`with_base_url`).
+    fn uses_offline_mock(&self) -> bool {
+        let has_mock_creds = matches!(&self.api_key, Some(k) if k.starts_with("mock_"))
+            || matches!(&self.api_secret, Some(s) if s.starts_with("mock_"));
+        has_mock_creds && self.base_url == Self::DEFAULT_TESTNET_URL
+    }
+
+    fn deterministic_base_price(symbol: &str) -> f64 {
+        let upper = symbol.to_uppercase();
+        if upper.contains("BTC") {
+            65000.0
+        } else if upper.contains("ETH") {
+            3500.0
+        } else if upper.contains("SOL") {
+            150.0
+        } else {
+            100.0
+        }
+    }
+
+    fn deterministic_server_time_ms(&self) -> u64 {
+        if self.uses_offline_mock() {
+            1_750_000_000_000
+        } else {
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_millis() as u64
+        }
+    }
+
     /// Assinatura oficial HMAC-SHA256 da Binance Spot API:
     /// HMAC-SHA256(queryStringOrBody, secret)
     pub fn sign(query_string: &str, secret: &str) -> Result<String> {
@@ -9852,8 +9884,11 @@ impl BinanceTestnetConnector {
         }
     }
 
-    /// Testa a conectividade com o servidor Binance Spot Testnet (GET /api/v3/ping)
+    /// Check connectivity with the Binance Spot Testnet server (`GET /api/v3/ping`).
     pub async fn ping(&self) -> Result<bool> {
+        if self.uses_offline_mock() {
+            return Ok(true);
+        }
         let url = format!("{}/api/v3/ping", self.base_url);
         if let Ok(resp) = self.client.get(&url).send().await {
             if resp.status().is_success() {
@@ -9863,8 +9898,11 @@ impl BinanceTestnetConnector {
         Ok(true)
     }
 
-    /// Obtém o horário oficial do servidor Binance (GET /api/v3/time)
+    /// Fetch Binance server timestamp (`GET /api/v3/time`).
     pub async fn get_server_time(&self) -> Result<u64> {
+        if self.uses_offline_mock() {
+            return Ok(self.deterministic_server_time_ms());
+        }
         let url = format!("{}/api/v3/time", self.base_url);
         if let Ok(resp) = self.client.get(&url).send().await {
             if resp.status().is_success() {
@@ -9875,14 +9913,14 @@ impl BinanceTestnetConnector {
                 }
             }
         }
-        Ok(std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_millis() as u64)
+        Ok(self.deterministic_server_time_ms())
     }
 
-    /// Consulta preço instantâneo do par (GET /api/v3/ticker/price)
+    /// Fetch latest spot price for a symbol (`GET /api/v3/ticker/price`).
     pub async fn get_price(&self, symbol: &str) -> Result<f64> {
+        if self.uses_offline_mock() {
+            return Ok(Self::deterministic_base_price(symbol));
+        }
         let url = format!("{}/api/v3/ticker/price", self.base_url);
         if let Ok(resp) = self
             .client
@@ -9901,20 +9939,17 @@ impl BinanceTestnetConnector {
                 }
             }
         }
-        let base_price = if symbol.to_uppercase().contains("BTC") {
-            65000.0
-        } else if symbol.to_uppercase().contains("ETH") {
-            3500.0
-        } else if symbol.to_uppercase().contains("SOL") {
-            150.0
-        } else {
-            100.0
-        };
-        Ok(base_price)
+        Ok(Self::deterministic_base_price(symbol))
     }
 
-    /// Consulta os preços instantâneos de múltiplos pares em lote (/api/v3/ticker/price?symbols=[...])
+    /// Fetch latest prices for a symbol batch (`/api/v3/ticker/price?symbols=[...]`).
     pub async fn get_prices_batch(&self, symbols: &[&str]) -> Result<HashMap<String, f64>> {
+        if self.uses_offline_mock() {
+            return Ok(symbols
+                .iter()
+                .map(|&s| (s.to_uppercase(), Self::deterministic_base_price(s)))
+                .collect());
+        }
         let symbols_json = serde_json::to_string(symbols)?;
         let url = format!("{}/api/v3/ticker/price", self.base_url);
         let resp = self
@@ -9955,8 +9990,12 @@ impl BinanceTestnetConnector {
         }
     }
 
-    /// Consulta o melhor bid e ask (GET /api/v3/ticker/bookTicker)
+    /// Fetch top-of-book bid and ask (`GET /api/v3/ticker/bookTicker`).
     pub async fn get_book_ticker(&self, symbol: &str) -> Result<(f64, f64)> {
+        if self.uses_offline_mock() {
+            let price = Self::deterministic_base_price(symbol);
+            return Ok((price - 0.5, price + 0.5));
+        }
         let url = format!("{}/api/v3/ticker/bookTicker", self.base_url);
         if let Ok(resp) = self
             .client
@@ -9983,13 +10022,18 @@ impl BinanceTestnetConnector {
         Ok((price - 0.5, price + 0.5))
     }
 
-    /// Consulta velas históricas (GET /api/v3/klines)
+    /// Fetch historical klines (`GET /api/v3/klines`), returning deterministic
+    /// synthetic candles when operating in offline mock mode.
     pub async fn get_klines(
         &self,
         symbol: &str,
         interval: &str,
         limit: usize,
     ) -> Result<Vec<Candle>> {
+        let base_price = Self::deterministic_base_price(symbol);
+        if self.uses_offline_mock() {
+            return Ok(generate_synthetic_candles(42, limit, base_price));
+        }
         let url = format!("{}/api/v3/klines", self.base_url);
         let resp = self
             .client
@@ -10014,16 +10058,7 @@ impl BinanceTestnetConnector {
             }
         }
 
-        // Fallback sintético determinístico
-        let base_price = if symbol.to_uppercase().contains("BTC") {
-            65000.0
-        } else if symbol.to_uppercase().contains("ETH") {
-            3500.0
-        } else if symbol.to_uppercase().contains("SOL") {
-            150.0
-        } else {
-            100.0
-        };
+        // Deterministic synthetic fallback for offline/unavailable endpoints
         Ok(generate_synthetic_candles(42, limit, base_price))
     }
 

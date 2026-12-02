@@ -17,11 +17,11 @@ const nivelDe = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).
 
 export default {
   id: 'detector-falacias',
-  titulo: 'Detector de Falácias ao Vivo',
+  titulo: 'Live Fallacy Detector',
   emoji: '🥊',
   categoria: 'voz',
   ordem: 65,
-  resumo: 'Num debate ao vivo, cada fala recebe o nome da falácia que comete (ou nenhuma) e uma nota de força do argumento.',
+  resumo: 'In a live debate, every statement gets the name of the fallacy it commits (or none) and a score for how strong the argument is.',
   descricao: 'O Jev escolhe a falácia numa lista fechada de nove (mais "nenhuma") e pontua a força do argumento numa escala de quatro níveis. Como ele só escolhe da lista, nenhum nome de falácia é inventado, e quem traz dado de verdade aparece como argumento forte.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',

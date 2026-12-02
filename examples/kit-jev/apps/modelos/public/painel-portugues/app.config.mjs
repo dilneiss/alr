@@ -128,11 +128,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 export default {
   id: 'painel-portugues',
-  titulo: 'Painel em Português',
+  titulo: 'A Dashboard in Plain Words',
   emoji: '📊',
   categoria: 'imediata',
   ordem: 4,
-  resumo: 'Escreva a pergunta do seu jeito (“ticket médio por canal em Curitiba, mês passado”) e o gráfico aparece, sem SQL.',
+  resumo: 'Ask the question in your own words ("average ticket by channel in Curitiba last month") and the chart appears, no SQL needed.',
   descricao: 'A cada pausa da digitação o Jev escolhe 4 coisas numa chamada só: a métrica, a quebra, a região e o período, sempre entre colunas que existem. O código soma os dados e desenha o gráfico; se a pergunta pede um dado que o painel não tem, ele diz que não tem em vez de inventar.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'aovivo',

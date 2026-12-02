@@ -1,15 +1,15 @@
-// Extrato que se Categoriza — cada linha crua do extrato ("PAG*RANGOJA DELIVERY", "DARF 0190") vai para a categoria certa, com "todo mês?" e "deduz no IR?".
-// Para adaptar: troque as categorias (as do seu orçamento ou plano de contas) e cole as linhas do seu extrato; as somas ficam com o código.
+// A Statement That Sorts Itself — each raw statement line ("PAG*RANGOJA DELIVERY", "DARF 0190") goes to the right category, with "every month?" and "tax deductible?".
+// To adapt: replace the categories (from your budget or chart of accounts) and paste lines from your own statement; the totals come from the code.
 const brl = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
 
 const CATEGORIAS = [
-  { id: 'alimentacao', rotulo: 'Alimentação', icone: '🍽️', cor: '#f97316', desc: 'mercado, padaria, açougue, restaurante, lanchonete, delivery de comida' },
-  { id: 'moradia', rotulo: 'Casa', icone: '🏠', cor: '#60a5fa', desc: 'aluguel, condomínio, conta de luz, água, gás, internet de casa' },
-  { id: 'transporte', rotulo: 'Transporte', icone: '🚗', cor: '#a78bfa', desc: 'combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô' },
-  { id: 'saude_educacao', rotulo: 'Saúde e educação', icone: '🩺', cor: '#34d399', desc: 'farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso' },
-  { id: 'assinaturas', rotulo: 'Assinaturas', icone: '📺', cor: '#f472b6', desc: 'serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube' },
-  { id: 'impostos', rotulo: 'Impostos e taxas', icone: '🧾', cor: '#facc15', desc: 'DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo' },
-  { id: 'outros', rotulo: 'Outros', icone: '💬', cor: '#94a3b8', desc: 'transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras' },
+  { id: 'alimentacao', rotulo: 'Food', icone: '🍽️', cor: '#f97316', desc: 'grocery store, bakery, butcher, restaurant, snack bar, food delivery' },
+  { id: 'moradia', rotulo: 'Home', icone: '🏠', cor: '#60a5fa', desc: 'rent, building fees, electricity, water, gas, home internet' },
+  { id: 'transporte', rotulo: 'Transport', icone: '🚗', cor: '#a78bfa', desc: 'fuel, ride-hailing, tolls, parking, bus, subway' },
+  { id: 'saude_educacao', rotulo: 'Health and education', icone: '🩺', cor: '#34d399', desc: 'pharmacy, health plan, appointment, psychologist, exam, dentist, school, college, course' },
+  { id: 'assinaturas', rotulo: 'Subscriptions', icone: '📺', cor: '#f472b6', desc: 'a service charged every month: video or music streaming, cloud, software, app, gym, club' },
+  { id: 'impostos', rotulo: 'Taxes and fees', icone: '🧾', cor: '#facc15', desc: 'income tax slip, sole-proprietor monthly tax, property tax, vehicle tax, government fees and bills' },
+  { id: 'outros', rotulo: 'Other', icone: '💬', cor: '#94a3b8', desc: 'transfer to a person with no reason written, cash withdrawal, or a purchase that fits nowhere else' },
 ];
 
 const LINHAS = [
@@ -28,7 +28,7 @@ const LINHAS = [
   { id: 'x13', data: '10/10', descricao: 'ENERGIA LUZ DO VALE CONTA 10/26', valor: -198.43, esperado: { categoria: 'moradia', recorrente: true } },
   { id: 'x14', data: '12/10', descricao: 'ACADEMIA CORPO LIVRE MENSAL', valor: -119.9, esperado: { categoria: 'assinaturas', recorrente: true, dedutivel_ir: false } },
   { id: 'x15', data: '13/10', descricao: 'PIX ENVIADO DRA MARINA AZEVEDO PSICOLOGIA', valor: -250.0, esperado: { categoria: 'saude_educacao', dedutivel_ir: true } },
-  { id: 'x16', data: '15/10', descricao: 'EC*JRS SERVICOS LTDA', valor: -120.0 }, // ninguém sabe o que é: sem esperado, vai para a pessoa
+  { id: 'x16', data: '15/10', descricao: 'EC*JRS SERVICOS LTDA', valor: -120.0 }, // nobody knows what it is: no expectation, it goes to a person
   { id: 'x17', data: '18/10', descricao: 'ESCOLA VIVER E APRENDER MENSALID', valor: -1340.0, esperado: { categoria: 'saude_educacao', recorrente: true, dedutivel_ir: true } },
   { id: 'x18', data: '20/10', descricao: 'SAQUE 24H 0412', valor: -200.0, esperado: { categoria: 'outros', recorrente: false } },
   { id: 'x19', data: '22/10', descricao: 'SONORIFY*FAMILIA MUSICA', valor: -34.9, esperado: { categoria: 'assinaturas', recorrente: true } },
@@ -37,53 +37,53 @@ const LINHAS = [
 
 export default {
   id: 'extrato-categoriza',
-  titulo: 'Extrato que se Categoriza',
+  titulo: 'A Statement That Sorts Itself',
   emoji: '🏦',
   categoria: 'dados',
   ordem: 40,
-  resumo: 'Cada linha crua do extrato vai para a categoria certa, com "é todo mês?" e "deduz no IR?", e no fim você vê quanto paga de assinaturas.',
-  descricao: '"PAG*RANGOJA DELIVERY", "DM*TELAPLAY" e "DARF 0190" não dizem nada para uma regra de texto. O Jev lê cada lançamento e escolhe a categoria numa lista fechada, marca o que se repete todo mês e o que pode ser deduzido no Imposto de Renda; as somas são do código. A comunidade categorizou 34 meses de extrato em 20 segundos.',
+  resumo: 'Every raw bank line goes to the right category, with "is it every month?" and "is it tax deductible?", and at the end you see how much you pay in subscriptions.',
+  descricao: '"PAG*RANGOJA DELIVERY", "DM*TELAPLAY" and "DARF 0190" mean nothing to a text rule. Jev reads each entry and picks a category from a closed list, flags what repeats every month and what can be deducted on the income tax return; the totals come from the code. The community categorized 34 months of statements in 20 seconds.',
   marcas: ['volume', 'lista fechada'],
   motor: 'fluxo',
   tema: { acento: '#12a679', acento2: '#fcd34d' },
-  origem: 'comunidade: 34 meses de contabilidade categorizados em 20 s',
+  origem: 'community: 34 months of accounting categorized in 20 s',
 
   contexto: {
-    conta: 'conta corrente de pessoa física: designer autônoma, MEI, mora de aluguel com uma filha em idade escolar',
-    mes: 'outubro de 2026, só as saídas',
+    conta: 'personal checking account: self-employed designer, sole proprietor, rents a home with a school-age daughter',
+    mes: 'October 2026, outgoing only',
   },
 
   decisoes: [
     {
       id: 'categoria', tipo: 'choice', titulo: 'Categoria',
-      pergunta: 'Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco ("PAG*", "PIX ENVIADO", "DM*", "DARF"…) e pense no que foi comprado ou pago. Escolha "outros" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).',
+      pergunta: 'Which budget category does this statement entry belong to? Read the raw bank description ("PAG*", "PIX ENVIADO", "DM*", "DARF"…) and think about what was bought or paid. Choose "other" when there is no way to tell (e.g. a PIX to a person, with no reason written).',
       opcoes: CATEGORIAS,
     },
     {
-      id: 'recorrente', tipo: 'noul', titulo: 'Todo mês', rotulo: 'todo mês', icone: '🔁', tom: 'info', limiar: 0.6,
-      pergunta: 'Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.',
+      id: 'recorrente', tipo: 'noul', titulo: 'Every month', rotulo: 'every month', icone: '🔁', tom: 'info', limiar: 0.6,
+      pergunta: 'Does this expense repeat every month with a similar amount (rent, utility bill, subscription, tuition, plan, monthly tax or installment)? One-off purchases (grocery, bakery, delivery, fuel, pharmacy, ride, withdrawal) do not count.',
     },
     {
-      id: 'dedutivel_ir', tipo: 'noul', titulo: 'Deduz no IR', rotulo: 'deduz no IR', icone: '🧾', tom: 'bom', limiar: 0.6,
-      pergunta: 'Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.',
+      id: 'dedutivel_ir', tipo: 'noul', titulo: 'Tax deductible', rotulo: 'tax deductible', icone: '🧾', tom: 'bom', limiar: 0.6,
+      pergunta: 'Can this expense be deducted on the personal income tax return? Deductible: medical appointment, psychologist, dentist, exam, health plan, hospital, school and college, PGBL private pension. NOT deductible: pharmacy and medicine, gym, open course, subscriptions, grocery, rent, transport and taxes.',
     },
   ],
 
   fluxo: {
     colunas: 'categoria',
-    rotuloItem: 'Lançamento do extrato',
+    rotuloItem: 'Statement entry',
     lote: 4,
     ritmo: 5500,
-    humano: { limiar: 0.7, rotulo: 'Perguntar à dona da conta', icone: '🙋' },
+    humano: { limiar: 0.7, rotulo: 'Ask the account owner', icone: '🙋' },
     cartao: { titulo: 'descricao', subtitulo: 'data', valor: 'valor' },
-    entrada: { placeholder: 'Cole uma linha do seu extrato (ex.: "PAG*PADARIA CENTRAL 23,50") e veja a categoria…', botao: 'Categorizar' },
-    rotuloFeitos: 'lançamentos',
+    entrada: { placeholder: 'Paste a line from your statement (e.g. "PAG*PADARIA CENTRAL 23,50") and see the category…', botao: 'Categorize' },
+    rotuloFeitos: 'entries',
   },
 
-  // o que vai para o Jev: a descrição crua, a data e o valor já formatado (o Jev não faz conta)
+  // what goes to Jev: the raw description, the date and the formatted amount (Jev does no math)
   textoItem: (x) => `${x.descricao} — ${x.data} — débito de ${brl(Math.abs(x.valor))}`,
 
-  // somas do código: por categoria, assinaturas, gastos fixos e o que deduz no IR
+  // totals from the code: by category, subscriptions, fixed costs and what is tax deductible
   aoDecidir(item, resp, extra) {
     if (typeof item.valor !== 'number') return;
     const v = Math.abs(item.valor);
@@ -94,9 +94,9 @@ export default {
     if (resp.dedutivel_ir && resp.dedutivel_ir.noul >= 0.6) extra.ir = (extra.ir || 0) + v;
   },
   resumoExtra: (extra) => [
-    { rotulo: 'assinaturas por mês', valor: brl(extra.assinaturas) },
-    { rotulo: 'gastos que se repetem', valor: brl(extra.fixos) },
-    { rotulo: 'dedutível no IR', valor: brl(extra.ir) },
+    { rotulo: 'subscriptions per month', valor: brl(extra.assinaturas) },
+    { rotulo: 'recurring expenses', valor: brl(extra.fixos) },
+    { rotulo: 'tax deductible', valor: brl(extra.ir) },
   ],
 
   dados: LINHAS,

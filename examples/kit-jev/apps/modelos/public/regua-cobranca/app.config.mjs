@@ -16,11 +16,11 @@ const caixa = (cor, html) => `<span style="display:block;margin-top:4px;padding:
 
 export default {
   id: 'regua-cobranca',
-  titulo: 'Régua de Cobrança que Entende Respostas',
+  titulo: 'Dunning That Understands Replies',
   emoji: '💸',
   categoria: 'atendimento',
   ordem: 15,
-  resumo: 'Lê cada resposta ao lembrete de pagamento ("pago sexta", "já paguei", "esse valor tá errado") e deixa a próxima mensagem pronta.',
+  resumo: 'It reads every reply to a payment reminder ("paying Friday", "already paid", "that amount is wrong") and gets the next message ready.',
   descricao: 'A régua manda o lembrete e o Jev lê cada resposta: promessa, já pagou, dificuldade, contestação, número errado ou outro, e se o cliente está agressivo. O código escolhe a próxima mensagem pelo modelo da raia; resposta agressiva pausa a régua e o que vier com confiança baixa vai para um atendente.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

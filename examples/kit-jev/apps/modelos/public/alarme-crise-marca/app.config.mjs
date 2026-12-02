@@ -27,11 +27,11 @@ const MENCOES = [
 
 export default {
   id: 'alarme-crise-marca',
-  titulo: 'Alarme de Crise de Marca',
+  titulo: 'Brand Crisis Alarm',
   emoji: '🚨',
   categoria: 'vendas',
   ordem: 34,
-  resumo: 'Cada menção à marca nas redes, no Reclame Aqui e nas notícias vira crise, atenção, rotina ou elogio — e o alarme toca no que precisa de resposta hoje.',
+  resumo: 'Every mention of the brand on social media, review sites and the news becomes a crisis, a heads-up, routine or praise — and the alarm rings for what needs an answer today.',
   descricao: 'O Jev lê cada menção que o monitoramento captura e decide o nível, o alcance e se a marca precisa responder ainda hoje. Palavra-chave não separa "a air fryer da Vórtex pegou fogo" de "o vórtex polar chegou"; o Jev separa, e o que fica em dúvida vai para uma pessoa.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

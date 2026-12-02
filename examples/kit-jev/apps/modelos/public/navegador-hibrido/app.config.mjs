@@ -64,11 +64,11 @@ const nomeDe = (id) => (ELEMENTOS.find((e) => e.id === id) || { nome: 'Nenhum el
 
 export default {
   id: 'navegador-hibrido',
-  titulo: 'Navegador Híbrido',
+  titulo: 'Hybrid Browser',
   emoji: '🌐',
   categoria: 'construtores',
   ordem: 54,
-  resumo: 'O LLM planeja cada passo; o Jev acha o elemento certo da página em menos de meio segundo e, na dúvida, devolve o passo ao LLM.',
+  resumo: 'The LLM plans each step; Jev finds the right element on the page in under half a second and, when unsure, hands the step back to the LLM.',
   descricao: 'Cada objetivo do agente ("preencher a cidade de partida", "tirar o aviso de cookies") vira uma escolha entre os elementos da página. Com confiança alta o Jev resolve sozinho, rápido e barato; abaixo de 60% o carimbo vira "LLM assume" e o passo volta para o modelo grande.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'agente',

@@ -1,6 +1,6 @@
 // Motor FLUXO: itens chegam, o Jev decide em lotes e cada um vai para o lugar certo.
-// Layouts: 'colunas' (raias por opção, com raia de revisão humana pelo limiar), 'feed' (esconde o que não serve),
-// 'linha' (trechos numa linha do tempo, ex.: cortes de vídeo).
+// Layouts: 'colunas' (lanes per option, with a human review lane by threshold), 'feed' (hides what is useless),
+// 'linha' (excerpts on a timeline, e.g. video cuts).
 import { el, esc, fmt, sleep, toast, modal, barras, medidor, anel, chip, voar, listaOpcoes, listaNiveis, confiancaDe, topo } from './ui.js';
 
 const BOLT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>';
@@ -11,7 +11,7 @@ export function criar({ spec, area, decidir, contexto }) {
   const decs = spec.decisoes || [];
   const dados = spec.dados || [];
   const lote = Math.max(1, Math.min(12, F.lote || 6));
-  // pausa entre lotes na demonstração: no máximo 2,2 s, para o vídeo não arrastar
+  // pause between batches in the demonstration: at most 2.2 s, so the video does not drag
   const ritmo = Math.min(F.ritmo || 1300, 2200);
   const campos = { titulo: 'titulo', subtitulo: 'subtitulo', texto: 'texto', meta: 'meta', valor: 'valor', avatar: 'avatar', ...(F.cartao || {}) };
   const decCol = decs.find((d) => d.id === F.colunas);
@@ -29,9 +29,9 @@ export function criar({ spec, area, decidir, contexto }) {
   const kFeitos = el('b', { text: '0' }), kDec = el('b', { text: '0' }), kCusto = el('b', { text: 'US$ 0' }), kMil = el('b', { text: '—' });
   placar.append(
     el('span', { class: 'k' }, [F.rotuloFeitos || 'itens decididos', kFeitos]),
-    el('span', { class: 'k' }, ['decisões', kDec]),
+    el('span', { class: 'k' }, ['decisions', kDec]),
     el('span', { class: 'k' }, ['custo', kCusto]),
-    el('span', { class: 'k', title: 'Quanto custaria decidir 1 milhão de itens assim' }, ['1 milhão sai por', kMil]),
+    el('span', { class: 'k', title: 'How much it would cost to decide 1 million items like this' }, ['1 million costs', kMil]),
   );
   const entradaTxt = el('textarea', { placeholder: (F.entrada && F.entrada.placeholder) || 'Cole um item seu e o Jev decide na hora…', 'aria-label': (F.entrada && F.entrada.rotulo) || 'Seu item' });
   const btEntrada = el('button', { class: 'mj-btn mj-btn--primario', type: 'button' }, [(F.entrada && F.entrada.botao) || 'Decidir']);
@@ -41,9 +41,9 @@ export function criar({ spec, area, decidir, contexto }) {
   let raias = {}, raiaHumano = null, feed = null, trilho = null, listaLinha = null, prefs = null, kMost = null, kEsc = null;
 
   if (spec.editavel && layout !== 'feed') {
-    prefs = el('textarea', { 'aria-label': spec.editavel.rotulo || 'Regras', style: { width: '100%', minHeight: '180px', borderRadius: '10px', border: '1px solid var(--mj-borda2)', background: 'var(--mj-bg)', color: 'var(--mj-texto)', font: '13px/1.5 var(--mj-f)', padding: '10px' } });
+    prefs = el('textarea', { 'aria-label': spec.editavel.rotulo || 'Rules', style: { width: '100%', minHeight: '180px', borderRadius: '10px', border: '1px solid var(--mj-borda2)', background: 'var(--mj-bg)', color: 'var(--mj-texto)', font: '13px/1.5 var(--mj-f)', padding: '10px' } });
     prefs.value = contexto[spec.editavel.campo] || '';
-    entrada.prepend(el('button', { class: 'mj-btn mj-btn--ghost', type: 'button', title: 'Editar as regras que o Jev usa', onclick: () => modal(spec.editavel.rotulo || 'Regras', el('div', {}, [el('p', { class: 'dim', text: spec.editavel.ajuda || 'O Jev lê este texto em cada decisão. Mude e aperte ▶ de novo.' }), prefs]), { largo: true }) }, ['✎ ' + (spec.editavel.botao || 'Regras')]));
+    entrada.prepend(el('button', { class: 'mj-btn mj-btn--ghost', type: 'button', title: 'Edit the rules Jev uses', onclick: () => modal(spec.editavel.rotulo || 'Rules', el('div', {}, [el('p', { class: 'dim', text: spec.editavel.ajuda || 'Jev reads this text at every decision. Change it and press ▶ again.' }), prefs]), { largo: true }) }, ['✎ ' + (spec.editavel.botao || 'Regras')]));
   }
   if (layout === 'colunas') montarColunas();
   else if (layout === 'feed') montarFeed();
@@ -63,8 +63,8 @@ export function criar({ spec, area, decidir, contexto }) {
     if (humano) {
       const lista = el('div', { class: 'mj-raia-lista' });
       const n = el('span', { class: 'n', text: '0' });
-      const r = el('section', { class: 'mj-raia humano', title: `Confiança abaixo de ${fmt.pct(humano.limiar)}: vai para uma pessoa` }, [
-        el('header', {}, [el('span', { class: 'ic', text: humano.icone || '🙋' }), el('span', { text: humano.rotulo || 'Revisão humana' }), n]), lista,
+      const r = el('section', { class: 'mj-raia humano', title: `Confidence below ${fmt.pct(humano.limiar)}: it goes to a person` }, [
+        el('header', {}, [el('span', { class: 'ic', text: humano.icone || '🙋' }), el('span', { text: humano.rotulo || 'Human review' }), n]), lista,
       ]);
       raiaHumano = { r, lista, n, c: 0 };
       raiasBox.append(r);
@@ -74,7 +74,7 @@ export function criar({ spec, area, decidir, contexto }) {
         el('section', { class: 'mj-fila mj-painel-box' }, [el('h3', { class: 'mj-sec-t' }, [F.rotuloFila || 'Chegando', nFila]), fila]),
         el('div', { class: 'mj-nucleo' }, [orbe, info]),
         el('section', { class: 'mj-raias-box mj-painel-box' }, [
-          el('h3', { class: 'mj-sec-t' }, [`${decCol ? (decCol.titulo || decCol.id) : 'Decisão'} · o Jev decidiu`, humano ? el('span', { class: 'n dim', text: `revisão humana abaixo de ${fmt.pct(humano.limiar)} de confiança` }) : null]),
+          el('h3', { class: 'mj-sec-t' }, [`${decCol ? (decCol.titulo || decCol.id) : 'Decision'} · Jev decided`, humano ? el('span', { class: 'n dim', text: `human review below ${fmt.pct(humano.limiar)} confidence` }) : null]),
           raiasBox,
         ]),
       ]),
@@ -88,12 +88,12 @@ export function criar({ spec, area, decidir, contexto }) {
     const ED = spec.editavel;
     if (ED) { prefs = el('textarea', { 'aria-label': ED.rotulo || 'Suas regras', style: { width: '100%', minHeight: '150px', borderRadius: '10px', border: '1px solid var(--mj-borda2)', background: 'var(--mj-bg)', color: 'var(--mj-texto)', font: '13px/1.5 var(--mj-f)', padding: '10px', resize: 'vertical' } }); prefs.value = contexto[ED.campo] || ''; }
     const lado = el('aside', { class: 'mj-painel' }, [
-      ED ? el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', { text: ED.rotulo || 'Suas regras (o Jev lê isto)' }), prefs, el('p', { class: 'dim', style: { fontSize: '12px', margin: '8px 0 0' }, text: ED.ajuda || 'Mude o texto e aperte ▶ de novo: o Jev decide com as regras novas.' })]) : null,
+      ED ? el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', { text: ED.rotulo || 'Your rules (Jev reads this)' }), prefs, el('p', { class: 'dim', style: { fontSize: '12px', margin: '8px 0 0' }, text: ED.ajuda || 'Change the text and press ▶ again: Jev decides with the new rules.' })]) : null,
       el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', { text: 'Placar' }), el('div', { class: 'mj-contadores' }, [
         el('div', { class: 'mj-contador' }, [kMost, el('span', { text: (F.ocultar && F.ocultar.rotuloMostrar) || 'mostrados' })]),
         el('div', { class: 'mj-contador' }, [kEsc, el('span', { text: (F.ocultar && F.ocultar.rotuloEsconder) || 'escondidos' })]),
       ])]),
-      el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', {}, ['Núcleo do Jev']), el('div', { class: 'mj-nucleo', style: { flexDirection: 'row', justifyContent: 'flex-start' } }, [orbe, info])]),
+      el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', {}, ['Jev core']), el('div', { class: 'mj-nucleo', style: { flexDirection: 'row', justifyContent: 'flex-start' } }, [orbe, info])]),
       entrada, placar,
     ]);
     orbe.style.width = orbe.style.height = '56px';
@@ -127,7 +127,7 @@ export function criar({ spec, area, decidir, contexto }) {
     orbe.style.width = orbe.style.height = '52px';
   }
 
-  // ---------- cartões ----------
+  // ---------- cards ----------
   function cartao(item, { mini = false } = {}) {
     const v = (k) => (campos[k] && item[campos[k]] != null ? item[campos[k]] : null);
     const titulo = v('titulo') ?? (item.texto ? '' : item.id);
@@ -176,7 +176,7 @@ export function criar({ spec, area, decidir, contexto }) {
   function detalhe(item, resp) {
     const box = el('div', { class: 'mj-detalhe-dec' });
     box.append(el('div', { class: 'bloco' }, [el('h4', { text: (F.rotuloItem || spec.rotuloItem || 'Item') + ' enviado ao Jev' }), el('p', { style: { margin: 0, whiteSpace: 'pre-wrap', fontSize: '13.5px' }, text: textoDe(item) })]));
-    if (!resp) { box.append(el('p', { class: 'dim', text: 'O Jev ainda não decidiu este item.' })); modal('Detalhe', box); return; }
+    if (!resp) { box.append(el('p', { class: 'dim', text: 'Jev has not decided this item yet.' })); modal('Detail', box); return; }
     for (const d of decs) {
       const a = resp[d.id]; if (!a) continue;
       const b = el('div', { class: 'bloco' }, [el('h4', {}, [chip(d.tipo), d.titulo || d.id]), el('p', { class: 'dim', style: { margin: '0 0 8px', fontSize: '12.5px' }, text: d.pergunta })]);
@@ -191,7 +191,7 @@ export function criar({ spec, area, decidir, contexto }) {
       }
       box.append(b);
     }
-    modal(item[campos.titulo] || 'Decisão do Jev', box, { largo: true });
+    modal(item[campos.titulo] || 'Jev decision', box, { largo: true });
   }
 
   function textoDe(item) {
@@ -199,7 +199,7 @@ export function criar({ spec, area, decidir, contexto }) {
     return ['titulo', 'subtitulo', 'texto', 'meta'].map((k) => item[campos[k]]).filter(Boolean).join('\n');
   }
 
-  // ---------- núcleo ----------
+  // ---------- core ----------
   function nucleo(ativo, html) { orbe.classList.toggle('ativo', ativo); if (html != null) info.innerHTML = html; }
 
   function atualizarPlacar(r, nItens) {
@@ -219,7 +219,7 @@ export function criar({ spec, area, decidir, contexto }) {
       r = await decidir({ itens: itens.map((it) => (it.__meu ? { texto: it.texto, chave: it.id } : { ref: it.id, chave: it.id })), ajustes: prefs && spec.editavel && prefs.value !== (contexto[spec.editavel.campo] || '') ? prefs.value : undefined }, `lote de ${itens.length}`);
     } catch (e) {
       nos.forEach((n) => n.classList.remove('pensando'));
-      nucleo(false, 'o Jev não respondeu<br>tente de novo');
+      nucleo(false, 'Jev did not answer<br>try again');
       throw e;
     }
     atualizarPlacar(r, itens.length);
@@ -227,7 +227,7 @@ export function criar({ spec, area, decidir, contexto }) {
     return r;
   }
 
-  // colunas: cada cartão voa para a raia da opção escolhida (ou para a revisão humana)
+  // lanes: each card flies to the chosen option's lane (or to human review)
   async function aplicarColunas(itens, nos, r) {
     const voos = [];
     itens.forEach((it, i) => {
@@ -316,7 +316,7 @@ export function criar({ spec, area, decidir, contexto }) {
     });
   }
 
-  // ---------- entrada do usuário ----------
+  // ---------- user input ----------
   let ocupado = false;
   async function decidirMeu() {
     const t = entradaTxt.value.trim();
@@ -336,13 +336,13 @@ export function criar({ spec, area, decidir, contexto }) {
         const r = await decidirLote([it], [no]); await aplicarColunas([it], [no], r);
       }
       entradaTxt.value = '';
-    } catch { /* toast já mostrado */ } finally { ocupado = false; btEntrada.disabled = false; }
+    } catch { /* toast already shown */ } finally { ocupado = false; btEntrada.disabled = false; }
   }
 
   function post(item) {
     const v = (k) => (campos[k] && item[campos[k]] != null ? item[campos[k]] : null);
     const no = el('article', { class: 'mj-post', 'data-id': item.id }, [
-      el('div', { class: 'pc' }, [el('span', { class: 'av', text: v('avatar') || '🙂' }), el('div', {}, [el('b', { text: v('titulo') || 'Você' }), el('span', { text: [v('subtitulo'), v('meta')].filter(Boolean).join(' · ') })])]),
+      el('div', { class: 'pc' }, [el('span', { class: 'av', text: v('avatar') || '🙂' }), el('div', {}, [el('b', { text: v('titulo') || 'You' }), el('span', { text: [v('subtitulo'), v('meta')].filter(Boolean).join(' · ') })])]),
       el('div', { class: 'pt', text: v('texto') || item.texto || '' }),
       el('div', { class: 'chips' }),
       el('div', { class: 'faixa-esc' }, [el('span', { text: 'Escondido pelo Jev' }), el('button', { class: 'mj-btn mj-btn--sm mj-btn--ghost', type: 'button', onclick: () => no.classList.remove('escondido') }, ['mostrar mesmo assim'])]),
@@ -350,7 +350,7 @@ export function criar({ spec, area, decidir, contexto }) {
     return no;
   }
 
-  // ---------- demonstração automática ----------
+  // ---------- automatic demonstration ----------
   function limpar() {
     if (resumoEl) { resumoEl.remove(); resumoEl = null; }
     Object.assign(estado, { feitos: 0, decisoes: 0, custo: 0, ms: 0, chamadas: 0, porOpcao: {}, extra: {} });
@@ -410,7 +410,7 @@ export function criar({ spec, area, decidir, contexto }) {
     const extra = typeof spec.resumoExtra === 'function' ? (() => { try { return spec.resumoExtra(estado.extra, estado, contexto) || []; } catch { return []; } })() : [];
     resumoEl = el('div', { class: 'mj-resumo', role: 'status' }, [
       el('span', { class: 'k destaque' }, [F.rotuloFeitos || 'itens', el('b', { text: fmt.int(estado.feitos) })]),
-      el('span', { class: 'k' }, ['decisões do Jev', el('b', { text: fmt.int(estado.decisoes) })]),
+      el('span', { class: 'k' }, ['Jev decisions', el('b', { text: fmt.int(estado.decisoes) })]),
       el('span', { class: 'k' }, ['tempo de Jev', el('b', { text: fmt.s(estado.ms) })]),
       el('span', { class: 'k' }, ['custo', el('b', { text: fmt.usd(estado.custo) })]),
       ...extra.map((x) => el('span', { class: 'k' }, [x.rotulo, el('b', { class: String(x.valor).length > 12 ? 'texto' : '', text: x.valor })])),
@@ -420,7 +420,7 @@ export function criar({ spec, area, decidir, contexto }) {
     void msTotal;
   }
 
-  // estado inicial: a fila já mostra os primeiros itens, para a página não nascer vazia
+  // initial state: the queue already shows the first items, so the page is not born empty
   if (layout === 'colunas') { for (const it of dados.slice(0, Math.min(8, dados.length))) fila.append(cartao(it)); nFila.textContent = fila.children.length; }
   else if (layout === 'feed') { for (const it of dados.slice(0, 3)) feed.append(post(it)); }
 

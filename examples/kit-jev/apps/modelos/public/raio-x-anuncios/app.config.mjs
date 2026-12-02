@@ -1,77 +1,77 @@
-// Raio-X dos Anúncios dos Concorrentes — cada anúncio vai para a raia do seu ângulo de venda, com o tipo de gancho e a agressividade.
-// Para adaptar: cole os anúncios ativos dos seus concorrentes em "dados" e troque "sua_marca" no contexto. O resumo mostra o ângulo saturado e o esquecido.
+// Competitor Ads X-Ray — each ad goes to the lane of its sales angle, with the hook type and the aggressiveness.
+// To adapt: paste your competitors active ads into "dados" and change "sua_marca" in the context. The summary shows the saturated angle and the forgotten one.
 const ANGULOS = [
-  { id: 'dor', rotulo: 'Dor', icone: '😣', cor: '#f87171', desc: 'fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)' },
-  { id: 'desejo', rotulo: 'Desejo', icone: '✨', cor: '#f472b6', desc: 'pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)' },
-  { id: 'prova_social', rotulo: 'Prova social', icone: '👥', cor: '#60a5fa', desc: 'número de clientes, avaliações, estrelas, depoimento de cliente ou "o mais vendido"' },
-  { id: 'oferta_urgencia', rotulo: 'Oferta e urgência', icone: '⏰', cor: '#fbbf24', desc: 'desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado' },
-  { id: 'autoridade', rotulo: 'Autoridade', icone: '🎓', cor: '#a78bfa', desc: 'especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações' },
-  { id: 'curiosidade', rotulo: 'Curiosidade', icone: '🧩', cor: '#2dd4bf', desc: 'segredo, erro comum ou revelação que só se resolve clicando ("o motivo vai te surpreender")' },
-  { id: 'outro', rotulo: 'Não vende', icone: '📎', cor: '#64748b', desc: 'não vende o produto: vaga de emprego, aviso de loja, comunicado' },
+  { id: 'dor', rotulo: 'Pain', icone: '😣', cor: '#f87171', desc: 'talks about the customer problem, annoyance or fear (heartburn, bad coffee, money thrown away, sleep)' },
+  { id: 'desejo', rotulo: 'Desire', icone: '✨', cor: '#f472b6', desc: 'paints the good experience the customer wants to live (aroma, morning ritual, pleasure, comfort)' },
+  { id: 'prova_social', rotulo: 'Social proof', icone: '👥', cor: '#60a5fa', desc: 'number of customers, reviews, stars, customer testimonial or "best seller"' },
+  { id: 'oferta_urgencia', rotulo: 'Offer and urgency', icone: '⏰', cor: '#fbbf24', desc: 'discount, low price, free gift, free shipping, deadline ending or limited stock' },
+  { id: 'autoridade', rotulo: 'Authority', icone: '🎓', cor: '#a78bfa', desc: 'expert, champion, award, certification, technical score or generations of tradition' },
+  { id: 'curiosidade', rotulo: 'Curiosity', icone: '🧩', cor: '#2dd4bf', desc: 'secret, common mistake or revelation only solved by clicking ("the reason will surprise you")' },
+  { id: 'outro', rotulo: 'Does not sell', icone: '📎', cor: '#64748b', desc: 'does not sell the product: job opening, store notice, announcement' },
 ];
 const GANCHOS = [
-  { id: 'pergunta', rotulo: 'pergunta', icone: '❓', desc: 'a primeira frase termina com ponto de interrogação' },
-  { id: 'numero', rotulo: 'número', icone: '🔢', desc: 'a primeira frase começa com número, porcentagem ou preço' },
-  { id: 'historia', rotulo: 'história', icone: '📖', desc: 'a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)' },
-  { id: 'polemica', rotulo: 'polêmica', icone: '🔥', desc: 'a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto ("pare de…", "é a pior coisa…")' },
-  { id: 'promessa', rotulo: 'promessa', icone: '🎯', desc: 'a primeira frase promete um resultado ou uma experiência ao leitor ("acorde com…", "tome…", "tenha…")' },
-  { id: 'direto', rotulo: 'direto', icone: '➡️', desc: 'sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por "estamos contratando"' },
+  { id: 'pergunta', rotulo: 'question', icone: '❓', desc: 'the first sentence ends with a question mark' },
+  { id: 'numero', rotulo: 'number', icone: '🔢', desc: 'the first sentence starts with a number, a percentage or a price' },
+  { id: 'historia', rotulo: 'story', icone: '📖', desc: 'the first sentence tells a scene or someone case (me, him, dona Lúcia, my grandfather)' },
+  { id: 'polemica', rotulo: 'controversy', icone: '🔥', desc: 'the first sentence goes against common sense, tells you to stop a habit or attacks a product ("stop…", "it is the worst thing…")' },
+  { id: 'promessa', rotulo: 'promise', icone: '🎯', desc: 'the first sentence promises the reader a result or an experience ("wake up with…", "take…", "have…")' },
+  { id: 'direto', rotulo: 'straight', icone: '➡️', desc: 'no hook: starts with the brand name, the offer, a notice or "we are hiring"' },
 ];
-const LIMIAR_MISTO = 0.7;  // abaixo desta confiança o anúncio vai para "Ângulo misto" e não entra na contagem
+const LIMIAR_MISTO = 0.7;  // below this confidence the ad goes to "Mixed angle" and does not enter the count
 const nome = (lista, id) => { const o = lista.find((x) => x.id === id); return o ? `${o.icone} ${o.rotulo}` : id; };
 
 export default {
   id: 'raio-x-anuncios',
-  titulo: 'Raio-X dos Anúncios dos Concorrentes',
+  titulo: 'Competitor Ad X-Ray',
   emoji: '🔬',
   categoria: 'vendas',
   ordem: 27,
-  resumo: 'Cole os anúncios dos concorrentes e veja qual ângulo todo mundo usa, qual ninguém usa e que gancho abre cada um.',
-  descricao: 'O Jev lê cada anúncio e decide o ângulo de venda (a raia), o tipo de gancho da primeira frase e o nível de agressividade. Com dezenas de anúncios por minuto, o resumo final mostra o ângulo saturado e o esquecido, que é onde a sua marca pode entrar.',
+  resumo: 'Paste competitor ads and see which angle everyone uses, which nobody uses, and what hook opens each one.',
+  descricao: 'Jev reads every ad and decides the sales angle (the lane), the hook type of the first sentence and the aggressiveness level. With dozens of ads per minute, the final summary shows the saturated angle and the forgotten one, which is where your brand can come in.',
   marcas: ['volume', 'lista fechada', 'limiar'],
   motor: 'fluxo',
   tema: { acento: '#c026d3', acento2: '#f472b6' },
 
   contexto: {
-    sua_marca: 'Torra Clara — café especial por assinatura (é a nossa marca; os anúncios abaixo são dos concorrentes)',
-    objetivo: 'descobrir o ângulo que todo mundo usa (saturado) e o que ninguém usa (oportunidade) antes da próxima campanha',
+    sua_marca: 'Torra Clara — specialty coffee by subscription (this is our brand; the ads below are from competitors)',
+    objetivo: 'find out the angle everyone uses (saturated) and the one nobody uses (opportunity) before the next campaign',
   },
 
   decisoes: [
     {
-      id: 'angulo', tipo: 'choice', titulo: 'Ângulo de venda',
-      pergunta: 'Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.',
+      id: 'angulo', tipo: 'choice', titulo: 'Sales angle',
+      pergunta: 'What is the MAIN angle of this ad, that is, the argument that weighs most to convince whoever reads it? If the ad mixes two angles, choose the one that takes up more of the text. An ad that does not sell the product (job opening, store notice) → outro.',
       opcoes: ANGULOS,
     },
     {
-      id: 'gancho', tipo: 'choice', titulo: 'Gancho',
-      pergunta: 'Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com "?" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por "estamos contratando" → direto.',
+      id: 'gancho', tipo: 'choice', titulo: 'Hook',
+      pergunta: 'Look only at the FIRST sentence of the ad text. What kind of hook does it use? Rules, in this order: ends with "?" → pergunta; starts with a number, a percentage or a price → numero; tells a scene or someone case → historia; goes against common sense, tells you to stop a habit or attacks a product → polemica; promises the reader a result or an experience → promessa; starts with the brand, the offer, a notice or "we are hiring" → direto.',
       opcoes: GANCHOS,
     },
     {
-      id: 'agressividade', tipo: 'score', titulo: 'Agressividade',
-      pergunta: 'Quão agressivo é este anúncio na pressão sobre quem lê?',
+      id: 'agressividade', tipo: 'score', titulo: 'Aggressiveness',
+      pergunta: 'How aggressive is this ad in the pressure it puts on whoever reads it?',
       niveis: [
-        { rotulo: 'suave', desc: 'informa, conta ou convida, sem pressão' },
-        { rotulo: 'moderado', desc: 'pede ação ou cita prazo, mas sem exagero' },
-        { rotulo: 'agressivo', desc: 'pressão forte: CAIXA ALTA, "última chance", contagem regressiva, poucas unidades' },
-        { rotulo: 'apelativo', desc: 'medo exagerado, ataque a um produto ou promessa absurda' },
+        { rotulo: 'soft', desc: 'informs, tells or invites, with no pressure' },
+        { rotulo: 'moderate', desc: 'asks for action or mentions a deadline, but without exaggeration' },
+        { rotulo: 'aggressive', desc: 'strong pressure: ALL CAPS, "last chance", countdown, few units' },
+        { rotulo: 'shrill', desc: 'exaggerated fear, attack on a product or absurd promise' },
       ],
     },
   ],
 
   fluxo: {
     colunas: 'angulo',
-    rotuloItem: 'Anúncio',
+    rotuloItem: 'Ad',
     lote: 4,
     ritmo: 3600,
-    humano: { limiar: LIMIAR_MISTO, rotulo: 'Ângulo misto', icone: '🔀' },
+    humano: { limiar: LIMIAR_MISTO, rotulo: 'Mixed angle', icone: '🔀' },
     cartao: { titulo: 'marca', subtitulo: 'formato', texto: 'texto', meta: 'ativo' },
-    entrada: { placeholder: 'Cole aqui o texto de um anúncio (seu ou de um concorrente) e veja o ângulo e o gancho…', botao: 'Analisar' },
-    rotuloFeitos: 'anúncios',
-    rotuloFila: 'Anúncios ativos dos concorrentes',
+    entrada: { placeholder: 'Paste here the text of an ad (yours or a competitor) and see the angle and the hook…', botao: 'Analyse' },
+    rotuloFeitos: 'ads',
+    rotuloFila: 'Active competitor ads',
   },
-  textoItem: (a) => `${a.marca} · ${a.formato}\nTexto do anúncio: ${a.texto}`,
+  textoItem: (a) => `${a.marca} · ${a.formato}\nAd text: ${a.texto}`,
 
   aoDecidir(item, resp, extra) {
     extra.angulos = extra.angulos || {}; extra.ganchos = extra.ganchos || {};
@@ -87,9 +87,9 @@ export default {
     const [fraco, nFraco] = ordem[ordem.length - 1];
     const g = Object.entries(extra.ganchos || {}).sort((x, y) => y[1] - x[1])[0];
     return [
-      { rotulo: 'ângulo dominante', valor: `${nome(ANGULOS, dom)} (${nDom})` },
-      { rotulo: 'oportunidade: menos usado', valor: `${nome(ANGULOS, fraco)} (${nFraco})` },
-      g ? { rotulo: 'gancho mais usado', valor: nome(GANCHOS, g[0]) } : null,
+      { rotulo: 'dominant angle', valor: `${nome(ANGULOS, dom)} (${nDom})` },
+      { rotulo: 'opportunity: least used', valor: `${nome(ANGULOS, fraco)} (${nFraco})` },
+      g ? { rotulo: 'most used hook', valor: nome(GANCHOS, g[0]) } : null,
     ].filter(Boolean);
   },
 

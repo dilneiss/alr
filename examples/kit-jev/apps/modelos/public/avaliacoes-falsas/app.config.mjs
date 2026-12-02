@@ -5,11 +5,11 @@ const media = (s, n) => (n ? (s / n).toFixed(1).replace('.', ',') + ' ★' : '�
 
 export default {
   id: 'avaliacoes-falsas',
-  titulo: 'Caçador de Avaliações Falsas',
+  titulo: 'Fake Review Hunter',
   emoji: '⭐',
   categoria: 'confianca',
   ordem: 24,
-  resumo: 'Toda avaliação da loja passa pelo Jev: genuína, incentivada, falsa ou fora do assunto — e você vê a nota de verdade do produto.',
+  resumo: 'Every store review goes through Jev: genuine, incentivized, fake or off-topic — and you see the real rating of the product.',
   descricao: 'O Jev lê cada avaliação junto com os sinais que a plataforma já calcula (compra verificada, idade da conta, texto repetido) e decide a raia, o nível de detalhe e se cita concorrente. O que vem com pouca confiança vai para uma pessoa. Ironia, gíria e "ganhei em troca da minha opinião sincera" não enganam: é linguagem, não palavra-chave.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

@@ -4,11 +4,11 @@ const LIMIAR = 0.7;
 
 export default {
   id: 'contrato-lupa',
-  titulo: 'Contrato com Lupa',
+  titulo: 'Contract Under a Magnifier',
   emoji: '🔍',
   categoria: 'juridico',
   ordem: 80,
-  resumo: 'Antes de assinar, o Jev lê o contrato cláusula por cláusula e separa: pode seguir, atenção ou levar ao advogado.',
+  resumo: 'Before you sign, Jev reads the contract clause by clause and sorts it: fine to proceed, needs a look, or take it to a lawyer.',
   descricao: 'Cada cláusula é uma decisão separada: o assunto (multa, renovação, foro, exclusividade, dados…), se pesa só para um lado e em que pilha vai. O Jev não dá parecer jurídico (no LegalBench ele foi mal em interpretar): ele só sinaliza o que um advogado precisa ler, e o que vem com dúvida vai direto para o advogado.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

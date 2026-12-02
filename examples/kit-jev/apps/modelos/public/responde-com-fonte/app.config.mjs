@@ -4,11 +4,11 @@ const LIMIAR = 0.6; // abaixo desta confiança o assistente não cita: diz que n
 
 export default {
   id: 'responde-com-fonte',
-  titulo: 'Responde com a Fonte',
+  titulo: 'Answers with the Source',
   emoji: '☕',
   categoria: 'construtores',
   ordem: 52,
-  resumo: 'O cliente pergunta, o Jev escolhe o trecho do manual que responde e o assistente cita o texto exato, ou diz "não achei" em vez de inventar.',
+  resumo: 'The customer asks, Jev picks the manual passage that answers it and the assistant quotes the exact text, or says "could not find it" instead of making something up.',
   descricao: 'Assistente que responde de memória inventa com toda a confiança. Aqui o Jev só escolhe qual dos trechos do manual responde a pergunta (ou "nenhum"); a resposta é o texto do próprio trecho, com a seção. Pergunta fora do manual vira "não achei" e vai para uma pessoa.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'conversa',

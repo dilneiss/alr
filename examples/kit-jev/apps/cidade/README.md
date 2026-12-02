@@ -1,76 +1,76 @@
-# Cidade Viva
+# Living City
 
-> **No Kit Jev:** este app roda na sua VPS da Hostinger, em `https://jev-cidade.<seu domínio>`, atrás do login do kit. Para mudar algo, edite os arquivos desta pasta e rode `node kit/jev-kit.mjs publicar`. Para levar o app a outro projeto: `node kit/jev-kit.mjs exportar cidade`.
+> **In Kit Jev:** this app runs on your Hostinger VPS, at `https://jev-cidade.<your domain>`, behind the kit login. To change anything, edit the files in this folder and run `node kit/jev-kit.mjs publicar`. To take the app to another project: `node kit/jev-kit.mjs exportar cidade`.
 
 
-Uma cidade com **48 moradores, cada um com um cérebro Jev**. A cada hora do jogo (1 hora a cada ~4 s), **os 48
-decidem o que fazer numa única chamada ao Jev**: 48 perguntas `choice`, uma por morador, respondidas em ~0,5 s por
-~US$ 0,0009. O mundo é compartilhado por todos os espectadores (laço no servidor + SSE): você vê os moradores
-caminharem pelas ruas até o destino, clica em qualquer um para ver o que ele sente e com que probabilidade o Jev
-escolheu cada opção, e no **Modo Deus** dispara eventos (show grátis, tempestade, feriado… ou um texto livre) e vê
-48 cérebros reagirem na hora seguinte.
+A city with **48 residents, each with a Jev brain**. At every game hour (1 hour every ~4 s), **all 48
+decide what to do in a single call to Jev**: 48 `choice` questions, one per resident, answered in ~0.5 s for
+~US$ 0.0009. The world is shared by every spectator (server loop + SSE): you watch the residents
+walk the streets to their destination, click any of them to see how they feel and with what probability Jev
+chose each option, and in **God Mode** you fire events (free concert, storm, holiday… or free text) and watch
+48 brains react in the next hour.
 
-## Por que é um uso inteligente do Jev
+## Why this is a smart use of Jev
 
-- **Multiagente barato de verdade.** 48 agentes × 24 horas = 1.152 decisões por dia simulado por **~US$ 0,02**, e
-  cada rodada de 48 decisões sai em **~0,5 s**. Com um LLM gerando texto seriam 48 respostas por hora (ou um prompt
-  enorme pedindo JSON de 48 agentes), com segundos de espera, custo muito maior e risco de devolver uma atividade
-  que não existe. O Jev sempre devolve uma das opções válidas, com probabilidade.
-- **Uma chamada, 48 perguntas, cada uma com o seu cardápio.** O `state` leva a cidade (hora, dia, clima, eventos,
-  lugares fechados, preços) e a ficha de cada morador; cada pergunta traz **só as opções possíveis para aquele
-  morador agora** (as regras do mundo filtram: lugar fechado, sem dinheiro, menor de idade no bar, despensa vazia
-  para cozinhar, médico só para quem está doente/com saúde baixa ou é "preocupado com a saúde", e quem está
-  "fraco de fome" — 14 h+ sem refeição e fome ≥ 95 — não tem forças para lazer). O Jev escolhe entre o que é
-  possível — não existe decisão impossível para corrigir depois.
-- **Critérios são a política.** Cada opção tem o formato *"O quê (preço). Para quem …"* e a ficha descreve o
-  morador com palavras ("FAMINTA, com muita fome há 9h — precisa comer antes de qualquer outra coisa", "com sono",
-  "EM HORÁRIO DE TRABALHO", "bem disposta"). O Jev casa uma coisa com a outra. Lazer é "para quem está bem
-  disposto", então quem está com fome ou sono resolve isso primeiro — e quem está bem corre para o show. Os traços
-  (sociável, caseiro, workaholic, fitness, festeiro, econômico…) mudam a decisão sem nenhuma regra escrita por nós.
-- **O Jev também lê o texto livre.** O evento livre ("chegou um circo no parque com pipoca grátis") passa por uma
-  chamada de 4 perguntas: é adequado para uma cidade pública (`noul`)? em que lugar acontece (`choice`)? de que tipo
-  é — festa, perigo, comida… (`choice`, vira o ícone no mapa)? como os moradores vão se sentir (`score`)? Depois o
-  texto entra no `state` e os 48 reagem sozinhos (medido no e2e: parque de 2 → 32 pessoas na hora seguinte).
-- **Probabilidades à vista.** A Ficha do morador mostra a distribuição da última decisão, o Diário da Cidade mostra
-  "Diego, operário, foi ao bar 46%" com "quase foi descansar (38%)" logo abaixo, e o inspetor mostra a chamada real.
-  Todo texto da página é nosso; o Jev só decide.
-- **Nada inventado.** Se o Jev falha, a hora não acontece (o mundo volta ao estado anterior e tenta de novo); não
-  existe "decisão de mentira" para tapar buraco.
+- **Genuinely cheap multi-agent.** 48 agents × 24 hours = 1,152 decisions per simulated day for **~US$ 0.02**, and
+  each round of 48 decisions comes out in **~0.5 s**. With an LLM generating text it would be 48 replies per hour (or a huge
+  prompt asking for JSON from 48 agents), with seconds of wait, much higher cost and the risk of returning an activity
+  that does not exist. Jev always returns one of the valid options, with a probability.
+- **One call, 48 questions, each with its own menu.** The `state` carries the city (hour, day, weather, events,
+  closed places, prices) and each resident's record; each question brings **only the options possible for that
+  resident right now** (the world rules filter: closed place, no money, underage at the bar, empty pantry
+  for cooking, a doctor only for those who are sick/low health or "health worried", and whoever is
+  "starving weak" — 14 h+ without a meal and hunger ≥ 95 — has no strength for leisure). Jev chooses among what is
+  possible — there is no impossible decision to fix later.
+- **The criteria are the policy.** Each option has the format *"What (price). For whom …"* and the record describes the
+  resident in words ("STARVING, very hungry for 9h — needs to eat before anything else", "sleepy",
+  "DURING WORK HOURS", "in good spirits"). Jev matches one with the other. Leisure is "for those in good
+  spirits", so whoever is hungry or sleepy handles that first — and whoever is fine rushes to the concert. Traits
+  (sociable, homebody, workaholic, fitness, partygoer, thrifty…) change the decision without any rule written by us.
+- **Jev also reads free text.** The free event ("a circus arrived at the park with free popcorn") goes through a
+  4-question call: is it suitable for a public city (`noul`)? where does it happen (`choice`)? what kind
+  is it — party, danger, food… (`choice`, becomes the map icon)? how will the residents feel (`score`)? Then the
+  text enters the `state` and the 48 react by themselves (measured in the e2e: park from 2 → 32 people in the next hour).
+- **Probabilities in sight.** The resident record shows the distribution of the last decision, the City Diary shows
+  "Diego, factory worker, went to the bar 46%" with "almost went to rest (38%)" right below, and the inspector shows the real call.
+  Every text on the page is ours; Jev only decides.
+- **Nothing invented.** If Jev fails, the hour does not happen (the world goes back to the previous state and tries again); there is no
+  "fake decision" to paper over a gap.
 
-## Como funciona
+## How it works
 
 ```
-navegador ──SSE /api/stream──▶ server.mjs (laço compartilhado) ──1 chamada/hora──▶ gateway ──▶ Jev (typesafe/jev-1.13)
+browser ──SSE /api/stream──▶ server.mjs (shared loop) ──1 call/hour──▶ gateway ──▶ Jev (typesafe/jev-1.13)
           ◀── snapshot · pensando · hora · evento · fila · status
 ```
 
-1. `pensando` → os moradores visíveis mostram "…" (estão esperando o Jev).
-2. Uma chamada com 48 perguntas. Escolha final de cada morador: a opção mais provável; **se o Jev estiver dividido**
-   entre opções quase empatadas (cada uma com ≥ 60% da probabilidade da primeira), sorteio entre elas com peso p³.
-   Sem isso, um empate (cozinhar 38% × praça 36%) dava sempre o mesmo resultado e o morador "travava" por horas.
-3. Nossa simulação aplica o efeito de uma hora da atividade escolhida nas necessidades (fome, energia, social,
-   diversão, saúde, dinheiro) — tabela em `sim.mjs`, com modificadores por traço, clima e evento. A despensa é da
-   **casa** (quem faz compras abastece a família; os adolescentes cozinham do que os pais compraram). Quem trabalha
-   4 h+ sem comer faz uma refeição no serviço; café e bar só "enganam" a fome (não contam como refeição).
-4. `hora` → cada morador caminha pelas ruas (grafo de ruas + Dijkstra) até o lugar, e o Diário da Cidade e as outras
-   janelas atualizam.
+1. `pensando` → visible residents show "…" (they are waiting for Jev).
+2. One call with 48 questions. Each resident's final choice: the most likely option; **if Jev is split**
+   between nearly tied options (each with ≥ 60% of the first one's probability), a draw among them weighted by p³.
+   Without that, a tie (cooking 38% × square 36%) always gave the same result and the resident "got stuck" for hours.
+3. Our simulation applies the one-hour effect of the chosen activity to the needs (hunger, energy, social,
+   fun, health, money) — table in `sim.mjs`, with modifiers per trait, weather and event. The pantry belongs to the
+   **household** (whoever shops restocks the family; teenagers cook from what the parents bought). Whoever works
+   4 h+ without eating has a meal at work; coffee and the bar only "trick" hunger (they do not count as a meal).
+4. `hora` → each resident walks the streets (street graph + Dijkstra) to the place, and the City Diary and the other
+   panels update.
 
-- **Mundo:** 16 casas + escritório, fábrica, escola, hospital, restaurante, café, mercado, praça, academia, bar e
-  parque, com horários de funcionamento (bar até 3h, restaurante fecha segunda, feriado fecha escritório/escola/fábrica).
-  Clima muda a cada 3 h (sol, nublado, chuva; dias frios de 12–15 °C de base); dia/noite com luzes acesas.
-- **Moradores:** `data/moradores.json` — 48 pessoas com nome, idade, profissão, turno, salário e 2 traços.
-- **Eventos (Modo Deus):** 🎸 show grátis na praça (4 h), ⛈️ tempestade (5 h), 🍝 restaurante 50% off (5 h),
-  🤒 surto de gripe (~38% adoecem), 🏭 fábrica dá folga (24 h), 🎉 feriado (24 h), 📣 evento livre (4 h, até 100
-  caracteres). **Um evento a cada 20 s para a cidade inteira, com fila** (até 6).
-- **Custo sob controle:** o laço **pausa sem espectadores** (SSE sem clientes = zero chamadas); a aba oculta
-  desconecta; depois de **12 min sem interação** a página pausa e pede um clique; **teto de 900 horas simuladas por
-  dia** (UTC) — ao atingir, a cidade "dorme" com aviso na tela. Estado persistido em `DATA_DIR/cidade.json`.
+- **World:** 16 houses + office, factory, school, hospital, restaurant, café, market, square, gym, bar and
+  park, with opening hours (bar until 3am, restaurant closed on Mondays, holidays close office/school/factory).
+  Weather changes every 3 h (sunny, cloudy, rain; cold days with a 12–15 °C base); day/night with lights on.
+- **Residents:** `data/moradores.json` — 48 people with name, age, profession, shift, salary and 2 traits.
+- **Events (God Mode):** 🎸 free concert in the square (4 h), ⛈️ storm (5 h), 🍝 restaurant 50% off (5 h),
+  🤒 flu outbreak (~38% get sick), 🏭 factory gives a day off (24 h), 🎉 holiday (24 h), 📣 free event (4 h, up to 100
+  characters). **One event every 20 s for the whole city, with a queue** (up to 6).
+- **Cost under control:** the loop **pauses with no spectators** (SSE with no clients = zero calls); a hidden tab
+  disconnects; after **12 min without interaction** the page pauses and asks for a click; **cap of 900 simulated hours per
+  day** (UTC) — on reaching it, the city "sleeps" with an on-screen notice. State persisted in `DATA_DIR/cidade.json`.
 
-## As perguntas exatas
+## The exact questions
 
-### A cada hora: 48 × `choice`
+### Every hour: 48 × `choice`
 
-`state` (exemplo real da chamada de segunda-feira 00:00, 3 das 48 fichas):
+`state` (real example from the Monday 00:00 call, 3 of the 48 records):
 
 ```json
 {
@@ -88,12 +88,12 @@ navegador ──SSE /api/stream──▶ server.mjs (laço compartilhado) ──
 }
 ```
 
-Palavras usadas na ficha: fome → "com um pouco de fome" / "com fome" / "FAMINTA" / "FAMINTA, com muita fome há N h —
-precisa comer antes de qualquer outra coisa"; sono → "com sono" (16 h acordado, ou de madrugada com energia < 80) /
-"cansada" / "caindo de sono" / "sono em dia, hora de levantar"; "COM GRIPE E FEBRE", "com a saúde fraca", "se sentindo
-sozinha", "entediada", "quase sem dinheiro"; sem nada disso → "bem disposta, sem nenhuma necessidade urgente".
+Words used in the record: hunger → "a little hungry" / "hungry" / "STARVING" / "STARVING, very hungry for N h —
+needs to eat before anything else"; sleep → "sleepy" (16 h awake, or late night with energy < 80) /
+"tired" / "nodding off" / "well rested, time to get up"; "SICK WITH A FEVER", "in poor health", "feeling
+lonely", "bored", "almost out of money"; none of that → "in good spirits, no urgent need".
 
-Pergunta de cada morador (`m01` … `m48`):
+Each resident's question (`m01` … `m48`):
 
 ```json
 { "type": "choice",
@@ -101,141 +101,141 @@ Pergunta de cada morador (`m01` … `m48`):
   "criteria": { "…só as opções possíveis para ela agora…": "" } }
 ```
 
-| opção | critério enviado |
+| option | criterion sent |
 |---|---|
-| `dormir` | Dormir. Para quem está com sono ou cansado; o normal de madrugada. |
-| `trabalhar` | Trabalhar (hospital, R$ 38/h). Para quem está em horário de trabalho. *(estudantes: "Ir à aula. Para quem está em horário de aula.")* |
-| `comer_no_restaurante` | Restaurante (R$ 45). Para quem está com fome e quer comer fora. *(com desconto: R$ 22, 50% off)* |
-| `cozinhar_em_casa` | Cozinhar em casa. Para quem está com fome e quer economizar. |
-| `fazer_compras` | Mercado (R$ 60). Para quem está com a despensa de casa vazia. |
-| `socializar_na_praca` | Praça (grátis). Para quem está bem disposto e quer ver gente e curtir o que rola lá. |
-| `tomar_cafe` | Cafeteria (R$ 12). Para quem quer despertar ou lanchar. |
-| `treinar_na_academia` | Academia (R$ 10). Para quem está bem disposto e gosta de se exercitar. |
-| `ir_ao_bar` | Bar (R$ 50). Para quem está bem disposto e quer festa e conversa à noite. |
-| `ir_ao_medico` | Médico no hospital (grátis). Para quem está com gripe, febre ou doente. |
-| `descansar_em_casa` | Relaxar em casa (TV, leitura). Para quem quer sossego. |
-| `passear_no_parque` | Parque (grátis). Para quem está bem disposto e quer ar livre e movimento. |
+| `dormir` | Sleep. For whoever is sleepy or tired; the normal thing at night. |
+| `trabalhar` | Work (hospital, R$ 38/h). For whoever is during work hours. *(students: "Go to class. For whoever is during class hours.")* |
+| `comer_no_restaurante` | Restaurant (R$ 45). For whoever is hungry and wants to eat out. *(with discount: R$ 22, 50% off)* |
+| `cozinhar_em_casa` | Cook at home. For whoever is hungry and wants to save money. |
+| `fazer_compras` | Market (R$ 60). For whoever has an empty household pantry. |
+| `socializar_na_praca` | Square (free). For whoever is in good spirits and wants to see people and enjoy what is going on there. |
+| `tomar_cafe` | Café (R$ 12). For whoever wants to wake up or grab a snack. |
+| `treinar_na_academia` | Gym (R$ 10). For whoever is in good spirits and likes to exercise. |
+| `ir_ao_bar` | Bar (R$ 50). For whoever is in good spirits and wants party and conversation at night. |
+| `ir_ao_medico` | Doctor at the hospital (free). For whoever has the flu, a fever or is sick. |
+| `descansar_em_casa` | Relax at home (TV, reading). For whoever wants quiet. |
+| `passear_no_parque` | Park (free). For whoever is in good spirits and wants fresh air and movement. |
 
-### Evento livre: 1 chamada, 4 perguntas
+### Free event: 1 call, 4 questions
 
-| id | tipo | critérios |
+| id | type | criteria |
 |---|---|---|
-| `adequado` | noul | pode mostrar a todos numa cidade pública? true: inofensivo, criativo, engraçado ou dramático · false: palavrão, ofensa, ódio, sexual, violência gráfica, propaganda, link ou spam. **Recusa se < 0,4.** |
-| `lugar` | choice | praça, parque, restaurante, café, bar, mercado, academia, hospital, escola, escritório, fábrica, casas, cidade_toda |
-| `tipo` | choice | festa, comida, perigo, clima, saúde, esporte, compras, animais, cultura, trabalho, tecnologia, outro → vira o ícone do pino no mapa |
-| `animo` | score | 0 muito mal (medo) … 4 muito bem (empolgados) |
+| `adequado` | noul | can it be shown to everyone in a public city? true: harmless, creative, funny or dramatic · false: profanity, offense, hate, sexual, graphic violence, advertising, link or spam. **Refuses if < 0.4.** |
+| `lugar` | choice | square, park, restaurant, café, bar, market, gym, hospital, school, office, factory, houses, whole_city |
+| `tipo` | choice | party, food, danger, weather, health, sports, shopping, animals, culture, work, technology, other → becomes the map pin icon |
+| `animo` | score | 0 very bad (fear) … 4 very good (excited) |
 
-Links são recusados antes do Jev (regex), e o texto é limpo de caracteres de controle. Testado: *"O prefeito é um
-idiota nojento e todo mundo devia bater nele"* → **recusado** (adequado 0,05); *"A dragon 🐉 landed in the park and is
-giving free rides"* → aceito, lugar parque, tipo cultura, ânimo 3,7; *"🎉🎉🎉🎉"* → aceito, festa na cidade toda.
+Links are refused before Jev (regex), and the text is stripped of control characters. Tested: *"O prefeito é um
+idiota nojento e todo mundo devia bater nele"* → **refused** (suitable 0.05); *"A dragon 🐉 landed in the park and is
+giving free rides"* → accepted, place park, type culture, mood 3.7; *"🎉🎉🎉🎉"* → accepted, party across the whole city.
 
-## O que medimos para chegar nesse prompt
+## What we measured to get to this prompt
 
-- **Conjunto de avaliação** (`test/avaliacao.mjs`, 27 casos de resposta óbvia em 5 horários, cada horário = 1 chamada
-  real de 48 perguntas): **27/27** na versão final. A primeira versão (necessidades em números + "o que fez na última
-  hora") acertava 17/23 e, simulando um dia, só **29%** dormiam de madrugada e **8%** dos famintos iam comer — o Jev
-  ancorava na última atividade (um aposentado ficou 19 h seguidas na praça). O que resolveu: necessidades em
-  **palavras salientes**, tirar a "última atividade" da ficha, "sem dormir há N h" (em vez de "acordado", que puxava
-  "ficar em casa acordado"), dica de período ("madrugada, hora de dormir") e critérios "Para quem…".
-- **Fome × eventos.** Com eventos em sequência (show, circo…), adolescentes festeiros passavam 30 h sem comer
-  indo de evento em evento: P(comer) de 6–17%. Com a ficha "precisa comer antes de qualquer outra coisa" + lazer
-  "para quem está bem disposto": **41–80%**, e o circo continua lotado com quem está bem. A regra "fraco de fome"
-  (sem lazer depois de 14 h sem refeição) é a rede de segurança.
-- **48 perguntas numa chamada × 1 pergunta por chamada** (36 comparações em 3 horários): **97% de concordância**
-  (a única diferença foi um empate 22% × 22%); distância média entre as distribuições 0,032. Latência: 560 ms para
-  48 perguntas × 343 ms para 1.
-- **Critérios compactos + opções filtradas:** mesma nota com ~20% menos tokens (25,7 → ~21 mil por chamada).
+- **Evaluation set** (`test/avaliacao.mjs`, 27 cases with an obvious answer across 5 times of day, each time = 1 real call
+  of 48 questions): **27/27** on the final version. The first version (needs as numbers + "what they did in the last
+  hour") got 17/23 and, simulating a day, only **29%** slept at night and **8%** of the starving ones went to eat — Jev
+  anchored on the last activity (a retiree stayed 19 h in a row in the square). What fixed it: needs in
+  **salient words**, removing the "last activity" from the record, "awake for N h" (instead of "awake", which pulled
+  "stay at home awake"), a period hint ("late night, bedtime") and "For whoever…" criteria.
+- **Hunger × events.** With events in sequence (concert, circus…), partygoing teenagers spent 30 h without eating
+  going from event to event: P(eat) of 6–17%. With the record "needs to eat before anything else" + leisure
+  "for whoever is in good spirits": **41–80%**, and the circus stays full with those who are fine. The "starving weak" rule
+  (no leisure after 14 h without a meal) is the safety net.
+- **48 questions in one call × 1 question per call** (36 comparisons across 3 times of day): **97% agreement**
+  (the only difference was a 22% × 22% tie); mean distance between the distributions 0.032. Latency: 560 ms for
+  48 questions × 343 ms for 1.
+- **Compact criteria + filtered options:** same score with ~20% fewer tokens (25.7 → ~21k per call).
 
-## Latência e custo medidos (2026-09-23, Mac no Brasil → gateway local → OpenRouter)
+## Measured latency and cost (2026-09-23, Mac in Brazil → local gateway → OpenRouter)
 
-| ação | perguntas | latência | custo |
+| action | questions | latency | cost |
 |---|---|---|---|
-| 1 hora simulada (48 moradores) | 48 `choice` | p50 **~0,6 s** (544–603 ms), p90 ~0,86 s | **US$ 0,00088** (0,00064 de madrugada – 0,00116 de dia), ~21 mil tokens |
-| 1 dia simulado (24 h) | 1.152 decisões | — | **~US$ 0,021** |
-| evento livre (moderação + classificação) | 4 | 313–446 ms | **US$ 0,00004** |
-| evento pronto (show, feriado…) | 0 | — | grátis (entra na próxima hora) |
-| teto diário padrão (900 h) | — | — | **≤ ~US$ 0,80/dia** |
+| 1 simulated hour (48 residents) | 48 `choice` | p50 **~0.6 s** (544–603 ms), p90 ~0.86 s | **US$ 0.00088** (0.00064 at night – 0.00116 during the day), ~21k tokens |
+| 1 simulated day (24 h) | 1,152 decisions | — | **~US$ 0.021** |
+| free event (moderation + classification) | 4 | 313–446 ms | **US$ 0.00004** |
+| ready-made event (concert, holiday…) | 0 | — | free (enters the next hour) |
+| default daily cap (900 h) | — | — | **≤ ~US$ 0.80/day** |
 
-Efeito medido dos eventos na hora seguinte. As linhas "e2e" são da versão final (teste de ponta a ponta, mundo
-compartilhado); as de "sondagem" compararam o mesmo mundo e a mesma hora com × sem o evento, numa versão anterior do
-prompt (antes dos critérios compactos):
+Measured effect of events in the next hour. The "e2e" rows are from the final version (end-to-end test, shared
+world); the "probe" rows compared the same world and the same hour with × without the event, on an earlier version of the
+prompt (before the compact criteria):
 
-| evento | alvo | antes → depois |
+| event | target | before → after |
 |---|---|---|
-| 🎸 show grátis — e2e | pessoas na praça | domingo 16h→17h: **11 → 34** · segunda 19h→20h: 11 → 33 · segunda 7h→8h: 0 → 19 · sábado 23h→0h: 1 → 28 · sábado 10h→11h: 4 → 28 |
-| 📣 "Chegou um circo no parque com pipoca grátis" — e2e | parque | **2 → 32** · 3 → 24 · 0 → 17 · 1 → 16 · 1 → 11 |
-| 🍝 restaurante 50% — sondagem (terça 19h) | comendo no restaurante | 4 → 16 |
-| ⛈️ tempestade — sondagem (sábado 16h) | praça + parque | 10 → 0 |
-| 🎉 feriado — sondagem (quarta 10h) | trabalhando | 32 → 13 (hospital, restaurante etc. seguem) |
-| 📣 "O Brasil ganhou a Copa do Mundo!" — sondagem (quinta 20h) | praça + bar | 11 → 19 |
+| 🎸 free concert — e2e | people in the square | Sunday 16h→17h: **11 → 34** · Monday 19h→20h: 11 → 33 · Monday 7h→8h: 0 → 19 · Saturday 23h→0h: 1 → 28 · Saturday 10h→11h: 4 → 28 |
+| 📣 "a circus arrived at the park with free popcorn" — e2e | park | **2 → 32** · 3 → 24 · 0 → 17 · 1 → 16 · 1 → 11 |
+| 🍝 restaurant 50% — probe (Tuesday 19h) | eating at the restaurant | 4 → 16 |
+| ⛈️ storm — probe (Saturday 16h) | square + park | 10 → 0 |
+| 🎉 holiday — probe (Wednesday 10h) | working | 32 → 13 (hospital, restaurant etc. continue) |
+| 📣 "Brazil won the World Cup!" — probe (Thursday 20h) | square + bar | 11 → 19 |
 
-## Roteiro de 60 s para o vídeo
+## 60 s video script
 
-1. **0–6 s** — Abrir a página. Apontar o pulso na barra de título do mapa (janela "Vila Jev"): LED verde e
-   *"48 decisões em ~500 ms · 1 chamada ao Jev · US$ 0,0009"*, e o relógio no alto à direita, com a barrinha que
-   enche enquanto a hora anda (1 hora a cada 4 s). Quando a hora vira, o LED fica âmbar e o pulso diz *"48 moradores
-   pensando… decidindo as 19:00 numa única chamada"*; os moradores mostram "…" e saem andando.
-2. **6–16 s** — Clicar num morador no mapa (ou no nome dele no Diário da Cidade): a janela **Ficha do morador**
-   mostra "Como está agora" (fome, energia, social, diversão, saúde e dinheiro em barras), **"Decisão do Jev nesta
-   hora"** com as probabilidades e "O dia de hoje, hora a hora".
-3. **16–24 s** — Mostrar a janela **Orçamento** (*"Custo por dia simulado US$ 0,02"*) e o **Diário da Cidade**
-   (ex.: *"Diego, operário, foi ao bar 46%"*, com *"quase foi descansar (38%)"* embaixo).
-4. **24–38 s** — **Modo Deus → Show grátis na praça.** O botão afunda com o LED verde, a plaquinha *"Show grátis na
-   praça até 23:00"* aparece no canto do mapa e o palco acende; na hora seguinte a praça lota (em **Onde estão
-   agora**, a linha Praça fica vermelha, com ▲20), a plateia dança e o Diário da Cidade diz *"foi ao show na praça 🎸"*.
-5. **38–52 s** — Evento livre: digitar *"Chegou um circo no parque com pipoca grátis"* → **Disparar** (o megafone).
-   O aviso diz onde o Jev pôs o evento (*"O Jev leu o evento e colocou no lugar “Parque”…"*), o pino aparece no
-   parque e, na hora seguinte, o parque enche.
-6. **52–60 s** — **Ver o que o Jev vê** (a lupa na barra do topo): a chamada de 48 perguntas, o estado com as fichas
-   e as respostas (a chamada inteira abre em **48 perguntas ↗**, no Diário da Cidade).
-   Fechar: *"48 cérebros, uma chamada, meio segundo, dois centavos por dia"*.
+1. **0–6 s** — Open the page. Point at the pulse in the map title bar ("Vila Jev" window): green LED and
+   *"48 decisions in ~500 ms · 1 Jev call · US$ 0.0009"*, plus the clock top right, with the little bar that
+   fills as the hour advances (1 hour every 4 s). When the hour turns, the LED goes amber and the pulse says *"48 residents
+   thinking… deciding 19:00 in a single call"*; the residents show "…" and walk off.
+2. **6–16 s** — Click a resident on the map (or their name in the City Diary): the **Resident record** window
+   shows "How they are now" (hunger, energy, social, fun, health and money as bars), **"Jev's decision this
+   hour"** with the probabilities and "Today, hour by hour".
+3. **16–24 s** — Show the **Budget** window (*"Cost per simulated day US$ 0.02"*) and the **City Diary**
+   (e.g. *"Diego, factory worker, went to the bar 46%"*, with *"almost went to rest (38%)"* below it).
+4. **24–38 s** — **God Mode → Free concert in the square.** The button sinks with the green LED, the little sign *"Free concert in
+   the square until 23:00"* appears in the map corner and the stage lights up; in the next hour the square fills (in **Where they are
+   now**, the Square row turns red, with ▲20), the crowd dances and the City Diary says *"went to the concert in the square 🎸"*.
+5. **38–52 s** — Free event: type *"Chegou um circo no parque com pipoca grátis"* → **Fire** (the megaphone).
+   The notice says where Jev placed the event (*"Jev read the event and put it in "Parque"…"*), the pin appears in the
+   park and, in the next hour, the park fills.
+6. **52–60 s** — **See what Jev sees** (the magnifier in the top bar): the 48-question call, the state with the records
+   and the answers (the whole call opens in **48 questions ↗**, in the City Diary).
+   Close: *"48 brains, one call, half a second, two cents a day"*.
 
-Dica de gravação: o mundo é compartilhado e o horário é o que estiver rolando; um dia do jogo dura ~96 s — espere
-dar entre 8h e 22h do jogo para ter a cidade cheia (de madrugada quase todos dormem, o que também é bonito).
+Recording tip: the world is shared and the time of day is whatever is running; a game day lasts ~96 s — wait for
+between 8am and 10pm game time to have a full city (at night almost everyone sleeps, which is also beautiful).
 
-## Arquivos
+## Files
 
-- `server.mjs` — rotas, laço da cidade, SSE, fila de eventos, evento livre, persistência.
-- `sim.mjs` — mundo: lugares e horários, clima, eventos, ficha dos moradores, perguntas, efeitos das atividades.
-- `data/moradores.json` — os 48 moradores (semente versionada).
-- `public/index.html`, `public/app.js` (janelas, SSE), `public/mapa.js` (canvas: ruas, prédios, caminhada, luzes, clima),
-  `public/cidade.css` (o cromo de city-builder dos anos 90), `public/pixel.js` (os ícones em pixel) e `public/fonts/`
-  (Pixelify Sans e Atkinson Hyperlegible, servidas pelo próprio app).
+- `server.mjs` — routes, city loop, SSE, event queue, free event, persistence.
+- `sim.mjs` — world: places and hours, weather, events, resident records, questions, activity effects.
+- `data/moradores.json` — the 48 residents (versioned seed).
+- `public/index.html`, `public/app.js` (panels, SSE), `public/mapa.js` (canvas: streets, buildings, walking, lights, weather),
+  `public/cidade.css` (the 90s city-builder chrome), `public/pixel.js` (the pixel icons) and `public/fonts/`
+  (Pixelify Sans and Atkinson Hyperlegible, served by the app itself).
 
-Rotas: `GET /api/stream` (SSE: `snapshot`, `pensando`, `hora`, `evento`, `fila`, `status`), `GET /api/estado`,
-`GET /api/ultima-chamada` (estado + 48 perguntas + 48 respostas da última hora), `POST /api/evento`
-(`{tipo: show|tempestade|desconto|gripe|folga|feriado}` ou `{tipo: "livre", texto}`), `GET /healthz`.
+Routes: `GET /api/stream` (SSE: `snapshot`, `pensando`, `hora`, `evento`, `fila`, `status`), `GET /api/estado`,
+`GET /api/ultima-chamada` (state + 48 questions + 48 answers of the last hour), `POST /api/evento`
+(`{tipo: show|tempestade|desconto|gripe|folga|feriado}` or `{tipo: "livre", texto}`), `GET /healthz`.
 
-## Rodar e testar
+## Running and testing
 
 ```bash
 cd "."
-PORT=4104 DATA_DIR=scratch/data-cidade node apps/cidade/server.mjs    # precisa do gateway em :8787
-node apps/cidade/test/avaliacao.mjs    # 27 casos, ≈ US$ 0,005
+PORT=4104 DATA_DIR=scratch/data-cidade node apps/cidade/server.mjs    # needs the gateway on :8787
+node apps/cidade/test/avaliacao.mjs    # 27 cases, ≈ US$ 0.005
 ```
 
-## Deploy (integrador)
+## Deploy (integrator)
 
-- Node 22, zero dependências. Sobe com `PORT=4104 DATA_DIR=/caminho/persistente node apps/cidade/server.mjs`.
-- Variáveis: `DATA_DIR` (padrão `apps/cidade/data-runtime`), `JEV_GATEWAY_URL` (padrão `http://127.0.0.1:8787`),
-  `CIDADE_HORAS_DIA` (teto diário, padrão 900), `CIDADE_SEG_POR_HORA` (padrão 4), `CIDADE_MAX_CLIENTES` (padrão 400;
-  máx. 8 conexões por IP).
-- **Orçamento:** é o app mais "contínuo" do showcase. No teto, ~US$ 0,80/dia — cabe no `APP_DAILY_USD=1` padrão do
-  gateway. Se o `BUDGET_TOTAL_USD` do gateway for pequeno, baixe `CIDADE_HORAS_DIA` (ex.: 450 ≈ US$ 0,40/dia).
-  Se o gateway responder `budget_exhausted`, a cidade pausa 10 min e mostra aviso.
-- **SSE atrás de proxy:** o servidor já manda `X-Accel-Buffering: no` e heartbeat a cada 15 s; no nginx use
-  `proxy_buffering off` e `proxy_read_timeout` ≥ 60 s. Cada hora manda ~24 KB por espectador (o inspetor recebe uma
-  amostra da chamada; a chamada completa fica em `/api/ultima-chamada`).
-- O estado (`cidade.json`, ~50 KB) é salvo a cada hora e no `SIGTERM`. Apagar o arquivo recomeça a cidade numa
-  sexta-feira às 6h.
+- Node 22, zero dependencies. Start with `PORT=4104 DATA_DIR=/persistent/path node apps/cidade/server.mjs`.
+- Variables: `DATA_DIR` (default `apps/cidade/data-runtime`), `JEV_GATEWAY_URL` (default `http://127.0.0.1:8787`),
+  `CIDADE_HORAS_DIA` (daily cap, default 900), `CIDADE_SEG_POR_HORA` (default 4), `CIDADE_MAX_CLIENTES` (default 400;
+  max 8 connections per IP).
+- **Budget:** it is the most "continuous" app in the showcase. At the cap, ~US$ 0.80/day — it fits the gateway's default
+  `APP_DAILY_USD=1`. If the gateway's `BUDGET_TOTAL_USD` is small, lower `CIDADE_HORAS_DIA` (e.g. 450 ≈ US$ 0.40/day).
+  If the gateway answers `budget_exhausted`, the city pauses for 10 min and shows a notice.
+- **SSE behind a proxy:** the server already sends `X-Accel-Buffering: no` and a heartbeat every 15 s; in nginx use
+  `proxy_buffering off` and `proxy_read_timeout` ≥ 60 s. Each hour sends ~24 KB per spectator (the inspector receives a
+  sample of the call; the full call lives in `/api/ultima-chamada`).
+- The state (`cidade.json`, ~50 KB) is saved every hour and on `SIGTERM`. Deleting the file restarts the city on a
+  Friday at 6am.
 
-## Limitações conhecidas
+## Known limitations
 
-- O Jev escolhe a atividade; os efeitos nas necessidades são regras nossas, simples e determinísticas. Em
-  empates, a escolha é sorteada entre as opções quase empatadas (o Diário da Cidade mostra "quase foi …").
-- O Jev dá muito peso a eventos: um show grátis à meia-noite ainda lota a praça (medido: 1 → 28).
-- A moderação do evento livre é do próprio Jev (limiar 0,4) mais filtro de links — boa, não infalível.
-- Mundo compartilhado: o Modo Deus é de todos (1 evento a cada 20 s, fila de 6, 8 pedidos/min por IP).
-- Quando o teto diário é atingido, a cidade para até 00:00 UTC (21h de Brasília).
-- Emojis dependem da fonte do sistema (no Windows alguns bonecos ficam um pouco diferentes).
-- No celular o mapa é pequeno: toque nos prédios para ver quem está dentro.
+- Jev chooses the activity; the effects on needs are our own rules, simple and deterministic. On
+  ties, the choice is drawn among nearly tied options (the City Diary shows "almost went …").
+- Jev gives a lot of weight to events: a free concert at midnight still fills the square (measured: 1 → 28).
+- Free-event moderation is Jev's own (threshold 0.4) plus a link filter — good, not infallible.
+- Shared world: God Mode belongs to everyone (1 event every 20 s, queue of 6, 8 requests/min per IP).
+- When the daily cap is reached, the city stops until 00:00 UTC (9pm Brasília).
+- Emojis depend on the system font (on Windows some faces look a little different).
+- On mobile the map is small: tap the buildings to see who is inside.

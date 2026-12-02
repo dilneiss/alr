@@ -1,5 +1,5 @@
-// Garçom de WhatsApp — anota o pedido de pizza conversando: o Jev entende sabor, tamanho, bebida e observação; o código conta e soma.
-// Para adaptar: troque o CARDÁPIO abaixo (sabores, preços por tamanho, bebidas, borda, entrega) e os textos das respostas.
+// WhatsApp Waiter — it takes the pizza order in conversation: Jev understands flavour, size, drink and note; the code counts and adds up.
+// To adapt: replace the MENU below (flavours, prices by size, drinks, crust, delivery) and the reply texts.
 const PIZZAS = {
   calabresa: { nome: 'Calabresa', desc: 'calabresa fatiada, cebola e azeitona', precos: { broto: 32, media: 46, grande: 58 } },
   margherita: { nome: 'Margherita', desc: 'muçarela, tomate e manjericão', precos: { broto: 30, media: 44, grande: 56 } },
@@ -14,7 +14,7 @@ const BEBIDAS = {
   suco: { nome: 'Suco natural', desc: 'suco natural de 500 ml: laranja, uva ou maracujá', preco: 12 },
   agua: { nome: 'Água sem gás', desc: 'garrafa de água mineral', preco: 5 },
 };
-const TAMANHOS = { broto: 'broto', media: 'média', grande: 'grande' };
+const TAMANHOS = { broto: 'small', media: 'medium', grande: 'large' };
 const OBS = { sem_cebola: 'sem cebola', borda_recheada: 'borda recheada', bem_passada: 'bem passada' };
 const BORDA = 10; // borda recheada: + R$ 10 por pizza
 const ENTREGA = 6;
@@ -26,7 +26,7 @@ const CHAVES_PIZZA = ['pizza', 'broto', 'media', 'grande', 'calabres', 'margher'
 const CHAVES_BEBIDA = ['coca', 'refri', 'guarana', 'suco', 'agua', 'lata', 'latinha', 'garrafa'];
 const ENDERECO = /\b(rua|r\.|av\.?|avenida|alameda|travessa|estrada|praça)\s/i;
 
-// a quantidade é do código: o número escrito logo antes da palavra ("2 calabresas", "duas latinhas"); sem número, 1
+// the quantity belongs to code: the number written right before the word ("2 calabresas", "duas latinhas"); with no number, 1
 function quantidade(texto, chaves) {
   const pal = semAcento(texto).replace(/\b\d+([.,]\d+)?\s*(litros?|l|ml)\b/g, ' ').match(/[a-z0-9]+/g) || [];
   for (let i = 0; i < pal.length; i++) {
@@ -43,77 +43,77 @@ const linha = (it) => (it.tipo === 'pizza'
   ? `${it.qtd}× ${PIZZAS[it.sabor].nome} ${TAMANHOS[it.tamanho]}${it.obs ? `, ${OBS[it.obs]}` : ''} (${brl(valor(it))})`
   : `${it.qtd}× ${BEBIDAS[it.bebida].nome} (${brl(valor(it))})`);
 const soma = (ped) => ped.reduce((t, it) => t + valor(it), 0);
-const anotado = (novos, ped) => ({ texto: `Anotado! ✅ ${novos.map(linha).join(' + ')}. Parcial: ${brl(soma(ped))}`, marca: 'soma do código' });
+const anotado = (novos, ped) => ({ texto: `Noted! ✅ ${novos.map(linha).join(' + ')}. So far: ${brl(soma(ped))}`, marca: 'code sum' });
 const sabores = () => Object.values(PIZZAS).map((p) => p.nome).join(', ');
 
 export default {
   id: 'garcom-whatsapp',
-  titulo: 'Garçom de WhatsApp',
+  titulo: 'WhatsApp Waiter',
   emoji: '🍕',
   categoria: 'atendimento',
   ordem: 18,
-  resumo: 'Anota o pedido de pizza conversando: entende "2 calabresas grandes sem cebola", pergunta o que faltou e fecha a conta certa.',
-  descricao: 'A cada mensagem o Jev escolhe, só entre o que existe no cardápio, o sabor, o tamanho, a bebida, a observação e a intenção. A quantidade sai de uma regra simples no código ("2", "duas", "uma") e a conta também: o Jev nunca soma, nem inventa sabor ou preço.',
+  resumo: 'It takes a pizza order in conversation: understands "2 large pepperoni without onion", asks for what is missing and closes the right bill.',
+  descricao: 'On every message Jev picks, only among what exists in the menu, the flavour, the size, the drink, the note and the intent. The quantity comes from a simple rule in code ("2", "duas", "uma") and so does the bill: Jev never adds up, nor invents a flavour or a price.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',
   tema: { acento: '#e63946', acento2: '#2a9d8f' },
 
   contexto: {
-    pizzaria: 'Forno da Vila — pizzaria com entrega em São Paulo',
+    pizzaria: 'Forno da Vila — pizzeria with delivery in São Paulo',
     cardapio: {
-      pizzas: Object.values(PIZZAS).map((p) => `${p.nome} (${p.desc}): broto R$ ${p.precos.broto} · média R$ ${p.precos.media} · grande R$ ${p.precos.grande}`),
+      pizzas: Object.values(PIZZAS).map((p) => `${p.nome} (${p.desc}): small R$ ${p.precos.broto} · medium R$ ${p.precos.media} · large R$ ${p.precos.grande}`),
       bebidas: Object.values(BEBIDAS).map((b) => `${b.nome} (${b.desc}): R$ ${b.preco}`),
-      adicionais: `borda recheada de catupiry ou cheddar: + R$ ${BORDA} por pizza`,
-      entrega: `R$ ${ENTREGA}, chega em uns 40 minutos`,
+      adicionais: `stuffed crust with catupiry or cheddar: + R$ ${BORDA} per pizza`,
+      entrega: `R$ ${ENTREGA}, arrives in about 40 minutes`,
     },
   },
 
   decisoes: [
     {
-      id: 'intencao', tipo: 'choice', papel: 'destaque', titulo: 'Intenção',
-      pergunta: 'O que o cliente quer com a fala atual? Quer adicionar pizza ou bebida ao pedido → pedir. Pergunta preço, se tem um sabor ou uma bebida, ou quais são os tamanhos, sem pedir ainda → perguntar_preco. Só manda o endereço de entrega → endereco. Diz que é só isso, pede para fechar ou confirmar → finalizar (mesmo que mande o endereço junto). Saudação ou outro assunto → outro.',
+      id: 'intencao', tipo: 'choice', papel: 'destaque', titulo: 'Intent',
+      pergunta: 'What does the customer want with the current message? Wants to add a pizza or a drink to the order → pedir. Asks the price, whether there is a flavour or a drink, or which sizes exist, without ordering yet → perguntar_preco. Only sends the delivery address → endereco. Says that is all, asks to close or confirm → finalizar (even if the address comes along). Greeting or another subject → outro.',
       opcoes: [
-        { id: 'pedir', rotulo: 'Pedir', icone: '🍕', desc: 'quer adicionar pizza ou bebida ao pedido ("quero", "manda", "me vê", "fechou, uma de…")' },
-        { id: 'perguntar_preco', rotulo: 'Perguntar', icone: '💬', desc: 'pergunta preço, se tem um sabor ou uma bebida ("tem pizza de…?", "tem suco?") ou quais são os tamanhos, sem pedir ainda' },
-        { id: 'endereco', rotulo: 'Endereço', icone: '📍', desc: 'informa só o endereço de entrega: rua, número, bairro' },
-        { id: 'finalizar', rotulo: 'Fechar pedido', icone: '✅', desc: '"é só isso", "pode fechar", "pode mandar": encerra ou confirma o pedido' },
-        { id: 'outro', rotulo: 'Outro', icone: '👋', desc: 'saudação, agradecimento ou outro assunto' },
+        { id: 'pedir', rotulo: 'Order', icone: '🍕', desc: 'wants to add a pizza or a drink to the order ("quero", "manda", "me vê", "fechou, uma de…")' },
+        { id: 'perguntar_preco', rotulo: 'Ask', icone: '💬', desc: 'asks the price, whether there is a flavour or a drink ("tem pizza de…?", "tem suco?") or which sizes exist, without ordering yet' },
+        { id: 'endereco', rotulo: 'Address', icone: '📍', desc: 'sends only the delivery address: street, number, neighbourhood' },
+        { id: 'finalizar', rotulo: 'Close the order', icone: '✅', desc: '"é só isso", "pode fechar", "pode mandar": ends or confirms the order' },
+        { id: 'outro', rotulo: 'Other', icone: '👋', desc: 'greeting, thanks or another subject' },
       ],
     },
     {
-      id: 'sabor', tipo: 'choice', titulo: 'Sabor',
-      pergunta: 'Qual sabor de pizza do cardápio a fala atual pede ou pergunta? Se ela se refere a uma pizza citada logo antes ("manda essa", "quero uma também", "dessa"), é esse sabor. Se a fala atual não fala de pizza (só bebida, endereço, tamanho ou fechar o pedido) ou pede um sabor que não está no cardápio → nenhum.',
+      id: 'sabor', tipo: 'choice', titulo: 'Flavour',
+      pergunta: 'Which pizza flavour from the menu does the current message order or ask about? If it refers to a pizza mentioned just before ("manda essa", "quero uma também", "dessa"), it is that flavour. If the current message does not talk about pizza (only drink, address, size or closing the order) or orders a flavour that is not in the menu → nenhum.',
       opcoes: () => [
         ...Object.entries(PIZZAS).map(([id, p]) => ({ id, rotulo: p.nome, icone: '🍕', desc: `${p.nome}: ${p.desc}` })),
-        { id: 'nenhum', rotulo: 'Nenhum', icone: '•', desc: 'a fala não pede nem pergunta pizza, ou pede um sabor que não existe no cardápio' },
+        { id: 'nenhum', rotulo: 'None', icone: '•', desc: 'the message does not order or ask about pizza, or orders a flavour that does not exist in the menu' },
       ],
     },
     {
-      id: 'tamanho', tipo: 'choice', titulo: 'Tamanho',
-      pergunta: 'Que tamanho de pizza a fala atual diz? Se a fala atual não diz o tamanho → nao_disse.',
+      id: 'tamanho', tipo: 'choice', titulo: 'Size',
+      pergunta: 'Which pizza size does the current message say? If the current message does not say the size → nao_disse.',
       opcoes: [
-        { id: 'broto', rotulo: 'Broto', icone: '◔', desc: 'broto, pequena, 4 fatias' },
-        { id: 'media', rotulo: 'Média', icone: '◑', desc: 'média, 6 fatias' },
-        { id: 'grande', rotulo: 'Grande', icone: '●', desc: 'grande, família, 8 fatias' },
-        { id: 'nao_disse', rotulo: 'Não disse', icone: '•', desc: 'a fala atual não diz o tamanho' },
+        { id: 'broto', rotulo: 'Small', icone: '◔', desc: 'broto, small, 4 slices' },
+        { id: 'media', rotulo: 'Medium', icone: '◑', desc: 'medium, 6 slices' },
+        { id: 'grande', rotulo: 'Large', icone: '●', desc: 'large, family, 8 slices' },
+        { id: 'nao_disse', rotulo: 'Not said', icone: '•', desc: 'the current message does not say the size' },
       ],
     },
     {
-      id: 'bebida', tipo: 'choice', titulo: 'Bebida',
-      pergunta: 'Qual bebida do cardápio a fala atual pede ou pergunta? Se a fala não fala de bebida → nenhuma.',
+      id: 'bebida', tipo: 'choice', titulo: 'Drink',
+      pergunta: 'Which drink from the menu does the current message order or ask about? If the message does not talk about a drink → nenhuma.',
       opcoes: () => [
         ...Object.entries(BEBIDAS).map(([id, b]) => ({ id, rotulo: b.nome, icone: '🥤', desc: `${b.nome}: ${b.desc}` })),
-        { id: 'nenhuma', rotulo: 'Nenhuma', icone: '•', desc: 'a fala não pede nem pergunta bebida' },
+        { id: 'nenhuma', rotulo: 'None', icone: '•', desc: 'the message does not order or ask about a drink' },
       ],
     },
     {
-      id: 'observacao', tipo: 'choice', titulo: 'Observação',
-      pergunta: 'A fala atual pede alguma destas observações para a pizza? Se não pede → nenhuma.',
+      id: 'observacao', tipo: 'choice', titulo: 'Note',
+      pergunta: 'Does the current message ask for any of these notes for the pizza? If it asks for none → nenhuma.',
       opcoes: [
-        { id: 'sem_cebola', rotulo: 'Sem cebola', icone: '🧅', desc: 'tirar a cebola' },
-        { id: 'borda_recheada', rotulo: 'Borda recheada', icone: '🧀', desc: 'borda recheada de catupiry ou cheddar (+ R$ 10)' },
-        { id: 'bem_passada', rotulo: 'Bem passada', icone: '🔥', desc: 'bem passada, bem assada, mais crocante' },
-        { id: 'nenhuma', rotulo: 'Nenhuma', icone: '•', desc: 'nenhuma observação' },
+        { id: 'sem_cebola', rotulo: 'No onion', icone: '🧅', desc: 'remove the onion' },
+        { id: 'borda_recheada', rotulo: 'Stuffed crust', icone: '🧀', desc: 'stuffed crust with catupiry or cheddar (+ R$ 10)' },
+        { id: 'bem_passada', rotulo: 'Well baked', icone: '🔥', desc: 'well baked, more crispy' },
+        { id: 'nenhuma', rotulo: 'None', icone: '•', desc: 'no note' },
       ],
     },
   ],
@@ -121,18 +121,18 @@ export default {
   conversa: {
     skin: 'whatsapp',
     titulo: 'Forno da Vila 🍕',
-    subtitulo: 'pizzaria · pedidos pelo WhatsApp',
+    subtitulo: 'pizzeria · orders on WhatsApp',
     avatar: '🍕',
     participantes: {
-      cliente: { nome: 'Cliente', avatar: '🙂', lado: 'esq' },
+      cliente: { nome: 'Customer', avatar: '🙂', lado: 'esq' },
       bot: { nome: 'Forno da Vila', avatar: '🍕', lado: 'dir' },
     },
     analisar: ['cliente'],
     voce: 'cliente',
-    placeholder: 'Peça como cliente (ex.: "quero uma margherita média e 2 latinhas")',
-    abertura: 'O Jev entende sabor, tamanho, bebida e observação; quem conta e soma é o código, com os preços do cardápio.',
-    tituloAnalise: 'O Jev leu cada mensagem do cliente',
-    // o pedido é montado pelo CÓDIGO em estado.pedido; o Jev só escolheu as opções do cardápio
+    placeholder: 'Order as a customer (e.g.: "quero uma margherita média e 2 latinhas")',
+    abertura: 'Jev understands flavour, size, drink and note; whoever counts and adds up is the code, with the menu prices.',
+    tituloAnalise: 'Jev read every customer message',
+    // the order is built by CODE in estado.pedido; Jev only picked the menu options
     responder(resp, fala, ctx, estado) {
       const ped = (estado.pedido ||= []);
       const ch = (id) => resp[id] && resp[id].choice;
@@ -152,11 +152,11 @@ export default {
         const partes = [];
         if (sabor) {
           const p = PIZZAS[sabor]; estado.ultima = { sabor, tamanho: tam };
-          partes.push(tam ? `A ${p.nome} ${TAMANHOS[tam]} sai por ${brl(p.precos[tam])}.` : `${p.nome}: broto ${brl(p.precos.broto)} · média ${brl(p.precos.media)} · grande ${brl(p.precos.grande)}.`);
+          partes.push(tam ? `${p.nome} ${TAMANHOS[tam]}: ${brl(p.precos[tam])}.` : `${p.nome}: small ${brl(p.precos.broto)} · medium ${brl(p.precos.media)} · large ${brl(p.precos.grande)}.`);
         }
-        if (beb) partes.push(`Temos sim: ${BEBIDAS[beb].nome}, ${brl(BEBIDAS[beb].preco)}.`);
-        if (!partes.length) return `Esse sabor a gente não tem 😕 Os nossos são: ${sabores()}.`;
-        return `${partes.join(' ')} Quer pedir? 🍕`;
+        if (beb) partes.push(`Yes we have it: ${BEBIDAS[beb].nome}, ${brl(BEBIDAS[beb].preco)}.`);
+        if (!partes.length) return `We do not have that flavour 😕 Ours are: ${sabores()}.`;
+        return `${partes.join(' ')} Want to order? 🍕`;
       }
       if (intencao === 'pedir') {
         const novos = [];
@@ -170,24 +170,24 @@ export default {
           if (ult) { ult.obs = obs; novos.push(ult); }
         }
         if (beb) { const it = { tipo: 'bebida', bebida: beb, qtd: quantidade(fala.texto, CHAVES_BEBIDA) }; ped.push(it); novos.push(it); }
-        const falta = estado.pendente ? `Qual o tamanho da ${PIZZAS[estado.pendente.sabor].nome}: broto, média ou grande?` : '';
-        if (!novos.length) return falta || `O que vai ser? Os sabores são: ${sabores()}.`;
+        const falta = estado.pendente ? `Which size of the ${PIZZAS[estado.pendente.sabor].nome}: small, medium or large?` : '';
+        if (!novos.length) return falta || `What will it be? The flavours are: ${sabores()}.`;
         return falta ? [anotado(novos, ped), falta] : anotado(novos, ped);
       }
       if (intencao === 'endereco') {
         estado.endereco = fala.texto;
-        return `Endereço anotado 📍 ${ped.length ? 'Posso fechar o pedido?' : 'O que vai ser hoje?'}`;
+        return `Address noted 📍 ${ped.length ? 'Shall I close the order?' : 'What will it be today?'}`;
       }
       if (intencao === 'finalizar') {
-        if (!ped.length) return 'O seu pedido ainda está vazio 🙂 O que vai ser hoje?';
+        if (!ped.length) return 'Your order is still empty 🙂 What will it be today?';
         if (ENDERECO.test(fala.texto)) estado.endereco = fala.texto;
         const total = soma(ped) + ENTREGA;
-        const conta = { texto: `🧾 ${ped.map(linha).join(' · ')} · entrega (${brl(ENTREGA)})`, marca: 'conta feita pelo código' };
+        const conta = { texto: `🧾 ${ped.map(linha).join(' · ')} · delivery (${brl(ENTREGA)})`, marca: 'bill computed by code' };
         return estado.endereco
-          ? [conta, `Total: ${brl(total)} ✅ Pedido confirmado! Chega em uns 40 minutos 🛵`]
-          : [conta, `Total: ${brl(total)}. Só me passa o endereço de entrega 📍`];
+          ? [conta, `Total: ${brl(total)} ✅ Order confirmed! It arrives in about 40 minutes 🛵`]
+          : [conta, `Total: ${brl(total)}. Just send me the delivery address 📍`];
       }
-      return 'Oi! 🍕 Aqui é a Forno da Vila. Pode pedir por aqui mesmo: sabor, tamanho e bebida.';
+      return 'Hi! 🍕 This is Forno da Vila. You can order right here: flavour, size and drink.';
     },
   },
 
@@ -204,7 +204,7 @@ export default {
       ],
     },
     {
-      titulo: 'Dúvida de preço',
+      titulo: 'Price question',
       falas: [
         { quem: 'cliente', texto: 'oi! qual o preço da portuguesa?', esperado: { intencao: 'perguntar_preco', sabor: 'portuguesa', tamanho: 'nao_disse' } },
         { quem: 'cliente', texto: 'hmm, então manda uma grande, bem passadinha', esperado: { intencao: 'pedir', sabor: 'portuguesa', tamanho: 'grande', observacao: 'bem_passada' } },
@@ -216,7 +216,7 @@ export default {
       ],
     },
     {
-      titulo: 'Sabor que não existe',
+      titulo: 'Flavour that does not exist',
       falas: [
         { quem: 'cliente', texto: 'boa noite, tem pizza de strogonoff?', esperado: { intencao: 'perguntar_preco', sabor: 'nenhum' } },
         { quem: 'cliente', texto: 'e de frango?', esperado: { intencao: 'perguntar_preco', sabor: 'frango_catupiry' } },

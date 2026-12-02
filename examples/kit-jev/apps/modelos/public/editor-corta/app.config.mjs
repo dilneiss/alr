@@ -1,29 +1,29 @@
-// Editor que Corta Enquanto Você Fala: você grava falando e, a cada frase que fecha, o Jev decide se ela fica no corte
-// final ou sai (hesitação, bastidor, frase pela metade, repetição) e se ela refaz a anterior; ao parar, a edição está pronta.
-// O que é ordem explícita o código decide sozinho (emenda.mjs): "corta isso" tira o que foi dito antes, e quando a mesma
-// frase é recomeçada só a última tentativa fica.
-// Para adaptar (podcast, aula, narração): troque as opções de "tipo" e as regras das perguntas; os tempos do corte ficam
-// em emenda.mjs (PADRAO) e a tela em palco.js.
+// An Editor That Cuts as You Speak: you record while talking and, on every sentence that closes, Jev decides whether it stays in the final
+// cut or leaves (hesitation, off-camera talk, half sentence, repetition) and whether it redoes the previous one; when you stop, the edit is ready.
+// Whatever is an explicit order the code decides by itself (emenda.mjs): "corta isso" removes what was said before, and when the same
+// sentence is started again only the last attempt stays.
+// To adapt (podcast, class, narration): replace the options of "tipo" and the rules of the questions; the cut timings live
+// in emenda.mjs (PADRAO) and the screen in palco.js.
 
 const corta = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
 
-// como cada frase anterior aparece para o Jev (a página manda só a chave; o texto é este)
+// how each previous sentence shows up to Jev (the page sends only the key; the text is this one)
 const STATUS = {
-  mantida: 'ficou no corte',
-  pendente: 'ainda sem decisão',
-  suspensa: 'parece pela metade (esperando a próxima frase)',
-  cortada_metade: 'cortada: ficou pela metade',
-  cortada_refeita: 'cortada: foi refeita depois',
-  cortada_bastidor: 'cortada: bastidor',
-  cortada_hesitacao: 'cortada: hesitação',
-  cortada_repeticao: 'cortada: repetição',
-  cortada_apagada: 'cortada: a pessoa mandou cortar',
-  cortada_comando: 'cortada: era uma ordem para a edição',
-  manual_mantida: 'a pessoa mandou manter',
-  manual_cortada: 'a pessoa mandou cortar',
+  mantida: 'kept in the cut',
+  pendente: 'no decision yet',
+  suspensa: 'looks half finished (waiting for the next sentence)',
+  cortada_metade: 'cut: was left half finished',
+  cortada_refeita: 'cut: was redone afterwards',
+  cortada_bastidor: 'cut: off-camera talk',
+  cortada_hesitacao: 'cut: hesitation',
+  cortada_repeticao: 'cut: repetition',
+  cortada_apagada: 'cut: the person asked to cut it',
+  cortada_comando: 'cut: it was an order to the edit',
+  manual_mantida: 'the person asked to keep it',
+  manual_cortada: 'the person asked to cut it',
 };
 
-// frases de uma gravação de exemplo, para os testes (como o reconhecedor do Chrome devolve: minúsculas, sem pontuação)
+// sentences of a sample recording, for the tests (the way the Chrome recognizer returns them: lowercase, no punctuation)
 const P = {
   p1: 'hoje eu vou mostrar como',
   p2: 'não peraí',
@@ -39,59 +39,59 @@ const ant = (...xs) => xs.map(([texto, status]) => ({ texto, status }));
 
 export default {
   id: 'editor-corta',
-  titulo: 'Editor que Corta Enquanto Você Fala',
+  titulo: 'An Editor That Cuts as You Speak',
   emoji: '✂️',
   categoria: 'ao-vivo',
   ordem: 0.6,
-  resumo: 'Grave falando. Errou e recomeçou, ou disse "corta isso"? O erro já sai, e no fim você ouve a versão editada.',
-  descricao: 'Você aperta REC e fala. A cada frase que fecha, o Jev decide em ~0,3 s se ela fica ou sai (hesitação, bastidor, frase pela metade, repetição) e se ela é uma nova tentativa da anterior. O que é ordem sua o código cumpre sem perguntar: "corta isso", "apaga essa parte", "esquece o que eu falei", "vou de novo" tiram o que você acabou de dizer, mesmo ditos na mesma respiração; e quando você recomeça a mesma frase, só a última tentativa fica. A linha do tempo mostra os cortes na hora e, quando você para, a versão editada já está pronta para ouvir e baixar em .wav. Para adaptar, troque as regras de corte pelas do seu formato: podcast, aula, narração.',
+  resumo: 'Record while you speak. Made a mistake and started over, or said "cut that"? The mistake is already gone, and at the end you hear the edited take.',
+  descricao: 'You press REC and talk. On every sentence that closes, Jev decides in ~0.3 s whether it stays or leaves (hesitation, off-camera talk, half sentence, repetition) and whether it is a new attempt at the previous one. What is an order from you the code obeys without asking: "corta isso", "apaga essa parte", "esquece o que eu falei", "vou de novo" remove what you just said, even said in the same breath; and when you restart the same sentence, only the last attempt stays. The timeline shows the cuts right away and, when you stop, the edited version is ready to listen to and download as .wav. To adapt, replace the cut rules with those of your format: podcast, class, narration.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'palco',
   tema: { acento: '#14b8a6', acento2: '#f43f5e' },
   palco: {
     modulo: './palco.js', css: './palco.css', entrada: 'voz',
-    comoTestar: 'aperte REC e grave como num vídeo de verdade: comece uma frase e diga "não, peraí", recomece; recomece a mesma frase duas ou três vezes (só a última fica); diga uma frase e emende "corta isso"; solte um "é… tipo assim". Ao parar, ouça a versão editada e compare com o original.',
+    comoTestar: 'press REC and record like in a real video: start a sentence and say "não, peraí", start over; restart the same sentence two or three times (only the last stays); say a sentence and add "corta isso"; drop an "é… tipo assim". When you stop, listen to the edited version and compare it with the original.',
   },
   contexto: {
-    tarefa: 'editar uma gravação falada (vídeo para o YouTube, podcast ou aula): decidir, frase a frase, o que fica no corte final',
+    tarefa: 'editing a spoken recording (video for YouTube, podcast or class): deciding, sentence by sentence, what stays in the final cut',
   },
   decisoes: [
     {
-      id: 'tipo', tipo: 'choice', titulo: 'O que é a frase',
-      pergunta: 'Edição de uma gravação falada (vídeo, podcast ou aula). A frase atual acabou de ser dita e vem da transcrição automática, muitas vezes sem pontuação. Ela fica no corte final? Classifique a frase atual pelo que ela é para o público; as frases anteriores (no estado) são só contexto. Regras: frase com uma ideia completa é conteúdo, mesmo com um "é" ou um "tipo" no meio, mesmo começando com "e", "então" ou "aí", e mesmo que recomece uma frase anterior (refazer uma frase para corrigir é conteúdo). Na dúvida entre conteúdo e outra opção, escolha conteúdo.',
+      id: 'tipo', tipo: 'choice', titulo: 'What the sentence is',
+      pergunta: 'Editing of a spoken recording (video, podcast or class). The current sentence has just been said and comes from automatic transcription, often without punctuation. Does it stay in the final cut? Classify the current sentence by what it is for the audience; the previous sentences (in the state) are only context. Rules: a sentence with a complete idea is content, even with an "é" or a "tipo" in the middle, even starting with "e", "então" or "aí", and even if it restarts a previous sentence (redoing a sentence to correct it is content). When in doubt between content and another option, choose content.',
       opcoes: [
-        { id: 'conteudo', rotulo: 'Conteúdo', icone: '✅', tom: 'bom', desc: 'conteúdo: diz algo ao público com o sentido completo: uma ideia, explicação, exemplo, passo, opinião, saudação ("fala, pessoal") ou chamada para ação ("se inscreve no canal")' },
-        { id: 'hesitacao', rotulo: 'Hesitação', icone: '😶', tom: 'ruim', desc: 'hesitação: a frase inteira é só enchimento, sem ideia nenhuma: "é…", "hã", "hum", "tipo assim", "então…", "deixa eu ver", "como é que eu falo"' },
-        { id: 'bastidor', rotulo: 'Bastidor', icone: '🎬', tom: 'ruim', desc: 'bastidor: fala de gravação, para si mesmo ou para a equipe, que não é para o público: "ops", "errei", "vou de novo", "de novo", "corta essa", "peraí", "não, pera", "esqueci o que ia falar", "tá gravando?", "isso eu corto depois"' },
-        { id: 'metade', rotulo: 'Pela metade', icone: '✂️', tom: 'medio', desc: 'pela metade: começa uma ideia e para antes de completar o sentido (termina em "como", "que", "de", "é", "porque"…), ou se enrola e desiste no meio' },
-        { id: 'repeticao', rotulo: 'Repetição', icone: '🔁', tom: 'ruim', desc: 'repetição: só repete uma ideia que JÁ FICOU no corte numa frase anterior, sem acrescentar nada ("como eu falei…", "ou seja, é isso", "é isso, é isso aí")' },
+        { id: 'conteudo', rotulo: 'Content', icone: '✅', tom: 'bom', desc: 'content: says something to the audience with the full meaning: an idea, explanation, example, step, opinion, greeting ("fala, pessoal") or call to action ("se inscreve no canal")' },
+        { id: 'hesitacao', rotulo: 'Hesitation', icone: '😶', tom: 'ruim', desc: 'hesitation: the whole sentence is filler, with no idea at all: "é…", "hã", "hum", "tipo assim", "então…", "deixa eu ver", "como é que eu falo"' },
+        { id: 'bastidor', rotulo: 'Off-camera', icone: '🎬', tom: 'ruim', desc: 'off-camera talk: recording talk, to yourself or to the crew, that is not for the audience: "ops", "errei", "vou de novo", "de novo", "corta essa", "peraí", "não, pera", "esqueci o que ia falar", "tá gravando?", "isso eu corto depois"' },
+        { id: 'metade', rotulo: 'Half finished', icone: '✂️', tom: 'medio', desc: 'half finished: starts an idea and stops before completing the meaning (ends in "como", "que", "de", "é", "porque"…), or rambles and gives up in the middle' },
+        { id: 'repeticao', rotulo: 'Repetition', icone: '🔁', tom: 'ruim', desc: 'repetition: only repeats an idea that ALREADY STAYED in the cut in a previous sentence, adding nothing ("como eu falei…", "ou seja, é isso", "é isso, é isso aí")' },
       ],
     },
     {
-      id: 'refaz_anterior', tipo: 'noul', titulo: 'Refez a anterior?', rotulo: 'nova tentativa da frase anterior', icone: '↻', limiar: 0.5,
-      pergunta: 'Edição de uma gravação: a pessoa errou e recomeçou a frase? Compare a frase atual com a frase anterior (as duas estão abaixo). SIM quando a frase atual é uma nova tentativa da anterior: diz a mesma ideia de novo, quase sempre recomeçando com as mesmas palavras, para corrigir um erro, trocar uma palavra, completar o que ficou pela metade ou dizer melhor (aí a anterior sai do corte). NÃO quando a frase atual continua o assunto, acrescenta uma informação nova, passa para o próximo item (ex.: "o primeiro…" e depois "o segundo…"), retoma de propósito algo já dito ("como eu falei", "ou seja", "resumindo"), é um comentário de bastidor ou uma hesitação, ou fala de outra coisa, mesmo usando palavras parecidas.',
+      id: 'refaz_anterior', tipo: 'noul', titulo: 'Redid the previous one?', rotulo: 'new attempt at the previous sentence', icone: '↻', limiar: 0.5,
+      pergunta: 'Editing of a recording: did the person make a mistake and restart the sentence? Compare the current sentence with the previous one (both are below). YES when the current sentence is a new attempt at the previous one: it says the same idea again, almost always restarting with the same words, to correct a mistake, swap a word, complete what was left half finished or say it better (then the previous one leaves the cut). NO when the current sentence continues the subject, adds new information, moves to the next item (e.g. "o primeiro…" and then "o segundo…"), deliberately returns to something already said ("como eu falei", "ou seja", "resumindo"), is an off-camera remark or a hesitation, or talks about something else, even using similar words.',
     },
     {
-      id: 'continua_anterior', tipo: 'noul', titulo: 'Completa a anterior?', rotulo: 'continuação da frase pela metade', icone: '↪', limiar: 0.5,
-      pergunta: 'Edição de uma gravação: a frase anterior ficou pela metade. A frase atual é a CONTINUAÇÃO dela, dita depois de uma pausa (as duas juntas formam uma frase só)? SIM quando a frase atual começa de onde a anterior parou, sem repetir o começo, e completa o sentido (ex.: «o primeiro jeito é» + «gravar tudo de uma vez»). NÃO quando a frase atual recomeça a frase do início (nova tentativa), é um comentário de bastidor ou uma hesitação, ou fala de outra coisa.',
+      id: 'continua_anterior', tipo: 'noul', titulo: 'Completes the previous one?', rotulo: 'continuation of the half sentence', icone: '↪', limiar: 0.5,
+      pergunta: 'Editing of a recording: the previous sentence was left half finished. Is the current sentence the CONTINUATION of it, said after a pause (both together form one sentence)? YES when the current sentence starts where the previous one stopped, without repeating the beginning, and completes the meaning (e.g. «o primeiro jeito é» + «gravar tudo de uma vez»). NO when the current sentence restarts the sentence from the beginning (new attempt), is an off-camera remark or a hesitation, or talks about something else.',
     },
     {
-      id: 'manda_apagar', tipo: 'noul', titulo: 'Mandou cortar?', rotulo: 'ordem para cortar o que foi dito', icone: '🗣️', limiar: 0.6,
-      pergunta: 'Edição de uma gravação: na frase atual, a pessoa está falando com a EDIÇÃO e mandando tirar o que ela acabou de dizer? SIM quando a frase é uma ordem ou um aviso de que o trecho anterior não serve: cortar, apagar, tirar, esquecer, desconsiderar, refazer ou gravar de novo ("corta isso", "apaga essa parte", "esquece o que eu falei", "isso não ficou bom, de novo", "não gostei, vou refazer", "errei, deixa eu falar de novo"). NÃO quando a frase é conteúdo para o público, mesmo usando essas palavras para falar de outra coisa ("o editor corta os erros sozinho", "não esquece de se inscrever", "corta a cebola em cubos"), quando é só uma hesitação, ou um comentário de bastidor que não manda tirar nada ("tá gravando?", "deixa eu ver aqui", "peraí").',
+      id: 'manda_apagar', tipo: 'noul', titulo: 'Asked to cut?', rotulo: 'order to cut what was said', icone: '🗣️', limiar: 0.6,
+      pergunta: 'Editing of a recording: in the current sentence, is the person talking to the EDIT and asking to remove what they just said? YES when the sentence is an order or a warning that the previous passage does not work: cut, delete, remove, forget, disregard, redo or record again ("corta isso", "apaga essa parte", "esquece o que eu falei", "isso não ficou bom, de novo", "não gostei, vou refazer", "errei, deixa eu falar de novo"). NO when the sentence is content for the audience, even using those words to talk about something else ("o editor corta os erros sozinho", "não esquece de se inscrever", "corta a cebola em cubos"), when it is only a hesitation, or an off-camera remark that asks to remove nothing ("tá gravando?", "deixa eu ver aqui", "peraí").',
     },
     {
-      id: 'gancho', tipo: 'score', titulo: 'Gancho da abertura',
-      pergunta: 'Abertura de um vídeo: esta frase prende quem acabou de dar o play? Julgue só a frase abaixo, como ela está.',
+      id: 'gancho', tipo: 'score', titulo: 'Opening hook',
+      pergunta: 'Opening of a video: does this sentence hold whoever just hit play? Judge only the sentence below, as it is.',
       niveis: [
-        { rotulo: 'fraco', desc: 'não é abertura de conteúdo (bastidor, hesitação, frase pela metade) ou é genérica ("oi, tudo bem", "bom dia, pessoal")' },
-        { rotulo: 'morno', desc: 'só apresenta o tema, sem promessa ("hoje eu vou falar de edição")' },
-        { rotulo: 'bom', desc: 'promete um resultado claro ou traz um número ("três dicas para gravar melhor")' },
-        { rotulo: 'forte', desc: 'promessa concreta e específica + curiosidade ou uma dor do público ("o erro que faz você perder metade da audiência", "como dobrar as visualizações sem gastar nada")' },
+        { rotulo: 'weak', desc: 'not a content opening (off-camera talk, hesitation, half sentence) or generic ("oi, tudo bem", "bom dia, pessoal")' },
+        { rotulo: 'lukewarm', desc: 'only announces the theme, with no promise ("hoje eu vou falar de edição")' },
+        { rotulo: 'good', desc: 'promises a clear result or brings a number ("três dicas para gravar melhor")' },
+        { rotulo: 'strong', desc: 'concrete, specific promise + curiosity or a pain of the audience ("o erro que faz você perder metade da audiência", "como dobrar as visualizações sem gastar nada")' },
       ],
     },
   ],
   jogadas: {
-    // a cada frase que o reconhecedor fecha: a frase, as 3 anteriores com o que já foi decidido, e com quem comparar
+    // on every sentence the recognizer closes: the sentence, the 3 previous ones with what was already decided, and who to compare with
     frase: {
       estado: (d) => {
         const ants = Array.isArray(d.anteriores) ? d.anteriores.slice(-3) : [];
@@ -99,7 +99,7 @@ export default {
           frase_atual: corta(d.frase, 320),
           frases_anteriores: ants.length
             ? ants.map((a) => ({ frase: corta(a && a.texto, 200), decisao: STATUS[a && a.status] || STATUS.pendente }))
-            : 'nenhuma: esta é a primeira frase da gravação',
+            : 'none: this is the first sentence of the recording',
         };
       },
       perguntas: (d) => {
@@ -114,46 +114,46 @@ export default {
     },
   },
   testes: [
-    // a gravação de exemplo, frase a frase, com o que a tela manda de verdade
-    { titulo: 'começo abandonado', jogada: 'frase', dados: { frase: P.p1, abertura: true }, esperado: { tipo: 'metade', gancho: 0 } },
+    // the sample recording, sentence by sentence, with what the screen really sends
+    { titulo: 'abandoned start', jogada: 'frase', dados: { frase: P.p1, abertura: true }, esperado: { tipo: 'metade', gancho: 0 } },
     { titulo: 'não, peraí', jogada: 'frase', dados: { frase: P.p2, anteriores: ant([P.p1, 'suspensa']), comparar: P.p1, metade: P.p1, abertura: true }, esperado: { tipo: 'bastidor', refaz: false, continua: false, gancho: 0 } },
-    { titulo: 'recomeça a abertura', jogada: 'frase', dados: { frase: P.p3, anteriores: ant([P.p1, 'cortada_metade'], [P.p2, 'cortada_bastidor']), comparar: P.p1, abertura: true }, esperado: { tipo: 'conteudo', refaz: true, gancho: [2, 3] } },
+    { titulo: 'restarts the opening', jogada: 'frase', dados: { frase: P.p3, anteriores: ant([P.p1, 'cortada_metade'], [P.p2, 'cortada_bastidor']), comparar: P.p1, abertura: true }, esperado: { tipo: 'conteudo', refaz: true, gancho: [2, 3] } },
     { titulo: 'é… tipo assim', jogada: 'frase', dados: { frase: P.p4, anteriores: ant([P.p2, 'cortada_bastidor'], [P.p3, 'mantida']), comparar: P.p3, abertura: true }, esperado: { tipo: 'hesitacao', refaz: false } },
     { titulo: 'primeiro item', jogada: 'frase', dados: { frase: P.p5, anteriores: ant([P.p3, 'mantida'], [P.p4, 'cortada_hesitacao']), comparar: P.p3, abertura: true }, esperado: { tipo: 'conteudo', refaz: false } },
     { titulo: 'segundo item', jogada: 'frase', dados: { frase: P.p6, anteriores: ant([P.p3, 'mantida'], [P.p4, 'cortada_hesitacao'], [P.p5, 'mantida']), comparar: P.p5 }, esperado: { tipo: 'conteudo', refaz: false } },
     { titulo: 'ops, vou de novo', jogada: 'frase', dados: { frase: P.p7, anteriores: ant([P.p4, 'cortada_hesitacao'], [P.p5, 'mantida'], [P.p6, 'mantida']), comparar: P.p6 }, esperado: { tipo: 'bastidor', refaz: false } },
     { titulo: 'refaz o segundo item', jogada: 'frase', dados: { frase: P.p8, anteriores: ant([P.p5, 'mantida'], [P.p6, 'mantida'], [P.p7, 'cortada_bastidor']), comparar: P.p6 }, esperado: { tipo: 'conteudo', refaz: true } },
     { titulo: 'terceiro item', jogada: 'frase', dados: { frase: P.p9, anteriores: ant([P.p6, 'cortada_refeita'], [P.p7, 'cortada_bastidor'], [P.p8, 'mantida']), comparar: P.p8 }, esperado: { tipo: 'conteudo', refaz: false } },
-    { titulo: 'repete o que já disse', jogada: 'frase', dados: { frase: 'como eu falei o editor corta os erros sozinho', anteriores: ant([P.p7, 'cortada_bastidor'], [P.p8, 'mantida'], [P.p9, 'mantida']), comparar: P.p9 }, esperado: { tipo: 'repeticao', refaz: false } },
+    { titulo: 'repeats what was already said', jogada: 'frase', dados: { frase: 'como eu falei o editor corta os erros sozinho', anteriores: ant([P.p7, 'cortada_bastidor'], [P.p8, 'mantida'], [P.p9, 'mantida']), comparar: P.p9 }, esperado: { tipo: 'repeticao', refaz: false } },
     // outros jeitos de errar numa gravação
-    { titulo: 'saudação', jogada: 'frase', dados: { frase: 'fala pessoal tudo bem', abertura: true }, esperado: { tipo: 'conteudo', gancho: 0 } },
+    { titulo: 'greeting', jogada: 'frase', dados: { frase: 'fala pessoal tudo bem', abertura: true }, esperado: { tipo: 'conteudo', gancho: 0 } },
     { titulo: 'deixa eu ver', jogada: 'frase', dados: { frase: 'deixa eu ver', anteriores: ant(['o primeiro passo é abrir o editor', 'mantida']), comparar: 'o primeiro passo é abrir o editor' }, esperado: { tipo: 'hesitacao', refaz: false } },
-    { titulo: 'corta essa', jogada: 'frase', dados: { frase: 'corta essa parte', anteriores: ant(['o preço é trezentos reais', 'mantida']) }, esperado: { tipo: 'bastidor' } },
-    { titulo: 'tá gravando', jogada: 'frase', dados: { frase: 'tá gravando', abertura: true }, esperado: { tipo: 'bastidor', gancho: 0 } },
-    { titulo: 'e o segredo é', jogada: 'frase', dados: { frase: 'e o segredo é', anteriores: ant(['hoje eu vou falar de iluminação', 'mantida']) }, esperado: { tipo: 'metade' } },
-    { titulo: 'continua depois da pausa', jogada: 'frase', dados: { frase: 'gravar tudo de uma vez sem parar', anteriores: ant(['o primeiro jeito é', 'suspensa']), comparar: 'o primeiro jeito é', metade: 'o primeiro jeito é' }, esperado: { continua: true, refaz: false, tipo: ['conteudo', 'metade'] } },
-    { titulo: 'recomeçar não é continuar', jogada: 'frase', dados: { frase: 'hoje eu vou mostrar três jeitos de editar', anteriores: ant([P.p1, 'suspensa']), comparar: P.p1, metade: P.p1 }, esperado: { continua: false, refaz: true, tipo: 'conteudo' } },
+    { titulo: 'cut that', jogada: 'frase', dados: { frase: 'corta essa parte', anteriores: ant(['o preço é trezentos reais', 'mantida']) }, esperado: { tipo: 'bastidor' } },
+    { titulo: 'is it recording', jogada: 'frase', dados: { frase: 'tá gravando', abertura: true }, esperado: { tipo: 'bastidor', gancho: 0 } },
+    { titulo: 'and the secret is', jogada: 'frase', dados: { frase: 'e o segredo é', anteriores: ant(['hoje eu vou falar de iluminação', 'mantida']) }, esperado: { tipo: 'metade' } },
+    { titulo: 'continues after the pause', jogada: 'frase', dados: { frase: 'gravar tudo de uma vez sem parar', anteriores: ant(['o primeiro jeito é', 'suspensa']), comparar: 'o primeiro jeito é', metade: 'o primeiro jeito é' }, esperado: { continua: true, refaz: false, tipo: ['conteudo', 'metade'] } },
+    { titulo: 'restarting is not continuing', jogada: 'frase', dados: { frase: 'hoje eu vou mostrar três jeitos de editar', anteriores: ant([P.p1, 'suspensa']), comparar: P.p1, metade: P.p1 }, esperado: { continua: false, refaz: true, tipo: 'conteudo' } },
     { titulo: 'hum', jogada: 'frase', dados: { frase: 'hum', anteriores: ant(['vamos falar de microfone', 'mantida']) }, esperado: { tipo: 'hesitacao' } },
-    { titulo: 'esqueci', jogada: 'frase', dados: { frase: 'esqueci o que eu ia falar', anteriores: ant(['o terceiro motivo é', 'suspensa']), metade: 'o terceiro motivo é' }, esperado: { tipo: 'bastidor', continua: false } },
+    { titulo: 'I forgot', jogada: 'frase', dados: { frase: 'esqueci o que eu ia falar', anteriores: ant(['o terceiro motivo é', 'suspensa']), metade: 'o terceiro motivo é' }, esperado: { tipo: 'bastidor', continua: false } },
     { titulo: 'então…', jogada: 'frase', dados: { frase: 'então', anteriores: ant(['o primeiro passo é abrir o editor', 'mantida']), comparar: 'o primeiro passo é abrir o editor' }, esperado: { tipo: 'hesitacao', refaz: false } },
     { titulo: 'abertura de podcast', jogada: 'frase', dados: { frase: 'hoje a gente conversa com a Marina que saiu do zero e chegou a mil alunos em seis meses', abertura: true }, esperado: { tipo: 'conteudo', gancho: [2, 3] } },
-    { titulo: 'chamada para ação', jogada: 'frase', dados: { frase: 'se esse vídeo te ajudou se inscreve no canal', anteriores: ant(['e o terceiro é pedir ajuda', 'mantida']), comparar: 'e o terceiro é pedir ajuda' }, esperado: { tipo: 'conteudo', refaz: false } },
+    { titulo: 'call to action', jogada: 'frase', dados: { frase: 'se esse vídeo te ajudou se inscreve no canal', anteriores: ant(['e o terceiro é pedir ajuda', 'mantida']), comparar: 'e o terceiro é pedir ajuda' }, esperado: { tipo: 'conteudo', refaz: false } },
     { titulo: 'troca uma palavra', jogada: 'frase', dados: { frase: 'o curso custa duzentos e noventa e sete reais', anteriores: ant(['o curso custa trezentos reais', 'mantida']), comparar: 'o curso custa trezentos reais' }, esperado: { tipo: 'conteudo', refaz: true } },
-    { titulo: 'próximo passo', jogada: 'frase', dados: { frase: 'depois você arrasta o vídeo para a linha do tempo', anteriores: ant(['o primeiro passo é abrir o editor', 'mantida']), comparar: 'o primeiro passo é abrir o editor' }, esperado: { tipo: 'conteudo', refaz: false } },
-    { titulo: 'não pera, de novo', jogada: 'frase', dados: { frase: 'não pera vou começar de novo', anteriores: ant(['a primeira coisa que eu faço de manhã é', 'suspensa']), metade: 'a primeira coisa que eu faço de manhã é' }, esperado: { tipo: 'bastidor', continua: false } },
-    { titulo: 'porque quando você', jogada: 'frase', dados: { frase: 'isso acontece porque quando você', anteriores: ant(['o vídeo trava no meio', 'mantida']) }, esperado: { tipo: 'metade' } },
-    { titulo: 'com pontuação', jogada: 'frase', dados: { frase: 'Ops, deixa eu repetir essa.', anteriores: ant(['O microfone de lapela custa cem reais.', 'mantida']), comparar: 'O microfone de lapela custa cem reais.' }, esperado: { tipo: 'bastidor', refaz: false } },
-    { titulo: 'eu corto depois', jogada: 'frase', dados: { frase: 'isso aqui eu corto depois', anteriores: ant(['então vamos para a segunda parte', 'mantida']) }, esperado: { tipo: 'bastidor' } },
-    { titulo: 'bastidor colado no recomeço', jogada: 'frase', dados: { frase: 'não peraí hoje eu vou mostrar três jeitos de gravar melhor', anteriores: ant([P.p1, 'suspensa']), comparar: P.p1, metade: P.p1 }, esperado: { tipo: 'conteudo', refaz: true } },
-    { titulo: 'aula', jogada: 'frase', dados: { frase: 'a fotossíntese acontece nas folhas onde a luz vira energia para a planta', anteriores: ant(['hoje a aula é de biologia', 'mantida']), comparar: 'hoje a aula é de biologia' }, esperado: { tipo: 'conteudo', refaz: false } },
-    // ordens para a edição que o código não conhece (as conhecidas, "corta isso", o código corta sem perguntar)
-    { titulo: 'não ficou bom', jogada: 'frase', dados: { frase: 'isso não ficou bom', curta: true, anteriores: ant(['o curso custa trezentos reais', 'mantida']), comparar: 'o curso custa trezentos reais' }, esperado: { tipo: 'bastidor', apagar: true, refaz: false } },
-    { titulo: 'não gostei, de novo', jogada: 'frase', dados: { frase: 'não gostei vou refazer', curta: true, anteriores: ant(['o primeiro passo é abrir o editor', 'mantida']), comparar: 'o primeiro passo é abrir o editor' }, esperado: { tipo: 'bastidor', apagar: true } },
-    { titulo: 'desconsidera', jogada: 'frase', dados: { frase: 'desconsidera essa última frase', curta: true, anteriores: ant(['o frete é grátis para todo o Brasil', 'mantida']) }, esperado: { tipo: 'bastidor', apagar: true } },
-    { titulo: 'corta, falando de edição', jogada: 'frase', dados: { frase: 'o editor corta os erros sozinho', curta: true, anteriores: ant([P.p9, 'mantida']), comparar: P.p9 }, esperado: { tipo: ['conteudo', 'repeticao'], apagar: false } },
-    { titulo: 'não esquece de se inscrever', jogada: 'frase', dados: { frase: 'não esquece de se inscrever no canal', curta: true, anteriores: ant(['e o terceiro é pedir ajuda', 'mantida']) }, esperado: { tipo: 'conteudo', apagar: false } },
-    { titulo: 'tá gravando não manda cortar', jogada: 'frase', dados: { frase: 'tá gravando', curta: true, abertura: true }, esperado: { tipo: 'bastidor', apagar: false } },
-    { titulo: 'deixa eu ver não manda cortar', jogada: 'frase', dados: { frase: 'deixa eu ver aqui', curta: true, anteriores: ant(['o primeiro passo é abrir o editor', 'mantida']) }, esperado: { tipo: 'hesitacao', apagar: false } },
+    { titulo: 'next step', jogada: 'frase', dados: { frase: 'depois você arrasta o vídeo para a linha do tempo', anteriores: ant(['o primeiro passo é abrir o editor', 'mantida']), comparar: 'o primeiro passo é abrir o editor' }, esperado: { tipo: 'conteudo', refaz: false } },
+    { titulo: 'no wait, again', jogada: 'frase', dados: { frase: 'não pera vou começar de novo', anteriores: ant(['a primeira coisa que eu faço de manhã é', 'suspensa']), metade: 'a primeira coisa que eu faço de manhã é' }, esperado: { tipo: 'bastidor', continua: false } },
+    { titulo: 'because when you', jogada: 'frase', dados: { frase: 'isso acontece porque quando você', anteriores: ant(['o vídeo trava no meio', 'mantida']) }, esperado: { tipo: 'metade' } },
+    { titulo: 'with punctuation', jogada: 'frase', dados: { frase: 'Ops, deixa eu repetir essa.', anteriores: ant(['O microfone de lapela custa cem reais.', 'mantida']), comparar: 'O microfone de lapela custa cem reais.' }, esperado: { tipo: 'bastidor', refaz: false } },
+    { titulo: 'I will cut it later', jogada: 'frase', dados: { frase: 'isso aqui eu corto depois', anteriores: ant(['então vamos para a segunda parte', 'mantida']) }, esperado: { tipo: 'bastidor' } },
+    { titulo: 'off-camera talk stuck to the restart', jogada: 'frase', dados: { frase: 'não peraí hoje eu vou mostrar três jeitos de gravar melhor', anteriores: ant([P.p1, 'suspensa']), comparar: P.p1, metade: P.p1 }, esperado: { tipo: 'conteudo', refaz: true } },
+    { titulo: 'lesson', jogada: 'frase', dados: { frase: 'a fotossíntese acontece nas folhas onde a luz vira energia para a planta', anteriores: ant(['hoje a aula é de biologia', 'mantida']), comparar: 'hoje a aula é de biologia' }, esperado: { tipo: 'conteudo', refaz: false } },
+    // orders to the edit that the code does not know (the known ones, "corta isso", the code cuts without asking)
+    { titulo: 'it did not come out well', jogada: 'frase', dados: { frase: 'isso não ficou bom', curta: true, anteriores: ant(['o curso custa trezentos reais', 'mantida']), comparar: 'o curso custa trezentos reais' }, esperado: { tipo: 'bastidor', apagar: true, refaz: false } },
+    { titulo: 'I did not like it, again', jogada: 'frase', dados: { frase: 'não gostei vou refazer', curta: true, anteriores: ant(['o primeiro passo é abrir o editor', 'mantida']), comparar: 'o primeiro passo é abrir o editor' }, esperado: { tipo: 'bastidor', apagar: true } },
+    { titulo: 'disregard it', jogada: 'frase', dados: { frase: 'desconsidera essa última frase', curta: true, anteriores: ant(['o frete é grátis para todo o Brasil', 'mantida']) }, esperado: { tipo: 'bastidor', apagar: true } },
+    { titulo: 'cuts, talking about editing', jogada: 'frase', dados: { frase: 'o editor corta os erros sozinho', curta: true, anteriores: ant([P.p9, 'mantida']), comparar: P.p9 }, esperado: { tipo: ['conteudo', 'repeticao'], apagar: false } },
+    { titulo: 'do not forget to subscribe', jogada: 'frase', dados: { frase: 'não esquece de se inscrever no canal', curta: true, anteriores: ant(['e o terceiro é pedir ajuda', 'mantida']) }, esperado: { tipo: 'conteudo', apagar: false } },
+    { titulo: 'is it recording does not cut', jogada: 'frase', dados: { frase: 'tá gravando', curta: true, abertura: true }, esperado: { tipo: 'bastidor', apagar: false } },
+    { titulo: 'deixa eu ver does not cut', jogada: 'frase', dados: { frase: 'deixa eu ver aqui', curta: true, anteriores: ant(['o primeiro passo é abrir o editor', 'mantida']) }, esperado: { tipo: 'hesitacao', apagar: false } },
     { titulo: 'é isso, é isso aí', jogada: 'frase', dados: { frase: 'é isso é isso aí', anteriores: ant([P.p8, 'mantida'], [P.p9, 'mantida']), comparar: P.p9 }, esperado: { tipo: ['repeticao', 'hesitacao'], refaz: false } },
   ],
 };

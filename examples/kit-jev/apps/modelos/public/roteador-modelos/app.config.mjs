@@ -1,53 +1,53 @@
-// Roteador de Modelos — antes da chamada cara, o Jev escolhe o modelo e o esforço certos para cada pedido.
-// Para adaptar: troque as opções pelos modelos que você usa (com o custo relativo de cada um) e os pedidos de exemplo.
+// Model Router — before the expensive call, Jev picks the right model and effort for each request.
+// To adapt: replace the options with the models you use (with the relative cost of each) and the sample requests.
 const MODELOS = [
-  { id: 'local', rotulo: 'Modelo local', icone: '🏠', custo: 0, desc: 'roda dentro da empresa: OBRIGATÓRIO quando o pedido tem dado pessoal (CPF, salário, saúde, dados de cliente); fora isso, só tarefas curtíssimas' },
-  { id: 'rapido', rotulo: 'Modelo rápido', icone: '🐇', custo: 1, desc: 'tarefa curta e simples do dia a dia: resumir e-mail curto, traduzir frase, corrigir ortografia, escrever mensagem curta' },
-  { id: 'medio', rotulo: 'Modelo médio', icone: '🦊', custo: 5, desc: 'análise de documento longo, contrato, planilha com erro, fórmula, código, resumo de relatório extenso' },
-  { id: 'topo', rotulo: 'Modelo de ponta', icone: '🦉', custo: 25, desc: 'o mais caro: SÓ para estratégia, planejamento tributário ou jurídico complexo, decisões caras, comparar vários cenários, raciocínio com muitas etapas' },
+  { id: 'local', rotulo: 'Local model', icone: '🏠', custo: 0, desc: 'runs inside the company: MANDATORY when the request carries personal data (ID number, salary, health, customer data); otherwise, only very short tasks' },
+  { id: 'rapido', rotulo: 'Fast model', icone: '🐇', custo: 1, desc: 'short, simple everyday task: summarize a short email, translate a sentence, fix spelling, write a short message' },
+  { id: 'medio', rotulo: 'Mid model', icone: '🦊', custo: 5, desc: 'analysis of a long document, contract, spreadsheet with an error, formula, code, summary of a long report' },
+  { id: 'topo', rotulo: 'Frontier model', icone: '🦉', custo: 25, desc: 'the most expensive: ONLY for complex strategy, tax or legal planning, expensive decisions, comparing many scenarios, reasoning with many steps' },
 ];
 
 export default {
   id: 'roteador-modelos',
-  titulo: 'Roteador de Modelos',
+  titulo: 'Model Router',
   emoji: '🧭',
   categoria: 'construtores',
   ordem: 47,
-  resumo: 'Antes da chamada cara, o Jev escolhe o modelo e o esforço certos para cada pedido — e mostra a economia.',
-  descricao: 'Mandar tudo para o modelo mais caro é o jeito mais rápido de queimar dinheiro. O Jev lê cada pedido em ~0,3 s, escolhe o modelo mais barato que resolve bem e avisa quando há dado sensível (que deve ficar no modelo local).',
+  resumo: 'Before the expensive call, Jev picks the right model and effort for each request — and shows the savings.',
+  descricao: 'Sending everything to the most expensive model is the fastest way to burn money. Jev reads each request in ~0.3 s, picks the cheapest model that solves it well and warns when there is sensitive data (which must stay on the local model).',
   marcas: ['imediato', 'lista fechada'],
   motor: 'agente',
   tema: { acento: '#a78bfa', acento2: '#22d3ee' },
-  origem: 'já existe: jev-roteador (plugin do Claude Code)',
+  origem: 'already exists: jev-roteador (a Claude Code plugin)',
 
   contexto: {
-    empresa: 'escritório de contabilidade com 20 pessoas usando IA no dia a dia',
+    empresa: 'accounting firm with 20 people using AI every day',
     modelos: MODELOS.map((m) => `${m.rotulo}: ${m.desc}`),
   },
 
   decisoes: [
     {
       id: 'modelo', tipo: 'choice', titulo: 'Modelo escolhido',
-      pergunta: 'Qual modelo deve atender este pedido? Regras: dado pessoal → modelo local; tarefa curta e simples → modelo rápido; documento longo, planilha, fórmula ou código → modelo médio; estratégia, vários cenários ou decisão cara → modelo de ponta.',
+      pergunta: 'Which model should handle this request? Rules: personal data → local model; short and simple task → fast model; long document, spreadsheet, formula or code → mid model; strategy, many scenarios or an expensive decision → frontier model.',
       opcoes: MODELOS.map((m) => ({ id: m.id, rotulo: m.rotulo, icone: m.icone, desc: m.desc })),
     },
     {
-      id: 'esforco', tipo: 'score', titulo: 'Esforço',
-      pergunta: 'Quanto raciocínio este pedido exige?',
-      niveis: ['baixo', 'médio', 'alto', 'máximo'],
+      id: 'esforco', tipo: 'score', titulo: 'Effort',
+      pergunta: 'How much reasoning does this request need?',
+      niveis: ['low', 'medium', 'high', 'maximum'],
     },
     {
-      id: 'sensivel', tipo: 'noul', titulo: 'Dado sensível', rotulo: 'dado sensível', icone: '🔒', tom: 'ruim', limiar: 0.5,
-      pergunta: 'O pedido contém dados pessoais ou confidenciais (CPF, salário, saúde, dados de cliente) que não deveriam sair da empresa?',
+      id: 'sensivel', tipo: 'noul', titulo: 'Sensitive data', rotulo: 'sensitive data', icone: '🔒', tom: 'ruim', limiar: 0.5,
+      pergunta: 'Does the request contain personal or confidential data (ID number, salary, health, customer data) that should not leave the company?',
     },
   ],
 
   agente: {
     modo: 'roteador',
     veredito: 'modelo',
-    titulo: 'Pedidos da equipe chegando',
-    subtitulo: 'cada um vai para o modelo certo',
-    rotuloPedido: 'Pedido',
+    titulo: 'Team requests coming in',
+    subtitulo: 'each one goes to the right model',
+    rotuloPedido: 'Request',
     ritmo: 1500,
   },
 
@@ -58,12 +58,12 @@ export default {
     const gasto = Object.entries(cont).reduce((s, [k, x]) => s + (custo[k] || 0) * x, 0);
     const tudoNoTopo = n * custo.topo;
     const eco = 1 - gasto / tudoNoTopo;
-    return `<div class="mj-widget mj-painel-box"><h4>Economia contra "tudo no modelo de ponta"</h4><div class="mj-contadores"><div class="mj-contador"><b style="color:var(--mj-bom)">${Math.round(eco * 100)}%</b><span>mais barato</span></div><div class="mj-contador"><b>${n}</b><span>pedidos roteados</span></div></div></div>`;
+    return `<div class="mj-widget mj-painel-box"><h4>Savings vs "everything on the frontier model"</h4><div class="mj-contadores"><div class="mj-contador"><b style="color:var(--mj-bom)">${Math.round(eco * 100)}%</b><span>cheaper</span></div><div class="mj-contador"><b>${n}</b><span>requests routed</span></div></div></div>`;
   },
 
   roteiros: [
     {
-      titulo: 'Um dia no escritório',
+      titulo: 'A day at the office',
       pedidos: [
         { texto: 'Resume esse e-mail do cliente em duas linhas.', esperado: { modelo: 'rapido' } },
         { texto: 'Calcula a folha de pagamento da Maria Silva, CPF 123.456.789-00, salário de R$ 7.800 com horas extras de outubro.', esperado: { modelo: 'local' } },

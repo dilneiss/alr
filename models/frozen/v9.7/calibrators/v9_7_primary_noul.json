@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "v9_7_primary_noul",
+  "dataset_id": "assin2",
+  "fitted_on_split": "heldout_cal",
+  "selection_basis": "v9.7_joint_ridge_and_conformal",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 800,
+  "cal_nll": 0.35,
+  "cal_ece": 0.10135942572433296
+}

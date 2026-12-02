@@ -1,56 +1,56 @@
-// Antes de Enviar — enquanto você escreve o e-mail, o Jev avisa o que pode dar errado.
-// Para adaptar: troque as checagens (decisões) pelas regras da sua empresa e os exemplos.
+// Before You Send — while you write the email, Jev warns you about what can go wrong.
+// To adapt: replace the checks (decisions) with your company rules and the examples.
 export default {
   id: 'antes-de-enviar',
-  titulo: 'Antes de Enviar',
+  titulo: 'Before You Send',
   emoji: '✉️',
   categoria: 'imediata',
   ordem: 5,
-  resumo: 'Enquanto você escreve, o Jev avisa: tom ríspido, anexo esquecido, informação confidencial indo para a lista errada.',
-  descricao: 'A cada pausa da digitação o Jev relê o e-mail inteiro e responde 6 perguntas de uma vez, em menos de meio segundo. Nada de assistente que escreve por você: ele só aponta o que pode virar problema antes do clique em "Enviar".',
+  resumo: 'While you write, Jev warns you: a harsh tone, a missing attachment, confidential information going to the wrong list.',
+  descricao: 'On every typing pause Jev re-reads the whole email and answers 6 questions at once, in under half a second. No assistant writing for you: it only points out what can become a problem before the click on "Send".',
   marcas: ['imediato', 'limiar'],
   motor: 'aovivo',
   tema: { acento: '#38bdf8', acento2: '#818cf8' },
 
   contexto: {
-    remetente: 'Paula Reis, gerente de operações',
-    empresa: 'agência de marketing com 84 pessoas',
-    regras: 'salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa',
+    remetente: 'Paula Reis, head of operations',
+    empresa: 'marketing agency with 84 people',
+    regras: 'salary, dismissal, health, passwords and customer data never go to large lists or outside the company',
   },
 
   aovivo: {
     skin: 'email',
-    janela: 'Nova mensagem',
-    rotulo: 'E-mail',
-    placeholder: 'Para: …\nAnexos: …\nAssunto: …\n\nEscreva o e-mail aqui.',
-    dica: 'As linhas "Para" e "Anexos" também contam: o Jev lê tudo.',
-    tituloChecklist: 'Checagens antes de enviar',
+    janela: 'New message',
+    rotulo: 'Email',
+    placeholder: 'To: …\nAttachments: …\nSubject: …\n\nWrite the email here.',
+    dica: 'The "To" and "Attachments" lines count too: Jev reads everything.',
+    tituloChecklist: 'Checks before sending',
   },
 
   decisoes: [
     {
-      id: 'veredito', tipo: 'choice', papel: 'destaque', titulo: 'Veredito',
-      pergunta: 'O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha "Anexos" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.',
+      id: 'veredito', tipo: 'choice', papel: 'destaque', titulo: 'Verdict',
+      pergunta: 'Does the email have any of these problems: (1) it mentions an attachment but the "Attachments" line says none; (2) confidential or personal information going to a large list or outside the company; (3) a harsh or offensive tone; (4) a risky promise? With no problem, send it; with one detail, revise; with a leak or an insult, do not send.',
       opcoes: [
-        { id: 'pode', rotulo: 'Pode enviar', icone: '✅', cor: '#34d399', desc: 'nenhum problema relevante' },
-        { id: 'revisar', rotulo: 'Revise antes', icone: '✋', cor: '#fbbf24', desc: 'há um detalhe que vale corrigir' },
-        { id: 'nao', rotulo: 'Não envie assim', icone: '⛔', cor: '#f87171', desc: 'pode causar problema sério: vazamento, ofensa ou promessa perigosa' },
+        { id: 'pode', rotulo: 'Can send', icone: '✅', cor: '#34d399', desc: 'no relevant problem' },
+        { id: 'revisar', rotulo: 'Review first', icone: '✋', cor: '#fbbf24', desc: 'there is one detail worth fixing' },
+        { id: 'nao', rotulo: 'Do not send like this', icone: '⛔', cor: '#f87171', desc: 'can cause serious harm: a leak, an insult or a dangerous promise' },
       ],
     },
     {
-      id: 'tom', tipo: 'score', papel: 'medidor', titulo: 'Tom',
-      pergunta: 'Quão ríspido ou agressivo está o tom deste e-mail?',
+      id: 'tom', tipo: 'score', papel: 'medidor', titulo: 'Tone',
+      pergunta: 'How harsh or aggressive is the tone of this email?',
       niveis: [
-        { rotulo: 'cordial', desc: 'educado e respeitoso' },
-        { rotulo: 'seco', desc: 'direto demais, mas sem ofensa' },
-        { rotulo: 'ríspido', desc: 'irritado, irônico ou acusatório' },
-        { rotulo: 'ofensivo', desc: 'ataca a pessoa; vai gerar conflito' },
+        { rotulo: 'cordial', desc: 'polite and respectful' },
+        { rotulo: 'dry', desc: 'too direct, but not offensive' },
+        { rotulo: 'harsh', desc: 'annoyed, ironic or accusatory' },
+        { rotulo: 'offensive', desc: 'attacks the person; will start a conflict' },
       ],
     },
-    { id: 'anexo', tipo: 'noul', papel: 'checklist', rotulo: 'Fala de anexo, mas não anexou', tom: 'ruim', pergunta: 'O texto menciona um anexo ou arquivo ("segue em anexo", "anexei", "mando a planilha") mas a linha "Anexos:" diz que não há nenhum?' },
-    { id: 'confidencial', tipo: 'noul', papel: 'checklist', rotulo: 'Conteúdo sensível para gente demais', tom: 'ruim', pergunta: 'O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?' },
-    { id: 'promessa', tipo: 'noul', papel: 'checklist', rotulo: 'Promessa arriscada', tom: 'ruim', pergunta: 'O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?' },
-    { id: 'claro', tipo: 'noul', papel: 'checklist', rotulo: 'Pedido claro (o quê e até quando)', tom: 'bom', pergunta: 'Fica claro o que o destinatário precisa fazer e até quando?' },
+    { id: 'anexo', tipo: 'noul', papel: 'checklist', rotulo: 'Mentions an attachment but has none', tom: 'ruim', pergunta: 'Does the text mention an attachment or file ("see attached", "I attached", "sending the spreadsheet") while the "Attachments:" line says there is none?' },
+    { id: 'confidencial', tipo: 'noul', papel: 'checklist', rotulo: 'Sensitive content for too many people', tom: 'ruim', pergunta: 'Does the email carry confidential or personal information (salary, dismissal, health, password, customer data) and are the recipients a large list or people from outside the company?' },
+    { id: 'promessa', tipo: 'noul', papel: 'checklist', rotulo: 'Risky promise', tom: 'ruim', pergunta: 'Does the email promise a deadline, discount, guarantee or result that looks risky for the company to deliver?' },
+    { id: 'claro', tipo: 'noul', papel: 'checklist', rotulo: 'Clear request (what and by when)', tom: 'bom', pergunta: 'Is it clear what the recipient must do and by when?' },
   ],
 
   exemplos: [

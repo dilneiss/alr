@@ -3,11 +3,11 @@
 
 export default {
   id: 'jornal-so-seu',
-  titulo: 'Jornal Só Seu',
+  titulo: 'A Newspaper Just for You',
   emoji: '🗞️',
   categoria: 'radares',
   ordem: 77,
-  resumo: 'Os artigos de vários jornais e newsletters chegam juntos e só fica o que bate com os seus interesses, escritos do seu jeito.',
+  resumo: 'Articles from many papers and newsletters arrive together and only what matches your interests stays, written the way you like.',
   descricao: 'Você descreve o que quer e o que não quer ler em português comum. O Jev lê cada artigo (veículo, título e resumo) e decide se ele fica no seu jornal, com o tema como motivo. Rodando a centavos por mil artigos, dá para filtrar todas as fontes, não só uma.',
   marcas: ['volume'],
   motor: 'fluxo',

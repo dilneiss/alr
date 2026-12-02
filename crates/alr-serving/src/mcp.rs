@@ -503,6 +503,166 @@ fn call_tool(
                 .status(domain)
                 .map_err(|e| RpcError::internal(e.to_string()))
         }
+        "alr.learning.semantic.status" => {
+            let _ = actor;
+            Ok(state.learning.semantic_status())
+        }
+        "alr.learning.semantic.observe" => {
+            if !principal.has(crate::Permission::Learn) {
+                return Err(RpcError::forbidden(name, crate::Permission::Learn));
+            }
+            let text = args
+                .get("text")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`text` is required"))?;
+            check_text("text", text)?;
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            let label = args.get("label").and_then(|v| v.as_str());
+            let wrong_label = args.get("wrong_label").and_then(|v| v.as_str());
+            let source = args.get("supervision_source").and_then(|v| v.as_str());
+            let part = match args.get("partition").and_then(|v| v.as_str()) {
+                Some("train") => Some(alr_models::learning::Partition::Train),
+                Some("validation") => Some(alr_models::learning::Partition::Validation),
+                Some(other) => {
+                    return Err(RpcError::invalid_params(format!(
+                        "unsupported partition `{other}`"
+                    )));
+                }
+                None => None,
+            };
+            let persist_preview = args
+                .get("persist_preview")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(true);
+            state
+                .learning
+                .semantic_observe(
+                    domain,
+                    text,
+                    label,
+                    wrong_label,
+                    source,
+                    principal,
+                    part,
+                    persist_preview,
+                )
+                .map_err(|e| RpcError::invalid_params(e.to_string()))
+        }
+        "alr.learning.semantic.compile" => {
+            if !principal.has(crate::Permission::Propose) {
+                return Err(RpcError::forbidden(name, crate::Permission::Propose));
+            }
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            let mech = match args.get("mechanism").and_then(|v| v.as_str()) {
+                Some("frozen_zero_shot") => {
+                    Some(alr_models::continual_semantic::ContinualMechanism::FrozenZeroShot)
+                }
+                Some("centroid_ema") => {
+                    Some(alr_models::continual_semantic::ContinualMechanism::CentroidEma)
+                }
+                Some("multi_prototype") => {
+                    Some(alr_models::continual_semantic::ContinualMechanism::MultiPrototype)
+                }
+                Some("multi_prototype_hard_neg") => {
+                    Some(alr_models::continual_semantic::ContinualMechanism::MultiPrototypeHardNeg)
+                }
+                Some(other) => {
+                    return Err(RpcError::invalid_params(format!(
+                        "unsupported mechanism `{other}`"
+                    )));
+                }
+                None => None,
+            };
+            state
+                .learning
+                .semantic_compile(domain, actor, mech)
+                .map_err(|e| RpcError::invalid_params(e.to_string()))
+        }
+        "alr.learning.semantic.validate" => {
+            if !principal.has(crate::Permission::Validate) {
+                return Err(RpcError::forbidden(name, crate::Permission::Validate));
+            }
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            let adapter_id = args
+                .get("adapter_id")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`adapter_id` is required"))?;
+            let candidates: Vec<(String, String)> = match args.get("criteria") {
+                Some(c) => alr_models::dynamic_choice::candidates_from_criteria(c)
+                    .map_err(|e| RpcError::invalid_params(e.to_string()))?
+                    .into_iter()
+                    .map(|c| (c.label, c.description))
+                    .collect(),
+                None => Vec::new(),
+            };
+            let heldout_ood: Vec<String> = args
+                .get("heldout_ood")
+                .and_then(|v| v.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|x| x.as_str().map(str::to_string))
+                        .collect()
+                })
+                .unwrap_or_default();
+            let min_acc = args
+                .get("min_accuracy")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.5);
+            let max_far = args
+                .get("max_ood_far")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(0.15);
+            state
+                .learning
+                .semantic_validate(
+                    domain,
+                    adapter_id,
+                    actor,
+                    &candidates,
+                    &heldout_ood,
+                    min_acc,
+                    max_far,
+                )
+                .map_err(|e| RpcError::invalid_params(e.to_string()))
+        }
+        "alr.learning.semantic.promote" => {
+            if !principal.has(crate::Permission::Promote) {
+                return Err(RpcError::forbidden(name, crate::Permission::Promote));
+            }
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            let adapter_id = args
+                .get("adapter_id")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`adapter_id` is required"))?;
+            state
+                .learning
+                .semantic_promote(domain, adapter_id, actor)
+                .map_err(|e| RpcError::invalid_params(e.to_string()))
+        }
+        "alr.learning.semantic.rollback" => {
+            if !principal.has(crate::Permission::Admin) {
+                return Err(RpcError::forbidden(name, crate::Permission::Admin));
+            }
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            state
+                .learning
+                .semantic_rollback(domain, actor)
+                .map_err(|e| RpcError::invalid_params(e.to_string()))
+        }
+        "alr.learning.semantic.revoke" => {
+            if !principal.has(crate::Permission::Revoke) {
+                return Err(RpcError::forbidden(name, crate::Permission::Revoke));
+            }
+            let domain = args.get("domain").and_then(|v| v.as_str());
+            let reason = args
+                .get("reason")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| RpcError::invalid_params("`reason` is required"))?;
+            state
+                .learning
+                .semantic_revoke(domain, actor, reason)
+                .map_err(|e| RpcError::invalid_params(e.to_string()))
+        }
         other => Err(RpcError::method_not_found(other)),
     }
 }
@@ -694,6 +854,71 @@ fn tool_definitions() -> Vec<Value> {
             "inputSchema": {
                 "type": "object",
                 "properties": { "domain": { "type": "string" } }
+            }
+        }),
+        json!({
+            "name": "alr.learning.semantic.status",
+            "description": "Reports persistent CPU-only continual semantic learning state (active domains, encoder digests, quarantined conflicts, budgets).",
+            "inputSchema": { "type": "object", "properties": {} }
+        }),
+        json!({
+            "name": "alr.learning.semantic.observe",
+            "description": "Ingests a verified or teacher-supervised observation for continual semantic adaptation (`Train`/`Validation` split, conflict quarantine).",
+            "inputSchema": {
+                "type": "object",
+                "required": ["text"],
+                "properties": {
+                    "domain": { "type": "string" },
+                    "text": { "type": "string" },
+                    "label": { "type": "string" },
+                    "wrong_label": { "type": "string" },
+                    "partition": { "type": "string" }
+                }
+            }
+        }),
+        json!({
+            "name": "alr.learning.semantic.compile",
+            "description": "Compiles non-quarantined Train semantic observations into a shadow adapter bound to `(tenant, domain, encoder_digest)`.",
+            "inputSchema": {
+                "type": "object",
+                "properties": { "domain": { "type": "string" }, "mechanism": { "type": "string" } }
+            }
+        }),
+        json!({
+            "name": "alr.learning.semantic.validate",
+            "description": "Independently validates a shadow continual semantic adapter against held-out Validation items (validator != proposer).",
+            "inputSchema": {
+                "type": "object",
+                "required": ["adapter_id"],
+                "properties": {
+                    "domain": { "type": "string" },
+                    "adapter_id": { "type": "string" },
+                    "criteria": { "type": "object" },
+                    "heldout_ood": { "type": "array", "items": { "type": "string" } }
+                }
+            }
+        }),
+        json!({
+            "name": "alr.learning.semantic.promote",
+            "description": "Promotes a Validated continual semantic adapter to Active for dynamic Choice inference.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["adapter_id"],
+                "properties": { "domain": { "type": "string" }, "adapter_id": { "type": "string" } }
+            }
+        }),
+        json!({
+            "name": "alr.learning.semantic.rollback",
+            "description": "Atomically rolls back the active continual semantic adapter for a domain.",
+            "inputSchema": { "type": "object", "properties": { "domain": { "type": "string" } } }
+        }),
+        json!({
+            "name": "alr.learning.semantic.revoke",
+            "description": "Revokes and blacklists the active continual semantic adapter digest for a domain.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": { "domain": { "type": "string" }, "reason": { "type": "string" } }
             }
         }),
     ]

@@ -1,34 +1,34 @@
-// Deduplicador de Cadastros — "é a mesma pessoa?" entre duas listas, mesmo com apelido, erro de digitação e formato diferente.
-// Para adaptar: coloque as duas listas (lado 'a' e 'b') e os pares candidatos (paresDemo), que o seu código acha por
-// semelhança simples (mesma cidade, mesmo DDD, mesmas iniciais). O Jev decide os casos que regra nenhuma resolve.
+// Record Deduplicator — "is this the same person?" across two lists, even with a nickname, a typo and a different format.
+// To adapt: put the two lists (side 'a' and 'b') and the candidate pairs (paresDemo) that your code finds by
+// simple similarity (same city, same area code, same initials). Jev decides the cases no rule can settle.
 export default {
   id: 'deduplicador-cadastros',
-  titulo: 'Deduplicador de Cadastros',
+  titulo: 'Record Deduplicator',
   emoji: '🧬',
   categoria: 'dados',
   ordem: 43,
-  resumo: 'Junta cadastros repetidos entre duas listas, mesmo com apelido, erro de digitação e e-mail diferente.',
-  descricao: '"Zé Carlos Lima" e "José C. de Lima" são a mesma pessoa? Regra de texto não resolve. O Jev compara cada par candidato e devolve a probabilidade de ser a mesma pessoa; as linhas verdes ligam os que deve juntar, e o que fica em dúvida não é juntado sozinho.',
+  resumo: 'It merges duplicate records across two lists, even with nicknames, typos and a different email address.',
+  descricao: '"Zé Carlos Lima" and "José C. de Lima" are the same person? Text rules cannot settle it. Jev compares every candidate pair and returns the probability that they are the same person; green rows link the ones it should merge, and anything in doubt is not merged on its own.',
   marcas: ['volume', 'limiar'],
   motor: 'pares',
   tema: { acento: '#14b8a6', acento2: '#60a5fa' },
 
-  contexto: { tarefa: 'unir a lista do evento de outubro ao CRM antigo sem criar contato repetido' },
+  contexto: { tarefa: 'merge the October event list into the old CRM without creating a duplicate contact' },
 
   decisoes: [
     {
       id: 'mesmo', tipo: 'noul', titulo: 'Mesma pessoa',
-      pergunta: 'Os cadastros A e B são da MESMA pessoa, apesar de diferenças de apelido, abreviação, acento, formato de telefone ou e-mail novo?',
+      pergunta: 'Are records A and B the SAME person, despite differences in nickname, abbreviation, accent, phone format or a new email address?',
     },
     {
-      id: 'diferenca', tipo: 'choice', titulo: 'Diferença principal',
-      pergunta: 'Qual é a principal diferença entre os dois cadastros?',
+      id: 'diferenca', tipo: 'choice', titulo: 'Main difference',
+      pergunta: 'What is the main difference between the two records?',
       opcoes: [
-        { id: 'apelido', rotulo: 'apelido/abreviação', icone: '🏷️', desc: 'nome escrito de outro jeito (apelido, abreviação, sem sobrenome)' },
-        { id: 'digitacao', rotulo: 'erro de digitação', icone: '⌨️', desc: 'letras trocadas, acento faltando' },
-        { id: 'contato', rotulo: 'contato novo', icone: '📇', desc: 'mudou e-mail ou telefone' },
-        { id: 'outra_pessoa', rotulo: 'outra pessoa', icone: '👥', desc: 'parece, mas são pessoas diferentes' },
-        { id: 'nenhuma', rotulo: 'praticamente iguais', icone: '🟰', desc: 'quase nada muda' },
+        { id: 'apelido', rotulo: 'nickname/abbreviation', icone: '🏷️', desc: 'name written another way (nickname, abbreviation, missing surname)' },
+        { id: 'digitacao', rotulo: 'typo', icone: '⌨️', desc: 'swapped letters, missing accent' },
+        { id: 'contato', rotulo: 'new contact info', icone: '📇', desc: 'email or phone changed' },
+        { id: 'outra_pessoa', rotulo: 'different person', icone: '👥', desc: 'looks alike, but they are different people' },
+        { id: 'nenhuma', rotulo: 'practically identical', icone: '🟰', desc: 'almost nothing changes' },
       ],
     },
   ],
@@ -38,13 +38,13 @@ export default {
     limiar: 0.7,
     lote: 5,
     ritmo: 1300,
-    rotuloA: 'CRM antigo',
-    rotuloB: 'Lista do evento de outubro',
-    rotuloSim: 'mesma pessoa',
-    rotuloNao: 'pessoas diferentes',
-    rotuloSimCurto: 'juntar',
-    rotuloNaoCurto: 'manter separados',
-    tituloLista: 'Pares avaliados (juntar só acima de 70%)',
+    rotuloA: 'Old CRM',
+    rotuloB: 'October event list',
+    rotuloSim: 'same person',
+    rotuloNao: 'different people',
+    rotuloSimCurto: 'merge',
+    rotuloNaoCurto: 'keep separate',
+    tituloLista: 'Pairs evaluated (merge only above 70%)',
     cartao: { titulo: 'nome', subtitulo: 'contato', texto: 'extra' },
   },
 

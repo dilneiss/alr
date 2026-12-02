@@ -25,11 +25,11 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart
 
 export default {
   id: 'pula-publi',
-  titulo: 'Pula-Publi do YouTube',
+  titulo: 'YouTube Ad Skipper',
   emoji: '⏭️',
   categoria: 'vendas',
   ordem: 39,
-  resumo: 'Lê a transcrição do vídeo trecho a trecho e marca na linha do tempo a publi, a autopromoção, a abertura e o encerramento, com o tempo que dá para pular.',
+  resumo: 'It reads the video transcript section by section and marks on the timeline the ad, the self-promo, the intro and the outro, with the time you can skip.',
   descricao: 'Falar do produto testado é conteúdo; falar do banco que patrocina é publi, mesmo quando entra no meio de uma frase ("e falando em barulho…"). O Jev separa um do outro em cada trecho, as estrelas marcam a publi e o código soma quantos minutos dá para pular.',
   marcas: ['volume', 'lista fechada'],
   motor: 'fluxo',

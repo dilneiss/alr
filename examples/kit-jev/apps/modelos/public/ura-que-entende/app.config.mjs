@@ -15,11 +15,11 @@ const pct = (p) => Math.round((p || 0) * 100) + '%';
 
 export default {
   id: 'ura-que-entende',
-  titulo: 'URA que Entende',
+  titulo: 'An IVR That Understands',
   emoji: '☎️',
   categoria: 'voz',
   ordem: 61,
-  resumo: 'O cliente fala do jeito dele ("meu cartão não passa no mercado") e a ligação vai para o setor certo, sem "digite 1".',
+  resumo: 'The customer talks the way they talk ("my card will not go through at the store") and the call goes to the right department, no "press 1".',
   descricao: 'A cada frase, o Jev escolhe um setor de uma lista fechada e percebe irritação. Com confiança alta, a URA transfere; com confiança baixa, ela confirma antes; com o cliente irritado, ela chama um humano sem fila. Todas as frases da URA são prontas.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'conversa',

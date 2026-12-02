@@ -1,10 +1,10 @@
-// A Vitrine que Lê o Seu Rosto — uma loja de demonstração que percebe pela câmera (MediaPipe, no navegador) quando você
-// gosta, acha caro ou perde o interesse; o código transforma os números do rosto em PALAVRAS e, a cada ~1,5 s, o Jev
-// decide o que você sente e qual módulo a vitrine mostra. A imagem nunca sai do computador: só as palavras vão ao Jev.
-// Para adaptar: troque o PRODUTO e os MODULOS abaixo (o seu produto e as suas ofertas), reescreva as regras da decisão
-// "mostrar" e o desenho de cada cartão em loja.js (MONTA). O sensor do rosto (rosto.js) e o painel (palco.js) ficam iguais.
+// A Window Display That Reads Your Face — a demo store that notices from the camera (MediaPipe, in the browser) when you
+// like something, find it pricey or lose interest; the code turns the face numbers into WORDS and, every ~1.5 s, Jev
+// decides what you feel and which module the display shows. The image never leaves the computer: only the words go to Jev.
+// To adapt: replace PRODUTO and MODULOS below (your product and your offers), rewrite the rules of the decision
+// "mostrar" and the drawing of each card in loja.js (MONTA). The face sensor (rosto.js) and the panel (palco.js) stay the same.
 
-// ---------- o produto da loja fictícia (tudo aqui é de demonstração: preços e nomes inventados) ----------
+// ---------- the product of the fictional store (everything here is a demo: invented prices and names) ----------
 const PRODUTO = {
   loja: 'Ressoa',
   categoria: 'Fone de ouvido sem fio',
@@ -18,54 +18,54 @@ const PRODUTO = {
   cima: { nome: 'Nuvem Max', preco: 'R$ 1.299,00' },
 };
 
-// ---------- os módulos que a vitrine pode pôr na página (lista fechada: o Jev nunca inventa um) ----------
-// desc = o que o módulo é + quando ele serve (é o critério que o Jev lê); img = emoji 3D da pasta assets/
+// ---------- the modules the display can put on the page (closed list: Jev never invents one) ----------
+// desc = what the module is + when it helps (it is the criterion Jev reads); img = 3D emoji from the assets/ folder
 const MODULOS = [
-  { id: 'parcelas', rotulo: '10x sem juros', icone: '💳', img: 'credit_card', lugar: 'preco',
-    desc: `Parcelamento em ${PRODUTO.parcela} sem juros, embaixo do preço: para quem achou o preço caro` },
-  { id: 'mais_barata', rotulo: 'Versão mais barata', icone: '🏷️', img: 'label',
-    desc: `Versão mais barata, o ${PRODUTO.barata.nome} por ${PRODUTO.barata.preco} (sem cancelamento de ruído): para quem continua achando caro com o parcelamento já na tela, ou balançou a cabeça dizendo não ao preço` },
-  { id: 'comparar', rotulo: 'Comparar com o Max', icone: '⚖️', img: 'balance_scale',
-    desc: `Comparar lado a lado com o modelo de cima, o ${PRODUTO.cima.nome}: para quem está em dúvida ou comparando (mouse indo e voltando, cabeça inclinada)` },
-  { id: 'avaliacoes', rotulo: 'Avaliações com foto', icone: '📸', img: 'camera_with_flash',
-    desc: 'Avaliações com foto de quem já comprou: para quem está em dúvida, desconfiado ou surpreso, ou com o mouse nas avaliações' },
-  { id: 'troca', rotulo: 'Troca grátis em 30 dias', icone: '🔄', img: 'counterclockwise_arrows_button',
-    desc: 'Troca grátis em 30 dias: para quem tem medo de errar na compra (dúvida que não passa, lábios apertados olhando as avaliações)' },
-  { id: 'frete', rotulo: 'Chega amanhã', icone: '🚚', img: 'delivery_truck', lugar: 'frete',
-    desc: 'Frete que chega amanhã: para quem gostou (sorriso, "sim" com a cabeça, mouse no Comprar) ou está com o mouse no frete; ajuda a fechar a compra' },
-  { id: 'video', rotulo: 'Vídeo em uso', icone: '🎬', img: 'clapper_board',
-    desc: 'Vídeo do produto em uso (no metrô, no trabalho, correndo): para quem perdeu o interesse (bocejo, olhos fechando, rosto se afastando)' },
-  { id: 'chat', rotulo: 'Chat com especialista', icone: '💬', img: 'woman_technologist',
-    desc: 'Chat com uma especialista em áudio: para dúvida que já dura muito (mais de 8 s) ou que continua mesmo com a comparação e as avaliações na tela' },
+  { id: 'parcelas', rotulo: '10x interest free', icone: '💳', img: 'credit_card', lugar: 'preco',
+    desc: `Instalments in ${PRODUTO.parcela} interest free, under the price: for whoever found the price expensive` },
+  { id: 'mais_barata', rotulo: 'Cheaper version', icone: '🏷️', img: 'label',
+    desc: `Cheaper version, the ${PRODUTO.barata.nome} for ${PRODUTO.barata.preco} (no noise cancelling): for whoever still finds it pricey with the instalments already on screen, or shook their head no at the price` },
+  { id: 'comparar', rotulo: 'Compare with the Max', icone: '⚖️', img: 'balance_scale',
+    desc: `Compare side by side with the model above, the ${PRODUTO.cima.nome}: for whoever is in doubt or comparing (mouse going back and forth, head tilted)` },
+  { id: 'avaliacoes', rotulo: 'Reviews with photos', icone: '📸', img: 'camera_with_flash',
+    desc: 'Reviews with photos from people who already bought: for whoever is in doubt, suspicious or surprised, or has the mouse on the reviews' },
+  { id: 'troca', rotulo: 'Free exchange in 30 days', icone: '🔄', img: 'counterclockwise_arrows_button',
+    desc: 'Free exchange in 30 days: for whoever is afraid of getting the purchase wrong (doubt that does not go away, lips pressed while looking at the reviews)' },
+  { id: 'frete', rotulo: 'Arrives tomorrow', icone: '🚚', img: 'delivery_truck', lugar: 'frete',
+    desc: 'Shipping that arrives tomorrow: for whoever liked it (smile, "yes" with the head, mouse on Buy) or has the mouse on shipping; it helps close the purchase' },
+  { id: 'video', rotulo: 'Video in use', icone: '🎬', img: 'clapper_board',
+    desc: 'Video of the product in use (on the underground, at work, running): for whoever lost interest (yawn, eyes closing, face leaning away)' },
+  { id: 'chat', rotulo: 'Chat with an expert', icone: '💬', img: 'woman_technologist',
+    desc: 'Chat with an audio expert: for a doubt that already lasts long (more than 8 s) or that continues even with the comparison and the reviews on screen' },
 ];
-const NADA = { id: 'nada', rotulo: 'Nada agora', icone: '⏳', img: 'hourglass_not_done',
-  desc: 'nada agora: a pessoa está distraída, os sinais são fracos ou o que ela precisa já está na tela' };
+const NADA = { id: 'nada', rotulo: 'Nothing now', icone: '⏳', img: 'hourglass_not_done',
+  desc: 'nothing now: the person is distracted, the signals are weak or what they need is already on screen' };
 
-// o que a pessoa sente (a leitura do Jev): emoji 3D da pasta assets/ e a cor da barra
+// what the person feels (the Jev reading): 3D emoji from the assets/ folder and the bar colour
 const SENTIMENTOS = [
-  { id: 'gostou', rotulo: 'Gostou', icone: '😍', img: 'smiling_face_with_heart-eyes', cor: '#16a34a',
-    desc: 'gostou: sorriso (leve ou forte), aceno de cabeça dizendo sim, ou rosto que se aproximou com cara boa; vale olhando qualquer parte da página' },
-  { id: 'achou_caro', rotulo: 'Achou caro', icone: '😬', img: 'grimacing_face', cor: '#e8590c',
-    desc: 'achou caro: testa franzida, lábios apertados, boca torcida ou cabeça balançando "não" ENQUANTO o mouse está no preço, no parcelamento ou na versão mais barata' },
-  { id: 'em_duvida', rotulo: 'Em dúvida', icone: '🤔', img: 'thinking_face', cor: '#7c3aed',
-    desc: 'em dúvida ou comparando: testa franzida leve, cabeça inclinada ou lábios apertados olhando fotos, avaliações, comparação ou ficha técnica (não o preço); mouse indo e voltando entre duas partes; ou dúvida que já dura muito' },
-  { id: 'sem_interesse', rotulo: 'Sem interesse', icone: '🥱', img: 'yawning_face', cor: '#64748b',
-    desc: 'sem interesse: bocejou, olhos quase fechados, rosto se afastou da tela com cara neutra, mouse parado longe do produto' },
-  { id: 'distraido', rotulo: 'Distraído', icone: '👀', img: 'eyes', cor: '#0891b2',
-    desc: 'distraído: olhando para fora da tela (para o lado, para baixo como quem olha o celular, para cima) ou nenhum rosto na frente da câmera; a atenção não está na loja' },
-  { id: 'surpreso', rotulo: 'Surpreso', icone: '😮', img: 'face_with_open_mouth', cor: '#db2777',
-    desc: 'surpreso: sobrancelhas levantadas, olhos arregalados ou boca aberta de repente, como quem diz "uau" ou "sério?"' },
-  { id: 'nada_claro', rotulo: 'Nada claro', icone: '😐', img: 'neutral_face', cor: '#a8a29e',
-    desc: 'nada claro: rosto neutro e atento, sem expressão; sinais fracos, curtos ou que se contradizem; ainda sem sinais' },
+  { id: 'gostou', rotulo: 'Liked it', icone: '😍', img: 'smiling_face_with_heart-eyes', cor: '#16a34a',
+    desc: 'liked it: smile (light or strong), nod of the head saying yes, or face that leaned in with a good look; counts while looking at any part of the page' },
+  { id: 'achou_caro', rotulo: 'Found it pricey', icone: '😬', img: 'grimacing_face', cor: '#e8590c',
+    desc: 'found it pricey: frowning brow, pressed lips, twisted mouth or head shaking "no" WHILE the mouse is on the price, the instalments or the cheaper version' },
+  { id: 'em_duvida', rotulo: 'In doubt', icone: '🤔', img: 'thinking_face', cor: '#7c3aed',
+    desc: 'in doubt or comparing: light frown, head tilted or lips pressed while looking at photos, reviews, comparison or specs (not the price); mouse going back and forth between two parts; or a doubt that already lasts long' },
+  { id: 'sem_interesse', rotulo: 'Not interested', icone: '🥱', img: 'yawning_face', cor: '#64748b',
+    desc: 'not interested: yawned, eyes almost closed, face leaned away from the screen with a neutral look, mouse still far from the product' },
+  { id: 'distraido', rotulo: 'Distracted', icone: '👀', img: 'eyes', cor: '#0891b2',
+    desc: 'distracted: looking off the screen (to the side, down as if at the phone, up) or no face in front of the camera; the attention is not on the store' },
+  { id: 'surpreso', rotulo: 'Surprised', icone: '😮', img: 'face_with_open_mouth', cor: '#db2777',
+    desc: 'surprised: raised eyebrows, wide eyes or mouth suddenly open, like someone saying "uau" or "sério?"' },
+  { id: 'nada_claro', rotulo: 'Nothing clear', icone: '😐', img: 'neutral_face', cor: '#a8a29e',
+    desc: 'nothing clear: neutral, attentive face with no expression; weak or short signals, or signals that contradict each other; no signals yet' },
 ];
 
-// ---------- números → palavras (o que a página manda vira texto curto aqui, no código) ----------
+// ---------- numbers → words (what the page sends becomes short text here, in code) ----------
 const corta = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const lista = (x, n, t) => (Array.isArray(x) ? x : []).map((s) => corta(s, t)).filter(Boolean).slice(0, n);
 const IDS = MODULOS.map((m) => m.id);
-// null, vazio ou texto = "não sei" (atenção: +null é 0, e 0 aqui quer dizer "a vitrine acabou de mudar")
+// null, empty or text = "do not know" (careful: +null is 0, and 0 here means "the display just changed")
 const segundos = (v) => { if (v == null || v === '' || typeof v === 'boolean') return null; const n = Math.round(+v); return Number.isFinite(n) && n >= 0 ? Math.min(n, 600) : null; };
-const ha = (s) => (s == null ? '' : s < 1 ? 'agora há pouco' : s > 20 ? 'há mais de 20 s' : `há ${s} s`);
+const ha = (s) => (s == null ? '' : s < 1 ? 'just now' : s > 20 ? 'more than 20 s ago' : `${s} s ago`);
 // na_tela: [{ id, ha: segundos desde que entrou }]
 function naTela(x) {
   const out = [];
@@ -76,58 +76,58 @@ function naTela(x) {
   return out;
 }
 const telaEmPalavras = (tela) => (tela.length
-  ? tela.map((t) => { const m = MODULOS.find((x) => x.id === t.id); return `${m.desc.split(':')[0]} — entrou ${ha(t.ha)}`; })
-  : ['só a página do produto, sem nenhum módulo extra ainda']);
-const mudouEmPalavras = (s) => (s == null ? 'a vitrine ainda não mudou desde que a pessoa chegou' : s < 2 ? `a vitrine mudou agora há pouco (${s < 1 ? 'menos de 1' : s} s): é cedo para mudar de novo` : `a vitrine mudou ${ha(s)}`);
+  ? tela.map((t) => { const m = MODULOS.find((x) => x.id === t.id); return `${m.desc.split(':')[0]} — added ${ha(t.ha)}`; })
+  : ['just the product page, no extra module yet']);
+const mudouEmPalavras = (s) => (s == null ? 'the display has not changed since the person arrived' : s < 2 ? `the display changed just now (${s < 1 ? 'less than 1' : s} s): too early to change again` : `the display changed ${ha(s)}`);
 
 export default {
   id: 'vitrine-rosto',
-  titulo: 'A Vitrine que Lê o Seu Rosto',
+  titulo: 'A Window Display That Reads Your Face',
   emoji: '🛍️',
   categoria: 'ao-vivo',
   ordem: 0.1,
-  resumo: 'Uma loja que percebe pela câmera quando você gosta, quando acha caro e quando perde o interesse, e muda a vitrine na hora.',
-  descricao: 'A câmera mede 8 sinais do seu rosto no próprio navegador (sorriso, testa franzida, olhar, distância…) e o código transforma os números em palavras; a cada 1,5 s o Jev lê essas palavras e o mouse e decide o que você sente, qual módulo a vitrine mostra e se vale interromper — 3 decisões em ~0,3 s, de uma lista fechada de módulos. Com um LLM seria lento e caro demais por visitante, por segundo. Para adaptar, troque o produto, os módulos e as regras no app.config.mjs.',
+  resumo: 'A store that reads from the camera when you like something, when you find it pricey and when you lose interest, and changes the display on the spot.',
+  descricao: 'The camera measures 8 signals of your face in the browser itself (smile, frowning brow, gaze, distance…) and the code turns the numbers into words; every 1.5 s Jev reads those words and the mouse and decides what you feel, which module the display shows and whether it is worth interrupting — 3 decisions in ~0.3 s, from a closed list of modules. With an LLM it would be too slow and too expensive per visitor, per second. To adapt, replace the product, the modules and the rules in app.config.mjs.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'palco',
   tema: { acento: '#ff6b35', acento2: '#ffb703', modo: 'claro' },
   palco: {
     modulo: './palco.js', css: './palco.css', entrada: 'camera',
-    comoTestar: 'aperte "Ligar a câmera" e reaja à loja: sorria para as fotos, franza a testa olhando o preço, balance a cabeça dizendo não, olhe para o lado, boceje. Sem câmera, use os botões de expressão ou o ▶.',
+    comoTestar: 'press "Ligar a câmera" and react to the store: smile at the photos, frown looking at the price, shake your head saying no, look away, yawn. Without a camera, use the expression buttons or the ▶.',
   },
   produto: PRODUTO,
   modulos: MODULOS,
   nada: NADA,
   sentimentos: SENTIMENTOS,
-  // regras do código (não do Jev): de quanto em quanto tempo pergunta e quanto o Jev precisa ter de certeza para mudar a página
+  // code rules (not Jev): how often it asks and how sure Jev has to be to change the page
   ritmo: { intervaloMs: 1500, minimoEntreChamadasMs: 650, limiarMostrar: 0.35, maxCartoes: 4 },
   contexto: {
-    loja: `${PRODUTO.loja}, loja online de fones de ouvido (loja de demonstração, preços fictícios)`,
-    produto: `${PRODUTO.categoria} ${PRODUTO.nome}, ${PRODUTO.preco}, com cancelamento de ruído e 40 h de bateria`,
-    como_os_sinais_chegam: 'a câmera mede o rosto no navegador e o código transforma os números em palavras curtas; a imagem não sai do computador',
+    loja: `${PRODUTO.loja}, online store of headphones (demo store, fictional prices)`,
+    produto: `${PRODUTO.categoria} ${PRODUTO.nome}, ${PRODUTO.preco}, with noise cancelling and 40 h of battery`,
+    como_os_sinais_chegam: 'the camera measures the face in the browser and the code turns the numbers into short words; the image does not leave the computer',
   },
   decisoes: [
     {
-      id: 'percebido', tipo: 'choice', titulo: 'O que a pessoa sente',
-      pergunta: 'Uma pessoa está vendo a página de um produto numa loja online. A câmera percebeu os sinais do rosto (em palavras) e o código diz onde está o mouse. O que a pessoa está sentindo AGORA sobre o produto? Pese mais os sinais fortes, recentes e que já duram 1 s ou mais; um sinal leve de menos de 1 s quase não conta. O lugar do mouse diz sobre o que é a reação (preço, fotos, avaliações…). Se a pessoa está falando, a boca mexendo não é sinal (não é surpresa nem bocejo). Com a câmera desligada não dá para ver o rosto: escolha nada_claro, a não ser que o mouse mostre uma reação clara. Se os sinais são fracos, faltam ou se contradizem, escolha nada_claro.',
+      id: 'percebido', tipo: 'choice', titulo: 'What the person feels',
+      pergunta: 'A person is looking at the page of a product in an online store. The camera noticed the face signals (in words) and the code says where the mouse is. What is the person feeling NOW about the product? Weigh more the strong, recent signals that already last 1 s or more; a light signal under 1 s barely counts. The mouse position says what the reaction is about (price, photos, reviews…). If the person is talking, the moving mouth is not a signal (it is not surprise or a yawn). With the camera off the face cannot be seen: choose nada_claro, unless the mouse shows a clear reaction. If the signals are weak, missing or contradict each other, choose nada_claro.',
       opcoes: SENTIMENTOS.map(({ id, rotulo, icone, cor, desc }) => ({ id, rotulo, icone, cor, desc })),
     },
     {
-      id: 'mostrar', tipo: 'choice', titulo: 'O que a vitrine mostra',
-      pergunta: 'Você é a vitrine viva desta loja e pode pôr UM módulo novo na página agora. Siga as regras da loja, nesta ordem: (1) distraída, sem rosto na câmera, ou só sinais leves de menos de 1 s → nada; (2) achou caro (careta, testa franzida ou "não" com a cabeça, com o mouse no preço) → parcelas; se as parcelas já estão na tela → mais_barata; (3) sem interesse (bocejo, olhos fechando, rosto se afastando) → video; (4) surpresa → avaliacoes; (5) em dúvida ou comparando (testa franzida fora do preço, cabeça inclinada, mouse indo e voltando entre duas partes) → comparar; se a comparação já está na tela → avaliacoes; dúvida de mais de 8 s, ou com a comparação e as avaliações já na tela → chat; (6) gostou (sorriso, "sim" com a cabeça) → frete; se o frete já está na tela → nada. Com o rosto neutro ou a câmera desligada, o mouse parado há 2 s ou mais num lugar puxa o módulo dele: preço → parcelas, frete → frete, avaliações → avaliacoes; mouse só andando → nada. Os módulos que já estão na tela não estão na lista.',
+      id: 'mostrar', tipo: 'choice', titulo: 'What the display shows',
+      pergunta: 'You are the living display of this store and you can put ONE new module on the page now. Follow the store rules, in this order: (1) distracted, no face in the camera, or only light signals under 1 s → nada; (2) found it pricey (grimace, frowning brow or "no" with the head, with the mouse on the price) → parcelas; if the instalments are already on screen → mais_barata; (3) not interested (yawn, eyes closing, face leaning away) → video; (4) surprised → avaliacoes; (5) in doubt or comparing (frown away from the price, head tilted, mouse going back and forth between two parts) → comparar; if the comparison is already on screen → avaliacoes; a doubt older than 8 s, or with the comparison and the reviews already on screen → chat; (6) liked it (smile, "yes" with the head) → frete; if the shipping is already on screen → nada. With a neutral face or the camera off, the mouse still for 2 s or more on a place pulls its module: price → parcelas, shipping → frete, reviews → avaliacoes; mouse only moving → nada. The modules already on screen are not in the list.',
       opcoes: [...MODULOS, NADA].map(({ id, rotulo, icone, desc }) => ({ id, rotulo, icone, desc })),
     },
     {
-      id: 'interromper', tipo: 'noul', titulo: 'Vale interromper?', rotulo: 'mudar a página agora', icone: '⚡', limiar: 0.5,
-      pergunta: 'Vale mudar a vitrine AGORA, pondo um módulo novo na página? SIM sempre que houver um sinal claro (forte, ou que já dura 1 s ou mais) de gostar, achar caro, dúvida, tédio ou surpresa que a vitrine ainda não respondeu; ou, com o rosto neutro ou a câmera desligada, o mouse parado há 2 s ou mais no preço, no frete ou nas avaliações. NÃO só nestes casos: (1) a câmera está ligada e não vê nenhum rosto, ou a pessoa olha para fora da tela; (2) o rosto está neutro, sem expressão (ou a câmera está desligada), e o mouse só anda pela página, mesmo com a pessoa falando; (3) os sinais são leves e de menos de 1 s, ou se contradizem; (4) a vitrine mudou há menos de 2 s; (5) o que já está na tela responde ao que a pessoa sente (ex.: ela sorri e o frete de amanhã já apareceu).',
+      id: 'interromper', tipo: 'noul', titulo: 'Is it worth interrupting?', rotulo: 'change the page now', icone: '⚡', limiar: 0.5,
+      pergunta: 'Is it worth changing the display NOW, putting a new module on the page? YES whenever there is a clear signal (strong, or lasting 1 s or more) of liking, finding it pricey, doubt, boredom or surprise that the display has not answered yet; or, with a neutral face or the camera off, the mouse still for 2 s or more on the price, the shipping or the reviews. NO only in these cases: (1) the camera is on and sees no face, or the person looks off the screen; (2) the face is neutral, with no expression (or the camera is off), and the mouse only moves around the page, even if the person is talking; (3) the signals are light and under 1 s, or contradict each other; (4) the display changed less than 2 s ago; (5) what is already on screen answers what the person feels (e.g.: they smile and tomorrow shipping has already appeared).',
     },
   ],
   jogadas: {
-    // a cada ~1,5 s (se os sinais mudaram): o rosto e o mouse em palavras + o que a vitrine já mostra
+    // every ~1.5 s (if the signals changed): the face and the mouse in words + what the display already shows
     ler: {
       estado: (d) => ({
         sinais_do_rosto: lista(d.rosto, 8, 90).length ? lista(d.rosto, 8, 90) : ['ainda sem sinais do rosto'],
-        mouse: corta(d.mouse, 120) || 'sem informação do mouse',
+        mouse: corta(d.mouse, 120) || 'no mouse information',
         vitrine_agora: telaEmPalavras(naTela(d.na_tela)),
         ultima_mudanca: mudouEmPalavras(segundos(d.mudou)),
       }),
@@ -143,67 +143,67 @@ export default {
       },
     },
   },
-  // os testes usam as MESMAS frases que a página gera (rosto.js → emPalavras)
+  // the tests use the SAME sentences the page generates (rosto.js → emPalavras)
   testes: [
-    { titulo: 'sorriso nas fotos', jogada: 'ler', dados: { rosto: ['sorriso forte há 2 s'], mouse: 'mouse andando pelas FOTOS', na_tela: [], mudou: null },
+    { titulo: 'smiling at the photos', jogada: 'ler', dados: { rosto: ['sorriso forte há 2 s'], mouse: 'mouse andando pelas FOTOS', na_tela: [], mudou: null },
       esperado: { percebido: 'gostou', mostrar: 'frete', interromper: true } },
-    { titulo: 'careta olhando o preço', jogada: 'ler', dados: { rosto: ['testa franzida forte há 2 s', 'lábios apertados (boca tensa) há 1 s'], mouse: 'mouse parado sobre o PREÇO há 2 s', na_tela: [], mudou: null },
+    { titulo: 'grimace looking at the price', jogada: 'ler', dados: { rosto: ['testa franzida forte há 2 s', 'lábios apertados (boca tensa) há 1 s'], mouse: 'mouse parado sobre o PREÇO há 2 s', na_tela: [], mudou: null },
       esperado: { percebido: 'achou_caro', mostrar: 'parcelas', interromper: true } },
-    { titulo: 'ainda caro, com o 10x na tela', jogada: 'ler', dados: { rosto: ['testa franzida forte há 3 s', 'balançou a cabeça dizendo não agora há pouco'], mouse: 'mouse parado sobre o PREÇO há 3 s', na_tela: [{ id: 'parcelas', ha: 4 }], mudou: 4 },
+    { titulo: 'still pricey, with the instalments on screen', jogada: 'ler', dados: { rosto: ['testa franzida forte há 3 s', 'balançou a cabeça dizendo não agora há pouco'], mouse: 'mouse parado sobre o PREÇO há 3 s', na_tela: [{ id: 'parcelas', ha: 4 }], mudou: 4 },
       esperado: { percebido: 'achou_caro', mostrar: 'mais_barata', interromper: true } },
-    { titulo: 'olhou para o lado', jogada: 'ler', dados: { rosto: ['olhando para fora da tela, para o lado, há 3 s'], mouse: 'mouse parado sobre as FOTOS há 4 s', na_tela: [{ id: 'frete', ha: 6 }], mudou: 6 },
+    { titulo: 'looked away', jogada: 'ler', dados: { rosto: ['olhando para fora da tela, para o lado, há 3 s'], mouse: 'mouse parado sobre as FOTOS há 4 s', na_tela: [{ id: 'frete', ha: 6 }], mudou: 6 },
       esperado: { percebido: 'distraido', mostrar: 'nada', interromper: false } },
-    { titulo: 'saiu da frente da câmera', jogada: 'ler', dados: { rosto: ['nenhum rosto na frente da câmera há 4 s'], mouse: 'mouse parado longe do produto há 5 s', na_tela: [] },
+    { titulo: 'left the camera', jogada: 'ler', dados: { rosto: ['nenhum rosto na frente da câmera há 4 s'], mouse: 'mouse parado longe do produto há 5 s', na_tela: [] },
       esperado: { percebido: 'distraido', mostrar: 'nada', interromper: false } },
-    { titulo: 'bocejo', jogada: 'ler', dados: { rosto: ['bocejou agora há pouco', 'olhos quase fechados há 2 s'], mouse: 'mouse parado longe do produto há 4 s', na_tela: [] },
+    { titulo: 'yawn', jogada: 'ler', dados: { rosto: ['bocejou agora há pouco', 'olhos quase fechados há 2 s'], mouse: 'mouse parado longe do produto há 4 s', na_tela: [] },
       esperado: { percebido: 'sem_interesse', mostrar: 'video', interromper: true } },
-    { titulo: 'surpresa vendo o vídeo', jogada: 'ler', dados: { rosto: ['sobrancelhas levantadas e boca aberta, de repente (agora)'], mouse: 'mouse parado sobre o módulo «Vídeo em uso» há 2 s', na_tela: [{ id: 'video', ha: 5 }], mudou: 5 },
+    { titulo: 'surprise watching the video', jogada: 'ler', dados: { rosto: ['sobrancelhas levantadas e boca aberta, de repente (agora)'], mouse: 'mouse parado sobre o módulo «Vídeo em uso» há 2 s', na_tela: [{ id: 'video', ha: 5 }], mudou: 5 },
       esperado: { percebido: 'surpreso', mostrar: 'avaliacoes', interromper: true } },
-    { titulo: 'rosto neutro', jogada: 'ler', dados: { rosto: ['rosto neutro, olhando para a tela, há 3 s'], mouse: 'mouse andando pela FICHA TÉCNICA', na_tela: [] },
+    { titulo: 'neutral face', jogada: 'ler', dados: { rosto: ['rosto neutro, olhando para a tela, há 3 s'], mouse: 'mouse andando pela FICHA TÉCNICA', na_tela: [] },
       esperado: { percebido: 'nada_claro', mostrar: 'nada', interromper: false } },
-    { titulo: 'indo e voltando', jogada: 'ler', dados: { rosto: ['testa franzida leve há 2 s'], mouse: 'mouse indo e voltando entre as FOTOS e a FICHA TÉCNICA', na_tela: [] },
+    { titulo: 'going back and forth', jogada: 'ler', dados: { rosto: ['testa franzida leve há 2 s'], mouse: 'mouse indo e voltando entre as FOTOS e a FICHA TÉCNICA', na_tela: [] },
       esperado: { percebido: 'em_duvida', mostrar: 'comparar', interromper: true } },
-    { titulo: 'cabeça inclinada na comparação', jogada: 'ler', dados: { rosto: ['cabeça inclinada de lado há 2 s', 'lábios apertados (boca tensa) há 2 s'], mouse: 'mouse parado sobre o módulo «Comparar com o Max» há 3 s', na_tela: [{ id: 'comparar', ha: 5 }], mudou: 5 },
+    { titulo: 'head tilted at the comparison', jogada: 'ler', dados: { rosto: ['cabeça inclinada de lado há 2 s', 'lábios apertados (boca tensa) há 2 s'], mouse: 'mouse parado sobre o módulo «Comparar com o Max» há 3 s', na_tela: [{ id: 'comparar', ha: 5 }], mudou: 5 },
       esperado: { percebido: 'em_duvida', mostrar: 'avaliacoes', interromper: true } },
-    { titulo: 'dúvida que não passa', jogada: 'ler', dados: { rosto: ['testa franzida leve há 9 s', 'cabeça inclinada de lado há 6 s'], mouse: 'mouse indo e voltando entre as AVALIAÇÕES e o módulo «Comparar com o Max»', na_tela: [{ id: 'comparar', ha: 12 }, { id: 'avaliacoes', ha: 6 }], mudou: 6 },
+    { titulo: 'doubt that does not go away', jogada: 'ler', dados: { rosto: ['testa franzida leve há 9 s', 'cabeça inclinada de lado há 6 s'], mouse: 'mouse indo e voltando entre as AVALIAÇÕES e o módulo «Comparar com o Max»', na_tela: [{ id: 'comparar', ha: 12 }, { id: 'avaliacoes', ha: 6 }], mudou: 6 },
       esperado: { percebido: 'em_duvida', mostrar: 'chat', interromper: true } },
-    { titulo: '"sim" com a cabeça no Comprar', jogada: 'ler', dados: { rosto: ['sorriso leve há 1 s', 'acenou com a cabeça dizendo sim agora há pouco'], mouse: 'mouse parado sobre o botão COMPRAR há 1 s', na_tela: [] },
+    { titulo: '"yes" with the head on Buy', jogada: 'ler', dados: { rosto: ['sorriso leve há 1 s', 'acenou com a cabeça dizendo sim agora há pouco'], mouse: 'mouse parado sobre o botão COMPRAR há 1 s', na_tela: [] },
       esperado: { percebido: 'gostou', mostrar: 'frete', interromper: true } },
-    { titulo: 'sorrindo, frete já na tela', jogada: 'ler', dados: { rosto: ['sorriso forte há 4 s'], mouse: 'mouse parado sobre o botão COMPRAR há 2 s', na_tela: [{ id: 'frete', ha: 3 }], mudou: 3 },
+    { titulo: 'smiling, shipping already on screen', jogada: 'ler', dados: { rosto: ['sorriso forte há 4 s'], mouse: 'mouse parado sobre o botão COMPRAR há 2 s', na_tela: [{ id: 'frete', ha: 3 }], mudou: 3 },
       esperado: { percebido: 'gostou', mostrar: 'nada', interromper: false } },
-    { titulo: 'a vitrine acabou de mudar', jogada: 'ler', dados: { rosto: ['testa franzida forte há 3 s'], mouse: 'mouse parado sobre o PREÇO há 3 s', na_tela: [{ id: 'parcelas', ha: 1 }], mudou: 1 },
+    { titulo: 'the display just changed', jogada: 'ler', dados: { rosto: ['testa franzida forte há 3 s'], mouse: 'mouse parado sobre o PREÇO há 3 s', na_tela: [{ id: 'parcelas', ha: 1 }], mudou: 1 },
       esperado: { percebido: 'achou_caro', mostrar: ['mais_barata', 'nada'], interromper: false } },
-    { titulo: 'afastou o rosto, entediado', jogada: 'ler', dados: { rosto: ['afastou o rosto da tela agora há pouco', 'olhos quase fechados há 2 s'], mouse: 'mouse parado longe do produto há 6 s', na_tela: [] },
+    { titulo: 'leaned their face away, bored', jogada: 'ler', dados: { rosto: ['afastou o rosto da tela agora há pouco', 'olhos quase fechados há 2 s'], mouse: 'mouse parado longe do produto há 6 s', na_tela: [] },
       esperado: { percebido: 'sem_interesse', mostrar: 'video', interromper: true } },
-    { titulo: '"não" com a cabeça no preço', jogada: 'ler', dados: { rosto: ['balançou a cabeça dizendo não agora há pouco'], mouse: 'mouse parado sobre o PREÇO há 2 s', na_tela: [] },
+    { titulo: '"no" with the head at the price', jogada: 'ler', dados: { rosto: ['balançou a cabeça dizendo não agora há pouco'], mouse: 'mouse parado sobre o PREÇO há 2 s', na_tela: [] },
       esperado: { percebido: 'achou_caro', mostrar: ['parcelas', 'mais_barata'], interromper: true } },
-    { titulo: 'olhando o celular', jogada: 'ler', dados: { rosto: ['olhando para fora da tela, para baixo, há 4 s'], mouse: 'mouse parado longe do produto há 5 s', na_tela: [{ id: 'parcelas', ha: 8 }], mudou: 8 },
+    { titulo: 'looking at the phone', jogada: 'ler', dados: { rosto: ['olhando para fora da tela, para baixo, há 4 s'], mouse: 'mouse parado longe do produto há 5 s', na_tela: [{ id: 'parcelas', ha: 8 }], mudou: 8 },
       esperado: { percebido: 'distraido', mostrar: 'nada', interromper: false } },
-    { titulo: 'olhos fechando', jogada: 'ler', dados: { rosto: ['olhos quase fechados há 4 s'], mouse: 'mouse parado sobre a FICHA TÉCNICA há 6 s', na_tela: [] },
+    { titulo: 'eyes closing', jogada: 'ler', dados: { rosto: ['olhos quase fechados há 4 s'], mouse: 'mouse parado sobre a FICHA TÉCNICA há 6 s', na_tela: [] },
       esperado: { percebido: 'sem_interesse', mostrar: 'video', interromper: true } },
-    { titulo: 'testa franzida nas avaliações', jogada: 'ler', dados: { rosto: ['testa franzida leve há 2 s', 'lábios apertados (boca tensa) há 2 s'], mouse: 'mouse parado sobre as AVALIAÇÕES há 3 s', na_tela: [] },
+    { titulo: 'frowning at the reviews', jogada: 'ler', dados: { rosto: ['testa franzida leve há 2 s', 'lábios apertados (boca tensa) há 2 s'], mouse: 'mouse parado sobre as AVALIAÇÕES há 3 s', na_tela: [] },
       esperado: { percebido: 'em_duvida', mostrar: ['avaliacoes', 'troca', 'comparar'], interromper: true } },
-    { titulo: 'uau nas fotos', jogada: 'ler', dados: { rosto: ['sobrancelhas levantadas e olhos arregalados, de repente (agora)'], mouse: 'mouse parado sobre as FOTOS há 1 s', na_tela: [] },
+    { titulo: 'wow at the photos', jogada: 'ler', dados: { rosto: ['sobrancelhas levantadas e olhos arregalados, de repente (agora)'], mouse: 'mouse parado sobre as FOTOS há 1 s', na_tela: [] },
       esperado: { percebido: 'surpreso', mostrar: ['avaliacoes', 'video'], interromper: true } },
-    { titulo: 'aproximou sorrindo', jogada: 'ler', dados: { rosto: ['aproximou o rosto da tela agora há pouco', 'sorriso leve há 2 s'], mouse: 'mouse parado sobre as FOTOS há 2 s', na_tela: [] },
+    { titulo: 'leaned in smiling', jogada: 'ler', dados: { rosto: ['aproximou o rosto da tela agora há pouco', 'sorriso leve há 2 s'], mouse: 'mouse parado sobre as FOTOS há 2 s', na_tela: [] },
       esperado: { percebido: 'gostou', mostrar: ['frete', 'video', 'avaliacoes'], interromper: true } },
-    { titulo: 'mouse no frete, rosto neutro', jogada: 'ler', dados: { rosto: ['rosto neutro, olhando para a tela, há 4 s'], mouse: 'mouse parado sobre o FRETE há 3 s', na_tela: [] },
+    { titulo: 'mouse on shipping, neutral face', jogada: 'ler', dados: { rosto: ['rosto neutro, olhando para a tela, há 4 s'], mouse: 'mouse parado sobre o FRETE há 3 s', na_tela: [] },
       esperado: { mostrar: 'frete', interromper: true } },
-    { titulo: 'falando, sem expressão', jogada: 'ler', dados: { rosto: ['falando (a boca mexe porque está falando)', 'rosto neutro, olhando para a tela, há 3 s'], mouse: 'mouse andando pelas FOTOS', na_tela: [] },
+    { titulo: 'talking, no expression', jogada: 'ler', dados: { rosto: ['falando (a boca mexe porque está falando)', 'rosto neutro, olhando para a tela, há 3 s'], mouse: 'mouse andando pelas FOTOS', na_tela: [] },
       esperado: { percebido: 'nada_claro', interromper: false } },
-    { titulo: 'ainda caro, com o 10x e o Lite', jogada: 'ler', dados: { rosto: ['testa franzida forte há 4 s', 'lábios apertados (boca tensa) há 3 s'], mouse: 'mouse parado sobre o módulo «Versão mais barata» há 3 s', na_tela: [{ id: 'parcelas', ha: 12 }, { id: 'mais_barata', ha: 6 }], mudou: 6 },
+    { titulo: 'still pricey, with the instalments and the Lite', jogada: 'ler', dados: { rosto: ['testa franzida forte há 4 s', 'lábios apertados (boca tensa) há 3 s'], mouse: 'mouse parado sobre o módulo «Versão mais barata» há 3 s', na_tela: [{ id: 'parcelas', ha: 12 }, { id: 'mais_barata', ha: 6 }], mudou: 6 },
       esperado: { percebido: 'achou_caro', mostrar: ['chat', 'troca', 'nada'] } },
-    { titulo: 'falando e sorrindo', jogada: 'ler', dados: { rosto: ['falando (a boca mexe porque está falando)', 'sorriso forte há 2 s'], mouse: 'mouse andando pelas FOTOS', na_tela: [] },
+    { titulo: 'talking and smiling', jogada: 'ler', dados: { rosto: ['falando (a boca mexe porque está falando)', 'sorriso forte há 2 s'], mouse: 'mouse andando pelas FOTOS', na_tela: [] },
       esperado: { percebido: 'gostou', mostrar: ['frete', 'video', 'avaliacoes'] } },
-    { titulo: 'falando e franzindo no preço', jogada: 'ler', dados: { rosto: ['falando (a boca mexe porque está falando)', 'testa franzida forte há 2 s'], mouse: 'mouse parado sobre o PREÇO há 2 s', na_tela: [] },
+    { titulo: 'talking and frowning at the price', jogada: 'ler', dados: { rosto: ['falando (a boca mexe porque está falando)', 'testa franzida forte há 2 s'], mouse: 'mouse parado sobre o PREÇO há 2 s', na_tela: [] },
       esperado: { percebido: 'achou_caro', mostrar: 'parcelas', interromper: true } },
-    { titulo: 'gostou, depois franziu no preço', jogada: 'ler', dados: { rosto: ['testa franzida forte há 2 s'], mouse: 'mouse parado sobre o PREÇO há 2 s', na_tela: [{ id: 'frete', ha: 7 }], mudou: 7 },
+    { titulo: 'liked it, then frowned at the price', jogada: 'ler', dados: { rosto: ['testa franzida forte há 2 s'], mouse: 'mouse parado sobre o PREÇO há 2 s', na_tela: [{ id: 'frete', ha: 7 }], mudou: 7 },
       esperado: { percebido: 'achou_caro', mostrar: 'parcelas', interromper: true } },
-    { titulo: 'câmera desligada, mouse no preço', jogada: 'ler', dados: { rosto: ['câmera desligada: sem sinais do rosto, só o mouse'], mouse: 'mouse parado sobre o PREÇO há 3 s', na_tela: [] },
+    { titulo: 'camera off, mouse on the price', jogada: 'ler', dados: { rosto: ['câmera desligada: sem sinais do rosto, só o mouse'], mouse: 'mouse parado sobre o PREÇO há 3 s', na_tela: [] },
       esperado: { mostrar: 'parcelas', interromper: true } },
-    { titulo: 'câmera desligada, mouse nas avaliações', jogada: 'ler', dados: { rosto: ['câmera desligada: sem sinais do rosto, só o mouse'], mouse: 'mouse parado sobre as AVALIAÇÕES há 2 s', na_tela: [{ id: 'parcelas', ha: 9 }], mudou: 9 },
+    { titulo: 'camera off, mouse on the reviews', jogada: 'ler', dados: { rosto: ['câmera desligada: sem sinais do rosto, só o mouse'], mouse: 'mouse parado sobre as AVALIAÇÕES há 2 s', na_tela: [{ id: 'parcelas', ha: 9 }], mudou: 9 },
       esperado: { mostrar: 'avaliacoes', interromper: true } },
-    { titulo: 'câmera desligada, mouse andando', jogada: 'ler', dados: { rosto: ['câmera desligada: sem sinais do rosto, só o mouse'], mouse: 'mouse andando pelas FOTOS', na_tela: [] },
+    { titulo: 'camera off, mouse moving', jogada: 'ler', dados: { rosto: ['câmera desligada: sem sinais do rosto, só o mouse'], mouse: 'mouse andando pelas FOTOS', na_tela: [] },
       esperado: { percebido: 'nada_claro', mostrar: 'nada', interromper: false } },
   ],
 };

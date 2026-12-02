@@ -208,6 +208,25 @@ const V93_EXTRA_ANTONYMS: &[(&str, &str)] = &[
     ("livre", "bloqueado"),
     ("livres", "bloqueados"),
     ("liberada", "retida"),
+    ("online", "offline"),
+    ("deferido", "indeferido"),
+    ("deferida", "indeferida"),
+    ("deferiu", "indeferiu"),
+    ("aprovado", "reprovado"),
+    ("aprovou", "reprovou"),
+    ("aprovada", "reprovada"),
+    ("approved", "canceled"),
+    ("approved", "cancelled"),
+    ("aprovada", "cancelada"),
+    ("aprovado", "cancelado"),
+    ("postponed", "completed"),
+    ("adiado", "concluido"),
+    ("passed", "detained"),
+    ("verde", "retido"),
+    ("carries", "missing"),
+    ("trancada", "reabertura"),
+    ("trancado", "reaberto"),
+    ("locked", "reopened"),
     ("cleared", "held"),
     ("cleared", "detained"),
     ("waived", "charged"),
@@ -861,6 +880,11 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
             || folded.contains("hoje")
             || folded.contains("now")
             || folded.contains("agora")
+            || folded.contains("this afternoon")
+            || folded.contains("this morning")
+            || folded.contains("esta tarde")
+            || folded.contains("nesta tarde")
+            || folded.contains("esta manha")
             || folded.contains("minutes ago")
             || folded.contains("ha pouco");
 
@@ -1120,8 +1144,16 @@ pub fn analyze_clause_negation(clause: &str) -> bool {
         }
     }
 
-    // PT-BR negative concord ("nao ha nenhum erro", "nao tem nada") is ONE semantic negation.
-    if has_nao && has_pt_concord && morph_neg_count == 0 {
+    // Correlative negative conjunctions (`neither ... nor ...`, `nem ... nem ...`)
+    // and PT-BR negative concord (`nao ... nenhum`, `nem ... nem`, `nenhum ... sem`)
+    // express ONE semantic negation, never double-negation cancellation.
+    let has_neither = words.iter().any(|w| w == "neither");
+    let has_nor = words.iter().any(|w| w == "nor");
+    if has_neither && has_nor && morph_neg_count == 0 && !words.iter().any(|w| w == "not") {
+        return true;
+    }
+    let nem_count = words.iter().filter(|w| w.as_str() == "nem").count();
+    if (has_nao || nem_count >= 2 || has_nor) && has_pt_concord && morph_neg_count == 0 {
         return true;
     }
     if neg_count == 1
@@ -1182,6 +1214,7 @@ pub struct RoleTriple {
     pub actor: String,
     pub rel_stem: String,
     pub patient: String,
+    pub recipient: Option<String>,
 }
 
 const TRANSITIVE_REL_ROOTS: &[&str] = &[
@@ -1190,7 +1223,7 @@ const TRANSITIVE_REL_ROOTS: &[&str] = &[
     "substitu", "notif", "deliver", "entreg", "issu", "emit", "cancel", "clos", "fech", "ment",
     "orient", "supervis", "own", "pertenc", "aud", "revis", "review", "sold", "sell", "vend",
     "told", "tell", "gave", "give", "lent", "lend", "emprest", "wrote", "writ", "escrev", "built",
-    "build", "took", "take", "met", "meet",
+    "build", "took", "take", "met", "meet", "fin", "mult", "sign", "assin", "encaminh", "forward",
 ];
 
 fn extract_directional_triple(text: &str) -> Option<RoleTriple> {
@@ -1221,7 +1254,8 @@ fn extract_directional_triple(text: &str) -> Option<RoleTriple> {
                         return Some(RoleTriple {
                             actor: src,
                             rel_stem: "transfer_dir".to_string(),
-                            patient: dst,
+                            patient: dst.clone(),
+                            recipient: Some(dst),
                         });
                     }
                 }
@@ -1257,19 +1291,46 @@ fn extract_directional_triple(text: &str) -> Option<RoleTriple> {
             .collect();
         let left_tail = left_toks.len().saturating_sub(2);
         let left = left_toks[left_tail..].join("_");
-        let right: String = words[vi + 1..]
+        let after_verb = &words[vi + 1..];
+        let recipient = after_verb
+            .iter()
+            .rposition(|w| matches!(w.as_str(), "to" | "for" | "para" | "ao"))
+            .and_then(|pi| {
+                let phrase: Vec<String> = after_verb[pi + 1..]
+                    .iter()
+                    .take(3)
+                    .filter(|w| !STOPWORDS_EN_PT.contains(&w.as_str()))
+                    .cloned()
+                    .collect();
+                (!phrase.is_empty()).then(|| phrase.join("_"))
+            });
+        let direct_stop = after_verb
+            .iter()
+            .position(|w| matches!(w.as_str(), "to" | "for" | "para" | "ao" | "by" | "por"))
+            .unwrap_or(after_verb.len());
+        let obj_slice = if is_passive {
+            after_verb
+        } else {
+            &after_verb[..direct_stop]
+        };
+        let right: String = obj_slice
             .iter()
             .filter(|w| {
                 !STOPWORDS_EN_PT.contains(&w.as_str())
                     && !matches!(
                         w.as_str(),
-                        "to" | "by" | "por" | "pelo" | "pela" | "para" | "a"
+                        "to" | "for" | "by" | "por" | "pelo" | "pela" | "para" | "ao" | "a"
                     )
             })
             .take(3)
             .cloned()
             .collect::<Vec<_>>()
             .join("_");
+        let right = if right.is_empty() {
+            recipient.clone().unwrap_or_default()
+        } else {
+            right
+        };
         if left.is_empty() || right.is_empty() || left == right {
             continue;
         }
@@ -1278,12 +1339,14 @@ fn extract_directional_triple(text: &str) -> Option<RoleTriple> {
                 actor: right,
                 rel_stem: stem,
                 patient: left,
+                recipient,
             }
         } else {
             RoleTriple {
                 actor: left,
                 rel_stem: stem,
                 patient: right,
+                recipient,
             }
         });
     }
@@ -1298,16 +1361,25 @@ pub fn detect_role_swap(premise: &str, hypothesis: &str) -> bool {
     let Some(ht) = extract_directional_triple(hypothesis) else {
         return false;
     };
-    let a1 = stem_content_en_pt(&pt.actor);
-    let b1 = stem_content_en_pt(&pt.patient);
-    let a2 = stem_content_en_pt(&ht.actor);
-    let b2 = stem_content_en_pt(&ht.patient);
-    if a1 == b1 || a2 == b2 {
+    let role_match = |lhs: &str, rhs: &str| -> bool {
+        let sl = stem_content_en_pt(lhs);
+        let sr = stem_content_en_pt(rhs);
+        !sl.is_empty() && !sr.is_empty() && (sl == sr || sl.contains(&sr) || sr.contains(&sl))
+    };
+    let a1 = &pt.actor;
+    let a2 = &ht.actor;
+    if role_match(a1, a2) {
         return false;
     }
-    let actor_swapped = a1 == b2 || a1.contains(&b2) || b2.contains(&a1);
-    let patient_swapped = b1 == a2 || b1.contains(&a2) || a2.contains(&b1);
-    actor_swapped && patient_swapped
+    let p_objs: Vec<&str> = std::iter::once(pt.patient.as_str())
+        .chain(pt.recipient.as_deref())
+        .collect();
+    let h_objs: Vec<&str> = std::iter::once(ht.patient.as_str())
+        .chain(ht.recipient.as_deref())
+        .collect();
+    let actor_to_h_obj = h_objs.iter().any(|ho| role_match(a1, ho));
+    let h_actor_to_p_obj = p_objs.iter().any(|po| role_match(a2, po));
+    actor_to_h_obj && h_actor_to_p_obj
 }
 
 /// Extract capitalized entities and alphanumeric identifiers (`#123`, `tier-2`, names, IDs).
@@ -1344,7 +1416,36 @@ pub fn extract_named_entities(text: &str) -> Vec<String> {
                 | "sistema"
                 | "client"
                 | "cliente"
+                | "container"
+                | "conteiner"
+                | "lote"
+                | "lot"
+                | "batch"
+                | "sector"
+                | "setor"
+                | "pallet"
+                | "unit"
+                | "unidade"
+                | "room"
+                | "sala"
+                | "box"
+                | "caixa"
+                | "gate"
+                | "rack"
+                | "slot"
         );
+        let is_id_code_after_noun = prev_is_id_noun
+            && !tok.is_empty()
+            && tok
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+            && (tok.chars().any(|c| c.is_ascii_digit())
+                || (tok.len() <= 3 && tok.chars().all(|c| c.is_ascii_uppercase()))
+                || (tok.chars().next().is_some_and(|c| c.is_uppercase())
+                    && !tok.chars().all(|c| c.is_lowercase())));
+        if is_id_code_after_noun {
+            out.push(format!("{prev_low}:{low}"));
+        }
         if tok.len() >= 2 {
             let has_upper_mid = tok
                 .chars()
@@ -1361,11 +1462,6 @@ pub fn extract_named_entities(text: &str) -> Vec<String> {
             {
                 out.push(low.clone());
             }
-        } else if tok.len() == 1
-            && prev_is_id_noun
-            && tok.chars().all(|c| c.is_ascii_alphanumeric())
-        {
-            out.push(format!("{prev_low}:{low}"));
         }
         prev_low = low;
     }
@@ -1678,11 +1774,7 @@ pub fn evaluate_noul_v93(
                 } else {
                     clauses.iter().map(|c| c.text.as_str()).collect()
                 };
-                let prop_nn = if is_v96 {
-                    proposition.trim()
-                } else {
-                    prop_decl.as_str()
-                };
+                let prop_nn = prop_decl.as_str();
                 Some(crate::semantic_v95::predict_noul_relations_v95(
                     m, &texts, prop_nn,
                 ))
@@ -1837,11 +1929,11 @@ pub fn evaluate_noul_v93(
             )
             && cl_neg == h_neg
             && ((!used_neural && sf[7] >= 0.80 && sf[9] >= 0.45)
-                || (used_neural && cl.text.contains('"') && sf[7] >= 0.95 && sf[9] >= 0.60))
+                || (used_neural && sf[7] >= 0.95 && sf[9] >= 0.60))
         {
-            // Protect unambiguous quoted/structural matches from spurious neural contradiction flips.
-            pe = pe.max(0.80);
-            pc = pc.min(0.14);
+            // Protect unambiguous high-recall structural matches (JSON or prose) from spurious neural contradiction flips.
+            pe = pe.max(0.82);
+            pc = pc.min(0.12);
         }
 
         if cl_entity_blocked {
@@ -2024,9 +2116,16 @@ pub fn evaluate_noul_v93(
         && !any_struct_conflict
         && max_matching_factual_overlap > 0
     {
-        let neural_threshold = if used_neural { 0.72 } else { 0.88 };
-        let neural_margin_ok = !used_neural || (best_ent - best_con).abs() >= 0.35;
-        if best_ent < neural_threshold || !neural_margin_ok {
+        let single_stem_ent_cap = if max_matching_factual_overlap == 1 {
+            0.985
+        } else if used_neural {
+            0.86
+        } else {
+            0.88
+        };
+        let neural_threshold = if used_neural { 0.86 } else { 0.88 };
+        let neural_margin_ok = !used_neural || (best_ent - best_con).abs() >= 0.55;
+        if best_ent < single_stem_ent_cap || !neural_margin_ok {
             best_ent = best_ent.min(0.45);
         }
         if best_con < neural_threshold || !neural_margin_ok {
@@ -2076,7 +2175,7 @@ pub fn evaluate_noul_v93(
             if let Some(&[wpe, wpc, _wpn]) = crate::semantic_v95::predict_noul_relations_v95(
                 m,
                 &[raw_state.trim()],
-                proposition.trim(),
+                prop_decl.as_str(),
             )
             .first()
             {

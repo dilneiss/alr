@@ -37,11 +37,11 @@ function mascarar(texto) {
 
 export default {
   id: 'antivazamento-prompt',
-  titulo: 'Antivazamento de Prompt',
+  titulo: 'Prompt Leak Guard',
   emoji: '🔏',
   categoria: 'confianca',
   ordem: 23,
-  resumo: 'Antes de o funcionário mandar o texto para o ChatGPT, o Jev aponta dado de cliente, senha, saúde ou segredo e o código mascara o que dá.',
+  resumo: 'Before an employee sends text to ChatGPT, Jev flags customer data, passwords, health details or secrets, and the code masks what it can.',
   descricao: 'A cada pausa da digitação o Jev relê o texto e responde 7 perguntas de uma vez: as 6 checagens e o veredito (pode enviar, mascarar ou não envie). O regex do código troca CPF, e-mail, chave e cartão por marcadores; o que regex nenhum pega, como o nome do cliente, uma cirurgia ou a margem do produto, quem aponta é o Jev.',
   marcas: ['imediato', 'limiar'],
   motor: 'aovivo',

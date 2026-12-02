@@ -1,5 +1,5 @@
-// Motor LABORATÓRIO (Playground do Jev): monte o estado e as perguntas sem código, veja as probabilidades
-// e leve o código pronto (curl, JavaScript, Python) para o seu projeto.
+// LAB engine (Jev Playground): build the state and the questions without code, see the probabilities
+// and take the ready code (curl, JavaScript, Python) to your project.
 import { el, esc, fmt, sleep, barras, medidor, anel, toast, jsonCor } from './ui.js';
 
 export function criar({ spec, area, decidir }) {
@@ -13,7 +13,7 @@ export function criar({ spec, area, decidir }) {
   const esquerda = el('section', { class: 'bloco mj-painel-box' }, [
     el('h3', { class: 'mj-sec-t', text: 'Exemplos prontos' }), presetSel,
     el('label', { text: 'Estado (os dados, em JSON ou texto)' }), estado,
-    el('label', { text: 'Perguntas (até 10)' }), lista,
+    el('label', { text: 'Questions (up to 10)' }), lista,
     el('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } }, [btAdd, btRodar]),
   ]);
   const saida = el('div', { style: { display: 'grid', gap: '10px' } }, [el('p', { class: 'dim', text: 'Escolha um exemplo ou monte o seu e aperte “Perguntar ao Jev”.' })]);
@@ -21,7 +21,7 @@ export function criar({ spec, area, decidir }) {
   const abas = el('div', { class: 'mj-abas', style: { borderRadius: '10px 10px 0 0' } });
   let ling = 'curl';
   for (const l of ['curl', 'javascript', 'python']) { const b = el('button', { type: 'button', class: l === ling ? 'on' : '', text: l }); b.onclick = () => { ling = l; abas.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); mostrarCodigo(); }; abas.append(b); }
-  const btCopiar = el('button', { class: 'mj-btn mj-btn--sm', type: 'button', onclick: () => { navigator.clipboard?.writeText(codigo.textContent).then(() => toast('Código copiado.')); } }, ['Copiar código']);
+  const btCopiar = el('button', { class: 'mj-btn mj-btn--sm', type: 'button', onclick: () => { navigator.clipboard?.writeText(codigo.textContent).then(() => toast('Code copied.')); } }, ['Copy code']);
   const direita = el('section', { class: 'bloco mj-painel-box' }, [
     el('h3', { class: 'mj-sec-t', text: 'Respostas do Jev' }), saida,
     el('h3', { class: 'mj-sec-t', style: { marginTop: '16px' } }, ['Leve para o seu projeto', el('span', { class: 'n' }, [btCopiar])]), abas, codigo,
@@ -32,9 +32,9 @@ export function criar({ spec, area, decidir }) {
     const id = el('input', { value: q.id, 'aria-label': 'id da pergunta', style: { width: '130px' } });
     const tp = el('select', { 'aria-label': 'tipo' }, ['choice', 'score', 'noul'].map((t) => el('option', { value: t, text: t })));
     tp.value = q.type;
-    const ins = el('textarea', { style: { minHeight: '56px' }, 'aria-label': 'instruções' });
+    const ins = el('textarea', { style: { minHeight: '56px' }, 'aria-label': 'instructions' });
     ins.value = q.instructions || '';
-    const crit = el('textarea', { style: { minHeight: '60px' }, placeholder: 'choice: id: descrição (uma por linha) · score: um nível por linha', 'aria-label': 'critérios' });
+    const crit = el('textarea', { style: { minHeight: '60px' }, placeholder: 'choice: id: description (one per line) · score: one level per line', 'aria-label': 'criteria' });
     crit.value = q.type === 'choice' ? Object.entries(q.criteria || {}).map(([k, v]) => `${k}: ${v}`).join('\n') : q.type === 'score' ? (q.criteria || []).join('\n') : '';
     const rm = el('button', { class: 'mj-btn mj-btn--sm mj-btn--ghost', type: 'button', onclick: () => box.remove() }, ['remover']);
     const box = el('div', { class: 'mj-card-analise' }, [el('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' } }, [id, tp, rm]), ins, crit]);

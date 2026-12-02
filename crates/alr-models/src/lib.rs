@@ -8,6 +8,7 @@ pub mod compiled_store;
 pub mod compression;
 pub mod compression_v2;
 pub mod concept_lexicon;
+pub mod continual_semantic;
 pub mod continuous_learning;
 pub mod dataset;
 pub mod decision_runtime;

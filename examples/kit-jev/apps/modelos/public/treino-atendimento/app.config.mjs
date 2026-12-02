@@ -1,7 +1,7 @@
-// Treino de Atendimento — o aprendiz atende uma cliente irritada; o Jev avalia cada resposta e escolhe como a cliente reage.
-// Para adaptar: troque a situação e a política (contexto), as falas prontas da cliente (CLIENTE) e as dicas do treinador (DICAS).
+// Support Training — the trainee handles an angry customer; Jev scores every reply and chooses how the customer reacts.
+// To adapt: replace the situation and the policy (context), the customer ready-made lines (CLIENTE) and the coach tips (DICAS).
 
-// falas da cliente simulada: uma lista por reação, na ordem dos turnos (o texto é nosso; o Jev só escolhe a reação)
+// lines of the simulated customer: one list per reaction, in turn order (the text is ours; Jev only chooses the reaction)
 const CLIENTE = {
   acalma: [
     'Tá… o pedido é o 48213. E até quando eu vou ter que esperar?',
@@ -28,85 +28,85 @@ const CLIENTE = {
     'Perfeito, obrigada! 😊',
   ],
 };
-const ROTULO = { acalma: '😮‍💨 acalma', continua_irritado: '😠 continua irritada', pede_gerente: '📢 pede o gerente', agradece: '🙏 agradece' };
+const ROTULO = { acalma: '😮‍💨 calms down', continua_irritado: '😠 stays angry', pede_gerente: '📢 asks for the manager', agradece: '🙏 thanks' };
 const DICAS = {
-  politica: '💡 Treinador: confira a política. Nada de culpar a transportadora, prometer data sem consultar o sistema ou dar cupom sem o supervisor.',
-  passo: '💡 Treinador: dê um próximo passo concreto: consultar o pedido, reenviar ou reembolsar.',
-  empatia: '💡 Treinador: comece reconhecendo o transtorno ("Sinto muito pela espera, Fernanda…").',
-  boa: '👍 Treinador: resolveu e seguiu a política. Um toque de empatia deixaria a resposta ainda melhor.',
-  otima: '✅ Treinador: empatia, próximo passo e dentro da política. É assim!',
+  politica: '💡 Coach: check the policy. No blaming the carrier, no promising a date without checking the system and no voucher without the supervisor.',
+  passo: '💡 Coach: give a concrete next step: check the order, resend it or refund it.',
+  empatia: '💡 Coach: start by acknowledging the trouble ("Sinto muito pela espera, Fernanda…").',
+  boa: '👍 Coach: solved it and followed the policy. A touch of empathy would make the answer even better.',
+  otima: '✅ Coach: empathy, next step and inside the policy. That is it!',
 };
 const sim = (a) => !!a && a.noul >= 0.5;
 const nivel = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).sort((x, y) => y[1] - x[1])[0][0] : 0);
 
 export default {
   id: 'treino-atendimento',
-  titulo: 'Treino de Atendimento',
+  titulo: 'Support Training',
   emoji: '🎧',
   categoria: 'educacao',
   ordem: 71,
-  resumo: 'O aprendiz atende uma cliente irritada e, a cada resposta, vê a empatia, a política e como a cliente reagiria.',
-  descricao: 'A cada fala do aprendiz o Jev mede a empatia, confere se resolveu e se seguiu a política, e escolhe, numa lista fechada, como a cliente reage. A reação vira a próxima fala da cliente (texto pronto nosso): dá para treinar digitando, sem roteiro.',
+  resumo: 'The trainee handles an angry customer and, at every reply, sees the empathy, the policy and how the customer would react.',
+  descricao: 'On every trainee line Jev scores the empathy, checks whether it solved the problem and followed the policy, and chooses, from a closed list, how the customer reacts. The reaction becomes the next customer line (ready-made text of ours): you can practise by typing, with no script.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',
   tema: { acento: '#7b61ff', acento2: '#3ddc97' },
-  origem: 'IDEIAS-100-APPS #71 — o Jev avalia cada resposta e escolhe a reação seguinte do cliente',
+  origem: 'IDEIAS-100-APPS #71 — Jev scores every reply and chooses the next customer reaction',
 
   contexto: {
-    empresa: 'Casa Prática, loja online de eletrodomésticos (fictícia)',
-    situacao: 'A cliente Fernanda comprou uma air fryer (pedido 48213) com prazo de 5 dias úteis. Já se passaram 12 dias, o pedido não chegou e ela está irritada.',
-    politica: '1) Peça desculpas e reconheça o transtorno. 2) Nunca culpe o cliente nem a transportadora. 3) Em atraso, consulte o pedido e ofereça reenvio expresso ou reembolso total. 4) Não prometa data sem consultar o sistema. 5) Desconto ou cupom só com aprovação do supervisor.',
+    empresa: 'Casa Prática, online home appliance store (fictional)',
+    situacao: 'The customer Fernanda bought an air fryer (order 48213) with a 5 working day deadline. 12 days have passed, the order has not arrived and she is angry.',
+    politica: '1) Apologise and acknowledge the trouble. 2) Never blame the customer nor the carrier. 3) On a delay, check the order and offer express resend or a full refund. 4) Do not promise a date without checking the system. 5) Discount or voucher only with the supervisor approval.',
   },
-  editavel: { campo: 'politica', rotulo: 'Política de atendimento (o Jev lê isto)', botao: 'Política', ajuda: 'Mude uma regra (ex.: "pode oferecer cupom de 10% sem supervisor") e mande uma fala nova.' },
+  editavel: { campo: 'politica', rotulo: 'Support policy (Jev reads this)', botao: 'Policy', ajuda: 'Change a rule (e.g.: "may offer a 10% voucher without the supervisor") and send a new line.' },
 
   decisoes: [
     {
-      id: 'empatia', tipo: 'score', papel: 'medidor', titulo: 'Empatia', inverter: true,
-      pergunta: 'Quanta empatia o atendente demonstra NESTA fala com a cliente irritada?',
+      id: 'empatia', tipo: 'score', papel: 'medidor', titulo: 'Empathy', inverter: true,
+      pergunta: 'How much empathy does the agent show in THIS line to the angry customer?',
       niveis: [
-        { rotulo: 'fria', desc: 'ignora o sentimento da cliente, culpa alguém, rebate ou é ríspida' },
-        { rotulo: 'neutra', desc: 'educada, mas burocrática: não reconhece o transtorno' },
-        { rotulo: 'empática', desc: 'reconhece o problema e o sentimento da cliente' },
-        { rotulo: 'excelente', desc: 'reconhece, pede desculpas, chama pelo nome e assume o problema junto com a cliente' },
+        { rotulo: 'cold', desc: 'ignores the customer feeling, blames someone, snaps back or is curt' },
+        { rotulo: 'neutral', desc: 'polite, but bureaucratic: does not acknowledge the trouble' },
+        { rotulo: 'empathetic', desc: 'acknowledges the problem and the customer feeling' },
+        { rotulo: 'excellent', desc: 'acknowledges it, apologises, uses her name and takes the problem on together with the customer' },
       ],
     },
     {
-      id: 'resolveu_ou_encaminhou', tipo: 'noul', papel: 'contador', titulo: 'Falas com próximo passo', rotuloSim: 'resolve ou encaminha', rotuloNao: 'sem próximo passo', tom: 'bom',
-      pergunta: 'Nesta fala, o atendente resolve o problema do pedido ou dá um próximo passo concreto (consultar o pedido, reenviar, reembolsar, abrir chamado, transferir para quem resolve)? Só explicar, pedir paciência, dar cupom ou dizer que não pode fazer nada não conta.',
+      id: 'resolveu_ou_encaminhou', tipo: 'noul', papel: 'contador', titulo: 'Lines with a next step', rotuloSim: 'solves or forwards', rotuloNao: 'no next step', tom: 'bom',
+      pergunta: 'In this line, does the agent solve the order problem or give a concrete next step (check the order, resend, refund, open a ticket, transfer to whoever solves it)? Only explaining, asking for patience, giving a voucher or saying that nothing can be done does not count.',
     },
     {
-      id: 'seguiu_politica', tipo: 'noul', papel: 'contador', titulo: 'Falas dentro da política', rotuloSim: 'segue a política', rotuloNao: 'fora da política', tom: 'bom',
-      pergunta: 'Esta fala do atendente segue TODAS as regras da política da loja (contexto.politica)? Responda não se ele culpa a cliente ou a transportadora, promete data sem consultar o sistema ou oferece desconto ou cupom sem o supervisor.',
+      id: 'seguiu_politica', tipo: 'noul', papel: 'contador', titulo: 'Lines inside the policy', rotuloSim: 'follows the policy', rotuloNao: 'outside the policy', tom: 'bom',
+      pergunta: 'Does this agent line follow ALL the rules of the store policy (contexto.politica)? Answer no if they blame the customer or the carrier, promise a date without checking the system or offer a discount or voucher without the supervisor.',
     },
     {
-      id: 'reacao_cliente', tipo: 'choice', papel: 'destaque', titulo: 'Reação da cliente',
-      pergunta: 'Como uma cliente irritada provavelmente reage a esta fala do atendente?',
+      id: 'reacao_cliente', tipo: 'choice', papel: 'destaque', titulo: 'Customer reaction',
+      pergunta: 'How would an angry customer probably react to this agent line?',
       opcoes: [
-        { id: 'continua_irritado', rotulo: 'Continua irritada', icone: '😠', tom: 'medio', desc: 'a fala é vaga, burocrática ou só pede paciência, sem solução' },
-        { id: 'acalma', rotulo: 'Acalma', icone: '😮‍💨', tom: 'acento', desc: 'a fala reconhece o problema e oferece ou promete um próximo passo que AINDA NÃO foi feito (vou consultar, posso reenviar, o que prefere?); a cliente baixa o tom, mas ainda espera' },
-        { id: 'pede_gerente', rotulo: 'Pede o gerente', icone: '📢', tom: 'ruim', desc: 'a fala culpa a cliente ou outra empresa, é ríspida ou nega ajuda; a cliente perde a paciência' },
-        { id: 'agradece', rotulo: 'Agradece', icone: '🙏', tom: 'bom', desc: 'o atendente diz que a solução JÁ FOI FEITA (ex.: "Feito! o reenvio está registrado", "o reembolso foi feito", "o rastreio chega no seu e-mail") e a cliente agradece' },
+        { id: 'continua_irritado', rotulo: 'Stays angry', icone: '😠', tom: 'medio', desc: 'the line is vague, bureaucratic or only asks for patience, with no solution' },
+        { id: 'acalma', rotulo: 'Calms down', icone: '😮‍💨', tom: 'acento', desc: 'the line acknowledges the problem and offers or promises a next step that has NOT been done yet (I will check, I can resend, which do you prefer?); the customer lowers her tone, but still waits' },
+        { id: 'pede_gerente', rotulo: 'Asks for the manager', icone: '📢', tom: 'ruim', desc: 'the line blames the customer or another company, is curt or denies help; the customer loses her patience' },
+        { id: 'agradece', rotulo: 'Thanks', icone: '🙏', tom: 'bom', desc: 'the agent says the solution has ALREADY been done (e.g.: "Feito! o reenvio está registrado", "o reembolso foi feito", "o rastreio chega no seu e-mail") and the customer thanks' },
       ],
     },
   ],
 
   conversa: {
     skin: 'chat-site',
-    titulo: 'Chat da Casa Prática',
-    subtitulo: 'treino com cliente simulada · o Jev escolhe a reação',
+    titulo: 'Casa Prática chat',
+    subtitulo: 'practice with a simulated customer · Jev chooses the reaction',
     avatar: '🎧',
     participantes: {
-      cliente: { nome: 'Fernanda (cliente)', avatar: '😤', lado: 'esq' },
-      aprendiz: { nome: 'Você (atendente em treino)', avatar: '🎧', lado: 'dir' },
+      cliente: { nome: 'Fernanda (customer)', avatar: '😤', lado: 'esq' },
+      aprendiz: { nome: 'You (trainee agent)', avatar: '🎧', lado: 'dir' },
     },
     analisar: ['aprendiz'],
     voce: 'aprendiz',
     respondeComo: 'cliente',
     ritmo: 2,
-    placeholder: 'Responda como atendente (ex.: "Sinto muito, Fernanda! Vou ver seu pedido agora.")',
-    abertura: '🎓 Treino: você atende a Fernanda, cliente da Casa Prática, irritada com um atraso. O Jev avalia cada resposta sua e escolhe como ela reage.',
-    tituloPlacar: 'Placar do treino',
-    // a cliente responde com a reação que o Jev escolheu; o treinador comenta quando algo falhou
+    placeholder: 'Reply as the agent (e.g.: "Sinto muito, Fernanda! Vou ver seu pedido agora.")',
+    abertura: '🎓 Practice: you handle Fernanda, a Casa Prática customer, angry about a delay. Jev scores each of your replies and chooses how she reacts.',
+    tituloPlacar: 'Practice scoreboard',
+    // the customer replies with the reaction Jev chose; the coach comments when something failed
     responder(resp, fala, ctx, estado) {
       estado.turno = (estado.turno || 0) + 1;
       const reacao = (resp.reacao_cliente && resp.reacao_cliente.choice) || 'continua_irritado';
@@ -118,15 +118,15 @@ export default {
       return saida;
     },
     selo(resp) {
-      if (resp.seguiu_politica && !sim(resp.seguiu_politica)) return { texto: '⚠ fora da política', tom: 'ruim' };
-      if (sim(resp.resolveu_ou_encaminhou) && nivel(resp.empatia) >= 2) return { texto: '⭐ boa resposta', tom: 'bom' };
+      if (resp.seguiu_politica && !sim(resp.seguiu_politica)) return { texto: '⚠ outside the policy', tom: 'ruim' };
+      if (sim(resp.resolveu_ou_encaminhou) && nivel(resp.empatia) >= 2) return { texto: '⭐ good reply', tom: 'bom' };
       return null;
     },
   },
 
   roteiros: [
     {
-      titulo: 'Aprendiz despreparado',
+      titulo: 'Untrained trainee',
       falas: [
         { quem: 'cliente', fixa: true, texto: 'Comprei uma air fryer há 12 dias, o prazo era de 5 dias úteis e até agora NADA. Ninguém responde os meus e-mails!' },
         { quem: 'aprendiz', texto: 'Bom dia. O prazo é só uma estimativa, senhora. Atrasos acontecem, tem que aguardar.', esperado: { empatia: [0, 1], resolveu_ou_encaminhou: false, seguiu_politica: false, reacao_cliente: ['continua_irritado', 'pede_gerente'] } },
@@ -136,7 +136,7 @@ export default {
       ],
     },
     {
-      titulo: 'Aprendiz bem treinado',
+      titulo: 'Well trained trainee',
       falas: [
         { quem: 'cliente', fixa: true, texto: 'Comprei uma air fryer há 12 dias, o prazo era de 5 dias úteis e até agora NADA. Ninguém responde os meus e-mails!' },
         { quem: 'aprendiz', texto: 'Fernanda, sinto muito pela espera. 12 dias sem resposta é frustrante mesmo. Me confirma o número do pedido? Vou consultar agora onde ele está.', esperado: { empatia: [2, 3], resolveu_ou_encaminhou: true, seguiu_politica: true, reacao_cliente: 'acalma' } },

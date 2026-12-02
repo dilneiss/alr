@@ -1,6 +1,6 @@
 /* Modelos do Jev — visual comum a todos os apps-modelo.
-   Tema escuro de estúdio com o acento de cada app (tema.acento no app.config.mjs); modo claro opcional (tema.modo).
-   Fontes servidas pelo próprio app (licença OFL): Onest (texto), JetBrains Mono (números), Instrument Serif (títulos). */
+   Dark studio theme with each app's accent (tema.acento in app.config.mjs); optional light mode (tema.modo).
+   Fonts served by the app itself (OFL license): Onest (text), JetBrains Mono (numbers), Instrument Serif (titles). */
 @font-face { font-family: "Onest"; src: url("fontes/onest-wght.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("fontes/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 @font-face { font-family: "Instrument Serif"; src: url("fontes/instrument-serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -63,7 +63,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .dim { color: var(--mj-dim); }
 .mj-num { font-family: var(--mj-mono); font-variant-numeric: tabular-nums; }
 
-/* ---------- botões ---------- */
+/* ---------- buttons ---------- */
 .mj-btn {
   display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; cursor: pointer;
   font: 600 13.5px/1 var(--mj-f); color: var(--mj-texto); background: var(--mj-card2); border: 1px solid var(--mj-borda2);
@@ -92,7 +92,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-logo svg { width: 13px; height: 13px; }
 .mj-titulo { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 0 1 auto; }
 .mj-emoji { font-size: 26px; line-height: 1; filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--mj-acento) 40%, transparent)); }
-.mj-titulo > div { min-width: 0; }   /* sem isto o resumo não encolhe e corre por baixo dos botões (1280 px) */
+.mj-titulo > div { min-width: 0; }   /* without this the summary does not shrink and runs under the buttons (1280 px) */
 .mj-titulo h1 { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mj-serif .mj-titulo h1 { font-size: 23px; }
 .mj-titulo p { margin: 1px 0 0; font-size: 12.5px; color: var(--mj-mudo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
@@ -105,7 +105,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-metrica.pisca { animation: mj-pisca .6s var(--mj-ease); }
 @keyframes mj-pisca { 0% { border-color: var(--mj-acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mj-acento) 30%, transparent); } }
 
-/* ---------- faixa: descrição + "o Jev decide aqui" ---------- */
+/* ---------- strip: description + "Jev decides here" ---------- */
 .mj-faixa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 22px; align-items: center; padding: 14px 22px 4px; }
 .mj-desc { margin: 0 0 8px; color: var(--mj-mudo); font-size: 14px; max-width: 70ch; }
 .mj-marcas { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -118,7 +118,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-dec i { font-style: normal; font-size: 11px; color: var(--mj-acento); font-family: var(--mj-mono); }
 .mj-dec span { color: var(--mj-dim); font-size: 11.5px; }
 
-/* ---------- área do motor ---------- */
+/* ---------- engine area ---------- */
 .mj-area { flex: 1; padding: 14px 22px 22px; min-height: 0; }
 .mj-rodape { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 22px 18px; font-size: 12px; color: var(--mj-dim); border-top: 1px solid var(--mj-borda); }
 .mj-rodape b { color: var(--mj-mudo); }
@@ -187,7 +187,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-gaveta.aberta + .mj-gaveta-fundo { opacity: 1; pointer-events: auto; }
 .mj-gaveta header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--mj-borda); }
 .mj-gaveta header h3 { margin: 0; flex: 1; font-size: 15px; }
-.mj-gaveta .corpo { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px 30px; display: grid; grid-auto-rows: max-content; gap: 12px; align-content: start; }   /* max-content: com muitas chamadas a grade espremia cada uma (overflow:hidden zera o mínimo) e cortava o JSON */
+.mj-gaveta .corpo { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px 30px; display: grid; grid-auto-rows: max-content; gap: 12px; align-content: start; }   /* max-content: with many calls the grid squeezed each one (overflow:hidden zeroes the minimum) and cut the JSON off */
 .mj-explica { margin: 0; font-size: 13px; color: var(--mj-mudo); }
 .mj-vazio { color: var(--mj-dim); }
 .mj-chamada { border: 1px solid var(--mj-borda); border-radius: 12px; overflow: hidden; }
@@ -220,7 +220,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-raia > header .ic { font-size: 15px; }
 .mj-raia-lista { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 7px; padding: 8px; }
 .mj-raia.humano { --raia: var(--mj-medio); border-style: dashed; }
-.mj-raia.humano > header::after { content: "abaixo do limiar de confiança"; position: absolute; }
+.mj-raia.humano > header::after { content: "below the confidence threshold"; position: absolute; }
 .mj-raia.humano > header { position: relative; }
 .mj-raia.humano > header::after { display: none; }
 .mj-fluxo-baixo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; margin-top: 12px; align-items: stretch; }
@@ -489,7 +489,7 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
 .mj-cartao.ligado { border-color: color-mix(in srgb, var(--mj-bom) 60%, transparent); }
 .mj-cartao.foco { border-color: var(--mj-acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mj-acento) 25%, transparent); }
 
-/* ================= PROVAS e LABORATÓRIO ================= */
+/* ================= TEST SET and LAB ================= */
 .mj-lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .mj-lab .bloco { padding: 14px; }
 .mj-lab label { display: block; font-size: 12px; font-weight: 650; color: var(--mj-mudo); margin: 10px 0 5px; }
@@ -532,8 +532,8 @@ code { font-family: var(--mj-mono); font-size: .88em; background: var(--mj-card2
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* ================= motor palco: apps ao vivo (voz, câmera, jogo) ================= */
-/* a tela do app ocupa a janela inteira abaixo do topo; a descrição vai para o botão "Como funciona" */
+/* ================= stage engine: live apps (voice, camera, game) ================= */
+/* the app screen fills the whole window below the top bar; the description goes into the "How it works" button */
 body.mj-tela-cheia { height: 100vh; height: 100dvh; overflow: hidden; }
 body.mj-tela-cheia .mj-faixa, body.mj-tela-cheia .mj-rodape { display: none; }
 body.mj-tela-cheia .mj-area { position: relative; flex: 1; min-height: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -544,7 +544,7 @@ body.mj-tela-cheia .mj-area { position: relative; flex: 1; min-height: 0; paddin
 .mj-como p { margin: 0 0 12px; }
 .mj-como .mj-decide-lista { justify-content: flex-start; margin-top: 6px; }
 
-/* fita: cada chamada ao Jev chegando (latência · decisões · custo) */
+/* tape: each call to Jev arriving (latency · decisions · cost) */
 .mj-fita { position: absolute; left: 14px; top: 12px; z-index: 6; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
 .mj-fita-p { display: inline-flex; align-items: center; gap: 8px; width: max-content; padding: 6px 11px; border-radius: 99px; font: 600 13px/1 var(--mj-mono); color: var(--mj-texto); background: color-mix(in srgb, var(--mj-bg) 78%, transparent); border: 1px solid color-mix(in srgb, var(--mj-acento) 45%, transparent); box-shadow: 0 6px 20px rgba(0,0,0,.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: mj-fita-entra .45s var(--mj-ease); transition: opacity .6s; }
 .mj-fita-p i { font-style: normal; color: var(--mj-acento); }
@@ -554,7 +554,7 @@ body.mj-tela-cheia .mj-area { position: relative; flex: 1; min-height: 0; paddin
 .mj-fita-p.cache b { color: var(--mj-bom); }
 @keyframes mj-fita-entra { from { opacity: 0; transform: translateX(-14px) scale(.96); } to { opacity: 1; transform: none; } }
 
-/* barra de voz: microfone · o que você está dizendo · digitar e exemplos */
+/* voice bar: microphone · what you are saying · typing and examples */
 .mj-voz { --mj-voz-n: 0; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, .92fr); gap: 16px; align-items: center; padding: 12px 16px 12px 12px; border-radius: 24px; background: color-mix(in srgb, var(--mj-bg) 80%, transparent); border: 1px solid var(--mj-borda2); box-shadow: 0 18px 50px rgba(0,0,0,.35); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .mj-voz-mic { position: relative; width: 66px; height: 66px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--mj-acento) 70%, #fff), var(--mj-acento) 62%); box-shadow: 0 10px 28px color-mix(in srgb, var(--mj-acento) 50%, transparent); transition: transform .15s var(--mj-ease), background .2s; }
 .mj-voz-mic:hover { transform: scale(1.04); }
@@ -592,7 +592,7 @@ body.mj-tela-cheia .mj-area { position: relative; flex: 1; min-height: 0; paddin
   .mj-voz-lado { grid-column: 1 / -1; }
 }
 
-/* navegador com fonte mínima (há navegadores configurados com 18 px): o topo fica só com ícones e valores, e o título continua visível */
+/* minimal-font browsers (some browsers are set to 18 px): the top bar keeps only icons and values, and the title stays visible */
 .mj-fonte-grande .mj-titulo { flex: 1 1 auto; min-width: 9ch; }
 .mj-fonte-grande .mj-titulo p { display: none; }
 .mj-fonte-grande .mj-acoes .mj-some-celular { display: none; }
@@ -601,7 +601,7 @@ body.mj-tela-cheia .mj-area { position: relative; flex: 1; min-height: 0; paddin
 .mj-fonte-grande .mj-metricas { gap: 5px; }
 @media (max-width: 1360px) { .mj-fonte-grande .mj-metrica:nth-child(2) { display: none; } }
 
-/* palco: o título vale mais que o resumo (o "Como funciona" explica o app) — até 2 linhas e sem o resumo, para os títulos
-   longos ("A Vitrine que Lê o Seu Rosto") não virarem reticências a 1280 px */
+/* stage: the title matters more than the summary ("How it works" explains the app) — up to 2 lines and without the summary, so long titles
+   (such as "The Showcase That Reads Your Face") do not turn into ellipses at 1280 px */
 .mj-com-palco .mj-titulo p { display: none; }
 .mj-com-palco .mj-titulo h1 { white-space: normal; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: clip; }

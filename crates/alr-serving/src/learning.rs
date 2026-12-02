@@ -242,6 +242,7 @@ pub struct ServiceCounters {
 
 pub struct LearningService {
     store: Arc<LearningStore>,
+    continual_semantic: Arc<alr_models::continual_semantic::ContinualSemanticStore>,
     artifacts: Arc<ArtifactService>,
     teacher: Arc<TeacherService>,
     settings: LearningSettings,
@@ -289,8 +290,15 @@ impl LearningService {
                 .map_err(|error| LearningServiceError::Io(error.to_string()))?,
             None => Vec::new(),
         };
+        let continual_semantic = alr_models::continual_semantic::ContinualSemanticStore::open(
+            &root,
+            &config.tenant,
+            alr_models::continual_semantic::SemanticAdapterConfig::default(),
+        )
+        .map_err(|error| LearningServiceError::Io(error.to_string()))?;
         Ok(Self {
             store: Arc::new(store),
+            continual_semantic: Arc::new(continual_semantic),
             artifacts,
             teacher,
             settings,
@@ -1141,6 +1149,266 @@ impl LearningService {
             "generation": self.store.generation(),
             "entries": self.store.ledger(limit),
         })
+    }
+
+    pub fn continual_semantic(
+        &self,
+    ) -> &Arc<alr_models::continual_semantic::ContinualSemanticStore> {
+        &self.continual_semantic
+    }
+
+    pub fn semantic_status(&self) -> Value {
+        let mut status = self.continual_semantic.status();
+        let enc = self.artifacts.with_active_semantic_representation(|repr| {
+            repr.map(alr_models::continual_semantic::encoder_digest_of)
+        });
+        if let Some(obj) = status.as_object_mut() {
+            obj.insert("active_encoder_digest".to_string(), json!(enc));
+            obj.insert("learning_enabled".to_string(), json!(self.settings.enabled));
+            obj.insert("action_authorized".to_string(), json!(false));
+        }
+        status
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn semantic_observe(
+        &self,
+        domain: Option<&str>,
+        text: &str,
+        label: Option<&str>,
+        wrong_label: Option<&str>,
+        requested_source: Option<&str>,
+        principal: &Principal,
+        explicit_partition: Option<alr_models::learning::Partition>,
+        persist_preview: bool,
+    ) -> Result<Value, LearningServiceError> {
+        if !self.settings.enabled {
+            return Err(LearningServiceError::Governance(
+                "learning is disabled by ALR_LEARNING".to_string(),
+            ));
+        }
+        let domain = domain.unwrap_or(&self.settings.domain);
+        let parsed = match requested_source {
+            Some("trusted_operational") => SupervisionSource::TrustedOperational,
+            Some("real_teacher") => SupervisionSource::RealTeacher,
+            Some("human_verified") => SupervisionSource::HumanVerified,
+            Some(other) => {
+                return Err(LearningServiceError::Invalid(format!(
+                    "unsupported semantic supervision source `{other}`"
+                )));
+            }
+            None => supervision_ceiling(principal),
+        };
+        let ceiling = supervision_ceiling(principal);
+        let source = if parsed.rank() > ceiling.rank() {
+            ceiling
+        } else {
+            parsed
+        };
+        let (obs_id, part, quarantined) =
+            self.artifacts.with_active_semantic_representation(|repr| {
+                let Some(model) = repr else {
+                    return Err(LearningServiceError::Invalid(
+                        "no active artifact with `semantic_representation` (`ALRSR1`) loaded"
+                            .to_string(),
+                    ));
+                };
+                self.continual_semantic
+                    .ingest_observation(
+                        model,
+                        alr_models::continual_semantic::SemanticObservationInput {
+                            domain,
+                            text,
+                            label,
+                            wrong_label,
+                            source,
+                            actor: &principal.actor,
+                            explicit_partition,
+                            persist_preview,
+                        },
+                    )
+                    .map_err(|e| LearningServiceError::Learning(e.to_string()))
+            })?;
+        Ok(json!({
+            "tenant": self.tenant,
+            "domain": domain,
+            "observation_id": obs_id,
+            "partition": part.as_str(),
+            "quarantined": quarantined,
+            "supervision_source": source.as_str(),
+            "action_authorized": false,
+        }))
+    }
+
+    pub fn semantic_compile(
+        &self,
+        domain: Option<&str>,
+        proposer: &str,
+        mechanism: Option<alr_models::continual_semantic::ContinualMechanism>,
+    ) -> Result<Value, LearningServiceError> {
+        if !self.settings.enabled {
+            return Err(LearningServiceError::Governance(
+                "learning is disabled by ALR_LEARNING".to_string(),
+            ));
+        }
+        let domain = domain.unwrap_or(&self.settings.domain);
+        let bank = self.artifacts.with_active_semantic_representation(|repr| {
+            let Some(model) = repr else {
+                return Err(LearningServiceError::Invalid(
+                    "no active artifact with `semantic_representation` (`ALRSR1`) loaded"
+                        .to_string(),
+                ));
+            };
+            self.continual_semantic
+                .compile_shadow_candidate(model, domain, proposer, mechanism)
+                .map_err(|e| LearningServiceError::Learning(e.to_string()))
+        })?;
+        Ok(json!({
+            "tenant": self.tenant,
+            "domain": domain,
+            "adapter_id": bank.adapter_id,
+            "state": bank.state.as_str(),
+            "generation": bank.generation,
+            "encoder_digest": bank.encoder_digest,
+            "labels": bank.entries.len(),
+            "bytes": bank.estimated_bytes(),
+            "train_samples": bank.train_samples,
+            "hard_neg_samples": bank.hard_neg_samples,
+            "proposer": bank.proposer,
+            "bank_sha256": bank.bank_sha256,
+            "action_authorized": false,
+        }))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn semantic_validate(
+        &self,
+        domain: Option<&str>,
+        adapter_id: &str,
+        validator: &str,
+        candidates: &[(String, String)],
+        heldout_ood: &[String],
+        min_accuracy: f64,
+        max_ood_far: f64,
+    ) -> Result<Value, LearningServiceError> {
+        if !self.settings.enabled {
+            return Err(LearningServiceError::Governance(
+                "learning is disabled by ALR_LEARNING".to_string(),
+            ));
+        }
+        let domain = domain.unwrap_or(&self.settings.domain);
+        let bank = self.artifacts.with_active_semantic_representation(|repr| {
+            let Some(model) = repr else {
+                return Err(LearningServiceError::Invalid(
+                    "no active artifact with `semantic_representation` (`ALRSR1`) loaded"
+                        .to_string(),
+                ));
+            };
+            self.continual_semantic
+                .validate_candidate(
+                    model,
+                    alr_models::continual_semantic::SemanticValidationRequest {
+                        domain,
+                        adapter_id,
+                        validator,
+                        candidate_descs: candidates,
+                        heldout_ood,
+                        min_accuracy,
+                        max_ood_far,
+                    },
+                )
+                .map_err(|e| {
+                    let msg = e.to_string();
+                    if msg.contains("distinct from proposer") {
+                        LearningServiceError::Governance(msg)
+                    } else {
+                        LearningServiceError::Learning(msg)
+                    }
+                })
+        })?;
+        Ok(json!({
+            "tenant": self.tenant,
+            "domain": domain,
+            "adapter_id": bank.adapter_id,
+            "state": bank.state.as_str(),
+            "validated": bank.state == alr_models::continual_semantic::ContinualAdapterState::Validated,
+            "validation_evidence": bank.validation_evidence,
+            "bank_sha256": bank.bank_sha256,
+            "action_authorized": false,
+        }))
+    }
+
+    pub fn semantic_promote(
+        &self,
+        domain: Option<&str>,
+        adapter_id: &str,
+        actor: &str,
+    ) -> Result<Value, LearningServiceError> {
+        if !self.settings.enabled {
+            return Err(LearningServiceError::Governance(
+                "learning is disabled by ALR_LEARNING".to_string(),
+            ));
+        }
+        let domain = domain.unwrap_or(&self.settings.domain);
+        let bank = self
+            .continual_semantic
+            .promote_candidate(domain, adapter_id, actor)
+            .map_err(|e| {
+                let msg = e.to_string();
+                if msg.contains("Validated") || msg.contains("revoked") || msg.contains("failed") {
+                    LearningServiceError::Governance(msg)
+                } else {
+                    LearningServiceError::Learning(msg)
+                }
+            })?;
+        Ok(json!({
+            "tenant": self.tenant,
+            "domain": domain,
+            "adapter_id": bank.adapter_id,
+            "state": bank.state.as_str(),
+            "generation": bank.generation,
+            "bank_sha256": bank.bank_sha256,
+            "action_authorized": false,
+        }))
+    }
+
+    pub fn semantic_rollback(
+        &self,
+        domain: Option<&str>,
+        actor: &str,
+    ) -> Result<Value, LearningServiceError> {
+        let domain = domain.unwrap_or(&self.settings.domain);
+        let restored = self
+            .continual_semantic
+            .rollback_domain(domain, actor)
+            .map_err(|e| LearningServiceError::Learning(e.to_string()))?;
+        Ok(json!({
+            "tenant": self.tenant,
+            "domain": domain,
+            "rolled_back": true,
+            "restored_adapter_id": restored.as_ref().map(|b| b.adapter_id.clone()),
+            "restored_generation": restored.as_ref().map(|b| b.generation),
+            "action_authorized": false,
+        }))
+    }
+
+    pub fn semantic_revoke(
+        &self,
+        domain: Option<&str>,
+        actor: &str,
+        reason: &str,
+    ) -> Result<Value, LearningServiceError> {
+        let domain = domain.unwrap_or(&self.settings.domain);
+        self.continual_semantic
+            .revoke_domain(domain, actor, reason)
+            .map_err(|e| LearningServiceError::Learning(e.to_string()))?;
+        Ok(json!({
+            "tenant": self.tenant,
+            "domain": domain,
+            "revoked": true,
+            "reason": reason,
+            "action_authorized": false,
+        }))
     }
 
     pub fn observations(&self, domain: Option<&str>, limit: usize) -> Value {

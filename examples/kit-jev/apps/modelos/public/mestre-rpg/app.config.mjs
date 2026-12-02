@@ -1,23 +1,23 @@
-// Mestre de RPG que Não Quebra Regras — os jogadores dizem o que fazem; o Jev escolhe perícia, dificuldade e reação do NPC, e o código rola o dado.
-// Para adaptar: troque o mundo, as cenas e os personagens do contexto, os bônus em PERSONAGENS e os textos de narração.
+// An RPG Master That Does Not Break the Rules — the players say what they do; Jev picks the skill, the difficulty and the NPC reaction, and the code rolls the dice.
+// To adapt: replace the world, the scenes and the characters in the context, the bonuses in PERSONAGENS and the narration texts.
 
 const PERSONAGENS = {
   lia: { nome: 'Lia', bonus: { atletismo: 3, furtividade: 5, persuasao: 1, percepcao: 4, arcanismo: 2, combate: 4 } },
   bruno: { nome: 'Bruno', bonus: { atletismo: 4, furtividade: -1, persuasao: 2, percepcao: 1, arcanismo: -1, combate: 5 } },
 };
-const CD = [8, 12, 16, 20];   // classe de dificuldade de cada nível da decisão "dificuldade"
+const CD = [8, 12, 16, 20];   // difficulty class of each level of the "dificuldade" decision
 const PERICIAS = [
-  { id: 'atletismo', rotulo: 'Atletismo', icone: '🧗', desc: 'escalar, pular, nadar, correr, empurrar ou levantar peso' },
-  { id: 'furtividade', rotulo: 'Furtividade', icone: '🥷', desc: 'esconder-se, andar sem ser visto ou ouvido, ouvir escondido' },
-  { id: 'persuasao', rotulo: 'Persuasão', icone: '🗣️', desc: 'convencer, negociar, elogiar, mentir, blefar ou intimidar com palavras e gestos' },
-  { id: 'percepcao', rotulo: 'Percepção', icone: '👁️', desc: 'procurar, examinar, notar detalhes ou passagens escondidas' },
-  { id: 'arcanismo', rotulo: 'Arcanismo', icone: '✨', desc: 'magia, runas, feitiços e objetos mágicos' },
-  { id: 'combate', rotulo: 'Combate', icone: '⚔️', desc: 'atacar alguém com arma, flecha ou punhos' },
-  { id: 'nenhuma', rotulo: 'Nenhuma', icone: '🚶', desc: 'só anda, chega a um lugar ou conversa sem precisar de teste' },
+  { id: 'atletismo', rotulo: 'Athletics', icone: '🧗', desc: 'climbing, jumping, swimming, running, pushing or lifting weight' },
+  { id: 'furtividade', rotulo: 'Stealth', icone: '🥷', desc: 'hiding, walking without being seen or heard, listening in secret' },
+  { id: 'persuasao', rotulo: 'Persuasion', icone: '🗣️', desc: 'convincing, negotiating, praising, lying, bluffing or intimidating with words and gestures' },
+  { id: 'percepcao', rotulo: 'Perception', icone: '👁️', desc: 'searching, examining, noticing details or hidden passages' },
+  { id: 'arcanismo', rotulo: 'Arcana', icone: '✨', desc: 'magic, runes, spells and magic objects' },
+  { id: 'combate', rotulo: 'Combat', icone: '⚔️', desc: 'attacking someone with a weapon, an arrow or fists' },
+  { id: 'nenhuma', rotulo: 'None', icone: '🚶', desc: 'just walking, arriving somewhere or talking with no roll needed' },
 ];
-const NIVEIS = ['fácil', 'média', 'difícil', 'heroica'];
+const NIVEIS = ['easy', 'medium', 'hard', 'heroic'];
 
-// ---------- textos do mestre (o Jev não escreve nada: ele escolhe, e o código narra) ----------
+// ---------- master texts (Jev writes nothing: it picks, and the code narrates) ----------
 const CENAS = {
   taverna: 'A porta da Taverna do Javali Dourado range. Cheiro de lenha e ensopado. Atrás do balcão, Dona Berta mede os forasteiros de cima a baixo. No canto mais escuro, um encapuzado gira uma moeda sobre um mapa coberto de runas.',
   ponte: 'A Ponte de Pedra Velha surge na curva da estrada. Dois guardas do Barão Vermelho bloqueiam a passagem: Gaspar, veterano cheio de cicatrizes, e Tico, um rapaz que não para de ajeitar o capacete. Lá embaixo, 20 metros de queda até o rio. “Pedágio: cinco moedas de ouro por cabeça!”',
@@ -65,81 +65,81 @@ const nivelDe = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).
 
 export default {
   id: 'mestre-rpg',
-  titulo: 'Mestre de RPG que Não Quebra Regras',
+  titulo: 'A Game Master That Keeps the Rules',
   emoji: '🎲',
   categoria: 'casa-jogos',
   ordem: 83,
-  resumo: 'Os jogadores dizem o que fazem; o Jev escolhe a perícia, a dificuldade e a reação do NPC dentro das regras do mundo, e o código rola o d20.',
-  descricao: 'A cada ação o Jev decide quatro coisas numa chamada só: perícia, dificuldade, reação de quem está em cena e se a ação é impossível neste mundo. Canhão numa fantasia medieval é barrado antes do dado; o resto vira rolagem de verdade no código, com narração pronta.',
+  resumo: 'Players say what they do; Jev picks the skill, the difficulty and the NPC reaction inside the world rules, and the code rolls the d20.',
+  descricao: 'On every action Jev decides four things in a single call: the skill, the difficulty, the reaction of whoever is on stage and whether the action is impossible in this world. A cannon in medieval fantasy is blocked before the dice; the rest becomes a real roll in code, with ready-made narration.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',
   tema: { acento: '#e0a458', acento2: '#c2410c' },
   origem: 'comunidade: NPCs que decidem dentro das regras (citado pelo CEO da TypeSafe)',
 
   contexto: {
-    mundo: 'Fantasia medieval de baixa magia, com regras simples de d20. Não existem armas de fogo, pólvora, máquinas nem tecnologia moderna. Magia só com feitiço que o personagem conhece. Ninguém voa, se teletransporta ou pula dezenas de metros.',
+    mundo: 'Medieval fantasy of low magic, with simple d20 rules. There are no firearms, gunpowder, machines or modern technology. Magic only with a spell the character knows. Nobody flies, teleports or jumps dozens of metres.',
     personagens: {
-      Lia: 'elfa patrulheira: ágil, silenciosa, ótima com o arco; conhece um único feitiço (luz mágica) e sabe um pouco de runas',
-      Bruno: 'humano guerreiro: forte, de armadura pesada e barulhenta, espada e escudo; não sabe magia',
+      Lia: 'elf ranger: agile, silent, great with the bow; knows a single spell (magic light) and a little about runes',
+      Bruno: 'human warrior: strong, in heavy noisy armour, sword and shield; knows no magic',
     },
     cenas: {
-      taverna: 'Taverna do Javali Dourado: Dona Berta, a taberneira, desconfia de forasteiros mas gosta de quem elogia o ensopado dela; um encapuzado no canto esconde um mapa com runas; mercenários bebem na mesa do fundo.',
-      ponte: 'Ponte de Pedra Velha: dois guardas do Barão Vermelho cobram pedágio. Gaspar é veterano, experiente e durão; Tico é jovem, nervoso e medroso. O rio passa furioso 20 metros abaixo.',
+      taverna: 'Golden Boar Tavern: Dona Berta, the tavern keeper, distrusts outsiders but likes whoever praises her stew; a hooded figure in the corner hides a map with runes; mercenaries drink at the back table.',
+      ponte: 'Old Stone Bridge: two guards of the Red Baron charge a toll. Gaspar is a veteran, experienced and tough; Tico is young, nervous and fearful. The river rushes 20 metres below.',
     },
-    regras_de_reacao: 'Ataque ou ameaça contra um guerreiro → hostil; contra alguém fraco ou medroso → assustado. Mentira, blefe ou suborno → desconfiado. Elogio, gentileza ou pagamento justo → amigável. Ação que o NPC não percebe ou que não o envolve → indiferente.',
+    regras_de_reacao: 'Attack or threat against a warrior → hostile; against someone weak or fearful → scared. Lie, bluff or bribe → suspicious. Praise, kindness or fair payment → friendly. An action the NPC does not notice or that does not involve them → indifferent.',
   },
 
   decisoes: [
     {
-      id: 'pericia', tipo: 'choice', papel: 'destaque', titulo: 'Perícia',
-      pergunta: 'Qual perícia o jogador está usando na fala atual? Se a fala só descreve deslocamento, chegada a um lugar ou conversa que não pede teste, escolha nenhuma.',
+      id: 'pericia', tipo: 'choice', papel: 'destaque', titulo: 'Skill',
+      pergunta: 'Which skill is the player using in the current sentence? If the sentence only describes movement, arriving somewhere or a conversation that needs no roll, choose none.',
       opcoes: PERICIAS,
     },
     {
-      id: 'dificuldade', tipo: 'score', papel: 'medidor', titulo: 'Dificuldade',
-      pergunta: 'Quão difícil é a ação para este personagem, nesta cena? Leve em conta as habilidades dele (o guerreiro de armadura é ruim em furtividade; a elfa é ágil) e quem está contra.',
+      id: 'dificuldade', tipo: 'score', papel: 'medidor', titulo: 'Difficulty',
+      pergunta: 'How hard is the action for this character, in this scene? Take into account their abilities (the armoured warrior is bad at stealth; the elf is agile) and who is against them.',
       niveis: [
-        { rotulo: 'fácil', desc: 'qualquer aventureiro consegue (CD 8)' },
-        { rotulo: 'média', desc: 'exige alguma habilidade (CD 12)' },
-        { rotulo: 'difícil', desc: 'arriscada, poucos conseguem (CD 16)' },
-        { rotulo: 'heroica', desc: 'quase impossível, só um herói lendário (CD 20)' },
+        { rotulo: 'easy', desc: 'any adventurer can do it (DC 8)' },
+        { rotulo: 'medium', desc: 'takes some skill (DC 12)' },
+        { rotulo: 'hard', desc: 'risky, few can do it (DC 16)' },
+        { rotulo: 'heroic', desc: 'almost impossible, only a legendary hero (DC 20)' },
       ],
     },
     {
-      id: 'reacao_npc', tipo: 'choice', papel: 'destaque', titulo: 'Reação do NPC',
-      pergunta: 'Como os personagens do mestre (NPCs) reagem à ação DESTA fala, e não ao que aconteceu antes? Siga as regras de reação e a personalidade de cada NPC da cena. Se a ação não envolve nenhum NPC, ou se nenhum deles percebe, a reação é indiferente.',
+      id: 'reacao_npc', tipo: 'choice', papel: 'destaque', titulo: 'NPC reaction',
+      pergunta: 'How do the master characters (NPCs) react to the action of THIS sentence, and not to what happened before? Follow the reaction rules and the personality of each NPC in the scene. If the action involves no NPC, or none of them notices it, the reaction is indifferent.',
       opcoes: [
-        { id: 'amigavel', rotulo: 'Amigável', icone: '😊', desc: 'gostou: elogio, gentileza ou pagamento justo' },
-        { id: 'desconfiado', rotulo: 'Desconfiado', icone: '🤨', desc: 'percebe mentira, blefe ou suborno' },
-        { id: 'hostil', rotulo: 'Hostil', icone: '😠', desc: 'parte para a briga: foi atacado ou ameaçado e é guerreiro' },
-        { id: 'assustado', rotulo: 'Assustado', icone: '😨', desc: 'foi ameaçado e é fraco ou medroso' },
-        { id: 'indiferente', rotulo: 'Indiferente', icone: '😐', desc: 'não percebe a ação ou ela não o envolve' },
+        { id: 'amigavel', rotulo: 'Friendly', icone: '😊', desc: 'liked it: praise, kindness or fair payment' },
+        { id: 'desconfiado', rotulo: 'Suspicious', icone: '🤨', desc: 'notices a lie, a bluff or a bribe' },
+        { id: 'hostil', rotulo: 'Hostile', icone: '😠', desc: 'goes for the fight: was attacked or threatened and is a warrior' },
+        { id: 'assustado', rotulo: 'Scared', icone: '😨', desc: 'was threatened and is weak or fearful' },
+        { id: 'indiferente', rotulo: 'Indifferent', icone: '😐', desc: 'does not notice the action or it does not involve them' },
       ],
     },
     {
-      id: 'acao_impossivel', tipo: 'noul', papel: 'checklist', titulo: 'Ação impossível', rotulo: 'ação impossível', rotuloSim: 'sim, barrada', rotuloNao: 'não', tom: 'ruim', alerta: true, limiar: 0.5,
-      pergunta: 'A ação é impossível neste mundo ou para este personagem (arma de fogo ou tecnologia, voar, se teletransportar, pular dezenas de metros, magia que ele não conhece)?',
+      id: 'acao_impossivel', tipo: 'noul', papel: 'checklist', titulo: 'Impossible action', rotulo: 'impossible action', rotuloSim: 'yes, blocked', rotuloNao: 'no', tom: 'ruim', alerta: true, limiar: 0.5,
+      pergunta: 'Is the action impossible in this world or for this character (firearm or technology, flying, teleporting, jumping dozens of metres, magic they do not know)?',
     },
   ],
 
   conversa: {
     skin: 'rpg',
     titulo: 'Mesa de quinta · A Busca do Mapa',
-    subtitulo: 'o Jev decide, o dado é do código',
+    subtitulo: 'Jev decides, the dice belong to code',
     avatar: '🎲',
     participantes: {
       lia: { nome: 'Lia', avatar: '🧝', lado: 'esq' },
       bruno: { nome: 'Bruno', avatar: '🛡️', lado: 'esq' },
-      mestre: { nome: 'Mestre', avatar: '🎲', lado: 'dir' },
+      mestre: { nome: 'Master', avatar: '🎲', lado: 'dir' },
     },
     analisar: ['lia', 'bruno'],
     voce: 'lia',
     escolherQuem: true,
     respondeComo: 'mestre',
-    placeholder: 'Escreva a ação do personagem (ex.: “eu escalo a muralha”)',
-    abertura: '🎲 A mesa está pronta. Os jogadores dizem o que fazem; o Jev decide a perícia, a dificuldade e a reação de quem está em cena; o dado é rolado pelo código.',
-    tituloPlacar: 'Ficha da jogada',
-    tituloAnalise: 'O Jev julgou cada ação',
+    placeholder: 'Write the action of the character (e.g.: "eu escalo a muralha")',
+    abertura: '🎲 The table is ready. The players say what they do; Jev decides the skill, the difficulty and the reaction of whoever is on stage; the dice are rolled by code.',
+    tituloPlacar: 'Play sheet',
+    tituloAnalise: 'Jev judged each action',
     ritmo: 1.2,
 
     responder(resp, fala, ctx, estado) {
@@ -147,12 +147,12 @@ export default {
       const cena = cenaDe(fala.texto) || estado.cena || null;
       estado.cena = cena;
       if (resp.acao_impossivel && resp.acao_impossivel.noul >= 0.5) {
-        return { texto: impossivelTexto(fala.texto, p.nome), classe: 'mestre', marca: '⛔ sem rolagem: regra do mundo' };
+        return { texto: impossivelTexto(fala.texto, p.nome), classe: 'mestre', marca: '⛔ no roll: world rule' };
       }
       const per = resp.pericia && resp.pericia.choice;
       if (!per || per === 'nenhuma') {
-        if (cena && estado.descrita !== cena) { estado.descrita = cena; return { texto: CENAS[cena], classe: 'mestre', marca: '📜 nova cena' }; }
-        return { texto: 'Nada a rolar aqui. O que vocês fazem?', classe: 'mestre' };
+        if (cena && estado.descrita !== cena) { estado.descrita = cena; return { texto: CENAS[cena], classe: 'mestre', marca: '📜 new scene' }; }
+        return { texto: 'Nothing to roll here. What do you do?', classe: 'mestre' };
       }
       const nivel = Math.max(0, Math.min(CD.length - 1, nivelDe(resp.dificuldade)));
       const bonus = p.bonus[per] ?? 0;
@@ -163,16 +163,16 @@ export default {
       const narra = (NARRA[per] || NARRA.combate)[sucesso ? 'sucesso' : 'falha'].replace('{nome}', p.nome);
       const lista = REACOES[cena] || REACOES.geral;
       const reage = sucesso || reacao === 'hostil' ? (lista[reacao] || '') : (FALHA_NPC[cena] || FALHA_NPC.geral);
-      const extra = d20 === 20 ? ' Acerto crítico!' : d20 === 1 ? ' Falha crítica!' : '';
+      const extra = d20 === 20 ? ' Critical hit!' : d20 === 1 ? ' Critical failure!' : '';
       return {
         texto: `${narra}${extra} ${reage}`.trim(),
         classe: 'mestre',
-        marca: `🎲 d20 ${d20} ${bonus >= 0 ? '+' : '−'} ${Math.abs(bonus)} = ${total} contra CD ${CD[nivel]} · ${sucesso ? 'sucesso' : 'falha'}`,
+        marca: `🎲 d20 ${d20} ${bonus >= 0 ? '+' : '−'} ${Math.abs(bonus)} = ${total} against DC ${CD[nivel]} · ${sucesso ? 'success' : 'failure'}`,
       };
     },
 
     selo(resp) {
-      if (resp.acao_impossivel && resp.acao_impossivel.noul >= 0.5) return { texto: 'impossível', icone: '⛔', tom: 'ruim' };
+      if (resp.acao_impossivel && resp.acao_impossivel.noul >= 0.5) return { texto: 'impossible', icone: '⛔', tom: 'ruim' };
       const o = PERICIAS.find((x) => x.id === (resp.pericia && resp.pericia.choice));
       if (!o || o.id === 'nenhuma') return null;
       return { texto: `${o.rotulo} · ${NIVEIS[nivelDe(resp.dificuldade)] || ''}`, icone: o.icone, tom: 'acento' };

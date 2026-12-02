@@ -1,40 +1,40 @@
-// Filtro de Feed — enquanto você rola, o Jev esconde o que você descreveu em português.
-// Para adaptar: troque as regras (contexto.regras), os motivos e os posts de exemplo.
+// Feed Filter — while you scroll, Jev hides what you described in plain language.
+// To adapt: replace the rules (contexto.regras), the reasons and the sample posts.
 export default {
   id: 'filtro-feed',
-  titulo: 'Filtro de Feed',
+  titulo: 'Feed Filter',
   emoji: '🧹',
   categoria: 'imediata',
   ordem: 7,
-  resumo: 'Enquanto você rola, o Jev esconde o que você não quer ver — política, spoiler, IA caça-clique — e diz por quê.',
-  descricao: 'Você escreve as suas regras em português comum. O Jev lê cada post no instante em que ele aparece e decide se mostra ou esconde, com o motivo. Rodando a centavos por mil posts, dá para filtrar o feed inteiro, não uma amostra.',
+  resumo: 'As you scroll, Jev hides what you do not want to see — politics, spoilers, AI clickbait — and tells you why.',
+  descricao: 'You write your rules in plain language. Jev reads each post the moment it appears and decides whether to show or hide it, with the reason. Running at cents per thousand posts, you can filter the whole feed, not a sample.',
   marcas: ['imediato', 'volume'],
   motor: 'fluxo',
   tema: { acento: '#f472b6', acento2: '#a78bfa' },
 
   contexto: {
-    regras: 'Hoje eu NÃO quero ver: política partidária e eleições; spoiler da série "O Último Refúgio" (estou no episódio 4 da 2ª temporada); conteúdo genérico e caça-clique sobre IA ("10 prompts que vão mudar sua vida", "a IA vai substituir todo mundo"); brigas e lacração. Eu QUERO ver: notícias de tecnologia de verdade, humor, receitas e esporte.',
+    regras: 'Today the person does NOT want to see: party politics and elections; spoilers for the series "O Último Refúgio" (they are on season 2, episode 4); generic clickbait about AI ("10 prompts that will change your life", "AI will replace everyone"); fights and outrage bait. They DO want to see: real technology news, humor, recipes and sports.',
   },
-  editavel: { campo: 'regras', rotulo: 'Suas regras (o Jev lê isto)', ajuda: 'Escreva do seu jeito. Ex.: troque "esporte" por "nada de futebol" e aperte ▶ de novo.' },
+  editavel: { campo: 'regras', rotulo: 'Your rules (Jev reads this)', ajuda: 'Write it your way. E.g.: replace "sports" with "no football" and press ▶ again.' },
 
   decisoes: [
     {
-      id: 'esconder', tipo: 'noul', titulo: 'Esconder', rotulo: 'esconder',
-      pergunta: 'Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?',
+      id: 'esconder', tipo: 'noul', titulo: 'Hide', rotulo: 'hide',
+      pergunta: 'Given the person rules (contexto.regras), should this post be HIDDEN from their feed right now?',
     },
     {
-      id: 'motivo', tipo: 'choice', titulo: 'Assunto',
-      pergunta: 'Qual é o assunto principal deste post?',
+      id: 'motivo', tipo: 'choice', titulo: 'Topic',
+      pergunta: 'What is the main topic of this post?',
       opcoes: [
-        { id: 'politica', rotulo: 'Política', icone: '🗳️', desc: 'política partidária, eleição, governo, candidatos' },
-        { id: 'spoiler', rotulo: 'Spoiler', icone: '🙈', desc: 'revela o que acontece numa série, filme ou jogo' },
-        { id: 'ia_generica', rotulo: 'IA caça-clique', icone: '🤖', desc: 'conteúdo genérico, exagerado ou caça-clique sobre IA' },
-        { id: 'briga', rotulo: 'Briga', icone: '🥊', desc: 'discussão agressiva, lacração, ataque a pessoas' },
-        { id: 'tecnologia', rotulo: 'Tecnologia', icone: '💻', desc: 'notícia ou análise concreta de tecnologia' },
-        { id: 'humor', rotulo: 'Humor', icone: '😂', desc: 'piada, meme, conteúdo leve' },
-        { id: 'receita', rotulo: 'Receita', icone: '🍝', desc: 'culinária e receitas' },
-        { id: 'esporte', rotulo: 'Esporte', icone: '⚽', desc: 'futebol e outros esportes' },
-        { id: 'outro', rotulo: 'Outro', icone: '•', desc: 'nenhum dos assuntos anteriores' },
+        { id: 'politica', rotulo: 'Politics', icone: '🗳️', desc: 'party politics, elections, government, candidates' },
+        { id: 'spoiler', rotulo: 'Spoiler', icone: '🙈', desc: 'reveals what happens in a series, movie or game' },
+        { id: 'ia_generica', rotulo: 'AI clickbait', icone: '🤖', desc: 'generic, exaggerated or clickbait content about AI' },
+        { id: 'briga', rotulo: 'Fight', icone: '🥊', desc: 'aggressive argument, outrage bait, attacks on people' },
+        { id: 'tecnologia', rotulo: 'Technology', icone: '💻', desc: 'concrete technology news or analysis' },
+        { id: 'humor', rotulo: 'Humor', icone: '😂', desc: 'joke, meme, light content' },
+        { id: 'receita', rotulo: 'Recipe', icone: '🍝', desc: 'cooking and recipes' },
+        { id: 'esporte', rotulo: 'Sports', icone: '⚽', desc: 'football and other sports' },
+        { id: 'outro', rotulo: 'Other', icone: '•', desc: 'none of the topics above' },
       ],
     },
   ],
@@ -44,9 +44,9 @@ export default {
     rotuloItem: 'Post',
     lote: 3,
     ritmo: 1500,
-    ocultar: { decisao: 'esconder', limiar: 0.6, motivo: 'motivo', rotuloMostrar: 'mostrados', rotuloEsconder: 'escondidos pelo Jev' },
+    ocultar: { decisao: 'esconder', limiar: 0.6, motivo: 'motivo', rotuloMostrar: 'shown', rotuloEsconder: 'hidden by Jev' },
     cartao: { titulo: 'autor', subtitulo: 'arroba', texto: 'texto', meta: 'tempo', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole um post e veja se ele passaria no seu filtro…', botao: 'Testar' },
+    entrada: { placeholder: 'Paste a post and see whether it would pass your filter…', botao: 'Test' },
     rotuloFeitos: 'posts',
   },
 

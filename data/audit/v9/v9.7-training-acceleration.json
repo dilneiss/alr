@@ -1,0 +1,245 @@
+{
+  "schema": 2,
+  "policy": "GPU authorized strictly for offline dev/training/distillation; deployed runtime is 100% pure-Rust CPU-only.",
+  "hardware": {
+    "cpu": {
+      "os": "Windows-10-10.0.26300-SP0",
+      "machine": "AMD64",
+      "logical_cpus": 20,
+      "physical_cores": 14,
+      "cpu_model": "13th Gen Intel(R) Core(TM) i7-13650HX"
+    },
+    "ram": {
+      "total_bytes": 68388864000,
+      "available_bytes": 35626803200,
+      "total_gib": 63.69,
+      "available_gib": 33.18
+    },
+    "gpu": {
+      "pytorch_version": "2.11.0+cu128",
+      "cuda_available": true,
+      "cuda_build_version": "12.8",
+      "cudnn_available": true,
+      "cudnn_version": 91900,
+      "device_count": 1,
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+          "compute_capability": "8.6",
+          "multi_processor_count": 20,
+          "total_vram_mib": 6143.5,
+          "free_vram_mib": 5161.0,
+          "bf16_supported": true
+        }
+      ]
+    }
+  },
+  "resource_plan": {
+    "requested": {
+      "device": "auto",
+      "precision": "auto",
+      "workers": "auto",
+      "cpu_threads": "auto"
+    },
+    "resolved": {
+      "device": "cuda:0",
+      "precision": "bf16",
+      "cpu_workers": 14,
+      "torch_cpu_threads": 8,
+      "pin_memory": true,
+      "tf32_enabled": true,
+      "shared_target_lock_avoidance": "isolated CARGO_TARGET_DIR or serialized cargo execution"
+    },
+    "available_ram_gib": 33.18
+  },
+  "benchmarks": {
+    "A0_cpu_unfused_fp32": {
+      "mode": "A0_cpu_unfused_fp32",
+      "device": "cpu",
+      "amp_dtype": "float32",
+      "fused_encode": false,
+      "steps": 40,
+      "elapsed_sec": 24.4672,
+      "ms_per_step": 611.68,
+      "approx_sequences_per_sec": 443.0,
+      "peak_vram_mib": 0.0,
+      "initial_loss": 6.06716,
+      "final_loss": 5.77738,
+      "mean_loss": 4.44498,
+      "nan_or_inf_count": 0
+    },
+    "A1_cpu_fused_fp32": {
+      "mode": "A1_cpu_fused_fp32",
+      "device": "cpu",
+      "amp_dtype": "float32",
+      "fused_encode": true,
+      "steps": 40,
+      "elapsed_sec": 16.9987,
+      "ms_per_step": 424.97,
+      "approx_sequences_per_sec": 637.7,
+      "peak_vram_mib": 0.0,
+      "initial_loss": 6.06716,
+      "final_loss": 5.77738,
+      "mean_loss": 4.44498,
+      "nan_or_inf_count": 0
+    },
+    "A2_cuda_fp32_tf32_fused": {
+      "mode": "A2_cuda_fp32_tf32_fused",
+      "device": "cuda:0",
+      "amp_dtype": "float32",
+      "fused_encode": true,
+      "steps": 40,
+      "elapsed_sec": 2.8485,
+      "ms_per_step": 71.21,
+      "approx_sequences_per_sec": 3805.5,
+      "peak_vram_mib": 475.25,
+      "initial_loss": 6.06695,
+      "final_loss": 5.77648,
+      "mean_loss": 4.4448,
+      "nan_or_inf_count": 0
+    },
+    "A3_cuda_amp_bf16_fused": {
+      "mode": "A3_cuda_amp_bf16_fused",
+      "device": "cuda:0",
+      "amp_dtype": "torch.bfloat16",
+      "fused_encode": true,
+      "steps": 40,
+      "elapsed_sec": 2.9449,
+      "ms_per_step": 73.62,
+      "approx_sequences_per_sec": 3680.9,
+      "peak_vram_mib": 420.51,
+      "initial_loss": 6.06789,
+      "final_loss": 5.77702,
+      "mean_loss": 4.44598,
+      "nan_or_inf_count": 0
+    },
+    "A4_cuda_amp_fp16_fused": {
+      "mode": "A4_cuda_amp_fp16_fused",
+      "device": "cuda:0",
+      "amp_dtype": "torch.float16",
+      "fused_encode": true,
+      "steps": 40,
+      "elapsed_sec": 7.0474,
+      "ms_per_step": 176.19,
+      "approx_sequences_per_sec": 1538.1,
+      "peak_vram_mib": 413.78,
+      "initial_loss": 6.16383,
+      "final_loss": 5.72973,
+      "mean_loss": 4.52749,
+      "nan_or_inf_count": 0
+    },
+    "A5_cuda_vram_auto_scaled": {
+      "mode": "A5_cuda_vram_auto_scaled",
+      "device": "cuda:0",
+      "amp_dtype": "torch.bfloat16",
+      "fused_encode": true,
+      "steps": 40,
+      "elapsed_sec": 4.7205,
+      "ms_per_step": 118.01,
+      "approx_sequences_per_sec": 7787.4,
+      "peak_vram_mib": 801.94,
+      "initial_loss": 6.65154,
+      "final_loss": 5.19851,
+      "mean_loss": 5.20004,
+      "nan_or_inf_count": 0
+    }
+  },
+  "attribution": {
+    "algorithmic_vectorization_cpu_speedup_A0_to_A1": 1.44,
+    "pure_hardware_gpu_fp32_vs_fused_cpu_A1_to_A2": 5.97,
+    "pure_hardware_gpu_bf16_vs_fused_cpu_A1_to_A3": 5.77,
+    "combined_step_speedup_A0_to_A3": 8.31,
+    "throughput_gain_auto_scaled_vs_unfused_cpu_A0_to_A5": 17.58,
+    "throughput_gain_auto_scaled_vs_fused_cpu_A1_to_A5": 12.21
+  },
+  "vram_batch_probe": {
+    "vram_budget_mib": 2484.35,
+    "selected": {
+      "multiplier": 4,
+      "batches": {
+        "e5": 384,
+        "q": 256,
+        "nli": 128
+      },
+      "ms_per_step": 114.45,
+      "seq_per_sec": 8030.0,
+      "peak_vram_mib": 789.93,
+      "within_vram_budget": true,
+      "oom": false
+    },
+    "trials": [
+      {
+        "multiplier": 1,
+        "batches": {
+          "e5": 96,
+          "q": 64,
+          "nli": 32
+        },
+        "ms_per_step": 74.73,
+        "seq_per_sec": 5767.3,
+        "peak_vram_mib": 420.51,
+        "within_vram_budget": true,
+        "oom": false
+      },
+      {
+        "multiplier": 2,
+        "batches": {
+          "e5": 192,
+          "q": 128,
+          "nli": 64
+        },
+        "ms_per_step": 88.85,
+        "seq_per_sec": 3961.9,
+        "peak_vram_mib": 543.74,
+        "within_vram_budget": true,
+        "oom": false
+      },
+      {
+        "multiplier": 4,
+        "batches": {
+          "e5": 384,
+          "q": 256,
+          "nli": 128
+        },
+        "ms_per_step": 114.45,
+        "seq_per_sec": 8030.0,
+        "peak_vram_mib": 789.93,
+        "within_vram_budget": true,
+        "oom": false
+      },
+      {
+        "multiplier": 6,
+        "batches": {
+          "e5": 576,
+          "q": 384,
+          "nli": 192
+        },
+        "ms_per_step": 157.51,
+        "seq_per_sec": 6653.6,
+        "peak_vram_mib": 1082.11,
+        "within_vram_budget": true,
+        "oom": false
+      },
+      {
+        "multiplier": 8,
+        "batches": {
+          "e5": 768,
+          "q": 512,
+          "nli": 256
+        },
+        "ms_per_step": 200.66,
+        "seq_per_sec": 6677.9,
+        "peak_vram_mib": 1393.27,
+        "within_vram_budget": true,
+        "oom": false
+      }
+    ]
+  },
+  "torch_compile_probe": {
+    "supported": false,
+    "reason": "NotImplementedError",
+    "detail": "Module [SemanticV95Net] is missing the required \"forward\" function"
+  },
+  "total_script_wall_sec": 177.317
+}

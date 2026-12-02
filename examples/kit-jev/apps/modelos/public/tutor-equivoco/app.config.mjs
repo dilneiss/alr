@@ -13,11 +13,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 export default {
   id: 'tutor-equivoco',
-  titulo: 'Tutor que Diagnostica o Equívoco',
+  titulo: 'A Tutor That Diagnoses the Mistake',
   emoji: '🌍',
   categoria: 'educacao',
   ordem: 68,
-  resumo: 'O professor cola as respostas da turma e cada uma cai na raia do equívoco que a explica, com o próximo exercício certo para aquele aluno.',
+  resumo: 'The teacher pastes the class answers and each one lands in the lane of the misconception that explains it, with the right next exercise for that student.',
   descricao: 'O Jev não dá nota: ele escolhe, numa lista fechada de equívocos conhecidos, qual ideia explica a resposta de cada aluno. Resposta ambígua vai para o professor, e a conta da turma (quantos acertaram, qual equívoco domina) é feita pelo código.',
   marcas: ['volume', 'lista fechada', 'limiar'],
   motor: 'fluxo',

@@ -15,11 +15,11 @@ function destino(resp) {
 
 export default {
   id: 'compactacao-instantanea',
-  titulo: 'Compactação Instantânea',
+  titulo: 'Instant Compaction',
   emoji: '🗜️',
   categoria: 'construtores',
   ordem: 48,
-  resumo: 'Antes de o contexto do agente de código estourar, o Jev decide o que fica, o que vira 1 linha e o que sai — e mostra os tokens economizados.',
+  resumo: 'Before the coding agent context overflows, Jev decides what stays, what becomes one line and what goes — and shows the tokens saved.',
   descricao: 'A sessão do agente encheu de saídas velhas: logs, buscas, arquivos que já mudaram. Em vez de pedir a um LLM que resuma tudo (lento e caro), o Jev lê cada resultado em lote e decide se ele fica, vira 1 linha ou sai; o que vem com pouca confiança não é mexido.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

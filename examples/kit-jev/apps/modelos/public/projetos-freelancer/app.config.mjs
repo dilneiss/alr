@@ -8,11 +8,11 @@ const golpe = (resp) => !!resp.sinal_de_golpe && resp.sinal_de_golpe.noul >= LIM
 
 export default {
   id: 'projetos-freelancer',
-  titulo: 'Caçador de Projetos para Freelancer',
+  titulo: 'Freelance Project Hunter',
   emoji: '🧲',
   categoria: 'radares',
   ordem: 76,
-  resumo: 'Cada projeto novo da plataforma é lido contra o seu perfil em segundos: candidatar já, talvez ou pular, com alerta de golpe.',
+  resumo: 'Every new project on the platform is read against your profile in seconds: apply now, maybe or skip, with a scam warning.',
   descricao: 'O Jev lê cada projeto assim que ele é publicado e decide se combina com o que você faz, se o orçamento é justo para o escopo e se tem cara de golpe. Quem manda a proposta primeiro costuma levar: o aviso chega em segundos, e o golpe fica marcado em vermelho.',
   marcas: ['volume', 'imediato'],
   motor: 'fluxo',

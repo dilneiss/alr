@@ -5,11 +5,11 @@ const reais = (v) => (v || 0).toLocaleString('pt-BR', { style: 'currency', curre
 
 export default {
   id: 'faxina-termos',
-  titulo: 'Faxina de Termos de Busca',
+  titulo: 'Search Term Cleanup',
   emoji: '🧹',
   categoria: 'vendas',
   ordem: 30,
-  resumo: 'O relatório de termos de busca do Google Ads passa pelo Jev: o que nunca vira aluno é negativado e a verba economizada aparece no fim.',
+  resumo: 'The Google Ads search terms report goes through Jev: whatever never becomes a student gets negated and the budget saved shows up at the end.',
   descricao: 'O Jev lê cada termo que acionou o anúncio e decide manter, negativar ou mandar para revisão, com a intenção de quem buscou. O código soma o gasto dos termos negativados com certeza alta: é a verba que deixa de ir para "inglês grátis" e "tradutor" todo mês.',
   marcas: ['volume', 'lista fechada', 'limiar'],
   motor: 'fluxo',

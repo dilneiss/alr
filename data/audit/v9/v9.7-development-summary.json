@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "generated_at_utc": "2026-12-02T23:15:22.348094+00:00",
+  "version": "v9.7",
+  "cpu_only_production_verified": true,
+  "onnx_free_minimal_verified": true,
+  "acceleration_highlights": {
+    "cpu_vectorized_speedup_A0_to_A1": 1.44,
+    "gpu_bf16_step_speedup_A0_to_A3": 8.31,
+    "auto_vram_throughput_gain_A0_to_A5": 17.58,
+    "pretok_cache_hit_speedup": 419.07,
+    "dag_parallel_speedup": 1.087,
+    "total_final_7_model_gpu_train_seconds": 1765.48,
+    "mean_gpu_steps_per_sec": 7.987
+  },
+  "qualification_summary": {
+    "gates_passed": 7,
+    "gates_total": 13,
+    "all_gates_passed": false,
+    "key_metrics_v97": {
+      "artifact_bytes": 9670788,
+      "banking77_mfar": 0.2,
+      "banking77_res": 0.43666666666666665,
+      "banking77_top1": 0.7333333333333333,
+      "clinc150_mfar": 0.02,
+      "clinc150_natural_oos_far": 0.0,
+      "clinc150_res": 0.16333333333333333,
+      "clinc150_top1": 0.5366666666666666,
+      "comp_choice_en_pt_res": 1.0,
+      "eval_78_4state": 0.7692307692307693,
+      "fresh_qty_total": 0.9285714285714286,
+      "missing_k2_to_k150_far": 0.025,
+      "score_sts_exact": 0.5653061224489796,
+      "score_v94_exact": 0.6428571428571429,
+      "tag": "v97_primary_seed11",
+      "v87_rate": 1.0,
+      "v95_fresh_nli_3way": 0.6666666666666666,
+      "v96_es_zeroshot_top1": 0.8333333333333334,
+      "v96_unseen_res": 0.2604166666666667,
+      "v96_unseen_top1": 0.6041666666666666,
+      "weight_ram_bytes": 7892832
+    },
+    "five_seed_stats": {
+      "banking77_res": {
+        "mean": 0.3986666666666666,
+        "n": 5,
+        "std": 0.04074855143982967
+      },
+      "clinc150_res": {
+        "mean": 0.16066666666666668,
+        "n": 5,
+        "std": 0.022251092357704845
+      },
+      "clinc150_top1": {
+        "mean": 0.5346666666666666,
+        "n": 5,
+        "std": 0.02207059380966246
+      },
+      "eval_78_4state": {
+        "mean": 0.7666666666666666,
+        "n": 5,
+        "std": 0.022057244274468278
+      },
+      "missing_k2_to_k150_far": {
+        "mean": 0.0125,
+        "n": 5,
+        "std": 0.01118033988749895
+      },
+      "score_v94_exact": {
+        "mean": 0.7016557522839356,
+        "n": 5,
+        "std": 0.0841224530333904
+      },
+      "v95_fresh_nli_3way": {
+        "mean": 0.5666666666666667,
+        "n": 5,
+        "std": 0.09718253158075499
+      },
+      "v96_unseen_res": {
+        "mean": 0.21458333333333335,
+        "n": 5,
+        "std": 0.0326758065444961
+      }
+    }
+  },
+  "runtime_e2e_summary": {
+    "passed_count": 24,
+    "total_count": 24,
+    "all_passed": true
+  }
+}

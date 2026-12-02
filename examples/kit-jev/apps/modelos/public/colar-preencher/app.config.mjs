@@ -1,21 +1,21 @@
-// Colar e Preencher — cole uma assinatura, um pedido do WhatsApp ou um cartão de visita: cada linha vai para o campo certo.
-// Para adaptar: troque os campos (opções da decisão "campo") pelos do seu cadastro e, se quiser, a limpeza de cada campo em LIMPA.
+// Paste and Fill — paste an email signature, a WhatsApp order or a business card: every line goes to the right field.
+// To adapt: replace the fields (options of the "campo" decision) with your own record fields and, if you want, the cleanup for each field in LIMPA.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const CAMPOS = [
-  { id: 'nome', rotulo: 'Nome', icone: '👤', desc: 'nome de uma pessoa ("Renata Albuquerque", "meu nome é Carlos")' },
-  { id: 'cargo', rotulo: 'Cargo', icone: '💼', desc: 'cargo, função ou profissão ("Gerente de Compras", "Arquiteta")' },
-  { id: 'empresa', rotulo: 'Empresa', icone: '🏢', desc: 'nome da empresa, loja ou marca ("Distribuidora Vale Verde Ltda.")' },
-  { id: 'telefone', rotulo: 'Telefone', icone: '📞', desc: 'número de telefone, celular ou WhatsApp' },
-  { id: 'email', rotulo: 'E-mail', icone: '✉️', desc: 'endereço de e-mail (tem @ e domínio)' },
-  { id: 'site', rotulo: 'Site', icone: '🌐', desc: 'endereço de site (www, .com.br), sem @' },
-  { id: 'endereco', rotulo: 'Endereço', icone: '📍', desc: 'rua, avenida, número, bairro, cidade ou CEP' },
-  { id: 'cnpj', rotulo: 'CNPJ', icone: '🧾', desc: 'número de CNPJ (00.000.000/0000-00)' },
-  { id: 'ignorar', rotulo: 'Ignorar', icone: '🚫', desc: 'saudação, despedida, pedido, conversa, aviso legal, horário de funcionamento, @ de rede social: tudo que não é dado de contato' },
+  { id: 'nome', rotulo: 'Name', icone: '👤', desc: 'a person name ("Renata Albuquerque", "my name is Carlos")' },
+  { id: 'cargo', rotulo: 'Role', icone: '💼', desc: 'role, function or profession ("Purchasing Manager", "Architect")' },
+  { id: 'empresa', rotulo: 'Company', icone: '🏢', desc: 'company, store or brand name ("Vale Verde Distributors Ltd.")' },
+  { id: 'telefone', rotulo: 'Phone', icone: '📞', desc: 'phone, mobile or WhatsApp number' },
+  { id: 'email', rotulo: 'Email', icone: '✉️', desc: 'email address (has @ and a domain)' },
+  { id: 'site', rotulo: 'Site', icone: '🌐', desc: 'site address (www, .com), without @' },
+  { id: 'endereco', rotulo: 'Address', icone: '📍', desc: 'street, avenue, number, district, city or ZIP code' },
+  { id: 'cnpj', rotulo: 'Company ID', icone: '🧾', desc: 'company registration number (00.000.000/0000-00)' },
+  { id: 'ignorar', rotulo: 'Ignore', icone: '🚫', desc: 'greeting, sign-off, order, chat, legal notice, opening hours, social handle: anything that is not contact data' },
 ];
 
-// o Jev só aponta o campo; o valor sai do próprio texto da linha (aqui só tiramos rótulos como "Tel:" e "meu nome é")
+// Jev only points at the field; the value comes from the line text itself (here we only strip labels such as "Tel:" and "my name is")
 const LIMPA = {
   nome: (s) => s.replace(/^(?:meu nome é|me chamo|aqui é (?:o|a)|sou (?:o|a)|contato\s*:|att\.?,?|atenciosamente,?)\s*/i, '').replace(/^(?:sr|sra|dr|dra)\.?\s+/i, '').replace(/\s*\(.*?\)\s*$/, ''),
   cargo: (s) => s.replace(/^(?:cargo|função)\s*:\s*/i, ''),
@@ -31,38 +31,38 @@ const iniciais = (n) => n.split(/\s+/).filter((w) => /^\p{Lu}/u.test(w)).slice(0
 
 export default {
   id: 'colar-preencher',
-  titulo: 'Colar e Preencher',
+  titulo: 'Paste and Fill',
   emoji: '📋',
   categoria: 'imediata',
   ordem: 3,
-  resumo: 'Cole uma assinatura de e-mail, um pedido do WhatsApp ou um cartão de visita, e cada linha cai no campo certo do cadastro.',
-  descricao: 'O texto colado vira uma pergunta por linha, todas na mesma chamada: o Jev aponta o campo de cada uma (ou "ignorar") e o valor sai do próprio texto, sem nada reescrito. Lista fechada de campos, resposta em menos de um segundo, para qualquer formato que a pessoa colar.',
+  resumo: 'Paste an email signature, a WhatsApp order or a business card, and every line lands in the right field of the form.',
+  descricao: 'The pasted text becomes one question per line, all in the same call: Jev points at the field for each one (or "ignore") and the value comes from the text itself, with nothing rewritten. A closed list of fields, a response in under a second, for whatever format the person pastes.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'aovivo',
   tema: { acento: '#a3e635', acento2: '#2dd4bf' },
-  origem: 'comunidade: mapeamento de colunas de CSV (Vercel) e "formulários que somem" (a16z)',
+  origem: 'community: CSV column mapping (Vercel) and "forms that vanish" (a16z)',
 
   contexto: {
-    sistema: 'cadastro de contatos do CRM de uma pequena empresa',
-    regra: 'cada linha colada vai para um campo só; o valor do campo é o próprio texto da linha',
+    sistema: 'contact records in the CRM of a small company',
+    regra: 'each pasted line goes to one field only; the field value is the line text itself',
   },
 
   aovivo: {
     skin: 'colar',
-    janela: 'Novo contato · colar e preencher',
-    rotulo: 'Texto colado',
-    placeholder: 'Cole aqui uma assinatura de e-mail, um pedido do WhatsApp ou um cartão de visita…',
-    dica: 'Uma pergunta por linha: o Jev aponta o campo, o valor vem do texto.',
+    janela: 'New contact · paste and fill',
+    rotulo: 'Pasted text',
+    placeholder: 'Paste an email signature, a WhatsApp order or a business card here…',
+    dica: 'One question per line: Jev points at the field, the value comes from the text.',
     digitar: false,
     pausa: 6500,
-    tituloLinhas: 'Linha por linha',
-    rotuloLinha: 'Linha',
+    tituloLinhas: 'Line by line',
+    rotuloLinha: 'Line',
   },
 
   decisoes: [
     {
       id: 'campo', tipo: 'choice', porLinha: true, titulo: 'Campo',
-      pergunta: 'Esta linha do texto colado vai para qual campo do cadastro de contato? Olhe o texto inteiro para entender o papel da linha. Se a linha tiver dois dados (ex.: cargo e empresa), escolha o primeiro que aparece. Saudação, despedida, pedido, conversa, aviso legal, horário de funcionamento e @ de rede social vão para ignorar.',
+      pergunta: 'Which contact record field does this line of the pasted text go to? Read the whole text to understand the role of the line. If a line holds two pieces of data (e.g. role and company), choose the first one that appears. Greeting, sign-off, order, chat, legal notice, opening hours and social handles go to ignore.',
       opcoes: CAMPOS,
     },
   ],
@@ -83,7 +83,7 @@ export default {
     });
     const campos = ['nome', 'cargo', 'empresa', 'telefone', 'email', 'site', 'cnpj', 'endereco'].map((id) => CAMPOS.find((c) => c.id === id));
     const preenchidos = campos.filter((c) => valores[c.id]).length;
-    const titulo = valores.nome || valores.empresa || 'Novo contato';
+    const titulo = valores.nome || valores.empresa || 'New contact';
     const sub = [valores.cargo, valores.nome ? valores.empresa : ''].filter(Boolean).join(' · ');
     const caixa = (c) => {
       const v = valores[c.id];
@@ -96,31 +96,31 @@ export default {
     return `<div class="mj-widget mj-painel-box" style="padding:16px">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <span style="flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:800 17px/1 var(--mj-f);color:#0b0c10;background:linear-gradient(135deg,var(--mj-acento),var(--mj-acento2))">${esc(valores.nome ? iniciais(valores.nome) : '🏢')}</span>
-        <div style="min-width:0"><div style="font:750 18px/1.25 var(--mj-f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(titulo)}</div><div style="font-size:13px;color:var(--mj-mudo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sub) || 'cadastro de contato'}</div></div>
+        <div style="min-width:0"><div style="font:750 18px/1.25 var(--mj-f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(titulo)}</div><div style="font-size:13px;color:var(--mj-mudo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sub) || 'contact record'}</div></div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));grid-auto-flow:dense;gap:10px">${campos.map(caixa).join('')}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><span class="mj-chip bom">✓ ${preenchidos} de ${campos.length} campos preenchidos</span>${ignoradas ? `<span class="mj-chip">🚫 ${ignoradas} ${ignoradas === 1 ? 'linha ignorada' : 'linhas ignoradas'}</span>` : ''}<span class="mj-chip">nada foi reescrito: o valor é o texto colado</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><span class="mj-chip bom">✓ ${preenchidos} of ${campos.length} fields filled</span>${ignoradas ? `<span class="mj-chip">🚫 ${ignoradas} ${ignoradas === 1 ? 'line ignored' : 'lines ignored'}</span>` : ''}<span class="mj-chip">nothing was rewritten: the value is the pasted text</span></div>
     </div>`;
   },
 
   exemplos: [
     {
-      titulo: 'Assinatura de e-mail',
+      titulo: 'Email signature',
       texto: 'Abraços,\nRenata Albuquerque\nGerente de Compras\nDistribuidora Vale Verde Ltda.\n(31) 3456-7890 | (31) 99876-5432\nrenata.albuquerque@valeverde.com.br\nwww.valeverde.com.br\nRua dos Inconfidentes, 1200 — Funcionários, Belo Horizonte/MG\nCNPJ 12.345.678/0001-90\nAntes de imprimir, pense no meio ambiente.',
       esperadoLinhas: [{ campo: 'ignorar' }, { campo: 'nome' }, { campo: 'cargo' }, { campo: 'empresa' }, { campo: 'telefone' }, { campo: 'email' }, { campo: 'site' }, { campo: 'endereco' }, { campo: 'cnpj' }, { campo: 'ignorar' }],
     },
     {
-      titulo: 'Pedido do WhatsApp',
+      titulo: 'WhatsApp order',
       texto: 'Oi, boa noite! Quero 2 bolos de pote de ninho e 1 de maracujá 😋\nMeu nome é Carlos Eduardo Mendes\nEntrega na Av. Brasil, 455, apto 32 — Jardim América, Ribeirão Preto\nMeu zap é 16 98123-4567\nPago no Pix quando chegar, pode ser?',
       esperadoLinhas: [{ campo: 'ignorar' }, { campo: 'nome' }, { campo: 'endereco' }, { campo: 'telefone' }, { campo: 'ignorar' }],
     },
     {
-      titulo: 'Cartão de visita',
+      titulo: 'Business card',
       texto: 'ESTÚDIO GIRASSOL ARQUITETURA\nMariana Tavares Ribeiro\nArquiteta e Urbanista · CAU A123456-7\n+55 (41) 3022-1188\ncontato@estudiogirassol.arq.br\nestudiogirassol.arq.br\nAl. Dr. Carlos de Carvalho, 555 — sala 1203 — Curitiba/PR\n@estudiogirassol',
       esperadoLinhas: [{ campo: 'empresa' }, { campo: 'nome' }, { campo: 'cargo' }, { campo: 'telefone' }, { campo: 'email' }, { campo: 'site' }, { campo: 'endereco' }, { campo: 'ignorar' }],
     },
     {
-      titulo: 'Dados do fornecedor',
+      titulo: 'Supplier data',
       texto: 'Fornecedor: Gráfica Pontual Impressos Ltda.\nCNPJ: 98.765.432/0001-10\nContato: Osvaldo Nunes (comercial)\nFone/Fax: (11) 2233-4455\nosvaldo@graficapontual.com.br\nRua Voluntários da Pátria, 3100 — Santana, São Paulo/SP — CEP 02401-000\nHorário: seg. a sex., das 8h às 18h',
       esperadoLinhas: [{ campo: 'empresa' }, { campo: 'cnpj' }, { campo: 'nome' }, { campo: 'telefone' }, { campo: 'email' }, { campo: 'endereco' }, { campo: 'ignorar' }],
     },

@@ -11,11 +11,11 @@ const nivel = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).so
 
 export default {
   id: 'golpe-ligacao',
-  titulo: 'Alerta de Golpe na Ligação',
+  titulo: 'Scam Call Alert',
   emoji: '📞',
   categoria: 'confianca',
   ordem: 21,
-  resumo: 'No viva-voz, o Jev ouve quem ligou e avisa na hora: "isso é golpe, não passe o código".',
+  resumo: 'On speakerphone, Jev listens to the caller and warns you on the spot: "this is a scam, do not give out the code".',
   descricao: 'A cada frase de quem ligou (já transcrita), o Jev responde 9 perguntas numa passada só: os 6 sinais clássicos da falsa central, o risco e o tipo de golpe. O aviso aparece enquanto a pessoa ainda está na linha, não no dia seguinte. E a ligação de verdade do banco passa sem alarme falso, mesmo falando em "senha" e "código".',
   marcas: ['imediato', 'limiar'],
   motor: 'conversa',

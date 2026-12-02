@@ -21,11 +21,11 @@ const novo = (resp) => !!(resp.pode_ser_novo && resp.pode_ser_novo.noul >= 0.5);
 
 export default {
   id: 'ajudante-conceitos',
-  titulo: 'Ajudante de Conceitos',
+  titulo: 'Concept Helper',
   emoji: '💡',
   categoria: 'voz',
   ordem: 66,
-  resumo: 'Na aula ou na reunião, quando alguém solta um termo como "RAG" ou "churn", aparece na hora um cartão explicando.',
+  resumo: 'In class or in a meeting, when someone drops a term like "RAG" or "churn", a card explaining it shows up right away.',
   descricao: 'A cada fala, o Jev escolhe qual termo do glossário apareceu (ou nenhum) e decide se ele é novo para a turma: se alguém já explicou, o cartão não aparece. A explicação vem do seu glossário, nunca do Jev, então nada é inventado.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',

@@ -1,44 +1,44 @@
-// Plateia que Reage — você fala e uma plateia virtual de até 40 pessoas, cada uma com a própria ficha, reage a CADA frase:
-// uma chamada só por frase julga a reação de todas (choice), o tipo da frase e o gancho. Para adaptar: troque as fichas
-// em PLATEIAS pelo seu público (alunos, banca de entrevista, clientes) e, se quiser, os balões em BALOES.
+// An Audience That Reacts — you speak and a virtual audience of up to 40 people, each with their own profile, reacts to EVERY sentence:
+// a single call per sentence judges the reaction of everyone (choice), the sentence type and the hook. To adapt: replace the profiles
+// in PLATEIAS with your audience (students, interview panel, customers) and, if you want, the balloons in BALOES.
 
-// ---------- as 9 reações (a ordem é a da barra: a favor · neutro · contra) ----------
+// ---------- the 9 reactions (the order is the bar: for · neutral · against) ----------
 const REACOES = [
-  { id: 'rindo', rotulo: 'rindo', icone: '😂', cor: '#fbbf24', lado: 'com', desc: 'acha graça, do jeito que a ficha gosta' },
-  { id: 'empolgado', rotulo: 'empolgado', icone: '🤩', cor: '#f472b6', lado: 'com', desc: 'quer aquilo e acredita' },
-  { id: 'convencido', rotulo: 'convencido', icone: '😌', cor: '#4ade80', lado: 'com', desc: 'veio a prova que a ficha pede' },
-  { id: 'curioso', rotulo: 'curioso', icone: '🤔', cor: '#2dd4bf', lado: 'com', desc: 'quer saber mais, ainda sem prova, ou se reconhece numa pergunta feita à plateia' },
-  { id: 'neutro', rotulo: 'neutro', icone: '😐', cor: '#71717a', lado: 'neutro', desc: 'nada da ficha foi tocado' },
-  { id: 'cetico', rotulo: 'cético', icone: '🤨', cor: '#a78bfa', lado: 'contra', desc: 'duvida do que ouviu' },
-  { id: 'confuso', rotulo: 'confuso', icone: '😵‍💫', cor: '#60a5fa', lado: 'contra', desc: 'não entendeu o que ouviu' },
-  { id: 'entediado', rotulo: 'entediado', icone: '🥱', cor: '#a8a29e', lado: 'contra', desc: 'perdeu o interesse' },
-  { id: 'incomodado', rotulo: 'incomodado', icone: '😠', cor: '#ef4444', lado: 'contra', desc: 'se irritou ou se ofendeu' },
+  { id: 'rindo', rotulo: 'laughing', icone: '😂', cor: '#fbbf24', lado: 'com', desc: 'finds it funny, the way the profile likes' },
+  { id: 'empolgado', rotulo: 'excited', icone: '🤩', cor: '#f472b6', lado: 'com', desc: 'wants that and believes it' },
+  { id: 'convencido', rotulo: 'convinced', icone: '😌', cor: '#4ade80', lado: 'com', desc: 'the proof the profile asks for has arrived' },
+  { id: 'curioso', rotulo: 'curious', icone: '🤔', cor: '#2dd4bf', lado: 'com', desc: 'wants to know more, no proof yet, or recognizes themselves in a question asked to the audience' },
+  { id: 'neutro', rotulo: 'neutral', icone: '😐', cor: '#71717a', lado: 'neutro', desc: 'nothing in the profile was touched' },
+  { id: 'cetico', rotulo: 'skeptical', icone: '🤨', cor: '#a78bfa', lado: 'contra', desc: 'doubts what they heard' },
+  { id: 'confuso', rotulo: 'confused', icone: '😵‍💫', cor: '#60a5fa', lado: 'contra', desc: 'did not understand what they heard' },
+  { id: 'entediado', rotulo: 'bored', icone: '🥱', cor: '#a8a29e', lado: 'contra', desc: 'lost interest' },
+  { id: 'incomodado', rotulo: 'annoyed', icone: '😠', cor: '#ef4444', lado: 'contra', desc: 'got irritated or offended' },
 ];
 
-// ---------- o tipo da frase (uma pergunta só, para a placa do palco e o relatório) ----------
+// ---------- the sentence type (a single question, for the stage board and the report) ----------
 const TIPOS = [
-  { id: 'piada', rotulo: 'Piada', icone: '😂', desc: 'piada, ironia ou brincadeira para fazer rir' },
-  { id: 'promessa', rotulo: 'Promessa', icone: '✨', desc: 'promessa de resultado ("você vai…", "em 7 dias…"), exagerada ou não' },
-  { id: 'dado', rotulo: 'Dado ou número', icone: '📊', desc: 'número, estatística ou resultado medido (vale também dentro de um caso)' },
-  { id: 'historia', rotulo: 'História', icone: '📖', desc: 'história ou caso de alguém, sem número de resultado' },
-  { id: 'pergunta', rotulo: 'Pergunta à plateia', icone: '🙋', desc: 'pergunta para quem ouve ("quem aqui já…?", "você sabia…?")' },
-  { id: 'venda', rotulo: 'Pedido ou venda', icone: '🛒', desc: 'chamada para ação: inscreva-se, compre, clique, comente, invista' },
-  { id: 'enrolacao', rotulo: 'Enrolação', icone: '🌀', desc: 'enrolação: repete, divaga ou faz introdução longa sem conteúdo' },
-  { id: 'jargao', rotulo: 'Jargão técnico', icone: '🧩', desc: 'jargão, siglas ou termos técnicos em sequência' },
-  { id: 'grosseria', rotulo: 'Grosseria', icone: '💢', desc: 'grosseria, arrogância ou deboche com quem ouve' },
-  { id: 'comum', rotulo: 'Frase comum', icone: '💬', desc: 'frase comum: cumprimento, transição ou explicação simples' },
+  { id: 'piada', rotulo: 'Joke', icone: '😂', desc: 'joke, irony or teasing to make people laugh' },
+  { id: 'promessa', rotulo: 'Promise', icone: '✨', desc: 'promise of a result ("you will…", "in 7 days…"), exaggerated or not' },
+  { id: 'dado', rotulo: 'Data point', icone: '📊', desc: 'a number, statistic or measured result (also counts inside a case)' },
+  { id: 'historia', rotulo: 'Story', icone: '📖', desc: 'a story or someone case, with no result number' },
+  { id: 'pergunta', rotulo: 'Question to the audience', icone: '🙋', desc: 'a question for the listener ("who here has…?", "did you know…?")' },
+  { id: 'venda', rotulo: 'Ask or sale', icone: '🛒', desc: 'call to action: subscribe, buy, click, comment, invest' },
+  { id: 'enrolacao', rotulo: 'Filler', icone: '🌀', desc: 'filler: repeats, rambles or gives a long introduction with no content' },
+  { id: 'jargao', rotulo: 'Technical jargon', icone: '🧩', desc: 'jargon, acronyms or technical terms in a row' },
+  { id: 'grosseria', rotulo: 'Rudeness', icone: '💢', desc: 'rudeness, arrogance or mockery of the listener' },
+  { id: 'comum', rotulo: 'Ordinary sentence', icone: '💬', desc: 'ordinary sentence: greeting, transition or simple explanation' },
 ];
 
-// ---------- as plateias ----------
-// Cada pessoa tem uma ficha com os gatilhos de cada reação: o que a faz rir, se empolgar, ficar curiosa, se convencer,
-// desconfiar, ficar confusa, se entediar e se irritar. Pessoas fictícias. g = 'f'/'m' (para o texto do relatório);
-// grupo = como o relatório fala delas; tom = o jeito dos balões (ver BALOES).
+// ---------- the audiences ----------
+// Each person has a profile with the triggers of every reaction: what makes them laugh, get excited, get curious, be convinced,
+// doubt, get confused, get bored and get annoyed. Fictional people. g = 'f'/'m' (for the report text);
+// grupo = how the report talks about them; tom = the style of the balloons (see BALOES).
 const P = (id, nome, idade, g, avatar, vida, grupo, tom, f) => ({ id, nome, idade, g, avatar, vida, grupo, tom, ...f });
 
 const PLATEIAS = [
   {
-    id: 'youtube', rotulo: 'Público do YouTube', curto: 'YouTube', icone: '📺',
-    quem: 'gente assistindo a um vídeo no celular, que pode pular ou fechar o vídeo a qualquer momento',
+    id: 'youtube', rotulo: 'YouTube audience', curto: 'YouTube', icone: '📺',
+    quem: 'people watching a video on the phone, who can skip or close the video at any moment',
     exemplos: [
       { rotulo: '✨ promessa', texto: 'Hoje eu vou te mostrar como ficar rico com inteligência artificial em sete dias, sem fazer nada.' },
       { rotulo: '😂 piada', texto: 'Brincadeira! Se fosse fácil assim, eu estaria numa praia, e não gravando isto às duas da manhã.' },
@@ -91,8 +91,8 @@ const PLATEIAS = [
     ],
   },
   {
-    id: 'investidores', rotulo: 'Investidores', curto: 'Investidores', icone: '💼', grandes: true,
-    quem: 'investidores numa sala de reunião ouvindo o pitch de uma startup e decidindo se colocam dinheiro nela',
+    id: 'investidores', rotulo: 'Investors', curto: 'Investors', icone: '💼', grandes: true,
+    quem: 'investors in a meeting room listening to a startup pitch and deciding whether to put money into it',
     exemplos: [
       { rotulo: '📈 tração', texto: 'Hoje temos mil e duzentos clientes pagantes, faturamos 180 mil reais por mês e crescemos 14% ao mês.' },
       { rotulo: '🌍 mercado', texto: 'Nosso mercado é de três trilhões de dólares e não temos nenhum concorrente.' },
@@ -112,8 +112,8 @@ const PLATEIAS = [
     ],
   },
   {
-    id: 'cursinho', rotulo: 'Turma de cursinho', curto: 'Cursinho', icone: '📚',
-    quem: 'alunos de cursinho pré-vestibular numa aula à noite, cansados, a poucos meses do ENEM',
+    id: 'cursinho', rotulo: 'Test-prep class', curto: 'Test prep', icone: '📚',
+    quem: 'students in an evening college-prep class, tired, a few months before the national exam',
     exemplos: [
       { rotulo: '😂 piada', texto: 'A mitocôndria é a usina de energia da célula, igualzinho a vocês às sete da manhã: desligada.' },
       { rotulo: '🎯 cai no ENEM', texto: 'Gente, isso aqui cai todo ano no ENEM, então presta atenção que é ponto garantido.' },
@@ -193,7 +193,7 @@ const PLATEIAS = [
   },
 ];
 
-// ---------- os balões (texto nosso; o Jev só escolhe a reação): tom × reação, e alguns por tipo de frase ----------
+// ---------- the balloons (our text; Jev only picks the reaction): tone × reaction, and a few per sentence type ----------
 const BALOES = {
   jovem: {
     rindo: ['kkkkkk', 'KKKKK socorro', 'chorei kkk', 'mds 😂', 'essa foi boa kkk'],
@@ -285,7 +285,7 @@ const BALOES = {
     entediado: ['e o preço?', 'vou dar uma volta', 'zzz', 'vou pensar'],
     incomodado: ['que vendedor chato', 'não vou levar', 'que pressão!', 'nossa…'],
   },
-  // quando o tipo da frase combina com a reação, metade das vezes o balão vem daqui
+  // when the sentence type matches the reaction, half the time the balloon comes from here
   porTipo: {
     pergunta: { curioso: ['eu!', '🙋 eu!', 'eu já!'], empolgado: ['eu!!', '🙋 eu!'], convencido: ['sim!'] },
     jargao: { confuso: ['hein?', 'que sigla é essa?', 'em português?', 'traduz aí'] },
@@ -300,73 +300,73 @@ const PLATEIA = Object.fromEntries(PLATEIAS.map((p) => [p.id, p]));
 const corta = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
 const fem = (g, m, f) => (g === 'f' ? f : m);
 
-// humor que dura: quem saiu da frase anterior irritado, entediado ou desconfiado leva isso para a próxima
-const DURA = { incomodado: ['incomodado', 'incomodada'], entediado: ['entediado', 'entediada'], cetico: ['desconfiado', 'desconfiada'] };
+// lasting mood: whoever left the previous sentence annoyed, bored or doubtful carries it into the next
+const DURA = { incomodado: ['annoyed', 'annoyed'], entediado: ['bored', 'bored'], cetico: ['doubtful', 'doubtful'] };
 
-// a ficha que vai para o Jev (alvo da pergunta "reacao" de cada pessoa)
+// the profile that goes to Jev (target of each person "reacao" question)
 function ficha(p, antes) {
-  const memoria = DURA[antes] ? ` Saiu da frase anterior ${fem(p.g, DURA[antes][0], DURA[antes][1])}.` : '';
-  return `${p.nome}, ${p.idade} anos, ${p.vida}. Ri: ${p.ri}. Empolga: ${p.empolga}. ${fem(p.g, 'Curioso', 'Curiosa')}: ${p.curiosa}. Convence: ${p.convence}. Desconfia: ${p.desconfia}. ${fem(p.g, 'Confuso', 'Confusa')}: ${p.confunde}. Entedia: ${p.entedia}. Irrita: ${p.irrita}.${memoria}`;
+  const memoria = DURA[antes] ? ` Left the previous sentence ${fem(p.g, DURA[antes][0], DURA[antes][1])}.` : '';
+  return `${p.nome}, ${p.idade} years old, ${p.vida}. Ri: ${p.ri}. Empolga: ${p.empolga}. Curious: ${p.curiosa}. Convence: ${p.convence}. Desconfia: ${p.desconfia}. Confused: ${p.confunde}. Entedia: ${p.entedia}. Irrita: ${p.irrita}.${memoria}`;
 }
 
 export default {
   id: 'plateia-ao-vivo',
-  titulo: 'Plateia que Reage',
+  titulo: 'An Audience That Reacts',
   emoji: '🎭',
   categoria: 'ao-vivo',
   ordem: 0.3,
-  resumo: 'Fale para 40 pessoas virtuais e veja cada uma reagir na hora: quem ri, quem boceja, quem se convence.',
-  descricao: 'Cada frase que você fala vai numa chamada só: o Jev julga a reação de cada pessoa da plateia pela ficha dela (rir, se empolgar, desconfiar, se perder, se irritar…), o tipo da frase e o gancho, em ~0,4 s e ~US$ 0,0006. É uma plateia inteira a cada frase, e a lista fechada de reações garante que cada rosto sempre tem uma expressão válida. Para adaptar, troque as fichas pelo seu público: alunos, banca de entrevista, clientes.',
+  resumo: 'Speak to 40 virtual people and watch each one react live: who laughs, who yawns, who is won over.',
+  descricao: 'Every sentence you speak goes in a single call: Jev judges the reaction of each person in the audience from their profile (laugh, get excited, doubt, get lost, get annoyed…), the sentence type and the hook, in ~0.4 s and ~US$ 0.0006. It is a whole audience on every sentence, and the closed list of reactions guarantees that every face always has a valid expression. To adapt, replace the profiles with your audience: students, interview panel, customers.',
   marcas: ['imediato', 'volume', 'lista fechada'],
   motor: 'palco',
   tema: { acento: '#e11d48', acento2: '#fbbf24' },
   palco: {
     modulo: './palco.js', css: './palco.css', entrada: 'voz',
-    comoTestar: 'escolha a plateia, ligue o microfone e fale como se estivesse no palco: conte uma piada, faça uma promessa exagerada, solte um jargão, seja arrogante. Cada frase muda os rostos. No fim, aperte "Encerrar" para ver o relatório.',
+    comoTestar: 'choose the audience, turn on the microphone and speak as if you were on stage: tell a joke, make an exaggerated promise, drop a piece of jargon, be arrogant. Every sentence changes the faces. At the end, press "End" to see the report.',
   },
   plateias: PLATEIAS,
   reacoes: REACOES,
   tipos: TIPOS,
   baloes: BALOES,
   contexto: {
-    app: 'plateia virtual: cada pessoa da plateia reage, pela própria ficha, à frase que alguém acabou de dizer no palco',
+    app: 'virtual audience: each person in the audience reacts, from their own profile, to the sentence someone just said on stage',
   },
   decisoes: [
     {
-      id: 'reacao', tipo: 'choice', titulo: 'Reação de cada pessoa',
-      pergunta: 'Como esta pessoa da plateia reage à frase_atual? Siga a ficha, que lista os gatilhos de cada reação; se nada da ficha foi tocado: neutro.',
+      id: 'reacao', tipo: 'choice', titulo: 'Each person reaction',
+      pergunta: 'How does this person in the audience react to the frase_atual? Follow the profile, which lists the triggers of each reaction; if nothing in the profile was touched: neutro.',
       opcoes: REACOES.map((r) => ({ id: r.id, rotulo: r.rotulo, icone: r.icone, desc: r.desc })),
     },
     {
-      id: 'tipo', tipo: 'choice', titulo: 'Tipo da frase',
-      pergunta: 'Que tipo de frase é a frase_atual de quem fala no palco? Se tiver mais de um tipo, escolha o primeiro desta ordem: grosseria, piada, jargão, venda, pergunta, promessa, dado, história, enrolação, comum.',
+      id: 'tipo', tipo: 'choice', titulo: 'Sentence type',
+      pergunta: 'What type of sentence is the frase_atual of the person speaking on stage? If there is more than one type, choose the first one in this order: rudeness, joke, jargon, sales pitch, question, promise, data, story, filler, ordinary.',
       opcoes: TIPOS.map((t) => ({ id: t.id, rotulo: t.rotulo, icone: t.icone, desc: t.desc })),
     },
     {
-      id: 'gancho', tipo: 'score', titulo: 'Gancho',
-      pergunta: 'A frase_atual prenderia a atenção da plateia (faria a pessoa continuar ouvindo)?',
+      id: 'gancho', tipo: 'score', titulo: 'Hook',
+      pergunta: 'Would the frase_atual grab the audience attention (make the person keep listening)?',
       niveis: [
-        { rotulo: 'derruba', desc: 'derruba a atenção: enrolação, repetição, grosseria que faz ir embora' },
-        { rotulo: 'fraca', desc: 'fraca: frase de passagem, sem novidade' },
-        { rotulo: 'segura', desc: 'segura: informação útil ou explicação clara' },
-        { rotulo: 'prende', desc: 'prende: número forte, história, pergunta intrigante, promessa interessante' },
-        { rotulo: 'irresistível', desc: 'irresistível: piada boa, revelação, virada, mistério que obriga a continuar' },
+        { rotulo: 'kills it', desc: 'kills attention: filler, repetition, rudeness that makes people leave' },
+        { rotulo: 'weak', desc: 'weak: a throwaway sentence, with nothing new' },
+        { rotulo: 'solid', desc: 'solid: useful information or a clear explanation' },
+        { rotulo: 'gripping', desc: 'gripping: a strong number, a story, an intriguing question, an interesting promise' },
+        { rotulo: 'irresistible', desc: 'irresistible: a good joke, a reveal, a twist, a mystery that forces you to keep going' },
       ],
     },
   ],
   jogadas: {
-    // a cada frase (e nas pausas das frases longas): tipo + gancho + uma reação por pessoa da plateia escolhida.
-    // A página manda só: plateia (id), frase, as 3 anteriores, se é parcial e a reação anterior de cada pessoa.
+    // on every sentence (and on the pauses of long sentences): type + hook + one reaction per person in the chosen audience.
+    // The page only sends: audience (id), sentence, the previous 3, whether it is partial and each person previous reaction.
     reagir: {
       estado: (d) => {
         const pl = PLATEIA[d.plateia] || PLATEIAS[0];
         const ant = (Array.isArray(d.anteriores) ? d.anteriores : []).slice(-3).map((x) => corta(x, 240));
         return {
           plateia: `${pl.rotulo}: ${pl.quem}`,
-          frases_anteriores_so_contexto: ant.length ? ant : ['(é a primeira frase)'],
+          frases_anteriores_so_contexto: ant.length ? ant : ['(this is the first sentence)'],
           frase_atual: corta(d.frase, 420),
-          humor: 'quem saiu da frase anterior irritado, entediado ou desconfiado continua assim, a não ser que a frase_atual traga algo forte da ficha (a piada do gosto dela, a prova que ela pede); um pedido de desculpas acalma só quem não se ofende fácil; risada e empolgação não duram sozinhas',
-          ...(d.parcial ? { observacao: 'a frase_atual ainda está sendo dita: julgue o que já foi dito' } : {}),
+          humor: 'whoever left the previous sentence annoyed, bored or doubtful stays that way, unless the frase_atual brings something strong from their profile (a joke they like, the proof they ask for); an apology only calms those who do not take offense easily; laughter and excitement do not last on their own',
+          ...(d.parcial ? { observacao: 'the frase_atual is still being said: judge what has been said so far' } : {}),
         };
       },
       perguntas: (d) => {
@@ -380,7 +380,7 @@ export default {
       },
     },
   },
-  // testes: frases com a reação esperada de pessoas específicas onde a reação é clara (lista = mais de uma aceita)
+  // tests: sentences with the expected reaction of specific people where the reaction is clear (list = more than one accepted)
   testes: [
     { titulo: 'YouTube · promessa exagerada', jogada: 'reagir', dados: { plateia: 'youtube', frase: 'Hoje eu vou te mostrar como ficar rico com inteligência artificial em sete dias, sem fazer nada.', anteriores: ['Fala, pessoal, tudo bem com vocês?'] }, esperado: { tipo: 'promessa', r_yt01: 'cetico', r_yt28: 'cetico', r_yt04: 'cetico', r_yt03: ['empolgado', 'curioso'] } },
     { titulo: 'YouTube · piada', jogada: 'reagir', dados: { plateia: 'youtube', frase: 'Brincadeira! Se fosse fácil assim, eu estaria numa praia, e não gravando isto às duas da manhã.', anteriores: ['Fala, pessoal, tudo bem com vocês?', 'Hoje eu vou te mostrar como ficar rico com inteligência artificial em sete dias, sem fazer nada.'] }, esperado: { tipo: 'piada', r_yt03: 'rindo', r_yt12: 'rindo', r_yt30: 'rindo', r_yt02: 'rindo' } },

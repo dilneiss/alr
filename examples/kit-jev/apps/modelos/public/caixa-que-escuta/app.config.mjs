@@ -16,11 +16,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 export default {
   id: 'caixa-que-escuta',
-  titulo: 'Caixa que Escuta',
+  titulo: 'A Checkout That Listens',
   emoji: '🏅',
   categoria: 'voz',
   ordem: 60,
-  resumo: 'Ouve a conversa no balcão e mostra na tela do cliente o complemento certo, só quando é a hora.',
+  resumo: 'It listens to the conversation at the counter and shows the right add-on on the customer display, only when the moment is right.',
   descricao: 'A cada fala, o Jev escolhe um produto da loja (ou nenhum), decide se é um bom momento para sugerir e percebe quando o cliente muda o pedido. Cliente reclamando ou com pressa não recebe oferta: a tela espera a hora certa.',
   marcas: ['imediato', 'limiar', 'lista fechada'],
   motor: 'conversa',

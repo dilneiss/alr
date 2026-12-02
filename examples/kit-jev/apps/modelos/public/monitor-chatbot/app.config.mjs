@@ -10,11 +10,11 @@ const conversa = (x) => ({
 
 export default {
   id: 'monitor-chatbot',
-  titulo: 'Monitor do Chatbot',
+  titulo: 'Chatbot Monitor',
   emoji: '🔍',
   categoria: 'atendimento',
   ordem: 17,
-  resumo: 'Relê as conversas do seu chatbot e acha onde ele inventou desconto, travou num loop ou deixou um cliente furioso sem ajuda.',
+  resumo: 'It re-reads your chatbot conversations and finds where it invented a discount, got stuck in a loop or left an angry customer with no help.',
   descricao: 'Cada trecho de conversa passa pelo Jev com a política da loja do lado: resolvido, cliente irritado, bot inventou ou precisa de humano, com a gravidade. Custando centavos por mil conversas, dá para auditar todas, não uma amostra, e a política muda com um texto.',
   marcas: ['volume', 'lista fechada'],
   motor: 'fluxo',

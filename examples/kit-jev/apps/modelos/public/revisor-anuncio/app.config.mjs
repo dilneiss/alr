@@ -12,11 +12,11 @@ const NOMES = { promessa_cura: 'Promessa de cura', ganho_garantido: 'Ganho garan
 
 export default {
   id: 'revisor-anuncio',
-  titulo: 'Revisor de Anúncio',
+  titulo: 'Ad Reviewer',
   emoji: '🛡️',
   categoria: 'vendas',
   ordem: 31,
-  resumo: 'Enquanto você escreve o anúncio, o Jev aponta o que faz a plataforma barrar e o que dá para ajustar antes de subir.',
+  resumo: 'While you write the ad, Jev points out what will get it blocked and what you can fix before it goes live.',
   descricao: 'A cada pausa da digitação o Jev relê o anúncio inteiro e responde 7 perguntas de uma vez: as 6 armadilhas que mais derrubam anúncio e o veredito. O veredito segue uma lista fechada de regras escrita na pergunta, e cada problema encontrado traz uma dica de correção pronta.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'aovivo',

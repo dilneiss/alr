@@ -17,11 +17,11 @@ const fatoDe = (resp) => FONTES.find((f) => f.id === (resp.fato && resp.fato.cho
 
 export default {
   id: 'checagem-fonte',
-  titulo: 'Checagem com Fonte ao Vivo',
+  titulo: 'Live Fact Check with Sources',
   emoji: '🔎',
   categoria: 'voz',
   ordem: 67,
-  resumo: 'Na palestra ou na call de vendas, quando alguém afirma algo que contradiz a ficha técnica, aparece na hora um cartão com o dado certo e a fonte.',
+  resumo: 'In a talk or a sales call, when someone claims something that contradicts the spec sheet, a card with the right figure and the source appears right away.',
   descricao: 'A cada fala, o Jev aponta qual fato verificado está em jogo (de uma lista fechada) e estima a chance de a fala o contradizer. Só acima de 60% surge o cartão ⚠️, com a frase e a fonte da sua base. Opinião, pergunta e arredondamento não disparam nada.',
   marcas: ['imediato', 'limiar', 'lista fechada'],
   motor: 'conversa',

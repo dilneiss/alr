@@ -21,54 +21,16 @@ Any future implementation must respect the decision hierarchy:
 
 ---
 
-## 2. Current Repository State (Phases 1, 2, 2.5, 3 and 4 Completed)
+## 2. Current Repository State
 
-The project is a **Rust Cargo Workspace** split into **12 crates**, all compiling and tested:
-* `alr-core`: Core types (`State`, `Action`, `Decision`, `Experience`, `Skill`, `Customer`, `Order`, `Payment`, `Ticket`). **Isolated from I/O**.
-* `alr-memory`:
-  * `SqliteMemoryStore`: Relational operational persistence in SQLite with WAL mode.
-  * `QdrantSemanticMemoryStore`: REST connection to Qdrant (`http://localhost:6333`).
-  * `MockSemanticMemoryStore`: In-memory implementation for offline tests without Docker.
-  * `OpenAICompatibleEmbeddingProvider`: Real embedding provider with strict dimension validation and $L_2$ normalization.
-  * `MockEmbeddingProvider`: Case-themed 64-dimension embeddings normalized in $L_2$.
-  * `RetrievalEvaluator`: Objective evaluator computing Hit@1, Hit@3, Hit@5 and MRR.
-  * `IngestionPipeline`: Smart document chunking with structured metadata (`IngestionDoc`).
-* `alr-learning`: Tabular Q-Learning, Bellman update, Experience Replay ($5,000$ transitions) and Reward Shaping.
-* `alr-llm`: `LlmTeacher` trait, `MockLlmTeacher` (deterministic for tests) and `OpenAiCompatibleLlmTeacher`.
-* `alr-perception`: Processing of RGBA `RawImage` frames, screen capturer and `VisualSnakeDetector`.
-* `alr-execution`: `SafeInputController` with rate limiting (20 Hz), `dry_run` mode and an atomic emergency button.
-* `alr-snake`: Snake game engine with discrete physics, collision detection, scoring, graphical renderer and benchmarks.
-* `alr-browser`:
-  * `BrowserDriver` trait & `ChromiumCdpDriver` with control of local Chromium / Google Chrome instances.
-  * `CustomerSupportWebApp`: Local support web application with complete screens and two versions (V1 and V2) for adaptation testing.
-  * `BrowserTarget`: Resilient target resolution through accessible roles (`ByRole`), CSS selectors, IDs and composite targets.
-  * `BrowserAction`: Structured actions with DOM self-verification and idempotency key support.
-* `alr-connectors` (Phase 4):
-  * `ExternalConnector` trait & `RestConnector`: Generic connector for REST APIs with `Idempotency-Key` header support.
-  * `HelpdeskSaaSConnector`: Connector for external SaaS providers with mandatory post-condition verification on mutations.
-  * `AllowedHostPolicy`: Allowlist of permitted domains (`ALLOWED_HOSTS`), blocking data exfiltration to arbitrary hosts.
-  * `SecretStore` & `SecretRedactor`: Secret management via `SecretRef` and automatic redaction in logs and audit.
-  * `WebhookValidator` & `EventStore`: Webhook reception with HMAC-SHA256 cryptographic verification and strict deduplication (*exactly-once*).
-  * `TaskQueue` & `AgentCheckpoint`: Persistent task queue with checkpoints at every step, allowing safe post-crash resumption (*crash recovery*).
-  * `ApprovalGateway`: Formal human approval flow (*human-in-the-loop*) for high-risk operations.
-  * `CircuitBreaker`: Protection against cascading failures of external providers (`Closed`, `Open`, `HalfOpen`).
-* `alr-agent`:
-  * `AgentLoop`: Snake decision loop with visual perception and Q-Learning.
-  * `SupportAgent`: Support agent with a catalog of 9 tools and procedural resolution.
-  * `BrowserAgent` & `BrowserSkill`: Web task orchestration with self-verification and layout repair.
-  * `TrustBoundaryEnforcer`: Strict source precedence (`SYSTEM > SECURITY > TENANT > SKILL > KNOWLEDGE > CUSTOMER_INPUT`).
-  * `SecurityRedTeamAuditor`: Active defense against prompt injection, knowledge poisoning and skill poisoning.
-  * `SkillRegressionRunner` & `VersionedSkillRegistry`: Versioning, regression testing and rollback of skills.
-  * `PolicyConflictEngine`: Detection and resolution of contradictions between skills.
-  * `IdempotencyStore`, `LoopDetector` and `LlmCallBudget`: Protection against re-execution, infinite loops and budget overruns.
-* `alr-semantic` (Phase V4):
-  * `ModelStore` & `ModelManifest`: ONNX artifacts with immutable revision, SHA-256 and per-file size, license, pooling and declared label order.
-  * `E5OnnxEncoder`: CPU encoder (masked attention, `query: `/`passage: ` prefixes, L2 normalization) with `ort` + the official tokenizer.
-  * `NliOnnxBackend`: entailment/neutral/contradiction inference with label mapping coming from `config.json` (never assumed).
-  * `semantic_query_text`: extracts the real message from a state JSON before any semantic computation.
-  * Weights are **not** versioned: `alr models download <slug>` is the only network path, explicit and with verification.
-* `alr-mcp`: Model Context Protocol server (HTTP / JSON-RPC) with tools for Snake, Support, Browser and Connectors/Tasks/Approvals.
-* `alr-cli`: Unified command line with the commands `snake`, `support`, `browser`, `connector`, `task`, `approval`, `demo`, `phase2-demo`, `external-demo`, `metrics`, `memory`, `skills`, `replay`, `mcp`.
+ALR is a **25-crate Rust Cargo Workspace** (`alr-core`, `alr-memory`, `alr-learning`, `alr-llm`, `alr-perception`, `alr-execution`, `alr-snake`, `alr-agent`, `alr-browser`, `alr-connectors`, `alr-models`, `alr-world`, `alr-spatial`, `alr-environment`, `alr-transfer`, `alr-improvement`, `alr-multiagent`, `alr-games`, `alr-validation`, `alr-mcp`, `alr-cli`, `alr-sandbox`, `alr-semantic`, `alr-serving`, `alr-serve`), documented chronologically in [docs/V9_EVOLUTION_TRACKER.md](docs/V9_EVOLUTION_TRACKER.md):
+
+* `alr-core`: Core domain types isolated from I/O.
+* `alr-memory` & `alr-learning`: SQLite WAL relational persistence, tenant-isolated Qdrant REST semantic memory + mock stores, tabular Q-learning, experience replay, and retrieval evaluation.
+* `alr-llm`, `alr-perception`, `alr-execution`, `alr-snake`, `alr-browser`, `alr-connectors`, `alr-agent`: Teacher abstraction, rate-limited input execution, headless browser automation, HMAC webhooks, idempotent connectors, task checkpoints, approvals, circuit breakers, trust boundaries, and red-team defenses.
+* `alr-models`: Pure-Rust CPU execution and continual learning engines (`ALRKA1` knowledge artifacts, `ALRSR1` semantic representations `R0`..`V9.7`, V9.3/V9.6 structured `Noul`/`Score`, deterministic quantitative precedence, and frozen submission manifests).
+* `alr-semantic` (optional feature only): CPU ONNX encoder/NLI backend with strict SHA-256/revision verification; the minimal `--no-default-features` profile compiles and runs completely without ONNX.
+* `alr-serving`, `alr-serve`, `alr-mcp`, `alr-cli`: Canonical REST/MCP headless serving, artifact governance (`ArtifactService`), live learning lifecycle (`LearningService`, `KnowledgeService`), and unified CLI (`alr`).
 
 ---
 
@@ -112,6 +74,16 @@ languages inside a new block of code.
    * Manifest path resolution must normalize legacy Windows separators (`\` -> `/`) before joining/comparing paths.
    * Workspace tests verifying historical frozen bundles on CI must guard `.gitignore`d directories (`candidates/`, `artifacts/`, `*.log`, `data/datasets/dev_export/`) and legacy CRLF-hashed text manifests checked out as LF on POSIX, while testing synthetic byte-tampering and committed POSIX-clean bundles (`v8.8+`) unconditionally.
    * Avoid `.exe`, `powershell`, or backslash literals in cross-platform tests, and validate `--no-default-features` alongside full-feature dual-toolchain checks.
+9. **Fail-Closed CI, SBOM & Automated Release Engineering**:
+   * Never hide failing security checks, dependency audits, SBOM generation, smoke verification, or checksum validation with `|| true` or `continue-on-error: true` on required release/CI jobs.
+   * Keep CI and release pipelines reproducible (`--locked`), multi-platform CPU-only, concurrency-guarded, and least-privilege (`permissions` per workflow/job).
+10. **Repository Hygiene & Clean Checkouts**:
+   * Never commit `__pycache__/`, `*.pyc`, editor scratch files, local databases, or untracked build/telemetry dumps.
+   * All cross-platform line endings are governed via `.gitattributes` and ignored build/cache dirs via `.gitignore`.
+11. **Privacy-Preserving Development Telemetry**:
+   * Development timings, GPU/CPU telemetry, bottlenecks, and cache metrics stored in public `data/audit/` or `docs/` artifacts must NEVER contain personal names, OS usernames, home directories, hostnames, IP/MAC addresses, GPU UUIDs, tokens, or unredacted environment dumps.
+12. **Development Hardware & Parallelism Hygiene**:
+   * Offline training/distillation/eval scripts must auto-discover CPU/RAM/GPU capabilities (`device=auto`, VRAM-aware batch probing, worker caps, content-addressed caches) while supporting explicit CPU/GPU overrides and preventing thread oversubscription or shared `target/` cargo lock contention.
 
 ---
 
@@ -126,17 +98,17 @@ languages inside a new block of code.
 
 ## 4. How to Run and Validate Quickly
 
-### Run the Full Test Suite (50 Tests)
+### Run the Full Test Suite & Quality Gates
 ```bash
-cargo test --workspace
+cargo fmt --all -- --check
+cargo check --workspace --locked
+cargo check -p alr-cli --bin alr --no-default-features --locked
+cargo check -p alr-serve --bin alr-serve --no-default-features --locked
+cargo tree -p alr-cli --no-default-features -e normal --locked
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo +1.100.0 clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo test --workspace --locked --no-fail-fast
 ```
-There are 50 tests in total, covering:
-* 5 fundamental Phase 1 tests (`tests/fundamental_tests.rs`).
-* 7 Phase 2 and Qdrant integration tests (`tests/phase2_support_tests.rs`).
-* 12 Phase 2.5 hardening, security and reliability tests (`tests/phase2_5_hardening_tests.rs`).
-* 10 dedicated Phase 3 browser automation tests (`tests/phase3_browser_tests.rs`).
-* 8 dedicated Phase 4 connector, webhook and approval tests (`tests/phase4_connectors_tests.rs`).
-* 8 unit tests in the `alr-core`, `alr-memory`, `alr-snake`, `alr-execution` crates.
 
 ### Semantic Models (Optional)
 ```bash
@@ -155,13 +127,7 @@ bash scripts/snapshot_id.sh       # identifier of the dirty worktree used in the
 ```
 
 ### Style and Lint Checks
-```bash
-cargo fmt --check
-cargo check --workspace --locked
-cargo check -p alr-cli --bin alr --no-default-features --locked
-cargo tree -p alr-cli --no-default-features -e normal --locked
-cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
-```
+Wait-free style validation mirrors GitHub Actions (see CI commands above). Use `scripts/generate_sbom_and_verify_release.py` to generate CycloneDX 1.5 + SPDX 2.3 SBOMs and smoke-test the minimal ONNX-free binary offline.
 
 ### Start Qdrant via Docker
 ```bash
@@ -223,7 +189,7 @@ node scripts/launch_trading_desk.js
 
 ---
 
-## 6. Next Major Planned Evolution (Phase 5)
+## 6. Architecture Horizon (Pure-Rust CPU Runtime + Offline GPU Distillation)
 
-* **Phase 5: Local Intelligence and Model Distillation (Local Models / ONNX)**:
-  * Progressively remove not only the dependency on tool calls or skills, but also the dependency on external models for certain classes of fast decision using compact distilled neural models running directly on local CPU/GPU.
+* **Production Runtime (`ALRKA1` / `ALRSR1`, `alr-serve`, `alr`)**: Compact neural representations, compositional `Noul`/`Score`, calibration, and persistent governed continual learning execute **100% locally on CPU** in pure Rust (`0` GPU/PyTorch/CUDA dependencies; minimal profile `0` ONNX dependencies).
+* **Offline Development Pipeline**: Local CUDA/CPU training, teacher distillation, hard-negative mining, and quantization search run exclusively in development scripts (`scripts/`) under automatic hardware/cache orchestration and compile down into portable pure-Rust CPU artifacts. See [docs/V9_EVOLUTION_TRACKER.md](docs/V9_EVOLUTION_TRACKER.md).

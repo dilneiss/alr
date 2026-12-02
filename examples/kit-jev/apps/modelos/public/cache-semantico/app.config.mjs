@@ -1,10 +1,10 @@
-// Cache Semântico — cada pergunta que chega é comparada com as respostas já guardadas: se uma serve inteira, sai do cache na hora.
-// Para adaptar: troque contexto.cache pelas perguntas e respostas do seu atendimento (as raias saem dela) e as perguntas de exemplo.
-const LIMIAR = 0.8; // abaixo desta confiança a pergunta não usa o cache: vai para o LLM
+// Semantic Cache — every incoming question is compared with the answers already stored: if one fits completely, it leaves the cache right away.
+// To adapt: replace contexto.cache with the questions and answers from your support (the lanes come from it) and the sample questions.
+const LIMIAR = 0.8; // below this confidence the question does not use the cache: it goes to the LLM
 const ICONES = ['↩️', '✖️', '🎓', '🧾', '⏳', '📱', '💾', '💾', '💾', '💾'];
 const CORES = ['#f472b6', '#f87171', '#a78bfa', '#fb923c', '#60a5fa', '#34d399', '#e879f9', '#facc15', '#2dd4bf', '#94a3b8'];
 
-// resposta servida do cache? (mesma regra das raias: escolheu uma guardada e com confiança alta)
+// answer served from the cache? (same rule as the lanes: it chose a stored one with high confidence)
 function doCache(resp) {
   const a = resp && resp.mesma;
   if (!a || !a.probabilities || a.choice === 'nova') return false;
@@ -13,61 +13,61 @@ function doCache(resp) {
 
 export default {
   id: 'cache-semantico',
-  titulo: 'Cache Semântico',
+  titulo: 'Semantic Cache',
   emoji: '💾',
   categoria: 'construtores',
   ordem: 51,
-  resumo: 'Cada pergunta que chega é comparada com as já respondidas: se uma resposta guardada serve inteira, ela sai na hora, sem chamar o LLM.',
-  descricao: 'Embedding acha perguntas "parecidas", e é aí que o cache erra: "prazo para pedir reembolso" e "quanto tempo demora o reembolso" são vizinhas e pedem respostas diferentes. O Jev decide se a resposta guardada responde a nova pergunta por inteiro; na dúvida, a pergunta vai para o LLM.',
+  resumo: 'Every incoming question is compared with the ones already answered: if a stored answer fits as it is, it goes out right away without calling the LLM.',
+  descricao: 'Embeddings find "similar" questions, and that is where a cache goes wrong: "deadline to request a refund" and "how long does the refund take" are neighbors and need different answers. Jev decides whether the stored answer answers the new question completely; when in doubt, the question goes to the LLM.',
   marcas: ['imediato', 'limiar'],
   motor: 'fluxo',
   tema: { acento: '#2c7a8c', acento2: '#7fd1b9' },
-  origem: 'nossa sonda: 6 de 6 pares certos (paráfrases e armadilhas)',
-  tarefa: 'decidir se uma resposta já guardada no cache responde a pergunta nova por inteiro, sem mudar nada',
+  origem: 'our probe: 6 of 6 pairs correct (paraphrases and traps)',
+  tarefa: 'decide whether an answer already stored in the cache answers the new question completely, without changing anything',
 
   contexto: {
-    atendimento: 'chat do site da Escola Trilha Criativa, cursos online de design e fotografia',
+    atendimento: 'chat on the Escola Trilha Criativa website, online design and photography courses',
     cache: [
-      { id: 'reembolso', curto: 'Prazo do reembolso', pergunta: 'Qual o prazo para pedir reembolso?', resposta: 'Você pode pedir o reembolso em até 7 dias corridos depois da compra, em Minha conta › Pedidos.' },
-      { id: 'cancelar', curto: 'Cancelar assinatura', pergunta: 'Como cancelo minha assinatura?', resposta: 'Em Minha conta › Assinatura › Cancelar. O acesso continua até o fim do período já pago.' },
-      { id: 'certificado', curto: 'Tem certificado?', pergunta: 'O curso tem certificado?', resposta: 'Sim. O certificado digital sai automaticamente quando você conclui 100% das aulas.' },
-      { id: 'boleto', curto: 'Pagar no boleto', pergunta: 'Posso pagar no boleto?', resposta: 'Sim, à vista no boleto. O acesso é liberado em até 2 dias úteis depois do pagamento.' },
-      { id: 'acesso', curto: 'Tempo de acesso', pergunta: 'Por quanto tempo tenho acesso às aulas?', resposta: 'Você tem 12 meses de acesso a todas as aulas, contados da data da compra.' },
-      { id: 'celular', curto: 'Assistir no celular', pergunta: 'Dá para assistir às aulas pelo celular?', resposta: 'Sim, pelo navegador do celular ou pelo nosso app, com a mesma conta.' },
+      { id: 'reembolso', curto: 'Refund deadline', pergunta: 'Qual o prazo para pedir reembolso?', resposta: 'Você pode pedir o reembolso em até 7 dias corridos depois da compra, em Minha conta › Pedidos.' },
+      { id: 'cancelar', curto: 'Cancel subscription', pergunta: 'Como cancelo minha assinatura?', resposta: 'Em Minha conta › Assinatura › Cancelar. O acesso continua até o fim do período já pago.' },
+      { id: 'certificado', curto: 'Is there a certificate?', pergunta: 'O curso tem certificado?', resposta: 'Sim. O certificado digital sai automaticamente quando você conclui 100% das aulas.' },
+      { id: 'boleto', curto: 'Pay by bank slip', pergunta: 'Posso pagar no boleto?', resposta: 'Sim, à vista no boleto. O acesso é liberado em até 2 dias úteis depois do pagamento.' },
+      { id: 'acesso', curto: 'Access duration', pergunta: 'Por quanto tempo tenho acesso às aulas?', resposta: 'Você tem 12 meses de acesso a todas as aulas, contados da data da compra.' },
+      { id: 'celular', curto: 'Watch on mobile', pergunta: 'Dá para assistir às aulas pelo celular?', resposta: 'Sim, pelo navegador do celular ou pelo nosso app, com a mesma conta.' },
     ],
   },
 
   decisoes: [
     {
       id: 'mesma', tipo: 'choice', titulo: 'Resposta guardada',
-      pergunta: 'Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outra coisa (outro prazo, outra forma de pagamento, outro detalhe, outra situação), escolha "nova".',
+      pergunta: 'Can this new question use a response ALREADY STORED in the cache, without changing anything? Choose a stored question only if the stored answer answers the new question completely. If the new question asks for something else (another deadline, another payment method, another detail, another situation), choose "new".',
       // as raias saem do contexto: uma por pergunta guardada + "nova"
       opcoes: (ctx) => [
-        ...ctx.cache.map((c, i) => ({ id: c.id, rotulo: c.curto, icone: ICONES[i] || '💾', cor: CORES[i] || '#94a3b8', desc: `pergunta guardada: "${c.pergunta}" — resposta guardada: "${c.resposta}"` })),
-        { id: 'nova', rotulo: 'Nova → LLM', icone: '✨', cor: '#22d3ee', desc: 'nenhuma resposta guardada responde por inteiro: a pergunta pede outra informação, outro caso ou outro detalhe, e vai para o LLM' },
+        ...ctx.cache.map((c, i) => ({ id: c.id, rotulo: c.curto, icone: ICONES[i] || '💾', cor: CORES[i] || '#94a3b8', desc: `stored question: "${c.pergunta}" — stored answer: "${c.resposta}"` })),
+        { id: 'nova', rotulo: 'New → LLM', icone: '✨', cor: '#22d3ee', desc: 'no stored answer fits completely: the question asks for other information, another case or another detail, and goes to the LLM' },
       ],
     },
   ],
 
   fluxo: {
     colunas: 'mesma',
-    rotuloItem: 'Pergunta nova',
-    rotuloFila: 'Perguntas chegando',
+    rotuloItem: 'New question',
+    rotuloFila: 'Questions arriving',
     lote: 2,
     ritmo: 2600,
-    humano: { limiar: LIMIAR, rotulo: 'Na dúvida → LLM', icone: '🤔' },
+    humano: { limiar: LIMIAR, rotulo: 'In doubt → LLM', icone: '🤔' },
     cartao: { titulo: 'pergunta', subtitulo: 'quem', meta: 'hora', avatar: 'avatar' },
-    entrada: { placeholder: 'Escreva uma pergunta de aluno (ex.: "o certificado tem carga horária?") e veja se sai do cache…', botao: 'Perguntar' },
-    rotuloFeitos: 'perguntas',
+    entrada: { placeholder: 'Write a student question (e.g. "does the certificate list class hours?") and see whether it comes from the cache…', botao: 'Ask' },
+    rotuloFeitos: 'questions',
   },
   textoItem: (item) => item.pergunta,
 
   cartaoExtra(item, resp) {
     const a = resp && resp.mesma;
     if (!a) return '';
-    if (doCache(resp)) return '<span class="mj-chip bom">💾 servida do cache</span>';
-    if (a.choice === 'nova') return '<span class="mj-chip info">✨ o LLM responde</span>';
-    return '<span class="mj-chip medio">🤔 o LLM confere</span>';
+    if (doCache(resp)) return '<span class="mj-chip bom">💾 served from the cache</span>';
+    if (a.choice === 'nova') return '<span class="mj-chip info">✨ the LLM answers</span>';
+    return '<span class="mj-chip medio">🤔 the LLM double-checks</span>';
   },
 
   aoDecidir(item, resp, extra) {
@@ -79,12 +79,12 @@ export default {
     if (!extra.total) return [];
     const c = extra.cache || 0;
     return [
-      { rotulo: 'servido do cache', valor: `${Math.round((c / extra.total) * 100)}% (${c} de ${extra.total})` },
-      { rotulo: 'chamadas de LLM evitadas', valor: String(c) },
+      { rotulo: 'served from the cache', valor: `${Math.round((c / extra.total) * 100)}% (${c} de ${extra.total})` },
+      { rotulo: 'LLM calls avoided', valor: String(c) },
     ];
   },
 
-  // em pares: a paráfrase e a armadilha do mesmo assunto chegam juntas
+  // in pairs: the paraphrase and the trap of the same subject arrive together
   dados: [
     { id: 'q1', pergunta: 'até quando eu posso pedir meu dinheiro de volta?', quem: 'Carla', hora: '09:02', avatar: '👩', esperado: { mesma: 'reembolso' } },
     { id: 'q2', pergunta: 'quanto tempo demora pra cair o reembolso no cartão?', quem: 'Rafael', hora: '09:04', avatar: '🧔', esperado: { mesma: 'nova' } },

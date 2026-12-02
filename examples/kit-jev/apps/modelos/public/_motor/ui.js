@@ -1,5 +1,5 @@
-// Componentes de interface dos modelos do Jev (sem dependências, sem build).
-// Usado por todos os motores: barras de probabilidade, medidores, anéis de confiança, inspetor, toasts e animações.
+// Interface components of the Jev models (no dependencies, no build).
+// Used by every engine: probability bars, gauges, confidence rings, inspector, toasts and animations.
 
 export const nf = (d) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: d });
 
@@ -40,15 +40,15 @@ export function el(tag, attrs, children) {
 
 export const sleep = (ms, sinal) => new Promise((ok, falha) => {
   const t = setTimeout(ok, ms);
-  if (sinal) sinal.addEventListener('abort', () => { clearTimeout(t); falha(new DOMException('parado', 'AbortError')); }, { once: true });
+  if (sinal) sinal.addEventListener('abort', () => { clearTimeout(t); falha(new DOMException('stopped', 'AbortError')); }, { once: true });
 });
 
 export const reduzMovimento = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 export function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
-// ---------- opções e rótulos das decisões ----------
-// opções podem vir como lista [{id, rotulo, desc, cor, icone}] ou objeto {id: 'descrição'}
+// ---------- options and labels of the decisions ----------
+// options may come as a list [{id, rotulo, desc, cor, icone}] or as an object {id: 'description'}
 export function listaOpcoes(dec, ctx) {
   let op = typeof dec.opcoes === 'function' ? dec.opcoes(ctx || {}) : dec.opcoes;
   if (!op) return [];
@@ -60,11 +60,11 @@ export function listaNiveis(dec) {
 }
 export function humaniza(id) { const s = String(id).replace(/[_-]+/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); }
 
-// cor de um nível de escala: do verde ao vermelho (ou o contrário, com inverter)
+// color of a scale level: from green to red (or the other way round, with inverter)
 export function corNivel(i, n, inverter) {
   const t = n <= 1 ? 0 : i / (n - 1);
   const x = inverter ? 1 - t : t;
-  const h = 150 - x * 145; // 150 = verde, 5 = vermelho
+  const h = 150 - x * 145; // 150 = green, 5 = red
   return `hsl(${h} 70% 55%)`;
 }
 
@@ -111,12 +111,12 @@ export function medidor(ans, niveis, { inverter = false, compacto = false } = {}
   return box;
 }
 
-// anel de confiança (0..1)
+// confidence ring (0..1)
 export function anel(p, { tamanho = 34, cor } = {}) {
   const v = Math.max(0, Math.min(1, p || 0));
   const r = 15, c = 2 * Math.PI * r;
   const tom = cor || (v >= 0.85 ? 'var(--mj-bom)' : v >= 0.6 ? 'var(--mj-medio)' : 'var(--mj-ruim)');
-  const s = el('span', { class: 'mj-anel', title: 'Confiança do Jev: ' + fmt.pct(v), style: { width: tamanho + 'px', height: tamanho + 'px' } });
+  const s = el('span', { class: 'mj-anel', title: 'Jev confidence: ' + fmt.pct(v), style: { width: tamanho + 'px', height: tamanho + 'px' } });
   s.innerHTML = `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="3.2"/><circle cx="18" cy="18" r="${r}" fill="none" stroke="${tom}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v)}" transform="rotate(-90 18 18)"/></svg><b>${Math.round(v * 100)}</b>`;
   return s;
 }
@@ -159,7 +159,7 @@ export function jsonCor(v) {
     .replace(/(:\s*)(true|false|null)/g, '$1<span class="b">$2</span>');
 }
 
-// ---------- animação FLIP: o elemento sai de onde está e "voa" até o novo lugar ----------
+// ---------- FLIP animation: the element leaves where it is and "flies" to its new place ----------
 export function voar(no, anexar, { atraso = 0, duracao = 520 } = {}) {
   const antes = no.getBoundingClientRect();
   anexar();
@@ -175,7 +175,7 @@ export function voar(no, anexar, { atraso = 0, duracao = 520 } = {}) {
   return anim.finished.catch(() => {});
 }
 
-// digita um texto num campo, letra a letra, como alguém de verdade
+// types a text into a field, letter by letter, like a real person
 export async function digitar(campo, texto, { sinal, velocidade = 1, aoPausar } = {}) {
   campo.value = '';
   campo.dispatchEvent(new Event('input', { bubbles: true }));

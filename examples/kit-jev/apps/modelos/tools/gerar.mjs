@@ -1,5 +1,5 @@
-// Gera public/<id>/index.html de cada modelo e confere todos os app.config.mjs.
-// Uso: node apps/modelos/tools/gerar.mjs        (sai com código 1 se algum modelo tiver problema)
+// Generates public/<id>/index.html for every model and checks all app.config.mjs files.
+// Usage: node apps/modelos/tools/gerar.mjs        (exits with code 1 if any model has a problem)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,18 +9,18 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = path.join(RAIZ, 'public');
 
 export const CATEGORIAS = {
-  'ao-vivo': 'Ao vivo: fale, mostre o rosto, jogue',
-  imediata: 'IA imediata: a tela reage enquanto você usa',
-  atendimento: 'Atendimento e caixa de entrada',
-  confianca: 'Confiança e segurança',
-  vendas: 'Vendas, marketing e criadores',
-  dados: 'Dados e back-office',
-  construtores: 'Para quem constrói com IA',
-  voz: 'Voz e tempo real',
-  educacao: 'Educação',
-  radares: 'Radares e alertas',
-  juridico: 'Jurídico e setor público',
-  'casa-jogos': 'Casa e jogos',
+  'ao-vivo': 'Live: talk, show your face, play',
+  imediata: 'Instant AI: the screen reacts while you use it',
+  atendimento: 'Support and inbox',
+  confianca: 'Trust and safety',
+  vendas: 'Sales, marketing and creators',
+  dados: 'Data and back office',
+  construtores: 'For people building with AI',
+  voz: 'Voice and real time',
+  educacao: 'Education',
+  radares: 'Radars and alerts',
+  juridico: 'Legal and public sector',
+  'casa-jogos': 'Home and games',
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -28,7 +28,7 @@ export const favicon = (emoji) => `data:image/svg+xml,${encodeURIComponent(`<svg
 
 export function paginaApp(spec, { motor = '../_motor/', hosted = true } = {}) {
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -40,7 +40,7 @@ export function paginaApp(spec, { motor = '../_motor/', hosted = true } = {}) {
 <link rel="stylesheet" href="${motor}motor.css">
 ${hosted ? '<script>window.MJ_HOSTED = true; window.MJ_KIT = true;</script>\n' : ''}</head>
 <body>
-<noscript>Este app precisa de JavaScript.</noscript>
+<noscript>This app needs JavaScript.</noscript>
 <script type="module">
   import { iniciar } from '${motor}motor.js';
   import spec from './app.config.mjs';
@@ -60,9 +60,9 @@ export async function carregarTodos() {
     try {
       spec = (await import(pathToFileURL(arq).href + '?t=' + fs.statSync(arq).mtimeMs)).default;
       problemas = conferirModelo(spec);
-      if (spec.id !== id) problemas.push(`id "${spec.id}" diferente da pasta "${id}"`);
-      if (!CATEGORIAS[spec.categoria]) problemas.push(`categoria desconhecida: ${spec.categoria}`);
-    } catch (e) { problemas = ['não carregou: ' + e.message]; }
+      if (spec.id !== id) problemas.push(`id "${spec.id}" does not match folder "${id}"`);
+      if (!CATEGORIAS[spec.categoria]) problemas.push(`unknown category: ${spec.categoria}`);
+    } catch (e) { problemas = ['failed to load: ' + e.message]; }
     out.push({ id, spec, problemas });
   }
   return out;
@@ -78,7 +78,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   }
   const porCat = {};
   for (const { spec } of todos) if (spec) porCat[spec.categoria] = (porCat[spec.categoria] || 0) + 1;
-  console.log(`${todos.length} modelos, ${todos.length - ruins} ok, ${ruins} com problema`);
+  console.log(`${todos.length} models, ${todos.length - ruins} ok, ${ruins} with problems`);
   console.log(Object.entries(porCat).map(([k, v]) => `${k}: ${v}`).join(' · '));
   process.exit(ruins ? 1 : 0);
 }

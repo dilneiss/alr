@@ -47,11 +47,11 @@ const sistema = (texto) => ({ texto, quem: '__sistema', classe: 'sistema' });
 
 export default {
   id: 'agente-voz-turnos',
-  titulo: 'Agente de Voz que Sabe Quando Falar',
+  titulo: 'A Voice Agent That Knows When to Speak',
   emoji: '🎙️',
   categoria: 'voz',
   ordem: 62,
-  resumo: 'O agente de voz espera quando você pensa, segue quando você diz "uhum" e para quando você diz "peraí".',
+  resumo: 'The voice agent waits while you think, keeps going when you say "uh-huh", and stops the moment you say "hold on".',
   descricao: 'Cada pedaço de fala vai ao Jev, que decide em ~0,3 s se a pessoa terminou e que tipo de som foi aquilo: concordância, interrupção, pergunta, pausa para pensar ou fim de frase. É o que separa um agente que atropela o cliente de um que conversa.',
   marcas: ['imediato', 'limiar'],
   motor: 'conversa',

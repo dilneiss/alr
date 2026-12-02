@@ -49,11 +49,11 @@ const item = (id, rotulo, pergunta) => ({ id, tipo: 'noul', papel: 'checklist', 
 
 export default {
   id: 'auditor-ligacoes',
-  titulo: 'Auditor de Ligações',
+  titulo: 'Call Auditor',
   emoji: '🎧',
   categoria: 'vendas',
   ordem: 32,
-  resumo: 'A cada fala da ligação o Jev confere o roteiro do vendedor e lê o cliente: objeção, interesse e o que falta fazer.',
+  resumo: 'At every turn of the call, Jev checks the salesperson against the script and reads the customer: objection, interest and what still needs doing.',
   descricao: 'Nas falas do vendedor o Jev confere os 6 itens do roteiro de vendas; nas do cliente, decide a objeção e o nível de interesse. Tudo dentro do tempo da conversa: a dica aparece logo depois da objeção, e o placar fecha a ligação com o que ficou faltando.',
   marcas: ['imediato', 'volume', 'lista fechada'],
   motor: 'conversa',

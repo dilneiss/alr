@@ -1,38 +1,38 @@
-// Mesmo Produto? — antes de comparar preço com o concorrente, o Jev confere se os dois anúncios vendem o MESMO produto, na mesma variação.
-// Para adaptar: coloque os seus anúncios (lado 'a') e os do concorrente (lado 'b'), e os pares candidatos que o seu código acha por semelhança de nome.
+// Same Product? — before comparing the price with the competitor, Jev checks whether both listings sell the SAME product, in the same variation.
+// To adapt: put your listings (side 'a') and the competitor ones (side 'b'), and the candidate pairs your code finds by name similarity.
 export default {
   id: 'mesmo-produto',
-  titulo: 'Mesmo Produto?',
+  titulo: 'Same Product?',
   emoji: '⚖️',
   categoria: 'vendas',
   ordem: 29,
-  resumo: 'Confere se o anúncio do concorrente é o mesmo produto antes de comparar preço: pega 110 V × 220 V, 128 × 256 GB, cor e kit.',
-  descricao: 'Comparar preço de produtos diferentes leva a baixar preço à toa. Para cada par candidato, o Jev decide se é o mesmo produto, na mesma variação, e qual é a diferença. Só os pares acima de 70% de certeza entram na comparação de preço (linha verde); se falta um dado, como a voltagem, a certeza cai e o par fica de fora.',
+  resumo: 'It checks whether the competitor listing is the same product before comparing prices: it catches 110 V versus 220 V, 128 versus 256 GB, color and bundle.',
+  descricao: 'Comparing the price of different products leads to cutting prices for nothing. For every candidate pair, Jev decides whether it is the same product in the same variation and what the difference is. Only pairs above 70% certainty enter the price comparison (green row); if a data point is missing, such as the voltage, certainty drops and the pair stays out.',
   marcas: ['volume', 'limiar', 'lista fechada'],
   motor: 'pares',
   tema: { acento: '#7c3aed', acento2: '#22d3ee' },
 
   contexto: {
-    tarefa: 'monitorar o preço do concorrente: só comparar o preço quando os dois anúncios vendem o mesmo produto, na mesma variação',
-    lojas: 'A = nossa loja (Casa Maré); B = concorrente (MegaShop)',
+    tarefa: 'monitor the competitor price: only compare the price when both listings sell the same product in the same variation',
+    lojas: 'A = our store (Casa Maré); B = competitor (MegaShop)',
   },
 
   decisoes: [
     {
       id: 'mesmo', tipo: 'noul', titulo: 'Mesmo produto', limiar: 0.7,
-      pergunta: 'Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: "Pro"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.',
+      pergunta: 'Do listings A and B sell EXACTLY the same product, in the same variation (same model, color, voltage, capacity and quantity)? A difference in spelling, word order or abbreviation does not count. If the color changes, the voltage (110 V × 220 V), the capacity (128 GB × 256 GB), the model (e.g. "Pro"), kit × single piece, or if one is an accessory of the other, answer no.',
     },
     {
-      id: 'diferenca', tipo: 'choice', titulo: 'Diferença principal',
-      pergunta: 'Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente ("Pro", "Max", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.',
+      id: 'diferenca', tipo: 'choice', titulo: 'Main difference',
+      pergunta: 'What is the main difference between the product in listing A and the one in listing B? Rules: 110 V × 220 V or dual voltage → voltage; different GB, liters or ml → capacity; different color → color; different version or model ("Pro", "Max", another generation) → model; kit or set × single piece → kit × unit; one is an accessory of the other, or they have a different function → another product; only the spelling changes → none.',
       opcoes: [
-        { id: 'voltagem', rotulo: 'voltagem', icone: '⚡', tom: 'ruim', desc: 'voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só' },
-        { id: 'capacidade', rotulo: 'capacidade', icone: '💾', tom: 'ruim', desc: 'capacidade diferente: 128 GB × 256 GB, 3 L × 2 L' },
-        { id: 'cor', rotulo: 'cor', icone: '🎨', tom: 'ruim', desc: 'mesmo modelo em outra cor: branco × preto' },
-        { id: 'modelo', rotulo: 'modelo', icone: '🔖', tom: 'ruim', desc: 'outro modelo ou versão: Pro, Max, Lite, outra geração' },
-        { id: 'kit_vs_unidade', rotulo: 'kit × unidade', icone: '📦', tom: 'ruim', desc: 'um é kit ou jogo com várias peças e o outro é uma peça avulsa' },
-        { id: 'outro_produto', rotulo: 'outro produto', icone: '🔀', tom: 'ruim', desc: 'um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente' },
-        { id: 'nenhuma', rotulo: 'nenhuma diferença', icone: '✅', tom: 'bom', desc: 'mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação' },
+        { id: 'voltagem', rotulo: 'voltage', icone: '⚡', tom: 'ruim', desc: 'different voltage: 110 V × 220 V, or dual voltage × a single voltage' },
+        { id: 'capacidade', rotulo: 'capacity', icone: '💾', tom: 'ruim', desc: 'different capacity: 128 GB × 256 GB, 3 L × 2 L' },
+        { id: 'cor', rotulo: 'color', icone: '🎨', tom: 'ruim', desc: 'same model in another color: white × black' },
+        { id: 'modelo', rotulo: 'model', icone: '🔖', tom: 'ruim', desc: 'another model or version: Pro, Max, Lite, another generation' },
+        { id: 'kit_vs_unidade', rotulo: 'kit × unit', icone: '📦', tom: 'ruim', desc: 'one is a kit or set with several pieces and the other is a single piece' },
+        { id: 'outro_produto', rotulo: 'another product', icone: '🔀', tom: 'ruim', desc: 'one is an accessory of the other (case, sleeve, replacement part) or they have a different function' },
+        { id: 'nenhuma', rotulo: 'no difference', icone: '✅', tom: 'bom', desc: 'same product and same variation: only the spelling, the word order or the abbreviation changes' },
       ],
     },
   ],
@@ -42,14 +42,14 @@ export default {
     limiar: 0.7,
     lote: 1,
     ritmo: 1900,
-    rotuloA: 'Anúncio A (nossa loja)',
-    rotuloB: 'Anúncio B (concorrente)',
-    rotuloSim: 'mesmo produto',
-    rotuloNao: 'produtos diferentes',
-    rotuloSimCurto: 'comparar preço',
-    rotuloNaoCurto: 'não comparar',
-    tituloPlacar: 'Pares conferidos',
-    tituloLista: 'Pares avaliados (comparar preço só acima de 70%)',
+    rotuloA: 'Listing A (our store)',
+    rotuloB: 'Listing B (competitor)',
+    rotuloSim: 'same product',
+    rotuloNao: 'different products',
+    rotuloSimCurto: 'compare price',
+    rotuloNaoCurto: 'do not compare',
+    tituloPlacar: 'Pairs checked',
+    tituloLista: 'Pairs evaluated (compare price only above 70%)',
     cartao: { titulo: 'anuncio', subtitulo: 'preco', texto: 'ficha' },
   },
   textoItem: (p) => `${p.anuncio} — ${p.ficha}`,
@@ -73,7 +73,7 @@ export default {
     { id: 'b10', lado: 'b', anuncio: 'Cafeteira Aroma Plus Inox 30 Cafés', ficha: 'jarra de vidro · corta pingo', preco: 'R$ 149,90' },
   ],
 
-  // pares candidatos (o seu código acha por nome parecido); o 3º elemento é o esperado, usado no teste
+  // candidate pairs (your code finds them by similar name); the 3rd element is the expectation, used in the test
   paresDemo: [
     ['a1', 'b1', { mesmo: false, diferenca: 'voltagem' }],
     ['a1', 'b2', { mesmo: true, diferenca: 'nenhuma' }],
@@ -84,6 +84,6 @@ export default {
     ['a4', 'b7', { mesmo: false, diferenca: 'outro_produto' }],
     ['a5', 'b9', { mesmo: true, diferenca: 'nenhuma' }],
     ['a5', 'b8', { mesmo: false, diferenca: 'kit_vs_unidade' }],
-    ['a6', 'b10', { diferenca: ['nenhuma', 'voltagem'] }],   // B não informa a voltagem: na dúvida, não compara
+    ['a6', 'b10', { diferenca: ['nenhuma', 'voltagem'] }],   // B does not state the voltage: when in doubt, do not compare
   ],
 };

@@ -13,11 +13,11 @@ const HORARIOS = [
 
 export default {
   id: 'recepcionista-whatsapp',
-  titulo: 'Recepcionista de WhatsApp',
+  titulo: 'WhatsApp Receptionist',
   emoji: '🦷',
   categoria: 'atendimento',
   ordem: 9,
-  resumo: 'Entende "consigo amanhã depois do almoço, mas saio antes das 4" e marca só em horário livre de verdade.',
+  resumo: 'It understands "I can do tomorrow after lunch, but I leave before 4" and only books a slot that is really free.',
   descricao: 'A cada mensagem o Jev decide a intenção do paciente, escolhe UM dos horários livres da agenda (ou "nenhum serve", ou "perguntar") e percebe urgência. As respostas são modelos prontos da clínica: nada de horário inventado nem promessa que ninguém fez.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',

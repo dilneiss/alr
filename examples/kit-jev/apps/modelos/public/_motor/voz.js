@@ -1,5 +1,5 @@
-// Voz dos apps "ao vivo" (motor palco): microfone do navegador (Web Speech API, pt-BR, parciais enquanto você fala),
-// digitação que vale como fala e fala simulada — a demonstração passa pelo MESMO caminho do microfone.
+// Voice of the apps "ao vivo" (stage engine): browser microphone (Web Speech API, partials while you speak),
+// typing that counts as speech and simulated speech — the demonstration goes through the SAME microphone path.
 import { el } from './ui.js';
 
 export const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
@@ -9,17 +9,17 @@ const TECLADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 
 export function mensagemErro(err) {
   return ({
-    'not-allowed': 'O navegador bloqueou o microfone. Libere no cadeado da barra de endereço — ou use os exemplos, ou digite.',
-    'service-not-allowed': 'O reconhecimento de voz não está liberado neste navegador. Use o Chrome, o Edge ou o Safari — ou digite.',
+    'not-allowed': 'The browser blocked the microphone. Allow it in the address bar lock — or use the examples, or type.',
+    'service-not-allowed': 'Speech recognition is not allowed in this browser. Use Chrome, Edge or Safari — or type.',
     'audio-capture': 'Nenhum microfone encontrado. Conecte um microfone — ou use os exemplos, ou digite.',
     network: 'O reconhecimento de voz do navegador precisa de internet e falhou agora. Tente de novo — ou digite.',
-    'language-not-supported': 'O reconhecimento de voz em português não está disponível neste navegador.',
+    'language-not-supported': 'Speech recognition for this language is not available in this browser.',
   })[err] || `O microfone parou (${err}). Tente de novo — ou digite.`;
 }
 
-// Microfone com reconhecimento contínuo. onTexto(final, parcial): final = tudo o que já foi fechado desde ligar().
-// medidor: false não abre o 2º getUserMedia do medidor de volume (para o app que já grava o próprio áudio: no Safari do
-// iPhone, duas capturas podem derrubar a gravação)
+// Continuous-recognition microphone. onTexto(final, parcial): final = everything closed since start().
+// meter: false does not open the 2nd getUserMedia for the volume meter (for apps that already record their own audio: in Safari on
+// iPhone, two captures can kill the recording)
 export function criarMicrofone({ onTexto, onEstado, onNivel, medidor = true }) {
   const M = { ligado: false, rec: null, fatal: false, anteriores: '', sessao: '', medidor: null };
 
@@ -42,15 +42,15 @@ export function criarMicrofone({ onTexto, onEstado, onNivel, medidor = true }) {
       };
       loop();
       M.medidor = { parar() { cancelAnimationFrame(raf); stream.getTracks().forEach((t) => t.stop()); ac.close().catch(() => {}); } };
-    } catch { /* sem medidor: segue só com o reconhecimento */ }
+    } catch { /* no meter: it goes on with the recognition only */ }
   }
 
   function ligar() {
     if (M.ligado) return true;
-    if (!SR) { onEstado('erro', 'Este navegador não tem reconhecimento de voz (o Firefox não tem). Use o Chrome, o Edge ou o Safari — ou digite.'); return false; }
-    if (!window.isSecureContext) { onEstado('erro', 'O microfone só funciona em conexão segura (https ou localhost).'); return false; }
+    if (!SR) { onEstado('erro', 'This browser has no speech recognition (Firefox has none). Use Chrome, Edge or Safari — or type.'); return false; }
+    if (!window.isSecureContext) { onEstado('erro', 'The microphone only works on a secure connection (https or localhost).'); return false; }
     let rec;
-    try { rec = new SR(); } catch { onEstado('erro', 'Não consegui iniciar o reconhecimento de voz neste navegador.'); return false; }
+    try { rec = new SR(); } catch { onEstado('erro', 'I could not start speech recognition in this browser.'); return false; }
     rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
     rec.onstart = () => { if (M.rec === rec) onEstado('ouvindo'); };
     rec.onresult = (e) => {
@@ -74,21 +74,21 @@ export function criarMicrofone({ onTexto, onEstado, onNivel, medidor = true }) {
       if (M.rec !== rec) return;
       M.anteriores = (M.anteriores + ' ' + M.sessao).replace(/\s+/g, ' ').trim(); M.sessao = '';
       if (M.ligado && !M.fatal) { try { rec.start(); } catch { desligar(true); } }
-      else if (M.rec === rec) M.rec = null;   // desligar({ esperarFinal }): o último final já chegou
+      else if (M.rec === rec) M.rec = null;   // stop({ waitFinal }): the last final already arrived
     };
     Object.assign(M, { ligado: true, rec, fatal: false, anteriores: '', sessao: '' });
-    try { rec.start(); } catch { M.fatal = true; onEstado('erro', 'Não foi possível ligar o microfone neste navegador.'); desligar(true); return false; }
+    try { rec.start(); } catch { M.fatal = true; onEstado('erro', 'I could not turn the microphone on in this browser.'); desligar(true); return false; }
     if (medidor) iniciarMedidor();
     return true;
   }
 
-  // esperarFinal: o reconhecedor ainda entrega a última frase (até 1,5 s) em vez de descartá-la
+  // waitFinal: the recognizer still delivers the last sentence (up to 1.5 s) instead of dropping it
   function desligar(silencioso, { esperarFinal = false } = {}) {
     const rec = M.rec;
     M.ligado = false;
     if (esperarFinal && rec) setTimeout(() => { if (M.rec === rec) M.rec = null; }, 1500); else M.rec = null;
     if (M.medidor) { M.medidor.parar(); M.medidor = null; }
-    try { rec && rec.stop(); } catch { /* já parado */ }
+    try { rec && rec.stop(); } catch { /* already stopped */ }
     onNivel && onNivel(0);
     onEstado('parado', silencioso ? null : 'Microfone desligado.');
   }
@@ -98,7 +98,7 @@ export function criarMicrofone({ onTexto, onEstado, onNivel, medidor = true }) {
 
 // Fala simulada: parciais palavra por palavra e um final a cada fim de frase, como o reconhecedor de verdade.
 export function simularFala(texto, { onTexto, onNivel, onFim, velocidade = 1 }) {
-  const frases = String(texto).match(/(?:\d\.\d|[^.!?…])+[.!?…]*/g) || [String(texto)];   // "1.200" não fecha frase
+  const frases = String(texto).match(/(?:\d\.\d|[^.!?…])+[.!?…]*/g) || [String(texto)];   // "1.200" does not close a sentence
   let f = 0, w = 0, final = '', timer = null, parado = false;
   const palavras = () => frases[f].trim().split(/\s+/).filter(Boolean);
   function passo() {
@@ -126,17 +126,17 @@ export function simularFala(texto, { onTexto, onNivel, onFim, velocidade = 1 }) 
   return { parar() { parado = true; clearTimeout(timer); onNivel && onNivel(0); }, get ativo() { return !parado && f < frases.length; } };
 }
 
-// Barra de voz pronta: microfone, o que você está dizendo (final + parcial), campo para digitar e exemplos.
-//   onTexto(final, parcial)     → a cada mudança
-//   onPausa(texto, {final, parcial}) → numa pausa curta da fala (ou da digitação): é a hora de perguntar ao Jev
-//                                 (parcial vazio = a frase já fechou)
+// Ready voice bar: microphone, what you are saying (final + partial), a field to type and examples.
+//   onTexto(final, parcial)     → on every change
+//   onPausa(texto, {final, parcial}) → on a short speech (or typing) pause: it is time to ask Jev
+//                                 (empty partial = the sentence already closed)
 //   onFrase(frase)              → cada frase que o reconhecedor fechou (ou Enter no campo)
-//   onExemplo(texto, ex)        → antes de "falar" um exemplo clicado (ex.: limpar() para começar uma rodada nova);
-//                                 devolva false para não falar
-//   onNivel(v)                  → volume da voz, de 0 a 1 (microfone ou fala simulada), várias vezes por segundo
+//   onExemplo(texto, ex)        → before "falar" a clicked example (e.g. clear() to start a fresh round);
+//                                 return false to keep it quiet
+//   onNivel(v)                  → voice volume, 0 to 1 (microphone or simulated speech), several times per second
 export function barraVoz({ exemplos = [], dica = 'Aperte o microfone e fale — ou digite', placeholder = 'Digite e aperte Enter', pausaMs = 380, onTexto, onPausa, onFrase, onExemplo, onNivel, rotuloExemplos = 'Exemplos' } = {}) {
-  // final = o que já fechou desde o último limpar(); prefixo = o que já existia quando a fonte atual (microfone ou fala
-  // simulada) começou; o microfone devolve o texto acumulado da sessão, então micBase guarda o que veio antes de limpar()
+  // final = what closed since the last clear(); prefix = what already existed when the current source (microphone or
+  // simulated speech) started; the microphone returns the session's accumulated text, so micBase keeps what came before clear()
   let final = '', parcial = '', ultimaPausa = '', tPausa = null, sim = null, prefixo = '', micBase = '', micTotal = '';
   const junta = (a, b) => (a + ' ' + b).replace(/\s+/g, ' ').trim();
   const nivel = el('span', { class: 'mj-voz-nivel', 'aria-hidden': 'true' });
@@ -144,7 +144,7 @@ export function barraVoz({ exemplos = [], dica = 'Aperte o microfone e fale — 
   const fin = el('span', { class: 'fin' }), par = el('span', { class: 'par' });
   const linha = el('p', { class: 'mj-voz-linha', 'aria-live': 'polite' }, [fin, par]);
   const estado = el('p', { class: 'mj-voz-estado', text: dica });
-  const campo = el('input', { class: 'mj-voz-campo', type: 'text', placeholder, 'aria-label': 'Digite o que você falaria', autocomplete: 'off', enterkeyhint: 'send' });
+  const campo = el('input', { class: 'mj-voz-campo', type: 'text', placeholder, 'aria-label': 'Type what you would say', autocomplete: 'off', enterkeyhint: 'send' });
   const btTec = el('button', { class: 'mj-voz-tec', type: 'button', title: 'Digitar em vez de falar', 'aria-label': 'Digitar em vez de falar', html: TECLADO });
   const botaoEx = (ex) => el('button', {
     class: 'mj-voz-ex', type: 'button', title: 'Simular esta fala',
@@ -165,7 +165,7 @@ export function barraVoz({ exemplos = [], dica = 'Aperte o microfone e fale — 
     fin.textContent = t ? t + (parcial ? ' ' : '') : '';
     par.textContent = parcial;
     no.classList.toggle('tem-texto', !!(final || parcial));
-    linha.scrollTop = linha.scrollHeight;   // a linha mostra 2 linhas: as palavras mais novas ficam à vista
+    linha.scrollTop = linha.scrollHeight;   // the line shows 2 rows: the newest words stay in view
   }
 
   function pausa() {
@@ -176,7 +176,7 @@ export function barraVoz({ exemplos = [], dica = 'Aperte o microfone e fale — 
     onPausa && onPausa(t, { final, parcial });
   }
 
-  // fin = tudo o que já fechou desde o último limpar(); par = o que ainda está sendo dito
+  // fin = everything closed since the last clear(); par = what is still being said
   function receber(novoFinal, novoParcial) {
     const antes = final;
     final = novoFinal.replace(/\s+/g, ' ').trim();
@@ -197,7 +197,7 @@ export function barraVoz({ exemplos = [], dica = 'Aperte o microfone e fale — 
     no.classList.toggle('erro', tipo === 'erro');
     btMic.setAttribute('aria-pressed', String(tipo === 'ouvindo'));
     btMic.setAttribute('aria-label', tipo === 'ouvindo' ? 'Desligar o microfone' : 'Ligar o microfone');
-    estado.textContent = tipo === 'ouvindo' ? 'Ouvindo… fale à vontade' : (msg || dica);
+    estado.textContent = tipo === 'ouvindo' ? 'Listening… go ahead' : (msg || dica);
   }
 
   const mic = criarMicrofone({
@@ -254,7 +254,7 @@ export function barraVoz({ exemplos = [], dica = 'Aperte o microfone e fale — 
     });
   }
 
-  // começa uma rodada nova: esquece o que já foi dito (o microfone continua ligado, se estiver)
+  // starts a fresh round: forgets what was said (the microphone stays on, if it was on)
   function limpar() {
     clearTimeout(tPausa); tPausa = null;
     micBase = micTotal;

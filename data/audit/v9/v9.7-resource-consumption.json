@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "generated_at_utc": "2026-12-02T23:15:22.346586+00:00",
+  "development_hardware_redacted": {
+    "cpu_model": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "logical_cpus": 20,
+    "physical_cores": 14,
+    "total_ram_gib": 63.69,
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "gpu_total_vram_mib": 6143.5,
+    "bf16_supported": true
+  },
+  "gpu_training_resource_usage": {
+    "runs_completed": 7,
+    "peak_vram_mib_across_runs": 1333.61,
+    "vram_batch_probe_selected": {
+      "multiplier": 4,
+      "batches": {
+        "e5": 384,
+        "q": 256,
+        "nli": 128
+      },
+      "ms_per_step": 114.45,
+      "seq_per_sec": 8030.0,
+      "peak_vram_mib": 789.93,
+      "within_vram_budget": true,
+      "oom": false
+    },
+    "peak_vram_mib_probe_max": 1393.27
+  },
+  "cpu_production_footprint_pareto": [
+    {
+      "tag": "v96_primary_baseline",
+      "artifact_bytes": 9670834,
+      "weight_ram_bytes": 7892832,
+      "k3_warm_ms": 18.398500000000002,
+      "banking77_res": 0.3933333333333333,
+      "clinc150_top1": 0.53,
+      "clinc150_res": 0.11666666666666667
+    },
+    {
+      "tag": "v97_pareto_p5m_seed11",
+      "artifact_bytes": 3409017,
+      "weight_ram_bytes": 2514912,
+      "k3_warm_ms": 2.7167,
+      "banking77_res": 0.2866666666666667,
+      "clinc150_top1": 0.4666666666666667,
+      "clinc150_res": 0.11333333333333333
+    },
+    {
+      "tag": "v97_pareto_p8m_seed11",
+      "artifact_bytes": 7252976,
+      "weight_ram_bytes": 5731040,
+      "k3_warm_ms": 13.984699999999998,
+      "banking77_res": 0.41,
+      "clinc150_top1": 0.57,
+      "clinc150_res": 0.13
+    },
+    {
+      "tag": "v97_primary_seed11",
+      "artifact_bytes": 9670788,
+      "weight_ram_bytes": 7892832,
+      "k3_warm_ms": 17.4876,
+      "banking77_res": 0.43666666666666665,
+      "clinc150_top1": 0.5366666666666666,
+      "clinc150_res": 0.16333333333333333
+    }
+  ],
+  "cache_storage_bytes": 6753874,
+  "production_cpu_only_verified": true,
+  "production_onnx_free_minimal_verified": true
+}

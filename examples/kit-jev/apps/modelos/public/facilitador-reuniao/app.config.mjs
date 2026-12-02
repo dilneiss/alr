@@ -15,11 +15,11 @@ const temDono = (resp) => !!(resp.tem_responsavel && resp.tem_responsavel.noul >
 
 export default {
   id: 'facilitador-reuniao',
-  titulo: 'Facilitador de Reunião',
+  titulo: 'Meeting Facilitator',
   emoji: '🧭',
   categoria: 'voz',
   ordem: 64,
-  resumo: 'Escuta a reunião, anota decisões e tarefas na hora, cobra dono e puxa o grupo de volta quando a conversa foge da pauta.',
+  resumo: 'It listens to the meeting, writes down decisions and tasks as they happen, asks for an owner and pulls the group back when the talk drifts off the agenda.',
   descricao: 'Cada fala vai ao Jev, que escolhe o tipo dela numa lista fechada e diz se a tarefa tem responsável. A ata se monta sozinha durante a reunião: decisão registrada, tarefa sem dono cobrada na hora, fuga da pauta devolvida ao assunto.',
   marcas: ['imediato', 'volume', 'lista fechada'],
   motor: 'conversa',

@@ -1,5 +1,5 @@
-// Motor PROVAS (Banco de Provas): roda o Jev em exemplos rotulados e mostra acerto, calibração e o limiar
-// que permite automatizar X% das decisões mantendo Y% de acerto — a resposta à pergunta "posso confiar?".
+// TEST SET engine (Proof Bench): runs Jev on labeled examples and shows accuracy, calibration and the threshold
+// that lets you automate X% of the decisions while keeping Y% accuracy — the answer to "can I trust it?".
 import { el, esc, fmt, sleep, chip, toast } from './ui.js';
 
 export function criar({ spec, area, decidir }) {
@@ -8,10 +8,10 @@ export function criar({ spec, area, decidir }) {
   let res = []; // {id, texto, rotulo, previsto, conf, ok}
 
   // ---------- editor da prova ----------
-  const tipo = el('select', {}, [el('option', { value: 'choice', text: 'choice (escolher uma opção)' }), el('option', { value: 'noul', text: 'noul (sim ou não)' })]);
+  const tipo = el('select', {}, [el('option', { value: 'choice', text: 'choice (pick one option)' }), el('option', { value: 'noul', text: 'noul (yes or no)' })]);
   const pergunta = el('textarea', { style: { minHeight: '70px' } });
-  const opcoes = el('textarea', { style: { minHeight: '90px' }, placeholder: 'uma opção por linha: id: descrição' });
-  const exemplos = el('textarea', { style: { minHeight: '180px' }, placeholder: 'um exemplo por linha: texto ; rótulo certo' });
+  const opcoes = el('textarea', { style: { minHeight: '90px' }, placeholder: 'one option per line: id: description' });
+  const exemplos = el('textarea', { style: { minHeight: '180px' }, placeholder: 'one example per line: text ; correct label' });
   function carregar(p) {
     tipo.value = p.pergunta.tipo || 'choice';
     pergunta.value = p.pergunta.pergunta || '';
@@ -19,13 +19,13 @@ export function criar({ spec, area, decidir }) {
     exemplos.value = (p.exemplos || []).map((e) => `${e.texto} ; ${e.rotulo}`).join('\n');
   }
   carregar({ pergunta: B.pergunta || { tipo: 'choice', pergunta: '' }, exemplos: B.exemplos || [] });
-  const btRodar = el('button', { class: 'mj-btn mj-btn--primario', type: 'button', onclick: () => rodar().catch(() => {}) }, ['Rodar a prova']);
+  const btRodar = el('button', { class: 'mj-btn mj-btn--primario', type: 'button', onclick: () => rodar().catch(() => {}) }, ['Run the test']);
   const esquerda = el('section', { class: 'bloco mj-painel-box' }, [
     el('h3', { class: 'mj-sec-t', text: 'A prova (troque pelos seus dados)' }),
     el('label', { text: 'Tipo de pergunta' }), tipo,
     el('label', { text: 'Pergunta ao Jev' }), pergunta,
-    el('label', { text: 'Opções (só para choice)' }), opcoes,
-    el('label', { text: `Exemplos rotulados (até 120; o Jev vê o texto, nunca o rótulo)` }), exemplos,
+    el('label', { text: 'Options (choice only)' }), opcoes,
+    el('label', { text: `Labeled examples (up to 120; Jev sees the text, never the label)` }), exemplos,
     el('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } }, [btRodar]),
   ]);
 
@@ -36,7 +36,7 @@ export function criar({ spec, area, decidir }) {
     el('div', { class: 'mj-contador' }, [kAuto, el('span', { text: 'automatizado' })]),
     el('div', { class: 'mj-contador' }, [kAcAuto, el('span', { text: 'acerto do automatizado' })]),
   ]);
-  const slider = el('input', { type: 'range', min: '0.3', max: '0.99', step: '0.01', value: '0.8', 'aria-label': 'Limiar de confiança' });
+  const slider = el('input', { type: 'range', min: '0.3', max: '0.99', step: '0.01', value: '0.8', 'aria-label': 'Confidence threshold' });
   const vSlider = el('b', { class: 'mj-num', text: '80%' });
   slider.addEventListener('input', () => { vSlider.textContent = fmt.pct(+slider.value); placar(); });
   const curva = el('div');
@@ -44,8 +44,8 @@ export function criar({ spec, area, decidir }) {
   const custoEl = el('p', { class: 'dim', style: { fontSize: '12.5px', margin: '8px 0 0' } });
   const direita = el('section', { class: 'bloco mj-painel-box' }, [
     el('h3', { class: 'mj-sec-t', text: 'O que a prova mostrou' }), grandes,
-    el('div', { class: 'mj-limiar' }, [el('span', { text: 'Automatizar quando a confiança for ≥' }), slider, vSlider]),
-    el('p', { class: 'dim', style: { fontSize: '12.5px', margin: '0 0 10px' }, text: 'Acima do limiar o sistema age sozinho; abaixo, a decisão vai para uma pessoa. A curva mostra se a confiança do Jev quer dizer alguma coisa no SEU caso.' }),
+    el('div', { class: 'mj-limiar' }, [el('span', { text: 'Automate when confidence is ≥' }), slider, vSlider]),
+    el('p', { class: 'dim', style: { fontSize: '12.5px', margin: '0 0 10px' }, text: 'Above the threshold the system acts on its own; below it, the decision goes to a person. The curve shows whether Jev confidence thatr dizer alguma coisa no SEU caso.' }),
     curva, custoEl,
     el('div', { style: { maxHeight: '300px', overflow: 'auto', marginTop: '10px' } }, [tabela]),
   ]);
@@ -80,7 +80,7 @@ export function criar({ spec, area, decidir }) {
       if (g.length) pts.push({ x: (bins[i] + Math.min(1, bins[i + 1])) / 2, y: g.filter((r) => r.ok).length / g.length, n: g.length });
     }
     const W = 520, H = 210, X = (v) => 40 + ((v - 0.5) / 0.5) * (W - 60), Y = (v) => H - 26 - v * (H - 46);
-    let s = `<svg class="mj-curva" viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva de calibração">`;
+    let s = `<svg class="mj-curva" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calibration curve">`;
     for (let v = 0; v <= 1; v += 0.25) s += `<line x1="40" x2="${W - 20}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".08"/><text x="6" y="${Y(v) + 3}">${Math.round(v * 100)}%</text>`;
     for (const v of [0.5, 0.6, 0.7, 0.8, 0.9, 1]) s += `<text x="${X(v) - 10}" y="${H - 8}">${Math.round(v * 100)}%</text>`;
     s += `<line x1="${X(0.5)}" y1="${Y(0.5)}" x2="${X(1)}" y2="${Y(1)}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="4 4"/>`;
@@ -88,7 +88,7 @@ export function criar({ spec, area, decidir }) {
     if (pts.length > 1) s += `<polyline fill="none" stroke="var(--mj-acento)" stroke-width="2.5" points="${pts.map((p) => `${X(p.x)},${Y(p.y)}`).join(' ')}"/>`;
     for (const p of pts) s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${4 + Math.min(8, p.n / 3)}" fill="var(--mj-acento)" fill-opacity=".8"><title>${p.n} exemplos: ${Math.round(p.y * 100)}% certos</title></circle>`;
     s += '</svg>';
-    curva.innerHTML = s + '<p class="dim" style="font-size:11.5px;margin:4px 0 0;text-align:center">horizontal: confiança do Jev · vertical: acerto de verdade · tracejado: calibração perfeita</p>';
+    curva.innerHTML = s + '<p class="dim" style="font-size:11.5px;margin:4px 0 0;text-align:center">horizontal: Jev confidence · vertical: real accuracy · dashed: perfect calibration</p>';
   }
 
   async function rodar(sinal) {
@@ -109,10 +109,10 @@ export function criar({ spec, area, decidir }) {
           if (a.type === 'noul') { previsto = a.noul >= 0.5 ? 'sim' : 'nao'; conf = Math.max(a.noul, 1 - a.noul); }
           else { previsto = a.choice; conf = a.probabilities?.[a.choice] ?? 0; }
           const certo = norm(e.rotulo);
-          res.push({ ...e, previsto, conf, ok: norm(previsto) === certo || (pg.tipo === 'noul' && ((certo === 'sim' && previsto === 'sim') || (['nao', 'não'].includes(certo) && previsto === 'nao'))) });
+          res.push({ ...e, previsto, conf, ok: norm(previsto) === certo || (pg.tipo === 'noul' && ((certo === 'sim' && previsto === 'sim') || (['nao', 'no'].includes(certo) && previsto === 'nao'))) });
         }
         placar();
-        custoEl.textContent = `Custo da prova: ${fmt.usd(custo)} · 1 milhão de decisões assim: ${fmt.usd((custo / res.length) * 1e6)}`;
+        custoEl.textContent = `Cost of the test: ${fmt.usd(custo)} · 1 million decisions like this: ${fmt.usd((custo / res.length) * 1e6)}`;
         if (sinal) { sinal.throwIfAborted(); await sleep(350, sinal); }
       }
     } finally { btRodar.disabled = false; }

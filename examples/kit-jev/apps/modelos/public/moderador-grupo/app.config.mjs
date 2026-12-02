@@ -17,11 +17,11 @@ const nomeDe = (quem) => (MEMBROS[quem] || {}).nome || quem;
 
 export default {
   id: 'moderador-grupo',
-  titulo: 'Moderador de Grupo de WhatsApp',
+  titulo: 'WhatsApp Group Moderator',
   emoji: '🛡️',
   categoria: 'atendimento',
   ordem: 13,
-  resumo: 'Lê cada mensagem do grupo na hora: apaga golpe e ofensa, avisa quem foge do tema e responde as dúvidas de sempre.',
+  resumo: 'It reads every group message as it arrives: deletes scams and abuse, calls out whoever goes off topic and answers the usual questions.',
   descricao: 'Cada mensagem passa pelo Jev com as regras do grupo escritas em português: deixar, avisar, apagar ou responder com o FAQ, com o motivo e o alerta de link suspeito. Decidindo em meio segundo, o golpe some antes de alguém clicar, e as regras mudam com um texto, sem programar nada.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',

@@ -2,11 +2,11 @@
 // Para adaptar: troque as listas (lado 'a' = o que busca; 'b' = o que oferece) e os pares candidatos, que o seu código pré-filtra.
 export default {
   id: 'casamenteiro-networking',
-  titulo: 'Casamenteiro de Networking',
+  titulo: 'Networking Matchmaker',
   emoji: '🤝',
   categoria: 'vendas',
   ordem: 35,
-  resumo: 'Cruza o que cada participante busca com o que os outros oferecem e sugere as apresentações com chance real de negócio.',
+  resumo: 'It crosses what each attendee wants with what the others offer and suggests the introductions with a real chance of business.',
   descricao: '"Busco embalagem compostável" e "vendo composto para horta" têm palavras parecidas e nenhum negócio; "frete refrigerado" e "laticínios com frete caro" não têm palavra em comum e são um ótimo par. O Jev julga cada par pelo sentido, diz o motivo (cliente, fornecedor, parceria ou mentoria), e só os pares acima de 70% viram apresentação.',
   marcas: ['volume', 'limiar'],
   motor: 'pares',

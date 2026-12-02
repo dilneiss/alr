@@ -7,11 +7,11 @@ const par = (id, afirmacao, fonte, pagina, esperado) => ({ id, afirmacao, fonte,
 
 export default {
   id: 'fonte-diz-isso',
-  titulo: 'A Fonte Diz Isso Mesmo?',
+  titulo: 'Does the Source Really Say That?',
   emoji: '🔍',
   categoria: 'construtores',
   ordem: 53,
-  resumo: 'Para cada afirmação com citação, o Jev confere se a frase citada sustenta o que foi dito, e mede o exagero.',
+  resumo: 'For every claim with a citation, Jev checks whether the quoted sentence supports what was said, and measures the overreach.',
   descricao: 'Texto escrito por IA (ou por gente com pressa) cita a fonte e diz outra coisa. O Jev compara cada afirmação com a frase citada e decide em lote: sustenta, em parte, não sustenta ou contradiz. O que vem com pouca confiança vai para uma pessoa conferir.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

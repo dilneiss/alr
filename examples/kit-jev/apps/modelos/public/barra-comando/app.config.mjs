@@ -89,11 +89,11 @@ const KBD = (t) => `<kbd style="font:600 11px/1 var(--mj-mono);padding:4px 7px;b
 
 export default {
   id: 'barra-comando',
-  titulo: 'Barra de Comando que Entende',
+  titulo: 'A Command Bar That Understands',
   emoji: '⌨️',
   categoria: 'imediata',
   ordem: 2,
-  resumo: 'Um Ctrl+K que aceita qualquer frase (“cobra quem tá devendo”) e escolhe uma das ações reais do app, com as 3 mais prováveis à vista.',
+  resumo: 'A Ctrl+K that accepts any sentence ("dun the people who owe me") and picks one of the real actions of the app, with the 3 most likely in view.',
   descricao: 'A cada pausa da digitação o Jev escolhe entre as 11 ações do sistema de faturamento, ou "nenhuma", e estima se a ação é irreversível. Como a resposta é sempre uma opção da lista, o app nunca inventa um comando; quando a confiança é baixa, ele pergunta em vez de executar.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'aovivo',

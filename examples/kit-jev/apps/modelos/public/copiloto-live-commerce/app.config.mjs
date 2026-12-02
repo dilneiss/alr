@@ -25,11 +25,11 @@ const produtoDe = (resp) => PRODUTOS.find((p) => p.id === (resp.produto && resp.
 
 export default {
   id: 'copiloto-live-commerce',
-  titulo: 'Copiloto de Live Commerce',
+  titulo: 'Live Shopping Copilot',
   emoji: '🛍️',
   categoria: 'vendas',
   ordem: 38,
-  resumo: 'Lê cada comentário do chat da live, entende "quero esse no M" e mostra o produto certo na tela, com o recado pronto para a apresentadora.',
+  resumo: 'It reads every live chat comment, understands "I want that one in M" and shows the right product on screen, with the line ready for the host.',
   descricao: 'Numa live de vendas o chat corre rápido demais para alguém ler tudo. A cada comentário o Jev decide a intenção (comprar, tamanho, preço, elogio, spam) e de qual dos 6 produtos se fala, até quando a pessoa diz "esse" ou "o de antes". O cartão do produto aparece sobre o vídeo e os recados para a apresentadora são textos da loja, com o preço da tabela.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',

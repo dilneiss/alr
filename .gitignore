@@ -1,5 +1,10 @@
 /target
 /.venv-gpu/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
 **/*.rs.bk
 *.db
 *.db-journal

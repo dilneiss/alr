@@ -379,3 +379,32 @@ fn test_generate_paper_market_snapshot() {
     assert_eq!(snap1.candles.len(), 30);
     assert!(snap1.indicators.is_some());
 }
+
+/// 12. Deterministic offline mock contract for BinanceTestnetConnector::mock()
+#[tokio::test]
+async fn test_binance_mock_klines_are_deterministic_and_offline() {
+    let connector = BinanceTestnetConnector::mock();
+    assert!(connector.is_mock());
+
+    let run1 = connector
+        .get_klines("BTCUSDT", "15m", 40)
+        .await
+        .expect("mock klines run1");
+    let run2 = connector
+        .get_klines("BTCUSDT", "15m", 40)
+        .await
+        .expect("mock klines run2");
+
+    assert_eq!(run1.len(), 40);
+    assert_eq!(
+        run1, run2,
+        "mock klines must remain byte-deterministic offline"
+    );
+
+    let batch = connector
+        .get_prices_batch(&["BTCUSDT", "ETHUSDT"])
+        .await
+        .expect("mock batch prices");
+    assert_eq!(batch.get("BTCUSDT").copied(), Some(65000.0));
+    assert_eq!(batch.get("ETHUSDT").copied(), Some(3500.0));
+}

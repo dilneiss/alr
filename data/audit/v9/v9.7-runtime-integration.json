@@ -1,0 +1,282 @@
+{
+  "schema": 1,
+  "generated_at_utc": "2026-12-02T22:51:55.607526+00:00",
+  "frozen_artifact": "models/frozen/v9.7/candidates/v9_7_primary.alrka",
+  "passed_count": 24,
+  "total_count": 24,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "tree_minimal_cli_onnx_free",
+      "passed": true,
+      "detail": {
+        "package": "alr-cli",
+        "binary": "alr",
+        "onnx_crates_found": [],
+        "gpu_crates_found": [],
+        "passed": true
+      }
+    },
+    {
+      "name": "tree_minimal_serve_onnx_free",
+      "passed": true,
+      "detail": {
+        "package": "alr-serve",
+        "binary": "alr-serve",
+        "onnx_crates_found": [],
+        "gpu_crates_found": [],
+        "passed": true
+      }
+    },
+    {
+      "name": "pe_imports_cpu_only_alr_serve_release",
+      "passed": true,
+      "detail": {
+        "dlls": [
+          "ws2_32.dll",
+          "kernel32.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "ntdll.dll",
+          "bcryptprimitives.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll"
+        ],
+        "gpu_hits": [],
+        "onnx_hits": []
+      }
+    },
+    {
+      "name": "pe_imports_cpu_only_alr_serve_minimal",
+      "passed": true,
+      "detail": {
+        "dlls": [
+          "ws2_32.dll",
+          "kernel32.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "ntdll.dll",
+          "bcryptprimitives.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll"
+        ],
+        "gpu_hits": [],
+        "onnx_hits": []
+      }
+    },
+    {
+      "name": "pe_imports_cpu_only_alr_cli_minimal",
+      "passed": true,
+      "detail": {
+        "dlls": [
+          "ws2_32.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "kernel32.dll",
+          "ntdll.dll",
+          "bcryptprimitives.dll",
+          "user32.dll",
+          "bcrypt.dll",
+          "advapi32.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll"
+        ],
+        "gpu_hits": [],
+        "onnx_hits": []
+      }
+    },
+    {
+      "name": "minimal_cli_offline_manifest_verify",
+      "passed": true,
+      "detail": {
+        "returncode": 0,
+        "input_files_unchanged": true
+      }
+    },
+    {
+      "name": "minimal_serve_health_and_modules",
+      "passed": true,
+      "detail": {
+        "health_status": 200,
+        "body": {
+          "auth_required": false,
+          "calibration_status": "calibrated",
+          "engine_version": "alr-semantic-v4",
+          "profile": "balanced",
+          "requests_served": 0,
+          "semantic_linked": false,
+          "service": "alr-serve",
+          "status": "ok",
+          "tenant": "default",
+          "uptime_ms": 490,
+          "version": "0.1.0"
+        },
+        "live_module_count": 10,
+        "forbidden_live_modules": []
+      }
+    },
+    {
+      "name": "full_serve_live_modules_cpu_only",
+      "passed": true,
+      "detail": {
+        "live_module_count": 10,
+        "forbidden_gpu_modules": [],
+        "sample_modules": [
+          "KERNEL32.DLL",
+          "KERNELBASE.dll",
+          "RPCRT4.dll",
+          "VCRUNTIME140.dll",
+          "alr-serve.exe",
+          "bcryptprimitives.dll",
+          "mswsock.dll",
+          "ntdll.dll",
+          "ucrtbase.dll",
+          "ws2_32.dll"
+        ]
+      }
+    },
+    {
+      "name": "artifact_import_validate_promote",
+      "passed": true,
+      "detail": {
+        "import": 200,
+        "validate": 200,
+        "promote": 200
+      }
+    },
+    {
+      "name": "strict_capability_pre_approval_fallback",
+      "passed": true,
+      "detail": "capability `choice` not independently evaluated for domain `banking` task_profile `default`"
+    },
+    {
+      "name": "capability_governed_approve_choice",
+      "passed": true,
+      "detail": {
+        "validate_code": 200,
+        "passed_policy": true,
+        "approve_code": 200
+      }
+    },
+    {
+      "name": "capability_governed_approve_noul",
+      "passed": true,
+      "detail": {
+        "validate_code": 200,
+        "passed_policy": true,
+        "approve_code": 200
+      }
+    },
+    {
+      "name": "capability_governed_approve_score",
+      "passed": true,
+      "detail": {
+        "validate_code": 200,
+        "passed_policy": true,
+        "approve_code": 200
+      }
+    },
+    {
+      "name": "dynamic_noul_negation_guard",
+      "passed": true,
+      "detail": {
+        "decision_state": "FALSE",
+        "action_authorized": false
+      }
+    },
+    {
+      "name": "mcp_dynamic_score",
+      "passed": true,
+      "detail": {
+        "http": 200,
+        "score": 3.9999999975926004
+      }
+    },
+    {
+      "name": "continual_rbac_reader_observe_forbidden",
+      "passed": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "name": "continual_conflict_quarantine_and_resolution",
+      "passed": true,
+      "detail": {
+        "conflict_quarantined": true,
+        "resolved_quarantined": false
+      }
+    },
+    {
+      "name": "continual_compile_validate_promote_gen1",
+      "passed": true,
+      "detail": {
+        "self_val_status": 409,
+        "gen": 1
+      }
+    },
+    {
+      "name": "continual_adapted_inference_and_ood_guard",
+      "passed": true,
+      "detail": {
+        "choice": "tax_statement",
+        "mode": "semantic_continual_alrka1",
+        "ood_abstained": true
+      }
+    },
+    {
+      "name": "continual_mcp_promote_gen2",
+      "passed": true,
+      "detail": {
+        "gen": 2,
+        "before_restart_choice": "tax_statement"
+      }
+    },
+    {
+      "name": "continual_persistence_across_server_restart",
+      "passed": true,
+      "detail": {
+        "restored_gen": 2,
+        "choice_after_restart": "tax_statement",
+        "mode": "semantic_continual_alrka1"
+      }
+    },
+    {
+      "name": "continual_rollback_to_gen1",
+      "passed": true,
+      "detail": {
+        "restored_adapter_id": "semadp-banking-s20",
+        "expected_gen1_adapter": "semadp-banking-s20",
+        "rolled_back_gen": 3,
+        "status_gen": 3
+      }
+    },
+    {
+      "name": "continual_revoke_clears_active_domain",
+      "passed": true,
+      "detail": {
+        "revoke_status": 200,
+        "active_after_revoke": null
+      }
+    },
+    {
+      "name": "capability_revoke_restores_baseline_fallback",
+      "passed": true,
+      "detail": {
+        "after_cap_revoke_auth": false
+      }
+    }
+  ]
+}

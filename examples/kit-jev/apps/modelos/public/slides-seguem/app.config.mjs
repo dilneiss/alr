@@ -1,10 +1,10 @@
-// Slides que Seguem a Sua Fala — você apresenta falando e os slides seguem você, sem clicar: a cada pausa da fala, UMA
-// chamada ao Jev decide de qual slide você está falando, quais tópicos do slide você já cobriu e se você pediu
-// "próximo", "volta um" ou "vai pro slide 5". Para adaptar: cole o seu deck na tela (markdown: "# título" e "- tópico")
-// ou troque os DECKS abaixo pelos seus; os limiares ficam em "limiar" e a regra da troca, em palco.js (decidirTroca).
+// Slides That Follow Your Speech — you present by talking and the slides follow you, with no clicking: on every pause in the speech, ONE
+// call to Jev decides which slide you are talking about, which bullets of the slide you already covered and whether you asked for
+// "próximo", "volta um" or "vai pro slide 5". To adapt: paste your deck into the play (markdown: "# título" and "- tópico")
+// or replace the DECKS below with yours; the thresholds live in "limiar" and the change rule, in palco.js (decidirTroca).
 
-// Cada slide: kicker (a linha pequena de cima), título, emoji grande, assunto (o que ele cobre, em palavras simples:
-// ajuda o Jev a reconhecer a fala solta) e 3 ou 4 tópicos. O último slide é o resumo ("vamos pro resumo").
+// Each slide: kicker (the small top line), title, big emoji, subject (what it covers, in plain words:
+// it helps Jev recognise loose speech) and 3 or 4 bullets. The last slide is the summary ("vamos pro resumo").
 const DECKS = {
   'erros-ia': {
     id: 'erros-ia', titulo: '5 erros de quem começa a usar IA no trabalho', curto: '5 erros com IA', emoji: '🤖',
@@ -60,11 +60,11 @@ const DECKS = {
   },
 };
 
-// ---------- funções puras (rodam no servidor e no navegador) ----------
+// ---------- pure functions (they run on the server and in the browser) ----------
 const limpa = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const fim = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? '…' + s.slice(-n) : s; };
 
-// deck colado pela pessoa: só texto, até 12 slides de até 5 tópicos (o resto é cortado)
+// deck pasted by the person: text only, up to 12 slides of up to 5 bullets (the rest is cut)
 function deckColado(x) {
   if (!x || typeof x !== 'object') return null;
   const slides = (Array.isArray(x.slides) ? x.slides : []).slice(0, 12).map((s) => ({
@@ -77,86 +77,86 @@ function deckColado(x) {
 const deckDe = (d) => DECKS[d && d.deck_id] || deckColado(d && d.deck) || DECKS['erros-ia'];
 const atualDe = (d, deck) => Math.max(0, Math.min(deck.slides.length - 1, Math.round(+(d && d.atual) || 0)));
 
-// uma opção por slide do deck (lista fechada: o Jev nunca escolhe um slide que não existe) + manter.
-// A capa (slide 1) só entra quando você está nela: medido, fala genérica sobre o tema ("a IA hoje tá em todo lugar")
-// puxava para a capa com 57–68%. Para voltar a ela, peça: "volta lá no começo".
+// one option per slide of the deck (closed list: Jev never picks a slide that does not exist) + keep.
+// The cover (slide 1) only enters when you are on it: measured, generic talk about the theme ("a IA hoje tá em todo lugar")
+// pulled to the cover 57–68% of the time. To go back to it, ask: "volta lá no começo".
 function opcoesSlide(deck, atual = 0) {
   const n = deck.slides.length;
   return [
     ...deck.slides.map((s, i) => (i === 0 && atual > 0 ? null : {
       id: 's' + (i + 1),
-      desc: `Slide ${i + 1} de ${n}${s.kicker ? ` (${s.kicker})` : ''}: «${s.titulo}».${s.assunto ? ` Assunto: ${s.assunto}.` : ''}${s.topicos.length ? ` Tópicos: ${s.topicos.join('; ')}.` : ''}`,
+      desc: `Slide ${i + 1} of ${n}${s.kicker ? ` (${s.kicker})` : ''}: «${s.titulo}».${s.assunto ? ` Subject: ${s.assunto}.` : ''}${s.topicos.length ? ` Topics: ${s.topicos.join('; ')}.` : ''}`,
     })).filter(Boolean),
-    { id: 'manter', desc: 'nenhum slide: conversa solta, piada, cumprimento, pergunta à plateia, hesitação ("deixa eu ver", "é…"), comentário sobre a própria apresentação, ou um pedido sem assunto ("próximo", "volta um")' },
+    { id: 'manter', desc: 'no slide: loose chat, a joke, a greeting, a question to the audience, hesitation ("deixa eu ver", "é…"), a comment about the presentation itself, or a request with no subject ("próximo", "volta um")' },
   ];
 }
 
-// o pedido: 4 comandos fixos + "ir ao slide N" para cada slide do meio (a capa é "começo"; o último, "resumo") + nenhum
+// the request: 4 fixed commands + "go to slide N" for every middle slide (the cover is "start"; the last one, "summary") + none
 const PEDIDOS = [
-  { id: 'avancar', rotulo: 'Próximo slide', icone: '⏭️', desc: 'ir para o PRÓXIMO slide, sem dizer qual: "próximo", "próximo slide", "pode passar", "passa", "vamos em frente", "pula esse"' },
-  { id: 'voltar', rotulo: 'Voltar um', icone: '⏮️', desc: 'voltar UM slide, sem dizer qual: "volta um", "volta o slide", "slide anterior", "voltando um pouquinho"' },
-  { id: 'inicio', rotulo: 'Ir para o começo', icone: '⏪', desc: 'ir para o começo, a capa ou o primeiro slide: "volta lá no começo", "voltando lá no começo", "voltando ao início", "primeiro slide"' },
-  { id: 'resumo', rotulo: 'Ir para o resumo', icone: '⏩', desc: 'ir para o resumo, o fim ou o último slide: "vamos pro resumo", "pula pro final", "último slide", "pra fechar, o resumo"' },
+  { id: 'avancar', rotulo: 'Next slide', icone: '⏭️', desc: 'go to the NEXT slide, without saying which: "próximo", "próximo slide", "pode passar", "passa", "vamos em frente", "pula esse"' },
+  { id: 'voltar', rotulo: 'Back one', icone: '⏮️', desc: 'go back ONE slide, without saying which: "volta um", "volta o slide", "slide anterior", "voltando um pouquinho"' },
+  { id: 'inicio', rotulo: 'Go to the start', icone: '⏪', desc: 'go to the start, the cover or the first slide: "volta lá no começo", "voltando lá no começo", "voltando ao início", "primeiro slide"' },
+  { id: 'resumo', rotulo: 'Go to the summary', icone: '⏩', desc: 'go to the summary, the end or the last slide: "vamos pro resumo", "pula pro final", "último slide", "pra fechar, o resumo"' },
 ];
-const NENHUM = { id: 'nenhum', rotulo: 'Nenhum pedido', icone: '🗣️', desc: 'nenhum pedido de troca: só explicando, contando um caso, brincando, perguntando à plateia ou citando outro slide sem pedir para ir' };
+const NENHUM = { id: 'nenhum', rotulo: 'No request', icone: '🗣️', desc: 'no request to change: only explaining, telling a case, joking, asking the audience or mentioning another slide without asking to go' };
 function opcoesPedido(deck) {
   const n = deck.slides.length;
   const ir = deck.slides.map((s, i) => (i === 0 || i === n - 1 ? null : {
-    id: 'ir_s' + (i + 1), rotulo: `Ir ao slide ${i + 1}`, icone: '🎯',
-    desc: `pede para ir ao slide ${i + 1}${s.kicker ? ` (${s.kicker})` : ''}, «${s.titulo}», pelo número, pelo nome ou pelo assunto: "vai pro slide ${i + 1}", "vamos pro slide «${s.titulo}»"${s.apelido ? `, "volta no ${s.apelido.replace(/^o /, '')}"` : ''}${s.kicker ? `, "agora o ${s.kicker.toLowerCase().replace(/ de \d+$/, '')}"` : ''}`,
+    id: 'ir_s' + (i + 1), rotulo: `Go to slide ${i + 1}`, icone: '🎯',
+    desc: `asks to go to slide ${i + 1}${s.kicker ? ` (${s.kicker})` : ''}, «${s.titulo}», by the number, by the name or by the subject: "vai pro slide ${i + 1}", "vamos pro slide «${s.titulo}»"${s.apelido ? `, "volta no ${s.apelido.replace(/^o /, '')}"` : ''}${s.kicker ? `, "agora o ${s.kicker.toLowerCase().replace(/ de \d+$/, '')}"` : ''}`,
   })).filter(Boolean);
   return [...PEDIDOS, ...ir, NENHUM];
 }
 
 export default {
   id: 'slides-seguem',
-  titulo: 'Slides que Seguem a Sua Fala',
+  titulo: 'Slides That Follow You',
   emoji: '🎞️',
   categoria: 'ao-vivo',
   ordem: 0.8,
-  resumo: 'Apresente sem clicar: o slide certo aparece quando você fala dele, e cada tópico acende quando você o menciona.',
-  descricao: 'Você apresenta falando e, a cada pausa, uma chamada só decide em ~0,35 s de qual slide você está falando, quais tópicos você já cobriu (eles acendem com marca-texto) e se você pediu "próximo", "volta um" ou "vai pro slide 5". O slide só troca acima de 70% de confiança (medido: saltos de verdade vêm com 97–100%; piada, "deixa eu ver" e conversa solta caem em "manter") e a escolha é numa lista fechada: nunca vai para um slide que não existe. Para adaptar, cole o seu deck em markdown (# título e - tópico) ou troque os DECKS no topo do app.config.mjs.',
+  resumo: 'Present without clicking: the right slide appears when you talk about it, and each bullet lights up when you mention it.',
+  descricao: 'You present by talking and, on every pause, a single call decides in ~0.35 s which slide you are talking about, which bullets you already covered (they light up with a highlighter) and whether you asked for "próximo", "volta um" or "vai pro slide 5". The slide only changes above 70% confidence (measured: real jumps come with 97–100%; a joke, "deixa eu ver" and loose chat fall into "keep") and the choice comes from a closed list: it never goes to a slide that does not exist. To adapt, paste your deck in markdown (# title and - bullet) or replace the DECKS at the top of app.config.mjs.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'palco',
   tema: { acento: '#6366f1', acento2: '#22d3ee' },
   palco: {
     modulo: './palco.js', css: './palco.css', entrada: 'voz',
-    comoTestar: 'aperte o microfone e apresente com as suas palavras, sem ler o slide. Pule para outro assunto ("e tem gente que cola o contrato do cliente inteiro no chat…"), conte uma piada, diga "próximo" ou "volta lá no começo".',
+    comoTestar: 'press the microphone and present in your own words, without reading the slide. Jump to another subject ("e tem gente que cola o contrato do cliente inteiro no chat…"), tell a joke, say "próximo" or "volta lá no começo".',
   },
   decks: DECKS,
   // quando a tela troca sozinha (medido com o Jev de verdade; ver os testes)
-  // slide: confiança para trocar pelo assunto (medido: saltos de verdade 97–100%; fala genérica até 52–68%).
-  // saidaResumo: no resumo a pessoa recapitula cada slide ("contexto e exemplo em todo pedido" puxava para o slide 2
-  // com 73%), então de lá só se sai por pedido ou com assunto muito claro. topico: medido, sim ≥ 73%, não ≤ 72%.
-  // concorda: "volta no slide do contexto" deu pedido ir_s2 56–73% e assunto s2 53–86% (medido 8×); quando as duas
-  // perguntas independentes apontam o mesmo slide com ≥ 50%, a troca vale.
-  // manterMax: piada que encosta no assunto de outro slide divide a chance com "manter" (a do tio, que pulou com 73%,
-  // tinha 27% de manter); nos saltos de verdade, manter fica em ≤ 3%. Acima disso, o slide fica.
-  limiar: { slide: 0.7, saidaResumo: 0.9, manterMax: 0.2, minimoPalavras: 4, pedido: 0.7, concorda: 0.5, topico: 0.75 },
+  // when the screen changes by itself (measured with the real Jev; see the tests)
+  // slide: confidence to change by the subject (measured: real jumps 97–100%; generic talk up to 52–68%).
+  // saidaResumo: in the summary the person recaps every slide ("contexto e exemplo em todo pedido" pulled to slide 2
+  // with 73%), so from there you only leave by request or with a very clear subject. topico: measured, yes ≥ 73%, no ≤ 72%.
+  // concorda: "volta no slide do contexto" gave request ir_s2 56–73% and subject s2 53–86% (measured 8×); when both
+  // independent questions point at the same slide with ≥ 50%, the change counts.
+  // manterMax: a joke that touches the subject of another slide shares the chance with "keep" (the uncle one, which jumped at 73%,
+  // had 27% keep); in real jumps, keep stays at ≤ 3%. Above that, the slide stays.
   contexto: {
-    app: 'apresentação de slides comandada pela voz: a pessoa fala ao vivo e os slides seguem a fala',
+    app: 'voice-driven slide presentation: the person speaks live and the slides follow the speech',
   },
   decisoes: [
     {
-      id: 'slide', tipo: 'choice', titulo: 'De qual slide você está falando',
-      pergunta: 'Apresentação de slides comandada pela voz: a pessoa fala ao vivo, com as próprias palavras, e o slide certo precisa aparecer sozinho. De qual slide ela está falando AGORA? Leia "fala_recente" (o que ela disse desde a última troca de slide; o fim é o mais novo). Escolha o slide cujo ASSUNTO ela está explicando: com outras palavras, um exemplo, um caso ou uma história também vale, ela não precisa ler o título. Se ela pediu um slide pelo número, pelo nome ou pelo assunto ("vai pro slide 5", "agora o quarto erro", "volta no slide do contexto"), escolha esse slide. Se ela mudou de assunto no meio, ou se corrigiu ("não, pera…"), vale o último assunto. Piada, brincadeira ou historinha engraçada contada de passagem é manter, mesmo que lembre o assunto de outro slide; um caso ou exemplo que EXPLICA o assunto de um slide vale como esse slide. Escolha manter também quando a fala não entra no assunto de nenhum slide: conversa solta, piada, cumprimento, pergunta para a plateia, "deixa eu ver", "é…", comentário sobre a própria apresentação, ou um pedido sem assunto ("próximo", "volta um").',
+      id: 'slide', tipo: 'choice', titulo: 'Which slide you are talking about',
+      pergunta: 'Voice-driven slide presentation: the person speaks live, in their own words, and the right slide has to appear by itself. Which slide are they talking about NOW? Read "fala_recente" (what they said since the last slide change; the end is the newest). Choose the slide whose SUBJECT they are explaining: in other words, with an example, a case or a story also counts, they do not need to read the title. If they asked for a slide by the number, by the name or by the subject ("vai pro slide 5", "agora o quarto erro", "volta no slide do contexto"), choose that slide. If they changed subject halfway, or corrected themselves ("não, pera…"), the last subject counts. A joke, a gag or a funny little story told in passing is manter, even if it recalls the subject of another slide; a case or example that EXPLAINS the subject of a slide counts as that slide. Choose manter also when the speech does not fall into the subject of any slide: loose chat, joke, greeting, question to the audience, "deixa eu ver", "é…", a comment about the presentation itself, or a request with no subject ("próximo", "volta um").',
       opcoes: opcoesSlide(DECKS['erros-ia']),
     },
     {
-      id: 'pedido', tipo: 'choice', titulo: 'Pedido à apresentação',
-      pergunta: 'Apresentação de slides comandada pela voz. A pessoa fez um PEDIDO DIRETO para a apresentação trocar de slide AGORA? Leia "fala_recente" (o fim é o mais novo). Vale pedido falado para a apresentação ("próximo", "pode passar", "volta um", "vamos pro resumo"). "Volta lá no começo" e "voltando lá no começo" contam como pedido de ir ao começo, mesmo quando ela continua a frase depois. Se ela pediu um slide específico pelo número, pelo nome ou pelo assunto ("vai pro slide 5", "agora o quarto erro", "volta no slide do contexto"), escolha o "ir ao slide" dele. Citar um slide sem pedir para ir ("como eu falei no começo", "mais pra frente eu mostro") é nenhum. Se ela se corrigiu ("próximo… não, pera"), vale o que disse por último.',
+      id: 'pedido', tipo: 'choice', titulo: 'Request to the presentation',
+      pergunta: 'Voice-driven slide presentation. Did the person make a DIRECT REQUEST for the presentation to change slide NOW? Read "fala_recente" (the end is the newest). A request spoken to the presentation counts ("próximo", "pode passar", "volta um", "vamos pro resumo"). "Volta lá no começo" and "voltando lá no começo" count as a request to go to the start, even when they continue the sentence afterwards. If they asked for a specific slide by the number, by the name or by the subject ("vai pro slide 5", "agora o quarto erro", "volta no slide do contexto"), choose the "go to slide" of it. Mentioning a slide without asking to go ("como eu falei no começo", "mais pra frente eu mostro") is nenhum. If they corrected themselves ("próximo… não, pera"), what they said last counts.',
       opcoes: opcoesPedido(DECKS['erros-ia']),
     },
     {
-      id: 'topico', tipo: 'noul', titulo: 'Tópico já falado', rotulo: 'já falou', limiar: 0.75,
-      pergunta: 'Apresentação de slides comandada pela voz. A pessoa JÁ FALOU do tópico abaixo, neste slide? Leia "fala_no_slide" (tudo o que ela disse desde que este slide apareceu). SIM quando a ideia do tópico apareceu na fala, mesmo com outras palavras, num exemplo ou num caso: ela não precisa repetir as palavras do slide. NÃO quando a ideia ainda não apareceu, quando ela falou de outro tópico parecido, ou quando só prometeu falar disso depois ("daqui a pouco eu falo de…").',
+      id: 'topico', tipo: 'noul', titulo: 'Topic already covered', rotulo: 'already covered', limiar: 0.75,
+      pergunta: 'Voice-driven slide presentation. Has the person ALREADY TALKED about the bullet below, on this slide? Read "fala_no_slide" (everything they said since this slide appeared). YES when the idea of the bullet appeared in the speech, even in other words, in an example or a case: they do not need to repeat the words of the slide. NO when the idea has not appeared yet, when they talked about another similar bullet, or when they only promised to talk about it later ("daqui a pouco eu falo de…").',
     },
   ],
   jogadas: {
-    // a cada pausa da fala: qual slide (lista fechada + manter), qual pedido e um sim/não por tópico ainda apagado
+    // on every pause in the speech: which slide (closed list + keep), which request and a yes/no per bullet still off
     ouvir: {
-      // o estado NÃO diz qual slide está na tela: medido, com "slide_atual" o Jev puxava para o slide atual e os saltos
-      // caíam para 57–77%; sem ele, 97–100% (e a conversa solta continua em "manter")
+      // the state does NOT say which slide is on screen: measured, with "slide_atual" Jev pulled to the current slide and the jumps
+      // fell to 57–77%; without it, 97–100% (and loose chat stays in "keep")
       estado: (d) => ({
         apresentacao: deckDe(d).titulo,
         fala_recente: fim(d.fala_recente, 420),
@@ -170,38 +170,38 @@ export default {
           q.push({ chave: 'pedido', decisao: 'pedido', opcoes: opcoesPedido(deck) });
         }
         const quais = Array.isArray(d.topicos) ? [...new Set(d.topicos.map(Number))].slice(0, 5) : s.topicos.map((_, j) => j);
-        for (const j of quais) if (s.topicos[j]) q.push({ chave: 't' + j, decisao: 'topico', alvo: `Slide: «${s.titulo}». Tópico: «${s.topicos[j]}».` });
+        for (const j of quais) if (s.topicos[j]) q.push({ chave: 't' + j, decisao: 'topico', alvo: `Slide: «${s.titulo}». Topic: «${s.topicos[j]}».` });
         return q;
       },
     },
   },
-  // falas naturais e desorganizadas (NÃO o texto do slide). atual = índice do slide na tela (0 = capa).
-  // "fica" = manter ou o próprio slide atual; os tópicos t0…t3 são os do slide atual.
+  // natural and disorganised speech (NOT the slide text). atual = index of the slide on screen (0 = cover).
+  // "fica" = keep or the current slide itself; the bullets t0…t3 are those of the current slide.
   testes: [
-    { titulo: 'abertura: quase todo mundo já testou', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 0, fala_recente: 'Bom dia, gente! Quem aqui já usou IA no trabalho? Pois é, quase todo mundo, né?', fala_no_slide: 'Bom dia, gente! Quem aqui já usou IA no trabalho? Pois é, quase todo mundo, né?' }, esperado: { slide: ['s1', 'manter'], pedido: 'nenhum', t0: true, t3: false } },
-    { titulo: 'no assunto do slide 2: fica e acende', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'o primeiro erro, e esse eu vejo todo santo dia: a pessoa escreve só faz um e-mail pro cliente e pronto, e a IA não faz a menor ideia de quem é esse cliente', fala_no_slide: 'então, o primeiro erro, e esse eu vejo todo santo dia: a pessoa escreve só faz um e-mail pro cliente e pronto, e a IA não faz a menor ideia de quem é esse cliente' }, esperado: { slide: ['s2', 'manter'], pedido: 'nenhum', t0: true, t2: false } },
-    { titulo: 'piada não troca de slide', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'gente, juro que esse slide não fui eu que fiz com IA, tá? kkkk brincadeira', fala_no_slide: 'gente, juro que esse slide não fui eu que fiz com IA, tá? kkkk brincadeira' }, esperado: { slide: ['manter', 's2'], pedido: 'nenhum' } },
-    { titulo: '"deixa eu ver" não troca', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 2, fala_recente: 'deixa eu ver… onde é que eu tava… ah, sim', fala_no_slide: 'deixa eu ver… onde é que eu tava… ah, sim' }, esperado: { slide: ['manter', 's3'], pedido: 'nenhum' } },
-    { titulo: 'pergunta à plateia não troca', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 3, fala_recente: 'alguém aqui já passou por isso? levanta a mão aí, sem vergonha', fala_no_slide: 'alguém aqui já passou por isso? levanta a mão aí, sem vergonha' }, esperado: { slide: ['manter', 's4'], pedido: 'nenhum' } },
-    { titulo: 'fala genérica não pula para a capa', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'e a IA hoje tá em todo lugar, no celular, no e-mail, no editor de texto', fala_no_slide: 'e a IA hoje tá em todo lugar, no celular, no e-mail, no editor de texto' }, esperado: { slide: ['manter', 's2'], pedido: 'nenhum' } },
-    { titulo: 'pula para o slide 5: contrato com CPF no chat', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'ah, e uma coisa que me dá arrepio: o pessoal pega o contrato do cliente, com CPF, endereço, tudo, e cola inteirinho no chat', fala_no_slide: 'ah, e uma coisa que me dá arrepio: o pessoal pega o contrato do cliente, com CPF, endereço, tudo, e cola inteirinho no chat' }, esperado: { slide: 's5', pedido: 'nenhum' } },
-    { titulo: 'pula no fim de uma fala do slide 2', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'mandar um exemplo. e outra coisa que eu vejo muito: gente colando o contrato inteiro do cliente, com CPF e tudo, lá dentro do chat', fala_no_slide: 'a IA não sabe quem é o seu cliente, então você tem que explicar, dar o tom, mandar um exemplo. e outra coisa que eu vejo muito: gente colando o contrato inteiro do cliente, com CPF e tudo, lá dentro do chat' }, esperado: { slide: 's5', t2: true } },
-    { titulo: 'pula sem dizer o título: ela inventa', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'e tem que tomar cuidado, porque às vezes ela fala com uma certeza… e tá tudo errado', fala_no_slide: 'e tem que tomar cuidado, porque às vezes ela fala com uma certeza… e tá tudo errado' }, esperado: { slide: 's4' } },
-    { titulo: 'o quinto erro pelo assunto', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 2, fala_recente: 'agora, o quinto erro, que é o mais comum nas empresas: querer automatizar tudo de uma vez', fala_no_slide: 'agora, o quinto erro, que é o mais comum nas empresas: querer automatizar tudo de uma vez' }, esperado: { slide: 's6' } },
+    { titulo: 'opening: almost everyone has tried it', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 0, fala_recente: 'Bom dia, gente! Quem aqui já usou IA no trabalho? Pois é, quase todo mundo, né?', fala_no_slide: 'Bom dia, gente! Quem aqui já usou IA no trabalho? Pois é, quase todo mundo, né?' }, esperado: { slide: ['s1', 'manter'], pedido: 'nenhum', t0: true, t3: false } },
+    { titulo: 'on the subject of slide 2: stays and lights up', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'o primeiro erro, e esse eu vejo todo santo dia: a pessoa escreve só faz um e-mail pro cliente e pronto, e a IA não faz a menor ideia de quem é esse cliente', fala_no_slide: 'então, o primeiro erro, e esse eu vejo todo santo dia: a pessoa escreve só faz um e-mail pro cliente e pronto, e a IA não faz a menor ideia de quem é esse cliente' }, esperado: { slide: ['s2', 'manter'], pedido: 'nenhum', t0: true, t2: false } },
+    { titulo: 'a joke does not change the slide', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'gente, juro que esse slide não fui eu que fiz com IA, tá? kkkk brincadeira', fala_no_slide: 'gente, juro que esse slide não fui eu que fiz com IA, tá? kkkk brincadeira' }, esperado: { slide: ['manter', 's2'], pedido: 'nenhum' } },
+    { titulo: '"deixa eu ver" does not change', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 2, fala_recente: 'deixa eu ver… onde é que eu tava… ah, sim', fala_no_slide: 'deixa eu ver… onde é que eu tava… ah, sim' }, esperado: { slide: ['manter', 's3'], pedido: 'nenhum' } },
+    { titulo: 'a question to the audience does not change', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 3, fala_recente: 'alguém aqui já passou por isso? levanta a mão aí, sem vergonha', fala_no_slide: 'alguém aqui já passou por isso? levanta a mão aí, sem vergonha' }, esperado: { slide: ['manter', 's4'], pedido: 'nenhum' } },
+    { titulo: 'generic talk does not jump to the cover', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'e a IA hoje tá em todo lugar, no celular, no e-mail, no editor de texto', fala_no_slide: 'e a IA hoje tá em todo lugar, no celular, no e-mail, no editor de texto' }, esperado: { slide: ['manter', 's2'], pedido: 'nenhum' } },
+    { titulo: 'jumps to slide 5: contract with CPF in the chat', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'ah, e uma coisa que me dá arrepio: o pessoal pega o contrato do cliente, com CPF, endereço, tudo, e cola inteirinho no chat', fala_no_slide: 'ah, e uma coisa que me dá arrepio: o pessoal pega o contrato do cliente, com CPF, endereço, tudo, e cola inteirinho no chat' }, esperado: { slide: 's5', pedido: 'nenhum' } },
+    { titulo: 'jumps at the end of a slide 2 speech', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'mandar um exemplo. e outra coisa que eu vejo muito: gente colando o contrato inteiro do cliente, com CPF e tudo, lá dentro do chat', fala_no_slide: 'a IA não sabe quem é o seu cliente, então você tem que explicar, dar o tom, mandar um exemplo. e outra coisa que eu vejo muito: gente colando o contrato inteiro do cliente, com CPF e tudo, lá dentro do chat' }, esperado: { slide: 's5', t2: true } },
+    { titulo: 'jumps without saying the title: it makes things up', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'e tem que tomar cuidado, porque às vezes ela fala com uma certeza… e tá tudo errado', fala_no_slide: 'e tem que tomar cuidado, porque às vezes ela fala com uma certeza… e tá tudo errado' }, esperado: { slide: 's4' } },
+    { titulo: 'the fifth mistake by subject', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 2, fala_recente: 'agora, o quinto erro, que é o mais comum nas empresas: querer automatizar tudo de uma vez', fala_no_slide: 'agora, o quinto erro, que é o mais comum nas empresas: querer automatizar tudo de uma vez' }, esperado: { slide: 's6' } },
     { titulo: '"próximo"', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'beleza, próximo', fala_no_slide: 'beleza, próximo' }, esperado: { pedido: 'avancar', slide: ['manter', 's2'] } },
     { titulo: '"volta um"', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 3, fala_recente: 'volta um rapidinho', fala_no_slide: 'volta um rapidinho' }, esperado: { pedido: 'voltar' } },
-    { titulo: '"voltando lá no começo" volta para a capa', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 4, fala_recente: 'voltando lá no começo, eu falei que quase todo mundo já testou, lembra?', fala_no_slide: 'voltando lá no começo, eu falei que quase todo mundo já testou, lembra?' }, esperado: { pedido: 'inicio' } },
+    { titulo: '"voltando lá no começo" goes back to the cover', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 4, fala_recente: 'voltando lá no começo, eu falei que quase todo mundo já testou, lembra?', fala_no_slide: 'voltando lá no começo, eu falei que quase todo mundo já testou, lembra?' }, esperado: { pedido: 'inicio' } },
     { titulo: '"vamos pro resumo"', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 2, fala_recente: 'pra fechar, vamos pro resumo', fala_no_slide: 'pra fechar, vamos pro resumo' }, esperado: { pedido: 'resumo', slide: ['s7', 'manter'] } },
     { titulo: '"vamos pro slide cinco"', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'vamos pro slide cinco', fala_no_slide: 'vamos pro slide cinco' }, esperado: { pedido: 'ir_s5' } },
     { titulo: '"agora o quarto erro"', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 2, fala_recente: 'agora o quarto erro', fala_no_slide: 'agora o quarto erro' }, esperado: { pedido: 'ir_s5' } },
-    { titulo: 'citar o começo sem pedir', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 2, fala_recente: 'como eu falei lá no começo, todo mundo já testou, mas o problema aqui é outro: a primeira resposta não é a final', fala_no_slide: 'como eu falei lá no começo, todo mundo já testou, mas o problema aqui é outro: a primeira resposta não é a final' }, esperado: { pedido: 'nenhum', slide: ['s3', 'manter'], t0: true } },
-    { titulo: 'tópicos: contrato, CPF e apelido', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 4, fala_recente: 'não cola o contrato, não cola o CPF de ninguém. se precisar, troca o nome do cliente por cliente A, cliente B', fala_no_slide: 'não cola o contrato, não cola o CPF de ninguém. se precisar, troca o nome do cliente por cliente A, cliente B' }, esperado: { slide: ['s5', 'manter'], t0: true, t1: false, t2: true, t3: false } },
-    { titulo: 'WhatsApp: prometer não acende o tópico', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 1, fala_recente: 'daqui a pouco eu falo das respostas prontas, mas antes: o cliente que espera vai pro concorrente', fala_no_slide: 'daqui a pouco eu falo das respostas prontas, mas antes: o cliente que espera vai pro concorrente' }, esperado: { slide: ['s2', 'manter'], t0: true, t2: false } },
-    { titulo: 'WhatsApp: pula para quem sumiu', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 1, fala_recente: 'e aquele cliente que perguntou o preço e sumiu? dá pra chamar de novo depois de uns dois dias, com jeitinho', fala_no_slide: 'e aquele cliente que perguntou o preço e sumiu? dá pra chamar de novo depois de uns dois dias, com jeitinho' }, esperado: { slide: 's5', pedido: 'nenhum' } },
-    { titulo: 'WhatsApp: pula para o pagamento', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 2, fala_recente: 'e na hora de pagar, manda o link ou a chave Pix ali mesmo, sem mandar a pessoa pra outro lugar', fala_no_slide: 'e na hora de pagar, manda o link ou a chave Pix ali mesmo, sem mandar a pessoa pra outro lugar' }, esperado: { slide: 's6' } },
-    { titulo: 'WhatsApp: a piada do tio não troca', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 1, fala_recente: 'o meu tio responde o WhatsApp com áudio de sete minutos, então ele não é um bom exemplo kkk', fala_no_slide: 'o meu tio responde o WhatsApp com áudio de sete minutos, então ele não é um bom exemplo kkk' }, esperado: { slide: ['manter', 's2'], pedido: 'nenhum' } },
-    { titulo: 'WhatsApp: tópicos da retomada', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 4, fala_recente: 'passou dois dias, você manda: oi, Ana, você tinha perguntado do vestido azul, ainda tem interesse?', fala_no_slide: 'passou dois dias, você manda: oi, Ana, você tinha perguntado do vestido azul, ainda tem interesse?' }, esperado: { slide: ['s5', 'manter'], t0: true, t1: true, t3: false } },
+    { titulo: 'mentioning the beginning without asking', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 2, fala_recente: 'como eu falei lá no começo, todo mundo já testou, mas o problema aqui é outro: a primeira resposta não é a final', fala_no_slide: 'como eu falei lá no começo, todo mundo já testou, mas o problema aqui é outro: a primeira resposta não é a final' }, esperado: { pedido: 'nenhum', slide: ['s3', 'manter'], t0: true } },
+    { titulo: 'topics: contract, CPF and nickname', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 4, fala_recente: 'não cola o contrato, não cola o CPF de ninguém. se precisar, troca o nome do cliente por cliente A, cliente B', fala_no_slide: 'não cola o contrato, não cola o CPF de ninguém. se precisar, troca o nome do cliente por cliente A, cliente B' }, esperado: { slide: ['s5', 'manter'], t0: true, t1: false, t2: true, t3: false } },
+    { titulo: 'WhatsApp: promising does not light the bullet', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 1, fala_recente: 'daqui a pouco eu falo das respostas prontas, mas antes: o cliente que espera vai pro concorrente', fala_no_slide: 'daqui a pouco eu falo das respostas prontas, mas antes: o cliente que espera vai pro concorrente' }, esperado: { slide: ['s2', 'manter'], t0: true, t2: false } },
+    { titulo: 'WhatsApp: jumps to the one who vanished', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 1, fala_recente: 'e aquele cliente que perguntou o preço e sumiu? dá pra chamar de novo depois de uns dois dias, com jeitinho', fala_no_slide: 'e aquele cliente que perguntou o preço e sumiu? dá pra chamar de novo depois de uns dois dias, com jeitinho' }, esperado: { slide: 's5', pedido: 'nenhum' } },
+    { titulo: 'WhatsApp: jumps to the payment', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 2, fala_recente: 'e na hora de pagar, manda o link ou a chave Pix ali mesmo, sem mandar a pessoa pra outro lugar', fala_no_slide: 'e na hora de pagar, manda o link ou a chave Pix ali mesmo, sem mandar a pessoa pra outro lugar' }, esperado: { slide: 's6' } },
+    { titulo: 'WhatsApp: the uncle joke does not change it', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 1, fala_recente: 'o meu tio responde o WhatsApp com áudio de sete minutos, então ele não é um bom exemplo kkk', fala_no_slide: 'o meu tio responde o WhatsApp com áudio de sete minutos, então ele não é um bom exemplo kkk' }, esperado: { slide: ['manter', 's2'], pedido: 'nenhum' } },
+    { titulo: 'WhatsApp: bullets of the follow-up', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 4, fala_recente: 'passou dois dias, você manda: oi, Ana, você tinha perguntado do vestido azul, ainda tem interesse?', fala_no_slide: 'passou dois dias, você manda: oi, Ana, você tinha perguntado do vestido azul, ainda tem interesse?' }, esperado: { slide: ['s5', 'manter'], t0: true, t1: true, t3: false } },
     { titulo: 'WhatsApp: "vamos pro passo três"', jogada: 'ouvir', dados: { deck_id: 'whatsapp-ia', atual: 1, fala_recente: 'vamos pro passo três', fala_no_slide: 'vamos pro passo três' }, esperado: { pedido: 'ir_s4' } },
-    { titulo: 'deck colado: pula para o preço', jogada: 'ouvir', dados: { atual: 1, deck: { titulo: 'Meu produto em 3 minutos', slides: [{ titulo: 'Meu produto em 3 minutos', topicos: ['O problema que a gente resolve', 'Para quem é', 'O que muda na prática'] }, { titulo: 'Como funciona', topicos: ['Você se cadastra em 1 minuto', 'Conecta a sua planilha', 'Recebe o relatório toda segunda'] }, { titulo: 'Quanto custa', topicos: ['Plano grátis para testar', 'Plano completo por mês', 'Cancele quando quiser'] }, { titulo: 'Resumo', topicos: ['Problema, solução e preço', 'Próximo passo: testar grátis'] }] }, fala_recente: 'e o preço? tem um plano grátis pra testar e você cancela quando quiser, sem multa', fala_no_slide: 'e o preço? tem um plano grátis pra testar e você cancela quando quiser, sem multa' }, esperado: { slide: 's3', pedido: 'nenhum' } },
+    { titulo: 'pasted deck: jumps to the price', jogada: 'ouvir', dados: { atual: 1, deck: { titulo: 'Meu produto em 3 minutos', slides: [{ titulo: 'Meu produto em 3 minutos', topicos: ['O problema que a gente resolve', 'Para quem é', 'O que muda na prática'] }, { titulo: 'Como funciona', topicos: ['Você se cadastra em 1 minuto', 'Conecta a sua planilha', 'Recebe o relatório toda segunda'] }, { titulo: 'Quanto custa', topicos: ['Plano grátis para testar', 'Plano completo por mês', 'Cancele quando quiser'] }, { titulo: 'Resumo', topicos: ['Problema, solução e preço', 'Próximo passo: testar grátis'] }] }, fala_recente: 'e o preço? tem um plano grátis pra testar e você cancela quando quiser, sem multa', fala_no_slide: 'e o preço? tem um plano grátis pra testar e você cancela quando quiser, sem multa' }, esperado: { slide: 's3', pedido: 'nenhum' } },
   ],
 };

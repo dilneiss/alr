@@ -23,11 +23,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 export default {
   id: 'nlu-sem-treino',
-  titulo: 'NLU sem Treino',
+  titulo: 'NLU Without Training',
   emoji: '🗨️',
   categoria: 'construtores',
   ordem: 59,
-  resumo: 'Escreva as intenções do seu bot em português e pronto: o Jev entende o cliente com gíria e erro de digitação, sem treinar nada.',
+  resumo: 'Write your bot intents in plain words and you are done: Jev understands customers with slang and typos, without training anything.',
   descricao: 'Em vez de centenas de frases de treino por intenção, as 12 intenções de um banco digital são só descrições em português, e o Jev escolhe a certa enquanto o cliente digita. Com confiança baixa o bot pergunta em vez de chutar, e golpe ou cliente furioso vão direto para uma pessoa.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'aovivo',

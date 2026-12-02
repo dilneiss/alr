@@ -16,11 +16,11 @@ const nivelDe = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).
 
 export default {
   id: 'orcamento-na-hora',
-  titulo: 'Orçamento na Hora',
+  titulo: 'Instant Quote',
   emoji: '🚚',
   categoria: 'vendas',
   ordem: 26,
-  resumo: 'O cliente descreve a mudança e a faixa de preço aparece enquanto ele escreve: tipo, porte e adicionais.',
+  resumo: 'The customer describes the job and the price range appears as they write: type, size and extras.',
   descricao: 'A cada pausa da digitação o Jev classifica o pedido (tipo, volume e 5 adicionais) e o código calcula a faixa de preço pela tabela da empresa. O Jev nunca inventa preço: ele só escolhe numa lista fechada, e pedido incerto pede confirmação antes de virar orçamento.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'aovivo',

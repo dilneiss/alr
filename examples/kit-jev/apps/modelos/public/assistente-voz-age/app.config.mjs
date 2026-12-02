@@ -1,20 +1,20 @@
-// Assistente de Voz que Age — o microfone fica ligado; o Jev decide se a frase era PARA o computador e qual ação executar.
-// Para adaptar: troque ACOES (o "desc" é o critério do Jev) e ligue cada ação a uma função de verdade no seu app.
+// A Voice Assistant That Acts — the microphone stays on; Jev decides whether the sentence was meant FOR the computer and which action to run.
+// To adapt: replace ACOES (the "desc" is the Jev criterion) and wire each action to a real function in your app.
 const ACOES = [
-  { id: 'abrir_app', rotulo: 'Abrir app', icone: '🗂️', desc: 'abrir um programa, site ou janela, sem outra tarefa ("abre o Figma", "abre a planilha de custos")', faz: 'abriria o programa pedido' },
-  { id: 'criar_lembrete', rotulo: 'Criar lembrete', icone: '⏰', desc: 'lembrete, alarme ou compromisso na agenda ("me lembra de…", "marca reunião amanhã às 9")', faz: 'criaria o lembrete com dia e hora' },
-  { id: 'tocar_musica', rotulo: 'Tocar música', icone: '🎵', desc: 'tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app', faz: 'tocaria a música pedida' },
-  { id: 'mandar_mensagem', rotulo: 'Mandar mensagem', icone: '💬', desc: 'enviar mensagem, e-mail ou recado para alguém ("manda pra Carla que…")', faz: 'mandaria o recado para o contato' },
-  { id: 'buscar_arquivo', rotulo: 'Buscar arquivo', icone: '🔎', desc: 'achar um arquivo, documento, foto ou pasta no computador', faz: 'procuraria o arquivo' },
-  { id: 'ditado', rotulo: 'Ditado', icone: '⌨️', desc: 'digitar o que a pessoa dita ("escreve aí:", "anota:")', faz: 'digitaria o texto ditado' },
-  { id: 'nenhuma', rotulo: 'Nenhuma', icone: '🙈', desc: 'não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve', faz: '' },
+  { id: 'abrir_app', rotulo: 'Open app', icone: '🗂️', desc: 'open a program, site or window, with no other task ("open Figma", "open the cost spreadsheet")', faz: 'would open the requested program' },
+  { id: 'criar_lembrete', rotulo: 'Create reminder', icone: '⏰', desc: 'a reminder, alarm or calendar entry ("remind me to…", "book a meeting tomorrow at 9")', faz: 'would create the reminder with date and time' },
+  { id: 'tocar_musica', rotulo: 'Play music', icone: '🎵', desc: 'play, pause or change music, a playlist, podcast or radio, even if it names the app', faz: 'would play the requested music' },
+  { id: 'mandar_mensagem', rotulo: 'Send a message', icone: '💬', desc: 'send a message, email or note to someone ("tell Carla that…")', faz: 'would send the note to the contact' },
+  { id: 'buscar_arquivo', rotulo: 'Find a file', icone: '🔎', desc: 'find a file, document, photo or folder on the computer', faz: 'would look for the file' },
+  { id: 'ditado', rotulo: 'Dictation', icone: '⌨️', desc: 'type what the person dictates ("write this:", "note:")', faz: 'would type the dictated text' },
+  { id: 'nenhuma', rotulo: 'None', icone: '🙈', desc: 'not a request to the computer (talking to someone at home, a phone call, thinking out loud) or no listed action fits', faz: '' },
 ];
-const LIMIAR = 0.6;     // a partir daqui executa; entre 0,4 e 0,6 pergunta "foi comigo?"; abaixo de 0,4 ignora
+const LIMIAR = 0.6;     // above this it acts; between 0.4 and 0.6 it asks "was that for me?"; below 0.4 it ignores
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function cartao(icone, cor, titulo, sub, citacao) {
   return `<div class="mj-widget mj-painel-box" style="padding:16px;border-color:color-mix(in srgb,${cor} 45%,transparent)">
-  <h4>🎙 Assistente <span class="tp">o que ele faria agora</span></h4>
+  <h4>🎙 Assistant <span class="tp">what it would do now</span></h4>
   <div style="display:flex;gap:14px;align-items:center">
     <span style="flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:color-mix(in srgb,${cor} 16%,transparent);border:1px solid color-mix(in srgb,${cor} 45%,transparent)">${icone}</span>
     <div style="min-width:0"><div style="font:780 20px/1.25 var(--mj-f);color:${cor}">${titulo}</div><div style="font-size:13px;color:var(--mj-mudo);margin-top:3px">${sub}</div></div>
@@ -25,43 +25,43 @@ function cartao(icone, cor, titulo, sub, citacao) {
 
 export default {
   id: 'assistente-voz-age',
-  titulo: 'Assistente de Voz que Age',
+  titulo: 'A Voice Assistant That Acts',
   emoji: '🗣️',
   categoria: 'voz',
   ordem: 63,
-  resumo: 'O microfone fica ligado: ele executa o que você pede ao computador e ignora o que você fala com a família ou no telefone.',
-  descricao: 'A cada frase transcrita, o Jev decide se ela foi dita PARA o computador e qual ação de uma lista fechada ela pede. "Manda pra Carla que eu vou atrasar" vira mensagem; "pode mandar a proposta pro meu e-mail", dito numa ligação, é ignorado. Na dúvida, o assistente pergunta antes.',
+  resumo: 'The mic stays on: it runs what you ask of the computer and ignores what you say to your family or on the phone.',
+  descricao: 'On every transcribed sentence, Jev decides whether it was said TO the computer and which action from a closed list it asks for. "Tell Carla I will be late" becomes a message; "you can send the proposal to my email", said during a call, is ignored. When in doubt, the assistant asks first.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'aovivo',
   tema: { acento: '#e879f9', acento2: '#818cf8' },
-  origem: 'Jev Voice (assistente de voz do Mac) e jev-voice-browser',
+  origem: 'Jev Voice (the Mac voice assistant) and jev-voice-browser',
 
   contexto: {
-    usuario: 'Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado',
-    contatos: 'Carla (sócia), Bia (financeiro), Marcos (contador)',
-    regra: 'Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore.',
+    usuario: 'Rafa, designer, works from home with the laptop microphone always on',
+    contatos: 'Carla (partner), Bia (finance), Marcos (accountant)',
+    regra: 'Only run what was asked OF the computer. Talking to people at home, a phone call or thinking out loud: ignore.',
   },
 
   aovivo: {
     skin: 'voz',
-    janela: '🎙 Microfone ligado · transcrição ao vivo',
-    rotulo: 'Frase ouvida',
-    placeholder: 'Fale (ou escreva) uma frase, como se estivesse perto do computador…',
-    dica: 'O microfone ouve tudo: o Jev decide o que era para ele.',
-    tituloChecklist: 'Era comigo?',
+    janela: '🎙 Microphone on · live transcript',
+    rotulo: 'Sentence heard',
+    placeholder: 'Say (or type) a sentence, as if you were next to the computer…',
+    dica: 'The microphone hears everything: Jev decides what was meant for it.',
+    tituloChecklist: 'Was that for me?',
     velocidade: 1,
     pausa: 3000,
   },
 
   decisoes: [
     {
-      id: 'acao', tipo: 'choice', papel: 'destaque', titulo: 'Ação',
-      pergunta: 'Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária ("me lembra de…", "toca…", "manda pra Carla que…") é pedido ao computador; escolha a ação pela tarefa principal ("abre o Spotify e toca a playlist" é tocar música). A resposta é "nenhuma" só nestes casos: (1) a frase chama alguém da casa ("amor", "Júlia"); (2) fala com alguém numa ligação, usando "você" ou "te" ("pode mandar pro meu e-mail", "te respondo hoje"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.',
+      id: 'acao', tipo: 'choice', papel: 'destaque', titulo: 'Action',
+      pergunta: 'Which action should the computer run? Rule: a sentence in command form with no person as its addressee ("remind me to…", "play…", "tell Carla that…") is a request to the computer; choose the action by the main task ("open Spotify and play the playlist" is play music). The answer is "none" only in these cases: (1) the sentence calls someone at home ("honey", "Júlia"); (2) it talks to someone on a call, using "you" ("can you send it to my email", "I will get back to you today"); (3) it is thinking out loud; (4) no listed action fits.',
       opcoes: ACOES.map(({ id, rotulo, icone, desc }) => ({ id, rotulo, icone, desc })),
     },
     {
-      id: 'falando_com_o_computador', tipo: 'noul', papel: 'checklist', rotulo: 'Falando com o computador', tom: 'bom', limiar: LIMIAR,
-      pergunta: 'A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária ("me lembra de…", "abre…", "toca…", "manda pra Carla que…", "escreve aí"). A resposta é NÃO só nestes casos: (1) chama alguém da casa ("amor", "Júlia"); (2) fala com alguém numa ligação, usando "você" ou "te" ("pode mandar pro meu e-mail", "te respondo hoje"); (3) é pensamento em voz alta ("nossa, preciso…").',
+      id: 'falando_com_o_computador', tipo: 'noul', papel: 'checklist', rotulo: 'Talking to the computer', tom: 'bom', limiar: LIMIAR,
+      pergunta: 'Was the sentence said TO the computer assistant, as a request? Rule: the answer is YES whenever the sentence is a command with no person as its addressee ("remind me to…", "open…", "play…", "tell Carla that…", "write this"). The answer is NO only in these cases: (1) it calls someone at home ("honey", "Júlia"); (2) it talks to someone on a call, using "you" ("can you send it to my email", "I will get back to you today"); (3) it is thinking out loud ("wow, I need…").',
     },
   ],
 
@@ -71,17 +71,17 @@ export default {
     const p = f ? f.noul : 0;
     const op = ACOES.find((x) => x.id === (a && a.choice)) || ACOES[ACOES.length - 1];
     const conf = a && a.probabilities ? Math.round(a.probabilities[a.choice] * 100) : 0;
-    if (p < 0.4) return cartao('🙈', 'var(--mj-dim)', 'ignorado: não era comigo', `${Math.round(p * 100)}% de chance de ser um pedido ao computador`, texto);
-    if (p < LIMIAR) return cartao('🤔', 'var(--mj-medio)', 'perguntaria: "foi comigo?"', `não tenho certeza (${Math.round(p * 100)}%): melhor confirmar do que agir sozinho`, texto);
-    if (op.id === 'nenhuma') return cartao('🤷', 'var(--mj-medio)', 'ouvi, mas não sei fazer isso', 'era comigo, mas nenhuma ação da lista serve', texto);
-    return cartao(op.icone, 'var(--mj-bom)', `→ executaria: ${op.rotulo.toLowerCase()}`, `${op.faz} · ${conf}% de confiança`, texto);
+    if (p < 0.4) return cartao('🙈', 'var(--mj-dim)', 'ignored: not for me', `${Math.round(p * 100)}% chance of being a request to the computer`, texto);
+    if (p < LIMIAR) return cartao('🤔', 'var(--mj-medio)', 'would ask: "was that for me?"', `not sure (${Math.round(p * 100)}%): better to confirm than to act alone`, texto);
+    if (op.id === 'nenhuma') return cartao('🤷', 'var(--mj-medio)', 'I heard it, but I cannot do that', 'it was for me, but no listed action fits', texto);
+    return cartao(op.icone, 'var(--mj-bom)', `→ would run: ${op.rotulo.toLowerCase()}`, `${op.faz} · ${conf}% confidence`, texto);
   },
 
   exemplos: [
-    { titulo: 'Lembrete', texto: 'Me lembra de ligar pro Marcos amanhã às nove.', esperado: { acao: 'criar_lembrete', falando_com_o_computador: true } },
-    { titulo: 'Pergunta pra família', texto: 'Amor, você viu a chave do carro? Tava aqui em cima da mesa.', esperado: { acao: 'nenhuma', falando_com_o_computador: false } },
-    { titulo: 'Música', texto: 'Abre o Spotify e toca aquela playlist de foco, bem baixinho.', esperado: { acao: 'tocar_musica', falando_com_o_computador: true } },
-    { titulo: 'No telefone', texto: 'Pode mandar a proposta pro meu e-mail, que eu abro aqui e te respondo ainda hoje.', esperado: { acao: 'nenhuma', falando_com_o_computador: false } },
-    { titulo: 'Mensagem', texto: 'Manda pra Carla no WhatsApp que eu vou atrasar dez minutinhos.', esperado: { acao: 'mandar_mensagem', falando_com_o_computador: true } },
+    { titulo: 'Reminder', texto: 'Me lembra de ligar pro Marcos amanhã às nove.', esperado: { acao: 'criar_lembrete', falando_com_o_computador: true } },
+    { titulo: 'Question to family', texto: 'Amor, você viu a chave do carro? Tava aqui em cima da mesa.', esperado: { acao: 'nenhuma', falando_com_o_computador: false } },
+    { titulo: 'Music', texto: 'Abre o Spotify e toca aquela playlist de foco, bem baixinho.', esperado: { acao: 'tocar_musica', falando_com_o_computador: true } },
+    { titulo: 'On the phone', texto: 'Pode mandar a proposta pro meu e-mail, que eu abro aqui e te respondo ainda hoje.', esperado: { acao: 'nenhuma', falando_com_o_computador: false } },
+    { titulo: 'Message', texto: 'Manda pra Carla no WhatsApp que eu vou atrasar dez minutinhos.', esperado: { acao: 'mandar_mensagem', falando_com_o_computador: true } },
   ],
 };

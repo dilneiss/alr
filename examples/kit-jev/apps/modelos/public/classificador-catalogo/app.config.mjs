@@ -13,11 +13,11 @@ const LIMIAR_REVISAO = 0.7;
 
 export default {
   id: 'classificador-catalogo',
-  titulo: 'Classificador de Catálogo',
+  titulo: 'Catalog Classifier',
   emoji: '🏷️',
   categoria: 'vendas',
   ordem: 28,
-  resumo: 'A planilha do fornecedor chega bagunçada e cada produto cai na categoria certa, com público e aviso de título ruim.',
+  resumo: 'The supplier spreadsheet arrives a mess and every product lands in the right category, with an audience and a warning about a bad title.',
   descricao: 'O Jev lê cada título de produto, do jeito que veio do fornecedor, e decide a categoria da loja, o público e se o título precisa ser reescrito antes de ir para o marketplace. Milhares de itens por minuto, sempre numa categoria que existe; o que fica em dúvida vai para revisão em vez de cair na categoria errada.',
   marcas: ['volume', 'lista fechada', 'limiar'],
   motor: 'fluxo',

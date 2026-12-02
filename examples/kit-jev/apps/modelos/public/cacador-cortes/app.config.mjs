@@ -1,60 +1,60 @@
-// Caçador de Cortes — lê a transcrição de um vídeo longo, trecho a trecho, e marca os melhores cortes para Shorts.
-// Para adaptar: cole a transcrição do seu vídeo em trechos (inicio/fim em segundos + fala) e ajuste o contexto do canal.
+// Clip Hunter — reads the transcript of a long video section by section and marks the best cuts for Shorts.
+// To adapt: paste your video transcript in sections (start/end in seconds + speech) and adjust the channel context.
 export default {
   id: 'cacador-cortes',
-  titulo: 'Caçador de Cortes',
+  titulo: 'Clip Hunter',
   emoji: '✂️',
   categoria: 'vendas',
   ordem: 36,
-  resumo: 'Lê a transcrição do vídeo longo trecho a trecho e marca na linha do tempo os melhores cortes para Shorts.',
-  descricao: 'Cada trecho é avaliado de uma vez: é um bom corte ou depende do resto do vídeo? A primeira frase prende quem está rolando? Se sustenta sozinho? As estrelas na linha do tempo são os cortes que o Jev recomenda.',
+  resumo: 'It reads the transcript of a long video section by section and marks the best cuts for Shorts on the timeline.',
+  descricao: 'Each section is evaluated at once: is it a good cut or does it depend on the rest of the video? Does the first sentence stop someone who is scrolling? Does it stand on its own? The stars on the timeline are the cuts Jev recommends.',
   marcas: ['volume'],
   motor: 'fluxo',
   tema: { acento: '#ef4444', acento2: '#f59e0b' },
 
   contexto: {
-    canal: 'canal de YouTube sobre IA aplicada a negócios, público brasileiro de donos de pequenas empresas',
-    video: 'Live de 12 minutos: "Como montei um time de agentes de IA para a minha empresa"',
-    objetivo: 'achar trechos de 20 a 60 segundos que funcionem sozinhos como Shorts',
+    canal: 'YouTube channel about AI applied to business, Brazilian audience of small business owners',
+    video: '12-minute live: "How I built a team of AI agents for my company"',
+    objetivo: 'find sections of 20 to 60 seconds that work on their own as Shorts',
   },
 
   decisoes: [
     {
-      id: 'tipo', tipo: 'choice', titulo: 'Tipo de trecho',
-      pergunta: 'Como este trecho do vídeo funciona como um Short?',
+      id: 'tipo', tipo: 'choice', titulo: 'Section type',
+      pergunta: 'How does this section of the video work as a Short?',
       opcoes: [
-        { id: 'corte', rotulo: 'Bom corte', icone: '🎬', cor: '#ef4444', desc: 'história, número surpreendente, dica prática ou opinião forte que funciona sozinha' },
-        { id: 'contexto', rotulo: 'Precisa de contexto', icone: '🧩', cor: '#6366f1', desc: 'explicação que só faz sentido com o resto do vídeo' },
-        { id: 'enrolacao', rotulo: 'Enrolação', icone: '💤', cor: '#475569', desc: 'saudação, recado, pausa, repetição ou conversa sem conteúdo' },
-        { id: 'publi', rotulo: 'Publi / chamada', icone: '📢', cor: '#f59e0b', desc: 'propaganda, pedido de inscrição, link na descrição' },
+        { id: 'corte', rotulo: 'Good cut', icone: '🎬', cor: '#ef4444', desc: 'a story, a surprising number, a practical tip or a strong opinion that works on its own' },
+        { id: 'contexto', rotulo: 'Needs context', icone: '🧩', cor: '#6366f1', desc: 'an explanation that only makes sense with the rest of the video' },
+        { id: 'enrolacao', rotulo: 'Filler', icone: '💤', cor: '#475569', desc: 'greeting, announcement, pause, repetition or talk with no content' },
+        { id: 'publi', rotulo: 'Ad / call to action', icone: '📢', cor: '#f59e0b', desc: 'advertising, asking for a subscription, link in the description' },
       ],
     },
     {
-      id: 'gancho', tipo: 'score', titulo: 'Força do gancho',
-      pergunta: 'Quão forte é a PRIMEIRA frase deste trecho para prender quem está rolando o feed?',
+      id: 'gancho', tipo: 'score', titulo: 'Hook strength',
+      pergunta: 'How strong is the FIRST sentence of this section at stopping someone scrolling the feed?',
       niveis: [
-        { rotulo: 'fraco', desc: 'ninguém para de rolar' },
-        { rotulo: 'ok', desc: 'interessa a quem já gosta do tema' },
-        { rotulo: 'forte', desc: 'curiosidade ou número que faz parar' },
-        { rotulo: 'irresistível', desc: 'polêmica, revelação ou promessa concreta logo de cara' },
+        { rotulo: 'weak', desc: 'nobody stops scrolling' },
+        { rotulo: 'ok', desc: 'interesting to those who already like the topic' },
+        { rotulo: 'strong', desc: 'curiosity or a number that makes people stop' },
+        { rotulo: 'irresistible', desc: 'controversy, a reveal or a concrete promise right at the start' },
       ],
     },
     {
-      id: 'sozinho', tipo: 'noul', titulo: 'Se sustenta sozinho', rotulo: 'funciona sozinho', icone: '🧱', tom: 'bom', limiar: 0.6,
-      pergunta: 'Este trecho faz sentido para quem nunca viu o resto do vídeo?',
+      id: 'sozinho', tipo: 'noul', titulo: 'Stands on its own', rotulo: 'works on its own', icone: '🧱', tom: 'bom', limiar: 0.6,
+      pergunta: 'Does this section make sense to someone who never saw the rest of the video?',
     },
   ],
 
   fluxo: {
     layout: 'linha',
     colunas: 'tipo',
-    rotuloItem: 'Trecho',
+    rotuloItem: 'Section',
     lote: 6,
     ritmo: 1100,
-    linha: { titulo: 'Linha do tempo do vídeo (★ = corte recomendado)', inicio: 'inicio', fim: 'fim', duracao: 720, estrela: { decisao: 'gancho', minimo: 2, alerta: true } },
+    linha: { titulo: 'Video timeline (★ = recommended cut)', inicio: 'inicio', fim: 'fim', duracao: 720, estrela: { decisao: 'gancho', minimo: 2, alerta: true } },
     cartao: { titulo: 'tempo', texto: 'fala' },
-    entrada: { placeholder: 'Cole a fala de um trecho do seu vídeo e veja se vira corte…', botao: 'Avaliar trecho' },
-    rotuloFeitos: 'trechos',
+    entrada: { placeholder: 'Paste the speech of a section from your video and see whether it becomes a cut…', botao: 'Evaluate section' },
+    rotuloFeitos: 'sections',
   },
 
   dados: [

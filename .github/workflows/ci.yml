@@ -5,13 +5,61 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  workflow-and-policy-checks:
+    name: Hygiene, Workflows & CPU-Only Policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Verify Zero Tracked Python Cache Artifacts
+        run: |
+          tracked_pyc=$(git ls-files "*__pycache__*" "*.pyc" "*.pyo")
+          if [ -n "$tracked_pyc" ]; then
+            echo "Tracked Python bytecode artifacts found:"
+            echo "$tracked_pyc"
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate Workflow YAML & Release Metadata Logic
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import pathlib, yaml
+          for wf in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+              data = yaml.safe_load(wf.read_text(encoding="utf-8"))
+              assert isinstance(data, dict) and "jobs" in data, f"Invalid workflow: {wf}"
+              print(f"Validated YAML: {wf}")
+          PY
+          python3 scripts/prepare_release_metadata.py --sha "${{ github.sha }}" --run-number "${{ github.run_number }}" --notes-out /tmp/ci-release-notes.md
+
+      - name: Check CPU-Only & ONNX-Free Minimal Dependency Trees
+        run: |
+          python3 scripts/generate_sbom_and_verify_release.py --check-only --out-dir /tmp/ci-sbom --prefix ci-policy
+
   check-and-test-linux:
     name: Linux x86_64 (Ubuntu Latest)
+    needs: workflow-and-policy-checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -21,20 +69,29 @@ jobs:
         with:
           components: clippy, rustfmt
 
+      - uses: Swatinem/rust-cache@v2
+
       - name: Cargo Format Check
         run: cargo fmt --all -- --check
 
       - name: Cargo Check Workspace
         run: cargo check --workspace --locked
 
-      - name: Clippy Warnings Gate
-        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: Check Minimal ONNX-Free Profiles
+        run: |
+          cargo check -p alr-cli --bin alr --no-default-features --locked
+          cargo check -p alr-serve --bin alr-serve --no-default-features --locked
+          cargo check -p alr-serve --bin alr-serve --features semantic --locked
 
-      - name: Run Core Tests
+      - name: Clippy Warnings Gate
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+
+      - name: Run Workspace Tests
         run: cargo test --workspace --locked --no-fail-fast
 
   check-linux-arm64:
     name: Linux ARM64 (aarch64-unknown-linux-gnu)
+    needs: workflow-and-policy-checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -49,9 +106,14 @@ jobs:
         with:
           targets: aarch64-unknown-linux-gnu
 
-      - name: Cross-Check Workspace on Linux ARM64
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Cross-Check Workspace & Minimal Binaries on Linux ARM64
         env:
           CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
           CXX_aarch64_unknown_linux_gnu: aarch64-linux-gnu-g++
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
-        run: cargo check --target aarch64-unknown-linux-gnu --workspace --locked
+        run: |
+          cargo check --target aarch64-unknown-linux-gnu --workspace --locked
+          cargo check --target aarch64-unknown-linux-gnu -p alr-cli --bin alr --no-default-features --locked
+          cargo check --target aarch64-unknown-linux-gnu -p alr-serve --bin alr-serve --no-default-features --locked

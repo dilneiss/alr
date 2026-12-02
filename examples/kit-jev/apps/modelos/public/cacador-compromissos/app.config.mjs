@@ -2,11 +2,11 @@
 // Para adaptar: troque quem é "você" no contexto, as raias e as mensagens (exporte as conversas; "Você →" marca o que você escreveu).
 export default {
   id: 'cacador-compromissos',
-  titulo: 'Caçador de Compromissos',
+  titulo: 'Commitment Hunter',
   emoji: '🎯',
   categoria: 'atendimento',
   ordem: 16,
-  resumo: 'Lê as suas conversas e separa o que você prometeu, o que te prometeram e o "vou ver" que ninguém vai lembrar.',
+  resumo: 'It reads your conversations and separates what you promised, what was promised to you, and the "I will check" nobody will remember.',
   descricao: 'Cada mensagem passa pelo Jev: tem compromisso? De quem para quem? É firme ou só um "se der"? E tem prazo? Lendo centenas de mensagens por centavos, nenhum "mando amanhã" se perde, e o que for ambíguo fica para você conferir.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

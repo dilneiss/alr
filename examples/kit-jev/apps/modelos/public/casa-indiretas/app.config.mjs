@@ -45,11 +45,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 export default {
   id: 'casa-indiretas',
-  titulo: 'Casa que Entende Indiretas',
+  titulo: 'A House That Gets Hints',
   emoji: '🏠',
   categoria: 'casa-jogos',
   ordem: 82,
-  resumo: '“Tá um forno aqui” liga o ar da sala; “amor, viu meu celular?” não liga nada. A casa entende a indireta e sabe quando não é com ela.',
+  resumo: '"It is an oven in here" turns on the living room AC; "honey, have you seen my phone?" turns on nothing. The house gets the hint and knows when it is not about it.',
   descricao: 'A cada frase o Jev responde três perguntas numa chamada só: qual aparelho, qual ação e se a frase era mesmo para a casa, olhando a hora, quem está em casa e o estado de cada aparelho. Quando a confiança é baixa, ou a combinação não existe, a casa pergunta em vez de agir.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'aovivo',

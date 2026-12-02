@@ -157,6 +157,34 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/v1/learning/rollback", post(learning_rollback))
         .route("/v1/learning/revoke", post(learning_revoke))
         .route("/v1/learning/ledger", get(learning_ledger))
+        .route(
+            "/v1/learning/semantic/status",
+            get(learning_semantic_status),
+        )
+        .route(
+            "/v1/learning/semantic/observe",
+            post(learning_semantic_observe),
+        )
+        .route(
+            "/v1/learning/semantic/compile",
+            post(learning_semantic_compile),
+        )
+        .route(
+            "/v1/learning/semantic/validate",
+            post(learning_semantic_validate),
+        )
+        .route(
+            "/v1/learning/semantic/promote",
+            post(learning_semantic_promote),
+        )
+        .route(
+            "/v1/learning/semantic/rollback",
+            post(learning_semantic_rollback),
+        )
+        .route(
+            "/v1/learning/semantic/revoke",
+            post(learning_semantic_revoke),
+        )
         .route("/v1/teacher/status", get(teacher_status))
         .route("/v1/diagnostics", get(diagnostics))
         .route("/mcp", post(crate::mcp::rpc_endpoint));
@@ -1135,6 +1163,205 @@ async fn learning_revoke(
         .and_then(|value| value.as_str())
         .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`reason` is required"))?;
     Ok(Json(state.learning.revoke(&principal.actor, reason)?))
+}
+
+fn parse_semantic_mechanism(
+    raw: Option<&str>,
+) -> Result<Option<alr_models::continual_semantic::ContinualMechanism>, ApiError> {
+    let Some(s) = raw else {
+        return Ok(None);
+    };
+    use alr_models::continual_semantic::ContinualMechanism;
+    match s {
+        "frozen_zero_shot" => Ok(Some(ContinualMechanism::FrozenZeroShot)),
+        "centroid_ema" => Ok(Some(ContinualMechanism::CentroidEma)),
+        "multi_prototype" => Ok(Some(ContinualMechanism::MultiPrototype)),
+        "multi_prototype_hard_neg" => Ok(Some(ContinualMechanism::MultiPrototypeHardNeg)),
+        _ => Err(ApiError::new(
+            StatusCode::BAD_REQUEST,
+            format!("unsupported continual semantic mechanism `{s}`"),
+        )),
+    }
+}
+
+async fn learning_semantic_status(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> ApiResult {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    Ok(Json(state.learning.semantic_status()))
+}
+
+async fn learning_semantic_observe(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Learn)?;
+    state.count_request();
+    let text = body
+        .get("text")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`text` is required"))?;
+    let domain = body.get("domain").and_then(|v| v.as_str());
+    let label = body.get("label").and_then(|v| v.as_str());
+    let wrong_label = body.get("wrong_label").and_then(|v| v.as_str());
+    let source = body.get("supervision_source").and_then(|v| v.as_str());
+    let part = match body.get("partition").and_then(|v| v.as_str()) {
+        Some("train") => Some(alr_models::learning::Partition::Train),
+        Some("validation") => Some(alr_models::learning::Partition::Validation),
+        Some(other) => {
+            return Err(ApiError::new(
+                StatusCode::BAD_REQUEST,
+                format!("unsupported semantic partition `{other}`"),
+            ));
+        }
+        None => None,
+    };
+    let persist_preview = body
+        .get("persist_preview")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
+    Ok(Json(state.learning.semantic_observe(
+        domain,
+        text,
+        label,
+        wrong_label,
+        source,
+        &principal,
+        part,
+        persist_preview,
+    )?))
+}
+
+async fn learning_semantic_compile(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Propose)?;
+    state.count_request();
+    let domain = body.get("domain").and_then(|v| v.as_str());
+    let mechanism = parse_semantic_mechanism(body.get("mechanism").and_then(|v| v.as_str()))?;
+    Ok(Json(state.learning.semantic_compile(
+        domain,
+        &principal.actor,
+        mechanism,
+    )?))
+}
+
+async fn learning_semantic_validate(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Validate)?;
+    state.count_request();
+    let domain = body.get("domain").and_then(|v| v.as_str());
+    let adapter_id = body
+        .get("adapter_id")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`adapter_id` is required"))?;
+    let candidates: Vec<(String, String)> = match body.get("criteria") {
+        Some(c) => alr_models::dynamic_choice::candidates_from_criteria(c)
+            .map_err(|e| ApiError::new(StatusCode::BAD_REQUEST, e.to_string()))?
+            .into_iter()
+            .map(|c| (c.label, c.description))
+            .collect(),
+        None => Vec::new(),
+    };
+    let heldout_ood: Vec<String> = body
+        .get("heldout_ood")
+        .and_then(|v| v.as_array())
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+    let min_acc = body
+        .get("min_accuracy")
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.5);
+    let max_far = body
+        .get("max_ood_far")
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.15);
+    Ok(Json(state.learning.semantic_validate(
+        domain,
+        adapter_id,
+        &principal.actor,
+        &candidates,
+        &heldout_ood,
+        min_acc,
+        max_far,
+    )?))
+}
+
+async fn learning_semantic_promote(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Promote)?;
+    state.count_request();
+    let domain = body.get("domain").and_then(|v| v.as_str());
+    let adapter_id = body
+        .get("adapter_id")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`adapter_id` is required"))?;
+    Ok(Json(state.learning.semantic_promote(
+        domain,
+        adapter_id,
+        &principal.actor,
+    )?))
+}
+
+async fn learning_semantic_rollback(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    body: Option<Json<Value>>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Admin)?;
+    state.count_request();
+    let domain = body
+        .as_ref()
+        .and_then(|Json(b)| b.get("domain").and_then(|v| v.as_str()));
+    Ok(Json(
+        state.learning.semantic_rollback(domain, &principal.actor)?,
+    ))
+}
+
+async fn learning_semantic_revoke(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    let principal = state
+        .auth
+        .require_management(&headers, crate::Permission::Revoke)?;
+    state.count_request();
+    let domain = body.get("domain").and_then(|v| v.as_str());
+    let reason = body
+        .get("reason")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`reason` is required"))?;
+    Ok(Json(state.learning.semantic_revoke(
+        domain,
+        &principal.actor,
+        reason,
+    )?))
 }
 
 async fn learning_ledger(State(state): State<Arc<AppState>>, headers: HeaderMap) -> ApiResult {

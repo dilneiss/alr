@@ -1,5 +1,5 @@
-// Motor PARES: o Jev compara pares candidatos (mesmo cadastro? mesmo produto? bom par de negócio?)
-// e linhas ligam os cartões que combinam, com a espessura dada pela probabilidade.
+// PAIRS engine: Jev compares candidate pairs (same record? same product? good business match?)
+// and lines link the matching cards, with thickness given by the probability.
 import { el, esc, fmt, sleep, chip, anel, medidor, listaOpcoes, listaNiveis } from './ui.js';
 
 export function criar({ spec, area, decidir, contexto }) {
@@ -22,10 +22,10 @@ export function criar({ spec, area, decidir, contexto }) {
   const kSim = el('b', { text: '0' }), kNao = el('b', { text: '0' });
   const lado = el('aside', { class: 'mj-painel' }, [
     el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', { text: P.tituloPlacar || 'Resultado' }), el('div', { class: 'mj-contadores' }, [
-      el('div', { class: 'mj-contador' }, [kSim, el('span', { text: P.rotuloSim || 'combinam' })]),
-      el('div', { class: 'mj-contador' }, [kNao, el('span', { text: P.rotuloNao || 'não combinam' })]),
+      el('div', { class: 'mj-contador' }, [kSim, el('span', { text: P.rotuloSim || 'match' })]),
+      el('div', { class: 'mj-contador' }, [kNao, el('span', { text: P.rotuloNao || 'do not match' })]),
     ])]),
-    el('h3', { class: 'mj-sec-t', style: { margin: '4px 0 0' } }, [P.tituloLista || 'Pares avaliados pelo Jev']),
+    el('h3', { class: 'mj-sec-t', style: { margin: '4px 0 0' } }, [P.tituloLista || 'Pairs judged by Jev']),
     listaPares,
   ]);
   const caixa = el('div', { class: 'mj-pares' }, [colA, colB, lado]);
@@ -105,7 +105,7 @@ export function criar({ spec, area, decidir, contexto }) {
       }
       listaPares.prepend(el('div', { class: 'mj-par' + (sim ? ' sim' : '') }, [
         el('div', { class: 'ab' }, [el('span', { html: `<b>${esc(A[campos.titulo] ?? p.a)}</b>` }), el('span', { class: 'dim', html: `↔ <b>${esc(B[campos.titulo] ?? p.b)}</b>` })]),
-        el('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } }, [anel(pr, { tamanho: 30, cor: sim ? 'var(--mj-bom)' : 'var(--mj-dim)' }), el('b', { style: { color: sim ? 'var(--mj-bom)' : 'var(--mj-mudo)' }, text: sim ? (P.rotuloSimCurto || 'combinam') : (P.rotuloNaoCurto || 'não combinam') }), ...chips]),
+        el('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } }, [anel(pr, { tamanho: 30, cor: sim ? 'var(--mj-bom)' : 'var(--mj-dim)' }), el('b', { style: { color: sim ? 'var(--mj-bom)' : 'var(--mj-mudo)' }, text: sim ? (P.rotuloSimCurto || 'match') : (P.rotuloNaoCurto || 'do not match') }), ...chips]),
       ]));
     }
     desenhar();

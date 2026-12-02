@@ -20,11 +20,11 @@ const brl = (v) => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+
 
 export default {
   id: 'pegadinhas-checkout',
-  titulo: 'Detector de Pegadinhas no Checkout',
+  titulo: 'Checkout Trap Detector',
   emoji: '🕵️',
   categoria: 'confianca',
   ordem: 22,
-  resumo: 'Antes de você clicar em "Pagar", o Jev lê a página linha por linha e marca a taxa escondida, a assinatura disfarçada e a pressa fabricada.',
+  resumo: 'Before you click "Pay", Jev reads the page line by line and flags the hidden fee, the disguised subscription and the manufactured urgency.',
   descricao: 'Uma extensão do navegador manda o texto da página de pagamento e o Jev decide, numa passada só, o tipo de pegadinha de cada linha e um veredito geral. Quanto as pegadinhas custam é conta do código, não do Jev. "Frete grátis" no anúncio e frete cobrado no fim é o tipo de coisa que um filtro de palavras não pega.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'aovivo',

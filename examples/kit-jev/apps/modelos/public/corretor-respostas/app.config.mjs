@@ -13,11 +13,11 @@ const LIMIAR_PROFESSOR = 0.75; // abaixo desta confiança, a resposta vai para o
 
 export default {
   id: 'corretor-respostas',
-  titulo: 'Corretor de Respostas Abertas',
+  titulo: 'Open Answer Grader',
   emoji: '📝',
   categoria: 'educacao',
   ordem: 69,
-  resumo: 'Cada resposta aberta é conferida ponto a ponto contra o gabarito: completa, parcial ou incompleta, e o professor só revisa as incertas.',
+  resumo: 'Every open answer is checked point by point against the answer key: complete, partial or incomplete, and the teacher only reviews the uncertain ones.',
   descricao: 'O Jev responde, para cada resposta de aluno, se cada ponto-chave do gabarito apareceu (sim ou não) e em que nível ela fica. O código soma os pontos e compara com a nota: quando os dois não batem, ou a confiança é baixa, a resposta vai para o professor.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

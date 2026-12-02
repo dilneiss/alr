@@ -278,6 +278,70 @@ impl AppState {
                         "ranking": [],
                     }));
                 }
+                if let Some(model) = repr {
+                    let enc_dig = alr_models::continual_semantic::encoder_digest_of(model);
+                    if let Some(bank) = self
+                        .learning
+                        .continual_semantic()
+                        .active_bank_for(domain, &enc_dig)
+                    {
+                        let criteria_val = question.criteria.as_ref().ok_or_else(|| {
+                            crate::artifacts::ArtifactError::Invalid(
+                                "choice requires `criteria`".to_string(),
+                            )
+                        })?;
+                        let parsed =
+                            alr_models::dynamic_choice::candidates_from_criteria(criteria_val)
+                                .map_err(|err| {
+                                    crate::artifacts::ArtifactError::Invalid(err.to_string())
+                                })?;
+                        let pairs: Vec<(String, String)> = parsed
+                            .iter()
+                            .map(|c| (c.label.clone(), c.description.clone()))
+                            .collect();
+                        let out = self.learning.continual_semantic().score_with_bank(
+                            model,
+                            Some(&bank),
+                            text,
+                            &pairs,
+                        );
+                        let ranking: Vec<serde_json::Value> = out
+                            .ranking
+                            .iter()
+                            .map(|r| {
+                                json!({
+                                    "label": r.label,
+                                    "description_sha256": r.description_sha256,
+                                    "alignment": r.compatibility_prob,
+                                    "score": r.raw_logit,
+                                    "verifier": r.dense_cosine,
+                                    "matched": [],
+                                })
+                            })
+                            .collect();
+                        return Ok(json!({
+                            "choice": out.choice,
+                            "abstained": out.abstained,
+                            "reason": out.reason,
+                            "confidence": out.confidence,
+                            "margin": out.margin,
+                            "missing_candidate": out.missing_candidate,
+                            "ambiguous": out.ambiguous,
+                            "ranking": ranking,
+                            "order_invariant": true,
+                            "identifier_invariant": true,
+                            "candidates": pairs.len(),
+                            "duplicate_descriptions": Vec::<String>::new(),
+                            "adapted": out.adapted,
+                            "continual_adapter_id": out.adapter_id,
+                            "continual_adapter_generation": out.adapter_generation,
+                            "base_choice": out.base_choice,
+                            "base_abstained": out.base_abstained,
+                            "matched_proto_cos": out.matched_proto_cos,
+                            "action_authorized": false,
+                        }));
+                    }
+                }
                 let out = self
                     .decision
                     .dynamic_choice_with_representation(text, question, repr, options)
@@ -285,7 +349,13 @@ impl AppState {
                 Ok(serde_json::to_value(out).unwrap_or(serde_json::Value::Null))
             },
             |mut value, prov, auth| {
-                let repr_mode = if prov.semantic_representation_used {
+                let has_continual = value
+                    .get("continual_adapter_id")
+                    .and_then(|v| v.as_str())
+                    .is_some();
+                let repr_mode = if has_continual {
+                    "semantic_continual_alrka1"
+                } else if prov.semantic_representation_used {
                     "semantic_alrka1"
                 } else if !auth.authorized
                     && auth.fallback_policy == crate::config::CapabilityFallbackPolicy::Abstain

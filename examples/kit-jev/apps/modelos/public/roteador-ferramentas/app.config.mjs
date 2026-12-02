@@ -26,11 +26,11 @@ let acumulado = { pedidos: 0, economia: 0 };
 
 export default {
   id: 'roteador-ferramentas',
-  titulo: 'Roteador de Ferramentas',
+  titulo: 'Tool Router',
   emoji: '🧰',
   categoria: 'construtores',
   ordem: 50,
-  resumo: 'Antes de o LLM ler as 16 ferramentas do agente, o Jev escolhe em ~0,3 s a que resolve o pedido — e o contexto cai de milhares de tokens para centenas.',
+  resumo: 'Before the LLM reads the 16 agent tools, Jev picks the one that solves the request in about 0.3 s — and the context drops from thousands of tokens to hundreds.',
   descricao: 'Agente com muitas ferramentas MCP gasta milhares de tokens só lendo a lista, e erra mais quando as opções se parecem. O Jev lê o pedido e passa ao LLM só a ferramenta certa; quando o pedido precisa de duas (gerar e enviar, consultar e marcar), passa as duas.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'agente',

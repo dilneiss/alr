@@ -12,11 +12,11 @@ const cartao = (texto, marca) => ({ texto, quem: '__sistema', classe: 'sistema',
 
 export default {
   id: 'memoria-escolhe',
-  titulo: 'Memória que Escolhe o que Guardar',
+  titulo: 'Memory That Chooses What to Keep',
   emoji: '🧠',
   categoria: 'construtores',
   ordem: 49,
-  resumo: 'A cada mensagem, o Jev decide em ~0,3 s se vale guardar na memória do assistente, que tipo de lembrança é e se é dado sensível.',
+  resumo: 'At every message, Jev decides in about 0.3 s whether it is worth keeping in the assistant memory, what kind of memory it is and whether it is sensitive data.',
   descricao: 'Assistente que guarda tudo vira um depósito de lixo; o que não guarda nada irrita. Aqui o Jev julga cada mensagem do usuário (preferência, fato pessoal, tarefa pendente ou nada) e segura senha, documento e saúde até a pessoa autorizar, sem esperar um LLM pensar por 3 segundos.',
   marcas: ['imediato', 'volume'],
   motor: 'conversa',

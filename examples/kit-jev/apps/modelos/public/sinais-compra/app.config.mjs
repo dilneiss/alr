@@ -5,11 +5,11 @@ const LIMIAR_AVISO = 0.75; // P(sinal forte) a partir da qual o código avisa o 
 
 export default {
   id: 'sinais-compra',
-  titulo: 'Radar de Sinais de Compra',
+  titulo: 'Buying Signal Radar',
   emoji: '🎯',
   categoria: 'radares',
   ordem: 78,
-  resumo: 'Posts, vagas e notícias das empresas-alvo viram sinal forte, médio ou nenhum, e o vendedor só é chamado quando vale a pena.',
+  resumo: 'Posts, job openings and news from target companies become a strong, medium or no signal, and the salesperson is only called when it is worth it.',
   descricao: 'O Jev lê cada post, vaga ou notícia das empresas que você quer vender e decide a força do sinal de compra e o tipo (contratando, captou dinheiro, expansão, reclamou do concorrente, troca de liderança…). O aviso ao vendedor é regra do código, só para sinal forte com folga.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

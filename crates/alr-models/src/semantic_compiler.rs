@@ -1359,6 +1359,18 @@ impl SemanticCompilerModel {
         (pooled, asym, tok_vecs)
     }
 
+    /// Encode query into an L2-normalized dense pooled CPU vector (pre-V9.5 fallback path).
+    pub fn encode_pooled_query(&self, text: &str) -> Vec<f32> {
+        let ext = extract_text_features_v92(text);
+        self.encode_extracted(&ext, true).0
+    }
+
+    /// Encode candidate description into an L2-normalized dense pooled CPU vector (pre-V9.5 fallback path).
+    pub fn encode_pooled_candidate(&self, text: &str) -> Vec<f32> {
+        let ext = extract_text_features_v92(text);
+        self.encode_extracted(&ext, false).0
+    }
+
     fn compute_pair_features(
         &self,
         q_ctx: &QueryPairContext<'_>,

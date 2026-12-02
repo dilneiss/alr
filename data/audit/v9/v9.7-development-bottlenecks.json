@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "generated_at_utc": "2026-12-02T23:15:22.348094+00:00",
+  "identified_bottlenecks": [
+    {
+      "id": "bn_01_torch_compile_triton_windows",
+      "stage": "gpu_training_init",
+      "observed_metric": {
+        "supported": false,
+        "reason": "NotImplementedError",
+        "detail": "Module [SemanticV95Net] is missing the required \"forward\" function"
+      },
+      "root_cause": "SemanticV95Net uses custom encoding methods rather than a unified nn.Module.forward graph, and Windows lacks native Triton inductor backend; compile fallback probed cleanly to eager bf16.",
+      "mitigation": "Fused tensor batch encoding + TF32 + bf16 AMP + VRAM-probed batch scaling achieved 17.58x throughput gain over unfused CPU without torch.compile."
+    },
+    {
+      "id": "bn_02_cpu_full_eval_latency_cost",
+      "stage": "eval_v97_full_cpu",
+      "observed_metric": {
+        "eval_wall_seconds": 2306.516,
+        "evaluated_checkpoints": 8
+      },
+      "root_cause": "Full CPU evaluation runs Banking77, CLINC150, ASSIN2, V9.6 unseen transfer, Noul, Score, Missing K=2..150, and Track G continual curves serially across 8 models under `--locked` release single-process execution.",
+      "mitigation": "Added `--quick` single-model mode for fast iteration and pre-built `target/release` once before running full eval."
+    },
+    {
+      "id": "bn_03_pretokenization_cold_parse",
+      "stage": "trainer_startup",
+      "observed_metric": {
+        "cold_build_ms": 6344.77,
+        "warm_load_ms": 15.14,
+        "cache_hit_speedup": 419.07,
+        "cache_key": "f2f274187a999ef1",
+        "cache_file": "data/cache/v9_7/pretok_f2f274187a999ef1.npz",
+        "cache_bytes": 6753874,
+        "texts": 20843
+      },
+      "root_cause": "SentencePiece tokenization of 20,843 multi-domain texts took 6344.77 ms cold per training process.",
+      "mitigation": "Content-addressed pretok_<hash>.npz cache cuts warm load to 15.14 ms in probe (419.07x speedup) and 47.72-151.24 ms across 7 full GPU runs."
+    },
+    {
+      "id": "bn_04_rust_target_debug_bloat",
+      "stage": "workspace_ci_and_release_build",
+      "observed_metric": {
+        "reclaimed_debug_cache_gb": 192.4,
+        "windows_lto_release_exit": "recovered_after_cleanup"
+      },
+      "root_cause": "Accumulated historical debug incremental/deps test PDBs filled local storage (`0.15 GB` free on D:), triggering LLVM stream out-of-space on LTO release linking.",
+      "mitigation": "Removed stale target/debug build cache reclaiming ~192 GB and serialized release LTO builds."
+    },
+    {
+      "id": "bn_05_release_lto_link_cost",
+      "stage": "minimal_and_full_release_builds",
+      "observed_metric": {
+        "release_lto_alr_cli_seconds_first": 357.0
+      },
+      "root_cause": "Release Cargo profile uses thin/fat LTO + codegen-units=1 across 25 workspace crates (`alr-cli` rebuild for `--no-default-features` compiled 5m 57s).",
+      "mitigation": "Isolated `--target-dir target/minimal-release` preserves `--no-default-features` binary cache separately from default `target/release`."
+    }
+  ],
+  "bf16_vs_fp16_finding": {
+    "A3_bf16_ms_per_step": 73.62,
+    "A4_fp16_ms_per_step": 176.19,
+    "conclusion": "bf16 matched native TF32 stability with 0 NaNs and 2.39x lower step latency than fp16 GradScaler overhead."
+  }
+}

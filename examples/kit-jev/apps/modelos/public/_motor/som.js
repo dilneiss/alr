@@ -1,5 +1,5 @@
 // Efeitos de som sintetizados na hora (Web Audio, sem arquivos): para os apps ao vivo e os jogos.
-// O som começa ligado; a escolha da pessoa fica guardada no navegador.
+// Sound starts on; the choice is kept in the browser.
 let ac = null;
 let ligado = (() => { try { return localStorage.getItem('mj-som') !== '0'; } catch { return true; } })();
 
@@ -58,17 +58,17 @@ export const som = {
   risada() { [0, 0.14, 0.28, 0.42].forEach((t, i) => tom(520 - i * 30, { inicio: t, dur: 0.1, tipo: 'triangle', vol: 0.06, ate: 420 - i * 30 })); },
   ding() { tom(1320, { dur: 0.5, tipo: 'sine', vol: 0.12 }); tom(1980, { dur: 0.35, tipo: 'sine', vol: 0.05 }); },
   alarme() { [0, 0.22, 0.44].forEach((t) => tom(880, { inicio: t, dur: 0.16, tipo: 'square', vol: 0.06 })); },
-  // sons de jogo; o laser é para tiro automático: chame no máximo ~8 por segundo
+  // game sounds; the laser is for automatic fire: call it at most ~8 times per second
   laser() { tom(1500, { dur: 0.08, tipo: 'square', vol: 0.022, ate: 380 }); },
   explosao(forca = 1) { ruido({ dur: 0.3 + 0.35 * forca, vol: 0.08 + 0.1 * forca, de: 1400, ate: 90, q: 0.55, subida: 0.03 }); tom(120, { dur: 0.22 + 0.2 * forca, tipo: 'sine', vol: 0.09 + 0.06 * forca, ate: 38 }); },
   poder() { [440, 587, 784, 1175].forEach((f, i) => tom(f, { inicio: i * 0.045, dur: 0.12, tipo: 'square', vol: 0.045 })); tom(1568, { inicio: 0.19, dur: 0.3, tipo: 'triangle', vol: 0.08 }); },
   grilos(dur = 1.6) { for (let i = 0; i < Math.round(dur / 0.32); i++) for (let j = 0; j < 3; j++) tom(4300, { inicio: i * 0.32 + j * 0.045, dur: 0.03, tipo: 'sine', vol: 0.025 }); },
-  // para sons próprios do app (respeitam o botão de som): tom(freq, { inicio, dur, tipo, vol, ate }) e ruido({ dur, vol, de, ate, q })
+  // for the app's own sounds (they respect the sound button): tom(freq, { inicio, dur, tipo, vol, ate }) and ruido({ dur, vol, de, ate, q })
   tom, ruido,
-  // botão de ligar/desligar o som, para pôr no palco
+  // sound on/off button, to place on the stage
   botao(el) {
-    const b = el('button', { class: 'mj-btn mj-btn--sm mj-btn--ghost mj-som', type: 'button', title: 'Ligar ou desligar os efeitos de som' });
-    const desenha = () => { b.textContent = ligado ? '🔊 som' : '🔇 som'; b.setAttribute('aria-pressed', String(ligado)); };
+    const b = el('button', { class: 'mj-btn mj-btn--sm mj-btn--ghost mj-som', type: 'button', title: 'Turn the sound effects on or off' });
+    const desenha = () => { b.textContent = ligado ? '🔊 sound' : '🔇 sound'; b.setAttribute('aria-pressed', String(ligado)); };
     b.addEventListener('click', () => { som.ligado = !ligado; desenha(); if (ligado) som.pop(); });
     desenha();
     return b;

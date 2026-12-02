@@ -37,11 +37,11 @@ const rosto = (n) => (n >= 9 ? '😍' : n >= 7 ? '🙂' : n >= 4 ? '😕' : '�
 
 export default {
   id: 'pesquisa-temas',
-  titulo: 'Pesquisa Aberta → Temas',
+  titulo: 'Open Survey to Themes',
   emoji: '📊',
   categoria: 'vendas',
   ordem: 33,
-  resumo: 'Cada resposta aberta da pesquisa de NPS cai num tema fixo, com o sentimento, e no fim você vê o tema mais citado.',
+  resumo: 'Every open NPS survey answer falls into a fixed theme, with its sentiment, and at the end you see the most mentioned theme.',
   descricao: 'Os temas são definidos uma vez; depois o Jev encaixa cada comentário num deles, mede o sentimento e acende o alerta de quem ameaça trocar de app. Custando centavos por mil respostas, dá para ler 100% da pesquisa em vez de uma amostra.',
   marcas: ['volume', 'lista fechada'],
   motor: 'fluxo',

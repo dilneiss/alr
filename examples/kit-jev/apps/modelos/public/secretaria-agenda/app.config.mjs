@@ -30,11 +30,11 @@ const convite = (c) => {
 
 export default {
   id: 'secretaria-agenda',
-  titulo: 'Secretária de Agenda',
+  titulo: 'Calendar Secretary',
   emoji: '🗓️',
   categoria: 'atendimento',
   ordem: 14,
-  resumo: 'Lê cada convite de reunião com as suas regras e decide: aceitar, propor outro horário, delegar, pedir a pauta ou recusar.',
+  resumo: 'It reads every meeting invite against your rules and decides: accept, propose another time, delegate, ask for an agenda or decline.',
   descricao: 'O código confere a agenda e diz se o convite bate com outro compromisso; o Jev lê quem convida, a pauta e as suas regras escritas em português e escolhe o destino. O que vier com confiança baixa fica para você decidir, e as regras mudam com um texto.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

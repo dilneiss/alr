@@ -34,11 +34,11 @@ const ANUNCIOS = [
 
 export default {
   id: 'moderacao-marketplace',
-  titulo: 'Moderação de Anúncios de Marketplace',
+  titulo: 'Marketplace Listing Moderation',
   emoji: '🛒',
   categoria: 'confianca',
   ordem: 25,
-  resumo: 'Todo anúncio novo passa pelo Jev antes de ir ao ar: aprovado, proibido, falsificação, preço isca ou categoria errada.',
+  resumo: 'Every new listing goes through Jev before it goes live: approved, banned, counterfeit, bait price or wrong category.',
   descricao: 'O código calcula quanto o preço está abaixo da média de mercado; o Jev lê o anúncio inteiro e aplica as regras da plataforma, na ordem. Com milhares de anúncios por dia, só o que vem com pouca confiança chega a um moderador humano.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

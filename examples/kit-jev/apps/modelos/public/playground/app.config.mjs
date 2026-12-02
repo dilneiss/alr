@@ -2,11 +2,11 @@
 // Para adaptar: acrescente presets com os casos do seu negócio.
 export default {
   id: 'playground',
-  titulo: 'Playground do Jev',
+  titulo: 'Jev Playground',
   emoji: '🛝',
   categoria: 'construtores',
   ordem: 46,
-  resumo: 'Monte perguntas sem código, veja as probabilidades do Jev e leve o código pronto (curl, JavaScript, Python).',
+  resumo: 'Build questions without code, see the Jev probabilities and take away ready-made code (curl, JavaScript, Python).',
   descricao: 'O Jev recebe um estado (os dados) e perguntas tipadas: choice (escolher uma opção), score (nota numa escala) e noul (sim ou não). Aqui você monta tudo isso na tela, testa e copia o código para o seu projeto. É a porta de entrada para todos os outros apps.',
   marcas: ['imediato'],
   motor: 'laboratorio',

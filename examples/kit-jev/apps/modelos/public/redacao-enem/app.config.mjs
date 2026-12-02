@@ -13,11 +13,11 @@ const TEMA = 'Caminhos para combater o desperdício de alimentos no Brasil';
 
 export default {
   id: 'redacao-enem',
-  titulo: 'Redação ENEM ao Vivo',
+  titulo: 'Essay Grading Live',
   emoji: '✍️',
   categoria: 'educacao',
   ordem: 70,
-  resumo: 'Enquanto o aluno escreve, cada parágrafo é conferido: tem tese? tem repertório? a proposta de intervenção tem os 5 elementos?',
+  resumo: 'As the student writes, every paragraph is checked: is there a thesis? supporting references? does the proposal have all 5 required elements?',
   descricao: 'A cada pausa da digitação o Jev relê o parágrafo e responde 8 perguntas objetivas de uma vez, em menos de meio segundo. Ele não dá nota à redação inteira (é onde mais erra): diz o que está presente, e o código soma os pontos da Competência 5.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'aovivo',

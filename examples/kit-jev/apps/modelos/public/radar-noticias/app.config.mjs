@@ -7,11 +7,11 @@ const alerta = (resp) => p(resp.nivel, 'imperdivel') >= CORTE_ALERTA && !(resp.r
 
 export default {
   id: 'radar-noticias',
-  titulo: 'Radar de Notícias',
+  titulo: 'News Radar',
   emoji: '📡',
   categoria: 'radares',
   ordem: 74,
-  resumo: 'Centenas de manchetes de IA por hora caem em 4 níveis, e só o imperdível que é notícia nova vira alerta no WhatsApp.',
+  resumo: 'Hundreds of AI headlines per hour fall into 4 levels, and only the must-see that is actually new becomes a WhatsApp alert.',
   descricao: 'O Jev classifica cada manchete numa escala de 4 níveis (ruído, nicho, bom post, imperdível) e percebe quando é notícia requentada. A regra do alerta fica no código e usa a probabilidade do Jev. É o desenho do radar que já está no ar (AUC 0,958 em 259 manchetes rotuladas).',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

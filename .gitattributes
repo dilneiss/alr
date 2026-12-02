@@ -1,0 +1,29 @@
+# Cross-platform line endings & binary rules for CI clean-checkout parity
+*.rs text eol=lf
+*.toml text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+*.ps1 text eol=crlf
+
+# Binary / model artifacts
+*.alrsr1 binary
+*.alrka binary
+*.alrka1 binary
+*.onnx binary
+*.safetensors binary
+*.pt binary
+*.bin binary
+*.db binary
+*.db-wal binary
+*.db-shm binary
+*.png binary
+*.jpg binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary

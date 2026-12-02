@@ -30,11 +30,11 @@ const PEDIDOS = [
 
 export default {
   id: 'auditor-despesas',
-  titulo: 'Auditor de Despesas',
+  titulo: 'Expense Auditor',
   emoji: '🧮',
   categoria: 'dados',
   ordem: 42,
-  resumo: 'Cada pedido de reembolso é aprovado, vai para o gestor ou é recusado pela política da empresa, com a justificativa fraca e a categoria errada à vista.',
+  resumo: 'Every reimbursement request is approved, sent to the manager or refused by company policy, with the weak justification and the wrong category in plain sight.',
   descricao: 'Os limites de valor ficam com o código, que já manda "acima do limite: sim/não" e "comprovante: sim/não". O Jev julga o que só a linguagem resolve: se é despesa pessoal, se a justificativa explica o trabalho e qual é a categoria real; o código compara com a declarada. O que fica em dúvida não é aprovado sozinho.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',

@@ -18,11 +18,11 @@ const LIMIAR = 0.6; // abaixo disso o bot não arrisca: passa para uma pessoa
 
 export default {
   id: 'faq-nao-inventa',
-  titulo: 'FAQ que Não Inventa',
+  titulo: 'An FAQ That Does Not Make Things Up',
   emoji: '📗',
   categoria: 'atendimento',
   ordem: 12,
-  resumo: 'O chat do site responde só com o texto do seu FAQ, palavra por palavra, e passa para uma pessoa o que não está lá.',
+  resumo: 'The site chat answers only from your FAQ text, word for word, and hands over to a human whatever is not there.',
   descricao: 'A cada pergunta, o Jev escolhe qual resposta do FAQ responde de verdade, ou "nenhuma". Acima de 60% de confiança, o chat mostra o texto oficial; abaixo disso, chama a equipe. Como quem escreve é o seu FAQ, não existe prazo, preço ou promessa inventada.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'conversa',

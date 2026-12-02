@@ -28,11 +28,11 @@ const tamanho = (mb) => (mb >= 1024 ? `${(mb / 1024).toFixed(1).replace('.', ','
 
 export default {
   id: 'organizador-arquivos',
-  titulo: 'Organizador de Arquivos',
+  titulo: 'File Organizer',
   emoji: '🗂️',
   categoria: 'dados',
   ordem: 44,
-  resumo: 'Cada arquivo da pasta Downloads vai para a pasta certa pelo que ele É, não pela extensão, e o lixo é marcado para apagar.',
+  resumo: 'Every file in the Downloads folder goes to the right folder by what it IS, not by its extension, and junk is marked for deletion.',
   descricao: 'Duas fotos ".jpg" podem ir para lugares diferentes: a fachada que você fotografou para um cliente vai para Projetos; o aniversário da vó vai para Fotos. O Jev lê o nome e um trecho de cada arquivo, escolhe a pasta numa lista fechada e marca o que pode ir para a lixeira; o que fica em dúvida espera por você.',
   marcas: ['volume', 'lista fechada'],
   motor: 'fluxo',
