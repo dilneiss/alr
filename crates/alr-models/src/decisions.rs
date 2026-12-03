@@ -10,6 +10,7 @@
 //! [`crate::dynamic_score`], [`crate::semantic_v95`], [`crate::continual_semantic`],
 //! and [`crate::decision_runtime::UnifiedDecisionService`].
 
+use crate::cache_policy::DecisionCacheEpoch;
 use crate::continual_semantic::{
     ContinualDecisionOutcome, ContinualSemanticStore, SemanticAdapterBank,
 };
@@ -26,9 +27,11 @@ use crate::dynamic_score::{
 };
 use crate::intent_representation::fold_text;
 use crate::jev_playground::NoulDecisionState;
-use crate::noul_v93::{evaluate_noul_v93, tokenize_folded_words, NoulCalibrationProfile};
-use crate::semantic_compiler::SemanticCompilerModel;
-use crate::semantic_v95::{decide_v95_choice, evaluate_score_v95, EncodedTextV95};
+use crate::noul_v93::{evaluate_noul_v93_scoped, tokenize_folded_words, NoulCalibrationProfile};
+use crate::semantic_compiler::{SemanticCompilerModel, SemanticScoredCandidate};
+use crate::semantic_v95::{
+    decide_v95_choice_scoped, evaluate_score_v95_scoped, EncodedTextV95, SemanticRuntimeMemoryMode,
+};
 use anyhow::{anyhow, bail, Result};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{json, Value};
@@ -513,6 +516,65 @@ fn noul_state_str(state: NoulDecisionState) -> &'static str {
     }
 }
 
+fn execution_profile_str(profile: DecisionExecutionProfile) -> &'static str {
+    match profile {
+        DecisionExecutionProfile::Fast => "fast",
+        DecisionExecutionProfile::Balanced => "balanced",
+        DecisionExecutionProfile::DeepLocal => "deep_local",
+    }
+}
+
+fn build_eval_epoch(
+    ctx: &DecisionsEvalContext<'_>,
+    profile: DecisionExecutionProfile,
+) -> DecisionCacheEpoch {
+    let mut epoch = ctx
+        .decision_service
+        .map(|svc| svc.cache_epoch.clone())
+        .unwrap_or_default();
+    if !ctx.model_name.is_empty() {
+        epoch.model_revision = ctx.model_name.to_string();
+    }
+    epoch.skill_bank_revision = epoch.skill_bank_revision.max(ctx.artifact_generation);
+    epoch.adapter_generation = epoch.adapter_generation.max(ctx.continual_generation);
+    if let Some(bank) = ctx.continual_bank {
+        epoch.adapter_generation = epoch.adapter_generation.max(bank.generation);
+    }
+    epoch.risk_class = ctx.risk_class.as_str().to_string();
+    epoch.budget_profile = execution_profile_str(profile).to_string();
+    if let Some(model) = ctx.semantic_model {
+        if let Some(v95) = &model.spec.v95 {
+            epoch.runtime_memory_mode = match v95.runtime_memory_mode() {
+                SemanticRuntimeMemoryMode::F32Dequantized => "f32_dequantized".to_string(),
+                SemanticRuntimeMemoryMode::Int8Compact => "int8_compact".to_string(),
+            };
+        }
+    }
+    epoch
+}
+
+fn bind_choice_ranking_probs(
+    ranking: &[SemanticScoredCandidate],
+    canonical_slots: &[(usize, String, String, String)],
+) -> BTreeMap<String, f64> {
+    let mut bound = BTreeMap::new();
+    for r in ranking {
+        if let Some(idx) = r
+            .label
+            .strip_prefix("slot_")
+            .and_then(|s| s.parse::<usize>().ok())
+        {
+            if let Some((_, _, orig_label, _)) = canonical_slots.get(idx) {
+                bound.insert(
+                    orig_label.clone(),
+                    (r.compatibility_prob * 1_000_000.0).round() / 1_000_000.0,
+                );
+            }
+        }
+    }
+    bound
+}
+
 /// Validates structural request invariants (question counts, IDs, options/levels bounds,
 /// evidence byte caps, URI safety, and JSON depth).
 pub fn validate_decisions_request(req: &DecisionsRequest) -> Result<()> {
@@ -573,6 +635,14 @@ pub fn validate_decisions_request(req: &DecisionsRequest) -> Result<()> {
         if let Some(sha) = &item.sha256 {
             if !is_valid_sha256_hex(sha) {
                 bail!("evidence `{}` has malformed sha256 digest", item.id);
+            }
+            let actual_sha = sha256_hex(item.excerpt.as_bytes());
+            if sha.trim().to_ascii_lowercase() != actual_sha {
+                bail!(
+                    "evidence `{}` sha256 mismatch: declared `{}` does not match content digest `{actual_sha}`",
+                    item.id,
+                    sha
+                );
             }
         }
         if let Some(ts) = &item.published_at {
@@ -1019,10 +1089,7 @@ fn prepare_shared_context(
 
     for (idx, item) in raw_items.into_iter().enumerate() {
         let mut flags = Vec::new();
-        let computed_sha = item
-            .sha256
-            .clone()
-            .unwrap_or_else(|| sha256_hex(item.excerpt.as_bytes()));
+        let computed_sha = sha256_hex(item.excerpt.as_bytes());
         let (clean_excerpt, inj) = sanitize_evidence_excerpt(&item.excerpt);
         if inj {
             injection_detected_count += 1;
@@ -1163,11 +1230,16 @@ fn prepare_shared_context(
     if profile != DecisionExecutionProfile::Fast {
         if let Some(model) = ctx.semantic_model {
             if let Some(v95) = &model.spec.v95 {
+                let eval_epoch = build_eval_epoch(ctx, profile);
                 for prep in &active {
                     if !prep.clean_excerpt.is_empty()
                         && !encoded_cache.contains_key(&prep.clean_excerpt)
                     {
-                        let enc = Arc::new(v95.encode_text(model, &prep.clean_excerpt));
+                        let enc = v95.encode_text_cached_scoped(
+                            model,
+                            Some(&eval_epoch),
+                            &prep.clean_excerpt,
+                        );
                         encoded_cache.insert(prep.clean_excerpt.clone(), enc);
                     }
                 }
@@ -1283,6 +1355,7 @@ fn make_citation(prep: &PreparedEvidence, relevance: f64, polarity: &str) -> Evi
 fn calibrate_optional(
     ctx: &DecisionsEvalContext<'_>,
     primitive: &str,
+    probabilities: &BTreeMap<String, f64>,
     raw_conf: f64,
     predicted: &str,
     strategy: &str,
@@ -1293,7 +1366,7 @@ fn calibrate_optional(
     let env = svc.envelope(
         primitive,
         raw_conf,
-        &BTreeMap::new(),
+        probabilities,
         predicted,
         strategy,
         ctx.risk_class,
@@ -1522,8 +1595,12 @@ fn evaluate_choice_question(
     let mut reason = lex_out.reason.clone();
     let mut strategy = "dynamic_choice_lexical".to_string();
 
-    if req.profile.unwrap_or_default() != DecisionExecutionProfile::Fast {
+    let profile = req.profile.unwrap_or_default();
+    let mut sem_probs: Option<BTreeMap<String, f64>> = None;
+    let mut bank_probs: Option<BTreeMap<String, f64>> = None;
+    if profile != DecisionExecutionProfile::Fast {
         if let Some(model) = ctx.semantic_model {
+            let eval_epoch = build_eval_epoch(ctx, profile);
             if model.spec.v95.is_some() {
                 let pairs: Vec<(String, String)> = canonical_slots
                     .iter()
@@ -1532,7 +1609,8 @@ fn evaluate_choice_question(
                         (format!("slot_{slot_idx:03}"), desc.clone())
                     })
                     .collect();
-                let sem_out = decide_v95_choice(model, &combined_text, &pairs);
+                let sem_out =
+                    decide_v95_choice_scoped(model, Some(&eval_epoch), &combined_text, &pairs);
                 if !sem_out.abstained {
                     chosen_slot = sem_out
                         .choice
@@ -1542,6 +1620,10 @@ fn evaluate_choice_question(
                     abstained = false;
                     reason = sem_out.reason;
                     strategy = "semantic_v95_choice".to_string();
+                    sem_probs = Some(bind_choice_ranking_probs(
+                        &sem_out.ranking,
+                        &canonical_slots,
+                    ));
                 } else if abstained {
                     reason = sem_out.reason;
                 }
@@ -1567,29 +1649,42 @@ fn evaluate_choice_question(
                         abstained = false;
                         reason = format!("continual_adapter:{}", bank.adapter_id);
                         strategy = "continual_semantic_choice".to_string();
+                        bank_probs = Some(bind_choice_ranking_probs(
+                            &bank_out.ranking,
+                            &canonical_slots,
+                        ));
                     }
                 }
             }
         }
     }
 
-    let lex_probs = lex_out.probabilities();
-    let mut probs = BTreeMap::new();
-    for (slot_idx, (_, _, orig_label, _)) in canonical_slots.iter().enumerate() {
-        let slot_key = format!("slot_{slot_idx:03}");
-        if let Some(&p) = lex_probs.get(&slot_key) {
-            probs.insert(orig_label.clone(), (p * 1_000_000.0).round() / 1_000_000.0);
-        }
-    }
-
     let chosen_label = chosen_slot.and_then(|idx| canonical_slots.get(idx).map(|c| c.2.clone()));
-    let (cal_prob, cal_status) = calibrate_optional(
-        ctx,
-        "choice",
-        chosen_conf,
-        chosen_label.as_deref().unwrap_or(""),
-        &strategy,
-    );
+    let probs = if abstained || chosen_label.is_none() {
+        BTreeMap::new()
+    } else if strategy == "continual_semantic_choice" {
+        bank_probs.unwrap_or_default()
+    } else if strategy == "semantic_v95_choice" {
+        sem_probs.unwrap_or_default()
+    } else {
+        let lex_probs = lex_out.probabilities();
+        let mut out = BTreeMap::new();
+        for (slot_idx, (_, _, orig_label, _)) in canonical_slots.iter().enumerate() {
+            let slot_key = format!("slot_{slot_idx:03}");
+            if let Some(&p) = lex_probs.get(&slot_key) {
+                out.insert(orig_label.clone(), (p * 1_000_000.0).round() / 1_000_000.0);
+            }
+        }
+        out
+    };
+
+    let (cal_prob, cal_status) = if abstained {
+        (None, "uncalibrated".to_string())
+    } else if let Some(lbl) = chosen_label.as_deref() {
+        calibrate_optional(ctx, "choice", &probs, chosen_conf, lbl, &strategy)
+    } else {
+        (None, "uncalibrated".to_string())
+    };
 
     let citations: Vec<EvidenceCitation> = top_ev
         .iter()
@@ -1688,8 +1783,15 @@ fn evaluate_noul_question(
     let mut best_false_conf = 0.0f64;
     let mut saw_item_conflict = false;
 
+    let eval_epoch = build_eval_epoch(ctx, profile);
     for (prep, rel) in &top_ev {
-        let out = evaluate_noul_v93(&prep.clean_excerpt, &prop, model_opt, cal_prof.as_ref());
+        let out = evaluate_noul_v93_scoped(
+            &prep.clean_excerpt,
+            &prop,
+            model_opt,
+            cal_prof.as_ref(),
+            Some(&eval_epoch),
+        );
         match out.state {
             NoulDecisionState::True => {
                 best_true_conf = best_true_conf.max(out.confidence);
@@ -1707,48 +1809,64 @@ fn evaluate_noul_question(
         }
     }
 
-    let (final_state, final_conf, reason_str, joint_probs) =
-        if (!support_cits.is_empty() && !contra_cits.is_empty()) || saw_item_conflict {
-            let mut p = BTreeMap::new();
-            p.insert("true".to_string(), 0.45);
-            p.insert("false".to_string(), 0.45);
-            p.insert("unknown".to_string(), 0.10);
-            (
-                NoulDecisionState::ConflictingEvidence,
-                best_true_conf.max(best_false_conf).min(0.65),
-                "cross-evidence contradiction between supporting and opposing records".to_string(),
-                p,
-            )
-        } else {
-            let combined_state = top_ev
-                .iter()
-                .map(|(p, _)| p.clean_excerpt.as_str())
-                .collect::<Vec<_>>()
-                .join(". ");
-            let joint = evaluate_noul_v93(&combined_state, &prop, model_opt, cal_prof.as_ref());
-            let mut p = BTreeMap::new();
-            p.insert(
-                "true".to_string(),
-                (joint.relation_probs[0] * 1_000_000.0).round() / 1_000_000.0,
-            );
-            p.insert(
-                "false".to_string(),
-                (joint.relation_probs[1] * 1_000_000.0).round() / 1_000_000.0,
-            );
-            p.insert(
-                "unknown".to_string(),
-                (joint.relation_probs[2] * 1_000_000.0).round() / 1_000_000.0,
-            );
-            (joint.state, joint.confidence, joint.reason, p)
+    let (final_state, final_conf, reason_str, joint_probs) = if (!support_cits.is_empty()
+        && !contra_cits.is_empty())
+        || saw_item_conflict
+    {
+        (
+            NoulDecisionState::ConflictingEvidence,
+            best_true_conf.max(best_false_conf).min(0.65),
+            "cross-evidence contradiction between supporting and opposing records".to_string(),
+            BTreeMap::new(),
+        )
+    } else {
+        let combined_state = top_ev
+            .iter()
+            .map(|(p, _)| p.clean_excerpt.as_str())
+            .collect::<Vec<_>>()
+            .join(". ");
+        let joint = evaluate_noul_v93_scoped(
+            &combined_state,
+            &prop,
+            model_opt,
+            cal_prof.as_ref(),
+            Some(&eval_epoch),
+        );
+        let p = match joint.state {
+            NoulDecisionState::True | NoulDecisionState::False => {
+                let mut map = BTreeMap::new();
+                map.insert(
+                    "true".to_string(),
+                    (joint.relation_probs[0] * 1_000_000.0).round() / 1_000_000.0,
+                );
+                map.insert(
+                    "false".to_string(),
+                    (joint.relation_probs[1] * 1_000_000.0).round() / 1_000_000.0,
+                );
+                map.insert(
+                    "unknown".to_string(),
+                    (joint.relation_probs[2] * 1_000_000.0).round() / 1_000_000.0,
+                );
+                map
+            }
+            NoulDecisionState::ConflictingEvidence | NoulDecisionState::Unknown => BTreeMap::new(),
         };
+        (joint.state, joint.confidence, joint.reason, p)
+    };
 
-    let (cal_prob, cal_status) = calibrate_optional(
-        ctx,
-        "noul",
-        final_conf,
-        noul_state_str(final_state),
-        "noul_v93_evidence",
-    );
+    let (cal_prob, cal_status) = match final_state {
+        NoulDecisionState::True | NoulDecisionState::False => calibrate_optional(
+            ctx,
+            "noul",
+            &joint_probs,
+            final_conf,
+            noul_state_str(final_state),
+            "noul_v93_evidence",
+        ),
+        NoulDecisionState::ConflictingEvidence | NoulDecisionState::Unknown => {
+            (None, "uncalibrated".to_string())
+        }
+    };
     let exa_nullable = compat == DecisionCompatibilityMode::ExaDecisions
         || qspec
             .compatibility_mode
@@ -1902,25 +2020,34 @@ fn evaluate_score_question(
         .collect::<Vec<_>>()
         .join(". ");
 
+    let profile = req.profile.unwrap_or_default();
+    let eval_epoch = build_eval_epoch(ctx, profile);
+
     if crit.get("criteria").and_then(Value::as_array).is_some() {
         let mc = parse_multi_criteria_rubric(crit)?;
         let out = score_multi_criteria(&combined_text, &mc, |q_txt, rub| {
-            if req.profile.unwrap_or_default() != DecisionExecutionProfile::Fast {
+            if profile != DecisionExecutionProfile::Fast {
                 if let Some(m) = ctx.semantic_model {
                     if m.spec.v95.is_some() {
-                        return evaluate_score_v95(m, q_txt, rub);
+                        return evaluate_score_v95_scoped(m, Some(&eval_epoch), q_txt, rub);
                     }
                 }
             }
             score_lexical_rubric(q_txt, rub)
         });
-        let (cal_prob, cal_status) = calibrate_optional(
-            ctx,
-            "score",
-            (1.0 - out.predictive_uncertainty).clamp(0.0, 1.0),
-            &mc.rubric_id,
-            "multi_criteria_score",
-        );
+        let mc_probs = BTreeMap::new();
+        let (cal_prob, cal_status) = if out.abstained {
+            (None, "uncalibrated".to_string())
+        } else {
+            calibrate_optional(
+                ctx,
+                "score",
+                &mc_probs,
+                (1.0 - out.predictive_uncertainty).clamp(0.0, 1.0),
+                &mc.rubric_id,
+                "multi_criteria_score",
+            )
+        };
         let citations: Vec<EvidenceCitation> = top_ev
             .iter()
             .take(3)
@@ -1971,33 +2098,44 @@ fn evaluate_score_question(
     }
 
     let rubric: Rubric = parse_rubric(crit)?;
-    let out: RubricScoreOutcome =
-        if req.profile.unwrap_or_default() != DecisionExecutionProfile::Fast {
-            if let Some(m) = ctx.semantic_model {
-                if m.spec.v95.is_some() {
-                    evaluate_score_v95(m, &combined_text, &rubric)
-                } else {
-                    score_lexical_rubric(&combined_text, &rubric)
-                }
+    let out: RubricScoreOutcome = if profile != DecisionExecutionProfile::Fast {
+        if let Some(m) = ctx.semantic_model {
+            if m.spec.v95.is_some() {
+                evaluate_score_v95_scoped(m, Some(&eval_epoch), &combined_text, &rubric)
             } else {
                 score_lexical_rubric(&combined_text, &rubric)
             }
         } else {
             score_lexical_rubric(&combined_text, &rubric)
-        };
+        }
+    } else {
+        score_lexical_rubric(&combined_text, &rubric)
+    };
 
     let mut probs = BTreeMap::new();
-    for (idx, &p) in out.probabilities.iter().enumerate() {
-        let label = rubric
-            .levels
-            .get(idx)
-            .map(|lv| lv.label.clone())
-            .unwrap_or_else(|| idx.to_string());
-        probs.insert(label, (p * 1_000_000.0).round() / 1_000_000.0);
+    if !out.abstained {
+        for (idx, &p) in out.probabilities.iter().enumerate() {
+            let label = rubric
+                .levels
+                .get(idx)
+                .map(|lv| lv.label.clone())
+                .unwrap_or_else(|| idx.to_string());
+            probs.insert(label, (p * 1_000_000.0).round() / 1_000_000.0);
+        }
     }
 
-    let (cal_prob, cal_status) =
-        calibrate_optional(ctx, "score", out.confidence, &out.level_label, &out.reason);
+    let (cal_prob, cal_status) = if out.abstained {
+        (None, "uncalibrated".to_string())
+    } else {
+        calibrate_optional(
+            ctx,
+            "score",
+            &probs,
+            out.confidence,
+            &out.level_label,
+            &out.reason,
+        )
+    };
     let citations: Vec<EvidenceCitation> = top_ev
         .iter()
         .take(3)
@@ -2263,5 +2401,157 @@ mod tests {
         assert_eq!(resp.answers["is_overdue"].answer, Value::Null);
         assert!(resp.answers["severity"].score_details.is_some());
         assert!(resp.answers["severity"].calibrated_probability.is_none());
+        assert!(
+            resp.answers["is_overdue"].probabilities.is_empty(),
+            "CONFLICTING_EVIDENCE must not fabricate 45/45/10 probabilities"
+        );
+        assert!(resp.answers["is_verified_kyc"].probabilities.is_empty());
+    }
+
+    #[test]
+    fn rejects_forged_evidence_sha256_digest_and_accepts_valid_digest() {
+        let mut qs = BTreeMap::new();
+        qs.insert(
+            "q1".to_string(),
+            DecisionQuestionSpec {
+                question_type: DecisionQuestionType::Noul,
+                instructions: None,
+                proposition: Some("Account is active.".to_string()),
+                criteria: None,
+                threshold: None,
+                domain: None,
+                compatibility_mode: None,
+            },
+        );
+        let mut forged = mk_ev("e1", "Account is active.", TrustTier::VerifiedInternal);
+        forged.sha256 = Some("0".repeat(64));
+        let req_bad = DecisionsRequest {
+            decision_prompt: None,
+            subject: None,
+            evidence: vec![forged],
+            state: None,
+            questions: qs.clone(),
+            profile: None,
+            risk_class: None,
+            consistency: None,
+            compatibility: None,
+            domain: None,
+            task_profile: None,
+            reference_time: Some("2026-12-02T00:00:00Z".to_string()),
+            max_evidence_age_secs: None,
+        };
+        let err = validate_decisions_request(&req_bad).expect_err("forged sha256 must fail");
+        assert!(err.to_string().contains("sha256 mismatch"));
+
+        let mut valid = mk_ev("e1", "Account is active.", TrustTier::VerifiedInternal);
+        valid.sha256 = Some(sha256_hex(valid.excerpt.as_bytes()).to_ascii_uppercase());
+        let req_ok = DecisionsRequest {
+            decision_prompt: None,
+            subject: None,
+            evidence: vec![valid],
+            state: None,
+            questions: qs,
+            profile: None,
+            risk_class: None,
+            consistency: None,
+            compatibility: None,
+            domain: None,
+            task_profile: None,
+            reference_time: Some("2026-12-02T00:00:00Z".to_string()),
+            max_evidence_age_secs: None,
+        };
+        assert!(validate_decisions_request(&req_ok).is_ok());
+    }
+
+    #[test]
+    fn abstained_score_emits_empty_probabilities_and_bind_choice_ranking_maps_labels() {
+        let mut qs = BTreeMap::new();
+        qs.insert(
+            "sc".to_string(),
+            DecisionQuestionSpec {
+                question_type: DecisionQuestionType::Score,
+                instructions: None,
+                proposition: None,
+                criteria: Some(json!(["Low risk", "Medium risk", "High risk"])),
+                threshold: None,
+                domain: None,
+                compatibility_mode: None,
+            },
+        );
+        let req = DecisionsRequest {
+            decision_prompt: Some("Score".to_string()),
+            subject: Some(DecisionSubject {
+                id: "acct_42".to_string(),
+                entity_type: None,
+                name: None,
+                aliases: Vec::new(),
+                attributes: None,
+            }),
+            evidence: vec![mk_ev(
+                "e1",
+                "Unrelated weather report for Tuesday.",
+                TrustTier::VerifiedInternal,
+            )],
+            state: None,
+            questions: qs,
+            profile: Some(DecisionExecutionProfile::Balanced),
+            risk_class: None,
+            consistency: None,
+            compatibility: None,
+            domain: None,
+            task_profile: None,
+            reference_time: Some("2026-12-02T00:00:00Z".to_string()),
+            max_evidence_age_secs: None,
+        };
+        let resp = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        let sc = &resp.answers["sc"];
+        if sc.status != DecisionResolutionStatus::Resolved {
+            assert!(sc.probabilities.is_empty());
+            assert!(sc.calibrated_probability.is_none());
+            assert_eq!(sc.calibration_status, "uncalibrated");
+        }
+
+        let slots = vec![
+            (
+                0usize,
+                "h0".to_string(),
+                "refund_fee".to_string(),
+                "Refund duplicate fee".to_string(),
+            ),
+            (
+                1usize,
+                "h1".to_string(),
+                "freeze_card".to_string(),
+                "Freeze stolen card".to_string(),
+            ),
+        ];
+        let ranking = vec![
+            SemanticScoredCandidate {
+                label: "slot_001".to_string(),
+                description_sha256: String::new(),
+                raw_logit: 2.1,
+                compatibility_prob: 0.87654321,
+                dense_cosine: 0.8,
+                maxsim_coverage: 0.8,
+                lexical_support: 0.5,
+                role_penalty: 0.0,
+                features: [0.0; crate::semantic_compiler::NUM_PAIRWISE_FEATURES],
+            },
+            SemanticScoredCandidate {
+                label: "slot_000".to_string(),
+                description_sha256: String::new(),
+                raw_logit: -1.5,
+                compatibility_prob: 0.12345679,
+                dense_cosine: 0.1,
+                maxsim_coverage: 0.1,
+                lexical_support: 0.0,
+                role_penalty: 0.0,
+                features: [0.0; crate::semantic_compiler::NUM_PAIRWISE_FEATURES],
+            },
+        ];
+        let bound = bind_choice_ranking_probs(&ranking, &slots);
+        assert_eq!(bound.len(), 2);
+        assert_eq!(bound["freeze_card"], 0.876543);
+        assert_eq!(bound["refund_fee"], 0.123457);
     }
 }

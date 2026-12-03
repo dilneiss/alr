@@ -7,6 +7,7 @@
 //! isolation with the pure-Rust V9.3 neural sequence + cross-attention relation
 //! encoder when loaded in `SemanticCompilerModel`.
 
+use crate::cache_policy::DecisionCacheEpoch;
 use crate::jev_playground::NoulDecisionState;
 use crate::noul_evidence::ANTONYMS;
 use crate::quantity::{
@@ -1827,6 +1828,17 @@ pub fn evaluate_noul_v93(
     repr: Option<&SemanticCompilerModel>,
     profile: Option<&NoulCalibrationProfile>,
 ) -> NoulV93Outcome {
+    evaluate_noul_v93_scoped(raw_state, proposition, repr, profile, None)
+}
+
+/// Epoch-isolated variant of [`evaluate_noul_v93`] binding semantic cache lookups to `epoch`.
+pub fn evaluate_noul_v93_scoped(
+    raw_state: &str,
+    proposition: &str,
+    repr: Option<&SemanticCompilerModel>,
+    profile: Option<&NoulCalibrationProfile>,
+    epoch: Option<&DecisionCacheEpoch>,
+) -> NoulV93Outcome {
     let clauses = split_clauses(raw_state);
     let prop_decl = normalize_question_to_statement(proposition);
     let h_stems: HashSet<String> = content_stems(&prop_decl).into_iter().collect();
@@ -1858,8 +1870,8 @@ pub fn evaluate_noul_v93(
                     clauses.iter().map(|c| c.text.as_str()).collect()
                 };
                 let prop_nn = prop_decl.as_str();
-                Some(crate::semantic_v95::predict_noul_relations_v95(
-                    m, &texts, prop_nn,
+                Some(crate::semantic_v95::predict_noul_relations_v95_scoped(
+                    m, epoch, &texts, prop_nn,
                 ))
             } else if m.spec.v93.is_some() {
                 let texts: Vec<&str> = clauses.iter().map(|c| c.text.as_str()).collect();
@@ -2265,8 +2277,9 @@ pub fn evaluate_noul_v93(
         && !raw_state.trim_start().starts_with('{')
     {
         if let Some(m) = repr {
-            if let Some(&[wpe, wpc, _wpn]) = crate::semantic_v95::predict_noul_relations_v95(
+            if let Some(&[wpe, wpc, _wpn]) = crate::semantic_v95::predict_noul_relations_v95_scoped(
                 m,
+                epoch,
                 &[raw_state.trim()],
                 prop_decl.as_str(),
             )

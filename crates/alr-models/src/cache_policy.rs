@@ -15,13 +15,23 @@ use std::collections::{BTreeSet, HashMap, VecDeque};
 pub struct DecisionCacheEpoch {
     pub tenant_id: String,
     pub model_revision: String,
+    #[serde(default)]
+    pub model_digest: String,
+    #[serde(default)]
+    pub tokenizer_digest: String,
     pub skill_bank_revision: u64,
+    #[serde(default)]
+    pub adapter_generation: u64,
     pub revoked_skills: BTreeSet<String>,
+    #[serde(default)]
+    pub revocation_epoch: u64,
     pub calibration_version: String,
     pub risk_class: String,
     pub policy_version: String,
     pub drift_generation: u64,
     pub budget_profile: String,
+    #[serde(default)]
+    pub runtime_memory_mode: String,
 }
 
 impl Default for DecisionCacheEpoch {
@@ -29,13 +39,18 @@ impl Default for DecisionCacheEpoch {
         Self {
             tenant_id: "default".to_string(),
             model_revision: "alr-v7-canonical".to_string(),
+            model_digest: String::new(),
+            tokenizer_digest: String::new(),
             skill_bank_revision: 1,
+            adapter_generation: 0,
             revoked_skills: BTreeSet::new(),
+            revocation_epoch: 0,
             calibration_version: "none".to_string(),
             risk_class: "informational".to_string(),
             policy_version: "v7-default".to_string(),
             drift_generation: 0,
             budget_profile: "adaptive".to_string(),
+            runtime_memory_mode: String::new(),
         }
     }
 }
@@ -80,7 +95,11 @@ impl DecisionCacheEpoch {
         let mut h = Sha256::new();
         hash_len_prefixed_part(&mut h, self.tenant_id.as_bytes());
         hash_len_prefixed_part(&mut h, self.model_revision.as_bytes());
+        hash_len_prefixed_part(&mut h, self.model_digest.as_bytes());
+        hash_len_prefixed_part(&mut h, self.tokenizer_digest.as_bytes());
         hash_u64_ascii_part(&mut h, self.skill_bank_revision);
+        hash_u64_ascii_part(&mut h, self.adapter_generation);
+        hash_u64_ascii_part(&mut h, self.revocation_epoch);
         hash_len_prefixed_part(&mut h, self.calibration_version.as_bytes());
         hash_len_prefixed_part(
             &mut h,
@@ -89,11 +108,16 @@ impl DecisionCacheEpoch {
         hash_len_prefixed_part(&mut h, self.policy_version.as_bytes());
         hash_u64_ascii_part(&mut h, self.drift_generation);
         hash_len_prefixed_part(&mut h, self.budget_profile.as_bytes());
+        hash_len_prefixed_part(&mut h, self.runtime_memory_mode.as_bytes());
         h.update((self.revoked_skills.len() as u64).to_le_bytes());
         for r in &self.revoked_skills {
             hash_len_prefixed_part(&mut h, r.as_bytes());
         }
         h.finalize().into()
+    }
+
+    pub fn epoch_digest_bytes(&self) -> [u8; 32] {
+        self.epoch_digest_bytes_with_risk(None)
     }
 
     pub fn epoch_digest(&self) -> String {
@@ -133,9 +157,17 @@ pub struct DecisionCacheStats {
 }
 
 #[derive(Debug)]
+struct CacheEntry<V> {
+    tenant_id: String,
+    epoch_digest: [u8; 32],
+    value: V,
+    bytes: usize,
+}
+
+#[derive(Debug)]
 struct InnerCache<V> {
-    epoch_prefix: BTreeSet<[u8; 32]>,
-    map: HashMap<[u8; 32], (String, V, usize)>,
+    epoch_counts: HashMap<[u8; 32], usize>,
+    map: HashMap<[u8; 32], CacheEntry<V>>,
     order: VecDeque<[u8; 32]>,
     max_entries: usize,
     max_bytes: usize,
@@ -144,6 +176,18 @@ struct InnerCache<V> {
     misses: u64,
     invalidations: u64,
     evictions: u64,
+}
+
+impl<V> InnerCache<V> {
+    fn dec_epoch(&mut self, ep: &[u8; 32]) {
+        if let Some(cnt) = self.epoch_counts.get_mut(ep) {
+            if *cnt <= 1 {
+                self.epoch_counts.remove(ep);
+            } else {
+                *cnt -= 1;
+            }
+        }
+    }
 }
 
 /// Thread-safe, bounded, epoch-invalidating cache for canonical runtime decisions.
@@ -156,7 +200,7 @@ impl<V: Clone> VersionedDecisionCache<V> {
     pub fn new(max_entries: usize, max_bytes: usize) -> Self {
         Self {
             inner: Mutex::new(InnerCache {
-                epoch_prefix: BTreeSet::new(),
+                epoch_counts: HashMap::new(),
                 map: HashMap::new(),
                 order: VecDeque::new(),
                 max_entries: max_entries.max(1),
@@ -183,8 +227,8 @@ impl<V: Clone> VersionedDecisionCache<V> {
     ) -> Option<V> {
         let key = epoch.key_bytes_with_risk(risk_override, canonical_input);
         let mut guard = self.inner.lock();
-        if let Some((_, val, _)) = guard.map.get(&key) {
-            let out = val.clone();
+        if let Some(entry) = guard.map.get(&key) {
+            let out = entry.value.clone();
             guard.hits += 1;
             Some(out)
         } else {
@@ -224,11 +268,13 @@ impl<V: Clone> VersionedDecisionCache<V> {
         let entry_bytes = est_bytes.saturating_add(160);
         let mut guard = self.inner.lock();
         let inner = &mut *guard;
-        inner.epoch_prefix.insert(ep_digest);
-        if let Some((_, prev_val, prev_b)) = inner.map.get_mut(&key) {
-            let old_b = *prev_b;
-            *prev_val = value;
-            *prev_b = entry_bytes;
+        if entry_bytes > inner.max_bytes {
+            return;
+        }
+        if let Some(prev) = inner.map.get_mut(&key) {
+            let old_b = prev.bytes;
+            prev.value = value;
+            prev.bytes = entry_bytes;
             inner.cur_bytes = inner
                 .cur_bytes
                 .saturating_sub(old_b)
@@ -240,16 +286,24 @@ impl<V: Clone> VersionedDecisionCache<V> {
             && !inner.order.is_empty()
         {
             if let Some(old_k) = inner.order.pop_front() {
-                if let Some((_, _, old_b)) = inner.map.remove(&old_k) {
-                    inner.cur_bytes = inner.cur_bytes.saturating_sub(old_b);
+                if let Some(old) = inner.map.remove(&old_k) {
+                    inner.cur_bytes = inner.cur_bytes.saturating_sub(old.bytes);
+                    inner.dec_epoch(&old.epoch_digest);
                     inner.evictions += 1;
                 }
             }
         }
+        *inner.epoch_counts.entry(ep_digest).or_insert(0) += 1;
         inner.order.push_back(key);
-        inner
-            .map
-            .insert(key, (epoch.tenant_id.clone(), value, entry_bytes));
+        inner.map.insert(
+            key,
+            CacheEntry {
+                tenant_id: epoch.tenant_id.clone(),
+                epoch_digest: ep_digest,
+                value,
+                bytes: entry_bytes,
+            },
+        );
         inner.cur_bytes = inner.cur_bytes.saturating_add(entry_bytes);
     }
 
@@ -259,7 +313,7 @@ impl<V: Clone> VersionedDecisionCache<V> {
         guard.invalidations += guard.map.len() as u64;
         guard.map.clear();
         guard.order.clear();
-        guard.epoch_prefix.clear();
+        guard.epoch_counts.clear();
         guard.cur_bytes = 0;
     }
 
@@ -269,12 +323,36 @@ impl<V: Clone> VersionedDecisionCache<V> {
         let to_drop: Vec<[u8; 32]> = guard
             .map
             .iter()
-            .filter(|(_, (tid, _, _))| tid == tenant_id)
+            .filter(|(_, entry)| entry.tenant_id == tenant_id)
             .map(|(k, _)| *k)
             .collect();
         for k in &to_drop {
-            if let Some((_, _, b)) = guard.map.remove(k) {
-                guard.cur_bytes = guard.cur_bytes.saturating_sub(b);
+            if let Some(old) = guard.map.remove(k) {
+                guard.cur_bytes = guard.cur_bytes.saturating_sub(old.bytes);
+                guard.dec_epoch(&old.epoch_digest);
+                guard.invalidations += 1;
+            }
+        }
+        if !to_drop.is_empty() {
+            let drop_set: BTreeSet<[u8; 32]> = to_drop.into_iter().collect();
+            guard.order.retain(|k| !drop_set.contains(k));
+        }
+    }
+
+    /// Invalidate all entries matching a specific epoch without disturbing other tenants or epochs.
+    pub fn invalidate_epoch(&self, epoch: &DecisionCacheEpoch) {
+        let target = epoch.epoch_digest_bytes();
+        let mut guard = self.inner.lock();
+        let to_drop: Vec<[u8; 32]> = guard
+            .map
+            .iter()
+            .filter(|(_, entry)| entry.epoch_digest == target)
+            .map(|(k, _)| *k)
+            .collect();
+        for k in &to_drop {
+            if let Some(old) = guard.map.remove(k) {
+                guard.cur_bytes = guard.cur_bytes.saturating_sub(old.bytes);
+                guard.dec_epoch(&old.epoch_digest);
                 guard.invalidations += 1;
             }
         }
@@ -322,10 +400,28 @@ mod tests {
         e_skill.skill_bank_revision += 1;
         assert!(cache.get(&e_skill, "cancel transfer").is_none());
 
-        // Skill revocation -> miss
+        // Adapter generation bump -> miss
+        let mut e_adapter = base.clone();
+        e_adapter.adapter_generation += 1;
+        assert!(cache.get(&e_adapter, "cancel transfer").is_none());
+
+        // Skill revocation or revocation_epoch bump -> miss
         let mut e_rev = base.clone();
         e_rev.revoked_skills.insert("cancel_transfer".into());
         assert!(cache.get(&e_rev, "cancel transfer").is_none());
+
+        let mut e_rev_epoch = base.clone();
+        e_rev_epoch.revocation_epoch += 1;
+        assert!(cache.get(&e_rev_epoch, "cancel transfer").is_none());
+
+        // Model / tokenizer digest change -> miss
+        let mut e_mdig = base.clone();
+        e_mdig.model_digest = "sha256:model-v2".into();
+        assert!(cache.get(&e_mdig, "cancel transfer").is_none());
+
+        let mut e_tdig = base.clone();
+        e_tdig.tokenizer_digest = "sha256:tok-v2".into();
+        assert!(cache.get(&e_tdig, "cancel transfer").is_none());
 
         // Calibration artifact change -> miss
         let mut e_cal = base.clone();
@@ -359,5 +455,11 @@ mod tests {
             cache.get(&e_tenant, "cancel transfer").as_deref(),
             Some("tenant_b_ans")
         );
+
+        // Oversized entries never breach max_bytes
+        let small = VersionedDecisionCache::<String>::new(8, 1024);
+        small.insert(&base, "huge", "x".repeat(4096), 4096);
+        assert!(small.stats().approx_bytes <= 1024);
+        assert_eq!(small.stats().entries, 0);
     }
 }
