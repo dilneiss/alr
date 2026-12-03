@@ -35,7 +35,7 @@ final class AlrDecisionService
      * Classify a support ticket, transaction, or compliance state via local ALR /v1/systemone.
      *
      * Note: Confidence (`calibrated_probability`) never authorizes a financial/irreversible action;
-     * callers must enforce `decision_status` and deterministic policy before committing writes.
+     * callers must enforce `status` and deterministic policy before committing writes.
      */
     public function decide(string $state, array $questions): array
     {
@@ -43,6 +43,23 @@ final class AlrDecisionService
             'state' => $state,
             'questions' => $questions,
         ]);
+    }
+
+    /**
+     * Evaluate multi-question evidence-grounded ALR Decisions (`POST /v1/decisions`).
+     */
+    public function decisions(array $evidence, array $questions, string $prompt = '', string $compatibility = 'exa_decisions'): array
+    {
+        $payload = [
+            'evidence' => $evidence,
+            'questions' => $questions,
+            'compatibility' => $compatibility,
+            'profile' => 'balanced',
+        ];
+        if ($prompt !== '') {
+            $payload['decisionPrompt'] = $prompt;
+        }
+        return $this->requestJson('POST', '/v1/decisions', $payload);
     }
 
     public function learningLabStatus(): array

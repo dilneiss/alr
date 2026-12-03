@@ -141,12 +141,14 @@ jobs:
         if: matrix.cross == true
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu binutils
+          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils
 
       - name: Build CPU-only binaries
         shell: bash
         env:
           CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+          CXX_aarch64_unknown_linux_gnu: aarch64-linux-gnu-g++
+          AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
         run: |
           set -euo pipefail
@@ -247,7 +249,21 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-files
-          find artifacts -type f ! -name 'release-notes.md' -exec cp {} release-files/ \;
+          python3 - <<'PY'
+          import pathlib, shutil, sys
+          src_root = pathlib.Path("artifacts")
+          dst_root = pathlib.Path("release-files")
+          seen = {}
+          for p in sorted(src_root.rglob("*")):
+              if p.is_file() and p.name != "release-notes.md":
+                  if p.name in seen:
+                      raise SystemExit(f"Duplicate release artifact basename collision: {p.name} ({seen[p.name]} vs {p})")
+                  seen[p.name] = str(p)
+                  shutil.copy2(p, dst_root / p.name)
+          if not seen:
+              raise SystemExit("No release artifacts collected under release-files/")
+          print(f"Consolidated {len(seen)} unique release files without basename collisions.")
+          PY
           (
             cd release-files
             rm -f SHA256SUMS.txt
@@ -261,10 +277,17 @@ jobs:
           TAG: ${{ needs.prepare-release.outputs.tag }}
         run: |
           set -euo pipefail
-          if ! gh api "repos/${{ github.repository }}/git/refs/tags/${TAG}" >/dev/null 2>&1; then
+          existing_sha=$(gh api "repos/${{ github.repository }}/git/refs/tags/${TAG}" --jq '.object.sha' 2>/dev/null || true)
+          if [ -z "${existing_sha}" ]; then
             gh api "repos/${{ github.repository }}/git/refs" \
               -f ref="refs/tags/${TAG}" \
               -f sha="${{ github.sha }}"
+          else
+            resolved_sha=$(gh api "repos/${{ github.repository }}/commits/${TAG}" --jq '.sha')
+            if [ "${resolved_sha}" != "${{ github.sha }}" ]; then
+              echo "Tag ${TAG} already points to ${resolved_sha}, expected ${{ github.sha }}!" >&2
+              exit 1
+            fi
           fi
 
       - uses: softprops/action-gh-release@v3

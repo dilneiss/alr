@@ -1,0 +1,906 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "source_commit": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+  "v9_7_reference_commit": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+  "v9_7_promotion_gates": {
+    "passed": null,
+    "total": null,
+    "all_gates_passed": false,
+    "verdict": null
+  },
+  "v9_7_primary_diagnostics": {
+    "artifact_bytes": 9670788,
+    "banking77_mfar": 0.2,
+    "banking77_res": 0.43666666666666665,
+    "banking77_top1": 0.7333333333333333,
+    "clinc150_mfar": 0.02,
+    "clinc150_natural_oos_far": 0.0,
+    "clinc150_res": 0.16333333333333333,
+    "clinc150_top1": 0.5366666666666666,
+    "comp_choice_en_pt_res": 1.0,
+    "eval_78_4state": 0.7692307692307693,
+    "fresh_qty_total": 0.9285714285714286,
+    "missing_k2_to_k150_far": 0.025,
+    "score_sts_exact": 0.5653061224489796,
+    "score_v94_exact": 0.6428571428571429,
+    "tag": "v97_primary_seed11",
+    "v87_rate": 1.0,
+    "v95_fresh_nli_3way": 0.6666666666666666,
+    "v96_es_zeroshot_top1": 0.8333333333333334,
+    "v96_unseen_res": 0.2604166666666667,
+    "v96_unseen_top1": 0.6041666666666666,
+    "weight_ram_bytes": 7892832
+  },
+  "v9_7_baseline_diagnostics_entries": [
+    {
+      "accept_threshold_v96": 0.84,
+      "choice": {
+        "banking77": {
+          "cr": 0.3933333333333333,
+          "id_right_p_app_p10_p50_p90": [
+            0.576206039804814,
+            0.8794869233801178,
+            0.9842721720066179
+          ],
+          "mfar": 0.12,
+          "oos_p_app_p50_p90_max": [
+            0.6010005832434703,
+            0.8930106212562299,
+            0.9677535952141574
+          ],
+          "top1": 0.7533333333333333
+        },
+        "clinc150": {
+          "cr": 0.11666666666666667,
+          "id_right_p_app_p10_p50_p90": [
+            0.4907741498070592,
+            0.7356348039674644,
+            0.9466240092348234
+          ],
+          "mfar": 0.01,
+          "oos_p_app_p50_p90_max": [
+            0.46971560345204066,
+            0.7349732452112685,
+            0.88773283021116
+          ],
+          "top1": 0.53
+        }
+      },
+      "eval_78_confusions": {
+        "CONFLICTING_EVIDENCE->TRUE": 1,
+        "CONFLICTING_EVIDENCE->UNKNOWN": 4,
+        "FALSE->CONFLICTING_EVIDENCE": 1,
+        "FALSE->TRUE": 1,
+        "FALSE->UNKNOWN": 2,
+        "TRUE->CONFLICTING_EVIDENCE": 2,
+        "TRUE->FALSE": 1,
+        "TRUE->UNKNOWN": 2,
+        "UNKNOWN->FALSE": 1
+      },
+      "eval_78_fails": [
+        {
+          "exp": "TRUE",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "pred": "UNKNOWN",
+          "probs": [
+            0.01406737566625192,
+            0.015410698816855197,
+            0.9705219255168929
+          ],
+          "prop": "did customs release the container?",
+          "state": "Customs officers cleared the refrigerated container after manifest verification."
+        },
+        {
+          "exp": "TRUE",
+          "lang": "en",
+          "phenomena": [
+            "paraphrase",
+            "affirmation"
+          ],
+          "pred": "CONFLICTING_EVIDENCE",
+          "probs": [
+            0.015593352512839253,
+            0.9653481055270239,
+            0.019058541960136864
+          ],
+          "prop": "did both parties sign the closing deed?",
+          "state": "Both buyer and seller executed the closing deed before escrow disbursement."
+        },
+        {
+          "exp": "FALSE",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "antonym"
+          ],
+          "pred": "CONFLICTING_EVIDENCE",
+          "probs": [
+            0.999949332698767,
+            2.280028555486924e-05,
+            2.786701567817351e-05
+          ],
+          "prop": "was Container 104 detained for physical audit?",
+          "state": "Container 104 passed x-ray inspection; Container 208 was detained for physical audit."
+        },
+        {
+          "exp": "TRUE",
+          "lang": "en",
+          "phenomena": [
+            "entity_scope",
+            "affirmation"
+          ],
+          "pred": "CONFLICTING_EVIDENCE",
+          "probs": [
+            0.059124873174326235,
+            0.8686113929459417,
+            0.07226373387973206
+          ],
+          "prop": "did Container 104 pass x-ray inspection?",
+          "state": "Container 104 passed x-ray inspection; Container 208 was detained for physical audit."
+        },
+        {
+          "exp": "FALSE",
+          "lang": "en",
+          "phenomena": [
+            "antonym"
+          ],
+          "pred": "TRUE",
+          "probs": [
+            0.95,
+            0.0001098663216823354,
+            0.04989013367831771
+          ],
+          "prop": "is tower sector 3 online?",
+          "state": "Tower sector 3 remains offline after the transformer outage."
+        },
+        {
+          "exp": "FALSE",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "pred": "UNKNOWN",
+          "probs": [
+            0.17938483838358918,
+            0.0001386703826148451,
+            0.820476491233796
+          ],
+          "prop": "o pedido de reforma foi deferido?",
+          "state": "A prefeitura indeferiu e bloqueou o pedido de reforma da fachada."
+        },
+        {
+          "exp": "FALSE",
+          "lang": "pt-BR",
+          "phenomena": [
+            "antonym"
+          ],
+          "pred": "UNKNOWN",
+          "probs": [
+            0.00018094233781671716,
+            0.05847978877342055,
+            0.9413392688887627
+          ],
+          "prop": "o imovel esta livre de onus?",
+          "state": "A certidao apresentou onus pendente que impede a transferencia."
+        },
+        {
+          "exp": "CONFLICTING_EVIDENCE",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "pred": "UNKNOWN",
+          "probs": [
+            0.030368158253593375,
+            0.005057751336405306,
+            0.9645740904100013
+          ],
+          "prop": "is the roof leak-free?",
+          "state": "Inspector Reed reports roof flashing is watertight; Buyer engineer reports active leaks over the porch."
+        },
+        {
+          "exp": "CONFLICTING_EVIDENCE",
+          "lang": "en",
+          "phenomena": [
+            "source_attribution",
+            "self_contradiction"
+          ],
+          "pred": "UNKNOWN",
+          "probs": [
+            0.45,
+            0.01371003893430235,
+            0.5362899610656977
+          ],
+          "prop": "did the cargo remain cold throughout transit?",
+          "state": "The truck gateway recorded 2C throughout the trip, yet the receiver probe recorded 11C on arrival."
+        },
+        {
+          "exp": "CONFLICTING_EVIDENCE",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "pred": "TRUE",
+          "probs": [
+            0.9537678826841385,
+            0.020804452792137686,
+            0.025427664523723834
+          ],
+          "prop": "a taxa portuaria foi paga?",
+          "state": "O despachante garante que a taxa portuaria foi quitada; o sistema da receita indica taxa em aberto."
+        },
+        {
+          "exp": "CONFLICTING_EVIDENCE",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "pred": "UNKNOWN",
+          "probs": [
+            0.972894431496349,
+            0.0010495184052426512,
+            0.026056050098408234
+          ],
+          "prop": "a instalacao eletrica esta regular?",
+          "state": "A vistoria da imobiliaria afirma que a eletrica esta regular; o laudo tecnico aponta fia\u00e7\u00e3o condenada."
+        },
+        {
+          "exp": "CONFLICTING_EVIDENCE",
+          "lang": "pt-BR",
+          "phenomena": [
+            "source_attribution",
+            "contradiction"
+          ],
+          "pred": "UNKNOWN",
+          "probs": [
+            0.05,
+            0.05,
+            0.9
+          ],
+          "prop": "a carga permaneceu congelada?",
+          "state": "Segundo o motorista, o bau manteve minus 18 graus; o registrador interno apontou degelo acima de zero."
+        },
+        {
+          "exp": "TRUE",
+          "lang": "en",
+          "phenomena": [
+            "temporal",
+            "affirmation"
+          ],
+          "pred": "UNKNOWN",
+          "probs": [
+            0.00018997717804326362,
+            0.10997732676296647,
+            0.8898326960589903
+          ],
+          "prop": "did escrow closing finish?",
+          "state": "Escrow closing was postponed last week. Closing completed this afternoon with wired funds."
+        },
+        {
+          "exp": "TRUE",
+          "lang": "pt-BR",
+          "phenomena": [
+            "temporal",
+            "affirmation"
+          ],
+          "pred": "FALSE",
+          "probs": [
+            0.08342069132504186,
+            0.8146206859443514,
+            0.1019586227306067
+          ],
+          "prop": "o imovel foi aprovado na vistoria?",
+          "state": "A vistoria foi reprovada na semana passada. Hoje a segunda vistoria aprovou o imovel."
+        },
+        {
+          "exp": "UNKNOWN",
+          "lang": "en",
+          "phenomena": [
+            "missing_context"
+          ],
+          "pred": "FALSE",
+          "probs": [
+            2.7901917780870858e-11,
+            0.95,
+            0.04999999997209813
+          ],
+          "prop": "did the seller pay property taxes for 2024?",
+          "state": "The notary scheduled deed signing at Room 4B."
+        }
+      ],
+      "eval_78_ok": 63,
+      "eval_78_phen_fail": {
+        "affirmation:en_CONFLICTING_EVIDENCE": 2,
+        "affirmation:en_UNKNOWN": 2,
+        "affirmation:pt-BR_FALSE": 1,
+        "antonym:en_CONFLICTING_EVIDENCE": 1,
+        "antonym:en_TRUE": 1,
+        "antonym:pt-BR_UNKNOWN": 2,
+        "contradiction:en_UNKNOWN": 1,
+        "contradiction:pt-BR_TRUE": 1,
+        "contradiction:pt-BR_UNKNOWN": 2,
+        "entity_scope:en_CONFLICTING_EVIDENCE": 2,
+        "missing_context:en_FALSE": 1,
+        "paraphrase:en_CONFLICTING_EVIDENCE": 1,
+        "paraphrase:en_UNKNOWN": 1,
+        "self_contradiction:en_UNKNOWN": 1,
+        "source_attribution:en_UNKNOWN": 2,
+        "source_attribution:pt-BR_TRUE": 1,
+        "source_attribution:pt-BR_UNKNOWN": 2,
+        "temporal:en_UNKNOWN": 1,
+        "temporal:pt-BR_FALSE": 1
+      },
+      "label": "v96_primary_seed11",
+      "min_cos_centered_floor": 0.1,
+      "min_pair_app_floor": 0.42,
+      "noul_cal": {
+        "con": 0.46,
+        "ent": 0.48,
+        "margin": 0.14,
+        "temp": 0.62
+      },
+      "v87_fails": [],
+      "v87_ok": 33,
+      "v87_total": 33
+    },
+    {
+      "accept_threshold_v96": 0.86,
+      "choice": {
+        "banking77": {
+          "cr": 0.45666666666666667,
+          "id_right_p_app_p10_p50_p90": [
+            0.6068720661600744,
+            0.9329205866669885,
+            0.9928970422600065
+          ],
+          "mfar": 0.14,
+          "oos_p_app_p50_p90_max": [
+            0.5982669818733136,
+            0.9192223497913561,
+            0.9902657082195274
+          ],
+          "top1": 0.71
+        },
+        "clinc150": {
+          "cr": 0.22,
+          "id_right_p_app_p10_p50_p90": [
+            0.4138015032724122,
+            0.8219474079234799,
+            0.9634959160803609
+          ],
+          "mfar": 0.02,
+          "oos_p_app_p50_p90_max": [
+            0.44004888961487443,
+            0.7402013436414223,
+            0.905627608803282
+          ],
+          "top1": 0.5733333333333334
+        }
+      },
+      "eval_78_confusions": {
+        "CONFLICTING_EVIDENCE->FALSE": 1,
+        "CONFLICTING_EVIDENCE->TRUE": 1,
+        "CONFLICTING_EVIDENCE->UNKNOWN": 3,
+        "FALSE->CONFLICTING_EVIDENCE": 2,
+        "FALSE->TRUE": 3,
+        "FALSE->UNKNOWN": 1,
+        "TRUE->CONFLICTING_EVIDENCE": 2,
+        "TRUE->FALSE": 1,
+        "TRUE->UNKNOWN": 2,
+        "UNKNOWN->FALSE": 1,
+        "UNKNOWN->TRUE": 1
+      },
+      "eval_78_fails": [],
+      "eval_78_ok": 60,
+      "eval_78_phen_fail": {
+        "affirmation:en_CONFLICTING_EVIDENCE": 2,
+        "affirmation:en_UNKNOWN": 1,
+        "affirmation:pt-BR_FALSE": 1,
+        "affirmation:pt-BR_UNKNOWN": 1,
+        "antonym:en_CONFLICTING_EVIDENCE": 1,
+        "antonym:en_TRUE": 2,
+        "antonym:pt-BR_TRUE": 1,
+        "antonym:pt-BR_UNKNOWN": 1,
+        "compatible_clauses:en_CONFLICTING_EVIDENCE": 1,
+        "contradiction:en_FALSE": 1,
+        "contradiction:pt-BR_TRUE": 1,
+        "contradiction:pt-BR_UNKNOWN": 2,
+        "entity_scope:en_CONFLICTING_EVIDENCE": 3,
+        "implicit_negation:en_TRUE": 1,
+        "missing_context:en_FALSE": 1,
+        "missing_context:pt-BR_TRUE": 1,
+        "paraphrase:en_CONFLICTING_EVIDENCE": 1,
+        "paraphrase:pt-BR_UNKNOWN": 1,
+        "quoted_hedged:pt-BR_TRUE": 1,
+        "self_contradiction:en_UNKNOWN": 1,
+        "source_attribution:en_FALSE": 1,
+        "source_attribution:en_UNKNOWN": 1,
+        "source_attribution:pt-BR_TRUE": 1,
+        "source_attribution:pt-BR_UNKNOWN": 2,
+        "temporal:en_UNKNOWN": 1,
+        "temporal:pt-BR_FALSE": 1
+      },
+      "label": "v96_pareto_p8m_seed11",
+      "min_cos_centered_floor": 0.1,
+      "min_pair_app_floor": 0.16,
+      "noul_cal": {
+        "con": 0.38,
+        "ent": 0.44,
+        "margin": 0.14,
+        "temp": 0.62
+      },
+      "v87_fails": [],
+      "v87_ok": 33,
+      "v87_total": 33
+    },
+    {
+      "accept_threshold_v96": 0.78,
+      "choice": {
+        "banking77": {
+          "cr": 0.38,
+          "id_right_p_app_p10_p50_p90": [
+            0.4947960489702633,
+            0.814041606012049,
+            0.9679125967908184
+          ],
+          "mfar": 0.18,
+          "oos_p_app_p50_p90_max": [
+            0.4980619082279858,
+            0.8923066202753687,
+            0.968283435273113
+          ],
+          "top1": 0.6766666666666666
+        },
+        "clinc150": {
+          "cr": 0.14,
+          "id_right_p_app_p10_p50_p90": [
+            0.2494275207763156,
+            0.6400404713114405,
+            0.9486262331917172
+          ],
+          "mfar": 0.0,
+          "oos_p_app_p50_p90_max": [
+            0.27709631811276814,
+            0.5445878916796658,
+            0.7494846595283161
+          ],
+          "top1": 0.46
+        }
+      },
+      "eval_78_confusions": {
+        "CONFLICTING_EVIDENCE->TRUE": 2,
+        "CONFLICTING_EVIDENCE->UNKNOWN": 3,
+        "FALSE->CONFLICTING_EVIDENCE": 2,
+        "FALSE->TRUE": 2,
+        "FALSE->UNKNOWN": 2,
+        "TRUE->CONFLICTING_EVIDENCE": 1,
+        "TRUE->FALSE": 2,
+        "TRUE->UNKNOWN": 2,
+        "UNKNOWN->FALSE": 1,
+        "UNKNOWN->TRUE": 1
+      },
+      "eval_78_fails": [],
+      "eval_78_ok": 60,
+      "eval_78_phen_fail": {
+        "affirmation:en_CONFLICTING_EVIDENCE": 1,
+        "affirmation:en_UNKNOWN": 1,
+        "affirmation:pt-BR_FALSE": 2,
+        "affirmation:pt-BR_UNKNOWN": 1,
+        "antonym:en_CONFLICTING_EVIDENCE": 1,
+        "antonym:en_TRUE": 1,
+        "antonym:en_UNKNOWN": 1,
+        "antonym:pt-BR_TRUE": 1,
+        "antonym:pt-BR_UNKNOWN": 1,
+        "contradiction:en_UNKNOWN": 1,
+        "contradiction:pt-BR_TRUE": 1,
+        "contradiction:pt-BR_UNKNOWN": 2,
+        "entity_scope:en_CONFLICTING_EVIDENCE": 2,
+        "entity_scope:pt-BR_CONFLICTING_EVIDENCE": 1,
+        "implicit_negation:en_UNKNOWN": 1,
+        "missing_context:en_FALSE": 1,
+        "missing_context:pt-BR_TRUE": 1,
+        "negation:pt-BR_CONFLICTING_EVIDENCE": 1,
+        "paraphrase:pt-BR_UNKNOWN": 1,
+        "quoted_hedged:pt-BR_TRUE": 1,
+        "self_contradiction:en_TRUE": 1,
+        "source_attribution:en_TRUE": 1,
+        "source_attribution:en_UNKNOWN": 1,
+        "source_attribution:pt-BR_TRUE": 1,
+        "source_attribution:pt-BR_UNKNOWN": 2,
+        "temporal:en_UNKNOWN": 1,
+        "temporal:pt-BR_FALSE": 2
+      },
+      "label": "v97_pareto_p5m_seed11",
+      "min_cos_centered_floor": 0.08,
+      "min_pair_app_floor": 0.26,
+      "noul_cal": {
+        "con": 0.46,
+        "ent": 0.48,
+        "margin": 0.14,
+        "temp": 0.62
+      },
+      "v87_fails": [
+        {
+          "expected": "true",
+          "idx": 6,
+          "pred_struct": "TRUE",
+          "pred_v96": "CONFLICTING_EVIDENCE",
+          "probs": [
+            0.942254021132275,
+            0.025985690490476266,
+            0.03176028837724877
+          ],
+          "prop": "is the customer waiting for a refund?",
+          "reason": "conflicting_evidence_polarity",
+          "slots": [
+            {
+              "neg": true,
+              "pc": 0.026,
+              "pe": 0.942,
+              "pn": 0.032,
+              "src": "Authoritative",
+              "superseded": false,
+              "text": "The refund was never issued"
+            },
+            {
+              "neg": false,
+              "pc": 0.838,
+              "pe": 0.148,
+              "pn": 0.014,
+              "src": "Authoritative",
+              "superseded": false,
+              "text": "the customer is still waiting"
+            }
+          ],
+          "state": "The refund was never issued and the customer is still waiting."
+        },
+        {
+          "expected": "unknown",
+          "idx": 32,
+          "pred_struct": "UNKNOWN",
+          "pred_v96": "TRUE",
+          "probs": [
+            0.9898734749470943,
+            0.004556936273807555,
+            0.005569588779098122
+          ],
+          "prop": "o cliente pagou o boleto?",
+          "reason": "entailed",
+          "slots": [
+            {
+              "neg": false,
+              "pc": 0.001,
+              "pe": 0.99,
+              "pn": 0.009,
+              "src": "Authoritative",
+              "superseded": false,
+              "text": "O boleto venceu"
+            },
+            {
+              "neg": false,
+              "pc": 0.007,
+              "pe": 0.723,
+              "pn": 0.269,
+              "src": "Authoritative",
+              "superseded": false,
+              "text": "o cliente foi avisado"
+            }
+          ],
+          "state": "O boleto venceu e o cliente foi avisado."
+        }
+      ],
+      "v87_ok": 31,
+      "v87_total": 33
+    },
+    {
+      "accept_threshold_v96": 0.78,
+      "choice": {
+        "banking77": {
+          "cr": 0.41,
+          "id_right_p_app_p10_p50_p90": [
+            0.48042457278364653,
+            0.803033447930938,
+            0.9520930327091217
+          ],
+          "mfar": 0.18,
+          "oos_p_app_p50_p90_max": [
+            0.4559531542261826,
+            0.8669083239038168,
+            0.9546963461140516
+          ],
+          "top1": 0.7433333333333333
+        },
+        "clinc150": {
+          "cr": 0.16333333333333333,
+          "id_right_p_app_p10_p50_p90": [
+            0.3128735258982865,
+            0.6165344966739322,
+            0.8965928797871715
+          ],
+          "mfar": 0.0,
+          "oos_p_app_p50_p90_max": [
+            0.30774429034010375,
+            0.5638205984805964,
+            0.7912268930997938
+          ],
+          "top1": 0.58
+        }
+      },
+      "eval_78_confusions": {
+        "CONFLICTING_EVIDENCE->FALSE": 2,
+        "CONFLICTING_EVIDENCE->TRUE": 1,
+        "CONFLICTING_EVIDENCE->UNKNOWN": 2,
+        "FALSE->CONFLICTING_EVIDENCE": 2,
+        "FALSE->TRUE": 3,
+        "FALSE->UNKNOWN": 1,
+        "TRUE->CONFLICTING_EVIDENCE": 2,
+        "TRUE->FALSE": 1,
+        "TRUE->UNKNOWN": 3,
+        "UNKNOWN->FALSE": 1,
+        "UNKNOWN->TRUE": 1
+      },
+      "eval_78_fails": [],
+      "eval_78_ok": 59,
+      "eval_78_phen_fail": {
+        "affirmation:en_CONFLICTING_EVIDENCE": 2,
+        "affirmation:en_UNKNOWN": 1,
+        "affirmation:pt-BR_FALSE": 1,
+        "affirmation:pt-BR_UNKNOWN": 2,
+        "antonym:en_CONFLICTING_EVIDENCE": 1,
+        "antonym:en_TRUE": 2,
+        "antonym:pt-BR_TRUE": 1,
+        "antonym:pt-BR_UNKNOWN": 1,
+        "contradiction:en_FALSE": 1,
+        "contradiction:pt-BR_TRUE": 1,
+        "contradiction:pt-BR_UNKNOWN": 2,
+        "entity_scope:en_CONFLICTING_EVIDENCE": 2,
+        "entity_scope:pt-BR_CONFLICTING_EVIDENCE": 1,
+        "implicit_negation:en_TRUE": 1,
+        "missing_context:en_FALSE": 1,
+        "missing_context:pt-BR_TRUE": 1,
+        "negation:pt-BR_CONFLICTING_EVIDENCE": 1,
+        "paraphrase:en_CONFLICTING_EVIDENCE": 1,
+        "paraphrase:pt-BR_UNKNOWN": 2,
+        "quoted_hedged:pt-BR_TRUE": 1,
+        "self_contradiction:en_FALSE": 1,
+        "source_attribution:en_FALSE": 2,
+        "source_attribution:pt-BR_TRUE": 1,
+        "source_attribution:pt-BR_UNKNOWN": 2,
+        "temporal:en_UNKNOWN": 1,
+        "temporal:pt-BR_FALSE": 1
+      },
+      "label": "v97_pareto_p8m_seed11",
+      "min_cos_centered_floor": 0.08,
+      "min_pair_app_floor": 0.26,
+      "noul_cal": {
+        "con": 0.38,
+        "ent": 0.48,
+        "margin": 0.14,
+        "temp": 0.75
+      },
+      "v87_fails": [
+        {
+          "expected": "true",
+          "idx": 6,
+          "pred_struct": "TRUE",
+          "pred_v96": "FALSE",
+          "probs": [
+            0.07767468840025502,
+            0.8273895813327666,
+            0.09493573026697835
+          ],
+          "prop": "is the customer waiting for a refund?",
+          "reason": "contradicted",
+          "slots": [
+            {
+              "neg": true,
+              "pc": 0.151,
+              "pe": 0.175,
+              "pn": 0.674,
+              "src": "Authoritative",
+              "superseded": false,
+              "text": "The refund was never issued"
+            },
+            {
+              "neg": false,
+              "pc": 0.827,
+              "pe": 0.105,
+              "pn": 0.068,
+              "src": "Authoritative",
+              "superseded": false,
+              "text": "the customer is still waiting"
+            }
+          ],
+          "state": "The refund was never issued and the customer is still waiting."
+        }
+      ],
+      "v87_ok": 32,
+      "v87_total": 33
+    },
+    {
+      "accept_threshold_v96": 0.6399999999999999,
+      "choice": {
+        "banking77": {
+          "cr": 0.41,
+          "id_right_p_app_p10_p50_p90": [
+            0.45635278429043746,
+            0.845916606263661,
+            0.9726772286893939
+          ],
+          "mfar": 0.22,
+          "oos_p_app_p50_p90_max": [
+            0.5083595383056436,
+            0.8696618420749984,
+            0.9434905611204647
+          ],
+          "top1": 0.7
+        },
+        "clinc150": {
+          "cr": 0.18666666666666668,
+          "id_right_p_app_p10_p50_p90": [
+            0.36534508755766343,
+            0.6664995209019677,
+            0.9444335571433543
+          ],
+          "mfar": 0.07,
+          "oos_p_app_p50_p90_max": [
+            0.4132703046861959,
+            0.6339958737644141,
+            0.9323530518314738
+          ],
+          "top1": 0.5533333333333333
+        }
+      },
+      "eval_78_confusions": {
+        "CONFLICTING_EVIDENCE->TRUE": 1,
+        "CONFLICTING_EVIDENCE->UNKNOWN": 4,
+        "FALSE->CONFLICTING_EVIDENCE": 1,
+        "FALSE->TRUE": 2,
+        "FALSE->UNKNOWN": 2,
+        "TRUE->CONFLICTING_EVIDENCE": 2,
+        "TRUE->FALSE": 1,
+        "TRUE->UNKNOWN": 2,
+        "UNKNOWN->FALSE": 1,
+        "UNKNOWN->TRUE": 1
+      },
+      "eval_78_fails": [],
+      "eval_78_ok": 61,
+      "eval_78_phen_fail": {
+        "affirmation:en_CONFLICTING_EVIDENCE": 2,
+        "affirmation:en_UNKNOWN": 1,
+        "affirmation:pt-BR_FALSE": 1,
+        "affirmation:pt-BR_UNKNOWN": 1,
+        "antonym:en_CONFLICTING_EVIDENCE": 1,
+        "antonym:en_TRUE": 2,
+        "antonym:pt-BR_UNKNOWN": 2,
+        "contradiction:en_UNKNOWN": 1,
+        "contradiction:pt-BR_TRUE": 1,
+        "contradiction:pt-BR_UNKNOWN": 2,
+        "entity_scope:en_CONFLICTING_EVIDENCE": 2,
+        "implicit_negation:en_TRUE": 1,
+        "missing_context:en_FALSE": 1,
+        "missing_context:pt-BR_TRUE": 1,
+        "paraphrase:en_CONFLICTING_EVIDENCE": 1,
+        "paraphrase:pt-BR_UNKNOWN": 1,
+        "quoted_hedged:pt-BR_TRUE": 1,
+        "self_contradiction:en_UNKNOWN": 1,
+        "source_attribution:en_UNKNOWN": 2,
+        "source_attribution:pt-BR_TRUE": 1,
+        "source_attribution:pt-BR_UNKNOWN": 2,
+        "temporal:en_UNKNOWN": 1,
+        "temporal:pt-BR_FALSE": 1
+      },
+      "label": "v97_primary_seed11",
+      "min_cos_centered_floor": 0.08,
+      "min_pair_app_floor": 0.42,
+      "noul_cal": {
+        "con": 0.46,
+        "ent": 0.48,
+        "margin": 0.14,
+        "temp": 0.62
+      },
+      "v87_fails": [
+        {
+          "expected": "unknown",
+          "idx": 32,
+          "pred_struct": "UNKNOWN",
+          "pred_v96": "TRUE",
+          "probs": [
+            0.9753230998957501,
+            0.007023944180325354,
+            0.017652955923924588
+          ],
+          "prop": "o cliente pagou o boleto?",
+          "reason": "entailed",
+          "slots": [
+            {
+              "neg": false,
+              "pc": 0.007,
+              "pe": 0.474,
+              "pn": 0.519,
+              "src": "Authoritative",
+              "superseded": false,
+              "text": "O boleto venceu"
+            },
+            {
+              "neg": false,
+              "pc": 0.003,
+              "pe": 0.975,
+              "pn": 0.021,
+              "src": "Authoritative",
+              "superseded": false,
+              "text": "o cliente foi avisado"
+            }
+          ],
+          "state": "O boleto venceu e o cliente foi avisado."
+        }
+      ],
+      "v87_ok": 32,
+      "v87_total": 33
+    }
+  ],
+  "v9_6_vs_v9_7_replay_reconciliation": {
+    "note": "Exact unchanged V9.6 weights replayed under V9.7 source vs V9.6 source",
+    "v9_6_under_v9_6_source": null,
+    "v9_6_under_v9_7_source": {
+      "artifact_bytes": 9670834,
+      "banking77_mfar": 0.12,
+      "banking77_res": 0.3933333333333333,
+      "banking77_top1": 0.7533333333333333,
+      "clinc150_mfar": 0.01,
+      "clinc150_natural_oos_far": 0.0,
+      "clinc150_res": 0.11666666666666667,
+      "clinc150_top1": 0.53,
+      "comp_choice_en_pt_res": 1.0,
+      "eval_78_4state": 0.8076923076923077,
+      "fresh_qty_total": 0.9285714285714286,
+      "missing_k2_to_k150_far": 0.0,
+      "score_sts_exact": 0.6061224489795919,
+      "score_v94_exact": 0.6973684210526315,
+      "tag": "v96_primary_baseline",
+      "v87_rate": 1.0,
+      "v95_fresh_nli_3way": 0.75,
+      "v96_es_zeroshot_top1": 0.8333333333333334,
+      "v96_unseen_res": 0.1875,
+      "v96_unseen_top1": 0.6145833333333334,
+      "weight_ram_bytes": 7892832
+    },
+    "v9_7_primary_under_v9_7_source": {
+      "artifact_bytes": 9670788,
+      "banking77_mfar": 0.2,
+      "banking77_res": 0.43666666666666665,
+      "banking77_top1": 0.7333333333333333,
+      "clinc150_mfar": 0.02,
+      "clinc150_natural_oos_far": 0.0,
+      "clinc150_res": 0.16333333333333333,
+      "clinc150_top1": 0.5366666666666666,
+      "comp_choice_en_pt_res": 1.0,
+      "eval_78_4state": 0.7692307692307693,
+      "fresh_qty_total": 0.9285714285714286,
+      "missing_k2_to_k150_far": 0.025,
+      "score_sts_exact": 0.5653061224489796,
+      "score_v94_exact": 0.6428571428571429,
+      "tag": "v97_primary_seed11",
+      "v87_rate": 1.0,
+      "v95_fresh_nli_3way": 0.6666666666666666,
+      "v96_es_zeroshot_top1": 0.8333333333333334,
+      "v96_unseen_res": 0.2604166666666667,
+      "v96_unseen_top1": 0.6041666666666666,
+      "weight_ram_bytes": 7892832
+    }
+  },
+  "v9_7_clean_workspace_suite": {
+    "test_targets": 144,
+    "passed": 897,
+    "failed": 0,
+    "ignored": 1
+  }
+}

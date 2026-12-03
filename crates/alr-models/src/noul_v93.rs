@@ -255,6 +255,23 @@ const V93_EXTRA_ANTONYMS: &[(&str, &str)] = &[
     ("ativo", "encerrado"),
     ("refundable", "nonrefundable"),
     ("reembolsavel", "irreembolsavel"),
+    ("regular", "condenada"),
+    ("congelada", "degelo"),
+    ("livre", "onus"),
+    ("quitado", "aberto"),
+    ("quitada", "aberta"),
+    ("watertight", "leaks"),
+    ("watertight", "leak"),
+    ("aprovado", "bloqueado"),
+    ("aprovada", "bloqueada"),
+    ("approved", "blocked"),
+    ("deferido", "bloqueado"),
+    ("deferida", "bloqueada"),
+    ("liberado", "bloqueado"),
+    ("granted", "blocked"),
+    ("retuvo", "circulo"),
+    ("retido", "liberado"),
+    ("retained", "released"),
 ];
 
 pub(crate) fn normalize_question_to_statement(prop: &str) -> String {
@@ -326,7 +343,8 @@ const STOPWORDS_EN_PT: &[&str] = &[
     "das", "em", "no", "na", "nos", "nas", "por", "para", "com", "sem", "que", "se", "ele", "ela",
     "eles", "elas", "isso", "isto", "foi", "era", "ser", "esta", "estao", "estava", "ter", "tem",
     "teve", "tinha", "seu", "sua", "seus", "suas", "ao", "aos", "pelo", "pela", "mais", "como",
-    "ja", "ainda", "tambem",
+    "ja", "ainda", "tambem", "el", "la", "los", "las", "un", "una", "unos", "unas", "del", "al",
+    "en", "con", "sin", "lo",
 ];
 
 pub fn stem_content_en_pt(tok: &str) -> String {
@@ -350,12 +368,16 @@ pub fn stem_content_en_pt(tok: &str) -> String {
         "pagou" | "paga" | "pago" | "pagar" => return "pag".to_string(),
         "entregou" | "entregue" | "entregar" => return "entreg".to_string(),
         "houve" | "havia" => return "hav".to_string(),
+        "aduana" | "aduanas" | "aduanera" | "aduaneras" | "aduanero" | "aduaneros" => {
+            return "aduan".to_string()
+        }
         _ => {}
     }
     for suf in [
         "amentos", "amento", "acoes", "acao", "ments", "ment", "tions", "tion", "sions", "sion",
-        "mente", "idades", "idade", "ando", "endo", "indo", "aram", "eram", "iram", "ados", "adas",
-        "idos", "idas", "ado", "ada", "ido", "ida", "ou", "ed", "ing", "ers", "er", "es", "s",
+        "mente", "idades", "idade", "iendo", "ando", "endo", "indo", "ieron", "aram", "eram",
+        "iram", "ados", "adas", "idos", "idas", "ado", "ada", "ido", "ida", "iu", "io", "ou", "ed",
+        "ing", "ers", "er", "es", "s",
     ] {
         if let Some(base) = t.strip_suffix(suf) {
             if base.len() >= 3 {
@@ -1057,7 +1079,7 @@ pub fn analyze_clause_negation(clause: &str) -> bool {
         "not", "never", "neither", "nor", "without", "cannot", "cant", "can't", "dont", "don't",
         "didnt", "didn't", "doesnt", "doesn't", "wont", "won't", "isnt", "isn't", "arent",
         "aren't", "wasnt", "wasn't", "werent", "weren't", "havent", "haven't", "hasnt", "hasn't",
-        "nothing", "none", "nowhere", "nobody", "sem",
+        "nothing", "none", "nowhere", "nobody", "sem", "sin", "nunca", "jamais", "jamas",
     ];
     let pt_concord_reinforcers: &[&str] =
         &["nenhum", "nenhuma", "nada", "ninguem", "tampouco", "nem"];
@@ -1276,10 +1298,12 @@ fn extract_directional_triple(text: &str) -> Option<RoleTriple> {
                 w.as_str(),
                 "was" | "were" | "is" | "been" | "foi" | "foram" | "eh" | "sao"
             )
-        }) && words[vi + 1..]
-            .iter()
-            .take(2)
-            .any(|w| matches!(w.as_str(), "by" | "por" | "pelo" | "pela"));
+        }) && words[vi + 1..].iter().take(2).any(|w| {
+            matches!(
+                w.as_str(),
+                "by" | "por" | "pelo" | "pela" | "na" | "no" | "em" | "at" | "in"
+            )
+        });
 
         let left_toks: Vec<String> = words[..vi]
             .iter()
@@ -1319,7 +1343,19 @@ fn extract_directional_triple(text: &str) -> Option<RoleTriple> {
                 !STOPWORDS_EN_PT.contains(&w.as_str())
                     && !matches!(
                         w.as_str(),
-                        "to" | "for" | "by" | "por" | "pelo" | "pela" | "para" | "ao" | "a"
+                        "to" | "for"
+                            | "by"
+                            | "por"
+                            | "pelo"
+                            | "pela"
+                            | "para"
+                            | "ao"
+                            | "a"
+                            | "na"
+                            | "no"
+                            | "em"
+                            | "at"
+                            | "in"
                     )
             })
             .take(3)
@@ -1471,6 +1507,22 @@ pub fn extract_named_entities(text: &str) -> Vec<String> {
 fn has_antonym_pair(p_stems: &[String], h_stems: &[String]) -> bool {
     let p_set: HashSet<&str> = p_stems.iter().map(String::as_str).collect();
     let h_set: HashSet<&str> = h_stems.iter().map(String::as_str).collect();
+    for &ps in &p_set {
+        if let Some(root) = ps.strip_suffix("-free") {
+            let rs = stem_content_en_pt(root);
+            if h_set.contains(rs.as_str()) {
+                return true;
+            }
+        }
+    }
+    for &hs in &h_set {
+        if let Some(root) = hs.strip_suffix("-free") {
+            let rs = stem_content_en_pt(root);
+            if p_set.contains(rs.as_str()) {
+                return true;
+            }
+        }
+    }
     for (a, b) in ANTONYMS.iter().chain(V93_EXTRA_ANTONYMS.iter()) {
         let sa = stem_content_en_pt(a);
         let sb = stem_content_en_pt(b);
@@ -1523,6 +1575,22 @@ fn has_topic_entity_conflict(clause: &str, hypothesis: &str) -> bool {
         }
     }
     false
+}
+
+fn has_scoped_entity_conflict(clause: &str, hypothesis: &str) -> bool {
+    if has_topic_entity_conflict(clause, hypothesis) {
+        return true;
+    }
+    let h_ents = extract_named_entities(hypothesis);
+    let c_ents = extract_named_entities(clause);
+    let h_scoped: Vec<(&str, &str)> = h_ents.iter().filter_map(|e| e.split_once(':')).collect();
+    let c_scoped: Vec<(&str, &str)> = c_ents.iter().filter_map(|e| e.split_once(':')).collect();
+    !h_scoped.is_empty()
+        && !c_scoped.is_empty()
+        && h_scoped.iter().any(|(hp, hi)| {
+            c_scoped.iter().any(|(cp, ci)| cp == hp && ci != hi)
+                && !c_scoped.iter().any(|(cp, ci)| cp == hp && ci == hi)
+        })
 }
 
 /// Extract canonical 12-dim structural reasoning vector shared between `Noul` and `semantic_v93`.
@@ -1601,7 +1669,7 @@ pub fn extract_pair_structural_features(
     let (qty_ent, qty_con) = compare_quantities(
         &active_clauses
             .iter()
-            .filter(|c| !has_topic_entity_conflict(&c.text, hypothesis))
+            .filter(|c| !has_scoped_entity_conflict(&c.text, hypothesis))
             .map(|c| c.text.as_str())
             .collect::<Vec<_>>()
             .join(". "),
@@ -1617,12 +1685,27 @@ pub fn extract_pair_structural_features(
         .flat_map(|c| extract_named_entities(&c.text))
         .collect();
     let h_entities = extract_named_entities(hypothesis);
-    let named_entity_disjoint = !role_swap
-        && !h_entities.is_empty()
-        && !p_entities.is_empty()
-        && h_entities
-            .iter()
-            .all(|e| !p_entities.contains(e) && !p_all_words.contains(e));
+    let h_scoped: Vec<(&str, &str)> = h_entities
+        .iter()
+        .filter_map(|e| e.split_once(':'))
+        .collect();
+    let p_scoped: Vec<(&str, &str)> = p_entities
+        .iter()
+        .filter_map(|e| e.split_once(':'))
+        .collect();
+    let scoped_id_conflict = !h_scoped.is_empty()
+        && !p_scoped.is_empty()
+        && h_scoped.iter().any(|(hp, hi)| {
+            p_scoped.iter().any(|(pp, pi)| pp == hp && pi != hi)
+                && !p_scoped.iter().any(|(pp, pi)| pp == hp && pi == hi)
+        });
+    let named_entity_disjoint = scoped_id_conflict
+        || (!role_swap
+            && !h_entities.is_empty()
+            && !p_entities.is_empty()
+            && h_entities
+                .iter()
+                .all(|e| !p_entities.contains(e) && !p_all_words.contains(e)));
     let topic_disjoint = !active_clauses.is_empty()
         && active_clauses
             .iter()
@@ -1752,7 +1835,7 @@ pub fn evaluate_noul_v93(
     // Also compute multi-clause in-premise bound check (ceiling vs actual across separate clauses)
     let joined_active = clauses
         .iter()
-        .filter(|c| !c.superseded)
+        .filter(|c| !c.superseded && !has_scoped_entity_conflict(&c.text, proposition))
         .map(|c| c.text.as_str())
         .collect::<Vec<_>>()
         .join(". ");
@@ -2088,8 +2171,17 @@ pub fn evaluate_noul_v93(
     let quant_force_unknown =
         !qty_internal_conflict && matches!(joint_quant.verdict, QuantitativeVerdict::Unknown);
 
+    let has_clause_polarity_neg = tmps.iter().any(|t| {
+        t.is_factual
+            && !t.entity_blocked
+            && t.overlap >= 1
+            && !t.neg_match_h
+            && t.has_struct_conflict
+    });
     if !qty_internal_conflict {
-        if joint_quant.verdict == QuantitativeVerdict::True {
+        if joint_quant.verdict == QuantitativeVerdict::True
+            && (!has_clause_polarity_neg || joint_quant.reason != "typed_quantity_comparison")
+        {
             best_ent = best_ent.max(0.95);
             best_con *= 0.12;
         } else if joint_quant.verdict == QuantitativeVerdict::False {
@@ -2139,8 +2231,9 @@ pub fn evaluate_noul_v93(
             QuantitativeVerdict::True | QuantitativeVerdict::False | QuantitativeVerdict::Unknown
         );
     let clause_pair_conflict = !quant_resolved_cleanly
-        && !factual_support_clauses.is_empty()
-        && !factual_contra_clauses.is_empty();
+        && factual_support_clauses
+            .iter()
+            .any(|&(si, _)| factual_contra_clauses.iter().any(|&(ci, _, _)| ci != si));
     let reported_vs_factual_conflict = (reported_support && !factual_contra_clauses.is_empty())
         || (reported_contra && !factual_support_clauses.is_empty())
         || (reported_support && reported_contra);

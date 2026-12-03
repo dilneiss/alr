@@ -1,0 +1,64 @@
+{
+  "decisionPrompt": "Evaluate vendor onboarding eligibility and security posture from provided artifacts.",
+  "subject": { "id": "vendor_acme", "type": "vendor", "name": "Acme Cloud Systems" },
+  "compatibility": "exa_decisions",
+  "profile": "balanced",
+  "risk_class": "sensitive",
+  "reference_time": "2026-12-03T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_soc2",
+      "source_type": "audit_report",
+      "uri": "https://trust.acme.example/soc2-type2.pdf",
+      "excerpt": "Acme Cloud Systems holds active SOC 2 Type II certification with zero open critical exceptions valid until 2027-06-01.",
+      "subject_id": "vendor_acme",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-12-03T00:00:00Z",
+      "valid_until": "2027-06-01T00:00:00Z",
+      "trust_tier": "trusted_external"
+    },
+    {
+      "id": "ev_dpa",
+      "source_type": "policy_document",
+      "uri": "https://legal.acme.example/dpa-2026",
+      "excerpt": "Standard Contractual Clauses and EU GDPR Data Processing Addendum signed on 2026-08-14.",
+      "subject_id": "vendor_acme",
+      "published_at": "2026-08-14T00:00:00Z",
+      "retrieved_at": "2026-12-03T00:00:00Z",
+      "trust_tier": "verified_internal"
+    }
+  ],
+  "questions": {
+    "route": {
+      "type": "choice",
+      "instructions": "Select vendor onboarding disposition",
+      "criteria": {
+        "approve_vendor": "Verified active SOC 2 Type II attestation and executed GDPR DPA with zero open critical risks",
+        "manual_security_review": "Partial documentation requiring manual security analyst follow-up",
+        "reject_vendor": "Unmitigated security breach or confirmed compliance disqualification"
+      }
+    },
+    "soc2_active": {
+      "type": "noul",
+      "proposition": "Acme Cloud Systems holds active SOC 2 Type II certification"
+    },
+    "iso27001_verified": {
+      "type": "noul",
+      "proposition": "Acme Cloud Systems holds ISO 27001 certification"
+    },
+    "compliance_posture": {
+      "type": "score",
+      "instructions": "Score vendor compliance maturity from 0 to 4",
+      "min": 0.0,
+      "max": 4.0,
+      "direction": "ascending",
+      "levels": [
+        "0: unverified controls and missing documentation",
+        "1: draft policies without external audit",
+        "2: baseline security controls documented",
+        "3: verified SOC 2 Type II audit and GDPR addendum",
+        "4: full continuous compliance with ISO 27001 and zero gaps"
+      ]
+    }
+  }
+}

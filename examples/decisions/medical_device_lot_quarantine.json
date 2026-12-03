@@ -1,0 +1,32 @@
+{
+  "decisionPrompt": "Evaluate cold-chain quantitative thresholds and batch release status for vaccine lot 482.",
+  "subject": { "id": "lot_482", "type": "manufacturing_lot", "name": "Lot 482 Shipment" },
+  "compatibility": "alr",
+  "profile": "balanced",
+  "risk_class": "irreversible",
+  "reference_time": "2026-12-03T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_sensor_log",
+      "source_type": "telemetry_log",
+      "uri": "qa://coldchain/lot_482",
+      "excerpt": "Refrigerated unit stayed at 4 degrees C for 18 hours; maximum permitted limit is 8 degrees C and quarantine trigger is above 8 degrees C.",
+      "subject_id": "lot_482",
+      "trust_tier": "verified_internal"
+    }
+  ],
+  "questions": {
+    "within_temp_limit": {
+      "type": "noul",
+      "proposition": "Lot 482 remained at most 8 degrees C during transit"
+    },
+    "disposition": {
+      "type": "choice",
+      "instructions": "Select quality release disposition",
+      "criteria": {
+        "release_for_qc": "Temperature remained within 2 to 8 degrees C specification",
+        "quarantine_lot": "Temperature excursion above 8 degrees C requiring batch quarantine"
+      }
+    }
+  }
+}

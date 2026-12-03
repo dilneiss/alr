@@ -1,0 +1,126 @@
+{
+  "domain_a_after_a": {
+    "adapter_bytes": 232722,
+    "adapter_labels": 30,
+    "correct_resolution": 0.37666666666666665,
+    "coverage": 0.37666666666666665,
+    "missing_far": 0.0,
+    "p50_latency_ms": 11.712200000000001,
+    "selective_accuracy": 1.0,
+    "teacher_call_rate": 0.6333333333333333,
+    "top1": 0.8233333333333334
+  },
+  "domain_a_after_b": {
+    "adapter_bytes": 232722,
+    "adapter_labels": 30,
+    "correct_resolution": 0.37666666666666665,
+    "coverage": 0.37666666666666665,
+    "missing_far": 0.0,
+    "p50_latency_ms": 11.4276,
+    "selective_accuracy": 1.0,
+    "teacher_call_rate": 0.6333333333333333,
+    "top1": 0.8233333333333334
+  },
+  "domain_a_after_c": {
+    "adapter_bytes": 232722,
+    "adapter_labels": 30,
+    "correct_resolution": 0.37666666666666665,
+    "coverage": 0.37666666666666665,
+    "missing_far": 0.0,
+    "p50_latency_ms": 11.597299999999999,
+    "selective_accuracy": 1.0,
+    "teacher_call_rate": 0.6333333333333333,
+    "top1": 0.8233333333333334
+  },
+  "domain_b_after_b": {
+    "adapter_bytes": 116456,
+    "adapter_labels": 15,
+    "correct_resolution": 0.61,
+    "coverage": 0.6133333333333333,
+    "missing_far": 0.03,
+    "p50_latency_ms": 9.369,
+    "selective_accuracy": 0.9945652173913043,
+    "teacher_call_rate": 0.38666666666666666,
+    "top1": 0.8866666666666667
+  },
+  "domain_b_after_c": {
+    "adapter_bytes": 116456,
+    "adapter_labels": 15,
+    "correct_resolution": 0.61,
+    "coverage": 0.6133333333333333,
+    "missing_far": 0.03,
+    "p50_latency_ms": 9.3715,
+    "selective_accuracy": 0.9945652173913043,
+    "teacher_call_rate": 0.38666666666666666,
+    "top1": 0.8866666666666667
+  },
+  "domain_c_after_c": {
+    "adapter_bytes": 38803,
+    "adapter_labels": 5,
+    "correct_resolution": 0.2,
+    "coverage": 0.2,
+    "missing_far": 0.0,
+    "p50_latency_ms": 7.8411,
+    "selective_accuracy": 1.0,
+    "teacher_call_rate": 0.8,
+    "top1": 0.9
+  },
+  "forgetting_pp": {
+    "a_after_b_pp": 0.0,
+    "a_after_c_pp": 0.0,
+    "b_after_c_pp": 0.0,
+    "max_forgetting_pp": 0.0,
+    "single_domain_prior_pp": 0.0,
+    "untouched_prior_after_c_pp": 0.0
+  },
+  "prior_after_c": {
+    "adapter_bytes": 0,
+    "adapter_labels": 0,
+    "correct_resolution": 0.36363636363636365,
+    "coverage": 0.4675324675324675,
+    "missing_far": 0.0,
+    "p50_latency_ms": 15.277899999999999,
+    "selective_accuracy": 0.7777777777777778,
+    "teacher_call_rate": 0.5324675324675324,
+    "top1": 0.6103896103896104
+  },
+  "prior_initial": {
+    "adapter_bytes": 0,
+    "adapter_labels": 0,
+    "correct_resolution": 0.36363636363636365,
+    "coverage": 0.4675324675324675,
+    "missing_far": 0.0,
+    "p50_latency_ms": 14.5816,
+    "selective_accuracy": 0.7777777777777778,
+    "teacher_call_rate": 0.5324675324675324,
+    "top1": 0.6103896103896104
+  },
+  "provenance": {
+    "dataset": "sequential_multidomain_forgetting_A_to_B_to_C",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "fe0d0fe429432487d6e73f64a1575d02aa0ddd4cdfedd5c46540dd79b1a688af",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 3,
+    "source_revision": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "223566987563af37"
+  },
+  "schema": 1,
+  "sequence": [
+    "clinc_unseen",
+    "banking_unseen",
+    "v96_meta_first"
+  ],
+  "untouched_prior_domain": "v92_untouched_en",
+  "zero_forgetting_within_1pp": true
+}

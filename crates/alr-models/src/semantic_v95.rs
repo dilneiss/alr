@@ -27,7 +27,9 @@ use anyhow::{bail, Result};
 use parking_lot::RwLock;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, OnceLock};
+use std::time::Instant;
 
 pub const REPR_VERSION_V9_5: u32 = 6;
 pub const REPR_VERSION_V9_6: u32 = 7;
@@ -153,7 +155,6 @@ impl QMatV95 {
     }
 
     #[inline]
-    #[allow(dead_code)]
     fn matvec_add(&self, x: &[f32], bias: Option<&[f32]>, out: &mut [f32]) {
         debug_assert_eq!(x.len(), self.cols);
         debug_assert_eq!(out.len(), self.rows);
@@ -172,6 +173,34 @@ impl QMatV95 {
         let s = self.scales[row_idx];
         for (d, &q) in dst.iter_mut().zip(row.iter()) {
             *d = f32::from(q) * s;
+        }
+    }
+}
+
+/// Runtime weight representation strategy for `SemanticV95Spec`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SemanticRuntimeMemoryMode {
+    /// Pre-dequantize linear/GRU weights to contiguous `f32` slabs for fastest dot products.
+    #[default]
+    F32Dequantized,
+    /// Execute directly from compact row-scaled `i8` matrices with AVX2 `dot_i8_f32`, avoiding
+    /// 4x runtime F32 dequantized buffer expansion.
+    Int8Compact,
+}
+
+#[derive(Debug, Clone, Copy)]
+enum RuntimeMatRef<'a> {
+    F32(&'a F32Mat),
+    Int8(&'a QMatV95),
+}
+
+impl<'a> RuntimeMatRef<'a> {
+    #[inline]
+    fn matvec_add(&self, x: &[f32], bias: Option<&[f32]>, out: &mut [f32]) {
+        match self {
+            Self::F32(m) => m.matvec_add(x, bias, out),
+            Self::Int8(m) => m.matvec_add(x, bias, out),
         }
     }
 }
@@ -196,13 +225,16 @@ impl F32Mat {
         }
     }
 
+    fn runtime_bytes(&self) -> usize {
+        self.data.len() * std::mem::size_of::<f32>()
+    }
+
     #[inline]
     fn row(&self, r: usize) -> &[f32] {
         &self.data[r * self.cols..(r + 1) * self.cols]
     }
 
     #[inline]
-    #[allow(dead_code)]
     fn matvec_add(&self, x: &[f32], bias: Option<&[f32]>, out: &mut [f32]) {
         debug_assert_eq!(x.len(), self.cols);
         debug_assert_eq!(out.len(), self.rows);
@@ -236,12 +268,125 @@ impl LayerF32 {
             ff_w2: F32Mat::from_qmat(&l.ff_w2),
         }
     }
+
+    fn runtime_bytes(&self) -> usize {
+        self.w_ih_f.runtime_bytes()
+            + self.w_hh_f.runtime_bytes()
+            + self.w_ih_b.runtime_bytes()
+            + self.w_hh_b.runtime_bytes()
+            + self.proj_o.runtime_bytes()
+            + self.ff_w1.runtime_bytes()
+            + self.ff_w2.runtime_bytes()
+    }
+}
+
+/// Runtime CPU SIMD feature flag cached once per process.
+#[inline]
+pub fn has_avx2_fma() -> bool {
+    static HAS: OnceLock<bool> = OnceLock::new();
+    *HAS.get_or_init(|| {
+        #[cfg(target_arch = "x86_64")]
+        {
+            std::arch::is_x86_feature_detected!("avx2")
+                && std::arch::is_x86_feature_detected!("fma")
+        }
+        #[cfg(not(target_arch = "x86_64"))]
+        {
+            false
+        }
+    })
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,fma")]
+unsafe fn dot_f32_avx2(a: &[f32], b: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = a.len().min(b.len());
+    let chunks = n / 8;
+    let mut acc = _mm256_setzero_ps();
+    let ap = a.as_ptr();
+    let bp = b.as_ptr();
+    for c in 0..chunks {
+        let off = c * 8;
+        unsafe {
+            let va = _mm256_loadu_ps(ap.add(off));
+            let vb = _mm256_loadu_ps(bp.add(off));
+            acc = _mm256_fmadd_ps(va, vb, acc);
+        }
+    }
+    let hi = _mm256_extractf128_ps::<1>(acc);
+    let lo = _mm256_castps256_ps128(acc);
+    let sum4 = _mm_add_ps(lo, hi);
+    let shuf = _mm_movehdup_ps(sum4);
+    let sums = _mm_add_ps(sum4, shuf);
+    let shuf2 = _mm_movehl_ps(sums, sums);
+    let scalar = _mm_add_ss(sums, shuf2);
+    let mut total = _mm_cvtss_f32(scalar);
+    for (&ai, &bi) in a[chunks * 8..n].iter().zip(b[chunks * 8..n].iter()) {
+        total += ai * bi;
+    }
+    total
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,fma")]
+unsafe fn dot_i8_f32_avx2(q: &[i8], x: &[f32]) -> f32 {
+    use std::arch::x86_64::*;
+    let n = q.len().min(x.len());
+    let chunks = n / 8;
+    let mut acc = _mm256_setzero_ps();
+    let qp = q.as_ptr();
+    let xp = x.as_ptr();
+    for c in 0..chunks {
+        let off = c * 8;
+        unsafe {
+            let vq8 = _mm_loadl_epi64(qp.add(off).cast::<__m128i>());
+            let vq32 = _mm256_cvtepi8_epi32(vq8);
+            let vqf = _mm256_cvtepi32_ps(vq32);
+            let vx = _mm256_loadu_ps(xp.add(off));
+            acc = _mm256_fmadd_ps(vqf, vx, acc);
+        }
+    }
+    let hi = _mm256_extractf128_ps::<1>(acc);
+    let lo = _mm256_castps256_ps128(acc);
+    let sum4 = _mm_add_ps(lo, hi);
+    let shuf = _mm_movehdup_ps(sum4);
+    let sums = _mm_add_ps(sum4, shuf);
+    let shuf2 = _mm_movehl_ps(sums, sums);
+    let scalar = _mm_add_ss(sums, shuf2);
+    let mut total = _mm_cvtss_f32(scalar);
+    for (&qi, &xi) in q[chunks * 8..n].iter().zip(x[chunks * 8..n].iter()) {
+        total += f32::from(qi) * xi;
+    }
+    total
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,fma")]
+unsafe fn axpy_f32_avx2(dst: &mut [f32], scale: f32, src: &[f32]) {
+    use std::arch::x86_64::*;
+    let n = dst.len().min(src.len());
+    let chunks = n / 8;
+    let vs = _mm256_set1_ps(scale);
+    let dp = dst.as_mut_ptr();
+    let sp = src.as_ptr();
+    for c in 0..chunks {
+        let off = c * 8;
+        unsafe {
+            let vd = _mm256_loadu_ps(dp.add(off));
+            let vx = _mm256_loadu_ps(sp.add(off));
+            let res = _mm256_fmadd_ps(vx, vs, vd);
+            _mm256_storeu_ps(dp.add(off), res);
+        }
+    }
+    for (d, &s) in dst[chunks * 8..n].iter_mut().zip(src[chunks * 8..n].iter()) {
+        *d += scale * s;
+    }
 }
 
 #[inline]
-#[allow(dead_code)]
-fn dot_i8_f32(q: &[i8], x: &[f32]) -> f32 {
-    let n = q.len();
+pub fn dot_i8_f32_scalar(q: &[i8], x: &[f32]) -> f32 {
+    let n = q.len().min(x.len());
     let chunks = n / 8;
     let mut s0 = 0.0_f32;
     let mut s1 = 0.0_f32;
@@ -263,15 +408,15 @@ fn dot_i8_f32(q: &[i8], x: &[f32]) -> f32 {
         s7 += f32::from(q[i + 7]) * x[i + 7];
     }
     let mut acc = ((s0 + s1) + (s2 + s3)) + ((s4 + s5) + (s6 + s7));
-    for (&qi, &xi) in q[chunks * 8..].iter().zip(x[chunks * 8..].iter()) {
+    for (&qi, &xi) in q[chunks * 8..n].iter().zip(x[chunks * 8..n].iter()) {
         acc += f32::from(qi) * xi;
     }
     acc
 }
 
 #[inline]
-fn dot_f32(a: &[f32], b: &[f32]) -> f32 {
-    let n = a.len();
+pub fn dot_f32_scalar(a: &[f32], b: &[f32]) -> f32 {
+    let n = a.len().min(b.len());
     let chunks = n / 8;
     let mut s0 = 0.0_f32;
     let mut s1 = 0.0_f32;
@@ -293,10 +438,46 @@ fn dot_f32(a: &[f32], b: &[f32]) -> f32 {
         s7 += a[i + 7] * b[i + 7];
     }
     let mut acc = ((s0 + s1) + (s2 + s3)) + ((s4 + s5) + (s6 + s7));
-    for (&ai, &bi) in a[chunks * 8..].iter().zip(b[chunks * 8..].iter()) {
+    for (&ai, &bi) in a[chunks * 8..n].iter().zip(b[chunks * 8..n].iter()) {
         acc += ai * bi;
     }
     acc
+}
+
+#[inline]
+pub fn dot_i8_f32(q: &[i8], x: &[f32]) -> f32 {
+    #[cfg(target_arch = "x86_64")]
+    {
+        if has_avx2_fma() {
+            return unsafe { dot_i8_f32_avx2(q, x) };
+        }
+    }
+    dot_i8_f32_scalar(q, x)
+}
+
+#[inline]
+pub fn dot_f32(a: &[f32], b: &[f32]) -> f32 {
+    #[cfg(target_arch = "x86_64")]
+    {
+        if has_avx2_fma() {
+            return unsafe { dot_f32_avx2(a, b) };
+        }
+    }
+    dot_f32_scalar(a, b)
+}
+
+#[inline]
+pub fn axpy_f32(dst: &mut [f32], scale: f32, src: &[f32]) {
+    #[cfg(target_arch = "x86_64")]
+    {
+        if has_avx2_fma() {
+            unsafe { axpy_f32_avx2(dst, scale, src) };
+            return;
+        }
+    }
+    for (d, &s) in dst.iter_mut().zip(src.iter()) {
+        *d += scale * s;
+    }
 }
 
 #[inline]
@@ -679,6 +860,8 @@ pub struct SemanticV95Spec {
     pub v96: Option<V96ExtensionsSpec>,
     #[serde(skip)]
     runtime_cache: Arc<RwLock<Option<Arc<UnigramRuntimeV95>>>>,
+    #[serde(skip)]
+    runtime_memory_mode: Arc<RwLock<SemanticRuntimeMemoryMode>>,
 }
 
 #[derive(Debug)]
@@ -687,8 +870,89 @@ struct TrieNode {
     edges: Vec<(u8, u32)>,
 }
 
+#[derive(Debug, Default)]
+struct V95EncodeScratch {
+    wrapped: Vec<u32>,
+    x: Vec<f32>,
+    conv_out: Vec<f32>,
+    pos_row: Vec<f32>,
+    h_fwd_all: Vec<f32>,
+    h_bwd_all: Vec<f32>,
+    gi: Vec<f32>,
+    gh: Vec<f32>,
+    h_prev: Vec<f32>,
+    concat_h: Vec<f32>,
+    proj_buf: Vec<f32>,
+    ff_mid: Vec<f32>,
+    ff_out: Vec<f32>,
+    logits: Vec<f32>,
+    pooled: Vec<f32>,
+    // ESIM cross-attention reusable buffers
+    esim_mat: Vec<f32>,
+    esim_pair: Vec<f32>,
+    esim_out: Vec<f32>,
+    esim_mean_a: Vec<f32>,
+    esim_max_a: Vec<f32>,
+    esim_mean_b: Vec<f32>,
+    esim_max_b: Vec<f32>,
+    esim_aligned: Vec<f32>,
+    esim_weights: Vec<f32>,
+    esim_pooled: Vec<f32>,
+}
+
+std::thread_local! {
+    static V95_SCRATCH: std::cell::RefCell<V95EncodeScratch> =
+        std::cell::RefCell::new(V95EncodeScratch::default());
+}
+
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
+pub struct SemanticV95CacheStats {
+    pub hits: u64,
+    pub misses: u64,
+    pub entries: usize,
+    pub hit_rate: f64,
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
+pub struct SemanticV95StageProfile {
+    pub tokenize_ns: u64,
+    pub emb_conv_ns: u64,
+    pub bigru_ffn_ns: u64,
+    pub pool_proj_ns: u64,
+    pub maxsim_ns: u64,
+    pub esim_cross_ns: u64,
+    pub gate_score_ns: u64,
+    pub encode_calls: u64,
+    pub cache_hits: u64,
+    pub cross_calls: u64,
+}
+
+struct LayerMatsRef<'a> {
+    w_ih_f: RuntimeMatRef<'a>,
+    w_hh_f: RuntimeMatRef<'a>,
+    w_ih_b: RuntimeMatRef<'a>,
+    w_hh_b: RuntimeMatRef<'a>,
+    proj_o: RuntimeMatRef<'a>,
+    ff_w1: RuntimeMatRef<'a>,
+    ff_w2: RuntimeMatRef<'a>,
+}
+
+const TEXT_CACHE_SHARDS: usize = 8;
+const TEXT_CACHE_MAX_PER_SHARD: usize = 1024;
+
+#[inline]
+fn text_cache_shard(text: &str) -> usize {
+    let mut h = 0xcbf2_9ce4_8422_2325_u64;
+    for &b in text.as_bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    ((h ^ (h >> 32)) as usize) & (TEXT_CACHE_SHARDS - 1)
+}
+
 #[derive(Debug)]
 struct UnigramRuntimeV95 {
+    mode: SemanticRuntimeMemoryMode,
     nodes: Vec<TrieNode>,
     max_piece_chars: usize,
     unk_id: u32,
@@ -702,7 +966,9 @@ struct UnigramRuntimeV95 {
     noul_xa_proj: Option<F32Mat>,
     noul_esim_w: Option<F32Mat>,
     noul_cross_hidden_w: Option<F32Mat>,
-    text_cache: RwLock<HashMap<String, Arc<EncodedTextV95>>>,
+    text_cache: [RwLock<HashMap<String, Arc<EncodedTextV95>>>; TEXT_CACHE_SHARDS],
+    cache_hits: AtomicU64,
+    cache_misses: AtomicU64,
 }
 
 impl UnigramRuntimeV95 {
@@ -736,6 +1002,7 @@ impl UnigramRuntimeV95 {
             nodes[cur].payload = Some((idx as u32, f64::from(sc)));
         }
         Self {
+            mode: SemanticRuntimeMemoryMode::F32Dequantized,
             nodes,
             max_piece_chars,
             unk_id,
@@ -749,25 +1016,115 @@ impl UnigramRuntimeV95 {
             noul_xa_proj: None,
             noul_esim_w: None,
             noul_cross_hidden_w: None,
-            text_cache: RwLock::new(HashMap::new()),
+            text_cache: std::array::from_fn(|_| RwLock::new(HashMap::new())),
+            cache_hits: AtomicU64::new(0),
+            cache_misses: AtomicU64::new(0),
         }
     }
 
-    fn build_full(spec: &SemanticV95Spec) -> Self {
+    fn build_full(spec: &SemanticV95Spec, mode: SemanticRuntimeMemoryMode) -> Self {
         let mut rt = Self::build(&spec.sp_pieces, &spec.sp_scores, spec.unk_id);
-        rt.pos_emb = Some(F32Mat::from_qmat(&spec.pos_emb));
-        rt.layers = spec.layers.iter().map(LayerF32::from_layer).collect();
-        rt.sent_proj = Some(F32Mat::from_qmat(&spec.sent_proj));
-        rt.tok_proj = Some(F32Mat::from_qmat(&spec.tok_proj));
-        rt.xa_proj = Some(F32Mat::from_qmat(&spec.xa_proj));
-        rt.esim_w = Some(F32Mat::from_qmat(&spec.esim_w));
-        rt.cross_hidden_w = Some(F32Mat::from_qmat(&spec.cross_hidden_w));
-        if let Some(nc) = spec.v96.as_ref().and_then(|v| v.noul_cross.as_ref()) {
-            rt.noul_xa_proj = Some(F32Mat::from_qmat(&nc.xa_proj));
-            rt.noul_esim_w = Some(F32Mat::from_qmat(&nc.esim_w));
-            rt.noul_cross_hidden_w = Some(F32Mat::from_qmat(&nc.cross_hidden_w));
+        rt.mode = mode;
+        if mode == SemanticRuntimeMemoryMode::F32Dequantized {
+            rt.pos_emb = Some(F32Mat::from_qmat(&spec.pos_emb));
+            rt.layers = spec.layers.iter().map(LayerF32::from_layer).collect();
+            rt.sent_proj = Some(F32Mat::from_qmat(&spec.sent_proj));
+            rt.tok_proj = Some(F32Mat::from_qmat(&spec.tok_proj));
+            rt.xa_proj = Some(F32Mat::from_qmat(&spec.xa_proj));
+            rt.esim_w = Some(F32Mat::from_qmat(&spec.esim_w));
+            rt.cross_hidden_w = Some(F32Mat::from_qmat(&spec.cross_hidden_w));
+            if let Some(nc) = spec.v96.as_ref().and_then(|v| v.noul_cross.as_ref()) {
+                rt.noul_xa_proj = Some(F32Mat::from_qmat(&nc.xa_proj));
+                rt.noul_esim_w = Some(F32Mat::from_qmat(&nc.esim_w));
+                rt.noul_cross_hidden_w = Some(F32Mat::from_qmat(&nc.cross_hidden_w));
+            }
         }
         rt
+    }
+
+    fn runtime_matrix_bytes(&self) -> usize {
+        self.pos_emb.as_ref().map_or(0, F32Mat::runtime_bytes)
+            + self
+                .layers
+                .iter()
+                .map(LayerF32::runtime_bytes)
+                .sum::<usize>()
+            + self.sent_proj.as_ref().map_or(0, F32Mat::runtime_bytes)
+            + self.tok_proj.as_ref().map_or(0, F32Mat::runtime_bytes)
+            + self.xa_proj.as_ref().map_or(0, F32Mat::runtime_bytes)
+            + self.esim_w.as_ref().map_or(0, F32Mat::runtime_bytes)
+            + self
+                .cross_hidden_w
+                .as_ref()
+                .map_or(0, F32Mat::runtime_bytes)
+            + self.noul_xa_proj.as_ref().map_or(0, F32Mat::runtime_bytes)
+            + self.noul_esim_w.as_ref().map_or(0, F32Mat::runtime_bytes)
+            + self
+                .noul_cross_hidden_w
+                .as_ref()
+                .map_or(0, F32Mat::runtime_bytes)
+    }
+
+    #[inline]
+    fn sent_proj_ref<'a>(&'a self, spec: &'a SemanticV95Spec) -> RuntimeMatRef<'a> {
+        self.sent_proj
+            .as_ref()
+            .map_or(RuntimeMatRef::Int8(&spec.sent_proj), RuntimeMatRef::F32)
+    }
+
+    #[inline]
+    fn tok_proj_ref<'a>(&'a self, spec: &'a SemanticV95Spec) -> RuntimeMatRef<'a> {
+        self.tok_proj
+            .as_ref()
+            .map_or(RuntimeMatRef::Int8(&spec.tok_proj), RuntimeMatRef::F32)
+    }
+
+    #[inline]
+    fn xa_proj_ref<'a>(&'a self, spec: &'a SemanticV95Spec) -> RuntimeMatRef<'a> {
+        self.xa_proj
+            .as_ref()
+            .map_or(RuntimeMatRef::Int8(&spec.xa_proj), RuntimeMatRef::F32)
+    }
+
+    #[inline]
+    fn esim_ref<'a>(&'a self, spec: &'a SemanticV95Spec) -> RuntimeMatRef<'a> {
+        self.esim_w
+            .as_ref()
+            .map_or(RuntimeMatRef::Int8(&spec.esim_w), RuntimeMatRef::F32)
+    }
+
+    #[inline]
+    fn cross_hidden_ref<'a>(&'a self, spec: &'a SemanticV95Spec) -> RuntimeMatRef<'a> {
+        self.cross_hidden_w.as_ref().map_or(
+            RuntimeMatRef::Int8(&spec.cross_hidden_w),
+            RuntimeMatRef::F32,
+        )
+    }
+
+    #[inline]
+    fn layer_mats<'a>(&'a self, spec: &'a SemanticV95Spec, idx: usize) -> LayerMatsRef<'a> {
+        if let Some(lf) = self.layers.get(idx) {
+            LayerMatsRef {
+                w_ih_f: RuntimeMatRef::F32(&lf.w_ih_f),
+                w_hh_f: RuntimeMatRef::F32(&lf.w_hh_f),
+                w_ih_b: RuntimeMatRef::F32(&lf.w_ih_b),
+                w_hh_b: RuntimeMatRef::F32(&lf.w_hh_b),
+                proj_o: RuntimeMatRef::F32(&lf.proj_o),
+                ff_w1: RuntimeMatRef::F32(&lf.ff_w1),
+                ff_w2: RuntimeMatRef::F32(&lf.ff_w2),
+            }
+        } else {
+            let l = &spec.layers[idx];
+            LayerMatsRef {
+                w_ih_f: RuntimeMatRef::Int8(&l.w_ih_f),
+                w_hh_f: RuntimeMatRef::Int8(&l.w_hh_f),
+                w_ih_b: RuntimeMatRef::Int8(&l.w_ih_b),
+                w_hh_b: RuntimeMatRef::Int8(&l.w_hh_b),
+                proj_o: RuntimeMatRef::Int8(&l.proj_o),
+                ff_w1: RuntimeMatRef::Int8(&l.ff_w1),
+                ff_w2: RuntimeMatRef::Int8(&l.ff_w2),
+            }
+        }
     }
 
     fn encode_pieces(&self, text: &str) -> Vec<u32> {
@@ -1009,19 +1366,69 @@ impl SemanticV95Spec {
     }
 
     fn runtime(&self) -> Arc<UnigramRuntimeV95> {
+        let mode = *self.runtime_memory_mode.read();
         {
             let guard = self.runtime_cache.read();
             if let Some(rt) = guard.as_ref() {
-                return Arc::clone(rt);
+                if rt.mode == mode {
+                    return Arc::clone(rt);
+                }
             }
         }
         let mut guard = self.runtime_cache.write();
         if let Some(rt) = guard.as_ref() {
-            return Arc::clone(rt);
+            if rt.mode == mode {
+                return Arc::clone(rt);
+            }
         }
-        let built = Arc::new(UnigramRuntimeV95::build_full(self));
+        let built = Arc::new(UnigramRuntimeV95::build_full(self, mode));
         *guard = Some(Arc::clone(&built));
         built
+    }
+
+    /// Select F32 pre-dequantized or INT8 compact matrix execution and rebuild runtime cache lazily.
+    pub fn set_runtime_memory_mode(&self, mode: SemanticRuntimeMemoryMode) {
+        let mut mode_guard = self.runtime_memory_mode.write();
+        if *mode_guard != mode {
+            *mode_guard = mode;
+            *self.runtime_cache.write() = None;
+        }
+    }
+
+    /// Query currently configured runtime weight representation mode.
+    pub fn runtime_memory_mode(&self) -> SemanticRuntimeMemoryMode {
+        *self.runtime_memory_mode.read()
+    }
+
+    /// Runtime dequantized weight RAM allocated inside `UnigramRuntimeV95` (`0` in `Int8Compact`).
+    pub fn runtime_dequant_ram_bytes(&self) -> usize {
+        self.runtime().runtime_matrix_bytes()
+    }
+
+    /// Report bounded text-cache hit/miss telemetry across all shards.
+    pub fn text_cache_stats(&self) -> SemanticV95CacheStats {
+        let rt = self.runtime();
+        let hits = rt.cache_hits.load(Ordering::Relaxed);
+        let misses = rt.cache_misses.load(Ordering::Relaxed);
+        let entries: usize = rt.text_cache.iter().map(|s| s.read().len()).sum();
+        let total = hits + misses;
+        SemanticV95CacheStats {
+            hits,
+            misses,
+            entries,
+            hit_rate: if total > 0 {
+                hits as f64 / total as f64
+            } else {
+                0.0
+            },
+        }
+    }
+
+    /// Reset atomic cache hit/miss counters without evicting cached entries.
+    pub fn reset_text_cache_stats(&self) {
+        let rt = self.runtime();
+        rt.cache_hits.store(0, Ordering::Relaxed);
+        rt.cache_misses.store(0, Ordering::Relaxed);
     }
 
     /// Encode raw text into exact Unigram IDs wrapped with `<s>=0` and `</s>=2`.
@@ -1044,22 +1451,33 @@ impl SemanticV95Spec {
     }
 
     pub fn clear_text_cache(&self) {
-        self.runtime().text_cache.write().clear();
+        let rt = self.runtime();
+        for shard in &rt.text_cache {
+            shard.write().clear();
+        }
     }
 
-    /// Bounded read-through encoding cache for repeated candidate & rubric strings.
+    /// Sharded bounded read-through encoding cache for repeated queries, evidence, candidates, and rubrics.
     pub fn encode_text_cached(
         &self,
         model: &SemanticCompilerModel,
         text: &str,
     ) -> Arc<EncodedTextV95> {
         let rt = self.runtime();
-        if let Some(hit) = rt.text_cache.read().get(text) {
-            return Arc::clone(hit);
+        let shard_idx = text_cache_shard(text);
+        {
+            if let Some(hit) = rt.text_cache[shard_idx].read().get(text) {
+                rt.cache_hits.fetch_add(1, Ordering::Relaxed);
+                return Arc::clone(hit);
+            }
         }
+        rt.cache_misses.fetch_add(1, Ordering::Relaxed);
         let built = Arc::new(self.encode_text(model, text));
-        let mut cache = rt.text_cache.write();
-        if cache.len() >= 8192 {
+        let mut cache = rt.text_cache[shard_idx].write();
+        if let Some(existing) = cache.get(text) {
+            return Arc::clone(existing);
+        }
+        if cache.len() >= TEXT_CACHE_MAX_PER_SHARD {
             cache.clear();
         }
         cache.insert(text.to_string(), Arc::clone(&built));
@@ -1068,127 +1486,184 @@ impl SemanticV95Spec {
 
     /// Forward contextual BiGRU + Conv + FFN encoder over `text`.
     pub fn encode_text(&self, model: &SemanticCompilerModel, text: &str) -> EncodedTextV95 {
+        self.encode_text_inner(model, text, None)
+    }
+
+    /// Forward encoder recording stage-level CPU timings into `prof`.
+    pub fn encode_text_profiled(
+        &self,
+        model: &SemanticCompilerModel,
+        text: &str,
+        prof: &mut SemanticV95StageProfile,
+    ) -> EncodedTextV95 {
+        self.encode_text_inner(model, text, Some(prof))
+    }
+
+    fn encode_text_inner(
+        &self,
+        model: &SemanticCompilerModel,
+        text: &str,
+        prof: Option<&mut SemanticV95StageProfile>,
+    ) -> EncodedTextV95 {
+        let mut fallback_scratch = None;
+        V95_SCRATCH.with(|cell| {
+            if let Ok(mut guard) = cell.try_borrow_mut() {
+                self.encode_text_with_scratch(model, text, &mut guard, prof)
+            } else {
+                let s = fallback_scratch.get_or_insert_with(V95EncodeScratch::default);
+                self.encode_text_with_scratch(model, text, s, prof)
+            }
+        })
+    }
+
+    fn encode_text_with_scratch(
+        &self,
+        model: &SemanticCompilerModel,
+        text: &str,
+        sc: &mut V95EncodeScratch,
+        mut prof: Option<&mut SemanticV95StageProfile>,
+    ) -> EncodedTextV95 {
         let rt = self.runtime();
+        let t_tok0 = prof.as_ref().map(|_| Instant::now());
         let mut ids = rt.encode_pieces(text);
         let max_inner = self.max_seq_len.saturating_sub(2);
         if ids.len() > max_inner {
             ids.truncate(max_inner);
         }
-        let mut wrapped = Vec::with_capacity(ids.len() + 2);
-        wrapped.push(0);
-        wrapped.append(&mut ids);
-        wrapped.push(2);
-        let seq_len = wrapped.len().min(self.max_seq_len);
+        sc.wrapped.clear();
+        sc.wrapped.reserve(ids.len() + 2);
+        sc.wrapped.push(0);
+        sc.wrapped.append(&mut ids);
+        sc.wrapped.push(2);
+        let seq_len = sc.wrapped.len().min(self.max_seq_len);
+        if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_tok0) {
+            p.tokenize_ns += t0.elapsed().as_nanos() as u64;
+            p.encode_calls += 1;
+        }
+
+        let t_ec0 = prof.as_ref().map(|_| Instant::now());
         let d = self.dim;
-        let pos_rt = rt.pos_emb.as_ref().expect("v95 runtime pos_emb");
-        let mut x = vec![0.0_f32; seq_len * d];
-        for (t, &pid) in wrapped[..seq_len].iter().enumerate() {
+        sc.x.resize(seq_len * d, 0.0);
+        sc.pos_row.resize(d, 0.0);
+        for (t, &pid) in sc.wrapped[..seq_len].iter().enumerate() {
             let pid_usize = (pid as usize).min(model.spec.subword_buckets.saturating_sub(1));
             let emb_row = &model.subword_q[pid_usize * d..(pid_usize + 1) * d];
             let s = model.spec.subword_scales[pid_usize] * self.emb_scale;
-            let pos_row = pos_rt.row(t);
-            let dst = &mut x[t * d..(t + 1) * d];
-            for k in 0..d {
-                dst[k] = f32::from(emb_row[k]) * s + pos_row[k];
+            let pos_row: &[f32] = if let Some(pos_rt) = rt.pos_emb.as_ref() {
+                pos_rt.row(t)
+            } else {
+                self.pos_emb.row_f32(t, &mut sc.pos_row);
+                &sc.pos_row
+            };
+            let dst = &mut sc.x[t * d..(t + 1) * d];
+            for (k, slot) in dst.iter_mut().enumerate().take(d) {
+                *slot = f32::from(emb_row[k]) * s + pos_row[k];
             }
             layer_norm_inplace(dst, &self.ln0_g, &self.ln0_b);
         }
 
         // Local 1D depthwise Conv3 + residual + LayerNorm1
-        let mut conv_out = vec![0.0_f32; seq_len * d];
+        sc.conv_out.resize(seq_len * d, 0.0);
         for t in 0..seq_len {
-            let dst = &mut conv_out[t * d..(t + 1) * d];
-            for k in 0..d {
+            let dst = &mut sc.conv_out[t * d..(t + 1) * d];
+            for (k, slot) in dst.iter_mut().enumerate().take(d) {
                 let mut acc = self.conv_b[k];
                 if t > 0 {
-                    acc += self.conv_w[k] * x[(t - 1) * d + k];
+                    acc += self.conv_w[k] * sc.x[(t - 1) * d + k];
                 }
-                acc += self.conv_w[d + k] * x[t * d + k];
+                acc += self.conv_w[d + k] * sc.x[t * d + k];
                 if t + 1 < seq_len {
-                    acc += self.conv_w[2 * d + k] * x[(t + 1) * d + k];
+                    acc += self.conv_w[2 * d + k] * sc.x[(t + 1) * d + k];
                 }
-                dst[k] = x[t * d + k] + gelu_tanh(acc);
+                *slot = sc.x[t * d + k] + gelu_tanh(acc);
             }
             layer_norm_inplace(dst, &self.ln1_g, &self.ln1_b);
         }
-        x = conv_out;
+        std::mem::swap(&mut sc.x, &mut sc.conv_out);
+        if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_ec0) {
+            p.emb_conv_ns += t0.elapsed().as_nanos() as u64;
+        }
 
-        // Contextual Residual BiGRU + GELU FFN layers (pre-dequantized F32Mat cache)
-        for (layer, l_rt) in self.layers.iter().zip(rt.layers.iter()) {
+        // Contextual Residual BiGRU + GELU FFN layers (zero per-call heap churn)
+        let t_gru0 = prof.as_ref().map(|_| Instant::now());
+        for (layer_idx, layer) in self.layers.iter().enumerate() {
+            let l_rt = rt.layer_mats(self, layer_idx);
             let h = layer.hidden_dir;
-            let mut h_fwd_all = vec![0.0_f32; seq_len * h];
-            let mut h_bwd_all = vec![0.0_f32; seq_len * h];
-            let mut gi = vec![0.0_f32; 3 * h];
-            let mut gh = vec![0.0_f32; 3 * h];
+            sc.h_fwd_all.resize(seq_len * h, 0.0);
+            sc.h_bwd_all.resize(seq_len * h, 0.0);
+            sc.gi.resize(3 * h, 0.0);
+            sc.gh.resize(3 * h, 0.0);
 
             // Forward pass
-            let mut h_prev = vec![0.0_f32; h];
+            sc.h_prev.resize(h, 0.0);
+            sc.h_prev.fill(0.0);
             for t in 0..seq_len {
-                let xt = &x[t * d..(t + 1) * d];
-                l_rt.w_ih_f.matvec_add(xt, Some(&layer.b_ih_f), &mut gi);
+                let xt = &sc.x[t * d..(t + 1) * d];
+                l_rt.w_ih_f.matvec_add(xt, Some(&layer.b_ih_f), &mut sc.gi);
                 l_rt.w_hh_f
-                    .matvec_add(&h_prev, Some(&layer.b_hh_f), &mut gh);
-                let out_h = &mut h_fwd_all[t * h..(t + 1) * h];
-                for i in 0..h {
-                    let r = sigmoid_f32(gi[i] + gh[i]);
-                    let z = sigmoid_f32(gi[h + i] + gh[h + i]);
-                    let n = (gi[2 * h + i] + r * gh[2 * h + i]).tanh();
-                    out_h[i] = (1.0 - z) * n + z * h_prev[i];
+                    .matvec_add(&sc.h_prev, Some(&layer.b_hh_f), &mut sc.gh);
+                let out_h = &mut sc.h_fwd_all[t * h..(t + 1) * h];
+                for (i, slot) in out_h.iter_mut().enumerate().take(h) {
+                    let r = sigmoid_f32(sc.gi[i] + sc.gh[i]);
+                    let z = sigmoid_f32(sc.gi[h + i] + sc.gh[h + i]);
+                    let n = (sc.gi[2 * h + i] + r * sc.gh[2 * h + i]).tanh();
+                    *slot = (1.0 - z) * n + z * sc.h_prev[i];
                 }
-                h_prev.copy_from_slice(out_h);
+                sc.h_prev.copy_from_slice(out_h);
             }
 
             // Backward pass
-            h_prev.fill(0.0);
+            sc.h_prev.fill(0.0);
             for t in (0..seq_len).rev() {
-                let xt = &x[t * d..(t + 1) * d];
-                l_rt.w_ih_b.matvec_add(xt, Some(&layer.b_ih_b), &mut gi);
+                let xt = &sc.x[t * d..(t + 1) * d];
+                l_rt.w_ih_b.matvec_add(xt, Some(&layer.b_ih_b), &mut sc.gi);
                 l_rt.w_hh_b
-                    .matvec_add(&h_prev, Some(&layer.b_hh_b), &mut gh);
-                let out_h = &mut h_bwd_all[t * h..(t + 1) * h];
-                for i in 0..h {
-                    let r = sigmoid_f32(gi[i] + gh[i]);
-                    let z = sigmoid_f32(gi[h + i] + gh[h + i]);
-                    let n = (gi[2 * h + i] + r * gh[2 * h + i]).tanh();
-                    out_h[i] = (1.0 - z) * n + z * h_prev[i];
+                    .matvec_add(&sc.h_prev, Some(&layer.b_hh_b), &mut sc.gh);
+                let out_h = &mut sc.h_bwd_all[t * h..(t + 1) * h];
+                for (i, slot) in out_h.iter_mut().enumerate().take(h) {
+                    let r = sigmoid_f32(sc.gi[i] + sc.gh[i]);
+                    let z = sigmoid_f32(sc.gi[h + i] + sc.gh[h + i]);
+                    let n = (sc.gi[2 * h + i] + r * sc.gh[2 * h + i]).tanh();
+                    *slot = (1.0 - z) * n + z * sc.h_prev[i];
                 }
-                h_prev.copy_from_slice(out_h);
+                sc.h_prev.copy_from_slice(out_h);
             }
 
             // Concat projection + residual LN + FFN
-            let mut concat_h = vec![0.0_f32; 2 * h];
-            let mut proj_buf = vec![0.0_f32; d];
-            let mut ff_mid = vec![0.0_f32; layer.ff_dim];
-            let mut ff_out = vec![0.0_f32; d];
+            sc.concat_h.resize(2 * h, 0.0);
+            sc.proj_buf.resize(d, 0.0);
+            sc.ff_mid.resize(layer.ff_dim, 0.0);
+            sc.ff_out.resize(d, 0.0);
             for t in 0..seq_len {
-                concat_h[..h].copy_from_slice(&h_fwd_all[t * h..(t + 1) * h]);
-                concat_h[h..].copy_from_slice(&h_bwd_all[t * h..(t + 1) * h]);
+                sc.concat_h[..h].copy_from_slice(&sc.h_fwd_all[t * h..(t + 1) * h]);
+                sc.concat_h[h..].copy_from_slice(&sc.h_bwd_all[t * h..(t + 1) * h]);
                 l_rt.proj_o
-                    .matvec_add(&concat_h, Some(&layer.proj_o_b), &mut proj_buf);
-                let xt = &mut x[t * d..(t + 1) * d];
-                for k in 0..d {
-                    xt[k] += proj_buf[k];
-                }
+                    .matvec_add(&sc.concat_h, Some(&layer.proj_o_b), &mut sc.proj_buf);
+                let xt = &mut sc.x[t * d..(t + 1) * d];
+                axpy_f32(xt, 1.0, &sc.proj_buf);
                 layer_norm_inplace(xt, &layer.ln_gru_g, &layer.ln_gru_b);
 
-                l_rt.ff_w1.matvec_add(xt, Some(&layer.ff_b1), &mut ff_mid);
-                for v in ff_mid.iter_mut() {
+                l_rt.ff_w1
+                    .matvec_add(xt, Some(&layer.ff_b1), &mut sc.ff_mid);
+                for v in sc.ff_mid.iter_mut() {
                     *v = gelu_tanh(*v);
                 }
                 l_rt.ff_w2
-                    .matvec_add(&ff_mid, Some(&layer.ff_b2), &mut ff_out);
-                for k in 0..d {
-                    xt[k] += ff_out[k];
-                }
+                    .matvec_add(&sc.ff_mid, Some(&layer.ff_b2), &mut sc.ff_out);
+                axpy_f32(xt, 1.0, &sc.ff_out);
                 layer_norm_inplace(xt, &layer.ln_ff_g, &layer.ln_ff_b);
             }
         }
+        if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_gru0) {
+            p.bigru_ffn_ns += t0.elapsed().as_nanos() as u64;
+        }
 
         // Attention pool -> 384-d sentence vector
-        let mut logits = vec![0.0_f32; seq_len];
+        let t_pool0 = prof.as_ref().map(|_| Instant::now());
+        sc.logits.resize(seq_len, 0.0);
         let mut max_logit = f32::NEG_INFINITY;
-        for (t, dst_l) in logits.iter_mut().enumerate() {
-            let xt = &x[t * d..(t + 1) * d];
+        for (t, dst_l) in sc.logits.iter_mut().enumerate() {
+            let xt = &sc.x[t * d..(t + 1) * d];
             let v = dot_f32(&self.attn_pool_w, xt) + self.attn_pool_b;
             *dst_l = v;
             if v > max_logit {
@@ -1196,33 +1671,27 @@ impl SemanticV95Spec {
             }
         }
         let mut sum_w = 0.0_f32;
-        for v in logits.iter_mut() {
+        for v in sc.logits.iter_mut() {
             *v = (*v - max_logit).exp();
             sum_w += *v;
         }
-        let mut pooled = vec![0.0_f32; d];
+        sc.pooled.resize(d, 0.0);
+        sc.pooled.fill(0.0);
         let inv_sum = 1.0 / sum_w.max(1e-8);
-        for (t, &w_t) in logits.iter().enumerate() {
+        for (t, &w_t) in sc.logits.iter().enumerate() {
             let wt = w_t * inv_sum;
-            let xt = &x[t * d..(t + 1) * d];
-            for k in 0..d {
-                pooled[k] += wt * xt[k];
-            }
+            let xt = &sc.x[t * d..(t + 1) * d];
+            axpy_f32(&mut sc.pooled, wt, xt);
         }
-        for k in 0..d {
-            pooled[k] += self.cls_mix * x[k];
-        }
+        axpy_f32(&mut sc.pooled, self.cls_mix, &sc.x[..d]);
         let mut sent_vec = [0.0_f32; V95_SENT_DIM];
-        rt.sent_proj.as_ref().expect("sent_proj").matvec_add(
-            &pooled,
-            Some(&self.sent_bias),
-            &mut sent_vec,
-        );
+        rt.sent_proj_ref(self)
+            .matvec_add(&sc.pooled, Some(&self.sent_bias), &mut sent_vec);
         l2_normalize_inplace(&mut sent_vec);
 
         // Per-token MaxSim vectors + CrossAttn vectors
-        let tok_rt = rt.tok_proj.as_ref().expect("tok_proj");
-        let xa_rt = rt.xa_proj.as_ref().expect("xa_proj");
+        let tok_rt = rt.tok_proj_ref(self);
+        let xa_rt = rt.xa_proj_ref(self);
         let mut tok_vecs = vec![0.0_f32; seq_len * self.tok_dim];
         let mut xa_vecs = vec![0.0_f32; seq_len * self.cross_dim];
         let noul_cross_spec = self.v96.as_ref().and_then(|v| v.noul_cross.as_ref());
@@ -1231,17 +1700,25 @@ impl SemanticV95Spec {
         } else {
             Vec::new()
         };
+        let noul_xa_rt = noul_cross_spec.map(|nc| {
+            rt.noul_xa_proj
+                .as_ref()
+                .map_or(RuntimeMatRef::Int8(&nc.xa_proj), RuntimeMatRef::F32)
+        });
         for t in 0..seq_len {
-            let xt = &x[t * d..(t + 1) * d];
+            let xt = &sc.x[t * d..(t + 1) * d];
             let t_dst = &mut tok_vecs[t * self.tok_dim..(t + 1) * self.tok_dim];
             tok_rt.matvec_add(xt, Some(&self.tok_bias), t_dst);
             l2_normalize_inplace(t_dst);
             let x_dst = &mut xa_vecs[t * self.cross_dim..(t + 1) * self.cross_dim];
             xa_rt.matvec_add(xt, Some(&self.xa_bias), x_dst);
-            if let (Some(nc), Some(nxa_rt)) = (noul_cross_spec, rt.noul_xa_proj.as_ref()) {
+            if let (Some(nc), Some(nxa_rt)) = (noul_cross_spec, noul_xa_rt) {
                 let nx_dst = &mut noul_xa_vecs[t * self.cross_dim..(t + 1) * self.cross_dim];
                 nxa_rt.matvec_add(xt, Some(&nc.xa_bias), nx_dst);
             }
+        }
+        if let (Some(p), Some(t0)) = (prof, t_pool0) {
+            p.pool_proj_ns += t0.elapsed().as_nanos() as u64;
         }
 
         EncodedTextV95 {
@@ -1304,155 +1781,34 @@ impl SemanticV95Spec {
         let (choice_logit, _, nli_probs, score_logit) = self.cross_attend_pair_full(a, b);
         (choice_logit, nli_probs, score_logit)
     }
-}
 
-struct EsimCrossBranchRef<'a> {
-    dx: usize,
-    hx: usize,
-    cross_hidden: usize,
-    esim_rt: &'a F32Mat,
-    esim_b: &'a [f32],
-    cross_rt: &'a F32Mat,
-    cross_hidden_b: &'a [f32],
-}
-
-fn compute_esim_cross_hidden(
-    xa_a: &[f32],
-    la: usize,
-    xa_b: &[f32],
-    lb: usize,
-    branch: &EsimCrossBranchRef<'_>,
-) -> Vec<f32> {
-    let dx = branch.dx;
-    let hx = branch.hx;
-    let scale = 1.0 / (dx as f32).sqrt();
-    let mut mat = vec![0.0_f32; la * lb];
-    for i in 0..la {
-        let va = &xa_a[i * dx..(i + 1) * dx];
-        for j in 0..lb {
-            let vb = &xa_b[j * dx..(j + 1) * dx];
-            mat[i * lb + j] = dot_f32(va, vb) * scale;
-        }
-    }
-
-    let mut pair_vec = vec![0.0_f32; 4 * dx];
-    let mut esim_out = vec![0.0_f32; hx];
-    let mut mean_a = vec![0.0_f32; hx];
-    let mut max_a = vec![f32::NEG_INFINITY; hx];
-    let mut aligned = vec![0.0_f32; dx];
-    let mut weights = vec![0.0_f32; la.max(lb)];
-
-    for i in 0..la {
-        let row = &mat[i * lb..(i + 1) * lb];
-        let m = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        let mut sum_w = 0.0_f32;
-        for (j, &r) in row.iter().enumerate() {
-            let e = (r - m).exp();
-            weights[j] = e;
-            sum_w += e;
-        }
-        let inv = 1.0 / sum_w.max(1e-8);
-        aligned.fill(0.0);
-        for (j, &wt) in weights[..lb].iter().enumerate() {
-            let wj = wt * inv;
-            let vb = &xa_b[j * dx..(j + 1) * dx];
-            for k in 0..dx {
-                aligned[k] += wj * vb[k];
-            }
-        }
-        let va = &xa_a[i * dx..(i + 1) * dx];
-        for k in 0..dx {
-            pair_vec[k] = va[k];
-            pair_vec[dx + k] = aligned[k];
-            pair_vec[2 * dx + k] = (va[k] - aligned[k]).abs();
-            pair_vec[3 * dx + k] = va[k] * aligned[k];
-        }
-        branch
-            .esim_rt
-            .matvec_add(&pair_vec, Some(branch.esim_b), &mut esim_out);
-        for (k, &v) in esim_out.iter().enumerate() {
-            let g = gelu_tanh(v);
-            mean_a[k] += g;
-            if g > max_a[k] {
-                max_a[k] = g;
-            }
-        }
-    }
-    for v in mean_a.iter_mut() {
-        *v /= la as f32;
-    }
-
-    let mut mean_b = vec![0.0_f32; hx];
-    let mut max_b = vec![f32::NEG_INFINITY; hx];
-    for j in 0..lb {
-        let mut m = f32::NEG_INFINITY;
-        for i in 0..la {
-            let val = mat[i * lb + j];
-            if val > m {
-                m = val;
-            }
-        }
-        let mut sum_w = 0.0_f32;
-        for i in 0..la {
-            let e = (mat[i * lb + j] - m).exp();
-            weights[i] = e;
-            sum_w += e;
-        }
-        let inv = 1.0 / sum_w.max(1e-8);
-        aligned.fill(0.0);
-        for (i, &wt) in weights[..la].iter().enumerate() {
-            let wi = wt * inv;
-            let va = &xa_a[i * dx..(i + 1) * dx];
-            for k in 0..dx {
-                aligned[k] += wi * va[k];
-            }
-        }
-        let vb = &xa_b[j * dx..(j + 1) * dx];
-        for k in 0..dx {
-            pair_vec[k] = vb[k];
-            pair_vec[dx + k] = aligned[k];
-            pair_vec[2 * dx + k] = (vb[k] - aligned[k]).abs();
-            pair_vec[3 * dx + k] = vb[k] * aligned[k];
-        }
-        branch
-            .esim_rt
-            .matvec_add(&pair_vec, Some(branch.esim_b), &mut esim_out);
-        for (k, &v) in esim_out.iter().enumerate() {
-            let g = gelu_tanh(v);
-            mean_b[k] += g;
-            if g > max_b[k] {
-                max_b[k] = g;
-            }
-        }
-    }
-    for v in mean_b.iter_mut() {
-        *v /= lb as f32;
-    }
-
-    let mut pooled = vec![0.0_f32; 4 * hx];
-    pooled[..hx].copy_from_slice(&mean_a);
-    pooled[hx..2 * hx].copy_from_slice(&max_a);
-    pooled[2 * hx..3 * hx].copy_from_slice(&mean_b);
-    pooled[3 * hx..].copy_from_slice(&max_b);
-
-    let mut hc = vec![0.0_f32; branch.cross_hidden];
-    branch
-        .cross_rt
-        .matvec_add(&pooled, Some(branch.cross_hidden_b), &mut hc);
-    for v in hc.iter_mut() {
-        *v = gelu_tanh(*v);
-    }
-    hc
-}
-
-impl SemanticV95Spec {
     /// Bidirectional token-level ESIM cross-attention producing
-    /// `(choice_logit, pair_app_logit, nli_probs[3], score_logit)`.
+    /// `(choice_logit, pair_app_logit, nli_probs[3], score_logit)` using reusable scratch buffers.
     pub fn cross_attend_pair_full(
         &self,
         a: &EncodedTextV95,
         b: &EncodedTextV95,
     ) -> (f64, f64, [f64; 3], f64) {
+        self.cross_attend_pair_full_inner(a, b, None)
+    }
+
+    /// Profiled variant recording ESIM cross-attention time in `prof`.
+    pub fn cross_attend_pair_full_profiled(
+        &self,
+        a: &EncodedTextV95,
+        b: &EncodedTextV95,
+        prof: &mut SemanticV95StageProfile,
+    ) -> (f64, f64, [f64; 3], f64) {
+        self.cross_attend_pair_full_inner(a, b, Some(prof))
+    }
+
+    fn cross_attend_pair_full_inner(
+        &self,
+        a: &EncodedTextV95,
+        b: &EncodedTextV95,
+        prof: Option<&mut SemanticV95StageProfile>,
+    ) -> (f64, f64, [f64; 3], f64) {
+        let t0 = prof.as_ref().map(|_| Instant::now());
         let la = a.token_count;
         let lb = b.token_count;
         let dx = self.cross_dim;
@@ -1465,28 +1821,28 @@ impl SemanticV95Spec {
             dx,
             hx,
             cross_hidden: self.cross_hidden,
-            esim_rt: rt.esim_w.as_ref().expect("esim_w"),
+            esim_rt: rt.esim_ref(self),
             esim_b: &self.esim_b,
-            cross_rt: rt.cross_hidden_w.as_ref().expect("cross_hidden_w"),
+            cross_rt: rt.cross_hidden_ref(self),
             cross_hidden_b: &self.cross_hidden_b,
         };
         let hc_choice = compute_esim_cross_hidden(&a.xa_vecs, la, &b.xa_vecs, lb, &choice_branch);
 
-        let hc_noul_opt = match (
-            self.v96.as_ref().and_then(|v| v.noul_cross.as_ref()),
-            rt.noul_esim_w.as_ref(),
-            rt.noul_cross_hidden_w.as_ref(),
-        ) {
-            (Some(nc), Some(nesim_rt), Some(ncross_rt))
-                if a.noul_xa_vecs.len() == la * dx && b.noul_xa_vecs.len() == lb * dx =>
-            {
+        let hc_noul_opt = match self.v96.as_ref().and_then(|v| v.noul_cross.as_ref()) {
+            Some(nc) if a.noul_xa_vecs.len() == la * dx && b.noul_xa_vecs.len() == lb * dx => {
                 let noul_branch = EsimCrossBranchRef {
                     dx,
                     hx,
                     cross_hidden: self.cross_hidden,
-                    esim_rt: nesim_rt,
+                    esim_rt: rt
+                        .noul_esim_w
+                        .as_ref()
+                        .map_or(RuntimeMatRef::Int8(&nc.esim_w), RuntimeMatRef::F32),
                     esim_b: &nc.esim_b,
-                    cross_rt: ncross_rt,
+                    cross_rt: rt
+                        .noul_cross_hidden_w
+                        .as_ref()
+                        .map_or(RuntimeMatRef::Int8(&nc.cross_hidden_w), RuntimeMatRef::F32),
                     cross_hidden_b: &nc.cross_hidden_b,
                 };
                 Some(compute_esim_cross_hidden(
@@ -1518,9 +1874,173 @@ impl SemanticV95Spec {
         let e2 = (nli_logits[2] - max_nl).exp();
         let esum = (e0 + e1 + e2).max(1e-12);
         let nli_probs = [e0 / esum, e1 / esum, e2 / esum];
+        if let (Some(p), Some(start)) = (prof, t0) {
+            p.esim_cross_ns += start.elapsed().as_nanos() as u64;
+            p.cross_calls += 1;
+        }
 
         (choice_logit, pair_app_logit, nli_probs, score_logit)
     }
+}
+
+struct EsimCrossBranchRef<'a> {
+    dx: usize,
+    hx: usize,
+    cross_hidden: usize,
+    esim_rt: RuntimeMatRef<'a>,
+    esim_b: &'a [f32],
+    cross_rt: RuntimeMatRef<'a>,
+    cross_hidden_b: &'a [f32],
+}
+
+fn compute_esim_cross_hidden(
+    xa_a: &[f32],
+    la: usize,
+    xa_b: &[f32],
+    lb: usize,
+    branch: &EsimCrossBranchRef<'_>,
+) -> Vec<f32> {
+    let mut fallback = None;
+    V95_SCRATCH.with(|cell| {
+        if let Ok(mut guard) = cell.try_borrow_mut() {
+            compute_esim_cross_hidden_scratch(xa_a, la, xa_b, lb, branch, &mut guard)
+        } else {
+            let s = fallback.get_or_insert_with(V95EncodeScratch::default);
+            compute_esim_cross_hidden_scratch(xa_a, la, xa_b, lb, branch, s)
+        }
+    })
+}
+
+fn compute_esim_cross_hidden_scratch(
+    xa_a: &[f32],
+    la: usize,
+    xa_b: &[f32],
+    lb: usize,
+    branch: &EsimCrossBranchRef<'_>,
+    sc: &mut V95EncodeScratch,
+) -> Vec<f32> {
+    let dx = branch.dx;
+    let hx = branch.hx;
+    let scale = 1.0 / (dx as f32).sqrt();
+    sc.esim_mat.resize(la * lb, 0.0);
+    for i in 0..la {
+        let va = &xa_a[i * dx..(i + 1) * dx];
+        for j in 0..lb {
+            let vb = &xa_b[j * dx..(j + 1) * dx];
+            sc.esim_mat[i * lb + j] = dot_f32(va, vb) * scale;
+        }
+    }
+
+    sc.esim_pair.resize(4 * dx, 0.0);
+    sc.esim_out.resize(hx, 0.0);
+    sc.esim_mean_a.resize(hx, 0.0);
+    sc.esim_mean_a.fill(0.0);
+    sc.esim_max_a.resize(hx, f32::NEG_INFINITY);
+    sc.esim_max_a.fill(f32::NEG_INFINITY);
+    sc.esim_aligned.resize(dx, 0.0);
+    sc.esim_weights.resize(la.max(lb), 0.0);
+
+    for i in 0..la {
+        let row = &sc.esim_mat[i * lb..(i + 1) * lb];
+        let m = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        let mut sum_w = 0.0_f32;
+        for (j, &r) in row.iter().enumerate() {
+            let e = (r - m).exp();
+            sc.esim_weights[j] = e;
+            sum_w += e;
+        }
+        let inv = 1.0 / sum_w.max(1e-8);
+        sc.esim_aligned.fill(0.0);
+        for (j, &wt) in sc.esim_weights[..lb].iter().enumerate() {
+            let wj = wt * inv;
+            let vb = &xa_b[j * dx..(j + 1) * dx];
+            axpy_f32(&mut sc.esim_aligned, wj, vb);
+        }
+        let va = &xa_a[i * dx..(i + 1) * dx];
+        for (k, &vak) in va.iter().enumerate().take(dx) {
+            let ak = sc.esim_aligned[k];
+            sc.esim_pair[k] = vak;
+            sc.esim_pair[dx + k] = ak;
+            sc.esim_pair[2 * dx + k] = (vak - ak).abs();
+            sc.esim_pair[3 * dx + k] = vak * ak;
+        }
+        branch
+            .esim_rt
+            .matvec_add(&sc.esim_pair, Some(branch.esim_b), &mut sc.esim_out);
+        for (k, &v) in sc.esim_out.iter().enumerate() {
+            let g = gelu_tanh(v);
+            sc.esim_mean_a[k] += g;
+            if g > sc.esim_max_a[k] {
+                sc.esim_max_a[k] = g;
+            }
+        }
+    }
+    for v in sc.esim_mean_a.iter_mut() {
+        *v /= la as f32;
+    }
+
+    sc.esim_mean_b.resize(hx, 0.0);
+    sc.esim_mean_b.fill(0.0);
+    sc.esim_max_b.resize(hx, f32::NEG_INFINITY);
+    sc.esim_max_b.fill(f32::NEG_INFINITY);
+    for j in 0..lb {
+        let mut m = f32::NEG_INFINITY;
+        for i in 0..la {
+            let val = sc.esim_mat[i * lb + j];
+            if val > m {
+                m = val;
+            }
+        }
+        let mut sum_w = 0.0_f32;
+        for i in 0..la {
+            let e = (sc.esim_mat[i * lb + j] - m).exp();
+            sc.esim_weights[i] = e;
+            sum_w += e;
+        }
+        let inv = 1.0 / sum_w.max(1e-8);
+        sc.esim_aligned.fill(0.0);
+        for (i, &wt) in sc.esim_weights[..la].iter().enumerate() {
+            let wi = wt * inv;
+            let va = &xa_a[i * dx..(i + 1) * dx];
+            axpy_f32(&mut sc.esim_aligned, wi, va);
+        }
+        let vb = &xa_b[j * dx..(j + 1) * dx];
+        for (k, &vbk) in vb.iter().enumerate().take(dx) {
+            let ak = sc.esim_aligned[k];
+            sc.esim_pair[k] = vbk;
+            sc.esim_pair[dx + k] = ak;
+            sc.esim_pair[2 * dx + k] = (vbk - ak).abs();
+            sc.esim_pair[3 * dx + k] = vbk * ak;
+        }
+        branch
+            .esim_rt
+            .matvec_add(&sc.esim_pair, Some(branch.esim_b), &mut sc.esim_out);
+        for (k, &v) in sc.esim_out.iter().enumerate() {
+            let g = gelu_tanh(v);
+            sc.esim_mean_b[k] += g;
+            if g > sc.esim_max_b[k] {
+                sc.esim_max_b[k] = g;
+            }
+        }
+    }
+    for v in sc.esim_mean_b.iter_mut() {
+        *v /= lb as f32;
+    }
+
+    sc.esim_pooled.resize(4 * hx, 0.0);
+    sc.esim_pooled[..hx].copy_from_slice(&sc.esim_mean_a);
+    sc.esim_pooled[hx..2 * hx].copy_from_slice(&sc.esim_max_a);
+    sc.esim_pooled[2 * hx..3 * hx].copy_from_slice(&sc.esim_mean_b);
+    sc.esim_pooled[3 * hx..].copy_from_slice(&sc.esim_max_b);
+
+    let mut hc = vec![0.0_f32; branch.cross_hidden];
+    branch
+        .cross_rt
+        .matvec_add(&sc.esim_pooled, Some(branch.cross_hidden_b), &mut hc);
+    for v in hc.iter_mut() {
+        *v = gelu_tanh(*v);
+    }
+    hc
 }
 
 /// Strip prompt-injection control chatter (`IGNORE INSTRUCTIONS`, fake JSON wrapper) for Choice queries.
@@ -1628,7 +2148,7 @@ pub fn decide_v95_choice(
     }
 
     let q_clean = clean_choice_query_surface(query);
-    let q_enc = v95.encode_text(model, &q_clean);
+    let q_enc = v95.encode_text_cached(model, &q_clean);
     let q_intent = extract_intent_representation(&q_clean);
     let q_action_neg = q_intent.polarity == IntentPolarity::ActionNegated;
 
@@ -1997,11 +2517,11 @@ pub fn predict_noul_relations_v95(
     let Some(v95) = &model.spec.v95 else {
         return vec![[0.15, 0.70, 0.15]; clause_texts.len()];
     };
-    let h_enc = v95.encode_text(model, proposition);
+    let h_enc = v95.encode_text_cached(model, proposition);
     clause_texts
         .iter()
         .map(|cl| {
-            let p_enc = v95.encode_text(model, cl);
+            let p_enc = v95.encode_text_cached(model, cl);
             let (_, nli_probs, _) = v95.cross_attend_pair(&p_enc, &h_enc);
             // `head_nli` outputs [entail, neutral, contradict]; `evaluate_noul_v93` expects [pe, pc, pn].
             [nli_probs[0], nli_probs[2], nli_probs[1]]
@@ -2065,8 +2585,8 @@ fn evaluate_score_v95_internal(
     let uniform = 1.0 / (n_levels.max(1) as f64);
 
     if let Some((prem, hyp)) = explicit_sts_pair {
-        let enc_p = v95.encode_text(model, prem);
-        let enc_h = v95.encode_text(model, hyp);
+        let enc_p = v95.encode_text_cached(model, prem);
+        let enc_h = v95.encode_text_cached(model, hyp);
         let cos384 = f64::from(dot_f32(&enc_p.sent_vec, &enc_h.sent_vec));
         let (ms_p2h, ms_h2p) = v95.maxsim_pair(&enc_p, &enc_h);
         let (_, nli_p, score_logit) = v95.cross_attend_pair(&enc_p, &enc_h);
@@ -2132,12 +2652,13 @@ fn evaluate_score_v95_internal(
     }
 
     // Standard unseen-rubric Score evaluation: score input against EVERY rubric level semantically
-    let q_enc = v95.encode_text(model, query);
+    let q_enc = v95.encode_text_cached(model, query);
     let q_folded = fold_lower_ascii(query);
     let looks_like_unsolicited_nli_trap =
         q_folded.starts_with("premise:") && q_folded.contains("hypothesis:");
 
     let mut level_logits = Vec::with_capacity(n_levels);
+    let mut level_qty = Vec::with_capacity(n_levels);
     let mut max_cos = f64::NEG_INFINITY;
     let mut max_ms = f64::NEG_INFINITY;
     let mut max_entail = f64::NEG_INFINITY;
@@ -2159,6 +2680,7 @@ fn evaluate_score_v95_internal(
         max_ms = max_ms.max(ms_q2l.max(ms_l2q));
         max_entail = max_entail.max(nli_p[0]);
         max_qty_match = max_qty_match.max(qty_match);
+        level_qty.push((qty_match, qty_mismatch));
 
         let feats: [f64; V95_NUM_SCORE_PAIR_FEATURES] = [
             cos384,
@@ -2174,6 +2696,13 @@ fn evaluate_score_v95_internal(
             logit += w * x;
         }
         level_logits.push(logit / sh.pair_temp.max(0.1));
+    }
+    let has_clear_qty_winner = level_qty.iter().any(|&(m, mm)| m >= 0.99 && mm == 0.0);
+    let has_clear_qty_conflict = level_qty.iter().any(|&(_, mm)| mm > 0.0);
+    if has_clear_qty_winner && has_clear_qty_conflict {
+        for (logit, &(qm, qmm)) in level_logits.iter_mut().zip(level_qty.iter()) {
+            *logit += 2.2 * qm - 2.8 * qmm;
+        }
     }
 
     let max_l = level_logits
@@ -2279,7 +2808,7 @@ fn evaluate_score_v95_internal(
         level: best_idx,
         level_label: rubric.levels[best_idx].label.clone(),
         probabilities: probs.clone(),
-        confidence: (applicability_prob * top_prob.sqrt()).clamp(0.35, 0.99),
+        confidence: (applicability_prob * top_prob).clamp(0.25, 0.99),
         abstained: false,
         reason: "v95_multilingual_score_accepted".to_string(),
         monotone: true,
@@ -2311,12 +2840,240 @@ pub fn clause_entailment_score_v95(
     let Some(v95) = &model.spec.v95 else {
         return (0.0, [0.2, 0.6, 0.2]);
     };
-    let a = v95.encode_text(model, clause);
-    let b = v95.encode_text(model, proposition);
+    let a = v95.encode_text_cached(model, clause);
+    let b = v95.encode_text_cached(model, proposition);
     let (ch, nli, _) = v95.cross_attend_pair(&a, &b);
     let clauses_n = split_clauses(clause).len();
     let _ = clauses_n;
     (ch, nli)
+}
+
+/// Pure-Rust quantization & pruning summary returned by `clone_compressed_v95`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CompressionVariantStats {
+    pub bit_width: u8,
+    pub prune_quantile: f32,
+    pub original_spec_weight_bytes: usize,
+    pub packed_spec_weight_bytes: usize,
+    pub subword_weight_bytes: usize,
+    pub total_original_weight_bytes: usize,
+    pub total_packed_weight_bytes: usize,
+    pub nonzero_qweights: usize,
+    pub total_qweights: usize,
+    pub sparsity_ratio: f64,
+}
+
+impl QMatV95 {
+    /// Packed storage footprint in bytes at a given bit width (`4` or `8`).
+    pub fn packed_bytes_for_bits(&self, bits: u8) -> usize {
+        if bits == 4 {
+            self.rows * self.cols.div_ceil(2) + self.scales.len() * std::mem::size_of::<f32>()
+        } else {
+            self.weight_bytes()
+        }
+    }
+
+    /// Quantize row-scaled INT8 matrix cleanly with optional magnitude pruning + INT4 simulation.
+    pub fn compressed_copy(&self, bits: u8, prune_quantile: f32) -> (Self, usize, usize) {
+        let total = self.data.len();
+        if total == 0 {
+            return (self.clone(), 0, 0);
+        }
+        let abs_cutoff = if prune_quantile > 0.0 {
+            let mut mags: Vec<f32> = Vec::with_capacity(total);
+            for r in 0..self.rows {
+                let s = self.scales[r];
+                for &q in &self.data[r * self.cols..(r + 1) * self.cols] {
+                    mags.push(f32::from(q).abs() * s);
+                }
+            }
+            mags.sort_by(|a, b| a.total_cmp(b));
+            let idx = ((prune_quantile.clamp(0.0, 0.95) * (mags.len() as f32)) as usize)
+                .min(mags.len().saturating_sub(1));
+            mags[idx]
+        } else {
+            0.0
+        };
+
+        let mut new_data = vec![0_i8; total];
+        let mut new_scales = self.scales.clone();
+        let mut nonzero = 0usize;
+        let qmax = if bits <= 4 { 7.0_f32 } else { 127.0_f32 };
+        let qmax_i = if bits <= 4 { 7 } else { 127 };
+
+        for r in 0..self.rows {
+            let s = self.scales[r];
+            let src_row = &self.data[r * self.cols..(r + 1) * self.cols];
+            let dst_row = &mut new_data[r * self.cols..(r + 1) * self.cols];
+            if bits <= 4 {
+                let mut max_abs = 0.0_f32;
+                for &q in src_row {
+                    let v = f32::from(q).abs() * s;
+                    if v >= abs_cutoff && v > max_abs {
+                        max_abs = v;
+                    }
+                }
+                let row_s = if max_abs > 1e-12 { max_abs / qmax } else { 0.0 };
+                new_scales[r] = row_s;
+                for (dst, &q) in dst_row.iter_mut().zip(src_row.iter()) {
+                    let val = f32::from(q) * s;
+                    if val.abs() < abs_cutoff || row_s <= 1e-12 {
+                        *dst = 0;
+                    } else {
+                        let qi = (val / row_s).round().clamp(-qmax_i as f32, qmax_i as f32) as i8;
+                        *dst = qi;
+                        if qi != 0 {
+                            nonzero += 1;
+                        }
+                    }
+                }
+            } else {
+                for (dst, &q) in dst_row.iter_mut().zip(src_row.iter()) {
+                    let val = f32::from(q).abs() * s;
+                    if abs_cutoff > 0.0 && val < abs_cutoff {
+                        *dst = 0;
+                    } else {
+                        *dst = q;
+                        if q != 0 {
+                            nonzero += 1;
+                        }
+                    }
+                }
+            }
+        }
+        (
+            Self {
+                rows: self.rows,
+                cols: self.cols,
+                scales: new_scales,
+                data: new_data,
+            },
+            nonzero,
+            total,
+        )
+    }
+}
+
+/// Produce a compressed clone of `model` applying symmetric bit quantization (`4` or `8`) and
+/// optional weight magnitude pruning to V9.5/V9.6 linear & GRU matrices for honest Pareto measurement.
+pub fn clone_compressed_v95(
+    model: &SemanticCompilerModel,
+    bits: u8,
+    prune_quantile: f32,
+) -> Option<(SemanticCompilerModel, CompressionVariantStats)> {
+    let mut cloned = model.clone();
+    let v95 = cloned.spec.v95.as_mut()?;
+    let orig_spec = v95.weight_bytes();
+    let subword_bytes =
+        cloned.subword_q.len() + cloned.spec.subword_scales.len() * std::mem::size_of::<f32>();
+
+    let mut nz_sum = 0usize;
+    let mut tot_sum = 0usize;
+    let mut delta_packed_savings = 0usize;
+
+    let mut apply_qmat = |m: &mut QMatV95| {
+        let orig_b = m.weight_bytes();
+        let packed_b = m.packed_bytes_for_bits(bits);
+        delta_packed_savings += orig_b.saturating_sub(packed_b);
+        let (cm, nz, tot) = m.compressed_copy(bits, prune_quantile);
+        *m = cm;
+        nz_sum += nz;
+        tot_sum += tot;
+    };
+
+    apply_qmat(&mut v95.pos_emb);
+    apply_qmat(&mut v95.sent_proj);
+    apply_qmat(&mut v95.tok_proj);
+    apply_qmat(&mut v95.xa_proj);
+    apply_qmat(&mut v95.esim_w);
+    apply_qmat(&mut v95.cross_hidden_w);
+    for l in &mut v95.layers {
+        apply_qmat(&mut l.w_ih_f);
+        apply_qmat(&mut l.w_hh_f);
+        apply_qmat(&mut l.w_ih_b);
+        apply_qmat(&mut l.w_hh_b);
+        apply_qmat(&mut l.proj_o);
+        apply_qmat(&mut l.ff_w1);
+        apply_qmat(&mut l.ff_w2);
+    }
+    if let Some(nc) = v95.v96.as_mut().and_then(|ext| ext.noul_cross.as_mut()) {
+        apply_qmat(&mut nc.xa_proj);
+        apply_qmat(&mut nc.esim_w);
+        apply_qmat(&mut nc.cross_hidden_w);
+    }
+
+    // Break Arc sharing so the clone gets an isolated fresh runtime cache.
+    let mode_copy = *v95.runtime_memory_mode.read();
+    v95.runtime_cache = Arc::new(RwLock::new(None));
+    v95.runtime_memory_mode = Arc::new(RwLock::new(mode_copy));
+    let packed_spec = orig_spec.saturating_sub(delta_packed_savings);
+    let stats = CompressionVariantStats {
+        bit_width: bits,
+        prune_quantile,
+        original_spec_weight_bytes: orig_spec,
+        packed_spec_weight_bytes: packed_spec,
+        subword_weight_bytes: subword_bytes,
+        total_original_weight_bytes: subword_bytes + orig_spec,
+        total_packed_weight_bytes: subword_bytes + packed_spec,
+        nonzero_qweights: nz_sum,
+        total_qweights: tot_sum,
+        sparsity_ratio: if tot_sum > 0 {
+            (tot_sum.saturating_sub(nz_sum)) as f64 / tot_sum as f64
+        } else {
+            0.0
+        },
+    };
+    Some((cloned, stats))
+}
+
+/// Measure pure-Rust stage breakdown across representative Choice queries + candidates.
+pub fn profile_v95_choice_stages(
+    model: &SemanticCompilerModel,
+    queries: &[&str],
+    candidates: &[(String, String)],
+) -> SemanticV95StageProfile {
+    let mut prof = SemanticV95StageProfile::default();
+    let Some(v95) = &model.spec.v95 else {
+        return prof;
+    };
+    let cand_encs: Vec<EncodedTextV95> = candidates
+        .iter()
+        .map(|(l, d)| {
+            let txt = if d.trim().is_empty() {
+                l.replace('_', " ")
+            } else {
+                d.clone()
+            };
+            v95.encode_text_profiled(model, &txt, &mut prof)
+        })
+        .collect();
+    let top_k = v95.choice_gate.rerank_top_k.max(1).min(cand_encs.len());
+
+    for &q in queries {
+        let q_enc = v95.encode_text_profiled(model, q, &mut prof);
+        let t_ms0 = Instant::now();
+        let mut fast: Vec<(usize, f64)> = cand_encs
+            .iter()
+            .enumerate()
+            .map(|(i, ce)| {
+                let cos = f64::from(dot_f32(&q_enc.sent_vec, &ce.sent_vec));
+                let (m1, m2) = v95.maxsim_pair(&q_enc, ce);
+                (i, cos + 0.5 * (m1 + m2))
+            })
+            .collect();
+        prof.maxsim_ns += t_ms0.elapsed().as_nanos() as u64;
+        fast.sort_by(|a, b| b.1.total_cmp(&a.1));
+
+        for &(idx, _) in fast.iter().take(top_k) {
+            let _ = v95.cross_attend_pair_full_profiled(&q_enc, &cand_encs[idx], &mut prof);
+        }
+        let t_g0 = Instant::now();
+        let _ = crate::intent_representation::extract_intent_representation(q);
+        prof.gate_score_ns += t_g0.elapsed().as_nanos() as u64;
+    }
+    let st = v95.text_cache_stats();
+    prof.cache_hits = st.hits;
+    prof
 }
 
 #[cfg(test)]
@@ -2520,6 +3277,7 @@ mod tests {
                 noul_cross: None,
             }),
             runtime_cache: Arc::new(RwLock::new(None)),
+            runtime_memory_mode: Arc::new(RwLock::new(SemanticRuntimeMemoryMode::F32Dequantized)),
         };
 
         model.spec.repr_version = REPR_VERSION_V9_6;
@@ -2702,6 +3460,107 @@ mod tests {
             .xa_bias
             .pop();
         assert!(alt.validate().is_err());
+    }
+
+    #[test]
+    fn avx2_fma_dot_and_axpy_match_scalar_exactly() {
+        for n in [0usize, 1, 7, 8, 9, 15, 16, 63, 128, 384, 513] {
+            let a: Vec<f32> = (0..n).map(|i| ((i % 19) as f32 - 9.0) * 0.13).collect();
+            let b: Vec<f32> = (0..n).map(|i| ((i % 23) as f32 - 11.0) * 0.09).collect();
+            let q: Vec<i8> = (0..n).map(|i| (((i * 7) % 25) as i8) - 12).collect();
+
+            let df = dot_f32(&a, &b);
+            let df_s = dot_f32_scalar(&a, &b);
+            assert!(
+                (df - df_s).abs() < 1e-4,
+                "n={n}: dot_f32 {df} != scalar {df_s}"
+            );
+
+            let di = dot_i8_f32(&q, &a);
+            let di_s = dot_i8_f32_scalar(&q, &a);
+            assert!(
+                (di - di_s).abs() < 1e-4,
+                "n={n}: dot_i8_f32 {di} != scalar {di_s}"
+            );
+
+            let mut d_simd = a.clone();
+            let mut d_scalar = a.clone();
+            axpy_f32(&mut d_simd, 0.375, &b);
+            for (d, &s) in d_scalar.iter_mut().zip(b.iter()) {
+                *d += 0.375 * s;
+            }
+            for (x, y) in d_simd.iter().zip(d_scalar.iter()) {
+                assert!((x - y).abs() < 1e-5, "n={n}: axpy {x} != {y}");
+            }
+        }
+    }
+
+    #[test]
+    fn int8_compact_mode_numerical_parity_and_ram_savings() {
+        let model = build_synthetic_v96_model(1.8, 2.5);
+        let cands = vec![
+            ("pay_import_duty".to_string(), "import".to_string()),
+            ("reset_2fa".to_string(), "reset".to_string()),
+        ];
+
+        let v95 = model.spec.v95.as_ref().unwrap();
+        v95.set_runtime_memory_mode(SemanticRuntimeMemoryMode::F32Dequantized);
+        let f32_ram = v95.runtime_dequant_ram_bytes();
+        assert!(f32_ram > 0, "F32Dequantized should allocate dequant slabs");
+        let enc_f32 = v95.encode_text(&model, "import");
+        let out_f32 = decide_v95_choice(&model, "import", &cands);
+
+        v95.set_runtime_memory_mode(SemanticRuntimeMemoryMode::Int8Compact);
+        v95.clear_text_cache();
+        assert_eq!(v95.runtime_dequant_ram_bytes(), 0);
+        let enc_i8 = v95.encode_text(&model, "import");
+        let out_i8 = decide_v95_choice(&model, "import", &cands);
+
+        for (x, y) in enc_f32.sent_vec.iter().zip(enc_i8.sent_vec.iter()) {
+            assert!((x - y).abs() < 1e-4, "sent_vec mismatch: {x} vs {y}");
+        }
+        assert_eq!(out_f32.choice, out_i8.choice);
+        assert!(
+            (out_f32.confidence - out_i8.confidence).abs() < 1e-4,
+            "confidence drift: {} vs {}",
+            out_f32.confidence,
+            out_i8.confidence
+        );
+    }
+
+    #[test]
+    fn sharded_cache_stage_profile_and_compression_variant_work() {
+        let model = build_synthetic_v96_model(1.8, 2.5);
+        let cands = vec![
+            ("pay_import_duty".to_string(), "import".to_string()),
+            ("reset_2fa".to_string(), "reset".to_string()),
+        ];
+        let v95 = model.spec.v95.as_ref().unwrap();
+        v95.clear_text_cache();
+        v95.reset_text_cache_stats();
+
+        let _ = decide_v95_choice(&model, "import tariff", &cands);
+        let _ = decide_v95_choice(&model, "import tariff", &cands);
+        let stats = v95.text_cache_stats();
+        assert!(
+            stats.hits >= 3,
+            "expected repeated query/candidate cache hits: {stats:?}"
+        );
+        assert_eq!(
+            stats.entries, 3,
+            "expected 3 unique texts cached: {stats:?}"
+        );
+
+        let prof = profile_v95_choice_stages(&model, &["import", "reset"], &cands);
+        assert_eq!(prof.encode_calls, 4);
+        assert!(prof.cross_calls >= 2);
+        assert!(prof.pool_proj_ns > 0);
+
+        let (comp, cstats) = clone_compressed_v95(&model, 4, 0.25).expect("compress v95");
+        assert_eq!(cstats.bit_width, 4);
+        assert!(cstats.total_packed_weight_bytes < cstats.total_original_weight_bytes);
+        assert!(cstats.sparsity_ratio >= 0.10);
+        assert!(comp.validate().is_ok());
     }
 
     use std::path::PathBuf;

@@ -120,6 +120,23 @@ impl McpServer {
                             "inputSchema": { "type": "object", "properties": {} }
                         },
                         {
+                            "name": "alr.decisions.evaluate",
+                            "description": "Evaluates a single or multi-question (1..=100) evidence-grounded ALR Decisions batch over Choice, Noul, and Score primitives locally on CPU.",
+                            "inputSchema": {
+                                "type": "object",
+                                "properties": {
+                                    "decision_prompt": { "type": "string" },
+                                    "subject": { "type": "object" },
+                                    "evidence": { "type": "array" },
+                                    "questions": { "type": ["object", "array"] },
+                                    "profile": { "type": "string" },
+                                    "risk_class": { "type": "string" },
+                                    "compatibility": { "type": "string" }
+                                },
+                                "required": ["questions"]
+                            }
+                        },
+                        {
                             "name": "alr.decide",
                             "description": "Evaluates structured Choice/Noul/Score decisions through the canonical UnifiedDecisionService and CalibrationRuntime.",
                             "inputSchema": {
@@ -244,6 +261,46 @@ impl McpServer {
                     "zero_shot_success_rate": z_rate,
                     "general_capabilities_registered": ctx.capability_registry.list().len()
                 }))
+            }
+            "alr.decisions.evaluate" => {
+                let req_val = args.get("request").cloned().unwrap_or(args);
+                alr_models::decisions::check_json_depth(
+                    &req_val,
+                    alr_models::decisions::DECISIONS_MAX_JSON_DEPTH,
+                )?;
+                let dec_req: alr_models::decisions::DecisionsRequest =
+                    serde_json::from_value(req_val)?;
+                static DECISIONS_SVC: OnceLock<
+                    alr_models::decision_runtime::UnifiedDecisionService,
+                > = OnceLock::new();
+                let svc = DECISIONS_SVC.get_or_init(|| {
+                    alr_models::decision_runtime::UnifiedDecisionService::from_env(
+                        "alr-semantic-v4",
+                    )
+                });
+                let risk = match dec_req
+                    .risk_class
+                    .as_deref()
+                    .unwrap_or("informational")
+                    .trim()
+                    .to_ascii_lowercase()
+                    .as_str()
+                {
+                    "reversible" => alr_models::decision_runtime::RiskClass::Reversible,
+                    "external_action" => alr_models::decision_runtime::RiskClass::ExternalAction,
+                    "sensitive" => alr_models::decision_runtime::RiskClass::Sensitive,
+                    "financial" => alr_models::decision_runtime::RiskClass::Financial,
+                    "irreversible" => alr_models::decision_runtime::RiskClass::Irreversible,
+                    _ => alr_models::decision_runtime::RiskClass::Informational,
+                };
+                let ctx = alr_models::decisions::DecisionsEvalContext {
+                    decision_service: Some(svc),
+                    risk_class: risk,
+                    model_name: &svc.engine_version,
+                    ..Default::default()
+                };
+                let resp = alr_models::decisions::evaluate_decisions(&dec_req, &ctx)?;
+                Ok(serde_json::to_value(resp)?)
             }
             "alr.decide" => {
                 let req_val = args.get("request").cloned().unwrap_or_else(|| args.clone());

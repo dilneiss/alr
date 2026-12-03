@@ -27,6 +27,28 @@ function alr_decide(string $baseUrl, array $payload, string $apiKey = ''): array
     return json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
 }
 
+function alr_decisions(string $baseUrl, array $payload, string $apiKey = ''): array
+{
+    $url = rtrim($baseUrl, '/') . '/v1/decisions';
+    $headers = ["Content-Type: application/json"];
+    if ($apiKey !== '') {
+        $headers[] = "Authorization: Bearer " . $apiKey;
+    }
+    $context = stream_context_create([
+        'http' => [
+            'method' => 'POST',
+            'header' => implode("\r\n", $headers),
+            'content' => json_encode($payload, JSON_THROW_ON_ERROR),
+            'timeout' => 10,
+        ],
+    ]);
+    $raw = file_get_contents($url, false, $context);
+    if ($raw === false) {
+        throw new RuntimeException("Request failed to {$url}");
+    }
+    return json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+}
+
 $sample = [
     'state' => 'Please cancel my pending wire transfer immediately.',
     'questions' => [

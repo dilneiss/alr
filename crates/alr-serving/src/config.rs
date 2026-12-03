@@ -410,6 +410,12 @@ pub struct ServeConfig {
     pub capability_governance: CapabilityGovernanceMode,
     /// Per-capability qualification thresholds, scopes and fallback policy.
     pub capability_policies: CapabilityPoliciesConfig,
+    /// Minimum held-out ID validation samples required for continual semantic promotion.
+    pub continual_min_validation_samples: usize,
+    /// Minimum held-out OOD samples required for continual semantic promotion.
+    pub continual_min_ood_samples: usize,
+    /// Optional default independently approved dataset id for continual semantic validation.
+    pub continual_default_eval_dataset: Option<String>,
 }
 
 impl Default for ServeConfig {
@@ -454,6 +460,9 @@ impl Default for ServeConfig {
             learning: crate::learning::LearningSettings::default(),
             capability_governance: CapabilityGovernanceMode::Strict,
             capability_policies: CapabilityPoliciesConfig::default(),
+            continual_min_validation_samples: 4,
+            continual_min_ood_samples: 2,
+            continual_default_eval_dataset: None,
         }
     }
 }
@@ -925,6 +934,32 @@ impl ServeConfig {
                 })?;
             }
         }
+        if let Some(raw) = lookup("ALR_CONTINUAL_MIN_VALIDATION_SAMPLES") {
+            let value = parse_u64("ALR_CONTINUAL_MIN_VALIDATION_SAMPLES", &raw)?;
+            if value < 1 {
+                return Err(ServeError::invalid(
+                    "ALR_CONTINUAL_MIN_VALIDATION_SAMPLES",
+                    "must be at least 1",
+                ));
+            }
+            cfg.continual_min_validation_samples = value as usize;
+        }
+        if let Some(raw) = lookup("ALR_CONTINUAL_MIN_OOD_SAMPLES") {
+            let value = parse_u64("ALR_CONTINUAL_MIN_OOD_SAMPLES", &raw)?;
+            if value < 1 {
+                return Err(ServeError::invalid(
+                    "ALR_CONTINUAL_MIN_OOD_SAMPLES",
+                    "must be at least 1",
+                ));
+            }
+            cfg.continual_min_ood_samples = value as usize;
+        }
+        if let Some(raw) = lookup("ALR_CONTINUAL_EVAL_DATASET") {
+            let trimmed = raw.trim();
+            if !trimmed.is_empty() {
+                cfg.continual_default_eval_dataset = Some(trimmed.to_string());
+            }
+        }
         if cfg.learning.enabled && !cfg.teacher.enabled {
             // Learning without a teacher is allowed (human feedback only), but the
             // operator must know the teacher tier will abstain.
@@ -981,6 +1016,18 @@ impl ServeConfig {
         }
         self.validate_evidence()?;
         self.validate_capability_policies()?;
+        if self.continual_min_validation_samples == 0 {
+            return Err(ServeError::invalid(
+                "ALR_CONTINUAL_MIN_VALIDATION_SAMPLES",
+                "must be at least 1",
+            ));
+        }
+        if self.continual_min_ood_samples == 0 {
+            return Err(ServeError::invalid(
+                "ALR_CONTINUAL_MIN_OOD_SAMPLES",
+                "must be at least 1",
+            ));
+        }
         Ok(())
     }
 

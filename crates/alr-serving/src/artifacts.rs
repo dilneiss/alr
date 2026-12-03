@@ -635,6 +635,15 @@ impl ArtifactService {
         self.cache_invalidators.write().push(cb);
     }
 
+    pub fn bump_commit_epoch_and_invalidate(&self) {
+        self.served.write().commit_epoch += 1;
+        self.invalidate_caches();
+    }
+
+    pub fn serve_config(&self) -> &crate::config::ServeConfig {
+        &self.serve_config
+    }
+
     pub fn invalidate_caches(&self) {
         self.decision.bump_skill_bank();
         for cb in self.cache_invalidators.read().iter() {
@@ -2365,10 +2374,13 @@ impl ArtifactService {
                     }
                     _ => false,
                 };
-                if commit_guard.generation != snap_gen || !same_active {
+                if commit_guard.generation != snap_gen
+                    || commit_guard.commit_epoch != snap_epoch
+                    || !same_active
+                {
                     return Err(ArtifactError::Conflict(format!(
-                        "active knowledge generation changed from {} to {} while dynamic `{capability}` was computed; retry against the new generation",
-                        snap_gen, commit_guard.generation
+                        "active knowledge generation or epoch changed ({}:{} -> {}:{}) while dynamic `{capability}` was computed; retry against the new generation",
+                        snap_gen, snap_epoch, commit_guard.generation, commit_guard.commit_epoch
                     )));
                 }
                 (
@@ -2465,6 +2477,76 @@ impl ArtifactService {
             |repr, _| f(repr),
             |outcome, prov, auth| build_payload(outcome, prov, auth.authorized),
         )
+    }
+
+    /// Evaluate a heterogeneous multi-question ALR Decisions batch under a single
+    /// consistent snapshot of active artifact, commit epoch, and revocation sequence.
+    pub fn evaluate_batch_with_consistency<T>(
+        &self,
+        strong: bool,
+        f: impl FnOnce(
+            Option<&alr_models::semantic_compiler::SemanticCompilerModel>,
+            u64,
+        ) -> Result<T, ArtifactError>,
+    ) -> Result<T, ArtifactError> {
+        self.fire_hook(RaceBoundary::BeforeSnapshot);
+        let (snap_active, snap_gen, snap_epoch) = {
+            let state = self.served.read();
+            if state.quarantined || self.revocation.is_quarantined() {
+                return Err(ArtifactError::Quarantined(format!(
+                    "runtime is quarantined awaiting Admin restore reconciliation: {}",
+                    self.revocation.quarantine_reasons().join("; ")
+                )));
+            }
+            (state.active.clone(), state.generation, state.commit_epoch)
+        };
+        let rev_seq_before = self.revocation.revocation_seq();
+        self.fire_hook(RaceBoundary::AfterSnapshot);
+        self.fire_hook(RaceBoundary::DuringInference);
+
+        let repr = snap_active
+            .as_ref()
+            .and_then(|a| a.artifact.semantic_representation());
+        let outcome = f(repr, snap_gen)?;
+        self.fire_hook(RaceBoundary::AfterInference);
+
+        if strong {
+            self.fire_hook(RaceBoundary::BeforeValidation);
+            let commit_guard = self.served.read();
+            if commit_guard.quarantined || self.revocation.is_quarantined() {
+                return Err(ArtifactError::Quarantined(
+                    "runtime entered restore quarantine before batch decision commit".to_string(),
+                ));
+            }
+            let same_active = match (&commit_guard.active, &snap_active) {
+                (None, None) => true,
+                (Some(cur), Some(prev)) => {
+                    cur.artifact_id == prev.artifact_id
+                        && cur.sha256 == prev.sha256
+                        && cur.generation == prev.generation
+                }
+                _ => false,
+            };
+            if commit_guard.generation != snap_gen
+                || commit_guard.commit_epoch != snap_epoch
+                || !same_active
+            {
+                return Err(ArtifactError::Conflict(format!(
+                    "active knowledge generation or epoch changed ({}:{} -> {}:{}) during strong batch decisions; retry against new generation",
+                    snap_gen, snap_epoch, commit_guard.generation, commit_guard.commit_epoch
+                )));
+            }
+            let rev_seq_after = self.revocation.revocation_seq();
+            if rev_seq_after != rev_seq_before {
+                return Err(ArtifactError::Conflict(format!(
+                    "revocation sequence changed from {rev_seq_before} to {rev_seq_after} during strong batch decisions"
+                )));
+            }
+            drop(commit_guard);
+            self.fire_hook(RaceBoundary::AfterValidationBeforeCommit);
+        }
+
+        Ok(outcome)
     }
 
     pub fn verify_freshness(

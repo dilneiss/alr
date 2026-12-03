@@ -188,6 +188,10 @@ pub enum LearningServiceError {
     #[error("{0}")]
     Governance(String),
     #[error("{0}")]
+    Forbidden(String),
+    #[error("{0}")]
+    Quarantined(String),
+    #[error("{0}")]
     Invalid(String),
     #[error("{0}")]
     Io(String),
@@ -211,7 +215,12 @@ impl From<anyhow::Error> for LearningServiceError {
 
 impl From<crate::artifacts::ArtifactError> for LearningServiceError {
     fn from(value: crate::artifacts::ArtifactError) -> Self {
-        Self::Governance(value.to_string())
+        match value {
+            crate::artifacts::ArtifactError::Quarantined(m) => Self::Quarantined(m),
+            crate::artifacts::ArtifactError::Governance(m) => Self::Forbidden(m),
+            crate::artifacts::ArtifactError::Invalid(m) => Self::Invalid(m),
+            other => Self::Governance(other.to_string()),
+        }
     }
 }
 
@@ -220,8 +229,10 @@ impl LearningServiceError {
         use axum::http::StatusCode;
         match self {
             Self::Invalid(_) => StatusCode::BAD_REQUEST,
+            Self::Forbidden(_) => StatusCode::FORBIDDEN,
             Self::Governance(_) => StatusCode::CONFLICT,
-            Self::Learning(_) => StatusCode::INTERNAL_SERVER_ERROR,
+            Self::Quarantined(_) => StatusCode::LOCKED,
+            Self::Learning(_) => StatusCode::CONFLICT,
             Self::Io(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
@@ -290,10 +301,23 @@ impl LearningService {
                 .map_err(|error| LearningServiceError::Io(error.to_string()))?,
             None => Vec::new(),
         };
+        let choice_policy = config.capability_policies.choice.clone();
+        let sem_cfg = alr_models::continual_semantic::SemanticAdapterConfig {
+            validation_policy: alr_models::continual_semantic::SemanticValidationPolicy {
+                min_validation_samples: config.continual_min_validation_samples.max(1),
+                min_ood_samples: config.continual_min_ood_samples.max(1),
+                min_accuracy: choice_policy.min_accuracy,
+                max_ood_far: choice_policy.max_far,
+                require_full_runtime_eval: true,
+                forbid_replay: true,
+                enforce_train_val_disjoint_families: true,
+            },
+            ..Default::default()
+        };
         let continual_semantic = alr_models::continual_semantic::ContinualSemanticStore::open(
             &root,
             &config.tenant,
-            alr_models::continual_semantic::SemanticAdapterConfig::default(),
+            sem_cfg,
         )
         .map_err(|error| LearningServiceError::Io(error.to_string()))?;
         Ok(Self {
@@ -1170,6 +1194,26 @@ impl LearningService {
         status
     }
 
+    fn ensure_continual_not_quarantined(&self) -> Result<(), LearningServiceError> {
+        if self.artifacts.is_quarantined() {
+            return Err(LearningServiceError::Quarantined(format!(
+                "runtime is quarantined awaiting Admin restore reconciliation: {}",
+                self.artifacts.revocation().quarantine_reasons().join("; ")
+            )));
+        }
+        Ok(())
+    }
+
+    pub fn reconcile_revoked_continual(&self) -> Result<usize, LearningServiceError> {
+        let (digests, ids) = self.artifacts.revocation().revoked_continual_sets();
+        let purged = self
+            .continual_semantic
+            .purge_revoked(&digests, &ids)
+            .map_err(|e| LearningServiceError::Io(e.to_string()))?;
+        self.artifacts.bump_commit_epoch_and_invalidate();
+        Ok(purged)
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn semantic_observe(
         &self,
@@ -1182,33 +1226,77 @@ impl LearningService {
         explicit_partition: Option<alr_models::learning::Partition>,
         persist_preview: bool,
     ) -> Result<Value, LearningServiceError> {
+        self.ensure_continual_not_quarantined()?;
         if !self.settings.enabled {
-            return Err(LearningServiceError::Governance(
+            return Err(LearningServiceError::Forbidden(
                 "learning is disabled by ALR_LEARNING".to_string(),
             ));
         }
         let domain = domain.unwrap_or(&self.settings.domain);
+        let semantic_default_source =
+            if principal.kind == PrincipalKind::Human && principal.has(Permission::Validate) {
+                SupervisionSource::HumanVerified
+            } else if principal.has(Permission::Teach) {
+                SupervisionSource::RealTeacher
+            } else {
+                SupervisionSource::TrustedOperational
+            };
         let parsed = match requested_source {
-            Some("trusted_operational") => SupervisionSource::TrustedOperational,
-            Some("real_teacher") => SupervisionSource::RealTeacher,
-            Some("human_verified") => SupervisionSource::HumanVerified,
+            Some("trusted_operational") => {
+                if !principal.has(Permission::Learn)
+                    && !principal.has(Permission::Validate)
+                    && !principal.has(Permission::Teach)
+                {
+                    return Err(LearningServiceError::Forbidden(format!(
+                        "forged supervision provenance: principal `{}` lacks learn/validate/teach authority for `trusted_operational`",
+                        principal.actor
+                    )));
+                }
+                SupervisionSource::TrustedOperational
+            }
+            Some("real_teacher") => {
+                if !principal.has(Permission::Teach) {
+                    return Err(LearningServiceError::Forbidden(format!(
+                        "forged supervision provenance: principal `{}` lacks `teach` permission to record `real_teacher`",
+                        principal.actor
+                    )));
+                }
+                SupervisionSource::RealTeacher
+            }
+            Some("human_verified") => {
+                if principal.kind != PrincipalKind::Human || !principal.has(Permission::Validate) {
+                    return Err(LearningServiceError::Forbidden(format!(
+                        "forged supervision provenance: principal `{}` must be a human principal with `validate` permission to record `human_verified`",
+                        principal.actor
+                    )));
+                }
+                SupervisionSource::HumanVerified
+            }
             Some(other) => {
-                return Err(LearningServiceError::Invalid(format!(
-                    "unsupported semantic supervision source `{other}`"
+                return Err(LearningServiceError::Forbidden(format!(
+                    "unsupported or untrusted semantic supervision source `{other}`"
                 )));
             }
-            None => supervision_ceiling(principal),
+            None => semantic_default_source,
         };
-        let ceiling = supervision_ceiling(principal);
-        let source = if parsed.rank() > ceiling.rank() {
-            ceiling
-        } else {
-            parsed
-        };
+        if !parsed.is_trainable() {
+            return Err(LearningServiceError::Forbidden(
+                "unverified supervision cannot enter continual semantic memory".to_string(),
+            ));
+        }
+        if explicit_partition == Some(alr_models::learning::Partition::Validation)
+            && !principal.has(Permission::Validate)
+        {
+            return Err(LearningServiceError::Forbidden(format!(
+                "principal `{}` lacks `validate` permission required to write held-out validation observations",
+                principal.actor
+            )));
+        }
+        let source = parsed;
         let (obs_id, part, quarantined) =
             self.artifacts.with_active_semantic_representation(|repr| {
                 let Some(model) = repr else {
-                    return Err(LearningServiceError::Invalid(
+                    return Err(LearningServiceError::Governance(
                         "no active artifact with `semantic_representation` (`ALRSR1`) loaded"
                             .to_string(),
                     ));
@@ -1227,7 +1315,7 @@ impl LearningService {
                             persist_preview,
                         },
                     )
-                    .map_err(|e| LearningServiceError::Learning(e.to_string()))
+                    .map_err(|e| LearningServiceError::Governance(e.to_string()))
             })?;
         Ok(json!({
             "tenant": self.tenant,
@@ -1246,22 +1334,23 @@ impl LearningService {
         proposer: &str,
         mechanism: Option<alr_models::continual_semantic::ContinualMechanism>,
     ) -> Result<Value, LearningServiceError> {
+        self.ensure_continual_not_quarantined()?;
         if !self.settings.enabled {
-            return Err(LearningServiceError::Governance(
+            return Err(LearningServiceError::Forbidden(
                 "learning is disabled by ALR_LEARNING".to_string(),
             ));
         }
         let domain = domain.unwrap_or(&self.settings.domain);
         let bank = self.artifacts.with_active_semantic_representation(|repr| {
             let Some(model) = repr else {
-                return Err(LearningServiceError::Invalid(
+                return Err(LearningServiceError::Governance(
                     "no active artifact with `semantic_representation` (`ALRSR1`) loaded"
                         .to_string(),
                 ));
             };
             self.continual_semantic
                 .compile_shadow_candidate(model, domain, proposer, mechanism)
-                .map_err(|e| LearningServiceError::Learning(e.to_string()))
+                .map_err(|e| LearningServiceError::Governance(e.to_string()))
         })?;
         Ok(json!({
             "tenant": self.tenant,
@@ -1286,20 +1375,136 @@ impl LearningService {
         domain: Option<&str>,
         adapter_id: &str,
         validator: &str,
+        dataset_id: Option<&str>,
+        task_profile: Option<&str>,
         candidates: &[(String, String)],
         heldout_ood: &[String],
-        min_accuracy: f64,
-        max_ood_far: f64,
+        min_accuracy: Option<f64>,
+        max_ood_far: Option<f64>,
     ) -> Result<Value, LearningServiceError> {
+        self.ensure_continual_not_quarantined()?;
         if !self.settings.enabled {
-            return Err(LearningServiceError::Governance(
+            return Err(LearningServiceError::Forbidden(
                 "learning is disabled by ALR_LEARNING".to_string(),
             ));
         }
-        let domain = domain.unwrap_or(&self.settings.domain);
+        let domain = domain.unwrap_or(&self.settings.domain).trim();
+        let task_profile = task_profile.unwrap_or("default").trim();
+        if domain.is_empty() || domain == "*" || task_profile.is_empty() {
+            return Err(LearningServiceError::Forbidden(
+                "continual semantic validation requires concrete non-wildcard `domain` and `task_profile`"
+                    .to_string(),
+            ));
+        }
+        let cfg = self.artifacts.serve_config();
+        let cap_policy = cfg
+            .capability_policies
+            .for_capability("choice")
+            .ok_or_else(|| {
+                LearningServiceError::Governance(
+                    "missing configured capability policy for `choice`".to_string(),
+                )
+            })?;
+        if !cap_policy
+            .allowed_domains
+            .iter()
+            .any(|d| d == "*" || d == domain)
+        {
+            return Err(LearningServiceError::Forbidden(format!(
+                "domain `{domain}` is not permitted by configured `choice` policy"
+            )));
+        }
+        if !cap_policy
+            .allowed_task_profiles
+            .iter()
+            .any(|p| p == task_profile)
+        {
+            return Err(LearningServiceError::Forbidden(format!(
+                "task_profile `{task_profile}` is not permitted by configured `choice` policy"
+            )));
+        }
+
+        // Resolve an independently trusted held-out dataset (never unapproved caller data!).
+        let ds_id = dataset_id
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .or(cfg.continual_default_eval_dataset.as_deref())
+            .ok_or_else(|| {
+                LearningServiceError::Forbidden(
+                    "continual semantic validation requires an independently trusted `dataset_id`"
+                        .to_string(),
+                )
+            })?;
+        let ds = self
+            .artifacts
+            .evaluation_datasets()
+            .into_iter()
+            .find(|d| d.dataset_id == ds_id)
+            .ok_or_else(|| {
+                LearningServiceError::Forbidden(format!(
+                    "no trusted evaluation dataset configured for `{ds_id}`"
+                ))
+            })?;
+        if !self
+            .artifacts
+            .dataset_trust(ds_id)
+            .is_some_and(|t| t.trust.is_trusted())
+        {
+            return Err(LearningServiceError::Forbidden(format!(
+                "evaluation dataset `{ds_id}` is self-declared and has not been independently approved"
+            )));
+        }
+        if ds.split.to_ascii_lowercase().contains("train") {
+            return Err(LearningServiceError::Forbidden(format!(
+                "training split `{}` cannot be used for continual semantic validation",
+                ds.split
+            )));
+        }
+        let actual_ds_sha = crate::evidence::dataset_digest(&ds.path)
+            .map_err(|e| LearningServiceError::Io(format!("hash evaluation dataset: {e}")))?;
+        if actual_ds_sha != ds.sha256 {
+            return Err(LearningServiceError::Governance(format!(
+                "evaluation dataset `{ds_id}` SHA-256 on disk ({actual_ds_sha}) does not match pinned ({})",
+                ds.sha256
+            )));
+        }
+
+        let (ext_rows, pinned_criteria) = parse_continual_eval_dataset(&ds.path)?;
+        let effective_cands: Vec<(String, String)> = if let Some(pinned) = pinned_criteria {
+            pinned
+        } else {
+            candidates.to_vec()
+        };
+        if effective_cands.len() < 2 {
+            return Err(LearningServiceError::Invalid(
+                "continual validation requires at least two candidate descriptions (pinned in dataset or request)"
+                    .to_string(),
+            ));
+        }
+        let cand_labels: BTreeSet<&str> = effective_cands.iter().map(|(l, _)| l.as_str()).collect();
+        for row in ext_rows.iter().filter(|r| !r.is_ood) {
+            if !cand_labels.contains(row.label.as_str()) {
+                return Err(LearningServiceError::Invalid(format!(
+                    "validation criteria omits trusted dataset label `{}` (partial label omission forbidden)",
+                    row.label
+                )));
+            }
+        }
+
+        let eff_policy = alr_models::continual_semantic::SemanticValidationPolicy {
+            min_validation_samples: cfg.continual_min_validation_samples.max(1),
+            min_ood_samples: cfg.continual_min_ood_samples.max(1),
+            min_accuracy: cap_policy.min_accuracy,
+            max_ood_far: cap_policy.max_far,
+            require_full_runtime_eval: true,
+            forbid_replay: true,
+            enforce_train_val_disjoint_families: true,
+        };
+        let policy_dig = cap_policy.digest("choice");
+
         let bank = self.artifacts.with_active_semantic_representation(|repr| {
             let Some(model) = repr else {
-                return Err(LearningServiceError::Invalid(
+                return Err(LearningServiceError::Governance(
                     "no active artifact with `semantic_representation` (`ALRSR1`) loaded"
                         .to_string(),
                 ));
@@ -1311,27 +1516,53 @@ impl LearningService {
                         domain,
                         adapter_id,
                         validator,
-                        candidate_descs: candidates,
+                        task_profile,
+                        dataset_id: &ds.dataset_id,
+                        dataset_sha256: &actual_ds_sha,
+                        split: &ds.split,
+                        evaluator_id: "alr-serving",
+                        evaluator_revision: &cfg.engine_version,
+                        candidate_descs: &effective_cands,
+                        external_val_rows: &ext_rows,
                         heldout_ood,
-                        min_accuracy,
-                        max_ood_far,
+                        replay_probes: &[],
+                        requested_min_accuracy: min_accuracy,
+                        requested_max_ood_far: max_ood_far,
+                        policy_override: Some(eff_policy),
+                        external_policy_digest: Some(&policy_dig),
                     },
                 )
                 .map_err(|e| {
                     let msg = e.to_string();
-                    if msg.contains("distinct from proposer") {
-                        LearningServiceError::Governance(msg)
+                    if msg.contains("invalid") {
+                        LearningServiceError::Invalid(msg)
+                    } else if msg.contains("weaken") {
+                        LearningServiceError::Forbidden(msg)
                     } else {
-                        LearningServiceError::Learning(msg)
+                        LearningServiceError::Governance(msg)
                     }
                 })
         })?;
+        let passed = bank.state == alr_models::continual_semantic::ContinualAdapterState::Validated
+            && bank
+                .validation_evidence
+                .as_ref()
+                .is_some_and(|ev| ev.passed && ev.qualification_status == "qualified");
+        let qual_status = bank
+            .validation_evidence
+            .as_ref()
+            .map_or("unqualified", |ev| ev.qualification_status.as_str());
         Ok(json!({
             "tenant": self.tenant,
             "domain": domain,
+            "task_profile": task_profile,
+            "dataset_id": ds.dataset_id,
+            "dataset_sha256": actual_ds_sha,
             "adapter_id": bank.adapter_id,
             "state": bank.state.as_str(),
-            "validated": bank.state == alr_models::continual_semantic::ContinualAdapterState::Validated,
+            "validated": passed,
+            "qualified": passed,
+            "qualification_status": qual_status,
             "validation_evidence": bank.validation_evidence,
             "bank_sha256": bank.bank_sha256,
             "action_authorized": false,
@@ -1344,29 +1575,97 @@ impl LearningService {
         adapter_id: &str,
         actor: &str,
     ) -> Result<Value, LearningServiceError> {
+        self.ensure_continual_not_quarantined()?;
         if !self.settings.enabled {
-            return Err(LearningServiceError::Governance(
+            return Err(LearningServiceError::Forbidden(
                 "learning is disabled by ALR_LEARNING".to_string(),
             ));
         }
-        let domain = domain.unwrap_or(&self.settings.domain);
+        let domain = domain.unwrap_or(&self.settings.domain).trim();
+        let active_enc = self.artifacts.with_active_semantic_representation(|repr| {
+            let Some(model) = repr else {
+                return Err(LearningServiceError::Governance(
+                    "no active artifact with `semantic_representation` (`ALRSR1`) loaded"
+                        .to_string(),
+                ));
+            };
+            Ok(alr_models::continual_semantic::encoder_digest_of(model))
+        })?;
+        if let Some(reason) = self
+            .artifacts
+            .revocation()
+            .check_continual_revoked(Some(adapter_id), None)
+        {
+            return Err(LearningServiceError::Governance(reason));
+        }
+
+        // Verify capability authorization / revocation state before promoting continual adaptation.
+        let cap_view = self
+            .artifacts
+            .capability_status_summary(Some(domain), Some("default"));
+        let choice_view = &cap_view["capabilities"]["choice"];
+        if choice_view["revocation_state"] == "revoked"
+            || choice_view["revocation_state"] == "globally_revoked"
+        {
+            return Err(LearningServiceError::Governance(format!(
+                "capability `choice` in domain `{domain}` is revoked: {}",
+                choice_view["reason"].as_str().unwrap_or("revoked")
+            )));
+        }
+        if self.artifacts.serve_config().capability_governance
+            == crate::config::CapabilityGovernanceMode::Strict
+            && !choice_view["authorized"].as_bool().unwrap_or(false)
+        {
+            return Err(LearningServiceError::Forbidden(format!(
+                "capability `choice` must be authorized before continual promotion in strict governance mode ({})",
+                choice_view["reason"].as_str().unwrap_or("unauthorized")
+            )));
+        }
+
+        // Re-verify trusted evaluation dataset binding from candidate evidence before activation.
         let bank = self
             .continual_semantic
-            .promote_candidate(domain, adapter_id, actor)
-            .map_err(|e| {
-                let msg = e.to_string();
-                if msg.contains("Validated") || msg.contains("revoked") || msg.contains("failed") {
-                    LearningServiceError::Governance(msg)
-                } else {
-                    LearningServiceError::Learning(msg)
-                }
-            })?;
+            .promote_candidate_checked(domain, adapter_id, actor, Some(&active_enc))
+            .map_err(|e| LearningServiceError::Governance(e.to_string()))?;
+        if let Some(ev) = &bank.validation_evidence {
+            let ds_trusted = self
+                .artifacts
+                .dataset_trust(&ev.dataset_id)
+                .is_some_and(|t| t.trust.is_trusted());
+            let ds_cfg = self
+                .artifacts
+                .evaluation_datasets()
+                .into_iter()
+                .find(|d| d.dataset_id == ev.dataset_id);
+            let live_ok = ds_trusted
+                && ds_cfg.is_some_and(|ds| {
+                    crate::evidence::dataset_digest(&ds.path)
+                        .ok()
+                        .is_some_and(|dig| dig == ev.dataset_sha256 && ds.sha256 == dig)
+                });
+            if !live_ok {
+                let _ = self.continual_semantic.rollback_domain(domain, actor);
+                return Err(LearningServiceError::Governance(format!(
+                    "pinned validation dataset `{}` is no longer trusted or matches digest; continual promotion rolled back",
+                    ev.dataset_id
+                )));
+            }
+        }
+        self.artifacts
+            .revocation()
+            .record_continual_generation_transition(
+                self.continual_semantic.store_generation(),
+                actor,
+            )
+            .map_err(LearningServiceError::Io)?;
+        self.artifacts.bump_commit_epoch_and_invalidate();
         Ok(json!({
             "tenant": self.tenant,
             "domain": domain,
             "adapter_id": bank.adapter_id,
             "state": bank.state.as_str(),
             "generation": bank.generation,
+            "store_generation": self.continual_semantic.store_generation(),
             "bank_sha256": bank.bank_sha256,
             "action_authorized": false,
         }))
@@ -1377,17 +1676,41 @@ impl LearningService {
         domain: Option<&str>,
         actor: &str,
     ) -> Result<Value, LearningServiceError> {
+        self.ensure_continual_not_quarantined()?;
         let domain = domain.unwrap_or(&self.settings.domain);
         let restored = self
             .continual_semantic
             .rollback_domain(domain, actor)
-            .map_err(|e| LearningServiceError::Learning(e.to_string()))?;
+            .map_err(|e| LearningServiceError::Governance(e.to_string()))?;
+        if let Some(b) = &restored {
+            if let Some(reason) = self
+                .artifacts
+                .revocation()
+                .check_continual_revoked(Some(&b.adapter_id), Some(&b.bank_sha256))
+            {
+                let _ = self.continual_semantic.purge_revoked(
+                    &BTreeSet::from([b.bank_sha256.clone()]),
+                    &BTreeSet::from([b.adapter_id.clone()]),
+                );
+                self.artifacts.bump_commit_epoch_and_invalidate();
+                return Err(LearningServiceError::Governance(reason));
+            }
+        }
+        self.artifacts
+            .revocation()
+            .record_continual_generation_transition(
+                self.continual_semantic.store_generation(),
+                actor,
+            )
+            .map_err(LearningServiceError::Io)?;
+        self.artifacts.bump_commit_epoch_and_invalidate();
         Ok(json!({
             "tenant": self.tenant,
             "domain": domain,
             "rolled_back": true,
             "restored_adapter_id": restored.as_ref().map(|b| b.adapter_id.clone()),
             "restored_generation": restored.as_ref().map(|b| b.generation),
+            "store_generation": self.continual_semantic.store_generation(),
             "action_authorized": false,
         }))
     }
@@ -1398,14 +1721,69 @@ impl LearningService {
         actor: &str,
         reason: &str,
     ) -> Result<Value, LearningServiceError> {
+        self.ensure_continual_not_quarantined()?;
+        if reason.trim().is_empty() {
+            return Err(LearningServiceError::Invalid(
+                "`reason` is required".to_string(),
+            ));
+        }
         let domain = domain.unwrap_or(&self.settings.domain);
-        self.continual_semantic
+        let active_summary = self.continual_semantic.active_adapters_summary();
+        let revoked_pairs = self
+            .continual_semantic
             .revoke_domain(domain, actor, reason)
-            .map_err(|e| LearningServiceError::Learning(e.to_string()))?;
+            .map_err(|e| LearningServiceError::Governance(e.to_string()))?;
+        let gen = self.continual_semantic.store_generation();
+        if revoked_pairs.is_empty() {
+            for (d, aid, sha, _) in active_summary {
+                if d == domain {
+                    let _ = self.artifacts.revocation().record_revocation(
+                        crate::revocation::RevocationKind::ContinualAdapter,
+                        &aid,
+                        None,
+                        Some(&sha),
+                        None,
+                        None,
+                        gen,
+                        None,
+                        None,
+                        actor,
+                        reason,
+                    );
+                }
+            }
+        } else {
+            for (aid, sha) in &revoked_pairs {
+                self.artifacts
+                    .revocation()
+                    .record_revocation(
+                        crate::revocation::RevocationKind::ContinualAdapter,
+                        aid,
+                        None,
+                        Some(sha),
+                        None,
+                        None,
+                        gen,
+                        None,
+                        None,
+                        actor,
+                        reason,
+                    )
+                    .map_err(LearningServiceError::Io)?;
+            }
+        }
+        self.artifacts
+            .revocation()
+            .record_continual_generation_transition(gen, actor)
+            .map_err(LearningServiceError::Io)?;
+        self.artifacts.bump_commit_epoch_and_invalidate();
         Ok(json!({
             "tenant": self.tenant,
             "domain": domain,
             "revoked": true,
+            "revoked_count": revoked_pairs.len(),
+            "revoked_adapters": revoked_pairs.iter().map(|(id, _)| id.clone()).collect::<Vec<_>>(),
+            "store_generation": gen,
             "reason": reason,
             "action_authorized": false,
         }))
@@ -1544,6 +1922,68 @@ fn supervision_ceiling(principal: &Principal) -> SupervisionSource {
     } else {
         SupervisionSource::TrustedOperational
     }
+}
+
+type ParsedContinualEvalDataset = (
+    Vec<alr_models::continual_semantic::ValidationSampleInput>,
+    Option<Vec<(String, String)>>,
+);
+
+fn parse_continual_eval_dataset(
+    path: &std::path::Path,
+) -> Result<ParsedContinualEvalDataset, LearningServiceError> {
+    #[derive(serde::Deserialize)]
+    struct ContinualEvalRowRaw {
+        #[serde(default)]
+        text: String,
+        #[serde(default)]
+        label: String,
+        #[serde(default)]
+        is_oos: bool,
+        #[serde(default)]
+        criteria: Option<serde_json::Map<String, Value>>,
+    }
+
+    let raw = std::fs::read_to_string(path)
+        .map_err(|e| LearningServiceError::Io(format!("read continual eval dataset: {e}")))?;
+    let mut rows = Vec::new();
+    let mut pinned_criteria: Option<Vec<(String, String)>> = None;
+    for (idx, line) in raw.lines().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let item: ContinualEvalRowRaw = serde_json::from_str(trimmed).map_err(|e| {
+            LearningServiceError::Invalid(format!(
+                "invalid continual eval JSONL row {}: {e}",
+                idx + 1
+            ))
+        })?;
+        if let Some(crit) = item.criteria {
+            let pairs: Vec<(String, String)> = crit
+                .into_iter()
+                .filter_map(|(k, v)| v.as_str().map(|s| (k, s.to_string())))
+                .collect();
+            if pairs.len() >= 2 && pinned_criteria.is_none() {
+                pinned_criteria = Some(pairs);
+            }
+            if item.text.trim().is_empty() {
+                continue;
+            }
+        }
+        if item.text.trim().is_empty() {
+            return Err(LearningServiceError::Invalid(format!(
+                "continual eval JSONL row {} has empty text",
+                idx + 1
+            )));
+        }
+        rows.push(alr_models::continual_semantic::ValidationSampleInput {
+            text: item.text,
+            label: item.label,
+            is_ood: item.is_oos,
+        });
+    }
+    Ok((rows, pinned_criteria))
 }
 
 fn load_background(path: &std::path::Path) -> Result<Vec<String>> {

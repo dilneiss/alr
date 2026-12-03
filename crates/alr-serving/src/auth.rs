@@ -258,6 +258,12 @@ impl Auth {
             .iter()
             .find(|credential| credential.matches(&token))
             .ok_or_else(|| AuthError::Unauthorized("invalid API key".to_string()))?;
+        if credential.tenant != self.tenant {
+            return Err(AuthError::Forbidden(format!(
+                "principal `{}` belongs to tenant `{}` and cannot access process tenant `{}`",
+                credential.actor, credential.tenant, self.tenant
+            )));
+        }
         let tenant = self.resolve_tenant(headers, &credential.tenant)?;
         Ok(Principal {
             tenant,

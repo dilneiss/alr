@@ -83,10 +83,42 @@ fn build_eval_dataset(dir: &Path) -> EvaluationDatasetConfig {
     }
 }
 
+fn build_continual_val_dataset(dir: &Path) -> EvaluationDatasetConfig {
+    std::fs::create_dir_all(dir).expect("eval dir");
+    let rows = [
+        json!({"criteria": {
+            "freeze_card": "Freeze lost or stolen physical credit card",
+            "wire_hold": "Incoming international bank wire transfer held for clearance"
+        }}).to_string(),
+        json!({"text": "freeze stolen debit plastic card right away", "label": "freeze_card", "is_oos": false}).to_string(),
+        json!({"text": "block lost plastic mastercard before charges happen", "label": "freeze_card", "is_oos": false}).to_string(),
+        json!({"text": "international wire remittance awaiting compliance clearance", "label": "wire_hold", "is_oos": false}).to_string(),
+        json!({"text": "overseas bank transfer stuck under review hold", "label": "wire_hold", "is_oos": false}).to_string(),
+        json!({"text": "weather forecast thunderstorm temperatures tomorrow", "label": "oos", "is_oos": true}).to_string(),
+        json!({"text": "classical violin symphony orchestra concert schedule", "label": "oos", "is_oos": true}).to_string(),
+    ];
+    let body = rows.join("\n") + "\n";
+    let path = dir.join("continual_banking_val.jsonl");
+    std::fs::write(&path, body.as_bytes()).expect("continual val write");
+    EvaluationDatasetConfig {
+        dataset_id: "banking_continual_val".into(),
+        path,
+        sha256: sha256_hex(body.as_bytes()),
+        split: "operational_eval".into(),
+        notes: Some("v9.7/v9.8 trusted continual held-out validation dataset".into()),
+    }
+}
+
 fn build_config(data_dir: &Path, auth_dir: &Path, eval_dir: &Path) -> ServeConfig {
     let tenant = "tenant_v97".to_string();
+    let mut cap_policies = alr_serving::CapabilityPoliciesConfig::default();
+    cap_policies.choice.min_accuracy = 0.50;
+    cap_policies.choice.max_far = 0.25;
     ServeConfig {
-        evaluation_datasets: vec![build_eval_dataset(eval_dir)],
+        evaluation_datasets: vec![
+            build_eval_dataset(eval_dir),
+            build_continual_val_dataset(eval_dir),
+        ],
         evaluators: vec![EvaluatorConfig {
             evaluator_id: "eval-svc-1".into(),
             revision: "rev-1".into(),
@@ -158,6 +190,10 @@ fn build_config(data_dir: &Path, auth_dir: &Path, eval_dir: &Path) -> ServeConfi
         revocation_authority_id: "v97-authority".into(),
         revocation_hmac_key: Some(HMAC_KEY.into()),
         capability_governance: CapabilityGovernanceMode::LegacyArtifactBundle,
+        capability_policies: cap_policies,
+        continual_min_validation_samples: 4,
+        continual_min_ood_samples: 2,
+        continual_default_eval_dataset: Some("banking_continual_val".into()),
         ..Default::default()
     }
 }
@@ -599,7 +635,7 @@ async fn continual_semantic_rest_mcp_governance_restart_and_safety() {
     .await;
     assert!(st_premature.is_client_error());
 
-    // Independent validation with relaxed synthetic 32-dim floor
+    // Independent validation against trusted held-out dataset (never empty validation/OOD!)
     let (st_val, res_val) = call_app(
         state.clone(),
         "POST",
@@ -608,15 +644,14 @@ async fn continual_semantic_rest_mcp_governance_restart_and_safety() {
         Some(json!({
             "domain": "banking",
             "adapter_id": adapter_id,
-            "criteria": cands,
-            "heldout_ood": [],
-            "min_accuracy": 0.0,
-            "max_ood_far": 1.0
+            "dataset_id": "banking_continual_val",
+            "criteria": cands
         })),
     )
     .await;
     assert_eq!(st_val, StatusCode::OK, "validate: {res_val}");
     assert_eq!(res_val["state"], "validated");
+    assert_eq!(res_val["qualified"], true);
 
     // Promote via REST
     let (st_prom, res_prom) = call_app(

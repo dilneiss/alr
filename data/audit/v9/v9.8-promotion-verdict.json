@@ -1,0 +1,109 @@
+{
+  "all_gates_passed": false,
+  "gates": [
+    {
+      "gate": "Banking77 resolution >= 72%",
+      "measured": 0.38333333333333336,
+      "passed": false,
+      "threshold": 0.72
+    },
+    {
+      "gate": "CLINC150 Top-1 >= 65%",
+      "measured": 0.5466666666666666,
+      "passed": false,
+      "threshold": 0.65
+    },
+    {
+      "gate": "V9.6 Unseen Transfer Choice res >= 72%",
+      "measured": 0.25,
+      "passed": false,
+      "threshold": 0.72
+    },
+    {
+      "gate": "Compositional Holdout Choice res >= 65%",
+      "measured": 1.0,
+      "passed": true,
+      "threshold": 0.65
+    },
+    {
+      "gate": "Missing-Candidate K=2..150 mFAR <= 8%",
+      "measured": 0.025,
+      "passed": true,
+      "threshold": 0.08
+    },
+    {
+      "gate": "V8.7 Noul Non-Regression == 33/33",
+      "measured": 1.0,
+      "passed": true,
+      "threshold": 1.0
+    },
+    {
+      "gate": "V9.5 Fresh NLI 3-way >= 9/12 (75%)",
+      "measured": 0.75,
+      "passed": true,
+      "threshold": 0.75
+    },
+    {
+      "gate": "Fresh Quantity Noul+Score == 14/14",
+      "measured": 1.0,
+      "passed": true,
+      "threshold": 1.0
+    },
+    {
+      "gate": "Score V9.4 accepted exact >= 65%",
+      "measured": 0.6237623762376238,
+      "passed": false,
+      "threshold": 0.65
+    },
+    {
+      "gate": "ASSIN2 STS explicit exact >= 55%",
+      "measured": 0.5857142857142857,
+      "passed": true,
+      "threshold": 0.55
+    },
+    {
+      "gate": "5-seed Choice std <= 4%",
+      "measured": 0.1890161662692139,
+      "passed": false,
+      "threshold": 0.04
+    },
+    {
+      "gate": "Continual Zero Forgetting (<= 1.0 pp)",
+      "measured": 0.0,
+      "passed": true,
+      "threshold": 1.0
+    },
+    {
+      "gate": "Continual Restart Parity Exact",
+      "measured": true,
+      "passed": true,
+      "threshold": true
+    }
+  ],
+  "gates_passed": 8,
+  "gates_total": 13,
+  "locked_candidate": "models/v9_8/v9_8_primary.alrsr1",
+  "promoted": false,
+  "provenance": {
+    "dataset": "v9.8_promotion_verdict",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "fe0d0fe429432487d6e73f64a1575d02aa0ddd4cdfedd5c46540dd79b1a688af",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 13,
+    "source_revision": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "223566987563af37"
+  },
+  "schema": 1,
+  "status": "experimental_not_promoted"
+}

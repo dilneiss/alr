@@ -242,6 +242,10 @@ impl DecisionRuntime {
         self.calibration_dir.as_ref()
     }
 
+    pub fn service(&self) -> parking_lot::RwLockReadGuard<'_, UnifiedDecisionService> {
+        self.service.read()
+    }
+
     /// Parse an optional `risk_class` value. Unknown values are an error, never
     /// silently downgraded to `informational`.
     pub fn parse_risk(&self, raw: Option<&str>) -> Result<RiskClass, String> {

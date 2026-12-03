@@ -1,0 +1,40 @@
+{
+  "decisionPrompt": "Detect clause conflicts across Master Services Agreement and regional addendum.",
+  "subject": { "id": "ctr_msa_904", "type": "contract", "name": "Enterprise Renewal 2027" },
+  "compatibility": "alr",
+  "profile": "deep_local",
+  "risk_class": "sensitive",
+  "reference_time": "2026-12-03T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_msa_main",
+      "source_type": "contract",
+      "uri": "legal://contracts/msa_904#sec12",
+      "excerpt": "Clause 12 of the Master Agreement approves automatic 12-month renewal at fixed rates.",
+      "subject_id": "ctr_msa_904",
+      "trust_tier": "verified_internal"
+    },
+    {
+      "id": "ev_addendum_br",
+      "source_type": "contract",
+      "uri": "legal://contracts/addendum_br_904#sec4",
+      "excerpt": "Regional Addendum Section 4 blocks automatic renewal until explicit written executive countersignature.",
+      "subject_id": "ctr_msa_904",
+      "trust_tier": "verified_internal"
+    }
+  ],
+  "questions": {
+    "auto_renewal_approved": {
+      "type": "noul",
+      "proposition": "Automatic 12-month renewal is approved under contract terms"
+    },
+    "review_route": {
+      "type": "choice",
+      "instructions": "Assign legal workflow step",
+      "criteria": {
+        "legal_reconciliation": "Conflicting renewal clauses across master agreement and addendum",
+        "standard_renewal": "Consistent unambiguous automatic renewal across all exhibits"
+      }
+    }
+  }
+}

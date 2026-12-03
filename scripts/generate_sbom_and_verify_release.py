@@ -77,9 +77,11 @@ def run(cmd: list[str], cwd: Path | None = None, capture: bool = True) -> str:
 def build_cyclonedx(meta: dict, version: str) -> dict:
     components = []
     for pkg in meta.get("packages", []):
+        raw_id = str(pkg.get("id", ""))
+        bom_ref = f"pkg:cargo/{pkg['name']}@{pkg['version']}" if raw_id.startswith("path+") else raw_id
         comp = {
             "type": "library",
-            "bom-ref": pkg["id"],
+            "bom-ref": bom_ref,
             "name": pkg["name"],
             "version": pkg["version"],
             "purl": f"pkg:cargo/{pkg['name']}@{pkg['version']}",
@@ -171,6 +173,7 @@ def inspect_binary_imports(bin_path: Path, forbid_onnx: bool = False) -> list[st
             magic = struct.unpack_from("<H", data, opt_off)[0]
             dd_off = opt_off + (112 if magic == 0x20B else 96)
             imp_rva, imp_size = struct.unpack_from("<II", data, dd_off + 8)
+            delay_rva, delay_size = struct.unpack_from("<II", data, dd_off + 104)
             sec_off = opt_off + opt_size
             sections = []
             for idx in range(num_sections):
@@ -196,6 +199,18 @@ def inspect_binary_imports(bin_path: Path, forbid_onnx: bool = False) -> list[st
                         if end != -1:
                             imports.append(data[name_off:end].decode("ascii", errors="replace"))
                     off += 20
+            if delay_rva and delay_size:
+                off = rva_to_off(delay_rva)
+                while off is not None and off + 32 <= len(data):
+                    gr_attrs, sz_name_rva, _, _, _, _, _, _ = struct.unpack_from("<IIIIIIII", data, off)
+                    if not (gr_attrs or sz_name_rva):
+                        break
+                    name_off = rva_to_off(sz_name_rva)
+                    if name_off is not None:
+                        end = data.find(b"\x00", name_off)
+                        if end != -1:
+                            imports.append(f"delay:{data[name_off:end].decode('ascii', errors='replace')}")
+                    off += 32
     elif platform.system() == "Linux":
         tool = shutil.which("readelf") or shutil.which("ldd")
         if tool:
@@ -242,6 +257,16 @@ def smoke_install_upgrade_rollback(bin_path: Path, serve_bin_path: Path | None =
         ])
         parsed = json.loads(decide_out)
         assert "answers" in parsed, "missing answers from installed `alr decide`"
+        dec_smoke_input = Path("examples/decisions/vendor_onboarding_compliance.json")
+        if dec_smoke_input.is_file():
+            decs_out = run([
+                str(install_bin),
+                "decisions",
+                "--input",
+                str(dec_smoke_input),
+            ])
+            decs_parsed = json.loads(decs_out)
+            assert "answers" in decs_parsed, "missing answers from installed `alr decisions`"
 
         # 2. Simulated upgrade preserving backup -> rollback -> verify hash matches v1
         shutil.copy2(install_bin, backup_bin)

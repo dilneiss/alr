@@ -40,6 +40,7 @@ def read_pkg_version() -> str:
 def inspect_qualification_status() -> tuple[str, bool, str]:
     """Inspect latest frozen verdict JSON to disclose production promotion status honestly."""
     candidates = [
+        ROOT / "data" / "audit" / "v9" / "v9.8-promotion-verdict.json",
         ROOT / "data" / "audit" / "v9" / "v9.7-promotion-verdict.json",
         ROOT / "data" / "audit" / "v9" / "v9.6-promotion-verdict.json",
     ]

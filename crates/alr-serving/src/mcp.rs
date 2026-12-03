@@ -138,6 +138,21 @@ fn artifact_rpc_error(error: &crate::ArtifactError) -> RpcError {
     }
 }
 
+fn learning_rpc_error(error: &crate::LearningServiceError) -> RpcError {
+    let code = match error {
+        crate::LearningServiceError::Invalid(_) => -32602,
+        crate::LearningServiceError::Forbidden(_) => -32003,
+        crate::LearningServiceError::Governance(_) => -32009,
+        crate::LearningServiceError::Quarantined(_) => -32023,
+        crate::LearningServiceError::Learning(_) => -32009,
+        crate::LearningServiceError::Io(_) => -32603,
+    };
+    RpcError {
+        code,
+        message: error.to_string(),
+    }
+}
+
 fn dispatch(
     state: &Arc<AppState>,
     principal: &crate::auth::Principal,
@@ -182,6 +197,33 @@ fn call_tool(
             .map_err(|error| RpcError::invalid_params(error.to_string()))
     };
     match name {
+        "alr.decisions.evaluate" => {
+            let req_val = args.get("request").cloned().unwrap_or_else(|| args.clone());
+            alr_models::decisions::check_json_depth(
+                &req_val,
+                alr_models::decisions::DECISIONS_MAX_JSON_DEPTH,
+            )
+            .map_err(|e| RpcError::invalid_params(e.to_string()))?;
+            let req: alr_models::decisions::DecisionsRequest = serde_json::from_value(req_val)
+                .map_err(|e| RpcError::invalid_params(format!("invalid decisions request: {e}")))?;
+            let resp = state.evaluate_decisions_scoped(&req).map_err(|e| {
+                let code = match e {
+                    crate::decisions::DecisionsServiceError::Forbidden(_) => -32003,
+                    crate::decisions::DecisionsServiceError::Conflict(_) => -32009,
+                    crate::decisions::DecisionsServiceError::Quarantined(_) => -32023,
+                    crate::decisions::DecisionsServiceError::Internal(_) => -32603,
+                    _ => -32602,
+                };
+                RpcError {
+                    code,
+                    message: e.message().to_string(),
+                }
+            })?;
+            serde_json::to_value(resp).map_err(|e| RpcError {
+                code: -32603,
+                message: e.to_string(),
+            })
+        }
         "alr.decide" => {
             let req_val = args.get("request").cloned().unwrap_or_else(|| args.clone());
             let req: SystemOneRequest = serde_json::from_value(req_val)
@@ -546,7 +588,7 @@ fn call_tool(
                     part,
                     persist_preview,
                 )
-                .map_err(|e| RpcError::invalid_params(e.to_string()))
+                .map_err(|e| learning_rpc_error(&e))
         }
         "alr.learning.semantic.compile" => {
             if !principal.has(crate::Permission::Propose) {
@@ -576,7 +618,7 @@ fn call_tool(
             state
                 .learning
                 .semantic_compile(domain, actor, mech)
-                .map_err(|e| RpcError::invalid_params(e.to_string()))
+                .map_err(|e| learning_rpc_error(&e))
         }
         "alr.learning.semantic.validate" => {
             if !principal.has(crate::Permission::Validate) {
@@ -587,6 +629,8 @@ fn call_tool(
                 .get("adapter_id")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| RpcError::invalid_params("`adapter_id` is required"))?;
+            let dataset_id = args.get("dataset_id").and_then(|v| v.as_str());
+            let task_profile = args.get("task_profile").and_then(|v| v.as_str());
             let candidates: Vec<(String, String)> = match args.get("criteria") {
                 Some(c) => alr_models::dynamic_choice::candidates_from_criteria(c)
                     .map_err(|e| RpcError::invalid_params(e.to_string()))?
@@ -604,26 +648,39 @@ fn call_tool(
                         .collect()
                 })
                 .unwrap_or_default();
-            let min_acc = args
-                .get("min_accuracy")
-                .and_then(|v| v.as_f64())
-                .unwrap_or(0.5);
-            let max_far = args
-                .get("max_ood_far")
-                .and_then(|v| v.as_f64())
-                .unwrap_or(0.15);
+            let parse_opt_f64 = |field: &str| -> Result<Option<f64>, RpcError> {
+                let Some(v) = args.get(field) else {
+                    return Ok(None);
+                };
+                if v.is_null() {
+                    return Ok(None);
+                }
+                let num = v.as_f64().ok_or_else(|| {
+                    RpcError::invalid_params(format!("`{field}` must be a finite number"))
+                })?;
+                if !num.is_finite() {
+                    return Err(RpcError::invalid_params(format!(
+                        "`{field}` must be finite"
+                    )));
+                }
+                Ok(Some(num))
+            };
+            let min_acc = parse_opt_f64("min_accuracy")?;
+            let max_far = parse_opt_f64("max_ood_far")?;
             state
                 .learning
                 .semantic_validate(
                     domain,
                     adapter_id,
                     actor,
+                    dataset_id,
+                    task_profile,
                     &candidates,
                     &heldout_ood,
                     min_acc,
                     max_far,
                 )
-                .map_err(|e| RpcError::invalid_params(e.to_string()))
+                .map_err(|e| learning_rpc_error(&e))
         }
         "alr.learning.semantic.promote" => {
             if !principal.has(crate::Permission::Promote) {
@@ -637,7 +694,7 @@ fn call_tool(
             state
                 .learning
                 .semantic_promote(domain, adapter_id, actor)
-                .map_err(|e| RpcError::invalid_params(e.to_string()))
+                .map_err(|e| learning_rpc_error(&e))
         }
         "alr.learning.semantic.rollback" => {
             if !principal.has(crate::Permission::Admin) {
@@ -647,7 +704,7 @@ fn call_tool(
             state
                 .learning
                 .semantic_rollback(domain, actor)
-                .map_err(|e| RpcError::invalid_params(e.to_string()))
+                .map_err(|e| learning_rpc_error(&e))
         }
         "alr.learning.semantic.revoke" => {
             if !principal.has(crate::Permission::Revoke) {
@@ -661,7 +718,7 @@ fn call_tool(
             state
                 .learning
                 .semantic_revoke(domain, actor, reason)
-                .map_err(|e| RpcError::invalid_params(e.to_string()))
+                .map_err(|e| learning_rpc_error(&e))
         }
         other => Err(RpcError::method_not_found(other)),
     }
@@ -669,6 +726,24 @@ fn call_tool(
 
 fn tool_definitions() -> Vec<Value> {
     vec![
+        json!({
+            "name": "alr.decisions.evaluate",
+            "description": "Evaluates a single or multi-question (1..=100) evidence-grounded ALR Decisions batch over Choice, Noul (4-state), and Score (2..=10) primitives strictly on CPU.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["questions"],
+                "properties": {
+                    "decision_prompt": { "type": "string" },
+                    "subject": { "type": "object" },
+                    "evidence": { "type": "array" },
+                    "questions": { "type": ["object", "array"] },
+                    "profile": { "type": "string", "enum": ["fast", "balanced", "deep_local"] },
+                    "risk_class": { "type": "string" },
+                    "consistency": { "type": "string", "enum": ["default", "strong"] },
+                    "compatibility": { "type": "string", "enum": ["alr", "exa_decisions"] }
+                }
+            }
+        }),
         json!({
             "name": "alr.decide",
             "description": "Evaluates structured Choice/Noul/Score decisions through the canonical UnifiedDecisionService and CalibrationRuntime.",
@@ -886,15 +961,19 @@ fn tool_definitions() -> Vec<Value> {
         }),
         json!({
             "name": "alr.learning.semantic.validate",
-            "description": "Independently validates a shadow continual semantic adapter against held-out Validation items (validator != proposer).",
+            "description": "Independently validates a shadow continual semantic adapter against an independently trusted held-out dataset and capability policy (validator != proposer).",
             "inputSchema": {
                 "type": "object",
                 "required": ["adapter_id"],
                 "properties": {
                     "domain": { "type": "string" },
                     "adapter_id": { "type": "string" },
+                    "dataset_id": { "type": "string" },
+                    "task_profile": { "type": "string" },
                     "criteria": { "type": "object" },
-                    "heldout_ood": { "type": "array", "items": { "type": "string" } }
+                    "heldout_ood": { "type": "array", "items": { "type": "string" } },
+                    "min_accuracy": { "type": "number" },
+                    "max_ood_far": { "type": "number" }
                 }
             }
         }),

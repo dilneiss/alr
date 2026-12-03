@@ -12,6 +12,7 @@ pub mod continual_semantic;
 pub mod continuous_learning;
 pub mod dataset;
 pub mod decision_runtime;
+pub mod decisions;
 pub mod distillation;
 pub mod drift;
 pub mod durable;

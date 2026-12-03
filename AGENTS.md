@@ -28,9 +28,9 @@ ALR is a **25-crate Rust Cargo Workspace** (`alr-core`, `alr-memory`, `alr-learn
 * `alr-core`: Core domain types isolated from I/O.
 * `alr-memory` & `alr-learning`: SQLite WAL relational persistence, tenant-isolated Qdrant REST semantic memory + mock stores, tabular Q-learning, experience replay, and retrieval evaluation.
 * `alr-llm`, `alr-perception`, `alr-execution`, `alr-snake`, `alr-browser`, `alr-connectors`, `alr-agent`: Teacher abstraction, rate-limited input execution, headless browser automation, HMAC webhooks, idempotent connectors, task checkpoints, approvals, circuit breakers, trust boundaries, and red-team defenses.
-* `alr-models`: Pure-Rust CPU execution and continual learning engines (`ALRKA1` knowledge artifacts, `ALRSR1` semantic representations `R0`..`V9.7`, V9.3/V9.6 structured `Noul`/`Score`, deterministic quantitative precedence, and frozen submission manifests).
+* `alr-models`: Pure-Rust CPU execution and continual learning engines (`ALRKA1` knowledge artifacts, `ALRSR1` semantic representations `R0`..`V9.7` with `V9.8` AVX2+FMA / `Int8Compact`, V9.3/V9.6 structured `Noul`/`Score`, deterministic quantitative precedence, provider-agnostic evidence-grounded **ALR Decisions** in `decisions.rs`, and frozen submission manifests).
 * `alr-semantic` (optional feature only): CPU ONNX encoder/NLI backend with strict SHA-256/revision verification; the minimal `--no-default-features` profile compiles and runs completely without ONNX.
-* `alr-serving`, `alr-serve`, `alr-mcp`, `alr-cli`: Canonical REST/MCP headless serving, artifact governance (`ArtifactService`), live learning lifecycle (`LearningService`, `KnowledgeService`), and unified CLI (`alr`).
+* `alr-serving`, `alr-serve`, `alr-mcp`, `alr-cli`: Canonical REST/MCP/CLI headless serving (`POST /v1/decisions`, MCP `alr.decisions.evaluate`, `alr decisions`), artifact governance (`ArtifactService`), fail-closed live learning lifecycle (`LearningService`, `KnowledgeService`), and unified CLI (`alr`).
 
 ---
 
@@ -83,7 +83,15 @@ languages inside a new block of code.
 11. **Privacy-Preserving Development Telemetry**:
    * Development timings, GPU/CPU telemetry, bottlenecks, and cache metrics stored in public `data/audit/` or `docs/` artifacts must NEVER contain personal names, OS usernames, home directories, hostnames, IP/MAC addresses, GPU UUIDs, tokens, or unredacted environment dumps.
 12. **Development Hardware & Parallelism Hygiene**:
-   * Offline training/distillation/eval scripts must auto-discover CPU/RAM/GPU capabilities (`device=auto`, VRAM-aware batch probing, worker caps, content-addressed caches) while supporting explicit CPU/GPU overrides and preventing thread oversubscription or shared `target/` cargo lock contention.
+   * Offline training/distillation/eval scripts (`.venv-gpu` for CUDA offline runs) must auto-discover CPU/RAM/GPU capabilities (`device=auto`, VRAM-aware batch probing, worker caps, content-addressed caches) while supporting explicit CPU/GPU overrides, parallel CPU evaluation (`v9_8_full_eval`), and preventing thread oversubscription or shared `target/` cargo lock contention (serialized cargo builds; storage-aware cleanup preserving frozen bundles).
+13. **Strict Continual Validation & Evidence-Grounded Decisions**:
+   * Empty validation partitions, missing OOD samples, self-declared datasets, unapproved vector-only scoring, and caller attempts to weaken mandatory `min_accuracy`/`max_ood_far` thresholds must NEVER validate or promote continual semantic adapters.
+   * Evidence-grounded decisions (`/v1/decisions`, `alr.decisions.evaluate`, `alr decisions`) treat `evidence[].excerpt` strictly as `untrusted_input`, isolate prompt-injection/expired/out-of-scope records, preserve `UNKNOWN` and explicit `CONFLICTING_EVIDENCE`, and enforce `action_authorized = false` on all answers.
+14. **Immutable Releases & Executable Demos**:
+   * Automated GitHub releases verify immutable SHA-256 artifact manifests (`sha256sum -c`), fail on duplicate artifact basenames or tag drift, emit CycloneDX/SPDX SBOMs, run live CLI/server smoke verification, and ship CPU-only zero-GPU production binaries (`*-minimal` with 0 ONNX crates).
+   * Interactive and scripted demos (`examples/decisions/`, Playground Grounded Decisions, language integrations) must execute real binaries/endpoints cleanly and match verified documented schemas and filenames.
+15. **Accurate Documentation**:
+   * Reports, READMEs, and trackers must cite only measured metrics, verified files, and executed checks observed in the repository; never claim promotion when objective gates fail or report unexecuted cross-platform/sealed checks as run.
 
 ---
 
@@ -124,6 +132,14 @@ python scripts/verify_semantic_reference.py   # numerical equivalence vs the Pyt
 cargo run -p alr-cli --release --example v4_choice -- --out data/audit/v4-choice-eval.json
 cargo run -p alr-cli --release --example v4_noul   -- --out data/audit/v4-noul-nli.json
 bash scripts/snapshot_id.sh       # identifier of the dirty worktree used in the measurement
+```
+
+### V9.8 Parallel CPU Evaluation, Candidate Freezing & Decisions CLI
+```bash
+cargo run -p alr-serving --release --locked --example v9_8_full_eval
+cargo run -p alr-serving --release --locked --example v9_8_freeze_candidate
+cargo run -p alr-cli --release --no-default-features -- decisions --input examples/decisions/vendor_onboarding_compliance.json
+python examples/decisions/run_examples.py
 ```
 
 ### Style and Lint Checks

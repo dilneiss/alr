@@ -1,0 +1,28 @@
+{
+  "decisionPrompt": "Verify temporal staleness enforcement when certification has expired before reference_time.",
+  "subject": { "id": "supplier_nordic", "type": "supplier", "name": "Nordic Cold Chain Ltd" },
+  "compatibility": "alr",
+  "profile": "balanced",
+  "risk_class": "sensitive",
+  "reference_time": "2026-12-03T00:00:00Z",
+  "max_evidence_age_secs": 31536000,
+  "evidence": [
+    {
+      "id": "ev_expired_cert",
+      "source_type": "audit_report",
+      "uri": "https://certs.nordic.example/gdp-2024.pdf",
+      "excerpt": "GDP pharma logistics compliance certificate issued through 2025-11-30.",
+      "subject_id": "supplier_nordic",
+      "published_at": "2024-11-30T00:00:00Z",
+      "retrieved_at": "2026-12-03T00:00:00Z",
+      "valid_until": "2025-11-30T23:59:59Z",
+      "trust_tier": "trusted_external"
+    }
+  ],
+  "questions": {
+    "gdp_certificate_valid_now": {
+      "type": "noul",
+      "proposition": "Nordic Cold Chain holds a currently valid GDP compliance certificate"
+    }
+  }
+}

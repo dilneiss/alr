@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "generated_at_utc": "2026-12-03T13:16:19.701454+00:00",
+  "hardware": {
+    "cpu": {
+      "os": "Windows-10-10.0.26300-SP0",
+      "machine": "AMD64",
+      "logical_cpus": 20,
+      "physical_cores": 14,
+      "cpu_model": "13th Gen Intel(R) Core(TM) i7-13650HX"
+    },
+    "ram": {
+      "total_bytes": 68388864000,
+      "available_bytes": 33370533888,
+      "total_gib": 63.69,
+      "available_gib": 31.08
+    },
+    "gpu": {
+      "pytorch_version": "2.11.0+cu128",
+      "cuda_available": true,
+      "cuda_build_version": "12.8",
+      "cudnn_available": true,
+      "cudnn_version": 91900,
+      "device_count": 1,
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+          "compute_capability": "8.6",
+          "multi_processor_count": 20,
+          "total_vram_mib": 6143.5,
+          "free_vram_mib": 5161.0,
+          "bf16_supported": true
+        }
+      ]
+    }
+  },
+  "offline_gpu_peak_vram_mib": {
+    "accel_probe_a5_vram_mib": 801.94,
+    "latest_calibration_run_vram_mib": 1945.27,
+    "historical_v97_6_model_max_vram_mib": 1333.61
+  },
+  "production_cpu_only_binaries": {
+    "alr_serve_release": {
+      "size_bytes": 11295744,
+      "sha256": "5eb505ece6fd443d10cb504653ff3caff13ac5ed8d50fbafafc1a4ee09964db6",
+      "cpu_only_passed": true
+    },
+    "alr_serve_minimal": {
+      "size_bytes": 11274240,
+      "sha256": "4e9755f77de6befb678178701c66a08cd8b0fa8e05bb178b9bf33ea8ce4f0480",
+      "cpu_only_passed": true
+    },
+    "alr_cli_minimal": {
+      "size_bytes": 24861696,
+      "sha256": "53d17a7a3a24e96286c174525f3e22439715b13e4dea5345b7b7277b8754d3ca",
+      "cpu_only_passed": true
+    }
+  },
+  "model_memory_and_compression": {
+    "v98_primary_disk_bytes": 9670804,
+    "v98_primary_weight_ram_bytes": 7892832,
+    "v98_primary_f32_dequant_total_ram_bytes": 13250400,
+    "v98_primary_int8_compact_total_ram_bytes": 7892832,
+    "v98_primary_int8_compact_dequant_slab_bytes": 0,
+    "v98_pareto_p5m_disk_bytes": 3409019,
+    "v98_pareto_p5m_int8_compact_total_ram_bytes": 2514912
+  },
+  "storage_footprint": {
+    "target_total": {
+      "bytes": 58923097874,
+      "gib": 54.876,
+      "files": 72947
+    },
+    "volume": {
+      "total_gib": 931.51,
+      "used_gib": 768.18,
+      "free_gib": 163.33
+    },
+    "breakdown": {
+      "target_debug": {
+        "exists": true,
+        "bytes": 43438554958,
+        "mib": 41426.23,
+        "files": 40868
+      },
+      "target_release": {
+        "exists": true,
+        "bytes": 10302116647,
+        "mib": 9824.86,
+        "files": 19054
+      },
+      "target_minimal_release": {
+        "exists": true,
+        "bytes": 1823192975,
+        "mib": 1738.73,
+        "files": 4326
+      },
+      "data_cache": {
+        "exists": true,
+        "bytes": 355080577,
+        "mib": 338.63,
+        "files": 38
+      },
+      "data_models": {
+        "exists": true,
+        "bytes": 59015430,
+        "mib": 56.28,
+        "files": 7
+      },
+      "models_frozen": {
+        "exists": true,
+        "bytes": 663822583,
+        "mib": 633.07,
+        "files": 432
+      },
+      "data_audit_v9": {
+        "exists": true,
+        "bytes": 4301495,
+        "mib": 4.1,
+        "files": 194
+      },
+      "data_datasets": {
+        "exists": true,
+        "bytes": 1211888832,
+        "mib": 1155.75,
+        "files": 118
+      }
+    }
+  }
+}

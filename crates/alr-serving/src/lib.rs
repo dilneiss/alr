@@ -27,6 +27,7 @@ pub mod cascade;
 pub mod catalog;
 pub mod config;
 pub mod decision;
+pub mod decisions;
 pub mod evidence;
 pub mod knowledge;
 pub mod learning;

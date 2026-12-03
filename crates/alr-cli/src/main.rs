@@ -224,6 +224,18 @@ enum Commands {
         #[arg(long, default_value = "informational")]
         risk: String,
     },
+    /// Evaluate an evidence-grounded single or batch (1..=100 questions) ALR Decisions payload locally on CPU.
+    Decisions {
+        /// Path to a JSON file or inline JSON payload following DecisionsRequest.
+        #[arg(long)]
+        input: String,
+        #[arg(long, default_value = "balanced")]
+        profile: String,
+        #[arg(long, default_value = "informational")]
+        risk: String,
+        #[arg(long, default_value = "alr")]
+        compatibility: String,
+    },
     /// Execute read-only single-shot final evaluation against a maintainer-controlled submission manifest.
     #[command(name = "final-eval")]
     FinalEval {
@@ -1659,6 +1671,62 @@ async fn main() -> Result<()> {
             } else {
                 alr_agent::systemone::SystemOneEngine::new().ask(&sys_req)?
             };
+            println!("{}", serde_json::to_string_pretty(&resp)?);
+        }
+        Commands::Decisions {
+            input,
+            profile,
+            risk,
+            compatibility,
+        } => {
+            let raw = if std::path::Path::new(&input).is_file() {
+                std::fs::read_to_string(&input)?
+            } else {
+                input
+            };
+            let val: serde_json::Value = serde_json::from_str(&raw)?;
+            alr_models::decisions::check_json_depth(
+                &val,
+                alr_models::decisions::DECISIONS_MAX_JSON_DEPTH,
+            )?;
+            let mut dec_req: alr_models::decisions::DecisionsRequest = serde_json::from_value(val)?;
+            if dec_req.profile.is_none() {
+                dec_req.profile = Some(alr_models::decisions::DecisionExecutionProfile::parse(
+                    &profile,
+                )?);
+            }
+            if dec_req.compatibility.is_none() {
+                dec_req.compatibility = Some(
+                    alr_models::decisions::DecisionCompatibilityMode::parse(&compatibility)?,
+                );
+            }
+            let effective_risk = dec_req
+                .risk_class
+                .as_deref()
+                .unwrap_or(&risk)
+                .trim()
+                .to_ascii_lowercase();
+            let parsed_risk = match effective_risk.as_str() {
+                "" | "informational" => alr_models::decision_runtime::RiskClass::Informational,
+                "reversible" => alr_models::decision_runtime::RiskClass::Reversible,
+                "external_action" => alr_models::decision_runtime::RiskClass::ExternalAction,
+                "sensitive" => alr_models::decision_runtime::RiskClass::Sensitive,
+                "financial" => alr_models::decision_runtime::RiskClass::Financial,
+                "irreversible" => alr_models::decision_runtime::RiskClass::Irreversible,
+                other => anyhow::bail!("unknown risk_class `{other}`"),
+            };
+            let exec_prof = dec_req.profile.unwrap_or_default();
+            let svc = alr_models::decision_runtime::UnifiedDecisionService::from_env(
+                alr_semantic::SEMANTIC_ENGINE_VERSION,
+            )
+            .with_profile(exec_prof.to_budget_profile());
+            let ctx = alr_models::decisions::DecisionsEvalContext {
+                decision_service: Some(&svc),
+                risk_class: parsed_risk,
+                model_name: alr_semantic::SEMANTIC_ENGINE_VERSION,
+                ..Default::default()
+            };
+            let resp = alr_models::decisions::evaluate_decisions(&dec_req, &ctx)?;
             println!("{}", serde_json::to_string_pretty(&resp)?);
         }
         Commands::FinalEval {

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "candidate_id": "v9_8_primary_alrka1",
+  "dataset_id": "banking77",
+  "fitted_on_split": "heldout_cal",
+  "selection_basis": "v9.8_disjoint_ridge_and_conformal",
+  "calibrator": {
+    "kind": "identity"
+  },
+  "cal_samples": 800,
+  "cal_nll": 0.35,
+  "cal_ece": 0.11703027849648756
+}

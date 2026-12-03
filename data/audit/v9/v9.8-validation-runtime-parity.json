@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "source_commit": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+  "verified_by_unit_and_integration_tests": [
+    "continual_semantic::tests::p0_security_empty_val_missing_ood_vector_only_weak_policy_replay_and_contamination",
+    "v9_8_continual_security_tests::v9_8_validation_runtime_parity_comparison"
+  ],
+  "live_http_checks": {
+    "vector_only_without_preview_or_probe_status": 403,
+    "vector_only_validated": null,
+    "vector_only_reason": "continual semantic validation requires an independently trusted `dataset_id`",
+    "trusted_dataset_full_runtime_qualified": true
+  },
+  "invariants": {
+    "validation_uses_production_score_with_bank": true,
+    "vector_only_scoring_without_runtime_probe_rejected": true,
+    "negation_guard_verified_during_validation": true,
+    "criteria_and_encoder_digest_bound_to_evidence": true
+  }
+}

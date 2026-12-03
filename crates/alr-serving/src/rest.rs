@@ -93,6 +93,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/health", get(health))
         .route("/v1/systemone", post(systemone))
         .route("/api/v1/systemone", post(systemone))
+        .route("/v1/decisions", post(decisions_evaluate))
         .route("/api/v1/decisions", post(decisions))
         .route("/api/decision", post(decisions))
         .route("/v1/chat/completions", post(decisions))
@@ -308,6 +309,36 @@ async fn systemone(
     // through `serde_json::Value` would widen probabilities to `f64` and change
     // the bytes on the wire.
     Ok(Json(resp))
+}
+
+async fn decisions_evaluate(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(raw): Json<Value>,
+) -> Result<Json<alr_models::decisions::DecisionsResponse>, ApiError> {
+    let _principal = state.auth.authenticate(&headers)?;
+    state.count_request();
+    alr_models::decisions::check_json_depth(&raw, alr_models::decisions::DECISIONS_MAX_JSON_DEPTH)
+        .map_err(|e| ApiError::new(StatusCode::BAD_REQUEST, e.to_string()))?;
+    let mut req: alr_models::decisions::DecisionsRequest =
+        serde_json::from_value(raw).map_err(|e| {
+            ApiError::new(
+                StatusCode::BAD_REQUEST,
+                format!("invalid decisions payload: {e}"),
+            )
+        })?;
+    if req.consistency.is_none() {
+        if let Some(hdr) = headers
+            .get("x-alr-consistency")
+            .and_then(|v| v.to_str().ok())
+        {
+            req.consistency = Some(hdr.to_string());
+        }
+    }
+    state
+        .evaluate_decisions_scoped(&req)
+        .map(Json)
+        .map_err(|err| ApiError::new(err.status_code(), err.message()))
 }
 
 async fn decisions(
@@ -1206,6 +1237,10 @@ async fn learning_semantic_observe(
         .get("text")
         .and_then(|v| v.as_str())
         .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`text` is required"))?;
+    state
+        .input_limits
+        .check_text("text", text)
+        .map_err(|e| ApiError::new(StatusCode::BAD_REQUEST, e.to_string()))?;
     let domain = body.get("domain").and_then(|v| v.as_str());
     let label = body.get("label").and_then(|v| v.as_str());
     let wrong_label = body.get("wrong_label").and_then(|v| v.as_str());
@@ -1269,6 +1304,8 @@ async fn learning_semantic_validate(
         .get("adapter_id")
         .and_then(|v| v.as_str())
         .ok_or_else(|| ApiError::new(StatusCode::BAD_REQUEST, "`adapter_id` is required"))?;
+    let dataset_id = body.get("dataset_id").and_then(|v| v.as_str());
+    let task_profile = body.get("task_profile").and_then(|v| v.as_str());
     let candidates: Vec<(String, String)> = match body.get("criteria") {
         Some(c) => alr_models::dynamic_choice::candidates_from_criteria(c)
             .map_err(|e| ApiError::new(StatusCode::BAD_REQUEST, e.to_string()))?
@@ -1286,18 +1323,35 @@ async fn learning_semantic_validate(
                 .collect()
         })
         .unwrap_or_default();
-    let min_acc = body
-        .get("min_accuracy")
-        .and_then(|v| v.as_f64())
-        .unwrap_or(0.5);
-    let max_far = body
-        .get("max_ood_far")
-        .and_then(|v| v.as_f64())
-        .unwrap_or(0.15);
+    let parse_opt_f64 = |field: &str| -> Result<Option<f64>, ApiError> {
+        let Some(v) = body.get(field) else {
+            return Ok(None);
+        };
+        if v.is_null() {
+            return Ok(None);
+        }
+        let num = v.as_f64().ok_or_else(|| {
+            ApiError::new(
+                StatusCode::BAD_REQUEST,
+                format!("`{field}` must be a finite number"),
+            )
+        })?;
+        if !num.is_finite() {
+            return Err(ApiError::new(
+                StatusCode::BAD_REQUEST,
+                format!("`{field}` must be finite"),
+            ));
+        }
+        Ok(Some(num))
+    };
+    let min_acc = parse_opt_f64("min_accuracy")?;
+    let max_far = parse_opt_f64("max_ood_far")?;
     Ok(Json(state.learning.semantic_validate(
         domain,
         adapter_id,
         &principal.actor,
+        dataset_id,
+        task_profile,
         &candidates,
         &heldout_ood,
         min_acc,
@@ -1417,8 +1471,13 @@ async fn artifacts_restore_reconcile(
     state.count_request();
     let mut outcome = state.artifacts.reconcile_restore(&principal.actor, &body)?;
     let purged_skills = state.knowledge.reconcile_revoked_skills()?;
+    let purged_continual = state.learning.reconcile_revoked_continual()?;
     if let Some(obj) = outcome.as_object_mut() {
         obj.insert("purged_revoked_skills".to_string(), json!(purged_skills));
+        obj.insert(
+            "purged_revoked_continual_adapters".to_string(),
+            json!(purged_continual),
+        );
     }
     Ok(Json(outcome))
 }

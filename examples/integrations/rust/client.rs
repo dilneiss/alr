@@ -5,6 +5,7 @@ use alr_agent::systemone::{
     SystemOneEngine, SystemOneQuestionDef, SystemOneQuestionType, SystemOneRequest,
 };
 use alr_models::decision_runtime::{DecisionBudgetProfile, RiskClass, UnifiedDecisionService};
+use alr_models::decisions::{evaluate_decisions, DecisionsEvalContext, DecisionsRequest};
 use serde_json::json;
 use std::collections::HashMap;
 
@@ -41,4 +42,34 @@ pub fn evaluate_support_ticket() {
         .answers
         .values()
         .all(|env| !env.action_authorized));
+
+    let dec_req: DecisionsRequest = serde_json::from_value(json!({
+        "decisionPrompt": "Verify vendor SOC 2 posture and onboarding disposition.",
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "evidence": [{
+            "id": "ev_soc2",
+            "source_type": "audit_report",
+            "excerpt": "Vendor holds active SOC 2 Type II certification with zero open exceptions.",
+            "trust_tier": "trusted_external"
+        }],
+        "questions": {
+            "route": {
+                "type": "choice",
+                "instructions": "Select onboarding disposition",
+                "criteria": {
+                    "approve_vendor": "Verified active SOC 2 Type II certification",
+                    "reject_vendor": "Confirmed critical security disqualification"
+                }
+            },
+            "soc2_valid": {
+                "type": "noul",
+                "proposition": "Vendor holds active SOC 2 Type II certification"
+            }
+        }
+    }))
+    .expect("valid DecisionsRequest");
+    let dec_resp = evaluate_decisions(&dec_req, &DecisionsEvalContext::default())
+        .expect("ALR Decisions evaluation succeeds");
+    assert!(dec_resp.answers.values().all(|a| !a.action_authorized));
 }

@@ -1,0 +1,62 @@
+{
+  "decisionPrompt": "Decide support escalation and refund routing from customer ledger and ticket transcript.",
+  "subject": { "id": "ticket_84910", "type": "support_ticket", "name": "Duplicate Card Charge Inquiry" },
+  "compatibility": "alr",
+  "profile": "balanced",
+  "risk_class": "financial",
+  "reference_time": "2026-12-03T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_ledger",
+      "source_type": "system_record",
+      "uri": "ledger://tx/chg_99182",
+      "excerpt": "Two settled authorizations of USD 149.00 appear 42 seconds apart on the same merchant reference INV-84910.",
+      "subject_id": "ticket_84910",
+      "published_at": "2026-12-02T21:10:00Z",
+      "retrieved_at": "2026-12-03T00:00:00Z",
+      "trust_tier": "verified_internal"
+    },
+    {
+      "id": "ev_policy",
+      "source_type": "policy_document",
+      "uri": "policy://refunds/duplicate-charge",
+      "excerpt": "Duplicate settled charges under USD 500 qualify for fast refund review after human operator verification.",
+      "subject_id": "ticket_84910",
+      "published_at": "2026-01-10T00:00:00Z",
+      "retrieved_at": "2026-12-03T00:00:00Z",
+      "trust_tier": "verified_internal"
+    }
+  ],
+  "questions": {
+    "support_queue": {
+      "type": "choice",
+      "instructions": "Assign ticket to specialized support queue",
+      "criteria": {
+        "transaction_charged_twice": "customer billed more than once for the same transaction",
+        "cancel_transfer": "customer requesting cancellation of a pending wire transfer",
+        "card_not_working": "physical card rejected at terminal or ATM"
+      }
+    },
+    "duplicate_settled": {
+      "type": "noul",
+      "proposition": "Two settled authorizations appear for the same merchant reference"
+    },
+    "under_500_threshold": {
+      "type": "noul",
+      "proposition": "The charge amount is at most USD 500"
+    },
+    "urgency_score": {
+      "type": "score",
+      "instructions": "Rate billing urgency from 0 to 3",
+      "min": 0.0,
+      "max": 3.0,
+      "direction": "ascending",
+      "levels": [
+        "0: informational billing question",
+        "1: minor delayed invoice sync",
+        "2: confirmed duplicate charge requiring operator refund",
+        "3: large systemic outage impacting multiple accounts"
+      ]
+    }
+  }
+}

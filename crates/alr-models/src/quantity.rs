@@ -1068,7 +1068,36 @@ fn is_identifier_prefix(prev: &str) -> bool {
             | "porta"
             | "code"
             | "codigo"
+            | "container"
+            | "conteiner"
+            | "lote"
+            | "lot"
+            | "batch"
+            | "sector"
+            | "setor"
+            | "pallet"
+            | "unit"
+            | "unidade"
+            | "room"
+            | "sala"
+            | "box"
+            | "caixa"
+            | "gate"
+            | "rack"
+            | "slot"
     )
+}
+
+fn is_calendar_year_token(num_part: &str, prev: &str) -> bool {
+    num_part.len() == 4
+        && num_part.bytes().all(|b| b.is_ascii_digit())
+        && num_part
+            .parse::<u16>()
+            .is_ok_and(|yr| (1900..=2100).contains(&yr))
+        && matches!(
+            prev,
+            "for" | "in" | "em" | "de" | "ano" | "year" | "since" | "desde" | "during" | "durante"
+        )
 }
 
 fn looks_like_entity_slot_word(w: &str) -> bool {
@@ -1351,6 +1380,14 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
             } else {
                 UnitId::Dimensionless
             };
+
+            if matches!(unit_id, UnitId::Dimensionless)
+                && att_unit_opt.is_none()
+                && cur_hint.is_none()
+                && is_calendar_year_token(&num_part, prev)
+            {
+                continue;
+            }
 
             let strong_pt = cur_hint == Some(CurrencyCode::Brl) || has_text_pt_cue;
             let strong_en = matches!(cur_hint, Some(CurrencyCode::Usd | CurrencyCode::Gbp))
@@ -2072,6 +2109,20 @@ pub fn evaluate_quantitative_entailment(
         hq.canonical_f64,
         hq.comparator,
     );
+    // Bare exact unitless numbers without inequality comparators (e.g. version strings like
+    // `TLS 1.3`, document IDs like `ISO 27001` or `Invoice 900`) are topic identifiers, not
+    // settled magnitudes; never let matching identifiers override negation or polarity in Noul.
+    if pq.unit_family == UnitFamily::Dimensionless
+        && hq.unit_family == UnitFamily::Dimensionless
+        && matches!(pq.comparator, ComparatorKind::Exact)
+        && matches!(hq.comparator, ComparatorKind::Exact)
+        && !asks_within
+        && !asks_exceeded
+        && entail
+        && !contra
+    {
+        return QuantitativeComparisonOutcome::not_applicable();
+    }
     QuantitativeComparisonOutcome {
         verdict: if entail {
             QuantitativeVerdict::True
@@ -2136,11 +2187,29 @@ pub fn has_genuine_quantity_conflict(premise: &str) -> bool {
 /// Quantitative threshold alignment score between a text input and a rubric level description
 /// (returns `(matched_score, contradicted_penalty)` in `[0.0, 1.0]`).
 pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -> (f64, f64) {
-    let in_q = extract_quantity_evidence(input_text);
+    let raw_in = extract_quantity_evidence(input_text);
     let lvl_q = extract_quantity_evidence(level_desc);
-    if in_q.is_empty() || lvl_q.is_empty() {
+    if raw_in.is_empty() || lvl_q.is_empty() {
         return (0.0, 0.0);
     }
+    // When both observed measurements and SLA/policy limit bounds exist in the input text
+    // (e.g. "resolved in 96 hours breaching 72 hour limit"), evaluate rubric thresholds strictly
+    // against the observed performance values.
+    let has_obs = raw_in.iter().any(|q| q.role == QuantityRole::ObservedValue);
+    let has_policy = raw_in.iter().any(|q| {
+        matches!(
+            q.role,
+            QuantityRole::PolicyUpperBound | QuantityRole::PolicyLowerBound
+        )
+    });
+    let in_q: Vec<QuantityEvidence> = if has_obs && has_policy {
+        raw_in
+            .into_iter()
+            .filter(|q| q.role == QuantityRole::ObservedValue)
+            .collect()
+    } else {
+        raw_in
+    };
     let mut hits = 0.0f64;
     let mut misses = 0.0f64;
     let mut checked = 0usize;

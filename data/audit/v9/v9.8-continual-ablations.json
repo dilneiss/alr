@@ -1,0 +1,128 @@
+{
+  "ablations": [
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L0_FrozenZeroShot",
+      "missing_far": 0.01,
+      "p50_latency_ms": 14.431299999999998,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L1_CentroidEma_N60",
+      "missing_far": 0.01,
+      "p50_latency_ms": 11.329199999999998,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L2_CentroidEma_N250",
+      "missing_far": 0.01,
+      "p50_latency_ms": 11.9585,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L3_MultiPrototype_N250",
+      "missing_far": 0.01,
+      "p50_latency_ms": 11.090399999999999,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L4_MultiPrototypeHardNeg_N250",
+      "missing_far": 0.01,
+      "p50_latency_ms": 11.3938,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L5_MultiProto_HardNeg_OOD_N250",
+      "missing_far": 0.01,
+      "p50_latency_ms": 11.076199999999998,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 252765,
+      "adapter_labels": 31,
+      "correct_resolution": 0.37666666666666665,
+      "coverage": 0.37666666666666665,
+      "level": "L6_Governed_Validation_Quarantine",
+      "missing_far": 0.0,
+      "p50_latency_ms": 12.2005,
+      "quarantined_injected_conflicts": 1,
+      "selective_accuracy": 1.0,
+      "teacher_call_rate": 0.6333333333333333,
+      "top1": 0.8233333333333334
+    },
+    {
+      "adapter_bytes": 252765,
+      "adapter_labels": 31,
+      "correct_resolution": 0.37666666666666665,
+      "coverage": 0.37666666666666665,
+      "level": "L7_Persisted_Restart_Full_N500",
+      "missing_far": 0.0,
+      "p50_latency_ms": 11.4826,
+      "quarantined_injected_conflicts": 1,
+      "selective_accuracy": 1.0,
+      "teacher_call_rate": 0.6333333333333333,
+      "top1": 0.8233333333333334
+    }
+  ],
+  "provenance": {
+    "dataset": "continual_ablations_L0_to_L7",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "fe0d0fe429432487d6e73f64a1575d02aa0ddd4cdfedd5c46540dd79b1a688af",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 8,
+    "source_revision": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "223566987563af37"
+  },
+  "schema": 1
+}

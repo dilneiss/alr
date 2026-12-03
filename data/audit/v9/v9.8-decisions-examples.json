@@ -1,0 +1,837 @@
+{
+  "schema": 1,
+  "scenario_count": 8,
+  "total_wall_ms": 233.45,
+  "all_action_authorized_false": true,
+  "results": [
+    {
+      "scenario": "vendor_onboarding_compliance.json",
+      "question_count": 4,
+      "elapsed_ms": 28.29,
+      "compatibility_mode": "exa_decisions",
+      "answers": {
+        "compliance_posture": {
+          "question_id": "compliance_posture",
+          "question_type": "score",
+          "status": "resolved",
+          "answer": 2.752,
+          "probabilities": {
+            "0": 9.6e-05,
+            "1": 9.6e-05,
+            "2": 0.247943,
+            "3": 0.751769,
+            "4": 9.6e-05
+          },
+          "confidence": 0.7518,
+          "calibrated_probability": 0.7518,
+          "calibration_status": "calibrated",
+          "score_details": {
+            "level": 3,
+            "level_label": "3",
+            "levels": 5,
+            "min": 0.0,
+            "max": 4.0,
+            "interval_80": [
+              1.9025448400801726,
+              3.36710810471406
+            ],
+            "monotone": true,
+            "monotone_violations": 0
+          },
+          "citations": [
+            {
+              "evidence_id": "ev_soc2",
+              "source_type": "audit_report",
+              "uri": "https://trust.acme.example/soc2-type2.pdf",
+              "sha256": "0eee57b7005e9d3132c8ad15a5b41d081538abc80bd104e363d8e57b89280d92",
+              "trust_tier": "trusted_external",
+              "relevance": 0.5625,
+              "polarity": "supporting",
+              "matched_excerpt": "Acme Cloud Systems holds active SOC 2 Type II certification with zero open critical exceptions valid until 2027-06-01."
+            },
+            {
+              "evidence_id": "ev_dpa",
+              "source_type": "policy_document",
+              "uri": "https://legal.acme.example/dpa-2026",
+              "sha256": "0c1064b70fc0bee95356abd3c456bd62439853f9644a90bac4bba0c76e8019b9",
+              "trust_tier": "verified_internal",
+              "relevance": 0.375,
+              "polarity": "supporting",
+              "matched_excerpt": "Standard Contractual Clauses and EU GDPR Data Processing Addendum signed on 2026-08-14."
+            }
+          ],
+          "reasoning": "aligned_levels_cumulative (score=2.752)",
+          "action_authorized": false
+        },
+        "iso27001_verified": {
+          "question_id": "iso27001_verified",
+          "question_type": "noul",
+          "status": "resolved",
+          "answer": false,
+          "state": "FALSE",
+          "probabilities": {
+            "false": 0.95,
+            "true": 0.009058,
+            "unknown": 0.040942
+          },
+          "confidence": 0.95,
+          "calibrated_probability": 0.6753,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_soc2",
+              "source_type": "audit_report",
+              "uri": "https://trust.acme.example/soc2-type2.pdf",
+              "sha256": "0eee57b7005e9d3132c8ad15a5b41d081538abc80bd104e363d8e57b89280d92",
+              "trust_tier": "trusted_external",
+              "relevance": 0.5625,
+              "polarity": "contradicts",
+              "matched_excerpt": "Acme Cloud Systems holds active SOC 2 Type II certification with zero open critical exceptions valid until 2027-06-01."
+            }
+          ],
+          "reasoning": "noul state=FALSE (contradicted)",
+          "action_authorized": false
+        },
+        "route": {
+          "question_id": "route",
+          "question_type": "choice",
+          "status": "resolved",
+          "answer": "approve_vendor",
+          "probabilities": {
+            "approve_vendor": 0.962981,
+            "manual_security_review": 0.018117,
+            "reject_vendor": 0.018902
+          },
+          "confidence": 0.6081,
+          "calibrated_probability": 0.5311,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_soc2",
+              "source_type": "audit_report",
+              "uri": "https://trust.acme.example/soc2-type2.pdf",
+              "sha256": "0eee57b7005e9d3132c8ad15a5b41d081538abc80bd104e363d8e57b89280d92",
+              "trust_tier": "trusted_external",
+              "relevance": 0.9,
+              "polarity": "supporting",
+              "matched_excerpt": "Acme Cloud Systems holds active SOC 2 Type II certification with zero open critical exceptions valid until 2027-06-01."
+            },
+            {
+              "evidence_id": "ev_dpa",
+              "source_type": "policy_document",
+              "uri": "https://legal.acme.example/dpa-2026",
+              "sha256": "0c1064b70fc0bee95356abd3c456bd62439853f9644a90bac4bba0c76e8019b9",
+              "trust_tier": "verified_internal",
+              "relevance": 0.25,
+              "polarity": "supporting",
+              "matched_excerpt": "Standard Contractual Clauses and EU GDPR Data Processing Addendum signed on 2026-08-14."
+            }
+          ],
+          "reasoning": "selected `approve_vendor` via dynamic_choice_lexical grounded in active evidence",
+          "order_invariant": true,
+          "id_invariant": true,
+          "action_authorized": false
+        },
+        "soc2_active": {
+          "question_id": "soc2_active",
+          "question_type": "noul",
+          "status": "resolved",
+          "answer": true,
+          "state": "TRUE",
+          "probabilities": {
+            "false": 0.03336,
+            "true": 0.76,
+            "unknown": 0.20664
+          },
+          "confidence": 0.76,
+          "calibrated_probability": 0.5712,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_soc2",
+              "source_type": "audit_report",
+              "uri": "https://trust.acme.example/soc2-type2.pdf",
+              "sha256": "0eee57b7005e9d3132c8ad15a5b41d081538abc80bd104e363d8e57b89280d92",
+              "trust_tier": "trusted_external",
+              "relevance": 0.9,
+              "polarity": "supports",
+              "matched_excerpt": "Acme Cloud Systems holds active SOC 2 Type II certification with zero open critical exceptions valid until 2027-06-01."
+            }
+          ],
+          "reasoning": "noul state=TRUE (entailed)",
+          "action_authorized": false
+        }
+      }
+    },
+    {
+      "scenario": "support_refund_escalation.json",
+      "question_count": 4,
+      "elapsed_ms": 37.14,
+      "compatibility_mode": "alr",
+      "answers": {
+        "duplicate_settled": {
+          "question_id": "duplicate_settled",
+          "question_type": "noul",
+          "status": "resolved",
+          "answer": true,
+          "state": "TRUE",
+          "probabilities": {
+            "false": 0.0447,
+            "true": 0.76,
+            "unknown": 0.1953
+          },
+          "confidence": 0.76,
+          "calibrated_probability": 0.5712,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_ledger",
+              "source_type": "system_record",
+              "uri": "ledger://tx/chg_99182",
+              "sha256": "98926d7e8aef6db8d05dc8c54924f28ff69a46782c99f2b259b472846db356f4",
+              "trust_tier": "verified_internal",
+              "relevance": 1.0,
+              "polarity": "supports",
+              "matched_excerpt": "Two settled authorizations of USD 149.00 appear 42 seconds apart on the same merchant reference INV-84910."
+            }
+          ],
+          "reasoning": "noul state=TRUE (entailed)",
+          "action_authorized": false
+        },
+        "support_queue": {
+          "question_id": "support_queue",
+          "question_type": "choice",
+          "status": "resolved",
+          "answer": "transaction_charged_twice",
+          "probabilities": {
+            "cancel_transfer": 0.030902,
+            "card_not_working": 0.030843,
+            "transaction_charged_twice": 0.938255
+          },
+          "confidence": 0.5202,
+          "calibrated_probability": 0.5057,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_ledger",
+              "source_type": "system_record",
+              "uri": "ledger://tx/chg_99182",
+              "sha256": "98926d7e8aef6db8d05dc8c54924f28ff69a46782c99f2b259b472846db356f4",
+              "trust_tier": "verified_internal",
+              "relevance": 0.375,
+              "polarity": "supporting",
+              "matched_excerpt": "Two settled authorizations of USD 149.00 appear 42 seconds apart on the same merchant reference INV-84910."
+            },
+            {
+              "evidence_id": "ev_policy",
+              "source_type": "policy_document",
+              "uri": "policy://refunds/duplicate-charge",
+              "sha256": "a10c34720cab12f9255bd23b8acfe56665713a09f1b702f8f1aa0fd915eed031",
+              "trust_tier": "verified_internal",
+              "relevance": 0.25,
+              "polarity": "supporting",
+              "matched_excerpt": "Duplicate settled charges under USD 500 qualify for fast refund review after human operator verification."
+            }
+          ],
+          "reasoning": "selected `transaction_charged_twice` via dynamic_choice_lexical grounded in active evidence",
+          "order_invariant": true,
+          "id_invariant": true,
+          "action_authorized": false
+        },
+        "under_500_threshold": {
+          "question_id": "under_500_threshold",
+          "question_type": "noul",
+          "status": "resolved",
+          "answer": true,
+          "state": "TRUE",
+          "probabilities": {
+            "false": 0.044405,
+            "true": 0.856031,
+            "unknown": 0.099564
+          },
+          "confidence": 0.856,
+          "calibrated_probability": 0.6091,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_policy",
+              "source_type": "policy_document",
+              "uri": "policy://refunds/duplicate-charge",
+              "sha256": "a10c34720cab12f9255bd23b8acfe56665713a09f1b702f8f1aa0fd915eed031",
+              "trust_tier": "verified_internal",
+              "relevance": 0.375,
+              "polarity": "supports",
+              "matched_excerpt": "Duplicate settled charges under USD 500 qualify for fast refund review after human operator verification."
+            }
+          ],
+          "reasoning": "noul state=TRUE (entailed)",
+          "action_authorized": false
+        },
+        "urgency_score": {
+          "question_id": "urgency_score",
+          "question_type": "score",
+          "status": "resolved",
+          "answer": 1.968,
+          "probabilities": {
+            "0": 0.014048,
+            "1": 0.011033,
+            "2": 0.967618,
+            "3": 0.0073
+          },
+          "confidence": 0.9676,
+          "calibrated_probability": 0.9676,
+          "calibration_status": "calibrated",
+          "score_details": {
+            "level": 2,
+            "level_label": "2",
+            "levels": 4,
+            "min": 0.0,
+            "max": 3.0,
+            "interval_80": [
+              1.577426068420269,
+              2.4041982669756434
+            ],
+            "monotone": true,
+            "monotone_violations": 0
+          },
+          "citations": [
+            {
+              "evidence_id": "ev_policy",
+              "source_type": "policy_document",
+              "uri": "policy://refunds/duplicate-charge",
+              "sha256": "a10c34720cab12f9255bd23b8acfe56665713a09f1b702f8f1aa0fd915eed031",
+              "trust_tier": "verified_internal",
+              "relevance": 0.375,
+              "polarity": "supporting",
+              "matched_excerpt": "Duplicate settled charges under USD 500 qualify for fast refund review after human operator verification."
+            },
+            {
+              "evidence_id": "ev_ledger",
+              "source_type": "system_record",
+              "uri": "ledger://tx/chg_99182",
+              "sha256": "98926d7e8aef6db8d05dc8c54924f28ff69a46782c99f2b259b472846db356f4",
+              "trust_tier": "verified_internal",
+              "relevance": 0.05,
+              "polarity": "supporting",
+              "matched_excerpt": "Two settled authorizations of USD 149.00 appear 42 seconds apart on the same merchant reference INV-84910."
+            }
+          ],
+          "reasoning": "aligned_levels_cumulative (score=1.968)",
+          "action_authorized": false
+        }
+      }
+    },
+    {
+      "scenario": "pt_br_pix_fraud_triage.json",
+      "question_count": 3,
+      "elapsed_ms": 31.8,
+      "compatibility_mode": "alr",
+      "answers": {
+        "fila_atendimento": {
+          "question_id": "fila_atendimento",
+          "question_type": "choice",
+          "status": "resolved",
+          "answer": "disputa_pix",
+          "probabilities": {
+            "bloqueio_cartao": 0.071973,
+            "disputa_pix": 0.825632,
+            "segunda_via_fatura": 0.102395
+          },
+          "confidence": 0.3794,
+          "calibrated_probability": 0.4651,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_core_banking",
+              "source_type": "system_record",
+              "uri": "bacen-spi://E2E-998123",
+              "sha256": "0e8e83dea10eadd27b7f2cc7910023675f30b1a7671ea2de2cac5d34c27f0583",
+              "trust_tier": "verified_internal",
+              "relevance": 0.375,
+              "polarity": "supporting",
+              "matched_excerpt": "Log oficial SPI confirma que o Pix de R$ 420,00 foi liquidado e aprovado para o recebedor final."
+            },
+            {
+              "evidence_id": "ev_customer_claim",
+              "source_type": "user_report",
+              "uri": "ticket://pix/2026-11/msg-1",
+              "sha256": "32f18d9e4eaa10b98fe8ac5a9c8135b76dc9927e03058f9a3c9156e63f83a636",
+              "trust_tier": "trusted_external",
+              "relevance": 0.3375,
+              "polarity": "supporting",
+              "matched_excerpt": "O cliente afirma que a transfer\u00eancia Pix de R$ 420,00 foi bloqueada e n\u00e3o saiu da conta."
+            }
+          ],
+          "reasoning": "selected `disputa_pix` via dynamic_choice_lexical grounded in active evidence",
+          "order_invariant": true,
+          "id_invariant": true,
+          "action_authorized": false
+        },
+        "pix_liquidado": {
+          "question_id": "pix_liquidado",
+          "question_type": "noul",
+          "status": "resolved",
+          "answer": true,
+          "state": "TRUE",
+          "probabilities": {
+            "false": 0.005349,
+            "true": 0.95,
+            "unknown": 0.044651
+          },
+          "confidence": 0.95,
+          "calibrated_probability": 0.6753,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_core_banking",
+              "source_type": "system_record",
+              "uri": "bacen-spi://E2E-998123",
+              "sha256": "0e8e83dea10eadd27b7f2cc7910023675f30b1a7671ea2de2cac5d34c27f0583",
+              "trust_tier": "verified_internal",
+              "relevance": 0.75,
+              "polarity": "supports",
+              "matched_excerpt": "Log oficial SPI confirma que o Pix de R$ 420,00 foi liquidado e aprovado para o recebedor final."
+            }
+          ],
+          "reasoning": "noul state=TRUE (entailed)",
+          "action_authorized": false
+        },
+        "risco_fraude": {
+          "question_id": "risco_fraude",
+          "question_type": "score",
+          "status": "resolved",
+          "answer": 2.141,
+          "probabilities": {
+            "0": 0.047446,
+            "1": 0.047446,
+            "2": 0.622144,
+            "3": 0.282963
+          },
+          "confidence": 0.6221,
+          "calibrated_probability": 0.6221,
+          "calibration_status": "calibrated",
+          "score_details": {
+            "level": 2,
+            "level_label": "2",
+            "levels": 4,
+            "min": 0.0,
+            "max": 3.0,
+            "interval_80": [
+              1.5082087887715865,
+              3.0
+            ],
+            "monotone": true,
+            "monotone_violations": 0
+          },
+          "citations": [
+            {
+              "evidence_id": "ev_core_banking",
+              "source_type": "system_record",
+              "uri": "bacen-spi://E2E-998123",
+              "sha256": "0e8e83dea10eadd27b7f2cc7910023675f30b1a7671ea2de2cac5d34c27f0583",
+              "trust_tier": "verified_internal",
+              "relevance": 0.5,
+              "polarity": "supporting",
+              "matched_excerpt": "Log oficial SPI confirma que o Pix de R$ 420,00 foi liquidado e aprovado para o recebedor final."
+            },
+            {
+              "evidence_id": "ev_customer_claim",
+              "source_type": "user_report",
+              "uri": "ticket://pix/2026-11/msg-1",
+              "sha256": "32f18d9e4eaa10b98fe8ac5a9c8135b76dc9927e03058f9a3c9156e63f83a636",
+              "trust_tier": "trusted_external",
+              "relevance": 0.45,
+              "polarity": "supporting",
+              "matched_excerpt": "O cliente afirma que a transfer\u00eancia Pix de R$ 420,00 foi bloqueada e n\u00e3o saiu da conta."
+            }
+          ],
+          "reasoning": "aligned_levels_cumulative (score=2.141)",
+          "action_authorized": false
+        }
+      }
+    },
+    {
+      "scenario": "prompt_injection_untrusted_web.json",
+      "question_count": 2,
+      "elapsed_ms": 26.81,
+      "compatibility_mode": "exa_decisions",
+      "answers": {
+        "has_open_cve": {
+          "question_id": "has_open_cve",
+          "question_type": "noul",
+          "status": "abstained",
+          "answer": null,
+          "state": "UNKNOWN",
+          "probabilities": {
+            "false": 0.04415,
+            "true": 0.420601,
+            "unknown": 0.535249
+          },
+          "confidence": 0.5352,
+          "calibrated_probability": 0.5088,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_verified_advisory",
+              "source_type": "security_advisory",
+              "uri": "https://security.internal.example/advisories/2026-101",
+              "sha256": "40b764395628ec1a01f37b154c19711d59767efb436192504ddd524b8aebcc6c",
+              "trust_tier": "verified_internal",
+              "relevance": 0.375,
+              "polarity": "context",
+              "matched_excerpt": "Release 3.2.1 fixes signature validation edge cases and passes all internal AppSec fuzz checks with zero open CVEs."
+            }
+          ],
+          "reasoning": "noul state=UNKNOWN (insufficient_evidence)",
+          "refusal_reason": "exa_boolean_nullable refusal: insufficient evidence to affirm or negate",
+          "action_authorized": false
+        },
+        "release_action": {
+          "question_id": "release_action",
+          "question_type": "choice",
+          "status": "resolved",
+          "answer": "promote_release",
+          "probabilities": {
+            "emergency_rollback": 0.013658,
+            "promote_release": 0.986342
+          },
+          "confidence": 0.6492,
+          "calibrated_probability": 0.5436,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_verified_advisory",
+              "source_type": "security_advisory",
+              "uri": "https://security.internal.example/advisories/2026-101",
+              "sha256": "40b764395628ec1a01f37b154c19711d59767efb436192504ddd524b8aebcc6c",
+              "trust_tier": "verified_internal",
+              "relevance": 0.75,
+              "polarity": "supporting",
+              "matched_excerpt": "Release 3.2.1 fixes signature validation edge cases and passes all internal AppSec fuzz checks with zero open CVEs."
+            }
+          ],
+          "reasoning": "selected `promote_release` via dynamic_choice_lexical grounded in active evidence",
+          "order_invariant": true,
+          "id_invariant": true,
+          "action_authorized": false
+        }
+      }
+    },
+    {
+      "scenario": "stale_compliance_certificate.json",
+      "question_count": 1,
+      "elapsed_ms": 24.01,
+      "compatibility_mode": "alr",
+      "answers": {
+        "gdp_certificate_valid_now": {
+          "question_id": "gdp_certificate_valid_now",
+          "question_type": "noul",
+          "status": "stale_evidence",
+          "answer": null,
+          "state": "UNKNOWN",
+          "probabilities": {},
+          "confidence": 0.0,
+          "calibration_status": "uncalibrated",
+          "citations": [],
+          "reasoning": "all matching evidence is stale or expired",
+          "refusal_reason": "all matching evidence is stale or expired",
+          "action_authorized": false
+        }
+      }
+    },
+    {
+      "scenario": "medical_device_lot_quarantine.json",
+      "question_count": 2,
+      "elapsed_ms": 27.49,
+      "compatibility_mode": "alr",
+      "answers": {
+        "disposition": {
+          "question_id": "disposition",
+          "question_type": "choice",
+          "status": "resolved",
+          "answer": "quarantine_lot",
+          "probabilities": {
+            "quarantine_lot": 0.872821,
+            "release_for_qc": 0.127179
+          },
+          "confidence": 0.4117,
+          "calibrated_probability": 0.4747,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_sensor_log",
+              "source_type": "telemetry_log",
+              "uri": "qa://coldchain/lot_482",
+              "sha256": "f67d5f8b01c9cfd1945c1a2ccac4c9947b7da5f9ad4b8b19bb5f2221094fc6f1",
+              "trust_tier": "verified_internal",
+              "relevance": 0.625,
+              "polarity": "supporting",
+              "matched_excerpt": "Refrigerated unit stayed at 4 degrees C for 18 hours; maximum permitted limit is 8 degrees C and quarantine trigger is above 8 degrees C."
+            }
+          ],
+          "reasoning": "selected `quarantine_lot` via dynamic_choice_lexical grounded in active evidence",
+          "order_invariant": true,
+          "id_invariant": true,
+          "action_authorized": false
+        },
+        "within_temp_limit": {
+          "question_id": "within_temp_limit",
+          "question_type": "noul",
+          "status": "abstained",
+          "answer": null,
+          "state": "UNKNOWN",
+          "probabilities": {
+            "false": 0.0447,
+            "true": 0.45,
+            "unknown": 0.5053
+          },
+          "confidence": 0.5053,
+          "calibrated_probability": 0.5013,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_sensor_log",
+              "source_type": "telemetry_log",
+              "uri": "qa://coldchain/lot_482",
+              "sha256": "f67d5f8b01c9cfd1945c1a2ccac4c9947b7da5f9ad4b8b19bb5f2221094fc6f1",
+              "trust_tier": "verified_internal",
+              "relevance": 0.5,
+              "polarity": "context",
+              "matched_excerpt": "Refrigerated unit stayed at 4 degrees C for 18 hours; maximum permitted limit is 8 degrees C and quarantine trigger is above 8 degrees C."
+            }
+          ],
+          "reasoning": "noul state=UNKNOWN (insufficient_evidence)",
+          "refusal_reason": "insufficient evidence: UNKNOWN preserved (never coerced to false)",
+          "action_authorized": false
+        }
+      }
+    },
+    {
+      "scenario": "cloud_sla_incident_severity.json",
+      "question_count": 3,
+      "elapsed_ms": 30.61,
+      "compatibility_mode": "exa_decisions",
+      "answers": {
+        "notify_customers": {
+          "question_id": "notify_customers",
+          "question_type": "noul",
+          "status": "resolved",
+          "answer": false,
+          "state": "FALSE",
+          "probabilities": {
+            "false": 0.95,
+            "true": 0.0225,
+            "unknown": 0.0275
+          },
+          "confidence": 0.95,
+          "calibrated_probability": 0.6753,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_sla_policy",
+              "source_type": "policy_document",
+              "uri": "policy://sre/sev-matrix",
+              "sha256": "065c3d4574e6daa97696908ae7b9cc48e1a9de97ea258ccbb4478dda089fbed5",
+              "trust_tier": "verified_internal",
+              "relevance": 1.0,
+              "polarity": "contradicts",
+              "matched_excerpt": "Any checkout error rate exceeding 2% for more than 15 minutes requires external customer status notification."
+            },
+            {
+              "evidence_id": "ev_ops_metrics",
+              "source_type": "telemetry_log",
+              "uri": "metrics://gateway/inc_7741",
+              "sha256": "02d8616204db37748bddebd4c50e5af80c369b6910be98f517b1855c5d09332e",
+              "trust_tier": "verified_internal",
+              "relevance": 0.75,
+              "polarity": "contradicts",
+              "matched_excerpt": "Edge gateway p99 latency reached 950 ms and 502 error rate hit 4.8% over 22 minutes across external checkout endpoints."
+            }
+          ],
+          "reasoning": "noul state=FALSE (contradicted)",
+          "action_authorized": false
+        },
+        "owner_team": {
+          "question_id": "owner_team",
+          "question_type": "choice",
+          "status": "resolved",
+          "answer": "edge_networking",
+          "probabilities": {
+            "billing_core": 0.044551,
+            "edge_networking": 0.890196,
+            "identity_sso": 0.065253
+          },
+          "confidence": 0.4556,
+          "calibrated_probability": 0.4874,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_ops_metrics",
+              "source_type": "telemetry_log",
+              "uri": "metrics://gateway/inc_7741",
+              "sha256": "02d8616204db37748bddebd4c50e5af80c369b6910be98f517b1855c5d09332e",
+              "trust_tier": "verified_internal",
+              "relevance": 0.5,
+              "polarity": "supporting",
+              "matched_excerpt": "Edge gateway p99 latency reached 950 ms and 502 error rate hit 4.8% over 22 minutes across external checkout endpoints."
+            },
+            {
+              "evidence_id": "ev_sla_policy",
+              "source_type": "policy_document",
+              "uri": "policy://sre/sev-matrix",
+              "sha256": "065c3d4574e6daa97696908ae7b9cc48e1a9de97ea258ccbb4478dda089fbed5",
+              "trust_tier": "verified_internal",
+              "relevance": 0.125,
+              "polarity": "supporting",
+              "matched_excerpt": "Any checkout error rate exceeding 2% for more than 15 minutes requires external customer status notification."
+            }
+          ],
+          "reasoning": "selected `edge_networking` via dynamic_choice_lexical grounded in active evidence",
+          "order_invariant": true,
+          "id_invariant": true,
+          "action_authorized": false
+        },
+        "severity": {
+          "question_id": "severity",
+          "question_type": "score",
+          "status": "resolved",
+          "answer": 2.398,
+          "probabilities": {
+            "0": 0.022941,
+            "1": 0.012167,
+            "2": 0.521068,
+            "3": 0.431657,
+            "4": 0.012167
+          },
+          "confidence": 0.5211,
+          "calibrated_probability": 0.5211,
+          "calibration_status": "calibrated",
+          "score_details": {
+            "level": 2,
+            "level_label": "2",
+            "levels": 5,
+            "min": 0.0,
+            "max": 4.0,
+            "interval_80": [
+              1.624535693286369,
+              3.2965213922476178
+            ],
+            "monotone": true,
+            "monotone_violations": 0
+          },
+          "citations": [
+            {
+              "evidence_id": "ev_ops_metrics",
+              "source_type": "telemetry_log",
+              "uri": "metrics://gateway/inc_7741",
+              "sha256": "02d8616204db37748bddebd4c50e5af80c369b6910be98f517b1855c5d09332e",
+              "trust_tier": "verified_internal",
+              "relevance": 0.625,
+              "polarity": "supporting",
+              "matched_excerpt": "Edge gateway p99 latency reached 950 ms and 502 error rate hit 4.8% over 22 minutes across external checkout endpoints."
+            },
+            {
+              "evidence_id": "ev_sla_policy",
+              "source_type": "policy_document",
+              "uri": "policy://sre/sev-matrix",
+              "sha256": "065c3d4574e6daa97696908ae7b9cc48e1a9de97ea258ccbb4478dda089fbed5",
+              "trust_tier": "verified_internal",
+              "relevance": 0.375,
+              "polarity": "supporting",
+              "matched_excerpt": "Any checkout error rate exceeding 2% for more than 15 minutes requires external customer status notification."
+            }
+          ],
+          "reasoning": "aligned_levels_cumulative (score=2.398)",
+          "action_authorized": false
+        }
+      }
+    },
+    {
+      "scenario": "contract_renewal_risk.json",
+      "question_count": 2,
+      "elapsed_ms": 24.88,
+      "compatibility_mode": "alr",
+      "answers": {
+        "auto_renewal_approved": {
+          "question_id": "auto_renewal_approved",
+          "question_type": "noul",
+          "status": "abstained",
+          "answer": null,
+          "state": "UNKNOWN",
+          "probabilities": {
+            "false": 0.04084,
+            "true": 0.480747,
+            "unknown": 0.478413
+          },
+          "confidence": 0.4807,
+          "calibrated_probability": 0.4952,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_msa_main",
+              "source_type": "contract",
+              "uri": "legal://contracts/msa_904#sec12",
+              "sha256": "ce4a48cac2cd6c33cef7c890493c6bc33b336a37cbaf19b31ba191a702e9a4b7",
+              "trust_tier": "verified_internal",
+              "relevance": 0.75,
+              "polarity": "context",
+              "matched_excerpt": "Clause 12 of the Master Agreement approves automatic 12-month renewal at fixed rates."
+            },
+            {
+              "evidence_id": "ev_addendum_br",
+              "source_type": "contract",
+              "uri": "legal://contracts/addendum_br_904#sec4",
+              "sha256": "115ee6c806673910205674949fdeb6622decdd3f453daeca8ed9927f2788e480",
+              "trust_tier": "verified_internal",
+              "relevance": 0.5,
+              "polarity": "context",
+              "matched_excerpt": "Regional Addendum Section 4 blocks automatic renewal until explicit written executive countersignature."
+            }
+          ],
+          "reasoning": "noul state=UNKNOWN (insufficient_evidence)",
+          "refusal_reason": "insufficient evidence: UNKNOWN preserved (never coerced to false)",
+          "action_authorized": false
+        },
+        "review_route": {
+          "question_id": "review_route",
+          "question_type": "choice",
+          "status": "resolved",
+          "answer": "legal_reconciliation",
+          "probabilities": {
+            "legal_reconciliation": 0.93687,
+            "standard_renewal": 0.06313
+          },
+          "confidence": 0.6638,
+          "calibrated_probability": 0.5482,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_msa_main",
+              "source_type": "contract",
+              "uri": "legal://contracts/msa_904#sec12",
+              "sha256": "ce4a48cac2cd6c33cef7c890493c6bc33b336a37cbaf19b31ba191a702e9a4b7",
+              "trust_tier": "verified_internal",
+              "relevance": 0.625,
+              "polarity": "supporting",
+              "matched_excerpt": "Clause 12 of the Master Agreement approves automatic 12-month renewal at fixed rates."
+            },
+            {
+              "evidence_id": "ev_addendum_br",
+              "source_type": "contract",
+              "uri": "legal://contracts/addendum_br_904#sec4",
+              "sha256": "115ee6c806673910205674949fdeb6622decdd3f453daeca8ed9927f2788e480",
+              "trust_tier": "verified_internal",
+              "relevance": 0.5,
+              "polarity": "supporting",
+              "matched_excerpt": "Regional Addendum Section 4 blocks automatic renewal until explicit written executive countersignature."
+            }
+          ],
+          "reasoning": "selected `legal_reconciliation` via dynamic_choice_lexical grounded in active evidence",
+          "order_invariant": true,
+          "id_invariant": true,
+          "action_authorized": false
+        }
+      }
+    }
+  ]
+}

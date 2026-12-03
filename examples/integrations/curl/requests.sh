@@ -27,7 +27,25 @@ curl -sS -X POST "${BASE_URL}/v1/systemone" \
   }'
 
 echo ""
-echo "=== 3) MCP JSON-RPC Parity Tool (alr.decide) ==="
+echo "=== 3) Multi-Question Evidence-Grounded Decisions (/v1/decisions) ==="
+curl -sS -X POST "${BASE_URL}/v1/decisions" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "decisionPrompt": "Evaluate vendor onboarding from verified SOC 2 report",
+    "subject": {"id": "vendor_acme", "type": "vendor", "name": "Acme Cloud Systems"},
+    "compatibility": "exa_decisions",
+    "profile": "balanced",
+    "evidence": [
+      {"id": "ev_soc2", "source_type": "audit_report", "excerpt": "Acme Cloud Systems holds active SOC 2 Type II certification with zero critical findings.", "trust_tier": "trusted_external"}
+    ],
+    "questions": {
+      "route": {"type": "choice", "instructions": "Select vendor action", "criteria": {"approve_vendor": "Verified active SOC 2 attestation", "reject_vendor": "Critical security violation"}},
+      "soc2_active": {"type": "noul", "proposition": "Acme Cloud Systems holds active SOC 2 Type II certification"}
+    }
+  }'
+
+echo ""
+echo "=== 4) MCP JSON-RPC Parity Tool (alr.decide & alr.decisions.evaluate) ==="
 curl -sS -X POST "${BASE_URL}/mcp" \
   -H "Content-Type: application/json" \
   -d '{
@@ -50,6 +68,25 @@ curl -sS -X POST "${BASE_URL}/mcp" \
               }
             }
           }
+        }
+      }
+    }
+  }'
+
+echo ""
+echo "=== 5) MCP ALR Decisions Tool (alr.decisions.evaluate) ==="
+curl -sS -X POST "${BASE_URL}/mcp" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": {
+      "name": "alr.decisions.evaluate",
+      "arguments": {
+        "evidence": [{"id": "ev_1", "source_type": "audit_report", "excerpt": "SOC 2 Type II active with zero critical issues.", "trust_tier": "verified_internal"}],
+        "questions": {
+          "soc2_ok": {"type": "noul", "proposition": "SOC 2 Type II is active"}
         }
       }
     }

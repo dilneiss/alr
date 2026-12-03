@@ -1,0 +1,55 @@
+{
+  "decisionPrompt": "Classify multi-region API gateway incident severity, SLA breach status, and escalation team.",
+  "subject": { "id": "inc_7741", "type": "incident", "name": "US-East TLS Handshake Degradation" },
+  "compatibility": "exa_decisions",
+  "profile": "balanced",
+  "risk_class": "external_action",
+  "reference_time": "2026-12-03T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_ops_metrics",
+      "source_type": "telemetry_log",
+      "uri": "metrics://gateway/inc_7741",
+      "excerpt": "Edge gateway p99 latency reached 950 ms and 502 error rate hit 4.8% over 22 minutes across external checkout endpoints.",
+      "subject_id": "inc_7741",
+      "trust_tier": "verified_internal"
+    },
+    {
+      "id": "ev_sla_policy",
+      "source_type": "policy_document",
+      "uri": "policy://sre/sev-matrix",
+      "excerpt": "Any checkout error rate exceeding 2% for more than 15 minutes requires external customer status notification.",
+      "subject_id": "inc_7741",
+      "trust_tier": "verified_internal"
+    }
+  ],
+  "questions": {
+    "severity": {
+      "type": "score",
+      "instructions": "Assess incident severity (0 to 4)",
+      "min": 0.0,
+      "max": 4.0,
+      "direction": "ascending",
+      "levels": [
+        "0: informational warning with no user impact",
+        "1: localized background retry without SLA breach",
+        "2: partial endpoint latency degradation",
+        "3: customer-facing checkout error spike breaching SLA thresholds",
+        "4: complete global platform outage"
+      ]
+    },
+    "notify_customers": {
+      "type": "noul",
+      "proposition": "Checkout error rate exceeded 2% for more than 15 minutes requiring customer notification"
+    },
+    "owner_team": {
+      "type": "choice",
+      "instructions": "Select primary incident commander team",
+      "criteria": {
+        "edge_networking": "TLS handshakes, HTTP 502 gateway errors, or API ingress latency",
+        "billing_core": "card settlement batching or invoice ledger mismatch",
+        "identity_sso": "OAuth login tokens or directory sync failure"
+      }
+    }
+  }
+}

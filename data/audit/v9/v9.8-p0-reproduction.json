@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "baseline_commit": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+  "reproduced_p0_defects": {
+    "empty_validation_approved": {
+      "validate_status": 200,
+      "validated": true,
+      "state": "validated",
+      "samples": 0,
+      "ood_far": 0.0,
+      "passed": true,
+      "promote_status": 200,
+      "promoted_state": "active"
+    },
+    "forged_supervision_accepted_200": {
+      "observe_status": 200,
+      "claimed": "human_verified",
+      "granted": "trusted_operational"
+    },
+    "vector_only_bypassed_runtime": {
+      "samples": 1,
+      "accuracy": 1.0,
+      "ood_far": 0.0,
+      "state": "validated"
+    },
+    "semantic_revoke_status": 200,
+    "revoked_response": {
+      "action_authorized": false,
+      "domain": "repro_empty_val",
+      "reason": "repro audit revoke",
+      "revoked": true,
+      "tenant": "default"
+    },
+    "restored_pre_revocation_backup_not_quarantined": {
+      "ready_status_after_restore": 200,
+      "ready_body": {
+        "knowledge_ready": true,
+        "restore": {
+          "authority_id": "v98-repro-auth",
+          "authority_mode": "independent_authority",
+          "authority_required": true,
+          "latest_generation": 1,
+          "ledger_tip_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "reasons": [],
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "revoked_artifacts_count": 0,
+          "revoked_digests_count": 0,
+          "revoked_skills_count": 0,
+          "rollback_protection": "external_checkpoint_verified",
+          "state": "verified"
+        },
+        "service": "alr-serve",
+        "status": "ready",
+        "tenant": "default"
+      },
+      "restored_active_domains": [
+        "repro_empty_val"
+      ],
+      "resurrected_adapter_id": "semadp-repro_empty_val-s3"
+    }
+  }
+}

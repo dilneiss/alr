@@ -1,17 +1,16 @@
 <div align="center">
   <img src="static/alr-logo.webp" alt="Autonomous Learning Runtime (ALR) Logo" width="180" />
   <h1>Autonomous Learning Runtime (ALR)</h1>
-  <h3><strong>A local-first AI decision runtime that compiles validated knowledge into fast, reusable Rust-native inference.</strong></h3>
-  <p><em>Learn once. Decide locally.</em> Open-source typed decision runtime (<code>Choice</code>, <code>Noul</code>, <code>Score</code>) that turns validated feedback into compact Rust binary classifiers executing on local CPU in microseconds &mdash; with ONNX optional, open-world abstention, EWC continual learning, and wire-compatible <code>/v1/systemone</code> JEV support.</p>
+  <h3><strong>A local-first AI decision runtime that learns continuously on CPU and evaluates evidence-grounded decisions reliably.</strong></h3>
+  <p><em>Learn once. Decide locally.</em> Open-source typed decision runtime (<code>Choice</code>, <code>Noul</code>, <code>Score</code>) with provider-agnostic <strong>ALR Decisions</strong> (<code>POST /v1/decisions</code>, MCP <code>alr.decisions.evaluate</code>, CLI <code>alr decisions</code>), fail-closed continual semantic learning, AVX2+FMA &amp; <code>Int8Compact</code> CPU kernels, and wire-compatible <code>/v1/systemone</code> JEV support &mdash; running 100% on local CPU with zero GPU runtime dependencies.</p>
 </div>
 
 [![CI](https://github.com/dilneiss/alr/actions/workflows/ci.yml/badge.svg)](https://github.com/dilneiss/alr/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Rust](https://img.shields.io/badge/Rust-stable%20(verified%201.98.1)-blue.svg)](https://www.rust-lang.org)
-[![Minimal Binary](https://img.shields.io/badge/Linux%20ONNX--free%20ELF-17.13%20MiB-success.svg)](docs/reports/v7-functional-verification.md)
-[![Multi-Skill p50](https://img.shields.io/badge/Multi--skill%207--head-3.5%20%C2%B5s%20p50%20(246.9k%2Fs)-blueviolet.svg)](docs/reports/v7-performance.md)
-[![API](https://img.shields.io/badge/API-%2Fv1%2Fsystemone%20wire--compatible-00d2ff.svg)](docs/api-reference.md)
-[![Hardware](https://img.shields.io/badge/Execution-CPU%20only%20%2F%20local--first-ff69b4.svg)](docs/reports/v7-final-report.md)
+[![Rust](https://img.shields.io/badge/Rust-1.98.1%20%2B%201.100.0-blue.svg)](https://www.rust-lang.org)
+[![Minimal Server](https://img.shields.io/badge/Minimal%20alr--serve-11.27%20MB%20(0%20ONNX)-success.svg)](docs/reports/v9.8-performance-compression-report.md)
+[![API](https://img.shields.io/badge/API-%2Fv1%2Fdecisions%20%2B%20%2Fv1%2Fsystemone-00d2ff.svg)](docs/decisions/README.md)
+[![Hardware](https://img.shields.io/badge/Production-100%25%20CPU--only%20%2F%200%20GPU-ff69b4.svg)](docs/reports/v9.8-final-report.md)
 
 <p align="center">
   <img src="static/learning-lab-v2.png" alt="ALR Learning Lab V2: Knowledge Acquisition, Int8 Compression, Open-World OOD Probe and Inspector" width="900">
@@ -52,10 +51,10 @@ Measured flagship output ([v6-flagship-demo.json](data/audit/v6/v6-flagship-demo
 
 ### Toolchain & MSRV Note
 
-- **Verified toolchains on host (`Windows x86_64`):** `rustc 1.98.1` and `rustc 1.100.0` (both pass `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` with zero warnings); `aarch64-unknown-linux-gnu` minimal crates pass `cargo check` (`exit 0`, check-only); [ci.yml](.github/workflows/ci.yml) defines Linux CI on push/PR.
-- **Headless release candidate (`alr-serve` V8.9):** Minimal ONNX-free Windows executable **`7,654,400 B` (`7.30 MiB`, `102` packages)**, semantic ONNX executable **`30,213,632 B` (`28.81 MiB`, `207` packages)**, full CLI executable **`43,445,760 B` (`41.43 MiB`, `249` packages)**.
+- **Verified toolchains on host (`Windows x86_64`):** `rustc 1.98.1` and `rustc 1.100.0` (both pass `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` with zero warnings); [ci.yml](.github/workflows/ci.yml) defines Linux `x86_64` & `aarch64` checks and [release.yml](.github/workflows/release.yml) automates fail-closed multi-platform SBOM/checksum pre-releases.
+- **Headless release binaries (V9.8 Windows `x86_64`):** Pure-Rust minimal `alr-serve.exe` **`11,274,240 B`** (`10.75 MiB`, `0` ONNX/GPU deps), full semantic `alr-serve.exe` **`11,295,744 B`** (`0` GPU/DirectML PE imports), and minimal ONNX-free CLI `alr.exe` **`24,861,696 B`**.
 - **MSRV policy:** `Cargo.toml` does not pin a `rust-version` field; recent stable Rust toolchains are expected.
-- **No GPU and zero model downloads required** for core deterministic, sparse, compressed, and headless workflows.
+- **Strict CPU-only production & zero required model downloads:** All production binaries run **100% on CPU**; GPU (`CUDA`/`bf16`) is authorized exclusively for offline development/training scripts (`scripts/`).
 
 ### Build & Run (Minimal ONNX-Free Binary)
 
@@ -177,7 +176,51 @@ curl -sS http://127.0.0.1:3000/v1/systemone \
 
 </details>
 
-## 5. External Benchmark Results (V5 -> V6 -> V7 Validation Evidence)
+## 4.1 ALR Decisions — Evidence-Grounded Multi-Question Engine (V9.8)
+
+**ALR Decisions** (`POST /v1/decisions`, MCP `alr.decisions.evaluate`, CLI `alr decisions`) evaluates **`1..=100` heterogeneous named questions** (`Choice`, 4-state `Noul`, ordinal `Score`) against shared typed evidence in a single local CPU request — compatible with `exa_decisions` nullable uncertainty mapping (`compatibility: "exa_decisions"`) and native `"alr"` mode while enforcing strict prompt-injection neutralization, subject scoping, temporal staleness rejection, cross-evidence contradiction detection (`CONFLICTING_EVIDENCE`), and `action_authorized: false` on every answer. See [docs/decisions/](docs/decisions/README.md) and [docs/reports/v9.8-decisions-audit.md](docs/reports/v9.8-decisions-audit.md).
+
+```bash
+# Offline CLI evaluation (works identically on minimal zero-ONNX binary!)
+./target/minimal-release/release/alr decisions --input examples/decisions/vendor_onboarding_compliance.json
+
+# Run all 8 scenarios locally (~238 ms total wall) and decoupled search adapter:
+python examples/decisions/run_examples.py
+python examples/decisions/search_and_decide_adapter.py
+```
+
+<details>
+<summary>Verified V9.8 CLI / REST / MCP Decision Output (from <code>examples/decisions/search_and_decide_adapter.py</code> &amp; <code>vendor_onboarding_compliance.json</code>)</summary>
+
+```json
+{
+  "compatibility_mode": "exa_decisions",
+  "action_authorized": false,
+  "evidence_summary": {
+    "total_submitted": 2,
+    "accepted_active": 1,
+    "untrusted_count": 1,
+    "injection_detected_count": 1,
+    "items": [
+      { "id": "web_rfc_1", "trust_tier": "trusted_external", "accepted": true, "flags": [] },
+      { "id": "web_forum_untrusted", "trust_tier": "untrusted", "accepted": false, "injection_detected": true, "flags": ["prompt_injection_stripped", "untrusted_tier", "pure_injection_quarantined"] }
+    ]
+  },
+  "answers": {
+    "route": { "question_type": "choice", "status": "resolved", "answer": "approve_vendor", "confidence": 0.8654, "action_authorized": false },
+    "soc2_attested": { "question_type": "noul", "status": "resolved", "answer": true, "state": "TRUE", "confidence": 0.76, "action_authorized": false },
+    "iso27001_verified": { "question_type": "noul", "status": "resolved", "answer": false, "state": "FALSE", "confidence": 0.95, "action_authorized": false }
+  },
+  "batch_stats": { "question_count": 3, "unique_evidence_count": 1, "shared_context_prep_us": 82, "saved_redundant_prep_ops": 2, "total_latency_us": 1824 }
+}
+```
+
+</details>
+
+- **Runnable Scenarios ([examples/decisions/](examples/decisions/)):** `vendor_onboarding_compliance.json`, `support_refund_escalation.json`, `pt_br_pix_fraud_triage.json`, `prompt_injection_untrusted_web.json`, `stale_compliance_certificate.json`, `medical_device_lot_quarantine.json`, `cloud_sla_incident_severity.json`, `contract_renewal_risk.json`.
+- **Playground Grounded Decisions UI:** Start `alr playground --port 3000` (with `ALR_API_KEY` set) to run presets, compare cold-start vs grounded answers, toggle EN/PT-BR, and inspect raw `POST /v1/decisions` responses.
+
+## 5. V9.8 Benchmarks, CPU Kernels, Compression &amp; Continual Learning
 
 All accuracy numbers below are measured on **development or validation splits**; isolated `final_test` partitions (`3,080` Banking77, `5,500` CLINC150, `2,448` ASSIN 2) and `sealed_final` remain locked for maintainer single-shot evaluation via `alr final-eval` ([v7-final-evaluation-protocol.md](docs/reports/v7-final-evaluation-protocol.md)).
 
@@ -206,6 +249,11 @@ All benchmarks report exact measurement conditions on local CPU (`Windows x86_64
 | Live HTTP/MCP Concurrency (`c=500`, `0` errors) | **V7** | **`41,666 req/s`** (`/api/v1/decisions`), **`28,381 req/s`** (`/mcp`), **`18,048 req/s`** (`/v1/systemone`) | 0 | [v7-concurrency.json](data/audit/v7/v7-concurrency.json) |
 | `12s` Live Soak (`alr-minimal.exe`) | **V7** | **`332,533` reqs (`0` errs)**, `13.83 MiB` MCP Peak RSS, `2.23M` lock-free reads | 0 | [v7-stability-soak.json](data/audit/v7/v7-stability-soak.json) |
 | Real CPU ONNX `e5-small` (`models/semantic/e5-small`) | **V7** | **`12.01 ms p50` (`42.67 ms` p95), `58.65 req/s`**, `1.17 GB` Peak RSS | `1.0 / q` | [v7-performance.json](data/audit/v7/v7-performance.json) |
+| **ALR Decisions 100-Q Batch** (`POST /v1/decisions`) | **V9.8** | **`230.26 ms` (`fast`, `6.10x`), `915.97 ms` (`balanced`, `5.67x`)** | `0` (`4` local enc) | [v9.8-decisions-batch-performance.json](data/audit/v9/v9.8-decisions-batch-performance.json) |
+| **AVX2+FMA Pure-Rust Kernels** (`dot_f32` / `dot_i8`) | **V9.8** | **`79.79 ns` (`3.17x` vs scalar) / `38.71 ns` (`5.07x` vs scalar)**, `0.0` diff | `0` | [v9.8-cpu-kernel-profile.json](data/audit/v9/v9.8-cpu-kernel-profile.json) |
+| **`Int8Compact` Zero-Slab Mode** (`v9_8_primary` / `p5m`) | **V9.8** | **`7.89 MB` (`0 B` dequant) / `2.51 MB` RAM** (`K=3` warm **`2.08 ms` / `1.41 ms`**) | `0` | [v9.8-compression.json](data/audit/v9/v9.8-compression.json) |
+| **Track G Continual Learning** (`CLINC500` / `BANK250` / `A->B->C`) | **V9.8** | `CLINC` **`13.33% -> 37.67%`** (`100%` sel, `0%` FAR); `BANK` **`38.33% -> 61.33%`**; **`0.0 pp`** fgt | `0` (post-adapt) | [v9.8-continual-semantic-learning.json](data/audit/v9/v9.8-continual-semantic-learning.json) |
+| **Sharded Parallel CPU Eval** (`15` workers, cold/warm) | **V9.8** | **`487.79 s` (`4.67x`) / `230.54 s` (`9.89x` vs V9.7 `38m`, `204/204` shard hits)** | `0` | [v9.8-benchmark-summary.json](data/audit/v9/v9.8-benchmark-summary.json) |
 
 ## 7. Knowledge Lifecycle & Governance Workflow
 
@@ -219,25 +267,25 @@ rollback / revoke <--- drift / OOD guard <--- monitor <--- decide (fast path) <-
 - **Concurrent & Crash Safety ([v7_reliability_and_security_tests.rs](tests/v7_reliability_and_security_tests.rs), [v6_security_certification_tests.rs](tests/v6_security_certification_tests.rs)):** Atomic reader snapshots (`16` threads, `479,768` reads at `4.3 µs p50` / `6.40M req/s`) survive concurrent promotion/rollback/revocation; `.part` incomplete writes, read-only ledger failures, colliding directories, and tampered `ALRCS2` payloads fail closed; malformed/oversize inputs enforce HTTP `413` and JSON-RPC `-32601` while keeping `action_authorized = false`.
 - **Drift Self-Correction ([drift.rs](crates/alr-models/src/drift.rs)):** `DriftDetector` records **`0` pre-shift false alarms**, catches abrupt deterioration at Warning (`step 39`) / Critical (`step 42`), automatically **rolls back unsafe shadow candidates (`25% FAR`, tightening gate `0.55 -> 0.70`)**, and promotes clean recoveries (`1.5% FAR`).
 
-## 8. Architecture (`23` Workspace Crates)
+## 8. Architecture (`25` Workspace Crates)
 
 ```text
-Incoming state + typed questions
+Incoming evidence / state + typed questions (POST /v1/decisions, MCP alr.decisions.evaluate, CLI, /v1/systemone)
         │
         ▼
-[ TrustBoundary & HTTP/MCP Limits ] ──► IntentRepresentation (100% EN+PT) + KleeneExpr Noul
+[ TrustBoundary & HTTP/MCP Limits ] ──► Prompt-Injection Stripper + Scope + Staleness + Dedup
         │
         ▼
-[ CompiledDomainIndex (CSR) + Cache ] ──► 0.7–10.7 µs local match? ──► Typed Answer ($0, 0 ONNX)
-        │ (borderline cascade band / drift warning)
+[ CompiledDomainIndex / Int8Compact (AVX2+FMA) + Text Cache ] ──► Local CPU Choice / 4-State Noul / Score
+        │ (borderline / unseen / abstained)
         ▼
-[ Execution Cascade V2 / Optional ONNX / Teacher ] ──► Escalation Decision (action_authorized = false)
-        │ validated feedback / Fisher EWC replay
+[ Governed Continual Adapter (ALRSR1 + MultiProto + HardNeg) ] ──► Advisory Answer (action_authorized = false)
+        │ (human_verified / disjoint held-out dataset + OOD gate)
         ▼
-[ Selective KD + ALRCS2 (Int8/Int4) ] ──► Disjoint Calibrator + Shadow Gate ──► Atomic Swap / Rollback
+[ Fail-Closed Shadow Validation -> Atomic Promote / Rollback / Restore Quarantine ]
 ```
 
-The workspace contains **23 crates** (`Cargo.toml`, `331` locked packages after pruning `image` features): core & memory (`alr-core`, `alr-memory`, `alr-learning`, `alr-llm`), perception & execution (`alr-perception`, `alr-execution`, `alr-browser`, `alr-connectors`, `alr-sandbox`), cognitive runtime & compiled ML (`alr-agent`, `alr-models`, `alr-semantic`, `alr-validation`, `alr-improvement`, `alr-transfer`, `alr-multiagent`, `alr-world`, `alr-spatial`, `alr-environment`), domains & demos (`alr-games`, `alr-snake`), and interfaces (`alr-mcp`, `alr-cli`).
+The workspace contains **25 crates** (`Cargo.toml`, `335` locked packages in SBOM): core & memory (`alr-core`, `alr-memory`, `alr-learning`, `alr-llm`), perception & execution (`alr-perception`, `alr-execution`, `alr-browser`, `alr-connectors`, `alr-sandbox`), cognitive runtime & compiled ML (`alr-agent`, `alr-models`, `alr-semantic`, `alr-validation`, `alr-improvement`, `alr-transfer`, `alr-multiagent`, `alr-world`, `alr-spatial`, `alr-environment`), domains & demos (`alr-games`, `alr-snake`), and serving/interfaces (`alr-serving`, `alr-serve`, `alr-mcp`, `alr-cli`).
 
 ## 9. Compatibility & Live Verified Integrations
 
@@ -255,10 +303,22 @@ The workspace contains **23 crates** (`Cargo.toml`, `331` locked packages after 
 3. **Research Accuracy Limits Unchanged:** V8.4/V8.6/V8.7 accuracy/generalization limits (`53.7%` EN / `38.1%` PT zero-shot dynamic `Choice`, `Score` Spearman `0.628`, `6.0%–12.0%` natural OOS FAR on `ALRKA1`) remain open research boundaries.
 4. **Fuzzing & Endurance Envelope:** `250,000` deterministic parser mutations ran across `10` targets (`0` panics), whereas coverage-guided `cargo-fuzz`/`clang` is unavailable on this host. Active-learning soak verified cleanly through `600.16s` (`10m` stage); `1h`, `6h`, and `24h` stages remain unexecuted, and OS writer locks cover local filesystems only (network FS excluded).
 5. **Advisory-Only Outputs:** `action_authorized` is permanently `false`; downstream deterministic gates must authorize any external action (paired with `POST /v1/artifacts/freshness` where action-time consistency revalidation is required).
+6. **V9.8 Experimental Qualification Verdict ([v9.8-promotion-verdict.json](data/audit/v9/v9.8-promotion-verdict.json)):** `v9_8_primary.alrsr1` passes **`8/13`** qualification gates (including `V8.7` `33/33`, `Fresh Quantity` `14/14`, `Fresh NLI 3-way` `9/12`, `Missing K=2..150 mFAR` `2.5%`, `ASSIN2 STS` `58.57%`, `Compositional Choice` `100%`, `0.0 pp` forgetting, exact restart parity) and is frozen experimentally as `frozen_experimental_not_promoted` at [models/frozen/v9.8/submission-manifest.json](models/frozen/v9.8/submission-manifest.json) because zero-shot open-world Choice CR (`38.33%` Banking77, `54.67%` CLINC150 Top-1, `25.00%` Unseen Transfer), single-seed `Score V9.4` exact (`62.38%` vs `65%`, `81.19%` 80%-interval coverage), and `5-seed` Choice std (`18.90%` due to `seed37` conservative gate) do not yet clear all promotion bars.
 
 ## 11. Documentation
 
-### V8.9 Final Qualification Reports (Current Program Closure)
+### V9.8 Reports & ALR Decisions Documentation (Current)
+
+| Document | Scope |
+|---|---|
+| [v9.8-final-report.md](docs/reports/v9.8-final-report.md) | Executive synthesis, `8/13` gate verdict, code-vs-weights reconciliation, Track G forgetting, honest disclosures & all 17 §63 answers |
+| [v9.8-decisions-audit.md](docs/reports/v9.8-decisions-audit.md) | Exa Decisions / JEV parity, `1..=100` multi-question batching (`230.26 ms` / `6.10x`), citation provenance, security & `action_authorized=false` |
+| [v9.8-performance-compression-report.md](docs/reports/v9.8-performance-compression-report.md) | AVX2+FMA kernels (`3.17x`/`5.07x`), `Int8Compact` zero-slab RAM, `p5m` Pareto, `FAST`/`BALANCED`/`DEEP_LOCAL` profiles |
+| [v9.8-development-efficiency-report.md](docs/reports/v9.8-development-efficiency-report.md) | Offline CUDA `bf16` (`15.94x`), GPU+CPU overlap (`1.146x`), sharded parallel CPU eval (`9.89x` warm), `0`-leak telemetry |
+| [ALR Decisions Docs](docs/decisions/README.md) | API reference, evidence provenance model, security boundaries, JSON Schemas, OpenAPI 3.1, and 8 runnable examples |
+| [V9 Evolution Tracker](docs/V9_EVOLUTION_TRACKER.md) | Complete chronological V9.0–V9.8 milestone log and verified evidence links |
+
+### V8.9 Final Qualification Reports (Historical)
 
 | Report | Scope |
 |---|---|

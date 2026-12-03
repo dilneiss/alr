@@ -1,0 +1,55 @@
+openapi: 3.1.0
+info:
+  title: ALR Decisions API
+  version: 0.9.8
+  description: >
+    Provider-agnostic, CPU-only, evidence-grounded batch structured decision API
+    over Choice, Noul (4-state), and Score (2..10 ordinal levels).
+paths:
+  /v1/decisions:
+    post:
+      summary: Evaluate 1..100 typed questions over shared provenance-tagged evidence
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: header
+          name: x-alr-consistency
+          required: false
+          schema:
+            type: string
+            enum: [default, strong]
+        - in: header
+          name: x-alr-tenant
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './decisions-request.schema.json'
+      responses:
+        '200':
+          description: Structured batch decision outcome with evidence citations and safety metadata
+          content:
+            application/json:
+              schema:
+                $ref: './decisions-response.schema.json'
+        '400':
+          description: Validation error (question count outside 1..100, invalid ID, unsafe URI, or malformed criteria)
+        '401':
+          description: Missing or invalid bearer token
+        '403':
+          description: Tenant isolation mismatch or governance restriction
+        '409':
+          description: Strong consistency generation/commit epoch or continual adapter revocation conflict
+        '413':
+          description: Evidence or request size limit exceeded
+        '423':
+          description: Runtime quarantined pending restore reconciliation
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer

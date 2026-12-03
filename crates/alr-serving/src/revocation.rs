@@ -38,6 +38,7 @@ pub enum RevocationKind {
     Skill,
     LearningCandidate,
     Capability,
+    ContinualAdapter,
     RestoreReconcile,
 }
 
@@ -88,6 +89,10 @@ impl RevocationEntry {
     }
 }
 
+fn is_zero_u64(v: &u64) -> bool {
+    *v == 0
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct RevocationCheckpoint {
     pub schema: u32,
@@ -110,6 +115,12 @@ pub struct RevocationCheckpoint {
     pub revoked_skill_ids: BTreeSet<String>,
     #[serde(default)]
     pub revoked_candidate_ids: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub latest_continual_generation: u64,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub revoked_continual_digests: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub revoked_continual_ids: BTreeSet<String>,
     pub updated_at: String,
     pub updated_by: String,
     pub checkpoint_sha256: String,
@@ -134,6 +145,9 @@ impl RevocationCheckpoint {
             revoked_artifact_ids: BTreeSet::new(),
             revoked_skill_ids: BTreeSet::new(),
             revoked_candidate_ids: BTreeSet::new(),
+            latest_continual_generation: 0,
+            revoked_continual_digests: BTreeSet::new(),
+            revoked_continual_ids: BTreeSet::new(),
             updated_at: now_iso8601(),
             updated_by: "system".to_string(),
             checkpoint_sha256: String::new(),
@@ -143,25 +157,52 @@ impl RevocationCheckpoint {
         cp
     }
 
-    fn compute_sha256(&self) -> String {
-        let canonical = json!({
-            "schema": self.schema,
-            "tenant": self.tenant,
-            "authority_id": self.authority_id,
-            "authority_configured": self.authority_configured,
-            "revocation_seq": self.revocation_seq,
-            "restore_generation": self.restore_generation,
-            "latest_generation": self.latest_generation,
-            "ledger_tip_hash": self.ledger_tip_hash,
-            "active_artifact_id": self.active_artifact_id,
-            "active_artifact_sha256": self.active_artifact_sha256,
-            "revoked_digests": self.revoked_digests,
-            "revoked_artifact_ids": self.revoked_artifact_ids,
-            "revoked_skill_ids": self.revoked_skill_ids,
-            "revoked_candidate_ids": self.revoked_candidate_ids,
-            "updated_at": self.updated_at,
-            "updated_by": self.updated_by,
-        });
+    pub fn compute_sha256(&self) -> String {
+        let canonical = if self.latest_continual_generation == 0
+            && self.revoked_continual_digests.is_empty()
+            && self.revoked_continual_ids.is_empty()
+        {
+            json!({
+                "schema": self.schema,
+                "tenant": self.tenant,
+                "authority_id": self.authority_id,
+                "authority_configured": self.authority_configured,
+                "revocation_seq": self.revocation_seq,
+                "restore_generation": self.restore_generation,
+                "latest_generation": self.latest_generation,
+                "ledger_tip_hash": self.ledger_tip_hash,
+                "active_artifact_id": self.active_artifact_id,
+                "active_artifact_sha256": self.active_artifact_sha256,
+                "revoked_digests": self.revoked_digests,
+                "revoked_artifact_ids": self.revoked_artifact_ids,
+                "revoked_skill_ids": self.revoked_skill_ids,
+                "revoked_candidate_ids": self.revoked_candidate_ids,
+                "updated_at": self.updated_at,
+                "updated_by": self.updated_by,
+            })
+        } else {
+            json!({
+                "schema": self.schema,
+                "tenant": self.tenant,
+                "authority_id": self.authority_id,
+                "authority_configured": self.authority_configured,
+                "revocation_seq": self.revocation_seq,
+                "restore_generation": self.restore_generation,
+                "latest_generation": self.latest_generation,
+                "ledger_tip_hash": self.ledger_tip_hash,
+                "active_artifact_id": self.active_artifact_id,
+                "active_artifact_sha256": self.active_artifact_sha256,
+                "revoked_digests": self.revoked_digests,
+                "revoked_artifact_ids": self.revoked_artifact_ids,
+                "revoked_skill_ids": self.revoked_skill_ids,
+                "revoked_candidate_ids": self.revoked_candidate_ids,
+                "latest_continual_generation": self.latest_continual_generation,
+                "revoked_continual_digests": self.revoked_continual_digests,
+                "revoked_continual_ids": self.revoked_continual_ids,
+                "updated_at": self.updated_at,
+                "updated_by": self.updated_by,
+            })
+        };
         sha256_hex(canonical.to_string().as_bytes())
     }
 
@@ -400,6 +441,14 @@ impl RevocationGuard {
                     checkpoint
                         .revoked_candidate_ids
                         .insert(intent.target_id.clone());
+                }
+                RevocationKind::ContinualAdapter => {
+                    checkpoint
+                        .revoked_continual_ids
+                        .insert(intent.target_id.clone());
+                    if let Some(sha) = &intent.sha256 {
+                        checkpoint.revoked_continual_digests.insert(sha.clone());
+                    }
                 }
                 RevocationKind::Capability => {}
                 RevocationKind::RestoreReconcile => {}
@@ -803,6 +852,114 @@ impl RevocationGuard {
         let _ = std::fs::remove_file(self.local_root.join(REVOCATION_PENDING_FILE));
     }
 
+    pub fn revoked_continual_sets(&self) -> (BTreeSet<String>, BTreeSet<String>) {
+        let guard = self.inner.lock();
+        let mut digests = guard.checkpoint.revoked_continual_digests.clone();
+        let mut ids = guard.checkpoint.revoked_continual_ids.clone();
+        if let Some(auth) = &guard.authority_checkpoint {
+            digests.extend(auth.revoked_continual_digests.iter().cloned());
+            ids.extend(auth.revoked_continual_ids.iter().cloned());
+        }
+        (digests, ids)
+    }
+
+    /// Record a non-revocation continual semantic generation transition into checkpoints.
+    pub fn record_continual_generation_transition(
+        &self,
+        generation: u64,
+        actor: &str,
+    ) -> Result<(), String> {
+        let mut guard = self.inner.lock();
+        guard.checkpoint.latest_continual_generation =
+            guard.checkpoint.latest_continual_generation.max(generation);
+        guard.checkpoint.updated_at = now_iso8601();
+        guard.checkpoint.updated_by = actor.to_string();
+        guard.checkpoint.seal(self.hmac_key.as_deref());
+        self.persist_checkpoints_locked(&guard)
+    }
+
+    pub fn check_continual_revoked(
+        &self,
+        adapter_id: Option<&str>,
+        bank_sha256: Option<&str>,
+    ) -> Option<String> {
+        let guard = self.inner.lock();
+        if let Some(sha) = bank_sha256 {
+            if guard.checkpoint.revoked_continual_digests.contains(sha)
+                || guard
+                    .authority_checkpoint
+                    .as_ref()
+                    .is_some_and(|c| c.revoked_continual_digests.contains(sha))
+            {
+                return Some(format!(
+                    "continual semantic adapter digest `{sha}` was revoked and cannot be reactivated"
+                ));
+            }
+        }
+        if let Some(id) = adapter_id {
+            if guard.checkpoint.revoked_continual_ids.contains(id)
+                || guard
+                    .authority_checkpoint
+                    .as_ref()
+                    .is_some_and(|c| c.revoked_continual_ids.contains(id))
+            {
+                return Some(format!(
+                    "continual semantic adapter `{id}` was revoked and cannot be reactivated"
+                ));
+            }
+        }
+        None
+    }
+
+    /// Verify continual semantic store generation & active adapters at startup against local
+    /// and external authority checkpoints, flagging fail-closed quarantine on stale backups or
+    /// revoked continual adapters.
+    pub fn verify_continual_startup(
+        &self,
+        continual_generation: u64,
+        has_continual_state: bool,
+        active_adapters: &[(String, String, String, u64)],
+    ) {
+        let guard = self.inner.lock();
+        let mut new_reasons = Vec::new();
+        if guard.checkpoint.latest_continual_generation > continual_generation {
+            new_reasons.push(format!(
+                "restored continual semantic generation ({continual_generation}) lags local checkpoint ({})",
+                guard.checkpoint.latest_continual_generation
+            ));
+        }
+        if let Some(auth_cp) = &guard.authority_checkpoint {
+            if auth_cp.latest_continual_generation > continual_generation {
+                new_reasons.push(format!(
+                    "restored continual semantic generation ({continual_generation}) lags authority checkpoint ({})",
+                    auth_cp.latest_continual_generation
+                ));
+            }
+            if auth_cp.latest_continual_generation > 0 && !has_continual_state {
+                new_reasons.push(
+                    "restored continual semantic store is missing prior generation recorded by independent authority".to_string(),
+                );
+            }
+        }
+        for (domain, adapter_id, sha, _gen) in active_adapters {
+            if guard.checkpoint.revoked_continual_ids.contains(adapter_id)
+                || guard.checkpoint.revoked_continual_digests.contains(sha)
+                || guard.authority_checkpoint.as_ref().is_some_and(|c| {
+                    c.revoked_continual_ids.contains(adapter_id)
+                        || c.revoked_continual_digests.contains(sha)
+                })
+            {
+                new_reasons.push(format!(
+                    "restored active continual semantic adapter `{adapter_id}` in domain `{domain}` was previously revoked"
+                ));
+            }
+        }
+        drop(guard);
+        for reason in new_reasons {
+            self.flag_quarantine(reason);
+        }
+    }
+
     /// Record a non-revocation generation transition (`promote`, `rollback`) into checkpoints.
     pub fn record_generation_transition(
         &self,
@@ -896,6 +1053,20 @@ impl RevocationGuard {
                 .revoked_candidate_ids
                 .insert(target_id.to_string());
         }
+        if matches!(kind, RevocationKind::ContinualAdapter) {
+            guard
+                .checkpoint
+                .revoked_continual_ids
+                .insert(target_id.to_string());
+            if let Some(sha) = sha256 {
+                guard
+                    .checkpoint
+                    .revoked_continual_digests
+                    .insert(sha.to_string());
+            }
+            guard.checkpoint.latest_continual_generation =
+                guard.checkpoint.latest_continual_generation.max(generation);
+        }
         guard.checkpoint.revocation_seq = seq;
         if matches!(kind, RevocationKind::Artifact) {
             guard.checkpoint.latest_generation = guard.checkpoint.latest_generation.max(generation);
@@ -929,11 +1100,14 @@ impl RevocationGuard {
         let mut merged_artifacts = guard.checkpoint.revoked_artifact_ids.clone();
         let mut merged_skills = guard.checkpoint.revoked_skill_ids.clone();
         let mut merged_candidates = guard.checkpoint.revoked_candidate_ids.clone();
+        let mut merged_continual_digests = guard.checkpoint.revoked_continual_digests.clone();
+        let mut merged_continual_ids = guard.checkpoint.revoked_continual_ids.clone();
         let mut max_seq = guard.checkpoint.revocation_seq;
         let mut max_gen = guard
             .checkpoint
             .latest_generation
             .max(current_registry_generation);
+        let mut max_continual_gen = guard.checkpoint.latest_continual_generation;
         let mut max_restore_gen = guard.checkpoint.restore_generation;
 
         // Re-read authoritative state live in case authority came back online or advanced while running.
@@ -953,8 +1127,12 @@ impl RevocationGuard {
                         merged_artifacts.extend(cp.revoked_artifact_ids.iter().cloned());
                         merged_skills.extend(cp.revoked_skill_ids.iter().cloned());
                         merged_candidates.extend(cp.revoked_candidate_ids.iter().cloned());
+                        merged_continual_digests
+                            .extend(cp.revoked_continual_digests.iter().cloned());
+                        merged_continual_ids.extend(cp.revoked_continual_ids.iter().cloned());
                         max_seq = max_seq.max(cp.revocation_seq);
                         max_gen = max_gen.max(cp.latest_generation);
+                        max_continual_gen = max_continual_gen.max(cp.latest_continual_generation);
                         max_restore_gen = max_restore_gen.max(cp.restore_generation);
                         guard.authority_checkpoint = Some(cp);
                     }
@@ -1067,6 +1245,9 @@ impl RevocationGuard {
             revoked_artifact_ids: merged_artifacts.clone(),
             revoked_skill_ids: merged_skills.clone(),
             revoked_candidate_ids: merged_candidates,
+            latest_continual_generation: max_continual_gen,
+            revoked_continual_digests: merged_continual_digests.clone(),
+            revoked_continual_ids: merged_continual_ids.clone(),
             updated_at: reconcile_entry.revoked_at.clone(),
             updated_by: actor.to_string(),
             checkpoint_sha256: String::new(),
@@ -1102,12 +1283,15 @@ impl RevocationGuard {
 
         Ok(ReconcileOutcome {
             generation: next_gen,
+            continual_generation: max_continual_gen,
             restore_generation: next_restore_gen,
             revocation_seq: guard.checkpoint.revocation_seq,
             authority_mode: guard.authority_mode,
             revoked_digests: merged_digests,
             revoked_artifact_ids: merged_artifacts,
             revoked_skill_ids: merged_skills,
+            revoked_continual_digests: merged_continual_digests,
+            revoked_continual_ids: merged_continual_ids,
         })
     }
 
@@ -1234,12 +1418,15 @@ impl RevocationGuard {
 #[derive(Debug, Clone)]
 pub struct ReconcileOutcome {
     pub generation: u64,
+    pub continual_generation: u64,
     pub restore_generation: u64,
     pub revocation_seq: u64,
     pub authority_mode: AuthorityMode,
     pub revoked_digests: BTreeSet<String>,
     pub revoked_artifact_ids: BTreeSet<String>,
     pub revoked_skill_ids: BTreeSet<String>,
+    pub revoked_continual_digests: BTreeSet<String>,
+    pub revoked_continual_ids: BTreeSet<String>,
 }
 
 fn read_and_verify_ledger(

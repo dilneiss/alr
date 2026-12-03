@@ -1,0 +1,54 @@
+{
+  "decisionPrompt": "Avaliar contestação Pix em português com detecção de conflito entre relato e extrato oficial.",
+  "subject": { "id": "pix_dispute_2026_11", "type": "pix_claim", "name": "Contestação Pix R$ 420,00" },
+  "compatibility": "alr",
+  "profile": "deep_local",
+  "risk_class": "financial",
+  "reference_time": "2026-12-03T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_customer_claim",
+      "source_type": "user_report",
+      "uri": "ticket://pix/2026-11/msg-1",
+      "excerpt": "O cliente afirma que a transferência Pix de R$ 420,00 foi bloqueada e não saiu da conta.",
+      "subject_id": "pix_dispute_2026_11",
+      "trust_tier": "trusted_external"
+    },
+    {
+      "id": "ev_core_banking",
+      "source_type": "system_record",
+      "uri": "bacen-spi://E2E-998123",
+      "excerpt": "Log oficial SPI confirma que o Pix de R$ 420,00 foi liquidado e aprovado para o recebedor final.",
+      "subject_id": "pix_dispute_2026_11",
+      "trust_tier": "verified_internal"
+    }
+  ],
+  "questions": {
+    "fila_atendimento": {
+      "type": "choice",
+      "instructions": "Classificar demanda Pix em português",
+      "criteria": {
+        "disputa_pix": "contestação ou divergência em liquidação de transferência Pix",
+        "bloqueio_cartao": "solicitação de bloqueio preventivo ou perda de cartão físico",
+        "segunda_via_fatura": "envio de boleto ou fatura mensal"
+      }
+    },
+    "pix_liquidado": {
+      "type": "noul",
+      "proposition": "A transferência Pix de R$ 420,00 foi aprovada e liquidada"
+    },
+    "risco_fraude": {
+      "type": "score",
+      "instructions": "Classificar nível de risco operacional (0 a 3)",
+      "min": 0.0,
+      "max": 3.0,
+      "direction": "ascending",
+      "levels": [
+        "0: operação regular sem divergência",
+        "1: dúvida de prazo de compensação",
+        "2: divergência entre relato do cliente e extrato liquidado",
+        "3: indício crítico de invasão de conta e múltiplos desvios"
+      ]
+    }
+  }
+}

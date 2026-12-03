@@ -23,7 +23,7 @@ mod v9_data;
 
 use alr_models::continual_semantic::{
     encoder_digest_of, ContinualMechanism, ContinualSemanticStore, SemanticAdapterConfig,
-    SemanticObservationInput, SemanticValidationRequest,
+    SemanticObservationInput, SemanticValidationPolicy, SemanticValidationRequest,
 };
 use alr_models::dynamic_choice::{
     decide as dynamic_choice_r0, Candidate as DcCandidate, DynamicChoiceOptions,
@@ -995,6 +995,15 @@ fn eval_track_g_continual(
     let cfg = SemanticAdapterConfig {
         proto_accept_floor: 0.54,
         min_margin_floor: 0.045,
+        validation_policy: SemanticValidationPolicy {
+            min_validation_samples: 2,
+            min_ood_samples: 2,
+            min_accuracy: 0.30,
+            max_ood_far: 0.45,
+            require_full_runtime_eval: true,
+            forbid_replay: true,
+            enforce_train_val_disjoint_families: true,
+        },
         ..SemanticAdapterConfig::default()
     };
     let tmp_curve = temp_eval_dir("cl_curve");
@@ -1065,13 +1074,21 @@ fn eval_track_g_continual(
                 .validate_candidate(
                     model,
                     SemanticValidationRequest {
-                        domain: "clinc_unseen",
-                        adapter_id: &sh.adapter_id,
-                        validator: "validator-2",
-                        candidate_descs: &clinc_cands,
                         heldout_ood: &nat_ood_texts,
-                        min_accuracy: 0.30,
-                        max_ood_far: 0.35,
+                        requested_min_accuracy: Some(0.30),
+                        requested_max_ood_far: Some(0.35),
+                        ..SemanticValidationRequest::bound(
+                            "clinc_unseen",
+                            &sh.adapter_id,
+                            "validator-2",
+                            "default",
+                            "clinc_unseen_eval",
+                            "v97_clinc_unseen",
+                            "validation",
+                            "v9_7_full_eval",
+                            "v9.7",
+                            &clinc_cands,
+                        )
                     },
                 )
                 .unwrap();
@@ -1142,13 +1159,21 @@ fn eval_track_g_continual(
         .validate_candidate(
             model,
             SemanticValidationRequest {
-                domain: "clinc_unseen",
-                adapter_id: &sh_fin.adapter_id,
-                validator: "validator-2",
-                candidate_descs: &clinc_cands,
                 heldout_ood: &nat_ood_texts,
-                min_accuracy: 0.30,
-                max_ood_far: 0.35,
+                requested_min_accuracy: Some(0.30),
+                requested_max_ood_far: Some(0.35),
+                ..SemanticValidationRequest::bound(
+                    "clinc_unseen",
+                    &sh_fin.adapter_id,
+                    "validator-2",
+                    "default",
+                    "clinc_unseen_eval",
+                    "v97_clinc_unseen",
+                    "validation",
+                    "v9_7_full_eval",
+                    "v9.7",
+                    &clinc_cands,
+                )
             },
         )
         .unwrap();
@@ -1228,13 +1253,21 @@ fn eval_track_g_continual(
                 .validate_candidate(
                     model,
                     SemanticValidationRequest {
-                        domain: "banking_unseen",
-                        adapter_id: &sh.adapter_id,
-                        validator: "v2",
-                        candidate_descs: &bank_cands,
-                        heldout_ood: &[],
-                        min_accuracy: 0.30,
-                        max_ood_far: 0.45,
+                        heldout_ood: &nat_ood_texts,
+                        requested_min_accuracy: Some(0.30),
+                        requested_max_ood_far: Some(0.45),
+                        ..SemanticValidationRequest::bound(
+                            "banking_unseen",
+                            &sh.adapter_id,
+                            "v2",
+                            "default",
+                            "banking_unseen_eval",
+                            "v97_banking_unseen",
+                            "validation",
+                            "v9_7_full_eval",
+                            "v9.7",
+                            &bank_cands,
+                        )
                     },
                 )
                 .unwrap();
@@ -1308,21 +1341,41 @@ fn eval_track_g_continual(
                 let sh = est
                     .compile_shadow_candidate(model, &ep.domain, "p", None)
                     .unwrap();
-                est.validate_candidate(
-                    model,
-                    SemanticValidationRequest {
-                        domain: &ep.domain,
-                        adapter_id: &sh.adapter_id,
-                        validator: "v",
-                        candidate_descs: &ep_cands,
-                        heldout_ood: &[],
-                        min_accuracy: 0.0,
-                        max_ood_far: 1.0,
-                    },
-                )
-                .unwrap();
-                est.promote_candidate(&ep.domain, &sh.adapter_id, "pr")
+                let ep_policy = SemanticValidationPolicy {
+                    min_validation_samples: 2,
+                    min_ood_samples: 2,
+                    min_accuracy: 0.30,
+                    max_ood_far: 0.45,
+                    require_full_runtime_eval: true,
+                    forbid_replay: true,
+                    enforce_train_val_disjoint_families: false,
+                };
+                let val_ep = est
+                    .validate_candidate(
+                        model,
+                        SemanticValidationRequest {
+                            heldout_ood: &nat_ood_texts,
+                            policy_override: Some(ep_policy),
+                            ..SemanticValidationRequest::bound(
+                                &ep.domain,
+                                &sh.adapter_id,
+                                "v",
+                                "default",
+                                "few_shot_ep",
+                                "v97_ep",
+                                "validation",
+                                "v9_7_full_eval",
+                                "v9.7",
+                                &ep_cands,
+                            )
+                        },
+                    )
                     .unwrap();
+                if val_ep.state == alr_models::continual_semantic::ContinualAdapterState::Validated
+                {
+                    est.promote_candidate(&ep.domain, &sh.adapter_id, "pr")
+                        .unwrap();
+                }
                 let mut v = score_continual_eval_set(&est, model, &ep.domain, &ep_eval, &[]);
                 v["examples_seen"] = json!(used);
                 pts.push(v);
@@ -1503,13 +1556,21 @@ fn eval_track_g_continual(
             .validate_candidate(
                 model,
                 SemanticValidationRequest {
-                    domain: "clinc_unseen",
-                    adapter_id: &sh.adapter_id,
-                    validator: "v-b",
-                    candidate_descs: &clinc_cands,
                     heldout_ood: &nat_ood_texts,
-                    min_accuracy: 0.30,
-                    max_ood_far: 0.35,
+                    requested_min_accuracy: Some(0.30),
+                    requested_max_ood_far: Some(0.35),
+                    ..SemanticValidationRequest::bound(
+                        "clinc_unseen",
+                        &sh.adapter_id,
+                        "v-b",
+                        "default",
+                        "clinc_unseen_abl",
+                        "v97_clinc_abl",
+                        "validation",
+                        "v9_7_full_eval",
+                        "v9.7",
+                        &clinc_cands,
+                    )
                 },
             )
             .unwrap();

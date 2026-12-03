@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alr.local/schemas/v1/decisions-response.schema.json",
+  "title": "ALR DecisionsResponse",
+  "type": "object",
+  "required": [
+    "schema",
+    "request_id",
+    "model",
+    "provider",
+    "compatibility_mode",
+    "consistency",
+    "artifact_generation",
+    "continual_generation",
+    "action_authorized",
+    "evidence_summary",
+    "answers",
+    "batch_stats"
+  ],
+  "properties": {
+    "schema": { "type": "integer", "const": 1 },
+    "request_id": { "type": "string" },
+    "model": { "type": "string" },
+    "provider": { "type": "string" },
+    "compatibility_mode": { "type": "string", "enum": ["alr", "exa_decisions"] },
+    "consistency": { "type": "string", "enum": ["default", "strong"] },
+    "artifact_generation": { "type": "integer", "minimum": 0 },
+    "continual_generation": { "type": "integer", "minimum": 0 },
+    "action_authorized": { "type": "boolean", "const": false },
+    "decision_prompt_sha256": { "type": "string" },
+    "subject": { "type": "object" },
+    "evidence_summary": {
+      "type": "object",
+      "required": [
+        "total_submitted",
+        "accepted_active",
+        "deduplicated_count",
+        "stale_count",
+        "out_of_scope_count",
+        "untrusted_count",
+        "injection_detected_count",
+        "items"
+      ]
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "question_id",
+          "question_type",
+          "status",
+          "answer",
+          "probabilities",
+          "confidence",
+          "calibration_status",
+          "citations",
+          "reasoning",
+          "action_authorized"
+        ],
+        "properties": {
+          "question_id": { "type": "string" },
+          "question_type": { "type": "string", "enum": ["choice", "noul", "score"] },
+          "status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "uncertain",
+              "abstained",
+              "conflicting_evidence",
+              "stale_evidence",
+              "out_of_scope",
+              "refused"
+            ]
+          },
+          "answer": {},
+          "state": {
+            "type": "string",
+            "enum": ["TRUE", "FALSE", "UNKNOWN", "CONFLICTING_EVIDENCE"]
+          },
+          "probabilities": { "type": "object" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "calibrated_probability": { "type": ["number", "null"] },
+          "calibration_status": { "type": "string" },
+          "score_details": { "type": "object" },
+          "citations": { "type": "array" },
+          "contradicting_citations": { "type": "array" },
+          "reasoning": { "type": "string" },
+          "refusal_reason": { "type": ["string", "null"] },
+          "order_invariant": { "type": "boolean" },
+          "id_invariant": { "type": "boolean" },
+          "action_authorized": { "type": "boolean", "const": false }
+        }
+      }
+    },
+    "batch_stats": {
+      "type": "object",
+      "required": [
+        "question_count",
+        "unique_evidence_count",
+        "shared_context_prep_us",
+        "shared_model_encodes",
+        "saved_redundant_prep_ops",
+        "total_latency_us",
+        "profile",
+        "calibration_status"
+      ]
+    }
+  }
+}

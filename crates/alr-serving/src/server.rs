@@ -133,6 +133,12 @@ impl AppState {
                 ));
             }
         }
+        let continual_store = learning.continual_semantic();
+        artifacts.revocation().verify_continual_startup(
+            continual_store.store_generation(),
+            continual_store.has_persisted_state(),
+            &continual_store.active_adapters_summary(),
+        );
         artifacts.sync_quarantine_state();
         let cascade = Arc::new(
             crate::cascade::CascadeService::new(
@@ -280,11 +286,18 @@ impl AppState {
                 }
                 if let Some(model) = repr {
                     let enc_dig = alr_models::continual_semantic::encoder_digest_of(model);
-                    if let Some(bank) = self
+                    if let Some((bank, snap_cgen)) = self
                         .learning
                         .continual_semantic()
-                        .active_bank_for(domain, &enc_dig)
+                        .active_bank_snapshot(domain, &enc_dig)
                     {
+                        if let Some(reason) = self
+                            .artifacts
+                            .revocation()
+                            .check_continual_revoked(Some(&bank.adapter_id), Some(&bank.bank_sha256))
+                        {
+                            return Err(crate::artifacts::ArtifactError::Conflict(reason));
+                        }
                         let criteria_val = question.criteria.as_ref().ok_or_else(|| {
                             crate::artifacts::ArtifactError::Invalid(
                                 "choice requires `criteria`".to_string(),
@@ -305,6 +318,15 @@ impl AppState {
                             text,
                             &pairs,
                         );
+                        if strong
+                            && self.learning.continual_semantic().store_generation() != snap_cgen
+                        {
+                            return Err(crate::artifacts::ArtifactError::Conflict(format!(
+                                "continual semantic generation changed from {} to {} while dynamic `choice` was computed; retry against the new generation",
+                                snap_cgen,
+                                self.learning.continual_semantic().store_generation()
+                            )));
+                        }
                         let ranking: Vec<serde_json::Value> = out
                             .ranking
                             .iter()

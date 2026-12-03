@@ -1,0 +1,788 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "generated_at_utc": "2026-12-03T13:16:19.701454+00:00",
+  "clock_source": "time.monotonic_ns (monotonic non-decreasing telemetry)",
+  "total_iteration_span_sec": 48239.387,
+  "total_iteration_span_hours": 13.4,
+  "active_command_wall_sec": 9197.838,
+  "category_breakdown_sec": {
+    "build": {
+      "count": 5,
+      "ok_count": 5,
+      "wall_seconds": 1343.593
+    },
+    "compile": {
+      "count": 1,
+      "ok_count": 1,
+      "wall_seconds": 67.015
+    },
+    "e2e": {
+      "count": 4,
+      "ok_count": 2,
+      "wall_seconds": 29.75
+    },
+    "eval": {
+      "count": 3,
+      "ok_count": 1,
+      "wall_seconds": 10.984
+    },
+    "freeze": {
+      "count": 3,
+      "ok_count": 2,
+      "wall_seconds": 32.75
+    },
+    "gpu_training": {
+      "count": 12,
+      "ok_count": 12,
+      "wall_seconds": 1615.828
+    },
+    "lint": {
+      "count": 3,
+      "ok_count": 2,
+      "wall_seconds": 91.296
+    },
+    "phase_a_verify": {
+      "count": 11,
+      "ok_count": 1,
+      "wall_seconds": 341.11
+    },
+    "phase_b_audit": {
+      "count": 3,
+      "ok_count": 1,
+      "wall_seconds": 640.282
+    },
+    "phase_b_build": {
+      "count": 1,
+      "ok_count": 0,
+      "wall_seconds": 28.344
+    },
+    "phase_b_verify": {
+      "count": 5,
+      "ok_count": 1,
+      "wall_seconds": 243.781
+    },
+    "phase_c_build": {
+      "count": 1,
+      "ok_count": 1,
+      "wall_seconds": 632.125
+    },
+    "phase_c_decisions_semantic": {
+      "count": 3,
+      "ok_count": 1,
+      "wall_seconds": 77.921
+    },
+    "phase_c_dev_accel": {
+      "count": 1,
+      "ok_count": 1,
+      "wall_seconds": 342.984
+    },
+    "phase_c_eval": {
+      "count": 1,
+      "ok_count": 1,
+      "wall_seconds": 359.546
+    },
+    "phase_c_storage": {
+      "count": 1,
+      "ok_count": 1,
+      "wall_seconds": 52.641
+    },
+    "release": {
+      "count": 2,
+      "ok_count": 2,
+      "wall_seconds": 9.499
+    },
+    "rust_eval": {
+      "count": 6,
+      "ok_count": 4,
+      "wall_seconds": 2448.968
+    },
+    "test": {
+      "count": 8,
+      "ok_count": 5,
+      "wall_seconds": 829.421
+    }
+  },
+  "grouped_compute_breakdown_sec": {
+    "offline_gpu_training_and_accel_sec": 1958.812,
+    "pure_rust_cpu_evaluation_and_repro_sec": 2819.498,
+    "rust_compile_and_release_builds_sec": 2071.077,
+    "lint_checks_and_workspace_tests_sec": 1505.608,
+    "decisions_e2e_freeze_storage_release_sec": 842.843
+  },
+  "eval_comparison": {
+    "v97_full_eval_single_thread_sec": 2280.0,
+    "v98_full_eval_parallel_1st_run_sec": 487.786,
+    "v98_full_eval_parallel_warm_cache_sec": 230.539,
+    "speedup_1st_run_vs_v97": 4.67,
+    "speedup_warm_cache_vs_v97": 9.89
+  },
+  "events": [
+    {
+      "rel_elapsed_s": 530.273,
+      "monotonic_s": 319873.921,
+      "category": "test",
+      "stage": "phase0_baseline_tests",
+      "returncode": 0,
+      "wall_seconds": 230.812,
+      "cmd": "cargo test --workspace --locked --no-fail-fast"
+    },
+    {
+      "rel_elapsed_s": 957.994,
+      "monotonic_s": 320301.64,
+      "category": "compile",
+      "stage": "phaseA_build_unmodified_alr_serve",
+      "returncode": 0,
+      "wall_seconds": 67.015,
+      "cmd": "cargo build -p alr-serve --no-default-features --locked"
+    },
+    {
+      "rel_elapsed_s": 978.807,
+      "monotonic_s": 320322.453,
+      "category": "eval",
+      "stage": "phaseA_p0_repro",
+      "returncode": 1,
+      "wall_seconds": 3.328,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_repro_p0_defects.py --exe target/debug/alr-serve.exe --out data/audit/v9/v9.8-p0-reproduction.json"
+    },
+    {
+      "rel_elapsed_s": 1011.554,
+      "monotonic_s": 320355.203,
+      "category": "eval",
+      "stage": "phaseA_p0_repro",
+      "returncode": 1,
+      "wall_seconds": 3.875,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_repro_p0_defects.py --exe target/debug/alr-serve.exe --out data/audit/v9/v9.8-p0-reproduction.json"
+    },
+    {
+      "rel_elapsed_s": 1036.076,
+      "monotonic_s": 320379.734,
+      "category": "eval",
+      "stage": "phaseA_p0_repro",
+      "returncode": 0,
+      "wall_seconds": 3.781,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_repro_p0_defects.py --exe target/debug/alr-serve.exe --out data/audit/v9/v9.8-p0-reproduction.json"
+    },
+    {
+      "rel_elapsed_s": 1298.001,
+      "monotonic_s": 320641.656,
+      "category": "test",
+      "stage": "phaseA_core_continual_tests",
+      "returncode": 101,
+      "wall_seconds": 53.766,
+      "cmd": "cargo test -p alr-models continual_semantic --locked"
+    },
+    {
+      "rel_elapsed_s": 1657.628,
+      "monotonic_s": 321001.281,
+      "category": "test",
+      "stage": "phaseA_core_continual_tests",
+      "returncode": 0,
+      "wall_seconds": 22.938,
+      "cmd": "cargo test -p alr-models continual_semantic --locked"
+    },
+    {
+      "rel_elapsed_s": 1700.185,
+      "monotonic_s": 321043.843,
+      "category": "test",
+      "stage": "phaseA_v97_serving_continual",
+      "returncode": 0,
+      "wall_seconds": 42.391,
+      "cmd": "cargo test -p alr-serving --test v9_7_continual_semantic_tests --locked"
+    },
+    {
+      "rel_elapsed_s": 1826.862,
+      "monotonic_s": 321170.515,
+      "category": "test",
+      "stage": "phaseA_security_tests",
+      "returncode": 101,
+      "wall_seconds": 5.437,
+      "cmd": "cargo test -p alr-serving --test v9_8_continual_security_tests --locked"
+    },
+    {
+      "rel_elapsed_s": 1915.746,
+      "monotonic_s": 321259.39,
+      "category": "test",
+      "stage": "phaseA_security_tests",
+      "returncode": 101,
+      "wall_seconds": 10.39,
+      "cmd": "cargo test -p alr-serving --test v9_8_continual_security_tests --locked"
+    },
+    {
+      "rel_elapsed_s": 2159.65,
+      "monotonic_s": 321503.296,
+      "category": "phase_a_verify",
+      "stage": "v9_8_security_and_governance_tests",
+      "returncode": 1,
+      "wall_seconds": 14.437,
+      "cmd": "powershell -NoProfile -Command cargo test -p alr-serving --test v9_8_continual_security_tests --test v9_7_continual_semantic_tests --test v9_5_capability_governance_tests --test v8_9_restore_and_consistency_tests --locked; if ($LASTEXITCODE -eq 0) { cargo clippy --workspace --all-targets --all-features --locked -- -D warnings }"
+    },
+    {
+      "rel_elapsed_s": 2259.299,
+      "monotonic_s": 321602.953,
+      "category": "phase_a_verify",
+      "stage": "v9_8_security_and_governance_tests",
+      "returncode": 1,
+      "wall_seconds": 25.422,
+      "cmd": "powershell -NoProfile -Command cargo test -p alr-models continual_semantic --locked; if ($LASTEXITCODE -eq 0) { cargo test -p alr-serving --test v9_8_continual_security_tests --test v9_7_continual_semantic_tests --test v9_5_capability_governance_tests --test v8_9_restore_and_consistency_tests --locked }; if ($LASTEXITCODE -eq 0) { cargo clippy --workspace --all-targets --all-features --locked -- -D warnings }"
+    },
+    {
+      "rel_elapsed_s": 2340.059,
+      "monotonic_s": 321683.703,
+      "category": "phase_a_verify",
+      "stage": "v9_8_security_and_clippy",
+      "returncode": 1,
+      "wall_seconds": 44.219,
+      "cmd": "powershell -NoProfile -Command cargo test -p alr-serving --test v9_8_continual_security_tests --locked; if ($LASTEXITCODE -eq 0) { cargo clippy --workspace --all-targets --all-features --locked -- -D warnings }"
+    },
+    {
+      "rel_elapsed_s": 2429.738,
+      "monotonic_s": 321773.39,
+      "category": "phase_a_verify",
+      "stage": "clippy_and_build_alr_serve",
+      "returncode": 1,
+      "wall_seconds": 38.359,
+      "cmd": "powershell -NoProfile -Command cargo clippy --workspace --all-targets --all-features --locked -- -D warnings; if ($LASTEXITCODE -eq 0) { cargo build -p alr-serve --locked }"
+    },
+    {
+      "rel_elapsed_s": 2512.581,
+      "monotonic_s": 321856.234,
+      "category": "phase_a_verify",
+      "stage": "clippy_and_build_alr_serve",
+      "returncode": 1,
+      "wall_seconds": 19.734,
+      "cmd": "powershell -NoProfile -Command cargo clippy --workspace --all-targets --all-features --locked -- -D warnings; if ($LASTEXITCODE -eq 0) { cargo build -p alr-serve --locked }"
+    },
+    {
+      "rel_elapsed_s": 2677.541,
+      "monotonic_s": 322021.187,
+      "category": "phase_a_verify",
+      "stage": "clippy_build_and_live_postfix_audit",
+      "returncode": 1,
+      "wall_seconds": 124.484,
+      "cmd": "powershell -NoProfile -Command cargo clippy --workspace --all-targets --all-features --locked -- -D warnings; if ($LASTEXITCODE -eq 0) { cargo build -p alr-serve --locked }; if ($LASTEXITCODE -eq 0) { .venv-gpu\\Scripts\\python.exe scripts/v9_8_phase_a_verify.py }"
+    },
+    {
+      "rel_elapsed_s": 2715.955,
+      "monotonic_s": 322059.609,
+      "category": "phase_a_verify",
+      "stage": "run_phase_a_postfix_verify",
+      "returncode": 1,
+      "wall_seconds": 7.563,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_phase_a_verify.py"
+    },
+    {
+      "rel_elapsed_s": 2767.88,
+      "monotonic_s": 322111.531,
+      "category": "phase_a_verify",
+      "stage": "run_phase_a_postfix_verify",
+      "returncode": 1,
+      "wall_seconds": 10.313,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_phase_a_verify.py"
+    },
+    {
+      "rel_elapsed_s": 2853.598,
+      "monotonic_s": 322197.25,
+      "category": "phase_a_verify",
+      "stage": "run_phase_a_postfix_verify",
+      "returncode": 1,
+      "wall_seconds": 19.36,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_phase_a_verify.py"
+    },
+    {
+      "rel_elapsed_s": 2909.842,
+      "monotonic_s": 322253.5,
+      "category": "phase_a_verify",
+      "stage": "run_phase_a_postfix_verify",
+      "returncode": 1,
+      "wall_seconds": 26.891,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_phase_a_verify.py"
+    },
+    {
+      "rel_elapsed_s": 2943.639,
+      "monotonic_s": 322287.296,
+      "category": "phase_a_verify",
+      "stage": "run_phase_a_postfix_verify",
+      "returncode": 0,
+      "wall_seconds": 10.328,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_phase_a_verify.py"
+    },
+    {
+      "rel_elapsed_s": 4146.25,
+      "monotonic_s": 323489.906,
+      "category": "phase_b_build",
+      "stage": "decisions_workspace_clippy",
+      "returncode": 101,
+      "wall_seconds": 28.344,
+      "cmd": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings"
+    },
+    {
+      "rel_elapsed_s": 4250.293,
+      "monotonic_s": 323593.937,
+      "category": "phase_b_verify",
+      "stage": "decisions_clippy_and_tests",
+      "returncode": 1,
+      "wall_seconds": 39.844,
+      "cmd": "powershell -NoProfile -Command cargo clippy --workspace --all-targets --all-features --locked -- -D warnings; if ($LASTEXITCODE -eq 0) { cargo test -p alr-models decisions --locked }; if ($LASTEXITCODE -eq 0) { cargo test -p alr-serving --test v9_8_decisions_tests --locked }"
+    },
+    {
+      "rel_elapsed_s": 4307.395,
+      "monotonic_s": 323651.046,
+      "category": "phase_b_verify",
+      "stage": "decisions_clippy_and_tests",
+      "returncode": 1,
+      "wall_seconds": 20.437,
+      "cmd": "powershell -NoProfile -Command cargo clippy --workspace --all-targets --all-features --locked -- -D warnings; if ($LASTEXITCODE -eq 0) { cargo test -p alr-models decisions --locked }; if ($LASTEXITCODE -eq 0) { cargo test -p alr-serving --test v9_8_decisions_tests --locked }"
+    },
+    {
+      "rel_elapsed_s": 4405.141,
+      "monotonic_s": 323748.796,
+      "category": "phase_b_verify",
+      "stage": "decisions_clippy_and_tests",
+      "returncode": 1,
+      "wall_seconds": 21.046,
+      "cmd": "powershell -NoProfile -Command cargo clippy --workspace --all-targets --all-features --locked -- -D warnings; if ($LASTEXITCODE -eq 0) { cargo test -p alr-models decisions --locked }; if ($LASTEXITCODE -eq 0) { cargo test -p alr-serving --test v9_8_decisions_tests --locked }"
+    },
+    {
+      "rel_elapsed_s": 4550.09,
+      "monotonic_s": 323893.734,
+      "category": "phase_b_verify",
+      "stage": "decisions_clippy_and_tests",
+      "returncode": 1,
+      "wall_seconds": 94.438,
+      "cmd": "powershell -NoProfile -Command cargo clippy --workspace --all-targets --all-features --locked -- -D warnings; if ($LASTEXITCODE -eq 0) { cargo test -p alr-models decisions --locked }; if ($LASTEXITCODE -eq 0) { cargo test -p alr-serving --test v9_8_decisions_tests --locked }"
+    },
+    {
+      "rel_elapsed_s": 4788.335,
+      "monotonic_s": 324131.984,
+      "category": "phase_b_verify",
+      "stage": "decisions_noul_quant_and_tests",
+      "returncode": 0,
+      "wall_seconds": 68.016,
+      "cmd": "powershell -NoProfile -Command cargo clippy --workspace --all-targets --all-features --locked -- -D warnings; if ($LASTEXITCODE -eq 0) { cargo test -p alr-models quantity --locked }; if ($LASTEXITCODE -eq 0) { cargo test -p alr-models --test v9_3_reasoning_tests --locked }; if ($LASTEXITCODE -eq 0) { cargo test -p alr-models decisions --locked }; if ($LASTEXITCODE -eq 0) { cargo test -p alr-serving --test v9_8_decisions_tests --locked }"
+    },
+    {
+      "rel_elapsed_s": 5440.093,
+      "monotonic_s": 324783.75,
+      "category": "phase_b_audit",
+      "stage": "release_build_and_decisions_audit",
+      "returncode": 1,
+      "wall_seconds": 626.032,
+      "cmd": "powershell -NoProfile -Command cargo build --release -p alr-serve -p alr-cli --locked; if ($LASTEXITCODE -eq 0) { .venv-gpu\\Scripts\\python.exe scripts/v9_8_decisions_audit.py }"
+    },
+    {
+      "rel_elapsed_s": 5479.858,
+      "monotonic_s": 324823.515,
+      "category": "phase_b_audit",
+      "stage": "run_decisions_audit",
+      "returncode": 1,
+      "wall_seconds": 7.453,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_decisions_audit.py"
+    },
+    {
+      "rel_elapsed_s": 5515.612,
+      "monotonic_s": 324859.265,
+      "category": "phase_b_audit",
+      "stage": "run_decisions_audit",
+      "returncode": 0,
+      "wall_seconds": 6.797,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_decisions_audit.py"
+    },
+    {
+      "rel_elapsed_s": 5818.856,
+      "monotonic_s": 325162.5,
+      "category": "phase_c_storage",
+      "stage": "storage_guard_audit",
+      "returncode": 0,
+      "wall_seconds": 52.641,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_storage_guard.py --clean-regenerable"
+    },
+    {
+      "rel_elapsed_s": 7547.455,
+      "monotonic_s": 326891.109,
+      "category": "phase_c_build",
+      "stage": "cargo_build_release",
+      "returncode": 0,
+      "wall_seconds": 632.125,
+      "cmd": "cargo build --release -p alr-serve -p alr-cli -p alr-serving --example v9_8_full_eval --bins --locked"
+    },
+    {
+      "rel_elapsed_s": 7932.524,
+      "monotonic_s": 327276.171,
+      "category": "phase_c_eval",
+      "stage": "v9_8_full_eval_pareto_and_kernels",
+      "returncode": 0,
+      "wall_seconds": 359.546,
+      "cmd": "target\\release\\examples\\v9_8_full_eval.exe --skip-continual"
+    },
+    {
+      "rel_elapsed_s": 7951.882,
+      "monotonic_s": 327295.531,
+      "category": "phase_c_decisions_semantic",
+      "stage": "decisions_audit_semantic_loaded",
+      "returncode": 2,
+      "wall_seconds": 0.375,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_decisions_audit.py --release"
+    },
+    {
+      "rel_elapsed_s": 7975.566,
+      "monotonic_s": 327319.218,
+      "category": "phase_c_decisions_semantic",
+      "stage": "decisions_audit_semantic_loaded",
+      "returncode": 1,
+      "wall_seconds": 1.812,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_decisions_audit.py"
+    },
+    {
+      "rel_elapsed_s": 8098.818,
+      "monotonic_s": 327442.468,
+      "category": "phase_c_decisions_semantic",
+      "stage": "decisions_audit_semantic_loaded",
+      "returncode": 0,
+      "wall_seconds": 75.734,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_decisions_audit.py"
+    },
+    {
+      "rel_elapsed_s": 8458.264,
+      "monotonic_s": 327801.921,
+      "category": "phase_c_dev_accel",
+      "stage": "gpu_cpu_dev_accel_and_overlap",
+      "returncode": 0,
+      "wall_seconds": 342.984,
+      "cmd": ".venv-gpu\\Scripts\\python.exe scripts/v9_8_dev_accel.py"
+    },
+    {
+      "rel_elapsed_s": 10853.26,
+      "monotonic_s": 330196.906,
+      "category": "rust_eval",
+      "stage": "noul_diagnose_release",
+      "returncode": 0,
+      "wall_seconds": 359.625,
+      "cmd": "cargo run -p alr-serving --release --example v9_8_full_eval --locked -- --diagnose"
+    },
+    {
+      "rel_elapsed_s": 12720.266,
+      "monotonic_s": 332063.921,
+      "category": "gpu_training",
+      "stage": "v9_8_cached_backbone_seed11",
+      "returncode": 0,
+      "wall_seconds": 161.671,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 750"
+    },
+    {
+      "rel_elapsed_s": 12985.458,
+      "monotonic_s": 332329.109,
+      "category": "gpu_training",
+      "stage": "v9_8_stage2_cached_seed11",
+      "returncode": 0,
+      "wall_seconds": 122.563,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 600"
+    },
+    {
+      "rel_elapsed_s": 13279.839,
+      "monotonic_s": 332623.484,
+      "category": "gpu_training",
+      "stage": "v9_8_stage2_k15_k30_cal_seed11",
+      "returncode": 0,
+      "wall_seconds": 126.219,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 600"
+    },
+    {
+      "rel_elapsed_s": 13777.282,
+      "monotonic_s": 333120.937,
+      "category": "rust_eval",
+      "stage": "eval_model_v98_and_v97",
+      "returncode": 0,
+      "wall_seconds": 369.953,
+      "cmd": "cargo run -p alr-serving --release --example v9_8_full_eval --locked -- --eval-model models/v9_8/v9_8_primary.alrsr1"
+    },
+    {
+      "rel_elapsed_s": 14050.106,
+      "monotonic_s": 333393.75,
+      "category": "gpu_training",
+      "stage": "v9_8_distilled_cal_seed11",
+      "returncode": 0,
+      "wall_seconds": 98.969,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 400"
+    },
+    {
+      "rel_elapsed_s": 14336.075,
+      "monotonic_s": 333679.718,
+      "category": "gpu_training",
+      "stage": "v9_8_anchored_cal_seed11",
+      "returncode": 0,
+      "wall_seconds": 121.172,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 320"
+    },
+    {
+      "rel_elapsed_s": 14592.05,
+      "monotonic_s": 333935.703,
+      "category": "gpu_training",
+      "stage": "v9_8_clean_bigk_cal_seed11",
+      "returncode": 0,
+      "wall_seconds": 100.453,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 300"
+    },
+    {
+      "rel_elapsed_s": 16207.914,
+      "monotonic_s": 335551.562,
+      "category": "gpu_training",
+      "stage": "v9_8_cal_v4_seed11",
+      "returncode": 0,
+      "wall_seconds": 75.062,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 280"
+    },
+    {
+      "rel_elapsed_s": 16415.344,
+      "monotonic_s": 335759.0,
+      "category": "gpu_training",
+      "stage": "v9_8_cal_v5_seed11",
+      "returncode": 0,
+      "wall_seconds": 74.563,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 280"
+    },
+    {
+      "rel_elapsed_s": 16647.721,
+      "monotonic_s": 335991.375,
+      "category": "gpu_training",
+      "stage": "v9_8_cal_v6_seed11",
+      "returncode": 0,
+      "wall_seconds": 77.579,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 300"
+    },
+    {
+      "rel_elapsed_s": 16826.967,
+      "monotonic_s": 336170.625,
+      "category": "gpu_training",
+      "stage": "v9_8_cal_v7_seed11",
+      "returncode": 0,
+      "wall_seconds": 92.828,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 300"
+    },
+    {
+      "rel_elapsed_s": 17392.99,
+      "monotonic_s": 336736.64,
+      "category": "gpu_training",
+      "stage": "v9_8_full_seeds_p5m",
+      "returncode": 0,
+      "wall_seconds": 488.156,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 300 --include-p5m --include-seeds"
+    },
+    {
+      "rel_elapsed_s": 17531.899,
+      "monotonic_s": 336875.546,
+      "category": "gpu_training",
+      "stage": "v9_8_primary_seed11_final",
+      "returncode": 0,
+      "wall_seconds": 76.593,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_calibrate_and_train.py --steps 300"
+    },
+    {
+      "rel_elapsed_s": 20588.204,
+      "monotonic_s": 339931.859,
+      "category": "rust_eval",
+      "stage": "v9_8_full_cpu_eval",
+      "returncode": 101,
+      "wall_seconds": 556.703,
+      "cmd": ".\\target\\release\\examples\\v9_8_full_eval.exe"
+    },
+    {
+      "rel_elapsed_s": 21348.274,
+      "monotonic_s": 340691.921,
+      "category": "rust_eval",
+      "stage": "v9_8_full_cpu_eval",
+      "returncode": 101,
+      "wall_seconds": 443.109,
+      "cmd": ".\\target\\release\\examples\\v9_8_full_eval.exe"
+    },
+    {
+      "rel_elapsed_s": 44702.167,
+      "monotonic_s": 364045.812,
+      "category": "rust_eval",
+      "stage": "v9_8_full_cpu_eval",
+      "returncode": 0,
+      "wall_seconds": 488.5,
+      "cmd": ".\\target\\release\\examples\\v9_8_full_eval.exe"
+    },
+    {
+      "rel_elapsed_s": 45175.636,
+      "monotonic_s": 364519.281,
+      "category": "rust_eval",
+      "stage": "v9_8_full_cpu_eval_warm",
+      "returncode": 0,
+      "wall_seconds": 231.078,
+      "cmd": ".\\target\\release\\examples\\v9_8_full_eval.exe"
+    },
+    {
+      "rel_elapsed_s": 45197.849,
+      "monotonic_s": 364541.5,
+      "category": "freeze",
+      "stage": "v9_8_freeze_candidate",
+      "returncode": 101,
+      "wall_seconds": 0.641,
+      "cmd": "cargo run -p alr-serving --release --locked --example v9_8_freeze_candidate"
+    },
+    {
+      "rel_elapsed_s": 45261.168,
+      "monotonic_s": 364604.812,
+      "category": "freeze",
+      "stage": "v9_8_freeze_candidate",
+      "returncode": 0,
+      "wall_seconds": 30.812,
+      "cmd": "cargo run -p alr-serving --release --locked --example v9_8_freeze_candidate"
+    },
+    {
+      "rel_elapsed_s": 45607.198,
+      "monotonic_s": 364950.843,
+      "category": "build",
+      "stage": "release_full_bins",
+      "returncode": 0,
+      "wall_seconds": 333.109,
+      "cmd": "cargo build --release --locked -p alr-cli --bin alr -p alr-serve --bin alr-serve"
+    },
+    {
+      "rel_elapsed_s": 45913.439,
+      "monotonic_s": 365257.093,
+      "category": "build",
+      "stage": "release_minimal_alr",
+      "returncode": 0,
+      "wall_seconds": 306.093,
+      "cmd": "cargo build --release --locked -p alr-cli --bin alr --no-default-features --target-dir target/minimal-release"
+    },
+    {
+      "rel_elapsed_s": 46130.43,
+      "monotonic_s": 365474.078,
+      "category": "build",
+      "stage": "release_minimal_alr_serve",
+      "returncode": 0,
+      "wall_seconds": 216.828,
+      "cmd": "cargo build --release --locked -p alr-serve --bin alr-serve --no-default-features --target-dir target/minimal-release"
+    },
+    {
+      "rel_elapsed_s": 46131.879,
+      "monotonic_s": 365475.531,
+      "category": "freeze",
+      "stage": "final_eval_verify_only",
+      "returncode": 0,
+      "wall_seconds": 1.297,
+      "cmd": ".\\target\\minimal-release\\release\\alr.exe final-eval --manifest models/frozen/v9.8/submission-manifest.json --verify-only --out data/audit/v9/v9.8-final-eval-verify.json"
+    },
+    {
+      "rel_elapsed_s": 46711.583,
+      "monotonic_s": 366055.234,
+      "category": "build",
+      "stage": "rebuild_alr_cli_playground",
+      "returncode": 0,
+      "wall_seconds": 240.172,
+      "cmd": "cargo build --release --locked -p alr-cli --bin alr"
+    },
+    {
+      "rel_elapsed_s": 46959.135,
+      "monotonic_s": 366302.781,
+      "category": "build",
+      "stage": "rebuild_minimal_alr_cli_playground",
+      "returncode": 0,
+      "wall_seconds": 247.391,
+      "cmd": "cargo build --release --locked -p alr-cli --bin alr --no-default-features --target-dir target/minimal-release"
+    },
+    {
+      "rel_elapsed_s": 46969.436,
+      "monotonic_s": 366313.093,
+      "category": "e2e",
+      "stage": "v9_8_live_e2e",
+      "returncode": 1,
+      "wall_seconds": 10.125,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_live_runtime_e2e.py"
+    },
+    {
+      "rel_elapsed_s": 47064.516,
+      "monotonic_s": 366408.171,
+      "category": "e2e",
+      "stage": "v9_8_live_e2e",
+      "returncode": 1,
+      "wall_seconds": 5.078,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_live_runtime_e2e.py"
+    },
+    {
+      "rel_elapsed_s": 47109.129,
+      "monotonic_s": 366452.781,
+      "category": "e2e",
+      "stage": "v9_8_live_e2e",
+      "returncode": 0,
+      "wall_seconds": 4.875,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_live_runtime_e2e.py"
+    },
+    {
+      "rel_elapsed_s": 47118.562,
+      "monotonic_s": 366462.218,
+      "category": "release",
+      "stage": "v9_8_sbom_verify",
+      "returncode": 0,
+      "wall_seconds": 9.265,
+      "cmd": "python scripts/generate_sbom_and_verify_release.py --out-dir data/audit/v9/release --prefix alr-v98 --no-build --bin-path target/minimal-release/release/alr.exe --serve-bin-path target/minimal-release/release/alr-serve.exe --semantic-bin-path target/release/alr-serve.exe --sha256-out data/audit/v9/release/alr-v98.sha256 --sha256-files alr-v98.cdx.json alr-v98.spdx.json --report-out data/audit/v9/v9.8-sbom-release-verify.json"
+    },
+    {
+      "rel_elapsed_s": 47118.994,
+      "monotonic_s": 366462.64,
+      "category": "release",
+      "stage": "v9_8_release_metadata",
+      "returncode": 0,
+      "wall_seconds": 0.234,
+      "cmd": "python scripts/prepare_release_metadata.py --notes-out data/audit/v9/release/v9.8-release-notes.md"
+    },
+    {
+      "rel_elapsed_s": 47312.19,
+      "monotonic_s": 366655.843,
+      "category": "lint",
+      "stage": "clippy_default_toolchain",
+      "returncode": 101,
+      "wall_seconds": 33.906,
+      "cmd": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings"
+    },
+    {
+      "rel_elapsed_s": 47379.233,
+      "monotonic_s": 366722.89,
+      "category": "lint",
+      "stage": "clippy_default_toolchain",
+      "returncode": 0,
+      "wall_seconds": 8.14,
+      "cmd": "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings"
+    },
+    {
+      "rel_elapsed_s": 47428.651,
+      "monotonic_s": 366772.296,
+      "category": "lint",
+      "stage": "clippy_1_100_0",
+      "returncode": 0,
+      "wall_seconds": 49.25,
+      "cmd": "cargo +1.100.0 clippy --workspace --all-targets --all-features --locked -- -D warnings"
+    },
+    {
+      "rel_elapsed_s": 47848.154,
+      "monotonic_s": 367191.812,
+      "category": "test",
+      "stage": "v9_8_workspace_tests",
+      "returncode": 0,
+      "wall_seconds": 406.515,
+      "cmd": "cargo test --workspace --locked --no-fail-fast"
+    },
+    {
+      "rel_elapsed_s": 47905.498,
+      "monotonic_s": 367249.156,
+      "category": "test",
+      "stage": "v9_8_no_default_features_tests",
+      "returncode": 0,
+      "wall_seconds": 57.172,
+      "cmd": "cargo test -p alr-models --no-default-features --locked"
+    },
+    {
+      "rel_elapsed_s": 48239.387,
+      "monotonic_s": 367583.031,
+      "category": "e2e",
+      "stage": "v9_8_live_e2e_final",
+      "returncode": 0,
+      "wall_seconds": 9.672,
+      "cmd": ".\\.venv-gpu\\Scripts\\python.exe scripts/v9_8_live_runtime_e2e.py"
+    }
+  ]
+}
