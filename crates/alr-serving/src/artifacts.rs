@@ -34,6 +34,7 @@ use anyhow::{bail, Context, Result};
 use parking_lot::{Mutex, RwLock};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -642,6 +643,10 @@ impl ArtifactService {
 
     pub fn serve_config(&self) -> &crate::config::ServeConfig {
         &self.serve_config
+    }
+
+    pub fn tenant(&self) -> &str {
+        &self.tenant
     }
 
     pub fn invalidate_caches(&self) {
@@ -2478,19 +2483,81 @@ impl ArtifactService {
             |outcome, prov, auth| build_payload(outcome, prov, auth.authorized),
         )
     }
+}
 
+/// Per-scope capability authorization snapshot passed into batch ALR Decisions evaluation.
+///
+/// Semantic weights are only exposed through [`Self::semantic_model_for`] when
+/// `(capability, domain, task_profile)` is explicitly authorized in the batch snapshot.
+#[derive(Debug, Clone)]
+pub struct BatchCapabilityContext<'a> {
+    pub artifact_generation: u64,
+    pub commit_epoch: u64,
+    pub revocation_seq: u64,
+    pub restore_generation: u64,
+    semantic_representation: Option<&'a alr_models::semantic_compiler::SemanticCompilerModel>,
+    authorizations: BTreeMap<(String, String, String), CapabilityAuthorizationView>,
+    default_fallbacks: BTreeMap<String, CapabilityFallbackPolicy>,
+}
+
+impl<'a> BatchCapabilityContext<'a> {
+    pub fn authorization(
+        &self,
+        capability: &str,
+        domain: &str,
+        task_profile: &str,
+    ) -> Option<&CapabilityAuthorizationView> {
+        self.authorizations.get(&(
+            capability.to_string(),
+            domain.to_string(),
+            task_profile.to_string(),
+        ))
+    }
+
+    pub fn is_authorized(&self, capability: &str, domain: &str, task_profile: &str) -> bool {
+        self.authorization(capability, domain, task_profile)
+            .is_some_and(|view| view.authorized)
+    }
+
+    pub fn semantic_model_for(
+        &self,
+        capability: &str,
+        domain: &str,
+        task_profile: &str,
+    ) -> Option<&'a alr_models::semantic_compiler::SemanticCompilerModel> {
+        if self.is_authorized(capability, domain, task_profile) {
+            self.semantic_representation
+        } else {
+            None
+        }
+    }
+
+    pub fn fallback_policy(
+        &self,
+        capability: &str,
+        domain: &str,
+        task_profile: &str,
+    ) -> CapabilityFallbackPolicy {
+        self.authorization(capability, domain, task_profile)
+            .map(|view| view.fallback_policy)
+            .or_else(|| self.default_fallbacks.get(capability).copied())
+            .unwrap_or(CapabilityFallbackPolicy::FallbackToBaseline)
+    }
+}
+
+impl ArtifactService {
     /// Evaluate a heterogeneous multi-question ALR Decisions batch under a single
-    /// consistent snapshot of active artifact, commit epoch, and revocation sequence.
+    /// consistent snapshot of active artifact, commit epoch, revocation sequence,
+    /// and independently resolved per-question `(capability, domain, task_profile)`
+    /// authorizations.
     pub fn evaluate_batch_with_consistency<T>(
         &self,
+        scopes: &[(String, String, String)],
         strong: bool,
-        f: impl FnOnce(
-            Option<&alr_models::semantic_compiler::SemanticCompilerModel>,
-            u64,
-        ) -> Result<T, ArtifactError>,
+        f: impl FnOnce(&BatchCapabilityContext<'_>) -> Result<T, ArtifactError>,
     ) -> Result<T, ArtifactError> {
         self.fire_hook(RaceBoundary::BeforeSnapshot);
-        let (snap_active, snap_gen, snap_epoch) = {
+        let (quarantined, snap_active, snap_gen, snap_epoch) = {
             let state = self.served.read();
             if state.quarantined || self.revocation.is_quarantined() {
                 return Err(ArtifactError::Quarantined(format!(
@@ -2498,51 +2565,112 @@ impl ArtifactService {
                     self.revocation.quarantine_reasons().join("; ")
                 )));
             }
-            (state.active.clone(), state.generation, state.commit_epoch)
+            (
+                state.quarantined,
+                state.active.clone(),
+                state.generation,
+                state.commit_epoch,
+            )
         };
         let rev_seq_before = self.revocation.revocation_seq();
+        let unique_scopes: BTreeSet<(String, String, String)> = scopes.iter().cloned().collect();
+        let mut auth_before_map = BTreeMap::new();
+        for (capability, domain, task_profile) in &unique_scopes {
+            let view = self.compute_capability_authorization(
+                quarantined,
+                snap_active.as_ref(),
+                snap_gen,
+                capability,
+                domain,
+                task_profile,
+            );
+            auth_before_map.insert(
+                (capability.clone(), domain.clone(), task_profile.clone()),
+                view,
+            );
+        }
+        let mut default_fallbacks = BTreeMap::new();
+        for cap in ["choice", "noul", "score"] {
+            if let Some(policy) = self.serve_config.capability_policies.for_capability(cap) {
+                default_fallbacks.insert(cap.to_string(), policy.fallback_policy);
+            }
+        }
         self.fire_hook(RaceBoundary::AfterSnapshot);
         self.fire_hook(RaceBoundary::DuringInference);
 
-        let repr = snap_active
-            .as_ref()
-            .and_then(|a| a.artifact.semantic_representation());
-        let outcome = f(repr, snap_gen)?;
+        let batch_ctx = BatchCapabilityContext {
+            artifact_generation: snap_gen,
+            commit_epoch: snap_epoch,
+            revocation_seq: rev_seq_before,
+            restore_generation: self.revocation.restore_generation(),
+            semantic_representation: snap_active
+                .as_ref()
+                .and_then(|a| a.artifact.semantic_representation()),
+            authorizations: auth_before_map.clone(),
+            default_fallbacks,
+        };
+        let outcome = f(&batch_ctx)?;
         self.fire_hook(RaceBoundary::AfterInference);
 
         if strong {
             self.fire_hook(RaceBoundary::BeforeValidation);
-            let commit_guard = self.served.read();
-            if commit_guard.quarantined || self.revocation.is_quarantined() {
-                return Err(ArtifactError::Quarantined(
-                    "runtime entered restore quarantine before batch decision commit".to_string(),
-                ));
-            }
-            let same_active = match (&commit_guard.active, &snap_active) {
-                (None, None) => true,
-                (Some(cur), Some(prev)) => {
-                    cur.artifact_id == prev.artifact_id
-                        && cur.sha256 == prev.sha256
-                        && cur.generation == prev.generation
+            let (c_quar, c_active, c_gen) = {
+                let commit_guard = self.served.read();
+                if commit_guard.quarantined || self.revocation.is_quarantined() {
+                    return Err(ArtifactError::Quarantined(
+                        "runtime entered restore quarantine before batch decision commit"
+                            .to_string(),
+                    ));
                 }
-                _ => false,
+                let same_active = match (&commit_guard.active, &snap_active) {
+                    (None, None) => true,
+                    (Some(cur), Some(prev)) => {
+                        cur.artifact_id == prev.artifact_id
+                            && cur.sha256 == prev.sha256
+                            && cur.generation == prev.generation
+                    }
+                    _ => false,
+                };
+                if commit_guard.generation != snap_gen
+                    || commit_guard.commit_epoch != snap_epoch
+                    || !same_active
+                {
+                    return Err(ArtifactError::Conflict(format!(
+                        "active knowledge generation or epoch changed ({}:{} -> {}:{}) during strong batch decisions; retry against new generation",
+                        snap_gen, snap_epoch, commit_guard.generation, commit_guard.commit_epoch
+                    )));
+                }
+                (
+                    commit_guard.quarantined,
+                    commit_guard.active.clone(),
+                    commit_guard.generation,
+                )
             };
-            if commit_guard.generation != snap_gen
-                || commit_guard.commit_epoch != snap_epoch
-                || !same_active
-            {
-                return Err(ArtifactError::Conflict(format!(
-                    "active knowledge generation or epoch changed ({}:{} -> {}:{}) during strong batch decisions; retry against new generation",
-                    snap_gen, snap_epoch, commit_guard.generation, commit_guard.commit_epoch
-                )));
-            }
             let rev_seq_after = self.revocation.revocation_seq();
             if rev_seq_after != rev_seq_before {
                 return Err(ArtifactError::Conflict(format!(
                     "revocation sequence changed from {rev_seq_before} to {rev_seq_after} during strong batch decisions"
                 )));
             }
-            drop(commit_guard);
+            for ((capability, domain, task_profile), auth_before) in &auth_before_map {
+                let auth_after = self.compute_capability_authorization(
+                    c_quar,
+                    c_active.as_ref(),
+                    c_gen,
+                    capability,
+                    domain,
+                    task_profile,
+                );
+                if auth_after.authorized != auth_before.authorized
+                    || auth_after.revocation_state != auth_before.revocation_state
+                    || auth_after.policy_digest != auth_before.policy_digest
+                {
+                    return Err(ArtifactError::Conflict(format!(
+                        "capability `{capability}` authorization for domain `{domain}` task_profile `{task_profile}` changed during strong batch evaluation ({} -> {})",
+                        auth_before.reason, auth_after.reason
+                    )));
+                }
+            }
             self.fire_hook(RaceBoundary::AfterValidationBeforeCommit);
         }
 

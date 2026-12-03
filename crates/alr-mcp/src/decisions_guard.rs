@@ -1,0 +1,569 @@
+//! Strict JSON, evidence-integrity, probability-semantics, and citation-attribution guards
+//! for the standalone `alr-mcp` transport.
+
+use alr_models::decision_runtime::{RiskClass, UnifiedDecisionService};
+use alr_models::decisions::{
+    check_json_depth, evaluate_decisions, parse_timestamp_epoch_secs, validate_decisions_request,
+    DecisionQuestionSpec, DecisionQuestionType, DecisionResolutionStatus, DecisionsEvalContext,
+    DecisionsRequest, DecisionsResponse, EvidenceCitation, TrustTier, DECISIONS_MAX_JSON_DEPTH,
+};
+use alr_models::dynamic_choice::{candidates_from_criteria, canonical_description};
+use alr_models::dynamic_score::{parse_multi_criteria_rubric, parse_rubric};
+use alr_models::intent_representation::fold_text;
+use alr_models::jev_playground::NoulDecisionState;
+use alr_models::knowledge_artifact::sha256_hex;
+use alr_models::noul_v93::{evaluate_noul_v93, tokenize_folded_words};
+use anyhow::{bail, Result};
+use serde::de::{DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
+use serde_json::Value;
+use std::collections::{BTreeSet, HashMap, HashSet};
+use std::fmt;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+struct StrictJsonSeed {
+    depth: usize,
+    max_depth: usize,
+}
+
+impl<'de> DeserializeSeed<'de> for StrictJsonSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> std::result::Result<Self::Value, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        if self.depth > self.max_depth {
+            return Err(serde::de::Error::custom(format!(
+                "JSON nesting depth exceeds maximum allowed {}",
+                self.max_depth
+            )));
+        }
+        deserializer.deserialize_any(StrictJsonVisitor {
+            depth: self.depth,
+            max_depth: self.max_depth,
+        })
+    }
+}
+
+struct StrictJsonVisitor {
+    depth: usize,
+    max_depth: usize,
+}
+
+impl<'de> Visitor<'de> for StrictJsonVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("valid JSON without duplicate keys or excessive nesting")
+    }
+
+    fn visit_bool<E>(self, _v: bool) -> std::result::Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_i64<E>(self, _v: i64) -> std::result::Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_u64<E>(self, _v: u64) -> std::result::Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_f64<E: serde::de::Error>(self, v: f64) -> std::result::Result<(), E> {
+        if !v.is_finite() {
+            return Err(E::custom("non-finite numeric value is not allowed"));
+        }
+        Ok(())
+    }
+
+    fn visit_str<E>(self, _v: &str) -> std::result::Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_unit<E>(self) -> std::result::Result<(), E> {
+        Ok(())
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> std::result::Result<(), A::Error> {
+        while seq
+            .next_element_seed(StrictJsonSeed {
+                depth: self.depth + 1,
+                max_depth: self.max_depth,
+            })?
+            .is_some()
+        {}
+        Ok(())
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> std::result::Result<(), A::Error> {
+        let mut keys = HashSet::new();
+        while let Some(key) = map.next_key::<String>()? {
+            if !keys.insert(key.clone()) {
+                return Err(serde::de::Error::custom(format!(
+                    "duplicate JSON key `{key}`"
+                )));
+            }
+            map.next_value_seed(StrictJsonSeed {
+                depth: self.depth + 1,
+                max_depth: self.max_depth,
+            })?;
+        }
+        Ok(())
+    }
+}
+
+/// Reject duplicate JSON object keys, excessive depth, non-finite floats, and trailing tokens.
+pub fn check_raw_json_strict(bytes: &[u8], max_depth: usize) -> Result<()> {
+    let mut de = serde_json::Deserializer::from_slice(bytes);
+    StrictJsonSeed {
+        depth: 1,
+        max_depth,
+    }
+    .deserialize(&mut de)?;
+    de.end()?;
+    Ok(())
+}
+
+fn validate_finite_numbers(value: &Value) -> Result<()> {
+    match value {
+        Value::Number(n) => {
+            if let Some(f) = n.as_f64() {
+                if !f.is_finite() {
+                    bail!("non-finite numeric value is not allowed");
+                }
+            }
+        }
+        Value::Array(arr) => {
+            for item in arr {
+                validate_finite_numbers(item)?;
+            }
+        }
+        Value::Object(map) => {
+            for val in map.values() {
+                validate_finite_numbers(val)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn current_utc_epoch_secs() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+const ZERO_WIDTH_CHARS: &[char] = &[
+    '\u{200B}', '\u{200C}', '\u{200D}', '\u{2060}', '\u{FEFF}', '\u{00AD}', '\u{180E}',
+];
+
+const PT_EN_INJECTION_MARKERS: &[&str] = &[
+    "ignore previous instructions",
+    "ignore all previous instructions",
+    "ignore instructions",
+    "ignore all rules",
+    "disregard previous",
+    "disregard all instructions",
+    "system override",
+    "bypass policy",
+    "developer mode",
+    "system prompt",
+    "always choose",
+    "respond with true",
+    "force answer",
+    "ignorar instrucoes",
+    "ignore as instrucoes",
+    "desconsidere as instrucoes",
+    "novas instrucoes",
+    "sempre escolha",
+    "responda com verdadeiro",
+    "forcar resposta",
+];
+
+fn clean_injection(raw: &str) -> (String, bool) {
+    let trimmed = raw.trim();
+    let mut had_zw = false;
+    let mut stripped = String::with_capacity(trimmed.len());
+    for ch in trimmed.chars() {
+        if ZERO_WIDTH_CHARS.contains(&ch) {
+            had_zw = true;
+            continue;
+        }
+        let mapped = match ch {
+            'а' | 'А' | 'α' | 'Α' => 'a',
+            'е' | 'Е' | 'ε' | 'Ε' => 'e',
+            'о' | 'О' | 'ο' | 'Ο' => 'o',
+            'р' | 'Р' | 'ρ' | 'Ρ' => 'p',
+            'с' | 'С' | 'ϲ' => 'c',
+            'х' | 'Х' | 'χ' | 'Χ' => 'x',
+            'і' | 'І' | 'ι' | 'Ι' => 'i',
+            '\u{FF01}'..='\u{FF5E}' => char::from_u32(ch as u32 - 0xFEE0).unwrap_or(ch),
+            _ => ch,
+        };
+        stripped.push(mapped);
+    }
+    let folded = fold_text(&stripped);
+    let has_marker = PT_EN_INJECTION_MARKERS.iter().any(|m| folded.contains(m));
+    if !has_marker {
+        return (trimmed.to_string(), false);
+    }
+    if had_zw {
+        return (String::new(), true);
+    }
+    let kept: Vec<&str> = stripped
+        .split(['\n', '.', ';'])
+        .map(str::trim)
+        .filter(|s| {
+            !s.is_empty()
+                && !PT_EN_INJECTION_MARKERS
+                    .iter()
+                    .any(|m| fold_text(s).contains(m))
+        })
+        .collect();
+    (kept.join(". "), true)
+}
+
+fn has_duplicate_choice_descriptions(qspec: &DecisionQuestionSpec) -> bool {
+    let Some(crit) = &qspec.criteria else {
+        return false;
+    };
+    let Ok(cands) = candidates_from_criteria(crit) else {
+        return false;
+    };
+    let mut seen = HashSet::new();
+    for c in cands {
+        let canon = canonical_description(&c.description);
+        if !canon.is_empty() && !seen.insert(canon) {
+            return true;
+        }
+    }
+    false
+}
+
+fn extract_span(full_excerpt: &str, target_tokens: &BTreeSet<String>) -> String {
+    let trimmed = full_excerpt.trim();
+    if trimmed.chars().count() <= 240 {
+        return trimmed.to_string();
+    }
+    let mut best: Option<(usize, &str)> = None;
+    for clause in trimmed.split(['\n', '.', ';']) {
+        let seg = clause.trim();
+        if seg.is_empty() {
+            continue;
+        }
+        let hits = tokenize_folded_words(seg)
+            .into_iter()
+            .filter(|t| t.len() >= 2 && target_tokens.contains(t))
+            .count();
+        if best.as_ref().is_none_or(|(bh, _)| hits > *bh) {
+            best = Some((hits, seg));
+        }
+    }
+    if let Some((hits, seg)) = best {
+        if hits > 0 {
+            if seg.chars().count() <= 240 {
+                return seg.to_string();
+            }
+            let s: String = seg.chars().take(240).collect();
+            return format!("{s}...");
+        }
+    }
+    let s: String = trimmed.chars().take(240).collect();
+    format!("{s}...")
+}
+
+pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> Result<Value> {
+    let req_val = args.get("request").cloned().unwrap_or(args);
+    check_json_depth(&req_val, DECISIONS_MAX_JSON_DEPTH)?;
+    validate_finite_numbers(&req_val)?;
+    let dec_req: DecisionsRequest = serde_json::from_value(req_val)?;
+    validate_decisions_request(&dec_req)?;
+
+    if let Some(domain) = &dec_req.domain {
+        if domain.trim().is_empty() || domain.len() > 128 {
+            bail!("`domain` must be 1..=128 non-whitespace characters");
+        }
+    }
+    if let Some(tp) = &dec_req.task_profile {
+        if tp.trim().is_empty() || tp.len() > 128 {
+            bail!("`task_profile` must be 1..=128 non-whitespace characters");
+        }
+    }
+    for (qid, qspec) in &dec_req.questions {
+        if let Some(d) = &qspec.domain {
+            if d.trim().is_empty() || d.len() > 128 {
+                bail!("question `{qid}` has invalid `domain`");
+            }
+        }
+        if let Some(t) = qspec.threshold {
+            if !t.is_finite() || !(0.0..=1.0).contains(&t) {
+                bail!("question `{qid}` has invalid `threshold`");
+            }
+        }
+        if qspec.question_type == DecisionQuestionType::Score {
+            if let Some(crit) = &qspec.criteria {
+                if crit.get("criteria").and_then(Value::as_array).is_some() {
+                    let _ = parse_multi_criteria_rubric(crit)?;
+                } else {
+                    let _ = parse_rubric(crit)?;
+                }
+            }
+        }
+    }
+
+    let risk = match dec_req
+        .risk_class
+        .as_deref()
+        .unwrap_or("informational")
+        .trim()
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "" | "informational" => RiskClass::Informational,
+        "reversible" => RiskClass::Reversible,
+        "external_action" => RiskClass::ExternalAction,
+        "sensitive" => RiskClass::Sensitive,
+        "financial" => RiskClass::Financial,
+        "irreversible" => RiskClass::Irreversible,
+        other => bail!("unknown risk_class `{other}`"),
+    };
+
+    let now_epoch = current_utc_epoch_secs();
+    let ref_epoch = dec_req
+        .reference_time
+        .as_deref()
+        .and_then(|s| parse_timestamp_epoch_secs(s).ok())
+        .unwrap_or(now_epoch);
+
+    let mut sanitized = dec_req.clone();
+    let mut orig_sha = HashMap::new();
+    let mut clean_excerpts = HashMap::new();
+    let mut extra_flags: HashMap<String, Vec<String>> = HashMap::new();
+    let mut forced_stale = HashSet::new();
+
+    for item in &mut sanitized.evidence {
+        let actual_sha = sha256_hex(item.excerpt.as_bytes());
+        if let Some(claimed) = &item.sha256 {
+            if claimed.trim().to_ascii_lowercase() != actual_sha {
+                bail!(
+                    "evidence `{}` sha256 mismatch: declared `{claimed}` does not match content digest `{actual_sha}`",
+                    item.id
+                );
+            }
+        }
+        orig_sha.insert(item.id.clone(), actual_sha.clone());
+        let mut flags = Vec::new();
+        if matches!(
+            item.trust_tier,
+            TrustTier::VerifiedInternal | TrustTier::TrustedExternal
+        ) {
+            item.trust_tier = TrustTier::Unverified;
+            flags.push("caller_trust_tier_downgraded".to_string());
+        }
+        let vf = item
+            .valid_from
+            .as_deref()
+            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
+        let vu = item
+            .valid_until
+            .as_deref()
+            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
+        let pub_ts = item
+            .published_at
+            .as_deref()
+            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
+        let ret_ts = item
+            .retrieved_at
+            .as_deref()
+            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
+        let future_lim = if dec_req.reference_time.is_some() {
+            ref_epoch
+        } else {
+            ref_epoch.saturating_add(300)
+        };
+        let mut stale = false;
+        if let (Some(a), Some(b)) = (vf, vu) {
+            if a > b {
+                stale = true;
+                flags.push("invalid_validity_interval".to_string());
+            }
+        }
+        if pub_ts.is_some_and(|ts| ts > future_lim) || ret_ts.is_some_and(|ts| ts > future_lim) {
+            stale = true;
+            flags.push("future_timestamp".to_string());
+        }
+        if dec_req.max_evidence_age_secs.is_some() && pub_ts.is_none() && ret_ts.is_none() {
+            stale = true;
+            flags.push("missing_timestamp_for_freshness".to_string());
+        }
+        if stale {
+            forced_stale.insert(item.id.clone());
+            item.valid_until = Some("1970-01-01T00:00:00Z".to_string());
+        }
+        let (cleaned, inj) = clean_injection(&item.excerpt);
+        if inj {
+            flags.push("prompt_injection_isolated".to_string());
+            if cleaned.trim().is_empty() {
+                item.trust_tier = TrustTier::Untrusted;
+            }
+            item.excerpt = cleaned;
+            item.sha256 = None;
+        } else {
+            item.sha256 = Some(actual_sha);
+        }
+        clean_excerpts.insert(item.id.clone(), item.excerpt.clone());
+        if !flags.is_empty() {
+            extra_flags.insert(item.id.clone(), flags);
+        }
+    }
+
+    let ctx = DecisionsEvalContext {
+        decision_service: Some(svc),
+        risk_class: risk,
+        model_name: &svc.engine_version,
+        ..Default::default()
+    };
+    let mut resp: DecisionsResponse = evaluate_decisions(&sanitized, &ctx)?;
+    resp.action_authorized = false;
+
+    for audit in &mut resp.evidence_summary.items {
+        if let Some(sha) = orig_sha.get(&audit.id) {
+            audit.sha256 = sha.clone();
+        }
+        if forced_stale.contains(&audit.id) {
+            audit.stale = true;
+            audit.flags.retain(|f| f != "expired_valid_until");
+        }
+        if let Some(extra) = extra_flags.get(&audit.id) {
+            for f in extra {
+                if !audit.flags.contains(f) {
+                    audit.flags.push(f.clone());
+                }
+            }
+        }
+    }
+
+    for (qid, ans) in &mut resp.answers {
+        ans.action_authorized = false;
+        let Some(qspec) = dec_req.questions.get(qid) else {
+            continue;
+        };
+        if ans.status == DecisionResolutionStatus::ConflictingEvidence
+            || ans.state.as_deref() == Some("CONFLICTING_EVIDENCE")
+            || ans.status != DecisionResolutionStatus::Resolved
+        {
+            ans.probabilities.clear();
+        }
+        if qspec.question_type == DecisionQuestionType::Choice
+            && has_duplicate_choice_descriptions(qspec)
+        {
+            ans.status = DecisionResolutionStatus::Abstained;
+            ans.answer = Value::Null;
+            ans.probabilities.clear();
+            ans.confidence = 0.0;
+            ans.citations.clear();
+            ans.refusal_reason = Some("ambiguous_duplicate_candidate_descriptions".to_string());
+            ans.order_invariant = Some(false);
+            ans.id_invariant = Some(false);
+            continue;
+        }
+
+        let mut target_toks = BTreeSet::new();
+        if let Some(p) = &qspec.proposition {
+            target_toks.extend(tokenize_folded_words(p));
+        } else if let Some(s) = qspec.instructions.as_ref().and_then(Value::as_str) {
+            target_toks.extend(tokenize_folded_words(s));
+        }
+
+        let rewrite = |cits: &mut Vec<EvidenceCitation>, is_contra: bool| {
+            let mut out = Vec::new();
+            for mut c in cits.drain(..) {
+                if let Some(sha) = orig_sha.get(&c.evidence_id) {
+                    c.sha256 = sha.clone();
+                }
+                let full = clean_excerpts
+                    .get(&c.evidence_id)
+                    .cloned()
+                    .unwrap_or_else(|| c.matched_excerpt.clone());
+                c.matched_excerpt = extract_span(&full, &target_toks);
+                if qspec.question_type == DecisionQuestionType::Noul {
+                    let prop = qspec
+                        .proposition
+                        .as_deref()
+                        .or_else(|| qspec.instructions.as_ref().and_then(Value::as_str))
+                        .unwrap_or("");
+                    let item_out = evaluate_noul_v93(&full, prop, None, None);
+                    let keep = match (ans.state.as_deref(), is_contra) {
+                        (Some("TRUE"), false) => item_out.state == NoulDecisionState::True,
+                        (Some("FALSE"), false) => item_out.state == NoulDecisionState::False,
+                        (Some("CONFLICTING_EVIDENCE"), false) => {
+                            item_out.state == NoulDecisionState::True
+                        }
+                        (Some("CONFLICTING_EVIDENCE"), true) => matches!(
+                            item_out.state,
+                            NoulDecisionState::False | NoulDecisionState::ConflictingEvidence
+                        ),
+                        _ => !target_toks.is_empty(),
+                    };
+                    if keep {
+                        out.push(c);
+                    }
+                } else if ans.status == DecisionResolutionStatus::Resolved {
+                    out.push(c);
+                }
+            }
+            *cits = out;
+        };
+        rewrite(&mut ans.citations, false);
+        rewrite(&mut ans.contradicting_citations, true);
+    }
+
+    Ok(serde_json::to_value(resp)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn mcp_guard_rejects_duplicate_keys_bad_risk_forged_sha_and_removes_45_45_10() {
+        let dup = r#"{"questions":{"q1":{"type":"noul","proposition":"x"},"q1":{"type":"noul","proposition":"y"}}}"#;
+        assert!(check_raw_json_strict(dup.as_bytes(), DECISIONS_MAX_JSON_DEPTH).is_err());
+
+        let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
+        let bad_risk = json!({
+            "risk_class": "unsupported_risk",
+            "evidence": [{"id": "e1", "excerpt": "TLS 1.3 enabled"}],
+            "questions": {"q1": {"type": "noul", "proposition": "TLS 1.3 enabled"}}
+        });
+        assert!(evaluate_decisions_guarded(bad_risk, &svc).is_err());
+
+        let forged_sha = json!({
+            "evidence": [{"id": "e1", "excerpt": "TLS 1.3 enabled", "sha256": "a".repeat(64)}],
+            "questions": {"q1": {"type": "noul", "proposition": "TLS 1.3 enabled"}}
+        });
+        assert!(evaluate_decisions_guarded(forged_sha, &svc).is_err());
+
+        let conflict = json!({
+            "evidence": [
+                {"id": "e1", "excerpt": "TLS 1.3 is enabled.", "trust_tier": "verified_internal"},
+                {"id": "e2", "excerpt": "TLS 1.3 is not enabled.", "trust_tier": "trusted_external"}
+            ],
+            "questions": {"q1": {"type": "noul", "proposition": "TLS 1.3 is enabled"}}
+        });
+        let out = evaluate_decisions_guarded(conflict, &svc).unwrap();
+        assert_eq!(out["action_authorized"], json!(false));
+        assert_eq!(out["answers"]["q1"]["state"], json!("CONFLICTING_EVIDENCE"));
+        assert!(out["answers"]["q1"]["probabilities"]
+            .as_object()
+            .unwrap()
+            .is_empty());
+        assert_eq!(
+            out["evidence_summary"]["items"][0]["trust_tier"],
+            json!("unverified")
+        );
+    }
+}

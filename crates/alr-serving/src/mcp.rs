@@ -42,6 +42,15 @@ pub async fn rpc_endpoint(
         }
     };
 
+    if let Err(e) = crate::decisions::check_raw_json_strict(&body, 32) {
+        return Json(json!({
+            "jsonrpc": JSONRPC_VERSION,
+            "id": Value::Null,
+            "error": { "code": -32700, "message": format!("parse error: {}", e.message()) }
+        }))
+        .into_response();
+    }
+
     let request: Value = match serde_json::from_slice(&body) {
         Ok(v) => v,
         Err(e) => {
@@ -206,19 +215,21 @@ fn call_tool(
             .map_err(|e| RpcError::invalid_params(e.to_string()))?;
             let req: alr_models::decisions::DecisionsRequest = serde_json::from_value(req_val)
                 .map_err(|e| RpcError::invalid_params(format!("invalid decisions request: {e}")))?;
-            let resp = state.evaluate_decisions_scoped(&req).map_err(|e| {
-                let code = match e {
-                    crate::decisions::DecisionsServiceError::Forbidden(_) => -32003,
-                    crate::decisions::DecisionsServiceError::Conflict(_) => -32009,
-                    crate::decisions::DecisionsServiceError::Quarantined(_) => -32023,
-                    crate::decisions::DecisionsServiceError::Internal(_) => -32603,
-                    _ => -32602,
-                };
-                RpcError {
-                    code,
-                    message: e.message().to_string(),
-                }
-            })?;
+            let resp = state
+                .evaluate_decisions_scoped_for_principal(&req, principal)
+                .map_err(|e| {
+                    let code = match e {
+                        crate::decisions::DecisionsServiceError::Forbidden(_) => -32003,
+                        crate::decisions::DecisionsServiceError::Conflict(_) => -32009,
+                        crate::decisions::DecisionsServiceError::Quarantined(_) => -32023,
+                        crate::decisions::DecisionsServiceError::Internal(_) => -32603,
+                        _ => -32602,
+                    };
+                    RpcError {
+                        code,
+                        message: e.message().to_string(),
+                    }
+                })?;
             serde_json::to_value(resp).map_err(|e| RpcError {
                 code: -32603,
                 message: e.to_string(),

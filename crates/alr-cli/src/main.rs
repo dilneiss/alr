@@ -1684,12 +1684,12 @@ async fn main() -> Result<()> {
             } else {
                 input
             };
-            let val: serde_json::Value = serde_json::from_str(&raw)?;
-            alr_models::decisions::check_json_depth(
-                &val,
+            alr_serving::decisions::check_raw_json_str_strict(
+                &raw,
                 alr_models::decisions::DECISIONS_MAX_JSON_DEPTH,
-            )?;
-            let mut dec_req: alr_models::decisions::DecisionsRequest = serde_json::from_value(val)?;
+            )
+            .map_err(|e| anyhow::anyhow!("{}", e.message()))?;
+            let mut dec_req: alr_models::decisions::DecisionsRequest = serde_json::from_str(&raw)?;
             if dec_req.profile.is_none() {
                 dec_req.profile = Some(alr_models::decisions::DecisionExecutionProfile::parse(
                     &profile,
@@ -1715,7 +1715,12 @@ async fn main() -> Result<()> {
                 "irreversible" => alr_models::decision_runtime::RiskClass::Irreversible,
                 other => anyhow::bail!("unknown risk_class `{other}`"),
             };
-            let exec_prof = dec_req.profile.unwrap_or_default();
+            let prepared = alr_serving::decisions::validate_and_sanitize_decisions_request(
+                &dec_req,
+                alr_serving::decisions::CallerEvidenceTrustPolicy::default(),
+            )
+            .map_err(|e| anyhow::anyhow!("{}", e.message()))?;
+            let exec_prof = prepared.sanitized_request.profile.unwrap_or_default();
             let svc = alr_models::decision_runtime::UnifiedDecisionService::from_env(
                 alr_semantic::SEMANTIC_ENGINE_VERSION,
             )
@@ -1726,7 +1731,18 @@ async fn main() -> Result<()> {
                 model_name: alr_semantic::SEMANTIC_ENGINE_VERSION,
                 ..Default::default()
             };
-            let resp = alr_models::decisions::evaluate_decisions(&dec_req, &ctx)?;
+            let mut resp =
+                alr_models::decisions::evaluate_decisions(&prepared.sanitized_request, &ctx)?;
+            let empty_models = std::collections::HashMap::new();
+            let empty_banks = std::collections::HashMap::new();
+            alr_serving::decisions::postprocess_decisions_response(
+                &dec_req,
+                &prepared,
+                &mut resp,
+                &empty_models,
+                None,
+                &empty_banks,
+            );
             println!("{}", serde_json::to_string_pretty(&resp)?);
         }
         Commands::FinalEval {

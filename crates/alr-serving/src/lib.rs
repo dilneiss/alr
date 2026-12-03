@@ -47,7 +47,8 @@ pub use alr_models::writer_lock::{
     DirWriterLock, DirectoryLockStatus, LockInspection, WriterLockError, WriterOwnerInfo,
 };
 pub use artifacts::{
-    ActiveArtifactSnapshot, ArtifactError, ArtifactService, ConcurrencyHook, RaceBoundary,
+    ActiveArtifactSnapshot, ArtifactError, ArtifactService, BatchCapabilityContext,
+    CapabilityAuthorizationView, ConcurrencyHook, RaceBoundary,
 };
 pub use auth::{Auth, Principal, PrincipalSource};
 pub use catalog::{KnowledgeCatalog, KnowledgeDescriptor, KnowledgeKind};

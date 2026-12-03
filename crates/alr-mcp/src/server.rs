@@ -7,7 +7,7 @@ use alr_models::ModelRegistry;
 use alr_transfer::{CapabilityRegistry, SkillTransferEngine};
 use alr_world::Alr3DLab;
 use anyhow::Result;
-use axum::{routing::post, Json, Router};
+use axum::{body::Bytes, routing::post, Json, Router};
 use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -54,12 +54,37 @@ impl McpServer {
         Router::new()
             .route(
                 "/mcp",
-                post(move |body: Json<JsonRpcRequest>| {
+                post(move |body: Bytes| {
                     let ctx = ctx.clone();
                     async move {
+                        if let Err(e) = crate::decisions_guard::check_raw_json_strict(&body, 32) {
+                            return Json(JsonRpcResponse {
+                                jsonrpc: "2.0".to_string(),
+                                id: Value::Null,
+                                result: None,
+                                error: Some(json!({
+                                    "code": -32700,
+                                    "message": format!("parse error: {e}")
+                                })),
+                            });
+                        }
+                        let req: JsonRpcRequest = match serde_json::from_slice(&body) {
+                            Ok(r) => r,
+                            Err(e) => {
+                                return Json(JsonRpcResponse {
+                                    jsonrpc: "2.0".to_string(),
+                                    id: Value::Null,
+                                    result: None,
+                                    error: Some(json!({
+                                        "code": -32700,
+                                        "message": format!("parse error: {e}")
+                                    })),
+                                });
+                            }
+                        };
                         let res = match tokio::time::timeout(
                             std::time::Duration::from_secs(25),
-                            Self::handle_request(ctx, body.0),
+                            Self::handle_request(ctx, req),
                         )
                         .await
                         {
@@ -263,13 +288,6 @@ impl McpServer {
                 }))
             }
             "alr.decisions.evaluate" => {
-                let req_val = args.get("request").cloned().unwrap_or(args);
-                alr_models::decisions::check_json_depth(
-                    &req_val,
-                    alr_models::decisions::DECISIONS_MAX_JSON_DEPTH,
-                )?;
-                let dec_req: alr_models::decisions::DecisionsRequest =
-                    serde_json::from_value(req_val)?;
                 static DECISIONS_SVC: OnceLock<
                     alr_models::decision_runtime::UnifiedDecisionService,
                 > = OnceLock::new();
@@ -278,29 +296,7 @@ impl McpServer {
                         "alr-semantic-v4",
                     )
                 });
-                let risk = match dec_req
-                    .risk_class
-                    .as_deref()
-                    .unwrap_or("informational")
-                    .trim()
-                    .to_ascii_lowercase()
-                    .as_str()
-                {
-                    "reversible" => alr_models::decision_runtime::RiskClass::Reversible,
-                    "external_action" => alr_models::decision_runtime::RiskClass::ExternalAction,
-                    "sensitive" => alr_models::decision_runtime::RiskClass::Sensitive,
-                    "financial" => alr_models::decision_runtime::RiskClass::Financial,
-                    "irreversible" => alr_models::decision_runtime::RiskClass::Irreversible,
-                    _ => alr_models::decision_runtime::RiskClass::Informational,
-                };
-                let ctx = alr_models::decisions::DecisionsEvalContext {
-                    decision_service: Some(svc),
-                    risk_class: risk,
-                    model_name: &svc.engine_version,
-                    ..Default::default()
-                };
-                let resp = alr_models::decisions::evaluate_decisions(&dec_req, &ctx)?;
-                Ok(serde_json::to_value(resp)?)
+                crate::decisions_guard::evaluate_decisions_guarded(args, svc)
             }
             "alr.decide" => {
                 let req_val = args.get("request").cloned().unwrap_or_else(|| args.clone());

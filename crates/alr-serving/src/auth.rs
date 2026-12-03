@@ -238,8 +238,9 @@ impl Auth {
 
         let Some(token) = presented_token(headers) else {
             if self.credentials.is_empty() {
+                let tenant = self.resolve_tenant(headers, &self.tenant)?;
                 return Ok(Principal {
-                    tenant: self.tenant.clone(),
+                    tenant,
                     actor: "anonymous".to_string(),
                     authenticated: false,
                     permissions: BTreeSet::from([Permission::Infer]),

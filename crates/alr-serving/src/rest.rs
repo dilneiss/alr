@@ -314,14 +314,14 @@ async fn systemone(
 async fn decisions_evaluate(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
-    Json(raw): Json<Value>,
+    body: axum::body::Bytes,
 ) -> Result<Json<alr_models::decisions::DecisionsResponse>, ApiError> {
-    let _principal = state.auth.authenticate(&headers)?;
+    let principal = state.auth.authenticate(&headers)?;
     state.count_request();
-    alr_models::decisions::check_json_depth(&raw, alr_models::decisions::DECISIONS_MAX_JSON_DEPTH)
-        .map_err(|e| ApiError::new(StatusCode::BAD_REQUEST, e.to_string()))?;
+    crate::decisions::check_raw_json_strict(&body, alr_models::decisions::DECISIONS_MAX_JSON_DEPTH)
+        .map_err(|err| ApiError::new(err.status_code(), err.message()))?;
     let mut req: alr_models::decisions::DecisionsRequest =
-        serde_json::from_value(raw).map_err(|e| {
+        serde_json::from_slice(&body).map_err(|e| {
             ApiError::new(
                 StatusCode::BAD_REQUEST,
                 format!("invalid decisions payload: {e}"),
@@ -336,7 +336,7 @@ async fn decisions_evaluate(
         }
     }
     state
-        .evaluate_decisions_scoped(&req)
+        .evaluate_decisions_scoped_for_principal(&req, &principal)
         .map(Json)
         .map_err(|err| ApiError::new(err.status_code(), err.message()))
 }
