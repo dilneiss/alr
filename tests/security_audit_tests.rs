@@ -1,10 +1,10 @@
-//! Testes Automatizados de Segurança e Hardening (Security Audit)
+//! Automated Security and Hardening Tests (Security Audit)
 //!
-//! Validações para implantações públicas expostas na Internet:
+//! Validations for public deployments exposed to the Internet:
 //! 1. Defesa contra SQL Injection e Table Whitelisting no Database Explorer
-//! 2. Autenticação Bearer com comparação em tempo constante (Anti-Timing Attacks)
-//! 3. Bloqueio automático de execução física de Mouse/Teclado remoto (Anti-RCE / Remote Control)
-//! 4. Presença de cabeçalhos HTTP defensivos (Anti-Clickjacking, Anti-MIME-Sniffing)
+//! 2. Bearer authentication with constant-time comparison (Anti-Timing Attacks)
+//! 3. Automatic blocking of remote physical Mouse/Keyboard execution (Anti-RCE / Remote Control)
+//! 4. Presence of defensive HTTP headers (Anti-Clickjacking, Anti-MIME-Sniffing)
 
 use alr_cli::database_explorer::DatabaseExplorerEngine;
 use alr_cli::playground_server::JevPlaygroundServer;
@@ -36,14 +36,14 @@ async fn test_sql_injection_defense_database_explorer() {
     let tmp = make_temp_dir();
     let db = DatabaseExplorerEngine::new(&tmp);
 
-    // 1. Injeção direta com ponto e vírgula
+    // 1. Direct injection with a semicolon
     let res_inj1 = db.get_table_data("sqlite_memory", "skills; DROP TABLE skills;", 10, 0, None);
     assert!(
         res_inj1.is_err(),
-        "Deve rejeitar caracteres não-alfanuméricos na tabela"
+        "Must reject non-alphanumeric characters in the table name"
     );
 
-    // 2. Injeção com UNION SELECT e aspas
+    // 2. Injection with UNION SELECT and quotes
     let res_inj2 = db.get_table_data(
         "sqlite_memory",
         "skills' UNION SELECT 1, 2, 3--",
@@ -51,22 +51,19 @@ async fn test_sql_injection_defense_database_explorer() {
         0,
         None,
     );
-    assert!(res_inj2.is_err(), "Deve rejeitar injeção de tabela");
+    assert!(res_inj2.is_err(), "Must reject table injection");
 
-    // 3. Tabela não autorizada / inexistente
+    // 3. Unauthorized / nonexistent table
     let res_fake = db.get_table_data("sqlite_memory", "tabela_inexistente", 10, 0, None);
     assert!(res_fake.is_err(), "Deve rejeitar tabela fora da whitelist");
 
-    // 4. Tabela legítima autorizada
+    // 4. Legitimate authorized table
     let res_ok = db.get_table_data("sqlite_memory", "skills", 10, 0, None);
-    assert!(
-        res_ok.is_ok(),
-        "Tabela da whitelist deve carregar com sucesso"
-    );
+    assert!(res_ok.is_ok(), "The whitelist table must load successfully");
     let data = res_ok.unwrap();
     assert!(
         data.limit <= 500,
-        "Limite deve ser contido para prevenir DoS"
+        "The limit must be bounded to prevent DoS"
     );
 
     let _ = std::fs::remove_dir_all(&tmp);
@@ -92,7 +89,7 @@ async fn test_api_key_authentication_enforcement() {
         }
     });
 
-    // 1. Requisição sem token -> 401 Unauthorized
+    // 1. Request without a token -> 401 Unauthorized
     let req_unauth = Request::builder()
         .method("POST")
         .uri("/v1/systemone")
@@ -103,7 +100,7 @@ async fn test_api_key_authentication_enforcement() {
     let resp_unauth = app.clone().oneshot(req_unauth).await.unwrap();
     assert_eq!(resp_unauth.status(), StatusCode::UNAUTHORIZED);
 
-    // 2. Requisição com token incorreto -> 401 Unauthorized
+    // 2. Request with an incorrect token -> 401 Unauthorized
     let req_wrong = Request::builder()
         .method("POST")
         .uri("/v1/systemone")
@@ -115,7 +112,7 @@ async fn test_api_key_authentication_enforcement() {
     let resp_wrong = app.clone().oneshot(req_wrong).await.unwrap();
     assert_eq!(resp_wrong.status(), StatusCode::UNAUTHORIZED);
 
-    // 3. Requisição com token correto -> 200 OK
+    // 3. Request with the correct token -> 200 OK
     let req_ok = Request::builder()
         .method("POST")
         .uri("/v1/systemone")
@@ -141,7 +138,7 @@ async fn test_remote_physical_os_control_locked_by_default() {
     let server = JevPlaygroundServer::with_data_dir(3000, &tmp);
     let app = server.create_router();
 
-    // Chamada remota tentando ação física (live: true)
+    // Remote call attempting a physical action (live: true)
     let payload = serde_json::json!({
         "x": 300,
         "y": 400,
@@ -160,7 +157,7 @@ async fn test_remote_physical_os_control_locked_by_default() {
     assert_eq!(
         resp.status(),
         StatusCode::FORBIDDEN,
-        "Ação de mouse físico remoto deve ser bloqueada com 403 por padrão"
+        "A remote physical mouse action must be blocked with 403 by default"
     );
 
     let _ = std::fs::remove_dir_all(&tmp);
@@ -188,17 +185,17 @@ async fn test_security_headers_present() {
             .get("x-content-type-options")
             .and_then(|v| v.to_str().ok()),
         Some("nosniff"),
-        "Deve conter cabeçalho X-Content-Type-Options: nosniff"
+        "Must contain the X-Content-Type-Options: nosniff header"
     );
     assert_eq!(
         headers.get("x-frame-options").and_then(|v| v.to_str().ok()),
         Some("SAMEORIGIN"),
-        "Deve conter cabeçalho X-Frame-Options: SAMEORIGIN"
+        "Must contain the X-Frame-Options: SAMEORIGIN header"
     );
     assert_eq!(
         headers.get("referrer-policy").and_then(|v| v.to_str().ok()),
         Some("strict-origin-when-cross-origin"),
-        "Deve conter cabeçalho Referrer-Policy"
+        "Must contain the Referrer-Policy header"
     );
 
     let _ = std::fs::remove_dir_all(&tmp);

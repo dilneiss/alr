@@ -7,12 +7,12 @@ use alr_snake::SnakeBenchmarkRunner;
 use std::sync::Arc;
 
 /// 1. PRIMEIRO TESTE FUNDAMENTAL: llm_teaches_once_then_local_execution
-/// Cenário:
-/// 1. estado desconhecido -> policy não conhece -> confidence baixa
-/// 2. chama Mock LLM -> LLM retorna conhecimento -> conhecimento é validado
-/// 3. knowledge é armazenado
-/// 4. mesma situação ocorre novamente -> runtime encontra conhecimento
-/// 5. runtime NÃO chama LLM -> executa ação local
+/// Scenario:
+/// 1. unknown state -> policy does not know it -> low confidence
+/// 2. calls the Mock LLM -> LLM returns knowledge -> knowledge is validated
+/// 3. knowledge is stored
+/// 4. the same situation occurs again -> runtime finds the knowledge
+/// 5. runtime does NOT call the LLM -> executes the local action
 /// Esperado: LLM calls = 1; second decision source != LLM
 #[tokio::test]
 async fn test_llm_teaches_once_then_local_execution() {
@@ -61,7 +61,7 @@ async fn test_llm_teaches_once_then_local_execution() {
 }
 
 /// 2. SEGUNDO TESTE FUNDAMENTAL: knowledge_must_be_verified_before_activation
-/// Cenário:
+/// Scenario:
 /// LLM -> bad proposal -> validation/evaluation -> FAIL -> knowledge remains non-active
 #[tokio::test]
 async fn test_knowledge_must_be_verified_before_activation() {
@@ -102,7 +102,7 @@ async fn test_knowledge_must_be_verified_before_activation() {
 }
 
 /// 3. TERCEIRO TESTE: confidence_triggers_llm_fallback
-/// Quando: confidence < threshold deve existir fallback
+/// When: confidence < threshold there must be a fallback
 #[tokio::test]
 async fn test_confidence_triggers_llm_fallback() {
     let store = SqliteMemoryStore::open_in_memory().unwrap();
@@ -180,8 +180,8 @@ async fn test_known_state_does_not_call_llm() {
 }
 
 /// 5. QUINTO TESTE: q_learning_improves_policy
-/// Comparar: policy before training vs policy after training usando seed determinística.
-/// Demonstrar melhoria mensurável.
+/// Compare: policy before training vs policy after training using a deterministic seed.
+/// Demonstrate measurable improvement.
 #[tokio::test]
 async fn test_q_learning_improves_policy() {
     let seed = 42;

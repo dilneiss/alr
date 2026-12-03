@@ -1,5 +1,5 @@
-// Olho do copiloto: captura de tela/aba (getDisplayMedia, com áudio quando o navegador deixa), quadro para o OCR,
-// detecção de mudança (miniatura 64×40) e o desenho das caixas do OCR com as linhas que o Jev marcou.
+// Copilot eye: screen/tab capture (getDisplayMedia, with audio when the browser allows it), frame for OCR,
+// change detection (64×40 thumbnail) and drawing of the OCR boxes with the lines Jev marked.
 
 export const CAPTURA_OK = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
 
@@ -11,7 +11,7 @@ export async function capturar() {
   });
 }
 
-// Quadro atual do vídeo como dataURL (PNG preserva letras; se ficar grande, JPEG). Largura máxima 1600 px.
+// Current video frame as a dataURL (PNG preserves letters; if it gets large, JPEG). Maximum width 1600 px.
 export function quadro(video, maxBytes = 3_000_000) {
   const w0 = video.videoWidth, h0 = video.videoHeight;
   if (!w0 || !h0) return null;
@@ -43,7 +43,7 @@ export function diferenca(a, b) {
   return s / a.length;
 }
 
-// Caixas do OCR sobre a imagem (object-fit: contain). fase: 0→1 varre de cima para baixo; depois destaca as escolhidas.
+// OCR boxes over the image (object-fit: contain). phase: 0→1 sweeps top to bottom; afterwards it highlights the chosen ones.
 export function desenharCaixas(canvas, dados, progresso = 1) {
   const box = canvas.parentElement.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;

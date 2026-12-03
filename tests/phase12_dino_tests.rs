@@ -6,7 +6,7 @@ use alr_learning::QTable;
 use alr_models::{LayaGuardedDinoPolicy, LocalTypedJudgeEngine, OnnxModelRuntime};
 use std::sync::Arc;
 
-/// 1. TESTE: FÍSICA DE SALTO E GRAVIDADE (ARCO PARABÓLICO)
+/// 1. TEST: JUMP AND GRAVITY PHYSICS (PARABOLIC ARC)
 #[test]
 fn test_dino_jump_physics_and_gravity() {
     let mut env = ChromeDinoEnvironment::new(101);
@@ -57,7 +57,7 @@ fn test_dino_jump_physics_and_gravity() {
     );
 }
 
-/// 2. TESTE: AGACHAMENTO (DUCK) E EVASÃO DE PTERODÁCTIL MÉDIO
+/// 2. TEST: DUCKING AND MEDIUM PTERODACTYL EVASION
 #[test]
 fn test_dino_duck_clears_high_obstacle() {
     // Scenario A: Dino stands -> Collides with mid-altitude Pterodactyl
@@ -91,7 +91,7 @@ fn test_dino_duck_clears_high_obstacle() {
     assert!(res.reward > 0.0, "Duck step should receive positive reward");
 }
 
-/// 3. TESTE: DETECÇÃO DE COLISÃO FATAL (AABB) E PENALIDADE
+/// 3. TEST: FATAL COLLISION DETECTION (AABB) AND PENALTY
 #[test]
 fn test_dino_collision_detection() {
     let mut env = ChromeDinoEnvironment::new(303);
@@ -165,7 +165,7 @@ fn test_dino_q_learning_training_improves_score() {
     );
 }
 
-/// 5. TESTE: DECISÃO TIPADA SYSTEM 1 (LAYA/JEV) & INTERVENÇÃO DO SAFETY SHIELD
+/// 5. TEST: TYPED SYSTEM 1 DECISION (LAYA/JEV) & SAFETY SHIELD INTERVENTION
 #[tokio::test]
 async fn test_dino_typed_decision_evaluation() {
     let runtime = Arc::new(OnnxModelRuntime::new());

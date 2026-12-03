@@ -1,5 +1,5 @@
-// Ilustrações vetoriais geradas a partir do ÍCONE e do ESTILO que o Jev escolheu, nas cores da paleta.
-// Tudo SVG puro (vai junto no HTML baixado). Detalhes decorativos usam semente estável (não "pulam" a cada render).
+// Vector illustrations generated from the ICON and STYLE the Jev chose, in the palette colors.
+// Pure SVG (it ships inside the downloaded HTML). Decorative details use a stable seed (they do not "jump" on every render).
 import { rnd, rgba, mix } from './util.mjs';
 
 const ic = (icone, x, y, tam, cor, sw = 1.6, extra = '') =>
@@ -24,8 +24,8 @@ function blob(cx, cy, r, R, n = 7, irreg = 0.22) {
   return d + 'z';
 }
 
-// estilo: flat | linha | vidro | geometrico | retro | organico | adesivo
-// apoio = até 2 ícones que o Jev também achou relevantes (2º e 3º lugar da mesma decisão, com 2%+): cena mais rica
+// style: flat | linha | vidro | geometrico | retro | organico | adesivo
+// apoio = up to 2 icons the Jev also found relevant (2nd and 3rd place in the same decision, with 2%+): a richer scene
 export function arte(estilo, { icone, c, w = 400, h = 320, semente = '', id = 'a', faixa = '', apoio = [] }) {
   const R = rnd(semente + estilo + icone.id);
   const cx = w / 2, cy = h / 2, m = Math.min(w, h);
@@ -138,13 +138,13 @@ function blobFixo(r) {
   return `M0 ${-r}C${r * 0.6} ${-r} ${r} ${-r * 0.5} ${r} 0S${r * 0.5} ${r} 0 ${r}${-r} ${r * 0.5} ${-r} 0${-r * 0.5} ${-r} 0 ${-r}z`;
 }
 
-// Padrão repetido com o ícone da marca (fundo de posts e cartões)
+// Repeating pattern with the brand icon (background of posts and cards)
 export function padrao(icone, cor, { tam = 28, gap = 22, op = 0.14, id = 'p' } = {}) {
   const t = tam + gap;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true"><defs><pattern id="pt${id}" width="${t}" height="${t}" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">${ic(icone, t / 2, t / 2, tam, cor, 1.6, ` opacity="${op}"`)}${ic(icone, 0, 0, tam * 0.6, cor, 1.6, ` opacity="${op * 0.7}"`)}${ic(icone, t, t, tam * 0.6, cor, 1.6, ` opacity="${op * 0.7}"`)}</pattern></defs><rect width="100%" height="100%" fill="url(#pt${id})"/></svg>`;
 }
 
-// "QR" decorativo (não codifica endereço nenhum de propósito: o domínio é fictício)
+// Decorative "QR" (deliberately encodes no address: the domain is fictional)
 export function qrFalso(semente, cor = '#111', fundo = '#fff') {
   const R = rnd('qr' + semente), n = 25, cel = 4;
   let s = `<rect width="${n * cel}" height="${n * cel}" fill="${fundo}"/>`;

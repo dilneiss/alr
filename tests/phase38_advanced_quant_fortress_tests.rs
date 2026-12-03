@@ -1,18 +1,18 @@
-//! Suíte de Testes de Integração da Fase 38:
-//! Advanced Quantitative Fortress - 10 Novos Indicadores, Snapshots de Trade,
-//! 90-Day Backtest Optimizer, Strategy Arena e Endpoints REST
+//! Phase 38 Integration Test Suite:
+//! Advanced Quantitative Fortress - 10 New Indicators, Trade Snapshots,
+//! 90-Day Backtest Optimizer, Strategy Arena and REST Endpoints
 //!
-//! Validações rigorosas de:
-//! 1. Precisão matemática dos 10 novos indicadores técnicos (VWAP, Keltner/TTM Squeeze,
+//! Strict validations of:
+//! 1. Mathematical precision of the 10 new technical indicators (VWAP, Keltner/TTM Squeeze,
 //!    Stochastic, Parabolic SAR, MFI, Williams %R, ROC, Sentiment/Fear&Greed, ADXR, OBI).
-//! 2. Captura auditável do `IndicatorWeightsSnapshot` no instante da abertura de posição
-//!    e sua persistência relacional sem perda no SQLite (`trading_executions`).
-//! 3. Otimizador e Backtest Histórico de 90 Dias (`run_backtest_90d`) classificando e
-//!    ranqueando os 6 perfis quantitativos com métricas profissionais (Sharpe, Profit Factor, DD).
-//! 4. Arena Multiestratégia em Tempo Real (`StrategyArena`) simulando competidores em paralelo
-//!    com acompanhamento contrafactual de PnL e promoção manual/automática de estratégia desafiante.
-//! 5. Endpoints REST da API do Trading Desk para consulta da arena, disparo de backtest 90d,
-//!    promoção de estratégia e recuperação do snapshot de indicadores por trade ID.
+//! 2. Auditable capture of `IndicatorWeightsSnapshot` at the moment a position is opened
+//!    and its lossless relational persistence in SQLite (`trading_executions`).
+//! 3. 90-Day Historical Backtest and Optimizer (`run_backtest_90d`) ranking
+//!    the 6 quantitative profiles with professional metrics (Sharpe, Profit Factor, DD).
+//! 4. Real-Time Multi-Strategy Arena (`StrategyArena`) simulating competitors in parallel
+//!    with counterfactual PnL tracking and manual/automatic promotion of the challenger strategy.
+//! 5. Trading Desk REST API endpoints for arena queries, 90-day backtest runs,
+//!    strategy promotion and indicator snapshot lookup by trade ID.
 
 use alr_connectors::trading::{
     generate_synthetic_candles, BacktestReport, CryptoTraderEngine, ExchangeSimulationConfig,
@@ -26,120 +26,120 @@ use alr_connectors::trading_desk::{
 use alr_connectors::trading_logger::TradingDeskLogger;
 use std::sync::Arc;
 
-/// 1. Validação da Precisão Matemática dos 10 Novos Indicadores Técnicos
+/// 1. Mathematical Precision Validation of the 10 New Technical Indicators
 #[test]
 fn test_10_advanced_indicators_mathematical_precision() {
-    // Gera 80 velas sintéticas com movimentação realista de preços e volumes
+    // Generates 80 synthetic candles with realistic price and volume movement
     let candles = generate_synthetic_candles(101, 80, 60000.0);
     assert!(
         candles.len() >= 60,
-        "Necessário pelo menos 60 velas para cálculo dos indicadores"
+        "At least 60 candles are required to compute the indicators"
     );
 
     let indicators = TechnicalIndicators::calculate(&candles)
-        .expect("TechnicalIndicators::calculate deve convergir sem erros");
+        .expect("TechnicalIndicators::calculate must converge without errors");
 
-    // 1. VWAP e Bandas de Desvio Padrão
+    // 1. VWAP and Standard Deviation Bands
     assert!(
         indicators.vwap > 0.0,
-        "VWAP ({:.2}) deve ser positivo",
+        "VWAP ({:.2}) must be positive",
         indicators.vwap
     );
     assert!(
         indicators.vwap_upper > indicators.vwap,
-        "VWAP Upper ({:.2}) deve ser estritamente maior que VWAP ({:.2})",
+        "VWAP Upper ({:.2}) must be strictly greater than VWAP ({:.2})",
         indicators.vwap_upper,
         indicators.vwap
     );
     assert!(
         indicators.vwap_lower < indicators.vwap,
-        "VWAP Lower ({:.2}) deve ser estritamente menor que VWAP ({:.2})",
+        "VWAP Lower ({:.2}) must be strictly less than VWAP ({:.2})",
         indicators.vwap_lower,
         indicators.vwap
     );
 
-    // 2. Keltner Channels e TTM Squeeze
+    // 2. Keltner Channels and TTM Squeeze
     assert!(
         indicators.keltner_middle > 0.0,
-        "Keltner Middle ({:.2}) deve ser positivo",
+        "Keltner Middle ({:.2}) must be positive",
         indicators.keltner_middle
     );
     assert!(
         indicators.keltner_upper > indicators.keltner_middle,
-        "Keltner Upper ({:.2}) deve ser estritamente maior que Keltner Middle ({:.2})",
+        "Keltner Upper ({:.2}) must be strictly greater than Keltner Middle ({:.2})",
         indicators.keltner_upper,
         indicators.keltner_middle
     );
     assert!(
         indicators.keltner_lower < indicators.keltner_middle,
-        "Keltner Lower ({:.2}) deve ser estritamente menor que Keltner Middle ({:.2})",
+        "Keltner Lower ({:.2}) must be strictly less than Keltner Middle ({:.2})",
         indicators.keltner_lower,
         indicators.keltner_middle
     );
 
-    // 3. Oscilador Estocástico (%K e %D bounded [0, 100])
+    // 3. Stochastic Oscillator (%K and %D bounded [0, 100])
     assert!(
         indicators.stoch_k >= 0.0 && indicators.stoch_k <= 100.0,
-        "Stochastic %K deve estar entre 0 e 100, obtido: {:.2}",
+        "Stochastic %K must be between 0 and 100, got: {:.2}",
         indicators.stoch_k
     );
     assert!(
         indicators.stoch_d >= 0.0 && indicators.stoch_d <= 100.0,
-        "Stochastic %D deve estar entre 0 e 100, obtido: {:.2}",
+        "Stochastic %D must be between 0 and 100, got: {:.2}",
         indicators.stoch_d
     );
 
     // 4. Parabolic SAR
     assert!(
         indicators.parabolic_sar > 0.0,
-        "Parabolic SAR ({:.2}) deve ser estritamente positivo",
+        "Parabolic SAR ({:.2}) must be strictly positive",
         indicators.parabolic_sar
     );
 
     // 5. Money Flow Index (MFI bounded [0, 100])
     assert!(
         indicators.mfi_14 >= 0.0 && indicators.mfi_14 <= 100.0,
-        "MFI 14 deve estar entre 0 e 100, obtido: {:.2}",
+        "MFI 14 must be between 0 and 100, got: {:.2}",
         indicators.mfi_14
     );
 
     // 6. Williams %R bounded [-100, 0]
     assert!(
         indicators.williams_r_14 <= 0.0 && indicators.williams_r_14 >= -100.0,
-        "Williams %R 14 deve estar entre -100 e 0, obtido: {:.2}",
+        "Williams %R 14 must be between -100 and 0, got: {:.2}",
         indicators.williams_r_14
     );
 
     // 7. News Sentiment / Fear & Greed Index bounded [0, 100]
     assert!(
         indicators.news_fear_greed_index >= 0.0 && indicators.news_fear_greed_index <= 100.0,
-        "News Fear & Greed Index deve estar entre 0 e 100, obtido: {:.2}",
+        "News Fear & Greed Index must be between 0 and 100, got: {:.2}",
         indicators.news_fear_greed_index
     );
 
     // 8. Order Book Imbalance (OBI bounded [-1.0, 1.0])
     assert!(
         indicators.order_book_imbalance >= -1.0 && indicators.order_book_imbalance <= 1.0,
-        "Order Book Imbalance deve estar entre -1.0 e 1.0, obtido: {:.4}",
+        "Order Book Imbalance must be between -1.0 and 1.0, got: {:.4}",
         indicators.order_book_imbalance
     );
 
     // 9. Rate of Change (ROC)
     assert!(
         indicators.roc_12.is_finite(),
-        "ROC 12 deve ser um número finito, obtido: {:.4}",
+        "ROC 12 must be a finite number, got: {:.4}",
         indicators.roc_12
     );
 
     // 10. ADXR (Average Directional Movement Index Rating)
     assert!(
         indicators.adxr_14 >= 0.0,
-        "ADXR 14 deve ser não-negativo, obtido: {:.2}",
+        "ADXR 14 must be non-negative, got: {:.2}",
         indicators.adxr_14
     );
 }
 
-/// 2. Validação da Criação e Persistência do Snapshot de Indicadores e Pesos no SQLite
+/// 2. Validation of Indicator and Weight Snapshot Creation and Persistence in SQLite
 #[test]
 fn test_trade_execution_indicator_weights_snapshot_persistence() {
     let mut engine = CryptoTraderEngine::new(
@@ -149,13 +149,13 @@ fn test_trade_execution_indicator_weights_snapshot_persistence() {
         ExchangeSimulationConfig::zero_fee(),
     );
 
-    // Adiciona 40 velas para alimentar os cálculos técnicos
+    // Adds 40 candles to feed the technical calculations
     let candles = generate_synthetic_candles(42, 40, 60000.0);
     for c in candles {
         engine.add_candle(c);
     }
 
-    // Executa ordem de compra com fatores de confluência
+    // Executes a buy order with confluence factors
     let factors = vec![
         "rsi_oversold".to_string(),
         "vwap_support".to_string(),
@@ -170,179 +170,179 @@ fn test_trade_execution_indicator_weights_snapshot_persistence() {
             1.0,
             factors,
         )
-        .expect("Execução da ordem deve ser bem-sucedida")
-        .expect("Trade deve ser despachado e retornado");
+        .expect("Order execution must succeed")
+        .expect("Trade must be dispatched and returned");
 
-    // 1. Valida se o snapshot foi registrado na TradeExecution
+    // 1. Validates that the snapshot was recorded in the TradeExecution
     assert!(
         exec.indicator_snapshot.is_some(),
-        "TradeExecution deve conter indicator_snapshot preenchido"
+        "TradeExecution must contain a populated indicator_snapshot"
     );
     let snapshot = exec.indicator_snapshot.as_ref().unwrap();
 
-    // 2. Valida propriedades do snapshot no momento da entrada
+    // 2. Validates snapshot properties at entry time
     assert!(
         !snapshot.factor_weights.is_empty(),
-        "Snapshot deve conter os pesos adaptativos aprendidos pelo learner"
+        "Snapshot must contain the adaptive weights learned by the learner"
     );
     assert!(
         snapshot.vwap > 0.0,
-        "Snapshot VWAP ({:.2}) deve ser positivo",
+        "Snapshot VWAP ({:.2}) must be positive",
         snapshot.vwap
     );
     assert!(
         snapshot.rsi_14 > 0.0,
-        "Snapshot RSI 14 ({:.2}) deve ser positivo",
+        "Snapshot RSI 14 ({:.2}) must be positive",
         snapshot.rsi_14
     );
     assert_eq!(
         snapshot.active_confluence_factors.len(),
         3,
-        "Fatores ativos devem coincidir com os passados no execute_order_with_factors"
+        "Active factors must match those passed to execute_order_with_factors"
     );
 
-    // 3. Valida persistência e recuperação fiel no SQLite em memória
-    let store = SqliteTradingStore::open_in_memory().expect("Banco SQLite em memória deve abrir");
+    // 3. Validates faithful persistence and retrieval in the in-memory SQLite
+    let store = SqliteTradingStore::open_in_memory().expect("In-memory SQLite database must open");
     store
         .save_execution(&exec)
-        .expect("TradeExecution com indicator_snapshot deve ser salva no SQLite");
+        .expect("TradeExecution with indicator_snapshot must be saved to SQLite");
 
     let loaded_execs = store
         .load_executions(Some("BTC-USDT"), 10)
-        .expect("Execuções devem ser carregadas do SQLite");
+        .expect("Executions must be loaded from SQLite");
 
-    assert_eq!(loaded_execs.len(), 1, "Deve carregar exatamente 1 execução");
+    assert_eq!(loaded_execs.len(), 1, "Must load exactly 1 execution");
     let loaded = &loaded_execs[0];
     assert_eq!(loaded.id, exec.id);
     assert!(
         loaded.indicator_snapshot.is_some(),
-        "Execução recuperada do SQLite deve conter indicator_snapshot intacto"
+        "Execution retrieved from SQLite must contain an intact indicator_snapshot"
     );
 
     let loaded_snap = loaded.indicator_snapshot.as_ref().unwrap();
     assert_eq!(
         loaded_snap.factor_weights.len(),
         snapshot.factor_weights.len(),
-        "Pesos de fatores carregados devem ter a mesma quantidade do original"
+        "Loaded factor weights must have the same count as the original"
     );
     assert!(
         (loaded_snap.vwap - snapshot.vwap).abs() < 1e-6,
-        "VWAP carregado ({:.4}) deve ser idêntico ao salvo ({:.4})",
+        "Loaded VWAP ({:.4}) must be identical to the saved one ({:.4})",
         loaded_snap.vwap,
         snapshot.vwap
     );
     assert!(
         (loaded_snap.rsi_14 - snapshot.rsi_14).abs() < 1e-6,
-        "RSI carregado ({:.4}) deve ser idêntico ao salvo ({:.4})",
+        "Loaded RSI ({:.4}) must be identical to the saved one ({:.4})",
         loaded_snap.rsi_14,
         snapshot.rsi_14
     );
     assert_eq!(
         loaded_snap.active_confluence_factors, snapshot.active_confluence_factors,
-        "Fatores de confluência ativos devem ser recuperados identicamente"
+        "Active confluence factors must be retrieved identically"
     );
 }
 
-/// 3. Validação do Otimizador e Backtest Histórico de 90 Dias com Ranqueamento de Perfis
+/// 3. Validation of the 90-Day Historical Backtest and Optimizer with Profile Ranking
 #[test]
 fn test_90_day_historical_backtest_optimizer_ranks_profiles() {
     let config = MultiAssetConfig::default();
     let engine = MultiAssetTraderEngine::new(config);
 
-    // Executa backtest completo de 90 dias para BTC-USDT
+    // Runs the complete 90-day backtest for BTC-USDT
     let report = engine.run_backtest_90d("BTC-USDT", 90);
 
-    // 1. Valida estrutura do relatório
+    // 1. Validates the report structure
     assert_eq!(report.asset, "BTC-USDT");
-    assert_eq!(report.days_tested, 90, "Dias testados deve ser 90");
+    assert_eq!(report.days_tested, 90, "Days tested must be 90");
     assert_eq!(
         report.total_candles, 2160,
-        "90 dias com velas horárias (24h/dia) devem totalizar 2160 velas"
+        "90 days of hourly candles (24h/day) must total 2160 candles"
     );
 
-    // 2. Valida ranqueamento de todos os 100 perfis de estratégia
+    // 2. Validates ranking of all 100 strategy profiles
     assert!(
         report.ranked_profiles.len() >= 100,
-        "Backtest deve testar e ranquear os perfis predefinidos"
+        "Backtest must test and rank the predefined profiles"
     );
 
-    // 3. Valida ordenação e ranqueamento determinístico
+    // 3. Validates deterministic ordering and ranking
     assert_eq!(
         report.ranked_profiles[0].score_rank, 1,
-        "O primeiro perfil ranqueado deve ter score_rank 1"
+        "The first ranked profile must have score_rank 1"
     );
     assert_eq!(
         report.ranked_profiles[5].score_rank, 6,
-        "O último perfil ranqueado deve ter score_rank 6"
+        "The last ranked profile must have score_rank 6"
     );
 
-    // 4. Valida coerência das métricas calculadas em cada perfil
+    // 4. Validates the coherence of the metrics computed for each profile
     for profile in &report.ranked_profiles {
         assert!(!profile.profile_id.is_empty());
         assert!(!profile.profile_name.is_empty());
         assert!(
             profile.win_rate_pct >= 0.0 && profile.win_rate_pct <= 100.0,
-            "Win rate deve estar entre 0% e 100%, obtido: {:.2}",
+            "Win rate must be between 0% and 100%, got: {:.2}",
             profile.win_rate_pct
         );
         assert!(
             profile.profit_factor >= 0.0,
-            "Profit factor deve ser não-negativo, obtido: {:.2}",
+            "Profit factor must be non-negative, got: {:.2}",
             profile.profit_factor
         );
         assert!(
             profile.max_drawdown_pct >= 0.0,
-            "Max drawdown deve ser não-negativo, obtido: {:.2}",
+            "Max drawdown must be non-negative, got: {:.2}",
             profile.max_drawdown_pct
         );
         assert!(
             profile.sharpe_ratio.is_finite(),
-            "Sharpe ratio deve ser finito, obtido: {:.2}",
+            "Sharpe ratio must be finite, got: {:.2}",
             profile.sharpe_ratio
         );
     }
 
-    // 5. Valida recomendação de campeão e resumo analítico
+    // 5. Validates the champion recommendation and analytical summary
     assert!(
         !report.recommended_champion.is_empty(),
-        "Relatório deve recomendar uma estratégia campeã baseada em Sharpe e PnL"
+        "Report must recommend a champion strategy based on Sharpe and PnL"
     );
     assert_eq!(
         report.recommended_champion, report.ranked_profiles[0].profile_id,
-        "A campeã recomendada deve corresponder ao perfil classificado em primeiro lugar"
+        "The recommended champion must match the top-ranked profile"
     );
     assert!(
         !report.summary.is_empty(),
-        "Resumo textual analítico deve estar preenchido"
+        "The analytical text summary must be populated"
     );
 }
 
-/// 4. Validação da Arena Multiestratégia em Tempo Real e Promoção Manual
+/// 4. Validation of the Real-Time Multi-Strategy Arena and Manual Promotion
 #[test]
 fn test_realtime_strategy_arena_parallel_simulation_and_auto_promotion() {
     let mut arena = StrategyArena::new();
 
-    // 1. Valida inicialização com 100 competidores
+    // 1. Validates initialization with 100 competitors
     assert!(
         arena.competitors.len() >= 100,
-        "Arena deve iniciar com os perfis de estratégia concorrendo"
+        "Arena must start with the strategy profiles competing"
     );
     assert_eq!(
         arena.champion_profile_id, "trend_supertrend_heavy",
-        "Campeão inicial padrão é trend_supertrend_heavy"
+        "The default initial champion is trend_supertrend_heavy"
     );
 
     let initial_champ_competitor = arena
         .competitors
         .iter()
         .find(|c| c.is_champion)
-        .expect("Deve haver exatamente um competidor marcado como campeão");
+        .expect("There must be exactly one competitor marked as champion");
     assert_eq!(
         initial_champ_competitor.profile.id,
         "trend_supertrend_heavy"
     );
 
-    // 2. Alimenta série de velas na arena em loop
+    // 2. Feeds a candle series into the arena in a loop
     let candles = generate_synthetic_candles(777, 120, 60000.0);
     for i in 20..candles.len() {
         let slice = &candles[..=i];
@@ -353,29 +353,29 @@ fn test_realtime_strategy_arena_parallel_simulation_and_auto_promotion() {
 
     assert!(
         arena.total_cycles_evaluated >= 100,
-        "Arena deve ter processado os ciclos avaliados das velas"
+        "Arena must have processed the evaluated candle cycles"
     );
 
-    // Valida que todos os competidores mantêm estado íntegro
+    // Validates that every competitor keeps a consistent state
     for comp in &arena.competitors {
         assert!(comp.virtual_balance_usd > 0.0);
         assert!(comp.win_rate_pct >= 0.0 && comp.win_rate_pct <= 100.0);
     }
 
-    // 3. Testa promoção manual de estratégia desafiante
+    // 3. Tests manual promotion of a challenger strategy
     let target_profile = "volatility_squeeze_scalper";
     let promo_result = arena.promote(target_profile);
     assert!(
         promo_result.is_ok(),
-        "Promoção para {} deve ter sucesso: {:?}",
+        "Promotion to {} must succeed: {:?}",
         target_profile,
         promo_result.err()
     );
 
-    // 4. Valida transição do campeão
+    // 4. Validates the champion transition
     assert_eq!(
         arena.champion_profile_id, target_profile,
-        "Campeão ativo agora deve ser {}",
+        "The active champion must now be {}",
         target_profile
     );
 
@@ -383,33 +383,33 @@ fn test_realtime_strategy_arena_parallel_simulation_and_auto_promotion() {
         .competitors
         .iter()
         .find(|c| c.profile.id == target_profile)
-        .expect("Perfil promovido deve existir na lista");
+        .expect("The promoted profile must exist in the list");
     assert!(
         new_champ.is_champion,
-        "Novo perfil deve ter flag is_champion = true"
+        "The new profile must have is_champion = true"
     );
 
     let old_champ = arena
         .competitors
         .iter()
         .find(|c| c.profile.id == "trend_supertrend_heavy")
-        .expect("Campeão anterior deve existir");
+        .expect("The previous champion must exist");
     assert!(
         !old_champ.is_champion,
-        "Campeão anterior deve ter flag is_champion = false"
+        "The previous champion must have is_champion = false"
     );
 
-    // 5. Valida registro no histórico de promoções
+    // 5. Validates the entry in the promotion history
     assert!(
         !arena.promotion_history.is_empty(),
-        "Histórico de promoção deve registrar o evento de transição"
+        "Promotion history must record the transition event"
     );
     let last_event = arena.promotion_history.last().unwrap();
     assert_eq!(last_event.new_champion_id, target_profile);
     assert_eq!(last_event.old_champion_id, "trend_supertrend_heavy");
 }
 
-/// 5. Validação dos Endpoints REST Axum do Trading Desk (Arena, Backtest 90d, Promoção e Snapshot)
+/// 5. Validation of the Trading Desk Axum REST Endpoints (Arena, 90d Backtest, Promotion and Snapshot)
 #[tokio::test]
 async fn test_trading_desk_api_endpoints_arena_backtest_snapshot() {
     let config = MultiAssetConfig::default();
@@ -421,13 +421,13 @@ async fn test_trading_desk_api_endpoints_arena_backtest_snapshot() {
         logger: TradingDeskLogger::default(),
     };
 
-    // Cria o router com o estado instanciado
+    // Creates the router with the instantiated state
     let router = create_trading_desk_router(state.engine.clone());
 
-    // Liga servidor TCP real em porta efêmera (porta 0 do SO)
+    // Binds a real TCP server on an ephemeral port (OS port 0)
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
-        .expect("Deve ligar listener TCP em porta efêmera");
+        .expect("Must bind a TCP listener on an ephemeral port");
     let addr = listener.local_addr().unwrap();
 
     tokio::spawn(async move {
@@ -437,21 +437,21 @@ async fn test_trading_desk_api_endpoints_arena_backtest_snapshot() {
     let client = reqwest::Client::new();
     let base_url = format!("http://{}", addr);
 
-    // 1. GET /api/v1/desk/strategy-arena -> Consulta estado da Arena
+    // 1. GET /api/v1/desk/strategy-arena -> Queries the Arena state
     let resp_arena = client
         .get(format!("{}/api/v1/desk/strategy-arena", base_url))
         .send()
         .await
-        .expect("GET /api/v1/desk/strategy-arena deve responder");
+        .expect("GET /api/v1/desk/strategy-arena must respond");
     assert_eq!(resp_arena.status(), reqwest::StatusCode::OK);
 
     let arena_data: serde_json::Value = resp_arena
         .json()
         .await
-        .expect("Deve deserializar JSON da arena");
+        .expect("Must deserialize the arena JSON");
     assert!(
         arena_data.get("champion_profile_id").is_some(),
-        "Resposta deve conter champion_profile_id"
+        "Response must contain champion_profile_id"
     );
     assert!(
         arena_data["competitors"]
@@ -459,10 +459,10 @@ async fn test_trading_desk_api_endpoints_arena_backtest_snapshot() {
             .map(|v| v.len())
             .unwrap_or(0)
             >= 100,
-        "Arena deve listar competidores via REST"
+        "Arena must list competitors via REST"
     );
 
-    // 2. POST /api/v1/desk/run-backtest-90d -> Dispara otimizador de 30 dias
+    // 2. POST /api/v1/desk/run-backtest-90d -> Triggers the 30-day optimizer
     let backtest_req = RunBacktestRequest {
         asset: Some("BTC-USDT".to_string()),
         days: Some(30),
@@ -472,23 +472,23 @@ async fn test_trading_desk_api_endpoints_arena_backtest_snapshot() {
         .json(&backtest_req)
         .send()
         .await
-        .expect("POST /api/v1/desk/run-backtest-90d deve responder");
+        .expect("POST /api/v1/desk/run-backtest-90d must respond");
     assert_eq!(resp_backtest.status(), reqwest::StatusCode::OK);
 
     let report: BacktestReport = resp_backtest
         .json()
         .await
-        .expect("Deve deserializar BacktestReport");
+        .expect("Must deserialize BacktestReport");
     assert_eq!(report.asset, "BTC-USDT");
     assert_eq!(report.days_tested, 30);
     assert!(
         report.ranked_profiles.len() >= 100,
-        "Relatório via API deve conter os perfis ranqueados"
+        "The API report must contain the ranked profiles"
     );
     assert_eq!(report.ranked_profiles[0].score_rank, 1);
     assert!(!report.recommended_champion.is_empty());
 
-    // 3. POST /api/v1/desk/promote-strategy -> Promove estratégia para campeã
+    // 3. POST /api/v1/desk/promote-strategy -> Promotes a strategy to champion
     let promo_req = PromoteStrategyRequest {
         profile_id: "mean_reversion_rsi_donchian".to_string(),
     };
@@ -497,19 +497,19 @@ async fn test_trading_desk_api_endpoints_arena_backtest_snapshot() {
         .json(&promo_req)
         .send()
         .await
-        .expect("POST /api/v1/desk/promote-strategy deve responder");
+        .expect("POST /api/v1/desk/promote-strategy must respond");
     assert_eq!(resp_promo.status(), reqwest::StatusCode::OK);
 
     let promo_api_resp: ApiResponse = resp_promo
         .json()
         .await
-        .expect("Deve deserializar ApiResponse de promoção");
+        .expect("Must deserialize the promotion ApiResponse");
     assert!(
         promo_api_resp.success,
-        "Promoção via API deve retornar success = true"
+        "API promotion must return success = true"
     );
 
-    // Valida que o campeão foi atualizado internamente no engine
+    // Validates that the champion was updated internally in the engine
     {
         let eng = engine.read();
         assert_eq!(
@@ -518,7 +518,7 @@ async fn test_trading_desk_api_endpoints_arena_backtest_snapshot() {
         );
     }
 
-    // 4. GET /api/v1/desk/trade-snapshot -> Recupera snapshot de trade específico
+    // 4. GET /api/v1/desk/trade-snapshot -> Retrieves a specific trade snapshot
     let dummy_trade_id = {
         let mut eng = engine.write();
         let dummy_trade = TradeExecution {
@@ -551,17 +551,14 @@ async fn test_trading_desk_api_endpoints_arena_backtest_snapshot() {
         ))
         .send()
         .await
-        .expect("GET /api/v1/desk/trade-snapshot deve responder");
+        .expect("GET /api/v1/desk/trade-snapshot must respond");
     assert_eq!(resp_snap.status(), reqwest::StatusCode::OK);
 
     let snapshot_opt: Option<IndicatorWeightsSnapshot> = resp_snap
         .json()
         .await
-        .expect("Deve deserializar Option<IndicatorWeightsSnapshot>");
-    assert!(
-        snapshot_opt.is_some(),
-        "Snapshot de trade deve ser encontrado"
-    );
+        .expect("Must deserialize Option<IndicatorWeightsSnapshot>");
+    assert!(snapshot_opt.is_some(), "The trade snapshot must be found");
     let retrieved_snap = snapshot_opt.unwrap();
     assert_eq!(retrieved_snap.rsi_14, 32.5);
     assert_eq!(retrieved_snap.vwap, 64400.0);

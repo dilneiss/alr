@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Estúdio por Voz · Jev</title>
-<meta name="description" content="Fale do seu negócio e veja site, identidade visual, carrosséis de Instagram, e-mail marketing e anúncios de display nascerem ao mesmo tempo — o Jev toma 89 decisões em paralelo a cada pausa da sua fala e atende pedidos como “muda o logo”.">
+<title>Voice Studio · Jev</title>
+<meta name="description" content="Talk about your business and watch site, visual identity, Instagram carousels, email marketing and display ads come to life at the same time — Jev makes 89 decisions in parallel at every pause in your speech and handles requests like “change the logo”.">
 <meta name="theme-color" content="#1B1B1B">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E23B2E'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='12.5' y='6' width='7' height='13' rx='3.5'/%3E%3Cpath d='M9 15.5a7 7 0 0 0 14 0M16 22.5v3.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="/_jev/jev.css">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/anuncios.css">
 </head>
 <body>
-<!-- ícones da casca: um sprite só, usado pelo HTML e pelo app.mjs (nada de emoji como ícone de interface) -->
+<!-- shell icons: a single sprite, used by the HTML and by app.mjs (no emoji as interface icons) -->
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7"/></symbol>
   <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M4.5 20h15"/></symbol>
@@ -47,15 +47,15 @@
 
 <header class="jev-topbar"></header>
 <main class="est">
-  <aside class="voz" id="voz" aria-label="Fale do seu negócio">
+  <aside class="voz" id="voz" aria-label="Talk about your business">
     <div class="voz-a">
       <div class="voz-cab">
-        <h1><span class="crepe">Estúdio por Voz</span></h1>
-        <p>Fale do negócio: <b>site, marca, carrosséis, e-mail e anúncios</b> nascem juntos.</p>
+        <h1><span class="crepe">Voice Studio</span></h1>
+        <p>Talk about the business: <b>site, brand, carousels, email and ads</b> are born together.</p>
       </div>
 
       <div class="mic-linha">
-        <button class="mic" id="mic" type="button" aria-pressed="false" title="Falar (reconhecimento de voz do navegador, em português)">
+        <button class="mic" id="mic" type="button" aria-pressed="false" title="Speak (browser speech recognition, in Portuguese)">
           <span class="mic-anel" id="mic-anel"></span>
           <svg class="mic-ic" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7"/></svg>
           <span class="mic-leg" aria-hidden="true">mic</span>
@@ -88,23 +88,23 @@
         </div>
       </div>
       <div class="mic-info">
-        <b id="mic-estado">Toque e fale</b>
-        <small id="mic-dica">em português · ou simule uma fala abaixo</small>
+        <b id="mic-estado">Tap and speak</b>
+        <small id="mic-dica">in English · or simulate a speech below</small>
         <div class="nivel" id="nivel" aria-hidden="true"></div>
       </div>
 
-      <div class="fala" id="fala" aria-live="polite" aria-label="Transcrição ao vivo">
-        <span class="fala-vazia" id="fala-vazia">“Tenho uma hamburgueria artesanal em Curitiba, clima rock and roll, faço delivery e quero mostrar o cardápio…”</span>
+      <div class="fala" id="fala" aria-live="polite" aria-label="Live transcript">
+        <span class="fala-vazia" id="fala-vazia">“I have an artisan burger joint in Curitiba, rock and roll vibe, we deliver and I want to show the menu…”</span>
         <span class="fala-final" id="fala-final"></span> <span class="fala-parcial" id="fala-parcial"></span><span class="caret" id="caret" hidden></span>
       </div>
       <div class="cmd-vivo" id="cmd-vivo" hidden role="status" aria-live="polite"></div>
-      <form class="cmd-form" id="cmd-form" autocomplete="off" title="Depois de criar, fale ou digite um ajuste: o Jev entende qual peça mudar e trava o que você pediu">
-        <svg class="ic cmd-ic" aria-hidden="true" focusable="false"><use href="#i-talk"/></svg><input id="cmd" maxlength="300" placeholder="Ajuste: “fundo em degradê verde e branco”, “tudo em caixa alta”, “muda o logo pra ficar tipo selo”…" aria-label="Comando de ajuste">
-        <button class="tecla tecla--preta tecla--sm" type="submit">Aplicar</button>
+      <form class="cmd-form" id="cmd-form" autocomplete="off" title="After creating, say or type an adjustment: Jev works out which piece to change and locks what you asked for">
+        <svg class="ic cmd-ic" aria-hidden="true" focusable="false"><use href="#i-talk"/></svg><input id="cmd" maxlength="300" placeholder="Adjustment: “green and white gradient background”, “everything in caps”, “change the logo to look like a seal”…" aria-label="Adjustment command">
+        <button class="tecla tecla--preta tecla--sm" type="submit">Apply</button>
       </form>
 
       <div class="ident">
-        <label class="nome-caixa" title="Nome do negócio — vem da fala (“se chama…”) ou edite aqui"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-caneta"/></svg><input id="nome" maxlength="32" autocomplete="off" spellcheck="false" placeholder="nome do negócio" aria-label="Nome do negócio"><span class="orig" id="nome-orig" title="De onde veio o nome">—</span></label>
+        <label class="nome-caixa" title="Business name — comes from the speech (“named…”) or edit it here"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-caneta"/></svg><input id="nome" maxlength="32" autocomplete="off" spellcheck="false" placeholder="business name" aria-label="Business name"><span class="orig" id="nome-orig" title="Where the name came from">—</span></label>
         <span class="cidade" id="cidade" hidden></span>
       </div>
     </div>
@@ -112,89 +112,89 @@
     <div class="voz-b">
       <div class="leituras">
       <div class="placar" id="placar">
-        <div class="placar-big"><b class="mono" id="pl-dec">0</b> <span class="placar-rot">decisões em <b class="mono" id="pl-tempo">—</b></span></div>
+        <div class="placar-big"><b class="mono" id="pl-dec">0</b> <span class="placar-rot">decisions in <b class="mono" id="pl-tempo">—</b></span></div>
       </div>
 
-      <div class="knobs" role="group" aria-label="Escalas que o Jev decide (score)">
-        <div class="knob" id="kn-preco" data-q="preco" title="Faixa de preço: o Jev decide numa escala contínua"><span class="knob-g" aria-hidden="true"><svg class="knob-escala"><use href="#i-knob"/></svg><i class="knob-c"></i></span><span class="knob-r">preço</span><span class="knob-v">—</span></div>
-        <div class="knob" id="kn-mat" data-q="mat" title="Tempo de mercado: o Jev decide numa escala contínua"><span class="knob-g" aria-hidden="true"><svg class="knob-escala"><use href="#i-knob"/></svg><i class="knob-c"></i></span><span class="knob-r">tempo</span><span class="knob-v">—</span></div>
-        <div class="knob" id="kn-dens" data-q="dens" title="Densidade do site: o Jev decide numa escala contínua"><span class="knob-g" aria-hidden="true"><svg class="knob-escala"><use href="#i-knob"/></svg><i class="knob-c"></i></span><span class="knob-r">densidade</span><span class="knob-v">—</span></div>
-        <div class="knob" id="kn-emoji" data-q="emoji" title="Emojis nas legendas, e-mails e anúncios: o Jev decide numa escala contínua"><span class="knob-g" aria-hidden="true"><svg class="knob-escala"><use href="#i-knob"/></svg><i class="knob-c"></i></span><span class="knob-r">emojis</span><span class="knob-v">—</span></div>
+      <div class="knobs" role="group" aria-label="Scales Jev decides (score)">
+        <div class="knob" id="kn-preco" data-q="preco" title="Price range: Jev decides on a continuous scale"><span class="knob-g" aria-hidden="true"><svg class="knob-escala"><use href="#i-knob"/></svg><i class="knob-c"></i></span><span class="knob-r">price</span><span class="knob-v">—</span></div>
+        <div class="knob" id="kn-mat" data-q="mat" title="Time in business: Jev decides on a continuous scale"><span class="knob-g" aria-hidden="true"><svg class="knob-escala"><use href="#i-knob"/></svg><i class="knob-c"></i></span><span class="knob-r">time</span><span class="knob-v">—</span></div>
+        <div class="knob" id="kn-dens" data-q="dens" title="Site density: Jev decides on a continuous scale"><span class="knob-g" aria-hidden="true"><svg class="knob-escala"><use href="#i-knob"/></svg><i class="knob-c"></i></span><span class="knob-r">density</span><span class="knob-v">—</span></div>
+        <div class="knob" id="kn-emoji" data-q="emoji" title="Emojis in captions, emails and ads: Jev decides on a continuous scale"><span class="knob-g" aria-hidden="true"><svg class="knob-escala"><use href="#i-knob"/></svg><i class="knob-c"></i></span><span class="knob-r">emojis</span><span class="knob-v">—</span></div>
       </div>
-      <div class="placar-sub">custo <b class="mono" id="pl-custo">US$ 0</b> · <b class="mono" id="pl-atu">0</b> <span id="pl-atu-rot">atualizações nesta fala</span></div>
+      <div class="placar-sub">cost <b class="mono" id="pl-custo">US$ 0</b> · <b class="mono" id="pl-atu">0</b> <span id="pl-atu-rot">updates in this speech</span></div>
       </div>
 
       <div class="acoes-voz">
-        <button class="tecla tecla--azul b-ia" id="b-ia" type="button" title="O modelo de texto (Gemini 2.5 Flash-Lite, pelo OpenRouter) reescreve os textos com base na sua fala e nas decisões do Jev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-caneta"/></svg><span>Escrever textos com IA de texto</span></button>
-        <button class="tecla tecla--amarela" id="b-versao" type="button" title="Sorteia outra versão entre as opções que o Jev achou boas (sem nova chamada)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span>Outra versão</span></button>
-        <button class="tecla tecla--verde" id="b-raiox" type="button" title="Cada decisão do Jev: pergunta, escolha, probabilidade e 2º lugar"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-raiox"/></svg><span>Raio-X</span></button>
-        <button class="tecla tecla--creme" id="b-versoes" type="button" title="Cada estado criado fica guardado: volte a qualquer versão, traga só o logo ou as cores de uma versão antiga, baixe"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-versoes"/></svg><span>Versões</span></button>
-        <button class="tecla tecla--fantasma tecla--sm" id="b-voltar" type="button" hidden title="Volta para as escolhas mais prováveis do Jev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-voltar"/></svg><span>versão do Jev</span></button>
+        <button class="tecla tecla--azul b-ia" id="b-ia" type="button" title="The text model (Gemini 2.5 Flash-Lite, via OpenRouter) rewrites the texts based on your speech and on Jev’s decisions"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-caneta"/></svg><span>Write texts with a text AI</span></button>
+        <button class="tecla tecla--amarela" id="b-versao" type="button" title="Draws another version among the options Jev rated good (no new call)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg><span>Another version</span></button>
+        <button class="tecla tecla--verde" id="b-raiox" type="button" title="Every Jev decision: question, choice, probability and runner-up"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-raiox"/></svg><span>X-ray</span></button>
+        <button class="tecla tecla--creme" id="b-versoes" type="button" title="Every created state is saved: go back to any version, bring only the logo or the colors of an old version, download"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-versoes"/></svg><span>Versions</span></button>
+        <button class="tecla tecla--fantasma tecla--sm" id="b-voltar" type="button" hidden title="Goes back to Jev’s most likely choices"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-voltar"/></svg><span>Jev version</span></button>
       </div>
       <div class="ia-status" id="ia-status" hidden></div>
 
       <div class="sim">
-        <div class="sim-t"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cartucho"/></svg>Simular fala <small>como o microfone</small></span><button class="linkbtn" id="b-novo" type="button" title="Começa um negócio novo; o atual fica guardado em Versões"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mais"/></svg>Novo negócio</button></div>
+        <div class="sim-t"><span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cartucho"/></svg>Simulate speech <small>like the microphone</small></span><button class="linkbtn" id="b-novo" type="button" title="Starts a new business; the current one is saved in Versions"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mais"/></svg>New business</button></div>
         <div class="chips" id="chips"></div>
       </div>
 
       <form class="digitar" id="digitar" autocomplete="off">
-        <textarea class="campo" id="texto" rows="2" maxlength="3000" placeholder="Prefere digitar? Descreva o seu negócio aqui…" aria-label="Descrição do negócio"></textarea>
-        <button class="tecla tecla--verde" type="submit">Gerar</button>
+        <textarea class="campo" id="texto" rows="2" maxlength="3000" placeholder="Prefer typing? Describe your business here…" aria-label="Business description"></textarea>
+        <button class="tecla tecla--verde" type="submit">Generate</button>
       </form>
     </div>
   </aside>
 
-  <section class="palco" id="palco" aria-label="Artefatos gerados">
-    <div class="fita" id="fita" aria-label="Chamadas paralelas ao Jev"></div>
+  <section class="palco" id="palco" aria-label="Generated artifacts">
+    <div class="fita" id="fita" aria-label="Parallel calls to Jev"></div>
     <div class="pecas">
       <article class="peca p-site vazia" id="painel-site" data-grupo="site">
         <div class="travas" id="tv-site"></div>
-        <header class="peca-cab"><span class="num" aria-hidden="true">1</span><b>Site</b><span class="peca-lat" id="lat-site"></span><span class="grow"></span><button class="mini mini--verde" id="b-baixar" type="button" title="Baixa o site gerado como um único arquivo HTML"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-baixar"/></svg><span>Baixar</span></button><button class="mini mini--azul" id="b-ampliar" type="button" title="Ver o site em tela cheia"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ampliar"/></svg><span>Ampliar</span></button></header>
+        <header class="peca-cab"><span class="num" aria-hidden="true">1</span><b>Site</b><span class="peca-lat" id="lat-site"></span><span class="grow"></span><button class="mini mini--verde" id="b-baixar" type="button" title="Downloads the generated site as a single HTML file"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-baixar"/></svg><span>Download</span></button><button class="mini mini--azul" id="b-ampliar" type="button" title="See the site fullscreen"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ampliar"/></svg><span>Enlarge</span></button></header>
         <div class="browser">
-          <div class="browser-bar"><i></i><i></i><i></i><span class="url" id="url">seunegocio.com.br</span></div>
-          <div class="site-vp" id="site-vp"><iframe id="site-frame" title="Prévia do site gerado" sandbox="allow-same-origin" tabindex="0"></iframe></div>
+          <div class="browser-bar"><i></i><i></i><i></i><span class="url" id="url">yourbusiness.com</span></div>
+          <div class="site-vp" id="site-vp"><iframe id="site-frame" title="Generated site preview" sandbox="allow-same-origin" tabindex="0"></iframe></div>
         </div>
-        <div class="peca-vazia"><div class="esq esq-site"><i></i><i></i><i></i><i></i></div><p>O site nasce aqui</p></div>
+        <div class="peca-vazia"><div class="esq esq-site"><i></i><i></i><i></i><i></i></div><p>The site is born here</p></div>
       </article>
       <article class="peca p-marca vazia" id="painel-marca" data-grupo="marca">
         <div class="travas" id="tv-marca"></div>
-        <header class="peca-cab"><span class="num" aria-hidden="true">2</span><b>Identidade visual</b><span class="peca-lat" id="lat-marca"></span></header>
+        <header class="peca-cab"><span class="num" aria-hidden="true">2</span><b>Visual identity</b><span class="peca-lat" id="lat-marca"></span></header>
         <div class="marca-corpo" id="marca-corpo"></div>
-        <div class="peca-vazia"><div class="esq esq-marca"><i></i><i></i><i></i><i></i><i></i></div><p>Logo, paleta e fontes</p></div>
+        <div class="peca-vazia"><div class="esq esq-marca"><i></i><i></i><i></i><i></i><i></i></div><p>Logo, palette and fonts</p></div>
       </article>
       <article class="peca p-posts vazia" id="painel-posts" data-grupo="posts">
         <div class="travas" id="tv-posts"></div>
-        <header class="peca-cab"><span class="num" aria-hidden="true">3</span><b>Carrosséis do Instagram</b><span class="peca-lat" id="lat-posts"></span><span class="grow"></span><button class="mini mini--azul" id="b-amp-posts" type="button" title="Ver os 3 carrosséis inteiros, lâmina por lâmina"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ampliar"/></svg><span>Ampliar</span></button></header>
+        <header class="peca-cab"><span class="num" aria-hidden="true">3</span><b>Instagram carousels</b><span class="peca-lat" id="lat-posts"></span><span class="grow"></span><button class="mini mini--azul" id="b-amp-posts" type="button" title="See all 3 carousels in full, slide by slide"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ampliar"/></svg><span>Enlarge</span></button></header>
         <div class="posts-grid" id="posts-grid"></div>
-        <div class="peca-vazia"><div class="esq esq-posts"><i></i><i></i><i></i></div><p>3 carrosséis, 6 lâminas cada</p></div>
+        <div class="peca-vazia"><div class="esq esq-posts"><i></i><i></i><i></i></div><p>3 carousels, 6 slides each</p></div>
       </article>
       <article class="peca p-email vazia" id="painel-email" data-grupo="email">
         <div class="travas" id="tv-email"></div>
-        <header class="peca-cab"><span class="num" aria-hidden="true">4</span><b data-curto="E-mail">E-mail marketing</b><span class="peca-lat" id="lat-email"></span><span class="grow"></span><button class="mini mini--amarela mini--ic" id="b-ass-copiar" type="button" title="Copia a assinatura para colar no Gmail ou no Outlook" aria-label="Copiar a assinatura"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-copiar"/></svg></button><button class="mini mini--verde mini--ic" id="b-email-html" type="button" title="Baixa o e-mail em HTML de tabelas (Mailchimp, RD Station, Brevo)" aria-label="Baixar o e-mail em HTML"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-baixar"/></svg></button><button class="mini mini--azul mini--ic" id="b-amp-email" type="button" title="Ver o template master e a assinatura em tamanho real" aria-label="Ampliar o e-mail"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ampliar"/></svg></button></header>
+        <header class="peca-cab"><span class="num" aria-hidden="true">4</span><b data-curto="Email">Email marketing</b><span class="peca-lat" id="lat-email"></span><span class="grow"></span><button class="mini mini--amarela mini--ic" id="b-ass-copiar" type="button" title="Copies the signature to paste into Gmail or Outlook" aria-label="Copy the signature"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-copiar"/></svg></button><button class="mini mini--verde mini--ic" id="b-email-html" type="button" title="Downloads the table-based HTML email (Mailchimp, RD Station, Brevo)" aria-label="Download the email as HTML"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-baixar"/></svg></button><button class="mini mini--azul mini--ic" id="b-amp-email" type="button" title="See the master template and the signature at full size" aria-label="Enlarge the email"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ampliar"/></svg></button></header>
         <div class="email-corpo" id="email-corpo"></div>
-        <div class="peca-vazia"><div class="esq esq-email"><i></i><i></i><i></i></div><p>Template master e assinatura</p></div>
+        <div class="peca-vazia"><div class="esq esq-email"><i></i><i></i><i></i></div><p>Master template and signature</p></div>
       </article>
       <article class="peca p-ads vazia" id="painel-ads" data-grupo="anuncios">
         <div class="travas" id="tv-ads"></div>
-        <header class="peca-cab"><span class="num" aria-hidden="true">5</span><b data-curto="Anúncios">Anúncios de display</b><span class="peca-lat" id="lat-ads"></span><span class="grow"></span><button class="mini mini--verde mini--ic" id="b-ads-baixar" type="button" title="Baixa o kit de banners HTML5 (todos os tamanhos)" aria-label="Baixar o kit de banners"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-baixar"/></svg></button><button class="mini mini--azul mini--ic" id="b-amp-ads" type="button" title="Ver os banners num site de verdade e em tamanho real" aria-label="Ampliar os anúncios"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ampliar"/></svg></button></header>
+        <header class="peca-cab"><span class="num" aria-hidden="true">5</span><b data-curto="Ads">Display ads</b><span class="peca-lat" id="lat-ads"></span><span class="grow"></span><button class="mini mini--verde mini--ic" id="b-ads-baixar" type="button" title="Downloads the HTML5 banner kit (all sizes)" aria-label="Download the banner kit"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-baixar"/></svg></button><button class="mini mini--azul mini--ic" id="b-amp-ads" type="button" title="See the banners on a real site and at full size" aria-label="Enlarge the ads"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ampliar"/></svg></button></header>
         <div class="ads-corpo" id="ads-corpo"></div>
-        <div class="peca-vazia"><div class="esq esq-ads"><i></i><i></i></div><p>Banners nos tamanhos padrão</p></div>
+        <div class="peca-vazia"><div class="esq esq-ads"><i></i><i></i></div><p>Banners in the standard sizes</p></div>
       </article>
     </div>
   </section>
 </main>
 
-<aside class="raiox" id="raiox" role="dialog" aria-label="Raio-X das decisões" aria-hidden="true">
-  <header class="rx-cab"><b><span class="crepe">Raio-X das decisões</span></b><span class="rx-resumo" id="rx-resumo"></span><span class="grow"></span><button class="tecla tecla--preta tecla--sm tecla--ic" id="rx-fechar" type="button" aria-label="Fechar"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-fechar"/></svg></button></header>
-  <div class="rx-explica">Cada linha é uma pergunta tipada que o Jev respondeu <b>em paralelo</b>, com a transcrição da fala como estado. Mostramos a escolha, a probabilidade e o 2º lugar. <span class="rx-dado"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg></span> = sorteada no “Outra versão” entre as opções que o Jev achou boas.</div>
+<aside class="raiox" id="raiox" role="dialog" aria-label="Decision X-ray" aria-hidden="true">
+  <header class="rx-cab"><b><span class="crepe">Decision X-ray</span></b><span class="rx-resumo" id="rx-resumo"></span><span class="grow"></span><button class="tecla tecla--preta tecla--sm tecla--ic" id="rx-fechar" type="button" aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-fechar"/></svg></button></header>
+  <div class="rx-explica">Each row is a typed question Jev answered <b>in parallel</b>, with the speech transcript as the state. We show the choice, the probability and the runner-up. <span class="rx-dado"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-dado"/></svg></span> = drawn in “Another version” among the options Jev rated good.</div>
   <div class="rx-corpo" id="rx-corpo"></div>
 </aside>
 <div class="rx-fundo" id="rx-fundo"></div>
 
-<aside class="raiox versoes" id="versoes" role="dialog" aria-label="Versões guardadas" aria-hidden="true">
-  <header class="rx-cab"><b><span class="crepe">Versões</span></b><span class="rx-resumo" id="vs-resumo"></span><span class="grow"></span><button class="tecla tecla--preta tecla--sm" id="vs-fechar" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-fechar"/></svg><span>Fechar</span></button></header>
-  <div class="rx-explica">Cada fala, comando, outra versão e texto da IA vira uma versão guardada no servidor (a <b>receita</b>: decisões do Jev + travas + textos). <b>Tudo</b> volta o estúdio inteiro; os botões das peças trazem <b>só aquela peça</b> e a travam. Também dá para baixar o site ou o logo de qualquer versão.</div>
+<aside class="raiox versoes" id="versoes" role="dialog" aria-label="Saved versions" aria-hidden="true">
+  <header class="rx-cab"><b><span class="crepe">Versions</span></b><span class="rx-resumo" id="vs-resumo"></span><span class="grow"></span><button class="tecla tecla--preta tecla--sm" id="vs-fechar" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-fechar"/></svg><span>Close</span></button></header>
+  <div class="rx-explica">Every speech, command, other version and AI text becomes a version saved on the server (the <b>recipe</b>: Jev decisions + locks + texts). <b>Everything</b> restores the whole studio; the piece buttons bring back <b>only that piece</b> and lock it. You can also download the site or the logo from any version.</div>
   <div class="vs-projetos" id="vs-projetos"></div>
   <div class="rx-corpo vs-corpo" id="vs-corpo"></div>
 </aside>
@@ -202,15 +202,15 @@
 
 <div class="modal modal-peca" id="modal-peca" hidden>
   <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="mp-titulo">
-    <header><b class="crepe" id="mp-titulo"></b><span class="grow"></span><button class="tecla tecla--preta tecla--sm tecla--ic" id="mp-fechar" type="button" aria-label="Fechar"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-fechar"/></svg></button></header>
+    <header><b class="crepe" id="mp-titulo"></b><span class="grow"></span><button class="tecla tecla--preta tecla--sm tecla--ic" id="mp-fechar" type="button" aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-fechar"/></svg></button></header>
     <div class="mp-corpo" id="mp-corpo"></div>
   </div>
 </div>
 
 <div class="modal" id="modal-site" hidden>
-  <div class="modal-caixa" role="dialog" aria-modal="true" aria-label="Site em tela cheia">
-    <header><span class="url" id="modal-url"></span><span class="grow"></span><button class="tecla tecla--verde tecla--sm" id="modal-baixar" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-baixar"/></svg><span>Baixar HTML</span></button><button class="tecla tecla--preta tecla--sm tecla--ic" id="modal-fechar" type="button" aria-label="Fechar"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-fechar"/></svg></button></header>
-    <iframe id="modal-frame" title="Site gerado em tela cheia" sandbox="allow-same-origin"></iframe>
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-label="Site fullscreen">
+    <header><span class="url" id="modal-url"></span><span class="grow"></span><button class="tecla tecla--verde tecla--sm" id="modal-baixar" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-baixar"/></svg><span>Download HTML</span></button><button class="tecla tecla--preta tecla--sm tecla--ic" id="modal-fechar" type="button" aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-fechar"/></svg></button></header>
+    <iframe id="modal-frame" title="Generated site fullscreen" sandbox="allow-same-origin"></iframe>
   </div>
 </div>
 

@@ -8,7 +8,7 @@ async fn test_spam_and_out_of_scope_filtering() {
     let mut engine = LeadIntakeEngine::default();
     let mut lead = LeadProfile::new("lead_spam_01".to_string(), "Desconhecido");
 
-    // Teste 1: Questão de divórcio / direito de família
+    // Test 1: Divorce / family law question
     let (reply, handover) = engine
         .process_lead_message(
             &mut lead,
@@ -48,7 +48,7 @@ async fn test_retirement_contribution_qualification() {
         )
         .await;
 
-    // Verificações do dossiê extraído
+    // Checks on the extracted dossier
     assert_eq!(
         lead.benefit_type,
         Some(PrevidenciarioBenefitType::AposentadoriaTempo)
@@ -122,7 +122,7 @@ async fn test_qdrant_semantic_auto_learning_cycle() {
 
     let question = "Qual a carência mínima exigida para a concessão de aposentadoria por idade?";
 
-    // 1. Primeira consulta: aprende via LLM e salva na memória
+    // 1. First query: learns via the LLM and saves to memory
     let answer1 = engine
         .auto_learn_legal_question(question, &teacher)
         .await
@@ -131,14 +131,14 @@ async fn test_qdrant_semantic_auto_learning_cycle() {
     assert!(answer1.contains("180"));
     assert_eq!(teacher.call_count(), 1);
 
-    // 2. Segunda consulta com a mesma pergunta: responde diretamente da memória local
+    // 2. Second query with the same question: answers directly from local memory
     let answer2 = engine
         .auto_learn_legal_question(question, &teacher)
         .await
         .expect("Consulta em cache/Qdrant falhou");
 
     assert_eq!(answer1, answer2);
-    // Professor LLM NÃO foi acionado novamente (Custo $0.00, latência ~18 µs)
+    // The LLM teacher was NOT called again ($0.00 cost, ~18 µs latency)
     assert_eq!(teacher.call_count(), 1);
 }
 
@@ -212,7 +212,7 @@ async fn test_contextual_age_and_gender_recognition() {
 
     assert_eq!(lead.age, Some(37));
     assert_eq!(lead.gender, Some("M".to_string()));
-    // Deve avançar para a próxima pergunta (contribuição), não repetir idade/gênero!
+    // It must move to the next question (contribution), not repeat age/gender!
     assert!(reply2.text.contains("quantos anos de contribuição"));
 }
 
@@ -224,7 +224,7 @@ async fn test_contextual_contribution_years_short_reply() {
     lead.age = Some(45);
     lead.gender = Some("M".to_string());
 
-    // Simula que a última pergunta do assistente foi sobre contribuição
+    // Simulates that the assistant's last question was about contribution
     lead.dialogue_history.push(alr_agent::lead_intake::LeadDialogueMessage {
         sender: "assistant".to_string(),
         text: "Muito importante: aproximadamente **quantos anos de contribuição** você já possui somando carteira de trabalho assinada, carnês ou tempo de trabalho na roça/rural?".to_string(),
@@ -233,12 +233,12 @@ async fn test_contextual_contribution_years_short_reply() {
         source: None,
     });
 
-    // Usuário responde apenas "20"
+    // User answers only "20"
     let (reply, _) = engine.process_lead_message(&mut lead, "20").await;
 
     assert_eq!(lead.contribution_years, Some(20.0));
-    // O assistente NÃO deve perguntar contribuição de novo!
+    // The assistant must NOT ask about contribution again!
     assert!(!reply.text.contains("quantos anos de contribuição"));
-    // Deve perguntar sobre a negativa do INSS
+    // It must ask about the INSS denial
     assert!(reply.text.contains("negado/indeferido"));
 }

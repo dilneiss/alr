@@ -1,8 +1,8 @@
-// Mini Cluely — copiloto que vê a tela e ouve a conversa, no estilo do Cluely.
+// Mini Cluely — a copilot that sees the screen and hears the conversation, in the style of Cluely.
 //   ⚡ Jev decide: a cada fala, 1 chamada com ~18 perguntas (quem falou, momento, precisa de ajuda?, que ajuda, tom, modo,
-//      urgência, sentimento, notas, cobertura); a cada tela, 1 chamada que escolhe as linhas importantes do OCR e a ação;
+//      urgency, sentiment, notes, coverage); on every screen, 1 call that picks the important OCR lines and the action;
 //      numa pergunta livre, 1 chamada que decide de onde vem a resposta (tela, conversa, contexto ou conhecimento geral).
-//   ✍️ Modelo de texto rápido escreve: Qwen3-4B no servidor, em streaming, com o prefixo aquecido no cache.
+//   ✍️ Fast text model writes: Qwen3-4B on the server, streaming, with the prefix warmed in the cache.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,23 +23,23 @@ const IDS_ROTEIRO = new Set(ROTEIROS.map((r) => r.id));
 const TELAS = [
   { id: 'email', titulo: 'E-mail de cliente', emoji: '📧', contexto: 'vendas' },
   { id: 'whatsapp', titulo: 'Chat com cliente', emoji: '💬', contexto: 'atendimento' },
-  { id: 'codigo', titulo: 'Erro no código', emoji: '🐞', contexto: 'livre' },
-  { id: 'slide', titulo: 'Slide na reunião', emoji: '📊', contexto: 'reuniao' },
+  { id: 'codigo', titulo: 'Code error', emoji: '🐞', contexto: 'livre' },
+  { id: 'slide', titulo: 'Slide in the meeting', emoji: '📊', contexto: 'reuniao' },
 ];
 const TELA_BUF = Object.fromEntries(TELAS.map((t) => [t.id, fs.readFileSync(path.join(DIR, 'public', 'telas', t.id + '.png'))]));
 const { LIMITES } = P;
 
-// ---------- estatística global (só contadores) ----------
+// ---------- global statistics (counters only) ----------
 const STATS = path.join(DATA_DIR, 'stats.json');
 let stats = { falas: 0, decisoes: 0, ajudas: 0, segurou: 0, telas: 0, escritas: 0 };
 try { stats = { ...stats, ...JSON.parse(fs.readFileSync(STATS, 'utf8')) }; } catch {}
 let sujo = false;
 setInterval(() => { if (sujo) { sujo = false; fs.writeFile(STATS, JSON.stringify(stats), () => {}); } }, 3000).unref();
 
-// ---------- sessões (uma por aba): tetos de uso e a última tela lida ----------
+// ---------- sessions (one per tab): usage caps and the last screen read ----------
 const sessoes = new Map();
 function sessao(sid) {
-  if (!/^[a-z0-9]{8,40}$/i.test(String(sid || ''))) throw new HttpError(400, 'Sessão inválida. Recarregue a página.', 'sessao');
+  if (!/^[a-z0-9]{8,40}$/i.test(String(sid || ''))) throw new HttpError(400, 'Invalid session. Reload the page.', 'sessao');
   let s = sessoes.get(sid);
   if (!s) {
     if (sessoes.size > 5000) sessoes.delete(sessoes.keys().next().value);
@@ -51,10 +51,10 @@ function sessao(sid) {
 }
 setInterval(() => { const corte = Date.now() - 3 * 3600e3; for (const [k, s] of sessoes) if (s.at < corte) sessoes.delete(k); }, 600e3).unref();
 
-// Chamadas ao Jev de uma mesma aba vão em fila: medido em produção, chamadas sobrepostas sobem da mediana de 280 ms
-// para ~950 ms cada. A fila mantém cada decisão rápida; a análise PARCIAL é descartada se já houver outra em curso.
+// Jev calls from the same tab go in a queue: measured in production, overlapping calls rise from a 280 ms median
+// to ~950 ms each. The queue keeps every decision fast; a PARTIAL analysis is dropped if another one is already running.
 // Mas a espera na fila tem teto (600 ms): quando o Jev fica lento (medido: 1,5–3,6 s por chamada em alguns minutos de
-// 23/09), a próxima chamada segue em paralelo em vez de acumular atraso fala após fala.
+// 23/09), the next call goes in parallel instead of piling up delay utterance after utterance.
 const ESPERA_MAX_FILA = +(process.env.JEV_QUEUE_WAIT_MS || 600);
 function jevEmFila(S, fn) {
   const anterior = S.filaJev || Promise.resolve();
@@ -65,8 +65,8 @@ function jevEmFila(S, fn) {
 }
 const jevOcupado = (S) => (S.jevAtivos || 0) > 0 || S.jevEsperando > 0;
 
-// ---------- economia: falas e telas de exemplo vão ao vivo até uma cota por IP/hora; depois o gateway reaproveita ----------
-// a resposta idêntica em cache (os roteiros são determinísticos). Microfone, fala digitada e tela capturada: sempre ao vivo.
+// ---------- economy: example utterances and screens run live up to a quota per IP/hour; after that the gateway reuses ----------
+// the identical cached answer (the scripts are deterministic). Microphone, typed utterance and captured screen: always live.
 const SIM_POR_HORA = +(process.env.SIM_LIVE_PER_IP_HOUR || 160);
 const cotaSim = new Map();
 function simAoVivo(ip) {
@@ -103,25 +103,25 @@ app.get('/api/config', () => ({ ok: true, ...CONFIG, llm: infoLlm(), stats }));
 app.get('/api/stats', () => ({ ok: true, ...stats, llm: infoLlm() }));
 app.get('/api/local', async () => ({ ok: true, pronto: await pronto(), stt: await sttPronto(), scribe: !!process.env.ELEVENLABS_API_KEY, ...infoLlm() }));
 
-// ---------- transcrição do microfone/aba: token de uso único do ElevenLabs Scribe v2 Realtime ----------
-// O navegador manda o áudio direto para o ElevenLabs; a chave fica aqui. Um token por conexão (reconexões pedem outro).
+// ---------- microphone/tab transcript: single-use ElevenLabs Scribe v2 Realtime token ----------
+// The browser sends the audio straight to ElevenLabs; the key stays here. One token per connection (reconnections ask for another).
 app.post('/api/stt-token', async ({ body }) => {
   const S = sessao(body.sid);
   const chave = process.env.ELEVENLABS_API_KEY;
-  if (!chave) throw new HttpError(503, 'A transcrição pelo ElevenLabs não está configurada neste servidor.', 'scribe_off');
-  if ((S.tokensStt = (S.tokensStt || 0) + 1) > 120) throw new HttpError(429, 'Esta aba abriu transcrições demais. Recarregue a página.', 'limite_sessao');
+  if (!chave) throw new HttpError(503, 'The ElevenLabs transcript is not configured on this server.', 'scribe_off');
+  if ((S.tokensStt = (S.tokensStt || 0) + 1) > 120) throw new HttpError(429, 'This tab opened too many transcripts. Reload the page.', 'limite_sessao');
   let r, j;
   try {
     r = await fetch('https://api.elevenlabs.io/v1/single-use-token/realtime_scribe', { method: 'POST', headers: { 'xi-api-key': chave }, signal: AbortSignal.timeout(8000) });
     j = await r.json().catch(() => ({}));
-  } catch { throw new HttpError(502, 'O ElevenLabs não respondeu agora. Tente de novo.', 'scribe_token'); }
-  if (!r.ok || !j.token) throw new HttpError(502, 'O ElevenLabs não liberou a transcrição agora.', 'scribe_token');
+  } catch { throw new HttpError(502, 'ElevenLabs did not answer just now. Try again.', 'scribe_token'); }
+  if (!r.ok || !j.token) throw new HttpError(502, 'ElevenLabs did not release the transcript just now.', 'scribe_token');
   stats.sessoes_scribe = (stats.sessoes_scribe || 0) + 1; sujo = true;
   return { ok: true, token: j.token };
 }, { rate: 30 });
 
 // ---------- prompt de sistema pronto no cache do modelo de texto antes da 1ª resposta ----------
-// Servidor frio lê ~640 tokens de sistema+contexto antes da 1ª palavra (~5 s; com duas respostas ao mesmo tempo, 6–11 s).
+// A cold server reads ~640 system+context tokens before the 1st word (~5 s; with two answers at the same time, 6–11 s).
 const mensagensBase = (ctx) => [{ role: 'system', content: P.sistema(ctx) }, { role: 'user', content: P.prefixoConversa([]) }];
 app.post('/api/preparar', ({ body }) => {
   const S = sessao(body.sid);
@@ -131,18 +131,18 @@ app.post('/api/preparar', ({ body }) => {
   S.preparado = msgs[0].content; S.preparadoEm = Date.now();
   return { ok: true, aquecendo: !!aquecer(msgs, { todas: true }) };
 }, { rate: 30 });
-// na partida do app: os contextos prontos (o padrão por último, para ficar nas vagas; os outros no cache em RAM do llama.cpp).
-// O llm-fast leva ~35 s para carregar o modelo depois de um deploy: espera por ele até ~4 min.
+// at app start: the ready contexts (the default last, so it stays in the slots; the others in llama.cpp’s RAM cache).
+// llm-fast takes ~35 s to load the model after a deploy: wait for it up to ~4 min.
 async function aquecerNaPartida(tentativa = 0) {
   if (!(await pronto())) { if (tentativa < 48) setTimeout(() => aquecerNaPartida(tentativa + 1), 5000).unref(); return; }
   for (const c of [...CONTEXTOS].reverse()) { const p = aquecer(mensagensBase(P.normalizarContexto(c, CONTEXTOS)), { todas: true }); if (p) await p; }
 }
 setTimeout(() => aquecerNaPartida(), 1500).unref();
 
-// Escreve com o modelo de texto e manda os pedaços pelo mesmo SSE.
+// Writes with the text model and sends the chunks over the same SSE.
 async function escreverSSE(ch, { sid, substituivel = false, messages, max_tokens, temperature = 0.4, tipo, seq, signal, extra = {}, onTexto }) {
   if (!(await pronto())) {
-    ch.send('llm-erro', { seq, code: 'llm_down', mensagem: 'O modelo de texto está iniciando ou reiniciando. As decisões do Jev continuam aqui; tente escrever de novo em instantes.' });
+    ch.send('llm-erro', { seq, code: 'llm_down', mensagem: 'The text model is starting or restarting. Jev decisions keep working here; try writing again in a moment.' });
     return;
   }
   const inf = infoLlm();
@@ -168,19 +168,19 @@ async function escreverSSE(ch, { sid, substituivel = false, messages, max_tokens
   }
 }
 
-// ---------- 1 fala → ajuste da transcrição + Jev decide → (se precisar) o modelo de texto escreve, no mesmo SSE ----------
-// Fala PARCIAL (a pessoa ainda está falando): se o Jev já vê que vale ajudar, a IA de texto escreve um RASCUNHO na hora.
-// Fala FINAL, ou REVISÃO (transcrição robusta que chegou depois): o Jev confere se a resposta já escrita ainda serve;
-// se não servir, sai a versão nova — o que aparece primeiro é rápido, o que chega depois é mais robusto.
+// ---------- 1 utterance → transcript adjustment + Jev decides → (if needed) the text model writes, over the same SSE ----------
+// PARTIAL utterance (the person is still speaking): if Jev already sees that help is worth it, the text AI writes a DRAFT right away.
+// FINAL utterance, or REVISION (the robust transcript that arrived later): Jev checks whether the answer already written still holds;
+// if it does not, the new version comes out — what shows up first is fast, what arrives later is more robust.
 const rascunhosDe = (S) => (S.rascunhos ||= new Map());
 const parciaisDe = (S) => (S.parciais ||= new Map());
-const finaisDe = (S) => (S.finais ||= new Map());    // falas cuja versão final já chegou: parcial atrasada não escreve mais
+const finaisDe = (S) => (S.finais ||= new Map());    // utterances whose final version already arrived: a late partial no longer writes
 function guardar(m, fid, reg) {
   m.delete(fid); m.set(fid, reg);
   while (m.size > 40) m.delete(m.keys().next().value);
 }
 const guardarResposta = (S, fid, reg) => guardar(rascunhosDe(S), fid, reg);
-// trocas de termos que o Jev decidiu na fala parcial, aplicadas ao texto final antes da decisão final chegar
+// term swaps Jev decided on the partial utterance, applied to the final text before the final decision arrives
 function aplicarMapa(texto, mapa) {
   for (const [de, para] of Object.entries(mapa || {})) {
     const re = new RegExp(`(^|[^\\p{L}\\p{N}])${de.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}\\p{N}])`, 'iu');
@@ -194,8 +194,8 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
   const S = sessao(sid);
   const bruta = limpa(body.fala, LIMITES.fala + 1);
   if (bruta.length < LIMITES.falaMin) throw new HttpError(400, 'Fala vazia.');
-  if (bruta.length > LIMITES.fala) throw new HttpError(400, `Fala longa demais (máximo ${LIMITES.fala} caracteres).`);
-  if (S.escutas++ >= LIMITES.escutaPorSessao) throw new HttpError(429, 'Esta aba chegou ao limite de falas analisadas. Recarregue a página para começar de novo.', 'limite_sessao');
+  if (bruta.length > LIMITES.fala) throw new HttpError(400, `Utterance too long (maximum ${LIMITES.fala} characters).`);
+  if (S.escutas++ >= LIMITES.escutaPorSessao) throw new HttpError(429, 'This tab reached the limit of analyzed utterances. Reload the page to start over.', 'limite_sessao');
   const revisao = !!body.revisao;
   const parcial = !!body.parcial && !revisao;
   const fid = /^[\w-]{1,40}$/.test(String(body.fid || '')) ? String(body.fid) : null;
@@ -208,13 +208,13 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
   const seq = seqDe(body.seq);
   const cache = IDS_ROTEIRO.has(String(body.roteiro || '')) ? !simAoVivo(ip) : false;
 
-  // camada de ajuste de contexto: trocas certas vão direto; palavras suspeitas viram perguntas de escolha para o Jev
+  // context adjustment layer: certain swaps go straight through; suspect words become choice questions for Jev
   const pedacos = ajustar(bruta, ctx.termos);
   const fatos = P.fatosDoContexto(ctx);
   if (fid && !parcial) guardar(finaisDe(S), fid, true);
   let anterior = fid ? rascunhosDe(S).get(fid) : null;
-  // LARGADA ANTECIPADA: a fala acabou, a última parcial já pedia ajuda mas sem sinal forte (não houve rascunho) → a IA
-  // local começa agora, com a decisão da parcial e o texto completo, em paralelo com a chamada final; o Jev confere
+  // EARLY START: the utterance ended, the last partial already asked for help but without a strong signal (no draft) → the local
+  // AI starts now, with the partial decision and the full text, in parallel with the final call; Jev checks it
   const ultimaParcial = !parcial && !revisao && fid && !anterior ? parciaisDe(S).get(fid) : null;
   const especular = !!(ultimaParcial && auto && ultimaParcial.d.acao === 'escrever' && !((ultimaParcial.d.geral ?? 0) >= P.LIMIAR.geral));
   const conferir = !parcial && (!!anterior || especular);
@@ -225,9 +225,9 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
   const ctrl = new AbortController();
   ch.onclose = () => ctrl.abort();
   const sys = { role: 'system', content: P.sistema(ctx) };
-  // escreve com a IA de texto no mesmo SSE; registra a resposta desta fala para a conferência (confirmar ou trocar)
+  // writes with the text AI over the same SSE; records this utterance’s answer for the check (confirm or swap)
   const escreverCom = async (dd, textoFala, extra = {}) => {
-    if (S.escritas++ >= LIMITES.escritasPorSessao) { ch.send('llm-erro', { seq, code: 'limite_sessao', mensagem: 'Esta aba chegou ao limite de respostas da IA de texto. Recarregue a página.' }); return; }
+    if (S.escritas++ >= LIMITES.escritasPorSessao) { ch.send('llm-erro', { seq, code: 'limite_sessao', mensagem: 'This tab reached the limit of text AI answers. Reload the page.' }); return; }
     const reg = { base: extra.base || textoFala, tipo: dd.tipo, q: dd.q, ctrl: new AbortController(), texto: '', pronto: false };
     if (fid) guardarResposta(S, fid, reg);
     ch.onclose = () => { ctrl.abort(); reg.ctrl.abort(); };
@@ -242,7 +242,7 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
   if (especular) {
     espP = escreverCom(ultimaParcial.d, aplicarMapa(textoFinal(pedacos, {}), ultimaParcial.mapaJev), { rascunho: true, especulativo: true, base: ultimaParcial.texto });
     anterior = rascunhosDe(S).get(fid) || null;
-    if (!anterior) { await espP; espP = null; }        // teto de respostas da aba: não houve rascunho para conferir
+    if (!anterior) { await espP; espP = null; }        // tab answer cap: there was no draft to check
   }
   let r;
   S.jevEsperando = (S.jevEsperando || 0) + 1;
@@ -262,11 +262,11 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
   const prefixo = P.prefixoConversa([...historico, { q: d.q, t: fala }]);
   const querEscrever = auto && d.acao === 'escrever' && !ch.closed;
   const escrever = (extra) => escreverCom(d, fala, extra);
-  // pergunta de conhecimento geral: a resposta sai da Wikipédia (o Jev escolhe o artigo e as frases), não da memória do
-  // modelo de texto — que inventava (aula sobre Apolo: "ajuda Odisséu", "criou a arca de ouro", "deus da aritmética")
+  // general-knowledge question: the answer comes from Wikipedia (Jev picks the article and the sentences), not from the text
+  // model’s memory — which made things up (a class on Apollo: "helps Odysseus", "built the golden ark", "god of arithmetic")
   const saber = querEscrever && (d.geral ?? 0) >= P.LIMIAR.geral && ['responder', 'explicar_termo'].includes(d.tipo);
   const escreverSaber = async () => {
-    ch.send('llm-inicio', { seq, tipo: 'saber', modelo: 'Wikipédia + Jev + ' + infoLlm().label });
+    ch.send('llm-inicio', { seq, tipo: 'saber', modelo: 'Wikipedia + Jev + ' + infoLlm().label });
     const t0 = performance.now();
     let r;
     try {
@@ -281,17 +281,17 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
   };
 
   if (parcial) {
-    // a análise parcial pode voltar depois de a fala final já ter chegado (as chamadas ao Jev da aba vão em fila): aí ela
-    // não guarda decisão nem escreve — senão haveria 2 respostas para a mesma fala e a da final perderia o card
+    // a partial analysis can come back after the final utterance already arrived (the tab’s Jev calls go in a queue): then it
+    // stores no decision and writes nothing — otherwise there would be 2 answers for the same utterance and the final one would lose the card
     const atrasada = fid && finaisDe(S).has(fid);
     if (fid && !atrasada) guardar(parciaisDe(S), fid, { d, texto: fala, mapaJev: Object.fromEntries(trocasAplicadas(pedacos, escolhas).filter((t) => t.jev).map((t) => [t.de, t.para])) });
-    // rascunho só com sinal forte (a frase ainda não acabou) e uma vez por fala
+    // draft only with a strong signal (the sentence is not over yet) and once per utterance
     const forte = querEscrever && (d.momento_p >= P.LIMIAR.rascunho || d.precisa >= 0.7) && !((d.geral ?? 0) >= P.LIMIAR.geral);
     if (forte && fid && !atrasada && !rascunhosDe(S).get(fid)) await escrever({ rascunho: true });
     else if (!ch.closed) aquecer([sys, { role: 'user', content: prefixo }]);
   } else {
     if (conferir && anterior) {
-      // um rascunho sem fonte não "serve" para pergunta de conhecimento geral: sai a resposta com fonte
+      // a draft without a source does not "do" for a general-knowledge question: the sourced answer comes out
       const serve = !saber && querEscrever && d.tipo === anterior.tipo && d.q === anterior.q && (d.rascunho_serve ?? 1) >= 0.5;
       if (serve) {
         anterior.base = fala;
@@ -313,15 +313,15 @@ app.post('/api/escuta', async ({ body, jev, ip, sse }) => {
   return undefined;
 }, { rate: 150 });
 
-// ---------- transcrição ROBUSTA (2ª camada): o áudio da fala → Whisper com o contexto → texto revisado ----------
+// ---------- ROBUST transcript (2nd layer): the utterance audio → Whisper with the context → revised text ----------
 app.post('/api/transcrever', async ({ body }) => {
   const S = sessao(body.sid);
-  if ((S.transcricoes = (S.transcricoes || 0) + 1) > LIMITES.transcricoesPorSessao) throw new HttpError(429, 'Esta aba chegou ao limite de transcrições. Recarregue a página.', 'limite_sessao');
+  if ((S.transcricoes = (S.transcricoes || 0) + 1) > LIMITES.transcricoesPorSessao) throw new HttpError(429, 'This tab reached the limit of transcripts. Reload the page.', 'limite_sessao');
   const m = /^data:audio\/wav;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.audio || ''));
-  if (!m) throw new HttpError(400, 'Mande o áudio da fala em WAV.');
+  if (!m) throw new HttpError(400, 'Send the utterance audio as WAV.');
   const wav = Buffer.from(m[1], 'base64');
-  if (wav.length < 8000) throw new HttpError(400, 'Áudio curto demais.');
-  if (wav.length > 1_700_000) throw new HttpError(413, 'Fala longa demais para a transcrição robusta (máximo ~50 s).');
+  if (wav.length < 8000) throw new HttpError(400, 'Audio too short.');
+  if (wav.length > 1_700_000) throw new HttpError(413, 'Utterance too long for the robust transcript (maximum ~50 s).');
   const ctx = P.normalizarContexto(body.contexto, CONTEXTOS);
   const historico = P.normalizarHistorico(body.historico);
   let r;
@@ -334,7 +334,7 @@ app.post('/api/transcrever', async ({ body }) => {
 // ---------- 1 tela → OCR no servidor → Jev escolhe as linhas e a ajuda ----------
 app.post('/api/tela', async ({ body, jev, ip }) => {
   const S = sessao(body.sid);
-  if (S.telas++ >= LIMITES.telasPorSessao) throw new HttpError(429, 'Esta aba chegou ao limite de telas lidas. Recarregue a página.', 'limite_sessao');
+  if (S.telas++ >= LIMITES.telasPorSessao) throw new HttpError(429, 'This tab reached the limit of screens read. Reload the page.', 'limite_sessao');
   let buf, exemplo = null;
   if (body.exemplo) {
     exemplo = TELAS.find((t) => t.id === body.exemplo);
@@ -350,7 +350,7 @@ app.post('/api/tela', async ({ body, jev, ip }) => {
   const ctx = P.normalizarContexto(body.contexto, CONTEXTOS);
   const historico = P.normalizarHistorico(body.historico);
   let o;
-  try { o = await lerTela(buf); } catch (e) { throw new HttpError(e.status || 500, e.message || 'Não consegui ler a tela.', e.code || 'ocr'); }
+  try { o = await lerTela(buf); } catch (e) { throw new HttpError(e.status || 500, e.message || 'Could not read the screen.', e.code || 'ocr'); }
   const itens = itensParaJev(o.linhas, LIMITES.linhasJev, LIMITES.ocrChars, o.largura, o.altura);
   let d = { tipo: 'pouco_texto', tipo_p: 1, acao: 'nenhuma', acao_p: 1, vale: 0, rel: {}, escolhidas: [], oferecer: false, idioma: 'portugues', tom: 'objetivo', ligada: null };
   let r = null;
@@ -371,7 +371,7 @@ app.post('/api/tela', async ({ body, jev, ip }) => {
   };
 }, { rate: 30 });
 
-// ---------- ações do copiloto: o modelo de texto escreve (pergunta livre e ⌘↵ passam antes pelo Jev) ----------
+// ---------- copilot actions: the text model writes (free question and ⌘↵ go through Jev first) ----------
 const TIPOS = new Set(['responder', 'contornar', 'explicar_termo', 'seguir', 'perguntas', 'resumo', 'email', 'tela', 'livre', 'atalho']);
 const DE_CONVERSA = new Set(['responder', 'contornar', 'explicar_termo', 'seguir', 'perguntas', 'resumo', 'email']);
 
@@ -379,16 +379,16 @@ app.post('/api/escrever', async ({ body, jev, sse }) => {
   const sid = String(body.sid || '');
   const S = sessao(sid);
   const tipo = String(body.tipo || '');
-  if (!TIPOS.has(tipo)) throw new HttpError(400, 'Ação desconhecida.');
+  if (!TIPOS.has(tipo)) throw new HttpError(400, 'Unknown action.');
   const ctx = P.normalizarContexto(body.contexto, CONTEXTOS);
   const historico = P.normalizarHistorico(body.historico);
   const seq = seqDe(body.seq);
   const pergunta = limpa(body.pergunta, LIMITES.pergunta + 1);
-  if (DE_CONVERSA.has(tipo) && !historico.length) throw new HttpError(400, 'Ainda não há conversa. Simule uma reunião, ligue o microfone ou digite uma fala.', 'sem_conversa');
+  if (DE_CONVERSA.has(tipo) && !historico.length) throw new HttpError(400, 'There is no conversation yet. Simulate a meeting, turn on the microphone or type an utterance.', 'sem_conversa');
   if (tipo === 'tela' && !(S.tela && S.tela.hash === body.tela)) throw new HttpError(409, 'Leia a tela de novo: a leitura anterior expirou.', 'tela_expirada');
   if (tipo === 'livre' && pergunta.length < 2) throw new HttpError(400, 'Digite uma pergunta.');
-  if (pergunta.length > LIMITES.pergunta) throw new HttpError(400, `Pergunta longa demais (máximo ${LIMITES.pergunta} caracteres).`);
-  if (S.escritas++ >= LIMITES.escritasPorSessao) throw new HttpError(429, 'Esta aba chegou ao limite de respostas da IA de texto. Recarregue a página.', 'limite_sessao');
+  if (pergunta.length > LIMITES.pergunta) throw new HttpError(400, `Question too long (maximum ${LIMITES.pergunta} characters).`);
+  if (S.escritas++ >= LIMITES.escritasPorSessao) throw new HttpError(429, 'This tab reached the limit of text AI answers. Reload the page.', 'limite_sessao');
 
   const ch = sse();
   const ctrl = new AbortController();
@@ -416,14 +416,14 @@ app.post('/api/escrever', async ({ body, jev, sse }) => {
           user = P.prefixoTela(S.tela.linhas, S.tela.remetente) + '\n\n' + P.pedidoTela(S.tela.d.acao, { tom: S.tela.d.tom });
           max_tokens = P.LIMITE_TOKENS.tela; rotulo = 'tela'; extra.acao = S.tela.d.acao; extra.hash = S.tela.hash;
         } else {
-          ch.send('llm-erro', { seq, code: 'sem_contexto', mensagem: 'Ainda não há conversa nem tela. Simule uma reunião, ligue o microfone ou abra uma tela.' });
+          ch.send('llm-erro', { seq, code: 'sem_contexto', mensagem: 'There is no conversation or screen yet. Simulate a meeting, turn on the microphone or open a screen.' });
           ch.send('fim', { seq }); ch.close(); return undefined;
         }
       } else {
         const pedido = P.pedidoLivre(pergunta, rota);
         if (rota.fonte === 'tela' && temTela) user = P.prefixoTela(S.tela.linhas, S.tela.remetente) + '\n\n' + pedido;
         else if (rota.fonte === 'conversa' && historico.length) user = P.prefixoConversa(historico) + '\n\n' + pedido;
-        else user = pedido;   // contexto (já está no sistema) ou conhecimento geral: o prompt mais curto possível
+        else user = pedido;   // context (already in the system prompt) or general knowledge: the shortest prompt possible
         max_tokens = P.LIMITE_TOKENS.livre[rota.tamanho] || 120;
         extra.fonte = rota.fonte;
       }

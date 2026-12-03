@@ -1,7 +1,7 @@
-// Galeria de conferência das peças novas (carrosséis, e-mail e anúncios), a partir de decisões REAIS do Jev
+// Review gallery for the new pieces (carousels, email and ads), built from REAL Jev decisions
 // gravadas em public/dev/fixtures/. Caminhos relativos: funciona no app publicado (https://jev-estudio…/dev/galeria.html,
-// atrás do login) e localmente (python3 -m http.server 5300 --directory apps/estudio → /public/dev/galeria.html).
-// Parâmetros: ?peca=site|carrossel|email|anuncios&modo=painel|ampliado|exportavel&fix=burger,cafe&o=q:id&todos=q&mobile=1
+// behind the login) and locally (python3 -m http.server 5300 --directory apps/estudio → /public/dev/galeria.html).
+// Parameters: ?peca=site|carrossel|email|anuncios&modo=painel|ampliado|exportavel&fix=burger,cafe&o=q:id&todos=q&mobile=1
 // window.__galeriaPronta vira true quando tudo foi desenhado (para screenshots com Playwright).
 import { montar } from '../js/contexto.mjs';
 import { fontFaceCSS } from '../js/marca.mjs';
@@ -12,7 +12,7 @@ const PECA = qs.get('peca') || 'carrossel';
 const MODO = qs.get('modo') || 'painel';
 const MOBILE = qs.get('mobile') === '1';
 const AGORA = new Date('2026-09-24T10:00:00-03:00');
-// tamanho de cada painel no estúdio em 1440×900 (largura × altura úteis, em px de CSS)
+// size of each panel in the studio, 1440×900 (useful width × height, in CSS px)
 const PAINEL = { carrossel: [184, null], email: [291, 490], anuncios: [281, 266] };
 
 const mod = await import(`../js/${PECA}.mjs`);
@@ -26,7 +26,7 @@ const escolhidos = qs.get('fix') && qs.get('fix') !== 'todos' ? qs.get('fix').sp
 const fixtures = await Promise.all(escolhidos.map(async (id) => (await fetch(`fixtures/${id}.json`)).json()));
 const Obase = Object.fromEntries((qs.get('o') || '').split(',').filter(Boolean).map((x) => x.split(':')));
 
-// ?todos=q → a 1ª fixture desenhada com CADA opção da pergunta q (para ver todas as variações de um formato/estilo)
+// ?todos=q → the 1st fixture rendered with EVERY option of question q (to see all variations of a format/style)
 const casos = [];
 const todos = qs.get('todos');
 if (todos && META[todos]) {
@@ -51,7 +51,7 @@ for (const { f, O, extra } of casos) {
   const caixa = document.createElement('div');
   caixa.className = 'g-caixa' + (MODO === 'painel' ? '' : ' ampliado');
   if (PECA === 'site') {
-    // o site inteiro num iframe (1280 de largura no ampliado, 468 = painel do estúdio, 390 = celular); altura = página toda
+    // the whole site in an iframe (1280 wide when expanded, 468 = studio panel, 390 = phone); height = the whole page
     const larg = MOBILE ? 390 : MODO === 'painel' ? 468 : 1280;
     const fr = document.createElement('iframe');
     fr.style.cssText = `width:${larg}px;height:900px;border:0;background:#fff;display:block`;
@@ -70,7 +70,7 @@ for (const { f, O, extra } of casos) {
     caixa.style.width = MOBILE ? '360px' : '1280px';
     caixa.innerHTML = PECA === 'carrossel' ? mod.carrosseisAmpliadoHTML(ctx) : PECA === 'email' ? mod.emailAmpliadoHTML(ctx) : mod.anunciosAmpliadoHTML(ctx);
   } else {
-    const doc = PECA === 'email' ? mod.emailExportavel(ctx) : PECA === 'anuncios' ? mod.anunciosExportavel(ctx) : '<p>(carrossel não tem exportável)</p>';
+    const doc = PECA === 'email' ? mod.emailExportavel(ctx) : PECA === 'anuncios' ? mod.anunciosExportavel(ctx) : '<p>(a carousel has no exportable)</p>';
     const fr = document.createElement('iframe');
     fr.style.cssText = `width:${PECA === 'email' ? 680 : 1000}px;height:1100px;border:0;background:#fff;border-radius:8px`;
     fr.srcdoc = doc;
@@ -78,7 +78,7 @@ for (const { f, O, extra } of casos) {
     if (PECA === 'email' && mod.assinaturaExportavel) {
       const a = document.createElement('div');
       a.style.cssText = 'background:#fff;color:#222;padding:24px;margin-top:10px;border-radius:8px;width:632px';
-      a.innerHTML = `<p style="font:14px Arial;margin:0 0 16px">Oi, Marina! Segue a proposta em anexo. Qualquer dúvida, é só responder.</p>${mod.assinaturaExportavel(ctx)}`;
+      a.innerHTML = `<p style="font:14px Arial;margin:0 0 16px">Hi, Marina! The proposal is attached. Any questions, just reply.</p>${mod.assinaturaExportavel(ctx)}`;
       caixa.append(a);
     }
   }

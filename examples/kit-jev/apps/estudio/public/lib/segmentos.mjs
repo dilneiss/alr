@@ -1,4 +1,4 @@
-// Junta os pacotes de conteúdo por segmento (textos que o código busca DEPOIS que o Jev escolhe o segmento).
+// Joins the content packs per segment (texts the code looks up AFTER the Jev chooses the segment).
 import base from './seg-base.mjs';
 import a from './seg-a.mjs';
 import b from './seg-b.mjs';

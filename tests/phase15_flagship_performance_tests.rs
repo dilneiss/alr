@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::thread;
 
-/// 1. TESTE: EQUIVALÊNCIA MATEMÁTICA E PERFORMANCE DO SIMD VECTORIZER VS ESCALAR
+/// 1. TEST: MATHEMATICAL EQUIVALENCE AND PERFORMANCE OF THE SIMD VECTORIZER VS SCALAR
 #[test]
 fn test_simd_vectorization_vs_scalar_correctness() {
     let dim_sizes = [8, 16, 32, 64, 128];
@@ -23,7 +23,7 @@ fn test_simd_vectorization_vs_scalar_correctness() {
             vec_b.push((i as f32 * 0.25).cos());
         }
 
-        // 1. Testa distância Euclidiana SIMD vs Escalar
+        // 1. Tests Euclidean distance SIMD vs Scalar
         let simd_dist = SimdFeatureVectorizer::distance_l2(&vec_a, &vec_b);
         let scalar_dist = SimdFeatureVectorizer::scalar_distance_l2(&vec_a, &vec_b);
         let diff = (simd_dist - scalar_dist).abs();
@@ -35,7 +35,7 @@ fn test_simd_vectorization_vs_scalar_correctness() {
             diff
         );
 
-        // 2. Testa normalização unitária L2
+        // 2. Tests L2 unit normalization
         let mut vec_norm = vec_a.clone();
         SimdFeatureVectorizer::normalize_l2(&mut vec_norm);
         let norm_result = SimdFeatureVectorizer::dot_product(&vec_norm, &vec_norm).sqrt();
@@ -55,7 +55,7 @@ fn test_simd_vectorization_vs_scalar_correctness() {
     }
 }
 
-/// 2. TESTE: CONCORRÊNCIA E AUSÊNCIA DE DEADLOCK NO LOCK-FREE RING BUFFER
+/// 2. TEST: CONCURRENCY AND ABSENCE OF DEADLOCK IN THE LOCK-FREE RING BUFFER
 #[test]
 fn test_lock_free_ring_buffer_concurrency() {
     let buffer = Arc::new(LockFreeRingBuffer::<usize>::new(500));
@@ -102,7 +102,7 @@ fn test_lock_free_ring_buffer_concurrency() {
     assert!(buffer.is_empty());
 }
 
-/// 3. TESTE: ISOLAMENTO DO SANDBOX WASM E INTERRUPÇÃO DETERMINÍSTICA POR GAS
+/// 3. TEST: WASM SANDBOX ISOLATION AND DETERMINISTIC GAS INTERRUPTION
 #[test]
 fn test_wasm_sandbox_isolation_and_gas_metering() {
     // Configura sandbox com cota de gas intencionalmente restrita
@@ -114,7 +114,7 @@ fn test_wasm_sandbox_isolation_and_gas_metering() {
     };
     let mut sandbox = WasmSkillSandbox::new(config);
 
-    // Cria procedimento com muitos passos para simular loop infinito / estouro de cota
+    // Creates a procedure with many steps to simulate an infinite loop / quota exhaustion
     let mut steps = Vec::new();
     for _ in 0..10 {
         steps.push(serde_json::json!({
@@ -126,7 +126,7 @@ fn test_wasm_sandbox_isolation_and_gas_metering() {
     let available_tools = vec!["send_ticket_reply".to_string()];
     let res = sandbox.execute_sandboxed_skill("infinite_loop_candidate", &steps, &available_tools);
 
-    // Deve ser interrompido com erro de GasExhausted sem travar o host
+    // It must be interrupted with a GasExhausted error without hanging the host
     match res {
         Err(WasmSandboxError::GasExhausted { consumed, limit }) => {
             assert!(consumed > limit);
@@ -136,7 +136,7 @@ fn test_wasm_sandbox_isolation_and_gas_metering() {
     }
 }
 
-/// 4. TESTE: BARREIRA DE MEMÓRIA LINEAR E REJEIÇÃO DE ESTOURO (32 MB LIMIT)
+/// 4. TEST: LINEAR MEMORY BARRIER AND OVERFLOW REJECTION (32 MB LIMIT)
 #[test]
 fn test_wasm_sandbox_memory_safety_boundary() {
     let config = WasmSandboxConfig {
@@ -150,7 +150,7 @@ fn test_wasm_sandbox_memory_safety_boundary() {
     // Acesso dentro do limite permitido
     assert!(sandbox.verify_memory_bounds(1024, 4096).is_ok());
 
-    // Alocação excessiva que ultrapassa os 32 MB permitidos
+    // Excessive allocation exceeding the allowed 32 MB
     let oversize_request = 33 * 1024 * 1024;
     let alloc_res = sandbox.allocate_memory(oversize_request);
 
@@ -163,7 +163,7 @@ fn test_wasm_sandbox_memory_safety_boundary() {
     }
 }
 
-/// 5. TESTE: EXECUÇÃO COMPLETA DE PROCEDURAL SKILL COM VERIFICAÇÃO SANDBOX WASM
+/// 5. TEST: FULL PROCEDURAL SKILL EXECUTION WITH WASM SANDBOX VERIFICATION
 #[tokio::test]
 async fn test_procedural_skill_sandboxed_execution_flow() {
     let db = SupportDatabase::new();

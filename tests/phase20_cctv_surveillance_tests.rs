@@ -18,18 +18,18 @@ fn test_cctv_static_frame_no_motion() {
     let frame1 = create_background(320, 240, bg_color);
     let frame2 = create_background(320, 240, bg_color);
 
-    // Primeiro quadro estabelece o plano de fundo de referência
+    // The first frame establishes the reference background
     let events1 = engine.process_frame(&frame1);
     assert!(
         events1.is_empty(),
-        "Primeiro quadro de calibração não deve gerar eventos"
+        "First calibration frame must not generate events"
     );
 
-    // Segundo quadro estático idêntico não deve conter movimento
+    // A second identical static frame must contain no motion
     let events2 = engine.process_frame(&frame2);
     assert!(
         events2.is_empty(),
-        "Quadro estático sem movimento deve produzir 0 eventos"
+        "A static frame with no motion must produce 0 events"
     );
 }
 
@@ -42,7 +42,7 @@ fn test_cctv_motion_detection_walking_person() {
     let frame1 = create_background(320, 240, bg_color);
     let mut frame2 = create_background(320, 240, bg_color);
 
-    // Desenha silhueta com morfologia vertical típica de pessoa (20px largura x 50px altura => aspect ratio 2.5)
+    // Draws a silhouette with a typical vertical person morphology (20px wide x 50px tall => aspect ratio 2.5)
     let px = 100;
     let py = 80;
     let pw = 20;
@@ -61,11 +61,11 @@ fn test_cctv_motion_detection_walking_person() {
     assert_eq!(
         event.entity_kind,
         DetectedEntityKind::Pessoa,
-        "Entidade com aspect ratio vertical 2.5 deve ser classificada como Pessoa"
+        "An entity with a vertical aspect ratio of 2.5 must be classified as Person"
     );
     assert!(
         event.confidence >= 0.80,
-        "Confiança deve ser alta para morfologia típica"
+        "Confidence must be high for a typical morphology"
     );
     assert_eq!(event.bbox.x, px);
     assert_eq!(event.bbox.y, py);
@@ -74,7 +74,7 @@ fn test_cctv_motion_detection_walking_person() {
     assert_eq!(
         event.threat_level,
         ThreatLevel::Medio,
-        "Pessoa fora de área restrita deve ter nível de ameaça Médio"
+        "A person outside a restricted area must have a Medium threat level"
     );
     assert!(!event.tripwire_breached);
 }
@@ -102,17 +102,17 @@ fn test_cctv_restricted_perimeter_breach_critical_threat() {
     assert_eq!(ev.entity_kind, DetectedEntityKind::Pessoa);
     assert!(
         ev.tripwire_breached,
-        "Deverá registrar violação do perímetro restrito (tripwire breached)"
+        "It must record a restricted perimeter violation (tripwire breached)"
     );
     assert_eq!(
         ev.threat_level,
         ThreatLevel::InvasaoCritica,
-        "Invasão de pessoa em perímetro restrito DEVE acionar ThreatLevel::InvasaoCritica"
+        "A person intruding into a restricted perimeter MUST trigger ThreatLevel::InvasaoCritica"
     );
     assert!(
         ev.summary
             .contains("Invasão da zona restrita 'Servidores - Acesso Restrito' detectada!"),
-        "O resumo deve conter o nome exato da zona violada"
+        "The summary must contain the exact name of the violated zone"
     );
 }
 
@@ -125,7 +125,7 @@ fn test_cctv_vehicle_parking_detection() {
     let frame1 = create_background(320, 240, bg_color);
     let mut frame2 = create_background(320, 240, bg_color);
 
-    // Veículo com morfologia horizontal larga (80px largura x 35px altura => aspect ratio ~0.44, inv ~2.28)
+    // Vehicle with a wide horizontal morphology (80px wide x 35px tall => aspect ratio ~0.44, inv ~2.28)
     frame2.draw_rect(50, 130, 80, 35, car_color);
 
     engine.process_frame(&frame1);
@@ -136,7 +136,7 @@ fn test_cctv_vehicle_parking_detection() {
     assert_eq!(
         ev.entity_kind,
         DetectedEntityKind::Veiculo,
-        "Objeto horizontal largo deve ser classificado como Veículo"
+        "A wide horizontal object must be classified as Vehicle"
     );
     assert!(ev.confidence >= 0.85);
     assert_eq!(ev.threat_level, ThreatLevel::Baixo);
@@ -148,7 +148,7 @@ fn test_cctv_windows_toast_notification_dispatch() {
     let notifier = WindowsToastNotifier::new(true); // modo dry-run para testes automatizados determinísticos
     assert_eq!(notifier.notification_count(), 0);
 
-    // Dispara notificação de invasão crítica
+    // Fires a critical intrusion notification
     let res = notifier.send_notification(
         "ALERTA DE SEGURANÇA ALR",
         "Intruso detectado no Perímetro Restrito dos Servidores!",
@@ -161,12 +161,12 @@ fn test_cctv_windows_toast_notification_dispatch() {
     assert_eq!(last.threat, ThreatLevel::InvasaoCritica);
     assert!(
         last.audible_alert,
-        "Ameaça crítica deve disparar alerta sonoro audível"
+        "A critical threat must trigger an audible alarm"
     );
     assert!(last.delivered);
     assert_eq!(last.title, "ALERTA DE SEGURANÇA ALR");
 
-    // Dispara notificação de nível baixo (sem alerta sonoro de alarme)
+    // Fires a low-level notification (no audible alarm)
     let res2 = notifier.send_notification(
         "Movimento Detectado",
         "Veículo estacionado na doca externa",
@@ -179,10 +179,10 @@ fn test_cctv_windows_toast_notification_dispatch() {
     assert_eq!(last2.threat, ThreatLevel::Baixo);
     assert!(
         !last2.audible_alert,
-        "Ameaça de nível baixo não deve disparar alerta sonoro"
+        "A low-level threat must not trigger an audible alarm"
     );
 
-    // Limpeza de histórico
+    // History cleanup
     notifier.clear_history();
     assert_eq!(notifier.notification_count(), 0);
 }
@@ -196,13 +196,13 @@ fn test_cctv_submillisecond_cpu_latency() {
     let frame1 = create_background(320, 240, bg_color);
     engine.process_frame(&frame1);
 
-    // Executa 50 iterações com movimento para medir latência estável
+    // Runs 50 iterations with motion to measure stable latency
     let iterations = 50;
     let mut total_duration = std::time::Duration::ZERO;
 
     for i in 0..iterations {
         let mut frame = create_background(320, 240, bg_color);
-        // Move o objeto ligeiramente a cada iteração
+        // Moves the object slightly on each iteration
         let x = 50 + (i % 80) as u32;
         let y = 60 + (i % 40) as u32;
         frame.draw_rect(x, y, 22, 50, obj_color);
@@ -216,7 +216,7 @@ fn test_cctv_submillisecond_cpu_latency() {
     }
     let avg_duration = total_duration / iterations as u32;
     let avg_micros = avg_duration.as_micros();
-    println!("Tempo médio de processamento por frame: {} µs", avg_micros);
+    println!("Average processing time per frame: {} µs", avg_micros);
 
     let max_allowed = if cfg!(debug_assertions) {
         std::time::Duration::from_millis(5)
@@ -226,7 +226,7 @@ fn test_cctv_submillisecond_cpu_latency() {
 
     assert!(
         avg_duration < max_allowed,
-        "Latência média do motor CCTV ({:?}) deve ser estritamente inferior a {:?}",
+        "Average CCTV engine latency ({:?}) must be strictly less than {:?}",
         avg_duration,
         max_allowed
     );

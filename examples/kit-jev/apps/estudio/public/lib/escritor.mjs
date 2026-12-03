@@ -1,72 +1,72 @@
-// "✍️ Escrever textos com IA de texto": monta o pedido ao modelo de texto (a fala + as decisões do Jev) e lê a resposta
-// em formato de linhas "CAMPO: valor" enquanto ela chega. O leitor é tolerante: aceita acento ou não no rótulo,
-// markdown, numeração, aspas, e ignora eco das instruções (o modelo às vezes repete o pedido na 1ª linha).
+// "✍️ Write texts with an AI text model": builds the request to the text model (the speech + the Jev decisions) and reads the answer
+// as "FIELD: value" lines while it streams in. The reader is tolerant: it accepts the label with or without accents,
+// markdown, numbering, quotes, and ignores echoes of the instructions (the model sometimes repeats the request on line 1).
 export const LIMITE_TOKENS = 640;
 
 export const CAMPOS = [
-  { id: 'titulo', rotulo: 'TITULO', max: 70, desc: 'o título principal do site (curto e marcante)' },
-  { id: 'subtitulo', rotulo: 'SUBTITULO', max: 170, desc: 'o subtítulo do site (uma frase que explica o que o negócio faz e para quem)' },
-  { id: 'sobre', rotulo: 'SOBRE', max: 330, desc: 'o parágrafo "sobre nós" do site, em primeira pessoa do plural' },
-  { id: 'legenda1', rotulo: 'LEGENDA1', max: 240, desc: 'a legenda do post 1' },
-  { id: 'legenda2', rotulo: 'LEGENDA2', max: 240, desc: 'a legenda do post 2' },
-  { id: 'legenda3', rotulo: 'LEGENDA3', max: 240, desc: 'a legenda do post 3' },
-  { id: 'assunto', rotulo: 'ASSUNTO', max: 70, desc: 'o assunto do e-mail marketing' },
-  { id: 'preheader', rotulo: 'PREHEADER', max: 110, desc: 'o preheader do e-mail (a frase que aparece ao lado do assunto)' },
-  { id: 'email', rotulo: 'EMAIL', max: 320, desc: 'o parágrafo de abertura do e-mail marketing' },
-  { id: 'anuncio', rotulo: 'ANUNCIO', max: 48, desc: 'o título dos anúncios de display' },
-  { id: 'slogan', rotulo: 'SLOGAN', max: 60, desc: 'o slogan da marca' },
+  { id: 'titulo', rotulo: 'TITLE', max: 70, desc: 'the main title of the site (short and striking)' },
+  { id: 'subtitulo', rotulo: 'SUBTITLE', max: 170, desc: 'the subtitle of the site (one sentence explaining what the business does and for whom)' },
+  { id: 'sobre', rotulo: 'ABOUT', max: 330, desc: 'the "about us" paragraph of the site, in the first person plural' },
+  { id: 'legenda1', rotulo: 'CAPTION1', max: 240, desc: 'the caption of post 1' },
+  { id: 'legenda2', rotulo: 'CAPTION2', max: 240, desc: 'the caption of post 2' },
+  { id: 'legenda3', rotulo: 'CAPTION3', max: 240, desc: 'the caption of post 3' },
+  { id: 'assunto', rotulo: 'SUBJECT', max: 70, desc: 'the subject line of the marketing email' },
+  { id: 'preheader', rotulo: 'PREHEADER', max: 110, desc: 'the email preheader (the line that appears next to the subject)' },
+  { id: 'email', rotulo: 'EMAIL', max: 320, desc: 'the opening paragraph of the marketing email' },
+  { id: 'anuncio', rotulo: 'AD', max: 48, desc: 'the headline of the display ads' },
+  { id: 'slogan', rotulo: 'SLOGAN', max: 60, desc: 'the brand slogan' },
 ];
 
 const s = (v, max = 160) => String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
-// d = decisões já legíveis (rótulos), montadas pela página a partir das escolhas do Jev.
+// d = already human-readable decisions (labels), assembled by the page from the Jev choices.
 export function montarPrompt(fala, d) {
   const posts = Array.isArray(d.posts) ? d.posts.slice(0, 3).map((p, i) => `${i + 1}) ${s(p && p.formato, 40)} "${s(p && p.gancho, 90)}"`).join('; ') : '';
-  const sistema = 'Você é redator publicitário brasileiro. Português do Brasil com acentuação perfeita, frases curtas, concretas e com a personalidade da marca. '
-    + 'Não invente preços, números, prêmios ou endereços. Não use marcações de gênero como “(a)”: prefira frases neutras. Responda só com as 11 linhas pedidas, cada uma começando pelo rótulo em maiúsculas e dois-pontos, sem markdown nem explicações.';
+  const sistema = 'You are an English advertising copywriter. Natural English with perfect spelling, short, concrete sentences that carry the personality of the brand. '
+    + 'Do not invent prices, numbers, awards or addresses. Do not use gender markings such as "(a)": prefer neutral sentences. Answer only with the 11 requested lines, each starting with the uppercase label and a colon, no markdown and no explanations.';
   const usuario = [
-    `Fala do dono (transcrição): "${s(fala, 1200)}"`,
-    `Negócio: ${s(d.nome, 60) || 'sem nome'} · ${s(d.segmento, 60)}${d.cidade ? ` · ${s(d.cidade, 50)}` : ''}.`,
-    `Decisões do classificador Jev: personalidade ${s(d.personalidade, 70)}; público ${s(d.publico, 50)}; objetivo ${s(d.objetivo, 60)}; `
-      + `preço ${s(d.preco, 20)}; diferencial: ${s(d.diferencial, 100)}; botão do site: ${s(d.cta, 40)}; oferta: ${s(d.oferta, 80) || 'nenhuma'}; emojis: ${s(d.emojis, 20)}.`,
-    posts ? `Carrosséis do Instagram: ${posts}.` : '',
-    d.email ? `E-mail marketing: ${s(d.email, 200)}.` : '',
-    d.anuncio ? `Anúncios de display: ${s(d.anuncio, 160)}.` : '',
-    'Escreva, nesta ordem (limites em caracteres):',
-    'TITULO: até 60',
-    'SUBTITULO: até 150',
-    'SOBRE: até 300, na 1ª pessoa do plural',
-    'LEGENDA1: até 220, para o carrossel 1, termina com uma chamada',
-    'LEGENDA2: até 220, para o carrossel 2, termina com uma chamada',
-    'LEGENDA3: até 220, para o carrossel 3, termina com uma chamada',
-    'ASSUNTO: até 60, assunto do e-mail que dá vontade de abrir',
-    'PREHEADER: até 100, completa o assunto sem repetir',
-    `EMAIL: até 300, abertura do e-mail, calorosa e direta${d.oferta ? ', citando a oferta' : ''}`,
-    'ANUNCIO: até 40, título do banner, lido em 1 segundo',
-    'SLOGAN: até 45',
+    `Owner speech (transcript): "${s(fala, 1200)}"`,
+    `Business: ${s(d.nome, 60) || 'unnamed'} · ${s(d.segmento, 60)}${d.cidade ? ` · ${s(d.cidade, 50)}` : ''}.`,
+    `Jev classifier decisions: personality ${s(d.personalidade, 70)}; audience ${s(d.publico, 50)}; goal ${s(d.objetivo, 60)}; `
+      + `price ${s(d.preco, 20)}; differentiator: ${s(d.diferencial, 100)}; site button: ${s(d.cta, 40)}; offer: ${s(d.oferta, 80) || 'none'}; emojis: ${s(d.emojis, 20)}.`,
+    posts ? `Instagram carousels: ${posts}.` : '',
+    d.email ? `Marketing email: ${s(d.email, 200)}.` : '',
+    d.anuncio ? `Display ads: ${s(d.anuncio, 160)}.` : '',
+    'Write, in this order (limits in characters):',
+    'TITLE: up to 60',
+    'SUBTITLE: up to 150',
+    'ABOUT: up to 300, in the first person plural',
+    'CAPTION1: up to 220, for carousel 1, ending with a call to action',
+    'CAPTION2: up to 220, for carousel 2, ending with a call to action',
+    'CAPTION3: up to 220, for carousel 3, ending with a call to action',
+    'SUBJECT: up to 60, an email subject that makes people want to open it',
+    'PREHEADER: up to 100, complements the subject without repeating it',
+    `EMAIL: up to 300, the email opening, warm and direct${d.oferta ? ', mentioning the offer' : ''}`,
+    'AD: up to 40, banner headline, read in 1 second',
+    'SLOGAN: up to 45',
   ].filter(Boolean).join('\n');
   return [{ role: 'system', content: sistema }, { role: 'user', content: usuario }];
 }
 
 const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const RE_LINHA = /^\s*(?:[-*•>#]+\s*|\d+[.)]\s*)?[*_"“]*\s*(T[IÍ]TULO|SUBT[IÍ]TULO|SOBRE(?:\s+N[OÓ]S)?|LEGENDA\s*(?:DO\s+(?:POST|CARROSSEL)\s*)?[123]|ASSUNTO|PRE-?HEADER|E-?MAIL|AN[UÚ]NCIO|SLOGAN)\s*[*_"”]*\s*(?:\([^)]*\))?\s*[:：\-–—]\s*(.*)$/i;
-const ECO = /(at[eé]\s+\d+\s*(caracteres)?|primeira pessoa do plural|1ª pessoa do plural|para o (post|carrossel) \d|termina com uma chamada|sem ponto final|nesta ordem|completa o assunto|lido em 1 segundo|d[aá] vontade de abrir)/i;
+const RE_LINHA = /^\s*(?:[-*•>#]+\s*|\d+[.)]\s*)?[*_"“]*\s*(TITLE|SUBTITLE|ABOUT(?:\s+US)?|CAPTION\s*(?:(?:POST|CAROUSEL)\s*)?[123]|SUBJECT|PRE-?HEADER|E-?MAIL|AD|SLOGAN)\s*[*_"”]*\s*(?:\([^)]*\))?\s*[:：\-–—]\s*(.*)$/i;
+const ECO = /(up to\s+\d+\s*(characters)?|first person plural|for (the )?(post|carousel) \d|ending with a call|without a final period|in this order|complements the subject|read in 1 second|makes people want to open)/i;
 
 function campoDe(rotulo) {
   const r = semAcento(rotulo).toUpperCase().replace(/\s+/g, '');
-  if (r === 'TITULO') return 'titulo';
-  if (r === 'SUBTITULO') return 'subtitulo';
-  if (r.startsWith('SOBRE')) return 'sobre';
-  if (r.startsWith('LEGENDA')) return 'legenda' + r.slice(-1);
-  if (r === 'ASSUNTO') return 'assunto';
+  if (r === 'TITLE') return 'titulo';
+  if (r === 'SUBTITLE') return 'subtitulo';
+  if (r.startsWith('ABOUT')) return 'sobre';
+  if (r.startsWith('CAPTION')) return 'legenda' + r.slice(-1);
+  if (r === 'SUBJECT') return 'assunto';
   if (r.startsWith('PRE')) return 'preheader';
   if (r === 'EMAIL' || r === 'E-MAIL') return 'email';
-  if (r === 'ANUNCIO') return 'anuncio';
+  if (r === 'AD') return 'anuncio';
   if (r === 'SLOGAN') return 'slogan';
   return null;
 }
-// corta no limite de caracteres sem partir palavra: fica a última palavra inteira que cabe em max, sem espaço nem
-// pontuação solta no fim ("…a chapa quente per" → "…a chapa quente"); uma palavra só, maior que max, leva o corte simples
+// cuts at the character limit without splitting a word: keeps the last whole word that fits in max, with no trailing
+// space or loose punctuation ("…the hot griddle re" → "…the hot griddle"); a single word longer than max takes the plain cut
 function cortar(t, max) {
   if (t.length <= max) return t;
   const ini = t.slice(0, max);
@@ -84,8 +84,8 @@ function limparValor(v, id) {
   return c ? cortar(t, c.max) : t;
 }
 
-// Lê o texto acumulado (pode estar pela metade). Devolve { campos: {id: valor}, atual: id|null }.
-// A última ocorrência de um campo vence (se o modelo repetir o pedido e depois responder, fica a resposta).
+// Reads the accumulated text (it may be half written). Returns { campos: {id: value}, atual: id|null }.
+// The last occurrence of a field wins (if the model repeats the request and then answers, the answer stays).
 export function lerCampos(texto) {
   const campos = {};
   let atual = null;
@@ -96,7 +96,7 @@ export function lerCampos(texto) {
       const id = campoDe(m[1]);
       if (!id) { atual = null; continue; }
       const valor = m[2] || '';
-      if (ECO.test(valor) && valor.length < 90) { atual = null; continue; } // eco da instrução
+      if (ECO.test(valor) && valor.length < 90) { atual = null; continue; } // echo of the instruction
       campos[id] = limparValor(valor, id);
       atual = id;
     } else if (atual && linha.trim() && (atual === 'email' || atual === 'sobre')) {

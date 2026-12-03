@@ -1,10 +1,10 @@
-// Conferência dos AJUSTES LIVRES DE ESTILO (public/js/ajustes-css.mjs) sem a interface do estúdio: desenha uma peça a
+// Checks the FREE STYLE ADJUSTMENTS (public/js/ajustes-css.mjs) without the studio UI: it renders a piece from
 // partir de uma fixture real do Jev (public/dev/fixtures/) com uma lista de ajustes (preset ou JSON na URL).
 // Local: python3 -m http.server 4136 --directory apps/estudio → http://127.0.0.1:4136/public/dev/ajustes.html
-// Parâmetros:
-//   ?peca=site|posts|email|anuncios   &fix=burger   &o=hero:central,paleta:luxo   (trocas de decisão, como na galeria)
+// Parameters:
+//   ?peca=site|posts|email|anuncios   &fix=burger   &o=hero:central,paleta:luxo   (decision swaps, as in the gallery)
 //   &aj=<preset>[+<preset>…] ou &ajj=<JSON de ajustes>   &modo=painel|ampliado|exportavel
-//   site: a página VIRA o site (document.write), para a captura ter o viewport de verdade (390, 1280…).
+//   site: the page BECOMES the site (document.write), so the capture has a real viewport (390, 1280…).
 // window.__pronto = true quando tudo foi desenhado (Playwright).
 import { montar } from '../js/contexto.mjs';
 import { fontFaceCSS } from '../js/marca.mjs';
@@ -19,13 +19,13 @@ const TODAS = ['site', 'posts', 'email', 'anuncios'];
 const aj = (prop, elemento, valor, pecas = TODAS, rotulo = '') => ({ id: `${prop}|${pecas.join('+')}|${elemento}`, prop, pecas, elemento, valor, rotulo, comando: rotulo, p: 0.9 });
 const PRESETS = {
   nenhum: [],
-  // as 3 frases de referência, na ordem (o degradê substitui o fundo sólido: mesmo id)
+  // the 3 reference sentences, in order (the gradient replaces the solid background: same id)
   ref1: [aj('fundo', 'pagina', { tipo: 'solida', cores: ['#1f9d55'], direcao: 'vertical' }, ['site'], 'Fundo verde')],
   ref2: [aj('caixa', 'tudo', 'maiusculas', TODAS, 'Todas as fontes em caixa alta')],
-  ref3: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#1f9d55', '#ffffff'], direcao: 'vertical' }, ['site'], 'Fundo em degradê verde → branco')],
+  ref3: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#1f9d55', '#ffffff'], direcao: 'vertical' }, ['site'], 'Green → white gradient background')],
   navy: [aj('fundo', 'pagina', { tipo: 'solida', cores: ['#1b2a4a'] }, ['site'], 'Fundo azul-marinho')],
-  verde2: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#1f6f3c', '#ffffff'], direcao: 'vertical' }, TODAS, 'Degradê verde-escuro → branco')],
-  verde3: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#22c55e', '#ffffff'], direcao: 'vertical' }, TODAS, 'Degradê verde-limão → branco')],
+  verde2: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#1f6f3c', '#ffffff'], direcao: 'vertical' }, TODAS, 'Dark green → white gradient')],
+  verde3: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#22c55e', '#ffffff'], direcao: 'vertical' }, TODAS, 'Lime green → white gradient')],
   dvt: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#2e9e4f', '#ffffff'], direcao: 'vertical' }, TODAS)],
   dh: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#2e9e4f', '#ffffff'], direcao: 'horizontal' }, TODAS)],
   dd: [aj('fundo', 'pagina', { tipo: 'degrade', cores: ['#1b2a4a', '#6d28d9'], direcao: 'diagonal' }, TODAS)],
@@ -83,7 +83,7 @@ const contexto = (f) => { const ctx = montar({ R: f.R, O, texto: f.texto, agora:
 const FONTES = new URL('../fonts/', location.href).pathname;
 
 if (PECA === 'iframe') {
-  // como no estúdio: o site num iframe com sandbox (sem scripts), SEM ajustes; o teste aplica os ajustes depois,
+  // as in the studio: the site in a sandboxed iframe (no scripts), WITHOUT adjustments; the test applies the adjustments afterwards,
   // pelo helper do agente B (aplicarAjustesNoDocumento), sem recarregar — e troca blocos como o renderSite faz
   const site = await import('../js/site.mjs');
   const aj = await import('../js/ajustes-css.mjs');
@@ -97,7 +97,7 @@ if (PECA === 'iframe') {
   window.__PRESETS = PRESETS;
   window.__pronto = true;
 } else if (PECA === 'site') {
-  // a página vira o site (1ª fixture): o viewport do navegador é o do site
+  // the page becomes the site (1st fixture): the browser viewport is the site's
   const mod = await import('../js/site.mjs');
   const html = mod.documento(contexto(fixtures[0]), { fontes: FONTES });
   document.open(); document.write(html); document.close();
@@ -131,7 +131,7 @@ if (PECA === 'iframe') {
       caixa.style.width = '1280px';
       caixa.innerHTML = PECA === 'posts' ? mod.carrosseisAmpliadoHTML(ctx) : PECA === 'email' ? mod.emailAmpliadoHTML(ctx) : mod.anunciosAmpliadoHTML(ctx);
     } else {
-      const doc = PECA === 'email' ? mod.emailExportavel(ctx) : PECA === 'anuncios' ? mod.anunciosExportavel(ctx) : '<p>(carrossel não tem exportável)</p>';
+      const doc = PECA === 'email' ? mod.emailExportavel(ctx) : PECA === 'anuncios' ? mod.anunciosExportavel(ctx) : '<p>(a carousel has no exportable)</p>';
       const fr = document.createElement('iframe');
       fr.style.cssText = `width:${PECA === 'email' ? 680 : 1000}px;height:1400px;border:0;background:#fff;border-radius:8px`;
       fr.srcdoc = doc;

@@ -1,8 +1,8 @@
-// Formulário que Qualifica — um "Typeform" B2B que qualifica o lead ENQUANTO ele digita.
-// A cada pausa na digitação (e a cada resposta), o Jev recebe as respostas até agora (incluindo o texto que está
-// sendo digitado) e responde 9 perguntas numa única chamada: qualificação, BANT (4 escalas), compra em 30 dias,
-// curioso/estudante, área do processo e o próximo passo comercial (no envio final, +1: conteúdo impróprio).
-// O final do formulário muda conforme o próximo passo escolhido.
+// Form that Qualifies — a B2B "Typeform" that qualifies the lead WHILE they type.
+// At every typing pause (and on every answer), Jev receives the answers so far (including the text being
+// typed) and answers 9 questions in a single call: qualification, BANT (4 scales), 30-day purchase,
+// curious/student, process area and the next commercial step (on final submit, +1: improper content).
+// The end of the form changes with the chosen next step.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -17,119 +17,119 @@ const MAX_LEADS = 500;
 const MAX_IDADE_MS = 7 * 24 * 3600 * 1000;
 
 // ---------------------------------------------------------------------------------------------------------------
-// O formulário (a mesma definição alimenta a interface e o estado enviado ao Jev)
+// The form (the same definition feeds the interface and the state sent to Jev)
 // ---------------------------------------------------------------------------------------------------------------
 const CAMPOS = [
-  { id: 'nome_empresa', curto: 'Nome', tipo: 'texto', max: 120, rotulo: 'nome e empresa',
-    titulo: 'Para começar: qual é o seu nome e o da sua empresa?',
-    ajuda: 'Assim o especialista já chega sabendo com quem vai conversar.',
-    placeholder: 'Ex.: Carla Souza, Transportes Rota Sul' },
-  { id: 'cargo', curto: 'Cargo', tipo: 'texto', max: 100, rotulo: 'cargo',
-    titulo: 'Qual é o seu cargo?',
-    ajuda: 'Ajuda a entender o seu papel no projeto.',
-    placeholder: 'Ex.: Diretora de Operações',
-    sugestoes: ['CEO / dono(a)', 'Diretor(a)', 'Gerente', 'Analista', 'Estudante'] },
-  { id: 'porte', curto: 'Porte', tipo: 'opcoes', rotulo: 'tamanho da empresa (funcionários)',
-    titulo: 'Quantas pessoas trabalham na empresa?',
-    ajuda: 'Escolha uma faixa.',
-    opcoes: ['Ainda não tenho empresa', '1–10', '11–50', '51–200', '201–1.000', 'Mais de 1.000'] },
-  { id: 'processo', curto: 'Processo', tipo: 'longo', max: 1200, rotulo: 'processo que quer automatizar com IA',
-    titulo: 'Qual processo você quer automatizar com IA?',
-    ajuda: 'Conte o que acontece hoje: quem faz, quanto tempo leva, o que dá errado.',
-    placeholder: 'Ex.: nossa equipe responde 300 pedidos de orçamento por dia no WhatsApp e demora horas…' },
-  { id: 'custo', curto: 'Custo', tipo: 'texto', max: 240, rotulo: 'quanto o problema custa por mês',
-    titulo: 'Quanto esse problema custa por mês hoje?',
-    ajuda: 'Uma estimativa já serve: horas da equipe, retrabalho, vendas perdidas…',
-    placeholder: 'Ex.: 3 pessoas em tempo integral, uns R$ 25 mil por mês' },
-  { id: 'orcamento', curto: 'Verba', tipo: 'opcoes', rotulo: 'orçamento para o projeto',
-    titulo: 'Quanto você pretende investir no projeto?',
-    ajuda: 'Faixa aproximada, só para dimensionar a proposta.',
-    opcoes: ['Ainda não tenho orçamento', 'Até R$ 5 mil', 'De R$ 5 mil a R$ 20 mil', 'De R$ 20 mil a R$ 50 mil', 'De R$ 50 mil a R$ 150 mil', 'Acima de R$ 150 mil'] },
-  { id: 'prazo', curto: 'Prazo', tipo: 'texto', max: 200, rotulo: 'prazo para estar rodando',
-    titulo: 'Para quando você precisa disso rodando?',
-    ajuda: 'Tem alguma data ou evento importante no caminho?',
-    placeholder: 'Ex.: antes da Black Friday',
-    sugestoes: ['Este mês', 'Em até 3 meses', 'Neste semestre', 'Sem pressa, estou pesquisando'] },
-  { id: 'decisao', curto: 'Decisão', tipo: 'texto', max: 240, rotulo: 'quem participa da decisão',
-    titulo: 'Quem mais participa da decisão?',
-    ajuda: 'Sócios, diretoria, financeiro, TI…',
-    placeholder: 'Ex.: eu decido junto com o nosso CFO',
-    sugestoes: ['Só eu', 'Eu e meu sócio', 'Preciso levar para a diretoria', 'Não sou eu quem decide'] },
+  { id: 'nome_empresa', curto: 'Name', tipo: 'texto', max: 120, rotulo: 'name and company',
+    titulo: 'To start: what is your name and your company name?',
+    ajuda: 'That way the expert already knows who they will be talking to.',
+    placeholder: 'E.g.: Carla Souza, Rota Sul Transport' },
+  { id: 'cargo', curto: 'Role', tipo: 'texto', max: 100, rotulo: 'role',
+    titulo: 'What is your role?',
+    ajuda: 'Helps understand your part in the project.',
+    placeholder: 'E.g.: Director of Operations',
+    sugestoes: ['CEO / owner', 'Director', 'Manager', 'Analyst', 'Student'] },
+  { id: 'porte', curto: 'Size', tipo: 'opcoes', rotulo: 'company size (employees)',
+    titulo: 'How many people work at the company?',
+    ajuda: 'Pick a range.',
+    opcoes: ['I do not have a company yet', '1–10', '11–50', '51–200', '201–1,000', 'More than 1,000'] },
+  { id: 'processo', curto: 'Process', tipo: 'longo', max: 1200, rotulo: 'process you want to automate with AI',
+    titulo: 'Which process do you want to automate with AI?',
+    ajuda: 'Describe what happens today: who does it, how long it takes, what goes wrong.',
+    placeholder: 'E.g.: our team answers 300 quote requests a day on WhatsApp and it takes hours…' },
+  { id: 'custo', curto: 'Cost', tipo: 'texto', max: 240, rotulo: 'how much the problem costs per month',
+    titulo: 'How much does this problem cost per month today?',
+    ajuda: 'An estimate is enough: team hours, rework, lost sales…',
+    placeholder: 'E.g.: 3 full-time people, about $25,000 a month' },
+  { id: 'orcamento', curto: 'Budget', tipo: 'opcoes', rotulo: 'project budget',
+    titulo: 'How much do you plan to invest in the project?',
+    ajuda: 'An approximate range, just to size the proposal.',
+    opcoes: ['No budget yet', 'Up to $5,000', 'From $5,000 to $20,000', 'From $20,000 to $50,000', 'From $50,000 to $150,000', 'Above $150,000'] },
+  { id: 'prazo', curto: 'Timeline', tipo: 'texto', max: 200, rotulo: 'timeline to have it running',
+    titulo: 'When do you need this running?',
+    ajuda: 'Is there an important date or event on the way?',
+    placeholder: 'E.g.: before Black Friday',
+    sugestoes: ['This month', 'Within 3 months', 'This half of the year', 'No rush, I am just researching'] },
+  { id: 'decisao', curto: 'Decision', tipo: 'texto', max: 240, rotulo: 'who takes part in the decision',
+    titulo: 'Who else takes part in the decision?',
+    ajuda: 'Partners, board, finance, IT…',
+    placeholder: 'E.g.: I decide together with our CFO',
+    sugestoes: ['Just me', 'Me and my partner', 'I need to take it to the board', 'I am not the one who decides'] },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// Perguntas ao Jev — os critérios SÃO a política comercial
+// Questions to Jev — the criteria ARE the commercial policy
 // ---------------------------------------------------------------------------------------------------------------
 const QUALIFICACAO = {
-  altamente_qualificado: 'Lead quente: empresa real com um processo concreto e caro para automatizar, orçamento compatível com projeto sob medida (acima de R$ 20 mil), quem responde decide ou decide junto, e quer começar em até 3 meses',
-  qualificado: 'Bom lead com um ponto fraco: empresa real e necessidade concreta, mas verba incerta ou média, prazo mais longo, ou depende de outras pessoas para decidir',
-  morno: 'Interesse real porém imaturo: necessidade vaga ou pouco definida, sem orçamento ou sem prazo; precisa amadurecer antes de uma conversa comercial',
-  desqualificado: 'Não é comprador: estudante, curioso, pessoa sem empresa, pedido fora do escopo, respostas de teste ou sem sentido',
+  altamente_qualificado: 'Hot lead: a real company with a concrete, expensive process to automate, a budget that fits a tailored project (above $20,000), the respondent decides or decides together, and wants to start within 3 months',
+  qualificado: 'Good lead with one weak point: real company and concrete need, but uncertain or mid-size budget, a longer timeline, or depends on other people to decide',
+  morno: 'Real interest but immature: vague or poorly defined need, no budget or no timeline; needs to mature before a sales conversation',
+  desqualificado: 'Not a buyer: student, curious onlooker, person without a company, out-of-scope request, test answers or nonsense',
 };
-const QUALIF_LABEL = { altamente_qualificado: 'Altamente qualificado', qualificado: 'Qualificado', morno: 'Morno', desqualificado: 'Desqualificado' };
+const QUALIF_LABEL = { altamente_qualificado: 'Highly qualified', qualificado: 'Qualified', morno: 'Warm', desqualificado: 'Disqualified' };
 
 const PROXIMO = {
-  agendar_reuniao_especialista: 'Agendar reunião com especialista: lead quente de empresa média ou grande, dor clara e cara, verba e decisor presentes, quer começar logo',
-  enviar_proposta_expressa: 'Enviar proposta expressa por e-mail: bom lead com necessidade clara e escopo simples ou verba média; uma proposta pronta resolve sem reunião',
-  oferecer_curso_online: 'Oferecer o curso online: empresa muito pequena, autônomo ou orçamento baixo (até ~R$ 5 mil) que pode aprender a fazer sozinho com IA',
-  nutrir_com_conteudo: 'Nutrir com conteúdo: interesse real mas imaturo, sem verba agora, prazo distante ou precisa convencer a diretoria; voltar a falar depois',
-  descartar_com_educacao: 'Descartar com educação: não é cliente — estudante, curioso sem empresa, pedido fora do escopo, teste ou respostas sem sentido',
+  agendar_reuniao_especialista: 'Book a meeting with an expert: hot lead from a mid-size or large company, clear and expensive pain, budget and decision maker present, wants to start soon',
+  enviar_proposta_expressa: 'Send an express proposal by email: good lead with a clear need and a simple scope or a mid-size budget; a ready proposal closes it without a meeting',
+  oferecer_curso_online: 'Offer the online course: very small company, freelancer or low budget (up to ~$5,000) who can learn to do it alone with AI',
+  nutrir_com_conteudo: 'Nurture with content: real but immature interest, no budget now, a distant timeline or the need to convince the board; talk again later',
+  descartar_com_educacao: 'Politely discard: not a customer — student, curious onlooker without a company, out-of-scope request, test or nonsense answers',
 };
 const PROXIMO_LABEL = {
-  agendar_reuniao_especialista: 'Agendar reunião com especialista', enviar_proposta_expressa: 'Enviar proposta expressa',
-  oferecer_curso_online: 'Oferecer o curso online', nutrir_com_conteudo: 'Nutrir com conteúdo', descartar_com_educacao: 'Descartar com educação',
+  agendar_reuniao_especialista: 'Book a meeting with an expert', enviar_proposta_expressa: 'Send an express proposal',
+  oferecer_curso_online: 'Offer the online course', nutrir_com_conteudo: 'Nurture with content', descartar_com_educacao: 'Politely discard',
 };
 
 const AREAS = {
-  atendimento: 'Atendimento ao cliente: SAC, WhatsApp, suporte, dúvidas e status de pedidos',
-  vendas: 'Vendas: prospecção, qualificação de leads, orçamentos, CRM e follow-up comercial',
-  marketing: 'Marketing: conteúdo, redes sociais, anúncios e e-mail marketing',
-  financeiro: 'Financeiro e backoffice: notas fiscais, conciliação bancária, contas a pagar e a receber, cobrança',
-  operacoes: 'Operações e logística: estoque, pedidos, entregas, produção e agendamentos',
-  rh: 'RH e pessoas: recrutamento, triagem de currículos, onboarding e folha',
-  dados_ti: 'Dados e TI: relatórios, dashboards, documentos internos e integrações entre sistemas',
-  indefinido: 'Nenhum processo definido ainda: só curiosidade, estudo ou aprendizado',
+  atendimento: 'Customer support: call center, WhatsApp, help desk, questions and order status',
+  vendas: 'Sales: prospecting, lead qualification, quotes, CRM and commercial follow-up',
+  marketing: 'Marketing: content, social media, ads and email marketing',
+  financeiro: 'Finance and back office: invoices, bank reconciliation, accounts payable and receivable, collections',
+  operacoes: 'Operations and logistics: inventory, orders, deliveries, production and scheduling',
+  rh: 'HR and people: recruiting, resume screening, onboarding and payroll',
+  dados_ti: 'Data and IT: reports, dashboards, internal documents and integrations between systems',
+  indefinido: 'No process defined yet: just curiosity, study or learning',
 };
-const AREA_LABEL = { atendimento: 'Atendimento', vendas: 'Vendas', marketing: 'Marketing', financeiro: 'Financeiro', operacoes: 'Operações', rh: 'RH', dados_ti: 'Dados e TI', indefinido: 'Indefinido' };
+const AREA_LABEL = { atendimento: 'Support', vendas: 'Sales', marketing: 'Marketing', financeiro: 'Finance', operacoes: 'Operations', rh: 'HR', dados_ti: 'Data & IT', indefinido: 'Undefined' };
 
-// BANT: [id, rótulo, instrução, 4 níveis (0–3), rótulos curtos dos níveis]
+// BANT: [id, label, instruction, 4 levels (0–3), short level labels]
 const BANT = [
-  ['orcamento', 'Orçamento', 'Quanto orçamento este lead tem disponível para contratar um projeto de implementação de IA?', [
-    'Sem orçamento: não tem verba, não sabe, ainda não respondeu, ou é pessoa física/estudante',
-    'Pequeno ou incerto: até R$ 5 mil, "depende", ou ainda vai pedir verba a alguém',
-    'Razoável: entre R$ 5 mil e R$ 50 mil, com disposição clara de investir',
-    'Alto e disponível: acima de R$ 50 mil, verba já aprovada ou reservada',
-  ], ['sem verba', 'incerto', 'razoável', 'alto']],
-  ['autoridade', 'Autoridade', 'Quanto poder de decisão sobre essa contratação a pessoa que responde tem?', [
-    'Nenhum: estudante, estagiário, curioso, ou ainda não se sabe o cargo',
-    'Influenciador: leva a ideia para outra pessoa que decide (analista, gerente sem alçada)',
-    'Decide junto: diretor ou gestor que aprova com sócio, CFO ou diretoria',
-    'Decisor final: dono, CEO ou sócio que assina o contrato',
-  ], ['nenhuma', 'influencia', 'decide junto', 'decisor']],
-  ['necessidade', 'Necessidade', 'Quão concreta e cara é a dor que este lead quer resolver com IA?', [
-    'Nenhuma: só curiosidade, estudo, ou ainda não descreveu nenhum processo',
-    'Vaga: ideia genérica ("usar IA"), sem processo ou impacto definidos',
-    'Clara: processo específico descrito, com impacto moderado',
-    'Crítica: processo específico com volume alto e custo mensal relevante (dezenas de milhares de reais) ou perda de clientes',
-  ], ['nenhuma', 'vaga', 'clara', 'crítica']],
-  ['urgencia_prazo', 'Urgência', 'Quão urgente é o prazo para o projeto estar rodando?', [
-    'Sem prazo: só pesquisando, "um dia", ou ainda não informou',
-    'Longo: mais de 6 meses, ano que vem, ou depende de aprovações',
-    'Médio: nos próximos 2 a 6 meses',
-    'Urgente: precisa rodando em até 60 dias ou tem data/evento definido',
-  ], ['sem prazo', 'longo', 'médio', 'urgente']],
+  ['orcamento', 'Budget', 'How much budget does this lead have available to hire an AI implementation project?', [
+    'No budget: no funds, does not know, has not answered yet, or is an individual/student',
+    'Small or uncertain: up to $5,000, "it depends", or will still ask someone for funds',
+    'Reasonable: between $5,000 and $50,000, with a clear willingness to invest',
+    'High and available: above $50,000, budget already approved or reserved',
+  ], ['no budget', 'uncertain', 'reasonable', 'high']],
+  ['autoridade', 'Authority', 'How much decision power over this hiring does the person answering have?', [
+    'None: student, intern, curious onlooker, or the role is not known yet',
+    'Influencer: takes the idea to someone else who decides (analyst, manager without authority)',
+    'Decides together: director or manager who approves with a partner, CFO or board',
+    'Final decision maker: owner, CEO or partner who signs the contract',
+  ], ['none', 'influences', 'decides together', 'decision maker']],
+  ['necessidade', 'Need', 'How concrete and expensive is the pain this lead wants to solve with AI?', [
+    'None: just curiosity, study, or has not described any process yet',
+    'Vague: generic idea ("use AI"), with no defined process or impact',
+    'Clear: specific process described, with moderate impact',
+    'Critical: specific process with high volume and a relevant monthly cost (tens of thousands of dollars) or customer loss',
+  ], ['none', 'vague', 'clear', 'critical']],
+  ['urgencia_prazo', 'Urgency', 'How urgent is the timeline for the project to be running?', [
+    'No timeline: just researching, "one day", or has not said yet',
+    'Long: more than 6 months, next year, or depends on approvals',
+    'Medium: in the next 2 to 6 months',
+    'Urgent: must be running within 60 days or has a defined date/event',
+  ], ['no timeline', 'long', 'medium', 'urgent']],
 ];
 
 function perguntas({ final = false } = {}) {
   const q = {
-    qualificacao: { type: 'choice', instructions: 'Como este lead B2B está qualificado para contratar um projeto de implementação de IA sob medida, considerando só o que já foi respondido?', criteria: QUALIFICACAO },
-    compra_30_dias: { type: 'noul', instructions: 'Este lead vai fechar a contratação de um projeto de implementação de IA nos próximos 30 dias?', criteria: { true: 'Vai contratar em até 30 dias: empresa real, dor cara, verba, decisor e pressa', false: 'Não vai contratar em 30 dias' } },
-    curioso_ou_estudante: { type: 'noul', instructions: 'Quem está respondendo é estudante, curioso, pesquisador ou alguém sem empresa e sem intenção real de contratar?', criteria: { true: 'Estudante, curioso ou sem empresa', false: 'Profissional de uma empresa real avaliando contratar' } },
-    proximo_passo: { type: 'choice', instructions: 'Qual deve ser o próximo passo comercial com este lead?', criteria: PROXIMO },
-    area: { type: 'choice', instructions: 'Em que área da empresa está o processo que o lead quer automatizar?', criteria: AREAS },
+    qualificacao: { type: 'choice', instructions: 'How well is this B2B lead qualified to hire a tailored AI implementation project, considering only what has been answered so far?', criteria: QUALIFICACAO },
+    compra_30_dias: { type: 'noul', instructions: 'Will this lead close a tailored AI implementation project within the next 30 days?', criteria: { true: 'Will hire within 30 days: real company, expensive pain, budget, decision maker and urgency', false: 'Will not hire within 30 days' } },
+    curioso_ou_estudante: { type: 'noul', instructions: 'Is the person answering a student, curious onlooker, researcher or someone without a company and without real intent to hire?', criteria: { true: 'Student, curious onlooker or no company', false: 'Professional from a real company evaluating a hire' } },
+    proximo_passo: { type: 'choice', instructions: 'What should be the next commercial step with this lead?', criteria: PROXIMO },
+    area: { type: 'choice', instructions: 'In which area of the company is the process the lead wants to automate?', criteria: AREAS },
   };
   for (const [id, , instr, niveis] of BANT) q[id] = { type: 'score', instructions: instr, criteria: niveis };
-  if (final) q.improprio = { type: 'noul', instructions: 'As respostas contêm ofensas, conteúdo sexual, discurso de ódio, spam ou texto de teste sem sentido (ex.: "asdf", "teste teste")?', criteria: { true: 'Conteúdo impróprio, spam ou teste sem sentido', false: 'Respostas normais de uma pessoa real' } };
+  if (final) q.improprio = { type: 'noul', instructions: 'Do the answers contain insults, sexual content, hate speech, spam or meaningless test text (e.g. "asdf", "test test")?', criteria: { true: 'Improper content, spam or nonsense test', false: 'Normal answers from a real person' } };
   return q;
 }
 const Q_AO_VIVO = perguntas();
@@ -137,9 +137,9 @@ const Q_FINAL = perguntas({ final: true });
 
 function montarEstado(resp) {
   const respostas = {};
-  for (const c of CAMPOS) respostas[c.rotulo] = resp[c.id] || '(ainda não respondida)';
+  for (const c of CAMPOS) respostas[c.rotulo] = resp[c.id] || '(still unanswered)';
   return {
-    contexto: 'Formulário de captação de uma consultoria que implementa projetos de IA sob medida para empresas (B2B; projetos a partir de ~R$ 20 mil). O lead está preenchendo agora: avalie só o que já foi respondido; a última resposta pode estar sendo digitada.',
+    contexto: 'Lead capture form from a consultancy that delivers tailored AI projects for companies (B2B; projects from ~$20,000). The lead is filling it in right now: evaluate only what has been answered; the last answer may still be being typed.',
     respostas_do_lead: respostas,
   };
 }
@@ -153,13 +153,13 @@ function limparRespostas(raw, { exigirTodas = false } = {}) {
     v = String(v).replace(/\s+/g, ' ').trim();
     if (!v) continue;
     if (c.tipo === 'opcoes') {
-      if (!c.opcoes.includes(v)) throw new HttpError(400, `Opção inválida em "${c.curto}".`);
+      if (!c.opcoes.includes(v)) throw new HttpError(400, `Invalid option in "${c.curto}".`);
     } else if (v.length > c.max) v = v.slice(0, c.max);
     out[c.id] = v;
   }
   if (exigirTodas) {
     const falta = CAMPOS.filter((c) => !out[c.id]);
-    if (falta.length) throw new HttpError(400, `Faltam respostas: ${falta.map((c) => c.curto).join(', ')}.`);
+    if (falta.length) throw new HttpError(400, `Missing answers: ${falta.map((c) => c.curto).join(', ')}.`);
   }
   return out;
 }
@@ -191,7 +191,7 @@ function formatar(a) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Persistência dos leads (DATA_DIR, máx. 500, apaga > 7 dias) e custo por preenchimento
+// Lead persistence (DATA_DIR, max 500, deletes > 7 days) and cost per submission
 // ---------------------------------------------------------------------------------------------------------------
 let leads = [];
 try { const j = JSON.parse(fs.readFileSync(LEADS_FILE, 'utf8')); if (Array.isArray(j)) leads = j; } catch {}
@@ -211,7 +211,7 @@ function salvar() {
 }
 setInterval(() => { const n = leads.length; podar(); if (leads.length !== n) salvar(); }, 3600 * 1000).unref();
 
-// custo acumulado por preenchimento (run) — só em memória, com teto
+// accumulated cost per submission (run) — in memory only, with a cap
 const runs = new Map();
 function contarRun(run, r, nq) {
   if (!idOk(run)) return null;
@@ -238,53 +238,53 @@ function leadPublico(l, sessao) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Presets para o vídeo (digitados letra a letra pela interface)
+// Presets for the video (typed letter by letter by the interface)
 // ---------------------------------------------------------------------------------------------------------------
 const PRESETS = [
-  { id: 'ceo', rotulo: '👔 CEO decidido', respostas: {
-    nome_empresa: 'Carlos Mendes, Transportadora Rota Sul',
-    cargo: 'CEO e sócio-fundador',
-    porte: '201–1.000',
-    processo: 'Nossa central recebe 4 mil mensagens por dia no WhatsApp perguntando onde está a entrega. São 18 atendentes só para isso e o tempo de resposta passa de 2 horas. Quero um agente de IA que responda sozinho consultando o nosso sistema de rastreio.',
-    custo: 'Uns R$ 90 mil por mês entre salários, horas extras e clientes que cancelam o contrato.',
-    orcamento: 'De R$ 50 mil a R$ 150 mil',
-    prazo: 'O quanto antes: quero rodando antes da Black Friday, em novembro.',
-    decisao: 'Eu decido. Só vou alinhar com o diretor financeiro, que já aprovou a verba.',
+  { id: 'ceo', rotulo: '👔 Decisive CEO', respostas: {
+    nome_empresa: 'Carlos Mendes, Rota Sul Transport',
+    cargo: 'CEO and co-founder',
+    porte: '201–1,000',
+    processo: 'Our hub gets 4,000 WhatsApp messages a day asking where the delivery is. That takes 18 support agents and response time goes past 2 hours. I want an AI agent that answers on its own by querying our tracking system.',
+    custo: 'About $90,000 a month between salaries, overtime and customers who cancel the contract.',
+    orcamento: 'From $50,000 to $150,000',
+    prazo: 'As soon as possible: I want it running before Black Friday, in November.',
+    decisao: 'I decide. I will only align with the CFO, who has already approved the budget.',
   } },
-  { id: 'estudante', rotulo: '🎓 Estudante curioso', respostas: {
-    nome_empresa: 'Lucas, estudante de Administração',
-    cargo: 'Estudante, faço estágio de meio período',
-    porte: 'Ainda não tenho empresa',
-    processo: 'Queria entender como a IA funciona por dentro para usar no meu TCC sobre automação. Ainda não tenho um processo específico.',
-    custo: 'Não sei dizer, não tenho empresa.',
-    orcamento: 'Ainda não tenho orçamento',
-    prazo: 'Sem pressa, só estou pesquisando.',
-    decisao: 'Ninguém, é só para mim.',
+  { id: 'estudante', rotulo: '🎓 Curious student', respostas: {
+    nome_empresa: 'Lucas, Business Administration student',
+    cargo: 'Student, I have a part-time internship',
+    porte: 'I do not have a company yet',
+    processo: 'I wanted to understand how AI works inside to use it in my final paper on automation. I do not have a specific process yet.',
+    custo: 'I cannot say, I do not have a company.',
+    orcamento: 'No budget yet',
+    prazo: 'No rush, I am just researching.',
+    decisao: 'Nobody, it is just for me.',
   } },
-  { id: 'gerente', rotulo: '🧾 Gerente sem orçamento', respostas: {
-    nome_empresa: 'Patrícia Lima, Distribuidora Bom Preço',
-    cargo: 'Gerente administrativa',
+  { id: 'gerente', rotulo: '🧾 Manager without budget', respostas: {
+    nome_empresa: 'Patrícia Lima, Bom Preço Distributor',
+    cargo: 'Administrative manager',
     porte: '51–200',
-    processo: 'Lançamento manual de notas fiscais e conciliação bancária. Duas pessoas passam o dia digitando notas no ERP e conferindo o extrato, e sempre sobra erro no fechamento do mês.',
-    custo: 'Acho que uns R$ 15 mil por mês com essas duas pessoas.',
-    orcamento: 'Ainda não tenho orçamento',
-    prazo: 'Talvez no ano que vem, depende da diretoria.',
-    decisao: 'Quem decide é o dono. Eu só levo a ideia para ele.',
+    processo: 'Manual invoice entry and bank reconciliation. Two people spend the day typing invoices into the ERP and checking the bank statement, and there is always an error left at month-end closing.',
+    custo: 'I think about $15,000 a month for those two people.',
+    orcamento: 'No budget yet',
+    prazo: 'Maybe next year, it depends on the board.',
+    decisao: 'The owner decides. I just take the idea to him.',
   } },
-  { id: 'loja', rotulo: '🛍️ Dona de loja', respostas: {
-    nome_empresa: 'Fernanda Rocha, Ateliê Flor de Lis',
-    cargo: 'Dona da loja',
+  { id: 'loja', rotulo: '🛍️ Shop owner', respostas: {
+    nome_empresa: 'Fernanda Rocha, Flor de Lis Atelier',
+    cargo: 'Shop owner',
     porte: '1–10',
-    processo: 'Respondo sozinha as mensagens do Instagram e do WhatsApp perguntando preço e prazo das encomendas. Perco umas 2 horas por dia com isso.',
-    custo: 'Não sei bem, talvez uns R$ 1.500 por mês do meu tempo.',
-    orcamento: 'Até R$ 5 mil',
-    prazo: 'Nos próximos meses, antes do Natal.',
-    decisao: 'Só eu.',
+    processo: 'I answer Instagram and WhatsApp messages asking about prices and order lead times by myself. I lose about 2 hours a day on it.',
+    custo: 'I am not sure, maybe about $1,500 a month of my time.',
+    orcamento: 'Up to $5,000',
+    prazo: 'In the coming months, before Christmas.',
+    decisao: 'Just me.',
   } },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// Rotas
+// Routes
 // ---------------------------------------------------------------------------------------------------------------
 const app = createApp({ name: 'form', publicDir: new URL('./public/', import.meta.url) });
 
@@ -298,7 +298,7 @@ app.get('/api/config', () => ({
 
 app.post('/api/avaliar', async ({ body, jev }) => {
   const resp = limparRespostas(body.respostas);
-  if (!Object.keys(resp).length) throw new HttpError(400, 'Responda pelo menos uma pergunta.');
+  if (!Object.keys(resp).length) throw new HttpError(400, 'Answer at least one question.');
   const r = await jev({ state: montarEstado(resp), questions: Q_AO_VIVO });
   const run = contarRun(body.run, r, Object.keys(Q_AO_VIVO).length);
   return {
@@ -340,8 +340,8 @@ app.post('/api/enviar', async ({ body, jev }) => {
 
 function acharMeuLead(body) {
   const lead = leads.find((l) => l.id === String(body.lead_id || ''));
-  if (!lead) throw new HttpError(404, 'Lead não encontrado (a demo apaga envios com mais de 7 dias).');
-  if (!lead.sessao || lead.sessao !== body.sessao) throw new HttpError(403, 'Este lead foi enviado de outro navegador.');
+  if (!lead) throw new HttpError(404, 'Lead not found (the demo deletes submissions older than 7 days).');
+  if (!lead.sessao || lead.sessao !== body.sessao) throw new HttpError(403, 'This lead was submitted from another browser.');
   return lead;
 }
 
@@ -349,9 +349,9 @@ const HORARIOS = ['09:00', '10:30', '14:00', '16:30'];
 app.post('/api/reservar', ({ body }) => {
   const lead = acharMeuLead(body);
   const dia = String(body.dia || ''), hora = String(body.hora || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !HORARIOS.includes(hora)) throw new HttpError(400, 'Horário inválido.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !HORARIOS.includes(hora)) throw new HttpError(400, 'Invalid time slot.');
   const t = Date.parse(dia + 'T12:00:00-03:00');
-  if (!Number.isFinite(t) || t < Date.now() - 86400000 || t > Date.now() + 16 * 86400000) throw new HttpError(400, 'Escolha um dia nas próximas duas semanas.');
+  if (!Number.isFinite(t) || t < Date.now() - 86400000 || t > Date.now() + 16 * 86400000) throw new HttpError(400, 'Pick a day within the next two weeks.');
   lead.reuniao = { dia, hora }; lead.etapa = 'reuniao_marcada'; salvar();
   return { ok: true, lead: leadPublico(lead, body.sessao) };
 }, { rate: 20 });
@@ -360,7 +360,7 @@ const ACOES_FINAIS = { proposta: 'proposta_enviada', curso: 'curso_oferecido', m
 app.post('/api/acao-final', ({ body }) => {
   const lead = acharMeuLead(body);
   const etapa = ACOES_FINAIS[String(body.acao || '')];
-  if (!etapa) throw new HttpError(400, 'Ação inválida.');
+  if (!etapa) throw new HttpError(400, 'Invalid action.');
   lead.etapa = etapa; salvar();
   return { ok: true, lead: leadPublico(lead, body.sessao) };
 }, { rate: 20 });

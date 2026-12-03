@@ -4,7 +4,7 @@ use alr_agent::{
 };
 use std::time::Instant;
 
-/// 1. TESTE: REGISTRO E DEFINIÇÕES CANÔNICAS DOS 20 NICHOS DE NEGÓCIO
+/// 1. TEST: REGISTRY AND CANONICAL DEFINITIONS OF THE 20 BUSINESS NICHES
 #[test]
 fn test_all_20_business_niches_registry_and_definitions() {
     let all = BusinessNiche::all_niches();
@@ -44,7 +44,7 @@ fn test_all_20_business_niches_registry_and_definitions() {
     }
 }
 
-/// 2. TESTE: DETECÇÃO AUTOMÁTICA DE NICHO EM MENSAGENS REAIS
+/// 2. TEST: AUTOMATIC NICHE DETECTION IN REAL MESSAGES
 #[test]
 fn test_multi_niche_detection_from_customer_messages() {
     let cases = vec![
@@ -80,7 +80,7 @@ fn test_multi_niche_detection_from_customer_messages() {
     }
 }
 
-/// 3. TESTE: SÍNTESE DE RESPOSTAS PARA QUALQUER UM DOS 20 NICHOS COM 0 TOKENS
+/// 3. TEST: ANSWER SYNTHESIS FOR ANY OF THE 20 NICHES WITH 0 TOKENS
 #[test]
 fn test_niche_response_synthesis_zero_tokens() {
     let learner = ResponsePatternLearner::new();
@@ -115,7 +115,7 @@ fn test_niche_response_synthesis_zero_tokens() {
     }
 }
 
-/// 4. TESTE: ISOLAMENTO DE AUTO-APRENDIZADO POR NICHO (SEM CONTAMINAÇÃO)
+/// 4. TEST: SELF-LEARNING ISOLATION PER NICHE (NO CONTAMINATION)
 #[test]
 fn test_niche_dynamic_custom_learning_isolation() {
     let learner = ResponsePatternLearner::new();
@@ -128,13 +128,13 @@ fn test_niche_dynamic_custom_learning_isolation() {
         phone_number: None,
     };
 
-    // Ensina um padrão exclusivo para Healthcare
+    // Teaches a pattern exclusive to Healthcare
     learner.learn_pattern(
         "healthcare:product_inquiry",
         "Olá{{customer_name}}! Sua consulta médica foi confirmada pelo protocolo {{order_id}} com Dr. Especialista!",
     );
 
-    // Healthcare reflete o novo padrão
+    // Healthcare reflects the new pattern
     let health_res = learner.synthesize_for_niche(
         BusinessNiche::Healthcare,
         SupportIntent::ProductInquiry,
@@ -143,7 +143,7 @@ fn test_niche_dynamic_custom_learning_isolation() {
     );
     assert!(health_res.text.contains("Dr. Especialista"));
 
-    // Outros nichos (ex: Fintech, Automotive) continuam com seus padrões originais sem contaminação
+    // Other niches (e.g. Fintech, Automotive) keep their original patterns without contamination
     let fin_res = learner.synthesize_for_niche(
         BusinessNiche::Fintech,
         SupportIntent::ProductInquiry,

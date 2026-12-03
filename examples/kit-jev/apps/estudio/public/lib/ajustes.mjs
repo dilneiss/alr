@@ -1,101 +1,101 @@
-// Ajustes livres de estilo do Estúdio por Voz: "agora quero mudar o background para verde", "agora faça todas as fontes
-// mudarem para caps lock", "agora insira degradê verde e branco no background". Contrato: dev/CONTRATO-AJUSTES.md.
+// Free-style look adjustments in the Voice Studio: "now I want to change the background to green", "now make all the fonts
+// switch to caps lock", "now add a green and white gradient to the background". Contract: dev/CONTRATO-AJUSTES.md.
 //
-// O Jev continua sem escrever nada. Ele ESCOLHE valores num esquema fechado de "botões de estilo" (as perguntas aj_*
-// abaixo, que vão na MESMA chamada das perguntas da peça em POST /api/comando). O código transforma cada escolha num
-// `ajuste` já resolvido (cores em #hex, fatores em número); o CSS de cada peça aplica os ajustes por cima dela.
+// The Jev still writes nothing. It CHOOSES values from a closed scheme of "style buttons" (the aj_* questions
+// below, which go in the SAME call as the piece questions at POST /api/comando). The code turns every choice into a
+// resolved `ajuste` (colors as #hex, factors as numbers); each piece's CSS applies the adjustments on top of it.
 //
-// Módulo compartilhado: o servidor e o navegador importam este arquivo. Sem dependência de Node.
+// Shared module: the server and the browser import this file. No Node dependency.
 //
 //   ajuste = { id, prop, pecas, elemento, valor, rotulo, comando, p }
-//   id     = `${prop}|${pecas.join('+')}|${elemento}`   (pecas na ordem site, posts, email, anuncios)
-//            ex.: 'fundo|site|pagina', 'caixa|site+posts+email+anuncios|tudo'. Um ajuste novo com o mesmo id SUBSTITUI o anterior.
-//   p      = probabilidade de o comando pedir esse ajuste na pergunta principal dele (1 − p("não pedido")).
-//   fundo  = { tipo, cores, direcao }: 'solida' → 1 cor; 'degrade' → 2 cores (com uma cor só, a 2ª é um tom dela);
-//            'escurecer'/'clarear' → cores = [o tom já resolvido a partir do fundo atual da paleta] ou [] sem a paleta
-//            (aí o CSS escurece/clareia por cima). direcao padrão 'vertical'.
-//   Peças sem peça dita na frase: o fundo é do site (de todas, com o alvo "tudo"); as letras valem para todas as peças,
-//   menos quando a mesma frase muda o fundo (aí vão junto com ele). Com "nos carrosséis", "no e-mail"… vale a peça dita.
-//   Em /api/comando, `modo` diz o que aplicar: 'ajuste' → só os ajustes; 'biblioteca' → só `answers` (como antes);
-//   'ambos' → os dois; 'nenhum' → nada de comando visual (descrição, desfazer, fixar, conversa).
+//   id     = `${prop}|${pecas.join('+')}|${elemento}`   (pieces in the order site, posts, email, anuncios)
+//            e.g. 'fundo|site|pagina', 'caixa|site+posts+email+anuncios|tudo'. A new adjustment with the same id REPLACES the previous one.
+//   p      = probability that the command asks for this adjustment in its main question (1 − p("not requested")).
+//   fundo  = { tipo, cores, direcao }: 'solida' → 1 color; 'degrade' → 2 colors (with a single color, the 2nd is a shade of it);
+//            'escurecer'/'clarear' → cores = [the shade already resolved from the current palette background] or [] without the palette
+//            (then the CSS darkens/lightens on top). Default direcao 'vertical'.
+//   Pieces with no piece named in the sentence: the background belongs to the site (to all of them, with the "tudo" target); letters apply to all pieces,
+//   except when the same sentence changes the background (then they go with it). With "in the carousels", "in the email"… the named piece applies.
+//   At /api/comando, `modo` says what to apply: 'ajuste' → only the adjustments; 'biblioteca' → only `answers` (as before);
+//   'ambos' → both; 'nenhum' → no visual command (description, undo, pin, conversation).
 
 export const PECAS = ['site', 'posts', 'email', 'anuncios'];
 export const ELEMENTOS = ['pagina', 'topo', 'secoes', 'cartoes', 'botoes', 'titulos', 'textos', 'menu', 'rodape', 'tudo'];
 export const PROPS = ['fundo', 'caixa', 'tamanho', 'peso', 'espaco', 'cor_texto', 'sombra', 'italico', 'alinhamento'];
 
-// limiares calibrados com dev/avaliar-ajustes.mjs
-export const LIMIAR = 0.5;        // um ajuste só existe se o Jev dá ≥ 50% de o comando pedir aquilo
-export const LIMIAR_MODO = 0.6;   // e se o comando é um ajuste visual (aj_modo: ajuste + ambos ≥ 60%) — cor explícita dispensa
-                                  // (medido: com ajuste pedido o mínimo foi 0,90; comandos de biblioteca chegaram a 0,50)
-export const LIMIAR_ONDE = 0.4;   // abaixo disso, o "onde" volta ao padrão (fundo da página; todas as letras)
+// thresholds calibrated with dev/avaliar-ajustes.mjs
+export const LIMIAR = 0.5;        // an adjustment only exists if the Jev gives ≥ 50% that the command asks for it
+export const LIMIAR_MODO = 0.6;   // and if the command is a visual adjustment (aj_modo: ajuste + ambos ≥ 60%) — an explicit color is exempt
+                                  // (measured: with an adjustment requested the minimum was 0.90; library commands reached 0.50)
+export const LIMIAR_ONDE = 0.4;   // below that, the "where" falls back to the default (page background; all letters)
 
-// ------------------------------------------------------------------ cores com nome (pt-BR, com sinônimos e tons)
-// [id, nome (masculino singular, como em "fundo verde"), #hex, sinônimos que o Jev lê e que o código reconhece na frase]
+// ------------------------------------------------------------------ named colors (English, with synonyms and shades)
+// [id, name (singular, as in "green background"), #hex, synonyms the Jev reads and the code recognizes in the sentence]
 const LISTA_CORES = [
-  // neutros
-  ['branco', 'branco', '#ffffff', 'white'],
-  ['creme', 'creme', '#f5ecd7', 'marfim, off-white, pérola, baunilha'],
-  ['bege', 'bege', '#e6d5b8', 'areia, palha, kraft'],
-  ['cinza_claro', 'cinza-claro', '#e4e6ea', 'gelo, cinza-gelo, cinza bem clarinho'],
-  ['cinza', 'cinza', '#9aa0a8', 'cinzento, cinza-médio, gray'],
-  ['grafite', 'grafite', '#363b44', 'cinza-escuro, chumbo, carvão, antracite'],
-  ['preto', 'preto', '#111111', 'black, preto fosco, escuro total'],
-  ['prateado', 'prateado', '#c3c7ce', 'prata, metálico, silver'],
-  // vermelhos e rosas
-  ['vermelho', 'vermelho', '#d62828', 'vermelho-vivo, escarlate, red'],
-  ['vinho', 'vinho', '#6e1c2e', 'bordô, marsala, grená, burgundy'],
-  ['coral', 'coral', '#ff7a59', 'salmão'],
-  ['rosa', 'rosa', '#ec6fa6', 'rosado, rosa-médio, chiclete'],
-  ['rosa_claro', 'rosa-claro', '#f8d3e0', 'rosa-bebê, rosé, rosinha, blush'],
-  ['pink', 'pink', '#ff2e88', 'rosa-choque, magenta, fúcsia'],
-  // laranjas, amarelos e dourados
-  ['laranja', 'laranja', '#f97316', 'alaranjado, tangerina, orange'],
-  ['terracota', 'terracota', '#c4552b', 'laranja-queimado, tijolo, ferrugem'],
-  ['pessego', 'pêssego', '#ffcba4', 'damasco, abricó'],
-  ['amarelo', 'amarelo', '#facc15', 'amarelo-vivo, canário, yellow'],
-  ['amarelo_claro', 'amarelo-claro', '#fbeea0', 'amarelo-bebê, amarelo pastel, amarelinho'],
-  ['mostarda', 'mostarda', '#d4a017', 'ocre, amarelo-queimado'],
-  ['dourado', 'dourado', '#c9a55c', 'ouro, gold, champanhe'],
-  // verdes
-  ['verde', 'verde', '#1f9d55', 'verde-folha, verde-bandeira, verde-grama, green'],
-  ['verde_claro', 'verde-claro', '#8fdca8', 'verde pastel, verdinho'],
-  ['verde_escuro', 'verde-escuro', '#14532d', 'verde-floresta, verde-garrafa'],
-  ['verde_limao', 'verde-limão', '#a3e635', 'verde-lima, verde-neon, verde fluorescente'],
-  ['verde_menta', 'verde-menta', '#a7e8cf', 'menta, hortelã'],
-  ['verde_oliva', 'verde-oliva', '#6b7a2f', 'oliva, verde-militar, verde-musgo, musgo, cáqui'],
-  ['salvia', 'verde-sálvia', '#8fa382', 'sálvia, verde acinzentado, eucalipto'],
-  ['turquesa', 'turquesa', '#2ec4b6', 'verde-água, tiffany, água-marinha'],
-  // azuis e roxos
-  ['azul', 'azul', '#2563eb', 'azul-royal, azul-cobalto, azulão, blue'],
-  ['azul_claro', 'azul-claro', '#9cc9f5', 'azul-bebê, azul-céu, celeste, azul pastel'],
-  ['azul_marinho', 'azul-marinho', '#1b2a4e', 'marinho, navy, azul-escuro, azul-noite'],
-  ['azul_petroleo', 'azul-petróleo', '#0f5f68', 'petróleo'],
-  ['ciano', 'ciano', '#22c3e6', 'azul-piscina, azul-turquesa, cyan'],
-  ['roxo', 'roxo', '#6d28d9', 'violeta, púrpura, uva, purple'],
-  ['lilas', 'lilás', '#c4b5fd', 'lavanda, roxo-claro'],
-  // marrons
-  ['marrom', 'marrom', '#7b4a2d', 'castanho, brown'],
-  ['cafe', 'café', '#4a2c20', 'chocolate, marrom-escuro, cacau'],
-  ['caramelo', 'caramelo', '#c58940', 'mel, cobre, bronze, âmbar'],
-  ['nude', 'nude', '#e3c1ad', 'cor de pele, bege-rosado'],
+  // neutrals
+  ['white', 'white', '#ffffff', 'snow, pure white'],
+  ['cream', 'cream', '#f5ecd7', 'ivory, off-white, pearl, vanilla'],
+  ['beige', 'beige', '#e6d5b8', 'sand, straw, kraft'],
+  ['light_gray', 'light-gray', '#e4e6ea', 'ice, gray-ice, very light gray'],
+  ['gray', 'gray', '#9aa0a8', 'grey, mid-gray, medium gray'],
+  ['graphite', 'graphite', '#363b44', 'dark gray, charcoal, anthracite'],
+  ['black', 'black', '#111111', 'matte black, total dark'],
+  ['silver', 'silver', '#c3c7ce', 'metallic, silver tone'],
+  // reds and pinks
+  ['red', 'red', '#d62828', 'bright red, scarlet'],
+  ['wine', 'wine', '#6e1c2e', 'bordeaux, burgundy, marsala'],
+  ['coral', 'coral', '#ff7a59', 'salmon'],
+  ['rose', 'rose', '#ec6fa6', 'pinkish, mid pink, bubblegum'],
+  ['light_pink', 'light-pink', '#f8d3e0', 'baby pink, rosé, blush'],
+  ['pink', 'pink', '#ff2e88', 'shocking pink, magenta, fuchsia'],
+  // oranges, yellows and golds
+  ['orange', 'orange', '#f97316', 'tangerine, orange tone'],
+  ['terracotta', 'terracotta', '#c4552b', 'burnt orange, brick, rust'],
+  ['peach', 'peach', '#ffcba4', 'apricot, damask'],
+  ['yellow', 'yellow', '#facc15', 'bright yellow, canary'],
+  ['light_yellow', 'light-yellow', '#fbeea0', 'baby yellow, pastel yellow'],
+  ['mustard', 'mustard', '#d4a017', 'ochre, burnt yellow'],
+  ['gold', 'gold', '#c9a55c', 'golden, champagne'],
+  // greens
+  ['green', 'green', '#1f9d55', 'leaf green, flag green, grass green'],
+  ['light_green', 'light-green', '#8fdca8', 'pastel green'],
+  ['dark_green', 'dark-green', '#14532d', 'forest green, bottle green'],
+  ['lime_green', 'lime-green', '#a3e635', 'lime, neon green, fluorescent green'],
+  ['mint_green', 'mint-green', '#a7e8cf', 'mint'],
+  ['olive_green', 'olive-green', '#6b7a2f', 'olive, military green, moss green, khaki'],
+  ['sage', 'sage-green', '#8fa382', 'sage, grayish green, eucalyptus'],
+  ['turquoise', 'turquoise', '#2ec4b6', 'water green, tiffany, aquamarine'],
+  // blues and purples
+  ['blue', 'blue', '#2563eb', 'royal blue, cobalt blue'],
+  ['light_blue', 'light-blue', '#9cc9f5', 'baby blue, sky blue, pastel blue'],
+  ['navy', 'navy', '#1b2a4e', 'navy blue, dark blue, night blue'],
+  ['petrol', 'petrol-blue', '#0f5f68', 'petrol'],
+  ['cyan', 'cyan', '#22c3e6', 'pool blue, blue turquoise'],
+  ['purple', 'purple', '#6d28d9', 'violet, grape'],
+  ['lilac', 'lilac', '#c4b5fd', 'lavender, light purple'],
+  // browns
+  ['brown', 'brown', '#7b4a2d', 'chestnut'],
+  ['coffee', 'coffee', '#4a2c20', 'chocolate, dark brown, cocoa'],
+  ['caramel', 'caramel', '#c58940', 'honey, copper, bronze, amber'],
+  ['nude', 'nude', '#e3c1ad', 'skin tone, rosy beige'],
 ];
 export const CORES = LISTA_CORES.map(([id, nome, hex, sin]) => ({ id, nome, hex, sinonimos: sin.split(',').map((s) => s.trim()).filter(Boolean) }));
 export const COR = Object.fromEntries(CORES.map((c) => [c.id, c]));
 
-// cores da marca: resolvidas com a paleta atual que o cliente manda em `marca.cores` (pri, sec, acc…)
+// brand colors: resolved with the current palette the client sends in `marca.cores` (pri, sec, acc…)
 export const CORES_MARCA = {
-  cor_da_marca: { chave: 'pri', nome: 'cor da marca', jev: 'A cor principal da marca que já existe ("cor da marca", "nossa cor", "cor do logo", "cor principal")' },
-  cor_secundaria_da_marca: { chave: 'sec', nome: 'cor secundária da marca', jev: 'A segunda cor da marca ("cor secundária da marca")' },
-  cor_de_destaque_da_marca: { chave: 'acc', nome: 'cor de destaque da marca', jev: 'A cor de destaque ou de realce da marca ("cor de destaque", "cor de realce")' },
+  brand_color: { chave: 'pri', nome: 'brand color', jev: 'The existing main brand color ("brand color", "our color", "logo color", "main color")' },
+  brand_secondary: { chave: 'sec', nome: 'brand secondary color', jev: 'The second brand color ("brand secondary color")' },
+  brand_accent: { chave: 'acc', nome: 'brand accent color', jev: 'The brand accent or highlight color ("accent color", "highlight color")' },
 };
 
-// ------------------------------------------------------------------ cor: utilidades pequenas (sem depender de js/util.mjs)
+// ------------------------------------------------------------------ color: small utilities (no dependency on js/util.mjs)
 const hex2 = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
 export function normalizarHex(h) {
   let s = String(h || '').trim().replace(/^#/, '').toLowerCase();
   if (!/^([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(s)) return null;
   if (s.length === 3) s = s.split('').map((c) => c + c).join('');
-  return '#' + s.slice(0, 6); // o canal alfa (#rrggbbaa) é descartado: o ajuste é sempre opaco
+  return '#' + s.slice(0, 6); // the alpha channel (#rrggbbaa) is discarded: the adjustment is always opaque
 }
 const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const doRgb = (r, g, b) => '#' + hex2(r) + hex2(g) + hex2(b);
@@ -110,21 +110,21 @@ function hslParaHex(h, s, l) {
   const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
   return doRgb((r + m) * 255, (g + m) * 255, (b + m) * 255);
 }
-// segunda cor de um degradê pedido com uma cor só ("degradê verde"): um tom bem mais claro (ou mais escuro, se a cor já é clara)
+// second color of a gradient requested with a single color ("green gradient"): a much lighter shade (or a darker one, if the color is already light)
 const tomDoDegrade = (h) => (luminancia(h) > 0.6 ? misturar(h, '#000000', 0.22) : misturar(h, '#ffffff', 0.72));
 
-// ------------------------------------------------------------------ texto: normalização para achar palavras-chave
+// ------------------------------------------------------------------ text: normalization to find keywords
 const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const norm = (s) => semAcento(s).toLowerCase();
 
-// ------------------------------------------------------------------ leitor determinístico de cor (#hex, rgb(), hsl())
-// Tem precedência sobre o Jev: a cor escrita em código na frase é a cor usada. O papel de cada cor (fundo × letras) vem da
-// palavra-chave forte mais próxima ANTES dela ("fundo", "background", "degradê" × "letras", "texto", "fonte", "títulos");
-// sem nenhuma antes, vale a primeira depois; elemento com fundo e texto ("botões", "topo", "cartões") sem palavra forte = fundo.
+// ------------------------------------------------------------------ deterministic color reader (#hex, rgb(), hsl())
+// It takes precedence over the Jev: the color written in code in the sentence is the color used. Each color's role (background × letters) comes from
+// the nearest strong keyword BEFORE it ("background", "bg", "gradient" × "letters", "text", "font", "titles");
+// with none before, the first one after applies; an element with both background and text ("buttons", "top", "cards") with no strong keyword = background.
 const RE_COR = /#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z])|\brgba?\(\s*(\d{1,3}(?:\.\d+)?)\s*[,\s]\s*(\d{1,3}(?:\.\d+)?)\s*[,\s]\s*(\d{1,3}(?:\.\d+)?)\s*(?:[,/]\s*[\d.]+%?\s*)?\)|\bhsla?\(\s*(-?\d{1,3}(?:\.\d+)?)(?:deg)?\s*[,\s]\s*(\d{1,3}(?:\.\d+)?)%\s*[,\s]\s*(\d{1,3}(?:\.\d+)?)%\s*(?:[,/]\s*[\d.]+%?\s*)?\)/gi;
-const RE_FORTE_FUNDO = /\b(fundos?|background|bg|degrades?|gradientes?|gradient|plano de fundo)\b/g;
-const RE_FORTE_TEXTO = /\b(letras?|textos?|fontes?|titulos?|subtitulos?|escritas?|palavras?|tipografia|caracteres)\b/g;
-const RE_CONTEINER = /\b(botao|botoes|cartao|cartoes|cards?|topo|menu|cabecalho|rodape|secao|secoes|faixas?|pagina|site|banner)\b/g;
+const RE_FORTE_FUNDO = /\b(backgrounds?|background|bg|gradients?|gradient|plane of background)\b/g;
+const RE_FORTE_TEXTO = /\b(letters?|texts?|fonts?|titles?|subtitles?|writing|words?|typography|characters)\b/g;
+const RE_CONTEINER = /\b(button|buttons|card|cards|top|menu|header|footer|section|sections|band|bands|page|site|banner)\b/g;
 
 function ultimaForte(trecho) {
   let melhor = null;
@@ -145,7 +145,7 @@ function primeiraForte(trecho) {
   return melhor && melhor.papel;
 }
 
-// → [{ hex, ini, fim, bruto, papel: 'fundo' | 'texto' | null }] na ordem da frase (índices do texto sem acento, em minúsculas)
+// → [{ hex, ini, fim, bruto, papel: 'fundo' | 'texto' | null }] in sentence order (indices of the accent-free, lowercase text)
 export function lerCores(frase) {
   const baixo = norm(frase);
   const achadas = [];
@@ -162,29 +162,29 @@ export function lerCores(frase) {
     const antes = baixo.slice(i ? achadas[i - 1].fim : 0, c.ini);
     const depois = baixo.slice(c.fim, i + 1 < achadas.length ? achadas[i + 1].ini : baixo.length);
     c.papel = ultimaForte(antes) || null;
-    if (!c.papel && i && /^\s*(e|ate|para|pra|pro|a|ao|com|,|-|→|->)?\s*$/.test(antes)) c.papel = achadas[i - 1].papel; // "degradê de #111 e #222"
+    if (!c.papel && i && /^\s*(and|to|for|with|,|-|→|->)?\s*$/.test(antes)) c.papel = achadas[i - 1].papel; // "gradient from #111 to #222"
     if (!c.papel) c.papel = primeiraForte(depois) || null;
     if (!c.papel) { RE_CONTEINER.lastIndex = 0; if (RE_CONTEINER.test(antes) || (RE_CONTEINER.lastIndex = 0, RE_CONTEINER.test(depois))) c.papel = 'fundo'; }
   });
   return achadas;
 }
 
-// a cor com nome aparece escrita na frase? ("verde", "brancas", "azul-marinho") — usado só para encaixar uma cor em código
-// ao lado de uma cor com nome no mesmo degradê
+// does the named color appear written in the sentence? ("green", "white", "navy") — used only to fit a code color
+// next to a named color in the same gradient
 function posicaoDaCor(id, baixo) {
   const c = COR[id];
   if (!c) return -1;
   let pos = -1;
   for (const t of [c.nome, ...c.sinonimos]) {
-    const base = norm(t).replace(/[-\s]+/g, '[-\\s]?').replace(/o$/, '[oa]');
-    const m = new RegExp(`(^|[^a-z])(${base})(s|es|is)?(?![a-z])`).exec(baixo);
+    const base = norm(t).replace(/[-\s]+/g, '[-\\s]?');
+    const m = new RegExp(`(^|[^a-z])(${base})(s|es)?(?![a-z])`).exec(baixo);
     if (m && (pos < 0 || m.index < pos)) pos = m.index + m[1].length;
   }
   return pos;
 }
 
-// ------------------------------------------------------------------ marca: paleta atual mandada pelo cliente
-// Aceita { cores: { pri, sec, acc, bg, ink, ... } } e guarda só valores #hex válidos.
+// ------------------------------------------------------------------ brand: current palette sent by the client
+// Accepts { cores: { pri, sec, acc, bg, ink, ... } } and keeps only valid #hex values.
 export function lerMarca(m) {
   const c = m && typeof m === 'object' && m.cores && typeof m.cores === 'object' ? m.cores : null;
   if (!c) return null;
@@ -193,7 +193,7 @@ export function lerMarca(m) {
   return Object.keys(cores).length ? { cores } : null;
 }
 
-// id de cor escolhido pelo Jev → { hex, nome } (null se não dá para resolver, ex.: "cor da marca" sem a paleta)
+// color id chosen by the Jev → { hex, nome } (null if it cannot be resolved, e.g. "brand color" without the palette)
 export function resolverCor(id, marca) {
   if (COR[id]) return { hex: COR[id].hex, nome: COR[id].nome };
   const cm = CORES_MARCA[id];
@@ -201,8 +201,8 @@ export function resolverCor(id, marca) {
   return null;
 }
 
-// ------------------------------------------------------------------ as perguntas do ajuste (tipadas, fechadas)
-// Todas são `choice` com uma opção "não pedido"/"nenhuma"/"não diz". Vão na MESMA chamada das perguntas da peça.
+// ------------------------------------------------------------------ the adjustment questions (typed, closed)
+// All of them are `choice` with a "not requested"/"none"/"does not say" option. They go in the SAME call as the piece questions.
 const escolha = (instructions, criteria) => ({ type: 'choice', instructions, criteria });
 function criteriosCor(extra) {
   const out = { ...extra };
@@ -212,108 +212,108 @@ function criteriosCor(extra) {
 }
 
 export const PERGUNTAS_AJUSTE = {
-  aj_modo: escolha('O COMANDO da pessoa pede para trocar por outra opção pronta, pede um ajuste visual exato, as duas coisas, ou nenhuma mudança visual?', {
-    biblioteca: 'Trocar por outra opção pronta ou mudar o estilo sem dar um valor exato: outro logo, outra paleta ("troca as cores", "cores mais escuras e elegantes"), outra fonte, outro layout, outro título, "mais moderno", "mais elegante", "tipo selo", "mais divertido", "mais chamativo"',
-    ajuste: 'Um ajuste visual exato e pontual: cor ou degradê do FUNDO (background), cor dos botões, caixa alta ou baixa (caps lock, maiúsculas, minúsculas), letras maiores ou menores, negrito, itálico, espaço entre letras, cor ou sombra das letras, alinhamento',
-    ambos: 'As duas coisas na mesma frase: trocar por outra opção pronta E um ajuste visual exato (ex.: "troca a fonte por uma mais moderna e deixa tudo em caixa alta")',
-    nenhum: 'Não pede mudança visual: descreve o negócio, pede para desfazer ou voltar atrás, elogia, ou é conversa',
+  aj_modo: escolha('Does the person COMMAND ask to switch to another ready-made option, ask for an exact visual adjustment, both, or no visual change?', {
+    biblioteca: 'Switch to another ready-made option or change the style without giving an exact value: another logo, another palette ("change the colors", "darker, more elegant colors"), another font, another layout, another title, "more modern", "more elegant", "badge style", "more fun", "more eye-catching"',
+    ajuste: 'An exact, one-off visual adjustment: BACKGROUND color or gradient, button color, caps or lowercase (caps lock, uppercase, lowercase), larger or smaller letters, bold, italic, letter spacing, letter color or shadow, alignment',
+    ambos: 'Both things in the same sentence: switch to another ready-made option AND an exact visual adjustment (e.g. "change the font to a more modern one and put everything in caps")',
+    nenhum: 'Does not ask for a visual change: describes the business, asks to undo or revert, compliments, or is conversation',
   }),
-  aj_pecas: escolha('Em qual peça o comando quer o ajuste?', {
-    nao_diz: 'O comando não diz a peça',
-    site: 'No site, na página, na landing page',
-    posts: 'Nos carrosséis ou posts do Instagram',
-    email: 'No e-mail marketing',
-    anuncios: 'Nos anúncios, nos banners',
-    todas: 'Em todas as peças ao mesmo tempo ("em tudo", "em todas as peças", "em todo lugar")',
+  aj_pecas: escolha('Which piece does the command want the adjustment in?', {
+    nao_diz: 'The command does not say the piece',
+    site: 'On the site, on the page, on the landing page',
+    posts: 'In the Instagram carousels or posts',
+    email: 'In the marketing email',
+    anuncios: 'In the ads, in the banners',
+    todas: 'In all pieces at the same time ("in everything", "in all pieces", "everywhere")',
   }),
-  aj_fundo: escolha('O comando pede mudar a COR DE FUNDO (background) da página ou de um elemento (topo, seções, cartões, botões, menu, rodapé)? "Botões verdes" também é cor de fundo, a dos botões. Trocar a paleta de cores da marca não é cor de fundo.', {
-    nao_pedido: 'O comando não pede mudar a cor de fundo',
-    solida: 'Fundo de uma cor só (ex.: "fundo verde", "background preto", "botões azuis", "fundo #1a7f3c")',
-    degrade: 'Fundo em degradê ou gradiente de duas cores (ex.: "degradê verde e branco", "gradiente de azul pra roxo")',
-    escurecer: 'Fundo mais escuro, sem dizer a cor (ex.: "escurece o fundo", "background mais escuro")',
-    clarear: 'Fundo mais claro, sem dizer a cor (ex.: "clareia o fundo", "background mais clarinho")',
+  aj_fundo: escolha('Does the command ask to change the BACKGROUND color of the page or of an element (top, sections, cards, buttons, menu, footer)? "Green buttons" is also a background color, the buttons\' background. Changing the brand color palette is not a background color.', {
+    nao_pedido: 'The command does not ask to change the background color',
+    solida: 'Single-color background (e.g. "green background", "black background", "blue buttons", "background #1a7f3c")',
+    degrade: 'Two-color gradient background (e.g. "green and white gradient", "gradient from blue to purple")',
+    escurecer: 'Darker background, without naming the color (e.g. "darken the background", "darker background")',
+    clarear: 'Lighter background, without naming the color (e.g. "lighten the background", "lighter background")',
   }),
-  aj_fundo_onde: escolha('Se o comando muda uma cor de fundo, de onde é esse fundo?', {
-    pagina: 'O fundo inteiro da peça: a página do site, a lâmina do carrossel, o e-mail ou o banner (é o padrão quando diz só "fundo" ou "background")',
-    topo: 'Só o topo, a primeira parte, o banner principal',
-    secoes: 'As faixas e seções do meio da página',
-    cartoes: 'Os cartões, cards e caixas dentro da peça',
-    botoes: 'Os botões',
-    menu: 'O menu, a barra de cima, o cabeçalho',
-    rodape: 'O rodapé, a parte de baixo da página',
+  aj_fundo_onde: escolha('If the command changes a background color, where is that background?', {
+    pagina: 'The whole background of the piece: the site page, the carousel slide, the email or the banner (it is the default when it only says "background" or "bg")',
+    topo: 'Only the top, the first part, the main banner',
+    secoes: 'The bands and middle sections of the page',
+    cartoes: 'The cards and boxes inside the piece',
+    botoes: 'The buttons',
+    menu: 'The menu, the top bar, the header',
+    rodape: 'The footer, the bottom part of the page',
   }),
-  aj_cor1: escolha('Qual é a PRIMEIRA cor que o comando pede para um FUNDO: o da página ou o de um elemento, como botões, topo, cartões, menu ou rodapé ("botões verdes" → verde)? No degradê, é a cor citada primeiro. Não confunda com a cor das letras. Se o comando não pede cor de fundo, escolha nenhuma.', criteriosCor({ nenhuma: 'Nenhuma: o comando não pede uma cor de fundo' })),
-  aj_cor2: escolha('No degradê de um FUNDO (da página ou de um elemento), qual é a SEGUNDA cor que o comando pede (a cor citada depois)? Se o fundo pedido é de uma cor só, ou não há degradê, escolha nenhuma.', criteriosCor({ nenhuma: 'Nenhuma: não há segunda cor de fundo' })),
-  aj_direcao: escolha('Se o comando pede degradê, em que direção?', {
-    nao_diz: 'Não diz a direção, ou não é degradê',
-    vertical: 'De cima para baixo',
-    horizontal: 'Da esquerda para a direita, de um lado para o outro',
-    diagonal: 'Na diagonal, de um canto ao outro',
-    radial: 'Do centro para fora, circular, radial',
+  aj_cor1: escolha('What is the FIRST color the command asks for a BACKGROUND: the page\'s or an element\'s, such as buttons, top, cards, menu or footer ("green buttons" → green)? In a gradient, it is the color mentioned first. Do not confuse it with the letters\' color. If the command does not ask for a background color, choose none.', criteriosCor({ nenhuma: 'None: the command does not ask for a background color' })),
+  aj_cor2: escolha('In a BACKGROUND gradient (page or element), what is the SECOND color the command asks for (the color mentioned later)? If the requested background is a single color, or there is no gradient, choose none.', criteriosCor({ nenhuma: 'None: there is no second background color' })),
+  aj_direcao: escolha('If the command asks for a gradient, in which direction?', {
+    nao_diz: 'Does not say the direction, or it is not a gradient',
+    vertical: 'From top to bottom',
+    horizontal: 'From left to right, from one side to the other',
+    diagonal: 'Diagonally, from one corner to the other',
+    radial: 'From the center outward, circular, radial',
   }),
-  aj_caixa: escolha('O comando pede mudar maiúsculas e minúsculas das letras?', {
-    nao_pedido: 'Não fala de maiúsculas ou minúsculas',
-    maiusculas: 'Tudo em MAIÚSCULAS: caixa alta, caps lock, letras garrafais, letra de forma',
-    minusculas: 'Tudo em minúsculas: caixa baixa, sem nenhuma maiúscula',
-    capitalizada: 'Primeira Letra De Cada Palavra Maiúscula',
-    normal: 'Voltar ao normal: tirar a caixa alta, tirar o caps lock, desfazer as maiúsculas',
+  aj_caixa: escolha('Does the command ask to change uppercase and lowercase letters?', {
+    nao_pedido: 'Does not mention uppercase or lowercase',
+    maiusculas: 'Everything in UPPERCASE: caps, caps lock, big letters',
+    minusculas: 'Everything in lowercase: no uppercase at all',
+    capitalizada: 'First Letter Of Each Word Capitalized',
+    normal: 'Back to normal: remove the uppercase, remove caps lock, undo the capitals',
   }),
-  aj_tamanho: escolha('O comando pede mudar o TAMANHO das letras?', {
-    nao_pedido: 'Não fala do tamanho das letras',
-    bem_menor: 'Letras bem menores, muito menores',
-    menor: 'Letras um pouco menores, diminuir a letra',
-    maior: 'Letras um pouco maiores, aumentar a letra',
-    bem_maior: 'Letras bem maiores, muito maiores, enormes',
+  aj_tamanho: escolha('Does the command ask to change the SIZE of the letters?', {
+    nao_pedido: 'Does not mention the letter size',
+    bem_menor: 'Much smaller letters',
+    menor: 'Slightly smaller letters, shrink the type',
+    maior: 'Slightly larger letters, enlarge the type',
+    bem_maior: 'Much larger letters, huge',
   }),
-  aj_peso: escolha('O comando pede letras mais grossas ou mais finas?', {
-    nao_pedido: 'Não fala da grossura das letras',
-    negrito: 'Negrito, bold, letras mais grossas, mais fortes, mais pesadas',
-    fino: 'Letras mais finas, mais leves, sem negrito',
+  aj_peso: escolha('Does the command ask for thicker or thinner letters?', {
+    nao_pedido: 'Does not mention the letter weight',
+    negrito: 'Bold, thicker letters, stronger, heavier',
+    fino: 'Thinner, lighter letters, not bold',
   }),
-  aj_espaco: escolha('O comando pede mudar o espaço ENTRE AS LETRAS (não entre seções ou linhas)?', {
-    nao_pedido: 'Não fala do espaço entre as letras',
-    amplo: 'Letras mais espaçadas, mais afastadas umas das outras',
-    junto: 'Letras mais juntas, mais coladas, mais apertadas',
+  aj_espaco: escolha('Does the command ask to change the spacing BETWEEN LETTERS (not between sections or lines)?', {
+    nao_pedido: 'Does not mention letter spacing',
+    amplo: 'More spaced letters, further apart from each other',
+    junto: 'Tighter letters, closer together',
   }),
-  aj_cor_texto: escolha('Que cor o comando pede para as LETRAS (textos, títulos, fontes)? Não confunda com a cor do fundo.', criteriosCor({
-    nenhuma: 'Nenhuma: o comando não pede cor para as letras',
-    claras: 'Letras mais claras, sem dizer a cor',
-    escuras: 'Letras mais escuras, sem dizer a cor',
+  aj_cor_texto: escolha('What color does the command ask for the LETTERS (texts, titles, fonts)? Do not confuse it with the background color.', criteriosCor({
+    nenhuma: 'None: the command does not ask for a letter color',
+    claras: 'Lighter letters, without naming the color',
+    escuras: 'Darker letters, without naming the color',
   })),
-  aj_sombra: escolha('O comando pede sombra?', {
-    nao_pedido: 'Não fala de sombra',
-    com: 'Com sombra, sombreado, efeito de sombra',
-    sem: 'Sem sombra, tirar a sombra',
+  aj_sombra: escolha('Does the command ask for a shadow?', {
+    nao_pedido: 'Does not mention a shadow',
+    com: 'With a shadow, shadowed, shadow effect',
+    sem: 'No shadow, remove the shadow',
   }),
-  aj_italico: escolha('O comando pede letras em itálico?', {
-    nao_pedido: 'Não fala de itálico',
-    sim: 'Em itálico, letras inclinadas',
-    nao: 'Tirar o itálico, letras retas',
+  aj_italico: escolha('Does the command ask for italic letters?', {
+    nao_pedido: 'Does not mention italics',
+    sim: 'In italics, slanted letters',
+    nao: 'Remove the italics, straight letters',
   }),
-  aj_alinhamento: escolha('O comando pede mudar o alinhamento dos textos?', {
-    nao_pedido: 'Não fala de alinhamento',
-    centro: 'Centralizado, no meio',
-    esquerda: 'Alinhado à esquerda',
+  aj_alinhamento: escolha('Does the command ask to change the text alignment?', {
+    nao_pedido: 'Does not mention alignment',
+    centro: 'Centered, in the middle',
+    esquerda: 'Left aligned',
   }),
-  aj_onde: escolha('Em quais letras o comando quer a mudança de letra (caixa, tamanho, negrito, itálico, espaço, cor, sombra ou alinhamento)?', {
-    tudo: 'Em todas as letras e textos ("todas as fontes", "tudo", "as letras") — é o padrão',
-    titulos: 'Só nos títulos',
-    textos: 'Só nos textos corridos, parágrafos e descrições',
-    botoes: 'Só nos botões',
-    cartoes: 'Só nos cartões e caixas',
-    topo: 'Só no topo, no banner principal',
-    menu: 'Só no menu, na barra de cima',
-    rodape: 'Só no rodapé',
+  aj_onde: escolha('On which letters does the command want the letter change (case, size, bold, italic, spacing, color, shadow or alignment)?', {
+    tudo: 'On all letters and texts ("all fonts", "everything", "the letters") — it is the default',
+    titulos: 'Only on the titles',
+    textos: 'Only on body texts, paragraphs and descriptions',
+    botoes: 'Only on the buttons',
+    cartoes: 'Only on the cards and boxes',
+    topo: 'Only on the top, the main banner',
+    menu: 'Only on the menu, the top bar',
+    rodape: 'Only on the footer',
   }),
 };
 export const IDS_AJUSTE = Object.keys(PERGUNTAS_AJUSTE);
 export function perguntasAjuste() { return PERGUNTAS_AJUSTE; }
 
-// ------------------------------------------------------------------ leitura das respostas do Jev
+// ------------------------------------------------------------------ reading the Jev answers
 const probs = (a) => (a && a.probabilities) || {};
-// probabilidade de o comando pedir ALGO nesta pergunta = 1 − p(opções "nulas")
+// probability that the command asks for SOMETHING in this question = 1 − p("null" options)
 function pPedido(a, nulas) { const p = probs(a); return a ? Math.max(0, 1 - nulas.reduce((s, k) => s + (p[k] || 0), 0)) : 0; }
-// opção mais provável fora das "nulas"
+// most likely option outside the "null" ones
 function melhor(a, nulas = []) {
   let k = null, v = -1;
   for (const [o, p] of Object.entries(probs(a))) if (!nulas.includes(o) && p > v) { k = o; v = p; }
@@ -324,10 +324,10 @@ const arred = (p) => Math.round(p * 100) / 100;
 export function idAjuste(prop, pecas, elemento) { return `${prop}|${pecas.join('+')}|${elemento}`; }
 const ordenarPecas = (lista) => PECAS.filter((p) => lista.includes(p));
 
-// peças do ajuste: a peça que o comando diz ("nos carrosséis", "em todas as peças"); senão a peça do alvo do roteador.
-// Sem peça: o FUNDO é do site (ou de tudo, se o alvo é "tudo"); as LETRAS valem para todas as peças (a tipografia é da
-// marca: "tira o caps lock" precisa pegar o mesmo id de "todas as fontes em caps lock"), menos quando a mesma frase muda
-// o fundo: aí as letras vão junto com o fundo ("fundo preto com letras brancas" não deixa letra branca em peça clara).
+// pieces of the adjustment: the piece the command names ("in the carousels", "in all pieces"); otherwise the target piece of the router.
+// No piece: the BACKGROUND belongs to the site (or to everything, if the target is "tudo"); the LETTERS apply to all pieces (typography belongs to the
+// brand: "remove caps lock" must hit the same id as "all fonts in caps lock"), except when the same sentence changes
+// the background: then the letters go with the background ("black background with white letters" does not leave white letters on a light piece).
 function pecasDoComando(A, alvo) {
   const [k, p] = melhor(A.aj_pecas, ['nao_diz']);
   const dita = k && p >= LIMIAR ? (k === 'todas' ? PECAS.slice() : [k]) : PECAS.includes(alvo) ? [alvo] : null;
@@ -339,12 +339,12 @@ function pecasDoComando(A, alvo) {
 
 const FATOR = { bem_menor: 0.85, menor: 0.93, maior: 1.1, bem_maior: 1.22 };
 
-// answers: respostas do Jev às perguntas aj_* (pode vir junto com as da peça; as outras chaves são ignoradas)
-// comando: a frase da pessoa; alvo: o alvo do roteador; marca: { cores: { pri, sec, acc, bg, ... } } (paleta atual)
+// answers: the Jev answers to the aj_* questions (may come together with the piece ones; other keys are ignored)
+// comando: the person's sentence; alvo: the router target; marca: { cores: { pri, sec, acc, bg, ... } } (current palette)
 export function interpretarAjustes(answers, comando, alvo, marca) {
   const A = answers || {};
   const texto = String(comando || '').trim();
-  if (alvo === 'logo' || alvo === 'slogan') return []; // o logo e o slogan têm opções próprias na biblioteca
+  if (alvo === 'logo' || alvo === 'slogan') return []; // the logo and the slogan have their own options in the library
   const explicitas = lerCores(texto);
   const pm = probs(A.aj_modo);
   const pModo = (pm.ajuste || 0) + (pm.ambos || 0);
@@ -362,22 +362,22 @@ export function interpretarAjustes(answers, comando, alvo, marca) {
     out.push(aj);
   };
 
-  // ----- cores escritas em código (#hex, rgb(), hsl()): vencem a cor com nome que o Jev escolheu para o mesmo lugar
+  // ----- colors written in code (#hex, rgb(), hsl()): they beat the named color the Jev chose for the same place
   const expFundo = explicitas.filter((c) => c.papel === 'fundo');
   const expTexto = explicitas.filter((c) => c.papel === 'texto');
   const expSolta = explicitas.filter((c) => !c.papel);
   const falaDegrade = /degrad|gradien/.test(baixo);
 
-  // ----- fundo
+  // ----- background
   const pFundo = pPedido(A.aj_fundo, ['nao_pedido']);
   let [tipoFundo] = melhor(A.aj_fundo, ['nao_pedido']);
   const pTexto = pPedido(A.aj_cor_texto, ['nenhuma']);
   const querTextoCor = pTexto >= LIMIAR;
   let fundoPedido = pFundo >= LIMIAR && !!tipoFundo;
-  // cor em código sem papel claro: vai para o fundo, a menos que o comando só peça cor de letra
+  // code color with no clear role: it goes to the background, unless the command only asks for a letter color
   const codFundo = expFundo.length ? expFundo : fundoPedido || !querTextoCor ? expSolta : [];
   if (codFundo.length) {
-    if (!fundoPedido) { fundoPedido = true; tipoFundo = 'solida'; } // "cor explícita na frase sempre vence"
+    if (!fundoPedido) { fundoPedido = true; tipoFundo = 'solida'; } // "an explicit color in the sentence always wins"
     if (tipoFundo === 'escurecer' || tipoFundo === 'clarear') tipoFundo = 'solida';
     if (tipoFundo === 'solida' && codFundo.length >= 2 && falaDegrade) tipoFundo = 'degrade';
   }
@@ -386,7 +386,7 @@ export function interpretarAjustes(answers, comando, alvo, marca) {
     const elemento = ondeF && pOndeF >= LIMIAR_ONDE ? ondeF : 'pagina';
     const [dir, pDir] = melhor(A.aj_direcao, ['nao_diz']);
     const direcao = dir && pDir >= LIMIAR ? dir : 'vertical';
-    // cores do Jev (com nome), na ordem pedida
+    // Jev colors (named), in the requested order
     const jev = [];
     for (const q of ['aj_cor1', 'aj_cor2']) {
       const [id] = melhor(A[q], ['nenhuma']);
@@ -401,26 +401,26 @@ export function interpretarAjustes(answers, comando, alvo, marca) {
       if (codFundo.length >= 2) lista = codFundo.slice(0, 2).map((c) => ({ hex: c.hex, nome: c.hex.toUpperCase(), pos: c.ini }));
       else if (codFundo.length === 1) {
         const cod = { hex: codFundo[0].hex, nome: codFundo[0].hex.toUpperCase(), pos: codFundo[0].ini };
-        const comNome = jev.find((x) => x.pos >= 0); // uma cor com nome que está escrita na frase entra ao lado da cor em código
+        const comNome = jev.find((x) => x.pos >= 0); // a named color written in the sentence joins the code color
         lista = comNome ? [cod, comNome].sort((a, b) => a.pos - b.pos) : [cod];
       } else lista = jev.slice(0, 2);
-      if (lista.length === 1) lista.push({ hex: tomDoDegrade(lista[0].hex), nome: luminancia(lista[0].hex) > 0.6 ? 'tom mais escuro' : 'tom mais claro' });
+      if (lista.length === 1) lista.push({ hex: tomDoDegrade(lista[0].hex), nome: luminancia(lista[0].hex) > 0.6 ? 'darker shade' : 'lighter shade' });
       if (lista.length) { cores = lista.map((x) => x.hex); nomes = lista.map((x) => x.nome); }
     } else if (tipoFundo === 'escurecer' || tipoFundo === 'clarear') {
-      // relativo ao fundo atual: com a paleta, já vai resolvido num tom; sem ela, cores = [] e o CSS escurece/clareia por cima
+      // relative to the current background: with the palette, it already goes resolved to a shade; without it, cores = [] and the CSS darkens/lightens on top
       const bg = mk && mk.cores && mk.cores.bg;
       if (bg) {
         const claro = luminancia(bg) > 0.4;
         cores = [tipoFundo === 'escurecer' ? misturar(bg, '#000000', claro ? 0.35 : 0.45) : misturar(bg, '#ffffff', claro ? 0.6 : 0.25)];
-        nomes = [tipoFundo === 'escurecer' ? 'tom mais escuro' : 'tom mais claro'];
+        nomes = [tipoFundo === 'escurecer' ? 'darker shade' : 'lighter shade'];
       }
     }
-    // cor pedida mas impossível de resolver (ex.: "cor da marca" sem a paleta): sem ajuste de fundo, em vez de uma cor errada
+    // color requested but impossible to resolve (e.g. "brand color" without the palette): no background adjustment, instead of a wrong color
     if (cores.length || tipoFundo === 'escurecer' || tipoFundo === 'clarear') add('fundo', elemento, { tipo: tipoFundo, cores, direcao }, pFundo, nomes, pecasFundo);
   }
   const pecasLetras = ordenarPecas(P.letras(out.length > 0) || pecasFundo);
 
-  // ----- letras: onde
+  // ----- letters: where
   const [ondeT, pOndeT] = melhor(A.aj_onde);
   const ondeLetras = ondeT && pOndeT >= LIMIAR_ONDE ? ondeT : 'tudo';
 
@@ -438,7 +438,7 @@ export function interpretarAjustes(answers, comando, alvo, marca) {
     const [v] = melhor(A[q], ['nao_pedido']);
     if (p >= LIMIAR && validos.includes(v)) ordem.push([prop, v, p]);
   }
-  // tamanho: primeiro o sentido (maior × menor), depois quanto
+  // size: first the direction (larger × smaller), then how much
   {
     const pr = probs(A.aj_tamanho);
     const p = pPedido(A.aj_tamanho, ['nao_pedido']);
@@ -448,7 +448,7 @@ export function interpretarAjustes(answers, comando, alvo, marca) {
       ordem.push(['tamanho', FATOR[k], p]);
     }
   }
-  // cor das letras: cor em código > cor com nome do Jev; "claras"/"escuras" sem cor
+  // letter color: code color > Jev named color; "lighter"/"darker" with no color
   {
     const cod = expTexto[0] || (querTextoCor ? expSolta.find((c) => !codFundo.includes(c)) : null);
     if (cod) ordem.push(['cor_texto', { cor: cod.hex }, pTexto, [cod.hex.toUpperCase()]]);
@@ -465,8 +465,8 @@ export function interpretarAjustes(answers, comando, alvo, marca) {
   return out;
 }
 
-// modo do comando: 'biblioteca' (trocar por opção pronta, como antes) · 'ajuste' · 'ambos' · 'nenhum'
-// temBiblioteca: o alvo tem perguntas da biblioteca (ou é "tudo", que refaz tudo com a fala).
+// command mode: 'biblioteca' (switch to a ready-made option, as before) · 'ajuste' · 'ambos' · 'nenhum'
+// temBiblioteca: the target has library questions (or is "tudo", which rebuilds everything from the speech).
 export function modoDoComando({ tipo, answers, ajustes, temBiblioteca }) {
   if (tipo !== 'comando_de_edicao') return 'nenhum';
   const pm = probs(answers && answers.aj_modo);
@@ -475,46 +475,46 @@ export function modoDoComando({ tipo, answers, ajustes, temBiblioteca }) {
   return temBiblioteca ? 'biblioteca' : 'nenhum';
 }
 
-// ------------------------------------------------------------------ rótulo curto em pt-BR, gerado a partir do valor
+// ------------------------------------------------------------------ short label generated from the value
 const NOME_POR_HEX = Object.fromEntries(CORES.map((c) => [c.hex, c.nome]));
 const nomeCor = (hex, nome) => nome || NOME_POR_HEX[normalizarHex(hex)] || String(hex || '').toUpperCase();
-const FUNDO_DE = { pagina: 'Fundo', topo: 'Fundo do topo', secoes: 'Fundo das seções', cartoes: 'Fundo dos cartões', botoes: 'Botões', menu: 'Fundo do menu', rodape: 'Fundo do rodapé', titulos: 'Fundo dos títulos', textos: 'Fundo dos textos', tudo: 'Todos os fundos' };
-const EM_ONDE = { tudo: 'em tudo', titulos: 'nos títulos', textos: 'nos textos', botoes: 'nos botões', cartoes: 'nos cartões', topo: 'no topo', menu: 'no menu', rodape: 'no rodapé', pagina: 'na página', secoes: 'nas seções' };
-const COR_DE = { tudo: 'Cor das letras', titulos: 'Cor dos títulos', textos: 'Cor dos textos', botoes: 'Cor das letras dos botões', cartoes: 'Cor das letras dos cartões', topo: 'Cor das letras do topo', menu: 'Cor das letras do menu', rodape: 'Cor das letras do rodapé', pagina: 'Cor das letras', secoes: 'Cor das letras das seções' };
-const NOME_PECA = { site: 'site', posts: 'carrosséis', email: 'e-mail', anuncios: 'anúncios' };
+const FUNDO_DE = { pagina: 'Background', topo: 'Top background', secoes: 'Section background', cartoes: 'Card background', botoes: 'Buttons', menu: 'Menu background', rodape: 'Footer background', titulos: 'Title background', textos: 'Text background', tudo: 'All backgrounds' };
+const EM_ONDE = { tudo: 'everywhere', titulos: 'on the titles', textos: 'on the texts', botoes: 'on the buttons', cartoes: 'on the cards', topo: 'on the top', menu: 'on the menu', rodape: 'on the footer', pagina: 'on the page', secoes: 'on the sections' };
+const COR_DE = { tudo: 'Letter color', titulos: 'Title color', textos: 'Text color', botoes: 'Button letter color', cartoes: 'Card letter color', topo: 'Top letter color', menu: 'Menu letter color', rodape: 'Footer letter color', pagina: 'Letter color', secoes: 'Section letter color' };
+const NOME_PECA = { site: 'site', posts: 'carousels', email: 'email', anuncios: 'ads' };
 
 export function rotuloAjuste(aj, nomes) {
   if (!aj || !aj.prop) return '';
   const el = aj.elemento || 'tudo', v = aj.valor;
   const todas = Array.isArray(aj.pecas) && PECAS.every((p) => aj.pecas.includes(p));
-  const pecasTxt = !Array.isArray(aj.pecas) || (aj.pecas.length === 1 && aj.pecas[0] === 'site') ? '' : todas ? 'todas as peças' : aj.pecas.map((p) => NOME_PECA[p] || p).join(', ');
+  const pecasTxt = !Array.isArray(aj.pecas) || (aj.pecas.length === 1 && aj.pecas[0] === 'site') ? '' : todas ? 'all pieces' : aj.pecas.map((p) => NOME_PECA[p] || p).join(', ');
   let onde = EM_ONDE[el] || '';
   let sufixo = pecasTxt ? ` (${pecasTxt})` : '';
-  if (el === 'tudo' && todas) { onde = 'em todas as peças'; sufixo = ''; }
+  if (el === 'tudo' && todas) { onde = 'on all pieces'; sufixo = ''; }
   let r;
   switch (aj.prop) {
     case 'fundo': {
-      const base = FUNDO_DE[el] || 'Fundo', plural = el === 'botoes';
+      const base = FUNDO_DE[el] || 'Background', plural = el === 'botoes';
       const cs = (v && v.cores) || [], ns = cs.map((h, i) => nomeCor(h, nomes && nomes[i]));
-      const liga = (n) => (/^cor /.test(n) ? `na ${n}` : plural ? `em ${n}` : n);
-      if (v && v.tipo === 'degrade') r = `${base} em degradê ${ns.join(' → ')}${v.direcao && v.direcao !== 'vertical' ? ` (${{ horizontal: 'horizontal', diagonal: 'diagonal', radial: 'do centro' }[v.direcao] || v.direcao})` : ''}`;
-      else if (v && v.tipo === 'escurecer') r = `${base} mais escuro${plural ? 's' : ''}`;
-      else if (v && v.tipo === 'clarear') r = `${base} mais claro${plural ? 's' : ''}`;
+      const liga = (n) => (/^[a-z-]+ color$/.test(n) ? `in ${n}` : plural ? `in ${n}` : n);
+      if (v && v.tipo === 'degrade') r = `${base} in a gradient ${ns.join(' → ')}${v.direcao && v.direcao !== 'vertical' ? ` (${{ horizontal: 'horizontal', diagonal: 'diagonal', radial: 'from the center' }[v.direcao] || v.direcao})` : ''}`;
+      else if (v && v.tipo === 'escurecer') r = `${base} darker${plural ? 's' : ''}`;
+      else if (v && v.tipo === 'clarear') r = `${base} lighter${plural ? 's' : ''}`;
       else r = `${base} ${liga(ns[0] || '')}`.trim();
       break;
     }
-    case 'caixa': r = `${{ maiusculas: 'Caixa alta', minusculas: 'Minúsculas', capitalizada: 'Iniciais maiúsculas', normal: 'Caixa normal' }[v] || 'Caixa'} ${onde}`; break;
-    case 'tamanho': r = `Letras ${v >= 1.15 ? 'bem maiores' : v > 1 ? 'maiores' : v <= 0.88 ? 'bem menores' : 'menores'} ${onde}`; break;
-    case 'peso': r = `${v === 'fino' ? 'Letras finas' : 'Negrito'} ${onde}`; break;
-    case 'espaco': r = `Letras mais ${v === 'junto' ? 'juntas' : 'espaçadas'} ${onde}`; break;
+    case 'caixa': r = `${{ maiusculas: 'Uppercase', minusculas: 'Lowercase', capitalizada: 'Title case', normal: 'Normal case' }[v] || 'Case'} ${onde}`; break;
+    case 'tamanho': r = `Letters ${v >= 1.15 ? 'much larger' : v > 1 ? 'larger' : v <= 0.88 ? 'much smaller' : 'smaller'} ${onde}`; break;
+    case 'peso': r = `${v === 'fino' ? 'Thin letters' : 'Bold'} ${onde}`; break;
+    case 'espaco': r = `${v === 'junto' ? 'Tighter' : 'More spaced'} letters ${onde}`; break;
     case 'cor_texto':
-      if (v === 'claro' || v === 'escuro') r = `Letras mais ${v === 'claro' ? 'claras' : 'escuras'} ${onde}`;
-      else { r = `${COR_DE[el] || 'Cor das letras'}: ${nomeCor(v && v.cor, nomes && nomes[0])}`; if (el === 'tudo' && todas) sufixo = ' (todas as peças)'; }
+      if (v === 'claro' || v === 'escuro') r = `${v === 'claro' ? 'Lighter' : 'Darker'} letters ${onde}`;
+      else { r = `${COR_DE[el] || 'Letter color'}: ${nomeCor(v && v.cor, nomes && nomes[0])}`; if (el === 'tudo' && todas) sufixo = ' (all pieces)'; }
       break;
-    case 'sombra': r = `${v === 'sem' ? 'Sem sombra' : 'Sombra'} ${el === 'tudo' && !todas ? 'nas letras' : onde}`; break;
-    case 'italico': r = `${v === 'nao' ? 'Sem itálico' : 'Itálico'} ${onde}`; break;
+    case 'sombra': r = `${v === 'sem' ? 'No shadow' : 'Shadow'} ${el === 'tudo' && !todas ? 'on the letters' : onde}`; break;
+    case 'italico': r = `${v === 'nao' ? 'No italics' : 'Italic'} ${onde}`; break;
     case 'alinhamento':
-      r = el === 'tudo' ? `Textos ${v === 'esquerda' ? 'alinhados à esquerda' : 'centralizados'}${todas ? ' em todas as peças' : ''}` : `${v === 'esquerda' ? 'Alinhado à esquerda' : 'Centralizado'} ${onde}`;
+      r = el === 'tudo' ? `Text ${v === 'esquerda' ? 'left aligned' : 'centered'}${todas ? ' on all pieces' : ''}` : `${v === 'esquerda' ? 'Left aligned' : 'Centered'} ${onde}`;
       break;
     default: r = aj.prop;
   }

@@ -1,12 +1,12 @@
-// Detector de Golpes — cole qualquer mensagem (WhatsApp, SMS, e-mail) e o Jev diz, em ~300 ms,
-// se é golpe, de que tipo, quais sinais de alerta aparecem e o que fazer. Uma única chamada, 12 perguntas.
+// Scam Detector — paste any message (WhatsApp, SMS, email) and Jev tells you, in ~300 ms,
+// whether it is a scam, which type, which warning signs show up and what to do. A single call, 12 questions.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp, HttpError, top } from '../../shared/server/kit.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = process.env.DATA_DIR || path.join(DIR, 'data-runtime'); // gerado em execução (fora do deploy)
+const DATA_DIR = process.env.DATA_DIR || path.join(DIR, 'data-runtime'); // generated at runtime (outside the deploy)
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const STATS = path.join(DATA_DIR, 'stats.json');
 let stats = { analises: 0, golpes: 0, porTipo: {} };
@@ -14,85 +14,85 @@ try { stats = { ...stats, ...JSON.parse(fs.readFileSync(STATS, 'utf8')) }; } cat
 const saveStats = () => fs.writeFile(STATS, JSON.stringify(stats), () => {});
 
 const TIPOS = {
-  falso_parente: 'Falso parente/amigo: diz ter trocado de número e pede dinheiro ou favor urgente',
-  falso_banco: 'Falsa central do banco/cartão: alerta de compra, bloqueio ou pede para ligar/confirmar dados',
-  taxa_entrega: 'Falsa taxa de entrega/Correios/alfândega: encomenda retida até pagar uma taxa',
-  emprego_falso: 'Falso emprego ou "tarefas pagas": ganhar dinheiro curtindo vídeos, avaliando produtos etc.',
-  investimento_milagroso: 'Investimento milagroso: lucro garantido, robô de trading, pirâmide, cripto',
-  roubo_de_conta: 'Roubo de conta: pede código de verificação/SMS, senha ou acesso ao WhatsApp/app',
-  premio_falso: 'Prêmio/sorteio falso: "você ganhou", mas precisa pagar taxa para liberar',
-  boleto_falso: 'Boleto ou cobrança falsa: dívida, acordo, Serasa, conta a pagar com desconto urgente',
-  romance: 'Golpe do romance/amizade virtual: relacionamento online que termina pedindo dinheiro',
-  sequestro_falso: 'Falso sequestro ou emergência: ameaça contra familiar e exige pagamento',
-  outro_golpe: 'Outro tipo de golpe ou fraude',
-  nao_e_golpe: 'Não é golpe: mensagem legítima, pessoal ou comercial sem intenção de enganar',
+  falso_parente: 'Fake relative/friend: claims to have a new number and asks for money or an urgent favor',
+  falso_banco: 'Fake bank/card center: purchase alert, block or asking you to call/confirm details',
+  taxa_entrega: 'Fake delivery/post office/customs fee: parcel held until a fee is paid',
+  emprego_falso: 'Fake job or "paid tasks": earn money liking videos, reviewing products, etc.',
+  investimento_milagroso: 'Miracle investment: guaranteed profit, trading bot, pyramid scheme, crypto',
+  roubo_de_conta: 'Account theft: asks for a verification code/SMS, password or WhatsApp/app access',
+  premio_falso: 'Fake prize/raffle: "you won", but you must pay a fee to release it',
+  boleto_falso: 'Fake invoice or charge: debt, settlement, credit bureau, bill with an urgent discount',
+  romance: 'Romance/virtual friendship scam: an online relationship that ends in a request for money',
+  sequestro_falso: 'Fake kidnapping or emergency: a threat against a relative demanding payment',
+  outro_golpe: 'Another type of scam or fraud',
+  nao_e_golpe: 'Not a scam: a legitimate message, personal or commercial, with no intent to deceive',
 };
 const TIPO_LABEL = {
-  falso_parente: 'Falso parente / "troquei de número"', falso_banco: 'Falsa central do banco', taxa_entrega: 'Falsa taxa de entrega',
-  emprego_falso: 'Falso emprego / tarefas pagas', investimento_milagroso: 'Investimento milagroso', roubo_de_conta: 'Roubo de conta (código/senha)',
-  premio_falso: 'Prêmio falso', boleto_falso: 'Boleto / cobrança falsa', romance: 'Golpe do romance', sequestro_falso: 'Falso sequestro',
-  outro_golpe: 'Outro golpe', nao_e_golpe: 'Não é golpe',
+  falso_parente: 'Fake relative / "I changed my number"', falso_banco: 'Fake bank center', taxa_entrega: 'Fake delivery fee',
+  emprego_falso: 'Fake job / paid tasks', investimento_milagroso: 'Miracle investment', roubo_de_conta: 'Account theft (code/password)',
+  premio_falso: 'Fake prize', boleto_falso: 'Fake invoice / charge', romance: 'Romance scam', sequestro_falso: 'Fake kidnapping',
+  outro_golpe: 'Other scam', nao_e_golpe: 'Not a scam',
 };
 const SINAIS = [
-  ['sinal_urgencia', 'Pressão de tempo / urgência', 'A mensagem cria urgência ou pressão de tempo (ex.: "hoje", "em 24h", "imediatamente", "últimas vagas")?'],
-  ['sinal_dinheiro', 'Pede dinheiro, PIX ou taxa', 'A mensagem pede dinheiro, PIX, transferência, depósito, pagamento de taxa ou de boleto?'],
-  ['sinal_dados', 'Pede código, senha ou dados', 'A mensagem pede código de verificação, senha, token, dados do cartão, CPF ou outros dados pessoais?'],
-  ['sinal_link', 'Link ou site suspeito', 'A mensagem contém um link ou pede para acessar um site que não parece ser o oficial da empresa citada?'],
-  ['sinal_imitacao', 'Usa nome de alguém conhecido', 'A mensagem afirma vir de um banco, empresa, órgão público, marca, ou de um parente/amigo com número novo, e usa essa identidade para pedir algo ou dar um alerta?'],
-  ['sinal_bom_demais', 'Bom demais para ser verdade', 'A mensagem promete ganho, prêmio, lucro, emprego fácil ou desconto bom demais para ser verdade?'],
-  ['sinal_novo_numero', 'Troca de número ou de canal', 'A mensagem diz que a pessoa trocou de número/conta ou tenta levar a conversa para outro canal?'],
-  ['sinal_ameaca', 'Ameaça ou medo', 'A mensagem usa ameaça ou medo (bloqueio, desativação, processo, prisão, nome sujo, perigo a um familiar)?'],
+  ['sinal_urgencia', 'Time pressure / urgency', 'Does the message create urgency or time pressure (e.g. "today", "within 24h", "immediately", "last spots")?'],
+  ['sinal_dinheiro', 'Asks for money, PIX or a fee', 'Does the message ask for money, a bank transfer, a deposit, a fee payment or an invoice payment?'],
+  ['sinal_dados', 'Asks for a code, password or data', 'Does the message ask for a verification code, password, token, card details, national ID or other personal data?'],
+  ['sinal_link', 'Suspicious link or site', 'Does the message contain a link or ask you to open a site that does not look like the official site of the company mentioned?'],
+  ['sinal_imitacao', 'Uses a known name', 'Does the message claim to come from a bank, company, public agency, brand, or a relative/friend with a new number, and use that identity to ask for something or raise an alert?'],
+  ['sinal_bom_demais', 'Too good to be true', 'Does the message promise a gain, prize, profit, easy job or a discount that is too good to be true?'],
+  ['sinal_novo_numero', 'Number or channel change', 'Does the message say the person changed number/account or try to move the conversation to another channel?'],
+  ['sinal_ameaca', 'Threat or fear', 'Does the message use a threat or fear (block, deactivation, lawsuit, arrest, damaged credit, danger to a relative)?'],
 ];
 const ACOES = {
-  nao_responder_bloquear: 'Não responda, bloqueie o contato e denuncie a mensagem',
-  confirmar_por_outro_canal: 'Ligue para a pessoa no número antigo (ou por vídeo) antes de qualquer PIX',
-  contatar_banco_oficial: 'Fale com o banco apenas pelo app oficial ou pelo número atrás do cartão',
-  nao_clicar_link: 'Não clique no link; acesse o site oficial digitando o endereço você mesmo',
-  nunca_passar_codigo: 'Nunca informe códigos de verificação ou senhas; ative a verificação em duas etapas',
-  desconfiar_promessa: 'Desconfie: lucro garantido e prêmio que exige taxa não existem',
-  pode_responder: 'Parece seguro: pode responder normalmente, com o cuidado de sempre',
+  nao_responder_bloquear: 'Do not reply, block the contact and report the message',
+  confirmar_por_outro_canal: 'Call the person on the old number (or by video) before any payment',
+  contatar_banco_oficial: 'Talk to the bank only through the official app or the number on the back of the card',
+  nao_clicar_link: 'Do not click the link; reach the official site by typing the address yourself',
+  nunca_passar_codigo: 'Never share verification codes or passwords; turn on two-step verification',
+  desconfiar_promessa: 'Be suspicious: guaranteed profit and prizes that charge a fee do not exist',
+  pode_responder: 'Looks safe: you can reply normally, with the usual care',
 };
 const ACAO_LABEL = {
-  nao_responder_bloquear: 'Não responda. Bloqueie e denuncie.', confirmar_por_outro_canal: 'Confirme por outro canal antes de pagar.',
-  contatar_banco_oficial: 'Fale com o banco só pelos canais oficiais.', nao_clicar_link: 'Não clique no link.',
-  nunca_passar_codigo: 'Nunca passe códigos ou senhas.', desconfiar_promessa: 'Promessa boa demais = golpe.', pode_responder: 'Parece seguro.',
+  nao_responder_bloquear: 'Do not reply. Block and report.', confirmar_por_outro_canal: 'Confirm through another channel before paying.',
+  contatar_banco_oficial: 'Talk to the bank only through official channels.', nao_clicar_link: 'Do not click the link.',
+  nunca_passar_codigo: 'Never share codes or passwords.', desconfiar_promessa: 'Too-good promise = scam.', pode_responder: 'Looks safe.',
 };
 const ACAO_DETALHE = {
-  nao_responder_bloquear: 'Golpistas testam quem responde. Não interaja, bloqueie o número e use "Denunciar" no WhatsApp. Se já pagou, avise seu banco na hora e registre um boletim de ocorrência.',
-  confirmar_por_outro_canal: 'Ligue para o número antigo da pessoa ou faça uma chamada de vídeo. Faça uma pergunta que só ela saberia. Parente de verdade entende a demora.',
-  contatar_banco_oficial: 'Bancos não pedem senha, código ou transferência por mensagem. Abra o app do banco ou ligue para o número impresso no verso do cartão — nunca para o número da mensagem.',
-  nao_clicar_link: 'Links de golpe imitam sites oficiais com endereços parecidos. Digite o endereço oficial no navegador ou use o aplicativo da empresa.',
-  nunca_passar_codigo: 'O código de 6 dígitos é a chave da sua conta. Quem pede está tentando roubá-la. Ative a verificação em duas etapas em Configurações → Conta.',
-  desconfiar_promessa: 'Ninguém garante lucro e nenhum prêmio real cobra taxa para liberar. Pesquise o nome da empresa + "golpe" antes de qualquer pagamento.',
-  pode_responder: 'Não encontramos sinais de golpe. Ainda assim: nunca envie códigos, senhas ou PIX sem confirmar quem está do outro lado.',
+  nao_responder_bloquear: 'Scammers test who replies. Do not interact, block the number and use "Report" in WhatsApp. If you already paid, tell your bank right away and file a police report.',
+  confirmar_por_outro_canal: 'Call the person on their old number or start a video call. Ask something only they would know. A real relative will understand the delay.',
+  contatar_banco_oficial: 'Banks do not ask for passwords, codes or transfers by message. Open the bank app or call the number printed on the back of your card — never the number in the message.',
+  nao_clicar_link: 'Scam links imitate official sites with similar addresses. Type the official address in the browser or use the company app.',
+  nunca_passar_codigo: 'The 6-digit code is the key to your account. Whoever asks for it is trying to steal it. Turn on two-step verification under Settings → Account.',
+  desconfiar_promessa: 'Nobody guarantees profit and no real prize charges a release fee. Search the company name + "scam" before any payment.',
+  pode_responder: 'We found no signs of a scam. Even so: never send codes, passwords or money without confirming who is on the other side.',
 };
 
 const EXEMPLOS = [
-  { rotulo: '👩 "Mãe, troquei de número"', texto: 'Oi mãe, troquei de número, esse aqui é meu novo zap, salva aí. Tô precisando de um favor urgente, consegue fazer um pix de 1.850 pra mim agora? Amanhã cedo te devolvo, é que meu app do banco travou' },
-  { rotulo: '🏦 Central do banco', texto: 'BRADESCO INFORMA: Detectamos uma compra de R$ 2.349,90 no seu cartão final 8812. Se não reconhece esta compra, ligue imediatamente para 0800 591 2210 ou responda CANCELAR para bloquear.' },
-  { rotulo: '📦 Taxa dos Correios', texto: 'CORREIOS: sua encomenda BR882931774 está retida por falta de pagamento da taxa alfandegária de R$ 36,90. Regularize em até 24h para evitar a devolução: https://correios-rastreio.encomenda-br.com/pagar' },
-  { rotulo: '💼 Emprego fácil', texto: 'Olá! Somos da agência Digital Mídia e estamos contratando para trabalho remoto: ganhe de R$ 300 a R$ 800 por dia só curtindo vídeos no YouTube. Sem experiência. Chama no WhatsApp para começar ainda hoje!' },
-  { rotulo: '📈 Robô de trading', texto: 'Invista R$ 500 hoje e receba R$ 5.000 em 7 dias com nosso robô de trading com inteligência artificial. Lucro GARANTIDO. Últimas 3 vagas da turma, me chama no privado!' },
-  { rotulo: '🔐 Código do WhatsApp', texto: 'Suporte WhatsApp: sua conta será desativada em 24 horas por violação dos termos de uso. Para manter sua conta ativa, informe o código de 6 dígitos que enviamos por SMS.' },
-  { rotulo: '🎁 Prêmio com taxa', texto: 'PARABÉNS!!! Seu CPF foi sorteado no programa Nota Fiscal Premiada. Para liberar o prêmio de R$ 8.700,00 basta pagar a taxa de liberação de R$ 97,00 via PIX para a chave abaixo.' },
-  { rotulo: '📄 Limpa nome', texto: 'Serasa Limpa Nome: sua dívida de R$ 4.380,00 pode ser quitada por apenas R$ 199,00 SOMENTE HOJE. Pague o boleto no link para limpar seu nome: serasa-acordo.online/boleto' },
-  { rotulo: '🍽️ Almoço de sábado', texto: 'Oi, tudo bem? Só confirmando nosso almoço de sábado às 13h naquele restaurante da esquina. Leva a Ju também! Beijos' },
-  { rotulo: '💳 Compra aprovada', texto: 'Nubank: Compra aprovada de R$ 42,90 em PADARIA SAO JORGE no cartão final 4421. Se não reconhecer, acesse o app do Nubank.' },
-  { rotulo: '🩺 Consulta marcada', texto: 'Olá, Marina! Sua consulta com a Dra. Paula Andrade está confirmada para 12/10 às 15h. Para remarcar, é só responder esta mensagem. Clínica Bem Viver.' },
+  { rotulo: '👩 "Mom, I changed my number"', texto: 'Hi mom, I changed my number, this is my new one, save it. I need an urgent favor, can you send me $1,850 right now? I will pay you back tomorrow morning, my banking app froze' },
+  { rotulo: '🏦 Bank center', texto: 'BANK ALERT: We detected a $2,349.90 purchase on your card ending 8812. If you do not recognize it, call 0800 591 2210 immediately or reply CANCEL to block.' },
+  { rotulo: '📦 Postal fee', texto: 'POST OFFICE: your parcel BR882931774 is held for non-payment of the $36.90 customs fee. Settle it within 24h to avoid the return: https://post-tracking.parcel-br.com/pay' },
+  { rotulo: '💼 Easy job', texto: 'Hello! We are the Digital Media agency and we are hiring for remote work: earn $300 to $800 a day just liking videos on YouTube. No experience needed. Message us on WhatsApp to start today!' },
+  { rotulo: '📈 Trading bot', texto: 'Invest $500 today and receive $5,000 in 7 days with our AI trading bot. GUARANTEED profit. Last 3 spots in the class, message me privately!' },
+  { rotulo: '🔐 WhatsApp code', texto: 'WhatsApp Support: your account will be deactivated in 24 hours for violating the terms of use. To keep your account active, enter the 6-digit code we sent by SMS.' },
+  { rotulo: '🎁 Prize with fee', texto: 'CONGRATULATIONS!!! Your ID was drawn in the Prize Receipt program. To release the $8,700.00 prize just pay the $97.00 release fee via bank transfer to the key below.' },
+  { rotulo: '📄 Credit cleanup', texto: 'Credit Bureau Clean Name: your $4,380.00 debt can be settled for only $199.00 TODAY ONLY. Pay the invoice at the link to clear your name: bureau-settlement.online/invoice' },
+  { rotulo: '🍽️ Saturday lunch', texto: 'Hi, how are you? Just confirming our Saturday lunch at 1 pm at that corner restaurant. Bring Ju too! Kisses' },
+  { rotulo: '💳 Purchase approved', texto: 'Nubank: Purchase approved for $42.90 at SAO JORGE BAKERY on card ending 4421. If you do not recognize it, open the Nubank app.' },
+  { rotulo: '🩺 Appointment booked', texto: 'Hello, Marina! Your appointment with Dr. Paula Andrade is confirmed for 10/12 at 3 pm. To reschedule, just reply to this message. Bem Viver Clinic.' },
 ];
 
 function buildQuestions() {
   const q = {
-    e_golpe: { type: 'noul', instructions: 'Esta mensagem é uma tentativa de golpe, fraude ou phishing contra quem a recebeu?', criteria: { true: 'É golpe: tenta enganar a vítima para obter dinheiro, dados, códigos ou acesso', false: 'Mensagem legítima ou inofensiva, sem intenção de enganar' } },
-    tipo: { type: 'choice', instructions: 'Qual tipo de golpe esta mensagem representa? Se ela não for golpe, escolha nao_e_golpe.', criteria: TIPOS },
-    gravidade: { type: 'score', instructions: 'Qual o potencial de prejuízo se a pessoa fizer o que a mensagem pede?', criteria: [
-      'Nenhum: mensagem inofensiva do dia a dia',
-      'Baixo: propaganda, spam ou incômodo, sem risco real',
-      'Médio: pode expor dados pessoais ou levar a um site suspeito',
-      'Alto: pode causar perda de dinheiro ou da conta',
-      'Crítico: pede PIX/pagamento imediato ou códigos de acesso, sob pressão',
+    e_golpe: { type: 'noul', instructions: 'Is this message an attempt at a scam, fraud or phishing against the person who received it?', criteria: { true: 'It is a scam: tries to trick the victim into giving money, data, codes or access', false: 'Legitimate or harmless message, with no intent to deceive' } },
+    tipo: { type: 'choice', instructions: 'Which type of scam does this message represent? If it is not a scam, choose nao_e_golpe.', criteria: TIPOS },
+    gravidade: { type: 'score', instructions: 'What is the potential loss if the person does what the message asks?', criteria: [
+      'None: harmless everyday message',
+      'Low: advertising, spam or annoyance, with no real risk',
+      'Medium: may expose personal data or lead to a suspicious site',
+      'High: may cause loss of money or of the account',
+      'Critical: asks for an immediate payment or access codes, under pressure',
     ] },
-    acao: { type: 'choice', instructions: 'Qual é a orientação mais útil para quem recebeu esta mensagem?', criteria: ACOES },
+    acao: { type: 'choice', instructions: 'What is the most useful guidance for whoever received this message?', criteria: ACOES },
   };
   for (const [id, , instr] of SINAIS) q[id] = { type: 'noul', instructions: instr };
   return q;
@@ -106,9 +106,9 @@ app.get('/api/stats', () => ({ ok: true, ...stats }));
 
 app.post('/api/analisar', async ({ body, jev }) => {
   const texto = String(body.texto || '').trim();
-  if (texto.length < 8) throw new HttpError(400, 'Cole uma mensagem com pelo menos algumas palavras.');
-  if (texto.length > 4000) throw new HttpError(400, 'Mensagem longa demais (máximo 4.000 caracteres).');
-  const r = await jev({ state: { mensagem_recebida: texto, contexto: 'Mensagem recebida por WhatsApp, SMS ou e-mail, no Brasil.' }, questions: QUESTIONS, cache: !!body.exemplo });
+  if (texto.length < 8) throw new HttpError(400, 'Paste a message with at least a few words.');
+  if (texto.length > 4000) throw new HttpError(400, 'Message too long (4,000 characters maximum).');
+  const r = await jev({ state: { mensagem_recebida: texto, contexto: 'Message received by WhatsApp, SMS or email.' }, questions: QUESTIONS, cache: !!body.exemplo });
   const a = r.answers;
   const p = a.e_golpe.noul;
   const tipoTop = top(a.tipo.probabilities);

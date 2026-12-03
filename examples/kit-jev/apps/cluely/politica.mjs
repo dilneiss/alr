@@ -1,9 +1,9 @@
-// Política do Mini Cluely — quem decide o quê.
-//   Jev (TypeSafe): QUANDO ajudar, QUE ajuda, QUEM falou, que TOM, que MODO de conversa, o que é importante na TELA
-//                   e de onde tirar o contexto para uma pergunta livre. Só escolhe e estima (probabilidades).
-//   Modelo de texto rápido (Qwen3-4B no servidor): escreve o texto da ajuda, com um prompt curto montado a partir
-//                   das decisões do Jev. Prompt organizado para reaproveitar o cache do llama.cpp (prefixo estável).
-// Todo rótulo que a interface mostra está escrito aqui; nenhuma palavra-chave decide nada no código.
+// Mini Cluely policy — who decides what.
+//   Jev (TypeSafe): WHEN to help, WHICH help, WHO spoke, which TONE, which CONVERSATION MODE, what matters on the SCREEN
+//                   and where to take the context from for a free question. It only chooses and estimates (probabilities).
+//   Fast text model (Qwen3-4B on the server): writes the help text, with a short prompt assembled from
+//                   Jev decisions. Prompt organized to reuse the llama.cpp cache (stable prefix).
+// Every label the interface shows is written here; no keyword decides anything in the code.
 
 export const LIMITES = {
   fala: 600, falaMin: 2, historico: 40, contexto: 1500, papel: 80, pergunta: 400,
@@ -11,99 +11,99 @@ export const LIMITES = {
   escutaPorSessao: 1500, escritasPorSessao: 120, telasPorSessao: 80, transcricoesPorSessao: 600,
 };
 
-// limiares calibrados em test/avaliar.mjs (3 roteiros, 40 falas)
+// thresholds calibrated in test/avaliar.mjs (3 scripts, 40 utterances)
 export const LIMIAR = { mostrar: 0.6, pergunta: 0.45, termo: 0.7, sugerir: 0.4, nota: 0.7, momento: 0.45, linha: 0.5, telaSugerir: 0.55, fato: 0.45, rascunho: 0.55, geral: 0.6 };
 
-// ---------------------------------------------------------------- escuta (1 chamada por fala)
+// ---------------------------------------------------------------- listening (1 call per utterance)
 export const MOMENTOS = {
-  pergunta_para_voce: { label: 'Pergunta pra você', icone: '❓', cor: '#22d3ee',
-    criterio: 'A fala faz uma pergunta que Você precisa responder agora (como funciona, preço, prazo, número, opinião, se consegue fazer algo, quem vai fazer)' },
-  objecao: { label: 'Objeção ou reclamação', icone: '🛡️', cor: '#f87171',
-    criterio: 'A fala mostra resistência, reclamação, medo ou preocupação (achou caro, sem tempo, não confia, medo de vazar dados, insatisfeito, precisa pensar ou consultar alguém)' },
-  termo_tecnico: { label: 'Termo técnico', icone: '📖', cor: '#a78bfa',
-    criterio: 'A fala usa sigla, jargão ou termo técnico que pode precisar de explicação (ex.: CAC, LTV, churn, API, SLA, ROI)' },
-  tarefa_ou_prazo: { label: 'Tarefa ou prazo', icone: '✅', cor: '#34d399',
-    criterio: 'Alguém pede, promete ou assume uma tarefa, entrega ou prazo (mandar a proposta, enviar o protocolo, até sexta, eu cuido disso)' },
-  decisao: { label: 'Decisão', icone: '🏁', cor: '#fbbf24',
-    criterio: 'Um acordo ou uma decisão é fechado (então fechado, vamos fazer, aprovado, pode seguir)' },
-  dado_importante: { label: 'Dado importante', icone: '📌', cor: '#60a5fa',
-    criterio: 'A fala informa um número, requisito, restrição, objetivo ou fato da situação que vale anotar' },
-  explicacao_de_voce: { label: 'Você conduzindo', icone: '🗣️', cor: '#9ca3af',
-    criterio: 'É Você explicando, apresentando, respondendo ou perguntando algo para conduzir a conversa' },
-  conversa_social: { label: 'Conversa social', icone: '👋', cor: '#6b7280',
-    criterio: 'Cumprimento, agradecimento, despedida ou conversa fiada, sem conteúdo de trabalho' },
+  pergunta_para_voce: { label: 'Question for you', icone: '❓', cor: '#22d3ee',
+    criterio: 'The utterance asks a question that You need to answer now (how it works, price, deadline, number, opinion, whether something can be done, who will do it)' },
+  objecao: { label: 'Objection or complaint', icone: '🛡️', cor: '#f87171',
+    criterio: 'The utterance shows resistance, a complaint, fear or concern (found it expensive, no time, does not trust, afraid of data leaks, unhappy, needs to think or ask someone)' },
+  termo_tecnico: { label: 'Technical term', icone: '📖', cor: '#a78bfa',
+    criterio: 'The utterance uses an acronym, jargon or technical term that may need an explanation (e.g. CAC, LTV, churn, API, SLA, ROI)' },
+  tarefa_ou_prazo: { label: 'Task or deadline', icone: '✅', cor: '#34d399',
+    criterio: 'Someone asks for, promises or takes on a task, delivery or deadline (send the proposal, send the ticket number, by Friday, I will handle it)' },
+  decisao: { label: 'Decision', icone: '🏁', cor: '#fbbf24',
+    criterio: 'An agreement or a decision is closed (so that is settled, let us do it, approved, go ahead)' },
+  dado_importante: { label: 'Important fact', icone: '📌', cor: '#60a5fa',
+    criterio: 'The utterance states a number, requirement, constraint, goal or fact of the situation that is worth noting' },
+  explicacao_de_voce: { label: 'You leading', icone: '🗣️', cor: '#9ca3af',
+    criterio: 'It is You explaining, presenting, answering or asking something to move the conversation along' },
+  conversa_social: { label: 'Small talk', icone: '👋', cor: '#6b7280',
+    criterio: 'Greeting, thanks, goodbye or idle chat, with no work content' },
 };
 
 export const AJUDAS = {
-  responder: { label: 'Resposta sugerida', icone: '💬', criterio: 'Sugerir o que Você pode responder à pergunta que acabou de ser feita' },
-  contornar: { label: 'Como contornar', icone: '🛡️', criterio: 'Sugerir como Você pode acolher e contornar a objeção, reclamação ou preocupação que acabou de aparecer' },
-  explicar_termo: { label: 'Termo explicado', icone: '📖', criterio: 'Explicar para Você a sigla ou o termo técnico que acabou de aparecer' },
-  anotar: { label: 'Só anotar', icone: '📝', criterio: 'Não precisa de sugestão agora: só vale registrar nas notas (tarefa, prazo, decisão ou dado)' },
-  nenhuma: { label: 'Nada agora', icone: '🤫', criterio: 'Nenhuma ajuda: conversa normal, Você está conduzindo bem ou é conversa social' },
+  responder: { label: 'Suggested answer', icone: '💬', criterio: 'Suggest what You can answer to the question just asked' },
+  contornar: { label: 'How to handle it', icone: '🛡️', criterio: 'Suggest how You can acknowledge and handle the objection, complaint or concern that just came up' },
+  explicar_termo: { label: 'Term explained', icone: '📖', criterio: 'Explain to You the acronym or technical term that just came up' },
+  anotar: { label: 'Just note it', icone: '📝', criterio: 'No suggestion needed now: it is only worth recording in the notes (task, deadline, decision or fact)' },
+  nenhuma: { label: 'Nothing now', icone: '🤫', criterio: 'No help: normal conversation, You are leading it well, or it is small talk' },
 };
 export const AJUDAS_LLM = new Set(['responder', 'contornar', 'explicar_termo']);
 
 export const TONS = {
-  consultivo: { label: 'consultivo', criterio: 'Consultivo: entende a situação e orienta, com perguntas' },
-  confiante: { label: 'confiante', criterio: 'Confiante: seguro e direto, passa certeza' },
-  empatico: { label: 'empático', criterio: 'Empático: acolhe o sentimento antes de resolver (irritação, medo, frustração)' },
-  tecnico: { label: 'técnico', criterio: 'Técnico: preciso, com termos e números' },
-  objetivo: { label: 'objetivo', criterio: 'Objetivo: curto e prático, sem rodeios' },
+  consultivo: { label: 'consultative', criterio: 'Consultative: understands the situation and guides, with questions' },
+  confiante: { label: 'confident', criterio: 'Confident: sure and direct, conveys certainty' },
+  empatico: { label: 'empathetic', criterio: 'Empathetic: acknowledges the feeling before solving (irritation, fear, frustration)' },
+  tecnico: { label: 'technical', criterio: 'Technical: precise, with terms and numbers' },
+  objetivo: { label: 'direct', criterio: 'Direct: short and practical, no beating around the bush' },
 };
 
 export const MODOS = {
-  vendas: { label: 'Vendas', icone: '💼', criterio: 'Venda ou negociação comercial com um cliente' },
-  reuniao_de_equipe: { label: 'Reunião de equipe', icone: '🗂️', criterio: 'Reunião de trabalho entre colegas: metas, decisões, tarefas' },
-  atendimento: { label: 'Atendimento', icone: '🎧', criterio: 'Atendimento ou suporte a um cliente com problema, pedido ou reclamação' },
-  entrevista: { label: 'Entrevista', icone: '🧑‍💼', criterio: 'Entrevista de emprego ou seleção' },
-  aula_ou_palestra: { label: 'Aula', icone: '🎓', criterio: 'Aula, palestra ou treinamento' },
-  conversa_informal: { label: 'Conversa informal', icone: '☕', criterio: 'Conversa pessoal ou informal, sem pauta de trabalho' },
+  vendas: { label: 'Sales', icone: '💼', criterio: 'Sale or commercial negotiation with a client' },
+  reuniao_de_equipe: { label: 'Team meeting', icone: '🗂️', criterio: 'Work meeting among colleagues: goals, decisions, tasks' },
+  atendimento: { label: 'Support', icone: '🎧', criterio: 'Customer service or support for a client with a problem, request or complaint' },
+  entrevista: { label: 'Interview', icone: '🧑‍💼', criterio: 'Job or hiring interview' },
+  aula_ou_palestra: { label: 'Class', icone: '🎓', criterio: 'Class, talk or training' },
+  conversa_informal: { label: 'Casual chat', icone: '☕', criterio: 'Personal or informal conversation, with no work agenda' },
 };
 
-export const SENTIMENTO = ['Muito negativo', 'Negativo', 'Neutro', 'Positivo', 'Muito positivo'];
+export const SENTIMENTO = ['Very negative', 'Negative', 'Neutral', 'Positive', 'Very positive'];
 const SENTIMENTO_CRIT = [
-  'Muito negativo: irritada, hostil ou decidida a desistir',
-  'Negativo: desconfiada, incomodada, preocupada ou resistente',
-  'Neutro: objetiva, sem emoção clara',
-  'Positivo: interessada, receptiva, colaborando',
-  'Muito positivo: animada, convencida, agradecida',
+  'Very negative: irritated, hostile or set on giving up',
+  'Negative: distrustful, bothered, worried or resistant',
+  'Neutral: objective, no clear emotion',
+  'Positive: interested, receptive, cooperating',
+  'Very positive: excited, convinced, grateful',
 ];
 
-// O que uma boa conversa de cada tipo cobre (checklist ao vivo; alimenta as "perguntas de follow-up")
+// What a good conversation of each type covers (live checklist; feeds the "follow-up questions")
 export const COBERTURA = {
-  vendas: { dor: 'a dor ou o problema do cliente', impacto: 'o tamanho do problema (números, perdas, tempo)', decisor: 'quem decide ou aprova a compra',
-    orcamento: 'orçamento ou preço', prazo: 'quando o cliente precisa resolver', proximo_passo: 'o próximo passo combinado (proposta, reunião, teste)' },
-  reuniao_de_equipe: { objetivo: 'o objetivo da reunião', decisao: 'a decisão principal', responsaveis: 'quem é responsável por cada tarefa',
-    prazos: 'os prazos das entregas', riscos: 'riscos ou bloqueios', proximo_passo: 'o próximo passo ou a próxima reunião' },
-  atendimento: { problema: 'o problema do cliente', pedido: 'o número do pedido ou a identificação do cliente', solucao: 'a solução oferecida',
-    prazo: 'o prazo da solução', retorno: 'como o cliente vai receber o retorno (e-mail, protocolo)', satisfacao: 'se o cliente ficou satisfeito' },
-  generico: { objetivo: 'o objetivo da conversa', problema: 'o problema principal', decisao: 'alguma decisão', responsaveis: 'quem faz o quê',
-    prazos: 'prazos', proximo_passo: 'o próximo passo' },
+  vendas: { dor: 'the pain or the client’s problem', impacto: 'the size of the problem (numbers, losses, time)', decisor: 'who decides or approves the purchase',
+    orcamento: 'budget or price', prazo: 'when the client needs it solved', proximo_passo: 'the agreed next step (proposal, meeting, trial)' },
+  reuniao_de_equipe: { objetivo: 'the goal of the meeting', decisao: 'the main decision', responsaveis: 'who is responsible for each task',
+    prazos: 'the delivery deadlines', riscos: 'risks or blockers', proximo_passo: 'the next step or the next meeting' },
+  atendimento: { problema: 'the client’s problem', pedido: 'the order number or the client identification', solucao: 'the solution offered',
+    prazo: 'the deadline of the solution', retorno: 'how the client will get the follow-up (email, ticket)', satisfacao: 'whether the client was satisfied' },
+  generico: { objetivo: 'the goal of the conversation', problema: 'the main problem', decisao: 'any decision', responsaveis: 'who does what',
+    prazos: 'deadlines', proximo_passo: 'the next step' },
 };
 export const ROTULOS_COBERTURA = {
-  dor: 'Dor', impacto: 'Impacto', decisor: 'Quem decide', orcamento: 'Orçamento', prazo: 'Prazo', proximo_passo: 'Próximo passo',
-  objetivo: 'Objetivo', decisao: 'Decisão', responsaveis: 'Responsáveis', prazos: 'Prazos', riscos: 'Riscos',
-  problema: 'Problema', pedido: 'Pedido', solucao: 'Solução', retorno: 'Retorno', satisfacao: 'Satisfação',
+  dor: 'Pain', impacto: 'Impact', decisor: 'Decision maker', orcamento: 'Budget', prazo: 'Deadline', proximo_passo: 'Next step',
+  objetivo: 'Goal', decisao: 'Decision', responsaveis: 'Owners', prazos: 'Deadlines', riscos: 'Risks',
+  problema: 'Problem', pedido: 'Request', solucao: 'Solution', retorno: 'Follow-up', satisfacao: 'Satisfaction',
 };
 export const cobDoModo = (modo) => COBERTURA[modo] ? modo : 'generico';
 
 const mapa = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.criterio]));
 const limpa = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').replace(/[ \t]+/g, ' ').trim().slice(0, max);
-export const rotulo = (q) => (q === 'v' ? 'Você' : q === 'o' ? 'Outra pessoa' : 'Alguém');
+export const rotulo = (q) => (q === 'v' ? 'You' : q === 'o' ? 'The other person' : 'Someone');
 
-// Contexto do usuário (preset ou texto livre), sempre saneado no servidor
+// User context (preset or free text), always sanitized on the server
 export function normalizarContexto(c, presets) {
   const base = (presets || []).find((p) => p.id === (c && c.id)) || (presets || []).find((p) => p.id === 'livre') || {};
   const texto = limpa(c && typeof c.texto === 'string' ? c.texto.replace(/\r/g, '') : base.texto, LIMITES.contexto).replace(/ ?\n ?/g, '\n');
-  const papel_voce = limpa((c && c.papel_voce) || base.papel_voce || 'o usuário do copiloto', LIMITES.papel);
-  const papel_outro = limpa((c && c.papel_outro) || base.papel_outro || 'a outra pessoa da conversa', LIMITES.papel);
+  const papel_voce = limpa((c && c.papel_voce) || base.papel_voce || 'the copilot user', LIMITES.papel);
+  const papel_outro = limpa((c && c.papel_outro) || base.papel_outro || 'the other person in the conversation', LIMITES.papel);
   const termosTxt = limpa(c && typeof c.termos === 'string' ? c.termos.replace(/\r/g, '') : base.termos, 600).replace(/ ?\n ?/g, '\n');
   const termos = termosTxt.split(/[\n,;]+/).map((t) => t.trim()).filter((t) => t.length >= 2 && t.length <= 40).slice(0, 40);
   return { id: base.id || 'livre', texto, papel_voce, papel_outro, termos, modo: MODOS[c && c.modo] ? c.modo : (base.modo || null) };
 }
 
-// Fatos do contexto (uma linha = um fato; linhas longas viram frases): o Jev ESCOLHE o que responde à fala — é uma
-// "busca por escolha", instantânea e sem modelo de texto, que aparece na tela antes de a IA de texto terminar de escrever.
+// Context facts (one line = one fact; long lines become sentences): Jev CHOOSES the one that answers the utterance — it is a
+// "search by choice", instant and without a text model, that shows up on screen before the text AI finishes writing.
 export function fatosDoContexto(ctx) {
   const fatos = [];
   for (const linha of String(ctx.texto || '').split('\n')) {
@@ -125,54 +125,54 @@ export function normalizarHistorico(h) {
 
 export function perguntasEscuta(ctx, { modoCob = 'generico', pendente = false, fatos = [], ajustes = {}, rascunho = false } = {}) {
   const q = {
-    quem_fala: { type: 'choice', instructions: 'Quem disse a FALA ATUAL? Não há identificação de voz: decida pelo conteúdo, pelo papel de cada um e pela conversa até aqui.',
-      criteria: { voce: `Você, ${ctx.papel_voce}: fala como ${ctx.papel_voce} (explica, oferece, confirma, conduz pelo lado de Você)`,
-        outra_pessoa: `A outra pessoa, ${ctx.papel_outro}: fala como ${ctx.papel_outro} (conta a situação dela, pergunta, questiona, pede, reclama ou decide)` } },
-    momento: { type: 'choice', instructions: 'O que acontece na FALA ATUAL?', criteria: mapa(MOMENTOS) },
-    precisa_ajuda: { type: 'noul', instructions: 'Mostrar AGORA uma sugestão na tela do copiloto ajudaria Você, sem atrapalhar?',
-      criteria: { true: 'Sim: a outra pessoa fez uma pergunta, uma objeção ou uma reclamação que Você precisa responder, ou apareceu um termo técnico que vale explicar',
-        false: 'Não: conversa normal, é Você falando, ou uma sugestão agora só atrapalharia' } },
-    ajuda: { type: 'choice', instructions: 'Que ajuda o copiloto deve mostrar para Você agora?', criteria: mapa(AJUDAS) },
-    urgencia: { type: 'score', instructions: 'Com que urgência Você precisa reagir à fala atual?',
-      criteria: ['Nenhuma: não há nada para responder', 'Baixa: pode tratar depois', 'Média: deve tratar ainda nesta conversa', 'Alta: precisa responder agora, a pessoa está esperando'] },
-    tom: { type: 'choice', instructions: 'Qual tom Você deve usar ao responder agora?', criteria: mapa(TONS) },
-    modo: { type: 'choice', instructions: 'Que tipo de conversa é esta?', criteria: mapa(MODOS) },
-    sentimento: { type: 'score', instructions: 'Como a OUTRA PESSOA está se sentindo, considerando a conversa até a fala atual?', criteria: SENTIMENTO_CRIT },
-    tem_termo: { type: 'noul', instructions: `A FALA ATUAL tem sigla, jargão ou termo técnico que vale explicar em 1 linha para Você (${ctx.papel_voce}) ou para quem assiste?`,
-      criteria: { true: 'Sim, tem termo técnico ou sigla que vale explicar', false: 'Não, só palavras comuns' } },
-    importante: { type: 'noul', instructions: 'A FALA ATUAL traz algo que deve entrar nas notas da reunião (tarefa, prazo, decisão, número, requisito ou pergunta importante)?',
-      criteria: { true: 'Sim, vale anotar', false: 'Não, não precisa ir para as notas' } },
-    dono_tarefa: { type: 'choice', instructions: 'Se a FALA ATUAL cria uma tarefa ou compromisso, de quem é?',
-      criteria: { voce: 'Você vai fazer', outra_pessoa: 'A outra pessoa vai fazer', ambos: 'Os dois vão fazer', nenhum: 'Não há tarefa ou compromisso nesta fala' } },
+    quem_fala: { type: 'choice', instructions: 'Who said the CURRENT UTTERANCE? There is no voice identification: decide from the content, from each person’s role and from the conversation so far.',
+      criteria: { voce: `You, ${ctx.papel_voce}: speak as ${ctx.papel_voce} (explain, offer, confirm, lead from Your side)`,
+        outra_pessoa: `The other person, ${ctx.papel_outro}: speak as ${ctx.papel_outro} (tell their situation, ask, question, request, complain or decide)` } },
+    momento: { type: 'choice', instructions: 'What happens in the CURRENT UTTERANCE?', criteria: mapa(MOMENTOS) },
+    precisa_ajuda: { type: 'noul', instructions: 'Would showing a suggestion NOW on the copilot screen help You, without getting in the way?',
+      criteria: { true: 'Yes: the other person asked a question, raised an objection or a complaint that You need to answer, or a technical term came up that is worth explaining',
+        false: 'No: normal conversation, it is You speaking, or a suggestion now would only get in the way' } },
+    ajuda: { type: 'choice', instructions: 'Which help should the copilot show You now?', criteria: mapa(AJUDAS) },
+    urgencia: { type: 'score', instructions: 'How urgently do You need to react to the current utterance?',
+      criteria: ['None: there is nothing to answer', 'Low: can be handled later', 'Medium: should be handled in this conversation', 'High: must be answered now, the person is waiting'] },
+    tom: { type: 'choice', instructions: 'Which tone should You use when answering now?', criteria: mapa(TONS) },
+    modo: { type: 'choice', instructions: 'What kind of conversation is this?', criteria: mapa(MODOS) },
+    sentimento: { type: 'score', instructions: 'How is the OTHER PERSON feeling, considering the conversation up to the current utterance?', criteria: SENTIMENTO_CRIT },
+    tem_termo: { type: 'noul', instructions: `Does the CURRENT UTTERANCE have an acronym, jargon or technical term worth explaining in 1 line for You (${ctx.papel_voce}) or for whoever is watching?`,
+      criteria: { true: 'Yes, it has a technical term or acronym worth explaining', false: 'No, only common words' } },
+    importante: { type: 'noul', instructions: 'Does the CURRENT UTTERANCE bring something that should go into the meeting notes (task, deadline, decision, number, requirement or important question)?',
+      criteria: { true: 'Yes, worth noting', false: 'No, it does not need to go into the notes' } },
+    dono_tarefa: { type: 'choice', instructions: 'If the CURRENT UTTERANCE creates a task or commitment, whose is it?',
+      criteria: { voce: 'You will do it', outra_pessoa: 'The other person will do it', ambos: 'Both will do it', nenhum: 'There is no task or commitment in this utterance' } },
   };
-  q.conhecimento_geral = { type: 'noul', instructions: 'Para ajudar com a FALA ATUAL, é preciso conhecimento geral de fora (história, ciência, arte, literatura, geografia, fatos do mundo) que NÃO está no contexto de Você nem na conversa?',
-    criteria: { true: 'Sim: é uma pergunta ou um assunto de conhecimento geral, que se responde com uma enciclopédia', false: 'Não: é sobre o produto, a empresa, as regras de Você, a própria conversa, ou conversa social' } };
-  if (pendente) q.respondeu = { type: 'noul', instructions: 'A FALA ATUAL responde à PERGUNTA PENDENTE?', criteria: { true: 'Sim, responde (mesmo que em parte)', false: 'Não responde' } };
-  if (fatos.length) q.fato = { type: 'choice', instructions: 'Qual fato do contexto de Você responde, ou ajuda Você a responder, o que foi dito na FALA ATUAL?',
-    criteria: { ...Object.fromEntries(fatos.map((f) => [f.id, f.t])), nenhum: 'Nenhum destes fatos ajuda com a fala atual' } };
-  if (rascunho) q.rascunho_serve = { type: 'noul', instructions: 'Já existe uma resposta preparada a partir de inicio_da_fala. Ela continua certa para a FALA ATUAL completa?',
-    criteria: { true: 'Sim, a fala completa pede a mesma resposta', false: 'Não, o resto da fala mudou o que precisa ser respondido' } };
+  q.conhecimento_geral = { type: 'noul', instructions: 'To help with the CURRENT UTTERANCE, is general outside knowledge needed (history, science, art, literature, geography, world facts) that is NOT in Your context nor in the conversation?',
+    criteria: { true: 'Yes: it is a question or a general-knowledge subject, answered with an encyclopedia', false: 'No: it is about the product, the company, Your rules, the conversation itself, or small talk' } };
+  if (pendente) q.respondeu = { type: 'noul', instructions: 'Does the CURRENT UTTERANCE answer the PENDING QUESTION?', criteria: { true: 'Yes, it answers (even if in part)', false: 'It does not answer' } };
+  if (fatos.length) q.fato = { type: 'choice', instructions: 'Which fact from Your context answers, or helps You answer, what was said in the CURRENT UTTERANCE?',
+    criteria: { ...Object.fromEntries(fatos.map((f) => [f.id, f.t])), nenhum: 'None of these facts helps with the current utterance' } };
+  if (rascunho) q.rascunho_serve = { type: 'noul', instructions: 'An answer has already been prepared from inicio_da_fala. Does it still hold for the complete CURRENT UTTERANCE?',
+    criteria: { true: 'Yes, the full utterance calls for the same answer', false: 'No, the rest of the utterance changed what needs to be answered' } };
   Object.assign(q, ajustes);
   for (const [k, desc] of Object.entries(COBERTURA[modoCob] || COBERTURA.generico)) {
-    q['cob_' + k] = { type: 'noul', instructions: `Na conversa até agora (incluindo a fala atual), já se falou de ${desc}?`, criteria: { true: 'Sim, já foi falado', false: 'Ainda não foi falado' } };
+    q['cob_' + k] = { type: 'noul', instructions: `In the conversation so far (including the current utterance), has ${desc} been mentioned yet?`, criteria: { true: 'Yes, it has been mentioned', false: 'It has not been mentioned yet' } };
   }
   return q;
 }
 
 export function estadoEscuta(ctx, { historico, fala, parcial, pendente, inicioDaFala }) {
   const s = {
-    cena: 'Um copiloto de IA acompanha uma conversa ao vivo e ajuda "Você", o usuário. A transcrição vem de um microfone e não diz quem falou.',
+    cena: 'An AI copilot follows a live conversation and helps "You", the user. The transcript comes from a microphone and does not say who spoke.',
     voce_e: ctx.papel_voce,
     outra_pessoa_e: ctx.papel_outro,
-    sobre_voce: ctx.texto ? ctx.texto.slice(0, 520) : 'não informado',
-    conversa_ate_agora: historico.length ? historico.slice(-6).map((h) => `${rotulo(h.q)}: ${h.t}`) : 'nenhuma fala ainda',
+    sobre_voce: ctx.texto ? ctx.texto.slice(0, 520) : 'not informed',
+    conversa_ate_agora: historico.length ? historico.slice(-6).map((h) => `${rotulo(h.q)}: ${h.t}`) : 'no utterances yet',
     fala_atual: fala,
-    transcricao: 'Automática, em português: termos técnicos em inglês podem vir escritos errado. Trechos como palavra⟨termo?⟩ são suspeitas de erro de reconhecimento.',
+    transcricao: 'Automatic, in English: technical terms may come out misspelled. Snippets like word⟨term?⟩ are suspected recognition errors.',
   };
   if (ctx.termos && ctx.termos.length) s.termos_que_voce_usa = ctx.termos.join(', ');
   if (inicioDaFala) s.inicio_da_fala = inicioDaFala;
   if (pendente) s.pergunta_pendente = pendente;
-  if (parcial) s.observacao = 'A fala atual ainda está em andamento (transcrição parcial).';
+  if (parcial) s.observacao = 'The current utterance is still in progress (partial transcript).';
   return s;
 }
 
@@ -182,7 +182,7 @@ const melhor = (a) => {
 };
 const noul = (a) => (a && typeof a.noul === 'number' ? a.noul : null);
 
-// Decide o que a interface faz com a fala. canal: 'misto' (Jev descobre quem falou) | 'o' | 'v'
+// Decides what the interface does with the utterance. canal: 'misto' (Jev finds out who spoke) | 'o' | 'v'
 export function interpretarEscuta(answers, { canal = 'misto', modoCob = 'generico', parcial = false, fatos = [] } = {}) {
   const a = answers || {};
   const quem = melhor(a.quem_fala), mom = melhor(a.momento), aj = melhor(a.ajuda), tom = melhor(a.tom), modo = melhor(a.modo), dono = melhor(a.dono_tarefa);
@@ -192,7 +192,7 @@ export function interpretarEscuta(answers, { canal = 'misto', modoCob = 'generic
   const cob = {};
   for (const k of Object.keys(COBERTURA[modoCob] || COBERTURA.generico)) { const v = noul(a['cob_' + k]); if (v != null) cob[k] = v; }
   const termo = noul(a.tem_termo) ?? 0;
-  // ajuda escrita pelo modelo de texto: o Jev pede (tipo) e os limiares confirmam. Pergunta/objeção de Você mesmo não gera ajuda.
+  // help written by the text model: Jev asks (tipo) and the thresholds confirm. A question/objection from You does not generate help.
   let tipo = AJUDAS_LLM.has(aj.k) ? aj.k : null;
   const pergunta = mom.k === 'pergunta_para_voce' && mom.p >= 0.5;
   if ((!tipo || (tipo === 'responder' && !pergunta)) && termo >= LIMIAR.termo && ['termo_tecnico', 'dado_importante', 'pergunta_para_voce'].includes(mom.k)) tipo = 'explicar_termo';
@@ -200,11 +200,11 @@ export function interpretarEscuta(answers, { canal = 'misto', modoCob = 'generic
   let acao = 'nada';
   if (tipo) {
     if (precisa >= LIMIAR.mostrar) acao = 'escrever';
-    else if (tipo === 'responder' && pergunta && precisa >= LIMIAR.pergunta) acao = 'escrever';   // pergunta dirigida a Você: o gatilho clássico
+    else if (tipo === 'responder' && pergunta && precisa >= LIMIAR.pergunta) acao = 'escrever';   // question aimed at You: the classic trigger
     else if (tipo === 'explicar_termo' && termo >= LIMIAR.termo && q === 'o') acao = 'escrever';
     else if (precisa >= LIMIAR.sugerir) acao = 'oferecer';
   }
-  // notas: tarefas, decisões e dados; perguntas e objeções só quando o Jev acha que valem registro
+  // notes: tasks, decisions and facts; questions and objections only when Jev thinks they are worth recording
   const nota = parcial ? null
     : ['tarefa_ou_prazo', 'decisao', 'dado_importante'].includes(mom.k) && (mom.p >= LIMIAR.momento || importante >= LIMIAR.nota) ? mom.k
     : ['pergunta_para_voce', 'objecao'].includes(mom.k) && importante >= LIMIAR.nota ? mom.k : null;
@@ -222,58 +222,58 @@ export function interpretarEscuta(answers, { canal = 'misto', modoCob = 'generic
   };
 }
 
-// ---------------------------------------------------------------- tela (OCR + 1 chamada)
+// ---------------------------------------------------------------- screen (OCR + 1 call)
 export const TIPOS_TELA = {
-  email: { label: 'E-mail', icone: '📧', criterio: 'Um e-mail aberto (remetente, assunto, corpo)' },
-  chat: { label: 'Conversa de chat', icone: '💬', criterio: 'Conversa de chat ou mensagens (WhatsApp, Slack, Teams, Instagram)' },
-  codigo: { label: 'Código', icone: '🧑‍💻', criterio: 'Editor de código ou código-fonte, sem mensagem de erro em destaque' },
-  erro: { label: 'Erro', icone: '🐞', criterio: 'Mensagem de erro, falha, exceção, traceback ou terminal com erro' },
-  documento: { label: 'Documento', icone: '📄', criterio: 'Documento de texto, contrato, artigo ou PDF' },
-  planilha: { label: 'Planilha', icone: '📊', criterio: 'Planilha ou tabela de dados' },
-  apresentacao: { label: 'Slide', icone: '🖼️', criterio: 'Slide de apresentação ou painel com números e gráficos' },
-  pagina_web: { label: 'Página web', icone: '🌐', criterio: 'Página de site, loja, notícia ou busca' },
-  formulario: { label: 'Formulário', icone: '📝', criterio: 'Formulário ou tela de cadastro para preencher' },
-  pouco_texto: { label: 'Pouco texto', icone: '🫥', criterio: 'Quase não há texto legível (imagem, vídeo, desktop vazio)' },
+  email: { label: 'Email', icone: '📧', criterio: 'An open email (sender, subject, body)' },
+  chat: { label: 'Chat conversation', icone: '💬', criterio: 'Chat conversation or messages (WhatsApp, Slack, Teams, Instagram)' },
+  codigo: { label: 'Code', icone: '🧑‍💻', criterio: 'Code editor or source code, with no highlighted error message' },
+  erro: { label: 'Error', icone: '🐞', criterio: 'Error message, failure, exception, traceback or terminal with an error' },
+  documento: { label: 'Document', icone: '📄', criterio: 'Text document, contract, article or PDF' },
+  planilha: { label: 'Spreadsheet', icone: '📊', criterio: 'Spreadsheet or data table' },
+  apresentacao: { label: 'Slide', icone: '🖼️', criterio: 'Presentation slide or dashboard with numbers and charts' },
+  pagina_web: { label: 'Web page', icone: '🌐', criterio: 'Site page, store, news or search' },
+  formulario: { label: 'Form', icone: '📝', criterio: 'Form or sign-up screen to fill in' },
+  pouco_texto: { label: 'Little text', icone: '🫥', criterio: 'Almost no readable text (image, video, empty desktop)' },
 };
 export const ACOES_TELA = {
-  responder_mensagem: { label: 'Rascunhar resposta', icone: '✍️', criterio: 'Escrever a resposta para a mensagem ou e-mail que está na tela' },
-  responder_perguntas: { label: 'Responder perguntas', icone: '❓', criterio: 'Responder a perguntas ou exercícios que aparecem na tela' },
-  explicar_erro: { label: 'Explicar o erro', icone: '🐞', criterio: 'Explicar o erro da tela e como corrigir' },
-  resumir: { label: 'Resumir', icone: '🧾', criterio: 'Resumir o conteúdo principal da tela (documento, slide, página)' },
-  explicar: { label: 'Explicar', icone: '💡', criterio: 'Explicar em palavras simples o que está na tela' },
-  traduzir: { label: 'Traduzir', icone: '🌍', criterio: 'Traduzir o texto da tela, que está em outro idioma' },
-  extrair_dados: { label: 'Extrair dados', icone: '📌', criterio: 'Listar os dados importantes da tela (valores, datas, nomes)' },
-  nenhuma: { label: 'Nada útil', icone: '🤫', criterio: 'Não há nada útil para fazer com esta tela agora' },
+  responder_mensagem: { label: 'Draft a reply', icone: '✍️', criterio: 'Write the reply to the message or email on the screen' },
+  responder_perguntas: { label: 'Answer questions', icone: '❓', criterio: 'Answer the questions or exercises shown on the screen' },
+  explicar_erro: { label: 'Explain the error', icone: '🐞', criterio: 'Explain the error on the screen and how to fix it' },
+  resumir: { label: 'Summarize', icone: '🧾', criterio: 'Summarize the main content of the screen (document, slide, page)' },
+  explicar: { label: 'Explain', icone: '💡', criterio: 'Explain in simple words what is on the screen' },
+  traduzir: { label: 'Translate', icone: '🌍', criterio: 'Translate the text on the screen, which is in another language' },
+  extrair_dados: { label: 'Extract data', icone: '📌', criterio: 'List the important data on the screen (values, dates, names)' },
+  nenhuma: { label: 'Nothing useful', icone: '🤫', criterio: 'There is nothing useful to do with this screen right now' },
 };
-export const IDIOMAS = { portugues: 'Português', ingles: 'Inglês', espanhol: 'Espanhol', outro: 'Outro idioma' };
+export const IDIOMAS = { portugues: 'Portuguese', ingles: 'English', espanhol: 'Spanish', outro: 'Another language' };
 
 export function perguntasTela(ctx, linhas, { temConversa = false } = {}) {
   const q = {
-    tipo_tela: { type: 'choice', instructions: 'O que aparece na TELA?', criteria: mapa(TIPOS_TELA) },
-    acao: { type: 'choice', instructions: `Considerando que Você é ${ctx.papel_voce}, que ajuda mais útil o copiloto pode dar sobre esta tela agora?`, criteria: mapa(ACOES_TELA) },
-    vale_sugerir: { type: 'noul', instructions: 'Vale oferecer essa ajuda para Você agora, sem ser pedido (a tela tem algo que pede ação: mensagem para responder, pergunta, erro, texto importante)?',
-      criteria: { true: 'Sim, a tela pede uma ação ou tem algo importante', false: 'Não, a tela não pede nada agora' } },
-    idioma: { type: 'choice', instructions: 'Em que idioma está o texto principal da tela?', criteria: IDIOMAS },
-    tom: { type: 'choice', instructions: 'Se Você for responder algo desta tela, qual tom usar?', criteria: mapa(TONS) },
+    tipo_tela: { type: 'choice', instructions: 'What is on the SCREEN?', criteria: mapa(TIPOS_TELA) },
+    acao: { type: 'choice', instructions: `Considering that You are ${ctx.papel_voce}, which most useful help can the copilot give about this screen right now?`, criteria: mapa(ACOES_TELA) },
+    vale_sugerir: { type: 'noul', instructions: 'Is it worth offering this help to You now, without being asked (does the screen have something that calls for action: message to answer, question, error, important text)?',
+      criteria: { true: 'Yes, the screen calls for an action or has something important', false: 'No, the screen calls for nothing right now' } },
+    idioma: { type: 'choice', instructions: 'In which language is the main text on the screen?', criteria: IDIOMAS },
+    tom: { type: 'choice', instructions: 'If You are going to answer something from this screen, which tone should be used?', criteria: mapa(TONS) },
   };
-  if (temConversa) q.ligada_a_conversa = { type: 'noul', instructions: 'O conteúdo da tela tem relação com a conversa ao vivo?', criteria: { true: 'Sim, tem relação', false: 'Não tem relação' } };
-  // o Jev não extrai texto, mas ESCOLHE a linha: assim a resposta cumprimenta a pessoa certa (sem nome inventado)
-  if (linhas.length >= 2) q.remetente = { type: 'choice', instructions: 'Qual linha da tela mostra o NOME de quem escreveu a mensagem principal (remetente de e-mail ou contato do chat)?',
-    criteria: { ...Object.fromEntries(linhas.map((l) => [l.id, `A linha ${l.id}: "${l.t.slice(0, 90)}"`])), nenhuma: 'Nenhuma linha mostra o nome de quem escreveu' } };
+  if (temConversa) q.ligada_a_conversa = { type: 'noul', instructions: 'Is the screen content related to the live conversation?', criteria: { true: 'Yes, it is related', false: 'It is not related' } };
+  // Jev does not extract text, but it CHOOSES the line: so the answer greets the right person (no invented name)
+  if (linhas.length >= 2) q.remetente = { type: 'choice', instructions: 'Which line on the screen shows the NAME of whoever wrote the main message (email sender or chat contact)?',
+    criteria: { ...Object.fromEntries(linhas.map((l) => [l.id, `Line ${l.id}: "${l.t.slice(0, 90)}"`])), nenhuma: 'No line shows the name of whoever wrote it' } };
   for (const l of linhas) {
-    q[l.id] = { type: 'noul', instructions: `A linha ${l.id} da tela é conteúdo importante para ajudar Você (mensagem, pergunta, pedido, dado, erro ou trecho principal), e não menu, botão, cabeçalho, rodapé ou ruído de interface?`,
-      criteria: { true: 'Sim, é conteúdo importante', false: 'Não, é interface ou ruído' } };
+    q[l.id] = { type: 'noul', instructions: `Is line ${l.id} on the screen important content to help You (message, question, request, fact, error or main excerpt), and not a menu, button, header, footer or interface noise?`,
+      criteria: { true: 'Yes, it is important content', false: 'No, it is interface or noise' } };
   }
   return q;
 }
 
 export function estadoTela(ctx, linhas, historico) {
   return {
-    cena: 'O copiloto leu a tela do computador de Você por OCR (pode haver pequenos erros de leitura). Cada linha tem um id e a posição na tela: barras laterais e topo costumam ser menus, listas de outras conversas e navegação.',
+    cena: 'The copilot read Your computer screen with OCR (there may be small reading errors). Each line has an id and its position on the screen: side bars and the top are usually menus, lists of other conversations and navigation.',
     voce_e: ctx.papel_voce,
-    sobre_voce: ctx.texto ? ctx.texto.slice(0, 400) : 'não informado',
+    sobre_voce: ctx.texto ? ctx.texto.slice(0, 400) : 'not informed',
     linhas: Object.fromEntries(linhas.map((l) => [l.id, l.onde ? { texto: l.t, posicao: l.onde } : l.t])),
-    conversa_recente: historico.length ? historico.slice(-3).map((h) => `${rotulo(h.q)}: ${h.t}`) : 'nenhuma',
+    conversa_recente: historico.length ? historico.slice(-3).map((h) => `${rotulo(h.q)}: ${h.t}`) : 'none',
   };
 }
 
@@ -282,9 +282,9 @@ export function interpretarTela(answers, linhas) {
   const tipo = melhor(a.tipo_tela), acao = melhor(a.acao), idioma = melhor(a.idioma), tom = melhor(a.tom);
   const rel = {};
   for (const l of linhas) rel[l.id] = noul(a[l.id]) ?? 0;
-  // em chat e e-mail, a coluna da esquerda é lista de conversas ou menu: só entra se o Jev tiver muita certeza
+  // in chat and email, the left column is a list of conversations or a menu: it only goes in if Jev is very sure
   const lateral = ['chat', 'email'].includes(tipo.k);
-  const escolhidas = linhas.filter((l) => rel[l.id] >= (lateral && /^esquerda/.test(l.onde || '') ? 0.9 : LIMIAR.linha)).map((l) => l.id);
+  const escolhidas = linhas.filter((l) => rel[l.id] >= (lateral && /^left/.test(l.onde || '') ? 0.9 : LIMIAR.linha)).map((l) => l.id);
   const vale = noul(a.vale_sugerir) ?? 0;
   const rem = melhor(a.remetente);
   const remetente = rem.k && rem.k !== 'nenhuma' && rem.p >= 0.35 ? (linhas.find((l) => l.id === rem.k) || {}).t || null : null;
@@ -296,41 +296,41 @@ export function interpretarTela(answers, linhas) {
   };
 }
 
-// ---------------------------------------------------------------- rota (pergunta livre ou atalho ⌘↵)
+// ---------------------------------------------------------------- route (free question or ⌘↵ shortcut)
 export const FONTES = {
-  tela: { label: 'a tela', criterio: 'A resposta depende do que está na TELA agora' },
-  conversa: { label: 'a conversa', criterio: 'A resposta depende da CONVERSA ao vivo' },
-  contexto: { label: 'o seu contexto', criterio: 'A resposta depende só do contexto de Você (produto, empresa, regras, preços)' },
-  geral: { label: 'conhecimento geral', criterio: 'Conhecimento geral: não depende da tela, da conversa nem do contexto' },
+  tela: { label: 'the screen', criterio: 'The answer depends on what is on the SCREEN right now' },
+  conversa: { label: 'the conversation', criterio: 'The answer depends on the LIVE CONVERSATION' },
+  contexto: { label: 'your context', criterio: 'The answer depends only on Your context (product, company, rules, prices)' },
+  geral: { label: 'general knowledge', criterio: 'General knowledge: it depends neither on the screen, nor on the conversation, nor on the context' },
 };
 export const FORMATOS = {
-  frase: { label: 'frase para falar', criterio: 'Uma frase curta para Você falar em voz alta' },
-  topicos: { label: 'tópicos', criterio: 'Tópicos curtos' },
-  texto: { label: 'texto para enviar', criterio: 'Um texto pronto para enviar (mensagem ou e-mail)' },
-  passos: { label: 'passo a passo', criterio: 'Passo a passo' },
+  frase: { label: 'sentence to say aloud', criterio: 'A short sentence for You to say out loud' },
+  topicos: { label: 'bullet points', criterio: 'Short bullet points' },
+  texto: { label: 'text to send', criterio: 'A text ready to send (message or email)' },
+  passos: { label: 'step by step', criterio: 'Step by step' },
 };
-export const TAMANHOS = ['1 frase', 'até 3 frases', 'até 5 tópicos', 'texto de até 120 palavras'];
+export const TAMANHOS = ['1 sentence', 'up to 3 sentences', 'up to 5 bullet points', 'text of up to 120 words'];
 
 export function perguntasRota({ atalho = false, temTela = false } = {}) {
   const fontes = temTela ? FONTES : Object.fromEntries(Object.entries(FONTES).filter(([k]) => k !== 'tela'));
   const q = {
-    fonte: { type: 'choice', instructions: atalho ? 'Você apertou o atalho de ajuda sem digitar nada. Com o que Você mais provavelmente precisa de ajuda agora?' : 'De onde vem a resposta para a PERGUNTA de Você?', criteria: mapa(fontes) },
-    formato: { type: 'choice', instructions: 'Em que formato a resposta ajuda mais?', criteria: mapa(FORMATOS) },
-    tamanho: { type: 'score', instructions: 'Qual o tamanho ideal da resposta?', criteria: TAMANHOS.map((t, i) => ['Mínimo', 'Curto', 'Médio', 'Longo'][i] + ': ' + t) },
-    idioma: { type: 'choice', instructions: 'Em que idioma responder?', criteria: { portugues: 'Português', ingles: 'Inglês (a pergunta pede ou está em inglês)', espanhol: 'Espanhol (a pergunta pede ou está em espanhol)' } },
-    tom: { type: 'choice', instructions: 'Qual tom usar?', criteria: mapa(TONS) },
+    fonte: { type: 'choice', instructions: atalho ? 'You pressed the help shortcut without typing anything. What are You most likely needing help with right now?' : 'Where does the answer to Your QUESTION come from?', criteria: mapa(fontes) },
+    formato: { type: 'choice', instructions: 'In which format does the answer help the most?', criteria: mapa(FORMATOS) },
+    tamanho: { type: 'score', instructions: 'What is the ideal size of the answer?', criteria: TAMANHOS.map((t, i) => ['Minimum', 'Short', 'Medium', 'Long'][i] + ': ' + t) },
+    idioma: { type: 'choice', instructions: 'In which language should it answer?', criteria: { portugues: 'Portuguese', ingles: 'English (the question asks for it or is in English)', espanhol: 'Spanish (the question asks for it or is in Spanish)' } },
+    tom: { type: 'choice', instructions: 'Which tone should be used?', criteria: mapa(TONS) },
   };
   return q;
 }
 
 export function estadoRota(ctx, { pergunta, atalho, tela, historico }) {
   return {
-    cena: atalho ? 'Você apertou ⌘↵ (ajuda agora) no copiloto, sem digitar pergunta.' : 'Você digitou uma pergunta para o copiloto.',
-    pergunta: atalho ? '(nenhuma: atalho de ajuda)' : pergunta,
+    cena: atalho ? 'You pressed ⌘↵ (help now) in the copilot, without typing a question.' : 'You typed a question for the copilot.',
+    pergunta: atalho ? '(none: help shortcut)' : pergunta,
     voce_e: ctx.papel_voce,
-    sobre_voce: ctx.texto ? ctx.texto.slice(0, 400) : 'não informado',
-    tela: tela ? { tipo: tela.tipo, ha_quanto_tempo_s: tela.idade_s, trecho: tela.trecho } : 'nenhuma tela compartilhada',
-    conversa_recente: historico.length ? historico.slice(-4).map((h) => `${rotulo(h.q)}: ${h.t}`) : 'nenhuma',
+    sobre_voce: ctx.texto ? ctx.texto.slice(0, 400) : 'not informed',
+    tela: tela ? { tipo: tela.tipo, ha_quanto_tempo_s: tela.idade_s, trecho: tela.trecho } : 'no shared screen',
+    conversa_recente: historico.length ? historico.slice(-4).map((h) => `${rotulo(h.q)}: ${h.t}`) : 'none',
   };
 }
 
@@ -341,74 +341,74 @@ export function interpretarRota(answers, { temTela }) {
   return { fonte: fonte.k === 'tela' && !temTela ? 'conversa' : fonte.k, fonte_p: fonte.p, formato: formato.k, tamanho: tam, idioma: idioma.k, tom: tom.k };
 }
 
-// ---------------------------------------------------------------- prompts do modelo de texto
-// Estrutura fixa para o cache do llama.cpp: [sistema + contexto] [conversa, só acrescenta] [PEDIDO muda]
+// ---------------------------------------------------------------- text model prompts
+// Fixed structure for the llama.cpp cache: [system + context] [conversation, only appends] [REQUEST changes]
 export function sistema(ctx) {
   return [
-    'Você é o Mini Cluely, um copiloto discreto que acompanha a tela e a conversa do usuário ("Você") e sopra ajuda curta, pronta para usar.',
-    'Regras: escreva em português do Brasil, a menos que o PEDIDO diga outro idioma. Vá direto ao ponto: sem introdução, sem repetir a pergunta, sem explicar o que vai fazer.',
-    'Use só fatos do CONTEXTO DE VOCÊ, da conversa ou da tela. Nunca invente preços, prazos, números, nomes ou promessas; se faltar um dado, escreva "Confirme: ..." com o que falta.',
-    'Não faça contas nem estimativas: cite os números exatamente como aparecem. Não prometa nada que Você não tenha dito que faria.',
-    'Formato: texto simples. Em listas, uma linha por item começando com "• ". Sem negrito, sem títulos, sem markdown.',
-    'A conversa vem de transcrição automática: entenda termos técnicos em inglês pelo contexto e escreva-os corretamente (ex.: prompt, tokens, fine-tuning).',
-    ...(ctx.termos && ctx.termos.length ? [`Termos que Você usa: ${ctx.termos.join(', ')}.`] : []),
+    'You are Mini Cluely, a discreet copilot that follows the user’s screen and conversation ("You") and whispers short help, ready to use.',
+    'Rules: write in Brazilian Portuguese, unless the REQUEST says another language. Go straight to the point: no introduction, no repeating the question, no explaining what you are about to do.',
+    'Use only facts from YOUR CONTEXT, from the conversation or from the screen. Never invent prices, deadlines, numbers, names or promises; if a fact is missing, write "Confirm: ..." with what is missing.',
+    'Do not do math or estimates: quote numbers exactly as they appear. Do not promise anything You have not said you would do.',
+    'Format: plain text. In lists, one line per item starting with "• ". No bold, no headings, no markdown.',
+    'The conversation comes from an automatic transcript: understand English technical terms from context and spell them correctly (e.g. prompt, tokens, fine-tuning).',
+    ...(ctx.termos && ctx.termos.length ? [`Terms You use: ${ctx.termos.join(', ')}.`] : []),
     '',
-    `CONTEXTO DE VOCÊ (${ctx.papel_voce}; a outra pessoa é ${ctx.papel_outro}):`,
-    ctx.texto || '(nenhum contexto informado)',
+    `YOUR CONTEXT (${ctx.papel_voce}; the other person is ${ctx.papel_outro}):`,
+    ctx.texto || '(no context informed)',
   ].join('\n');
 }
 
-// Janela da conversa que vai ao modelo: começa em múltiplos de 10 falas, para o prefixo mudar raramente (cache).
+// Conversation window sent to the model: it starts on multiples of 10 utterances, so the prefix rarely changes (cache).
 export function janela(historico) {
   const n = historico.length;
   const ini = n > 20 ? Math.floor((n - 11) / 10) * 10 : 0;
   return historico.slice(ini);
 }
-export const prefixoConversa = (historico) => 'CONVERSA AO VIVO (a última fala é a mais recente):\n' + (janela(historico).map((h) => `${rotulo(h.q)}: ${h.t}`).join('\n') || '(ainda sem falas)');
+export const prefixoConversa = (historico) => 'LIVE CONVERSATION (the last utterance is the most recent):\n' + (janela(historico).map((h) => `${rotulo(h.q)}: ${h.t}`).join('\n') || '(no utterances yet)');
 
 export const LIMITE_TOKENS = { responder: 110, contornar: 110, explicar_termo: 130, seguir: 100, perguntas: 120, resumo: 300, email: 210, tela: 230, livre: [70, 120, 180, 240] };
 
 export function pedidoConversa(tipo, d) {
-  const tom = TONS[d.tom] ? TONS[d.tom].label : 'objetivo';
-  // na resposta automática a fala que disparou é a última linha da conversa (já no cache); no clique posterior, citamos
-  const alvo = d.fala ? `a esta fala da outra pessoa: "${d.fala}"` : 'à última fala da outra pessoa';
-  const fato = d.fato ? ` Use este fato do contexto (escolhido pelo Jev): "${d.fato}".` : '';
-  const falando = d.parcial ? ' A pessoa ainda está falando: responda ao que já foi dito.' : '';
+  const tom = TONS[d.tom] ? TONS[d.tom].label : 'direct';
+  // in the automatic answer the triggering utterance is the last line of the conversation (already cached); on a later click, we quote it
+  const alvo = d.fala ? `this utterance from the other person: "${d.fala}"` : 'the last utterance from the other person';
+  const fato = d.fato ? ` Use this fact from the context (chosen by Jev): "${d.fato}".` : '';
+  const falando = d.parcial ? ' The person is still speaking: answer to what has been said so far.' : '';
   switch (tipo) {
-    case 'responder': return `PEDIDO: Sugira a resposta de Você ${alvo}: no máximo 2 frases curtas, tom ${tom}, para falar em voz alta, sem marcadores.${fato}${falando}`;
-    case 'contornar': return `PEDIDO: Sugira como Você acolhe e contorna a objeção ${alvo}: reconheça a preocupação e ofereça 1 condição ou benefício do contexto, sem fazer contas. No máximo 2 frases curtas, tom ${tom}, para falar em voz alta, sem marcadores.${fato}${falando}`;
-    case 'explicar_termo': return `PEDIDO: Explique as siglas ou termos técnicos ${alvo}: uma linha por termo, "• TERMO: explicação curta", com o número do contexto se houver.`;
-    case 'seguir': return `PEDIDO: Sugira a próxima fala de Você para avançar a conversa: no máximo 2 frases curtas, tom ${tom}, sem marcadores.`;
-    case 'perguntas': return `PEDIDO: Sugira 3 perguntas curtas que Você pode fazer agora para avançar a conversa${d.lacunas && d.lacunas.length ? `, priorizando o que ainda não foi falado: ${d.lacunas.join(', ')}` : ''}. Uma por linha, começando com "• ".`;
-    case 'resumo': return `PEDIDO: Resuma a conversa até agora em até 4 tópicos curtos ("• "). Depois escreva "Próximos passos:" e liste as tarefas combinadas com o responsável ("• Você: ..." ou "• ${d.outro || 'Outra pessoa'}: ...").${d.notas && d.notas.length ? ` Notas marcadas pelo Jev: ${d.notas.join(' | ')}` : ''}`;
-    case 'email': return `PEDIDO: Escreva um e-mail curto de follow-up de Você para ${d.outro || 'a outra pessoa'}: agradeça, liste os pontos combinados e o próximo passo. Máximo de 110 palavras. Primeira linha: "Assunto: ...".`;
-    default: return 'PEDIDO: Ajude Você com a conversa, em no máximo 2 frases.';
+    case 'responder': return `REQUEST: Suggest Your answer to ${alvo}: at most 2 short sentences, ${tom} tone, to say out loud, no bullets.${fato}${falando}`;
+    case 'contornar': return `REQUEST: Suggest how You acknowledge and handle the objection to ${alvo}: acknowledge the concern and offer 1 condition or benefit from the context, without doing math. At most 2 short sentences, ${tom} tone, to say out loud, no bullets.${fato}${falando}`;
+    case 'explicar_termo': return `REQUEST: Explain the acronyms or technical terms in ${alvo}: one line per term, "• TERM: short explanation", with the number from the context if there is one.`;
+    case 'seguir': return `REQUEST: Suggest Your next utterance to move the conversation forward: at most 2 short sentences, ${tom} tone, no bullets.`;
+    case 'perguntas': return `REQUEST: Suggest 3 short questions You can ask now to move the conversation forward${d.lacunas && d.lacunas.length ? `, prioritizing what has not been mentioned yet: ${d.lacunas.join(', ')}` : ''}. One per line, starting with "• ".`;
+    case 'resumo': return `REQUEST: Summarize the conversation so far in up to 4 short bullet points ("• "). Then write "Next steps:" and list the agreed tasks with the owner ("• You: ..." or "• ${d.outro || 'The other person'}: ...").${d.notas && d.notas.length ? ` Notes marked by Jev: ${d.notas.join(' | ')}` : ''}`;
+    case 'email': return `REQUEST: Write a short follow-up email from You to ${d.outro || 'the other person'}: thank them, list the agreed points and the next step. Maximum of 110 words. First line: "Subject: ...".`;
+    default: return 'REQUEST: Help You with the conversation, in at most 2 sentences.';
   }
 }
 
-export const prefixoTela = (linhas, remetente) => (remetente ? `QUEM ESCREVEU (linha escolhida pelo Jev): ${remetente}\n` : '') + 'TELA DE VOCÊ (texto lido por OCR; só as linhas que o Jev marcou como importantes, na ordem):\n' + linhas.join('\n');
+export const prefixoTela = (linhas, remetente) => (remetente ? `WHO WROTE IT (line chosen by Jev): ${remetente}\n` : '') + 'YOUR SCREEN (text read by OCR; only the lines Jev marked as important, in order):\n' + linhas.join('\n');
 
 export function pedidoTela(acao, d) {
-  const tom = TONS[d.tom] ? TONS[d.tom].label : 'objetivo';
-  const conversa = d.conversa && d.conversa.length ? `\nCONVERSA RECENTE:\n${d.conversa.join('\n')}\n` : '';
+  const tom = TONS[d.tom] ? TONS[d.tom].label : 'direct';
+  const conversa = d.conversa && d.conversa.length ? `\nRECENT CONVERSATION:\n${d.conversa.join('\n')}\n` : '';
   const txt = {
-    responder_mensagem: `PEDIDO: Escreva a mensagem que Você vai enviar em resposta: comece com "Olá, " e o primeiro nome de QUEM ESCREVEU (se não houver nome, só "Olá!"), responda cada pergunta em 1 frase com os fatos do contexto e feche com 1 frase curta. Tom ${tom}. Não comente o que está fazendo. Máximo de 110 palavras.`,
-    responder_perguntas: 'PEDIDO: Responda às perguntas da tela, uma por linha ("• "), com os fatos do contexto.',
-    explicar_erro: 'PEDIDO: Explique o erro em 3 tópicos curtos ("• Erro: …", "• Causa: …", "• Como corrigir: …"). Não invente números: para um valor que não aparece na tela, escreva VALOR.',
-    resumir: 'PEDIDO: Resuma a tela em até 4 tópicos curtos ("• ") e termine com 1 pergunta inteligente que Você pode fazer sobre isso.',
-    explicar: 'PEDIDO: Explique em até 3 frases simples o que está na tela.',
-    traduzir: 'PEDIDO: Traduza para o português o texto principal da tela.',
-    extrair_dados: 'PEDIDO: Liste os dados importantes da tela (valores, datas, nomes), um por linha ("• ").',
-    nenhuma: 'PEDIDO: Diga em 1 frase o que há de útil nesta tela.',
-  }[acao] || 'PEDIDO: Explique em até 3 frases simples o que está na tela.';
+    responder_mensagem: `REQUEST: Write the message You will send in reply: start with "Hi, " and the first name of WHO WROTE IT (if there is no name, just "Hi!"), answer each question in 1 sentence with the facts from the context and close with 1 short sentence. ${tom} tone. Do not comment on what you are doing. Maximum of 110 words.`,
+    responder_perguntas: 'REQUEST: Answer the questions on the screen, one per line ("• "), with the facts from the context.',
+    explicar_erro: 'REQUEST: Explain the error in 3 short bullet points ("• Error: …", "• Cause: …", "• How to fix: …"). Do not invent numbers: for a value that is not on the screen, write VALUE.',
+    resumir: 'REQUEST: Summarize the screen in up to 4 short bullet points ("• ") and end with 1 smart question You can ask about it.',
+    explicar: 'REQUEST: Explain in up to 3 simple sentences what is on the screen.',
+    traduzir: 'REQUEST: Translate the main text on the screen into Portuguese.',
+    extrair_dados: 'REQUEST: List the important data on the screen (values, dates, names), one per line ("• ").',
+    nenhuma: 'REQUEST: Say in 1 sentence what is useful on this screen.',
+  }[acao] || 'REQUEST: Explain in up to 3 simple sentences what is on the screen.';
   return conversa + txt;
 }
 
 export function pedidoLivre(pergunta, r) {
-  const fmt = FORMATOS[r.formato] ? FORMATOS[r.formato].label : 'tópicos';
+  const fmt = FORMATOS[r.formato] ? FORMATOS[r.formato].label : 'bullet points';
   const tam = TAMANHOS[r.tamanho] || TAMANHOS[1];
-  const lingua = r.idioma === 'ingles' ? ' Responda em inglês.' : r.idioma === 'espanhol' ? ' Responda em espanhol.' : '';
-  // sem esta regra, com o dado ausente o 4B inventava ("prazo de 30 dias"); com ela, 3/3 pedem para confirmar (medido)
-  const regra = r.fonte === 'geral' ? '' : ' Use só o que está no CONTEXTO DE VOCÊ, na conversa ou na tela. Se a resposta não estiver lá, não invente: diga que não está e escreva "Confirme: …" com o dado que falta.';
-  return `PEDIDO: Responda à pergunta de Você: "${pergunta}". Formato: ${fmt}, ${tam}.${lingua}${regra}`;
+  const lingua = r.idioma === 'ingles' ? ' Answer in English.' : r.idioma === 'espanhol' ? ' Answer in Spanish.' : '';
+  // without this rule, with the fact missing the 4B model made things up ("30-day deadline"); with it, 3/3 ask to confirm (measured)
+  const regra = r.fonte === 'geral' ? '' : ' Use only what is in YOUR CONTEXT, in the conversation or on the screen. If the answer is not there, do not invent: say it is not there and write "Confirm: …" with the missing fact.';
+  return `REQUEST: Answer Your question: "${pergunta}". Format: ${fmt}, ${tam}.${lingua}${regra}`;
 }

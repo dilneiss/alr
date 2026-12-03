@@ -8,7 +8,7 @@ use alr_memory::SqliteMemoryStore;
 use std::sync::Arc;
 use std::time::Instant;
 
-/// 1. TESTE: CLASSIFICAÇÃO DE INTENÇÕES REAIS DE WHATSAPP / E-COMMERCE
+/// 1. TEST: CLASSIFICATION OF REAL WHATSAPP / E-COMMERCE INTENTS
 #[test]
 fn test_whatsapp_omnichannel_intent_classification() {
     let test_cases = vec![
@@ -80,7 +80,7 @@ fn test_whatsapp_omnichannel_intent_classification() {
     }
 }
 
-/// 2. TESTE: EXTRAÇÃO ROBUSTA DE ENTIDADES (ORD, TRACKING, PHONE, EMAIL, TX)
+/// 2. TEST: ROBUST ENTITY EXTRACTION (ORD, TRACKING, PHONE, EMAIL, TX)
 #[test]
 fn test_whatsapp_entity_extraction_robustness() {
     let message = "Olá! Fiz a compra #88912 com o email cliente.vip@empresa.com.br pelo telefone +5511988887766, paguei via tx_pix_9912 e o rastreio é BR-998877665BR.";
@@ -95,7 +95,7 @@ fn test_whatsapp_entity_extraction_robustness() {
     assert_eq!(entities.transaction_id, Some("tx_pix_9912".to_string()));
     assert_eq!(entities.tracking_code, Some("BR-998877665BR".to_string()));
 
-    // Formato padrão de 13 caracteres dos Correios
+    // Standard 13-character Correios format
     let correios_msg = "Segue o código AA123456789BR do pedido ord_4455.";
     let correios_entities = StateExtractor::extract_entities(correios_msg);
     assert_eq!(
@@ -105,7 +105,7 @@ fn test_whatsapp_entity_extraction_robustness() {
     assert_eq!(correios_entities.order_id, Some("ord_4455".to_string()));
 }
 
-/// 3. TESTE: SÍNTESE DE RESPOSTAS VIA ARTIGOS KB COM ZERO TOKENS
+/// 3. TEST: ANSWER SYNTHESIS VIA KB ARTICLES WITH ZERO TOKENS
 #[test]
 fn test_knowledge_response_synthesis_zero_tokens() {
     let learner = ResponsePatternLearner::new();
@@ -119,7 +119,7 @@ fn test_knowledge_response_synthesis_zero_tokens() {
         phone_number: Some("+5511999998888".to_string()),
     };
 
-    // Cenário: Estorno Aprovado
+    // Scenario: Approved Refund
     let res = learner.synthesize(SupportIntent::RefundPending, &entities, Some("Maria"));
     assert_eq!(
         res.tokens_used, 0,
@@ -143,14 +143,14 @@ fn test_knowledge_response_synthesis_zero_tokens() {
         "Response must carry KB policy deadlines"
     );
 
-    // Cenário: Rastreamento de Pedido
+    // Scenario: Order Tracking
     let track_res = learner.synthesize(SupportIntent::OrderNotReceived, &entities, Some("Carlos"));
     assert_eq!(track_res.tokens_used, 0);
     assert_eq!(track_res.article_id, Some("KB-005".to_string()));
     assert!(track_res.text.contains("BR-987654321BR"));
 }
 
-/// 4. TESTE: AUTO-APRENDIZADO DINÂMICO DE NOVOS PADRÕES DE RESPOSTA
+/// 4. TEST: DYNAMIC SELF-LEARNING OF NEW RESPONSE PATTERNS
 #[test]
 fn test_dynamic_response_pattern_learning() {
     let learner = ResponsePatternLearner::new();
@@ -164,17 +164,17 @@ fn test_dynamic_response_pattern_learning() {
         phone_number: None,
     };
 
-    // Resposta padrão inicial
+    // Initial default response
     let initial = learner.synthesize(SupportIntent::RefundPending, &entities, Some("Roberto"));
     assert!(!initial.text.contains("VIP PRIORIDADE"));
 
-    // Operador humano ou LLM ensina um novo padrão customizado
+    // A human operator or the LLM teaches a new custom pattern
     learner.learn_pattern(
         "refund_pending",
         "Olá{{customer_name}}! Seu estorno do pedido {{order_id}} foi aprovado com atendimento VIP PRIORIDADE!",
     );
 
-    // Nova síntese reflete imediatamente o padrão aprendido com 0 tokens
+    // The new synthesis immediately reflects the learned pattern with 0 tokens
     let updated = learner.synthesize(SupportIntent::RefundPending, &entities, Some("Roberto"));
     assert_eq!(updated.tokens_used, 0);
     assert!(updated.text.contains("VIP PRIORIDADE"));
@@ -252,7 +252,7 @@ fn test_high_volume_stress_throughput() {
     );
 }
 
-/// 6. TESTE: RESILIÊNCIA A GÍRIAS DO WHATSAPP, ABREVIAÇÕES E ERROS DE DIGITAÇÃO (TYPOS)
+/// 6. TEST: RESILIENCE TO WHATSAPP SLANG, ABBREVIATIONS AND TYPOS
 #[test]
 fn test_whatsapp_slang_typo_tolerance_and_normalization() {
     let typos_and_slangs = vec![
@@ -325,7 +325,7 @@ async fn test_uncertain_request_triggers_llm_auto_learning() {
     agent.register_tool(Box::new(GetRefundPolicyTool));
     agent.register_tool(Box::new(SendTicketReplyTool { db }));
 
-    // Mensagem ambígua / não mapeada -> Gera baixa confiança ou Unknown
+    // Ambiguous / unmapped message -> yields low confidence or Unknown
     let mut ticket_uncertain = Ticket::new(
         "T-UNCERTAIN-1",
         "tenant_001",
@@ -341,7 +341,7 @@ async fn test_uncertain_request_triggers_llm_auto_learning() {
     assert_eq!(intent, SupportIntent::Unknown);
     assert!(conf < 0.85, "Ambiguous message must have low confidence");
 
-    // O agente DEVE chamar a LLM para auto-aprendizado (NÃO chuta resposta no escuro)
+    // The agent MUST call the LLM for self-learning (it does NOT guess blindly)
     let res1 = agent.process_ticket(&mut ticket_uncertain).await.unwrap();
     assert!(
         res1.llm_called,
@@ -354,7 +354,7 @@ async fn test_uncertain_request_triggers_llm_auto_learning() {
     );
     assert!(res1.resolved, "Ticket must be resolved after LLM teaching");
 
-    // Agora, para uma segunda mensagem com o mesmo problema já aprendido:
+    // Now, for a second message with the same problem already learned:
     let mut ticket_second = Ticket::new(
         "T-SECOND-2",
         "tenant_001",

@@ -4,12 +4,12 @@
   "emoji": "🫥",
   "title": "Mini Cluely",
   "sub": "jev-cluely",
-  "oneliner": "Vê sua tela, ouve a reunião e sopra a resposta na hora — numa janela que flutua por cima de qualquer app.",
-  "jev": "~20 decisões por fala, já com a frase pela metade (quem falou, vale interromper?, que ajuda, que fato do seu contexto, termo mal transcrito?): o rascunho aparece antes do fim da frase. O modelo local (Qwen3-4B) só escreve quando o Jev manda; o Whisper revisa a transcrição.",
+  "oneliner": "Sees your screen, hears the meeting and whispers the answer on the spot — in a window that floats over any app.",
+  "jev": "~20 decisions per utterance, already with half the sentence (who spoke, worth interrupting?, what help, which fact from your context, mistranscribed term?): the draft appears before the sentence ends. The local model (Qwen3-4B) only writes when Jev tells it to; Whisper revises the transcript.",
   "tags": [
-   "tela + voz",
-   "copiloto",
-   "modelo local"
+   "screen + voice",
+   "copilot",
+   "local model"
   ],
   "n": 1,
   "url": "https://jev-cluely.exemplo.com",
@@ -18,14 +18,14 @@
  {
   "id": "estudio",
   "emoji": "🎙️",
-  "title": "Estúdio por Voz",
+  "title": "Voice Studio",
   "sub": "jev-estudio",
-  "oneliner": "Fale do seu negócio e veja site, marca, carrosséis, e-mail marketing e anúncios nascerem juntos — depois peça ajustes por voz e volte a qualquer versão.",
-  "jev": "89 decisões em 6 chamadas paralelas a cada pausa; diga “muda o logo pra…” e o Jev escolhe de novo só aquela peça; cada estado vira uma versão.",
+  "oneliner": "Talk about your business and watch site, brand, carousels, email marketing and ads come to life together — then ask for changes by voice and go back to any version.",
+  "jev": "89 decisions in 6 parallel calls at every pause; say “change the logo to…” and Jev re-picks only that piece; each state becomes a version.",
   "tags": [
-   "voz",
-   "tempo real",
-   "criação"
+   "voice",
+   "real time",
+   "creation"
   ],
   "n": 2,
   "url": "https://jev-estudio.exemplo.com",
@@ -34,14 +34,14 @@
  {
   "id": "planilha",
   "emoji": "📊",
-  "title": "Planilha Preditiva",
+  "title": "Predictive Spreadsheet",
   "sub": "jev-planilha",
-  "oneliner": "Crie uma coluna escrevendo só o título — o Jev preenche centenas de linhas em segundos.",
-  "jev": "Escolhe o tipo da coluna a partir do título e classifica cada linha em lote (dezenas de perguntas por chamada).",
+  "oneliner": "Create a column by writing only its title — Jev fills hundreds of rows in seconds.",
+  "jev": "Picks the column type from the title and classifies each row in batches (dozens of questions per call).",
   "tags": [
-   "lote",
-   "dados",
-   "custo"
+   "batch",
+   "data",
+   "cost"
   ],
   "n": 3,
   "url": "https://jev-planilha.exemplo.com",
@@ -50,13 +50,13 @@
  {
   "id": "form",
   "emoji": "📝",
-  "title": "Formulário que Qualifica",
+  "title": "Qualifying Form",
   "sub": "jev-form",
-  "oneliner": "Um Typeform que qualifica o lead enquanto ele digita e escolhe o final: agenda, proposta ou conteúdo.",
-  "jev": "A cada tecla: qualificação, BANT, chance de compra em 30 dias e próximo passo — numa chamada.",
+  "oneliner": "A Typeform that qualifies the lead as they type and picks the ending: meeting, proposal or content.",
+  "jev": "At every keystroke: qualification, BANT, chance of purchase in 30 days and next step — in one call.",
   "tags": [
-   "tempo real",
-   "vendas B2B"
+   "real time",
+   "B2B sales"
   ],
   "n": 4,
   "url": "https://jev-form.exemplo.com",
@@ -65,13 +65,13 @@
  {
   "id": "carro",
   "emoji": "🚗",
-  "title": "Carro Autônomo",
+  "title": "Self-Driving Car",
   "sub": "jev-carro",
-  "oneliner": "O Jev dirige: lê os sensores e decide acelerar, frear ou trocar de faixa várias vezes por segundo.",
-  "jev": "Ação, motivo e nível de perigo a cada decisão, a partir de distâncias, semáforos e pedestres.",
+  "oneliner": "Jev drives: it reads the sensors and decides to accelerate, brake or change lanes several times per second.",
+  "jev": "Action, reason and danger level at every decision, from distances, traffic lights and pedestrians.",
   "tags": [
-   "tempo real",
-   "controle"
+   "real time",
+   "control"
   ],
   "n": 5,
   "url": "https://jev-carro.exemplo.com",
@@ -80,13 +80,13 @@
  {
   "id": "cidade",
   "emoji": "🏙️",
-  "title": "Cidade Viva",
+  "title": "Living City",
   "sub": "jev-cidade",
-  "oneliner": "48 moradores com cérebro Jev decidem o que fazer a cada hora — todos numa única chamada.",
-  "jev": "48 perguntas de escolha por hora simulada; eventos escritos pelo público mudam o comportamento.",
+  "oneliner": "48 residents with a Jev brain decide what to do every hour — all in a single call.",
+  "jev": "48 choice questions per simulated hour; events written by the audience change behavior.",
   "tags": [
-   "multiagente",
-   "simulação"
+   "multi-agent",
+   "simulation"
   ],
   "n": 6,
   "url": "https://jev-cidade.exemplo.com",
@@ -95,13 +95,13 @@
  {
   "id": "chat",
   "emoji": "💬",
-  "title": "Chat com Moderação ao Vivo",
+  "title": "Live-Moderated Chat",
   "sub": "jev-chat",
-  "oneliner": "Toda mensagem passa pelo Jev antes de aparecer. Regras escritas em português viram perguntas na hora.",
-  "jev": "Categoria, toxicidade, violação de cada regra e ação (publicar, ocultar, silenciar) por mensagem.",
+  "oneliner": "Every message goes through Jev before it appears. Rules written in Portuguese become questions on the spot.",
+  "jev": "Category, toxicity, violation of each rule and action (publish, hide, mute) per message.",
   "tags": [
-   "tempo real",
-   "multiusuário"
+   "real time",
+   "multi-user"
   ],
   "n": 7,
   "url": "https://jev-chat.exemplo.com",
@@ -110,13 +110,13 @@
  {
   "id": "suporte",
   "emoji": "🎧",
-  "title": "Central de Suporte",
+  "title": "Support Desk",
   "sub": "jev-suporte",
-  "oneliner": "Cada ticket triado numa chamada: departamento, prioridade, frustração, reembolso e a resposta pronta certa.",
-  "jev": "Departamento, prioridade, frustração, reembolso, risco de cancelamento e macro de resposta.",
+  "oneliner": "Every ticket triaged in one call: department, priority, frustration, refund and the right ready reply.",
+  "jev": "Department, priority, frustration, refund, churn risk and reply macro.",
   "tags": [
-   "atendimento",
-   "operação"
+   "support",
+   "operations"
   ],
   "n": 8,
   "url": "https://jev-suporte.exemplo.com",
@@ -125,12 +125,12 @@
  {
   "id": "escudo",
   "emoji": "🛡️",
-  "title": "Escudo de IA",
+  "title": "AI Shield",
   "sub": "jev-escudo",
-  "oneliner": "Firewall semântico contra prompt injection, jailbreak e SQL injection — lado a lado com um WAF de regex.",
-  "jev": "Veredito, tipo de ataque, severidade e alvo de cada entrada antes de chegar ao sistema.",
+  "oneliner": "Semantic firewall against prompt injection, jailbreak and SQL injection — side by side with a regex WAF.",
+  "jev": "Verdict, attack type, severity and target of every input before it reaches the system.",
   "tags": [
-   "segurança"
+   "security"
   ],
   "n": 9,
   "url": "https://jev-escudo.exemplo.com",
@@ -139,13 +139,13 @@
  {
   "id": "qa",
   "emoji": "🐞",
-  "title": "QA Adversarial",
+  "title": "Adversarial QA",
   "sub": "jev-qa",
-  "oneliner": "O Jev pilota um navegador de verdade tentando quebrar um site — e relata os bugs em um minuto.",
-  "jev": "Próximo clique, valor malicioso para cada campo e triagem de cada anomalia encontrada.",
+  "oneliner": "Jev drives a real browser trying to break a site — and reports the bugs in a minute.",
+  "jev": "Next click, malicious value for each field and triage of every anomaly found.",
   "tags": [
-   "agente de navegador",
-   "testes"
+   "browser agent",
+   "testing"
   ],
   "n": 10,
   "url": "https://jev-qa.exemplo.com",
@@ -156,11 +156,11 @@
   "emoji": "🗝️",
   "title": "Escape Room",
   "sub": "jev-escape",
-  "oneliner": "Aventura de texto que entende qualquer coisa que você digita — e nunca quebra as regras do jogo.",
-  "jev": "Transforma texto livre na ação válida do momento e lê o tom do jogador.",
+  "oneliner": "A text adventure that understands anything you type — and never breaks the game rules.",
+  "jev": "Turns free text into the valid action of the moment and reads the player's tone.",
   "tags": [
-   "jogo",
-   "linguagem natural"
+   "game",
+   "natural language"
   ],
   "n": 11,
   "url": "https://jev-escape.exemplo.com",
@@ -169,13 +169,13 @@
  {
   "id": "vendas",
   "emoji": "🎙️",
-  "title": "Copiloto de Vendas",
+  "title": "Sales Copilot",
   "sub": "jev-vendas",
-  "oneliner": "Escuta a ligação e mostra o card certo a cada objeção do cliente, em tempo real.",
-  "jev": "Objeção, sinal de compra, sentimento, estágio e melhor argumento a cada fala.",
+  "oneliner": "Listens to the call and shows the right card at every customer objection, in real time.",
+  "jev": "Objection, buying signal, sentiment, stage and best argument at every utterance.",
   "tags": [
-   "voz",
-   "tempo real"
+   "voice",
+   "real time"
   ],
   "n": 12,
   "url": "https://jev-vendas.exemplo.com",
@@ -184,10 +184,10 @@
  {
   "id": "busca",
   "emoji": "🔎",
-  "title": "Busca que Entende",
+  "title": "Search that Understands",
   "sub": "jev-busca",
-  "oneliner": "O Jev avalia o catálogo inteiro a cada busca: “presente pra mãe que ama jardinagem até R$ 150”.",
-  "jev": "Relevância de cada produto para a intenção da frase, com restrições de preço e ocasião.",
+  "oneliner": "Jev scores the whole catalog on every search: “a gift for my mom who loves gardening up to R$ 150”.",
+  "jev": "Relevance of each product to the sentence's intent, with price and occasion constraints.",
   "tags": [
    "e-commerce",
    "ranking"
@@ -199,13 +199,13 @@
  {
   "id": "golpe",
   "emoji": "🚨",
-  "title": "Detector de Golpes",
+  "title": "Scam Detector",
   "sub": "jev-golpe",
-  "oneliner": "Cole a mensagem suspeita: é golpe? de que tipo? que sinais? o que fazer? — em meio segundo.",
-  "jev": "12 perguntas numa chamada: veredito, tipo, gravidade, conduta e 8 sinais de alerta.",
+  "oneliner": "Paste the suspicious message: is it a scam? what kind? which signals? what to do? — in half a second.",
+  "jev": "12 questions in one call: verdict, type, severity, guidance and 8 warning signs.",
   "tags": [
-   "segurança",
-   "utilidade pública"
+   "security",
+   "public utility"
   ],
   "n": 14,
   "url": "https://jev-golpe.exemplo.com",
@@ -214,13 +214,13 @@
  {
   "id": "comentarios",
   "emoji": "▶️",
-  "title": "Comentários → Oportunidades",
+  "title": "Comments → Opportunities",
   "sub": "jev-comentarios",
-  "oneliner": "Cole um vídeo do YouTube: leads, dúvidas, pedidos de conteúdo e spam separados em segundos.",
-  "jev": "Tipo, intenção de compra, necessidade de resposta e sentimento de centenas de comentários em lote.",
+  "oneliner": "Paste a YouTube video: leads, questions, content requests and spam separated in seconds.",
+  "jev": "Type, purchase intent, need for a reply and sentiment of hundreds of comments in batches.",
   "tags": [
-   "criadores",
-   "lote"
+   "creators",
+   "batch"
   ],
   "n": 15,
   "url": "https://jev-comentarios.exemplo.com",
@@ -229,13 +229,13 @@
  {
   "id": "tron",
   "emoji": "🏍️",
-  "title": "Tron: Você vs Jev",
+  "title": "Tron: You vs Jev",
   "sub": "jev-tron",
-  "oneliner": "Jogo de motos de luz contra o Jev, que decide cada curva em milissegundos.",
-  "jev": "Seguir, virar à esquerda ou à direita a cada passo, lendo o espaço livre do tabuleiro.",
+  "oneliner": "A light-bike game against Jev, which decides every turn in milliseconds.",
+  "jev": "Go straight, turn left or right at every step, reading the board's free space.",
   "tags": [
-   "jogo",
-   "tempo real"
+   "game",
+   "real time"
   ],
   "n": 16,
   "url": "https://jev-tron.exemplo.com",
@@ -244,13 +244,13 @@
  {
   "id": "site",
   "emoji": "🧠",
-  "title": "Site que Lê Intenções",
+  "title": "Site that Reads Intent",
   "sub": "jev-site",
-  "oneliner": "Uma página de vendas em que tudo abre por clique, e que se monta para quem visita conforme o que a pessoa abre.",
-  "jev": "A cada abertura: quem é você, a próxima seção que vale abrir, o que destacar entre os itens reais do site, a sua dúvida e por onde começar.",
+  "oneliner": "A sales page where everything opens on click, and that assembles itself for each visitor based on what they open.",
+  "jev": "At every open: who you are, the next section worth opening, what to highlight among the site's real items, your doubt and where to start.",
   "tags": [
    "marketing",
-   "personalização"
+   "personalization"
   ],
   "n": 17,
   "url": "https://jev-site.exemplo.com",

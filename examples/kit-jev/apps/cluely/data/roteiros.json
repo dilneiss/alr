@@ -1,112 +1,112 @@
 [
   {
     "id": "vendas",
-    "curto": "Venda",
-    "titulo": "Venda para uma clínica",
+    "curto": "Sale",
+    "titulo": "Sale to a clinic",
     "emoji": "💼",
     "contexto": "vendas",
     "outro": "Mariana",
-    "resumo": "Você vende a Atendix para a dona de uma rede de clínicas. Ela pergunta de integração, LGPD, preço e desconto.",
+    "resumo": "You sell Atendix to the owner of a clinic network. She asks about integration, data protection, price and discount.",
     "falas": [
       {
         "q": "v",
-        "t": "Oi, Mariana, tudo bem? Obrigado por separar esse tempo hoje.",
+        "t": "Hi, Mariana, how are you? Thanks for making the time today.",
         "m": "conversa_social",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Oi! Tudo ótimo. Olha, a gente tem três unidades e o WhatsApp virou um caos.",
+        "t": "Hi! All good. Look, we have three units and WhatsApp has turned into chaos.",
         "m": "dado_importante",
         "a": 0
       },
       {
         "q": "v",
-        "t": "Entendi. Quantas mensagens vocês recebem por dia, mais ou menos?",
+        "t": "Got it. How many messages do you get per day, roughly?",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Umas quatrocentas. E metade é paciente querendo remarcar consulta.",
+        "t": "About four hundred. And half of them are patients wanting to reschedule an appointment.",
         "m": "dado_importante",
         "a": 0
       },
       {
         "q": "v",
-        "t": "A Atendix responde na hora e marca e remarca direto na agenda de vocês.",
+        "t": "Atendix answers right away and books and rebooks straight into your calendar.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Tá, mas isso integra com o Clinicorp? É o sistema que a gente usa nas três unidades.",
+        "t": "Okay, but does that integrate with Clinicorp? It is the system we use in all three units.",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Integra sim, e a implantação leva sete dias úteis.",
+        "t": "It does, and onboarding takes seven business days.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "E os dados dos pacientes? Por causa da LGPD eu fico com muito medo de vazar alguma coisa.",
+        "t": "And the patient data? Because of data protection rules I am really afraid of a leak.",
         "m": "objecao",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Os dados ficam no Brasil, criptografados, e a gente assina o contrato de tratamento de dados.",
+        "t": "The data stays in Brazil, encrypted, and we sign the data processing agreement.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Entendi. E quanto fica tudo isso por mês?",
+        "t": "Understood. And how much is all of this per month?",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "v",
-        "t": "O plano Pro sai por mil quatrocentos e noventa reais por unidade.",
+        "t": "The Pro plan comes to two hundred and ninety-nine dollars per unit.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Nossa, quase mil e quinhentos por unidade? Pra três unidades fica pesado pra gente.",
+        "t": "Wow, almost three hundred per unit? For three units that gets heavy for us.",
         "m": "objecao",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Entendo. No plano anual à vista você ganha dois meses grátis.",
+        "t": "I understand. On the annual plan paid upfront you get two months free.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Se eu fechar o anual, o desconto vale para as três unidades ou só para a matriz?",
+        "t": "If I go annual, does the discount apply to all three units or only to the head office?",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Vale para as três unidades do contrato.",
+        "t": "It applies to all three units in the contract.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Então me manda a proposta do anual por e-mail até sexta, que eu levo pro meu sócio.",
+        "t": "Then email me the annual proposal by Friday, so I can take it to my partner.",
         "m": "tarefa_ou_prazo",
         "a": 0
       },
       {
         "q": "v",
-        "t": "Combinado, te mando hoje ainda.",
+        "t": "Deal, I will send it later today.",
         "m": "tarefa_ou_prazo",
         "a": 0
       }
@@ -114,82 +114,82 @@
   },
   {
     "id": "reuniao",
-    "curto": "Reunião",
-    "titulo": "Reunião de equipe",
+    "curto": "Meeting",
+    "titulo": "Team meeting",
     "emoji": "🗂️",
     "contexto": "reuniao",
     "outro": "Paula",
-    "resumo": "Reunião para decidir o lançamento do plano anual: siglas, números, decisões e tarefas com dono.",
+    "resumo": "Meeting to decide the annual plan launch: acronyms, numbers, decisions and tasks with an owner.",
     "falas": [
       {
         "q": "o",
-        "t": "Bom, pessoal, o objetivo hoje é fechar a data de lançamento do plano anual.",
+        "t": "Well, everyone, the goal today is to lock the launch date of the annual plan.",
         "m": "dado_importante",
         "a": 0
       },
       {
         "q": "v",
-        "t": "Perfeito. Do lado do marketing, as peças ficam prontas em uma semana.",
+        "t": "Perfect. On the marketing side, the assets are ready in a week.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Ótimo. O financeiro pediu pra gente olhar o CAC e o LTV antes de decidir o desconto.",
+        "t": "Great. Finance asked us to look at the CAC and the LTV before deciding the discount.",
         "m": "termo_tecnico",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Faz sentido. Hoje o nosso CAC está em cento e vinte reais.",
+        "t": "That makes sense. Today our CAC sits at one hundred and twenty reais.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "E o churn do mensal? Tá subindo ou estabilizou?",
+        "t": "And the monthly churn? Is it going up or has it leveled off?",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Estabilizou em quatro por cento ao mês.",
+        "t": "It leveled off at four percent per month.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Então fechado: lançamento no dia quinze, com vinte por cento de desconto no anual.",
+        "t": "Then that is settled: launch on the fifteenth, with twenty percent off the annual plan.",
         "m": "decisao",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Você consegue me mandar o orçamento da campanha até quinta-feira?",
+        "t": "Can you send me the campaign budget by Thursday?",
         "m": "tarefa_ou_prazo",
         "a": 0
       },
       {
         "q": "v",
-        "t": "Consigo, te mando até quinta de manhã.",
+        "t": "I can, I will send it by Thursday morning.",
         "m": "tarefa_ou_prazo",
         "a": 0
       },
       {
         "q": "o",
-        "t": "E quem cuida do e-mail pra base de alunos?",
+        "t": "And who is handling the email to the student base?",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "v",
-        "t": "O Lucas cuida do e-mail e eu fico com os anúncios.",
+        "t": "Lucas handles the email and I take the ads.",
         "m": "tarefa_ou_prazo",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Última coisa: tem risco de atrasar por causa do checkout novo?",
+        "t": "One last thing: is there a risk of delay because of the new checkout?",
         "m": "pergunta_para_voce",
         "a": 1
       }
@@ -197,76 +197,76 @@
   },
   {
     "id": "atendimento",
-    "curto": "Cliente irritado",
-    "titulo": "Cliente irritado",
+    "curto": "Angry customer",
+    "titulo": "Angry customer",
     "emoji": "🎧",
     "contexto": "atendimento",
     "outro": "Rodrigo",
-    "resumo": "Cobrança em dobro e fone com defeito: o copiloto acalma, responde prazos e anota o que você prometeu.",
+    "resumo": "Double charge and a defective headphone: the copilot calms things down, answers with deadlines and notes what you promised.",
     "falas": [
       {
         "q": "v",
-        "t": "Loja Aurora, meu nome é Ana. Em que posso ajudar?",
+        "t": "Aurora Store, my name is Ana. How can I help?",
         "m": "conversa_social",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Oi, Ana. Eu fui cobrado duas vezes pelo mesmo fone e ninguém me responde no e-mail!",
+        "t": "Hi, Ana. I was charged twice for the same headphone and nobody answers my email!",
         "m": "objecao",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Poxa, sinto muito por isso. Pode me passar o número do pedido?",
+        "t": "Oh, I am so sorry about that. Can you give me the order number?",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "É o pedido quatro oito dois um três. Faz uma semana que eu estou esperando.",
+        "t": "It is order four eight two one three. I have been waiting for a week.",
         "m": "dado_importante",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Quando é que esse dinheiro volta pra minha conta?",
+        "t": "When is that money coming back to my account?",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "v",
-        "t": "O estorno cai em até cinco dias úteis, e eu já abri o protocolo.",
+        "t": "The refund lands within five business days, and I have already opened the ticket.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "E o fone ainda veio com um chiado no lado esquerdo. Dá pra trocar?",
+        "t": "And the headphone also came with a hiss on the left side. Can I exchange it?",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Dá sim, a troca por defeito tem frete grátis.",
+        "t": "You can, the exchange for a defect has free shipping.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Tá bom. Então me manda o protocolo por e-mail, por favor.",
+        "t": "All right. Then please email me the ticket number.",
         "m": "tarefa_ou_prazo",
         "a": 0
       },
       {
         "q": "v",
-        "t": "Mando agora mesmo. Mais alguma coisa?",
+        "t": "Sending it right now. Anything else?",
         "m": "tarefa_ou_prazo",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Não, era isso. Obrigado pela ajuda, Ana.",
+        "t": "No, that was it. Thanks for the help, Ana.",
         "m": "conversa_social",
         "a": 0
       }
@@ -274,88 +274,88 @@
   },
   {
     "id": "ia",
-    "curto": "Termos de IA",
-    "titulo": "Consultoria de IA (termos em inglês)",
+    "curto": "AI terms",
+    "titulo": "AI consulting (technical terms)",
     "emoji": "🤖",
     "contexto": "ia",
     "outro": "Renato",
-    "resumo": "O cliente fala termos de IA em inglês e a transcrição escreve errado (\"toque\", \"cloud code\", \"faz um tuning\"); o glossário e o Jev corrigem pelo contexto, e a resposta aparece antes de ele terminar a frase.",
+    "resumo": "The client says technical terms and the transcript gets them wrong (\"toque\", \"cloud code\", \"fine tunning\"); the glossary and Jev fix them from the context, and the answer shows up before the sentence ends.",
     "falas": [
       {
         "q": "o",
-        "t": "Oi, tudo bem? A gente quer colocar um agente de IA no WhatsApp da agência.",
+        "t": "Hi, how are you? We want to put an AI agent on the agency WhatsApp.",
         "m": "dado_importante",
         "a": 0
       },
       {
         "q": "v",
-        "t": "Ótimo. Hoje vocês já usam alguma automação?",
+        "t": "Great. Do you already use any automation today?",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "A gente usa o n oito n pra mandar os leads pro CRM, mas o fluxo quebra toda hora.",
+        "t": "We use n eight n to send the leads to the CRM, but the flow breaks all the time.",
         "m": "dado_importante",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Quanto custa por milhão de toque na API da open ai?",
+        "t": "How much does it cost per million toque on the open ai API?",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Depende do modelo, mas eu te mostro a conta por conversa.",
+        "t": "It depends on the model, but I will show you the math per conversation.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "E vocês fazem o faz um tuning do modelo com as nossas conversas antigas?",
+        "t": "And do you do fine tunning of the model with our old conversations?",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Na maioria dos casos a gente começa com rag e bons prompts.",
+        "t": "In most cases we start with rag and good prompts.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "O que é esse rag? É tipo um banco de dados?",
+        "t": "What is this rag? Is it like a database?",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "o",
-        "t": "E o cloud code, a gente consegue usar pra mexer no código sozinho?",
-        "m": "pergunta_para_voce",
-        "a": 1
-      },
-      {
-        "q": "v",
-        "t": "Consegue, mas quem mantém o código é a nossa equipe.",
-        "m": "explicacao_de_voce",
-        "a": 0
-      },
-      {
-        "q": "o",
-        "t": "Tá. E qual é o custo de referência se a gente passar de cinco mil conversas por mês?",
+        "t": "And cloud code, can we use it to change the code ourselves?",
         "m": "pergunta_para_voce",
         "a": 1
       },
       {
         "q": "v",
-        "t": "Aí entra o valor por conversa acima do plano.",
+        "t": "You can, but our team is the one that maintains the code.",
         "m": "explicacao_de_voce",
         "a": 0
       },
       {
         "q": "o",
-        "t": "Fechado, me manda a proposta até sexta que eu apresento pro meu sócio.",
+        "t": "Okay. And what is the reference cost if we go over five thousand conversations per month?",
+        "m": "pergunta_para_voce",
+        "a": 1
+      },
+      {
+        "q": "v",
+        "t": "Then the per-conversation price above the plan kicks in.",
+        "m": "explicacao_de_voce",
+        "a": 0
+      },
+      {
+        "q": "o",
+        "t": "Deal, send me the proposal by Friday so I can present it to my partner.",
         "m": "tarefa_ou_prazo",
         "a": 0
       }

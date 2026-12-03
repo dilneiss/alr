@@ -5,7 +5,7 @@ use serde_json::json;
 fn test_real_vision_attribute_extractor() {
     let engines = PlaygroundRealEngines::new();
 
-    // 1. Testa preset de tênis esportivo Nike
+    // 1. Tests the Nike sports shoe preset
     let res = engines
         .process_image_attributes(None, Some("tenis_nike"))
         .expect("Failed to process vision preset tenis_nike");
@@ -13,7 +13,7 @@ fn test_real_vision_attribute_extractor() {
     assert_eq!(res["success"], true);
     assert!(res["latency_micros"].as_u64().unwrap_or(999999) < 100_000); // Latência rápida em CPU
 
-    // Valida paleta de cores reais extraídas
+    // Validates the real color palette extracted
     let palette = res["palette"].as_array().expect("palette array missing");
     assert!(!palette.is_empty());
     let has_blue_or_white = palette.iter().any(|s| {
@@ -22,7 +22,7 @@ fn test_real_vision_attribute_extractor() {
     });
     assert!(has_blue_or_white);
 
-    // Valida propriedades geométricas
+    // Validates geometric properties
     let shape = res["detected_shape"].as_str().unwrap_or("");
     assert!(!shape.is_empty());
 
@@ -35,13 +35,13 @@ fn test_real_vision_attribute_extractor() {
 fn test_real_screen_error_detector_on_pixels() {
     let engines = PlaygroundRealEngines::new();
 
-    // Testa preset com tela real de Erro HTTP 500 vermelha
+    // Tests the preset with a real red HTTP 500 error screen
     let res = engines
         .process_image_attributes(None, Some("tela_erro_500"))
         .expect("Failed to process error screen preset");
 
     let err_verdict = &res["error_verdict"];
-    // A tela vermelha intensa com modal deve acusar condição de erro ou alerta
+    // The intense red screen with a modal must flag an error or alert condition
     assert_eq!(res["success"], true);
     assert!(!err_verdict["description"].as_str().unwrap_or("").is_empty());
 }
@@ -50,7 +50,7 @@ fn test_real_screen_error_detector_on_pixels() {
 fn test_real_cctv_temporal_difference_and_breach() {
     let engines = PlaygroundRealEngines::new();
 
-    // 1. Quadro 0 (estático inicial)
+    // 1. Frame 0 (initial static)
     let _ = engines
         .process_cctv_frame(0, false, 0, 0)
         .expect("Frame 0 failed");
@@ -97,7 +97,7 @@ fn test_real_ecommerce_product_categorizer() {
     assert!(path.contains("Celulares") || path.contains("Smartphones"));
     assert_eq!(res_phone["cost_tokens"], 0);
 
-    // 2. Tênis de Corrida Nike
+    // 2. Nike Running Shoe
     let res_shoes = engines
         .categorize_product(
             "Tênis Nike Air Zoom Pegasus 40 Corrida",

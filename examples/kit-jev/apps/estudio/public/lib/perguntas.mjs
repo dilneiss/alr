@@ -1,5 +1,5 @@
-// Monta as perguntas tipadas enviadas ao Jev — 6 grupos, um por artefato, disparados EM PARALELO a cada pausa na fala.
-// Usado pelo servidor (para chamar o Jev) e pela página (rótulos do Raio-X). Todas as escolhas criativas saem daqui.
+// Builds the typed questions sent to the Jev — 6 groups, one per artifact, triggered IN PARALLEL at every pause in the speech.
+// Used by the server (to call the Jev) and by the page (X-Ray labels). Every creative choice comes from here.
 import * as B from './biblioteca.mjs';
 import { ICONES } from './icones.mjs';
 
@@ -10,101 +10,101 @@ const choice = (instructions, lista, rot = (o) => o.rotulo) => ({
 const score = (instructions, niveis, rotulos) => ({ q: { type: 'score', instructions, criteria: niveis }, opcoes: Object.fromEntries(rotulos.map((r, i) => [String(i), r])) });
 const noul = (instructions, sim, nao) => ({ q: { type: 'noul', instructions, ...(sim ? { criteria: { true: sim, false: nao } } : {}) }, opcoes: null });
 
-export const CONTEXTO = 'Transcrição de voz ao vivo (pode estar incompleta e sem pontuação) de uma pessoa descrevendo o próprio negócio. '
-  + 'Com base nela vamos criar site, identidade visual, carrosséis de Instagram, e-mail marketing (template e assinatura) e anúncios de display. '
-  + 'Se a pessoa mudar de ideia ou corrigir algo no meio da fala, vale o que ela disse por último.';
+export const CONTEXTO = 'Live voice transcript (may be incomplete and without punctuation) of a person describing their own business. '
+  + 'Based on it we will create a website, visual identity, Instagram carousels, marketing email (template and signature) and display ads. '
+  + 'If the person changes their mind or corrects something mid-speech, whatever they said last wins.';
 
 export function estado(texto) {
   return { fala_da_pessoa: texto, contexto: CONTEXTO };
 }
 
 export const GRUPOS = [
-  { id: 'entender', rotulo: 'Entendimento', icone: '🧠', painel: 'todos' },
-  { id: 'site', rotulo: 'Site', icone: '🌐', painel: 'site' },
-  { id: 'marca', rotulo: 'Identidade visual', icone: '🎨', painel: 'marca' },
-  { id: 'posts', rotulo: 'Carrosséis', icone: '📸', painel: 'posts' },
-  { id: 'email', rotulo: 'E-mail marketing', icone: '✉️', painel: 'email' },
-  { id: 'anuncios', rotulo: 'Anúncios', icone: '📣', painel: 'anuncios' },
+  { id: 'entender', rotulo: 'Understanding', icone: '🧠', painel: 'todos' },
+  { id: 'site', rotulo: 'Website', icone: '🌐', painel: 'site' },
+  { id: 'marca', rotulo: 'Visual identity', icone: '🎨', painel: 'marca' },
+  { id: 'posts', rotulo: 'Carousels', icone: '📸', painel: 'posts' },
+  { id: 'email', rotulo: 'Marketing email', icone: '✉️', painel: 'email' },
+  { id: 'anuncios', rotulo: 'Ads', icone: '📣', painel: 'anuncios' },
 ];
 
-// meta[qid] = { grupo, rotulo, tipo, opcoes, livre }  (livre = pode ser re-sorteada no "Outra versão")
+// meta[qid] = { grupo, rotulo, tipo, opcoes, livre }  (livre = can be re-drawn in "Another version")
 function montar() {
   const G = { entender: {}, site: {}, marca: {}, posts: {}, email: {}, anuncios: {} };
   const meta = {};
   const add = (grupo, id, rotulo, def, livre = false) => { G[grupo][id] = def.q; meta[id] = { grupo, rotulo, tipo: def.q.type, opcoes: def.opcoes, livre }; };
 
-  // ---- entendimento (vale para todos os artefatos)
-  add('entender', 'seg', 'Segmento', choice('Qual é o segmento do negócio que a pessoa está descrevendo?', B.SEGMENTOS));
-  add('entender', 'pers', 'Personalidade da marca', choice('Qual personalidade de marca combina com o jeito que a pessoa descreveu o negócio e com o estilo que ela pediu?', B.PERSONALIDADES));
-  add('entender', 'pub', 'Público principal', choice('Qual é o público principal desse negócio?', B.PUBLICOS));
-  add('entender', 'obj', 'Objetivo principal', choice('Qual é o principal objetivo do site e das redes desse negócio?', B.OBJETIVOS));
-  add('entender', 'canal', 'Canal principal', choice('Por qual canal esse negócio mais vende ou atende os clientes?', B.CANAIS));
-  add('entender', 'preco', 'Faixa de preço', score('Qual é a faixa de preço percebida desse negócio?', B.PRECO, B.PRECO_ROT));
-  add('entender', 'mat', 'Tempo de mercado', score('Há quanto tempo esse negócio existe?', B.MATURIDADE, B.MATURIDADE_ROT));
-  add('entender', 'dif', 'Diferencial em destaque', choice('Qual diferencial esse negócio deve destacar primeiro, pelo que a pessoa falou?', B.ANGULOS));
-  add('entender', 'oferta', 'Oferta de boas-vindas', choice('Qual oferta de boas-vindas faz sentido para esse negócio (vale para site, carrosséis, e-mail e anúncios)?', B.OFERTAS));
-  add('entender', 'emoji', 'Emojis', score('Quantos emojis a marca desse negócio deve usar nas legendas, e-mails e anúncios?', B.EMOJIS, B.EMOJIS_ROT));
+  // ---- understanding (applies to every artifact)
+  add('entender', 'seg', 'Segment', choice('What is the segment of the business the person is describing?', B.SEGMENTOS));
+  add('entender', 'pers', 'Brand personality', choice('Which brand personality matches the way the person described the business and the style they asked for?', B.PERSONALIDADES));
+  add('entender', 'pub', 'Main audience', choice('Who is the main audience of this business?', B.PUBLICOS));
+  add('entender', 'obj', 'Main goal', choice('What is the main goal of this business website and social media?', B.OBJETIVOS));
+  add('entender', 'canal', 'Main channel', choice('Through which channel does this business sell or serve customers the most?', B.CANAIS));
+  add('entender', 'preco', 'Price range', score('What is the perceived price range of this business?', B.PRECO, B.PRECO_ROT));
+  add('entender', 'mat', 'Time in business', score('How long has this business existed?', B.MATURIDADE, B.MATURIDADE_ROT));
+  add('entender', 'dif', 'Highlighted differentiator', choice('Which differentiator should this business highlight first, based on what the person said?', B.ANGULOS));
+  add('entender', 'oferta', 'Welcome offer', choice('Which welcome offer makes sense for this business (applies to the website, carousels, email and ads)?', B.OFERTAS));
+  add('entender', 'emoji', 'Emojis', score('How many emojis should this brand use in captions, emails and ads?', B.EMOJIS, B.EMOJIS_ROT));
 
-  // ---- site
-  add('site', 'hero', 'Layout do topo', choice('Qual layout de topo (hero) da landing page combina com esse negócio e com o estilo que a pessoa pediu?', B.HEROS), true);
-  add('site', 'titulo', 'Título do site', choice('Qual título principal do site combina com o tom e a personalidade desse negócio?', B.TITULOS), true);
-  add('site', 'cta', 'Botão principal', choice('Qual deve ser o botão principal (chamada para ação) do site desse negócio?', B.CTAS), true);
-  add('site', 'img', 'Estilo de ilustração', choice('Qual estilo de ilustração combina com a marca e com o clima que a pessoa descreveu?', B.ESTILOS_IMG), true);
-  add('site', 'dens', 'Densidade', score('Quanta informação o site desse negócio deve mostrar?', B.DENSIDADE, B.DENSIDADE_ROT));
-  add('site', 'btn', 'Estilo dos botões', choice('Qual estilo de botão combina com a marca?', B.BOTOES), true);
-  add('site', 'cantos', 'Cantos dos blocos', choice('Quão arredondados devem ser os cartões e blocos do site?', B.CANTOS), true);
-  add('site', 'textura', 'Textura de fundo', choice('Qual textura de fundo combina com a marca?', B.TEXTURAS), true);
-  for (const s of B.SECOES) add('site', `sec_${s.id}`, `Seção: ${s.rotulo}`, noul(`O site desse negócio deve ter ${s.jev}?`));
-  for (const s of B.SELOS) add('site', `selo_${s.id}`, `Selo no topo: ${s.rotulo}`, noul(`O topo do site desse negócio deve destacar ${s.jev}?`));
+  // ---- website
+  add('site', 'hero', 'Top layout', choice('Which top (hero) layout of the landing page matches this business and the style the person asked for?', B.HEROS), true);
+  add('site', 'titulo', 'Website title', choice('Which main website title matches the tone and personality of this business?', B.TITULOS), true);
+  add('site', 'cta', 'Main button', choice('What should the main button (call to action) of this business website be?', B.CTAS), true);
+  add('site', 'img', 'Illustration style', choice('Which illustration style matches the brand and the mood the person described?', B.ESTILOS_IMG), true);
+  add('site', 'dens', 'Density', score('How much information should this business website show?', B.DENSIDADE, B.DENSIDADE_ROT));
+  add('site', 'btn', 'Button style', choice('Which button style matches the brand?', B.BOTOES), true);
+  add('site', 'cantos', 'Block corners', choice('How rounded should the cards and blocks of the website be?', B.CANTOS), true);
+  add('site', 'textura', 'Background texture', choice('Which background texture matches the brand?', B.TEXTURAS), true);
+  for (const s of B.SECOES) add('site', `sec_${s.id}`, `Section: ${s.rotulo}`, noul(`Should this business website have ${s.jev}?`));
+  for (const s of B.SELOS) add('site', `selo_${s.id}`, `Top badge: ${s.rotulo}`, noul(`Should the top of this business website highlight ${s.jev}?`));
 
-  // ---- marca
-  add('marca', 'paleta', 'Paleta de cores', choice('Qual paleta de cores combina com esse negócio e com o clima que a pessoa descreveu? Se ela mudou de ideia no meio da fala, vale o que disse por último.', B.PALETAS), true);
-  add('marca', 'fonte', 'Par de fontes', choice('Qual par de fontes combina com a marca desse negócio?', B.FONTES), true);
-  add('marca', 'icone', 'Ícone do logo', choice('Qual ícone deve estar no logo desse negócio?', ICONES), true);
-  add('marca', 'forma', 'Moldura do símbolo', choice('Qual forma de moldura combina com o símbolo do logo?', B.FORMAS), true);
-  add('marca', 'disp', 'Montagem do logo', choice('Como o logo desse negócio deve ser montado?', B.DISPOSICOES), true);
-  add('marca', 'caixa', 'Caixa do nome', choice('Como escrever o nome no logo?', B.CAIXAS), true);
-  add('marca', 'estilo', 'Estilo do logo', choice('Qual estilo de logo combina com esse negócio, com a personalidade da marca e com o que a pessoa pediu?', B.ESTILOS_LOGO), true);
-  add('marca', 'slogan', 'Slogan', choice('Qual slogan combina com esse negócio?', B.SLOGANS), true);
+  // ---- brand
+  add('marca', 'paleta', 'Color palette', choice('Which color palette matches this business and the mood the person described? If they changed their mind mid-speech, whatever they said last wins.', B.PALETAS), true);
+  add('marca', 'fonte', 'Font pair', choice('Which font pair matches this business brand?', B.FONTES), true);
+  add('marca', 'icone', 'Logo icon', choice('Which icon should be in this business logo?', ICONES), true);
+  add('marca', 'forma', 'Symbol frame', choice('Which frame shape matches the logo symbol?', B.FORMAS), true);
+  add('marca', 'disp', 'Logo assembly', choice('How should this business logo be assembled?', B.DISPOSICOES), true);
+  add('marca', 'caixa', 'Name case', choice('How should the name be written in the logo?', B.CAIXAS), true);
+  add('marca', 'estilo', 'Logo style', choice('Which logo style matches this business, the brand personality and what the person asked for?', B.ESTILOS_LOGO), true);
+  add('marca', 'slogan', 'Slogan', choice('Which slogan matches this business?', B.SLOGANS), true);
 
-  // ---- carrosséis (3 papéis diferentes, 6 lâminas cada) + o estilo visual da série
-  add('posts', 'car_estilo', 'Estilo dos carrosséis', choice('Qual estilo visual a série de carrosséis de Instagram desse negócio deve ter, combinando com a marca e com o que a pessoa pediu?', B.ESTILOS_CAR), true);
+  // ---- carousels (3 different roles, 6 slides each) + the visual style of the series
+  add('posts', 'car_estilo', 'Carousel style', choice('Which visual style should the Instagram carousel series of this business have, matching the brand and what the person asked for?', B.ESTILOS_CAR), true);
   for (const P of B.PAPEIS_POST) {
-    const n = P.n, pre = `Carrossel ${n} de 3 no Instagram desse negócio (${P.jev}), com 6 lâminas.`;
+    const n = P.n, pre = `Carousel ${n} of 3 on this business Instagram (${P.jev}), with 6 slides.`;
     const fmts = P.fmts.map((f) => B.FORMATOS[f]);
     const ganchos = B.GANCHOS.filter((g) => g.papel === n);
-    add('posts', `p${n}_fmt`, `Carrossel ${n} · formato`, choice(`${pre} Qual formato de carrossel funciona melhor?`, fmts), true);
-    add('posts', `p${n}_hook`, `Carrossel ${n} · capa`, choice(`${pre} Qual título de capa (gancho) faz o público desse negócio parar e arrastar?`, ganchos.map((g) => ({ ...g, jev: `“${g.texto}” — ${g.jev}` }))), true);
-    add('posts', `p${n}_ang`, `Carrossel ${n} · diferencial`, choice(`${pre} Qual diferencial esse carrossel deve destacar?`, B.ANGULOS), true);
-    add('posts', `p${n}_bg`, `Carrossel ${n} · cores`, choice(`${pre} Qual esquema de cores de fundo combina com a marca?`, B.FUNDOS), true);
-    add('posts', `p${n}_item`, `Carrossel ${n} · item em destaque`, choice(`${pre} Qual produto ou serviço destacar?`, B.PAPEIS_ITEM), true);
-    add('posts', `p${n}_leg`, `Carrossel ${n} · legenda`, choice(`${pre} Qual estilo de legenda combina?`, B.LEGENDAS), true);
-    add('posts', `p${n}_cta`, `Carrossel ${n} · chamada`, choice(`${pre} Qual chamada usar na última lâmina e no fim da legenda?`, B.CTAS_POST), true);
+    add('posts', `p${n}_fmt`, `Carousel ${n} · format`, choice(`${pre} Which carousel format works best?`, fmts), true);
+    add('posts', `p${n}_hook`, `Carousel ${n} · cover`, choice(`${pre} Which cover title (hook) makes this business audience stop and swipe?`, ganchos.map((g) => ({ ...g, jev: `“${g.texto}” — ${g.jev}` }))), true);
+    add('posts', `p${n}_ang`, `Carousel ${n} · differentiator`, choice(`${pre} Which differentiator should this carousel highlight?`, B.ANGULOS), true);
+    add('posts', `p${n}_bg`, `Carousel ${n} · colors`, choice(`${pre} Which background color scheme matches the brand?`, B.FUNDOS), true);
+    add('posts', `p${n}_item`, `Carousel ${n} · featured item`, choice(`${pre} Which product or service should be highlighted?`, B.PAPEIS_ITEM), true);
+    add('posts', `p${n}_leg`, `Carousel ${n} · caption`, choice(`${pre} Which caption style matches?`, B.LEGENDAS), true);
+    add('posts', `p${n}_cta`, `Carousel ${n} · call`, choice(`${pre} Which call should be used on the last slide and at the end of the caption?`, B.CTAS_POST), true);
   }
 
-  // ---- e-mail marketing: template master + assinatura de e-mail pessoal
-  add('email', 'em_tipo', 'E-mail · tipo', choice('Qual e-mail marketing esse negócio deve mandar primeiro para a lista de clientes?', B.TIPOS_EMAIL), true);
-  add('email', 'em_assunto', 'E-mail · assunto', choice('Qual linha de assunto faz o cliente desse negócio abrir o e-mail? Combine com o tipo de e-mail mais adequado.', B.ASSUNTOS), true);
-  add('email', 'em_cabecalho', 'E-mail · cabeçalho', choice('Qual cabeçalho de e-mail combina com a marca desse negócio?', B.CABECALHOS_EMAIL), true);
-  add('email', 'em_hero', 'E-mail · destaque', choice('Qual bloco de destaque (topo) o e-mail desse negócio deve ter?', B.HEROS_EMAIL), true);
-  add('email', 'em_cta', 'E-mail · botão', choice('Qual botão principal o e-mail desse negócio deve ter?', B.CTAS_EMAIL), true);
-  for (const b of B.BLOCOS_EMAIL) add('email', `em_b_${b.id}`, `E-mail · bloco: ${b.rotulo}`, noul(`O e-mail desse negócio deve ter ${b.jev}?`));
-  add('email', 'ass_layout', 'Assinatura · layout', choice('Qual layout de assinatura de e-mail (para os e-mails pessoais do dono e da equipe) combina com a marca desse negócio?', B.ASSINATURAS), true);
-  add('email', 'ass_banner', 'Assinatura · banner', choice('O que o pequeno banner da assinatura de e-mail desse negócio deve mostrar?', B.BANNERS_ASS), true);
-  add('email', 'ass_pessoa', 'Assinatura · quem assina', choice('Quem assina os e-mails pessoais desse negócio?', [
-    { id: 'lider', rotulo: 'Quem lidera', jev: 'Quem lidera o negócio: dono, fundador, responsável técnico ou chef' },
-    { id: 'atendimento', rotulo: 'Atendimento', jev: 'A pessoa do atendimento ou do comercial, que fala com os clientes' },
-    { id: 'equipe', rotulo: 'A equipe', jev: 'A equipe como um todo, sem o nome de uma pessoa' },
+  // ---- marketing email: master template + personal email signature
+  add('email', 'em_tipo', 'Email · type', choice('Which marketing email should this business send first to the customer list?', B.TIPOS_EMAIL), true);
+  add('email', 'em_assunto', 'Email · subject', choice('Which subject line makes this business customer open the email? Match the most suitable email type.', B.ASSUNTOS), true);
+  add('email', 'em_cabecalho', 'Email · header', choice('Which email header matches this business brand?', B.CABECALHOS_EMAIL), true);
+  add('email', 'em_hero', 'Email · highlight', choice('Which highlight block (top) should this business email have?', B.HEROS_EMAIL), true);
+  add('email', 'em_cta', 'Email · button', choice('Which main button should this business email have?', B.CTAS_EMAIL), true);
+  for (const b of B.BLOCOS_EMAIL) add('email', `em_b_${b.id}`, `Email · block: ${b.rotulo}`, noul(`Should this business email have ${b.jev}?`));
+  add('email', 'ass_layout', 'Signature · layout', choice('Which email signature layout (for the owner and team personal emails) matches this business brand?', B.ASSINATURAS), true);
+  add('email', 'ass_banner', 'Signature · banner', choice('What should the small banner of this business email signature show?', B.BANNERS_ASS), true);
+  add('email', 'ass_pessoa', 'Signature · signer', choice('Who signs the personal emails of this business?', [
+    { id: 'lider', rotulo: 'Who leads', jev: 'Whoever leads the business: owner, founder, technical lead or chef' },
+    { id: 'atendimento', rotulo: 'Customer service', jev: 'The person in customer service or sales who talks to clients' },
+    { id: 'equipe', rotulo: 'The team', jev: 'The team as a whole, without a person name' },
   ]), true);
 
-  // ---- anúncios de display (kit de banners nos tamanhos padrão)
-  add('anuncios', 'ad_conceito', 'Anúncio · conceito', choice('Qual conceito de anúncio de display (banner em sites) funciona melhor para esse negócio agora?', B.CONCEITOS_AD), true);
-  add('anuncios', 'ad_titulo', 'Anúncio · título', choice('Qual título de anúncio chama mais a atenção do público desse negócio? Combine com o conceito mais adequado.', B.TITULOS_AD), true);
-  add('anuncios', 'ad_estilo', 'Anúncio · estilo', choice('Qual estilo visual os banners desse negócio devem ter?', B.ESTILOS_AD), true);
-  add('anuncios', 'ad_cta', 'Anúncio · botão', choice('Qual botão (chamada para ação) os banners desse negócio devem ter?', B.CTAS_AD), true);
-  add('anuncios', 'ad_selo', 'Anúncio · selo', choice('Qual selo de destaque os banners desse negócio devem ter?', B.SELOS_AD), true);
-  add('anuncios', 'ad_fundo', 'Anúncio · cores', choice('Qual esquema de cores de fundo os banners desse negócio devem ter?', B.FUNDOS), true);
-  add('anuncios', 'ad_anim', 'Anúncio · animação', choice('Qual animação os banners desse negócio devem ter?', B.ANIMACOES_AD), true);
+  // ---- display ads (banner kit in standard sizes)
+  add('anuncios', 'ad_conceito', 'Ad · concept', choice('Which display ad concept (banner on websites) works best for this business right now?', B.CONCEITOS_AD), true);
+  add('anuncios', 'ad_titulo', 'Ad · headline', choice('Which ad headline draws the most attention from this business audience? Match the most suitable concept.', B.TITULOS_AD), true);
+  add('anuncios', 'ad_estilo', 'Ad · style', choice('Which visual style should this business banners have?', B.ESTILOS_AD), true);
+  add('anuncios', 'ad_cta', 'Ad · button', choice('Which button (call to action) should this business banners have?', B.CTAS_AD), true);
+  add('anuncios', 'ad_selo', 'Ad · badge', choice('Which highlight badge should this business banners have?', B.SELOS_AD), true);
+  add('anuncios', 'ad_fundo', 'Ad · colors', choice('Which background color scheme should this business banners have?', B.FUNDOS), true);
+  add('anuncios', 'ad_anim', 'Ad · animation', choice('Which animation should this business banners have?', B.ANIMACOES_AD), true);
 
   return { G, meta };
 }
@@ -115,31 +115,31 @@ export const META = meta;
 export const TOTAL = Object.keys(meta).length;
 export const POR_GRUPO = Object.fromEntries(Object.entries(G).map(([g, q]) => [g, Object.keys(q).length]));
 
-// ---- comandos por voz ----------------------------------------------------------------------------------------------
-// 1) ROTA: a cada fala nova (com algo já criado), o Jev diz se ela DESCREVE o negócio ou MANDA mudar uma peça.
-// 2) Se for comando, o Jev escolhe de novo SÓ as decisões daquela peça, com a opção "manter" em cada uma.
-// O que o comando decidiu fica TRAVADO (a descrição que vier depois não desfaz o pedido).
-export const CONTEXTO_ROTA = 'Estúdio por voz: a pessoa fala e o app cria site, logo, carrosséis de Instagram, e-mail marketing (template e assinatura) e anúncios de display. '
-  + 'Já existe uma versão criada. A pessoa pode continuar descrevendo o negócio ou mandar mudar uma peça.';
+// ---- voice commands -------------------------------------------------------------------------------------------------
+// 1) ROUTE: at every new speech (with something already created), the Jev says whether it DESCRIBES the business or ASKS to change a piece.
+// 2) If it is a command, the Jev re-chooses ONLY that piece's decisions, with a "keep" option in each one.
+// What the command decided is LOCKED (a description that comes later does not undo the request).
+export const CONTEXTO_ROTA = 'Voice Studio: the person speaks and the app creates a website, logo, Instagram carousels, marketing email (template and signature) and display ads. '
+  + 'A version has already been created. The person can keep describing the business or ask to change a piece.';
 export const ROTA = {
-  tipo: { type: 'choice', instructions: 'O que a ÚLTIMA fala da pessoa é, em relação ao que já foi criado?', criteria: {
-    descrever_negocio: 'Descreve o negócio, o público, o clima, os produtos ou o que quer vender (informação nova para criar tudo)',
-    comando_de_edicao: 'Manda mudar algo específico no que já foi criado: logo, cores, fontes, slogan, site, carrosséis, e-mail, assinatura ou anúncios. Vale também um ajuste visual pontual: cor ou degradê do fundo (background), cor dos botões, caixa alta ou minúsculas, tamanho, negrito, itálico ou cor das letras',
-    desfazer: 'Pede para voltar a uma versão anterior ou desfazer a última mudança',
-    fixar: 'Diz que gostou de algo e quer manter como está',
-    outra: 'Conversa sem relação com a criação, ruído ou pedaço de frase sem sentido',
+  tipo: { type: 'choice', instructions: 'What is the person LAST speech, in relation to what has already been created?', criteria: {
+    descrever_negocio: 'Describes the business, the audience, the mood, the products or what they want to sell (new information to create everything)',
+    comando_de_edicao: 'Asks to change something specific in what has already been created: logo, colors, fonts, slogan, website, carousels, email, signature or ads. A one-off visual adjustment also counts: background color or gradient, button color, uppercase or lowercase, size, bold, italic or letter color',
+    desfazer: 'Asks to go back to a previous version or undo the last change',
+    fixar: 'Says they liked something and want to keep it as it is',
+    outra: 'Conversation unrelated to creating, noise or a meaningless sentence fragment',
   } },
-  alvo: { type: 'choice', instructions: 'Qual peça a última fala quer mudar, desfazer ou manter? Se não é sobre uma peça, escolha nenhum.', criteria: {
-    logo: 'O logo: símbolo, ícone, moldura, montagem, estilo ou o nome escrito no logo',
-    cores: 'A paleta de cores da marca: trocar as cores da marca por outra paleta ("troca as cores", "cores mais escuras"). Pedir uma cor só para o fundo ou para as letras não é trocar a paleta',
-    fontes: 'As fontes, a tipografia, as letras de tudo: trocar a fonte, caixa alta ou minúsculas, tamanho, negrito, itálico, espaço entre as letras ou a cor das letras',
-    slogan: 'O slogan ou a frase da marca',
-    site: 'O site: topo, título, botões, seções, fundo (background) da página, inclusive fundo de uma cor com letras de outra, ou o estilo visual do site',
-    posts: 'Os carrosséis (posts) do Instagram',
-    email: 'O e-mail marketing: o template, o assunto ou a assinatura de e-mail',
-    anuncios: 'Os anúncios de display, os banners',
-    tudo: 'Tudo ao mesmo tempo: refazer o estilo geral da marca inteira (ex.: "deixa tudo mais moderno"); ajuste de letras é fontes, de fundo é site',
-    nenhum: 'Não é sobre uma peça específica',
+  alvo: { type: 'choice', instructions: 'Which piece does the last speech want to change, undo or keep? If it is not about a piece, choose none.', criteria: {
+    logo: 'The logo: symbol, icon, frame, assembly, style or the name written in the logo',
+    cores: 'The brand color palette: switching the brand colors to another palette ("change the colors", "darker colors"). Asking for a single background or letter color is not switching the palette',
+    fontes: 'The fonts, the typography, the letters of everything: change the font, uppercase or lowercase, size, bold, italic, letter spacing or the letter color',
+    slogan: 'The slogan or the brand phrase',
+    site: 'The website: top, title, buttons, sections, page background, including a one-color background with letters in another color, or the website visual style',
+    posts: 'The Instagram carousels (posts)',
+    email: 'The marketing email: the template, the subject or the email signature',
+    anuncios: 'The display ads, the banners',
+    tudo: 'Everything at the same time: redo the general style of the whole brand (e.g. "make everything more modern"); a letter adjustment is fontes, a background one is site',
+    nenhum: 'It is not about a specific piece',
   } },
 };
 export const TIPOS_COMANDO = ['comando_de_edicao', 'desfazer', 'fixar'];
@@ -153,10 +153,10 @@ export const ALVOS = {
   email: ['em_tipo', 'em_assunto', 'em_cabecalho', 'em_hero', 'em_cta', 'ass_layout', 'ass_banner'],
   anuncios: ['ad_conceito', 'ad_titulo', 'ad_estilo', 'ad_cta', 'ad_selo', 'ad_fundo', 'ad_anim'],
 };
-export const ROT_ALVO = { logo: 'logo', cores: 'cores', fontes: 'fontes', slogan: 'slogan', site: 'site', posts: 'carrosséis', email: 'e-mail', anuncios: 'anúncios', tudo: 'tudo', nenhum: '—' };
+export const ROT_ALVO = { logo: 'logo', cores: 'colors', fontes: 'fonts', slogan: 'slogan', site: 'website', posts: 'carousels', email: 'email', anuncios: 'ads', tudo: 'everything', nenhum: '—' };
 export const PAINEL_ALVO = { logo: 'marca', cores: 'marca', fontes: 'marca', slogan: 'marca', site: 'site', posts: 'posts', email: 'email', anuncios: 'ads' };
 
-// perguntas do comando: as mesmas da peça, com "manter" (e a escolha de hoje) como primeira opção
+// command questions: the same as the piece, with "keep" (and today's choice) as the first option
 export function perguntasComando(alvo, atuais = {}) {
   const out = {};
   for (const q of ALVOS[alvo] || []) {
@@ -164,8 +164,8 @@ export function perguntasComando(alvo, atuais = {}) {
     if (!orig || orig.type !== 'choice') continue;
     out[q] = {
       type: 'choice',
-      instructions: `${orig.instructions} Atenda ao COMANDO da pessoa. Se o comando não pede mudança nesta decisão, escolha manter.`,
-      criteria: { manter: `Manter como está (hoje: ${String(atuais[q] || '?').slice(0, 80)}): o comando não pede mudança nisto`, ...orig.criteria },
+      instructions: `${orig.instructions} Follow the person COMMAND. If the command does not ask for a change in this decision, choose keep.`,
+      criteria: { manter: `Keep as it is (today: ${String(atuais[q] || '?').slice(0, 80)}): the command does not ask for a change here`, ...orig.criteria },
     };
   }
   return out;
@@ -174,9 +174,9 @@ export function estadoComando(descricao, comando, atuais = {}) {
   const rot = {};
   for (const [q, v] of Object.entries(atuais)) if (meta[q]) rot[meta[q].rotulo] = String(v).slice(0, 80);
   return {
-    descricao_do_negocio: descricao || '(ainda sem descrição)',
+    descricao_do_negocio: descricao || '(no description yet)',
     comando_da_pessoa: comando,
     escolhas_de_hoje: rot,
-    contexto: 'A pessoa já tem uma versão de site, logo, carrosséis, e-mail marketing e anúncios e agora pediu uma mudança por voz. Mude só o que o comando pede.',
+    contexto: 'The person already has a version of the website, logo, carousels, marketing email and ads and now asked for a change by voice. Change only what the command asks for.',
   };
 }

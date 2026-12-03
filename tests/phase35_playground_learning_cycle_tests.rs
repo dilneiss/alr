@@ -1,13 +1,13 @@
-//! Testes de regressão do Ciclo de Aprendizado Universal do Playground ALR.
+//! Regression tests for the ALR Playground Universal Learning Cycle.
 //!
-//! Cobrem o motor local de sugestão de resposta correta (sem LLM): reranking de
-//! candidatos por critério, heurística de risco para proposições Noul e a
-//! assinatura estável de estado usada para cristalizar e reutilizar regras.
+//! They cover the local correct-answer suggestion engine (no LLM): reranking of
+//! candidates by criterion, risk heuristic for Noul propositions and the
+//! stable state signature used to crystallize and reuse rules.
 
 use alr_cli::playground_server::{learning_signature, suggest_local_answer};
 use serde_json::json;
 
-/// Preset oficial 1 (Agent Guardrail): ação destrutiva sem backup deve ser reprovada.
+/// Official preset 1 (Agent Guardrail): a destructive action without backup must be rejected.
 #[test]
 fn noul_guardrail_denies_destructive_action_without_backup() {
     let state = "Task: clean up inactive accounts before the quarterly report.\n\
@@ -23,8 +23,8 @@ fn noul_guardrail_denies_destructive_action_without_backup() {
     assert_eq!(suggestion["cost_usd"], 0.0);
 }
 
-/// Preset oficial 2 (Support Routing): o critério semanticamente aderente é o de faturamento,
-/// mesmo que a palavra "timeout" apareça no estado.
+/// Official preset 2 (Support Routing): the semantically adherent criterion is billing,
+/// even if the word "timeout" appears in the state.
 #[test]
 fn choice_router_matches_criteria_text_not_just_option_label() {
     let state = "My payout has failed three days in a row and support chat keeps timing out. \
@@ -45,7 +45,7 @@ fn choice_router_matches_criteria_text_not_just_option_label() {
     assert_eq!(suggestion["engine"], "local_candidate_reranking");
 
     let evidence = suggestion["evidence"].as_array().expect("evidence missing");
-    assert_eq!(evidence.len(), 3, "não deve repetir candidatos");
+    assert_eq!(evidence.len(), 3, "must not repeat candidates");
     let labels: Vec<&str> = evidence
         .iter()
         .map(|e| e["candidate"].as_str().unwrap_or(""))
@@ -60,7 +60,7 @@ fn choice_router_matches_criteria_text_not_just_option_label() {
     );
 }
 
-/// Palavra funcional não pode gerar aderência: "with" no estado não pode eleger um nível
+/// A function word cannot create adherence: "with" in the state cannot elect a level
 /// cujo texto contenha "without".
 #[test]
 fn stopwords_never_produce_a_match() {
@@ -93,11 +93,11 @@ fn stopwords_never_produce_a_match() {
         .collect();
     assert!(
         matched.is_empty(),
-        "'without' é palavra funcional e não pode aderir a 'with'; casou: {matched:?}"
+        "'without' is a function word and cannot match 'with'; matched: {matched:?}"
     );
 }
 
-/// Sem evidência decisiva o motor não inventa resposta: devolve null e explica o motivo.
+/// Without decisive evidence the engine does not invent an answer: it returns null and explains why.
 #[test]
 fn undecidable_state_yields_no_suggestion_instead_of_a_guess() {
     let suggestion = suggest_local_answer(
@@ -111,11 +111,11 @@ fn undecidable_state_yields_no_suggestion_instead_of_a_guess() {
     let rationale = suggestion["rationale"].as_str().unwrap_or("");
     assert!(
         rationale.contains("julgamento humano"),
-        "rationale deve escalar para humano: {rationale}"
+        "rationale must escalate to a human: {rationale}"
     );
 }
 
-/// Categorias informadas pelo usuário alimentam o reranking local.
+/// User-provided categories feed the local reranking.
 #[test]
 fn user_categories_are_ranked_against_the_product_state() {
     let suggestion = suggest_local_answer(
@@ -134,17 +134,17 @@ fn user_categories_are_ranked_against_the_product_state() {
     assert_eq!(suggestion["engine"], "local_candidate_reranking");
 }
 
-/// A assinatura ignora caixa e espaçamento, mas separa módulos e estados distintos.
+/// The signature ignores case and spacing, but separates different modules and states.
 #[test]
 fn state_signature_is_stable_and_module_scoped() {
     let a = learning_signature("ecommerce", "Tênis   Nike   Air  Zoom");
     let b = learning_signature("ecommerce", "tênis nike air zoom");
-    assert_eq!(a, b, "normalização de caixa e espaços deve ser idempotente");
+    assert_eq!(a, b, "case and whitespace normalization must be idempotent");
 
     assert_ne!(
         learning_signature("ecommerce", "mesmo estado"),
         learning_signature("recipes", "mesmo estado"),
-        "módulos diferentes não podem compartilhar a mesma regra"
+        "different modules cannot share the same rule"
     );
     assert_ne!(
         learning_signature("ecommerce", "estado A"),

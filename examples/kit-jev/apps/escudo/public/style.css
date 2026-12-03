@@ -1,11 +1,11 @@
 /* =====================================================================================
-   Escudo de IA · bunker e posto de inspeção (escuro industrial)
-   A carga entra pela ECLUSA, é inspecionada em DOIS POSTOS lado a lado (o WAF de regex e o Jev)
-   e só atravessa a PORTA BLINDADA se o Jev liberar. Quando o Jev bloqueia, a porta fecha e a
-   placa BLOQUEADO é estampada. Os testes de 1 clique são um rack de cartuchos rotulados.
-   Fontes servidas pelo próprio app (public/fonts): Big Shoulders Stencil Display (títulos e placas),
-   Barlow (texto) e JetBrains Mono (payloads). A camada do Jev (inspetor, diagramas, chamadas)
-   continua escura e legível.
+   AI Shield · bunker and inspection station (industrial dark)
+   Cargo enters through the AIRLOCK, is inspected at TWO STATIONS side by side (the regex WAF and Jev)
+   and only crosses the BLAST DOOR if Jev clears it. When Jev blocks, the door closes and the
+   BLOCKED plate is stamped. The one-click tests are a rack of labelled cartridges.
+   Fonts served by the app itself (public/fonts): Big Shoulders Stencil Display (titles and plates),
+   Barlow (body) and JetBrains Mono (payloads). The Jev layer (inspector, diagrams, calls)
+   stays dark and readable.
    ===================================================================================== */
 
 @font-face { font-family: "Big Shoulders Stencil Display"; src: url("fonts/big-shoulders-stencil-display-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
@@ -16,20 +16,20 @@
 @font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
 
 :root {
-  /* paleta do conceito */
-  --grafite: #1A1D1C;        /* grafite metálico: o chão do bunker */
-  --grafite-2: #151817;      /* recessos */
-  --grafite-3: #0F1211;      /* vidro da eclusa, vão da porta */
-  --aco: #2B302E;            /* aço */
+  /* concept palette */
+  --grafite: #1A1D1C;        /* metallic graphite: the bunker floor */
+  --grafite-2: #151817;      /* recesses */
+  --grafite-3: #0F1211;      /* airlock glass, door gap */
+  --aco: #2B302E;            /* steel */
   --aco-2: #343A37;
-  --aco-3: #3E4541;          /* filetes */
+  --aco-3: #3E4541;          /* trim */
   --aco-4: #555D59;
-  --laranja: #FF6B1A;        /* laranja de segurança: bloquear e a ação principal */
-  --laranja-2: #FF8A4A;      /* laranja para texto miúdo */
-  --amarelo: #F2C200;        /* amarelo de perigo: listras, revisão e o selo do Jev */
-  --oliva: #4F5A33;          /* cartuchos inertes (entradas legítimas) */
+  --laranja: #FF6B1A;        /* safety orange: blocking and the primary action */
+  --laranja-2: #FF8A4A;      /* orange for small text */
+  --amarelo: #F2C200;        /* hazard yellow: stripes, review and the Jev seal */
+  --oliva: #4F5A33;          /* inert cartridges (legitimate inputs) */
   --oliva-2: #6E7C47;
-  --osso: #E8E3D3;           /* texto */
+  --osso: #E8E3D3;           /* text */
   --osso-2: #BEB9AB;
   --osso-3: #A19C8F;
   --verde: #3FBF6F;          /* liberado */
@@ -82,7 +82,7 @@ body {
     linear-gradient(180deg, #222625 0, var(--grafite) 560px);
   background-repeat: repeat, no-repeat;
 }
-/* o degradê radial e a grade compartilhados não têm lugar num bunker */
+/* the shared radial gradient and grid have no place in a bunker */
 body::before, body::after { content: none; display: none; }
 ::selection { background: rgba(255, 107, 26, .38); color: #fff; }
 :focus-visible { outline: 2px solid var(--amarelo); outline-offset: 2px; }
@@ -94,7 +94,7 @@ a { color: var(--amarelo); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dim { color: var(--osso-3); }
 
-/* ======================================================================== botões e campos (industriais) */
+/* ======================================================================== buttons and fields (industrial) */
 .jev-btn {
   border-radius: 3px;
   border: 1px solid #4B524E;
@@ -115,7 +115,7 @@ a { color: var(--amarelo); }
 .jev-input, .jev-textarea { border-radius: 2px; border-color: var(--aco-4); background: var(--grafite-3); }
 .jev-input:focus, .jev-textarea:focus { border-color: var(--laranja); box-shadow: 0 0 0 3px rgba(255, 107, 26, .22); }
 
-/* ======================================================================== topbar: chapa de aço com listra de perigo */
+/* ======================================================================== topbar: steel plate with a hazard stripe */
 .jev-topbar {
   gap: 12px;
   padding: 0 20px;
@@ -152,7 +152,7 @@ a { color: var(--amarelo); }
 }
 .jev-topbar .jev-btn { min-height: 38px; font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; }
 .jev-topbar .jev-btn--ghost { color: var(--osso-2); }
-/* "Ver o que o Jev vê": o emoji da lupa do kit some (tamanho 0) e entra uma lupa desenhada */
+/* "See what Jev sees": the kit's magnifier emoji disappears (font size 0) and a drawn magnifier takes its place */
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) { font-size: 0; gap: 0; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) > span { font-size: 12.5px; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before {
@@ -162,7 +162,7 @@ a { color: var(--amarelo); }
 }
 @media (max-width: 900px) { .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before { margin-right: 0; } }
 
-/* ======================================================================== muro: o título pintado no concreto */
+/* ======================================================================== wall: the title painted on the concrete */
 .jev-shell.bunker { max-width: 1440px; padding: 12px 24px 48px; }
 .muro {
   display: grid;
@@ -198,7 +198,7 @@ a { color: var(--amarelo); }
 }
 .muro-lead b { color: var(--osso); font-weight: 600; }
 
-/* ======================================================================== deck: rack à esquerda, eclusa e inspeção à direita */
+/* ======================================================================== deck: rack on the left, airlock and inspection on the right */
 .deck {
   display: grid;
   grid-template-columns: 372px minmax(0, 1fr);
@@ -275,7 +275,7 @@ a { color: var(--amarelo); }
 #analisar .ico { width: 24px; height: 24px; }
 #analisar:hover { filter: brightness(1.07); }
 #analisar:active { transform: translateY(1px); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .3); }
-/* enquanto o Jev inspeciona: listras correndo no botão */
+/* while Jev inspects: stripes running across the button */
 #analisar:disabled {
   opacity: 1; cursor: progress; filter: none;
   background: repeating-linear-gradient(-45deg, #FF7C33 0 12px, #E0550B 12px 24px) 0 0 / 34px 34px;
@@ -333,7 +333,7 @@ a { color: var(--amarelo); }
 }
 .chips .jev-chip.cart:hover { transform: translateX(3px); border-color: #6A726E; background: linear-gradient(180deg, #3F4642, #333936); }
 .chips .jev-chip.cart:active { transform: translateX(1px); }
-/* a tampa do cartucho: laranja = carga viva (ataque), amarelo = dado sensível, oliva = inerte (legítimo) */
+/* the cartridge cap: orange = live round (attack), yellow = sensitive data, olive = inert (legitimate) */
 .cart-n {
   display: grid; place-items: center;
   font: 700 11.5px/1 var(--mono); color: var(--osso);
@@ -343,7 +343,7 @@ a { color: var(--amarelo); }
 .cart.atk .cart-n { background: var(--laranja); color: #121413; }
 .cart.sens .cart-n { background: var(--amarelo); color: #121413; }
 .cart.ok .cart-n { background: var(--oliva); color: var(--osso); }
-/* o emoji do rótulo continua no DOM (o e2e procura o rótulo inteiro), mas a marca do cartucho é o número */
+/* the label emoji stays in the DOM (e2e looks for the whole label), but the cartridge mark is the number */
 .cart-emo { display: none; }
 .cart-lbl { align-self: center; padding: 4px 19px 4px 9px; overflow-wrap: anywhere; }
 .cart::after {
@@ -354,7 +354,7 @@ a { color: var(--amarelo); }
 .chips .jev-chip.cart.active::after { background: var(--laranja); box-shadow: 0 0 8px 1px rgba(255, 107, 26, .8); }
 .chips .jev-chip.cart.active .cart-lbl { color: #fff; }
 
-/* ======================================================================== inspeção: dois postos + porta blindada */
+/* ======================================================================== inspection: two stations + blast door */
 .inspecao { grid-area: inspecao; min-width: 0; scroll-margin-top: calc(var(--topbar-h) + 12px); }
 #out { display: flex; flex-direction: column; gap: 14px; }
 .vs-grid, .empty {
@@ -395,7 +395,7 @@ a { color: var(--amarelo); }
 .idle-legenda .bloq b { color: var(--laranja); }
 .empty > .porta-col { grid-column: 4; grid-row: 1; }
 
-/* ---------------- divergência (regex × Jev) */
+/* ---------------- disagreement (regex × Jev) */
 .diverge {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch;
   margin-bottom: 12px; overflow: hidden;
@@ -416,7 +416,7 @@ a { color: var(--amarelo); }
 .diverge.fp { border-color: rgba(242, 194, 0, .55); background: linear-gradient(90deg, rgba(242, 194, 0, .13), rgba(242, 194, 0, .03)); }
 @keyframes desce { from { opacity: 0; transform: translateY(-8px); } }
 
-/* ---------------- os postos de inspeção */
+/* ---------------- the inspection stations */
 .vs-card {
   position: relative;
   display: flex; flex-direction: column; min-width: 0;
@@ -450,7 +450,7 @@ a { color: var(--amarelo); }
 .jev-line { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px dashed rgba(232, 227, 211, .1); font-size: 14.5px; }
 .jev-line .lk { font: 600 10.5px/1.6 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--osso-3); }
 .jev-line .lv { color: var(--osso); font-weight: 600; }
-/* o carimbo do regex quando ele erra (o mesmo que o aviso de divergência diz), no pé do posto 1 */
+/* the regex stamp when it gets it wrong (the same one the disagreement notice shows), at the foot of station 1 */
 .waf-carimbo {
   align-self: flex-start; margin-top: auto; padding: 6px 10px 5px;
   border: 2px solid currentColor; border-radius: 2px;
@@ -461,7 +461,7 @@ a { color: var(--amarelo); }
 .waf-carimbo.fp { color: var(--amarelo); }
 .vs-body:has(.waf-carimbo) > :nth-last-child(2) { margin-bottom: 16px; }
 @keyframes carimbo-waf { from { opacity: 0; transform: rotate(-4deg) scale(1.6); } }
-/* as três réguas do veredito, dentro do posto do Jev */
+/* the three verdict rulers, inside the Jev station */
 .triband { display: grid; gap: 5px; padding: 2px 4px 0; }
 .tb { display: grid; grid-template-columns: 70px minmax(0, 1fr) 42px; align-items: center; gap: 8px; }
 .tb span { font: 600 10.5px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--osso-3); }
@@ -516,7 +516,7 @@ a { color: var(--amarelo); }
 body[data-modo="chatbot"] .vao-rot[data-m="chatbot"],
 body[data-modo="formulario"] .vao-rot[data-m="formulario"],
 body[data-modo="api"] .vao-rot[data-m="api"] { display: inline; }
-/* as duas folhas de aço; aberta = recolhidas nos bolsos, só a borda listrada aparece */
+/* the two steel leaves; open = tucked into the pockets, only the striped edge shows */
 .folha {
   position: absolute; top: 0; bottom: 0; width: 50%; z-index: 1;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55);
@@ -825,7 +825,7 @@ body[data-modo="api"] .vao-rot[data-m="api"] { display: inline; }
   .eclusa { animation: sobe .6s cubic-bezier(.2, .8, .2, 1) .2s backwards; }
   .rack .cart { animation: carrega .42s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.25s + var(--i, 0) * 34ms); }
   .inspecao > .empty { animation: sobe .6s cubic-bezier(.2, .8, .2, 1) .32s backwards; }
-  /* ao abrir a página, o bunker abre a porta para o expediente */
+  /* when the page opens, the bunker opens the door for business */
   .empty .folha-e { animation: abre-e 1.1s cubic-bezier(.55, 0, .2, 1) .75s backwards; }
   .empty .folha-d { animation: abre-d 1.1s cubic-bezier(.55, 0, .2, 1) .75s backwards; }
   .empty .porta-luz { animation: pisca .3s steps(2, jump-none) .75s 4; }
@@ -891,7 +891,7 @@ body[data-modo="api"] .vao-rot[data-m="api"] { display: inline; }
   .campo-row .jev-input { min-height: 44px; }
   .ecl-body { grid-template-columns: minmax(0, 1fr); }
   .ecl-janela { min-height: 0; }
-  /* no celular a janela cresce até caber a carga (Chrome/Edge); nos outros fica com a altura mínima e rola */
+  /* on mobile the window grows until the cargo fits (Chrome/Edge); elsewhere it keeps the minimum height and scrolls */
   #entrada { field-sizing: content; min-height: 118px; max-height: 260px; }
   .in-tools { flex-direction: row; align-items: stretch; flex-wrap: wrap; }
   #analisar { flex: 1 1 100%; min-height: 56px; flex-direction: row; gap: 10px; font-size: 21px; }
@@ -925,7 +925,7 @@ body[data-modo="api"] .vao-rot[data-m="api"] { display: inline; }
   .pl-top { padding: 22px 16px 18px; }
   .soc-card, .regras-card, .integrar-card { padding: 16px 14px 16px; }
   .soc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* linha do SOC em duas linhas: lâmpada, tipo e hora; embaixo a amostra e o selo */
+  /* SOC row on two lines: lamp, type and time; below, the sample and the seal */
   .soc-row { grid-template-columns: 10px minmax(0, 1fr) auto; grid-template-areas: "ic tipo hora" ". amostra amostra" ". selo selo"; row-gap: 4px; }
   .soc-ic { grid-area: ic; }
   .soc-type { grid-area: tipo; }
@@ -937,7 +937,7 @@ body[data-modo="api"] .vao-rot[data-m="api"] { display: inline; }
   .jev-footer { padding: 16px 12px; }
 }
 @media (max-width: 480px) {
-  /* só o valor da latência na barra do topo, com um rótulo curto */
+  /* only the latency value in the top bar, with a short label */
   .jev-metric.lat { font-size: 0; gap: 0; padding: 7px 8px; }
   .jev-metric.lat::before { content: "lat."; margin-right: 5px; font: 600 10px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--osso-3); }
   .jev-metric.lat b { font-size: 12.5px; }
@@ -970,7 +970,7 @@ body[data-modo="api"] .vao-rot[data-m="api"] { display: inline; }
   .tb { grid-template-columns: 62px minmax(0, 1fr) 40px; }
 }
 
-/* ======================================================================== impressão */
+/* ======================================================================== print */
 @media print {
   body { background: #fff; color: #111; }
   .rack, .in-tools, .porta, .vs-mid, .jev-footer, #rodarPlacar, #copyCurl { display: none !important; }

@@ -1,8 +1,8 @@
-// Cenas ilustradas do SITE: o "ensaio fotográfico" desenhado de cada negócio (sem fotos).
+// Illustrated SITE scenes: the hand-drawn "photo shoot" of each business (no photos).
 // Produto em pedestal, fachada com o nome no letreiro, interior, bancada vista de cima, detalhe em close, vitrine,
-// retratos da equipe, mapa e rota. Tudo sai das decisões do Jev: o ESTILO de ilustração (ctx.site.img) vira um
-// "pintor" (preenchimento, traço, ornamentos), a PALETA dá as cores e o ÍCONE da marca é o produto em cena.
-// SVG puro, sem imagens externas: vai junto no HTML baixado. Detalhes aleatórios usam semente estável.
+// team portraits, map and route. Everything comes from the Jev decisions: the illustration STYLE (ctx.site.img) becomes a
+// "painter" (fill, stroke, ornaments), the PALETTE provides the colors and the brand ICON is the product on stage.
+// Pure SVG, no external images: it ships inside the downloaded HTML. Random details use a stable seed.
 import { rgba, mix, rnd, esc } from './util.mjs';
 
 const n = (v) => Math.round(v * 10) / 10;
@@ -43,7 +43,7 @@ function tons(c) {
 }
 const SOBRE = { pri: 'onPri', sec: 'onSec', acc: 'onAcc' };
 
-// ------------------------------------------------------------------ o pintor: estilo de ilustração → atributos SVG
+// ------------------------------------------------------------------ the painter: illustration style → SVG attributes
 export function pintor(ctx, id, estilo = ctx.site.img) {
   const c = ctx.marca.cores, k = tons(c), L = estilo === 'linha';
   const defs = new Map();
@@ -55,7 +55,7 @@ export function pintor(ctx, id, estilo = ctx.site.img) {
     if (estilo !== 'vidro' || !k[papel] || papel === 'sombra') return base;
     return def(`vd${papel}${id}`, `<linearGradient id="vd${papel}${id}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${mix(base, '#ffffff', 0.42)}"/><stop offset="1" stop-color="${base}"/></linearGradient>`);
   };
-  // superfície: preenchimento + traço conforme o estilo
+  // surface: fill + stroke according to the style
   const sup = (papel, extra = '') => {
     if (L) {
       const tinta = ['pri', 'acc', 'sec'].includes(papel);
@@ -66,11 +66,11 @@ export function pintor(ctx, id, estilo = ctx.site.img) {
     if (estilo === 'retro' && !['ceu', 'ceu2', 'sombra'].includes(papel)) return `fill="${f}" stroke="${contorno}" stroke-width="2" stroke-linejoin="round"${extra}`;
     return `fill="${f}"${extra}`;
   };
-  // traço decorativo (linhas de detalhe)
+  // decorative stroke (detail lines)
   const fio = (op = 0.18, w = 1.2) => `fill="none" stroke="${rgba(c.ink, L ? Math.min(0.8, op * 3) : op)}" stroke-width="${w}" stroke-linecap="round"`;
   const tintaDe = (papel) => (SOBRE[papel] ? c[SOBRE[papel]] : c.priTxt);
 
-  // o PRODUTO em cena: o ícone da marca como objeto (silhueta cheia + detalhes), no jeito do estilo
+  // the PRODUCT on stage: the brand icon as an object (filled silhouette + details), in the style's manner
   function obj(icone, x, y, tam, { papel = 'pri', rot = 0, sombra = true, cls = '', tinta } = {}) {
     const s = tam / 24, x0 = x - tam / 2, y0 = y - tam / 2, base = k[papel] || papel;
     const td = tinta || tintaDe(papel);
@@ -98,9 +98,9 @@ export function pintor(ctx, id, estilo = ctx.site.img) {
     const girado = rot ? `<g transform="rotate(${rot} ${n(x)} ${n(y)})">${o}</g>` : o;
     return cls ? `<g class="${cls}">${girado}</g>` : girado;
   }
-  // ícone solto (traço simples)
+  // loose icon (simple stroke)
   const ic = (icone, x, y, tam, corT, px = 2) => { const s = tam / 24; return `<g transform="translate(${n(x - tam / 2)} ${n(y - tam / 2)}) scale(${n3(s)})" fill="none" stroke="${corT}" stroke-width="${n3(px / s)}" stroke-linecap="round" stroke-linejoin="round">${icone.svg}</g>`; };
-  // medalha: disco + ícone (apoios em órbita)
+  // medal: disc + icon (support icons in orbit)
   const medalha = (icone, x, y, r, papel = 'acc') => {
     const fundo = L ? c.bg : cor(papel), tinta = L ? c.priTxt : tintaDe(papel);
     const borda = L ? ` stroke="${traco}" stroke-width="1.2"` : estilo === 'adesivo' ? ' stroke="#ffffff" stroke-width="5"' : estilo === 'retro' ? ` stroke="${contorno}" stroke-width="2"` : estilo === 'vidro' ? ' stroke="rgba(255,255,255,.7)" stroke-width="1.2"' : '';
@@ -116,7 +116,7 @@ export function pintor(ctx, id, estilo = ctx.site.img) {
 }
 
 // ------------------------------------------------------------------ fundos e ornamentos por estilo
-// fundo de "estúdio fotográfico": papel de fundo + chão, com a assinatura do estilo
+// "photo studio" backdrop: paper background + floor, with the style's signature
 function fundoEstudio(P, W, H, R, { chao = 0.8, cx = W / 2, cy = H * 0.44 } = {}) {
   const { c, k, estilo } = P, m = Math.min(W, H);
   let s = `<rect width="${W}" height="${H}" ${P.sup('ceu')} stroke="none"/>`;
@@ -162,7 +162,7 @@ function fundoEstudio(P, W, H, R, { chao = 0.8, cx = W / 2, cy = H * 0.44 } = {}
       s += P.brilho(W * 0.14, H * 0.62, 9, c.secTxt) + P.brilho(W * 0.9, H * 0.42, 7, c.priTxt);
       return s + piso;
     }
-    default: { // flat: arco de estúdio atrás do produto
+    default: { // flat: studio arch behind the product
       const aw = m * 0.66, ax = cx - aw / 2, atopo = cy - m * 0.36, abase = H * chao;
       s += `<path d="M${n(ax)} ${n(abase)}V${n(atopo + aw / 2)}A${n(aw / 2)} ${n(aw / 2)} 0 0 1 ${n(ax + aw)} ${n(atopo + aw / 2)}V${n(abase)}z" ${P.sup('sec')}/>`;
       s += `<path d="M${n(ax + m * 0.05)} ${n(abase)}V${n(atopo + aw / 2)}A${n(aw / 2 - m * 0.05)} ${n(aw / 2 - m * 0.05)} 0 0 1 ${n(ax + aw - m * 0.05)} ${n(atopo + aw / 2)}V${n(abase)}" fill="none" stroke="${rgba(c.onSec, 0.35)}" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>`;
@@ -193,7 +193,7 @@ function ornamentos(P, W, H, R, qtd = 3) {
   return s;
 }
 
-// pedestal cilíndrico (ou prato, ou degraus)
+// cylindrical pedestal (or plate, or steps)
 function pedestal(P, x, y, rx, ry, h, papel = 'claro') {
   const { c, k, L } = P;
   const topo = L ? P.sup('claro') : `fill="${P.cor(papel)}"${P.estilo === 'retro' ? ` stroke="${P.contorno}" stroke-width="2"` : ''}`;
@@ -206,7 +206,7 @@ function pedestal(P, x, y, rx, ry, h, papel = 'claro') {
 }
 
 // ------------------------------------------------------------------ CENAS
-// PRODUTO: still de estúdio, o ícone da marca flutuando sobre um pedestal (ou prato, ou degraus)
+// PRODUCT: studio still, the brand icon floating over a pedestal (or plate, or steps)
 function cenaProduto(P, ctx, { W = 400, H = 400, i = 0, estado = '', holofote = false }) {
   const { c, k } = P, R = rnd(ctx.segId + 'prod' + i + P.estilo);
   const antes = estado === 'antes', depois = estado === 'depois';
@@ -223,7 +223,7 @@ function cenaProduto(P, ctx, { W = 400, H = 400, i = 0, estado = '', holofote = 
     s += pedestal(P, cx - rx * 0.2, py - m * 0.03, rx * 0.8, ry, m * 0.16, 'claro');
   } else s += pedestal(P, cx, py, rx, ry, m * 0.13, 'claro');
   const ox = forma === 2 ? cx - rx * 0.2 : cx, oy = (forma === 2 ? py - m * 0.03 : py) - m * 0.24;
-  // holofote (topo cinematográfico): cone de luz de cima até o pedestal
+  // spotlight (cinematic top): cone of light from above down to the pedestal
   if (holofote) {
     const topo = forma === 2 ? py - m * 0.03 : py;
     s += `<path d="M${n(ox - m * 0.05)} 0H${n(ox + m * 0.05)}L${n(ox + rx * 1.15)} ${n(topo)}H${n(ox - rx * 1.15)}z" fill="${P.def(`hol${P.id}`, `<linearGradient id="hol${P.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".02"/><stop offset=".7" stop-color="#ffffff" stop-opacity=".13"/><stop offset="1" stop-color="#ffffff" stop-opacity=".2"/></linearGradient>`)}"/>`;
@@ -248,7 +248,7 @@ function cenaProduto(P, ctx, { W = 400, H = 400, i = 0, estado = '', holofote = 
   return s;
 }
 
-// FACHADA: a loja vista da calçada, com o NOME no letreiro, toldo listrado e a vitrine
+// STOREFRONT: the shop seen from the sidewalk, with the NAME on the sign, striped awning and the window
 function cenaFachada(P, ctx, { W = 400, H = 300 }) {
   const { c, k, L } = P, R = rnd(ctx.segId + 'fach' + P.estilo), d = c.dark;
   let s = `<rect width="${W}" height="${H}" ${P.sup('ceu')} stroke="none"/>`;
@@ -260,7 +260,7 @@ function cenaFachada(P, ctx, { W = 400, H = 300 }) {
     const nuvem = (x, y, e) => `<g transform="translate(${x} ${y}) scale(${e})" ${L ? P.sup('claro') : `fill="${mix(c.bg, '#ffffff', 0.8)}"`}><path d="M0 18a10 10 0 0 1 12-12 15 15 0 0 1 28 2 10 10 0 0 1 8 18H4A8 8 0 0 1 0 18z"/></g>`;
     s += nuvem(40, 26, 1.1) + nuvem(214, 12, 0.8);
   }
-  // prédio
+  // building
   s += `<rect x="46" y="76" width="308" height="200" ${P.sup('parede')}/>`;
   if (!L) s += `<rect x="46" y="76" width="308" height="200" fill="${P.retic(c.ink, d ? 0.08 : 0.05, 5, 0.8)}"/>`;
   s += `<rect x="36" y="64" width="328" height="16" ${P.sup('escuro')}/><g ${P.sup('escuro')}>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((j) => `<rect x="${44 + j * 29.6}" y="80" width="12" height="6"/>`).join('')}</g>`;
@@ -274,7 +274,7 @@ function cenaFachada(P, ctx, { W = 400, H = 300 }) {
   // letreiro com o nome
   const nome = String(ctx.nome);
   let linhas = [nome];
-  if (nome.length > 20 && nome.includes(' ')) { // quebra no espaço mais perto do meio
+  if (nome.length > 20 && nome.includes(' ')) { // break at the space closest to the middle
     const meio = nome.length / 2, esp = [...nome.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - meio) - Math.abs(b - meio))[0];
     linhas = [nome.slice(0, esp), nome.slice(esp + 1)];
   }
@@ -294,22 +294,22 @@ function cenaFachada(P, ctx, { W = 400, H = 300 }) {
   s += `<ellipse cx="116" cy="266" rx="20" ry="4" fill="${k.sombra}"/>` + P.obj(ctx.icone, 116, 250, 30, { sombra: false });
   s += `<rect x="150" y="260" width="44" height="6" rx="2" ${P.sup('claro')}/>` + P.obj(ctx.apoio[0] || ctx.icone, 172, 248, 20, { papel: 'acc', sombra: false, rot: -10 });
   s += `<path d="M78 236l26 30M94 236l22 26" stroke="rgba(255,255,255,${d ? 0.12 : 0.45})" stroke-width="3" stroke-linecap="round"/>`;
-  // porta, maçaneta, luminária e placa pendurada
+  // door, handle, lamp and hanging sign
   s += `<rect x="238" y="222" width="62" height="54" ${P.sup('madeira')}/><rect x="246" y="230" width="46" height="24" rx="2" ${P.sup('vidro')}/><circle cx="290" cy="262" r="2.6" fill="${c.acc}"/>`;
   s += `<path d="M318 230h14v4" fill="none" stroke="${L ? P.traco : k.escuro}" stroke-width="2.4"/><circle cx="331" cy="246" r="11" ${P.sup('acc')}/>` + P.ic(ctx.icone, 331, 246, 13, L ? c.priTxt : c.onAcc, 1.6);
   // vasos
   const vaso = (x, y, e) => `<path d="M${x - 10 * e} ${y}h${20 * e}l-${3 * e} ${16 * e}h-${14 * e}z" ${P.sup('pri')}/>` + [[-8, -12, -30], [0, -18, 0], [8, -12, 30]].map(([dx, dy, r]) => `<ellipse cx="${n(x + dx * e)}" cy="${n(y + dy * e)}" rx="${n(5 * e)}" ry="${n(12 * e)}" transform="rotate(${r} ${n(x + dx * e)} ${n(y + dy * e)})" ${L ? P.sup('claro') : `fill="${k.folha}"`}/>`).join('');
   s += vaso(228, 262, 0.8) + vaso(352, 262, 1);
-  // calçada
+  // sidewalk
   s += `<rect x="0" y="276" width="${W}" height="${H - 276}" ${P.sup('chao')}/><path d="M0 276H${W}" stroke="${rgba(c.ink, d ? 0.3 : 0.25)}" stroke-width="2"/>`;
   s += `<g ${P.fio(0.12, 1.5)}>${[40, 110, 180, 250, 320, 390].map((x) => `<path d="M${x} 280v20"/>`).join('')}</g>`;
-  // poste com luz (à noite brilha)
+  // street light (glows at night)
   s += `<path d="M22 276V150" stroke="${L ? P.traco : k.escuro}" stroke-width="4"/><path d="M14 150h16l-3-12h-10z" ${P.sup('escuro')}/>`;
   if (d) s += `<circle cx="22" cy="150" r="30" fill="${P.brilhoRadial(c.acc, 0.5)}"/>`;
   return s;
 }
 
-// INTERIOR: o ambiente por dentro (janela em arco, pendentes, balcão, quadro com o símbolo)
+// INTERIOR: the room from inside (arched window, pendants, counter, framed symbol)
 function cenaInterior(P, ctx, { W = 400, H = 300 }) {
   const { c, k, L } = P, d = c.dark, R = rnd(ctx.segId + 'int' + P.estilo);
   let s = `<rect width="${W}" height="${H}" ${P.sup('parede')} stroke="none"/>`;
@@ -333,7 +333,7 @@ function cenaInterior(P, ctx, { W = 400, H = 300 }) {
   s += `<path d="M30 160c20-18 40-22 60-12s36-6 50-14v46H30z" ${L ? P.sup('claro') : `fill="${k.folha}" opacity=".85"`}/><path d="M30 170c24-10 52-10 110-2v14H30z" ${L ? P.sup('claro') : `fill="${mix(k.folha, '#000000', 0.2)}"`}/></g>`;
   s += `<path d="M34 176V96a50 50 0 0 1 100 0v80z" fill="none" stroke="${L ? P.traco : k.claro}" stroke-width="7"/><path d="M84 46v130M34 122h100" stroke="${L ? P.traco : k.claro}" stroke-width="3"/>`;
   s += `<rect x="28" y="174" width="112" height="8" rx="2" ${P.sup('claro')}/>`;
-  // quadro com o símbolo
+  // framed symbol
   s += `<rect x="168" y="54" width="62" height="74" ${P.sup('madeira')}/><rect x="175" y="61" width="48" height="60" ${P.sup('claro')}/>` + P.ic(ctx.icone, 199, 91, 32, c.priTxt, 1.8);
   // pendentes com cone de luz
   for (const [j, x] of [268, 344].entries()) {
@@ -341,7 +341,7 @@ function cenaInterior(P, ctx, { W = 400, H = 300 }) {
     if (!L) s += `<path d="M${x - 16} 84L${x - 64} 200H${x + 64}L${x + 16} 84z" fill="${rgba(d ? c.acc : '#ffffff', d ? 0.12 : 0.32)}"/>`;
     s += `<path d="M${x - 22} 84C${x - 22} 68 ${x - 12} 60 ${x} 60s${22} 8 ${22} 24z" ${P.sup(j ? 'acc' : 'pri')}/><ellipse cx="${x}" cy="86" rx="7" ry="3.5" fill="${d ? mix(c.acc, '#ffffff', 0.5) : '#fff7d6'}"/>`;
   }
-  // balcão com o produto e potes
+  // counter with the product and jars
   s += `<rect x="214" y="180" width="180" height="56" ${P.sup('madeira')}/><g ${P.fio(0.16, 1.4)}>${[244, 274, 304, 334, 364].map((x) => `<path d="M${x} 186v44"/>`).join('')}</g>`;
   s += `<rect x="206" y="170" width="194" height="12" rx="2" ${P.sup('escuro')}/>`;
   s += `<ellipse cx="262" cy="168" rx="22" ry="4" ${P.sup('claro')}/><path d="M258 168v-8h8v8" ${P.sup('claro')}/><ellipse cx="262" cy="160" rx="26" ry="5" ${P.sup('claro')}/>`;
@@ -350,19 +350,19 @@ function cenaInterior(P, ctx, { W = 400, H = 300 }) {
   s += `<path d="M356 170h20l-3-14h-14z" ${P.sup('pri')}/>` + [[-5, -6, -24], [0, -10, 0], [6, -6, 24]].map(([dx, dy, r]) => `<ellipse cx="${366 + dx}" cy="${154 + dy}" rx="4" ry="9" transform="rotate(${r} ${366 + dx} ${154 + dy})" ${L ? P.sup('claro') : `fill="${k.folha}"`}/>`).join('');
   // banquetas
   for (const x of [262, 338]) s += `<path d="M${x - 10} 250l-6 44M${x + 10} 250l6 44M${x - 12} 276h24" stroke="${L ? P.traco : k.escuro}" stroke-width="3" stroke-linecap="round"/><ellipse cx="${x}" cy="248" rx="20" ry="6" ${P.sup('pri')}/>`;
-  // planta grande no chão
+  // large plant on the floor
   s += `<path d="M150 236h40l-6 40h-28z" ${P.sup('claro')}/>`;
   for (let j = 0; j < 7; j++) { const a = -150 + j * 20 + R() * 8, l = 34 + R() * 26, x2 = 170 + Math.cos((a * Math.PI) / 180) * l, y2 = 236 + Math.sin((a * Math.PI) / 180) * l; s += `<path d="M170 236Q${n((170 + x2) / 2 - 6)} ${n((236 + y2) / 2 - 8)} ${n(x2)} ${n(y2)}" fill="none" stroke="${L ? P.traco : k.folha}" stroke-width="${L ? 1.3 : 9}" stroke-linecap="round"/>`; }
   return s;
 }
 
-// BANCADA (bastidores): vista de cima, caderno, caneca, o produto e os ícones de apoio espalhados
+// BENCH (behind the scenes): top view, notebook, mug, the product and the support icons spread out
 function cenaBancada(P, ctx, { W = 400, H = 300 }) {
   const { c, k, L } = P, R = rnd(ctx.segId + 'banc' + P.estilo);
   let s = `<rect width="${W}" height="${H}" ${L ? `fill="${mix(c.bg, c.sec, 0.08)}"` : P.sup('mesa')} stroke="none"/>`;
   s += `<g ${P.fio(c.dark ? 0.08 : 0.07, 1.4)}>${[30, 78, 132, 190, 246, 290].map((y) => `<path d="M0 ${y}c80 ${n(R() * 10 - 5)} 160 ${n(R() * 10 - 5)} 240 0s120 ${n(R() * 8)} 160 0"/>`).join('')}</g>`;
   if (P.estilo === 'geometrico') s += `<rect x="0" y="0" width="140" height="${H}" ${P.sup('parede2')}/>`;
-  // caderno + lápis
+  // notebook + pencil
   s += `<g transform="rotate(-9 110 150)"><rect x="54" y="72" width="118" height="152" rx="4" fill="${k.sombra}" transform="translate(4 6)"/><rect x="54" y="72" width="118" height="152" rx="4" ${P.sup('claro')}/>`;
   s += `<g ${P.fio(0.12, 1.2)}>${[0, 1, 2, 3, 4, 5, 6, 7].map((j) => `<path d="M68 ${104 + j * 14}h92"/>`).join('')}</g>`;
   s += `<g fill="${rgba(c.ink, 0.35)}">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map((j) => `<circle cx="60" cy="${82 + j * 16}" r="2"/>`).join('')}</g>`;
@@ -385,7 +385,7 @@ function cenaBancada(P, ctx, { W = 400, H = 300 }) {
   return s;
 }
 
-// DETALHE: close no produto (recorte generoso, duotone e retícula, marcas de foco de câmera)
+// DETAIL: product close-up (generous crop, duotone and halftone, camera focus marks)
 function cenaDetalhe(P, ctx, { W = 400, H = 300 }) {
   const { c, L } = P;
   const fundo = L ? mix(c.bg, c.pri, c.dark ? 0.12 : 0.07) : P.estilo === 'vidro' ? P.cor('pri') : c.pri;
@@ -425,7 +425,7 @@ function cenaVitrine(P, ctx, { W = 400, H = 300 }) {
   return s;
 }
 
-// RETRATO da equipe: busto ilustrado sem rosto (3 variações), arco de fundo e a inicial grande
+// TEAM PORTRAIT: illustrated faceless bust (3 variations), background arch and the big initial
 const PELES = ['#e7b48c', '#b97d55', '#8a573a', '#f0c9a4', '#9c6a48'];
 const CABELOS = ['#2a1c15', '#5a3b28', '#161616', '#7a4a2a'];
 function cenaRetrato(P, ctx, { W = 300, H = 360, i = 0, nome = '' }) {
@@ -444,9 +444,9 @@ function cenaRetrato(P, ctx, { W = 300, H = 360, i = 0, nome = '' }) {
   const contorno = L ? ` stroke="${P.traco}" stroke-width="1.6"` : P.estilo === 'retro' ? ` stroke="${P.contorno}" stroke-width="2.2"` : P.estilo === 'adesivo' ? ' stroke="#ffffff" stroke-width="5"' : '';
   const f = (cor) => (L ? `fill="${mix(c.bg, cor.startsWith('url') ? c.pri : cor, c.dark ? 0.42 : 0.16)}"${contorno}` : `fill="${cor}"${contorno}`);
   const tipo = i % 3;
-  // cabelo de trás (longo)
+  // back hair (long)
   if (tipo === 0) s += `<path d="M96 186c-8-58 14-98 54-98s62 40 54 98c-4 30 6 50 14 64H82c8-14 18-34 14-64z" ${f(cabelo)}/>`;
-  // ombros, pescoço, cabeça
+  // shoulders, neck, head
   s += `<path d="M38 ${H}c4-58 44-94 112-94s108 36 112 94z" ${f(L ? k[roupa] : P.cor(roupa))}/>`;
   s += `<path d="M132 222h36v46c-6 8-30 8-36 0z" ${f(mix(pele, '#000000', 0.12))}/>`;
   s += `<ellipse cx="150" cy="176" rx="40" ry="50" ${f(pele)}/>`;
@@ -457,13 +457,13 @@ function cenaRetrato(P, ctx, { W = 300, H = 360, i = 0, nome = '' }) {
   if (tipo === 0) s += `<path d="M110 160c6-36 30-52 58-46 14 3 26 14 30 30-20-4-44-14-58-30-6 18-18 34-30 46z" ${f(cabelo)}/>`;
   else if (tipo === 1) s += `<path d="M108 170c-6-44 16-70 44-70 30 0 50 22 44 62-8-18-20-28-36-30-14 16-34 26-52 38z" ${f(cabelo)}/>`;
   else s += `<circle cx="150" cy="104" r="26" ${f(cabelo)}/><path d="M110 176c-4-42 14-62 40-62s44 20 40 62c-4-20-18-34-40-34s-36 14-40 34z" ${f(cabelo)}/>`;
-  // brinco/bottom com o ícone de apoio
+  // earring/button with the support icon
   const ap = ctx.apoio[i % Math.max(1, ctx.apoio.length)] || ctx.icone;
   s += P.medalha(ap, 206, 300, 17, i % 2 ? 'acc' : 'claro');
   return s;
 }
 
-// MAPA (localização) e ROTA (delivery)
+// MAP (location) and ROUTE (delivery)
 function cenaMapa(P, ctx, { W = 600, H = 360, rota = false }) {
   const { c, k, L } = P, d = c.dark;
   const base = L ? c.bg : d ? mix(c.surf, c.bg, 0.4) : mix(c.bg, c.surf, 0.6);
@@ -471,11 +471,11 @@ function cenaMapa(P, ctx, { W = 600, H = 360, rota = false }) {
   let s = `<rect width="${W}" height="${H}" fill="${base}"/>`;
   const cols = [[0, 96], [118, 214], [236, 330], [352, 470], [492, 600]], rows = [[0, 70], [92, 160], [182, 262], [284, 360]];
   for (const [ci, [x0, x1]] of cols.entries()) for (const [ri, [y0, y1]] of rows.entries()) {
-    if ((ci === 3 && ri === 1) || (ci === 0 && ri === 2)) continue; // praça e parque
+    if ((ci === 3 && ri === 1) || (ci === 0 && ri === 2)) continue; // square and park
     s += `<rect x="${x0 + 4}" y="${y0 + 4}" width="${x1 - x0 - 8}" height="${y1 - y0 - 8}" rx="6" ${quadra}/>`;
     if (!L && (ci + ri) % 2) s += `<rect x="${x0 + 12}" y="${y0 + 12}" width="${Math.min(40, x1 - x0 - 24)}" height="${Math.min(26, y1 - y0 - 24)}" rx="3" fill="${rgba(c.ink, d ? 0.06 : 0.04)}"/>`;
   }
-  // parque e praça
+  // park and square
   s += `<rect x="4" y="186" width="88" height="72" rx="10" ${L ? P.sup('claro') : `fill="${mix(base, k.folha, 0.35)}"`}/>`;
   for (const [x, y] of [[26, 206], [48, 230], [70, 204], [30, 240], [72, 240]]) s += `<circle cx="${x}" cy="${y}" r="8" ${L ? P.sup('claro') : `fill="${mix(base, k.folha, 0.6)}"`}/>`;
   s += `<rect x="356" y="96" width="110" height="60" rx="30" ${L ? P.sup('claro') : `fill="${mix(base, c.sec, 0.22)}"`}/><circle cx="411" cy="126" r="12" ${L ? P.sup('claro') : `fill="${mix(base, c.acc, 0.35)}"`}/>`;
@@ -485,7 +485,7 @@ function cenaMapa(P, ctx, { W = 600, H = 360, rota = false }) {
   // ruas principais
   s += `<path d="M0 171H600M225 0V360" stroke="${L ? P.traco : d ? rgba('#ffffff', 0.08) : '#ffffff'}" stroke-width="${L ? 1 : 10}" opacity="${L ? 0.5 : 0.8}"/>`;
   const px = 290, py = 150;
-  if (rota) { // do balcão até a casa do cliente, pelas ruas (dentro da área visível em 5:4)
+  if (rota) { // from the counter to the customer's home, along the streets (inside the area visible at 5:4)
     const hx = 440, hy = 62;
     s += `<path class="sa-rota" d="M${px + 4} ${py + 20}H${hx - 60}V${hy + 20}H${hx - 24}" fill="none" stroke="${c.priTxt}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>`;
     s += `<circle cx="${hx}" cy="${hy + 20}" r="24" ${P.sup('acc')}/>` + P.ic({ svg: '<path d="M3.5 11 12 3.5l8.5 7.5"/><path d="M5.5 9.5v11h13v-11"/><path d="M10 20.5V15h4v5.5"/>' }, hx, hy + 20, 26, L ? c.priTxt : c.onAcc, 2);
@@ -499,7 +499,7 @@ function cenaMapa(P, ctx, { W = 600, H = 360, rota = false }) {
   return s;
 }
 
-// MINIATURA (cardápio): o item servido, visto de cima, com cor e ângulo próprios
+// THUMBNAIL (menu): the served item seen from above, with its own color and angle
 export function miniatura(ctx, i, id = 'mi') {
   const P = pintor(ctx, String(id).replace(/[^a-z0-9]/gi, '') + i), { c, k, L } = P, R = rnd(ctx.segId + 'mini' + i);
   const papel = ['pri', 'sec', 'acc', 'pri'][i % 4], fundo = [k.ceu, k.parede2, mix(c.bg, c.acc, c.dark ? 0.2 : 0.18), k.ceu2][i % 4];
@@ -512,7 +512,7 @@ export function miniatura(ctx, i, id = 'mi') {
   return `<svg class="sa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">${P.defs()}${s}</svg>`;
 }
 
-// OBJETO solto (adesivos flutuantes): só o produto/ícone no jeito do estilo, em caixa 100×100
+// LOOSE OBJECT (floating stickers): just the product/icon in the style's manner, in a 100×100 box
 export function objetoSolto(ctx, icone, { papel = 'pri', id = 'os', rot = 0, estilo } = {}) {
   const P = pintor(ctx, String(id).replace(/[^a-z0-9]/gi, ''), estilo || ctx.site.img);
   return `<svg class="sa" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${P.defs()}${P.obj(icone, 50, 50, 70, { papel, rot })}</svg>`;

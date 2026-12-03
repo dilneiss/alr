@@ -58,7 +58,7 @@ fn test_sqlite_memory_tables_and_data() {
     assert!(data.total_rows >= 6);
     assert_eq!(data.rows.len(), data.total_rows.min(10));
 
-    // Valida colunas estruturadas e chave primária
+    // Validates structured columns and the primary key
     let id_col = data
         .columns
         .iter()
@@ -94,7 +94,7 @@ fn test_sqlite_support_tables_and_data() {
     assert!(table_names.contains(&"payments"));
     assert!(table_names.contains(&"tickets"));
 
-    // Testa clientes cadastrados
+    // Tests registered customers
     let data = engine
         .get_table_data("sqlite_support", "customers", 10, 0, None)
         .expect("Failed to query customers");
@@ -108,7 +108,7 @@ fn test_sqlite_support_tables_and_data() {
     });
     assert!(has_carlos);
 
-    // Testa tickets com histórico de atendimento
+    // Tests tickets with support history
     let tickets_data = engine
         .get_table_data("sqlite_support", "tickets", 10, 0, None)
         .expect("Failed to query tickets");
@@ -165,7 +165,7 @@ fn test_qdrant_vector_memory_inspection() {
     assert!(!qdrant_data.rows.is_empty());
     let first_row = &qdrant_data.rows[0];
 
-    // Valida que possui 1536 dimensões e quantização escalar int8
+    // Validates that it has 1536 dimensions and int8 scalar quantization
     assert_eq!(
         first_row.get("vector_dim").and_then(|v| v.as_i64()),
         Some(1536)
@@ -194,7 +194,7 @@ fn test_database_explorer_search_filter() {
         text.contains("refund")
     }));
 
-    // Busca filtrada por termo inexistente deve retornar 0 linhas
+    // A search filtered by a nonexistent term must return 0 rows
     let empty_search = engine
         .get_table_data(
             "sqlite_memory",
@@ -225,7 +225,7 @@ fn test_database_explorer_pagination() {
         .expect("Page 2 failed");
     assert_eq!(page2.rows.len(), 2);
 
-    // Garante que os registros da página 1 e página 2 são distintos
+    // Ensures that page 1 and page 2 records are distinct
     let id1 = page1.rows[0].get("id").unwrap();
     let id2 = page2.rows[0].get("id").unwrap();
     assert_ne!(id1, id2);

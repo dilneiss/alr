@@ -35,7 +35,7 @@ fn test_city_routing_50_stops_optimization() {
 fn test_city_routing_cep_and_real_map_coordinates() {
     let optimizer = CityRouteOptimizer::new();
 
-    // Centro de Distribuição em São Paulo (Av. Paulista, CEP 01310-100)
+    // Distribution Center in São Paulo (Av. Paulista, ZIP 01310-100)
     let params = RouteOptimizationParams {
         cep: Some("01310-100".to_string()),
         lat: Some(-23.5614),
@@ -56,7 +56,7 @@ fn test_city_routing_cep_and_real_map_coordinates() {
     assert!((plan.depot.lng - (-46.6565)).abs() < 1e-4);
     assert_eq!(plan.depot.cep.as_deref(), Some("01310-100"));
 
-    // Todas as paradas devem ter coordenadas geográficas no entorno de São Paulo (-23.5x, -46.6x)
+    // All stops must have geographic coordinates around São Paulo (-23.5x, -46.6x)
     for stop in &plan.stops {
         assert!(
             stop.lat < -23.0 && stop.lat > -24.0,
@@ -70,7 +70,7 @@ fn test_city_routing_cep_and_real_map_coordinates() {
         );
     }
 
-    // Polyline de rota geográfica no mapa real deve estar conectada e ter pontos suficientes
+    // The geographic route polyline on the real map must be connected and have enough points
     assert!(plan.route_lat_lng_polyline.len() >= 25);
     let first_pt = plan.route_lat_lng_polyline.first().unwrap();
     let last_pt = plan.route_lat_lng_polyline.last().unwrap();
@@ -98,7 +98,7 @@ fn test_city_routing_traffic_regimes_impact() {
         .optimize_delivery_route(&rain_params)
         .expect("Rain plan failed");
 
-    // Chuva intensa deve aumentar o tempo de trânsito e reduzir a velocidade média
+    // Heavy rain must increase transit time and reduce average speed
     assert!(rain_plan.transit_hours > fluid_plan.transit_hours);
     assert!(rain_plan.average_speed_kmh < fluid_plan.average_speed_kmh);
 }
@@ -128,7 +128,7 @@ fn test_city_routing_depot_pin_repositioning() {
 fn test_city_routing_shift_capacity_constraint() {
     let optimizer = CityRouteOptimizer::new();
 
-    // Turno ultra-curto de 2.0 horas com 50 paradas deve exceder a capacidade
+    // An ultra-short 2.0-hour shift with 50 stops must exceed capacity
     let short_shift = RouteOptimizationParams {
         num_deliveries: 50,
         stop_duration_mins: 8,
@@ -143,7 +143,7 @@ fn test_city_routing_shift_capacity_constraint() {
     assert!(plan_short.overflow_deliveries > 0);
     assert!(plan_short.completed_in_shift < 50);
 
-    // Turno expandido de 12.0 horas deve comportar as 50 paradas
+    // An expanded 12.0-hour shift must fit the 50 stops
     let long_shift = RouteOptimizationParams {
         num_deliveries: 50,
         stop_duration_mins: 5,

@@ -1,5 +1,5 @@
-// Leitura da tela no NOSSO servidor: Tesseract 5 (por+eng) em modo TSV → linhas com posição (para desenhar as caixas
-// sobre a captura). A imagem nunca sai daqui; só o texto das linhas vai para o Jev. Resultado em cache por hash.
+// Screen reading on OUR server: Tesseract 5 (por+eng) in TSV mode → lines with position (to draw the boxes
+// over the capture). The image never leaves here; only the line text goes to Jev. Result cached by hash.
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 
@@ -19,17 +19,17 @@ function liberar() { const n = espera.shift(); if (n) n(); else ativos--; }
 
 function rodar(args, entrada, timeoutMs) {
   return new Promise((resolve, reject) => {
-    // 1 thread por processo foi mais rápido que o OpenMP no VPS (1,6 s × 2,4 s numa tela 1440×900)
+    // 1 thread per process was faster than OpenMP on the VPS (1.6 s × 2.4 s on a 1440×900 screen)
     const p = spawn(BIN, args, { env: { ...process.env, OMP_THREAD_LIMIT: '1' } });
     const out = [], err = [];
     const kill = setTimeout(() => { p.kill('SIGKILL'); reject(Object.assign(new Error('A leitura da tela demorou demais.'), { status: 504, code: 'ocr_timeout' })); }, timeoutMs);
     p.stdout.on('data', (c) => out.push(c));
     p.stderr.on('data', (c) => err.push(c));
-    p.on('error', (e) => { clearTimeout(kill); reject(Object.assign(new Error('OCR indisponível no servidor: ' + e.message), { status: 503, code: 'ocr_down' })); });
+    p.on('error', (e) => { clearTimeout(kill); reject(Object.assign(new Error('OCR unavailable on the server: ' + e.message), { status: 503, code: 'ocr_down' })); });
     p.on('close', (code) => {
       clearTimeout(kill);
       if (code === 0) resolve(Buffer.concat(out).toString('utf8'));
-      else reject(Object.assign(new Error('Não consegui ler esta imagem.'), { status: 422, code: 'ocr_falhou', detalhe: Buffer.concat(err).toString('utf8').slice(0, 300) }));
+      else reject(Object.assign(new Error('Could not read this image.'), { status: 422, code: 'ocr_falhou', detalhe: Buffer.concat(err).toString('utf8').slice(0, 300) }));
     });
     p.stdin.on('error', () => {});
     p.stdin.end(entrada);
@@ -58,7 +58,7 @@ function linhasDoTsv(tsv) {
     const t = l.words.join(' ').replace(/\s+/g, ' ').trim();
     const conf = l.confs.reduce((a, b) => a + b, 0) / l.confs.length;
     const letras = (t.match(/[\p{L}\p{N}]/gu) || []).length;
-    if (letras < 2 || conf < 35) continue;              // ruído: ícones, bordas, pixels soltos
+    if (letras < 2 || conf < 35) continue;              // noise: icons, edges, stray pixels
     linhas.push({ t: t.slice(0, 220), b: l.b, p: l.p, x: l.x0, y: l.y0, w: l.x1 - l.x0, h: l.y1 - l.y0, conf: Math.round(conf) });
   }
   linhas.sort((a, b) => (a.y - b.y) || (a.x - b.x));
@@ -80,12 +80,12 @@ export async function lerTela(buf) {
   } finally { liberar(); }
 }
 
-// Itens que vão ao Jev (1 pergunta por item, no máximo `max`): linhas; se passar do teto, junta as linhas de cada
-// parágrafo; se ainda passar, fica com os primeiros na ordem de leitura. Cada item lembra as caixas que cobre.
+// Items that go to Jev (1 question per item, at most `max`): lines; if it goes over the cap, it merges the lines of each
+// paragraph; if it still goes over, it keeps the first ones in reading order. Each item remembers the boxes it covers.
 const onde = (x, y, w, h, W, H) => {
   if (!W || !H) return undefined;
   const cx = (x + w / 2) / W, cy = (y + h / 2) / H;
-  return `${cx < 0.3 ? 'esquerda' : cx > 0.7 ? 'direita' : 'centro'}, ${cy < 0.1 ? 'topo' : cy > 0.9 ? 'rodapé' : 'meio'}${w / W > 0.45 ? ', linha larga' : ''}`;
+  return `${cx < 0.3 ? 'left' : cx > 0.7 ? 'right' : 'center'}, ${cy < 0.1 ? 'top' : cy > 0.9 ? 'footer' : 'middle'}${w / W > 0.45 ? ', wide line' : ''}`;
 };
 
 export function itensParaJev(linhas, max = 44, maxChars = 3200, largura = 0, altura = 0) {

@@ -1,8 +1,8 @@
-/* Formulário que Qualifica — ficha de atendimento de consultoria + a prancheta do vendedor.
-   À esquerda, a ficha em papel quente (perguntas grandes em Young Serif, respostas em linhas pautadas).
-   À direita, a prancheta oliva com o prendedor de metal: medidor de compra, régua da qualificação,
-   papel milimetrado da evolução, mostradores analógicos do BANT e o bilhete destacado do próximo passo.
-   Fontes servidas pelo próprio app (public/fonts). A camada do Jev (inspetor, diagramas, chamadas) segue escura. */
+/* Form that Qualifies — consulting intake form + the seller clipboard.
+   On the left, the warm-paper form (large questions in Young Serif, answers on ruled lines).
+   On the right, the olive clipboard with the metal clip: purchase meter, qualification ruler,
+   evolution graph paper, analog BANT dials and the highlighted next-step note.
+   Fonts served by the app itself (public/fonts). The Jev layer (inspector, diagrams, calls) stays dark. */
 
 @font-face { font-family: 'Young Serif'; src: url('fonts/young-serif-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Onest'; src: url('fonts/onest-wght.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
@@ -130,7 +130,7 @@ a { color: var(--terra-ink); }
 .jev-topbar .jev-btn { background: var(--paper); color: var(--ink); border: 1px solid var(--rule-2); border-radius: 8px; font-family: var(--sans); font-weight: 600; box-shadow: 0 1px 0 rgba(43, 42, 38, .07); }
 .jev-topbar .jev-btn:hover { background: #fff; border-color: rgba(43, 42, 38, .45); }
 .jev-topbar .jev-btn--ghost { background: transparent; box-shadow: none; }
-/* "Ver o que o Jev vê": o emoji da lupa (texto do kit) some e entra uma lupa desenhada */
+/* "See what Jev sees": the magnifier emoji (kit text) disappears and a drawn magnifier takes its place */
 .jev-topbar button.jev-btn:not(.jev-arch-btn) { font-size: 0; gap: 0; }
 .jev-topbar button.jev-btn:not(.jev-arch-btn) > span { font-size: 13px; margin-left: 7px; }
 .jev-topbar button.jev-btn:not(.jev-arch-btn)::before {
@@ -139,13 +139,13 @@ a { color: var(--terra-ink); }
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* ---------- cabeçalho da página ---------- */
+/* ---------- page header ---------- */
 .jev-shell { padding: 14px 24px 34px; }
 .hero { position: relative; display: flex; align-items: center; gap: 24px; min-height: 44px; margin: 0 0 38px; }
 .hero h1 { flex: none; margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 2.65vw, 38px); line-height: 1.05; letter-spacing: -.012em; color: var(--ink); }
 .hero p { flex: 1 1 auto; min-width: 0; max-width: 700px; margin: 0; padding-left: 24px; border-left: 1px solid var(--rule-2); font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
 .hero p b { color: var(--ink); font-weight: 650; }
-/* abas de fichário presas à borda de cima da folha */
+/* index tabs attached to the top edge of the sheet */
 .ftabs { position: absolute; left: 0; bottom: -38px; z-index: 3; display: flex; align-items: flex-end; gap: 5px; }
 .tab {
   display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px 1px 14px;
@@ -256,7 +256,7 @@ textarea.qi {
 .hint { font-size: 13px; color: var(--ink-soft); }
 .hint kbd { display: inline-block; padding: 2px 7px 1px; border-radius: 5px; border: 1px solid var(--rule-2); border-bottom-width: 2px; background: var(--paper-2); color: var(--ink-2); font: 600 11.5px/1.4 var(--sans); }
 
-/* opções A–F: marcar a ficha */
+/* options A–F: marking the form */
 .fopts { display: grid; grid-template-columns: 1fr; gap: 9px; max-width: 460px; }
 .fopts.two { grid-template-columns: 1fr 1fr; max-width: 600px; }
 .fopt {
@@ -274,7 +274,7 @@ textarea.qi {
 .fopt.sel .ck { opacity: 1; transform: none; }
 @keyframes pick { 35% { transform: scale(.985); } }
 
-/* botões no papel */
+/* buttons on paper */
 .jev-shell .jev-btn { background: var(--paper); color: var(--ink); border: 1px solid var(--rule-2); border-radius: 8px; font-family: var(--sans); font-weight: 600; box-shadow: 0 1px 0 rgba(43, 42, 38, .08); }
 .jev-shell .jev-btn:hover { background: #fff; border-color: rgba(43, 42, 38, .45); }
 .jev-shell .jev-btn--ghost { background: transparent; box-shadow: none; }
@@ -286,7 +286,7 @@ textarea.qi {
 .jev-shell .jev-btn--primary:hover { background: var(--terra-btn-h); border-color: #7E3217; filter: none; }
 .jev-shell .jev-btn--primary:active { transform: translateY(2px); box-shadow: 0 0 0 var(--terra-btn-h); }
 .jev-shell .jev-btn--primary:disabled { opacity: .5; transform: none; box-shadow: none; }
-/* confirmar horário antes de escolher: botão em espera, tracejado (não parece quebrado) */
+/* confirm slot before choosing: waiting button, dashed (does not look broken) */
 .jev-shell #confirmSlot:disabled { opacity: 1; background: var(--paper-2); color: rgba(150, 60, 28, .75); border: 1px dashed rgba(176, 74, 38, .55); }
 .jev-shell .jev-btn--primary .ic { width: 17px; height: 17px; stroke-width: 2.3; }
 .qa .jev-btn { min-width: 112px; min-height: 48px; font-size: 16px; }
@@ -390,7 +390,7 @@ textarea.qi {
 .clip .lever { transform-box: view-box; transform-origin: 92px 34px; }
 .seller.clack .clip svg { animation: clack .42s var(--ease-out); }
 @keyframes clack { 35% { transform: translateY(2.5px) scaleY(.95); } }
-/* a lâmpada AO VIVO gravada na placa do prendedor */
+/* the LIVE lamp engraved on the clip plate */
 .live { display: inline-flex; align-items: center; gap: 6px; font: 800 9.5px/1 var(--sans); letter-spacing: .2em; color: #4E493F; }
 .live i { width: 8px; height: 8px; border-radius: 50%; background: #7A7568; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .45); transition: background .2s, box-shadow .2s; }
 .live.on i { background: #E4572E; box-shadow: 0 0 0 2px rgba(228, 87, 46, .25), 0 0 10px 2px rgba(228, 87, 46, .75); animation: lamp 1s ease-in-out infinite; }
@@ -438,7 +438,7 @@ textarea.qi {
 .vu.hot .vu-v { fill: #F4A07A; }
 .vu .gl { margin-top: 5px; text-align: center; font: 700 9.5px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--board-muted); }
 
-/* cabeçalhos dos blocos da prancheta */
+/* headers of the clipboard blocks */
 .blk { min-width: 0; }
 .blk-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 18px; margin-bottom: 8px; }
 .blk-h h3 { margin: 0; font: 700 10.5px/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--board-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -452,7 +452,7 @@ textarea.qi {
 .chg.down::before { border-top: 6px solid currentColor; }
 @keyframes chgIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-/* a régua da qualificação */
+/* the qualification ruler */
 .ruler { position: relative; height: 58px; border-radius: 3px; background: var(--cream); color: var(--ink); box-shadow: 0 2px 0 rgba(0, 0, 0, .3), 0 10px 14px -10px rgba(0, 0, 0, .75); }
 .rl-ticks {
   position: absolute; left: 0; right: 0; top: 0; height: 14px; border-bottom: 1px solid rgba(43, 42, 38, .12);
@@ -480,7 +480,7 @@ textarea.qi {
 .rl-cursor i { position: absolute; top: 9px; bottom: 0; left: -1px; width: 2px; border-radius: 0 0 1px 1px; background: var(--terra); }
 .ruler.empty .rl-cursor { opacity: 0; }
 
-/* o papel milimetrado da evolução */
+/* the evolution graph paper */
 .printout {
   position: relative; padding: 9px 12px 5px; border-radius: 3px; color: var(--ink);
   background-color: var(--cream);
@@ -544,7 +544,7 @@ textarea.qi {
 .bt[data-n="0"] .bv { color: #F4A07A; }
 .bt[data-n="3"] .bv { color: #BCD49A; }
 
-/* o bilhete destacado do próximo passo */
+/* the highlighted next-step note */
 .blk-note { margin-top: auto; filter: drop-shadow(0 9px 8px rgba(0, 0, 0, .35)) drop-shadow(0 2px 0 rgba(0, 0, 0, .18)); }
 .blk-note:has(.nextstep:not(.on)) { filter: none; }
 .nextstep {
@@ -653,7 +653,7 @@ textarea.qi {
 .minibar .mb-go .ic { width: 15px; height: 15px; }
 @media (min-width: 1081px) { .minibar { display: none !important; } }
 
-/* ---------- rodapé do kit ---------- */
+/* ---------- kit footer ---------- */
 .jev-footer { color: var(--ink-muted); border-top: 1px solid var(--rule-2); font-family: var(--sans); }
 .jev-footer a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule-2); text-underline-offset: 3px; }
 .jev-footer .jev-text { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--terra-ink); -webkit-text-fill-color: currentColor; }
@@ -704,7 +704,7 @@ body.selftest .vu-ndl { animation: selftestvu 1.2s .4s cubic-bezier(.5, 0, .3, 1
   .leadsview .jev-kpi:nth-child(n+3) { border-top: 1px solid var(--rule); }
   .leadsview .jev-kpi .v { font-size: 28px; }
 }
-/* tablet: a linha do lead vira duas (quem · qualificação / BANT · etapa) */
+/* tablet: the lead row becomes two (who · qualification / BANT · stage) */
 @media (min-width: 761px) and (max-width: 980px) {
   .lrow { grid-template-columns: 30px 52px minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: "r s w q" "r s b e"; row-gap: 8px; }
   .lrank { grid-area: r; }
@@ -716,7 +716,7 @@ body.selftest .vu-ndl { animation: selftestvu 1.2s .4s cubic-bezier(.5, 0, .3, 1
   .lspark { display: none; }
   .ldet { padding-left: 98px; }
 }
-/* tablet estreito: as métricas secundárias saem (o kit já faz isso abaixo de 760 px) para o título do app caber */
+/* narrow tablet: secondary metrics drop out (the kit already does this below 760 px) so the app title fits */
 @media (max-width: 900px) {
   .jev-topbar .jev-metric.opt { display: none; }
 }
@@ -822,7 +822,7 @@ body.selftest .vu-ndl { animation: selftestvu 1.2s .4s cubic-bezier(.5, 0, .3, 1
   }
 }
 
-/* ---------- impressão ---------- */
+/* ---------- print ---------- */
 @media print {
   html, body { background: #fff !important; }
   .minibar, .presets, .presetbar, .fnav, .clip, .seller > .live, .ftabs, .qsug { display: none !important; }

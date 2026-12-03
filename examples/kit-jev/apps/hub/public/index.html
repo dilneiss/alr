@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jev Apps · os seus apps que decidem em milissegundos</title>
-<meta name="description" content="Os apps do Jev instalados na sua VPS: cada um com seu link, atrás do seu login.">
+<title>Jev Apps · your apps that decide in milliseconds</title>
+<meta name="description" content="Jev's apps installed on your VPS: each with its own link, behind your login.">
 <meta name="theme-color" content="#F3EFE6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23B23A22'/%3E%3Cpath d='M18.5 4 7.5 18h7l-1.5 10 11-14h-7z' fill='%23F3EFE6'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/fraunces-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/_jev/jev.css">
 <style>
 /* ==========================================================================
-   Jev Apps · catálogo impresso de uma exposição
-   Papel marfim, tinta, grafite e um único acento: o vermelhão.
-   Fraunces (display) · Public Sans (texto) · DM Mono (números e rótulos), servidas pelo próprio app.
+   Jev Apps · a printed exhibition catalogue
+   Ivory paper, ink, graphite and a single accent: vermilion.
+   Fraunces (display) · Public Sans (text) · DM Mono (numbers and labels), served by the app itself.
    ========================================================================== */
 @font-face { font-family: "Fraunces"; src: url("fonts/fraunces-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Fraunces"; src: url("fonts/fraunces-opsz-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
@@ -22,14 +22,14 @@
 @font-face { font-family: "DM Mono"; src: url("fonts/dm-mono-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 
 :root {
-  --paper: #F3EFE6;        /* papel marfim */
-  --paper-hi: #FBF9F4;     /* a folha da gravura */
-  --paper-lo: #E8E2D5;     /* papel na sombra */
-  --ink: #17140F;          /* tinta */
-  --graphite: #5B554C;     /* grafite */
-  --graphite-2: #6E675C;   /* grafite claro (ainda AA sobre o marfim) */
-  --verm: #D9432A;         /* vermelhão: o acento único */
-  --verm-deep: #B23A22;    /* vermelhão para texto pequeno e fundos com texto (AA) */
+  --paper: #F3EFE6;        /* ivory paper */
+  --paper-hi: #FBF9F4;     /* the plate's sheet */
+  --paper-lo: #E8E2D5;     /* paper in shadow */
+  --ink: #17140F;          /* ink */
+  --graphite: #5B554C;     /* graphite */
+  --graphite-2: #6E675C;   /* light graphite (still AA on ivory) */
+  --verm: #D9432A;         /* vermilion: the only accent */
+  --verm-deep: #B23A22;    /* vermilion for small text and text-on-color backgrounds (AA) */
   --rule: rgba(23,20,15,.18);
   --rule-strong: rgba(23,20,15,.42);
   --f-display: "Fraunces", "Iowan Old Style", Georgia, serif;
@@ -40,7 +40,7 @@
   --ease: cubic-bezier(.2,.7,.2,1);
 }
 
-/* ---------- base: papel, tinta, grão ---------- */
+/* ---------- base: paper, ink, grain ---------- */
 html { background: var(--paper); scrollbar-color: rgba(23,20,15,.32) var(--paper); }
 body { background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--f-text); font-kerning: normal; }
 body::before { content: none; }
@@ -50,12 +50,12 @@ body::after {
   background-size: 200px 200px;
 }
 ::selection { background: rgba(217,67,42,.24); color: var(--ink); }
-/* a camada do Jev (inspetor, diagrama, chamadas) continua escura: mantém texto e barras de rolagem claros */
+/* the Jev layer (inspector, diagram, calls) stays dark: it keeps text and scrollbars light */
 .jev-drawer { color: var(--text); }
 .jev-drawer, .jev-dg, .jev-ch { scrollbar-color: rgba(255,255,255,.22) transparent; }
 
 
-/* ---------- III · Modelos para baixar ---------- */
+/* ---------- III · Models to adapt ---------- */
 .modelos { margin-top: clamp(40px, 6vw, 80px); }
 .mod-barra { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 18px 0 18px; }
 .mod-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -90,7 +90,7 @@ body::after {
 .mod-acts .btn { font-size: 13px; }
 .mod-vazio { color: var(--graphite); }
 
-/* ---------- barra do topo: cabeçalho corrido do catálogo ---------- */
+/* ---------- top bar: the catalogue's running header ---------- */
 .jev-topbar { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 3px double var(--ink); color: var(--ink); gap: 16px; padding: 0 clamp(10px, 2.8vw, 40px); }
 .jev-topbar .jev-brand { gap: 12px; }
 .jev-topbar .jev-logo { height: 28px; padding: 0 9px 0 8px; gap: 5px; border-radius: 2px; background: var(--verm-deep); color: var(--paper); box-shadow: none; outline: 1px solid var(--verm-deep); outline-offset: 2px; font: 500 12px/1 var(--f-mono); letter-spacing: .18em; }
@@ -107,7 +107,7 @@ body::after {
 .jev-topbar .lat-bad b { color: var(--verm-deep); }
 .jev-topbar .jev-btn { min-height: 36px; padding: 0 12px; gap: 7px; border: 1px solid var(--rule-strong); border-radius: 2px; background: transparent; color: var(--ink); font: 600 13px/1 var(--f-text); box-shadow: none; }
 .jev-topbar .jev-btn:hover { border-color: var(--ink); background: rgba(23,20,15,.05); text-decoration: none; }
-/* o botão do inspetor traz uma lupa em emoji (texto do kit): ela some e volta como lupa desenhada */
+/* the inspector button ships with an emoji magnifier (kit markup): it is hidden and comes back as a drawn magnifier */
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) { font-size: 0; gap: 0; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) > span { font-size: 13px; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before {
@@ -117,7 +117,7 @@ body::after {
 }
 @media (max-width: 900px) { .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before { margin-right: 0; } }
 @media (max-width: 760px) { .jev-topbar .jev-btn { min-width: 44px; min-height: 44px; padding: 0 12px; } }
-/* larguras intermediárias: "Todos os apps" é esta própria página no hub, sai primeiro; depois o título dá lugar ao selo */
+/* intermediate widths: "All apps" is this very page in the hub, so it leaves first; then the title gives way to the badge */
 @media (max-width: 1000px) { .jev-topbar > a.jev-btn { display: none; } }
 @media (max-width: 520px) { .jev-topbar .jev-apptitle { display: none; } .jev-topbar .jev-brand { flex-shrink: 0; } }
 @media (max-width: 400px) {
@@ -125,7 +125,7 @@ body::after {
   .jev-topbar .jev-metric { padding: 4px 6px; font-size: 9px; letter-spacing: .03em; }
 }
 
-/* ---------- foco, links, botões ---------- */
+/* ---------- focus, links, buttons ---------- */
 :where(.cat) a, :where(.jev-footer) a { color: inherit; }
 .cat a:focus-visible, .cat button:focus-visible, .jev-topbar a:focus-visible, .jev-topbar button:focus-visible, .jev-footer a:focus-visible { outline: 2px solid var(--verm-deep); outline-offset: 3px; border-radius: 1px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--rule-strong); border-radius: 2px; background: transparent; color: var(--ink); font: 600 13.5px/1 var(--f-text); cursor: pointer; white-space: nowrap; text-decoration: none; transition: background-color .2s, border-color .2s, color .2s; }
@@ -137,25 +137,25 @@ body::after {
 .btn .ico svg { width: 15px; height: 15px; display: block; }
 @media (max-width: 700px), (pointer: coarse) { .btn { min-height: 44px; } }
 
-/* ---------- página ---------- */
+/* ---------- page ---------- */
 .jev-shell.cat { max-width: 1440px; padding: 0 var(--mx) clamp(72px, 8vw, 120px); }
 :where(.cat) h1, :where(.cat) h2, :where(.cat) h3, :where(.cat) p, :where(.cat) dl, :where(.cat) dd, :where(.cat) figure { margin: 0; }
 :where(.cat) h1, :where(.cat) h2, :where(.cat) h3 { letter-spacing: normal; line-height: 1.1; font-weight: 400; }
 .tec-name code { font: inherit; }
 .secnum { font: italic 400 19px/1 var(--f-display); color: var(--verm-deep); }
 
-/* cabeçalho corrido */
+/* running header */
 .runhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 18px; padding: 18px 0 10px; border-bottom: 1px solid var(--ink); font: 400 11px/1.4 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
 .runhead b { font-weight: 500; }
 .onair { display: inline-flex; align-items: center; gap: 9px; }
 .live-dot { position: relative; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--verm); }
 .live-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--verm); opacity: 0; }
 
-/* ---------- capa ---------- */
+/* ---------- cover ---------- */
 .cover-grid { container-type: inline-size; display: grid; grid-template-columns: [a] minmax(0, 4.7fr) [b] minmax(0, 4.3fr) [c] minmax(0, 3fr) [d]; grid-template-rows: auto auto 1fr; column-gap: var(--gut); padding: clamp(18px, 2.3vw, 32px) 0 clamp(24px, 2.6vw, 38px); }
 .cover-h1 { grid-column: a / c; grid-row: 1 / 4; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; }
 .cover-num { grid-column: a / b; grid-row: 1 / 4; align-self: start; font: 300 clamp(150px, 45.5vw, 660px)/.74 var(--f-display); letter-spacing: -.06em; color: var(--verm); font-variant-numeric: lining-nums; margin-left: -.035em; }
-/* três algarismos ("100") medem 1,3 em em Fraunces 300: a fonte encolhe para o número caber na coluna a (senão o último zero sai cortado) */
+/* three digits ("100") measure 1.3 em in Fraunces 300: the font shrinks so the number fits column a (otherwise the last zero gets clipped) */
 .cover-num[data-digitos="3"] { font-size: min(660px, calc((100cqi - 2 * var(--gut)) * 4.7 / 12 / 1.3)); }
 .cover-words { grid-column: b / c; grid-row: 1; align-self: start; font: 400 clamp(38px, 4.9vw, 72px)/.96 var(--f-display); letter-spacing: -.025em; }
 .cover-words em { font-style: italic; }
@@ -167,7 +167,7 @@ body::after {
 .facts li:nth-child(even) { padding-left: 12px; }
 .facts i { flex: none; font: italic 400 14px/1 var(--f-display); letter-spacing: 0; color: var(--verm-deep); min-width: 1.4em; }
 
-/* colofão: os números ao vivo do gateway */
+/* colophon: the gateway's live numbers */
 .colofao { grid-column: c / d; grid-row: 1 / 4; align-self: start; border-top: 3px double var(--ink); padding-top: 12px; }
 .colofao-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .colofao h2 { font: 500 11px/1 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; }
@@ -185,7 +185,7 @@ body::after {
 .colofao.offline .aovivo { color: var(--graphite); }
 .colofao.offline .live-dot { background: var(--graphite-2); }
 
-/* ---------- I · legenda das técnicas ---------- */
+/* ---------- I · legend of the techniques ---------- */
 .legenda { display: grid; grid-template-columns: minmax(0, 2.4fr) repeat(3, minmax(0, 3.2fr)); border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); }
 .legenda > * { min-width: 0; padding: 18px var(--gut) 20px; border-left: 1px solid var(--rule); }
 .legenda > :first-child { padding-left: 0; border-left: 0; }
@@ -210,7 +210,7 @@ body::after {
 .legenda .jev-score .seg i { transition: opacity .5s ease .8s; }
 .legenda .jev-score-legend { margin-top: 7px; font: 400 11px/1 var(--f-mono); letter-spacing: .04em; color: var(--graphite); }
 
-/* ---------- II · pranchas ---------- */
+/* ---------- II · plates ---------- */
 .sec-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: 18px; margin-top: clamp(72px, 9vw, 128px); padding-top: 14px; border-top: 3px double var(--ink); }
 .sec-head h2 { font: 400 clamp(46px, 6.2vw, 92px)/.95 var(--f-display); letter-spacing: -.03em; }
 .sec-range { font: 300 italic clamp(28px, 3.4vw, 52px)/1 var(--f-display); letter-spacing: -.02em; color: var(--graphite); white-space: nowrap; }
@@ -219,7 +219,7 @@ body::after {
 
 .plates { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); row-gap: clamp(56px, 6.5vw, 96px); margin-top: clamp(36px, 4vw, 60px); }
 .plates:empty { grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 280px; border: 1px dashed var(--rule-strong); background: repeating-linear-gradient(-45deg, rgba(23,20,15,.045) 0 1px, transparent 1px 10px); }
-.plates:empty::before { content: "Montando as pranchas…"; font: italic 400 24px var(--f-display); color: var(--graphite); background: var(--paper); padding: 4px 14px; }
+.plates:empty::before { content: "Laying out the plates…"; font: italic 400 24px var(--f-display); color: var(--graphite); background: var(--paper); padding: 4px 14px; }
 .grid-err { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 28px; border: 1px solid var(--verm-deep); font: italic 400 20px/1.4 var(--f-display); }
 
 .plate { grid-column: 1 / -1; min-width: 0; container: plate / inline-size; --tilt: -.7deg; }
@@ -248,7 +248,7 @@ body::after {
   .plate--feature .one { font-size: 16px; }
 }
 
-/* a gravura: folha de papel com margem inferior assinada, deitada sobre a mesa */
+/* the plate: a sheet of paper with a signed bottom margin, lying on the table */
 .sheet { position: relative; display: block; padding: clamp(8px, 1.1cqi, 14px) clamp(8px, 1.1cqi, 14px) 0; background: var(--paper-hi); border: 1px solid rgba(23,20,15,.12); box-shadow: 0 1px 1px rgba(23,20,15,.05), 0 7px 14px -11px rgba(23,20,15,.4); transform-origin: 50% 85%; transition: transform .55s var(--ease), box-shadow .55s var(--ease); text-decoration: none; }
 .sheet:hover { text-decoration: none; }
 .mat { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--paper-lo); }
@@ -266,7 +266,7 @@ body::after {
 }
 .plate:has(:focus-visible) .sheet { transform: translateY(-6px) rotate(var(--tilt)); box-shadow: 0 30px 44px -26px rgba(23,20,15,.55); }
 
-/* a etiqueta de museu */
+/* the museum label */
 .label { container: label / inline-size; padding-top: 18px; }
 .label-in { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "num head" "one one" "specs specs" "foot foot"; column-gap: clamp(12px, 3.6cqi, 22px); }
 .numeral { grid-area: num; align-self: end; font: 300 clamp(76px, 24cqi, 150px)/.74 var(--f-display); letter-spacing: -.06em; color: var(--verm); font-variant-numeric: lining-nums; margin-left: -.045em; user-select: none; }
@@ -300,7 +300,7 @@ body::after {
   .specs dt { line-height: 1.4; margin-bottom: 5px; }
 }
 
-/* ---------- III · montagem ---------- */
+/* ---------- III · the setup ---------- */
 .montagem { display: grid; grid-template-columns: minmax(0, 3.4fr) minmax(0, 8.6fr); column-gap: var(--gut); row-gap: 28px; align-items: start; margin-top: clamp(84px, 10vw, 140px); padding-top: 14px; border-top: 3px double var(--ink); }
 .mont-cap h2 { margin-top: 10px; font: 400 clamp(36px, 4.2vw, 60px)/1 var(--f-display); letter-spacing: -.025em; }
 .mont-cap .note { margin-top: 14px; font-size: 14.5px; line-height: 1.5; color: var(--graphite); }
@@ -320,7 +320,7 @@ body::after {
   .planta .arch-v { display: block; max-width: 400px; margin: 0 auto; }
 }
 
-/* ---------- rodapé e avisos ---------- */
+/* ---------- footer and notices ---------- */
 .jev-footer { position: relative; max-width: 1440px; padding: 16px var(--mx) 30px; border-top: 0; font: 400 12.5px/1.5 var(--f-text); color: var(--graphite); }
 .jev-footer::before { content: ""; position: absolute; top: 0; left: var(--mx); right: var(--mx); border-top: 3px double var(--ink); }
 .jev-footer .jev-text { background: none; color: var(--verm-deep); }
@@ -328,7 +328,7 @@ body::after {
 .jev-toast { background: var(--paper-hi); color: var(--ink); border: 1px solid var(--ink); border-radius: 2px; box-shadow: 0 18px 36px -18px rgba(23,20,15,.5); font: 500 14px/1.45 var(--f-text); }
 .jev-toast.err { box-shadow: inset 4px 0 0 var(--verm), 0 18px 36px -18px rgba(23,20,15,.5); }
 
-/* ---------- responsivo ---------- */
+/* ---------- responsive ---------- */
 @media (max-width: 1099.98px) {
   .cover-grid { grid-template-columns: [a] minmax(0, 5fr) [b] minmax(0, 7fr) [c d]; grid-template-rows: auto auto auto auto; }
   .cover-h1 { grid-column: a / c; grid-row: 1 / 4; }
@@ -365,7 +365,7 @@ body::after {
   .specs dt { line-height: 1.5; }
 }
 
-/* ---------- movimento: entrada orquestrada e micro-interações ---------- */
+/* ---------- motion: orchestrated entrance and micro-interactions ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .rv { animation: rv-rise .9s var(--ease) both; animation-delay: calc(var(--i, 0) * 110ms + 60ms); }
   .cover-num.rv { animation-name: rv-ink; animation-duration: 1.25s; }
@@ -382,7 +382,7 @@ body::after {
 @keyframes arrive { from { opacity: 0; transform: translateY(.35em); } }
 @keyframes tick { 0% { color: var(--verm-deep); background-size: 0% 2px; } 35% { background-size: 100% 2px; } 100% { background-size: 100% 0; } }
 
-/* ---------- impressão: o catálogo também vai para o papel ---------- */
+/* ---------- print: the catalogue also goes to paper ---------- */
 @media print {
   .jev-topbar, .jev-footer, .acts, .arch-actions, .jev-drawer, .jev-drawer-backdrop, .jev-dg, .jev-toasts { display: none !important; }
   html, body { background: #fff; }
@@ -399,35 +399,35 @@ body::after {
 <main class="jev-shell cat">
   <section class="cover" aria-labelledby="titulo">
     <div class="runhead rv" style="--i:0">
-      <span>Catálogo da mostra</span>
-      <span class="runhead-mid">Jev Apps · sua instalação</span>
-      <span class="onair"><span class="live-dot" aria-hidden="true"></span><span><b id="n-apps">100</b> apps no ar</span></span>
+      <span>Exhibition catalogue</span>
+      <span class="runhead-mid">Jev Apps · your installation</span>
+      <span class="onair"><span class="live-dot" aria-hidden="true"></span><span><b id="n-apps">100</b> apps live</span></span>
     </div>
     <div class="cover-grid">
       <h1 class="cover-h1" id="titulo">
         <span class="cover-num rv" style="--i:1" id="n-apps-h" data-digitos="3">100</span>
-        <span class="cover-words rv" style="--i:2">apps que decidem <em>em milissegundos</em></span>
+        <span class="cover-words rv" style="--i:2">apps that decide <em>in milliseconds</em></span>
       </h1>
-      <p class="lead rv" style="--i:3">O Jev, da TypeSafe, não escreve texto: recebe dados e perguntas tipadas e devolve <b>probabilidades</b> numa única passada — rápido o bastante para tempo real e barato o bastante para rodar em tudo. Cada demo abaixo tem seu próprio link e usa o Jev de verdade.</p>
-      <ul class="facts rv" style="--i:4" aria-label="O Jev em quatro números">
-        <li><i aria-hidden="true">i.</i>~0,3 s por decisão</li>
-        <li><i aria-hidden="true">ii.</i>US$ 0,042 por milhão de tokens</li>
-        <li><i aria-hidden="true">iii.</i>só responde opções válidas</li>
-        <li><i aria-hidden="true">iv.</i>dezenas de perguntas por chamada</li>
+      <p class="lead rv" style="--i:3">Jev, from TypeSafe, does not write text: it takes data and typed questions and returns <b>probabilities</b> in a single pass — fast enough for real time and cheap enough to run everywhere. Every demo below has its own link and uses the real Jev.</p>
+      <ul class="facts rv" style="--i:4" aria-label="Jev in four numbers">
+        <li><i aria-hidden="true">i.</i>~0.3 s per decision</li>
+        <li><i aria-hidden="true">ii.</i>US$ 0.042 per million tokens</li>
+        <li><i aria-hidden="true">iii.</i>only answers valid options</li>
+        <li><i aria-hidden="true">iv.</i>dozens of questions per call</li>
       </ul>
       <aside class="colofao rv" style="--i:5" id="live" aria-labelledby="colofao-t">
         <div class="colofao-head">
-          <h2 id="colofao-t">Colofão</h2>
-          <span class="aovivo"><span class="live-dot" aria-hidden="true"></span>ao vivo</span>
+          <h2 id="colofao-t">Colophon</h2>
+          <span class="aovivo"><span class="live-dot" aria-hidden="true"></span>live</span>
         </div>
         <dl>
-          <div class="row"><dt>Decisões tomadas</dt><dd class="v" id="k-q">—</dd><dd class="s">perguntas respondidas pelo Jev</dd></div>
-          <div class="row"><dt>Chamadas ao Jev</dt><dd class="v" id="k-c">—</dd><dd class="s">em todos os demos</dd></div>
-          <div class="row"><dt>Custo total</dt><dd class="v" id="k-cost">—</dd><dd class="s">OpenRouter, desde o lançamento</dd></div>
-          <div class="row"><dt>Latência mediana</dt><dd class="v" id="k-p50">—</dd><dd class="s">servidor → Jev → servidor</dd></div>
+          <div class="row"><dt>Decisions made</dt><dd class="v" id="k-q">—</dd><dd class="s">questions answered by Jev</dd></div>
+          <div class="row"><dt>Calls to Jev</dt><dd class="v" id="k-c">—</dd><dd class="s">across all demos</dd></div>
+          <div class="row"><dt>Total cost</dt><dd class="v" id="k-cost">—</dd><dd class="s">OpenRouter, since launch</dd></div>
+          <div class="row"><dt>Median latency</dt><dd class="v" id="k-p50">—</dd><dd class="s">server → Jev → server</dd></div>
         </dl>
-        <p class="off" role="status">Gateway fora do ar agora · tentando de novo</p>
-        <p class="colofao-fecho">Composto em Fraunces, Public Sans e DM Mono sobre papel marfim. Números do gateway do Jev (<code id="k-model">typesafe/jev-1.13</code>), atualizados a cada 10 s.</p>
+        <p class="off" role="status">Gateway offline right now · retrying</p>
+        <p class="colofao-fecho">Set in Fraunces, Public Sans and DM Mono on ivory paper. Numbers from the Jev gateway (<code id="k-model">typesafe/jev-1.13</code>), refreshed every 10 s.</p>
       </aside>
     </div>
   </section>
@@ -435,25 +435,25 @@ body::after {
   <section class="legenda rv" style="--i:6" aria-labelledby="legenda-t">
     <div class="legenda-cap">
       <p class="secnum" aria-hidden="true">I</p>
-      <h2 id="legenda-t">Legenda das técnicas</h2>
-      <p>Toda obra desta mostra é feita de três tipos de pergunta. As marcas voltam na etiqueta de cada prancha.</p>
+      <h2 id="legenda-t">Legend of the techniques</h2>
+      <p>Every work in this exhibition is built from three kinds of question. The marks come back on each plate's label.</p>
     </div>
     <div class="tec">
       <p class="tec-name"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2.75" fill="currentColor"/></svg><code>choice</code></p>
-      <p class="tec-q">“Qual destas opções?”</p>
-      <p class="tec-d">Escolhe 1 entre N rótulos e dá a probabilidade de cada um.</p>
+      <p class="tec-q">“Which of these options?”</p>
+      <p class="tec-d">Picks 1 out of N labels and gives the probability of each.</p>
       <div class="tec-fig" id="p-choice"></div>
     </div>
     <div class="tec">
       <p class="tec-name"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.25" y="4.75" width="13.5" height="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1.25" y="4.75" width="8.5" height="6.5" fill="currentColor"/></svg><code>score</code></p>
-      <p class="tec-q">“Onde isto cai numa escala?”</p>
-      <p class="tec-d">Nota contínua numa régua de 2 a 10 níveis descritos.</p>
+      <p class="tec-q">“Where does this fall on a scale?”</p>
+      <p class="tec-d">Continuous score on a ruler of 2 to 10 described levels.</p>
       <div class="tec-fig" id="p-score"></div>
     </div>
     <div class="tec">
       <p class="tec-name"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg><code>noul</code></p>
-      <p class="tec-q">“Isto é verdade?”</p>
-      <p class="tec-d">Probabilidade calibrada de sim. 0,5 = não sei.</p>
+      <p class="tec-q">“Is this true?”</p>
+      <p class="tec-d">Calibrated probability of yes. 0.5 = I don't know.</p>
       <div class="tec-fig" id="p-noul"></div>
     </div>
   </section>
@@ -461,9 +461,9 @@ body::after {
   <section class="pranchas" aria-labelledby="pranchas-t">
     <header class="sec-head">
       <p class="secnum" aria-hidden="true">II</p>
-      <h2 id="pranchas-t">Pranchas</h2>
+      <h2 id="pranchas-t">Plates</h2>
       <p class="sec-range" id="pr-range" aria-hidden="true">01—17</p>
-      <p class="sec-note">Clique numa prancha para abrir o demo. Em cada app, o botão <b>Ver o que o Jev vê</b> mostra as perguntas e respostas reais, e o botão <b>Arquitetura</b> mostra onde o Jev entra.</p>
+      <p class="sec-note">Click a plate to open the demo. In every app, the <b>See what Jev sees</b> button shows the real questions and answers, and the <b>Architecture</b> button shows where Jev comes in.</p>
     </header>
     <div class="plates" id="grid" aria-busy="true"></div>
   </section>
@@ -472,13 +472,13 @@ body::after {
   <section class="pranchas modelos" id="modelos" aria-labelledby="modelos-t">
     <header class="sec-head">
       <p class="secnum" aria-hidden="true">III</p>
-      <h2 id="modelos-t">Modelos para adaptar</h2>
-      <p class="sec-range" id="mod-range" aria-hidden="true">modelos</p>
-      <p class="sec-note">Apps-modelo prontos para adaptar: abra e aperte <b>▶ Ver funcionando</b>. Cada um é definido num arquivo só (<code>apps/modelos/public/&lt;id&gt;/app.config.mjs</code> na pasta do kit): peça ao seu agente para adaptá-lo ao seu negócio e publicar.</p>
+      <h2 id="modelos-t">Models to adapt</h2>
+      <p class="sec-range" id="mod-range" aria-hidden="true">models</p>
+      <p class="sec-note">Template apps ready to adapt: open one and press <b>▶ See it working</b>. Each is defined in a single file (<code>apps/modelos/public/&lt;id&gt;/app.config.mjs</code> inside the kit folder): ask your agent to adapt it to your business and publish it.</p>
     </header>
     <div class="mod-barra">
-      <div class="mod-filtros" id="mod-filtros" role="toolbar" aria-label="Filtrar por categoria"></div>
-      <label class="mod-busca"><input id="mod-busca" type="search" placeholder="Buscar: WhatsApp, golpe, planilha…" aria-label="Buscar modelos"><span id="mod-n"></span></label>
+      <div class="mod-filtros" id="mod-filtros" role="toolbar" aria-label="Filter by category"></div>
+      <label class="mod-busca"><input id="mod-busca" type="search" placeholder="Search: WhatsApp, scam, spreadsheet…" aria-label="Search models"><span id="mod-n"></span></label>
     </div>
     <div class="mod-grade" id="mod-grade" aria-live="polite"></div>
   </section>
@@ -486,12 +486,12 @@ body::after {
   <section class="montagem" aria-labelledby="montagem-t">
     <div class="mont-cap">
       <p class="secnum" aria-hidden="true">IV</p>
-      <h2 id="montagem-t">Como está montado</h2>
-      <p class="note">Uma VPS da Hostinger · Docker · HTTPS automático</p>
+      <h2 id="montagem-t">How it is put together</h2>
+      <p class="note">A Hostinger VPS · Docker · automatic HTTPS</p>
       <div class="arch-actions">
-        <button class="btn btn--ink" id="archDiagram" type="button" aria-haspopup="dialog">Ver o diagrama completo da plataforma</button>
-        <a class="lnk" href="/arquiteturas.html" target="_blank" rel="noopener">Todos os diagramas numa página <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <p class="note">Cada prancha acima também tem o botão <b>Diagrama</b>, e cada app tem o botão <b>Arquitetura</b> no topo.</p>
+        <button class="btn btn--ink" id="archDiagram" type="button" aria-haspopup="dialog">See the full platform diagram</button>
+        <a class="lnk" href="/arquiteturas.html" target="_blank" rel="noopener">All diagrams on one page <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <p class="note">Each plate above also has a <b>Diagram</b> button, and every app has an <b>Architecture</b> button at the top.</p>
       </div>
     </div>
     <figure class="planta" id="arch"></figure>

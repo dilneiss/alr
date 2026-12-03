@@ -1,16 +1,16 @@
-//! Suíte de Testes de Integração da Fase 23:
-//! Motor Autônomo de Trading Quantitativo, Criptomoedas e Bolsa (CryptoTraderEngine)
+//! Phase 23 Integration Test Suite:
+//! Autonomous Quantitative Trading, Crypto and Stock Engine (CryptoTraderEngine)
 //!
-//! Validações rigorosas de:
-//! 1. Cálculo determinístico de indicadores técnicos locais (SMA, EMA, RSI, MACD, ATR).
-//! 2. Execução e disparo automático e inviolável de Stop-Loss protetivo.
-//! 3. Execução automática de Take-Profit (alvo de lucro).
-//! 4. Bloqueio estrito de risco pelo RiskEngine (Drawdown excessivo bloqueia novas compras).
-//! 5. Adaptação completa de RL via EnvironmentAdapter (`reset`, `observe`, `act`, `is_terminal`).
-//! 6. Latência de decisão sub-microssegundo (< 20 µs).
-//! 7. Integração com ApprovalGateway em ordens de grande porte.
-//! 8. Dedução realista de taxas e slippage na simulação de exchanges (Binance).
-//! 9. Proteção com Trailing Stop móvel.
+//! Strict validations of:
+//! 1. Deterministic calculation of local technical indicators (SMA, EMA, RSI, MACD, ATR).
+//! 2. Automatic, inviolable execution and triggering of the protective Stop-Loss.
+//! 3. Automatic Take-Profit execution (profit target).
+//! 4. Strict risk blocking by the RiskEngine (excessive drawdown blocks new buys).
+//! 5. Full RL adaptation via EnvironmentAdapter (`reset`, `observe`, `act`, `is_terminal`).
+//! 6. Sub-microsecond decision latency (< 20 µs).
+//! 7. Integration with ApprovalGateway on large orders.
+//! 8. Realistic fee and slippage deduction in exchange simulation (Binance).
+//! 9. Protection with a moving Trailing Stop.
 
 use alr_connectors::approvals::{ApprovalGateway, ApprovalStatus};
 use alr_connectors::trading::{
@@ -29,16 +29,16 @@ fn test_deterministic_technical_indicators_calculation() {
 
     let closes: Vec<f64> = candles.iter().map(|c| c.close).collect();
 
-    // 1. SMA determinística
+    // 1. Deterministic SMA
     let sma_20 = TechnicalIndicators::calculate_sma(&closes, 20).expect("SMA-20 should compute");
     let expected_sma: f64 = closes[30..50].iter().sum::<f64>() / 20.0;
     assert!((sma_20 - expected_sma).abs() < 1e-6);
 
-    // 2. EMA determinística
+    // 2. Deterministic EMA
     let ema_9 = TechnicalIndicators::calculate_ema(&closes, 9).expect("EMA-9 should compute");
     assert!(ema_9 > 0.0);
 
-    // 3. RSI determinístico no intervalo [0, 100]
+    // 3. Deterministic RSI in the [0, 100] range
     let rsi = TechnicalIndicators::calculate_rsi(&closes, 14).expect("RSI-14 should compute");
     assert!(
         (0.0..=100.0).contains(&rsi),
@@ -73,7 +73,7 @@ fn test_protective_stop_loss_trigger_and_execution() {
         ExchangeSimulationConfig::zero_fee(),
     );
 
-    // Compra 0.1 BTC a $60,000 (Stop-Loss automático a 2% = $58,800)
+    // Buys 0.1 BTC at $60,000 (automatic Stop-Loss at 2% = $58,800)
     let buy_exec = engine
         .execute_order(
             TradingAction::Buy,
@@ -90,7 +90,7 @@ fn test_protective_stop_loss_trigger_and_execution() {
     assert_eq!(pos.entry_price, 60000.0);
     assert_eq!(pos.stop_loss, 58800.0);
 
-    // Queda abrupta de preço para $58,500 (rompendo o stop de $58,800)
+    // Abrupt price drop to $58,500 (breaking the $58,800 stop)
     let stop_exec = engine.check_stops(58500.0);
     assert!(stop_exec.is_some(), "Stop-Loss must trigger immediately");
     let exec = stop_exec.unwrap();
@@ -127,7 +127,7 @@ fn test_take_profit_execution() {
     let pos = engine.current_position.as_ref().unwrap();
     assert_eq!(pos.take_profit, 62400.0);
 
-    // Preço sobe para $62,500 (rompendo o take-profit)
+    // Price rises to $62,500 (breaking the take-profit)
     let tp_exec = engine.check_stops(62500.0);
     assert!(tp_exec.is_some(), "Take-Profit must trigger");
     let exec = tp_exec.unwrap();
@@ -159,15 +159,15 @@ fn test_risk_engine_blocks_on_excessive_drawdown() {
         ExchangeSimulationConfig::zero_fee(),
     );
 
-    // Simula pico de patrimônio em $10,000
+    // Simulates an equity peak at $10,000
     engine.peak_portfolio_value = 10000.0;
-    // Reduz saldo para $9,400 (Drawdown = 6.0% > 5.0%)
+    // Lowers the balance to $9,400 (Drawdown = 6.0% > 5.0%)
     engine.cash_balance = 9400.0;
 
     let dd = engine.drawdown_pct(60000.0);
     assert!(dd >= 5.0, "Drawdown should be 6.0%, got {}", dd);
 
-    // Tentativa de abrir nova posição deve ser rejeitada pelo RiskEngine
+    // An attempt to open a new position must be rejected by the RiskEngine
     let res = engine.execute_order(TradingAction::Buy, OrderSide::Long, 60000.0, "UNSAFE_BUY");
     assert!(
         res.is_err(),
@@ -203,7 +203,7 @@ fn test_trailing_stop_protection() {
     let initial_sl = engine.current_position.as_ref().unwrap().stop_loss;
     assert_eq!(initial_sl, 58800.0);
 
-    // Preço sobe para $62,000 -> Trailing stop deve subir para $62,000 * (1 - 0.015) = $61,070
+    // Price rises to $62,000 -> The trailing stop must rise to $62,000 * (1 - 0.015) = $61,070
     let candle_high = Candle::new(1700000000, 60000.0, 62100.0, 59900.0, 62000.0, 100.0);
     let _ = engine.on_candle(candle_high);
 
@@ -216,7 +216,7 @@ fn test_trailing_stop_protection() {
     );
     assert!((updated_sl - 61070.0).abs() < 1.0);
 
-    // Preço recua para $61,000 (abaixo do trailing stop móvel de $61,070)
+    // Price falls back to $61,000 (below the moving trailing stop of $61,070)
     let stop_exec = engine.check_stops(61000.0);
     assert!(
         stop_exec.is_some(),
@@ -285,7 +285,7 @@ async fn test_environment_adapter_trading_suite() {
         .expect("Act Avoid should succeed");
     assert!(r3.is_finite());
 
-    // 7. Avançar até o final para verificar terminalidade
+    // 7. Advance to the end to verify terminality
     while !env.is_terminal() {
         let _ = env.act(AbstractAction::Wait).await;
     }
@@ -355,7 +355,7 @@ fn test_approval_gateway_integration_on_large_orders() {
     )
     .with_approval_gateway(gateway.clone(), 5000.0); // Teto de aprovação: $5,000
 
-    // Ordem de compra com valor $6,000 (excede threshold de $5,000)
+    // Buy order worth $6,000 (exceeds the $5,000 threshold)
     let res = engine.execute_order(TradingAction::Buy, OrderSide::Long, 60000.0, "LARGE_ORDER");
     assert!(
         res.is_err(),
@@ -368,13 +368,13 @@ fn test_approval_gateway_integration_on_large_orders() {
         err_str
     );
 
-    // Verifica que uma requisição de aprovação foi registrada no Gateway
+    // Verifies that an approval request was recorded in the Gateway
     let pending = gateway.list_pending();
     assert_eq!(pending.len(), 1);
     let req_id = &pending[0].id;
     assert_eq!(gateway.get_status(req_id), Some(ApprovalStatus::Pending));
 
-    // Concede aprovação humana
+    // Grants human approval
     gateway
         .approve(req_id, "RiskOfficer")
         .expect("Approval should succeed");
@@ -406,24 +406,24 @@ fn test_exchange_simulation_fees_and_slippage() {
         .expect("Execution should succeed")
         .expect("Trade should be executed");
 
-    // Preço executado deve ser price * (1 + 0.0001) = $50,005.00
+    // Executed price must be price * (1 + 0.0001) = $50,005.00
     assert!(
         exec.price > price,
         "Executed buy price must reflect slippage: {} > {}",
         exec.price,
         price
     );
-    // Taxa de corretagem deduzida deve ser > 0
+    // Deducted brokerage fee must be > 0
     assert!(exec.fee > 0.0, "Taker fee must be deducted");
     assert!(exec.slippage > 0.0, "Slippage must be recorded");
 
-    // Fecha a posição
+    // Closes the position
     let close_exec = engine_sim
         .close_current_position(51000.0, "TEST_FEE_CLOSE")
         .expect("Close should succeed")
         .expect("Close execution should exist");
 
-    // Preço de venda deve sofrer slippage negativo: 51000 * (1 - 0.0001) = $50,994.90
+    // Sell price must suffer negative slippage: 51000 * (1 - 0.0001) = $50,994.90
     assert!(
         close_exec.price < 51000.0,
         "Executed sell price must reflect negative slippage: {} < 51000.0",

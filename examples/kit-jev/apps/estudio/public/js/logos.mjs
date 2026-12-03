@@ -1,13 +1,13 @@
-// Estilos de logo (o Jev escolhe o estilo como escolhe a paleta; o desenho é nosso, em SVG).
-// Cada estilo usa as MESMAS decisões da marca: paleta, par de fontes, ícone, caixa do nome e a categoria/cidade.
-// Referências de direção de arte: regras "taste" do OpenDesign (github.com/nexu-io/open-design, Apache-2.0) —
-// contraste forte, uma cor de destaque, tipografia como protagonista, nada genérico.
+// Logo styles (the Jev chooses the style the way it chooses the palette; the drawing is ours, in SVG).
+// Every style uses the SAME brand decisions: palette, font pair, icon, name case and the category/city.
+// Art direction references: the "taste" rules from OpenDesign (github.com/nexu-io/open-design, Apache-2.0) —
+// strong contrast, one accent color, typography as the protagonist, nothing generic.
 import { esc, caixa as aplicarCaixa, iniciais, mix, contraste } from './util.mjs';
 
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 const icG = (icone, x, y, tam, cor, sw = 1.9) => `<g transform="translate(${f2(x)} ${f2(y)}) scale(${f2(tam / 24)})" fill="none" stroke="${cor}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${icone.svg}</g>`;
 
-// cores de cada variante: fundo (onde o logo pousa), nome, tag, forte (formas), sobreForte (o que vai sobre a forma), acento
+// colors of each variant: background (where the logo sits), name, tag, forte (shapes), sobreForte (what goes on the shape), accent
 function paleta(c, variante) {
   if (variante === 'inv') return { base: c.pri, nome: c.onPri, tag: c.onPri, forte: c.onPri, sobre: c.pri, acento: c.onPri, tinta: c.onPri };
   if (variante === 'claro') return { base: '#111111', nome: '#ffffff', tag: 'rgba(255,255,255,.72)', forte: c.pri, sobre: c.onPri, acento: c.acc, tinta: '#ffffff' };
@@ -17,7 +17,7 @@ function paleta(c, variante) {
 
 export const FONTE_MANUSCRITO = '"Dancing Script", "Snell Roundhand", cursive';
 
-// ---------------------------------------------------------------- símbolos 100×100 de cada estilo (avatar, favicon, cartão)
+// ---------------------------------------------------------------- 100×100 symbols for each style (avatar, favicon, card)
 export function simboloEstilo(ctx, estilo, variante = 'cor', uid = 's') {
   const M = ctx.marca, f = M.f, c = M.cores, k = paleta(c, variante), ic = ctx.icone;
   const ini = iniciais(ctx.nome), letra = ini[0] || '?';
@@ -37,8 +37,8 @@ export function simboloEstilo(ctx, estilo, variante = 'cor', uid = 's') {
     case 'manuscrito':
       return `<circle cx="50" cy="50" r="48" fill="${variante === 'cor' ? c.soft : k.forte}"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family='${esc(f.scriptLogo ? f.logo : FONTE_MANUSCRITO)}' font-weight="700" font-size="58" fill="${variante === 'cor' ? c.priTxt : k.sobre}">${esc(letra)}</text>`;
     case 'app': {
-      // o ícone contrasta com o quadrado (≥ 3:1 na faixa do degradê que fica sob ele, de 1/4 a 3/4): branco quando dá; senão a
-      // cor que a variante põe sobre as formas (no inv, a cor principal sobre o quadrado onPri), e por fim preto ou branco
+      // the icon contrasts with the square (≥ 3:1 across the gradient band under it, from 1/4 to 3/4): white when it works; otherwise the
+      // color the variant puts on the shapes (in inv, the main color over the onPri square), and finally black or white
       const fim = variante === 'cor' ? c.acc : k.acento, sob = [0.25, 0.5, 0.75].map((t) => mix(k.forte, fim, t));
       const nota = (x) => Math.min(...sob.map((y) => contraste(x, y)));
       const tinta = ['#ffffff', k.sobre, '#111111'].find((x) => nota(x) >= 3) || (nota('#ffffff') >= nota('#111111') ? '#ffffff' : '#111111');
@@ -52,12 +52,12 @@ export function simboloEstilo(ctx, estilo, variante = 'cor', uid = 's') {
 }
 
 function filtroTinta(uid) {
-  // tinta gasta: manchas falhadas + borda levemente irregular (só filtros SVG, sem imagem)
+  // worn ink: patchy spots + a slightly irregular edge (SVG filters only, no image)
   return `<defs><filter id="tinta${uid}" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="r"/><feColorMatrix in="r" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -12 8.7" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="turbulence" baseFrequency=".035" numOctaves="1" seed="3" result="w"/><feDisplacementMap in="c" in2="w" scale="1.5"/></filter></defs>`;
 }
 
-// ---------------------------------------------------------------- logos completos
-// devolve { W, H, corpo } ou null (estilo clássico = desenho antigo de marca.mjs)
+// ---------------------------------------------------------------- full logos
+// returns { W, H, corpo } or null (classic style = the old drawing in marca.mjs)
 export function logoEstilo(ctx, estilo, { variante = 'cor', compacto = false, classe = 'logo' } = {}, medir) {
   const M = ctx.marca, f = M.f, c = M.cores, k = paleta(c, variante), ic = ctx.icone;
   const uid = `${classe}${estilo}${variante}`.replace(/[^a-z0-9]/gi, '');
@@ -72,7 +72,7 @@ export function logoEstilo(ctx, estilo, { variante = 'cor', compacto = false, cl
   const nomeTxt = (x, y, fs, extra = '') => `<text x="${f2(x)}" y="${f2(y)}" font-family='${fam}' font-weight="${f.lw}" font-size="${fs}" letter-spacing="${f2(tr * fs)}" fill="${k.nome}"${extra}>${esc(nome)}</text>`;
   const tagTxt = (x, y, cor = k.tag, anchor = 'start') => `<text x="${f2(x)}" y="${f2(y)}" text-anchor="${anchor}" font-family="${famBody}" font-weight="700" font-size="${tagFs}" letter-spacing="${tagLs}" fill="${cor}">${esc(tag)}</text>`;
 
-  // versão de uma linha (menu do site, rodapé): símbolo do estilo + nome
+  // one-line version (site menu, footer): style symbol + name
   if (compacto && !['palavra', 'manuscrito', 'poster'].includes(estilo)) {
     const fs = f.scriptLogo ? 62 : 52, nw = medir(nome, f.logo, f.lw, fs, tr);
     return { W: 100 + 18 + nw + 6, H: 100, corpo: `${sym(0, 0, 1)}${nomeTxt(118, 50, fs, ' dominant-baseline="central"')}` };

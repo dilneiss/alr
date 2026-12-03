@@ -1,6 +1,6 @@
-//! Suíte de Testes de Integração da Fase 40:
-//! 100 Perfis Concorrentes Simultâneos, Ordenação Dinâmica do Mais ao Menos Promissor,
-//! e Estratégia Campeã Especializada por Criptomoeda (Per-Asset Champions).
+//! Phase 40 Integration Test Suite:
+//! 100 Simultaneous Competing Profiles, Dynamic Ordering from Most to Least Promising,
+//! and Champion Strategy Specialized per Cryptocurrency (Per-Asset Champions).
 
 use alr_connectors::trading::{
     MultiAssetConfig, MultiAssetTraderEngine, SqliteTradingStore, StrategyArena, StrategyProfile,
@@ -10,47 +10,44 @@ use alr_connectors::trading_desk::{
     create_trading_desk_router, ApiResponse, PromoteAssetStrategyRequest,
 };
 use std::sync::Arc;
-/// 1. Validação da Inicialização Exata de 100 Perfis Concorrentes Simultâneos
+/// 1. Validation of the Exact Initialization of 100 Simultaneous Competing Profiles
 #[test]
 fn test_100_concurrent_profiles_initialization_and_families() {
     let profiles = StrategyProfile::default_profiles();
     assert!(
         profiles.len() >= 100 && profiles.len() == 200,
-        "A lista padrão deve conter 200 perfis concorrentes (100 crypto + 100 forex)"
+        "The default list must contain 200 competing profiles (100 crypto + 100 forex)"
     );
 
-    // Valida que todos os IDs são estritamente únicos
+    // Validates that all IDs are strictly unique
     let mut ids = std::collections::HashSet::new();
     for p in &profiles {
         assert!(
             ids.insert(p.id.clone()),
-            "ID de estratégia duplicado detectado: {}",
+            "Duplicate strategy ID detected: {}",
             p.id
         );
-        assert!(!p.name.is_empty(), "Nome da estratégia não pode ser vazio");
-        assert!(p.min_confluence >= 1, "Confluência mínima deve ser >= 1");
-        assert!(
-            p.min_probability > 0.5,
-            "Probabilidade mínima deve ser > 0.5"
-        );
-        assert!(p.stop_loss_atr_mult > 0.0, "Stop ATR deve ser > 0.0");
+        assert!(!p.name.is_empty(), "Strategy name cannot be empty");
+        assert!(p.min_confluence >= 1, "Minimum confluence must be >= 1");
+        assert!(p.min_probability > 0.5, "Minimum probability must be > 0.5");
+        assert!(p.stop_loss_atr_mult > 0.0, "ATR Stop must be > 0.0");
         assert!(
             p.take_profit_atr_mult > p.stop_loss_atr_mult,
-            "Take Profit deve ser maior que Stop"
+            "Take Profit must be greater than Stop"
         );
     }
 
-    // Valida presença das 20 genéticas
+    // Validates the presence of the 20 genetic profiles
     let genetic_count = profiles
         .iter()
         .filter(|p| p.id.starts_with("genetic_"))
         .count();
     assert!(
         genetic_count >= 26,
-        "Total de clones genéticos mutantes de cripto deve ser >= 26"
+        "Total mutant genetic crypto clones must be >= 26"
     );
 
-    // Valida presença das campeãs originais retrocompatíveis
+    // Validates the presence of the backward-compatible original champions
     assert!(profiles.iter().any(|p| p.id == "trend_supertrend_heavy"));
     assert!(profiles
         .iter()
@@ -60,7 +57,7 @@ fn test_100_concurrent_profiles_initialization_and_families() {
         .any(|p| p.id == "institutional_volume_profile"));
 }
 
-/// 2. Validação da Ordenação Dinâmica do Mais Promissor ao Menos Promissor (Ranking 1 a 100)
+/// 2. Validation of Dynamic Ordering from Most to Least Promising (Ranking 1 to 100)
 #[test]
 fn test_dynamic_ranking_from_most_promising_to_least() {
     let mut arena = StrategyArena::new();
@@ -96,7 +93,7 @@ fn test_dynamic_ranking_from_most_promising_to_least() {
         c.max_drawdown_pct = 5.0;
     }
 
-    // Competidor C: Prejuízo
+    // Competitor C: Loss
     if let Some(c) = arena
         .competitors
         .iter_mut()
@@ -111,50 +108,51 @@ fn test_dynamic_ranking_from_most_promising_to_least() {
         c.max_drawdown_pct = 18.0;
     }
 
-    // Dispara a reordenação por promessa
+    // Triggers reordering by promise
     arena.sort_by_promise();
 
-    // Valida que o Competidor A está no topo (#1) com o maior score
+    // Validates that Competitor A is at the top (#1) with the highest score
     assert_eq!(arena.competitors[0].profile.id, "trend_supertrend_heavy");
     assert_eq!(
         arena.competitors[0].rank, 1,
-        "Primeiro colocado deve ter rank 1"
+        "The first place must have rank 1"
     );
     assert!(
         arena.competitors[0].promising_score > arena.competitors[1].promising_score,
-        "Score do #1 deve ser superior ao do #2"
+        "The #1 score must be higher than #2"
     );
 
-    // Valida ordenação estrita monotônica decrescente
+    // Validates strict monotonically decreasing ordering
     for i in 0..arena.competitors.len() - 1 {
         assert!(
             arena.competitors[i].promising_score >= arena.competitors[i + 1].promising_score,
-            "Lista deve estar estritamente ordenada do mais promissor ao menos promissor (i={} vs i+1={})",
-            i, i + 1
+            "The list must be strictly ordered from most to least promising (i={} vs i+1={})",
+            i,
+            i + 1
         );
         assert_eq!(
             arena.competitors[i].rank,
             i + 1,
-            "Rank numérico sequencial 1..100"
+            "Sequential numeric rank 1..100"
         );
     }
 }
 
-/// 3. Validação de Estratégias Campeãs Especializadas por Criptomoeda (Per-Asset Champions)
+/// 3. Validation of Champion Strategies Specialized per Cryptocurrency (Per-Asset Champions)
 #[test]
 fn test_per_asset_champion_tracking_and_specialization() {
     let mut arena = StrategyArena::new();
 
-    // Valida que todas as 7 moedas do basket possuem campeã inicial registrada
+    // Validates that all 7 basket coins have a registered initial champion
     for &asset in &DEFAULT_MULTI_ASSET_BASKET {
         assert!(
             arena.asset_champions.contains_key(asset),
-            "Moeda {} deve ter campeã ativa na arena",
+            "Coin {} must have an active champion in the arena",
             asset
         );
     }
 
-    // Simula que para DOGE-USDT a melhor estratégia foi Volatility Squeeze
+    // Simulates that for DOGE-USDT the best strategy was Volatility Squeeze
     if let Some(c) = arena
         .competitors
         .iter_mut()
@@ -165,7 +163,7 @@ fn test_per_asset_champion_tracking_and_specialization() {
         *c.asset_pnl.entry("DOGE-USDT".to_string()).or_insert(0.0) = 195.0;
     }
 
-    // Simula que para BTC-USDT a melhor estratégia foi Institutional VWAP
+    // Simulates that for BTC-USDT the best strategy was Institutional VWAP
     if let Some(c) = arena
         .competitors
         .iter_mut()
@@ -176,11 +174,11 @@ fn test_per_asset_champion_tracking_and_specialization() {
         *c.asset_pnl.entry("BTC-USDT".to_string()).or_insert(0.0) = 420.0;
     }
 
-    // Avalia promoção por ativo para DOGE
+    // Evaluates per-asset promotion for DOGE
     let doge_promoted = arena.evaluate_asset_promotion("DOGE-USDT");
     assert!(
         doge_promoted.is_some(),
-        "DOGE deve eleger sua própria campeã específica"
+        "DOGE must elect its own specific champion"
     );
     assert_eq!(doge_promoted.unwrap(), "volatility_squeeze_scalper");
     assert_eq!(
@@ -188,11 +186,11 @@ fn test_per_asset_champion_tracking_and_specialization() {
         "volatility_squeeze_scalper"
     );
 
-    // Avalia promoção por ativo para BTC
+    // Evaluates per-asset promotion for BTC
     let btc_promoted = arena.evaluate_asset_promotion("BTC-USDT");
     assert!(
         btc_promoted.is_some(),
-        "BTC deve eleger sua própria campeã específica"
+        "BTC must elect its own specific champion"
     );
     assert_eq!(btc_promoted.unwrap(), "institutional_vwap_mfi");
     assert_eq!(
@@ -200,22 +198,22 @@ fn test_per_asset_champion_tracking_and_specialization() {
         "institutional_vwap_mfi"
     );
 
-    // Prova que CADA criptomoeda está com uma estratégia especializada diferente!
+    // Proves that EACH cryptocurrency has a different specialized strategy!
     assert_ne!(
         arena.asset_champions.get("BTC-USDT").unwrap(),
         arena.asset_champions.get("DOGE-USDT").unwrap(),
-        "BTC e DOGE devem operar com estratégias distintas adaptadas à sua volatilidade"
+        "BTC and DOGE must operate with distinct strategies adapted to their volatility"
     );
 }
 
-/// 4. Validação da Persistência de Campeãs por Ativo no SQLite (`trading_asset_champions`)
+/// 4. Validation of Per-Asset Champion Persistence in SQLite (`trading_asset_champions`)
 #[test]
 fn test_per_asset_promotion_persistence_in_sqlite() {
     let db_path = format!("test_asset_champs_{}.db", uuid::Uuid::new_v4());
     let store = SqliteTradingStore::open(&db_path).expect("Store SQLite");
     store.run_migrations().expect("Migrações");
 
-    // Grava campeãs especializadas para 3 moedas
+    // Saves specialized champions for 3 coins
     store
         .save_asset_champion("BTC-USDT", "institutional_vwap_mfi")
         .expect("Salvar BTC");
@@ -240,14 +238,14 @@ fn test_per_asset_promotion_persistence_in_sqlite() {
         "trend_breakout_accelerator"
     );
 
-    // Reinicialização completa do motor
+    // Full engine restart
     let config = MultiAssetConfig::default();
     let mut engine = MultiAssetTraderEngine::new(config).with_store(store);
     engine
         .restore_open_positions_from_store()
         .expect("Restaurar estado");
 
-    // Valida que o motor de execução de cada moeda herdou os pesos de sua respectiva campeã
+    // Validates that each coin's execution engine inherited the weights of its respective champion
     assert_eq!(
         engine
             .strategy_arena
@@ -271,7 +269,7 @@ fn test_per_asset_promotion_persistence_in_sqlite() {
             .learner
             .get_factor_weight("INSTITUTIONAL_VWAP_SUPPORT"),
         2.9,
-        "Motor do BTC deve usar o peso de sua campeã (VWAP 2.9x)"
+        "The BTC engine must use its champion's weight (VWAP 2.9x)"
     );
 
     let doge_engine = engine.engines.get("DOGE-USDT").unwrap();
@@ -280,13 +278,13 @@ fn test_per_asset_promotion_persistence_in_sqlite() {
             .learner
             .get_factor_weight("TTM_VOLATILITY_SQUEEZE"),
         3.0,
-        "Motor do DOGE deve usar o peso de sua campeã (Squeeze 3.0x)"
+        "The DOGE engine must use its champion's weight (Squeeze 3.0x)"
     );
 
     let _ = std::fs::remove_file(db_path);
 }
 
-/// 5. Validação dos Endpoints REST da API para Promoção Específica por Ativo
+/// 5. Validation of the REST API Endpoints for Asset-Specific Promotion
 #[tokio::test]
 async fn test_api_endpoints_per_asset_arena_and_asset_promotion() {
     let db_path = format!("test_api_asset_promo_{}.db", uuid::Uuid::new_v4());
@@ -310,7 +308,7 @@ async fn test_api_endpoints_per_asset_arena_and_asset_promotion() {
 
     let client = reqwest::Client::new();
 
-    // 1. Promove uma estratégia específica para SOL-USDT via POST /api/v1/desk/promote-asset-strategy
+    // 1. Promotes a specific strategy for SOL-USDT via POST /api/v1/desk/promote-asset-strategy
     let req = PromoteAssetStrategyRequest {
         asset: "SOL-USDT".to_string(),
         profile_id: "trend_breakout_accelerator".to_string(),
@@ -331,7 +329,7 @@ async fn test_api_endpoints_per_asset_arena_and_asset_promotion() {
     assert!(api_res.success);
     assert!(api_res.message.contains("SOL-USDT"));
 
-    // 2. Consulta o status do desk e confirma que SOL-USDT agora tem sua campeã específica
+    // 2. Queries the desk status and confirms that SOL-USDT now has its specific champion
     let resp_status = client
         .get(format!("http://{}/api/v1/desk/status", local_addr))
         .send()
@@ -350,7 +348,7 @@ async fn test_api_endpoints_per_asset_arena_and_asset_promotion() {
     assert_eq!(
         sol_status["champion_profile_id"].as_str().unwrap(),
         "trend_breakout_accelerator",
-        "Ativo SOL-USDT deve reportar sua campeã exclusiva via API"
+        "The SOL-USDT asset must report its exclusive champion via the API"
     );
 
     let _ = std::fs::remove_file(db_path);

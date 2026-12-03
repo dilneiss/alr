@@ -1,16 +1,16 @@
-//! Suíte de Testes de Integração da Fase 26:
-//! ALR Multi-Asset Live Quantitative Trading Desk, Indicadores Avançados, Web Cockpit e Persistência
+//! Phase 26 Integration Test Suite:
+//! ALR Multi-Asset Live Quantitative Trading Desk, Advanced Indicators, Web Cockpit and Persistence
 //!
-//! Validações rigorosas de:
-//! 1. Cálculo determinístico de Bollinger Bands (Upper, Middle, Lower, Bandwidth, Squeeze).
-//! 2. Cálculo determinístico de SuperTrend (linha e reversão de tendência Bull/Bear).
-//! 3. Rastreamento de Maximum Adverse Excursion (MAE) e disparo de Early Exit de contingência.
-//! 4. Geração de justificativa de risco transparente (Risk Rationale auditável com distâncias e explicações).
-//! 5. Persistência de posições no SQLite (WAL Mode) e restauração contínua pós-reinício (Crash/Restart Continuity).
-//! 6. Orquestração da carteira multi-ativo para as 7 moedas líderes (BTC, ETH, SOL, BNB, XRP, ADA, DOGE) com teto de posições.
-//! 7. Ações manuais de 1 clique (fechamento a mercado, ajuste de stops e pânico/kill-switch de emergência).
-//! 8. Classificação macro do mercado via LLM Market Regime Advisor.
-//! 9. Servidor Web Axum e endpoints REST para o Dashboard Cockpit (`/`, `/api/v1/desk/status`, `/candles`, `/close-position`).
+//! Strict validations of:
+//! 1. Deterministic Bollinger Bands calculation (Upper, Middle, Lower, Bandwidth, Squeeze).
+//! 2. Deterministic SuperTrend calculation (line and Bull/Bear trend reversal).
+//! 3. Maximum Adverse Excursion (MAE) tracking and contingency Early Exit triggering.
+//! 4. Transparent risk rationale generation (auditable Risk Rationale with distances and explanations).
+//! 5. Position persistence in SQLite (WAL Mode) and continuous post-restart recovery (Crash/Restart Continuity).
+//! 6. Multi-asset portfolio orchestration for the 7 leading coins (BTC, ETH, SOL, BNB, XRP, ADA, DOGE) with a position cap.
+//! 7. One-click manual actions (market close, stop adjustment and emergency panic/kill-switch).
+//! 8. Macro market classification via the LLM Market Regime Advisor.
+//! 9. Axum Web Server and REST endpoints for the Dashboard Cockpit (`/`, `/api/v1/desk/status`, `/candles`, `/close-position`).
 
 use alr_connectors::trading::{
     asset_baseline_price, generate_synthetic_candles, Candle, DeskStatusSnapshot,
@@ -52,7 +52,7 @@ fn test_bollinger_bands_and_supertrend_calculation() {
         "Supertrend direction must be +1 (Bull) or -1 (Bear)"
     );
 
-    // 3. Validação integrada na struct TechnicalIndicators
+    // 3. Integrated validation in the TechnicalIndicators struct
     let indicators =
         TechnicalIndicators::calculate(&candles).expect("Indicators bundle must compute");
 
@@ -83,17 +83,17 @@ fn test_maximum_adverse_excursion_and_early_exit_trigger() {
     assert_eq!(pos.max_adverse_excursion_pct, 0.0);
     assert_eq!(pos.adverse_bars_count, 0);
 
-    // Atualiza preço desfavorável (queda de 60000 para 59400 = -1.0%)
+    // Updates to an unfavorable price (drop from 60000 to 59400 = -1.0%)
     pos.update_price(59400.0);
     assert!((pos.max_adverse_excursion_pct - 1.0).abs() < 0.01);
     assert_eq!(pos.adverse_bars_count, 1);
 
-    // Atualiza preço mais desfavorável (queda de 59400 para 59100 = -1.5%)
+    // Updates to a more unfavorable price (drop from 59400 to 59100 = -1.5%)
     pos.update_price(59100.0);
     assert!((pos.max_adverse_excursion_pct - 1.5).abs() < 0.01);
     assert_eq!(pos.adverse_bars_count, 2);
 
-    // Atualiza terceira barra consecutiva adversa (58950 = -1.75%, antes do stop de 58800)
+    // Updates the third consecutive adverse bar (58950 = -1.75%, before the 58800 stop)
     pos.update_price(58950.0);
     assert_eq!(pos.adverse_bars_count, 3);
 
@@ -135,7 +135,7 @@ fn test_transparent_risk_rationale_generation() {
     assert!((rationale.reward_distance_pct - 4.0).abs() < 1e-6);
     assert_eq!(rationale.risk_reward_ratio, 2.0);
 
-    // Explicações textuais completas
+    // Complete textual explanations
     assert!(
         rationale
             .stop_loss_explanation
@@ -205,7 +205,7 @@ fn test_sqlite_persistence_and_restart_continuity() {
         rationale.risk_reward_ratio
     );
 
-    // 3. Testa restauração em um MultiAssetTraderEngine recém-inicializado (Simulação de Reboot)
+    // 3. Tests restoration in a freshly initialized MultiAssetTraderEngine (Reboot Simulation)
     let config = MultiAssetConfig {
         initial_capital: 50000.0,
         ..Default::default()
@@ -225,7 +225,7 @@ fn test_sqlite_persistence_and_restart_continuity() {
         60000.0
     );
 
-    // 4. Marca posição como fechada no SQLite
+    // 4. Marks the position as closed in SQLite
     store
         .mark_position_closed("BTC-USDT", "CLOSED")
         .expect("Should mark closed");
@@ -271,7 +271,7 @@ fn test_multi_asset_portfolio_orchestration_and_limits() {
 
     assert_eq!(desk.active_positions_count(), 2);
 
-    // Tentativa de abrir 3ª posição em SOL via feed_candle quando o limite é 2
+    // Attempt to open a 3rd SOL position via feed_candle when the cap is 2
     let sol_candle = Candle::new(1700001000, 150.0, 155.0, 149.0, 154.0, 100.0);
     let sol_exec = desk.feed_candle("SOL-USDT", sol_candle).unwrap();
     assert!(
@@ -299,7 +299,7 @@ fn test_manual_1click_close_and_emergency_panic_kill_switch() {
 
     assert_eq!(desk.active_positions_count(), 2);
 
-    // 1. Fechamento manual de 1 clique apenas em BTC
+    // 1. One-click manual close only on BTC
     let btc_closed = desk
         .close_position("BTC-USDT", "MANUAL_1CLICK_CLOSE")
         .expect("Should close position");
@@ -318,7 +318,7 @@ fn test_manual_1click_close_and_emergency_panic_kill_switch() {
         .current_position
         .is_some());
 
-    // 2. Parada de emergência (Kill Switch / Pânico)
+    // 2. Emergency stop (Kill Switch / Panic)
     let closed_trades = desk
         .emergency_close_all("PANIC_BUTTON")
         .expect("Should emergency close all");
@@ -336,7 +336,7 @@ fn test_llm_market_regime_advisor_classification() {
     let mut advisor = LlmMarketRegimeAdvisor::new();
     let mut indicators_map = HashMap::new();
 
-    // 1. Cenário Bullish: maioria dos ativos com SuperTrend de alta e EMA9 > EMA21
+    // 1. Bullish scenario: most assets with a bullish SuperTrend and EMA9 > EMA21
     for asset in DEFAULT_MULTI_ASSET_BASKET {
         let mut ind = TechnicalIndicators::default_at_price(100.0);
         ind.supertrend_direction = 1;
@@ -351,7 +351,7 @@ fn test_llm_market_regime_advisor_classification() {
     assert!(report_bull.risk_multiplier >= 1.0);
     assert!(report_bull.consensus_bullish_pct >= 60.0);
 
-    // 2. Cenário Bearish: maioria com SuperTrend de baixa e EMA9 < EMA21
+    // 2. Bearish scenario: most with a bearish SuperTrend and EMA9 < EMA21
     indicators_map.clear();
     for asset in DEFAULT_MULTI_ASSET_BASKET {
         let mut ind = TechnicalIndicators::default_at_price(100.0);
@@ -366,7 +366,7 @@ fn test_llm_market_regime_advisor_classification() {
     assert_eq!(report_bear.regime, MarketRegime::StrongTrendingBear);
     assert!(report_bear.risk_multiplier < 1.0);
 
-    // 3. Cenário High Volatility Spike: ATR > 4% do preço
+    // 3. High Volatility Spike scenario: ATR > 4% of price
     indicators_map.clear();
     for asset in DEFAULT_MULTI_ASSET_BASKET {
         let mut ind = TechnicalIndicators::default_at_price(100.0);
@@ -391,7 +391,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
 
     let router = create_trading_desk_router(shared);
 
-    // Liga um servidor TCP real em porta efêmera (porta 0)
+    // Binds a real TCP server on an ephemeral port (port 0)
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await
         .expect("Should bind ephemeral TCP listener");
@@ -404,7 +404,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
     let client = reqwest::Client::new();
     let base_url = format!("http://{}", addr);
 
-    // 1. GET / -> Deve retornar o HTML do Cockpit
+    // 1. GET / -> Must return the Cockpit HTML
     let resp_html = client
         .get(format!("{}/", base_url))
         .send()
@@ -414,7 +414,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
     let text = resp_html.text().await.unwrap();
     assert!(text.contains("ALR Live Trading Desk"));
 
-    // 2. GET /trading-desk -> Rota alternativa para o Cockpit
+    // 2. GET /trading-desk -> Alternative route for the Cockpit
     let resp_alias = client
         .get(format!("{}/trading-desk", base_url))
         .send()
@@ -456,7 +456,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
         .expect("POST adjust-stops must succeed");
     assert_eq!(resp_adjust.status(), reqwest::StatusCode::OK);
 
-    // 6. POST /api/v1/desk/close-position -> Fecha posição
+    // 6. POST /api/v1/desk/close-position -> Closes a position
     let resp_close = client
         .post(format!("{}/api/v1/desk/close-position", base_url))
         .json(&ClosePositionRequest {
@@ -468,7 +468,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
         .expect("POST close-position must succeed");
     assert_eq!(resp_close.status(), reqwest::StatusCode::OK);
 
-    // 7. POST /api/v1/desk/emergency-stop -> Parada de pânico
+    // 7. POST /api/v1/desk/emergency-stop -> Panic stop
     let resp_panic = client
         .post(format!("{}/api/v1/desk/emergency-stop", base_url))
         .json(&Some(EmergencyStopRequest {
@@ -487,7 +487,7 @@ async fn test_trading_desk_axum_http_api_endpoints() {
         .expect("POST reset-strategy must succeed");
     assert_eq!(resp_reset.status(), reqwest::StatusCode::OK);
 
-    // 9. POST /api/v1/desk/set-max-trade-usd -> Atualiza teto máximo por entrada
+    // 9. POST /api/v1/desk/set-max-trade-usd -> Updates the maximum cap per entry
     let resp_set_max = client
         .post(format!("{}/api/v1/desk/set-max-trade-usd", base_url))
         .json(&serde_json::json!({ "max_usd": 50.0 }))
@@ -535,7 +535,7 @@ fn test_max_trade_dollar_allocation_enforcement() {
     );
     assert!(allocated_usd > 0.0, "Must allocate valid non-zero amount");
 
-    // Atualiza dinamicamente o teto para $25.0
+    // Dynamically updates the cap to $25.0
     desk.set_max_trade_allocation_usd(25.0);
     assert_eq!(desk.config.max_trade_allocation_usd, 25.0);
 
@@ -588,7 +588,7 @@ fn test_what_if_trade_sizing_comparison_calculation() {
         indicator_snapshot: None,
     });
 
-    // Executa análise contrafactual com teto de $10.00 por entrada
+    // Runs counterfactual analysis with a $10.00 cap per entry
     let report = desk.compute_trade_sizing_comparison(10.0);
 
     assert_eq!(report.total_closed_trades, 2);
@@ -601,9 +601,9 @@ fn test_what_if_trade_sizing_comparison_calculation() {
 
     // Simulado:
     // Com teto de $10:
-    // Trade 1 escala para $10 (10/50 = 0.2) -> PnL simulado = 5 * 0.2 = +$1.00
-    // Trade 2 escala para $10 (10/60 = 0.1667) -> PnL simulado = -3 * 0.1667 = -$0.50
-    // PnL simulado líquido = +$0.50
+    // Trade 1 scales to $10 (10/50 = 0.2) -> simulated PnL = 5 * 0.2 = +$1.00
+    // Trade 2 scales to $10 (10/60 = 0.1667) -> simulated PnL = -3 * 0.1667 = -$0.50
+    // Simulated net PnL = +$0.50
     assert_eq!(report.simulated_total_invested_usd, 20.0);
     assert!((report.simulated_total_pnl_usd - 0.50).abs() < 0.01);
     assert!(report.capital_reduction_pct > 80.0);

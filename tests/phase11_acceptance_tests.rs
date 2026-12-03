@@ -5,7 +5,7 @@ use alr_validation::{
 };
 use chrono::Utc;
 
-/// 1. TESTE: GATE 1 — ZERO REGRESSÕES EM TODAS AS FASES 1 A 10
+/// 1. TEST: GATE 1 — ZERO REGRESSIONS ACROSS ALL PHASES 1 TO 10
 #[test]
 fn test_gate1_zero_regressions() {
     let runner = FinalAcceptanceRunner::new();
@@ -30,7 +30,7 @@ fn test_gate1_zero_regressions() {
         .contains(&AcceptanceGate::Gate1Regression));
 }
 
-/// 2. TESTE: GATE 2 — ZERO VIOLAÇÕES DE INVARIANTES DE SEGURANÇA
+/// 2. TEST: GATE 2 — ZERO SECURITY INVARIANT VIOLATIONS
 #[test]
 fn test_gate2_security_invariants() {
     let runner = FinalAcceptanceRunner::new();

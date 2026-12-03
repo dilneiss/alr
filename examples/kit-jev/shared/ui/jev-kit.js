@@ -1,21 +1,21 @@
-/* JevKit — utilidades de interface compartilhadas pelos apps do Jev.
-   Inclua:  <link rel="stylesheet" href="/_jev/jev.css">  e  <script src="/_jev/jev-kit.js"></script>
-   Depois:  JevKit.mountTopbar({ title, tagline });
-   Chamadas: const data = await JevKit.api('/api/rota', { ... });   // registra automaticamente data._jev no inspetor
+/* JevKit — interface utilities shared by the Jev apps.
+   Include:  <link rel="stylesheet" href="/_jev/jev.css">  and  <script src="/_jev/jev-kit.js"></script>
+   Then:  JevKit.mountTopbar({ title, tagline });
+   Calls: const data = await JevKit.api('/api/route', { ... });   // automatically records data._jev in the inspector
 */
 (function () {
   'use strict';
-  // o hub fica em jev.<domínio>; cada app grande em jev-<app>.<domínio>
-  // dentro da biblioteca local o host tem porta: usar location.host preserva 127.0.0.1:5273
+  // the hub lives at jev.<domain>; each large app at jev-<app>.<domain>
+  // inside the local library the host carries a port: using location.host preserves 127.0.0.1:5273
   const HUB = (() => { const h = location.hostname; const m = h.match(/^jev-[a-z0-9-]+\.(.+)$/); return location.protocol + '//' + (m ? 'jev.' + m[1] : location.host); })();
-  const nf = (d) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: d });
+  const nf = (d) => new Intl.NumberFormat('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
 
   const fmt = {
-    ms: (v) => (v == null || isNaN(v) ? '—' : v >= 10000 ? (v / 1000).toFixed(1).replace('.', ',') + ' s' : Math.round(v) + ' ms'),
+    ms: (v) => (v == null || isNaN(v) ? '—' : v >= 10000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms'),
     usd: (v) => {
       if (v == null || isNaN(v)) return '—';
       if (v === 0) return 'US$ 0';
-      if (v < 0.01) return 'US$ ' + v.toFixed(6).replace('.', ',').replace(/0+$/, '').replace(/,$/, ',0');
+      if (v < 0.01) return 'US$ ' + v.toFixed(6).replace(/0+$/, '').replace(/\.$/, '.0');
       return 'US$ ' + nf(v < 1 ? 4 : 2).format(v);
     },
     brl: (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0),
@@ -47,7 +47,7 @@
     let t; return function (...a) { clearTimeout(t); t = setTimeout(() => fn.apply(this, a), ms); };
   }
 
-  // ---------------- métricas + topbar ----------------
+  // ---------------- metrics + topbar ----------------
   const metrics = { calls: 0, decisions: 0, cost: 0, last: null, lat: [] };
   let topbarEls = null;
 
@@ -72,19 +72,19 @@
     bar.innerHTML = '';
     const brand = el('a', { class: 'jev-brand', href: opts.homeHref || '/', title: opts.title || 'Jev' }, [
       el('span', { class: 'jev-logo', html: BOLT + 'JEV' }),
-      el('span', { class: 'jev-apptitle' }, [el('b', { text: opts.title || 'Jev Apps' }), el('span', { text: opts.tagline || 'Decisões tipadas em milissegundos' })]),
+      el('span', { class: 'jev-apptitle' }, [el('b', { text: opts.title || 'Jev Apps' }), el('span', { text: opts.tagline || 'Typed decisions in milliseconds' })]),
     ]);
     brand.style.textDecoration = 'none'; brand.style.color = 'inherit';
-    const lat = el('span', { class: 'jev-metric lat', title: 'Latência da última decisão do Jev (ida e volta até o modelo)' }, ['última decisão', el('b', { text: '—' })]);
-    const dec = el('span', { class: 'jev-metric opt', title: 'Perguntas respondidas pelo Jev nesta sessão' }, ['decisões', el('b', { text: '0' })]);
-    const cost = el('span', { class: 'jev-metric opt', title: 'Custo acumulado desta sessão no OpenRouter' }, ['custo', el('b', { text: 'US$ 0' })]);
-    const insp = el('button', { class: 'jev-btn jev-btn--sm', type: 'button', title: 'Ver exatamente o que o Jev recebeu e respondeu', onclick: () => inspector.open() }, ['🔍 ', el('span', { class: 'jev-hide-mobile', text: 'Ver o que o Jev vê' })]);
+    const lat = el('span', { class: 'jev-metric lat', title: 'Latency of the last Jev decision (round trip to the model)' }, ['last decision', el('b', { text: '—' })]);
+    const dec = el('span', { class: 'jev-metric opt', title: 'Questions answered by Jev in this session' }, ['decisions', el('b', { text: '0' })]);
+    const cost = el('span', { class: 'jev-metric opt', title: 'Cost accumulated in this session on OpenRouter' }, ['cost', el('b', { text: 'US$ 0' })]);
+    const insp = el('button', { class: 'jev-btn jev-btn--sm', type: 'button', title: 'See exactly what Jev received and answered', onclick: () => inspector.open() }, ['🔍 ', el('span', { class: 'jev-hide-mobile', text: 'See what Jev sees' })]);
     const arch = el('button', {
       class: 'jev-btn jev-btn--sm jev-arch-btn', type: 'button', 'aria-haspopup': 'dialog',
-      title: 'Ver o diagrama da arquitetura: onde o Jev entra e o que ele decide', 'aria-label': 'Arquitetura: ver o diagrama deste app',
+      title: 'See the architecture diagram: where Jev comes in and what it decides', 'aria-label': 'Architecture: see this app\'s diagram',
       onclick: async (e) => { const id = await currentDiagramId(opts.diagram); showDiagram(id || 'plataforma', { opener: arch, pointer: e.detail > 0 }); },
-    }, [el('span', { class: 'jev-ico', html: DIAGRAM_ICON }), el('span', { class: 'lbl', text: 'Arquitetura' })]);
-    const hub = el('a', { class: 'jev-btn jev-btn--sm jev-btn--ghost jev-hide-mobile', href: HUB + '/#/aula/kit-jev/kit-jev-100-apps', title: 'Todos os apps do Jev' }, ['Todos os apps']);
+    }, [el('span', { class: 'jev-ico', html: DIAGRAM_ICON }), el('span', { class: 'lbl', text: 'Architecture' })]);
+    const hub = el('a', { class: 'jev-btn jev-btn--sm jev-btn--ghost jev-hide-mobile', href: HUB + '/#/aula/kit-jev/kit-jev-100-apps', title: 'All Jev apps' }, ['All apps']);
     const extra = el('span', { class: 'row', style: { gap: '8px' } }, opts.actions || []);
     bar.append(brand, el('span', { class: 'spacer' }), extra, el('span', { class: 'jev-metrics' }, [lat, dec, cost]), insp, arch, hub);
     topbarEls = { lat, dec, cost };
@@ -92,14 +92,14 @@
     renderMetrics();
     if (!document.querySelector('.jev-footer') && opts.footer !== false) {
       document.body.append(el('footer', { class: 'jev-footer' }, [
-        el('span', { html: 'Feito com <b class="jev-text">Jev</b> (TypeSafe) via OpenRouter · decisões tipadas com probabilidades, sem gerar texto' }),
-        el('span', { html: `<a href="${HUB}">Todos os seus apps do Jev</a>` }),
+        el('span', { html: 'Made with <b class="jev-text">Jev</b> (TypeSafe) via OpenRouter · typed decisions with probabilities, no text generation' }),
+        el('span', { html: `<a href="${HUB}">All your Jev apps</a>` }),
       ]));
     }
     return bar;
   }
 
-  // ---------------- inspetor ----------------
+  // ---------------- inspector ----------------
   const calls = [];
   let drawer, listEl, backdrop;
 
@@ -113,17 +113,17 @@
 
   function ensureDrawer() {
     if (drawer) return;
-    drawer = el('aside', { class: 'jev-drawer', role: 'dialog', 'aria-label': 'Inspetor do Jev' });
+    drawer = el('aside', { class: 'jev-drawer', role: 'dialog', 'aria-label': 'Jev inspector' });
     backdrop = el('div', { class: 'jev-drawer-backdrop', onclick: () => inspector.close() });
     const head = el('header', {}, [
       el('span', { class: 'jev-logo', html: BOLT + 'JEV' }),
-      el('h3', { text: 'O que o Jev recebeu e respondeu' }),
+      el('h3', { text: 'What Jev received and answered' }),
       el('span', { class: 'spacer', style: { flex: 1 } }),
-      el('button', { class: 'jev-btn jev-btn--sm', type: 'button', onclick: () => inspector.close(), 'aria-label': 'Fechar' }, ['✕']),
+      el('button', { class: 'jev-btn jev-btn--sm', type: 'button', onclick: () => inspector.close(), 'aria-label': 'Close' }, ['✕']),
     ]);
     listEl = el('div');
     const body = el('div', { class: 'body' }, [
-      el('div', { class: 'explain', html: 'O Jev não escreve texto. Ele recebe um <b>estado</b> (os dados) e <b>perguntas tipadas</b> — <code>choice</code> (escolha), <code>score</code> (nota numa escala) e <code>noul</code> (probabilidade de sim) — e devolve <b>probabilidades</b> em uma única passada. Abaixo, as chamadas reais desta página.' }),
+      el('div', { class: 'explain', html: 'Jev does not write text. It receives a <b>state</b> (the data) and <b>typed questions</b> — <code>choice</code>, <code>score</code> (a rating on a scale) and <code>noul</code> (probability of yes) — and returns <b>probabilities</b> in a single pass. Below are this page’s real calls.' }),
       listEl,
     ]);
     drawer.append(head, body);
@@ -133,10 +133,10 @@
 
   function renderCall(c, i) {
     const box = el('div', { class: 'jev-call' });
-    const hd = el('div', { class: 'hd', html: `<span>#${c.n}</span><span><b>${c.n_questions}</b> pergunta(s)</span><span>latência <b>${fmt.ms(c.latency_ms)}</b></span><span>custo <b>${fmt.usd(c.cost)}</b></span>${c.cached ? '<span class="jev-badge info">cache</span>' : ''}<span class="dim">${c.at}</span>${c.label ? `<span class="jev-badge violet">${escapeHtml(c.label)}</span>` : ''}` });
+    const hd = el('div', { class: 'hd', html: `<span>#${c.n}</span><span><b>${c.n_questions}</b> question(s)</span><span>latency <b>${fmt.ms(c.latency_ms)}</b></span><span>cost <b>${fmt.usd(c.cost)}</b></span>${c.cached ? '<span class="jev-badge info">cache</span>' : ''}<span class="dim">${c.at}</span>${c.label ? `<span class="jev-badge violet">${escapeHtml(c.label)}</span>` : ''}` });
     const pre = el('pre');
     const tabs = el('div', { class: 'tabs' });
-    const views = { 'Perguntas': c.request && c.request.questions, 'Respostas': c.response && c.response.answers, 'Estado': c.request && c.request.state };
+    const views = { 'Questions': c.request && c.request.questions, 'Answers': c.response && c.response.answers, 'State': c.request && c.request.state };
     let first = true;
     for (const [name, data] of Object.entries(views)) {
       const b = el('button', { type: 'button', class: first ? 'on' : '', text: name });
@@ -149,7 +149,7 @@
   }
 
   const inspector = {
-    open() { ensureDrawer(); listEl.innerHTML = ''; if (!calls.length) listEl.append(el('div', { class: 'jev-empty', text: 'Nenhuma chamada ainda. Use o app e volte aqui.' })); calls.slice(-25).reverse().forEach((c, i) => listEl.append(renderCall(c, i))); drawer.classList.add('open'); backdrop.classList.add('open'); },
+    open() { ensureDrawer(); listEl.innerHTML = ''; if (!calls.length) listEl.append(el('div', { class: 'jev-empty', text: 'No calls yet. Use the app and come back here.' })); calls.slice(-25).reverse().forEach((c, i) => listEl.append(renderCall(c, i))); drawer.classList.add('open'); backdrop.classList.add('open'); },
     close() { if (!drawer) return; drawer.classList.remove('open'); backdrop.classList.remove('open'); },
     get calls() { return calls; },
   };
@@ -163,22 +163,22 @@
       metrics.decisions += d.n_questions || 0;
       metrics.cost += d.cost || 0;
       if (!d.cached && d.latency_ms != null) { metrics.last = d.latency_ms; metrics.lat.push(d.latency_ms); }
-      calls.push({ ...d, n: metrics.calls, at: new Date().toLocaleTimeString('pt-BR'), label: label || d.label });
+      calls.push({ ...d, n: metrics.calls, at: new Date().toLocaleTimeString('en-US'), label: label || d.label });
       if (calls.length > 60) calls.shift();
     }
     renderMetrics(true);
     if (drawer && drawer.classList.contains('open')) inspector.open();
   }
 
-  // ---------------- diagrama da arquitetura (pop-up) ----------------
-  // SVGs + índice gerados por report/build_arquiteturas.py em shared/ui/diagramas/ (servidos em /_jev/diagramas/).
+  // ---------------- architecture diagram (pop-up) ----------------
+  // SVGs + index generated by report/build_arquiteturas.py into shared/ui/diagramas/ (served at /_jev/diagramas/).
   const DIAGRAM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="8.5" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v2.5h11V9M12 11.5V15"/></svg>';
   const DIAGRAM_ALIAS = { hub: 'plataforma' };
   const DG_LEGEND = [
-    ['core', '⚡ JEV — onde a IA decide'], ['#94a3b8', 'navegador / pessoa'], ['#60a5fa', 'lógica no navegador'], ['#a78bfa', 'servidor do app'],
-    ['#34d399', 'modelo local (texto)'], ['#fbbf24', 'serviço externo'], ['#f472b6', 'dados / estado'], ['#9ca3af', 'infraestrutura'],
+    ['core', '⚡ JEV — where the AI decides'], ['#94a3b8', 'browser / person'], ['#60a5fa', 'logic in the browser'], ['#a78bfa', 'app server'],
+    ['#34d399', 'local model (text)'], ['#fbbf24', 'external service'], ['#f472b6', 'data / state'], ['#9ca3af', 'infrastructure'],
   ];
-  // enquanto o pop-up está aberto, nenhum evento de teclado/ponteiro chega ao app (jogos, rastreadores, atalhos)
+  // while the pop-up is open, no keyboard/pointer event reaches the app (games, trackers, shortcuts)
   const DG_BLOCK = ['keydown', 'keyup', 'keypress', 'click', 'dblclick', 'auxclick', 'contextmenu', 'pointerdown', 'pointerup', 'pointermove', 'pointerover', 'pointerout',
     'mousedown', 'mouseup', 'mousemove', 'mouseover', 'mouseout', 'touchstart', 'touchmove', 'touchend', 'wheel', 'copy', 'cut', 'paste'];
   const DG_PASSIVE = new Set(['touchstart', 'touchmove', 'touchend', 'wheel']);
@@ -226,28 +226,28 @@
     if (dlg) return;
     const title = el('h2', { id: 'jev-dg-title' });
     const sub = el('span', { class: 'sub' });
-    const svgLink = el('a', { class: 'jev-btn jev-btn--sm jev-btn--ghost jev-hide-mobile', target: '_blank', rel: 'noopener', title: 'Abrir o diagrama sozinho, em tamanho real, numa nova aba' }, ['Tamanho real ↗']);
-    const zoom = el('button', { class: 'jev-btn jev-btn--sm', type: 'button', 'data-dg-act': 'zoom', 'aria-pressed': 'false', title: 'Alternar entre caber na janela e tamanho real' }, ['Ampliar']);
-    const close = el('button', { class: 'jev-btn jev-btn--sm', type: 'button', 'data-dg-act': 'close', 'aria-label': 'Fechar o diagrama', title: 'Fechar (Esc)' }, ['✕']);
+    const svgLink = el('a', { class: 'jev-btn jev-btn--sm jev-btn--ghost jev-hide-mobile', target: '_blank', rel: 'noopener', title: 'Open the diagram alone, at full size, in a new tab' }, ['Full size ↗']);
+    const zoom = el('button', { class: 'jev-btn jev-btn--sm', type: 'button', 'data-dg-act': 'zoom', 'aria-pressed': 'false', title: 'Toggle between fit-to-window and full size' }, ['Zoom in']);
+    const close = el('button', { class: 'jev-btn jev-btn--sm', type: 'button', 'data-dg-act': 'close', 'aria-label': 'Close the diagram', title: 'Close (Esc)' }, ['✕']);
     const cap = el('p', { class: 'jev-dg-cap', id: 'jev-dg-cap' });
-    const tabEx = el('button', { type: 'button', role: 'tab', 'data-dg-act': 'tab', 'data-tab': 'exemplo', id: 'jev-dg-tab-ex', 'aria-controls': 'jev-dg-view' }, ['⚡ Como o Jev decide']);
-    const tabArq = el('button', { type: 'button', role: 'tab', 'data-dg-act': 'tab', 'data-tab': 'arq', id: 'jev-dg-tab-arq', 'aria-controls': 'jev-dg-view' }, ['🧩 Arquitetura']);
-    const tabs = el('div', { class: 'jev-dg-tabs', role: 'tablist', 'aria-label': 'Tipo de diagrama' }, [tabEx, tabArq]);
+    const tabEx = el('button', { type: 'button', role: 'tab', 'data-dg-act': 'tab', 'data-tab': 'exemplo', id: 'jev-dg-tab-ex', 'aria-controls': 'jev-dg-view' }, ['⚡ How Jev decides']);
+    const tabArq = el('button', { type: 'button', role: 'tab', 'data-dg-act': 'tab', 'data-tab': 'arq', id: 'jev-dg-tab-arq', 'aria-controls': 'jev-dg-view' }, ['🧩 Architecture']);
+    const tabs = el('div', { class: 'jev-dg-tabs', role: 'tablist', 'aria-label': 'Diagram type' }, [tabEx, tabArq]);
     const img = el('img', { alt: '', decoding: 'async' });
-    const hot = el('div', { class: 'jev-dg-hot', 'data-dg-act': 'jev-cheia', title: 'Ver as chamadas do Jev deste exemplo: cada pergunta, o tipo e o JSON' }, [
+    const hot = el('div', { class: 'jev-dg-hot', 'data-dg-act': 'jev-cheia', title: 'See this example\'s Jev calls: each question, its type and the JSON' }, [
       el('span', { class: 'jev-dg-hot-bts' }, [
-        el('button', { type: 'button', class: 'jev-dg-hot-b', 'data-dg-act': 'jev-json', 'aria-label': 'Ver o JSON das chamadas do Jev' }, ['{ } JSON']),
-        el('button', { type: 'button', class: 'jev-dg-hot-b', 'data-dg-act': 'jev-cheia', 'aria-label': 'Ver todas as chamadas do Jev em tela cheia' }, ['⤢ Tela cheia']),
+        el('button', { type: 'button', class: 'jev-dg-hot-b', 'data-dg-act': 'jev-json', 'aria-label': 'See the JSON of the Jev calls' }, ['{ } JSON']),
+        el('button', { type: 'button', class: 'jev-dg-hot-b', 'data-dg-act': 'jev-cheia', 'aria-label': 'See all the Jev calls fullscreen' }, ['⤢ Fullscreen']),
       ]),
     ]);
     const fig = el('div', { class: 'jev-dg-fig' }, [img, hot]);
-    const scroll = el('div', { class: 'jev-dg-scroll', id: 'jev-dg-view', tabindex: '0', role: 'tabpanel', 'aria-label': 'Diagrama (use as setas para rolar)' }, [fig]);
+    const scroll = el('div', { class: 'jev-dg-scroll', id: 'jev-dg-view', tabindex: '0', role: 'tabpanel', 'aria-label': 'Diagram (use the arrow keys to scroll)' }, [fig]);
     const why = el('p', { class: 'jev-dg-why' });
     const legend = el('div', { class: 'jev-dg-legend' }, DG_LEGEND.map(([c, t]) => c === 'core'
       ? el('span', { class: 'core' }, [el('i'), t])
       : el('span', {}, [el('i', { style: { borderColor: c, background: c + '1f' } }), t])));
-    const appLink = el('a', { class: 'jev-btn jev-btn--sm jev-btn--primary', target: '_blank', rel: 'noopener' }, ['Abrir o demo ↗']);
-    const allLink = el('a', { class: 'jev-btn jev-btn--sm jev-btn--ghost', target: '_blank', rel: 'noopener' }, ['Ver todos os diagramas ↗']);
+    const appLink = el('a', { class: 'jev-btn jev-btn--sm jev-btn--primary', target: '_blank', rel: 'noopener' }, ['Open the demo ↗']);
+    const allLink = el('a', { class: 'jev-btn jev-btn--sm jev-btn--ghost', target: '_blank', rel: 'noopener' }, ['See all diagrams ↗']);
     dlg = el('dialog', { class: 'jev-dg', 'aria-labelledby': 'jev-dg-title', 'aria-describedby': 'jev-dg-cap' }, [
       el('div', { class: 'jev-dg-panel' }, [
         el('header', { class: 'jev-dg-head' }, [
@@ -255,12 +255,12 @@
           el('div', { class: 'ttl' }, [title, sub]),
           el('span', { class: 'spacer' }), svgLink, zoom, close,
         ]),
-        el('div', { class: 'jev-dg-body' }, [tabs, cap, scroll, el('p', { class: 'jev-dg-hint', text: '↔ Arraste o diagrama para os lados para ver tudo.' }), why, legend]),
-        el('footer', { class: 'jev-dg-foot' }, [el('span', { class: 'dim', text: 'Esc ou clique fora para fechar' }), el('span', { class: 'row', style: { gap: '8px' } }, [appLink, allLink])]),
+        el('div', { class: 'jev-dg-body' }, [tabs, cap, scroll, el('p', { class: 'jev-dg-hint', text: '↔ Drag the diagram sideways to see everything.' }), why, legend]),
+        el('footer', { class: 'jev-dg-foot' }, [el('span', { class: 'dim', text: 'Esc or click outside to close' }), el('span', { class: 'row', style: { gap: '8px' } }, [appLink, allLink])]),
       ]),
     ]);
     dlg.addEventListener('close', () => { if (!dlg.open) cleanupDiagram(); });
-    dlg.addEventListener('cancel', () => { /* tecla Voltar do Android etc.: deixa fechar; a limpeza roda no evento close */ });
+    dlg.addEventListener('cancel', () => { /* Android back key etc.: let it close; cleanup runs on the close event */ });
     document.body.append(dlg);
     dgEls = { title, sub, svgLink, zoom, cap, img, scroll, why, appLink, allLink, tabs, tabEx, tabArq, legend, hot, fig };
   }
@@ -269,21 +269,21 @@
     const on = force != null ? force : !dgEls.scroll.classList.contains('zoom');
     dgEls.scroll.classList.toggle('zoom', on);
     dgEls.zoom.setAttribute('aria-pressed', String(on));
-    dgEls.zoom.textContent = on ? 'Caber na janela' : 'Ampliar';
+    dgEls.zoom.textContent = on ? 'Fit to window' : 'Zoom in';
   }
 
   async function showDiagram(id, opts) {
     opts = opts || {};
     let idx;
-    try { idx = await diagramIndex(); } catch { toast('Não consegui carregar o diagrama agora. Tente de novo em instantes.', 'err'); return false; }
-    if (!idx[id]) { if (id) toast('Este app ainda não tem diagrama próprio — mostrando a visão geral.'); id = 'plataforma'; }
+    try { idx = await diagramIndex(); } catch { toast('Could not load the diagram right now. Try again in a moment.', 'err'); return false; }
+    if (!idx[id]) { if (id) toast('This app has no diagram of its own yet — showing the overview.'); id = 'plataforma'; }
     const d = idx[id];
     if (!d) return false;
     ensureDialog();
     const E = dgEls;
     E.title.textContent = `${d.emoji} ${d.titulo}`;
     E.cap.textContent = d.legenda;
-    E.why.innerHTML = '<b>⚡ Papel do Jev aqui:</b> ' + escapeHtml(d.jev);
+    E.why.innerHTML = '<b>⚡ Jev\'s role here:</b> ' + escapeHtml(d.jev);
     E.tabs.hidden = !d.exemplo;
     dgCur = { id, d };
     setDiagramTab(opts.tab || (d.exemplo ? 'exemplo' : 'arq'));
@@ -302,7 +302,7 @@
     return true;
   }
 
-  // aba "exemplo": o diagrama entrada → Jev → saída com um exemplo real (<id>-exemplo.svg); aba "arq": a arquitetura (<id>.svg)
+  // "exemplo" tab: the input → Jev → output diagram with a real example (<id>-exemplo.svg); "arq" tab: the architecture (<id>.svg)
   let dgCur = null;
   function setDiagramTab(tab) {
     if (!dgCur || !dgEls) return;
@@ -311,13 +311,13 @@
     const nome = encodeURIComponent(id) + (ex ? '-exemplo' : '');
     E.img.src = `/_jev/diagramas/${nome}.svg`;
     E.img.width = ex ? d.exemplo.w : d.w; E.img.height = ex ? d.exemplo.h : d.h;
-    E.img.alt = ex ? `Como o Jev decide em ${d.titulo}, num exemplo real. ${d.exemplo.resumo}` : `Diagrama da arquitetura de ${d.titulo}. O Jev: ${d.chamadas}; decide ${d.decide}.`;
+    E.img.alt = ex ? `How Jev decides in ${d.titulo}, in a real example. ${d.exemplo.resumo}` : `Architecture diagram of ${d.titulo}. Jev: ${d.chamadas}; decides ${d.decide}.`;
     E.svgLink.href = E.img.src;
-    E.sub.textContent = ex ? 'Exemplo real · o que entra, o que o Jev decide e o que sai'
-      : id === 'plataforma' ? 'Arquitetura da plataforma · por onde passa cada decisão do Jev' : 'Arquitetura · onde o Jev entra e o que ele decide';
+    E.sub.textContent = ex ? 'Real example · what goes in, what Jev decides and what comes out'
+      : id === 'plataforma' ? 'Platform architecture · the path of every Jev decision' : 'Architecture · where Jev comes in and what it decides';
     E.legend.hidden = !!ex;
     const box = ex ? d.exemplo.jev_box : d.jev_box, W = ex ? d.exemplo.w : d.w, H = ex ? d.exemplo.h : d.h;
-    E.hot.hidden = !box || !d.exemplo; // sem exemplo capturado não há JSON para mostrar
+    E.hot.hidden = !box || !d.exemplo; // with no captured example there is no JSON to show
     if (box && d.exemplo) Object.assign(E.hot.style, { left: `${(box[0] / W) * 100}%`, top: `${(box[1] / H) * 100}%`, width: `${(box[2] / W) * 100}%`, height: `${(box[3] / H) * 100}%` });
     for (const [b, on] of [[E.tabEx, !!ex], [E.tabArq, !ex]]) { b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
     E.scroll.setAttribute('aria-labelledby', ex ? 'jev-dg-tab-ex' : 'jev-dg-tab-arq');
@@ -334,7 +334,7 @@
       sc.src = '/_jev/jev-chamadas.js'; sc.onload = () => ok(); sc.onerror = () => { chamadasP = null; falha(new Error('jev-chamadas.js')); };
       document.head.append(sc);
     });
-    chamadasP.then(() => window.JevChamadas.abrir(dgCur.id, { aba, base: '/_jev/diagramas' })).catch(() => toast('Não consegui abrir as chamadas do Jev agora.', 'err'));
+    chamadasP.then(() => window.JevChamadas.abrir(dgCur.id, { aba, base: '/_jev/diagramas' })).catch(() => toast('Could not open the Jev calls right now.', 'err'));
   }
 
   function cleanupDiagram() {
@@ -344,7 +344,7 @@
     document.documentElement.classList.remove('jev-dg-lock');
     const op = st.opener;
     if (op && op.isConnected && op.focus) {
-      // aberto pelo teclado: o foco volta ao botão. Pelo mouse: solta o foco, para Espaço/Enter voltarem ao app (ex.: jogos)
+      // opened by keyboard: focus returns to the button. By mouse: drop focus so Space/Enter go back to the app (e.g. games)
       if (st.pointer) { if (document.activeElement === op) op.blur(); }
       else op.focus({ preventScroll: true });
     }
@@ -358,10 +358,10 @@
   }
 
   // ---------------- API ----------------
-  // O app pode rodar em três lugares: no próprio host (caminho "/"), dentro da biblioteca
-  // (/media/anexos/.../apps/<app>/public/) ou no espelho. Chamadas absolutas "/api/…" só funcionam no
-  // primeiro caso, então reescrevemos para o caminho do app quando a página está embaixo de /apps/<app>/.
-  function caminhoDaApi(path) {
+  // The app can run in three places: on its own host (path "/"), inside the library
+  // (/media/anexos/.../apps/<app>/public/) or in the mirror. Absolute calls "/api/…" only work in the
+  // first case, so we rewrite them to the app path when the page sits under /apps/<app>/.
+  function apiPath(path) {
     if (typeof path !== 'string' || !path.startsWith('/api/')) return path;
     try {
       const m = location.pathname.match(/^(.*\/apps\/[a-z0-9-]+\/)public\//);
@@ -372,33 +372,33 @@
 
   async function api(path, body, opts) {
     opts = opts || {};
-    path = caminhoDaApi(path);
+    path = apiPath(path);
     const init = { method: opts.method || (body === undefined ? 'GET' : 'POST'), headers: {} };
     if (body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
-    // O servidor do app sobe no primeiro acesso (e pode estar reiniciando): GET tenta de novo antes de
-    // desistir, senão a tela mostra "não consegui carregar" por causa de um 404/502 passageiro.
-    const tentativas = init.method === 'GET' ? 3 : 1;
-    let res, data, ultimoErro = null;
-    for (let i = 0; i < tentativas; i++) {
+    // The app server starts on first access (and may be restarting): GET retries before giving
+    // up, otherwise the screen shows "could not load" because of a transient 404/502.
+    const attempts = init.method === 'GET' ? 3 : 1;
+    let res, data, lastError = null;
+    for (let i = 0; i < attempts; i++) {
       try {
         res = await fetch(path, init);
         data = await res.json().catch(() => ({}));
-        ultimoErro = null;
-        const passageiro = !res.ok && [404, 502, 503, 504].includes(res.status);
-        if (passageiro && i < tentativas - 1) { res = null; data = null; }
+        lastError = null;
+        const transient = !res.ok && [404, 502, 503, 504].includes(res.status);
+        if (transient && i < attempts - 1) { res = null; data = null; }
         else break;
       } catch (e) {
-        ultimoErro = e;
-        if (i === tentativas - 1) break;
+        lastError = e;
+        if (i === attempts - 1) break;
       }
       await new Promise((r) => setTimeout(r, 350 * (i + 1) * (i + 1)));
     }
-    if (ultimoErro) {
-      if (!opts.silent) toast('Sem conexão com o servidor. Tente de novo.', 'err');
-      throw ultimoErro;
+    if (lastError) {
+      if (!opts.silent) toast('No connection to the server. Try again.', 'err');
+      throw lastError;
     }
     if (!res.ok || data.ok === false) {
-      const msg = data.error || `Erro ${res.status}`;
+      const msg = data.error || `Error ${res.status}`;
       if (!opts.silent) toast(msg, 'err');
       const err = new Error(msg); err.status = res.status; err.code = data.code; err.data = data; throw err;
     }
@@ -407,7 +407,7 @@
   }
 
   function sse(url, handlers) {
-    url = caminhoDaApi(url);
+    url = apiPath(url);
     let es, stopped = false, retry = 1000;
     function open() {
       es = new EventSource(url);
@@ -422,7 +422,7 @@
     return { close() { stopped = true; es && es.close(); } };
   }
 
-  // ---------------- componentes ----------------
+  // ---------------- components ----------------
   function bars(container, probabilities, opts) {
     opts = opts || {};
     const labels = opts.labels || {};

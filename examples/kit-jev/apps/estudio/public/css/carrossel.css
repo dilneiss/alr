@@ -1,6 +1,6 @@
-/* Carrosséis do Instagram (Estúdio por Voz). Prefixo car-. Tudo em cqw da lâmina (container), para escalar
-   do painel (~184 px) ao ampliado e ao celular. Estilos da série: .car-e-{editorial|impacto|minimal|colagem|luxo|tech};
-   cores do carrossel: variáveis --f (fundo) --i (tinta) --s (apoio) --a (destaque) --af/--aft (preenchimento) --g (ouro). */
+/* Instagram carousels (Voice Studio). Prefix car-. Everything in the slide’s cqw (container), so it scales
+   from the panel (~184 px) to expanded and to phone. Series styles: .car-e-{editorial|impacto|minimal|colagem|luxo|tech};
+   carousel colors: variables --f (background) --i (ink) --s (support) --a (accent) --af/--aft (fill) --g (gold). */
 
 /* ================================================================ moldura do Instagram */
 .car{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;container-type:inline-size;color:#eceef3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -41,7 +41,7 @@
 .car-ant{left:3cqw}.car-ant svg{transform:scaleX(-1)}
 .car-prox{right:3cqw}
 .car:hover .car-seta,.car:focus-within .car-seta{opacity:1;pointer-events:auto}
-/* no toque a navegação é arrastar: setas invisíveis não podem roubar o gesto que começa na borda */
+/* on touch, navigation is a swipe: invisible arrows must not steal the gesture that starts at the edge */
 @media (hover:none){.car-seta{display:none}}
 .car-acoes{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;color:#f3f4f7;padding:1px 1px 0}
 .car-acoes svg{width:clamp(13px,7.4cqw,22px);height:auto;display:block}
@@ -55,7 +55,7 @@
 .car-leg.car-leg-aberta{-webkit-line-clamp:unset;display:block}
 .car-leg-h{color:#fff;font-weight:700}.car-tags{color:#8fb4ff}
 
-/* ================================================================ lâmina: base */
+/* ================================================================ slide: base */
 .car-lam{position:relative;width:100%;aspect-ratio:1/1;container-type:inline-size;overflow:hidden;background:var(--f);color:var(--i);font-family:var(--fb);isolation:isolate;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.3;text-align:left;font-size:4cqw}
 .car-lam *,.car-lam *::before,.car-lam *::after{box-sizing:border-box}
 .car-lam svg{display:block;overflow:visible}
@@ -73,17 +73,17 @@
 .car-pe-s{flex:none;width:5.6cqw;height:5.6cqw}
 .car-pe-n{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 .car-pe-n i{font-style:normal;opacity:.5}
-/* fundos: padrão de ícones e cena ilustrada */
+/* backgrounds: icon pattern and illustrated scene */
 .car-padrao{position:absolute;inset:0;width:100%;height:100%}
 .car-cena{position:absolute;right:-24cqw;top:-18cqw;width:78cqw;height:78cqw;opacity:.16}
 .car-cena svg{width:100%;height:100%}
 .car-cena-capa{inset:-4cqw -6cqw auto auto;width:100cqw;height:100cqw;opacity:1}
 .car-cn.car-k0 .car-fx::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 22%,color-mix(in srgb,var(--b) 72%,transparent) 50%,var(--b) 74%)}
-/* grão (papel, pôster, revista, luxo) */
+/* grain (paper, poster, magazine, luxury) */
 .car-e-colagem .car-fx::before,.car-e-impacto .car-fx::before,.car-e-editorial .car-fx::before,.car-e-luxo .car-fx::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");background-size:180px;mix-blend-mode:overlay;opacity:.32}
 .car-e-editorial .car-fx::before,.car-e-luxo .car-fx::before{opacity:.2}
 
-/* ================================================================ peças comuns */
+/* ================================================================ shared pieces */
 .car-arr{display:flex;align-items:center;gap:1.4cqw;font:700 2.9cqw/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--i)}
 .car-arr-s{width:6cqw;height:6cqw;animation:car-cutuca 1.8s ease-in-out infinite}
 @keyframes car-cutuca{0%,55%,100%{translate:0 0}28%{translate:1.3cqw 0}}
@@ -96,14 +96,14 @@
 .car-av-i{display:grid;place-items:center;flex:none;border-radius:50%;font-family:var(--fd);font-weight:var(--dw);background:var(--af);color:var(--aft);letter-spacing:0;text-transform:uppercase;line-height:1}
 .car-rab{color:var(--a)}
 
-/* ================================================================ espaço livre: número, aspas, foto e cena crescem até onde sobra
-   (.car-fill é um contêiner de tamanho: dentro dele cqw/cqh são do próprio espaço livre, nunca atropelam o texto) */
+/* ================================================================ free space: number, quote, photo and scene grow into whatever is left
+   (.car-fill is a size container: inside it cqw/cqh belong to the free space itself and never run over the text) */
 .car-fill{position:relative;flex:1 1 0;min-height:0;container-type:size;display:flex;align-items:flex-start;justify-content:space-between;gap:3cqw;margin-bottom:3cqw}
 .car-fn{position:relative;display:block;flex:none;font-family:var(--fd);font-weight:var(--dw);line-height:.8;letter-spacing:-.04em;color:var(--a);font-size:min(118cqh,58cqw);white-space:nowrap;text-transform:none}
 .car-fn i{font:600 .15em/1 var(--fb);font-style:normal;letter-spacing:0;color:var(--s);margin-left:.1em}
 .car-bdg{flex:none;display:grid;place-items:center;border-radius:50%;background:var(--af);color:var(--aft)}
 
-/* ================================================================ capa: grade no fluxo; o herói fica com o espaço que sobra */
+/* ================================================================ cover: grid in flow; the hero takes whatever space is left */
 .car-cx-capa{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"kk" "hero" "tt" "dk" "arr"}
 .car-cx-capa>.car-kk{grid-area:kk}
 .car-cx-capa>.car-hero{grid-area:hero}
@@ -160,7 +160,7 @@
 .car-tagbox{position:absolute;right:6cqw;bottom:2cqw;width:44cqw;aspect-ratio:100/86;container-type:size}
 .car-tagbox .car-tag{right:0;top:auto;bottom:0;transform-origin:50% 100%}
 
-/* ================================================================ pedestal (produto na base, halo e etiqueta pendurada) — contêiner próprio */
+/* ================================================================ pedestal (product at the base, halo and hanging tag) — its own container */
 .car-ped{position:relative;flex:none;height:min(100cqh,86cqw);aspect-ratio:100/86;container-type:size}
 .car-ped-halo{position:absolute;left:12cqw;top:-4cqw;width:76cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--af) 40%,transparent) 0 38%,transparent 70%)}
 .car-ped-arte{position:absolute;left:14cqw;top:0;width:72cqw;aspect-ratio:1;z-index:1}
@@ -179,7 +179,7 @@
 .car-tag-c::before{content:"";position:absolute;top:5.4cqw;left:50%;width:3cqw;height:3cqw;translate:-50% -50%;border-radius:50%;background:var(--b);box-shadow:inset 0 0 0 .6cqw color-mix(in srgb,var(--aft) 40%,transparent)}
 .car-tag-c .car-preco{margin-top:2cqw}
 
-/* ================================================================ tipos de lâmina */
+/* ================================================================ slide types */
 /* frase forte */
 .car-cx-frase{justify-content:flex-end}
 .car-cx-frase .car-kk{margin-bottom:3cqw}
@@ -199,7 +199,7 @@
 .car-cx-motivo[data-lay="2"] .car-fill{flex-direction:row-reverse}
 .car-cx-motivo[data-lay="3"] .car-fill{margin:3.4cqw 0 0;align-items:flex-end}
 
-/* números (prova) */
+/* numbers (proof) */
 .car-cx-num{justify-content:flex-start}
 .car-nus{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin-top:2cqw}
 .car-nu{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 4cqw;padding:2.2cqw 0;border-top:max(1px,.25cqw) solid var(--l)}
@@ -212,7 +212,7 @@
 .car-bar{grid-column:1/-1;height:1.4cqw;margin-top:1.8cqw;background:var(--l2);display:block;position:relative}
 .car-bar i{position:absolute;inset:0 auto 0 0;background:var(--a)}
 
-/* lista com preços */
+/* list with prices */
 .car-cx-lista .car-tt{margin:1.6cqw 0 3.4cqw}
 .car-li{position:relative;z-index:1;list-style:none;margin:auto 0 0;padding:0;display:flex;flex-direction:column}
 .car-li li{display:flex;align-items:baseline;gap:2cqw;padding:2.3cqw 0;border-top:max(1px,.22cqw) solid var(--l);font-size:calc(var(--lz,4.1)*1cqw);line-height:1.2}
@@ -221,7 +221,7 @@
 .car-li-p{flex:1 1 2cqw;min-width:2cqw;border-bottom:max(1px,.3cqw) dotted var(--l);translate:0 -.8cqw}
 .car-li-v{flex:none;font-weight:800;color:var(--a);white-space:nowrap;font-variant-numeric:tabular-nums}
 
-/* 3 passos numa lâmina */
+/* 3 steps on one slide */
 .car-cx-passos .car-tt{margin:1.4cqw 0 3.6cqw}
 .car-pa{position:relative;z-index:1;list-style:none;margin:auto 0 0;padding:0;display:flex;flex-direction:column;gap:3.2cqw}
 .car-pa::before{content:"";position:absolute;left:4.1cqw;top:4cqw;bottom:6cqw;border-left:max(1px,.35cqw) dashed var(--l)}
@@ -230,7 +230,7 @@
 .car-pa b{display:block;font:700 4.5cqw/1.2 var(--fb);color:var(--i)}
 .car-pa-x{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 3.6cqw/1.35 var(--fb);color:var(--s);margin-top:.6cqw}
 
-/* um passo por lâmina */
+/* one step per slide */
 .car-cx-passo{justify-content:flex-end}
 .car-ps-fill .car-fn{color:transparent;-webkit-text-stroke:max(1px,.014em) var(--a)}
 .car-cx-passo[data-lay="2"] .car-fill{flex-direction:row-reverse}
@@ -285,7 +285,7 @@
 .car-qa-a .car-qa-l{background:transparent;color:var(--i);box-shadow:inset 0 0 0 max(1px,.35cqw) var(--l)}
 .car-qa-t{color:var(--i);opacity:.86}
 
-/* depoimento (3 composições) */
+/* testimonial (3 compositions) */
 .car-cx-depo{justify-content:flex-end}
 .car-dp-q{display:block;flex:none;height:.45em;font:400 min(222cqh,64cqw)/1 Georgia,"Times New Roman",serif;color:var(--a);margin-left:-.05em}
 .car-cx-depo[data-lay="3"] .car-dp-fill{margin:3cqw 0 0;justify-content:flex-end;align-items:flex-end}
@@ -339,7 +339,7 @@
 .car-cmp-n .car-cmp-l{color:var(--a)}
 .car-cmp-ok{position:absolute;right:0;top:0;width:8cqw;height:8cqw;padding:1.6cqw;border-radius:50%;background:var(--af);color:var(--aft)}
 
-/* antes × depois lado a lado (sangra a lâmina) */
+/* before × after side by side (bleeds off the slide) */
 .car-cx-ad{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
 .car-ad-a,.car-ad-d{display:flex;flex-direction:column;justify-content:center;gap:2cqw;padding:var(--ct) 5cqw var(--cb)}
 .car-ad-a{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--i) 9%,var(--b)) 0 2.4cqw,color-mix(in srgb,var(--i) 4%,var(--b)) 2.4cqw 4.8cqw);color:var(--s);padding-left:var(--m)}
@@ -363,7 +363,7 @@
 .car-est-antes .car-es-m svg{rotate:45deg}
 .car-est-antes .car-tt{color:var(--s);text-decoration:line-through;text-decoration-thickness:max(1px,.06em)}
 
-/* horário e endereço */
+/* hours and address */
 .car-cx-local{justify-content:flex-start;gap:3cqw}
 .car-mapa{position:relative;flex:1 1 auto;width:100%;min-height:20cqw;max-height:46cqw;border-radius:4cqw;overflow:hidden;background:color-mix(in srgb,var(--i) 7%,var(--b));box-shadow:inset 0 0 0 max(1px,.25cqw) var(--l);margin-top:1cqw}
 .car-mapa svg{position:absolute;inset:0;width:100%;height:100%}
@@ -391,7 +391,7 @@
 .car-pt-t{position:relative;z-index:1;margin:2.6cqw 0 0;font:600 calc(var(--tz)*1cqw)/1.3 var(--fb);color:var(--i);text-wrap:pretty}
 .car-cx-parte .car-tt+.car-pt-t{font-weight:500;color:var(--s)}
 
-/* chamada final: logo, um herói que fecha a série, a chamada e o botão */
+/* closing call: logo, a hero that closes the series, the call and the button */
 .car-cx-cta{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"m" "h" "tt" "btn"}
 .car-cta-m{grid-area:m;position:relative;z-index:1;max-width:62cqw}
 .car-cta-logo{display:block;height:12.5cqw;width:auto;max-width:62cqw}
@@ -462,7 +462,7 @@
 .car-e-editorial .car-bs-f{rotate:0deg;box-shadow:none;border:max(1px,.4cqh) solid var(--i)}
 .car-e-editorial .car-es-l{font-style:italic;text-transform:none;letter-spacing:0}
 
-/* ================================================================ IMPACTO · pôster */
+/* ================================================================ IMPACT · poster */
 .car-e-impacto .car-tt{text-transform:uppercase}
 .car-e-impacto .car-kk{background:var(--af);color:var(--aft);padding:1.4cqw 2.2cqw 1.2cqw;letter-spacing:.12em;font-weight:800}
 .car-e-impacto .car-pe{font-weight:800;text-transform:uppercase;letter-spacing:.06em}
@@ -510,7 +510,7 @@
 .car-e-impacto .car-bs-f{rotate:-5deg}
 .car-e-impacto .car-es-l{font-size:22cqw;line-height:.8;letter-spacing:-.03em}
 
-/* ================================================================ MINIMAL · suíço */
+/* ================================================================ MINIMAL · Swiss */
 .car-e-minimal .car-mn{position:absolute;left:var(--m);right:var(--m);top:8cqw;display:grid;grid-template-columns:1fr 2fr;font:500 3cqw/1.2 var(--fb);color:var(--i)}
 .car-e-minimal .car-mn-n{font-weight:700;font-variant-numeric:tabular-nums}
 .car-e-minimal .car-mn-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40cqw}
@@ -712,8 +712,8 @@
 .car-e-luxo .car-ped-base,.car-e-luxo .car-ped-2 .car-ped-base,.car-e-luxo .car-ped-3 .car-ped-base{background:linear-gradient(90deg,color-mix(in srgb,var(--g) 55%,#000),var(--g) 45%,color-mix(in srgb,var(--g) 60%,#fff) 58%,color-mix(in srgb,var(--g) 55%,#000));height:9cqw;bottom:10cqw}
 .car-e-luxo .car-ped-base::before,.car-e-luxo .car-ped-2 .car-ped-base::before,.car-e-luxo .car-ped-3 .car-ped-base::before{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--g) 50%,#fff),var(--g) 72%);box-shadow:none;top:-4cqw;height:8cqw}
 .car-e-luxo .car-ped-arte svg{filter:none}
-/* luxo: os espaços livres viram pilhas centradas e pequenas (respiro no lugar do número gigante) */
-/* no luxo o miolo é centrado: os espaços livres (contêineres de tamanho) precisam esticar na largura, senão somem */
+/* luxury: free spaces become small centered stacks (breathing room instead of the giant number) */
+/* in luxury the middle is centered: free spaces (size containers) must stretch across the width, or they vanish */
 .car-e-luxo .car-cx>.car-fill{align-self:stretch}
 .car-e-luxo .car-cx>.car-fr-fill,.car-e-luxo .car-cx>.car-mo-fill,.car-e-luxo .car-cx>.car-ps-fill,.car-e-luxo .car-cx>.car-pt-fill,.car-e-luxo .car-cx>.car-dp-fill{flex:1 1 0;container-type:normal;flex-direction:column;justify-content:flex-end;align-items:center;gap:3cqw;margin:0 0 3.6cqw}
 .car-e-luxo .car-fill .car-fn{font-size:9cqw;color:var(--g);letter-spacing:.18em;margin-right:-.18em;-webkit-text-stroke:0}
@@ -797,7 +797,7 @@
 .car-e-luxo .car-es-m{display:none}
 .car-e-luxo .car-pt-fill .car-fn{font-size:14cqw}
 
-/* ================================================================ TECH · dados e precisão */
+/* ================================================================ TECH · data and precision */
 .car-e-tech .car-grade{position:absolute;inset:0;background-image:linear-gradient(var(--l2) max(1px,.12cqw),transparent max(1px,.12cqw)),linear-gradient(90deg,var(--l2) max(1px,.12cqw),transparent max(1px,.12cqw));background-size:6.25cqw 6.25cqw;background-position:-.06cqw -.06cqw;-webkit-mask:radial-gradient(130% 100% at 30% 20%,#000 40%,transparent 95%);mask:radial-gradient(130% 100% at 30% 20%,#000 40%,transparent 95%)}
 .car-e-tech .car-cruz i{position:absolute;width:3.6cqw;height:3.6cqw}
 .car-e-tech .car-cruz i::before,.car-e-tech .car-cruz i::after{content:"";position:absolute;background:var(--a)}
@@ -880,7 +880,7 @@
 .car-e-tech .car-es-img{border:max(1px,.3cqh) dashed var(--l);padding:5%}
 .car-e-tech .car-es-m{border-radius:0}
 
-/* ================================================================ lâmina pequena (painel ~184 px): menos texto miúdo, mais corpo */
+/* ================================================================ small slide (panel ~184 px): less fine print, more body */
 @container (max-width:250px){
   .car-pa-x,.car-pr-d,.car-cup-e small,.car-colo dl>div:nth-child(n+3){display:none}
   .car-pa b{font-size:5.2cqw}

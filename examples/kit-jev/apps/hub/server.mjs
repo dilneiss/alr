@@ -1,4 +1,4 @@
-// Hub do Jev Apps — lista os demos (apps/hub/public/demos.json) e mostra números ao vivo do gateway.
+// Jev Apps hub — lists the demos (apps/hub/public/demos.json) and shows live numbers from the gateway.
 import { createApp } from '../../shared/server/kit.mjs';
 
 const GATEWAY = process.env.JEV_GATEWAY_URL || 'http://127.0.0.1:8787';

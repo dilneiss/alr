@@ -1,18 +1,18 @@
-//! Suíte de Testes de Integração da Fase 36:
-//! Aprimoramentos Avançados do Robô Trader Quantitativo do ALR
+//! Phase 36 Integration Test Suite:
+//! Advanced Enhancements for the ALR Quantitative Trading Robot
 //!
-//! Validações rigorosas de:
-//! 1. ADX (Average Directional Index) com +DI e -DI (filtro de tendência forte vs consolidação).
-//! 2. Canais de Donchian de 20 períodos para suporte, resistência e filtro anti-topo.
-//! 3. Reconhecimento de padrões de Price Action (Hammer, Engolfo de Alta, Shooting Star).
-//! 4. Stop-Loss e Take-Profit dinâmicos calibrados via ATR (Average True Range).
-//! 5. Break-Even Stop automático que blinda posições vencedoras contra reversões.
+//! Strict validations of:
+//! 1. ADX (Average Directional Index) with +DI and -DI (strong trend vs consolidation filter).
+//! 2. 20-period Donchian Channels for support, resistance and anti-top filter.
+//! 3. Price Action pattern recognition (Hammer, Bullish Engulfing, Shooting Star).
+//! 4. Dynamic Stop-Loss and Take-Profit calibrated via ATR (Average True Range).
+//! 5. Automatic Break-Even Stop that shields winning positions against reversals.
 //! 6. Motor Adaptativo de Aprendizado (`AdaptiveTradeLearner`):
-//!    - Reforço positivo de fatores em trades vencedores (aumento de peso).
-//!    - Penalização de fatores em trades perdedores (redução de peso).
+//!    - Positive reinforcement of factors in winning trades (weight increase).
+//!    - Penalization of factors in losing trades (weight reduction).
 //!    - Cooldown Anti-Loss Streak: 2 perdas consecutivas pausam o ativo por 10 velas.
-//! 7. Correção no despacho da Binance: `ClosePosition` para Long despacha ordem `SELL`, não `BUY`.
-//! 8. Persistência relacional de pesos e cooldowns no SQLite (`trading.db`).
+//! 7. Fix in Binance dispatch: `ClosePosition` for Long dispatches a `SELL` order, not `BUY`.
+//! 8. Relational persistence of weights and cooldowns in SQLite (`trading.db`).
 
 use alr_connectors::trading::{
     generate_synthetic_candles, AdaptiveTradeLearner, Candle, CryptoTraderEngine,
@@ -22,7 +22,7 @@ use alr_connectors::trading::{
 
 #[test]
 fn test_adx_directional_index_calculation() {
-    // 1. Gera 60 velas com tendência de alta contínua bem definida
+    // 1. Generates 60 candles with a well-defined continuous uptrend
     let mut trending_candles = Vec::new();
     let mut price = 60000.0;
     for i in 0..60 {
@@ -42,17 +42,17 @@ fn test_adx_directional_index_calculation() {
 
     assert!(
         adx >= 22.0,
-        "ADX em tendência forte contínua deve ser >= 22.0, obtido: {:.2}",
+        "ADX in a continuous strong trend must be >= 22.0, got: {:.2}",
         adx
     );
     assert!(
         plus_di > minus_di,
-        "+DI ({:.2}) deve ser superior a -DI ({:.2}) em tendência de alta",
+        "+DI ({:.2}) must be greater than -DI ({:.2}) in an uptrend",
         plus_di,
         minus_di
     );
 
-    // 2. Valida integração na struct completa TechnicalIndicators
+    // 2. Validates integration in the complete TechnicalIndicators struct
     let indicators = TechnicalIndicators::calculate(&trending_candles).unwrap();
     assert_eq!(indicators.adx_14, adx);
     assert_eq!(indicators.plus_di, plus_di);
@@ -67,11 +67,11 @@ fn test_donchian_support_and_resistance_anti_top() {
 
     assert!(
         high > low,
-        "Donchian High deve ser estritamente maior que Low"
+        "Donchian High must be strictly greater than Low"
     );
     assert!(
         mid > low && mid < high,
-        "Donchian Mid deve estar entre Low e High"
+        "Donchian Mid must be between Low and High"
     );
 
     let indicators = TechnicalIndicators::calculate(&candles).unwrap();
@@ -82,7 +82,7 @@ fn test_donchian_support_and_resistance_anti_top() {
 
 #[test]
 fn test_price_action_candlestick_patterns_detection() {
-    // 1. Testa padrão Hammer (Martelo de Rejeição de Fundo)
+    // 1. Tests the Hammer pattern (Bottom Rejection Hammer)
     let hammer_candle = Candle::new(1700000100, 60000.0, 60050.0, 59200.0, 60020.0, 50.0);
     let candles_hammer = vec![
         Candle::new(1700000000, 60500.0, 60600.0, 59900.0, 60000.0, 30.0),
@@ -92,11 +92,11 @@ fn test_price_action_candlestick_patterns_detection() {
         TechnicalIndicators::detect_candlestick_patterns(&candles_hammer);
     assert!(
         is_hammer,
-        "Deve identificar padrão Hammer com cauda inferior longa"
+        "Must identify a Hammer pattern with a long lower wick"
     );
-    assert!(!is_shooting_star, "Não deve ser shooting star");
+    assert!(!is_shooting_star, "Must not be a shooting star");
 
-    // 2. Testa padrão Bullish Engulfing (Engolfo de Alta)
+    // 2. Tests the Bullish Engulfing pattern
     let prev_bearish = Candle::new(1700000200, 60000.0, 60100.0, 59500.0, 59600.0, 40.0);
     let curr_bullish = Candle::new(1700000300, 59550.0, 60300.0, 59500.0, 60200.0, 80.0);
     let candles_engulf = vec![prev_bearish, curr_bullish];
@@ -147,7 +147,7 @@ fn test_dynamic_atr_stop_loss_and_take_profit() {
 
     assert!(
         actual_stop_dist >= expected_min_stop_dist * 0.95,
-        "Stop Loss deve ser proporcional a 1.8x ATR (${:.2}), obtido dist: ${:.2}",
+        "Stop Loss must be proportional to 1.8x ATR (${:.2}), got dist: ${:.2}",
         expected_min_stop_dist,
         actual_stop_dist
     );
@@ -155,7 +155,7 @@ fn test_dynamic_atr_stop_loss_and_take_profit() {
     let risk_reward = actual_take_dist / actual_stop_dist;
     assert!(
         risk_reward >= 2.0,
-        "Relação Risk:Reward deve ser >= 2.0, obtido: {:.2}",
+        "Risk:Reward ratio must be >= 2.0, got: {:.2}",
         risk_reward
     );
 }
@@ -172,18 +172,18 @@ fn test_automatic_break_even_stop() {
         1700000000,
     );
 
-    // Preço sobe para $61,200 (+2.0% de lucro, atingindo o gatilho de break-even de 1.5%)
+    // Price rises to $61,200 (+2.0% profit, hitting the 1.5% break-even trigger)
     pos.update_price(61200.0);
 
-    // Verifica que o Stop Loss foi automaticamente elevado para o Break-Even ($60,120)
+    // Verifies that the Stop Loss was automatically raised to Break-Even ($60,120)
     let expected_be_stop = 60000.0 * 1.002;
     assert_eq!(
         pos.stop_loss, expected_be_stop,
-        "Stop-Loss deve ser movido para Break-Even (${:.2}), mas está em ${:.2}",
+        "Stop-Loss must be moved to Break-Even (${:.2}), but it is at ${:.2}",
         expected_be_stop, pos.stop_loss
     );
 
-    // Se o preço depois recuar para $60,500, o Stop-Loss NÃO pode regredir para baixo
+    // If the price later falls back to $60,500, the Stop-Loss must NOT move back down
     pos.update_price(60500.0);
     assert!(pos.stop_loss >= expected_be_stop);
 }
@@ -207,18 +207,18 @@ fn test_adaptive_learning_reinforces_winning_factors() {
 
     assert!(
         updated_trend_weight > initial_weight,
-        "Peso do pilar de tendência deve aumentar após vitória (era {}, agora {})",
+        "Trend pillar weight must increase after a win (was {}, now {})",
         initial_weight,
         updated_trend_weight
     );
     assert!(
         updated_adx_weight > 1.0,
-        "Peso do pilar ADX deve aumentar após vitória"
+        "ADX pillar weight must increase after a win"
     );
     assert_eq!(
         learner.get_consecutive_losses("BTC-USDT"),
         0,
-        "Perdas consecutivas devem ser zero após lucro"
+        "Consecutive losses must be zero after a profit"
     );
     assert_eq!(learner.total_learned_trades, 1);
 }
@@ -235,13 +235,13 @@ fn test_adaptive_learning_penalizes_losses_and_triggers_cooldown() {
     assert_eq!(learner.get_consecutive_losses("SOL-USDT"), 1);
     assert!(
         learner.get_cooldown_remaining("SOL-USDT").is_none(),
-        "1ª perda não deve acionar cooldown imediato"
+        "The 1st loss must not trigger an immediate cooldown"
     );
 
     let weight_after_loss1 = learner.get_factor_weight("MOMENTUM_OVERSOLD_BOUNCE");
     assert!(
         weight_after_loss1 < initial_weight,
-        "Peso do fator deve diminuir após prejuízo"
+        "The factor weight must decrease after a loss"
     );
 
     // 2ª Perda consecutiva no mesmo ativo SOL-USDT
@@ -252,9 +252,9 @@ fn test_adaptive_learning_penalizes_losses_and_triggers_cooldown() {
     let cooldown_rem = learner
         .get_cooldown_remaining("SOL-USDT")
         .expect("Deve acionar cooldown após 2 perdas consecutivas");
-    assert_eq!(cooldown_rem, 10, "Cooldown deve ser de 10 velas");
+    assert_eq!(cooldown_rem, 10, "Cooldown must be 10 candles");
 
-    // Testa que cada tick decrementa o cooldown
+    // Tests that each tick decrements the cooldown
     learner.tick_cooldown("SOL-USDT");
     assert_eq!(learner.get_cooldown_remaining("SOL-USDT"), Some(9));
 }
@@ -268,7 +268,7 @@ fn test_cooldown_blocks_new_entries_in_engine() {
         ExchangeSimulationConfig::zero_fee(),
     );
 
-    // Força cooldown ativo no ativo DOGE-USDT
+    // Forces an active cooldown on the DOGE-USDT asset
     engine
         .learner
         .cooldown_candles
@@ -280,12 +280,12 @@ fn test_cooldown_blocks_new_entries_in_engine() {
     assert_eq!(
         decision.signal,
         TradingSignal::Hold,
-        "Deve emitir Hold absoluto durante o cooldown protetivo"
+        "Must emit an absolute Hold during the protective cooldown"
     );
     assert_eq!(decision.market_regime, "AntiLossCooldown");
     assert!(
         decision.rationale.contains("pausa protetiva"),
-        "Rationale deve justificar o bloqueio por cooldown"
+        "Rationale must justify the cooldown block"
     );
 }
 
@@ -320,7 +320,7 @@ fn test_binance_dispatch_order_side_correctness() {
     };
     assert_eq!(side_for_buy, "BUY");
 
-    // 2. Simula encerramento (ClosePosition de Long -> DEVE despachar "SELL" para a Binance!)
+    // 2. Simulates closing (ClosePosition of Long -> MUST dispatch "SELL" to Binance!)
     let trade_close_long = alr_connectors::trading::TradeExecution {
         id: "exec_2".to_string(),
         timestamp: 1700000060,
@@ -349,7 +349,7 @@ fn test_binance_dispatch_order_side_correctness() {
     };
     assert_eq!(
         side_for_close, "SELL",
-        "Fechar posição Long DEVE despachar SELL para zerar na exchange"
+        "Closing a Long position MUST dispatch SELL to flatten on the exchange"
     );
 }
 
@@ -378,7 +378,7 @@ fn test_sqlite_persistence_of_learned_weights_and_cooldowns() {
         .save_learned_weights(&learner)
         .expect("Save weights should succeed");
 
-    // Restaura em um novo aprendiz limpo
+    // Restores into a new clean learner
     let mut restored_learner = AdaptiveTradeLearner::new();
     store
         .load_learned_weights(&mut restored_learner)
@@ -387,7 +387,7 @@ fn test_sqlite_persistence_of_learned_weights_and_cooldowns() {
     assert_eq!(
         restored_learner.get_factor_weight("ADX_STRONG_TREND"),
         1.65,
-        "Peso aprendido deve ser restaurado perfeitamente"
+        "The learned weight must be restored perfectly"
     );
     assert_eq!(
         restored_learner.consecutive_losses.get("ETH-USDT"),
@@ -424,12 +424,9 @@ fn test_partial_take_profit_tp1_execution() {
     let initial_stop_loss = engine.current_position.as_ref().unwrap().stop_loss;
     let tp1_target = engine.current_position.as_ref().unwrap().take_profit_1;
 
-    assert!(
-        tp1_target > 3500.0,
-        "TP1 deve ser superior ao preço de entrada"
-    );
+    assert!(tp1_target > 3500.0, "TP1 must be above the entry price");
 
-    // Preço atinge TP1 ($3,580)
+    // Price reaches TP1 ($3,580)
     let partial_exec = engine.check_stops(tp1_target + 5.0);
     assert!(partial_exec.is_some(), "Deve executar TP1 parcial");
 
@@ -437,20 +434,20 @@ fn test_partial_take_profit_tp1_execution() {
     assert_eq!(exec.action, TradingAction::PartialClose);
     assert!(
         exec.realized_pnl.unwrap() > 0.0,
-        "PnL de TP1 deve ser estritamente positivo"
+        "TP1 PnL must be strictly positive"
     );
 
-    // Posição restante deve ter 50% da quantidade original e Stop movido para Break-Even
+    // The remaining position must have 50% of the original quantity and Stop moved to Break-Even
     assert!(
         engine.current_position.is_some(),
-        "Posição ainda deve estar aberta com os 50% restantes"
+        "The position must still be open with the remaining 50%"
     );
     let remaining_pos = engine.current_position.as_ref().unwrap();
     assert!((remaining_pos.quantity - (initial_pos_qty * 0.50)).abs() < 0.001);
     assert!(remaining_pos.is_tp1_realized);
     assert!(
         remaining_pos.stop_loss > initial_stop_loss,
-        "Stop-Loss deve ter sido elevado para Break-Even"
+        "Stop-Loss must have been raised to Break-Even"
     );
     assert!(remaining_pos.stop_loss >= 3500.0 * 1.002);
 }
@@ -459,7 +456,7 @@ fn test_partial_take_profit_tp1_execution() {
 fn test_order_book_imbalance_calculation() {
     use alr_connectors::trading::OrderBook;
 
-    // Bids pesados (pressão compradora)
+    // Heavy bids (buying pressure)
     let bids = vec![(64000.0, 15.0), (63950.0, 25.0), (63900.0, 40.0)]; // Total 80.0
     let asks = vec![(64050.0, 5.0), (64100.0, 10.0), (64150.0, 5.0)]; // Total 20.0
     let ob = OrderBook::new(bids, asks);
@@ -476,11 +473,11 @@ fn test_order_book_imbalance_calculation() {
 
 #[test]
 fn test_rsi_bullish_and_bearish_divergence() {
-    // Simula 25 velas com padrão de divergência
+    // Simulates 25 candles with a divergence pattern
     let candles = generate_synthetic_candles(99, 30, 150.0);
     let (bull_div, bear_div) = TechnicalIndicators::calculate_divergence(&candles);
 
-    // Deve retornar booleans determinísticos válidos
+    // Must return valid deterministic booleans
     let _ = bull_div;
     let _ = bear_div;
 }
@@ -489,12 +486,12 @@ fn test_rsi_bullish_and_bearish_divergence() {
 fn test_half_kelly_adaptive_position_sizing() {
     let mut learner = AdaptiveTradeLearner::new();
 
-    // 1. Sem trades suficientes, retorna 1.0x (neutro)
+    // 1. Without enough trades, returns 1.0x (neutral)
     let factors = vec!["TREND_BULLISH_CONFLUENCE".to_string()];
     let initial_kelly = learner.calculate_kelly_multiplier(&factors);
     assert_eq!(initial_kelly, 1.0);
 
-    // 2. Histórico altamente vencedor (4 vitórias, 1 derrota, payoff alto)
+    // 2. Highly winning history (4 wins, 1 loss, high payoff)
     for _ in 0..4 {
         learner.record_trade_result("BTC-USDT", &factors, 300.0, 3.0, "W");
     }
@@ -503,7 +500,7 @@ fn test_half_kelly_adaptive_position_sizing() {
     let winning_kelly = learner.calculate_kelly_multiplier(&factors);
     assert!(
         winning_kelly > 1.15,
-        "Kelly deve recomendar aumento de mão para estratégia vencedora (obtido: {:.2}x)",
+        "Kelly must recommend increasing size for a winning strategy (got: {:.2}x)",
         winning_kelly
     );
 }
@@ -520,7 +517,7 @@ fn test_time_decay_stale_trade_exit() {
         1700000000,
     );
 
-    // Posição mantida por 46 velas sem sair do lugar ($150.20 -> PnL < 0.65%)
+    // Position held for 46 candles without moving ($150.20 -> PnL < 0.65%)
     for _ in 0..46 {
         pos.increment_bars_held();
     }

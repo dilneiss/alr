@@ -100,7 +100,7 @@ function safeNext(raw) {
 }
 const safePath = (p) => (typeof p === 'string' && p.startsWith('/') && !p.startsWith('//') && p.length < 2000 ? p : '/');
 
-// Depois de logado no hub: volta para o destino. Se o destino é outro subdomínio, entrega um bilhete de 60 s.
+// After signing in at the hub: return to the destination. If the destination is another subdomain, hand over a 60 s ticket.
 function goNext(res, sid, rawNext, extraHeaders = {}) {
   const u = safeNext(rawNext);
   if (!u || u.hostname === HUB) return redirect(res, u ? u.pathname + u.search : '/', extraHeaders);
@@ -119,9 +119,9 @@ function readForm(req) {
 const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function loginPage({ next = '', erro = '', email = '' }) {
-  const msg = erro === '1' ? 'Usuário ou senha incorretos.' : erro === 'limite' ? 'Muitas tentativas. Aguarde alguns minutos e tente de novo.' : erro === 'saiu' ? 'Você saiu. Até a próxima!' : '';
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow"><title>Entrar · Jev Apps</title>
+  const msg = erro === '1' ? 'Incorrect username or password.' : erro === 'limite' ? 'Too many attempts. Wait a few minutes and try again.' : erro === 'saiu' ? 'You signed out. See you next time!' : '';
+  return `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow"><title>Sign in · Jev Apps</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <link rel="stylesheet" href="/_auth/jev.css">
 <style>
@@ -138,17 +138,17 @@ function loginPage({ next = '', erro = '', email = '' }) {
   .foot { margin-top: 18px; font-size: 12px; color: var(--text-dim); text-align: center; }
 </style></head><body>
 <main><div class="box jev-card glow">
-  <div class="brand"><span class="jev-logo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>JEV</span><span><b>Jev Apps</b><span class="s">a sua instalação</span></span></div>
-  <h1><span class="grad-text">Entrar</span></h1>
-  <p class="sub">Os seus apps do Jev são privados. Entre uma vez e todos os links ficam liberados neste navegador.</p>
+  <div class="brand"><span class="jev-logo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>JEV</span><span><b>Jev Apps</b><span class="s">your installation</span></span></div>
+  <h1><span class="grad-text">Sign in</span></h1>
+  <p class="sub">Your Jev apps are private. Sign in once and every link stays unlocked in this browser.</p>
   ${msg ? `<div class="msg${erro === 'saiu' ? ' ok' : ''}" role="alert">${esc(msg)}</div>` : ''}
   <form method="post" action="/login" autocomplete="on">
     <input type="hidden" name="next" value="${esc(next)}">
-    <div><label class="jev-label" for="email">Usuário ou e-mail</label><input class="jev-input" id="email" name="email" type="text" autocapitalize="none" required autocomplete="username" value="${esc(email)}" autofocus></div>
-    <div><label class="jev-label" for="password">Senha</label><input class="jev-input" id="password" name="password" type="password" required autocomplete="current-password"></div>
-    <button class="jev-btn jev-btn--primary" type="submit">Entrar</button>
+    <div><label class="jev-label" for="email">Username or email</label><input class="jev-input" id="email" name="email" type="text" autocapitalize="none" required autocomplete="username" value="${esc(email)}" autofocus></div>
+    <div><label class="jev-label" for="password">Password</label><input class="jev-input" id="password" name="password" type="password" required autocomplete="current-password"></div>
+    <button class="jev-btn jev-btn--primary" type="submit">Sign in</button>
   </form>
-  <div class="foot">Sessão válida por ${SESSION_DAYS} dias · conexão protegida (HTTPS)</div>
+  <div class="foot">Session valid for ${SESSION_DAYS} days · secure connection (HTTPS)</div>
 </div></main></body></html>`;
 }
 
@@ -157,7 +157,7 @@ const server = http.createServer(async (req, res) => {
   const host = hostOf(req);
   const ck = parseCookies(req.headers.cookie)[COOKIE];
   try {
-    // ---- verificação do Caddy (forward_auth) ----
+    // ---- Caddy verification (forward_auth) ----
     if (url.pathname === '/verify') {
       const s = validSession(ck);
       if (s) return send(res, 200, '', { 'X-Jev-User': s.user });
@@ -167,14 +167,14 @@ const server = http.createServer(async (req, res) => {
       if ((method === 'GET' || method === 'HEAD') && wantsHtml && HOST_RE.test(host)) {
         return redirect(res, `https://${HUB}/login?next=${encodeURIComponent(`https://${host}${safePath(uri)}`)}`);
       }
-      return send(res, 401, JSON.stringify({ ok: false, error: `Acesso restrito. Entre em https://${HUB}` }), { 'Content-Type': 'application/json; charset=utf-8' });
+      return send(res, 401, JSON.stringify({ ok: false, error: `Restricted access. Sign in at https://${HUB}` }), { 'Content-Type': 'application/json; charset=utf-8' });
     }
     if (url.pathname === '/healthz') return send(res, 200, JSON.stringify({ ok: true, app: 'auth' }), { 'Content-Type': 'application/json' });
     if (url.pathname === '/_auth/jev.css') {
       return fs.readFile(CSS_FILE, (err, buf) => err ? send(res, 404, '') : send(res, 200, buf, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }));
     }
 
-    // ---- hub: login / logout ----
+    // ---- hub: sign in / sign out ----
     if (url.pathname === '/login' && host === HUB) {
       if (req.method === 'GET') {
         const s = validSession(ck);
@@ -190,7 +190,7 @@ const server = http.createServer(async (req, res) => {
         if (!ok) {
           noteFail(ip);
           await new Promise((r) => setTimeout(r, 450));
-          console.log(`[auth] login recusado ip=${crypto.createHash('sha1').update(ip).digest('hex').slice(0, 10)}`);
+          console.log(`[auth] login denied ip=${crypto.createHash('sha1').update(ip).digest('hex').slice(0, 10)}`);
           return send(res, 303, '', { Location: `/login?erro=1${nextQ}` });
         }
         const sid = crypto.randomBytes(18).toString('base64url');
@@ -207,7 +207,7 @@ const server = http.createServer(async (req, res) => {
       return redirect(res, '/login?erro=saiu', { 'Set-Cookie': cookieSet('', 0) });
     }
 
-    // ---- qualquer app: recebe o bilhete do hub e grava o cookie deste subdomínio ----
+    // ---- any app: receives the hub ticket and stores this subdomain's cookie ----
     if (url.pathname === '/_auth/callback') {
       const t = readToken(url.searchParams.get('t'));
       const nxt = safePath(url.searchParams.get('next'));

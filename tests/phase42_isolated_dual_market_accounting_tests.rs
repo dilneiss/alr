@@ -1,11 +1,11 @@
-//! Suíte de Testes de Integração da Fase 42:
-//! Segregação Rigorosa e Isolamento Contábil de Saldos Cripto vs Forex no ALR Trader
+//! Phase 42 Integration Test Suite:
+//! Strict Segregation and Accounting Isolation of Crypto vs Forex Balances in ALR Trader
 //!
-//! Garante matematicamente 100% de isolamento entre os núcleos:
-//! 1. Capital Inicial dividido com fidelidade contábil (50% Cripto / 50% Forex em Dual Market).
-//! 2. Operações, perdas ou taxas em Cripto afetam exclusivamente o caixa e patrimônio de Cripto.
-//! 3. Operações, lucros, pips ou taxas em Forex afetam exclusivamente o caixa e patrimônio de Forex.
-//! 4. DeskStatusSnapshot e GraphTopology refletem estritamente saldos segregados e liderança de mercado.
+//! Mathematically guarantees 100% isolation between the cores:
+//! 1. Initial Capital split with accounting fidelity (50% Crypto / 50% Forex in Dual Market).
+//! 2. Crypto operations, losses or fees affect exclusively the Crypto cash and equity.
+//! 3. Forex operations, profits, pips or fees affect exclusively the Forex cash and equity.
+//! 4. DeskStatusSnapshot and GraphTopology strictly reflect segregated balances and market leadership.
 
 use alr_connectors::trading::{
     Candle, MultiAssetConfig, MultiAssetTraderEngine, OrderSide, TradingPosition,
@@ -13,7 +13,7 @@ use alr_connectors::trading::{
 
 #[test]
 fn test_dual_market_initial_capital_allocation() {
-    // 1. Alocação em modo Dual Market ($50.000,00 total)
+    // 1. Allocation in Dual Market mode ($50,000.00 total)
     let engine_dual = MultiAssetTraderEngine::new_dual_market(50_000.0);
 
     assert_eq!(engine_dual.initial_capital, 50_000.0);
@@ -30,7 +30,7 @@ fn test_dual_market_initial_capital_allocation() {
     assert_eq!(engine_dual.forex_total_pips, 0.0);
     assert_eq!(engine_dual.active_positions_count(), 0);
 
-    // 2. Alocação exclusiva em Cripto ($50.000,00 total)
+    // 2. Exclusive Crypto allocation ($50,000.00 total)
     let engine_crypto = MultiAssetTraderEngine::new(MultiAssetConfig::crypto(50_000.0));
     assert_eq!(engine_crypto.crypto_initial_capital, 50_000.0);
     assert_eq!(engine_crypto.forex_initial_capital, 0.0);
@@ -39,7 +39,7 @@ fn test_dual_market_initial_capital_allocation() {
     assert_eq!(engine_crypto.crypto_portfolio_value(), 50_000.0);
     assert_eq!(engine_crypto.forex_portfolio_value(), 0.0);
 
-    // 3. Alocação exclusiva em Forex ($50.000,00 total)
+    // 3. Exclusive Forex allocation ($50,000.00 total)
     let engine_forex = MultiAssetTraderEngine::new_forex(50_000.0);
     assert_eq!(engine_forex.crypto_initial_capital, 0.0);
     assert_eq!(engine_forex.forex_initial_capital, 50_000.0);
@@ -57,7 +57,7 @@ fn test_strict_accounting_isolation_crypto_trade_does_not_affect_forex() {
     let initial_forex_val = engine.forex_portfolio_value();
     let initial_forex_realized = engine.forex_realized_pnl;
 
-    // Simula abertura de posição em BTC-USDT
+    // Simulates opening a position in BTC-USDT
     // 0.1 BTC a 65.000 = $6.500 de custo
     let btc_entry = 65_000.0;
     let btc_qty = 0.1;
@@ -71,7 +71,7 @@ fn test_strict_accounting_isolation_crypto_trade_does_not_affect_forex() {
         1000,
     );
 
-    // Debita o caixa cripto correspondente à compra
+    // Debits the crypto cash corresponding to the purchase
     let btc_cost = btc_entry * btc_qty;
     engine.crypto_cash -= btc_cost;
     engine.total_cash = engine.crypto_cash + engine.forex_cash;
@@ -87,7 +87,7 @@ fn test_strict_accounting_isolation_crypto_trade_does_not_affect_forex() {
         volume: 10.0,
     });
 
-    // Encerra a posição em prejuízo via close_position
+    // Closes the position at a loss via close_position
     let exec = engine
         .close_position("BTC-USDT", "Stop loss stop out")
         .expect("Close position")
@@ -99,8 +99,8 @@ fn test_strict_accounting_isolation_crypto_trade_does_not_affect_forex() {
     assert!(engine.crypto_cash < 25_000.0);
     assert!(engine.crypto_max_drawdown_pct > 0.0);
 
-    // ASSERÇÃO CRÍTICA DE ISOLAMENTO:
-    // O núcleo Forex NÃO pode sofrer nenhuma alteração em seu caixa, PnL ou drawdown!
+    // CRITICAL ISOLATION ASSERTION:
+    // The Forex core must NOT suffer any change in its cash, PnL or drawdown!
     assert_eq!(
         engine.forex_cash, initial_forex_cash,
         "forex_cash foi indevidamente contaminado por trade em Cripto"
@@ -123,7 +123,7 @@ fn test_strict_accounting_isolation_crypto_trade_does_not_affect_forex() {
 fn test_strict_accounting_isolation_forex_trade_does_not_affect_crypto() {
     let mut engine = MultiAssetTraderEngine::new_dual_market(50_000.0);
 
-    // Primeiro executamos uma perda em Cripto para deixar os saldos assimétricos
+    // First we execute a Crypto loss to make the balances asymmetric
     engine.crypto_cash = 24_800.0;
     engine.crypto_realized_pnl = -200.0;
     engine.total_cash = engine.crypto_cash + engine.forex_cash;
@@ -132,7 +132,7 @@ fn test_strict_accounting_isolation_forex_trade_does_not_affect_crypto() {
     let pre_crypto_val = engine.crypto_portfolio_value();
     let pre_crypto_realized = engine.crypto_realized_pnl;
 
-    // Simula abertura de posição em EUR-USD
+    // Simulates opening a position in EUR-USD
     // 10.000 unidades (1 Mini Lote) a 1.0800 = $10.800 de custo
     let eur_entry = 1.0800;
     let eur_qty = 10_000.0;
@@ -161,7 +161,7 @@ fn test_strict_accounting_isolation_forex_trade_does_not_affect_crypto() {
         volume: 50.0,
     });
 
-    // Encerra a posição em lucro via close_position
+    // Closes the position at a profit via close_position
     let exec = engine
         .close_position("EUR-USD", "Take profit triggered")
         .expect("Close position")
@@ -173,8 +173,8 @@ fn test_strict_accounting_isolation_forex_trade_does_not_affect_crypto() {
     assert!(engine.forex_cash > 25_000.0);
     assert!(engine.forex_total_pips > 0.0);
 
-    // ASSERÇÃO CRÍTICA DE ISOLAMENTO:
-    // O núcleo Cripto NÃO pode sofrer nenhuma alteração em seu caixa, PnL ou patrimônio!
+    // CRITICAL ISOLATION ASSERTION:
+    // The Crypto core must NOT suffer any change in its cash, PnL or equity!
     assert_eq!(
         engine.crypto_cash, pre_crypto_cash,
         "crypto_cash foi indevidamente contaminado por trade em Forex"
@@ -194,7 +194,7 @@ fn test_strict_accounting_isolation_forex_trade_does_not_affect_crypto() {
 fn test_desk_status_snapshot_and_graph_topology_segregated_fields() {
     let mut engine = MultiAssetTraderEngine::new_dual_market(50_000.0);
 
-    // Estado assimétrico: Cripto no prejuízo (-$150), Forex no lucro (+$250)
+    // Asymmetric state: Crypto at a loss (-$150), Forex at a profit (+$250)
     engine.crypto_cash = 24_850.0;
     engine.crypto_realized_pnl = -150.0;
 
@@ -219,10 +219,10 @@ fn test_desk_status_snapshot_and_graph_topology_segregated_fields() {
     assert_eq!(snapshot.forex_total_pips, 25.0);
     assert_eq!(snapshot.market_leader, "Forex");
 
-    // Saldos NÃO podem ser iguais!
+    // Balances must NOT be equal!
     assert_ne!(
         snapshot.crypto_portfolio_value, snapshot.forex_portfolio_value,
-        "Saldos de Cripto e Forex não podem ser iguais com PnLs distintos"
+        "Crypto and Forex balances cannot be equal with distinct PnLs"
     );
     assert_eq!(
         snapshot.total_portfolio_value,
@@ -240,9 +240,9 @@ fn test_desk_status_snapshot_and_graph_topology_segregated_fields() {
     assert_eq!(topo.core_alr.realized_pnl_usd, 100.0);
     assert_eq!(topo.forex_hub.pnl_pips, 25.0);
 
-    // Garantia absoluta de que não há divisão cega por 2
+    // Absolute guarantee that there is no blind division by 2
     assert_ne!(
         topo.crypto_hub.balance, topo.forex_hub.balance,
-        "crypto_hub.balance e forex_hub.balance não podem ser iguais"
+        "crypto_hub.balance and forex_hub.balance cannot be equal"
     );
 }

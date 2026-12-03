@@ -1,5 +1,5 @@
-/* Detector de Golpes: laudo pericial num dossiê (pasta manila).
-   Courier Prime = datilografado · Source Serif 4 = texto · Anton = carimbos. Fontes servidas pelo próprio app. */
+/* Scam Detector: forensic report in a case file (manila folder).
+   Courier Prime = typewritten · Source Serif 4 = body text · Anton = stamps. Fonts served by the app itself. */
 
 @font-face { font-family: "Courier Prime"; src: url("fonts/courier-prime-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Courier Prime"; src: url("fonts/courier-prime-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
@@ -28,7 +28,7 @@
   --serifa: "Source Serif 4", "Iowan Old Style", Georgia, serif;
   --carimbo: "Anton", Impact, "Arial Narrow", sans-serif;
 
-  /* variáveis do jev.css, no tom do dossiê */
+  /* jev.css variables, in the tone of the case file */
   --bg: var(--pasta-sombra);
   --text: var(--tinta);
   --text-muted: var(--tinta-2);
@@ -42,11 +42,11 @@
   --mono: var(--maquina);
   --topbar-h: 64px;
 
-  /* texturas geradas (SVG local em data URI, nenhuma requisição) */
+  /* generated textures (local SVG in a data URI, no requests) */
   --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .31 0 0 0 0 .12 0 0 0 .6 -.2'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
   --fibras: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .28' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .48 0 0 0 0 .36 0 0 0 0 .15 0 0 0 1 -.5'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23f)'/%3E%3C/svg%3E");
   --grao-papel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .44 0 0 0 0 .3 0 0 0 .35 -.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E");
-  /* máscara de tinta gasta do carimbo: falhas finas × pressão irregular da mão */
+  /* worn ink mask for the stamp: fine gaps × uneven hand pressure */
   --mascara-tinta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='2' seed='11' stitchTiles='stitch' result='f'/%3E%3CfeColorMatrix in='f' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.3 0 0 0 2.72' result='a'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='2' seed='5' stitchTiles='stitch' result='g'/%3E%3CfeColorMatrix in='g' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 0 0 0 2.15' result='b'/%3E%3CfeComposite in='a' in2='b' operator='arithmetic' k1='1'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23t)'/%3E%3C/svg%3E");
   --mascara-tinta-leve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='2' seed='11' stitchTiles='stitch' result='f'/%3E%3CfeColorMatrix in='f' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.3 0 0 0 3.05' result='a'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='2' seed='5' stitchTiles='stitch' result='g'/%3E%3CfeColorMatrix in='g' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2 0 0 0 2.2' result='b'/%3E%3CfeComposite in='a' in2='b' operator='arithmetic' k1='1'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23t)'/%3E%3C/svg%3E");
   --ico-lupa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.3'/%3E%3Cpath d='m15.3 15.3 5.2 5.2'/%3E%3C/svg%3E");
@@ -69,7 +69,7 @@ a { color: var(--azul); }
 :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* ---------- topbar do Jev: cabeçalho de formulário ---------- */
+/* ---------- Jev topbar: form header ---------- */
 .jev-topbar {
   height: var(--topbar-h); padding: 0 24px; gap: 16px;
   background: var(--papel) var(--grao-papel);
@@ -110,7 +110,7 @@ a { color: var(--azul); }
 .jev-topbar .jev-btn:hover { background: var(--marca); border-color: var(--tinta); }
 .jev-topbar .jev-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(30, 27, 22, .2); }
 .jev-topbar .jev-btn--ghost { border-style: dashed; box-shadow: none; }
-/* o botão do inspetor traz um emoji no kit compartilhado: some com ele e desenha uma lupa em traço */
+/* the inspector button carries an emoji in the shared kit: hide it and draw a stroked magnifier */
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) { font-size: 0; gap: 0; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) > span { font-size: 13px; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before {
@@ -142,17 +142,17 @@ a { color: var(--azul); }
   padding: 3px 9px 2px; background: var(--cartao); border: 1px solid rgba(30, 27, 22, .35);
   font: 700 11.5px/1.2 var(--maquina); letter-spacing: .14em; text-transform: uppercase; color: var(--tinta);
 }
-/* vinco no meio da pasta aberta (centro do vão: 28 + 41% de (100% − 112) + 28) */
+/* crease in the middle of the open folder (gap centre: 28 + 41% of (100% − 112) + 28) */
 .pasta::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: calc(40px + (100% - 112px) * .41); width: 32px; pointer-events: none;
   background: linear-gradient(90deg, rgba(120, 92, 36, 0), rgba(120, 92, 36, .13) 42%, rgba(120, 92, 36, .34) 49%, rgba(255, 250, 232, .55) 53%, rgba(255, 250, 232, 0));
 }
 .lado { min-width: 0; }
 .lado-prova { display: flex; flex-direction: column; gap: 15px; }
-/* sem espera inicial (nem delay nem keyframe parado): com ela, a captura de página inteira do Chromium desenhava o laudo invisível */
+/* no initial wait (no delay and no stalled keyframe): with it, Chromium's full-page capture drew the report invisible */
 .lado-laudo { position: relative; animation: laudo-entra .8s cubic-bezier(.2, .8, .2, 1) backwards; }
 
-/* ---------- capa: título numa etiqueta datilografada ---------- */
+/* ---------- cover: title on a typewritten label ---------- */
 .capa { display: flex; flex-direction: column; gap: 11px; }
 .capa-etiqueta {
   align-self: flex-start; max-width: 100%;
@@ -182,7 +182,7 @@ a { color: var(--azul); }
   transform: rotate(-.35deg);
   animation: saco-cai .6s .26s cubic-bezier(.2, .8, .2, 1) backwards;
 }
-.saco::after { /* brilho do plástico */
+.saco::after { /* plastic sheen */
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: linear-gradient(112deg, rgba(255, 255, 255, 0) 16%, rgba(255, 255, 255, .5) 19%, rgba(255, 255, 255, 0) 25%, rgba(255, 255, 255, 0) 64%, rgba(255, 255, 255, .32) 67%, rgba(255, 255, 255, 0) 72%);
 }
@@ -213,7 +213,7 @@ a { color: var(--azul); }
 .etq-campos dt { font: 700 10.5px/1 var(--serifa); letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-3); }
 .etq-campos dd { margin: 5px 0 0; font: 400 13.5px/1.2 var(--maquina); color: var(--tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .msgbox textarea {
-  position: relative; z-index: 1; /* a mensagem fica por cima do brilho do plástico: leitura em primeiro lugar */
+  position: relative; z-index: 1; /* the message sits above the plastic sheen: reading comes first */
   display: block; width: 100%; min-height: 124px; resize: vertical; margin: 0;
   padding: 12px 14px; border-radius: 2px;
   border: 1px solid rgba(120, 92, 36, .38);
@@ -225,7 +225,7 @@ a { color: var(--azul); }
 .msgbox textarea::placeholder { font: 400 15px/1.5 var(--maquina); color: var(--tinta-3); }
 .msgbox textarea:focus-visible { border-color: var(--azul); box-shadow: inset 0 1px 4px rgba(60, 40, 10, .14), 0 0 0 3px rgba(31, 59, 115, .28); }
 
-/* ---------- ações ---------- */
+/* ---------- actions ---------- */
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; animation: surge .5s .38s cubic-bezier(.2, .8, .2, 1) backwards; }
 .toolbar-opcoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .btn-analisar {
@@ -323,7 +323,7 @@ a { color: var(--azul); }
 .laudo.examinando .laudo-examinando { display: inline; }
 .laudo-data { margin: 0; font: 400 13px/1.35 var(--maquina); color: var(--tinta-2); }
 
-/* estado vazio: formulário em branco */
+/* empty state: blank form */
 .empty { display: grid; justify-items: center; gap: 16px; padding: 22px 0 6px; text-align: center; }
 .vazio-carimbo {
   padding: 10px 22px 9px; border: 4px dashed rgba(30, 27, 22, .26); border-radius: 8px;
@@ -351,7 +351,7 @@ a { color: var(--azul); }
 .laudo.v-suspeito { --cor-v: var(--ocre); }
 .laudo.v-seguro { --cor-v: var(--azul); }
 
-/* I. conclusão: texto + régua à esquerda, carimbo à direita */
+/* I. conclusion: text + ruler on the left, stamp on the right */
 .verdict { display: grid; grid-template-columns: minmax(0, 1fr) 256px; gap: 0 16px; align-items: stretch; }
 .v-texto { min-width: 0; }
 .v-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
@@ -377,7 +377,7 @@ a { color: var(--azul); }
 .carimbo-palavra { font: 400 50px/1 var(--carimbo); letter-spacing: .04em; text-transform: uppercase; padding: 0 2px; }
 .carimbo-linha { align-self: stretch; margin-top: 3px; padding-top: 5px; border-top: 2px solid currentColor; text-align: center; font: 700 12.5px/1 var(--maquina); letter-spacing: .12em; white-space: nowrap; }
 .carimbo.bate { animation: bate .48s cubic-bezier(.25, .8, .3, 1) backwards; }
-/* batida leve (o conceito pede "sem exagero"); escala máx. 1,22 também mantém a área rolável dentro da tela no celular */
+/* light hit (the concept asks for "no exaggeration"); max scale 1.22 also keeps the scroll area within the phone screen */
 @keyframes bate {
   0% { opacity: 0; transform: rotate(calc(var(--rot) + 4deg)) scale(1.22); }
   55% { opacity: .95; transform: rotate(calc(var(--rot) - 1deg)) scale(.96); }
@@ -386,19 +386,19 @@ a { color: var(--azul); }
 }
 .laudo.rascunho .carimbo { opacity: .72; }
 
-/* régua de perícia (probabilidade de golpe), com os limiares do veredito */
+/* forensic ruler (scam probability), with the verdict thresholds */
 .regua { --p: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; margin-top: 10px; padding-top: 8px; border-top: 1px dotted var(--fio-forte); }
 .rg-valor { display: flex; flex-direction: column; min-width: 96px; }
 .rg-valor b { font: 700 42px/.9 var(--maquina); letter-spacing: -.04em; color: var(--cor-v); }
 .rg-valor span { margin-top: 6px; font: 400 10.5px/1 var(--maquina); letter-spacing: .13em; text-transform: uppercase; color: var(--tinta-2); }
 .rg-escala { position: relative; height: 52px; container-type: inline-size; }
-/* régua estreita: ficam só os números dos limiares (as palavras se encostariam) */
+/* narrow ruler: only the threshold numbers remain (the words would touch) */
 @container (max-width: 250px) { .rg-nums em { display: none; } }
-.rg-borda { /* a borda xadrez da régua de fotografia pericial */
+.rg-borda { /* the checkered border of a forensic photography ruler */
   position: absolute; left: 0; right: 0; top: 8px; height: 8px; border: 1px solid var(--tinta);
   background: linear-gradient(90deg, var(--tinta) 50%, var(--cartao) 50%) 0 0 / 10% 100%;
 }
-.rg-borda::after { /* traços a cada 5 % */
+.rg-borda::after { /* marks every 5 % */
   content: ""; position: absolute; left: -1px; right: -1px; top: 100%; height: 5px;
   background: linear-gradient(90deg, var(--tinta) 1px, transparent 1px) 0 0 / 5% 100% repeat-x;
   border-right: 1px solid var(--tinta);
@@ -418,7 +418,7 @@ a { color: var(--azul); }
 .rg-nums span:last-child { transform: translateX(-100%); }
 .rg-nums em { font-style: normal; }
 
-/* II. providências */
+/* II. what to do */
 .q-prov { margin-top: 13px; }
 .action {
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start;
@@ -462,7 +462,7 @@ a { color: var(--azul); }
 .gv-nota { margin: 6px 0 0; font: 400 12.5px/1.3 var(--maquina); color: var(--tinta-2); }
 .gv-nota b { font-weight: 700; color: var(--tinta); }
 
-/* V. achados com etiqueta de evidência */
+/* V. findings with evidence tags */
 .legenda { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: -3px 0 4px; font: 400 11.5px/1.3 var(--maquina); color: var(--tinta-2); }
 .legenda span { display: inline-flex; align-items: center; gap: 5px; }
 .lg { width: 14px; height: 10px; border: 1.5px solid rgba(30, 27, 22, .35); border-radius: 1px; }
@@ -489,7 +489,7 @@ a { color: var(--azul); }
 .flag.maybe .flag-nome { color: var(--tinta-2); }
 .flag.maybe .fp { color: var(--ocre); font-weight: 700; }
 
-/* rodapé do laudo: velocidade e custo */
+/* report footer: speed and cost */
 .speed { display: flex; flex-wrap: wrap; gap: 3px 20px; margin-top: 12px; padding-top: 7px; border-top: 1px dashed var(--fio-forte); font: 400 12.5px/1.5 var(--maquina); color: var(--tinta-2); }
 .speed b { font-weight: 700; color: var(--tinta); }
 .speed svg { width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; color: var(--azul); }
@@ -533,7 +533,7 @@ a { color: var(--azul); }
   .carimbo-palavra { font-size: 50px; }
 }
 @media (min-width: 761px) and (max-width: 1099px) {
-  /* barra do topo apertada: título em duas linhas, métricas empilhadas (rótulo em cima, valor embaixo) */
+  /* tight top bar: title on two lines, metrics stacked (label above, value below) */
   .jev-topbar .jev-apptitle span { display: none; }
   .jev-topbar .jev-apptitle b { font-size: 17px; line-height: 1.05; white-space: normal; }
   .jev-topbar .jev-metric { flex-direction: column; align-items: flex-start; gap: 3px; padding: 3px 1px; font-size: 9.5px; }
@@ -564,7 +564,7 @@ a { color: var(--azul); }
   @keyframes impacto-plano { 58% { transform: translateY(2px); } }
   .lado-laudo::after { inset: 8px -4px -8px 8px; }
   .laudo-tipo { font-size: 15.5px; letter-spacing: .1em; }
-  /* o carimbo sobe para o alto da conclusão, batido por cima do fio do título */
+  /* the stamp moves to the top of the conclusion, hit over the title rule */
   .verdict { display: flex; flex-direction: column; }
   .carimbo-area { order: -1; display: flex; justify-content: flex-end; min-height: 0; margin: -30px -2px 10px 0; }
   .laudo-lado { text-align: left; }
@@ -579,7 +579,7 @@ a { color: var(--azul); }
 }
 @media (max-width: 480px) {
   .jev-topbar .jev-metric.lat { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 0; padding: 3px 1px; }
-  .jev-topbar .jev-metric.lat::before { content: "decisão"; font: 400 9.5px/1 var(--maquina); letter-spacing: .08em; }
+  .jev-topbar .jev-metric.lat::before { content: "decision"; font: 400 9.5px/1 var(--maquina); letter-spacing: .08em; }
   .jev-topbar .jev-metric.lat b { font-size: 13px; }
   .saco-etiqueta { grid-template-columns: minmax(0, 1fr); }
   .etq-num { flex-direction: row; align-items: baseline; gap: 10px; border-right: 0; border-bottom: 1px solid var(--tinta); }

@@ -1,6 +1,6 @@
-// Das respostas do Jev ao "contexto" que os renderizadores usam (site, marca, carrosséis, e-mail e anúncios). Nada aqui decide por palavra-chave:
-// toda escolha criativa é o argmax (ou o sorteio do "Outra versão") das probabilidades que o Jev devolveu.
-// O código só (1) extrai LITERAIS da fala — nome e cidade — e (2) combina escolhas do Jev (ex.: formato × gancho).
+// From the Jev answers to the "context" the renderers use (site, brand, carousels, email and ads). Nothing here decides by keyword:
+// every creative choice is the argmax (or the "Another version" draw) of the probabilities the Jev returned.
+// The code only (1) extracts LITERALS from the speech — name and city — and (2) combines Jev choices (e.g. format × hook).
 import * as B from '../lib/biblioteca.mjs';
 import { ICONE } from '../lib/icones.mjs';
 import { META } from '../lib/perguntas.mjs';
@@ -19,12 +19,14 @@ export const IDX = {
   adEstilo: porId(B.ESTILOS_AD), adCta: porId(B.CTAS_AD), adSelo: porId(B.SELOS_AD), adAnim: porId(B.ANIMACOES_AD),
 };
 
-// ------------------------------------------------------------------ extração literal (nome e cidade)
-const PARADAS = new Set(['e', 'que', 'em', 'no', 'na', 'nos', 'nas', 'aqui', 'fica', 'com', 'pra', 'para', 'mas', 'porque', 'onde', 'tem', 'faz', 'faço',
-  'eu', 'nós', 'a gente', 'somos', 'sou', 'é', 'desde', 'há', 'perto', 'lá', 'aí', 'né', 'tipo', 'clima', 'o', 'a', 'os', 'as', 'um', 'uma', 'meu', 'minha',
+// ------------------------------------------------------------------ literal extraction (name and city)
+const PARADAS = new Set(['and', 'the', 'in', 'at', 'on', 'near', 'here', 'with', 'but', 'because', 'where', 'has', 'does', 'i', 'we', 'are', 'am', 'is',
+  'since', 'from', 'around', 'there', 'like', 'climate', 'a', 'an', 'of', 'my', 'our', 'well', 'very', 'so', 'also', 'already', 'want', 'sell', 'serves',
+  'work', 'works', 'more', 'without', 'only', 'now', 'to', 'for', 'as', 'by', 'e', 'que', 'em', 'no', 'na', 'nos', 'nas', 'aqui', 'fica', 'com', 'pra', 'para', 'mas', 'porque', 'onde', 'tem', 'faz', 'faço',
+  'eu', 'nós', 'a gente', 'somos', 'sou', 'é', 'desde', 'há', 'perto', 'lá', 'aí', 'né', 'tipo', 'o', 'os', 'as', 'um', 'uma', 'meu', 'minha',
   'nosso', 'nossa', 'bem', 'muito', 'então', 'também', 'já', 'quero', 'queria', 'vende', 'vendo', 'atende', 'trabalho', 'trabalha', 'mais', 'sem', 'só', 'agora']);
-const LIGA = new Set(['da', 'do', 'de', 'das', 'dos', '&', 'e']);
-const RE_NOME = /(?:se\s+chama(?:va)?|chamad[oa]|batizad[oa]\s+de|(?:o\s+)?nome\s+(?:dele\s+|dela\s+|d[ao]\s+[a-zà-ú]+\s+)?(?:é|e|vai\s+ser|será))\s*[:,]?\s*["“'«]?([^,.;:!?\n"”'»()]{2,48})/i;
+const LIGA = new Set(['da', 'do', 'de', 'das', 'dos', '&', 'e', 'the', 'of', 'and']);
+const RE_NOME = /(?:is\s+called|named|called|(?:the\s+)?name\s+is|we\s+are|this\s+is|se\s+chama(?:va)?|chamad[oa]|batizad[oa]\s+de|(?:o\s+)?nome\s+(?:dele\s+|dela\s+|d[ao]\s+[a-zà-ú]+\s+)?(?:é|e|vai\s+ser|será))\s*[:,]?\s*["“'«]?([^,.;:!?\n"”'»()]{2,48})/i;
 
 export function extrairNome(texto) {
   const m = String(texto || '').match(RE_NOME);
@@ -33,7 +35,7 @@ export function extrairNome(texto) {
   const out = [];
   for (let i = 0; i < pal.length && out.length < 5; i++) {
     const w = pal[i], lw = w.toLowerCase();
-    if (!out.length && ['o', 'a', 'os', 'as', 'um', 'uma'].includes(lw)) continue;
+    if (!out.length && ['o', 'a', 'os', 'as', 'um', 'uma', 'the', 'an'].includes(lw)) continue;
     if (out.length && LIGA.has(lw) && i + 1 < pal.length && !PARADAS.has(pal[i + 1].toLowerCase())) { if (lw === 'e') break; out.push(lw); continue; }
     if (PARADAS.has(lw)) break;
     out.push(w);
@@ -54,14 +56,14 @@ export function extrairCidade(texto) {
     let m;
     while ((m = re.exec(t))) {
       const fim = m.index + m[0].length;
-      if (melhor && melhor.chave.includes(c.chave) && melhor.ini <= m.index && melhor.fimM >= fim) continue; // pedaço de nome maior
+      if (melhor && melhor.chave.includes(c.chave) && melhor.ini <= m.index && melhor.fimM >= fim) continue; // part of a longer name
       if (!melhor || m.index > melhor.ini) melhor = { ...c, ini: m.index, fimM: fim };
     }
   }
   return melhor ? { nome: melhor.nome, uf: melhor.uf, ddd: melhor.ddd, prep: melhor.prep } : null;
 }
 
-// ------------------------------------------------------------------ leitura das respostas
+// ------------------------------------------------------------------ reading the answers
 export function resposta(R, q) { const m = META[q]; return m && R[m.grupo] ? R[m.grupo][q] : undefined; }
 export function ranking(ans) { return Object.entries((ans && ans.probabilities) || {}).sort((a, b) => b[1] - a[1]); }
 export function escolha(R, O, q) {
@@ -75,7 +77,7 @@ export function escolha(R, O, q) {
 const p = (R, q) => { const a = resposta(R, q); return a && a.type === 'noul' ? a.noul : 0; };
 const prob = (R, q, id) => { const a = resposta(R, q); return (a && a.probabilities && a.probabilities[id]) || 0; };
 
-// ------------------------------------------------------------------ "Outra versão": sorteio pelas probabilidades
+// ------------------------------------------------------------------ "Another version": drawing by probability
 export function candidatas(ans) {
   const r = ranking(ans);
   if (!r.length) return [];
@@ -84,7 +86,7 @@ export function candidatas(ans) {
 }
 export function sortear(R, Oatual, semente = Math.random, travadas = {}) {
   const O = {};
-  // decisões travadas por comando ("muda o logo…", "gostei, mantém") não entram no sorteio
+  // decisions locked by command ("change the logo…", "I like it, keep it") do not enter the draw
   const livres = Object.keys(META).filter((q) => META[q].livre && resposta(R, q) && travadas[q] == null);
   const trocaveis = [];
   for (const q of livres) {
@@ -94,7 +96,7 @@ export function sortear(R, Oatual, semente = Math.random, travadas = {}) {
     if (!alt.length) continue;
     trocaveis.push({ q, alt, peso: alt[0][1] });
   }
-  // troca cada decisão com chance proporcional à confiança que o Jev deu às alternativas; garante ao menos 4 trocas
+  // swaps each decision with a chance proportional to the confidence the Jev gave the alternatives; guarantees at least 4 swaps
   trocaveis.sort((x, y) => y.peso - x.peso);
   const escolhidas = new Set();
   for (const t of trocaveis) if (semente() < clamp(0.2 + t.peso * 1.5, 0.2, 0.8)) escolhidas.add(t.q);
@@ -111,7 +113,7 @@ export function sortear(R, Oatual, semente = Math.random, travadas = {}) {
   }
   return { O, mudancas };
 }
-// mantém só as trocas que ainda são boas depois de uma nova resposta do Jev
+// keeps only the swaps that are still good after a new Jev answer
 export function revalidar(R, O) {
   const out = {};
   for (const [q, id] of Object.entries(O || {})) {
@@ -121,7 +123,7 @@ export function revalidar(R, O) {
   return out;
 }
 
-// ------------------------------------------------------------------ contexto completo
+// ------------------------------------------------------------------ full context
 const EMO = { burger: '🍔', pizza: '🍕', cafe: '☕', cupcake: '🧁', talheres: '🍽️', cloche: '🍽️', chef: '👨‍🍳', tigela: '🥗', taca: '🍷', caneca: '🍺', sorvete: '🍦', trigo: '🥐', chama: '🔥', folha: '🌿', muda: '🌱', maca: '🍎', tesoura: '✂️', bigode: '💈', poste: '💈', gota: '💧', brilho: '✨', flor: '🌷', lotus: '🪷', dente: '🦷', coracao: '💛', pulso: '💓', estetoscopio: '🩺', cruz: '➕', mente: '🧠', maos: '🤲', halter: '💪', pata: '🐾', osso: '🦴', gato: '🐱', grafico: '📈', maleta: '💼', lampada: '💡', balanca: '⚖️', calculadora: '🧮', escudo: '🛡️', engrenagem: '⚙️', codigo: '💻', foguete: '🚀', megafone: '📣', alvo: '🎯', conversa: '💬', livro: '📚', capelo: '🎓', lapis: '✏️', globo: '🌎', estrela: '⭐', casa: '🏡', chave: '🔑', predio: '🏢', compasso: '📐', martelo: '🔨', rolo: '🎨', ferramenta: '🔧', carro: '🚗', cabide: '👗', camiseta: '👕', sacola: '🛍️', loja: '🏪', etiqueta: '🏷️', diamante: '💎', coroa: '👑', camera: '📸', aliancas: '💍', balao: '🎈', presente: '🎁', cama: '🛏️', sol: '☀️', onda: '🌊', montanha: '⛰️', aviao: '✈️', guitarra: '🎸', nota: '🎶', raio: '⚡', relogio: '⏰', moto: '🛵' };
 
 const SEC_ORDEM = ['numeros', 'clientes', 'OFERTA', 'delivery', 'agendamento', 'como_funciona', 'antes_depois', 'sobre', 'galeria', 'equipe', 'depoimentos', 'faq', 'localizacao', 'lead'];
@@ -148,19 +150,19 @@ export function montar({ R, O = {}, texto = '', nomeManual = '', ia = {}, agora 
   const ano = agora.getFullYear() - B.MATURIDADE_ANOS[mat];
   const pack = coerenciaAnos(pack0, ano, agora.getFullYear());
   const dif = E('dif') || 'qualidade';
-  const sobreTxt = pack.sobre.replace(/\b(?:19|20)\d{2}\b/g, String(ano)); // o ano de fundação segue a decisão do Jev (tempo de mercado)
+  const sobreTxt = pack.sobre.replace(/\b(?:19|20)\d{2}\b/g, String(ano)); // the founding year follows the Jev decision (time in business)
   const fator = B.PRECO_FATOR[precoNivel];
   const itens = pack.itens.map(([n, d, v], i) => ({ i, nome: n, desc: d, preco: preco(v, fator, typeof v === 'number' ? pack.unid : ''), base: v }));
-  const handle = slug(nome).slice(0, 24) || 'suamarca';
-  const dominio = `${handle}.com.br`;
-  const ddd = cidade ? cidade.ddd : 11;
-  const telefone = `(${ddd}) 99999-0000`;
-  const endereco = `Rua das Palmeiras, 240 · Centro${cidade ? ` · ${cidade.nome}/${cidade.uf}` : ''}`;
+  const handle = slug(nome).slice(0, 24) || 'yourbrand';
+  const dominio = `${handle}.com`;
+  const ddd = cidade ? cidade.ddd : 555;
+  const telefone = `(${ddd}) 010-0000`;
+  const endereco = `240 Palmeiras Street · Downtown${cidade ? ` · ${cidade.nome}/${cidade.uf}` : ''}`;
   const emojiNivel = typeof E('emoji') === 'number' ? clamp(Math.round(E('emoji')), 0, 3) : 1;
   const ofertaCand = IDX.oferta[E('oferta')] || IDX.oferta.nenhuma;
   const oferta = ofertaCand.id === 'nenhuma' ? null : ofertaCand;
   const icone = ICONE[E('icone')] || ICONE.estrela;
-  // ícones de apoio da ilustração: os que o Jev também achou relevantes (2º e 3º lugar da mesma decisão, 2%+)
+  // support icons for the illustration: the ones the Jev also found relevant (2nd and 3rd place in the same decision, 2%+)
   const apoio = ranking(resposta(R, 'icone')).filter(([id, pr]) => id !== icone.id && pr >= 0.02 && ICONE[id]).slice(0, 2).map(([id]) => ICONE[id]);
   const emo = EMO[icone.id] || '✨';
 
@@ -170,7 +172,7 @@ export function montar({ R, O = {}, texto = '', nomeManual = '', ia = {}, agora 
     mes: B.MESES[agora.getMonth()], dica_t: pack.dica[0], dica: pack.dica[1], item0: pack.itens[0][0], item1: pack.itens[1][0], item3: pack.itens[3][0],
     preco0: itens[0].preco, Cat: cap(pack.cat), Ang: cap(pack.ang[dif] || ''), ang: pack.ang[dif] || '', itensTitulo: pack.itensTitulo,
     num_v: pack.nums[0][0], num_r: pack.nums[0][1], horario: pack.horario, dominio, itens_lower: pack.itensTitulo.toLowerCase(), emo,
-    a_cat: (pack.g === 'f' ? 'a ' : 'o ') + pack.cat, sua_cat: (pack.g === 'f' ? 'sua ' : 'seu ') + pack.cat,
+    a_cat: 'the ' + pack.cat, sua_cat: 'your ' + pack.cat,
   };
 
   const ctx = {
@@ -178,7 +180,7 @@ export function montar({ R, O = {}, texto = '', nomeManual = '', ia = {}, agora 
     itens, handle, dominio, telefone, endereco, emojiNivel, oferta, icone, apoio, emo, base, agora, ia,
   };
 
-  // ---------------- marca
+  // ---------------- brand
   const paleta = IDX.paleta[E('paleta')] || B.PALETAS[0];
   const fonte = IDX.fonte[E('fonte')] || B.FONTES[0];
   ctx.marca = {
@@ -186,7 +188,7 @@ export function montar({ R, O = {}, texto = '', nomeManual = '', ia = {}, agora 
     sloganLib: (IDX.slogan[E('slogan')] || B.SLOGANS[0]).texto,
     estilo: IDX.estilo[E('estilo')] ? E('estilo') : 'classico',
   };
-  // o estilo manuscrito usa uma cursiva própria quando o par de fontes não tem uma
+  // the handwritten style uses its own script face when the font pair has none
   ctx.marca.fontesExtras = ctx.marca.estilo === 'manuscrito' && !fonte.f.scriptLogo ? ['dancing'] : [];
   ctx.marca.slogan = ia.slogan || ctx.marca.sloganLib;
 
@@ -195,7 +197,7 @@ export function montar({ R, O = {}, texto = '', nomeManual = '', ia = {}, agora 
   const titulo = IDX.titulo[E('titulo')] || B.TITULOS[0];
   const cta = IDX.cta[E('cta')] || B.CTAS[0];
   const dens = typeof E('dens') === 'number' ? E('dens') : 2;
-  // variantes da seção de oferta são mutuamente exclusivas: fica a que o Jev achou mais provável (se ≥ 0,5)
+  // offer-section variants are mutually exclusive: the most probable one (if ≥ 0.5) stays
   const ofertaSec = OFERTA_SECS.map((s) => [s, p(R, `sec_${s}`)]).sort((a, b) => b[1] - a[1])[0];
   let secs = B.SECOES.map((s) => s.id).filter((s) => !OFERTA_SECS.includes(s)).map((s) => [s, p(R, `sec_${s}`)]);
   if (ofertaSec && ofertaSec[1] >= 0.5) secs.push(['OFERTA', ofertaSec[1] + 0.2]);
@@ -215,7 +217,7 @@ export function montar({ R, O = {}, texto = '', nomeManual = '', ia = {}, agora 
     sobre: ia.sobre || sobreTxt, sobreLib: sobreTxt,
   };
 
-  // ---------------- carrosséis (decisão conjunta formato × gancho, sem repetir formato nem diferencial)
+  // ---------------- carousels (joint format × hook decision, without repeating format or differentiator)
   ctx.carEstilo = IDX.carEstilo[E('car_estilo')] || B.ESTILOS_CAR[0];
   const posts = [];
   const usadosFmt = new Set(), usadosAng = new Set();
@@ -258,28 +260,28 @@ export function montar({ R, O = {}, texto = '', nomeManual = '', ia = {}, agora 
   }
   ctx.posts = posts;
 
-  // ---------------- e-mail marketing (tipo × assunto casados) e assinatura
+  // ---------------- email marketing (type × subject matched) and signature
   ctx.email = montarEmail(R, O, E, ctx, base, ia);
-  // ---------------- anúncios de display (conceito × título casados)
+  // ---------------- display ads (concept × title matched)
   ctx.anuncios = montarAnuncios(R, O, E, ctx, base, ia);
   return ctx;
 }
 
-// botão secundário do topo: nunca repete o principal ("Ver o cardápio" × "Ver cardápio"), e cada rótulo vem com o seu
-// destino (id da seção, sem o "s-"): "Ver <itens>" → a seção dos itens; "Nossa história" → a seção sobre; "Saiba mais"
-// → a seção dos itens ou, sem ela, a 1ª seção da página (a página tem sempre 4 ou mais)
+// top secondary button: never repeats the main one ("See the menu" × "See menu"), and each label comes with its
+// destination (section id, without the "s-"): "See <itens>" → the items section; "Our story" → the about section; "Learn more"
+// → the items section or, without it, the 1st section of the page (the page always has 4 or more)
 function secundarioDe(ctaTxt, itensSec, pack, secoes) {
-  const norm = (t) => semAcento(String(t)).toLowerCase().replace(/\b(o|a|os|as|nosso|nossa)\b/g, '').replace(/\s+/g, ' ').trim();
+  const norm = (t) => semAcento(String(t)).toLowerCase().replace(/\b(o|a|os|as|nosso|nossa|the|our)\b/g, '').replace(/\s+/g, ' ').trim();
   const cand = [
-    itensSec ? { texto: `Ver ${pack.itensTitulo.toLowerCase()}`, alvo: itensSec } : null,
-    secoes.includes('sobre') ? { texto: 'Nossa história', alvo: 'sobre' } : null,
-    { texto: 'Saiba mais', alvo: itensSec || secoes[0] || 'hero' },
+    itensSec ? { texto: `See ${pack.itensTitulo.toLowerCase()}`, alvo: itensSec } : null,
+    secoes.includes('sobre') ? { texto: 'Our story', alvo: 'sobre' } : null,
+    { texto: 'Learn more', alvo: itensSec || secoes[0] || 'hero' },
   ].filter(Boolean);
   return cand.find((c) => norm(c.texto) !== norm(ctaTxt)) || cand[cand.length - 1];
 }
 
-// Os números "N anos de casa" do pacote seguem o tempo de mercado que o Jev decidiu (senão: "desde 2025" ao lado de
-// "14 anos de mercado"). Negócio aberto este ano mostra o ano de abertura; garantia ("1 ano de garantia") não muda.
+// The package's "N years in business" numbers follow the time in business the Jev decided (otherwise: "since 2025" next to
+// "14 years in business"). A business opened this year shows the opening year; a warranty ("1-year warranty") does not change.
 function coerenciaAnos(pack, ano, hoje) {
   const anos = hoje - ano;
   const plural = (n) => (n === 1 ? 'ano' : 'anos');
@@ -288,14 +290,14 @@ function coerenciaAnos(pack, ano, hoje) {
     const m1 = /^(\d+)\s*anos?$/i.exec(v);
     const m2 = /^\d+$/.test(v) && /^anos?\b/i.test(r);
     if (!m1 && !m2) return [v, r];
-    if (anos < 1) return [String(ano), 'o ano em que abrimos as portas'];
+    if (anos < 1) return [String(ano), 'the year we opened our doors'];
     return m1 ? [`${anos} ${plural(anos)}`, r] : [String(anos), r.replace(/^anos?/i, plural(anos))];
   });
   const ang = Object.fromEntries(Object.entries(pack.ang).map(([k, t]) => [k, String(t).replace(/\b(?:19|20)\d{2}\b/g, String(ano))]));
   return { ...pack, nums, ang };
 }
 
-// melhor par (a, b) pelas probabilidades do Jev, respeitando quais b combinam com cada a; override do "Outra versão" vence
+// best pair (a, b) by Jev probability, respecting which b's match each a; the "Another version" override wins
 function melhorPar(R, O, qa, qb, listaA, listaB, combina) {
   const aA = resposta(R, qa), aB = resposta(R, qb);
   let melhor = null;
@@ -310,20 +312,20 @@ function melhorPar(R, O, qa, qb, listaA, listaB, combina) {
 }
 
 const PREHEADER = {
-  boas_vindas: 'Separamos um presente e o caminho mais rápido para você {verbo}.',
-  newsletter: 'Novidades, bastidores e uma dica rápida de {mes} para você.',
-  promocao: '{Oferta_frase}. Aproveite antes que acabe.',
-  lancamento: 'Chegou {item3}. Você é uma das primeiras pessoas a saber.',
-  reengajamento: 'Guardamos um lugar para você. E um presente também.',
+  boas_vindas: 'We saved you a gift and the fastest way to {verbo}.',
+  newsletter: 'News, behind the scenes and a quick {mes} tip for you.',
+  promocao: '{Oferta_frase}. Grab it before it is gone.',
+  lancamento: '{item3} is here. You are one of the first people to know.',
+  reengajamento: 'We saved you a seat. And a gift too.',
 };
 const INTRO = {
-  boas_vindas: 'Que bom ter você por aqui! A partir de agora você recebe em primeira mão as novidades {da_marca}. Para começar bem: {oferta_frase_ou}.',
-  newsletter: '{mes_cap} foi cheio de novidades por aqui. Separamos o que mais fez sucesso, uma dica rápida e um pouco dos bastidores.',
-  promocao: 'Por pouco tempo, {oferta_frase_ou}. Escolha o seu favorito e garanta antes que acabe.',
-  lancamento: 'Depois de muito teste e ajuste, chegou {item3}. {Item3_desc}. Você é uma das primeiras pessoas a saber.',
-  reengajamento: 'Faz um tempinho que você não aparece, e a gente sentiu sua falta. Enquanto isso, muita coisa boa aconteceu por aqui.',
+  boas_vindas: 'Great to have you here! From now on you get the news {da_marca} first. To start well: {oferta_frase_ou}.',
+  newsletter: '{mes_cap} was full of news around here. We picked what worked best, a quick tip and a bit of the behind the scenes.',
+  promocao: 'For a short time only, {oferta_frase_ou}. Pick your favorite and grab it before it is gone.',
+  lancamento: 'After a lot of testing and tuning, {item3} is here. {Item3_desc}. You are one of the first people to know.',
+  reengajamento: 'It has been a while since you stopped by, and we missed you. Meanwhile, a lot of good things happened around here.',
 };
-const VERBO_OBJ = { vender_online: 'comprar', delivery: 'pedir', agendar: 'agendar', orcamento: 'pedir um orçamento', leads: 'falar com a gente', visitar: 'visitar a gente', redes: 'acompanhar a gente' };
+const VERBO_OBJ = { vender_online: 'buy', delivery: 'order', agendar: 'book', orcamento: 'request a quote', leads: 'talk to us', visitar: 'visit us', redes: 'follow us' };
 
 function montarEmail(R, O, E, ctx, base, ia) {
   const pr = (q) => { const a = resposta(R, q); return a && a.type === 'noul' ? a.noul : 0; };
@@ -333,8 +335,8 @@ function montarEmail(R, O, E, ctx, base, ia) {
   const tipo = par.a, assunto = par.b;
   const pk = ctx.pack, it3 = ctx.itens[3];
   const v = {
-    ...base, verbo: VERBO_OBJ[ctx.obj.id] || 'falar com a gente', Oferta_frase: cap(ctx.oferta ? ctx.oferta.frase : 'uma condição especial esta semana'),
-    oferta_frase_ou: ctx.oferta ? ctx.oferta.frase : 'um atendimento feito com todo o capricho', da_marca: `da ${ctx.nome}`,
+    ...base, verbo: VERBO_OBJ[ctx.obj.id] || 'talk to us', Oferta_frase: cap(ctx.oferta ? ctx.oferta.frase : 'a special deal this week'),
+    oferta_frase_ou: ctx.oferta ? ctx.oferta.frase : 'service done with all the care in the world', da_marca: `from ${ctx.nome}`,
     mes_cap: cap(B.MESES[ctx.agora.getMonth()]), Item3_desc: cap(it3.desc), item3: it3.nome,
   };
   const assuntoLib = preencher(assunto.texto, v, ctx.emojiNivel);
@@ -347,11 +349,11 @@ function montarEmail(R, O, E, ctx, base, ia) {
   const email = {
     tipo, assuntoOpcao: assunto, assunto: ia.assunto || assuntoLib, assuntoLib, preheader: ia.preheader || preLib, preheaderLib: preLib, intro: ia.email || introLib, introLib,
     cabecalho: E('em_cabecalho') || 'faixa', hero: E('em_hero') || 'ilustracao', cta: { ...ctaE, texto: preencher(ctaE.texto, v, 0) }, blocos,
-    remetente: { nome: ctx.nome, email: `contato@${ctx.dominio}` },
+    remetente: { nome: ctx.nome, email: `hello@${ctx.dominio}` },
     ass: {
       layout: E('ass_layout') || 'classica', banner: E('ass_banner') || 'nenhum', pessoaId,
-      nome: pessoaId === 'equipe' ? `Equipe ${ctx.nome}` : `${pn} ${SOBRENOMES[(ctx.nome.length + pn.length) % SOBRENOMES.length]}`,
-      cargo: pessoaId === 'equipe' ? cap(pk.cat) : pc, email: pessoaId === 'equipe' ? `contato@${ctx.dominio}` : `${slugPessoa(pn)}@${ctx.dominio}`,
+      nome: pessoaId === 'equipe' ? `${ctx.nome} Team` : `${pn} ${SOBRENOMES[(ctx.nome.length + pn.length) % SOBRENOMES.length]}`,
+      cargo: pessoaId === 'equipe' ? cap(pk.cat) : pc, email: pessoaId === 'equipe' ? `hello@${ctx.dominio}` : `${slugPessoa(pn)}@${ctx.dominio}`,
     },
   };
   return email;
@@ -369,20 +371,20 @@ function montarAnuncios(R, O, E, ctx, base, ia) {
   return {
     conceito: par.a, tituloOpcao: par.b, titulo: ia.anuncio || tituloLib, tituloLib, estilo: E('ad_estilo') || 'produto',
     cta: { ...ctaA, texto: preencher(ctaA.texto, v, 0) }, selo: E('ad_selo') || 'nenhum', fundo: E('ad_fundo') || 'solido', anim: E('ad_anim') || 'sequencia',
-    item: par.a.id === 'novidade' || /\{item3\}/.test(par.b.texto) ? ctx.itens[3] : ctx.itens[0], // a novidade mostra o item novo
+    item: par.a.id === 'novidade' || /\{item3\}/.test(par.b.texto) ? ctx.itens[3] : ctx.itens[0], // the new-arrival concept shows the new item
   };
 }
 
-// ------------------------------------------------------------------ bibliotecas de texto (legendas)
+// ------------------------------------------------------------------ text libraries (captions)
 const LEGENDAS_MODELO = {
   curta: '{Ang}. {e1:{emo}}\n{cta}',
-  historia: '{sobre1} Hoje, {ang}. {e2:{emo}}\n{cta}',
-  lista: 'Por que {nome}?\n✔️ {Ang}\n✔️ {Ang2}\n✔️ {Ang3}\n{cta}',
-  pergunta: '{item0} ou {item1}: qual é a sua cara? {e1:👇}\nConta pra gente nos comentários!',
-  urgencia: '{e1:⏰} Por tempo limitado: {oferta_frase}. {Ang}.\n{cta}',
+  historia: '{sobre1} Today, {ang}. {e2:{emo}}\n{cta}',
+  lista: 'Why {nome}?\n✔️ {Ang}\n✔️ {Ang2}\n✔️ {Ang3}\n{cta}',
+  pergunta: '{item0} or {item1}: which one is you? {e1:👇}\nTell us in the comments!',
+  urgencia: '{e1:⏰} Limited time: {oferta_frase}. {Ang}.\n{cta}',
   educativa: '{dica_t}: {dica} {e1:💡}\n{cta}',
 };
-// preencher() não aninha chaves; resolvo {emo} antes
+// preencher() does not nest braces; the {emo} is resolved first
 for (const k of Object.keys(LEGENDAS_MODELO)) LEGENDAS_MODELO[k] = LEGENDAS_MODELO[k].replace(/\{e([123]):\{emo\}\}/g, '{e$1:EMO}');
 const _preencher = preencher;
 function preencherLeg(m, v, n) { return _preencher(m.replace(/EMO/g, v.emo || '✨'), v, n); }

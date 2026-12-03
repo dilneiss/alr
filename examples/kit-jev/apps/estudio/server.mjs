@@ -1,8 +1,8 @@
-// Estúdio por Voz — a pessoa fala do negócio e 5 peças (site, identidade visual, 3 carrosséis de Instagram, e-mail
-// marketing com assinatura e anúncios de display) se montam AO MESMO TEMPO, mudando enquanto ela fala. A cada pausa na
-// fala a transcrição vem para cá e disparamos 6 chamadas PARALELAS ao Jev (uma por grupo, 89 perguntas tipadas no total).
+// Voice Studio — the person talks about the business and 5 pieces (site, visual identity, 3 Instagram carousels, email
+// marketing with signature and display ads) come together AT THE SAME TIME, changing as they speak. At every speech pause
+// the transcript comes here and we fire 6 PARALLEL calls to Jev (one per group, 89 typed questions in total).
 // Cada grupo volta por SSE assim que o Jev responde, para o painel correspondente acender na hora.
-// Extra (botão): o modelo de texto reescreve os textos com base na fala + decisões do Jev, em streaming.
+// Extra (button): the text model rewrites the texts from the speech + Jev decisions, in streaming.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,15 +22,15 @@ const IDS_EXEMPLO = new Set(EXEMPLOS.map((e) => e.id));
 
 const LIMITES = { textoMin: 3, textoMax: 3000, jevMax: 1500, porSessao: +(process.env.MAX_UPDATES_PER_SESSION || 260) };
 
-// ---------- estatística global (só contadores) ----------
+// ---------- global statistics (counters only) ----------
 const STATS = path.join(DATA_DIR, 'stats.json');
 let stats = { atualizacoes: 0, decisoes: 0, textos_ia: 0 };
 try { stats = { ...stats, ...JSON.parse(fs.readFileSync(STATS, 'utf8')) }; } catch {}
 let sujo = false;
 setInterval(() => { if (sujo) { sujo = false; fs.writeFile(STATS, JSON.stringify(stats), () => {}); } }, 3000).unref();
 
-// ---------- economia: falas simuladas (exemplos) são ao vivo até uma cota por IP/hora; depois o gateway ----------
-// reaproveita a resposta idêntica em cache. Microfone e texto digitado são sempre ao vivo.
+// ---------- economy: simulated speeches (examples) run live up to a quota per IP/hour; after that the gateway ----------
+// reuses the identical cached answer. Microphone and typed text are always live.
 const SIM_AO_VIVO_POR_HORA = +(process.env.SIM_LIVE_PER_IP_HOUR || 120);
 const cotaSim = new Map();
 function simAoVivo(ip) {
@@ -54,17 +54,17 @@ app.get('/api/config', async () => ({
 app.get('/api/stats', () => ({ ok: true, ...stats }));
 app.get('/api/local', async () => ({ ok: true, pronto: await localReady(), ...localInfo() }));
 
-// ---------- decisões do Jev: 6 chamadas em paralelo, cada grupo volta por SSE assim que fica pronto ----------
+// ---------- Jev decisions: 6 parallel calls, each group comes back over SSE as soon as it is ready ----------
 app.post('/api/decidir', async ({ body, jev, ip, sse }) => {
   const texto = limpar(body && body.texto, LIMITES.textoMax + 1);
-  if (texto.length < LIMITES.textoMin) throw new HttpError(400, 'Fale ou digite um pouco sobre o seu negócio.');
-  if (texto.length > LIMITES.textoMax) throw new HttpError(400, `Texto longo demais (máximo ${LIMITES.textoMax} caracteres).`);
+  if (texto.length < LIMITES.textoMin) throw new HttpError(400, 'Speak or type a little about your business.');
+  if (texto.length > LIMITES.textoMax) throw new HttpError(400, `Text too long (maximum ${LIMITES.textoMax} characters).`);
   const paraJev = texto.length > LIMITES.jevMax ? '…' + texto.slice(-LIMITES.jevMax) : texto;
   const exemplo = IDS_EXEMPLO.has(String(body.exemplo || ''));
   const cache = exemplo ? !simAoVivo(ip) : false;
   const st = estado(paraJev);
   const seq = Number.isFinite(+body.seq) ? +body.seq : 0;
-  // roteador: com algo já criado, o Jev diz se a última fala descreve o negócio ou manda mudar uma peça (em paralelo)
+  // router: once something is created, Jev says whether the latest utterance describes the business or asks to change a piece (in parallel)
   const ultima = limpar(body && body.ultima, 400);
   const comRota = !!(body && body.rota) && ultima.length >= 3;
 
@@ -97,16 +97,16 @@ app.post('/api/decidir', async ({ body, jev, ip, sse }) => {
   return undefined;
 }, { rate: 70 });
 
-// ---------- modelo de texto: reescreve os textos com a fala + decisões do Jev (streaming) ----------
+// ---------- text model: rewrites the texts from the speech + Jev decisions (streaming) ----------
 const gerando = new Set();
 app.post('/api/escrever', async ({ body, ip, sse }) => {
   const texto = limpar(body && body.texto, LIMITES.textoMax);
-  if (texto.length < LIMITES.textoMin) throw new HttpError(400, 'Fale sobre o seu negócio primeiro — a IA de texto escreve a partir da sua fala.');
+  if (texto.length < LIMITES.textoMin) throw new HttpError(400, 'Talk about your business first — the text AI writes from your speech.');
   const d = body && typeof body.decisoes === 'object' && body.decisoes ? body.decisoes : {};
-  if (gerando.has(ip)) throw new HttpError(429, 'Já estou escrevendo os seus textos — espere terminar.', 'llm_um_por_vez');
-  if (!(await localReady())) throw new HttpError(503, 'O modelo de texto está carregando agora (leva alguns minutos depois de reiniciar o servidor). Enquanto isso, os textos vêm da biblioteca escolhida pelo Jev.', 'llm_down');
+  if (gerando.has(ip)) throw new HttpError(429, 'I am already writing your texts — wait for it to finish.', 'llm_um_por_vez');
+  if (!(await localReady())) throw new HttpError(503, 'The text model is loading right now (it takes a few minutes after a server restart). Meanwhile, the texts come from the library Jev chose.', 'llm_down');
   const info = localInfo();
-  if (info.running && info.waiting >= +(process.env.LOCAL_LLM_MAX_QUEUE || 8)) throw new HttpError(429, 'A fila do modelo de texto está cheia agora. Tente de novo em alguns segundos.', 'llm_busy');
+  if (info.running && info.waiting >= +(process.env.LOCAL_LLM_MAX_QUEUE || 8)) throw new HttpError(429, 'The text model queue is full right now. Try again in a few seconds.', 'llm_busy');
 
   const messages = montarPrompt(texto, d);
   gerando.add(ip);
@@ -138,7 +138,7 @@ app.post('/api/escrever', async ({ body, ip, sse }) => {
   return undefined;
 }, { rate: 8 });
 
-// ---------- roteador de uma frase que terminou: descreve o negócio ou manda mudar uma peça? ----------
+// ---------- router for a finished sentence: does it describe the business or ask to change a piece? ----------
 app.post('/api/rota', async ({ body, jev, ip }) => {
   const ultima = limpar(body && body.ultima, 400);
   if (ultima.length < 3) throw new HttpError(400, 'Frase curta demais.');
@@ -148,7 +148,7 @@ app.post('/api/rota', async ({ body, jev, ip }) => {
   return { ok: true, ultima, tipo: a.tipo.choice, p_tipo: pr('tipo'), alvo: a.alvo.choice, p_alvo: pr('alvo'), latency_ms: r.latency_ms, cost: r.cost, _jev: r.debug };
 }, { rate: 90 });
 
-// paleta de hoje para resolver "cor da marca": a que o cliente manda em `marca.cores`; senão, a da escolha atual (atuais.paleta)
+// today’s palette for resolving "brand color": the one the client sends in `marca.cores`; otherwise the current choice’s (atuais.paleta)
 function marcaDoCorpo(body) {
   const m = lerMarca(body && body.marca);
   if (m) return m;
@@ -157,10 +157,10 @@ function marcaDoCorpo(body) {
   return p ? lerMarca({ cores: p.c }) : null;
 }
 
-// ---------- comando por voz ou digitado: (rota, se faltar) + novas escolhas da peça pedida + ajustes livres ----------
-// Numa chamada só vão as perguntas da peça (com "manter") e as do ajuste (aj_*: fundo, degradê, caixa alta, tamanho…).
+// ---------- voice or typed command: (route, if missing) + new choices for the requested piece + free adjustments ----------
+// A single call carries the piece questions (with "keep") and the adjustment ones (aj_*: background, gradient, caps, size…).
 // A resposta de sempre ganha `modo` ('biblioteca' | 'ajuste' | 'ambos' | 'nenhum') e `ajustes` (sempre um array).
-// `answers` continua sendo só a das perguntas da peça (null quando o alvo não tem): aplique-as com modo biblioteca ou ambos.
+// `answers` still holds only the piece questions (null when the target has none): apply them with library or both mode.
 app.post('/api/comando', async ({ body, jev }) => {
   const comando = limpar(body && body.comando, 400);
   if (comando.length < 3) throw new HttpError(400, 'Diga ou digite o que quer mudar (ex.: “muda o logo pra ficar tipo selo”).');
@@ -178,7 +178,7 @@ app.post('/api/comando', async ({ body, jev }) => {
   for (const q of ALVOS[alvo] || []) if (recebidos[q] != null) atuais[q] = limpar(recebidos[q], 80);
   let answers = null, dbg = null, lat = null, modo = 'nenhum', ajustes = [], answersAjuste = null;
   if (tipo === 'comando_de_edicao') {
-    // alvo tudo, nenhum ou fora de ALVOS: vão só as perguntas do ajuste (e as da peça, quando existem)
+    // target tudo, nenhum or outside ALVOS: only the adjustment questions go (and the piece ones, when they exist)
     const qPeca = ALVOS[alvo] ? perguntasComando(alvo, atuais) : {};
     const r = await jev({ state: estadoComando(descricao, comando, atuais), questions: { ...qPeca, ...PERGUNTAS_AJUSTE } });
     const a = r.answers || {};
@@ -193,7 +193,7 @@ app.post('/api/comando', async ({ body, jev }) => {
   return { ok: true, tipo, alvo, p_tipo: pTipo, p_alvo: pAlvo, answers, modo, ajustes, answers_ajuste: answersAjuste, latency_ms: lat, custo, ms: Math.round(performance.now() - t0), _jev: [rotaDbg, dbg].filter(Boolean) };
 }, { rate: 40 });
 
-// ---------- projetos e versões: cada estado vira uma "receita" (decisões + travas + textos) que redesenha tudo ----------
+// ---------- projects and versions: each state becomes a "recipe" (decisions + locks + texts) that redraws everything ----------
 const PROJ = path.join(DATA_DIR, 'projetos');
 fs.mkdirSync(PROJ, { recursive: true });
 const MAX_VERSOES = 300, MAX_PROJETOS = 200;
@@ -201,8 +201,8 @@ const idOk = (s) => /^[a-z0-9]{10}$/.test(String(s || ''));
 const novoId = () => crypto.randomBytes(8).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, '').padEnd(10, '0').slice(0, 10);
 const arqIndice = (id) => path.join(PROJ, `${id}.json`);
 function lerIndice(id) {
-  if (!idOk(id)) throw new HttpError(404, 'Projeto não encontrado.');
-  try { return JSON.parse(fs.readFileSync(arqIndice(id), 'utf8')); } catch { throw new HttpError(404, 'Projeto não encontrado.'); }
+  if (!idOk(id)) throw new HttpError(404, 'Project not found.');
+  try { return JSON.parse(fs.readFileSync(arqIndice(id), 'utf8')); } catch { throw new HttpError(404, 'Project not found.'); }
 }
 function gravar(arq, obj) { const tmp = arq + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(obj)); fs.renameSync(tmp, arq); }
 function podar() {
@@ -228,7 +228,7 @@ app.get('/api/projetos', () => {
       if (!i.versoes.length) continue;
       const u = i.versoes[i.versoes.length - 1];
       lista.push({ id: i.id, nome: i.nome, atualizado: i.atualizado, n: i.versoes.length, ultima: u.id, cores: u.resumo && u.resumo.cores, seg: u.resumo && u.resumo.seg });
-    } catch { /* índice corrompido: ignora */ }
+    } catch { /* corrupted index: ignore it */ }
   }
   lista.sort((a, b) => b.atualizado - a.atualizado);
   return { ok: true, projetos: lista.slice(0, 40) };
@@ -237,10 +237,10 @@ app.get('/api/projetos/:id', ({ params }) => ({ ok: true, projeto: lerIndice(par
 app.post('/api/projetos/:id/versoes', ({ params, body }) => {
   const idx = lerIndice(params.id);
   const receita = body && body.receita;
-  if (!receita || typeof receita !== 'object' || !receita.R) throw new HttpError(400, 'Versão sem receita.');
+  if (!receita || typeof receita !== 'object' || !receita.R) throw new HttpError(400, 'Version without a recipe.');
   const j = JSON.stringify(receita);
-  if (j.length > 300_000) throw new HttpError(413, 'Versão grande demais.');
-  // miniatura do logo: só SVG simples (sem script, foreignObject, eventos ou links externos); o resto é descartado
+  if (j.length > 300_000) throw new HttpError(413, 'Version too large.');
+  // logo thumbnail: simple SVG only (no script, foreignObject, events or external links); the rest is discarded
   const svg = typeof body.logo_svg === 'string' ? body.logo_svg : '';
   const logo = svg.startsWith('<svg') && svg.length < 40_000 && !/<script|<foreignObject|<iframe|<use\b|\son[a-z]+\s*=|javascript:|href\s*=\s*["'](?!#)/i.test(svg) ? svg : '';
   const n = (idx.versoes.length ? idx.versoes[idx.versoes.length - 1].n : 0) + 1;
@@ -263,14 +263,14 @@ app.post('/api/projetos/:id/versoes', ({ params, body }) => {
 }, { rate: 120 });
 app.get('/api/projetos/:id/versoes/:vid', ({ params }) => {
   const idx = lerIndice(params.id);
-  if (!idx.versoes.some((v) => v.id === params.vid)) throw new HttpError(404, 'Versão não encontrada.');
+  if (!idx.versoes.some((v) => v.id === params.vid)) throw new HttpError(404, 'Version not found.');
   return { ok: true, receita: JSON.parse(fs.readFileSync(path.join(PROJ, idx.id, `${params.vid}.json`), 'utf8')) };
 });
 app.get('/api/projetos/:id/versoes/:vid/logo', ({ params, res }) => {
   const idx = lerIndice(params.id);
   const v = idx.versoes.find((x) => x.id === params.vid);
   const arq = v && path.join(PROJ, idx.id, `${v.id}.svg`);
-  if (!v || !fs.existsSync(arq)) throw new HttpError(404, 'Logo não encontrado.');
+  if (!v || !fs.existsSync(arq)) throw new HttpError(404, 'Logo not found.');
   res.writeHead(200, {
     'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff',
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; sandbox",

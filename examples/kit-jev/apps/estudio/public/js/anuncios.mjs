@@ -1,16 +1,16 @@
-// Anúncios de display do Estúdio por Voz: um kit de banners HTML5 nos tamanhos padrão IAB.
-// Cada banner nasce das decisões do Jev (ctx.anuncios: conceito × título, estilo, botão, selo, cores e animação) e da
-// marca (paleta, fontes, logo, ilustração, cantos, botão e textura do site). Texto só do contexto.
-// HTML por string (o estúdio redesenha várias vezes por minuto); aparência e movimento em ../css/anuncios.css
-// (prefixo ad-), só CSS: nada de setInterval. Os banners têm o tamanho EXATO em px; painel e vitrines só escalam.
+// Display ads for the Voice Studio: an HTML5 banner kit in the standard IAB sizes.
+// Each banner comes from the Jev decisions (ctx.anuncios: concept × title, style, button, badge, colors and animation) and from the
+// brand (palette, fonts, logo, illustration, corners, button and site texture). Copy only from the context.
+// HTML as strings (the studio re-renders several times a minute); look and motion in ../css/anuncios.css
+// (ad- prefix), CSS only: no setInterval. The banners have the EXACT size in px; panel and showcases only scale.
 import { esc, mix, rgba, contraste, sobre, lum, hexRgb, iniciais, rnd, cap } from './util.mjs';
 import { arte, padrao } from './arte.mjs';
 import { logoSVG, simboloSVG, carregarFontes, fontesCarregadas } from './marca.mjs';
 import { UI, ICONE } from '../lib/icones.mjs';
 import { resolverAjustes, valorPara, fundoDe, suavizar, amostras, mediaCor, gradiente, corTextoPara, estiloAjustes } from './ajustes-css.mjs';
 
-// ajustes de estilo (ajustes-css.mjs) que valem para os banners: o fundo entra no ESQUEMA de cor (tinta, botão,
-// cartões e selos recalculados sobre o fundo novo), a caixa e o tamanho dos títulos entram no encaixe
+// style adjustments (ajustes-css.mjs) that apply to the banners: the background goes into the COLOR SCHEME (ink, button,
+// cards and badges recomputed over the new background), title case and size enter the fitting
 const AJ = new WeakMap();
 function ajustesAds(ctx) {
   if (!ctx || !Array.isArray(ctx.ajustes) || !ctx.ajustes.length) return null;
@@ -24,19 +24,19 @@ function ajustesAds(ctx) {
 
 // [largura, altura, nome, id]
 export const TAMANHOS = [
-  [300, 250, 'Retângulo médio', 'retangulo'],
+  [300, 250, 'Medium rectangle', 'retangulo'],
   [728, 90, 'Super banner', 'superbanner'],
-  [160, 600, 'Arranha-céu largo', 'arranhaceu'],
+  [160, 600, 'Wide skyscraper', 'arranhaceu'],
   [320, 50, 'Banner de celular', 'celular'],
-  [300, 600, 'Meia página', 'meiapagina'],
+  [300, 600, 'Half page', 'meiapagina'],
   [970, 250, 'Billboard', 'billboard'],
 ];
 const IAB = { retangulo: 'Medium Rectangle', superbanner: 'Leaderboard', arranhaceu: 'Wide Skyscraper', celular: 'Mobile Leaderboard', meiapagina: 'Half Page', billboard: 'Billboard' };
 const ORDEM_PRANCHA = ['billboard', 'superbanner', 'celular', 'meiapagina', 'arranhaceu', 'retangulo'];
 
 // Largura dos caracteres (em) de cada fonte da biblioteca, por classe, medida no peso de uso:
-// [estreitas il.,:;!|' · ftrj · mw · demais minúsculas · IJ · MW · demais maiúsculas · algarismos · espaço · $%&?/+-].
-// Com a fonte já carregada, a medida vem do canvas (exata); antes disso, desta tabela (o app redesenha quando a fonte chega).
+// [narrow il.,:;!|' · ftrj · mw · other lowercase · IJ · MW · other uppercase · digits · space · $%&?/+-].
+// With the font already loaded, the measurement comes from the canvas (exact); before that, from this table (the app re-renders when the font arrives).
 const TAB_D = {
   'Bodoni Moda': [0.259, 0.379, 0.825, 0.57, 0.438, 0.96, 0.707, 0.552, 0.25, 0.624], 'Instrument Serif': [0.225, 0.27, 0.65, 0.41, 0.249, 0.658, 0.486, 0.386, 0.17, 0.446],
   Anton: [0.234, 0.299, 0.727, 0.483, 0.346, 0.729, 0.462, 0.478, 0.234, 0.515], Outfit: [0.279, 0.388, 0.829, 0.553, 0.412, 0.93, 0.686, 0.557, 0.19, 0.555],
@@ -48,7 +48,7 @@ const TAB_D = {
   Righteous: [0.259, 0.371, 0.76, 0.562, 0.344, 0.82, 0.643, 0.57, 0.28, 0.534], Syne: [0.358, 0.557, 1.558, 0.995, 0.712, 1.731, 1.198, 1.029, 0.31, 0.89],
   Caveat: [0.203, 0.301, 0.543, 0.379, 0.362, 0.724, 0.509, 0.449, 0.242, 0.441],
 };
-// fontes de texto no peso 800 (botão, cupom, selos)
+// text fonts at weight 800 (button, coupon, badges)
 const TAB_B = {
   Jost: [0.323, 0.336, 0.791, 0.562, 0.325, 0.978, 0.689, 0.636, 0.3, 0.632], Outfit: [0.287, 0.4, 0.839, 0.562, 0.428, 0.939, 0.695, 0.564, 0.185, 0.559],
   Archivo: [0.303, 0.357, 0.898, 0.612, 0.479, 0.946, 0.737, 0.625, 0.189, 0.611], 'Space Grotesk': [0.286, 0.389, 0.819, 0.597, 0.437, 0.89, 0.626, 0.593, 0.254, 0.568],
@@ -68,7 +68,7 @@ const tabelaEm = (p, tab) => {
   }
   return w;
 };
-// largura (em, sem tracking) de uma palavra na fonte: canvas quando a fonte está carregada, senão a tabela
+// width (in em, without tracking) of a word in the font: canvas when the font is loaded, otherwise the table
 let cv2d = null;
 const CACHE_EM = new Map();
 function larguraEm(p, familia, peso, tab) {
@@ -87,7 +87,7 @@ function larguraEm(p, familia, peso, tab) {
       return v;
     }
   }
-  return tabelaEm(p, tab) * 1.07; // a tabela é média por classe: erra até ~8% numa palavra; melhor sobrar que estourar
+  return tabelaEm(p, tab) * 1.07; // the table is an average per class: it can be off by ~8% on a word; better to have slack than to overflow
 }
 const fam1 = (s) => String(s || '').split(',')[0].replace(/["']/g, '').trim();
 const f1 = (v) => Math.round(v * 10) / 10;
@@ -99,8 +99,8 @@ const estrelas = (n = 5, cls = 'ad-est') => `<span class="${cls}" aria-label="${
 const dist = (a, b) => { const A = hexRgb(a), B = hexRgb(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
 const primeiro = (lista, ok, reserva) => lista.find((x) => x && ok(x)) || reserva;
 
-// paleta da marca "vista" sobre outro fundo: é o que a arte() e o logo recebem para continuarem legíveis
-// (no vermelho da marca, o medalhão vira branco; no papel claro de uma marca escura, o nome vira escuro…)
+// the brand palette "seen" over another background: what arte() and the logo receive to stay readable
+// (on the brand red, the medallion turns white; on the light paper of a dark brand, the name turns dark…)
 function paletaSobre(c, base) {
   if (base === c.bg) return c;
   const dark = lum(base) < 0.18;
@@ -122,7 +122,7 @@ function paletaSobre(c, base) {
 }
 const ctxCom = (ctx, cores) => (cores === ctx.marca.cores ? ctx : { ...ctx, marca: { ...ctx.marca, cores } });
 
-// esquema de cores do banner: fundo (decisão "cores") × estilo; tudo com contraste conferido
+// banner color scheme: background ("colors" decision) × style; everything with checked contrast
 function esquema(K) {
   const { c, estilo, fundo } = K;
   const premium = estilo === 'premium';
@@ -143,7 +143,7 @@ function esquema(K) {
   const acc = primeiro(candAcc, (x) => contraste(x, base) >= 3 && longe(x, base, 60) && longe(x, ink, premium ? 55 : 90), null);
   const hlBg = primeiro([c.acc, c.sec, c.onPri, c.pri, ink], (x) => longe(x, base, 110) && contraste(x, base) >= 1.8, ink);
   const hlInk = sobre(hlBg, naCor ? base : c.bg, c.ink, base, ink);
-  // botão: forma que se destaca do fundo (≥ 2,2:1) e texto ≥ 4,5:1 sobre ele
+  // button: a shape that stands out from the background (≥ 2.2:1) and text ≥ 4.5:1 on it
   let btn;
   if (premium) btn = escura ? (acc && contraste(acc, base) >= 3 ? acc : primeiro([c.acc, c.sec, c.pri], (x) => contraste(x, base) >= 3 && longe(x, ink, 60), '#ffffff'))
     : primeiro([c.deep, c.ink, c.pri], (x) => contraste(x, base) >= 4.5, '#111111');
@@ -151,7 +151,7 @@ function esquema(K) {
   else if (escura) btn = primeiro([c.pri, c.acc, c.sec, ink], (x) => contraste(x, base) >= 2.2 && longe(x, base, 70), ink);
   else btn = primeiro([c.pri, c.deep, ink], (x) => contraste(x, base) >= 2.2 && longe(x, base, 70), ink);
   const btnInk = sobre(btn, naCor ? base : '', c.onPri, c.bg, c.ink, base);
-  // cartões (depoimento, cupom): superfície clara sobre fundos escuros ou de cor; branca sobre papel
+  // cards (testimonial, coupon): light surface on dark or colored backgrounds; white on paper
   let card, cardBorda = 'transparent';
   if (premium && escura) { card = mix(base, '#ffffff', 0.07); cardBorda = rgba(acc || ink, 0.45); }
   else if (escura || naCor || fundo === 'padrao') card = contraste(papel, base) >= 1.6 ? papel : '#ffffff';
@@ -160,7 +160,7 @@ function esquema(K) {
   const cardSubC = mix(card, cardInk, 0.72);
   const cardSub = contraste(cardSubC, card) >= 4.5 ? cardSubC : cardInk;
   const cardAcc = primeiro([c.pri, c.acc, c.priTxt, cardInk], (x) => contraste(x, card) >= 3, cardInk);
-  // selo e etiqueta de preço: a cor que mais salta do fundo
+  // badge and price tag: the color that pops most from the background
   const pop = naCor ? [c.acc, c.sec, papel, '#ffffff'] : escura ? [c.acc, c.pri, c.sec, '#ffffff'] : [c.pri, c.acc, c.deep];
   const selo = primeiro(pop, (x) => contraste(x, base) >= 2 && longe(x, base, 90), ink);
   const seloInk = sobre(selo, naCor ? base : '', c.bg, c.ink, '#111111', '#ffffff');
@@ -173,7 +173,7 @@ function esquema(K) {
   };
 }
 
-// ------------------------------------------------------------------ o "kit": tudo que não depende do tamanho
+// ------------------------------------------------------------------ the "kit": everything that does not depend on size
 const MEMO = new WeakMap();
 // contextos recentes, para o ativarAnuncios() redesenhar os banners quando as fontes da marca terminarem de carregar
 const CTXS = new Map();
@@ -201,7 +201,7 @@ function montarKit(ctx) {
     lh: alta ? 0.95 : fam1(f.disp) === 'Caveat' ? 1 : 1.05,
     serifa: /serif/.test(f.disp) && !/sans-serif/.test(f.disp), ital: !!f.ital,
   };
-  // item em destaque: o que o título cita (ex.: "Novidade: {item3}"); senão, o do contexto
+  // featured item: what the title cites (e.g. "New: {item3}"); otherwise, the one from the context
   K.item = ctx.itens.find((it) => K.titulo.includes(it.nome)) || A.item || ctx.itens[0];
   K.preco = partesPreco(K.item.preco);
   K.oferta = ctx.oferta || null;
@@ -214,7 +214,7 @@ function montarKit(ctx) {
   K.destaque = acharDestaque(K);
   K.fz = (aj && valorPara(aj, 'tamanho', 'titulos')) || 1;
   K.S = esquema(K);
-  // ajuste de fundo (página, seções ou topo = o banner inteiro): o esquema é refeito sobre a cor nova
+  // background adjustment (page, sections or top = the whole banner): the scheme is rebuilt over the new color
   for (const { elemento, valor } of (aj && aj.fundo) || []) {
     if (!['pagina', 'secoes', 'topo'].includes(elemento)) continue;
     const F = fundoDe(valor, K.S.base, c.ink);
@@ -233,13 +233,13 @@ function montarKit(ctx) {
   K.btnR = { pilula: 999, suave: 9, reto: 0, contorno: 999, bloco: 4, gradiente: 999 }[K.btn] ?? 999;
   K.tex = (ctx.site && ctx.site.textura) || 'nenhuma';
   K.img = (ctx.site && ctx.site.img) || 'flat';
-  // herói do quadro 2 da sequência (e da vitrine): o que o conceito pede
+  // hero of frame 2 of the sequence (and of the showcase): what the concept asks for
   K.heroi = K.estilo === 'cupom' && K.oferta ? 'oferta' : K.estilo === 'depoimento' ? 'depo'
     : (K.conceito === 'oferta' || K.conceito === 'urgencia') && K.oferta ? 'oferta'
       : K.conceito === 'prova' ? 'prova' : K.conceito === 'local' ? 'local' : K.conceito === 'marca' ? 'marca' : 'produto';
   const S = K.S, cx = (x) => esc(x);
-  // hash estável do conteúdo: ids de SVG únicos entre marcas na mesma página, e o MESMO HTML quando nada mudou
-  // (o estúdio compara o HTML para não redesenhar à toa e reiniciar a animação)
+  // stable content hash: unique SVG ids across brands on the same page, and the SAME HTML when nothing changed
+  // (the studio compares the HTML to avoid pointless re-renders that restart the animation)
   try { K.fontesProntas = fontesCarregadas(f, M.fontesExtras || []); } catch { K.fontesProntas = true; }
   const sem = [ctx.nome, ctx.segId, M.paleta && M.paleta.id, M.fonte && M.fonte.id, M.estilo, M.forma, M.disp, ctx.icone.id, K.estilo, K.fundo, K.anim, K.selo, K.conceito, K.titulo, K.cta, ctx.site && ctx.site.img, K.item.nome, K.item.preco, ctx.__adExportar ? 'x' : '', ...(aj ? [JSON.stringify(aj)] : [])].join('|');
   let hh = 2166136261;
@@ -272,7 +272,7 @@ function acharDestaque(K) {
 // ------------------------------------------------------------------ encaixe de texto (tamanho que cabe em N linhas)
 function cabe(K, txt, w, n, min, max, hmax = 1e9, o = {}) {
   const corpo = !!o.corpo, tr = o.tr ?? (corpo ? 0 : K.tr), lh = o.lh ?? K.lh, fator = (o.fator ?? 1) * 1.03 * (K.folga || 1);
-  if (!corpo && K.fz && K.fz !== 1) { max *= K.fz; if (K.fz < 1) min *= K.fz; } // ajuste de tamanho: o encaixe decide até onde dá
+  if (!corpo && K.fz && K.fz !== 1) { max *= K.fz; if (K.fz < 1) min *= K.fz; } // size adjustment: the fitting decides how far it can go
   const alta = o.alta ?? (corpo ? false : K.alta);
   const fam = corpo ? K.f.body : K.f.disp, peso = corpo ? 800 : K.f.dw, tab = corpo ? K.tabB : K.tabD;
   const pal = colar(alta ? String(txt).toUpperCase() : String(txt)).trim().split(/[ \t\n]+/);
@@ -291,22 +291,22 @@ function cabe(K, txt, w, n, min, max, hmax = 1e9, o = {}) {
     const linhas = quebra(s);
     if (linhas && linhas <= n && linhas * s * lh <= hmax) return { fs: s, n: linhas, ok: true, h: linhas * s * lh };
   }
-  // não coube no mínimo: nunca deixa palavra vazar para o lado (desce até caber na largura)
+  // did not fit at the minimum: never lets a word bleed sideways (shrinks until it fits the width)
   let s = min;
   while (s > Math.max(8, min * 0.6) && !quebra(s)) s -= 0.5;
   const linhas = quebra(s) || pal.length;
   return { fs: s, n: linhas, ok: false, h: linhas * s * lh };
 }
-// largura (px) de um texto numa linha só, na fonte de texto (800) ou de display
+// width (px) of a single-line text, in the text font (800) or the display font
 const largTxt = (K, txt, fs, { corpo = true, alta = false, tr = 0 } = {}) => {
   const t = alta ? String(txt).toUpperCase() : String(txt);
   const fam = corpo ? K.f.body : K.f.disp, peso = corpo ? 800 : K.f.dw, tab = corpo ? K.tabB : K.tabD;
   return t.split(/(\s+)/).reduce((soma, p) => soma + (p.trim() ? larguraEm(p, fam, peso, tab) : (larguraEm(' ', fam, peso, tab) || tab[8]) * p.length), 0) * fs * 1.03 * (K.folga || 1) + tr * fs * t.length;
 };
 
-// ------------------------------------------------------------------ peças
-// título com o trecho de destaque (preço, oferta, número, item, cidade ou a 2ª frase). modo "rv": palavra por palavra.
-// espaço inseparável depois de palavra de uma letra (a, é, o, e…) e de "R$": nada disso fica sozinho no fim da linha
+// ------------------------------------------------------------------ pieces
+// title with the highlighted passage (price, offer, number, item, city or the 2nd sentence). mode "rv": word by word.
+// non-breaking space after one-letter words (a, is, o, and…) and after "$": none of it ends a line alone
 const colar = (t) => String(t).replace(/(^|\s)([^\s·]|R\$)\s+/g, (m, a, w) => `${a}${w}\u00a0`).replace(/ ·/g, '\u00a0·');
 function tituloMiolo(K, txt, rv) {
   let i = 0;
@@ -328,7 +328,7 @@ function tit(b, { w, n, min, max, hmax, txt, cls = '', alinhar = '', campo = tru
     : `<div class="ad-tit ${cls}" style="${st}"${dc}>${tituloMiolo(K, t, false)}</div>`;
   return { html, fs: r.fs, n: r.n, h: r.n * r.fs * K.lh, ok: r.ok };
 }
-// texto curto para o banner de celular quando o título não cabe: sempre do contexto
+// short copy for the phone banner when the title does not fit: always from the context
 function tituloCurto(K) {
   const it = K.item, o = K.oferta;
   switch (K.conceito) {
@@ -354,7 +354,7 @@ function logo(b, { x, y, h, maxW = 1e9, base, alinhar = 'l', simbolo = false, co
   const lx = alinhar === 'c' ? x - W / 2 : alinhar === 'r' ? x - W : x;
   return { html: `<div class="ad-logo ${cls}" style="${P(lx, y + (h - H) / 2, W, H)}">${svg}</div>`, w: W, h: H };
 }
-// logo como item de pilha (sem posição absoluta)
+// logo as a stack item (no absolute position)
 function logoFlex(b, { h, maxW = 1e9, base, simbolo = false, compacto = true, k = '' }) {
   const L = logo(b, { x: 0, y: 0, h, maxW, base, simbolo, compacto, k });
   return { html: L.html.replace(/style="[^"]*"/, `style="width:${f1(L.w)}px;height:${f1(L.h)}px"`).replace('class="ad-logo ', 'class="ad-logo ad-logo--f '), w: L.w, h: L.h };
@@ -374,7 +374,7 @@ function cta(b, { h, fs, maxW = 1e9, cheio = false, cls = '' }) {
 }
 
 function kicker(K, txt, cls = '') { return `<div class="ad-kick ${cls}">${esc(txt)}</div>`; }
-// o conceito escolhido pelo Jev ganha um sobretítulo próprio, com ícone, sempre com texto do contexto que o título ainda não disse
+// the concept the Jev chose gets its own eyebrow, with an icon, always with context copy the title has not said yet
 function conceitoKick(K) {
   const t = K.titulo.toLowerCase(), o = K.oferta, ctx = K.ctx, I = (id) => (ICONE[id] ? ICONE[id].svg : UI.estrela);
   const cand = {
@@ -394,7 +394,7 @@ function conceitoKick(K) {
   }
   return { icone: ctx.cidade ? UI.pin : null, txt: ctx.cidade ? K.local : cap(K.pk.cat) };
 }
-// quantas linhas (1 ou 2) o sobretítulo ocupa numa largura: entra no orçamento de altura do título
+// how many lines (1 or 2) the eyebrow takes at a width: it enters the title's height budget
 function kickLinhas(K, w, fs = 9) {
   const { icone, txt } = K.kickC || (K.kickC = conceitoKick(K));
   const larg = largTxt(K, txt, fs, { alta: true, tr: 0.17 }) + (icone ? fs * 1.45 + 6 : 21);
@@ -405,7 +405,7 @@ function kickC(K, cls = '') {
   return `<div class="ad-kick ${icone ? 'ad-kick--ic ' : ''}${cls}">${icone ? ic(icone, 'ad-kick-i', 2) : ''}<span>${esc(txt).replace(/ ·/g, '&nbsp;·')}</span></div>`;
 }
 
-// etiqueta de preço (pendurada), em em: o tamanho vem do font-size
+// price tag (hanging), in em: the size comes from font-size
 function etiqueta(b, { x, y, fs, rot = -7, nome = true, abs = true, it = null }) {
   const { K } = b;
   const item = it || K.item;
@@ -415,13 +415,13 @@ function etiqueta(b, { x, y, fs, rot = -7, nome = true, abs = true, it = null })
   const st = abs ? `${P(x, y)};font-size:${fs}px;--rot:${rot}deg` : `font-size:${fs}px;--rot:${rot}deg`;
   return `<div class="ad-etq-w${abs ? '' : ' ad-etq-w--f'}" style="${st}"><svg class="ad-etq-fio" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 58C4 38 18 20 36 2"/></svg><div class="ad-etq">${nome ? `<span class="ad-etq-nome">${esc(item.nome)}</span>` : ''}<span class="ad-etq-lin">${valor}</span></div></div>`;
 }
-// chip de preço (pílula) para formatos pequenos e painéis
+// price chip (pill) for small formats and panels
 function chipPreco(K, it = null, nome = true) {
   const item = it || K.item;
   return `<span class="ad-chip">${nome ? `<span class="ad-chip-n">${esc(item.nome)}</span>` : ''}<b>${esc(item.preco)}</b></span>`;
 }
 
-// selo (decisão do Jev): frete · nota · novo · hoje · garantia
+// badge (Jev decision): shipping · rating · new · today · warranty
 function seloSVG(b, d, { cx, cy, abs = true, k = '' } = {}) {
   const { K, uid } = b;
   const t = K.selo;
@@ -429,7 +429,7 @@ function seloSVG(b, d, { cx, cy, abs = true, k = '' } = {}) {
   const id = `sa${uid}${k}`, premium = K.estilo === 'premium';
   const fill = premium ? 'none' : 'var(--ad-selo)', tinta = premium ? 'var(--ad-ouro)' : 'var(--ad-selo-ink)';
   const nota = K.nota || { v: K.prova[0], r: K.prova[1] };
-  const anelTxt = { frete: 'Entrega grátis', nota: nota.r, novo: 'Novo', hoje: 'Só hoje', garantia: 'Garantia' }[t].toUpperCase();
+  const anelTxt = { frete: 'Free delivery', nota: nota.r, novo: 'New', hoje: 'Today only', garantia: 'Warranty' }[t].toUpperCase();
   const rep = Math.max(1, Math.round(30 / (anelTxt.length + 3)));
   const anel = `${`${anelTxt} ✦ `.repeat(rep)}`;
   let forma = '';
@@ -437,7 +437,7 @@ function seloSVG(b, d, { cx, cy, abs = true, k = '' } = {}) {
     let dd = '';
     for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, r = i % 2 ? 44 : 49; dd += `${i ? 'L' : 'M'}${f1(50 + r * Math.cos(a))} ${f1(50 + r * Math.sin(a))}`; }
     forma = `<path d="${dd}z" fill="${fill}" stroke="${premium ? tinta : 'none'}" stroke-width="1.2"/>`;
-  } else if (t === 'novo') { // explosão
+  } else if (t === 'novo') { // burst
     let dd = '';
     for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2, r = i % 2 ? 42 : 49.5; dd += `${i ? 'L' : 'M'}${f1(50 + r * Math.cos(a))} ${f1(50 + r * Math.sin(a))}`; }
     forma = `<path d="${dd}z" fill="${fill}" stroke="${premium ? tinta : 'none'}" stroke-width="1.2" stroke-linejoin="round"/>`;
@@ -448,10 +448,10 @@ function seloSVG(b, d, { cx, cy, abs = true, k = '' } = {}) {
   let centro;
   if (t === 'nota') centro = `<text x="50" y="49" text-anchor="middle" dominant-baseline="central" font-family="${fd}" font-weight="${K.f.dw}" font-size="${nota.v.length > 4 ? 15 : 22}" fill="${tinta}">${esc(nota.v)}</text><g fill="${tinta}">${[0, 1, 2, 3, 4].map((i) => `<path transform="translate(${36.5 + i * 5.6} 60.5) scale(.2)" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/>`).join('')}</g>`;
   else if (t === 'novo') centro = `<text x="50" y="51" text-anchor="middle" dominant-baseline="central" font-family="${fd}" font-weight="${K.f.dw}" font-size="17" letter-spacing=".5" fill="${tinta}" transform="rotate(-10 50 50)">${K.alta ? 'NOVO' : 'Novo'}</text>`;
-  else if (t === 'frete') { // a mensagem legível fica no miolo; o anel é ornamento
-    centro = `<g transform="translate(40.5 28) scale(.8)" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${UI.moto}</g><text x="50" y="${K.alta ? 60 : 59.5}" text-anchor="middle" dominant-baseline="central" font-family="${fd}" font-weight="${K.f.dw}" font-size="${K.alta ? 16 : 14}" letter-spacing=".3" fill="${tinta}">${K.alta ? 'GRÁTIS' : 'grátis'}</text>`;
+  else if (t === 'frete') { // the readable message stays in the middle; the ring is ornament
+    centro = `<g transform="translate(40.5 28) scale(.8)" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${UI.moto}</g><text x="50" y="${K.alta ? 60 : 59.5}" text-anchor="middle" dominant-baseline="central" font-family="${fd}" font-weight="${K.f.dw}" font-size="${K.alta ? 16 : 14}" letter-spacing=".3" fill="${tinta}">${K.alta ? 'FREE' : 'free'}</text>`;
   } else if (t === 'hoje') {
-    centro = `<text x="50" y="41" text-anchor="middle" dominant-baseline="central" font-family="${fb}" font-weight="800" font-size="10" letter-spacing="1.6" fill="${tinta}">SÓ</text><text x="50" y="56" text-anchor="middle" dominant-baseline="central" font-family="${fd}" font-weight="${K.f.dw}" font-size="${K.alta ? 19 : 17}" fill="${tinta}">${K.alta ? 'HOJE' : 'hoje'}</text>`;
+    centro = `<text x="50" y="41" text-anchor="middle" dominant-baseline="central" font-family="${fb}" font-weight="800" font-size="10" letter-spacing="1.6" fill="${tinta}">ONLY</text><text x="50" y="56" text-anchor="middle" dominant-baseline="central" font-family="${fd}" font-weight="${K.f.dw}" font-size="${K.alta ? 19 : 17}" fill="${tinta}">${K.alta ? 'TODAY' : 'today'}</text>`;
   } else {
     centro = `<circle cx="50" cy="50" r="15" fill="${tinta}" opacity=".14"/><g transform="translate(39 39) scale(.917)" fill="none" stroke="${tinta}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${UI.check}</g>`;
   }
@@ -461,18 +461,18 @@ function seloSVG(b, d, { cx, cy, abs = true, k = '' } = {}) {
   return `<div class="ad-selo ad-selo--${t}${abs ? '' : ' ad-selo--f'}" style="${st}" role="img" aria-label="${esc(anelTxt.toLowerCase())}">${svg}</div>`;
 }
 
-// ilustração da marca (arte) com a paleta ajustada ao fundo em que ela pousa
+// brand illustration (arte) with the palette adjusted to the background it lands on
 function arteSVG(b, { base, lado = 320, k = '', faixa = '' }) {
   const { K } = b;
   let c2 = paletaSobre(K.c, base || K.S.base);
-  if (c2.dark && K.img === 'organico') { // a arte orgânica desenha o miolo na cor da superfície: no escuro, miolo claro e ícone na cor da marca
+  if (c2.dark && K.img === 'organico') { // organic art draws the middle in the surface color: on dark, light middle and icon in the brand color
     const miolo = '#ffffff';
     c2 = { ...c2, dark: false, priTxt: primeiro([K.c.pri, K.c.deep, K.c.acc], (x) => contraste(x, miolo) >= 3, '#111111'), sec: primeiro([K.c.acc, K.c.sec], (x) => contraste(x, c2.bg) >= 3, c2.sec) };
   }
   return arte(K.img, { icone: K.ctx.icone, c: c2, w: lado, h: lado, semente: K.ctx.nome + K.img, id: `${b.uid}${k}`, apoio: K.ctx.apoio, faixa });
 }
 
-// partículas (estrelinhas de 4 pontas e pontos) em volta de um centro, com semente estável
+// particles (4-point stars and dots) around a center, with a stable seed
 function particulas(b, { cx, cy, r, n = 6, k = '', cor = 'var(--ad-ouro)' }) {
   const R = rnd(b.K.ctx.nome + b.fm.id + k);
   let s = '';
@@ -499,7 +499,7 @@ function pedestalSVG(b, w, base, k = '', alto = 0.34) {
 <ellipse cx="${f1(w / 2)}" cy="${f1(ry + 1.5)}" rx="${f1(w * 0.3)}" ry="${f1(ry * 0.5)}" fill="#000" opacity=".28"/></svg>`;
 }
 
-// palco do produto: halo + raios + pedestal + arte flutuando + sombra + partículas
+// product stage: halo + rays + pedestal + floating art + shadow + particles
 // (cx = centro horizontal, topo = linha do tampo do pedestal, A = lado da arte)
 function palco(b, { cx, topo, A, pedW = A * 0.92, pedH = 0.34, raios = true, ped = true, parts = 6, base, k = '', faixa = '' }) {
   const { K } = b;
@@ -518,15 +518,15 @@ function palco(b, { cx, topo, A, pedW = A * 0.92, pedH = 0.34, raios = true, ped
   return `<div class="ad-palco ad-rv-vis">${s}</div>`;
 }
 
-// aro premium: arte num círculo fino com brilho, órbita e pontos de luz
+// premium ring: art in a thin circle with a glow, orbit and light dots
 function aro(b, { cx, cy, d, k = '' }) {
   const { K } = b;
   const dentro = mix(K.S.base, K.S.escura ? '#ffffff' : K.c.pri, K.S.escura ? 0.06 : 0.07);
   return `<div class="ad-aro ad-rv-vis" style="${P(cx - d / 2, cy - d / 2, d, d)}"><i class="ad-aro-glow"></i><i class="ad-aro-orb"></i><div class="ad-aro-in" style="background:${dentro}"><div class="ad-arte ad-flutua">${arteSVG(b, { base: dentro, k: 'r' + k })}</div></div><i class="ad-aro-borda"></i>${particulas(b, { cx: d / 2, cy: d / 2, r: d * 0.62, n: 4, k: 'r' + k })}</div>`;
 }
 
-// cupom recortado: oferta + código (BEMVINDO) — ou, sem oferta, o item e o preço. fs = corpo do texto miúdo;
-// a oferta grande é encaixada na área útil do canhoto principal
+// cut-out coupon: offer + code (WELCOME) — or, without an offer, the item and the price. fs = small text body;
+// the large offer is fitted into the usable area of the main stub
 function cupom(b, { x, y, w, h, vertical = false, fs, abs = true, k = '', mini = false }) {
   const { K } = b;
   const o = K.oferta;
@@ -556,7 +556,7 @@ function cupom(b, { x, y, w, h, vertical = false, fs, abs = true, k = '', mini =
   return `<div class="ad-cup-w${abs ? '' : ' ad-cup-w--f'}" style="${st}"><div class="ad-cup ${vertical ? 'ad-cup--v' : 'ad-cup--h'}${mini ? ' ad-cup--mini' : ''} ad-rv-vis" style="font-size:${fs}px;--of:${f1(r.fs / fs)}em"><div class="ad-cup-a"><div class="ad-cup-grande">${grande}</div><span class="ad-cup-fr">${esc(fr)}</span></div><div class="ad-cup-b">${stub}</div>${tes}</div></div>`;
 }
 
-// cartão de depoimento (pack.depo) com estrelas, aspas e autor
+// testimonial card (pack.depo) with stars, quotes and author
 function depo(b, { x, y, w, h, fs, i = 0, linhas = 4, abs = true, cls = '' }) {
   const { K } = b;
   const [texto, autor] = K.depos[Math.min(i, K.depos.length - 1)];
@@ -570,24 +570,24 @@ function chipNota(K, cls = '') {
   return `<span class="ad-nota ${cls}"><b>${esc(n.v)}</b>${estrelas(5)}<small>${esc(n.r)}</small></span>`;
 }
 
-// marca-d'água com o símbolo (monocromático, bem sutil)
+// watermark with the symbol (monochrome, very subtle)
 function marcaDagua(b, { x, y, d, rot = -12, op = 0.1 }) {
   const { K } = b;
   return `<div class="ad-dagua" style="${P(x, y, d, d)};opacity:${op};transform:rotate(${rot}deg);color:${K.S.ink}">${ic(K.ctx.icone.svg, '', 1.15)}</div>`;
 }
 
-// fundo do banner: cor, degradê, papel, padrão de ícones ou cena ilustrada (a cena é posicionada por formato)
+// banner background: color, gradient, paper, icon pattern or illustrated scene (the scene is positioned per format)
 function fundo(b) {
   const { K } = b;
   const S = K.S, c = K.c;
   let bg = S.base, extra = '';
   if (K.baseAj) {
-    // fundo pedido nos ajustes: o degradê como veio; a cor sólida com o mesmo brilho discreto dos outros fundos
+    // background requested in the adjustments: the gradient as it came; the solid color with the same subtle glow as the other backgrounds
     bg = K.fundoAj || `radial-gradient(55% 70% at var(--gx,72%) var(--gy,50%), var(--ad-glow), transparent 72%), ${S.base}`;
   } else if (K.fundo === 'gradiente') {
     const ink = S.ink;
-    // degradê tonal (a cor da marca indo para um vizinho próximo), com o texto sempre legível nas duas pontas;
-    // a cor de acento entra só como brilho atrás da ilustração
+    // tonal gradient (the brand color going to a close neighbor), with text always readable at both ends;
+    // the accent color enters only as a glow behind the illustration
     const cands = K.estilo === 'premium' ? [mix(S.base, '#000000', 0.55), S.escuroB] : [mix(c.pri, c.acc, 0.5), mix(c.pri, c.sec, 0.4), mix(c.pri, '#000000', 0.38), mix(c.pri, '#ffffff', 0.28)];
     const seg = primeiro(cands, (x) => dist(x, S.base) > 45 && contraste(x, ink) >= 4.5, mix(S.base, lum(ink) > 0.5 ? '#000000' : '#ffffff', 0.35));
     const acento = primeiro([c.acc, c.sec], (x) => dist(x, S.base) > 60, seg);
@@ -606,7 +606,7 @@ function fundo(b) {
   }
   return `<div class="ad-bgl" style="background:${bg}">${extra}</div>`;
 }
-// cena ilustrada de fundo (decisão "cores" = cena): arte grande saindo do quadro + véu para o texto
+// illustrated background scene ("colors" decision = scene): large art bleeding out of the frame + veil for the text
 function cena(b, { x, y, lado, veu }) {
   const { K } = b;
   return `<div class="ad-cena" style="${P(x, y, lado, lado)}">${arteSVG(b, { base: K.S.base, lado: 320, k: 'cn' })}</div><i class="ad-veu" style="background:${veu}"></i>`;
@@ -621,7 +621,7 @@ function pilha(x, y, w, h, itens, { gap = 8, alinhar = 'l', cls = '' } = {}) {
 const MOLA = '<i class="ad-mola"></i>';
 const linhaFlex = (itens, gap = 10, cls = '') => `<div class="ad-linha ${cls}" style="gap:${gap}px">${itens.filter(Boolean).join('')}</div>`;
 
-// painel de ilustração (estilo "split"): a outra metade, numa cor que contrasta com o fundo do texto
+// illustration panel ("split" style): the other half, in a color that contrasts with the text background
 function corPainel(K) {
   const S = K.S, c = K.c;
   if (S.naCor) return S.escura ? S.papel : (c.dark ? c.surf : (dist(c.bg, S.base) > 60 ? c.bg : '#ffffff'));
@@ -636,8 +636,8 @@ function painelArte(b, { clip, x, y, w, h, arteLado, ax, ay, extra = '', k = '' 
   return `<div class="ad-painel" style="${P(x, y, w, h)};background:${cor};clip-path:${clip};${vars}"><i class="ad-painel-luz"></i><div class="ad-arte-w ad-rv-vis" style="${P(ax - x - arteLado / 2, ay - y - arteLado / 2, arteLado, arteLado)}"><div class="ad-arte ad-flutua" style="left:0;top:0;width:100%;height:100%">${arteSVG(b, { base: cor, k: 'sp' + k })}</div></div>${extra}</div>`;
 }
 
-// ------------------------------------------------------------------ heróis (quadro 2 da sequência): o que o conceito pede
-// caixa (x, y, w, h); orientação pela proporção
+// ------------------------------------------------------------------ heroes (frame 2 of the sequence): what the concept asks for
+// box (x, y, w, h); orientation by aspect ratio
 function heroi(b, x, y, w, h) {
   const { K } = b;
   const t = K.heroi;
@@ -678,7 +678,7 @@ function heroi(b, x, y, w, h) {
     const fundoMc = mini ? '' : `<div class="ad-her-dagua" style="width:${f1(dd)}px;height:${f1(dd)}px">${ic(K.ctx.icone.svg, '', 1)}</div>`;
     return `<div class="ad-her ad-her--mc${horiz || mini ? ' ad-her--h' : ''}" style="${P(x, y, w, h)}">${fundoMc}${L.html}${mini ? '' : regua()}<span class="ad-her-slogan" style="font-size:${f1(fsS)}px">${esc(K.ctx.marca.slogan)}</span></div>`;
   }
-  // produto (e novidade): o item no palco, nome, descrição e preço
+  // product (and new arrival): the item on stage, name, description and price
   const it = K.item;
   if (mini) {
     return `<div class="ad-her ad-her--pd ad-her--mini" style="${P(x, y, w, h)}"><div class="ad-arte ad-her-mini-arte" style="width:${f1(h * 1.08)}px;height:${f1(h * 1.08)}px">${arteSVG(b, { k: 'hm' })}</div><span class="ad-her-pd-t"><b>${esc(it.nome)}</b><small>${esc(it.desc)}</small></span><b class="ad-her-preco">${esc(it.preco)}</b></div>`;
@@ -691,18 +691,18 @@ function heroi(b, x, y, w, h) {
     const fsN = cabeNome(Math.min(w * 0.36, 320), Math.min(h * 0.26, 44));
     return `<div class="ad-her ad-her--pd ad-her--h" style="${P(x, y, w, h)}"><div class="ad-her-palco" style="width:${f1(A * 1.2)}px;height:${f1(h)}px">${palco(b, { cx: A * 0.6, topo, A, pedW, pedH: 0.5, ped: comPed, parts: 5, k: 'h' })}</div>${texto(fsN, h > 120)}<div class="ad-her-etq">${etiqueta(b, { fs: Math.min(h * 0.13, 16), rot: -6, nome: false, abs: false })}</div></div>`;
   }
-  if (w / h >= 0.9) { // retângulo: texto à esquerda, palco à direita
+  if (w / h >= 0.9) { // rectangle: text on the left, stage on the right
     const A = Math.min(w * 0.56, h * 0.82), pedW = A * 0.92, ry = pedW * 0.13, artY = h * 0.02, topo = artY - ry + 0.9 * A;
     const tw = w - A * 1.02;
     return `<div class="ad-her ad-her--pd ad-her--q" style="${P(x, y, w, h)}"><div class="ad-her-col" style="width:${f1(tw)}px">${texto(cabeNome(tw, 26), true)}${etiqueta(b, { fs: 11, rot: -6, nome: false, abs: false })}</div><div class="ad-her-palco" style="width:${f1(A * 1.02)}px;height:${f1(h)}px">${palco(b, { cx: A * 0.51, topo, A, pedW, pedH: 0.45, parts: 6, k: 'h' })}</div></div>`;
   }
-  // vertical (arranha-céu, meia página): texto em cima, palco grande, etiqueta
+  // vertical (skyscraper, half page): text on top, big stage, tag
   const A = Math.min(w * (w < 200 ? 1.06 : 0.84), h * 0.46), pedW = A * 0.9, ry = pedW * 0.13, topo = 0.9 * A - ry;
   const ph = topo + ry + pedW * 0.45 + 4;
   return `<div class="ad-her ad-her--pd ad-her--v" style="${P(x, y, w, h)}">${texto(cabeNome(w, Math.min(w * 0.14, 36)), w > 200, 'ad-her-pd-t--v')}<div class="ad-her-palco" style="width:${f1(w)}px;height:${f1(ph)}px">${palco(b, { cx: w / 2, topo, A, pedW, pedH: 0.45, parts: 6, k: 'h' })}${etiqueta(b, { x: Math.max(-4, w / 2 - A * 0.62), y: A * 0.7, fs: Math.min(w * 0.07, 15), rot: -8, nome: false })}</div></div>`;
 }
 
-// minimapa de ruas (conceito "local"): traçado abstrato, sem endereço real
+// street minimap ("local" concept): abstract layout, no real address
 function mapaSVG(b) {
   const { K } = b;
   const S = K.S;
@@ -714,10 +714,10 @@ function mapaSVG(b) {
 }
 
 // ------------------------------------------------------------------ layouts por formato
-// cada formato tem composição própria: mestre (peça inteira; também o 3º quadro da sequência), q1 (gancho) e q2 (herói)
+// each format has its own composition: master (the whole piece; also the 3rd frame of the sequence), q1 (hook) and q2 (hero)
 const L = {};
 
-// ---------- 300×250 · Retângulo médio
+// ------------------------------------------------------------------ // ---------- 300×250 · Medium rectangle
 L.retangulo = {
   mestre(b) {
     const { K } = b, S = K.S, e = K.estilo, W = 300, H = 250, p = 16, temSelo = K.selo !== 'nenhum';
@@ -849,7 +849,7 @@ L.superbanner = {
   },
 };
 
-// ---------- 160×600 · Arranha-céu largo
+// ------------------------------------------------------------------ // ---------- 160×600 · Wide skyscraper
 L.arranhaceu = {
   mestre(b) {
     const { K } = b, S = K.S, e = K.estilo, W = 160, H = 600, p = 14, temSelo = K.selo !== 'nenhum';
@@ -952,7 +952,7 @@ L.celular = {
   q2(b) { return heroi(b, 8, 4, 304, 42); },
 };
 
-// ---------- 300×600 · Meia página
+// ------------------------------------------------------------------ // ---------- 300×600 · Half page
 L.meiapagina = {
   mestre(b) {
     const { K } = b, S = K.S, e = K.estilo, W = 300, H = 600, p = 22, temSelo = K.selo !== 'nenhum';
@@ -965,7 +965,7 @@ L.meiapagina = {
       if (cenaOn) h += cena(b, { x: -40, y: 230, lado: 380, veu: veuDe(K, '180deg', 40, 62) });
       else h += palco(b, { cx: 150, topo: 452, A: 200, pedW: 184 });
       const T = tit(b, { w: temSelo ? 236 : 256, n: 4, min: 24, max: 46, hmax: 168 });
-      const alturaTexto = 28 + 12 + 13 * kickLinhas(K, 256, 10) + 12 + T.h; // descrição só quando sobra espaço antes do produto
+      const alturaTexto = 28 + 12 + 13 * kickLinhas(K, 256, 10) + 12 + T.h; // description only when there is room left before the product
       h += pilha(p, 24, 256, 330, [lg(), kickC(K), T.html, alturaTexto + 12 + 56 < 262 && !temSelo ? `<p class="ad-desc">${esc(K.item.desc)}</p>` : ''], { gap: 12 });
       if (!cenaOn) h += etiqueta(b, { x: 14, y: 452, fs: 13, rot: -7 }); else h += etiqueta(b, { x: 22, y: 400, fs: 13, rot: -7 });
       h += `<div class="ad-pe ad-pe--col" style="${P(p, 520, 256, 68)}">${C.html}${dom}</div>`;
@@ -1067,7 +1067,7 @@ L.billboard = {
   q2(b) { return `${heroi(b, 250, 20, 690, 210)}<div class="ad-q-logo">${logo(b, { x: 34, y: 28, h: 30, maxW: 190, k: 'q2' }).html}</div>`; },
 };
 
-// formato pelo tamanho (exato; senão, o mais parecido na proporção)
+// format by size (exact; otherwise the closest in aspect ratio)
 function formatoDe(w, h) {
   const ex = TAMANHOS.find(([a, b2]) => a === w && b2 === h);
   if (ex) return { id: ex[3], nome: ex[2] };
@@ -1077,7 +1077,7 @@ function formatoDe(w, h) {
 }
 
 // ------------------------------------------------------------------ API
-// um banner no tamanho EXATO; inst diferencia ids de SVG quando o mesmo banner aparece mais de uma vez na página
+// a banner at the EXACT size; inst differentiates SVG ids when the same banner appears more than once on the page
 export function anuncioHTML(ctx, tam, inst = '') {
   const [w, h] = tam;
   const K = kit(ctx);
@@ -1092,28 +1092,28 @@ export function anuncioHTML(ctx, tam, inst = '') {
   } else corpo = `<div class="ad-q ad-q0">${Lf.mestre(b)}</div>`;
   const S = K.S;
   const cls = ['ad', `ad--${fm.id}`, `ad-e-${K.estilo}`, `ad-f-${K.fundo}`, `ad-a-${K.anim}`, S.escura ? 'ad-escuro' : S.naCor ? 'ad-nacor' : 'ad-claro', S.marcaTexto ? 'ad-hlm' : '', K.serifa ? 'ad-serifa' : '', `ad-tx-${K.tex}`, K.ital ? 'ad-ital' : ''].filter(Boolean).join(' ');
-  return `<div class="${cls}" data-w="${w}" data-h="${h}" data-k="${K.id}" data-i="${esc(inst)}" style="width:${w}px;height:${h}px;${K.vars}" role="group" aria-roledescription="anúncio" aria-label="Anúncio ${w}×${h} · ${esc(ctx.nome)}">${fundo(b)}${corpo}${moldura(K)}</div>`;
+  return `<div class="${cls}" data-w="${w}" data-h="${h}" data-k="${K.id}" data-i="${esc(inst)}" style="width:${w}px;height:${h}px;${K.vars}" role="group" aria-roledescription="advertisement" aria-label="Ad ${w}×${h} · ${esc(ctx.nome)}">${fundo(b)}${corpo}${moldura(K)}</div>`;
 }
 
-// painel do estúdio (281 × 266 em 1440×900): o kit em escala, com rótulos discretos e a animação rodando
+// studio panel (281 × 266 at 1440×900): the kit scaled, with discreet labels and the animation running
 export function anunciosPainelHTML(ctx) {
   const slot = (w, h, s, rot, inst, cls = '') => `<figure class="ad-kit-it ${cls}"><figcaption>${rot}</figcaption><div class="ad-kit-caixa" style="width:${f1(w * s)}px;height:${f1(h * s)}px"><div class="ad-kit-esc" style="transform:scale(${s})">${anuncioHTML(ctx, [w, h], inst)}</div></div></figure>`;
   const sSky = 0.428, sR = 203 / 300, sLb = 203 / 728, sMb = 203 / 320;
   return `<div class="ad-painel-kit" aria-label="Kit de banners">${estiloAjustes(ctx.ajustes, 'anuncios', ctx)}<div class="ad-kit">
 <div class="ad-kit-col ad-kit-col--sky">${slot(160, 600, sSky, '160×600', 'ps')}</div>
-<div class="ad-kit-col">${slot(728, 90, sLb, '728×90 · super banner', 'pl')}${slot(300, 250, sR, '300×250 · retângulo médio', 'pr')}${slot(320, 50, sMb, '320×50 · celular', 'pm')}</div>
+<div class="ad-kit-col">${slot(728, 90, sLb, '728×90 · super banner', 'pl')}${slot(300, 250, sR, '300×250 · medium rectangle', 'pr')}${slot(320, 50, sMb, '320×50 · mobile', 'pm')}</div>
 </div></div>`;
 }
 
 // peso estimado (HTML do banner + fatia do CSS), em KB
 function pesoKB(html) { return (new TextEncoder().encode(html).length + 14000) / 1024; }
 
-// vitrine grande (modal de ~1280 px): os banners num portal de verdade, no celular e na prancha técnica
+// enlarged showcase (~1280 px modal): the banners in a real portal, on a phone and on the technical board
 export function anunciosAmpliadoHTML(ctx) {
   const K = kit(ctx);
   const A = ctx.anuncios;
   const rot = (q, id) => { const m = { conceito: A.conceito && A.conceito.rotulo, estilo: ESTILO_ROT[A.estilo], selo: SELO_ROT[A.selo], fundo: FUNDO_ROT[A.fundo], anim: ANIM_ROT[A.anim] }; return m[q] || id; };
-  const chips = [['Conceito', rot('conceito')], ['Estilo', rot('estilo')], ['Selo', rot('selo')], ['Cores', rot('fundo')], ['Animação', rot('anim')], ['Botão', K.cta]]
+  const chips = [['Concept', rot('conceito')], ['Style', rot('estilo')], ['Badge', rot('selo')], ['Colors', rot('fundo')], ['Animation', rot('anim')], ['Button', K.cta]]
     .map(([k, v]) => `<span class="ad-amp-chip"><small>${k}</small>${esc(v)}</span>`).join('');
   const cidade = ctx.cidade ? ctx.cidade.nome : 'na cidade';
   const comida = ['burger', 'pizza', 'cafe', 'cupcake', 'talheres', 'cloche', 'chef', 'tigela', 'taca', 'caneca', 'sorvete', 'trigo'].includes(ctx.icone.id);
@@ -1124,15 +1124,15 @@ export function anunciosAmpliadoHTML(ctx) {
   const portal = `<div class="ad-nav">
   <div class="ad-nav-cab"><div class="ad-nav-dots"><i></i><i></i><i></i></div><div class="ad-nav-url">${ic(UI.web, '', 1.8)}<span>cotidiano.com.br/${esc(ctx.cidade ? ctx.cidade.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-') : 'cidade')}/fim-de-semana</span></div></div>
   <div class="ad-site">
-    <header class="ad-site-top"><b class="ad-site-logo">Cotidiano</b><nav><span>Últimas</span><span${comida ? '' : ' class="on"'}>Cidade</span><span${comida ? ' class="on"' : ''}>Comer &amp; beber</span><span>Bem-estar</span><span>Cultura</span><span>Negócios</span></nav><i class="ad-site-busca"></i></header>
+    <header class="ad-site-top"><b class="ad-site-logo">Everyday</b><nav><span>Latest</span><span${comida ? '' : ' class="on"'}>City</span><span${comida ? ' class="on"' : ''}>Food &amp; drink</span><span>Wellness</span><span>Culture</span><span>Business</span></nav><i class="ad-site-busca"></i></header>
     ${pub(anuncioHTML(ctx, [970, 250], 'vb'), 'ad-slot--bb')}
     <div class="ad-site-grade">
       <article class="ad-site-art">
         <span class="ad-site-cat">${secao}</span>
         <h3>Guia do fim de semana: o que fazer ${ctx.cidade ? `em ${esc(cidade)}` : 'na cidade'}</h3>
-        <p class="ad-site-by">Por Redação · ${esc(hoje)} · 6 min de leitura</p>
+        <p class="ad-site-by">By the Newsroom · ${esc(hoje)} · 6 min read</p>
         <div class="ad-site-foto">${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>', '', 1.4)}</div>
-        <p class="ad-site-txt">O fim de semana promete sol, feiras de rua e programação gratuita. Separamos os endereços que estão dando o que falar.</p>
+        <p class="ad-site-txt">The weekend promises sunshine, street markets and free events. We rounded up the places everyone is talking about.</p>
         <div class="ad-site-bar">${barras(4)}</div>
         ${pub(anuncioHTML(ctx, [300, 250], 'vr'), 'ad-slot--mr')}
         <div class="ad-site-bar">${barras(9, [100, 94, 97, 100, 88, 99, 92, 100, 64])}</div>
@@ -1157,18 +1157,18 @@ export function anunciosAmpliadoHTML(ctx) {
     return `<figure class="ad-pr-it ad-pr-it--${id}" style="--w:${w}px;--h:${h}px"><div class="ad-pr-cota ad-pr-cota--w"><span>${w} px</span></div><div class="ad-pr-cota ad-pr-cota--h"><span>${h} px</span></div><div class="ad-pr-banner">${html}</div><figcaption><b>${esc(nome)}</b><span>${IAB[id]} · ${w}×${h}</span><em>≈ ${pesoKB(html).toFixed(0)} KB · limite IAB 150 KB</em></figcaption></figure>`;
   }).join('');
   return `<div class="ad-amp">${estiloAjustes(ctx.ajustes, 'anuncios', ctx)}
-<header class="ad-amp-cab"><div><span class="ad-amp-k">Kit de display · ${esc(ctx.nome)}</span><h2>6 formatos IAB, uma campanha só</h2><p>HTML5 leve, 100% vetorial, animação em CSS que respeita “reduzir movimento”. Tudo abaixo nasceu das decisões do Jev.</p></div><div class="ad-amp-chips">${chips}</div></header>
-<section class="ad-amp-sec"><h3><span>01</span>Em contexto · portal de notícias</h3><div class="ad-fit" style="--dw:1180;--dh:${1760}"><div class="ad-fit-in">${portal}</div></div></section>
-<section class="ad-amp-sec"><h3><span>02</span>No celular · rodapé fixo e no meio do texto</h3><div class="ad-amp-cels">${celA}${celB}<div class="ad-amp-nota"><b>320×50</b> fica preso no rodapé enquanto a pessoa rola a página; o <b>300×250</b> aparece entre os parágrafos. Os dois usam o mesmo título, a mesma cor e o mesmo botão do kit.</div></div></section>
-<section class="ad-amp-sec"><h3><span>03</span>Prancha técnica · 100% do tamanho</h3><div class="ad-pr">${prancha}</div></section>
+<header class="ad-amp-cab"><div><span class="ad-amp-k">Display kit · ${esc(ctx.nome)}</span><h2>6 IAB formats, one campaign</h2><p>Light HTML5, 100% vector, CSS animation that respects "reduce motion". Everything below came from the Jev decisions.</p></div><div class="ad-amp-chips">${chips}</div></header>
+<section class="ad-amp-sec"><h3><span>01</span>In context · news portal</h3><div class="ad-fit" style="--dw:1180;--dh:${1760}"><div class="ad-fit-in">${portal}</div></div></section>
+<section class="ad-amp-sec"><h3><span>02</span>On mobile · sticky footer and mid-text</h3><div class="ad-amp-cels">${celA}${celB}<div class="ad-amp-nota"><b>320×50</b> stays pinned to the footer while the visitor scrolls; <b>300×250</b> appears between paragraphs. Both use the same headline, color and button as the kit.</div></div></section>
+<section class="ad-amp-sec"><h3><span>03</span>Technical board · 100% size</h3><div class="ad-pr">${prancha}</div></section>
 </div>`;
 }
-const ESTILO_ROT = { produto: 'Produto em destaque', tipografico: 'Tipográfico', split: 'Dividido', cupom: 'Cupom', premium: 'Premium escuro', depoimento: 'Depoimento' };
-const SELO_ROT = { frete: 'Entrega grátis', nota: 'Nota alta', novo: 'Novo', hoje: 'Só hoje', garantia: 'Garantia', nenhum: 'Sem selo' };
-const FUNDO_ROT = { solido: 'Cor sólida', gradiente: 'Degradê', escuro: 'Escuro', claro: 'Papel claro', padrao: 'Padrão de ícones', cena: 'Ilustração' };
-const ANIM_ROT = { sequencia: 'Sequência de 3 quadros', revelar: 'Revelar', pulso: 'Botão pulsando', estatico: 'Estático' };
+const ESTILO_ROT = { produto: 'Featured product', tipografico: 'Typographic', split: 'Split', cupom: 'Coupon', premium: 'Premium dark', depoimento: 'Testimonial' };
+const SELO_ROT = { frete: 'Free delivery', nota: 'High rating', novo: 'New', hoje: 'Today only', garantia: 'Warranty', nenhum: 'No badge' };
+const FUNDO_ROT = { solido: 'Solid color', gradiente: 'Gradient', escuro: 'Dark', claro: 'Light paper', padrao: 'Icon pattern', cena: 'Illustration' };
+const ANIM_ROT = { sequencia: '3-frame sequence', revelar: 'Reveal', pulso: 'Pulsing button', estatico: 'Static' };
 
-// CSS do módulo para o arquivo baixado (lido da folha carregada na página; na falta, do arquivo ao lado)
+// the module CSS for the downloaded file (read from the sheet loaded on the page; failing that, from the sibling file)
 let cssCache = null;
 function cssDoModulo() {
   if (cssCache) return cssCache;
@@ -1188,7 +1188,7 @@ function cssDoModulo() {
   return cssCache || '';
 }
 
-// documento HTML completo e autossuficiente: todos os banners a 100%, cada um no seu quadro, com animação
+// complete, self-contained HTML document: all banners at 100%, each in its frame, with animation
 export function anunciosExportavel(ctx0) {
   const ctx = { ...ctx0, __adExportar: true };
   const K = kit(ctx);
@@ -1229,11 +1229,11 @@ footer.k{max-width:980px;margin:36px auto 0;color:#7f8796;font:12px/1.5 ui-monos
 </style>
 </head>
 <body>
-<header class="k"><div><small>Kit de display · ${esc(ctx.nome)}</small><h1>${esc(K.titulo)}</h1><p>${esc(ESTILO_ROT[A.estilo] || A.estilo)} · ${esc(FUNDO_ROT[A.fundo] || A.fundo)} · ${esc(ANIM_ROT[A.anim] || A.anim)} · botão “${esc(K.cta)}”. Tamanhos padrão IAB, sem recursos externos: fontes da marca pelo nome, com reserva do sistema.</p></div><small>clickTag → https://${esc(ctx.dominio)}</small></header>
+<header class="k"><div><small>Display kit · ${esc(ctx.nome)}</small><h1>${esc(K.titulo)}</h1><p>${esc(ESTILO_ROT[A.estilo] || A.estilo)} · ${esc(FUNDO_ROT[A.fundo] || A.fundo)} · ${esc(ANIM_ROT[A.anim] || A.anim)} · button “${esc(K.cta)}”. Standard IAB sizes, no external resources: brand fonts by name, with a system fallback.</p></div><small>clickTag → https://${esc(ctx.dominio)}</small></header>
 <main class="k ad-exp">
 ${quadros}
 </main>
-<footer class="k">Animação limitada a ~30 s (3 voltas), como pedem as redes de anúncio; “reduzir movimento” mostra o quadro final.</footer>
+<footer class="k">Animation capped at ~30 s (3 loops), as ad networks require; "reduce motion" shows the final frame.</footer>
 <script>
 var clickTag = "https://${esc(ctx.dominio)}";
 // sem a fonte da marca instalada, a de reserva pode ser mais larga que o nome medido no logo: ajusta o viewBox
@@ -1259,11 +1259,11 @@ document.addEventListener('click', function (e) {
 </html>`;
 }
 
-// idempotente: vigia a troca do título pela IA de texto (o app escreve em [data-campo="anuncio"]) para a animação
+// idempotent: watches the title swap by the text AI (the app writes into [data-campo="anuncio"]) so the animation
 // "revelar" mostrar o texto novo em vez das palavras antigas
 export function ativarAnuncios(raiz) {
   if (!raiz) return;
-  // o logo da marca mede o nome com canvas; se a fonte ainda não tinha carregado, o nome passa do viewBox: reajusta
+  // the brand logo measures the name with canvas; if the font had not loaded yet, the name overshoots the viewBox: re-fits
   const ajustarLogos = () => raiz.querySelectorAll('.ad-logo svg, .ad-cup-sym svg').forEach((svg) => {
     try {
       const vb = svg.viewBox && svg.viewBox.baseVal, bb = svg.getBBox();
@@ -1273,8 +1273,8 @@ export function ativarAnuncios(raiz) {
     } catch { /* fora do layout */ }
   });
   if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(ajustarLogos); else ajustarLogos();
-  // banners desenhados antes de a fonte da marca carregar (logo e encaixe do título medidos com a fonte de reserva):
-  // carrega as fontes e redesenha cada um uma única vez
+  // banners drawn before the brand font loaded (logo and title fitting measured with the fallback font):
+  // loads the fonts and re-renders each one exactly once
   const velhos = [...raiz.querySelectorAll('.ad[data-k]')].filter((el) => { const c = CTXS.get(el.dataset.k); return c && MEMO.get(c) && !MEMO.get(c).fontesProntas; });
   if (velhos.length) {
     const ctx0 = CTXS.get(velhos[0].dataset.k);

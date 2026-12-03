@@ -1,17 +1,17 @@
-//! Módulo de Marketing Ops, SEO e Otimização de Anúncios de Alta Performance (JEV Suite)
+//! High-Performance Marketing Ops, SEO and Ads Optimization Module (JEV Suite)
 //!
-//! Implementação 100% nativa em Rust inspirada no catálogo TypeSafe AI / JEV,
-//! operando com custo $0.00, latência em microssegundos e decisões tipadas (Choice, Score, Noul):
+//! 100% native Rust implementation inspired by the TypeSafe AI / JEV catalog,
+//! operating at $0.00 cost, microsecond latency and typed decisions (Choice, Score, Noul):
 //!
-//! 1. SearchTermTriage: Classificação de termos de busca em Google Ads (Buyer, Researcher, JobSeeker, Competitor, Junk) com negativação automática.
-//! 2. CreativeTagging: Extração multi-atributo de criativos Meta Ads (Hook, Format, Offer, TargetAudience) em uma única passada.
-//! 3. LandingPageMatch: Score de correspondência (0 a 10) entre promessa de anúncio e conteúdo da landing page.
-//! 4. InternalLinkMap: Decisão booleana tipada (should_link / Noul) para cada par de URLs com justificativa semântica.
-//! 5. CannibalizationDetector: Detecção de sobreposição de páginas para a mesma intenção com recomendações de fusão/canonical.
-//! 6. ThinPageGate: Gate de qualidade e originalidade de conteúdo (1 a 10), travando publicação se < 7.0.
-//! 7. CitationChecker: GEO (Generative Engine Optimization) - Medição de citação de marca em ChatGPT, Gemini, Claude e Perplexity.
-//! 8. CompetitorCitationTracker: GEO - Identificação de concorrentes citados e share-of-voice em respostas de IA.
-//! 9. ConvertingTermsGapFinder: Ads -> SEO/GEO - Cruzamento de termos de alta conversão pagos sem página orgânica dedicada.
+//! 1. SearchTermTriage: Google Ads search-term classification (Buyer, Researcher, JobSeeker, Competitor, Junk) with automatic negative keywords.
+//! 2. CreativeTagging: multi-attribute Meta Ads creative extraction (Hook, Format, Offer, TargetAudience) in a single pass.
+//! 3. LandingPageMatch: match score (0 to 10) between the ad promise and the landing page content.
+//! 4. InternalLinkMap: typed boolean decision (should_link / Noul) for each URL pair with a semantic justification.
+//! 5. CannibalizationDetector: page overlap detection for the same intent with merge/canonical recommendations.
+//! 6. ThinPageGate: content quality and originality gate (1 to 10) that blocks publishing below 7.0.
+//! 7. CitationChecker: GEO (Generative Engine Optimization) - brand citation measurement in ChatGPT, Gemini, Claude and Perplexity.
+//! 8. CompetitorCitationTracker: GEO - identification of cited competitors and share-of-voice in AI answers.
+//! 9. ConvertingTermsGapFinder: Ads -> SEO/GEO - cross-reference of high-converting paid terms without a dedicated organic page.
 //!
 //! E o motor unificado `MarketingOpsEngine`.
 
@@ -23,10 +23,10 @@ use std::sync::Arc;
 use std::time::Instant;
 
 // ============================================================================
-// Utilitários Compartilhados de Texto e Similaridade Semântica Local (0 Tokens)
+// Shared Text Utilities and Local Semantic Similarity (0 Tokens)
 // ============================================================================
 
-/// Normaliza texto em minúsculas, remove acentuação em português e caracteres especiais
+/// Normalizes text to lowercase and strips Portuguese accents and special characters
 pub fn normalize_marketing_text(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -86,7 +86,7 @@ pub fn extract_keywords(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Calcula índice de Jaccard entre dois conjuntos de tokens (0.0 a 1.0)
+/// Computes the Jaccard index between two token sets (0.0 to 1.0)
 pub fn token_jaccard_similarity(a: &[String], b: &[String]) -> f32 {
     let set_a: HashSet<&str> = a.iter().map(|s| s.as_str()).collect();
     let set_b: HashSet<&str> = b.iter().map(|s| s.as_str()).collect();
@@ -104,10 +104,10 @@ pub fn token_jaccard_similarity(a: &[String], b: &[String]) -> f32 {
 }
 
 // ============================================================================
-// TASK 1: Search-term triage (Google Ads Triage com Negativação Automática)
+// TASK 1: Search-term triage (Google Ads Triage with Automatic Negative Keywords)
 // ============================================================================
 
-/// Categoria de intenção de busca para triagem de anúncios
+/// Search intent category for ad triage
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum SearchIntentCategory {
     Buyer,
@@ -130,16 +130,16 @@ impl SearchIntentCategory {
 
     pub fn display_name(&self) -> &'static str {
         match self {
-            Self::Buyer => "Buyer (Alta Intenção de Compra)",
+            Self::Buyer => "Buyer (High Purchase Intent)",
             Self::Researcher => "Researcher (Busca Educacional/Informativa)",
             Self::JobSeeker => "JobSeeker (Candidato a Emprego/Vaga)",
             Self::Competitor => "Competitor (Busca por Concorrente)",
-            Self::Junk => "Junk (Tráfego Desperdiçado/Irrelevante)",
+            Self::Junk => "Junk (Wasted/Irrelevant Traffic)",
         }
     }
 }
 
-/// Ação recomendada para o termo de busca na campanha de Google Ads
+/// Recommended action for the search term in the Google Ads campaign
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum TriageAction {
     AddAsKeyword,
@@ -159,7 +159,7 @@ impl TriageAction {
     }
 }
 
-/// Recomendação de negativação com tipo de correspondência
+/// Negative keyword recommendation with match type
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct NegativeMatchPattern {
     pub negative_term: String,
@@ -176,7 +176,7 @@ pub struct SearchTermTriageResult {
     pub signals: Vec<String>,
     pub recommended_action: TriageAction,
     pub suggested_negative: Option<NegativeMatchPattern>,
-    pub wasted_spend_risk: f32, // 0.0 (sem risco) a 1.0 (risco máximo de queimar verba)
+    pub wasted_spend_risk: f32, // 0.0 (no risk) to 1.0 (maximum risk of burning budget)
     pub latency_micros: u128,
 }
 
@@ -224,7 +224,7 @@ impl SearchTermTriage {
         let norm = normalize_marketing_text(query);
         let mut signals = Vec::new();
 
-        // 1. Sinais de JobSeeker (Empregos, Vagas, Salários)
+        // 1. JobSeeker signals (jobs, openings, salaries)
         let job_triggers = [
             "vagas",
             "vaga",
@@ -270,7 +270,7 @@ impl SearchTermTriage {
             };
         }
 
-        // 2. Sinais de Junk (Suporte, Login, Pirataria, Reclame Aqui, Grátis)
+        // 2. Junk signals (support, login, piracy, complaint sites, free)
         let junk_triggers = [
             "login",
             "entrar",
@@ -304,7 +304,7 @@ impl SearchTermTriage {
         }
         for custom in &self.custom_negative_triggers {
             if norm.contains(&normalize_marketing_text(custom)) {
-                signals.push(format!("Gatilho de negativação customizado: '{}'", custom));
+                signals.push(format!("Custom negative-keyword trigger: '{}'", custom));
             }
         }
         if !signals.is_empty() {
@@ -317,8 +317,7 @@ impl SearchTermTriage {
                 suggested_negative: Some(NegativeMatchPattern {
                     negative_term: norm.clone(),
                     match_type: "phrase".to_string(),
-                    reason: "Termo irrelevante para conversão (suporte, login ou pirataria)"
-                        .to_string(),
+                    reason: "Term irrelevant to conversion (support, login or piracy)".to_string(),
                 }),
                 wasted_spend_risk: 0.95,
                 latency_micros: start.elapsed().as_micros(),
@@ -343,12 +342,12 @@ impl SearchTermTriage {
                 signals,
                 recommended_action: TriageAction::Monitor,
                 suggested_negative: None,
-                wasted_spend_risk: 0.40, // Pode ter valor se estratégia for de conquista de concorrência
+                wasted_spend_risk: 0.40, // May have value if the strategy is competitor conquest
                 latency_micros: start.elapsed().as_micros(),
             };
         }
 
-        // 4. Sinais de Buyer (Comprar, Preço, Contratar, Desconto, Valor, Ferramenta)
+        // 4. Buyer signals (buy, price, hire, discount, value, tool)
         let buyer_triggers = [
             "comprar",
             "preco",
@@ -400,7 +399,7 @@ impl SearchTermTriage {
             };
         }
 
-        // 5. Fallback para Researcher (Informativo, Perguntas, Tutoriais)
+        // 5. Fallback to Researcher (informational, questions, tutorials)
         let researcher_triggers = [
             "como",
             "o que e",
@@ -425,7 +424,7 @@ impl SearchTermTriage {
             }
         }
         if signals.is_empty() {
-            signals.push("Termo genérico sem modificadores explícitos de compra".to_string());
+            signals.push("Generic term without explicit purchase modifiers".to_string());
         }
 
         SearchTermTriageResult {
@@ -456,7 +455,7 @@ impl SearchTermTriage {
 // TASK 2: Creative tagging (Meta Ads Multi-Attribute Tagging em 1 Passada)
 // ============================================================================
 
-/// Tipo de Gancho / Hook utilizado no criativo do anúncio
+/// Hook type used in the ad creative
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum HookType {
     ProblemAgitation,
@@ -484,7 +483,7 @@ impl HookType {
     }
 }
 
-/// Formato visual ou estrutural do anúncio
+/// Visual or structural format of the ad
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum AdFormat {
     UgcVideo,
@@ -538,7 +537,7 @@ impl OfferType {
     }
 }
 
-/// Público-alvo prioritário inferido do criativo
+/// Priority target audience inferred from the creative
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum TargetAudience {
     B2bDecisionMaker,
@@ -564,7 +563,7 @@ impl TargetAudience {
     }
 }
 
-/// Resultado da marcação multi-atributo do criativo
+/// Result of the creative multi-attribute tagging
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CreativeTaggingResult {
     pub hook_type: HookType,
@@ -603,7 +602,7 @@ impl CreativeTagging {
             || norm.contains("prejuizo")
             || norm.contains("erro que")
         {
-            triggers.push("Hook: Agitação de Dor/Problema".to_string());
+            triggers.push("Hook: Pain/Problem Agitation".to_string());
             (HookType::ProblemAgitation, 0.94)
         } else if norm.contains("o segredo")
             || norm.contains("poucos sabem")
@@ -621,7 +620,7 @@ impl CreativeTagging {
             || norm.contains("depoimento")
             || norm.contains("aprovado por")
         {
-            triggers.push("Hook: Prova Social & Números".to_string());
+            triggers.push("Hook: Social Proof & Numbers".to_string());
             (HookType::SocialProof, 0.95)
         } else if norm.contains("pare de")
             || norm.contains("o mito de")
@@ -629,7 +628,7 @@ impl CreativeTagging {
             || norm.contains("nunca mais faca")
             || norm.contains("mentiram para voce")
         {
-            triggers.push("Hook: Contrariano / Quebra de Mito".to_string());
+            triggers.push("Hook: Contrarian / Myth Busting".to_string());
             (HookType::Contrarian, 0.93)
         } else if norm.contains("antes:")
             || norm.contains("depois:")
@@ -700,7 +699,7 @@ impl CreativeTagging {
             || norm.contains("dias gratis")
             || norm.contains("sem cartao de credito")
         {
-            triggers.push("Oferta: Teste Grátis / Trial".to_string());
+            triggers.push("Offer: Free Trial".to_string());
             (OfferType::FreeTrial, 0.96)
         } else if norm.contains("% off")
             || norm.contains("% de desconto")
@@ -754,7 +753,7 @@ impl CreativeTagging {
             || norm.contains("social media")
             || norm.contains("seus clientes")
         {
-            triggers.push("Público: Agência & Especialista de Marketing".to_string());
+            triggers.push("Audience: Agency & Marketing Specialist".to_string());
             (TargetAudience::AgencyMarketer, 0.94)
         } else if norm.contains("programador")
             || norm.contains("desenvolvedor")

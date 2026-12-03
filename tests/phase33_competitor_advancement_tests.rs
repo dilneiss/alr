@@ -9,7 +9,7 @@ use std::collections::HashMap;
 fn test_recipes_amount_extraction() {
     let extractor = AmountExtractor::new();
 
-    // 1. Notação brasileira: R$ 14.400,50
+    // 1. Brazilian notation: R$ 14,400.50
     let res_brl = extractor
         .extract("O valor do contrato para 40 licenças é de R$ 14.400,50 com desconto anual.")
         .expect("Extract BRL failed");
@@ -18,7 +18,7 @@ fn test_recipes_amount_extraction() {
     assert!((res_brl.amount_value - 14400.50).abs() < 1e-2);
     assert!(res_brl.confidence >= 0.95);
 
-    // 2. Notação em Dólar: $2,500.00
+    // 2. Dollar notation: $2,500.00
     let res_usd = extractor
         .extract("Setup fee is $2,500.00 per instance.")
         .expect("Extract USD failed");
@@ -30,7 +30,7 @@ fn test_recipes_amount_extraction() {
 fn test_recipes_phone_validation() {
     let validator = PhoneValidator::new();
 
-    // 1. Celular brasileiro válido com DDD e dígito 9
+    // 1. Valid Brazilian mobile number with area code and digit 9
     let res = validator
         .validate("(11) 98455-1234")
         .expect("Validate phone failed");
@@ -40,7 +40,7 @@ fn test_recipes_phone_validation() {
     assert_eq!(res.e164_format, "+5511984551234");
     assert_eq!(res.national_format, "(11) 98455-1234");
 
-    // 2. Número fake com dígitos repetidos deve ser rejeitado
+    // 2. A fake number with repeated digits must be rejected
     let fake_res = validator
         .validate("(11) 99999-9999")
         .expect("Validate fake failed");
@@ -91,7 +91,7 @@ fn test_recipes_citation_checker() {
     assert!(v_valid.is_supported);
     assert!(v_valid.faithfulness_score >= 0.80);
 
-    // 2. Resposta com alucinação não suportada pelo contexto
+    // 2. Response with a hallucination unsupported by the context
     let hallucinated = "O sistema foi desenvolvido em Python e consome 128 GB de memória GPU para rodar um modelo Llama 70B.";
     let v_halluc = checker
         .verify_citation(hallucinated, context)
@@ -121,14 +121,14 @@ fn test_recipes_sql_guardrail() {
         SqlSafetyLevel::DestructiveBlocked
     );
 
-    // 3. Detecção de SQL Injection (OR 1=1)
+    // 3. SQL Injection detection (OR 1=1)
     let res_inject = guard
         .audit_sql("SELECT * FROM users WHERE email = 'admin@alr.local' OR 1=1 --")
         .expect("Audit inject failed");
     assert!(!res_inject.is_allowed);
     assert_eq!(res_inject.safety_level, SqlSafetyLevel::InjectionThreat);
 
-    // 4. Mutação governada segura com WHERE
+    // 4. Safe governed mutation with WHERE
     let res_safe_update = guard
         .audit_sql("UPDATE payments SET status = 'Refunded' WHERE order_id = 'ord_98721'")
         .expect("Audit safe update failed");

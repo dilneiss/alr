@@ -1,5 +1,5 @@
-// Identidade visual: fontes embutidas, medição de texto e o LOGO montado a partir das escolhas do Jev
-// (ícone × moldura × montagem × caixa do nome × par de fontes × paleta).
+// Visual identity: embedded fonts, text measurement and the LOGO assembled from the Jev choices
+// (icon × frame × assembly × name case × font pair × palette).
 import { esc, caixa as aplicarCaixa, iniciais, contraste } from './util.mjs';
 import { logoEstilo, simboloEstilo } from './logos.mjs';
 
@@ -25,7 +25,7 @@ export const FONTES_EMB = {
   caveat: [{"family": "Caveat", "file": "caveat.woff2", "weight": "400 700", "style": "normal"}],
   righteous: [{"family": "Righteous", "file": "righteous.woff2", "weight": "400", "style": "normal"}],
 };
-// base = '/fonts/' (página) ou um mapa { arquivo: dataURI } (HTML baixado, autossuficiente)
+// base = '/fonts/' (page) or a map { arquivo: dataURI } (downloaded HTML, self-contained)
 export function fontFaceCSS(base = '/fonts/', so = null) {
   let css = '';
   for (const [k, lista] of Object.entries(FONTES_EMB)) {
@@ -39,7 +39,7 @@ export function fontFaceCSS(base = '/fonts/', so = null) {
   return css;
 }
 
-// ---------------- medição de texto (canvas) ----------------
+// ---------------- text measurement (canvas) ----------------
 let cv;
 export function medir(texto, familia, peso = 400, tamanho = 100, tracking = 0) {
   if (typeof document === 'undefined') return String(texto).length * tamanho * 0.55;
@@ -63,7 +63,7 @@ export function fontesCarregadas(f, extras = []) {
   return [...(f.emb || []), ...extras].every((k) => (FONTES_EMB[k] || []).every((face) => document.fonts.check(`${face.style === 'italic' ? 'italic ' : ''}${String(face.weight).split(' ')[0]} 16px "${face.family}"`, 'Aa')));
 }
 
-// ---------------- símbolo (moldura + ícone) em caixa 100×100 ----------------
+// ---------------- symbol (frame + icon) in a 100×100 box ----------------
 const FORMAS_PATH = {
   circulo: '<circle cx="50" cy="50" r="48"/>',
   quadrado: '<rect x="3" y="3" width="94" height="94" rx="24"/>',
@@ -72,7 +72,7 @@ const FORMAS_PATH = {
   selo: '<circle cx="50" cy="50" r="48"/>',
   folha: '<path d="M52 3c23 2 45 17 44 45-1 28-20 49-48 48C21 95 3 77 4 50 5 22 27 1 52 3z"/>',
 };
-// cores: { fundo: cor da moldura, tinta: cor do ícone, linha: cor dos detalhes }
+// colors: { fundo: frame color, tinta: icon color, linha: detail color }
 export function simbolo(icone, forma, cores, { iniciaisTxt = null, fonte = null, sw = 1.75 } = {}) {
   const semForma = forma === 'nenhuma' || !FORMAS_PATH[forma];
   const shape = semForma ? '' : `<g fill="${cores.fundo}">${FORMAS_PATH[forma]}</g>`;
@@ -89,17 +89,17 @@ export function simbolo(icone, forma, cores, { iniciaisTxt = null, fonte = null,
   return shape + anel + miolo;
 }
 
-// ---------------- logo completo ----------------
-// variante: 'cor' (sobre o fundo da marca), 'inv' (sobre a cor principal), 'claro' (sobre fundo escuro), 'mono'
+// ---------------- full logo ----------------
+// variant: 'cor' (over the brand background), 'inv' (over the main color), 'claro' (over a dark background), 'mono'
 export function coresLogo(c, variante = 'cor') {
   if (variante === 'inv') return { fundo: c.onPri, tinta: c.pri, nome: c.onPri, tag: c.onPri, fundoEmblema: c.pri };
   if (variante === 'claro') return { fundo: c.pri, tinta: c.onPri, nome: '#ffffff', tag: 'rgba(255,255,255,.72)', fundoEmblema: '#111' };
   if (variante === 'mono') return { fundo: c.ink, tinta: c.bg, nome: c.ink, tag: c.ink, fundoEmblema: c.bg };
   return { fundo: c.pri, tinta: c.onPri, nome: c.ink, tag: c.priTxt, fundoEmblema: c.bg };
 }
-// amostra "Símbolo em fundo contrastante" da identidade: o símbolo sobre o #111 em todas as paletas, na variante clara (a
-// forma na cor principal); quando a principal some no #111 (contraste < 3:1: vinho, café, azul-marinho, mono…), na
-// invertida, com a forma clara (onPri), como sobre a cor principal
+// identity sample "Symbol on a contrasting background": the symbol over #111 in every palette, in the light variant (the
+// shape in the main color); when the main color disappears on #111 (contrast < 3:1: wine, coffee, navy, mono…), in the
+// inverted variant, with the light shape (onPri), as over the main color
 export const FUNDO_CONTRASTE = '#111111';
 export const varianteContraste = (c) => (contraste(c.pri, FUNDO_CONTRASTE) >= 3 ? 'claro' : 'inv');
 
@@ -170,7 +170,7 @@ export function logoSVG(ctx, { variante = 'cor', compacto = false, altura = null
   return `<svg class="${classe}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}"${h} role="img" aria-label="Logo ${esc(ctx.nome)}">${corpo}</svg>`;
 }
 
-// só o símbolo, para avatar, favicon, padrão de fundo
+// symbol only, for avatar, favicon, background pattern
 export function simboloSVG(ctx, { variante = 'cor', tamanho = 40, classe = 'sym' } = {}) {
   const M = ctx.marca, cor = coresLogo(M.cores, variante);
   if (M.estilo && M.estilo !== 'classico') {

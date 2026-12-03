@@ -1,26 +1,26 @@
-// Ouvido do copiloto: reconhecimento de voz do navegador (Web Speech API, pt-BR) sobre o MICROFONE ou sobre o ÁUDIO de
-// uma aba/tela compartilhada (Chrome ≥ 135 aceita uma MediaStreamTrack em start()), e a reunião SIMULADA, que manda
-// parciais palavra por palavra pelo mesmo caminho do microfone.
-// O mesmo áudio fica gravado nos últimos ~40 s (PCM, só na memória desta aba): quando uma fala termina, o trecho vai para
-// a transcrição ROBUSTA no servidor (Whisper com o glossário de IA/programação como contexto).
+// Copilot ear: browser speech recognition (Web Speech API, en-US) over the MICROPHONE or over the AUDIO of
+// a shared tab/screen (Chrome ≥ 135 accepts a MediaStreamTrack in start()), and the SIMULATED meeting, which sends
+// partials word by word through the same path as the microphone.
+// The same audio is kept in the last ~40 s of buffer (PCM, in this tab’s memory only): when an utterance ends, the slice goes
+// to the ROBUST transcription on the server (Whisper with the AI/programming glossary as context).
 export const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition || null) : null;
-// start(track) chegou junto com as APIs de reconhecimento local; sem elas, o navegador ignoraria a trilha e usaria o microfone
+// start(track) arrived along with the local recognition APIs; without them, the browser would ignore the track and use the microphone
 export const TRILHA_OK = !!SR && ('processLocally' in SR.prototype || typeof SR.available === 'function');
 
 export function mensagemErro(err) {
   return ({
-    'not-allowed': 'O navegador bloqueou o microfone. Libere o acesso no cadeado da barra de endereço — ou use uma simulação.',
-    'service-not-allowed': 'O reconhecimento de voz não está liberado neste navegador. Use o Chrome ou o Edge no computador — ou uma simulação.',
-    'audio-capture': 'Nenhum microfone encontrado. Conecte um microfone ou use uma simulação.',
-    network: 'O reconhecimento de voz do navegador precisa de internet e falhou agora. Tente de novo.',
-    'language-not-supported': 'O reconhecimento de voz em português não está disponível neste navegador.',
-  })[err] || `O reconhecimento de voz parou (${err}).`;
+    'not-allowed': 'The browser blocked the microphone. Allow access from the padlock in the address bar — or use a simulation.',
+    'service-not-allowed': 'Speech recognition is not allowed in this browser. Use Chrome or Edge on a computer — or a simulation.',
+    'audio-capture': 'No microphone found. Connect a microphone or use a simulation.',
+    network: 'Browser speech recognition needs the internet and failed just now. Try again.',
+    'language-not-supported': 'Speech recognition in English is not available in this browser.',
+  })[err] || `Speech recognition stopped (${err}).`;
 }
 
-// ---------------------------------------------------------------- gravador PCM (anel de ~40 s) → WAV 16 kHz
+// ---------------------------------------------------------------- PCM recorder (~40 s ring) → 16 kHz WAV
 const WORKLET = 'class G extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor("mc-grava",G)';
 async function criarGravador(ac, fonte) {
-  const pedacos = [];            // { t: performance.now() do FIM do pedaço, d: Float32Array }
+  const pedacos = [];            // { t: performance.now() at the END of the chunk, d: Float32Array }
   try {
     await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })));
     const no = new AudioWorkletNode(ac, 'mc-grava');
@@ -34,7 +34,7 @@ async function criarGravador(ac, fonte) {
   } catch { return null; }
   const taxa = ac.sampleRate;
   return {
-    // devolve o áudio entre dois instantes (performance.now) como WAV 16 kHz mono 16 bits
+    // returns the audio between two instants (performance.now) as 16 kHz mono 16-bit WAV
     recortar(tIni, tFim) {
       const sel = pedacos.filter((p) => p.t >= tIni && p.t - (p.d.length / taxa) * 1000 <= tFim);
       const n = sel.reduce((s, p) => s + p.d.length, 0);
@@ -60,8 +60,8 @@ async function criarGravador(ac, fonte) {
   };
 }
 
-// Um reconhecedor contínuo que reinicia sozinho. onParcial(texto, meta) a cada mudança; onFinal(texto, meta) a cada frase.
-// meta: { t_ini, t_fim, alternativas, forcado }. Se o navegador demorar a fechar a frase (> 1,5 s sem mudança), fechamos nós.
+// A continuous recognizer that restarts on its own. onParcial(texto, meta) on every change; onFinal(texto, meta) on every sentence.
+// meta: { t_ini, t_fim, alternativas, forcado }. If the browser takes too long to close the sentence (> 1.5 s without change), we close it ourselves.
 export function criarOuvinte({ trilha = null, onParcial, onFinal, onEstado, onNivel }) {
   const O = { ligado: false, rec: null, fatal: false, medidor: null, gravador: null };
 
@@ -91,12 +91,12 @@ export function criarOuvinte({ trilha = null, onParcial, onFinal, onEstado, onNi
       };
       loop();
       O.medidor = { parar() { cancelAnimationFrame(raf); if (proprio) stream.getTracks().forEach((t) => t.stop()); ac.close().catch(() => {}); } };
-    } catch { /* sem medidor e sem gravador: segue só com o reconhecimento */ }
+    } catch { /* no meter and no recorder: keep going with recognition alone */ }
   }
 
   function novo() {
     const rec = new SR();
-    rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
+    rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
     const emitidos = new Set();
     let ignorarAte = 0, tIni = null, ultimaParcial = '', timer = null;
     const fechar = (texto, meta) => {
@@ -125,7 +125,7 @@ export function criarOuvinte({ trilha = null, onParcial, onFinal, onEstado, onNi
         if (parcial !== ultimaParcial) {
           ultimaParcial = parcial;
           clearTimeout(timer);
-          // rede de segurança: o reconhecedor às vezes não fecha a frase; depois de 1,5 s parado, fechamos nós
+          // safety net: the recognizer sometimes does not close the sentence; after 1.5 s idle, we close it ourselves
           timer = setTimeout(() => { if (O.rec === rec && ultimaParcial) { ignorarAte = e.results.length; fechar(ultimaParcial, { forcado: true }); } }, 1500);
         }
       }
@@ -148,11 +148,11 @@ export function criarOuvinte({ trilha = null, onParcial, onFinal, onEstado, onNi
   }
 
   function ligar() {
-    if (!SR) { onEstado('erro', 'Este navegador não tem reconhecimento de voz (o Firefox não tem). Use o Chrome ou o Edge — ou uma simulação.'); return false; }
-    if (!window.isSecureContext) { onEstado('erro', 'O microfone só funciona em conexão segura (https).'); return false; }
+    if (!SR) { onEstado('erro', 'This browser has no speech recognition (Firefox has none). Use Chrome or Edge — or a simulation.'); return false; }
+    if (!window.isSecureContext) { onEstado('erro', 'The microphone only works on a secure connection (https).'); return false; }
     Object.assign(O, { ligado: true, fatal: false });
     try { O.rec = novo(); trilha ? O.rec.start(trilha) : O.rec.start(); } catch {
-      O.fatal = true; onEstado('erro', 'Não consegui ligar o reconhecimento de voz neste navegador.'); desligar(true); return false;
+      O.fatal = true; onEstado('erro', 'Could not start speech recognition in this browser.'); desligar(true); return false;
     }
     medidor();
     return true;
@@ -163,9 +163,9 @@ export function criarOuvinte({ trilha = null, onParcial, onFinal, onEstado, onNi
     O.ligado = false; O.rec = null;
     if (O.medidor) { O.medidor.parar(); O.medidor = null; }
     O.gravador = null;
-    try { if (rec) rec.stop(); } catch { /* já parado */ }
+    try { if (rec) rec.stop(); } catch { /* already stopped */ }
     if (onNivel) onNivel(0);
-    onEstado('parado', silencioso ? null : 'Parou de ouvir.');
+    onEstado('parado', silencioso ? null : 'Stopped listening.');
   }
 
   return {
@@ -176,20 +176,20 @@ export function criarOuvinte({ trilha = null, onParcial, onFinal, onEstado, onNi
 }
 
 // ---------------------------------------------------------------- ElevenLabs Scribe v2 Realtime
-// O reconhecimento do navegador perde falas inteiras e erra os termos em inglês. Medido com uma reunião gerada no
-// ElevenLabs (149 s, 22 falas, 67 termos, test/voz11): o app com o reconhecedor do Chrome ficou com 43% dos termos e
-// sumiu com metade da conversa; o Scribe em tempo real, com os termos do contexto, pegou as 22 falas e ~97% dos termos,
-// com o texto final 0,6–1,3 s depois do fim de cada fala.
-// O áudio vai do navegador DIRETO para o ElevenLabs (WebSocket), com um token de uso único que o seu servidor gera
-// (a chave nunca vem para o navegador). O ouvinte tem a mesma interface do criarOuvinte.
+// Browser recognition drops whole utterances and gets English terms wrong. Measured with a meeting generated in
+// ElevenLabs (149 s, 22 utterances, 67 terms, test/voz11): the app with the Chrome recognizer kept 43% of the terms and
+// missed half the conversation; the real-time Scribe, with the context terms, caught all 22 utterances and ~97% of the terms,
+// with the final text 0.6–1.3 s after the end of each utterance.
+// The audio goes from the browser STRAIGHT to ElevenLabs (WebSocket), with a single-use token that your server issues
+// (the key never reaches the browser). The listener has the same interface as criarOuvinte.
 const WORKLET_16K = `class P extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.a=0;this.s=0;this.n=0;this.b=new Int16Array(1600);this.i=0}
 process(i){const c=i[0]&&i[0][0];if(!c)return true;for(let k=0;k<c.length;k++){this.s+=c[k];this.n++;this.a+=1;if(this.a>=this.r){this.a-=this.r;
 const v=Math.max(-1,Math.min(1,this.s/this.n));this.s=0;this.n=0;this.b[this.i++]=v<0?v*32768:v*32767;
 if(this.i===this.b.length){this.port.postMessage(this.b.buffer,[this.b.buffer]);this.b=new Int16Array(1600);this.i=0}}}return true}}registerProcessor("mc-16k",P)`;
 const ERROS_SCRIBE = {
-  quota_exceeded: 'Acabou a cota de transcrição do ElevenLabs.',
-  auth_error: 'O ElevenLabs recusou a sessão de transcrição.',
-  unaccepted_terms: 'A conta do ElevenLabs precisa aceitar os termos de transcrição.',
+  quota_exceeded: 'The ElevenLabs transcription quota ran out.',
+  auth_error: 'ElevenLabs refused the transcription session.',
+  unaccepted_terms: 'The ElevenLabs account needs to accept the transcription terms.',
 };
 function paraBase64(buf) {
   const u = new Uint8Array(buf);
@@ -203,14 +203,14 @@ export function criarOuvinteScribe({ trilha = null, keyterms = [], sid, tokenUrl
 
   function enviar(msg) {
     if (O.ws && O.ws.readyState === 1) O.ws.send(msg);
-    else { O.fila.push(msg); if (O.fila.length > 60) O.fila.shift(); }     // até ~6 s guardados enquanto conecta
+    else { O.fila.push(msg); if (O.fila.length > 60) O.fila.shift(); }     // keep up to ~6 s while connecting
   }
   async function conectar() {
     const r = await fetch(tokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.token) throw new Error((j.error && j.error.message) || 'Não consegui abrir a transcrição do ElevenLabs.');
+    if (!r.ok || !j.token) throw new Error((j.error && j.error.message) || 'Could not open the ElevenLabs transcript.');
     const q = new URLSearchParams([['model_id', 'scribe_v2_realtime'], ['audio_format', 'pcm_16000'], ['commit_strategy', 'vad'],
-      ['vad_silence_threshold_secs', '0.7'], ['language_code', 'pt'], ...termos.map((t) => ['keyterms', t]), ['token', j.token]]);
+      ['vad_silence_threshold_secs', '0.7'], ['language_code', 'en'], ...termos.map((t) => ['keyterms', t]), ['token', j.token]]);
     const ws = new WebSocket('wss://api.elevenlabs.io/v1/speech-to-text/realtime?' + q);
     O.ws = ws;
     ws.onopen = () => { O.tentativas = 0; const f = O.fila; O.fila = []; for (const m of f) ws.send(m); };
@@ -230,8 +230,8 @@ export function criarOuvinteScribe({ trilha = null, keyterms = [], sid, tokenUrl
     };
     ws.onclose = () => {
       if (O.ws !== ws || !O.ligado || O.fatal) return;
-      // sessão encerrada pelo servidor (tempo máximo, rede): token novo e segue; o áudio do intervalo fica na fila
-      if (++O.tentativas > 5) { onEstado('erro', 'A transcrição do ElevenLabs caiu e não voltou.'); desligar(true); return; }
+      // session closed by the server (maximum time, network): new token and keep going; the audio from the gap stays queued
+      if (++O.tentativas > 5) { onEstado('erro', 'The ElevenLabs transcript dropped and did not come back.'); desligar(true); return; }
       setTimeout(() => { if (O.ligado) conectar().catch((e) => { onEstado('erro', e.message); desligar(true); }); }, 300 * O.tentativas);
     };
   }
@@ -264,11 +264,11 @@ export function criarOuvinteScribe({ trilha = null, keyterms = [], sid, tokenUrl
     }
   }
   function ligar() {
-    if (!window.isSecureContext) { onEstado('erro', 'O microfone só funciona em conexão segura (https).'); return false; }
-    if (!window.WebSocket || !window.AudioWorkletNode) { onEstado('erro', 'Este navegador não consegue mandar o áudio para a transcrição. Use o Chrome ou o Edge.'); return false; }
+    if (!window.isSecureContext) { onEstado('erro', 'The microphone only works on a secure connection (https).'); return false; }
+    if (!window.WebSocket || !window.AudioWorkletNode) { onEstado('erro', 'This browser cannot send the audio to the transcript. Use Chrome or Edge.'); return false; }
     Object.assign(O, { ligado: true, fatal: false, fila: [], tentativas: 0 });
-    // o áudio começa a ser guardado na hora; a conexão abre em paralelo (~0,3 s) e recebe o que ficou na fila
-    iniciarAudio().catch((e) => { onEstado('erro', e && e.name === 'NotAllowedError' ? mensagemErro('not-allowed') : 'Não consegui abrir o microfone.'); desligar(true); });
+    // the audio starts being kept right away; the connection opens in parallel (~0.3 s) and receives whatever was queued
+    iniciarAudio().catch((e) => { onEstado('erro', e && e.name === 'NotAllowedError' ? mensagemErro('not-allowed') : 'Could not open the microphone.'); desligar(true); });
     conectar().catch((e) => { onEstado('erro', e.message); desligar(true); });
     return true;
   }
@@ -279,15 +279,15 @@ export function criarOuvinteScribe({ trilha = null, keyterms = [], sid, tokenUrl
     if (O.ac) O.ac.close().catch(() => {});
     if (O.proprio && O.stream) O.stream.getTracks().forEach((t) => t.stop());
     O.ac = null; O.stream = null;
-    try { if (ws) ws.close(); } catch { /* já fechado */ }
+    try { if (ws) ws.close(); } catch { /* already closed */ }
     if (onNivel) onNivel(0);
-    onEstado('parado', silencioso ? null : 'Parou de ouvir.');
+    onEstado('parado', silencioso ? null : 'Stopped listening.');
   }
   return { ligar, desligar, get ligado() { return O.ligado; }, recortar() { return null; }, scribe: true };
 }
 
-// Reunião simulada: parciais palavra por palavra e final a cada fala, como o reconhecedor de verdade.
-// Depois de uma pergunta da outra pessoa, "você" demora um pouco para responder (tempo de ler o copiloto).
+// Simulated meeting: partials word by word and a final at every utterance, like the real recognizer.
+// After a question from the other person, "you" take a moment to answer (time to read the copilot).
 export function simular(falas, { vel, onParcial, onFinal, onFim }) {
   let i = 0, w = 0, timer = null, parado = false, pausado = false;
   function passo() {

@@ -1,49 +1,49 @@
 [
  {
   "id": "burger",
-  "rotulo": "🍔 Hamburgueria rock",
-  "texto": "Tenho uma hamburgueria artesanal em Curitiba chamada Brasa Burger, o clima é bem rock and roll, com música alta e muita atitude. A gente faz delivery pelo WhatsApp e eu quero mostrar o cardápio com os preços."
+  "rotulo": "🍔 Rock burger joint",
+  "texto": "I have an artisan burger joint in Curitiba called Brasa Burger, the vibe is very rock and roll, loud music and lots of attitude. We deliver through WhatsApp and I want to show the menu with prices."
  },
  {
   "id": "virada",
-  "rotulo": "🔄 Mudei de ideia",
-  "texto": "Tenho uma hamburgueria artesanal em Curitiba, clima rock and roll, faço delivery e quero mostrar o cardápio. Mas pensando bem, quero algo mais sofisticado, pra casal, tipo um jantar especial."
+  "rotulo": "🔄 Changed my mind",
+  "texto": "I have an artisan burger joint in Curitiba, rock and roll vibe, we deliver and I want to show the menu. But on second thought, I want something more sophisticated, for couples, like a special dinner."
  },
  {
   "id": "comandos",
-  "rotulo": "🎯 Ajustes por voz",
-  "texto": "Tenho uma hamburgueria artesanal em Curitiba chamada Brasa Burger, o clima é bem rock and roll e a gente faz delivery pelo WhatsApp. Agora muda o logo pra ficar minimalista, só o nome grandão. Gostei desse logo, pode manter ele assim. Troca as cores pra algo mais escuro e elegante. Na verdade, volta as cores de antes."
+  "rotulo": "🎯 Voice adjustments",
+  "texto": "I have an artisan burger joint in Curitiba called Brasa Burger, the vibe is very rock and roll and we deliver through WhatsApp. Now change the logo to something minimalist, just the name really big. I like this logo, keep it like that. Swap the colors for something darker and more elegant. Actually, go back to the colors from before."
  },
  {
   "id": "clinica",
-  "rotulo": "💆 Clínica premium",
-  "texto": "Sou dermatologista e tenho uma clínica de estética premium em São Paulo, chamada Clínica Aurora. Faço harmonização facial, bioestimuladores e limpeza de pele, com atendimento exclusivo e sofisticado, e quero que as pacientes agendem uma avaliação."
+  "rotulo": "💆 Premium clinic",
+  "texto": "I am a dermatologist and I have a premium aesthetics clinic in São Paulo called Clínica Aurora. We do facial harmonization, biostimulators and skin cleansing, with exclusive and sophisticated service, and I want patients to book an assessment."
  },
  {
   "id": "pet",
-  "rotulo": "🐶 Pet shop de bairro",
-  "texto": "Tenho um pet shop de bairro aqui em Belo Horizonte, a gente dá banho e tosa, vende ração e acessórios, e todo mundo conhece os bichinhos pelo nome. Quero que os tutores marquem o banho pelo WhatsApp."
+  "rotulo": "🐶 Neighborhood pet shop",
+  "texto": "I have a neighborhood pet shop here in Belo Horizonte, we do baths and grooming, sell food and accessories, and everyone knows the little animals by name. I want owners to book a bath through WhatsApp."
  },
  {
   "id": "b2b",
-  "rotulo": "📊 Consultoria B2B",
-  "texto": "Sou consultor e ajudo pequenas e médias empresas a organizar processos e aumentar as vendas, com diagnóstico, treinamento de líderes e acompanhamento mensal. Quero captar empresários interessados e marcar uma conversa de diagnóstico."
+  "rotulo": "📊 B2B consulting",
+  "texto": "I am a consultant and I help small and medium businesses organize their processes and increase sales, with diagnostics, leadership training and monthly follow-up. I want to attract business owners interested in booking a diagnostic conversation."
  },
  {
   "id": "ingles",
-  "rotulo": "🧒 Inglês infantil",
-  "texto": "Tenho uma escola de inglês para crianças de quatro a dez anos em Florianópolis, as aulas são com música, jogos e muita brincadeira. O nome é Little Explorers e eu quero que os pais agendem uma aula experimental grátis."
+  "rotulo": "🧒 English for kids",
+  "texto": "I have an English school for children aged four to ten in Florianópolis, classes use music, games and lots of play. The name is Little Explorers and I want parents to book a free trial class."
  },
  {
   "id": "pizzaA",
-  "rotulo": "🍕 Pizzaria · jeito 1",
+  "rotulo": "🍕 Pizzeria · way 1",
   "par": "pizzaB",
-  "texto": "Tenho uma pizzaria com forno a lenha e quero receber mais pedidos de delivery."
+  "texto": "I have a pizzeria with a wood-fired oven and I want more delivery orders."
  },
  {
   "id": "pizzaB",
-  "rotulo": "🍕 Pizzaria · jeito 2",
+  "rotulo": "🍕 Pizzeria · way 2",
   "par": "pizzaA",
-  "texto": "Meu negócio é pizza assada na lenha e eu preciso que chegue mais pedido pra entregar na casa das pessoas."
+  "texto": "My business is wood-fired pizza and I need more orders to deliver to people's homes."
  }
 ]

@@ -26,13 +26,13 @@ there are 9 typed decisions per call, a chart of the lead's evolution question b
 - **Cost**: ~US$ 0.00008 per evaluation; qualifying a whole lead (≈ 20 live evaluations) costs ~US$ 0.002.
 
 ## Questions sent to Jev (one call; `server.mjs → perguntas()`)
-State: `{ contexto, respostas_do_lead: { "nome e empresa": …, "cargo": …, …, "quem participa da decisão": … } }`
+State: `{ contexto, respostas_do_lead: { "name and company": …, "role": …, …, "who takes part in the decision": … } }`
 (unanswered questions come as `"(still unanswered)"`).
 
 | id | type | criteria (summary) |
 |---|---|---|
-| `qualificacao` | choice | `altamente_qualificado` (real company, expensive pain, budget > R$ 20k, decision maker, ≤ 3 months) · `qualificado` (good lead with one weak point) · `morno` (immature interest) · `desqualificado` (student, curious, out of scope, test) |
-| `orcamento` | score 0–3 | no budget · small/uncertain (≤ R$ 5k) · reasonable (R$ 5–50k) · high and available (> R$ 50k) |
+| `qualificacao` | choice | `altamente_qualificado` (real company, expensive pain, budget > $20k, decision maker, ≤ 3 months) · `qualificado` (good lead with one weak point) · `morno` (immature interest) · `desqualificado` (student, curious, out of scope, test) |
+| `orcamento` | score 0–3 | no budget · small/uncertain (≤ $5k) · reasonable ($5–50k) · high and available (> $50k) |
 | `autoridade` | score 0–3 | none · influencer · decides together · final decision maker |
 | `necessidade` | score 0–3 | none · vague · clear · critical (high volume, relevant cost) |
 | `urgencia_prazo` | score 0–3 | no deadline · long (> 6 months) · medium (2–6 months) · urgent (≤ 60 days / defined date) |

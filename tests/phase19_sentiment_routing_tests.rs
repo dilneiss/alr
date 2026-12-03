@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 // =========================================================================
-// 1. CLIENTE COM RAIVA E AMEAÇA DE PROCESSO -> OUVIDORIA/JURÍDICO (CRÍTICA)
+// 1. ANGRY CUSTOMER WITH THREAT OF LEGAL ACTION -> OMBUDSMAN/LEGAL (CRITICAL)
 // =========================================================================
 
 #[test]
@@ -44,7 +44,7 @@ fn test_anger_and_litigation_threat_routes_to_ouvidoria_juridico_critica() {
 }
 
 // =========================================================================
-// 2. CLIENTE TIRANDO DÚVIDA SIMPLES -> AUTO-ATENDIMENTO N1 (ZERO TOKENS)
+// 2. CUSTOMER ASKING A SIMPLE QUESTION -> N1 SELF-SERVICE (ZERO TOKENS)
 // =========================================================================
 
 #[test]
@@ -74,7 +74,7 @@ fn test_simple_inquiry_routes_to_auto_atendimento_n1_zero_tokens() {
 }
 
 // =========================================================================
-// 3. CLIENTE FELIZ E AGRADECENDO -> BAIXA URGÊNCIA E RISCO DE CHURN ZERO
+// 3. HAPPY CUSTOMER SAYING THANKS -> LOW URGENCY AND ZERO CHURN RISK
 // =========================================================================
 
 #[test]
@@ -112,7 +112,7 @@ fn test_happy_and_grateful_customer_routes_with_low_urgency() {
 }
 
 // =========================================================================
-// 4. CAPS LOCK E PONTUAÇÃO ENFÁTICA ELEVAM ESCORE DE URGÊNCIA
+// 4. CAPS LOCK AND EMPHATIC PUNCTUATION RAISE THE URGENCY SCORE
 // =========================================================================
 
 #[test]
@@ -139,14 +139,14 @@ fn test_caps_lock_and_emphatic_punctuation_boosts_urgency() {
 }
 
 // =========================================================================
-// 5. ORIENTAÇÃO DE TOM DIRECIONADA PARA RESPOSTA
+// 5. RESPONSE-DIRECTED TONE GUIDANCE
 // =========================================================================
 
 #[test]
 fn test_tone_guidance_for_reply_generation() {
     let engine = CustomerSentimentEngine::new();
 
-    // 1. Caso Ameaçador/Jurídico: tom formal e sereno
+    // 1. Threatening/Legal case: formal and calm tone
     let angry_threat = engine.analyze(
         "Vou acionar meu advogado e o Procon agora mesmo se não resolverem essa palhaçada!",
     );
@@ -161,7 +161,7 @@ fn test_tone_guidance_for_reply_generation() {
                 .contains("conciliador")
     );
 
-    // 2. Caso Dúvida simples: tom direto e didático
+    // 2. Simple question case: direct and instructional tone
     let simple_inquiry =
         engine.analyze("Qual o prazo padrão de entrega para a região Sul do país?");
     assert!(
@@ -213,7 +213,7 @@ fn test_anxious_customer_with_delay_routes_appropriately() {
 }
 
 // =========================================================================
-// 7. DISPUTA FINANCEIRA E COBRANÇA DUPLICADA -> FINANCEIRO E ESTORNO
+// 7. FINANCIAL DISPUTE AND DUPLICATE CHARGE -> FINANCE AND REFUND
 // =========================================================================
 
 #[test]
@@ -245,7 +245,7 @@ fn test_financial_dispute_routes_to_financeiro_estorno() {
 }
 
 // =========================================================================
-// 8. RISCO DE CHURN E AMEAÇA DE CANCELAMENTO -> FILA VIP RETENÇÃO
+// 8. CHURN RISK AND CANCELLATION THREAT -> VIP RETENTION QUEUE
 // =========================================================================
 
 #[test]
@@ -277,7 +277,7 @@ fn test_churn_risk_and_vip_retention_routing() {
 }
 
 // =========================================================================
-// 9. INTERESSE COMERCIAL E CONTRATAÇÃO -> COMERCIAL E VENDAS
+// 9. COMMERCIAL INTEREST AND SIGN-UP -> COMMERCIAL AND SALES
 // =========================================================================
 
 #[test]
@@ -308,7 +308,7 @@ fn test_commercial_intent_routes_to_comercial_vendas() {
 }
 
 // =========================================================================
-// 10. BENCHMARK DE LATÊNCIA SUB-10 MICROSSEGUNDOS EM CPU
+// 10. SUB-10 MICROSECOND LATENCY BENCHMARK ON CPU
 // =========================================================================
 
 #[test]
@@ -344,7 +344,7 @@ fn test_sub_10_microsecond_cpu_benchmark() {
         iterations, elapsed, avg_micros
     );
 
-    // Em compilação otimizada fica em ~1 a 3 µs; em debug build sem otimização deve ficar abaixo de 40 µs
+    // In optimized builds it stays at ~1 to 3 µs; in an unoptimized debug build it must stay below 40 µs
     assert!(
         avg_micros < 250.0,
         "Average latency was {:.2} µs, expected < 250.0 µs in unoptimized debug build",
@@ -353,7 +353,7 @@ fn test_sub_10_microsecond_cpu_benchmark() {
 }
 
 // =========================================================================
-// 11. CALIBRAÇÃO ASSÍNCRONA VIA TYPED JUDGE (SYSTEM 1 JEV/LAYA)
+// 11. ASYNCHRONOUS CALIBRATION VIA TYPED JUDGE (SYSTEM 1 JEV/LAYA)
 // =========================================================================
 
 #[tokio::test]

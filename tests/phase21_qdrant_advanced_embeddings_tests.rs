@@ -17,7 +17,7 @@ fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
     }
 }
 
-/// 1. GERAÇÃO E NORMALIZAÇÃO DE VETORES DE ALTA DIMENSIONALIDADE (384d, 768d, 1536d)
+/// 1. HIGH-DIMENSIONAL VECTOR GENERATION AND NORMALIZATION (384d, 768d, 1536d)
 #[tokio::test]
 async fn test_high_dimensional_embedding_generation_and_l2_normalization() {
     let dimensions = vec![DIM_BGE_SMALL, DIM_BERT_BASE, DIM_OPENAI_SMALL, 512];
@@ -67,7 +67,7 @@ async fn test_high_dimensional_embedding_generation_and_l2_normalization() {
     }
 }
 
-/// 2. VETORIZAÇÃO ESPARSA BM25 PARA IDENTIFICADORES EXATOS E TERMOS TÉCNICOS
+/// 2. BM25 SPARSE VECTORIZATION FOR EXACT IDENTIFIERS AND TECHNICAL TERMS
 #[test]
 fn test_bm25_sparse_vectorizer_for_exact_identifiers_and_technical_terms() {
     let empty_sparse = SparseVector::default();
@@ -118,7 +118,7 @@ fn test_bm25_sparse_vectorizer_for_exact_identifiers_and_technical_terms() {
     );
 }
 
-/// 3. CONFIGURAÇÃO AVANÇADA DO QDRANT: HNSW, QUANTIZAÇÃO ESCALAR int8 E SUPORTE HÍBRIDO
+/// 3. ADVANCED QDRANT CONFIGURATION: HNSW, int8 SCALAR QUANTIZATION AND HYBRID SUPPORT
 #[tokio::test]
 async fn test_qdrant_collection_advanced_config_and_scalar_quantization() {
     let default_hnsw = HnswConfig::default();
@@ -198,7 +198,7 @@ async fn test_qdrant_collection_advanced_config_and_scalar_quantization() {
     let _ = qdrant.delete(tenant, vec![mem.id]).await;
 }
 
-/// 4. FUSÃO RECÍPROCA DE RANKING (RRF) PARA BUSCA HÍBRIDA
+/// 4. RECIPROCAL RANK FUSION (RRF) FOR HYBRID SEARCH
 #[test]
 fn test_reciprocal_rank_fusion_hybrid_scoring() {
     let mem1 = SemanticMemory::new(
@@ -266,7 +266,7 @@ fn test_reciprocal_rank_fusion_hybrid_scoring() {
     assert_eq!(fused[2].memory.id, mem3.id);
 }
 
-/// 5. AVALIAÇÃO DE HIT@1, HIT@3 E MRR COM RECUPERAÇÃO HÍBRIDA
+/// 5. HIT@1, HIT@3 AND MRR EVALUATION WITH HYBRID RETRIEVAL
 #[tokio::test]
 async fn test_retrieval_benchmark_hit_rates_and_mrr() {
     let store = Arc::new(MockSemanticMemoryStore::new());

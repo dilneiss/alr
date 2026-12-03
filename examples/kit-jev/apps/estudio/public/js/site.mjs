@@ -1,7 +1,7 @@
-// Gera a LANDING PAGE completa (HTML + CSS autossuficientes). A mesma saída alimenta o preview (iframe) e o
-// "⬇️ Baixar site". Tudo que muda de uma versão para outra vem das escolhas do Jev guardadas no contexto:
-// topo (ctx.site.hero), estilo de ilustração (ctx.site.img → cenas de site-arte.mjs), botões, cantos, textura,
-// densidade, seções e selos. Os textos saem do contexto; aqui só há microtexto de interface.
+// Generates the complete LANDING PAGE (self-contained HTML + CSS). The same output feeds the preview (iframe) and
+// "⬇️ Download site". Everything that changes from one version to the next comes from the Jev choices stored in the context:
+// top (ctx.site.hero), illustration style (ctx.site.img → scenes from site-arte.mjs), buttons, corners, texture,
+// density, sections and badges. Copy comes from the context; only interface microcopy lives here.
 import { esc, cap, mix, contraste, rgba, lum, caixa as aplicarCaixa, semAcento } from './util.mjs';
 import { ajustesCSS, corDoTopo, tintaPara } from './ajustes-css.mjs';
 import { simboloSVG, fontFaceCSS } from './marca.mjs';
@@ -17,7 +17,7 @@ const ESTRELAS = '★★★★★';
 const MENU_IC = '<path d="M4 7h16M4 12h16M4 17h10"/>';
 const FECHAR_IC = '<path d="M6 6l12 12M18 6 6 18"/>';
 
-// máscaras das bordas entre seções (a forma segue o estilo de ilustração do Jev)
+// masks for the edges between sections (the shape follows the Jev illustration style)
 const MASCARA = (() => {
   const u = (d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'><path d='${d}'/></svg>`)}")`;
   let bolhas = 'M0 40V24';
@@ -46,7 +46,7 @@ h2{font-size:clamp(32px,4.4vw,56px);line-height:1.04}h3{font-size:20px;line-heig
 p{margin:0;text-wrap:pretty}
 .eyebrow,.kicker{display:inline-flex;align-items:flex-start;gap:12px;font:800 12px/1.3 var(--fk);letter-spacing:.2em;text-transform:uppercase;color:var(--priTxt)}
 .kicker::before{content:"";flex:none;width:28px;height:2px;border-radius:2px;background:currentColor;margin-top:.58em}
-/* botões */
+/* buttons */
 .btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 26px;font:700 15px/1 var(--fb);letter-spacing:.01em;border-radius:var(--rb);background:var(--pri);color:var(--onPri);border:2px solid var(--pri);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .6s,color .6s,border-color .6s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 .btn svg{flex:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px -16px var(--sh)}.btn:active{transform:translateY(0)}
@@ -97,7 +97,7 @@ body.dark .topo-oferta{background:var(--pri);color:var(--onPri)}body.dark .to-in
 .nav-gaveta a:not(.btn):hover{background:var(--soft)}.nav-gaveta a:not(.btn) span{font:700 11px/1 var(--fk);color:var(--muted)}
 .nav-gaveta .btn{margin-top:8px}
 @keyframes desce{from{opacity:0;transform:translateY(-8px)}}
-/* seções */
+/* sections */
 .sec{position:relative;z-index:1;padding:var(--sp) 0}
 .sec.alt{background:var(--surf);z-index:2}
 .sec.alt::before,.sec.alt::after{content:"";position:absolute;left:0;right:0;height:var(--dh);background:inherit;pointer-events:none;-webkit-mask:var(--dm) center/100% 100% no-repeat;mask:var(--dm) center/100% 100% no-repeat}
@@ -126,7 +126,7 @@ body.cantos-suaves .m-arco{border-radius:50% 50% var(--r) var(--r)/34% 34% var(-
 body.cantos-redondos .m-arco{border-radius:999px 999px calc(var(--r) + 6px) calc(var(--r) + 6px)}
 body.cantos-retos .moldura{border-radius:0}
 body.cantos-retos .moldura.m-borda{outline:1px solid var(--line);outline-offset:8px}
-/* detalhes flutuantes: etiqueta de preço, chip, selo giratório, avatares */
+/* floating details: price tag, chip, spinning badge, avatars */
 .etq-w{position:absolute;z-index:3;filter:drop-shadow(0 18px 22px var(--sh));transform-origin:50% -30px;animation:balanca 7s ease-in-out infinite}
 .etq-w::before{content:"";position:absolute;left:50%;top:-42px;height:52px;width:1.5px;background:color-mix(in srgb,var(--ink) 55%,transparent)}
 .etq{position:relative;min-width:150px;max-width:210px;padding:30px 20px 18px;text-align:center;background:var(--bg);color:var(--ink);border-radius:0 0 12px 12px;clip-path:polygon(24% 0,76% 0,100% 20px,100% 100%,0 100%,0 20px);-webkit-mask:radial-gradient(circle 5px at 50% 13px,transparent 97%,#000);mask:radial-gradient(circle 5px at 50% 13px,transparent 97%,#000)}
@@ -163,7 +163,7 @@ body.cantos-retos .moldura.m-borda{outline:1px solid var(--line);outline-offset:
 .hero{position:relative;overflow:hidden}
 .hero h1{position:relative;font-size:var(--h1)}.hero h1.t-m{font-size:calc(var(--h1) * .88)}.hero h1.t-l{font-size:calc(var(--h1) * .76)}
 .palco{position:relative}
-/* texto + ilustração */
+/* text + illustration */
 .hero-split{padding:clamp(40px,6vw,88px) 0 clamp(64px,8vw,112px)}
 .hs{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(32px,5vw,72px);align-items:center}
 .hero-split{--h1:clamp(42px,5.6vw,76px)}.hero-split h1{margin-top:22px}
@@ -190,7 +190,7 @@ body .hero-central .btn.fantasma{color:var(--onPri);border-color:color-mix(in sr
 .letreiro-in b{font:700 15px/1 var(--fb);color:var(--acc2);margin-left:8px;letter-spacing:0;text-transform:none}
 .letreiro-in i{color:var(--acc2);opacity:.8;display:grid}
 body.dark .letreiro-in b,body.dark .letreiro-in i{color:var(--pri)}
-/* cinematográfico */
+/* cinematic */
 .hero-cinema{background:var(--cine);color:#fff;padding:clamp(88px,10vw,136px) 0 clamp(88px,10vw,124px);min-height:600px}
 .hcn-nome{position:absolute;left:-2%;bottom:-.16em;font:var(--dw) min(22vw,calc(160vw / var(--len)))/1 var(--fd);letter-spacing:var(--dtr);text-transform:var(--dcase);white-space:nowrap;color:var(--cine);-webkit-text-stroke:2px rgba(255,255,255,.12);paint-order:stroke fill;pointer-events:none;user-select:none}
 .hcn-arte{position:absolute;right:-2%;top:0;bottom:0;width:56%}
@@ -226,7 +226,7 @@ body.btn-bloco .hero-cinema .btn{border-color:#fff;box-shadow:4px 4px 0 rgba(255
 .he-sum ol{list-style:none;margin:0;padding:0}
 .he-sum a{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;font:500 14.5px/1.3 var(--fb);transition:color .2s,padding .3s}
 .he-sum a span{font:700 11.5px/1.5 var(--fk);color:var(--muted)}.he-sum a:hover{color:var(--priTxt);padding-left:6px}
-/* cartões flutuantes */
+/* floating cards */
 .hero-cartoes{padding:clamp(40px,6vw,84px) 0 clamp(64px,8vw,104px)}
 .hk{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(32px,5vw,64px);align-items:center}
 .hero-cartoes{--h1:clamp(40px,5.8vw,76px)}.hero-cartoes h1{margin-top:22px}
@@ -253,7 +253,7 @@ body.cantos-retos .hk-foto{border-radius:0}
 .hm-fatos.hm-selos{display:block;border-top:0;margin-top:40px}
 .hm-fato b{display:block;font:var(--dw) clamp(26px,3vw,36px)/1 var(--fd);letter-spacing:var(--dtr);color:var(--priTxt)}
 .hm-fato span{display:block;margin-top:8px;font:600 13px/1.35 var(--fb);color:var(--muted)}
-/* lúdico */
+/* playful */
 .hero-ludico{padding:clamp(48px,6vw,88px) 0 clamp(64px,8vw,104px)}
 .hl{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,48px);align-items:center;position:relative}
 .bolhas{position:absolute;inset:0;pointer-events:none}
@@ -275,7 +275,7 @@ body.cantos-retos .hl-blob{border-radius:0}
 @keyframes flutuaA{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(-5deg) translateY(-8px)}}
 @keyframes flutuaB{0%,100%{transform:rotate(6deg) translateY(0)}50%{transform:rotate(3deg) translateY(-8px)}}
 .hl-rabisco{position:absolute;right:8%;top:-6px;width:90px;color:var(--priTxt);z-index:3}
-/* formulário */
+/* form */
 .hero-form{padding:clamp(48px,6vw,88px) 0 clamp(64px,8vw,104px);background:linear-gradient(180deg,var(--soft),var(--bg) 85%)}
 .hf{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,5vw,64px);align-items:center}
 .hero-form{--h1:clamp(38px,5.4vw,70px)}.hero-form h1{margin-top:20px}
@@ -310,8 +310,8 @@ body.cantos-retos .hmo .t{border-radius:0}
 .t-item .tag{position:absolute;top:18px;left:18px;background:var(--bg);color:var(--ink)}
 .t-mini{position:absolute;right:-18px;top:-18px;width:132px;height:132px;border-radius:50%;overflow:hidden;box-shadow:0 20px 40px -20px rgba(0,0,0,.5);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .t-item:hover .t-mini{transform:rotate(-12deg) scale(1.05)}
-/* ============ SEÇÕES ============ */
-/* números */
+/* ============ SECTIONS ============ */
+/* numbers */
 .sec-numeros{background:var(--deep);color:var(--onDeep);padding:calc(var(--sp)*.62) 0;overflow:hidden}
 .sec-numeros .padrao{position:absolute;inset:0;opacity:.07;pointer-events:none;color:var(--onDeep)}.sec-numeros .padrao svg{width:100%;height:100%}
 .nums{position:relative;display:grid;grid-template-columns:repeat(3,1fr)}
@@ -320,7 +320,7 @@ body.cantos-retos .hmo .t{border-radius:0}
 .num-i{display:block;font:700 11.5px/1 var(--fk);letter-spacing:.16em;opacity:.55;margin-bottom:20px}
 .num b{display:block;font:var(--dw) clamp(44px,6vw,80px)/.95 var(--fd);letter-spacing:var(--dtr);color:var(--numCor);font-variant-numeric:lining-nums}
 .num span:last-child{display:block;margin-top:14px;font:600 14.5px/1.35 var(--fb);opacity:.8}
-/* cardápio */
+/* menu */
 .menu{display:grid;grid-template-columns:1fr 1.08fr;gap:clamp(28px,4.5vw,64px);align-items:start}
 .prato{display:flex;gap:20px;align-items:flex-start}
 .prato-dest{flex-direction:column;gap:0}
@@ -340,7 +340,7 @@ body.cantos-retos .prato-mini{border-radius:0}
 .prato p{color:var(--muted);margin-top:8px;font-size:15px}.prato .tag{margin-top:12px}
 .menu-nota{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:40px;padding:16px 22px;border:1.5px dashed color-mix(in srgb,var(--priTxt) 50%,transparent);border-radius:var(--r);font-weight:600}
 .menu-nota svg{color:var(--priTxt);flex:none}.menu-nota span{color:var(--muted);font-weight:500}
-/* serviços */
+/* services */
 .servs-wrap{display:grid;grid-template-columns:.92fr 1.08fr;gap:clamp(32px,5vw,72px);align-items:start}
 .servs-lado .sec-cab{margin-bottom:30px}
 .servs-foto{aspect-ratio:5/4;box-shadow:0 40px 70px -50px var(--sh)}
@@ -442,7 +442,7 @@ body.cantos-retos .ad{border-radius:0}
 .membro:hover .membro-foto{transform:translateY(-6px)}
 .membro figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .membro h3{font-size:22px}.membro p{color:var(--muted);font-size:14px;text-align:right}
-/* nossa história */
+/* our story */
 .sobre{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,88px);align-items:center}
 .sobre p.txt{font-size:clamp(17px,1.45vw,19px);line-height:1.75}
 .sobre p.txt::first-letter{float:left;font:var(--dw) 3.9em/.82 var(--fd);color:var(--priTxt);margin:.06em .12em 0 0}
@@ -511,7 +511,7 @@ body.cantos-retos .gal-rot,body.cantos-retos .gal-rot i{border-radius:2px}
 .faq details[open] .faq-mais{background:var(--pri);border-color:var(--pri)}
 .faq details[open] .faq-mais::before,.faq details[open] .faq-mais::after{background:var(--onPri)}.faq details[open] .faq-mais::after{transform:rotate(0)}
 .faq details p{color:var(--muted);padding:0 54px 26px 40px;margin-top:-4px}
-/* localização */
+/* location */
 .local{display:grid;grid-template-columns:1.4fr .6fr;gap:18px;align-items:stretch}
 .mapa{min-height:380px}
 .local-info{display:grid;gap:22px;align-content:start}
@@ -544,7 +544,7 @@ body .cta-final .btn{background:var(--onPri);color:var(--pri);border-color:var(-
 .cta-contato span{display:inline-flex;align-items:center;gap:8px}
 .cta-obj{position:absolute;z-index:1;width:clamp(64px,8vw,116px);filter:drop-shadow(0 18px 24px rgba(0,0,0,.2));animation:flutua 7s ease-in-out infinite}
 .cta-obj.o0{left:6%;top:18%}.cta-obj.o1{right:7%;top:14%;animation-delay:-3s}.cta-obj.o2{right:14%;bottom:12%;animation-delay:-5s;width:clamp(48px,5vw,80px)}
-/* rodapé */
+/* footer */
 .rodape{position:relative;overflow:hidden;background:var(--deep);color:var(--onDeep);padding-top:clamp(56px,7vw,92px);font-size:14.5px}
 .rod-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap;padding-bottom:clamp(40px,5vw,60px);border-bottom:1px solid color-mix(in srgb,var(--onDeep) 14%,transparent)}
 .rod-slogan{font:var(--dw) clamp(30px,4.4vw,58px)/1.02 var(--fd);letter-spacing:var(--dtr);text-transform:var(--dcase);max-width:15em;text-wrap:balance}
@@ -566,14 +566,14 @@ body.tx-grao::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 body.dark.tx-grao::after{mix-blend-mode:screen;opacity:.06}
 body.tx-pontos .sec:not(.alt):not(.sec-numeros):not(.sec-lead){background-image:radial-gradient(var(--line) 1.2px,transparent 1.4px);background-size:22px 22px}
 body.tx-linhas .sec:not(.alt):not(.sec-numeros):not(.sec-lead){background-image:linear-gradient(var(--grade) 1px,transparent 1px),linear-gradient(90deg,var(--grade) 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px}
-/* bordas entre seções (forma = estilo de ilustração) */
+/* edges between sections (shape = illustration style) */
 body{--dh:0px;--dm:none}
 body.img-organico{--dh:34px;--dm:${MASCARA.onda}}
 body.img-adesivo{--dh:22px;--dm:${MASCARA.bolhas}}
 body.img-retro{--dh:14px;--dm:${MASCARA.zigue}}
 body.img-geometrico{--dh:38px;--dm:${MASCARA.diagonal}}
 body.img-flat{--dh:26px;--dm:${MASCARA.curva}}
-/* mudança ao vivo e IA escrevendo */
+/* live change and AI writing */
 @keyframes mudou{0%{opacity:.35;transform:translateY(6px)}100%{opacity:1;transform:none}}
 .mudou{animation:mudou .55s cubic-bezier(.2,.8,.2,1)}
 .ia-escrevendo::after{content:"";display:inline-block;width:.07em;height:.9em;background:currentColor;margin-left:.06em;vertical-align:-.08em;animation:pisca .9s steps(1) infinite}
@@ -638,20 +638,20 @@ body.img-flat{--dh:26px;--dm:${MASCARA.curva}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 `;
 
-// ------------------------------------------------------------------ variáveis por versão
+// ------------------------------------------------------------------ per-version variables
 export function cssVars(ctx) {
   const c = ctx.marca.cores, f = ctx.marca.f, s = ctx.site, M = ctx.marca;
   const r = { retos: '2px', suaves: '14px', redondos: '26px' }[s.cantos] || '14px';
   const rb = { pilula: '999px', suave: '12px', reto: '0px', contorno: r, bloco: '6px', gradiente: '14px' }[s.btn] || '12px';
   const sp = Math.round(116 - s.dens * 11);
   const cine = c.dark ? mix(c.bg, '#000000', 0.25) : mix(c.ink, '#000000', 0.35);
-  // cores de destaque sobre fundos escuros fixos (hero cinematográfico e faixa de números): a 1ª da paleta que dá contraste
+  // accent colors over fixed dark backgrounds (cinematic hero and numbers band): the first in the palette that gives contrast
   const priCine = [c.pri, c.acc, c.sec, c.priTxt].find((x) => contraste(x, cine) >= 4.5) || '#ffffff';
   const numCor = [c.pri, c.acc, c.sec, c.priTxt].find((x) => contraste(x, c.deep) >= 3.2) || c.onDeep;
   const acc2 = contraste(c.acc, c.bg) >= 1.9 ? c.acc : c.priTxt;
   const modo = f.scriptLogo && M.caixa === 'alta' ? 'titulo' : M.caixa;
   const lt = modo === 'alta' ? Math.max(0.06, parseFloat(f.lt) || 0) : parseFloat(f.lt) || 0;
-  // letra "de mão" para notas e assinatura: a cursiva da marca quando existe; senão, o display em itálico
+  // "hand" script for notes and signature: the brand script when it exists; otherwise the display in italic
   const script = f.scriptLogo ? f.logo : (M.fontesExtras || []).includes('dancing') ? FONTE_MANUSCRITO : null;
   return `:root{--bg:${c.bg};--surf:${c.surf};--ink:${c.ink};--muted:${c.muted};--pri:${c.pri};--sec:${c.sec};--acc:${c.acc};--onPri:${c.onPri};--onSec:${c.onSec};--onAcc:${c.onAcc};--line:${c.line};--soft:${c.soft};--soft2:${c.soft2};--deep:${c.deep};--onDeep:${c.onDeep};--priTxt:${c.priTxt};--secTxt:${c.secTxt};--cine:${cine};--priCine:${priCine};--numCor:${numCor};--acc2:${acc2};`
     + `--sh:${c.dark ? 'rgba(0,0,0,.7)' : 'rgba(20,14,10,.34)'};--grade:${c.dark ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.055)'};`
@@ -664,7 +664,7 @@ export function classesBody(ctx) {
   return [ctx.marca.cores.dark ? 'dark' : 'light', `btn-${s.btn}`, `cantos-${s.cantos}`, `tx-${s.textura}`, `h-${s.hero}`, `img-${s.img}`].join(' ');
 }
 
-// ------------------------------------------------------------------ pedaços
+// ------------------------------------------------------------------ pieces
 const btnPri = (ctx, cls = '') => `<a class="btn ${cls}" href="#contato">${ico(ctx.site.cta.ic, 18)}<span data-campo="cta">${esc(ctx.site.cta.texto)}</span></a>`;
 const kicker = (ctx) => `<span class="kicker">${esc(ctx.pack.cat)}${ctx.cidade ? ' · ' + esc(ctx.cidade.nome) : ''}</span>`;
 const titulo = (ctx, html) => {
@@ -675,15 +675,15 @@ const sub = (ctx) => `<p class="lead" data-campo="subtitulo">${esc(ctx.site.sub)
 const curto = (t, max) => { t = String(t || ''); if (t.length <= max) return t; const c = t.slice(0, max); return c.slice(0, c.lastIndexOf(' ') > 20 ? c.lastIndexOf(' ') : max).replace(/[,.;:]$/, '') + '…'; };
 const n2 = (i) => String(i).padStart(2, '0');
 
-// o botão secundário nunca repete o principal ("Ver o cardápio" × "Ver cardápio")
+// the secondary button never repeats the main one ("See the menu" × "See menu")
 const PALAVRAS_VAZIAS = new Set(['ver', 'seu', 'sua', 'seus', 'suas', 'dos', 'das', 'com', 'para', 'pelo', 'pela', 'nos', 'nas', 'mais']);
 const palavras = (t) => new Set(semAcento(String(t).toLowerCase()).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !PALAVRAS_VAZIAS.has(w)));
 function secundario(ctx) {
   const S = ctx.site.secoes, pri = palavras(ctx.site.cta.texto);
   const op = [];
-  // o rótulo escolhido em contexto.mjs leva à seção que ele promete ("Nossa história" → sobre, nunca ao cardápio)
+  // the label chosen in contexto.mjs leads to the section it promises ("Our story" → about, never to the menu)
   if (ctx.site.itensSec) op.push([`s-${ctx.site.secundarioAlvo || ctx.site.itensSec}`, ctx.site.secundario]);
-  if (S.includes('sobre')) op.push(['s-sobre', 'Nossa história']);
+  if (S.includes('sobre')) op.push(['s-sobre', 'Our story']);
   if (S.includes('como_funciona')) op.push(['s-como_funciona', 'Como funciona']);
   if (S.includes('galeria')) op.push(['s-galeria', 'Ver a galeria']);
   if (S.includes('depoimentos')) op.push(['s-depoimentos', 'Ver depoimentos']);
@@ -693,7 +693,7 @@ function secundario(ctx) {
 }
 const btnSec = (ctx) => { const [href, t] = secundario(ctx); return `<a class="btn fantasma" href="#${href}">${esc(t)}</a>`; };
 
-// nota média: só a do pacote do segmento (se ele não tiver, o 1º número do pacote)
+// average rating: only the segment pack's (if it has none, the pack's 1st number)
 function notaPack(ctx) { const e = ctx.pack.nums.find((x) => /★/.test(x[0])); return e ? { v: e[0].replace('★', '').trim(), r: e[1], estrela: true } : null; }
 const provaSocial = (ctx) => notaPack(ctx) || { v: ctx.pack.nums[0][0], r: ctx.pack.nums[0][1], estrela: false };
 
@@ -701,12 +701,12 @@ function selo(ctx, id) {
   const p = ctx.pack;
   if (id === 'nota') { const n = provaSocial(ctx); return `<span class="selo">${n.estrela ? ESTRELA_CHEIA(15) : ico('grafico', 16)}<b>${esc(n.v)}</b> ${esc(n.r)}</span>`; }
   if (id === 'prazo') return `<span class="selo">${ico('raio', 16)}${esc(curto(cap(p.ang.rapidez), 48))}</span>`;
-  if (id === 'tradicao') return `<span class="selo">${ico('coroa', 16)}${ctx.mat >= 2 ? `Desde <b>${ctx.ano}</b>` : ctx.mat === 1 ? `Novidade de <b>${ctx.agora.getFullYear()}</b>` : '<b>Inauguração</b> em breve'}</span>`;
-  return `<span class="selo">${ico('escudo', 16)}<b>Satisfação</b> garantida</span>`;
+  if (id === 'tradicao') return `<span class="selo">${ico('coroa', 16)}${ctx.mat >= 2 ? `Since <b>${ctx.ano}</b>` : ctx.mat === 1 ? `New in <b>${ctx.agora.getFullYear()}</b>` : '<b>Opening</b> soon'}</span>`;
+  return `<span class="selo">${ico('escudo', 16)}<b>Satisfaction</b> guaranteed</span>`;
 }
 const selos = (ctx, cls = '') => `<div class="selos ${cls}">${ctx.site.selos.map((id) => selo(ctx, id)).join('')}</div>`;
 
-// a marca em HTML (o nome nunca é cortado: o navegador mede com a fonte já carregada)
+// the brand in HTML (the name is never clipped: the browser measures with the loaded font)
 function marcaHTML(ctx, { variante = 'cor', classe = 'msym' } = {}) {
   const M = ctx.marca, f = M.f, est = M.estilo || 'classico';
   const modo = f.scriptLogo && M.caixa === 'alta' ? 'titulo' : M.caixa;
@@ -716,12 +716,12 @@ function marcaHTML(ctx, { variante = 'cor', classe = 'msym' } = {}) {
   return `${simboloSVG(ctx, { variante, tamanho: 40, classe: `marca-sym ${classe}` })}<span class="marca-txt">${esc(aplicarCaixa(ctx.nome, modo))}</span>`;
 }
 
-const ROTULO = { planos: 'Planos', como_funciona: 'Como funciona', agendamento: 'Agenda', delivery: 'Delivery', depoimentos: 'Depoimentos', antes_depois: 'Antes e depois', equipe: 'Equipe', sobre: 'Nossa história', galeria: 'Galeria', numeros: 'Números', clientes: 'Clientes', faq: 'Dúvidas', localizacao: 'Onde estamos', lead: 'Fique por dentro' };
+const ROTULO = { planos: 'Plans', como_funciona: 'How it works', agendamento: 'Schedule', delivery: 'Delivery', depoimentos: 'Testimonials', antes_depois: 'Before and after', equipe: 'Team', sobre: 'Our story', galeria: 'Gallery', numeros: 'Numbers', clientes: 'Clients', faq: 'FAQ', localizacao: 'Where we are', lead: 'Stay in the loop' };
 const rotuloSec = (ctx, s) => (s === 'cardapio' || s === 'servicos' ? ctx.pack.itensTitulo : ROTULO[s] || s);
-// numeração das seções (a faixa de números não conta): usada nos cabeçalhos, no sumário e no rodapé
+// section numbering (the numbers band does not count): used in headers, the summary and the footer
 function numeracao(ctx) { const m = {}; let k = 0; for (const s of ctx.site.secoes) if (s !== 'numeros') m[s] = n2(++k); return m; }
 
-// texto do selo giratório: nome · cidade · desde (cabe no círculo)
+// spinning badge text: name · city · since (fits the circle)
 function textoGiro(ctx) {
   const partes = [ctx.nome, ctx.cidade ? ctx.cidade.nome : null, ctx.mat >= 2 ? `desde ${ctx.ano}` : null, ctx.pack.label];
   let t = '';
@@ -735,7 +735,7 @@ function chipNota(ctx, cls = '') {
   return `<div class="chip ${cls}"><span class="chip-ic">${n.estrela ? ESTRELA_CHEIA(20) : svgIcone(ctx.icone.svg, { size: 20, sw: 2 })}</span><span><b>${esc(n.v)}</b><small>${esc(n.r)}</small></span></div>`;
 }
 const avatares = (ctx) => `<div class="avs">${ctx.pack.depo.map(([, a]) => `<i>${esc(a.charAt(0))}</i>`).join('')}</div>`;
-// quantas palavras do fim do título ganham ênfase (itálico no editorial, marca-texto no lúdico)
+// how many words at the end of the title get emphasis (italic in editorial, highlighter in playful)
 const cauda = (pal) => (pal.length > 4 && pal[pal.length - 2].replace(/[^\p{L}]/gu, '').length <= 2 ? 3 : 2);
 const RABISCO = '<svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10c26-6 58 0 78 18 8 7 13 15 16 24"/><path d="M88 44l10 9 4-13"/></svg>';
 
@@ -751,7 +751,7 @@ function hero(ctx) {
       return `<section class="hero hero-central" id="s-hero"><div class="hc-fundo" aria-hidden="true">${flut}</div><div class="wrap hc">${kicker(ctx)}${titulo(ctx)}${sub(ctx)}<div class="acoes center">${btnPri(ctx)}${btnSec(ctx)}</div>${selos(ctx, 'center')}</div><div class="letreiro" aria-hidden="true"><div class="letreiro-in">${fita}${fita}</div></div></section>`;
     }
     case 'cinema': {
-      // com um ajuste de fundo (página ou topo), a cena é redesenhada na cor nova (clara ou escura)
+      // with a background adjustment (page or top), the scene is redrawn in the new color (light or dark)
       const nova = corDoTopo(ctx);
       const cine = nova || (c.dark ? mix(c.bg, '#000000', 0.25) : mix(c.ink, '#000000', 0.35));
       const esc0 = !nova || lum(cine) < 0.2;
@@ -768,7 +768,7 @@ function hero(ctx) {
       const h = ctx.ia.titulo || pal.length < 4 ? '' : `${pal.slice(0, -k).join(' ')} <em>${pal.slice(-k).join(' ')}</em>`;
       const num = numeracao(ctx);
       const sum = ctx.site.secoes.filter((x) => x !== 'numeros').slice(0, 5).map((x) => `<li><a href="#s-${x}"><span>${num[x]}</span>${esc(rotuloSec(ctx, x))}</a></li>`).join('');
-      return `<section class="hero hero-editorial" id="s-hero"><div class="wrap"><div class="he-top">${kicker(ctx)}<span class="he-num">Nº 01 · ${ctx.agora.getFullYear()}</span></div>${titulo(ctx, h)}<div class="he-grid"><div>${sub(ctx)}<div class="acoes">${btnPri(ctx)}${btnSec(ctx)}</div>${selos(ctx)}</div><figure class="he-fig"><div class="moldura m-borda">${cena('fachada', ctx, { id: 'he' })}</div><figcaption><span>Fig. 01</span>${esc(cap(ctx.pack.ang[ctx.dif]))}.</figcaption></figure><nav class="he-sum" aria-label="Nesta página"><b>Nesta página</b><ol>${sum}</ol></nav></div></div></section>`;
+      return `<section class="hero hero-editorial" id="s-hero"><div class="wrap"><div class="he-top">${kicker(ctx)}<span class="he-num">No. 01 · ${ctx.agora.getFullYear()}</span></div>${titulo(ctx, h)}<div class="he-grid"><div>${sub(ctx)}<div class="acoes">${btnPri(ctx)}${btnSec(ctx)}</div>${selos(ctx)}</div><figure class="he-fig"><div class="moldura m-borda">${cena('fachada', ctx, { id: 'he' })}</div><figcaption><span>Fig. 01</span>${esc(cap(ctx.pack.ang[ctx.dif]))}.</figcaption></figure><nav class="he-sum" aria-label="On this page"><b>On this page</b><ol>${sum}</ol></nav></div></div></section>`;
     }
     case 'cartoes': {
       const it = ctx.itens[2], nt = notaPack(ctx), prova = nt || { v: ctx.pack.nums[1][0], r: ctx.pack.nums[1][1] };
@@ -786,9 +786,9 @@ function hero(ctx) {
     }
     case 'formulario': {
       const angs = ['qualidade', 'rapidez', 'confianca'].filter((a) => a !== ctx.dif).slice(0, 2);
-      const campo3 = ctx.pub.id === 'empresas' ? ['Empresa', 'Nome da empresa'] : ['Mensagem', 'Conte rapidinho o que você precisa'];
+      const campo3 = ctx.pub.id === 'empresas' ? ['Company', 'Company name'] : ['Message', 'Tell us quickly what you need'];
       const n = provaSocial(ctx);
-      return `<section class="hero hero-form" id="s-hero"><div class="wrap hf"><div>${kicker(ctx)}${titulo(ctx)}${sub(ctx)}<ul class="checks">${[ctx.dif, ...angs].map((a) => `<li>${ico('check', 16, 3)}<span>${esc(cap(ctx.pack.ang[a]))}</span></li>`).join('')}</ul><div class="prova">${avatares(ctx)}<span>${n.estrela ? '<span class="est">★★★★★</span>' : ''}<b>${esc(n.v)}</b> ${esc(n.r)}</span></div></div><div class="hf-palco"><div class="hf-card" id="contato"><div class="hf-passos" aria-hidden="true"><i></i><i></i><i></i></div><b>${esc(ctx.site.cta.texto)}</b><label>Nome<input placeholder="Seu nome"></label><label>WhatsApp<input placeholder="${esc(ctx.telefone.replace('99999-0000', '9 0000-0000'))}"></label><label>${campo3[0]}<input placeholder="${campo3[1]}"></label><button class="btn" type="button">${esc(ctx.site.cta.texto)} ${SETA()}</button><small>${ico('relogio', 14)}Resposta em até 24 horas · sem compromisso</small></div></div></div></section>`;
+      return `<section class="hero hero-form" id="s-hero"><div class="wrap hf"><div>${kicker(ctx)}${titulo(ctx)}${sub(ctx)}<ul class="checks">${[ctx.dif, ...angs].map((a) => `<li>${ico('check', 16, 3)}<span>${esc(cap(ctx.pack.ang[a]))}</span></li>`).join('')}</ul><div class="prova">${avatares(ctx)}<span>${n.estrela ? '<span class="est">★★★★★</span>' : ''}<b>${esc(n.v)}</b> ${esc(n.r)}</span></div></div><div class="hf-palco"><div class="hf-card" id="contato"><div class="hf-passos" aria-hidden="true"><i></i><i></i><i></i></div><b>${esc(ctx.site.cta.texto)}</b><label>Name<input placeholder="Your name"></label><label>WhatsApp<input placeholder="${esc(ctx.telefone.replace('99999-0000', '9 0000-0000'))}"></label><label>${campo3[0]}<input placeholder="${campo3[1]}"></label><button class="btn" type="button">${esc(ctx.site.cta.texto)} ${SETA()}</button><small>${ico('relogio', 14)}Reply within 24 hours · no obligation</small></div></div></div></section>`;
     }
     case 'mosaico': {
       const [i0, i1] = ctx.itens;
@@ -799,10 +799,10 @@ function hero(ctx) {
   }
 }
 
-// ------------------------------------------------------------------ SEÇÕES
+// ------------------------------------------------------------------ SECTIONS
 const cab = (num, eyebrow, h2, p = '', { center = false, lado = false, extra = '' } = {}) =>
   `<div class="sec-cab${center ? ' center' : ''}${lado ? ' lado' : ''}"><div class="sec-cab-t"><div class="sec-meta"><span class="sec-n">${num}</span><i class="fio"></i><span class="eyebrow">${esc(eyebrow)}</span></div><h2>${esc(h2)}</h2></div>${p ? `<p>${esc(p)}</p>` : ''}${extra}</div>`;
-const PAPEL_TAG = ['Mais pedido', 'Premium', 'Mais acessível', 'Novidade'];
+const PAPEL_TAG = ['Most ordered', 'Premium', 'Most affordable', 'New'];
 function precoPartes(p) { const m = /^(R\$)\s?([\d.,]+)(.*)$/.exec(String(p || '')); return m ? { moeda: m[1], valor: m[2], suf: m[3].trim() } : null; }
 
 const SECOES = {
@@ -823,17 +823,17 @@ const SECOES = {
   como_funciona: (ctx, num) => `<div class="wrap">${cab(num, 'Como funciona', 'Simples assim: 3 passos')}<ol class="passos">${ctx.pack.passos.map(([t, d], i) => `<li class="passo"><div class="passo-n">${n2(i + 1)}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol></div>`,
   agendamento: (ctx, num) => {
     const dias = [];
-    const nomes = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    const nomes = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     for (let k = 1; dias.length < 5; k++) { const d = new Date(ctx.agora.getTime() + k * 86400e3); if (d.getDay() !== 0) dias.push(d); }
     const horas = ['09:00', '10:30', '13:00', '14:30', '16:00', '17:30'];
     const mes = dias[1].toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    return `<div class="wrap agenda"><div>${cab(num, 'Agenda online', 'Escolha o melhor horário')}<ul class="ag-lista"><li>${ico('relogio', 20)}${esc(ctx.pack.horario)}</li><li>${ico('whats', 20)}Confirmação na hora pelo WhatsApp</li></ul><a class="btn" href="#contato">${ico('calendario', 18)}<span>${esc(ctx.site.cta.texto)}</span></a></div><div class="cal-palco"><div class="card cal"><div class="cal-top"><div><small>Agendar</small><b>${esc(ctx.itens[0].nome)}</b></div><span class="cal-mes">${esc(mes)}</span></div><div class="dias">${dias.map((d, i) => `<div class="dia${i === 1 ? ' on' : ''}">${nomes[d.getDay()]}<b>${d.getDate()}</b></div>`).join('')}</div><div class="horas">${horas.map((h, i) => `<div class="hora${i === 3 ? ' on' : ''}${i === 1 || i === 4 ? ' x' : ''}">${h}</div>`).join('')}</div><a class="btn" href="#contato">Confirmar horário ${SETA()}</a></div><div class="cal-toast">${ico('check', 18, 2.6)}${nomes[dias[1].getDay()]}, ${dias[1].getDate()} · 14:30 reservado</div></div></div>`;
+    return `<div class="wrap agenda"><div>${cab(num, 'Online schedule', 'Pick the best time')}<ul class="ag-lista"><li>${ico('relogio', 20)}${esc(ctx.pack.horario)}</li><li>${ico('whats', 20)}Instant confirmation on WhatsApp</li></ul><a class="btn" href="#contato">${ico('calendario', 18)}<span>${esc(ctx.site.cta.texto)}</span></a></div><div class="cal-palco"><div class="card cal"><div class="cal-top"><div><small>Book</small><b>${esc(ctx.itens[0].nome)}</b></div><span class="cal-mes">${esc(mes)}</span></div><div class="dias">${dias.map((d, i) => `<div class="dia${i === 1 ? ' on' : ''}">${nomes[d.getDay()]}<b>${d.getDate()}</b></div>`).join('')}</div><div class="horas">${horas.map((h, i) => `<div class="hora${i === 3 ? ' on' : ''}${i === 1 || i === 4 ? ' x' : ''}">${h}</div>`).join('')}</div><a class="btn" href="#contato">Confirm time ${SETA()}</a></div><div class="cal-toast">${ico('check', 18, 2.6)}${nomes[dias[1].getDay()]}, ${dias[1].getDate()} · 2:30 pm booked</div></div></div>`;
   },
-  delivery: (ctx, num) => `<div class="wrap entrega"><div>${cab(num, 'Delivery', 'Peça de onde estiver', cap(ctx.pack.ang.rapidez) + '.')}<div class="canais"><div class="card canal"><div class="icone-bola">${ico('whats', 26, 1.8)}</div><div><h3>Pelo WhatsApp</h3><p>Mande “oi” e peça em dois minutos.</p></div></div><div class="card canal"><div class="icone-bola">${ico('moto', 26, 1.8)}</div><div><h3>Apps de delivery</h3><p>Estamos nos principais aplicativos.</p></div></div><div class="card canal"><div class="icone-bola">${ico('pin', 26, 1.8)}</div><div><h3>Retire no balcão</h3><p>Peça antes e pegue sem fila.</p></div></div></div><div class="faixa-info">${ico('relogio', 20)}<span>${esc(ctx.pack.horario)}${ctx.cidade ? ` · entregamos em ${esc(ctx.cidade.nome)} e região` : ''}</span></div></div><div class="moldura m-borda entrega-mapa">${cena('mapa', ctx, { id: 'dl', rota: true })}<div class="entrega-chip">${ico('moto', 22, 1.8)}<span>${esc(cap(ctx.pack.ang.rapidez))}</span></div></div></div>`,
-  antes_depois: (ctx, num) => `<div class="wrap">${cab(num, 'Resultados', 'A diferença que você vê')}<div class="ad"><div class="ad-lado ad-antes">${cena('produto', ctx, { id: 'ada', estado: 'antes', W: 840, H: 400 })}<span class="ad-rot">Antes</span></div><div class="ad-lado ad-depois">${cena('produto', ctx, { id: 'add', estado: 'depois', W: 840, H: 400 })}<span class="ad-rot">Depois</span></div><div class="ad-alca" aria-hidden="true"><i>${svgIcone('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>', { size: 22, sw: 2.2 })}</i></div></div><div class="ad-leg"><p><span>Antes</span>${esc(ctx.pack.ad[0])}</p><p><span>Depois</span>${esc(ctx.pack.ad[1])}</p></div><div class="ad-dica">${svgIcone('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>', { size: 16, sw: 2 })}<span class="so-mouse">Passe o mouse para comparar</span><span class="so-toque">Toque na imagem para comparar</span></div></div>`,
+  delivery: (ctx, num) => `<div class="wrap entrega"><div>${cab(num, 'Delivery', 'Order from anywhere', cap(ctx.pack.ang.rapidez) + '.')}<div class="canais"><div class="card canal"><div class="icone-bola">${ico('whats', 26, 1.8)}</div><div><h3>On WhatsApp</h3><p>Say “hi” and order in two minutes.</p></div></div><div class="card canal"><div class="icone-bola">${ico('moto', 26, 1.8)}</div><div><h3>Delivery apps</h3><p>We are on the main apps.</p></div></div><div class="card canal"><div class="icone-bola">${ico('pin', 26, 1.8)}</div><div><h3>Pick up at the counter</h3><p>Order ahead and skip the line.</p></div></div></div><div class="faixa-info">${ico('relogio', 20)}<span>${esc(ctx.pack.horario)}${ctx.cidade ? ` · we deliver in ${esc(ctx.cidade.nome)} and nearby` : ''}</span></div></div><div class="moldura m-borda entrega-mapa">${cena('mapa', ctx, { id: 'dl', rota: true })}<div class="entrega-chip">${ico('moto', 22, 1.8)}<span>${esc(cap(ctx.pack.ang.rapidez))}</span></div></div></div>`,
+  antes_depois: (ctx, num) => `<div class="wrap">${cab(num, 'Results', 'The difference you can see')}<div class="ad"><div class="ad-lado ad-antes">${cena('produto', ctx, { id: 'ada', estado: 'antes', W: 840, H: 400 })}<span class="ad-rot">Before</span></div><div class="ad-lado ad-depois">${cena('produto', ctx, { id: 'add', estado: 'depois', W: 840, H: 400 })}<span class="ad-rot">After</span></div><div class="ad-alca" aria-hidden="true"><i>${svgIcone('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>', { size: 22, sw: 2.2 })}</i></div></div><div class="ad-leg"><p><span>Before</span>${esc(ctx.pack.ad[0])}</p><p><span>After</span>${esc(ctx.pack.ad[1])}</p></div><div class="ad-dica">${svgIcone('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>', { size: 16, sw: 2 })}<span class="so-mouse">Hover to compare</span><span class="so-toque">Tap the image to compare</span></div></div>`,
   sobre: (ctx, num) => {
     const [pn, pc] = ctx.pack.equipe[0];
-    return `<div class="wrap sobre"><div>${cab(num, 'Nossa história', ctx.mat >= 3 ? `Desde ${ctx.ano}, do mesmo jeito` : 'Feito com propósito')}<p class="txt" data-campo="sobre">${esc(ctx.site.sobre)}</p><div class="assin"><span class="assin-nome">${esc(pn)}</span><small>${esc(pc)}</small></div></div><div class="colagem"><span class="fita" aria-hidden="true"></span><div class="moldura col-foto">${cena('fachada', ctx, { id: 'so' })}</div><figure class="polaroide"><div class="moldura">${cena('interior', ctx, { id: 'sp' })}</div><figcaption>${esc(ctx.cidade ? `${ctx.cidade.nome}, ${ctx.ano}` : String(ctx.ano))}</figcaption></figure>${giro(ctx, 'gSo', 'sobre-giro', 118)}</div></div>`;
+    return `<div class="wrap sobre"><div>${cab(num, 'Our story', ctx.mat >= 3 ? `Since ${ctx.ano}, the same way` : 'Made with purpose')}<p class="txt" data-campo="sobre">${esc(ctx.site.sobre)}</p><div class="assin"><span class="assin-nome">${esc(pn)}</span><small>${esc(pc)}</small></div></div><div class="colagem"><span class="fita" aria-hidden="true"></span><div class="moldura col-foto">${cena('fachada', ctx, { id: 'so' })}</div><figure class="polaroide"><div class="moldura">${cena('interior', ctx, { id: 'sp' })}</div><figcaption>${esc(ctx.cidade ? `${ctx.cidade.nome}, ${ctx.ano}` : String(ctx.ano))}</figcaption></figure>${giro(ctx, 'gSo', 'sobre-giro', 118)}</div></div>`;
   },
   galeria: (ctx, num) => {
     const it = ctx.itens;
@@ -851,17 +851,17 @@ const SECOES = {
   depoimentos: (ctx, num) => {
     const nt = notaPack(ctx);
     const extra = nt ? `<div class="depo-nota"><b>${esc(nt.v)}</b><div><span>${ESTRELAS}</span><small>${esc(nt.r)}</small></div></div>` : '';
-    return `<div class="wrap">${cab(num, 'Quem conhece, recomenda', 'O que dizem sobre nós', '', { lado: true, extra })}<div class="depos">${ctx.pack.depo.map(([t, a], i) => `<figure class="card depo${i === 0 ? ' depo-dest' : ''}"><div class="aspas" aria-hidden="true">“</div><blockquote>${esc(t)}</blockquote><figcaption><i>${esc(a.charAt(0))}</i><span>${esc(a)}</span><span class="stars" aria-label="5 estrelas">${ESTRELAS}</span></figcaption></figure>`).join('')}</div></div>`;
+    return `<div class="wrap">${cab(num, 'Those who know, recommend', 'What people say about us', '', { lado: true, extra })}<div class="depos">${ctx.pack.depo.map(([t, a], i) => `<figure class="card depo${i === 0 ? ' depo-dest' : ''}"><div class="aspas" aria-hidden="true">“</div><blockquote>${esc(t)}</blockquote><figcaption><i>${esc(a.charAt(0))}</i><span>${esc(a)}</span><span class="stars" aria-label="5 stars">${ESTRELAS}</span></figcaption></figure>`).join('')}</div></div>`;
   },
-  clientes: (ctx, num) => `<div class="wrap">${cab(num, 'Quem confia', 'Empresas que confiam no nosso trabalho', '', { center: true })}<div class="logos"><span style="font:800 24px/1 Futura,'Century Gothic',sans-serif;letter-spacing:.22em">ÍNDIGO</span><span style="font:italic 700 26px/1 Georgia,serif">Vértice</span><span style="font:600 28px/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.04em">alba.</span><span style="font:700 20px/1 Rockwell,'Courier New',serif;letter-spacing:.14em">GRUPO SOL</span><span style="font:300 26px/1 'Avenir Next','Segoe UI',sans-serif">órbita</span></div></div>`,
-  faq: (ctx, num) => `<div class="wrap faq-wrap"><div>${cab(num, 'Dúvidas', 'Perguntas frequentes')}<div class="faq-ajuda"><b>Ainda com dúvida?</b><p>Fale com a gente: ${esc(ctx.telefone)}</p><a class="btn btn-sm fantasma" href="#contato">${ico('whats', 17)}Chamar no WhatsApp</a></div></div><div class="faq">${ctx.pack.faq.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary><span class="faq-n">${n2(i + 1)}</span><span>${esc(q)}</span><span class="faq-mais" aria-hidden="true"></span></summary><p>${esc(a)}</p></details>`).join('')}</div></div>`,
-  localizacao: (ctx, num) => `<div class="wrap">${cab(num, 'Visite a gente', 'Onde estamos')}<div class="local"><div class="moldura mapa">${cena('mapa', ctx, { id: 'lc' })}</div><div class="card local-info"><div class="li">${ico('pin', 22)}<div><small>Endereço</small><span>${esc(ctx.endereco)}</span></div></div><div class="li">${ico('relogio', 22)}<div><small>Horário</small><span>${esc(ctx.pack.horario)}</span></div></div><div class="li">${ico('whats', 22)}<div><small>WhatsApp</small><span>${esc(ctx.telefone)}</span></div></div><a class="btn" href="#contato">${ico('pin', 18)} Como chegar</a></div></div></div>`,
-  lead: (ctx, num) => `<div class="wrap"><div class="cupom"><div class="cupom-esq">${cab(num, 'Fique por dentro', ctx.pack.material)}</div><div class="cupom-dir"><div class="cupom-ic">${svgIcone(ICONE.presente.svg, { size: 26, sw: 1.8 })}</div><div class="form-lead"><input placeholder="Seu melhor e-mail ou WhatsApp" aria-label="Seu e-mail ou WhatsApp"><button class="btn" type="button">Quero receber</button></div><div class="lead-nota">${ico('escudo', 15)}Sem spam. Você sai da lista quando quiser.</div></div></div></div>`,
+  clientes: (ctx, num) => `<div class="wrap">${cab(num, 'Who trusts us', 'Companies that trust our work', '', { center: true })}<div class="logos"><span style="font:800 24px/1 Futura,'Century Gothic',sans-serif;letter-spacing:.22em">INDIGO</span><span style="font:italic 700 26px/1 Georgia,serif">Vertex</span><span style="font:600 28px/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.04em">alba.</span><span style="font:700 20px/1 Rockwell,'Courier New',serif;letter-spacing:.14em">GRUPO SOL</span><span style="font:300 26px/1 'Avenir Next','Segoe UI',sans-serif">orbit</span></div></div>`,
+  faq: (ctx, num) => `<div class="wrap faq-wrap"><div>${cab(num, 'FAQ', 'Frequently asked questions')}<div class="faq-ajuda"><b>Still have a question?</b><p>Talk to us: ${esc(ctx.telefone)}</p><a class="btn btn-sm fantasma" href="#contato">${ico('whats', 17)}Message us on WhatsApp</a></div></div><div class="faq">${ctx.pack.faq.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary><span class="faq-n">${n2(i + 1)}</span><span>${esc(q)}</span><span class="faq-mais" aria-hidden="true"></span></summary><p>${esc(a)}</p></details>`).join('')}</div></div>`,
+  localizacao: (ctx, num) => `<div class="wrap">${cab(num, 'Come visit us', 'Where we are')}<div class="local"><div class="moldura mapa">${cena('mapa', ctx, { id: 'lc' })}</div><div class="card local-info"><div class="li">${ico('pin', 22)}<div><small>Address</small><span>${esc(ctx.endereco)}</span></div></div><div class="li">${ico('relogio', 22)}<div><small>Hours</small><span>${esc(ctx.pack.horario)}</span></div></div><div class="li">${ico('whats', 22)}<div><small>WhatsApp</small><span>${esc(ctx.telefone)}</span></div></div><a class="btn" href="#contato">${ico('pin', 18)} Get directions</a></div></div></div>`,
+  lead: (ctx, num) => `<div class="wrap"><div class="cupom"><div class="cupom-esq">${cab(num, 'Stay in the loop', ctx.pack.material)}</div><div class="cupom-dir"><div class="cupom-ic">${svgIcone(ICONE.presente.svg, { size: 26, sw: 1.8 })}</div><div class="form-lead"><input placeholder="Your best email or WhatsApp" aria-label="Your email or WhatsApp"><button class="btn" type="button">I want it</button></div><div class="lead-nota">${ico('escudo', 15)}No spam. Unsubscribe whenever you want.</div></div></div></div>`,
 };
 
 const CTA_FINAL = {
-  vender_online: 'Escolha, clique e receba em casa.', delivery: 'Seu pedido chega rapidinho.', agendar: 'Seu horário está esperando por você.',
-  orcamento: 'Vamos tirar o seu projeto do papel?', leads: 'Vamos conversar sobre o que você precisa?', visitar: 'Vem conhecer a gente pessoalmente.', redes: 'Acompanhe os bastidores nas redes.',
+  vender_online: 'Choose, click and get it at home.', delivery: 'Your order arrives fast.', agendar: 'Your time slot is waiting for you.',
+  orcamento: 'Shall we get your project off the drawing board?', leads: 'Shall we talk about what you need?', visitar: 'Come meet us in person.', redes: 'Follow the behind the scenes on social.',
 };
 
 function ctaFinal(ctx) {
@@ -872,10 +872,10 @@ function ctaFinal(ctx) {
 
 function rodape(ctx) {
   const links = ctx.site.secoes.filter((s) => s !== 'numeros' && s !== 'lead').slice(0, 5).map((s) => `<li><a href="#s-${s}">${esc(rotuloSec(ctx, s))}</a></li>`).join('');
-  return `<footer class="rodape"><div class="wrap"><div class="rod-top"><p class="rod-slogan" data-campo="slogan">${esc(ctx.marca.slogan)}</p>${btnPri(ctx)}</div><div class="rod"><div><a class="marca" href="#s-hero">${marcaHTML(ctx, { variante: 'claro', classe: 'msymrod' })}</a><p class="rod-sobre" data-campo="sobre-curto">${esc(ctx.site.sobre.split(/(?<=[.!?])\s/)[0])}</p></div><div><h4>Navegue</h4><ul>${links}</ul></div><div><h4>Contato</h4><ul><li>WhatsApp ${esc(ctx.telefone)}</li><li>@${esc(ctx.handle)}</li><li>${esc(ctx.dominio)}</li></ul></div><div><h4>Visite</h4><p>${esc(ctx.endereco)}</p><p>${esc(ctx.pack.horario)}</p></div></div><div class="copy"><span>© ${ctx.agora.getFullYear()} ${esc(ctx.nome)} · Rascunho criado por voz no Estúdio · decisões do Jev</span><a href="#s-hero">Voltar ao topo ${SETA()}</a></div></div><div class="rod-gigante" aria-hidden="true" style="--len:${Math.max(5, ctx.nome.length)}">${esc(ctx.nome)}</div></footer>`;
+  return `<footer class="rodape"><div class="wrap"><div class="rod-top"><p class="rod-slogan" data-campo="slogan">${esc(ctx.marca.slogan)}</p>${btnPri(ctx)}</div><div class="rod"><div><a class="marca" href="#s-hero">${marcaHTML(ctx, { variante: 'claro', classe: 'msymrod' })}</a><p class="rod-sobre" data-campo="sobre-curto">${esc(ctx.site.sobre.split(/(?<=[.!?])\s/)[0])}</p></div><div><h4>Browse</h4><ul>${links}</ul></div><div><h4>Contact</h4><ul><li>WhatsApp ${esc(ctx.telefone)}</li><li>@${esc(ctx.handle)}</li><li>${esc(ctx.dominio)}</li></ul></div><div><h4>Visit</h4><p>${esc(ctx.endereco)}</p><p>${esc(ctx.pack.horario)}</p></div></div><div class="copy"><span>© ${ctx.agora.getFullYear()} ${esc(ctx.nome)} · Draft created by voice in the Studio · Jev decisions</span><a href="#s-hero">Back to top ${SETA()}</a></div></div><div class="rod-gigante" aria-hidden="true" style="--len:${Math.max(5, ctx.nome.length)}">${esc(ctx.nome)}</div></footer>`;
 }
 
-// corpo da página em blocos {id, html} — o preview troca só os blocos que mudaram
+// page body in blocks {id, html} — the preview only swaps the blocks that changed
 export function blocos(ctx) {
   const L = [];
   if (ctx.oferta) L.push({ id: 'oferta', html: `<div class="topo-oferta"><div class="wrap to-in">${svgIcone(ICONE.presente.svg, { size: 18, sw: 1.8 })}<b>${esc(cap(ctx.oferta.frase))}</b>${ctx.oferta.id === 'cupom10' ? '<span>use o cupom <span class="to-cupom">BEMVINDO</span></span>' : ''}</div></div>` });
@@ -883,7 +883,7 @@ export function blocos(ctx) {
   const links = menu.map((s) => `<a href="#s-${s}">${esc(rotuloSec(ctx, s))}</a>`).join('');
   const num = numeracao(ctx);
   const gaveta = menu.map((s) => `<a href="#s-${s}">${esc(rotuloSec(ctx, s))}<span>${num[s]}</span></a>`).join('');
-  L.push({ id: 'nav', html: `<header class="nav"><div class="wrap nav-in"><a class="marca${ctx.nome.length > 18 ? ' longa' : ''}" href="#s-hero" aria-label="${esc(ctx.nome)}">${marcaHTML(ctx)}</a><nav class="nav-links" aria-label="Seções">${links}</nav>${btnPri(ctx, 'btn-sm nav-cta')}<details class="nav-mob"><summary aria-label="Abrir o menu">${svgIcone(MENU_IC, { size: 22, sw: 2, cls: 'ic-menu' })}${svgIcone(FECHAR_IC, { size: 22, sw: 2, cls: 'ic-x' })}</summary><div class="nav-gaveta">${gaveta}${btnPri(ctx)}</div></details></div></header>` });
+  L.push({ id: 'nav', html: `<header class="nav"><div class="wrap nav-in"><a class="marca${ctx.nome.length > 18 ? ' longa' : ''}" href="#s-hero" aria-label="${esc(ctx.nome)}">${marcaHTML(ctx)}</a><nav class="nav-links" aria-label="Sections">${links}</nav>${btnPri(ctx, 'btn-sm nav-cta')}<details class="nav-mob"><summary aria-label="Open the menu">${svgIcone(MENU_IC, { size: 22, sw: 2, cls: 'ic-menu' })}${svgIcone(FECHAR_IC, { size: 22, sw: 2, cls: 'ic-x' })}</summary><div class="nav-gaveta">${gaveta}${btnPri(ctx)}</div></details></div></header>` });
   L.push({ id: 'hero', html: hero(ctx) });
   let alt = !['central', 'cinema'].includes(ctx.site.hero);
   for (const s of ctx.site.secoes) {

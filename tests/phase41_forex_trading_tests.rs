@@ -1,4 +1,4 @@
-//! Suíte de Testes de Integração da Fase 41:
+//! Phase 41 Integration Test Suite:
 //! Forex (FX) Trading Engine, OANDA v20 REST API, MetaTrader 5 Bridge, Pip Calculator e Web Cockpit
 
 use alr_connectors::trading::{
@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 #[test]
 fn test_forex_primitives_pip_calculator_and_lot_types() {
-    // 1. Verificação da cesta oficial Forex Majors
+    // 1. Verification of the official Forex Majors basket
     assert_eq!(FOREX_MAJOR_BASKET.len(), 7);
     assert!(is_forex_symbol("EUR-USD"));
     assert!(is_forex_symbol("USD-JPY"));
@@ -27,7 +27,7 @@ fn test_forex_primitives_pip_calculator_and_lot_types() {
     assert_eq!(ForexPipCalculator::decimal_places("EUR-USD"), 5);
     assert_eq!(ForexPipCalculator::decimal_places("USD-JPY"), 3);
 
-    // 3. Cálculo de Pips
+    // 3. Pip Calculation
     let pips_eur = ForexPipCalculator::calculate_pips("EUR-USD", 1.0850, 1.0875);
     assert!((pips_eur - 25.0).abs() < 1e-4);
 
@@ -50,9 +50,9 @@ fn test_forex_primitives_pip_calculator_and_lot_types() {
     let pip_val_mini = ForexPipCalculator::pip_value_usd("EUR-USD", 10_000.0, 1.0850);
     assert!((pip_val_mini - 1.0).abs() < 1e-4);
 
-    // 6. Cálculo de PnL em USD
-    // Long de 1.0850 até 1.0870 (+20 pips), com spread de 0.8 pips no Mini Lot (10k un = $1/pip)
-    // PnL Líquido = (20.0 - 0.8) * $1.00 = $19.20
+    // 6. PnL Calculation in USD
+    // Long from 1.0850 to 1.0870 (+20 pips), with a 0.8 pip spread on a Mini Lot (10k units = $1/pip)
+    // Net PnL = (20.0 - 0.8) * $1.00 = $19.20
     let pnl = ForexPipCalculator::calculate_pnl_usd(
         "EUR-USD",
         OrderSide::Long,
@@ -105,7 +105,7 @@ async fn test_oanda_v20_candles_parsing_and_market_order() {
     assert_eq!(candles[0].volume, 128.0);
     assert_eq!(candles[1].close, 1.08560);
 
-    // 2. Conector OANDA em modo Simulação/Mock
+    // 2. OANDA connector in Simulation/Mock mode
     let oanda = OandaTestnetConnector::mock();
     assert!(!oanda.is_live()); // Chave mock inicia em modo determinístico seguro
 
@@ -176,7 +176,7 @@ fn test_multi_asset_trader_engine_forex_basket() {
     assert_eq!(engine.market_category(), MarketCategory::Forex);
     assert_eq!(engine.config.basket.len(), 7);
 
-    // 2. Alimenta velas para EUR-USD
+    // 2. Feeds candles for EUR-USD
     let baseline = asset_baseline_price("EUR-USD");
     assert!((baseline - 1.0850).abs() < 1e-4);
 
@@ -187,7 +187,7 @@ fn test_multi_asset_trader_engine_forex_basket() {
         let _ = engine.feed_candle("EUR-USD", candle);
     }
 
-    // 3. Snapshot do Desk deve refletir os dados Forex
+    // 3. The Desk snapshot must reflect the Forex data
     let snapshot = engine.get_desk_snapshot();
     assert_eq!(snapshot.market_category, MarketCategory::Forex);
 

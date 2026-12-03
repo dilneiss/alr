@@ -1,11 +1,11 @@
-// E-mail marketing do Estúdio por Voz: o TEMPLATE MASTER (tabelas + estilos inline, pronto para Mailchimp,
+// Email marketing for the Voice Studio: the MASTER TEMPLATE (tables + inline styles, ready for Mailchimp,
 // RD Station e Brevo) e a ASSINATURA de e-mail com a marca (para colar no Gmail ou no Outlook).
-// Um só desenhista monta o e-mail para três destinos, e o que se vê no estúdio é o que se exporta:
-//   'export' → documento de e-mail de verdade: sem SVG e sem data: (o Gmail remove), botões VML no Outlook,
+// A single renderer builds the email for three destinations, and what you see in the studio is what you export:
+//   'export' → a real email document: no SVG and no data: (Gmail strips them), VML buttons in Outlook,
 //              preheader escondido, fontes com reserva, celular e modo escuro por <style> no <head>;
-//   'mock'   → o mesmo HTML, em escala, no painel do estúdio (logo e ilustração em SVG; campos da IA marcados);
-//   'amp'    → o mesmo, a 600 px, na visão ampliada, com as anotações de designer presas a cada seção.
-// Todo texto sai do contexto (Jev, pacote do segmento, itens, oferta); só o microtexto de interface é nosso.
+//   'mock'   → the same HTML, scaled, in the studio panel (logo and illustration in SVG; AI fields marked);
+//   'amp'    → the same, at 600 px, in the enlarged view, with designer notes pinned to each section.
+// Every string comes from the context (Jev, segment pack, items, offer); only the interface microcopy is ours.
 import { esc, cap, mix, contraste, sobre, iniciais, rnd, clamp, lum, caixa as aplicarCaixa } from './util.mjs';
 import { logoSVG, simboloSVG, medir } from './marca.mjs';
 import { arte } from './arte.mjs';
@@ -25,7 +25,7 @@ const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 's
 const data = (ctx) => (ctx.agora instanceof Date ? ctx.agora : new Date(ctx.agora || Date.now()));
 const hora = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
-// tabela de layout de e-mail (role=presentation, sem espaçamento; separate para os cantos arredondados)
+// email layout table (role=presentation, no spacing; separate for rounded corners)
 const tb = (inner, { w = '100%', align = '', st = '', cls = '' } = {}) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" border="0"${w ? ` width="${w}"` : ''}${align ? ` align="${align}"` : ''}${cls ? ` class="${cls}"` : ''} style="border-collapse:separate;mso-table-lspace:0pt;mso-table-rspace:0pt;${w === '100%' ? 'width:100%;' : ''}${st}">${inner}</table>`;
 const esp = (h) => `<div style="height:${h}px;line-height:${h}px;font-size:1px;mso-line-height-rule:exactly">&nbsp;</div>`;
@@ -45,7 +45,7 @@ function tokens(ctx) {
     soft: c.soft, soft2: c.soft2,
     pri: c.pri, onPri: c.onPri, priTxt: c.priTxt, sec: c.sec, onSec: c.onSec, secTxt: c.secTxt, acc: c.acc, onAcc: c.onAcc,
     deep: c.deep, onDeep: c.onDeep,
-    // texto de apoio sobre a cor principal (nada de rgba: o Outlook não entende)
+    // support text over the main color (no rgba: Outlook does not understand it)
     onPriSuave: mix(c.onPri, c.pri, 0.22), onDeepSuave: mix(c.onDeep, c.deep, 0.32),
     fDisp: ffq(f.disp), fBody: ffq(f.body), fLogo: ffq(f.logo), fDispRaw: f.disp, fLogoRaw: f.logo,
     dw: f.dw || 700, lw: f.lw || 700, up: !!f.caixa, tr: f.tr || '0', k: FATOR[fonte.id] || 1,
@@ -58,7 +58,7 @@ function tokens(ctx) {
 }
 
 // ajustes de estilo (ajustes-css.mjs) que valem para o e-mail: o fundo e as cores entram nos TOKENS (viram estilo
-// inline: funcionam no Gmail, no Outlook e no exportável); caixa e tamanho dos títulos entram no encaixe (T.up, T.k)
+// inline: they work in Gmail, Outlook and the export); title case and size enter the fitting (T.up, T.k)
 const AJ = new WeakMap();
 function ajustesEmail(ctx) {
   if (!ctx || !Array.isArray(ctx.ajustes) || !ctx.ajustes.length) return null;
@@ -95,14 +95,14 @@ function tokensComAjustes(ctx) {
   if (cx) T.up = cx === 'maiusculas';
   T.k *= valorPara(aj, 'tamanho', 'titulos') || 1;
   T.kt = valorPara(aj, 'tamanho', 'textos') || 1;
-  // cor do texto: os títulos ganham token próprio (T.tit), para a tinta geral (nomes, rodapé, avisos) não mudar junto
+  // text color: titles get their own token (T.tit), so the general ink (names, footer, notices) does not change with them
   const ct = valorPara(aj, 'cor_texto', 'titulos'), cxT = valorPara(aj, 'cor_texto', 'textos');
   if (ct) T.tit = corTextoPara(ct, [...bgs, T.cartao], 4.5);
   if (cxT) T.suave = corTextoPara(cxT, [...bgs, T.cartao], 4.5);
   return T;
 }
 
-// a fonte da marca já carregou? Antes disso o canvas mede com a fonte de reserva (mais estreita): aí a conta é conservadora
+// has the brand font loaded? Before that the canvas measures with the fallback font (narrower): so the calculation is conservative
 function fonteOk(pilha, peso) {
   if (typeof document === 'undefined' || !document.fonts || !document.fonts.check) return true;
   const fam = String(pilha).split(',')[0].trim();
@@ -124,7 +124,7 @@ function caber(txt, T, largura, max, min, linhas = 1) {
   return Math.round(clamp(s * 0.94, min, max));
 }
 
-// ------------------------------------------------------------------ peças tipográficas
+// ------------------------------------------------------------------ typographic pieces
 function kicker(T, txt, { cor = T.priTxt, align = 'left', mb = 16, traco = true } = {}) {
   const tr = traco ? `<span style="display:inline-block;width:24px;height:2px;background:${cor};vertical-align:middle;margin:0 10px 3px 0"></span>` : '';
   return `<p class="em-x-p" style="margin:0 0 ${mb}px;font-family:${T.fBody};font-size:12px;line-height:16px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:${cor};text-align:${align};mso-line-height-rule:exactly">${tr}${esc(txt)}</p>`;
@@ -141,7 +141,7 @@ function para(T, html, { size = 16, lh = 26, cor = T.suave, align = 'left', mb =
 // estrelas em texto (renderizam em qualquer cliente)
 const estrelas = (cor, tam = 15) => `<span style="font-family:Arial,sans-serif;font-size:${tam}px;line-height:${tam + 4}px;letter-spacing:3px;color:${cor}">★★★★★</span>`;
 
-// botão à prova de falha: VML (roundrect) no Outlook do Windows + âncora com fundo nos demais clientes
+// fail-proof button: VML (roundrect) in Windows Outlook + a background anchor in the other clients
 function botao(T, M, texto, { fundo = T.pri, cor = T.onPri, align = 'center', estilo = T.btn, tam = 'g', seta = true, contraFundo = T.papel, maxW = 380 } = {}) {
   const h = tam === 'g' ? 54 : 44;
   let fs = tam === 'g' ? 16 : 14;
@@ -164,7 +164,7 @@ function botao(T, M, texto, { fundo = T.pri, cor = T.onPri, align = 'center', es
   return `<div style="text-align:${align}">${vml}${a}</div>`;
 }
 
-// ------------------------------------------------------------------ símbolo e logo em HTML (o exportável não usa SVG)
+// ------------------------------------------------------------------ symbol and logo in HTML (the export does not use SVG)
 function formaSimbolo(ctx) {
   const M = ctx.marca;
   const e = M.estilo && M.estilo !== 'classico' ? M.estilo : null;
@@ -180,7 +180,7 @@ function letrasSimbolo(ctx) {
   const M = ctx.marca;
   return M.estilo === 'monograma' || M.disp === 'monograma' ? iniciais(ctx.nome) : (String(ctx.nome).trim()[0] || '?').toUpperCase();
 }
-// círculo/forma com as iniciais na fonte do logo; anel fino por fora quando o estilo pede (carimbo, selo, monograma)
+// circle/shape with the initials in the logo font; a thin outer ring when the style asks for it (stamp, seal, monogram)
 function simboloHTML(ctx, T, tam, { fundo = T.pri, tinta = T.onPri, anel = null, letras = null, fundoAnel = 'transparent', centro = false } = {}) {
   const txt = letras || letrasSimbolo(ctx);
   const fs = Math.round(tam * (txt.length > 1 ? 0.4 : 0.52) * (T.script ? 1.15 : 1));
@@ -192,7 +192,7 @@ function simboloHTML(ctx, T, tam, { fundo = T.pri, tinta = T.onPri, anel = null,
   if (!anel) return base;
   return tb(`<tr><td style="padding:3px;border:1px solid ${anel};border-radius:${r};background:${fundoAnel}">${base}</td></tr>`, { w: '', ...ctr });
 }
-// logo tipográfico: símbolo + nome na fonte do logo + linha de categoria (sem imagem nenhuma)
+// typographic logo: symbol + name in the logo font + category line (no image at all)
 function logoHTML(ctx, T, { cor = T.tinta, corTag = T.priTxt, simbFundo = T.pri, simbTinta = T.onPri, tam = 30, align = 'center', empilhado = false, tag = true, simb = 44 } = {}) {
   const Mc = ctx.marca, f = Mc.f;
   const modo = f.scriptLogo && Mc.caixa === 'alta' ? 'titulo' : Mc.caixa;
@@ -205,7 +205,7 @@ function logoHTML(ctx, T, { cor = T.tinta, corTag = T.priTxt, simbFundo = T.pri,
   if (empilhado) return tb(`${s ? `<tr><td align="center" style="padding-bottom:14px">${s}</td></tr>` : ''}<tr><td align="center">${nomeH}${tagH}</td></tr>`, { w: '', align: 'center', st: 'margin:0 auto' });
   return tb(`<tr>${s ? `<td valign="middle" style="padding-right:14px">${s}</td>` : ''}<td valign="middle" style="text-align:left">${nomeH}${tagH}</td></tr>`, { w: '', align, st: align === 'center' ? 'margin:0 auto' : '' });
 }
-// SVG do logo encaixado numa caixa (só no estúdio)
+// logo SVG fitted into a box (studio only)
 function encaixar(svg, maxW, maxH) {
   const m = svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/);
   const w = m ? +m[3] : 100, h = m ? +m[4] : 100;
@@ -214,7 +214,7 @@ function encaixar(svg, maxW, maxH) {
 }
 const logoAlto = (ctx) => ['carimbo', 'monograma'].includes(ctx.marca.estilo) || (ctx.marca.estilo === 'classico' && ['emblema', 'empilhado'].includes(ctx.marca.disp));
 
-// ícones desenhados com bordas (Instagram, WhatsApp, site, telefone, e-mail, endereço): funcionam sem SVG
+// icons drawn with borders (Instagram, WhatsApp, site, phone, email, address): they work without SVG
 function icone(tipo, fundo, tinta, tam = 22) {
   const b = Math.max(2, Math.round(tam / 11));
   const d = {
@@ -231,7 +231,7 @@ function icone(tipo, fundo, tinta, tam = 22) {
   return tb(`<tr><td width="${tam}" height="${tam}" align="center" valign="middle" style="width:${tam}px;height:${tam}px;border-radius:50%;background:${fundo};font-size:0;line-height:0">${dentro}</td></tr>`, { w: '' });
 }
 
-// ------------------------------------------------------------------ narrativa do e-mail (só textos do contexto)
+// ------------------------------------------------------------------ email narrative (context copy only)
 function manchete(ctx) {
   const e = ctx.email, tipo = e.tipo.id, of = ctx.oferta, it3 = ctx.itens[3];
   let t = semEmoji(e.assunto).replace(new RegExp(`^${ctx.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:,–-]\\s*`, 'i'), '');
@@ -246,21 +246,21 @@ function manchete(ctx) {
   const pos = i >= 0 ? t.slice(i + chave.length).replace(/^[\s:,.–-]+/, '').trim() : '';
   const mes = ctx.base ? ctx.base.mes : MESES_CURTOS[data(ctx).getMonth()];
   const kick = {
-    boas_vindas: 'Boas-vindas', newsletter: `Edição de ${mes}`, promocao: 'Promoção', lancamento: 'Lançamento',
+    boas_vindas: 'Welcome', newsletter: `${mes} Edition`, promocao: 'Offer', lancamento: 'Launch',
     reengajamento: 'Sentimos sua falta',
   }[tipo] || e.tipo.rotulo;
   return { kicker: kick, titulo: t, chave, pre, pos, mes };
 }
-// texto de título: escapado e sem quebrar palavras com hífen ("boas-vindas")
+// title text: escaped and without breaking hyphenated words ("welcome")
 const escT = (t) => esc(t).replace(/([^\s<>]+-[^\s<>]+)/g, '<span style="white-space:nowrap">$1</span>');
-// título com a palavra-chave destacada na cor da marca
+// title with the keyword highlighted in the brand color
 function comChave(T, man, cor = T.priTxt) {
   if (!man.chave) return escT(man.titulo);
   const i = man.titulo.indexOf(man.chave);
   const inteira = man.chave.length <= 12 ? 'white-space:nowrap;' : '';
   return `${escT(man.titulo.slice(0, i))}<span class="em-x-p" style="color:${cor};${inteira}">${esc(man.chave)}</span>${escT(man.titulo.slice(i + man.chave.length))}`;
 }
-// fim da oferta: domingo desta semana às 23h59 (a contagem é calculada a partir de "agora")
+// end of the offer: this Sunday at 11:59 pm (the countdown is calculated from "now")
 function prazoOferta(ctx) {
   const ag = data(ctx);
   const fim = new Date(ag);
@@ -281,31 +281,31 @@ function blocosDoEmail(ctx) {
   return lista.filter((b) => b !== 'prazo' || ctx.oferta);
 }
 const TITULO_BLOCO = {
-  produtos: (ctx) => ctx.pack.itensTitulo, depoimento: () => 'O que dizem sobre nós', passos: () => 'Simples assim: 3 passos',
-  dica: (ctx) => ctx.pack.dica[0], numeros: () => 'Em números', prazo: () => 'A oferta termina em', bastidores: () => 'Bastidores',
+  produtos: (ctx) => ctx.pack.itensTitulo, depoimento: () => 'What people say about us', passos: () => 'That simple: 3 steps',
+  dica: (ctx) => ctx.pack.dica[0], numeros: () => 'In numbers', prazo: () => 'The offer ends in', bastidores: () => 'Behind the scenes',
 };
 
-// ------------------------------------------------------------------ anotações de designer (só na visão ampliada)
+// ------------------------------------------------------------------ designer notes (enlarged view only)
 function nota(M, titulo, texto, escolha = '', topo = null) {
   if (M.modo !== 'amp') return '';
   M.n += 1;
   M.notas.push({ n: M.n, titulo, texto, escolha });
   return `<div class="em-nota" aria-hidden="true"${topo != null ? ` style="top:${topo}px" data-topo="${topo}"` : ''}><b class="em-nota-n">${M.n}</b><div class="em-nota-c"><strong>${esc(titulo)}</strong>${escolha ? `<em>${esc(escolha)}</em>` : ''}<span>${esc(texto)}</span></div></div>`;
 }
-// uma seção (linha da tabela principal)
+// one section (row of the main table)
 function secao(M, { id = '', bg, pad = '0', html, cls = 'em-x-papel', notaHTML = '', st = '' }) {
   const marca = M.modo !== 'export' && id ? ` data-em-sec="${id}"` : '';
-  // ajuste de fundo em degradê: as seções de papel ficam transparentes e o degradê do cartão aparece (o bgcolor
-  // continua como reserva para o Outlook, que não pinta degradê)
+  // gradient background adjustment: the paper sections become transparent and the card gradient shows (the bgcolor
+  // stays as a fallback for Outlook, which does not paint gradients)
   const fundo = M.papelImg && bg === M.papel ? 'transparent' : bg;
   const classes = [cls, id ? `em-s-${id.replace(/[^a-z0-9-]/gi, '')}` : ''].filter(Boolean).join(' ');
   return `<tr><td${classes ? ` class="${classes}"` : ''} bgcolor="${bg}"${marca} style="background:${fundo};padding:${pad};${notaHTML ? 'position:relative;' : ''}${st}">${html}${notaHTML}</td></tr>`;
 }
 
-// ------------------------------------------------------------------ cabeçalhos
+// ------------------------------------------------------------------ headers
 function cabecalho(ctx, T, M) {
   const tipo = ctx.email.cabecalho, op = rot(B.CABECALHOS_EMAIL, tipo);
-  const n = nota(M, 'Cabeçalho', `${op.jev}. Acima dele, o pré-cabeçalho com “Ver no navegador”.`, op.rotulo);
+  const n = nota(M, 'Header', `${op.jev}. Above it, the preheader with “View in browser”.`, op.rotulo);
   const svg = M.modo !== 'export';
   const rT = `border-radius:${T.raio}px ${T.raio}px 0 0;`;
   const faixaCores = tb(`<tr><td width="58%" height="6" style="height:6px;background:${T.acc};font-size:0;line-height:0">&nbsp;</td><td width="27%" height="6" style="height:6px;background:${T.sec};font-size:0;line-height:0">&nbsp;</td><td width="15%" height="6" style="height:6px;background:${T.tinta};font-size:0;line-height:0">&nbsp;</td></tr>`);
@@ -353,17 +353,17 @@ function medalhaHTML(ctx, T, tam, { fundo = T.acc, tinta = T.onAcc, anel = mix(T
 function hero(ctx, T, M, man) {
   const e = ctx.email;
   let tipoHero = e.hero;
-  const recuo = tipoHero === 'cupom' && !ctx.oferta; // cupom sem oferta ativa: vira título gigante
+  const recuo = tipoHero === 'cupom' && !ctx.oferta; // coupon without an active offer: it becomes a giant title
   if (recuo) tipoHero = 'tipografico';
   const op = rot(B.HEROS_EMAIL, e.hero);
   const narrativa = {
-    boas_vindas: 'sobretítulo, título e intro giram em torno do presente de primeira compra',
-    newsletter: 'abre com o sumário “Nesta edição” e traz os bastidores do pacote no meio',
-    promocao: 'faixa “Por tempo limitado” com o prazo calculado logo abaixo do cabeçalho',
-    lancamento: `cartão de novidade com “${ctx.itens[3].nome}”, o item novo do pacote`,
-    reengajamento: ctx.oferta ? 'lembra do presente guardado, com o cupom à mão' : 'fala com quem sumiu e mostra o que mudou por aqui',
+    boas_vindas: 'eyebrow, title and intro all revolve around the first-purchase gift',
+    newsletter: 'opens with the “In this issue” summary and brings the pack behind-the-scenes in the middle',
+    promocao: '“Limited time” bar with the calculated deadline right under the header',
+    lancamento: `new-arrival card with “${ctx.itens[3].nome}”, the pack's new item`,
+    reengajamento: ctx.oferta ? 'reminds them of the saved gift, coupon in hand' : 'talks to whoever disappeared and shows what changed around here',
   }[e.tipo.id] || '';
-  const n = nota(M, 'Destaque', `${recuo ? 'Sem oferta ativa, o cupom virou título gigante. ' : ''}${op.jev}. Botão “${e.cta.texto}” à prova de falha (VML no Outlook).`, op.rotulo, 104)
+  const n = nota(M, 'Highlight', `${recuo ? 'With no active offer, the coupon became a giant title. ' : ''}${op.jev}. Fail-proof “${e.cta.texto}” button (VML in Outlook).`, op.rotulo, 104)
     + nota(M, 'Tipo de e-mail', `${e.tipo.jev}: ${narrativa}.`, e.tipo.rotulo, 250);
   const btn = (o = {}) => botao(T, M, e.cta.texto, o);
   const svg = M.modo !== 'export';
@@ -412,7 +412,7 @@ function hero(ctx, T, M, man) {
         ${tb(`<tr><td height="12" style="height:12px;background:${T.papel};border-radius:0 0 12px 12px;font-size:0;line-height:0">&nbsp;</td></tr><tr><td height="150" align="center" style="height:150px;font-size:0;line-height:0">${tb(`<tr><td width="1" height="150" style="width:0;height:150px;border-left:2px dashed ${perfCor};font-size:0;line-height:0">&nbsp;</td></tr>`, { w: '', align: 'center', st: 'margin:0 auto' })}</td></tr><tr><td height="12" style="height:12px;background:${T.papel};border-radius:12px 12px 0 0;font-size:0;line-height:0">&nbsp;</td></tr>`)}
       </td>
       <td valign="middle" bgcolor="${T.pri}" style="background:${T.pri};border-radius:0 ${Math.min(T.raio, 16)}px ${Math.min(T.raio, 16)}px 0;padding:24px 28px">
-        <p style="margin:0 0 6px;font-family:${T.fBody};font-size:11px;line-height:14px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:${T.onPriSuave}">Presente para você</p>
+        <p style="margin:0 0 6px;font-family:${T.fBody};font-size:11px;line-height:14px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:${T.onPriSuave}">A gift for you</p>
         <p style="margin:0 0 6px;font-family:${T.fDisp};font-size:${sz}px;line-height:${Math.round(sz * 0.95)}px;font-weight:${T.dw};letter-spacing:${T.up ? '.01em' : '-.02em'};${T.up ? 'text-transform:uppercase;' : ''}color:${T.onPri}">${esc(of.curta)}</p>
         <p style="margin:0 0 16px;font-family:${T.fBody};font-size:14px;line-height:20px;color:${T.onPri}">${esc(cap(of.frase))}</p>
         ${tb(`<tr><td style="border:2px dashed ${T.onPri};border-radius:8px;padding:8px 16px;font-family:'Courier New',Courier,monospace;font-size:18px;line-height:22px;font-weight:700;letter-spacing:.24em;color:${T.onPri}">BEMVINDO</td></tr>`, { w: '' })}
@@ -451,9 +451,9 @@ function hero(ctx, T, M, man) {
   const assinaturaMao = `<p class="em-x-p" style="margin:0 0 4px;font-family:${famMao};font-size:${T.script ? 40 : 30}px;line-height:${T.script ? 44 : 36}px;font-weight:${T.script ? 700 : T.up ? 700 : T.dw};${T.script ? '' : 'font-style:italic;'}color:${T.priTxt};letter-spacing:${T.up ? '-.01em' : '0'}">${esc(a.nome)}</p>`;
   const cartaHTML = `${correio}${tb(`<tr><td class="em-x-pad" style="padding:40px 44px 44px">
       ${tb(`<tr><td valign="top">${kicker(T, man.kicker, { mb: 20 })}${titulo(T, comChave(T, man), { tag: 'h1', size: caber(man.titulo, T, 300, 34, 26, 3), mb: 0, cls: 'em-x-h1 em-x-t' })}</td><td valign="top" width="96" class="em-x-hide" style="width:96px;padding-left:16px">${selo}</td></tr>`)}
-      ${esp(24)}${para(T, `${T.formal ? 'Olá,' : 'Oi!'}`, { size: 18, lh: 28, cor: T.tinta, mb: 12, cls: 'em-x-t' })}
+      ${esp(24)}${para(T, `${T.formal ? 'Hello,' : 'Hey!'}`, { size: 18, lh: 28, cor: T.tinta, mb: 12, cls: 'em-x-t' })}
       ${para(T, esc(e.intro), { size: 18, lh: 30, cor: T.tinta, mb: 28, campo: svg ? ' data-campo="email"' : '', cls: 'em-x-t' })}
-      ${para(T, T.formal ? 'Atenciosamente,' : 'Um abraço,', { size: 16, lh: 24, mb: 6 })}
+      ${para(T, T.formal ? 'Best regards,' : 'Cheers,', { size: 16, lh: 24, mb: 6 })}
       ${assinaturaMao}${para(T, `${esc(a.cargo)} · ${esc(ctx.nome)}`, { size: 13, lh: 20, mb: 32 })}
       ${botao(T, M, e.cta.texto, { align: 'left', contraFundo: papelCarta })}
     </td></tr>`)}`;
@@ -552,18 +552,18 @@ function blocoPrazo(ctx, T) {
   const dois = `<td valign="top" style="padding-top:22px;font-family:${T.fDisp};font-size:30px;line-height:36px;color:${sobre(fundo, T.priTxt, T.tinta)}">:</td>`;
   const html = `${kicker(T, 'A oferta termina em', { align: 'center', traco: false, cor: sobre(fundo, T.priTxt, T.tinta), mb: 20 })}
     ${tb(`<tr>${caixaN(p.d, 'dias')}${dois}${caixaN(p.h, 'horas')}${dois}${caixaN(p.m, 'min')}</tr>`, { w: '', align: 'center', st: 'margin:0 auto' })}${esp(20)}
-    ${para(T, `${esc(cap(ctx.oferta.frase))} · válida até ${esc(p.rotulo)}.`, { size: 14, lh: 22, align: 'center', cor: sobre(fundo, T.tinta), cls: 'em-x-t' })}`;
+    ${para(T, `${esc(cap(ctx.oferta.frase))} · valid until ${esc(p.rotulo)}.`, { size: 14, lh: 22, align: 'center', cor: sobre(fundo, T.tinta), cls: 'em-x-t' })}`;
   return { bg: T.papel, pad: '8px 48px 48px', html: tb(`<tr><td class="em-x-card" bgcolor="${fundo}" style="background:${fundo};border-radius:${T.raio}px;padding:32px 24px">${html}</td></tr>`) };
 }
 
 // ------------------------------------------------------------------ elementos da narrativa de cada tipo
-// promoção: faixa de urgência logo abaixo do cabeçalho, com o prazo calculado
+// promotion: urgency bar right under the header, with the calculated deadline
 function faixaUrgencia(ctx, T) {
   const p = prazoOferta(ctx);
   const cor = T.onAcc;
   return `<p style="margin:0;font-family:${T.fBody};font-size:13px;line-height:18px;color:${cor};text-align:center;letter-spacing:.02em">${ctx.emojiNivel >= 1 ? '⏰&nbsp; ' : ''}<b style="letter-spacing:.14em;text-transform:uppercase;font-size:11px">Por tempo limitado</b>&nbsp; · &nbsp;termina ${esc(p.rotulo)}</p>`;
 }
-// lançamento: cartão de novidade com o item novo (quando o destaque não é o próprio produto)
+// launch: new-arrival card with the new item (when the highlight is not the product itself)
 function cartaoNovidade(ctx, T, M) {
   const it = ctx.itens[3], svg = M.modo !== 'export';
   const fundo = T.dk ? T.cartao : T.soft2;
@@ -573,7 +573,7 @@ function cartaoNovidade(ctx, T, M) {
   const icone = svg ? `<svg width="40" height="40" viewBox="0 0 24 24" style="display:block;margin:0 auto 10px" fill="none" stroke="${sobre(fundo, T.priTxt, T.tinta)}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ctx.icone.svg}</svg>` : '';
   return tb(`<tr><td class="em-x-col" width="136" valign="middle" align="center" style="width:136px;padding:24px 8px 24px 24px">${icone}${selo}</td>
     <td class="em-x-col" valign="middle" style="padding:28px 28px 28px 16px">
-      <p style="margin:0 0 8px;font-family:${T.fBody};font-size:11px;line-height:14px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:${sobre(fundo, T.priTxt, T.tinta)}">Em primeira mão</p>
+      <p style="margin:0 0 8px;font-family:${T.fBody};font-size:11px;line-height:14px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:${sobre(fundo, T.priTxt, T.tinta)}">First to know</p>
       ${titulo(T, escT(it.nome), { tag: 'h3', size: caber(it.nome, T, 300, 28, 20, 2), mb: 8, cor: sobre(fundo, T.tit || T.tinta, T.tinta), cls: 'em-x-t' })}
       ${para(T, esc(cap(it.desc)), { size: 14, lh: 21, mb: 14, cor: sobre(fundo, T.suave, T.tinta) })}
       <p style="margin:0;font-family:${T.fDisp};font-size:22px;line-height:26px;font-weight:${T.dw};color:${sobre(fundo, T.priTxt, T.tinta)}">${esc(it.preco)} <a href="#" style="font-family:${T.fBody};font-size:13px;font-weight:800;color:${sobre(fundo, T.priTxt, T.tinta)};text-decoration:none;margin-left:10px">Quero conhecer&nbsp;&rarr;</a></p>
@@ -594,15 +594,15 @@ function presenteGuardado(ctx, T) {
   const fundo = T.dk ? T.cartao : mix(T.papel, T.acc, 0.24);
   return tb(`<tr><td valign="middle" width="88" align="center" style="width:88px;padding:20px 0 20px 20px;font-size:40px;line-height:44px">${ctx.emojiNivel >= 1 ? '🎁' : simboloHTML(ctx, T, 48)}</td>
     <td valign="middle" style="padding:20px 24px 20px 16px">
-      <p style="margin:0 0 4px;font-family:${T.fBody};font-size:11px;line-height:14px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:${sobre(fundo, T.priTxt, T.tinta)}">Guardamos um presente para você</p>
+      <p style="margin:0 0 4px;font-family:${T.fBody};font-size:11px;line-height:14px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:${sobre(fundo, T.priTxt, T.tinta)}">We saved a gift for you</p>
       <p style="margin:0;font-family:${T.fDisp};font-size:${Math.round(22 * T.k)}px;line-height:${Math.round(28 * T.k)}px;font-weight:${T.dw};${T.up ? 'text-transform:uppercase;' : ''}color:${sobre(fundo, T.tinta)}">${esc(cap(of.frase))}</p></td>
     <td valign="middle" align="right" class="em-x-hide" style="padding:20px 24px 20px 0">${tb(`<tr><td style="border:2px dashed ${sobre(fundo, T.priTxt, T.tinta)};border-radius:8px;padding:8px 12px;font-family:'Courier New',Courier,monospace;font-size:14px;line-height:16px;font-weight:700;letter-spacing:.2em;color:${sobre(fundo, T.priTxt, T.tinta)};white-space:nowrap">BEMVINDO</td></tr>`, { w: '' })}</td></tr>`, { st: `background:${fundo};border-radius:${T.raio}px;` });
 }
 
-// ------------------------------------------------------------------ fecho, despedida, contato e rodapé
+// ------------------------------------------------------------------ closing, sign-off, contact and footer
 function indiceNewsletter(ctx, T, blocos) {
   const itens = blocos.map((b, i) => `<tr><td width="36" valign="top" style="width:36px;padding:10px 0;border-top:1px solid ${T.linha};font-family:${T.fDisp};font-size:15px;line-height:20px;font-weight:${T.dw};color:${T.priTxt}">${String(i + 1).padStart(2, '0')}</td><td class="em-x-t" style="padding:10px 0;border-top:1px solid ${T.linha};font-family:${T.fBody};font-size:15px;line-height:20px;font-weight:600;color:${T.tinta}">${esc(TITULO_BLOCO[b](ctx))}</td></tr>`).join('');
-  return `${kicker(T, 'Nesta edição', { mb: 12 })}${tb(itens)}`;
+  return `${kicker(T, 'In this issue', { mb: 12 })}${tb(itens)}`;
 }
 function fecho(ctx, T, M) {
   const e = ctx.email;
@@ -610,20 +610,20 @@ function fecho(ctx, T, M) {
   const html = `${titulo(T, esc(t), { size: caber(t, T, 460, 34, 24, 2), align: 'center', cor: T.onPri, mb: 12 })}
     ${para(T, `<i>${esc(ctx.marca.slogan)}</i>`, { size: 16, lh: 24, align: 'center', cor: T.onPriSuave, mb: 28, cls: '' })}
     ${botao(T, M, e.cta.texto, { fundo: T.onPri, cor: T.pri, estilo: T.btn === 'contorno' ? 'suave' : T.btn, contraFundo: T.pri })}`;
-  return secao(M, { id: 'fecho', bg: T.pri, pad: '56px 48px', cls: 'em-x-pad', html, notaHTML: nota(M, 'Chamada final', 'Repete a oferta e o botão no fim, para quem leu tudo. O slogan fecha a conversa.', e.cta.texto) });
+  return secao(M, { id: 'fecho', bg: T.pri, pad: '56px 48px', cls: 'em-x-pad', html, notaHTML: nota(M, 'Final call', 'Repeats the offer and the button at the end, for whoever read it all. The slogan closes the conversation.', e.cta.texto) });
 }
 function despedida(ctx, T) {
   const a = ctx.email.ass;
   return `${tb(`<tr><td width="56" valign="middle" style="width:56px">${simboloHTML(ctx, T, 52, { fundo: T.soft, tinta: T.priTxt, letras: iniciais(a.nome), anel: T.linha })}</td>
     <td valign="middle" style="padding-left:16px">
-      <p class="em-x-s" style="margin:0 0 2px;font-family:${T.script || (T.up ? T.fBody : T.fDisp)};font-size:${T.script ? 24 : 18}px;line-height:${T.script ? 28 : 24}px;${T.script ? '' : 'font-style:italic;'}color:${T.suave}">${T.formal ? 'Atenciosamente,' : 'Um abraço,'}</p>
+      <p class="em-x-s" style="margin:0 0 2px;font-family:${T.script || (T.up ? T.fBody : T.fDisp)};font-size:${T.script ? 24 : 18}px;line-height:${T.script ? 28 : 24}px;${T.script ? '' : 'font-style:italic;'}color:${T.suave}">${T.formal ? 'Best regards,' : 'Cheers,'}</p>
       <p class="em-x-t" style="margin:0;font-family:${T.fBody};font-size:15px;line-height:20px;font-weight:700;color:${T.tinta}">${esc(a.nome)}</p>
       <p class="em-x-s" style="margin:0;font-family:${T.fBody};font-size:13px;line-height:18px;color:${T.suave}">${esc(a.cargo)} · ${esc(ctx.nome)}</p>
     </td></tr>`, { w: '' })}`;
 }
 function contato(ctx, T) {
   const col = (r, v, ic) => `<td class="em-x-col" width="33%" valign="top" style="padding:0 12px 12px 0">${tb(`<tr><td valign="top" width="30" style="width:30px">${icone(ic, T.pri, T.onPri, 22)}</td><td valign="top"><p class="em-x-p" style="margin:0 0 4px;font-family:${T.fBody};font-size:10px;line-height:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:${sobre(T.cartao, T.priTxt, T.tinta)}">${r}</p><p class="em-x-t" style="margin:0;font-family:${T.fBody};font-size:13px;line-height:19px;color:${T.tinta}">${esc(v)}</p></td></tr>`)}</td>`;
-  return tb(`<tr>${col('WhatsApp', ctx.telefone, 'wa')}${col('Endereço', endCurto(ctx), 'pin')}${col('Horário', ctx.pack.horario, 'web')}</tr>`);
+  return tb(`<tr>${col('WhatsApp', ctx.telefone, 'wa')}${col('Address', endCurto(ctx), 'pin')}${col('Hours', ctx.pack.horario, 'web')}</tr>`);
 }
 function rodape(ctx, T, M) {
   const svg = M.modo !== 'export';
@@ -637,16 +637,16 @@ function rodape(ctx, T, M) {
     <p style="margin:0 0 24px;font-family:${T.fBody};font-size:14px;line-height:20px;font-style:italic;color:${suave};text-align:center">${esc(ctx.marca.slogan)}</p>
     ${tb(`<tr>${rede('ig', '@' + ctx.handle)}${rede('wa', ctx.telefone)}</tr>`, { w: '', align: 'center', st: 'margin:0 auto' })}${esp(10)}
     ${tb(`<tr>${rede('web', ctx.dominio)}</tr>`, { w: '', align: 'center', st: 'margin:0 auto' })}`;
-  return secao(M, { id: 'rodape', bg: fundo, pad: '40px 40px 36px', cls: 'em-x-pad', html, st: `border-radius:0 0 ${T.raio}px ${T.raio}px;`, notaHTML: nota(M, 'Rodapé', 'Logo, slogan e as redes com o @ e o número. Abaixo, fora do cartão: endereço, “Ver no navegador” e descadastro em um clique.', 'completo') });
+  return secao(M, { id: 'rodape', bg: fundo, pad: '40px 40px 36px', cls: 'em-x-pad', html, st: `border-radius:0 0 ${T.raio}px ${T.raio}px;`, notaHTML: nota(M, 'Footer', 'Logo, slogan and the socials with the @ and the phone. Below, outside the card: address, “View in browser” and one-click unsubscribe.', 'completo') });
 }
 function legal(ctx, T) {
   const cor = sobre(T.canvas, T.suave, T.tinta);
   const a = (t) => `<a href="#" style="color:${cor};text-decoration:underline">${t}</a>`;
   const ano = data(ctx).getFullYear();
   return `<tr><td class="em-x-pad" style="padding:28px 32px 8px;text-align:center;font-family:${T.fBody};font-size:12px;line-height:19px;color:${cor}">
-    <p class="em-x-s" style="margin:0 0 8px;color:${cor}">Você recebeu este e-mail porque se cadastrou em ${esc(ctx.dominio)}.</p>
+    <p class="em-x-s" style="margin:0 0 8px;color:${cor}">You are receiving this email because you signed up at ${esc(ctx.dominio)}.</p>
     <p class="em-x-s" style="margin:0 0 8px;color:${cor}">${esc(ctx.nome)} · ${esc(ctx.endereco)}</p>
-    <p style="margin:0 0 8px;color:${cor}">${a('Ver no navegador')} &nbsp;·&nbsp; ${a('Preferências')} &nbsp;·&nbsp; ${a('Descadastrar')}</p>
+    <p style="margin:0 0 8px;color:${cor}">${a('View in browser')} &nbsp;·&nbsp; ${a('Preferences')} &nbsp;·&nbsp; ${a('Unsubscribe')}</p>
     <p class="em-x-s" style="margin:0;color:${cor}">© ${ano} ${esc(ctx.nome)}. Todos os direitos reservados.</p>
   </td></tr>`;
 }
@@ -658,7 +658,7 @@ function templateHTML(ctx, T, M) {
   const blocos = blocosDoEmail(ctx);
   const excluir = e.hero === 'produto' ? (e.tipo.id === 'lancamento' ? 3 : 0) : (e.tipo.id === 'lancamento' ? 3 : -1);
   const d = data(ctx);
-  const esq = e.tipo.id === 'newsletter' ? `Edição de ${man.mes} de ${d.getFullYear()}` : `${ctx.pack.label}${ctx.cidade ? ' · ' + ctx.cidade.nome : ''}`;
+  const esq = e.tipo.id === 'newsletter' ? `${man.mes} ${d.getFullYear()} Edition` : `${ctx.pack.label}${ctx.cidade ? ' · ' + ctx.cidade.nome : ''}`;
   const corTopo = sobre(T.canvas, T.suave, T.tinta);
   const topo = `<tr><td style="padding:0 8px 16px">${tb(`<tr><td class="em-x-s" style="font-family:${T.fBody};font-size:12px;line-height:16px;color:${corTopo}">${esc(esq)}</td><td align="right" style="font-family:${T.fBody};font-size:12px;line-height:16px"><a href="#" style="color:${corTopo};text-decoration:underline">Ver no navegador</a></td></tr>`)}</td></tr>`;
 
@@ -687,7 +687,7 @@ function templateHTML(ctx, T, M) {
     const i = nb++;
     const r = { produtos: () => blocoProdutos(ctx, T, M, excluir), depoimento: () => blocoDepoimento(ctx, T), passos: () => blocoPassos(ctx, T), dica: () => blocoDica(ctx, T), numeros: () => blocoNumeros(ctx, T), prazo: () => blocoPrazo(ctx, T) }[b]();
     const op = rot(B.BLOCOS_EMAIL, b);
-    const det = { produtos: `${ctx.itens.filter((it) => it.i !== excluir).length} itens de “${ctx.pack.itensTitulo}” com preço em etiqueta`, depoimento: 'Aspas grandes, estrelas e mais dois depoimentos do pacote', passos: 'Os 3 passos do segmento, numerados e ligados', dica: `Conteúdo útil assinado por ${ctx.email.ass.nome}`, numeros: 'Faixa escura com os números de prova do pacote', prazo: `Contagem em blocos até ${prazoOferta(ctx).rotulo}` }[b];
+    const det = { produtos: `${ctx.itens.filter((it) => it.i !== excluir).length} items from “${ctx.pack.itensTitulo}” with the price on a tag`, depoimento: 'Large quotes, stars and two more testimonials from the pack', passos: 'The 3 steps of the segment, numbered and linked', dica: `Useful content signed by ${ctx.email.ass.nome}`, numeros: 'Dark band with the proof numbers from the pack', prazo: `Block countdown until ${prazoOferta(ctx).rotulo}` }[b];
     linhas += secao(M, { id: `b-${b}`, bg: r.bg, pad: r.pad, cls: `${r.cls || 'em-x-papel'} em-x-pad`, html: r.html, notaHTML: nota(M, `Bloco ${i + 1}`, `${det}.`, op.rotulo) });
   });
   linhas += fecho(ctx, T, M);
@@ -703,7 +703,7 @@ function templateHTML(ctx, T, M) {
   return tb(`<tr><td align="center" class="em-x-canvas em-x-cpad" bgcolor="${T.canvas}" style="background:${T.canvas};padding:24px 12px 40px">${cont}</td></tr>`, { cls: 'em-x-canvas', st: `background:${T.canvas};` });
 }
 
-// ------------------------------------------------------------------ exportável (documento de e-mail completo)
+// ------------------------------------------------------------------ exportable (complete email document)
 export function emailExportavel(ctx) {
   const T = tokensComAjustes(ctx), M = { modo: 'export', n: 0, notas: [] };
   const e = ctx.email;
@@ -801,7 +801,7 @@ function bannerAss(ctx, S, largura, grande = false) {
   const r = grande ? 12 : 10;
   const pad = grande ? '18px 22px' : '12px 16px';
   const W = { w: String(largura), st: `width:${largura}px;max-width:100%` };
-  // no layout "Com banner" o banner é a peça principal: bloco cheio na cor da marca
+  // in the "With banner" layout the banner is the main piece: a full block in the brand color
   const fundo = grande ? S.fundoSimb : S.suaveFundo;
   const tinta = grande ? S.sobreSimb : S.tinta;
   const suave = grande ? S.sobreSimbSuave : S.suave;
@@ -829,26 +829,26 @@ function bannerAss(ctx, S, largura, grande = false) {
       <td valign="middle" style="background:${fundo};${nota ? '' : `border-radius:${r}px 0 0 ${r}px;`}padding:${pad}"><span style="font-family:Arial,sans-serif;font-size:${grande ? 16 : 14}px;line-height:16px;letter-spacing:2px;color:${grande ? S.sobreSimb : S.estrela}">★★★★★</span><br><span style="font-family:${S.fBody};font-size:12.5px;line-height:18px;color:${tinta}">${nt ? esc(nt[1]) : ''}</span></td>
       <td valign="middle" style="background:${fundo};border-radius:0 ${r}px ${r}px 0;padding:${pad};border-left:1px solid ${grande ? S.sobreSimbSuave : S.linha};font-family:${S.fBody};font-size:12.5px;line-height:18px;color:${suave}">${n0 ? `<b style="font-family:${S.fDisp};font-size:${grande ? 20 : 16}px;line-height:20px;font-weight:${S.dw};color:${tinta};${S.up ? 'text-transform:uppercase;' : ''}">${esc(n0[0])}</b><br>${esc(n0[1])}` : ''}</td></tr>`, W);
   }
-  // agenda: convite para agendar ou pedir, com o horário do pacote
+  // schedule: invitation to book or order, with the pack's hours
   const d = data(ctx);
   const cal = tb(`<tr><td align="center" style="background:${grande ? S.escuroSimb : S.fundoSimb};border-radius:6px 6px 0 0;padding:3px 0;font-family:${S.fBody};font-size:9px;line-height:11px;font-weight:800;letter-spacing:.14em;color:${S.sobreSimb}">${MESES_CURTOS[d.getMonth()].toUpperCase()}</td></tr><tr><td align="center" style="background:#ffffff;border:1px solid ${S.linha};border-top:0;border-radius:0 0 6px 6px;padding:2px 0 3px;font-family:${S.fDisp};font-size:20px;line-height:22px;font-weight:${S.dw};color:#1f2024">${d.getDate()}</td></tr>`, { w: '44', st: 'width:44px' });
   return tb(`<tr><td valign="middle" width="44" style="background:${fundo};border-radius:${r}px 0 0 ${r}px;padding:${pad};width:44px">${cal}</td>
-    <td valign="middle" style="background:${fundo};padding:${grande ? '18px 8px' : '12px 4px'};font-family:${S.fBody};font-size:12.5px;line-height:18px;color:${tinta}">${rotulo('Horário')}<br><span style="white-space:nowrap">${esc(ctx.pack.horario)}</span></td>
+    <td valign="middle" style="background:${fundo};padding:${grande ? '18px 8px' : '12px 4px'};font-family:${S.fBody};font-size:12.5px;line-height:18px;color:${tinta}">${rotulo('Hours')}<br><span style="white-space:nowrap">${esc(ctx.pack.horario)}</span></td>
     <td valign="middle" align="right" style="background:${fundo};border-radius:0 ${r}px ${r}px 0;padding:${pad}">${pilula(esc(ctx.email.cta.texto))}</td></tr>`, W);
 }
 function assinaturaHTML(ctx, S) {
   const a = ctx.email.ass, lay = a.layout;
-  const T = tokens(ctx); // para o símbolo em HTML
+  const T = tokens(ctx); // for the symbol in HTML
   const nomeSt = (tam, cor = S.tinta) => `font-family:${S.fDisp};font-size:${tam}px;line-height:${Math.round(tam * 1.15)}px;font-weight:${S.dw};${S.up ? 'text-transform:uppercase;letter-spacing:.03em;' : `letter-spacing:${S.tr};`}color:${cor}`;
   const txt = (tam = 12.5, cor = S.tinta, extra = '') => `font-family:${S.fBody};font-size:${tam}px;line-height:${Math.round(tam * 1.5)}px;color:${cor};${extra}`;
   const lnk = (v, cor = S.tinta) => `<a href="#" style="color:${cor};text-decoration:none">${esc(v)}</a>`;
-  const legalTxt = S.formal ? 'Esta mensagem pode conter informação confidencial. Se não for para você, avise quem enviou e apague-a.' : 'Antes de imprimir, pense no meio ambiente.';
+  const legalTxt = S.formal ? 'This message may contain confidential information. If it is not for you, tell the sender and delete it.' : 'Please think of the environment before printing.';
   const legalH = (largura, align = 'left') => `<p style="margin:0;${txt(10.5, '#8a8b93')}text-align:${align};max-width:${largura}px">${S.formal ? '' : '🌱 '}${legalTxt}</p>`;
   const simb = (tam, extra = {}) => simboloHTML(ctx, T, tam, { fundo: S.fundoSimb, tinta: S.sobreSimb, ...extra });
-  // contatos com rótulo tipográfico (sem imagem, legível em qualquer cliente)
+  // contacts with a typographic label (no image, readable in any client)
   const rot = (t) => `<td valign="top" style="padding:2px 12px 2px 0;font-family:${S.fBody};font-size:9px;line-height:18px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:${S.marca};white-space:nowrap">${t}</td>`;
   const lin = (t, v) => `<tr>${rot(t)}<td valign="top" style="padding:2px 0;${txt(12.5)}">${v}</td></tr>`;
-  const contatos = () => tb(lin('Tel', lnk(ctx.telefone)) + lin('E-mail', lnk(a.email)) + lin('Site', lnk(ctx.dominio, S.marca)) + lin('Endereço', esc(endCurto(ctx))), { w: '' });
+  const contatos = () => tb(lin('Phone', lnk(ctx.telefone)) + lin('Email', lnk(a.email)) + lin('Site', lnk(ctx.dominio, S.marca)) + lin('Address', esc(endCurto(ctx))), { w: '' });
   const rede = (ic, v) => `<td valign="middle">${icone(ic, S.fundoSimb, S.sobreSimb, 20)}</td><td valign="middle" style="padding:0 14px 0 7px;${txt(12, S.tinta, 'font-weight:700;')}white-space:nowrap">${esc(v)}</td>`;
   const redes = (align = 'left') => tb(`<tr>${rede('ig', '@' + ctx.handle)}${rede('wa', ctx.telefone)}</tr>`, { w: '', align, st: align === 'center' ? 'margin:0 auto' : '' });
   const redesPilha = () => tb(`<tr>${rede('ig', '@' + ctx.handle)}</tr><tr><td colspan="2" style="height:6px;font-size:0;line-height:0">&nbsp;</td></tr><tr>${rede('wa', ctx.telefone)}</tr>`, { w: '' });
@@ -905,7 +905,7 @@ function assinaturaHTML(ctx, S) {
       ${bn ? `${esp(16)}${bn}` : ''}
     </td></tr><tr><td style="padding-top:10px">${legalH(480)}</td></tr>`, { w: '486', st: 'width:486px;max-width:100%' });
   }
-  // clássica: símbolo, fio vertical na cor da marca, dados
+  // classic: symbol, vertical rule in the brand color, details
   const bn = bannerAss(ctx, S, 460);
   return tb(`<tr><td valign="top" width="84" style="width:84px;padding:2px 20px 0 0">${simb(64, { anel: S.linha })}</td>
     <td valign="top" style="border-left:2px solid ${S.fundoSimb};padding:0 0 0 20px">
@@ -919,7 +919,7 @@ export function assinaturaExportavel(ctx) {
   return `<!-- Assinatura ${esc(ctx.email.ass.nome)} · ${esc(ctx.nome)} · tabela com estilos inline (Gmail, Outlook, Apple Mail) -->${assinaturaHTML(ctx, tokensAss(ctx))}`;
 }
 
-// ------------------------------------------------------------------ ícones da interface dos mockups (SVG só no estúdio)
+// ------------------------------------------------------------------ mockup interface icons (SVG only in the studio)
 const ic = (d, w = 14, extra = '') => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
 const ICO = {
   arquivo: ic('<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/>'),
@@ -941,11 +941,11 @@ const ICO = {
 function mensagemExemplo(ctx) {
   const formal = FORMAL.has(ctx.pers && ctx.pers.id) || ctx.emojiNivel === 0;
   return formal
-    ? ['Olá, tudo bem?', 'Conforme conversamos, seguem as informações. Fico à disposição para qualquer dúvida.', 'Atenciosamente,']
-    : ['Oi! Tudo certo por aí?', 'Segue o que combinamos. Qualquer dúvida, é só responder este e-mail.', 'Um abraço,'];
+    ? ['Hello, how are you?', 'As we discussed, here is the information. I am available for any questions.', 'Best regards,']
+    : ['Hey! All good on your side?', 'Here is what we agreed on. Any questions, just reply to this email.', 'Cheers,'];
 }
 
-// ------------------------------------------------------------------ painel (291 × 490 no estúdio)
+// ------------------------------------------------------------------ panel (291 × 490 in the studio)
 export function emailPainelHTML(ctx) {
   const e = ctx.email, T = tokensComAjustes(ctx), S = tokensAss(ctx), M = { modo: 'mock', n: 0, notas: [] };
   const av = simboloSVG(ctx, { tamanho: 26, classe: `em-av ${novoId()}` });
@@ -974,7 +974,7 @@ export function emailPainelHTML(ctx) {
 </div>`;
 }
 
-// ------------------------------------------------------------------ visão ampliada (modal de ~1280 px)
+// ------------------------------------------------------------------ enlarged view (~1280 px modal)
 export function emailAmpliadoHTML(ctx) {
   const e = ctx.email, T = tokensComAjustes(ctx), S = tokensAss(ctx), M = { modo: 'amp', n: 0, notas: [] };
   const d = data(ctx);
@@ -995,7 +995,7 @@ export function emailAmpliadoHTML(ctx) {
   <header class="em-amp-cab">
     <div class="em-amp-tit"><small>E-mail marketing · ${esc(ctx.nome)}</small><h2>Template master <span>e</span> assinatura</h2>
       <p>Um e-mail de ${esc(e.tipo.rotulo.toLowerCase())} desenhado para a marca, em tabelas e estilos inline (pronto para Mailchimp, RD Station e Brevo), e a assinatura da equipe para colar no Gmail ou no Outlook.</p></div>
-    <ul class="em-amp-dec">${chip('Tipo', e.tipo.rotulo)}${chip('Cabeçalho', rot(B.CABECALHOS_EMAIL, e.cabecalho).rotulo)}${chip('Destaque', rot(B.HEROS_EMAIL, e.hero).rotulo)}${chip('Botão', e.cta.texto)}${chip('Blocos', blocos.map((b) => rot(B.BLOCOS_EMAIL, b).rotulo).join(' → ') || '—')}${chip('Assinatura', `${opAss.rotulo} · ${semOfertaBanner ? 'Slogan' : opBan.rotulo}`)}</ul>
+    <ul class="em-amp-dec">${chip('Type', e.tipo.rotulo)}${chip('Header', rot(B.CABECALHOS_EMAIL, e.cabecalho).rotulo)}${chip('Highlight', rot(B.HEROS_EMAIL, e.hero).rotulo)}${chip('Button', e.cta.texto)}${chip('Blocks', blocos.map((b) => rot(B.BLOCOS_EMAIL, b).rotulo).join(' → ') || '—')}${chip('Signature', `${opAss.rotulo} · ${semOfertaBanner ? 'Slogan' : opBan.rotulo}`)}</ul>
     <div class="em-amp-spec">
       <div><small>Assunto · ${e.assunto.length} caracteres</small><b>${esc(e.assunto)}</b></div>
       <div><small>Preheader · ${e.preheader.length} caracteres</small><b>${esc(e.preheader)}</b></div>
@@ -1010,7 +1010,7 @@ export function emailAmpliadoHTML(ctx) {
         <aside class="em-lista">
           <div class="em-lista-fixa">
             <div class="em-lista-cab"><b>Caixa de entrada</b><small>1 nova</small></div>
-            <div class="em-lista-abas"><span>${ICO.caixa} Principal</span><span class="on">${ICO.tag} Promoções <em>1</em></span></div>
+            <div class="em-lista-abas"><span>${ICO.caixa} Primary</span><span class="on">${ICO.tag} Promotions <em>1</em></span></div>
             <div class="em-li em-li-on"><span class="em-li-dot"></span>${av(34)}<div><div class="em-li-l1"><b>${esc(e.remetente.nome)}</b><time>${hora(d)}</time></div><b class="em-li-as" data-campo="assunto">${esc(e.assunto)}</b><p data-campo="preheader">${esc(e.preheader)}</p></div></div>
             ${esqueleto}
           </div>
@@ -1019,13 +1019,13 @@ export function emailAmpliadoHTML(ctx) {
           <div class="em-leit-cab">
             <div class="em-leit-acoes">${ICO.arquivo}${ICO.lixo}${ICO.tag}<span></span>${ICO.responder}${ICO.encaminhar}${ICO.mais}</div>
             <h3 data-campo="assunto">${esc(e.assunto)}</h3>
-            <div class="em-leit-de">${av(40)}<div><b>${esc(e.remetente.nome)}</b> <span>&lt;${esc(e.remetente.email)}&gt;</span><small>para mim · <em>Promoções</em></small></div><time>${esc(dataLonga)}, ${hora(d)}</time><span class="em-mc-st">${ICO.estrela}</span></div>
+            <div class="em-leit-de">${av(40)}<div><b>${esc(e.remetente.nome)}</b> <span>&lt;${esc(e.remetente.email)}&gt;</span><small>to me · <em>Promotions</em></small></div><time>${esc(dataLonga)}, ${hora(d)}</time><span class="em-mc-st">${ICO.estrela}</span></div>
           </div>
           <div class="em-leit-corpo"><div class="em-tpl em-tpl-amp">${estiloAjustes(ctx.ajustes, 'email', ctx)}${tpl}</div></div>
         </div>
       </div>
     </div>
-    <div class="em-trilho" aria-hidden="true"><div class="em-trilho-cab"><b>Anotações de design</b><small>cada número marca uma decisão do Jev</small></div></div>
+    <div class="em-trilho" aria-hidden="true"><div class="em-trilho-cab"><b>Design notes</b><small>each number marks a Jev decision</small></div></div>
   </section>
   <ol class="em-legenda">${notas.map((n) => `<li><b>${n.n}</b><div><strong>${esc(n.titulo)}</strong>${n.escolha ? ` <em>${esc(n.escolha)}</em>` : ''}<span>${esc(n.texto)}</span></div></li>`).join('')}</ol>
   <section class="em-amp-l2">
@@ -1040,14 +1040,14 @@ export function emailAmpliadoHTML(ctx) {
     <div class="em-ass-notas">
       <div class="em-an"><b class="em-nota-n">A</b><div><strong>Assinatura · ${esc(opAss.rotulo)}</strong><span>${esc(opAss.jev)}.</span></div></div>
       <div class="em-an"><b class="em-nota-n">B</b><div><strong>Banner · ${esc(semOfertaBanner ? 'Slogan' : opBan.rotulo)}</strong><span>${semOfertaBanner ? 'Sem oferta ativa, o banner mostra o slogan da marca.' : esc(cap(opBan.jev.replace(/^Banner da assinatura com /, ''))) + '.'}</span></div></div>
-      <div class="em-an"><b class="em-nota-n">C</b><div><strong>Quem assina · ${esc(e.ass.nome)}</strong><span>${esc(e.ass.cargo)}. Telefone, site, endereço curto, Instagram e WhatsApp, e uma linha ${S.formal ? 'de confidencialidade' : 'ecológica'} discreta no fim.</span></div></div>
-      <div class="em-an"><b class="em-nota-n">D</b><div><strong>Compatível de verdade</strong><span>Só tabelas e estilos inline, sem imagem e sem SVG: ícones e monograma são desenhados com bordas e texto. Cole no Gmail (Configurações › Assinatura) ou no Outlook.</span></div></div>
+      <div class="em-an"><b class="em-nota-n">C</b><div><strong>Who signs · ${esc(e.ass.nome)}</strong><span>${esc(e.ass.cargo)}. Phone, site, short address, Instagram and WhatsApp, and a discreet ${S.formal ? 'confidentiality' : 'eco'} line at the end.</span></div></div>
+      <div class="em-an"><b class="em-nota-n">D</b><div><strong>Truly compatible</strong><span>Only tables and inline styles, no image and no SVG: icons and monogram are drawn with borders and text. Paste it into Gmail (Settings › Signature) or Outlook.</span></div></div>
     </div>
   </section>
 </div>`;
 }
 
-// ------------------------------------------------------------------ interação: abas e rolagem automática do template
+// ------------------------------------------------------------------ interaction: tabs and template auto-scroll
 export function ativarEmail(raiz) {
   if (!raiz || !raiz.querySelectorAll) return;
   if (!raiz.__emAbas) {
@@ -1094,7 +1094,7 @@ export function ativarEmail(raiz) {
     if (io) io.observe(el);
     if (reduz) return;
     const passo = (t) => {
-      if (!el.isConnected) { if (io) io.disconnect(); return; } // o painel foi redesenhado: este laço termina aqui (e solta o nó antigo)
+      if (!el.isConnected) { if (io) io.disconnect(); return; } // the panel was re-rendered: this loop ends here (and releases the old node)
       const dt = st.t0 ? Math.min(64, t - st.t0) : 16;
       st.t0 = t;
       const max = el.scrollHeight - el.clientHeight;
@@ -1113,7 +1113,7 @@ export function ativarEmail(raiz) {
     st.raf = requestAnimationFrame(passo);
   });
 }
-// anotações presas às seções: se duas encostam (seção curta), empurra a de baixo
+// notes pinned to sections: if two touch (short section), push the lower one down
 function desempilharNotas(raiz) {
   raiz.querySelectorAll('.em-amp').forEach((amp) => {
     const notas = [...amp.querySelectorAll('.em-nota')];

@@ -1,8 +1,8 @@
-/* Estúdio por Voz — a casca como console de mixagem de estúdio de rádio.
-   Alumínio escovado claro, monitores embutidos (as peças), channel strip com microfone, VU meter de ponteiro e knobs,
-   teclas retroiluminadas com capas coloridas e fita crepe escrita a mão (Instrument Serif itálico).
-   As peças geradas (site, carrosséis, e-mail, anúncios) têm o próprio CSS em css/*.css e não são tocadas aqui;
-   as regras da identidade visual (.marca-*, .paleta, .sw, .fontes, .slogan-id) ficaram iguais às de antes. */
+/* Voice Studio — the shell as a radio-studio mixing console.
+   Light brushed aluminum, built-in monitors (the pieces), a channel strip with microphone, needle VU meter and knobs,
+   backlit keys with colored caps and hand-written masking tape (Instrument Serif italic).
+   The generated pieces (site, carousels, email, ads) have their own CSS in css/*.css and are not touched here;
+   the visual identity rules (.marca-*, .paleta, .sw, .fontes, .slogan-id) stay exactly as before. */
 
 /* ------------------------------------------------------------------ fontes (servidas pelo app) */
 @font-face{font-family:"Instrument Sans";src:url("fonts/instrument-sans.woff2") format("woff2");font-weight:400 700;font-stretch:75% 100%;font-style:normal;font-display:swap}
@@ -14,7 +14,7 @@
   --topbar-h:54px;
   --font:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
   --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
-  /* a camada do Jev (inspetor, diagramas) usa estes degradês: ficam nas capas do console */
+  /* the Jev layer (inspector, diagrams) uses these gradients: they stay on the console caps */
   --jev-grad:linear-gradient(180deg,#FFD659,#EDB91D);
   --hot-grad:linear-gradient(180deg,#3570DA,#2459BD);
   --border-hover:rgba(244,196,48,.5);
@@ -58,7 +58,7 @@ body::before,body::after{content:none;display:none}
 .jev-footer{display:none}
 .mono{font-family:var(--font);font-variant-numeric:tabular-nums}
 
-/* fita crepe: o elemento-assinatura (nomes dos canais escritos a mão) */
+/* masking tape: the signature element (channel names written by hand) */
 .crepe{display:inline-block;position:relative;padding:.16em .55em .1em;color:var(--tinta);font-family:var(--serif);font-style:italic;font-weight:400;line-height:1.05;letter-spacing:.005em;background:var(--papel-fita);clip-path:var(--rasgo);transform:rotate(-1.2deg)}
 
 /* ------------------------------------------------------------------ topbar = ponte de medidores do console */
@@ -76,7 +76,7 @@ body::before,body::after{content:none;display:none}
 .jev-topbar .jev-btn{min-height:32px;padding:0 12px;border:0;border-radius:6px;color:#EDE9DC;font:600 13px/1 var(--font);background:linear-gradient(180deg,#3B3B3B,#252525);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.4),0 0 0 1px #000}
 .jev-topbar .jev-btn:hover{border:0;color:#fff;background:linear-gradient(180deg,#474747,#2D2D2D);text-decoration:none}
 .jev-topbar .jev-btn--ghost{background:transparent;box-shadow:inset 0 0 0 1px #3C3C3C}
-/* “Ver o que o Jev vê”: a lupa vira ícone desenhado (o kit escreve um emoji como texto) */
+/* “See what Jev sees”: the magnifier becomes a drawn icon (the kit writes an emoji as text) */
 .jev-topbar>button.jev-btn:not(.jev-arch-btn){font-size:0;gap:7px}
 .jev-topbar>button.jev-btn:not(.jev-arch-btn)>span{font-size:13px}
 .jev-topbar>button.jev-btn:not(.jev-arch-btn)::before{content:"";width:15px;height:15px;background:currentColor;-webkit-mask:var(--m-lupa) center/contain no-repeat;mask:var(--m-lupa) center/contain no-repeat}
@@ -95,7 +95,7 @@ body::before,body::after{content:none;display:none}
 .voz-cab p{margin:0 0 2px;font-size:12.5px;line-height:1.38;color:var(--tinta-2)}
 .voz-cab p b{color:var(--tinta);font-weight:600}
 
-/* microfone: tecla grande de capa vermelha (vira âmbar quando a fala é simulada) */
+/* microphone: large red-capped key (turns amber when the speech is simulated) */
 .mic-linha{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;align-items:center}
 .mic{position:relative;width:80px;height:80px;border:0;border-radius:12px;padding:0;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   background:linear-gradient(180deg,#D63B2F 0,#B42A21 100%);
@@ -112,7 +112,7 @@ body::before,body::after{content:none;display:none}
 .mic.simulando .mic-anel{border-color:rgba(214,160,20,.75)}
 .mic.indisponivel{filter:grayscale(.75);opacity:.8}
 
-/* VU meter de ponteiro: escala VU real (−20 a +3), face creme retroiluminada, balística de ~300 ms */
+/* needle VU meter: real VU scale (−20 to +3), backlit cream face, ~300 ms ballistics */
 .vu{position:relative;padding:5px;border-radius:9px;background:linear-gradient(180deg,#2E2E2E,#151515);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px #000,0 1px 0 1.5px rgba(255,255,255,.6),0 12px 18px -12px rgba(0,0,0,.55)}
 .vu-svg{display:block;width:100%;height:auto;border-radius:4px}
 .vu::before{content:"";position:absolute;inset:5px;border-radius:4px;pointer-events:none;background:radial-gradient(ellipse 70% 90% at 50% 100%,rgba(255,176,64,.34),rgba(255,176,64,0) 70%);opacity:0;transition:opacity .5s;z-index:1}
@@ -142,7 +142,7 @@ body::before,body::after{content:none;display:none}
 .mic-info small{font-size:12px;color:var(--tinta-2)}
 .nivel{display:none}
 
-/* transcrição: monitor pequeno, texto creme */
+/* transcript: small monitor, cream text */
 .fala{position:relative;flex:none;height:82px;overflow-y:auto;padding:9px 12px;border-radius:7px;background:#121212;color:var(--creme);font-size:15px;line-height:1.4;scrollbar-width:thin;scrollbar-color:#474747 transparent;
   box-shadow:inset 0 2px 8px rgba(0,0,0,.75),0 0 0 1px #000,0 1px 0 1.5px rgba(255,255,255,.62);transition:box-shadow .25s}
 .fala.viva{box-shadow:inset 0 2px 8px rgba(0,0,0,.75),0 0 0 1px #000,0 0 0 4px rgba(226,59,46,.38)}
@@ -177,7 +177,7 @@ body::before,body::after{content:none;display:none}
 .cmd-form input::placeholder{color:#8F8B7F}
 .cmd-form .tecla{min-height:30px}
 
-/* nome do negócio escrito na fita crepe + cidade */
+/* business name written on the masking tape + city */
 .ident{display:flex;align-items:center;gap:8px;min-width:0}
 .nome-caixa{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:33px;padding:0 10px 0 12px;background:var(--papel-fita);clip-path:var(--rasgo);transform:rotate(-.5deg);transition:box-shadow .2s}
 .nome-caixa:focus-within{box-shadow:inset 0 -3px 0 var(--azul)}
@@ -207,7 +207,7 @@ body::before,body::after{content:none;display:none}
 .placar.pulsa::after{animation:placar-pulso .8s ease}
 @keyframes placar-pulso{0%{box-shadow:0 0 0 2px rgba(60,179,113,.85),0 0 16px rgba(60,179,113,.45)}100%{box-shadow:0 0 0 8px rgba(60,179,113,0)}}
 
-/* knobs: as escalas (score) que o Jev decide viram potenciômetros que giram sozinhos */
+/* knobs: the scales (score) Jev decides become potentiometers that turn on their own */
 .knobs{grid-area:knobs;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
 .knob{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
 .knob-g{position:relative;width:40px;height:40px;display:grid;place-items:center}
@@ -264,7 +264,7 @@ body::before,body::after{content:none;display:none}
 .ia-status.erro .ic{color:#FFD659}
 .ia-status .barra{height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}.ia-status .barra i{display:block;height:100%;width:0;background:#3570DA;transition:width .25s}
 
-/* cartucheira: as falas simuladas são cartuchos de rádio com etiqueta */
+/* cartridge rack: simulated speeches are radio cartridges with a label */
 .sim-t{display:flex;align-items:center;gap:8px;margin:1px 0 6px;font:700 10.5px/1.2 var(--font);font-stretch:85%;letter-spacing:.11em;text-transform:uppercase;color:var(--serigrafia);white-space:nowrap}
 .sim-t>span{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;overflow:hidden}
 .sim-t>span>.ic{width:14px;height:14px;align-self:center}
@@ -356,7 +356,7 @@ body::before,body::after{content:none;display:none}
 .esq-ads{grid-template-columns:1.6fr 1fr;width:70%}.esq-ads i{height:70px}
 @keyframes shimmer{to{background-position:-200% 0}}
 
-/* travas: pedaço de fita crepe “não mexer” colado no monitor */
+/* locks: a “do not touch” piece of masking tape stuck on the monitor */
 .peca>.travas{position:absolute;top:36px;right:12px;z-index:6;display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 24px);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 .p-marca>.travas{right:50px;max-width:calc(100% - 62px)}
 .trava-chip{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 9px;border:0;cursor:pointer;color:#A3261C;font:italic 400 15.5px/1 var(--serif);background:var(--papel-fita);clip-path:var(--rasgo);transform:rotate(2deg);animation:colar .45s cubic-bezier(.2,1.4,.4,1)}
@@ -387,7 +387,7 @@ body::before,body::after{content:none;display:none}
 .aj-x:hover{opacity:1;color:#fff;background:#E23B2E}
 .aj-x:focus-visible{opacity:1;outline:none;background:#FFE9A0}
 
-/* ------------------------------------------------------------------ contêineres das peças (o desenho de cada peça está em css/*.css) */
+/* ------------------------------------------------------------------ piece containers (each piece’s drawing lives in css/*.css) */
 .browser{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #000}
 .browser-bar{height:28px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;background:#E9E8E3;border-bottom:1px solid #D3D2CB}
 .browser-bar i{width:9px;height:9px;border-radius:50%;background:#ff5f57}.browser-bar i:nth-child(2){background:#febc2e}.browser-bar i:nth-child(3){background:#28c840}
@@ -396,7 +396,7 @@ body::before,body::after{content:none;display:none}
 .site-vp iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:transparent}
 #site-frame:focus-visible{outline:3px solid #FFD659;outline-offset:-3px}
 
-/* identidade visual (peça: regras mantidas como estavam) */
+/* visual identity (piece: rules kept as they were) */
 .marca-corpo{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px}
 .marca-palco{flex:1;min-width:0;min-height:60px;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:10px 46px 10px 14px;position:relative;overflow:hidden;transition:background-color .6s}
 .marca-palco svg.logo-id{width:100%;height:100%;display:block}
@@ -413,16 +413,16 @@ body::before,body::after{content:none;display:none}
 .fontes small{font-size:11px;color:var(--text-muted);line-height:1.35}.fontes b{font-size:12px;color:var(--text);margin-right:6px}
 .slogan-id{font-size:12.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slogan-id b{color:var(--text);font-style:italic}
 
-/* carrosséis, e-mail e anúncios */
+/* carousels, email and ads */
 .posts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .car-slot{min-width:0}
 .email-corpo,.ads-corpo{flex:1;min-height:0;position:relative;overflow:hidden}
 
-/* texto sendo escrito pela IA local, dentro das peças */
+/* text being written by the local AI, inside the pieces */
 .ia-escrevendo{position:relative}
 .ia-escrevendo::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:#FF4B3E;animation:caretpis .8s steps(1) infinite}
 
-/* ------------------------------------------------------------------ ⤢ visão ampliada e site em tela cheia: monitor grande */
+/* ------------------------------------------------------------------ ⤢ expanded view and site fullscreen: large monitor */
 .modal{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:rgba(18,18,16,.76)}
 .modal-caixa{width:min(1280px,100%);height:min(94vh,100%);display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #000,0 0 0 7px #1F1F1F,0 0 0 8px #000,0 40px 120px rgba(0,0,0,.6)}
 .modal-caixa>header{display:flex;align-items:center;gap:10px;padding:9px 12px;color:var(--creme);background:linear-gradient(180deg,#2B2B2B,#1B1B1B);border-bottom:1px solid #000}
@@ -433,12 +433,12 @@ body::before,body::after{content:none;display:none}
 @media (max-width:760px){.modal-peca .modal-caixa>header .crepe{font-size:16px}}
 .mp-corpo{flex:1;min-height:0;overflow:auto;background:#121212}
 
-/* ------------------------------------------------------------------ efeitos: o sinal correndo pelos cabos até cada monitor */
+/* ------------------------------------------------------------------ effects: the signal running through the cables to each monitor */
 .fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
 .fx-rastro{fill:none;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
 .fx-cometa{filter:drop-shadow(0 0 2px rgba(0,0,0,.45))}
 
-/* ------------------------------------------------------------------ gavetas: Raio-X e Versões (alumínio claro) */
+/* ------------------------------------------------------------------ drawers: X-ray and Versions (light aluminum) */
 .raiox{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);z-index:92;display:flex;flex-direction:column;color:var(--tinta);
   background:var(--escovado-v) 0 0/320px 640px,linear-gradient(90deg,#DADAD4,#E4E4DF 30%,#E1E1DB);
   box-shadow:-1px 0 0 #000,-2px 0 0 rgba(255,255,255,.55),-30px 0 70px rgba(0,0,0,.35);transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
@@ -499,7 +499,7 @@ body::before,body::after{content:none;display:none}
 .vs-acoes button:hover{filter:brightness(1.05)}
 .vs-acoes button[data-acao="tudo"]{color:#fff;background:linear-gradient(180deg,#3570DA,#2459BD)}
 
-/* ------------------------------------------------------------------ camada do Jev (avisos, inspetor, diagramas): continua escura e legível */
+/* ------------------------------------------------------------------ Jev layer (notices, inspector, diagrams): stays dark and readable */
 .jev-toast{position:relative;padding:11px 16px 11px 30px;border:0;border-radius:6px;color:var(--creme);background:#161616;font:500 14px/1.4 var(--font);box-shadow:0 0 0 1px #000,0 1px 0 1.5px rgba(255,255,255,.18),0 14px 30px rgba(0,0,0,.35)}
 .jev-toast::before{content:"";position:absolute;left:12px;top:17px;width:8px;height:8px;border-radius:50%;background:#F4C430;box-shadow:0 0 7px rgba(244,196,48,.85)}
 .jev-toast.ok::before{background:#3CB371;box-shadow:0 0 7px rgba(60,179,113,.9)}
@@ -570,7 +570,7 @@ body::before,body::after{content:none;display:none}
   .mini--ic{width:44px}
   .trava-chip{height:34px}
   .ajuste-chip{height:34px}.aj-x{width:32px;height:32px}
-  .peca>.travas{top:56px} /* o cabeçalho do monitor cresce para 44 px: as fitas descem para não cobrir Baixar e Ampliar */
+  .peca>.travas{top:56px} /* the monitor header grows to 44 px: the strips move down so they do not cover Download and Enlarge */
   .jev-topbar .jev-btn{min-height:40px;min-width:40px}
   .rx-cab .tecla--ic{width:44px}
 }

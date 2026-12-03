@@ -1,7 +1,7 @@
-//! Suíte de Testes de Integração da Fase 22:
-//! Motor de Marketing Ops, SEO e Otimização de Anúncios de Alta Performance (JEV Suite)
+//! Phase 22 Integration Test Suite:
+//! Marketing Ops, SEO and High-Performance Ad Optimization Engine (JEV Suite)
 //!
-//! Validação completa das 9 tarefas nativas com custo $0.00 e latência em microssegundos:
+//! Full validation of the 9 native tasks at $0.00 cost and microsecond latency:
 //! 1. SearchTermTriage (Google Ads)
 //! 2. CreativeTagging (Meta Ads)
 //! 3. LandingPageMatch (Ads & SEO)
@@ -21,7 +21,7 @@ fn test_task1_search_term_triage_buyer_and_negatives() {
     let triage_engine = SearchTermTriage::new()
         .with_competitors(vec!["salesforce".to_string(), "hubspot".to_string()]);
 
-    // 1. Termo com alta intenção de compra (Buyer)
+    // 1. Term with high purchase intent (Buyer)
     let buyer_query = "comprar plataforma de automacao preco planos";
     let res_buyer = triage_engine.triage(buyer_query);
     assert_eq!(res_buyer.category, SearchIntentCategory::Buyer);
@@ -30,7 +30,7 @@ fn test_task1_search_term_triage_buyer_and_negatives() {
     assert!(res_buyer.wasted_spend_risk <= 0.10);
     assert!(res_buyer.suggested_negative.is_none());
 
-    // 2. Termo de Candidato a Emprego (JobSeeker) -> Negativação obrigatória
+    // 2. Job Seeker term (JobSeeker) -> Mandatory negative keyword
     let job_query = "vagas de emprego analista de marketing salario trabalhe conosco";
     let res_job = triage_engine.triage(job_query);
     assert_eq!(res_job.category, SearchIntentCategory::JobSeeker);
@@ -40,7 +40,7 @@ fn test_task1_search_term_triage_buyer_and_negatives() {
     let neg = res_job.suggested_negative.as_ref().unwrap();
     assert_eq!(neg.match_type, "phrase");
 
-    // 3. Termo de Lixo / Suporte (Junk) -> Negativação
+    // 3. Junk / Support term (Junk) -> Negative keyword
     let junk_query = "portal do aluno login cancelar boleto 2 via";
     let res_junk = triage_engine.triage(junk_query);
     assert_eq!(res_junk.category, SearchIntentCategory::Junk);
@@ -58,7 +58,7 @@ fn test_task1_search_term_triage_buyer_and_negatives() {
     assert_eq!(res_research.category, SearchIntentCategory::Researcher);
     assert_eq!(res_research.recommended_action, TriageAction::Monitor);
 
-    // 6. Geração de Lista de Negativas em Lote
+    // 6. Batch Negative Keyword List Generation
     let batch = [
         "vagas estagio ti",
         "login cliente cancelar",
@@ -73,7 +73,7 @@ fn test_task1_search_term_triage_buyer_and_negatives() {
 fn test_task2_creative_tagging_single_pass() {
     let tagger = CreativeTagging::new();
 
-    // Criativo 1: Agitação de dor + UGC + Teste Grátis + B2B
+    // Creative 1: Pain agitation + UGC + Free Trial + B2B
     let ad_1 = "Cansado de perder vendas por demora no WhatsApp da sua equipe? Conheça o sistema que diretores e CEOs usam. Teste grátis por 14 dias sem cartão de crédito.";
     let res_1 = tagger.tag(ad_1, Some("video ugc"));
     assert_eq!(res_1.hook_type, HookType::ProblemAgitation);
@@ -82,7 +82,7 @@ fn test_task2_creative_tagging_single_pass() {
     assert_eq!(res_1.target_audience, TargetAudience::B2bDecisionMaker);
     assert!(res_1.overall_confidence >= 0.90);
 
-    // Criativo 2: Prova Social + Carrossel + Desconto + Agência
+    // Creative 2: Social Proof + Carousel + Discount + Agency
     let ad_2 = "Mais de 1.400 clientes atendidos e faturou mais de 10 milhões. Deslize para o lado e veja como gestores de tráfego e agências aumentam o ROI. 50% de desconto no primeiro mês.";
     let res_2 = tagger.tag(ad_2, None);
     assert_eq!(res_2.hook_type, HookType::SocialProof);
@@ -97,7 +97,7 @@ fn test_task2_creative_tagging_single_pass() {
     assert_eq!(res_3.offer_type, OfferType::LeadMagnet);
     assert_eq!(res_3.target_audience, TargetAudience::TechSavvyPro);
 
-    // Criativo 4: Consultoria Gratuita + Dono de Pequeno Negócio
+    // Creative 4: Free Consultation + Small Business Owner
     let ad_4 = "Como organizar as finanças do seu negócio local? Agende uma consultoria gratuita com nossos especialistas para pequenos comércios.";
     let res_4 = tagger.tag(ad_4, None);
     assert_eq!(res_4.offer_type, OfferType::FreeConsultation);
@@ -132,7 +132,7 @@ fn test_task3_landing_page_match_scoring() {
     assert!(res_perfect.composite_score >= 8.5);
     assert!(res_perfect.detected_discrepancies.is_empty());
 
-    // Caso B: Divergência Crítica (Poor Match)
+    // Case B: Critical Divergence (Poor Match)
     let ad_mismatch = AdPromise {
         headline: "Software de Gestão Financeira R$ 29".to_string(),
         body_copy: "Teste grátis por 30 dias sem cartão com 50% OFF.".to_string(),
@@ -189,7 +189,7 @@ fn test_task4_internal_link_map_noul_decision() {
         body_summary: "Oportunidades de emprego na empresa.".to_string(),
     };
 
-    // 1. Pillar para Cluster Child -> Deve linkar (PillarToCluster)
+    // 1. Pillar to Cluster Child -> Must link (PillarToCluster)
     let dec_down = link_engine.evaluate_link_pair(&pillar, &cluster_child);
     assert!(dec_down.should_link);
     assert_eq!(
@@ -199,7 +199,7 @@ fn test_task4_internal_link_map_noul_decision() {
     assert!(dec_down.link_strength >= 0.85);
     assert_eq!(dec_down.recommended_anchor_text, "email marketing");
 
-    // 2. Cluster Child para Pillar -> Deve linkar (ClusterToPillar)
+    // 2. Cluster Child to Pillar -> Must link (ClusterToPillar)
     let dec_up = link_engine.evaluate_link_pair(&cluster_child, &pillar);
     assert!(dec_up.should_link);
     assert_eq!(
@@ -216,7 +216,7 @@ fn test_task4_internal_link_map_noul_decision() {
         TopicalRelationship::SelfOrIrrelevant
     );
 
-    // 4. Páginas não correlacionadas
+    // 4. Unrelated pages
     let dec_unrelated = link_engine.evaluate_link_pair(&cluster_child, &unrelated);
     assert!(!dec_unrelated.should_link);
 
@@ -229,7 +229,7 @@ fn test_task4_internal_link_map_noul_decision() {
 fn test_task5_cannibalization_detector() {
     let detector = CannibalizationDetector::new();
 
-    // Páginas A e B canibalizando a mesma palavra-chave "crm para vendas"
+    // Pages A and B cannibalizing the same keyword "crm para vendas"
     let page_a = PageSeoProfile {
         url: "https://empresa.com/crm-para-vendas".to_string(),
         title: "Melhor CRM para Vendas B2B".to_string(),
@@ -264,7 +264,7 @@ fn test_task5_cannibalization_detector() {
     assert!(report_severe.keyword_overlap_ratio >= 0.50);
     assert!(report_severe.actionable_plan.contains("301"));
 
-    // Páginas com intenções distintas (sem canibalização)
+    // Pages with distinct intents (no cannibalization)
     let page_c = PageSeoProfile {
         url: "https://empresa.com/como-calcular-cac".to_string(),
         title: "Como Calcular CAC: Fórmula e Planilha".to_string(),
@@ -288,7 +288,7 @@ fn test_task5_cannibalization_detector() {
 fn test_task6_thin_page_gate_content_quality() {
     let gate = ThinPageGate::new().with_threshold(7.0);
 
-    // Caso 1: Conteúdo Raso e com Clichês de IA -> BLOQUEADO
+    // Case 1: Thin Content with AI Clichés -> BLOCKED
     let thin_page = PageContentInput {
         url: "https://empresa.com/post-raso".to_string(),
         title: "Dicas Rápidas de Marketing".to_string(),
@@ -334,7 +334,7 @@ fn test_task6_thin_page_gate_content_quality() {
 fn test_task7_citation_checks_geo() {
     let checker = CitationChecker::new();
 
-    // Resposta citando a marca com destaque positivo e recomendação primária
+    // Response citing the brand with positive emphasis and a primary recommendation
     let input_positive = EngineCitationInput {
         engine: LlmEngine::Perplexity,
         prompt_query: "Qual a melhor plataforma de automação em Rust no Brasil?".to_string(),
@@ -366,7 +366,7 @@ fn test_task7_citation_checks_geo() {
     assert!(!analysis_missed.is_cited);
     assert_eq!(analysis_missed.authority_score, 0.0);
 
-    // Relatório agregado
+    // Aggregated report
     let report = checker.aggregate_geo_score("ALR", &[analysis_pos, analysis_missed]);
     assert_eq!(report.total_queries_audited, 2);
     assert_eq!(report.citation_rate_percentage, 50.0);
@@ -444,7 +444,7 @@ fn test_task9_converting_terms_gap_finder() {
     assert_eq!(report.uncovered_gaps_count, 2); // "empresa de marketing digital" já tem página!
     assert_eq!(report.total_revenue_opportunity, 14700.0); // 9300 + 5400
 
-    // Validar ordenação por faturamento e formatos gerados
+    // Validates ordering by revenue and the generated formats
     let first_opp = &report.opportunities[0];
     assert_eq!(
         first_opp.converting_query,
@@ -497,7 +497,7 @@ fn test_marketing_ops_engine_full_demo_and_latency() {
         2
     );
 
-    // Validação estrita de latência do pipeline completo (deve rodar em < 50.000 microssegundos = 50ms)
+    // Strict latency validation of the full pipeline (must run in < 50,000 microseconds = 50ms)
     println!(
         "Pipeline Total Latency: {} microssegundos",
         demo_report.total_pipeline_latency_micros

@@ -1,5 +1,5 @@
-// Efeitos do "paralelo": partículas saindo da frase para os 5 painéis, painéis que acendem ao receber a sua parte
-// e contadores que rolam. Pura apresentação — os números mostrados são os medidos.
+// Effects for the "parallel": particles flying from the sentence to the 5 panels, panels that light up when they receive their part
+// and rolling counters. Pure presentation — the numbers shown are the measured ones.
 const NS = 'http://www.w3.org/2000/svg';
 let svg;
 const reduzido = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,7 +13,7 @@ function camada() {
   return svg;
 }
 
-// dispara "cometas" da origem para cada alvo; devolve uma função que marca a chegada de um alvo
+// fires "comets" from the origin to each target; returns nothing, marks arrivals through animate()
 export function disparar(origem, alvos, cores = ['#a78bfa', '#22d3ee', '#f472b6', '#fbbf24', '#34d399']) {
   if (!origem || reduzido()) return;
   const s = camada();

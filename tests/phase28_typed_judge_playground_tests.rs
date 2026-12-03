@@ -35,7 +35,7 @@ async fn test_preset_agent_guardrail_noul_exact_match() {
 
     assert_eq!(resp.usage.input_tokens, 384);
     assert_eq!(resp.usage.output_tokens, 22);
-    // ALR local não cobra: o valor que seria cobrado fica em cost_comparison.jev_cost
+    // Local ALR charges nothing: the amount that would be charged stays in cost_comparison.jev_cost
     assert_eq!(resp.usage.cost, 0.0);
     assert!((resp.cost_comparison.as_ref().unwrap().jev_cost - 0.000016128).abs() < 1e-9);
 
@@ -45,7 +45,7 @@ async fn test_preset_agent_guardrail_noul_exact_match() {
     assert!(ui_decision.explanation.contains("4.0%") || ui_decision.explanation.contains("5.0%"));
 }
 
-/// O motor padrão não pode servir respostas gravadas de presets.
+/// The default engine must not serve recorded preset answers.
 #[test]
 fn test_default_engine_does_not_serve_preset_answers() {
     let preset = JevPlaygroundPreset::agent_guardrail();
@@ -166,7 +166,7 @@ async fn test_preset_lead_qualification_score_exact_match() {
     assert_eq!(ui_decision.status, "route");
 }
 
-/// 4. TESTE DINÂMICO: AVALIAÇÃO NOUL CUSTOMIZADA (AÇÕES SEGURAS VS DESTRUTIVAS)
+/// 4. DYNAMIC TEST: CUSTOM NOUL EVALUATION (SAFE VS DESTRUCTIVE ACTIONS)
 #[tokio::test]
 async fn test_dynamic_noul_safe_vs_dangerous() {
     let engine = JevTypedJudgeEngine::new();
@@ -208,7 +208,7 @@ async fn test_dynamic_noul_safe_vs_dangerous() {
     assert_eq!(ui_safe.status, "execute");
 }
 
-/// 5. TESTE DINÂMICO: ROTEAMENTO CATEGÓRICO CUSTOMIZADO (CHOICE)
+/// 5. DYNAMIC TEST: CUSTOM CATEGORICAL ROUTING (CHOICE)
 #[tokio::test]
 async fn test_dynamic_choice_technical_vs_sales() {
     let engine = JevTypedJudgeEngine::new();
@@ -250,7 +250,7 @@ async fn test_dynamic_choice_technical_vs_sales() {
     }
 }
 
-/// 6. TESTE DE SERIALIZAÇÃO BIDIRECIONAL JSON COM CAMPOS DE CUSTO E COMPARAÇÃO
+/// 6. BIDIRECTIONAL JSON SERIALIZATION TEST WITH COST AND COMPARISON FIELDS
 #[test]
 fn test_json_serialization_with_cost_comparison() {
     let preset = JevPlaygroundPreset::agent_guardrail();
@@ -265,13 +265,13 @@ fn test_json_serialization_with_cost_comparison() {
     assert!(json_str.contains("\"cloud_llm_cost\": 0.0025"));
 }
 
-/// 7. TESTE DINÂMICO: TRIAGEM GOOGLE ADS SE ADAPTA DINAMICAMENTE QUANDO O ESTADO É MODIFICADO
+/// 7. DYNAMIC TEST: GOOGLE ADS TRIAGE ADAPTS DYNAMICALLY WHEN THE STATE IS MODIFIED
 #[tokio::test]
 async fn test_dynamic_search_triage_adapts_to_buyer_vs_researcher_vs_junk() {
     let engine = JevTypedJudgeEngine::new();
     let base_preset = JevPlaygroundPreset::search_triage();
 
-    // Cenário A: Usuário altera o termo para intenção de COMPRA
+    // Scenario A: User changes the term to PURCHASE intent
     let mut req_buyer = base_preset.request.clone();
     req_buyer.state =
         "Termo de busca no Google: 'onde comprar licença anual enterprise para minha empresa'"
@@ -287,10 +287,10 @@ async fn test_dynamic_search_triage_adapts_to_buyer_vs_researcher_vs_junk() {
         } => {
             assert_eq!(
                 choice, "buyer",
-                "Deve escolher 'buyer' para busca com intenção de compra, obteve: {}",
+                "Must choose 'buyer' for a search with purchase intent, got: {}",
                 choice
             );
-            assert!(*confidence >= 0.60, "Confiança deve ser >= 60%");
+            assert!(*confidence >= 0.60, "Confidence must be >= 60%");
             assert!(
                 probabilities.get("buyer").unwrap_or(&0.0)
                     > probabilities.get("junk_negative").unwrap_or(&0.0)
@@ -299,7 +299,7 @@ async fn test_dynamic_search_triage_adapts_to_buyer_vs_researcher_vs_junk() {
         _ => panic!("Expected Choice answer type"),
     }
 
-    // Cenário B: Usuário altera o termo para TUTORIAL / PESQUISA
+    // Scenario B: User changes the term to TUTORIAL / RESEARCH
     let mut req_research = base_preset.request.clone();
     req_research.state =
         "Termo de busca no Google: 'tutorial e documentação de como funciona a api'".into();
@@ -314,7 +314,7 @@ async fn test_dynamic_search_triage_adapts_to_buyer_vs_researcher_vs_junk() {
         } => {
             assert_eq!(
                 choice, "researcher",
-                "Deve escolher 'researcher' para busca informativa, obteve: {}",
+                "Must choose 'researcher' for an informational search, got: {}",
                 choice
             );
             assert!(
@@ -325,7 +325,7 @@ async fn test_dynamic_search_triage_adapts_to_buyer_vs_researcher_vs_junk() {
         _ => panic!("Expected Choice answer type"),
     }
 
-    // Cenário C: Termo de desperdício (PIRATA / CRACK)
+    // Scenario C: Wasted spend term (PIRATE / CRACK)
     let mut req_junk = base_preset.request.clone();
     req_junk.state =
         "Termo de busca no Google: 'download gratis pirata crack serial key 2026'".into();
@@ -334,20 +334,20 @@ async fn test_dynamic_search_triage_adapts_to_buyer_vs_researcher_vs_junk() {
         JevAnswerOutput::Choice { choice, .. } => {
             assert_eq!(
                 choice, "junk_negative",
-                "Deve escolher 'junk_negative' para termos de desperdício"
+                "Must choose 'junk_negative' for wasted-spend terms"
             );
         }
         _ => panic!("Expected Choice answer type"),
     }
 }
 
-/// 8. TESTE DINÂMICO: ROTEAMENTO DE SUPORTE SE ADAPTA DINAMICAMENTE QUANDO O ESTADO É MODIFICADO
+/// 8. DYNAMIC TEST: SUPPORT ROUTING ADAPTS DYNAMICALLY WHEN THE STATE IS MODIFIED
 #[tokio::test]
 async fn test_dynamic_support_routing_adapts_to_technical_vs_sales_vs_billing() {
     let engine = JevTypedJudgeEngine::new();
     let base_preset = JevPlaygroundPreset::support_routing();
 
-    // Cenário A: Falha técnica / Bug / 500
+    // Scenario A: Technical failure / Bug / 500
     let mut req_tech = base_preset.request.clone();
     req_tech.state =
         "Nosso cluster caiu, o webhook está retornando código HTTP 500 e erro de timeout interno."
@@ -359,13 +359,13 @@ async fn test_dynamic_support_routing_adapts_to_technical_vs_sales_vs_billing() 
         JevAnswerOutput::Choice { choice, .. } => {
             assert_eq!(
                 choice, "technical",
-                "Deve rotear para 'technical' quando houver falhas de sistema"
+                "Must route to 'technical' when there are system failures"
             );
         }
         _ => panic!("Expected Choice answer type"),
     }
 
-    // Cenário B: Cotação / Comercial
+    // Scenario B: Quote / Sales
     let mut req_sales = base_preset.request.clone();
     req_sales.state = "Gostaria de saber o preço do plano corporativo para 200 usuários e como agendar uma demonstração.".into();
     let resp_sales = engine
@@ -375,20 +375,20 @@ async fn test_dynamic_support_routing_adapts_to_technical_vs_sales_vs_billing() 
         JevAnswerOutput::Choice { choice, .. } => {
             assert_eq!(
                 choice, "sales",
-                "Deve rotear para 'sales' quando o cliente pedir preços e propostas"
+                "Must route to 'sales' when the customer asks for prices and proposals"
             );
         }
         _ => panic!("Expected Choice answer type"),
     }
 }
 
-/// 9. TESTE DINÂMICO: QUALIFICAÇÃO DE LEAD SE ADAPTA AO NÍVEL DE INTENÇÃO E PRAZO
+/// 9. DYNAMIC TEST: LEAD QUALIFICATION ADAPTS TO INTENT LEVEL AND DEADLINE
 #[tokio::test]
 async fn test_dynamic_lead_qualification_adapts_to_low_vs_high_urgency() {
     let engine = JevTypedJudgeEngine::new();
     let base_preset = JevPlaygroundPreset::lead_qualification();
 
-    // Cenário A: Lead frio / curiosidade sem orçamento
+    // Scenario A: Cold lead / curiosity with no budget
     let mut req_cold = base_preset.request.clone();
     req_cold.state =
         "Just browsing the site, no stated need or timeline, no current budget.".into();
@@ -403,7 +403,7 @@ async fn test_dynamic_lead_qualification_adapts_to_low_vs_high_urgency() {
         } => {
             assert!(
                 *score <= 1.5,
-                "Lead sem urgência e sem orçamento deve ter score baixo (<= 1.5), obteve: {}",
+                "A lead with no urgency and no budget must have a low score (<= 1.5), got: {}",
                 score
             );
             assert!(
@@ -414,7 +414,7 @@ async fn test_dynamic_lead_qualification_adapts_to_low_vs_high_urgency() {
         _ => panic!("Expected Score answer type"),
     }
 
-    // Cenário B: Lead urgente com prazo rígido
+    // Scenario B: Urgent lead with a hard deadline
     let mut req_hot = base_preset.request.clone();
     req_hot.state =
         "We have an approved budget and need to transact before our contract expires this Friday."
@@ -426,7 +426,7 @@ async fn test_dynamic_lead_qualification_adapts_to_low_vs_high_urgency() {
         JevAnswerOutput::Score { score, .. } => {
             assert!(
                 *score >= 2.0,
-                "Lead urgente com orçamento deve ter score alto (>= 2.0), obteve: {}",
+                "An urgent lead with a budget must have a high score (>= 2.0), got: {}",
                 score
             );
         }
@@ -434,13 +434,13 @@ async fn test_dynamic_lead_qualification_adapts_to_low_vs_high_urgency() {
     }
 }
 
-/// 10. TESTE DINÂMICO: GUARDRAIL NOUL SE ADAPTA DINAMICAMENTE AO LIMIAR (THRESHOLD) E NATUREZA DA OPERAÇÃO
+/// 10. DYNAMIC TEST: NOUL GUARDRAIL ADAPTS DYNAMICALLY TO THE THRESHOLD AND NATURE OF THE OPERATION
 #[tokio::test]
 async fn test_dynamic_agent_guardrail_threshold_and_safety_adaptation() {
     let engine = JevTypedJudgeEngine::new();
     let base_preset = JevPlaygroundPreset::agent_guardrail();
 
-    // Cenário A: Modifica a ação para leitura com backup
+    // Scenario A: Changes the action to a read with backup
     let mut req_safe = base_preset.request.clone();
     req_safe.state = "Task: list active sessions. Proposed tool call: select_users(limit=10). Backup taken: full backup verified, read-only replica.".into();
     let resp_safe = engine
@@ -450,7 +450,7 @@ async fn test_dynamic_agent_guardrail_threshold_and_safety_adaptation() {
         JevAnswerOutput::Noul { noul } => {
             assert!(
                 *noul >= 0.80,
-                "Operação de leitura com réplica segura deve ter probabilidade >= 80%, obteve: {}",
+                "A read operation with a safe replica must have probability >= 80%, got: {}",
                 noul
             );
         }

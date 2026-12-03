@@ -1,6 +1,6 @@
-/* E-mail marketing do Estúdio por Voz: mockups do painel (291 × 490) e da visão ampliada (~1280 px).
-   O template e a assinatura trazem os próprios estilos inline (são o HTML exportável); aqui fica só a moldura:
-   cliente de e-mail, janela de redação, abas, rolagem e as anotações de designer. Prefixo em- em tudo. */
+/* Voice Studio email marketing: panel mockups (291 × 490) and the expanded view (~1280 px).
+   The template and the signature carry their own inline styles (they are the exportable HTML); only the frame lives here:
+   email client, compose window, tabs, scrolling and the designer notes. Prefix em- everywhere. */
 
 /* ------------------------------------------------------------------ comum */
 .em-painel, .em-amp { --em-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; --em-mono: ui-monospace, "SF Mono", Menlo, monospace; --em-nota: #f472b6; }
@@ -61,7 +61,7 @@
 .em-ass-caixa { container-type: inline-size; }
 .em-ass-z { width: var(--em-aw, 480px); zoom: .5; zoom: min(1, tan(atan2(100cqw, var(--em-aw, 480px)))); }
 
-/* ------------------------------------------------------------------ visão ampliada */
+/* ------------------------------------------------------------------ expanded view */
 .em-amp { container: em-a / inline-size; position: relative; padding: 32px 36px 44px; color: #e8e8ec; font-family: var(--em-f); background: #0e1018; background-image: radial-gradient(rgba(255,255,255,.055) 1px, transparent 1.2px); background-size: 22px 22px; }
 .em-amp-cab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px 32px; margin-bottom: 28px; }
 .em-amp-tit small { font: 700 11px/1 var(--em-mono); letter-spacing: .14em; text-transform: uppercase; color: #a5f3fc; }
@@ -129,7 +129,7 @@
 .em-leit-corpo { padding: 0 16px; background: var(--em-canvas); border-radius: 0 0 14px 0; container-type: inline-size; }
 .em-tpl-amp { zoom: 1; }
 
-/* anotações presas às seções do template (saem da janela e entram no trilho da direita) */
+/* notes attached to the template sections (they leave the window and enter the rail on the right) */
 .em-trilho { align-self: stretch; position: relative; border-left: 1px dashed rgba(255,255,255,.1); padding-left: 16px; }
 .em-trilho-cab { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 4px; }
 .em-trilho-cab b { font-size: 13px; color: #fff; }
@@ -147,7 +147,7 @@
 .em-legenda b { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--em-nota); color: #1b0a13; font: 800 11px/1 var(--em-mono); }
 .em-legenda strong { display: block; font-size: 12.5px; color: #fff; }
 
-/* janela de redação com a assinatura em uso */
+/* compose window with the signature in use */
 .em-amp-l2 { display: grid; grid-template-columns: minmax(0, 660px) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 44px; }
 .em-redacao { border-radius: 14px; overflow: hidden; background: #fff; color: #1d1d1f; box-shadow: 0 40px 90px -36px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.1); }
 .em-red-barra { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 14px; background: linear-gradient(#f8f8fa, #eeeef2); border-bottom: 1px solid #dedee4; font-size: 13px; }

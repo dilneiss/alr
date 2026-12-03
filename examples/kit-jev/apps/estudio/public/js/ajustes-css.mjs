@@ -1,16 +1,16 @@
-// AJUSTES LIVRES DE ESTILO → CSS de verdade, por peça (contrato: dev/CONTRATO-AJUSTES.md, seção 3).
-// Um ajuste é { id, prop, pecas, elemento, valor, rotulo, comando, p } (o Jev escolhe, o código resolve os valores).
-// Aqui cada ajuste vira CSS, na ordem da lista (o último vence), escopado ao contêiner da peça:
+// FREE STYLE ADJUSTMENTS → real CSS, per piece (contract: dev/CONTRATO-AJUSTES.md, section 3).
+// An adjustment is { id, prop, pecas, elemento, valor, rotulo, comando, p } (the Jev chooses, the code resolves the values).
+// Here each adjustment becomes CSS, in list order (the last one wins), scoped to the piece container:
 //   site     → <style id="ajustes"> no documento, depois de todo o CSS (preview, ampliado e download);
 //   posts    → <style> escopado a .car / .car-amp (painel e ampliado);
-//   email    → <style> escopado a .em-tpl (painel e ampliado) e no <head> do e-mail exportável;
-//   anuncios → <style> escopado a .ad (painel, ampliado e kit exportável).
-// Cor nunca entra às cegas: um fundo novo recalcula tinta, apoio, linhas, cartões e botões por contraste (texto
-// ≥ 4,5:1 sobre TODAS as cores do fundo). No site, o degradê vertical é pintado em faixas, uma por bloco (topo,
-// seções…), e cada faixa tem a sua tinta: o texto pode ser claro no verde do alto e escuro no branco do fim.
-// Carrosséis, e-mail e anúncios já têm motores de cor próprios (esquema por lâmina, tokens do e-mail, esquema do
-// banner): o fundo e a cor do texto entram por eles, com as funções daqui (resolverAjustes, fundoDe, tintaPara,
-// ajustarContraste…), e o CSS daqui cuida do resto (caixa, peso, espaço, itálico, alinhamento, sombra, tamanho).
+//   email    → <style> scoped to .em-tpl (panel and enlarged) and in the <head> of the exportable email;
+//   anuncios → <style> scoped to .ad (panel, enlarged and exportable kit).
+// Color never goes in blind: a new background recomputes ink, support, lines, cards and buttons by contrast (text
+// ≥ 4.5:1 over ALL background colors). On the site, the vertical gradient is painted in bands, one per block (top,
+// sections…), and each band has its own ink: the text can be light on the green at the top and dark on the white at the end.
+// Carousels, email and ads already have their own color engines (per-slide scheme, email tokens, banner
+// scheme): background and text color go in through them, using the functions here (resolverAjustes, fundoDe, tintaPara,
+// ajustarContraste…), and the CSS here handles the rest (case, weight, spacing, italic, alignment, shadow, size).
 import { mix, contraste, lum, rgba, hexRgb, rgbHex, tokens as tokensPaleta } from './util.mjs';
 
 export const PECAS = ['site', 'posts', 'email', 'anuncios'];
@@ -66,15 +66,15 @@ export function normalizarAjuste(a) {
   return { prop: a.prop, elemento, valor, pecas, id: a.id || `${a.prop}|${pecas.join('+')}|${elemento}`, rotulo: a.rotulo || '' };
 }
 
-// os ajustes (normalizados) que valem para a peça, na ordem da lista
+// the (normalized) adjustments that apply to the piece, in list order
 export function ajustesDa(ajustes, peca) {
   return (Array.isArray(ajustes) ? ajustes : []).map(normalizarAjuste).filter((a) => a && (!peca || a.pecas.includes(peca)));
 }
 
 const geral = (prop, el) => (prop === 'fundo' ? el === 'pagina' : el === 'tudo');
-// { prop: [{ elemento, valor }] } com o último vencendo: o mesmo elemento substitui o anterior; um ajuste geral
-// ("tudo"; no fundo, "pagina") apaga os específicos anteriores daquela prop (no fundo, só topo e seções, que ele cobre).
-// Ordem de saída: o geral primeiro e os específicos depois, na ordem em que chegaram (o CSS depois vence).
+// { prop: [{ elemento, valor }] } with the last one winning: the same element replaces the previous one; a general adjustment
+// ("tudo"; for background, "pagina") clears the earlier specific ones of that prop (for background, only top and sections, which it covers).
+// Output order: the general one first and the specific ones after, in arrival order (the later CSS wins).
 export function resolverAjustes(ajustes, peca) {
   const out = {};
   for (const a of ajustesDa(ajustes, peca)) {
@@ -103,7 +103,7 @@ export function mediaCor(cores) {
   const rs = cores.map(hexRgb);
   return rgbHex(...[0, 1, 2].map((j) => rs.reduce((s, r) => s + r[j], 0) / rs.length));
 }
-// pontos ao longo do degradê (a mistura linear pode escurecer no meio: vermelho + verde passa por oliva)
+// samples along the gradient (linear mixing can darken in the middle: red + green passes through olive)
 export function amostras(cores, n = 5) {
   if (cores.length < 2) return cores.slice();
   const out = [];
@@ -115,15 +115,15 @@ export function corNoDegrade(cores, f) {
   const t = Math.max(0, Math.min(1, f)) * (cores.length - 1), i = Math.min(cores.length - 2, Math.floor(t));
   return mix(cores[i], cores[i + 1], t - i);
 }
-// cor de texto legível sobre todas as cores do fundo: primeiro as preferidas (tinta da marca), depois neutros
-// tingidos pelo próprio fundo (quase preto esverdeado no verde, quase branco no azul-marinho)
+// readable text color over every background color: first the preferred ones (brand ink), then neutrals
+// tinted by the background itself (near-black greenish on green, near-white on navy)
 export function tintaPara(bgs, prefs = [], alvo = 7) {
   const m = mediaCor(bgs);
   const cands = [...prefs, mix(m, '#000000', 0.88), mix(m, '#ffffff', 0.94), '#111111', '#ffffff'].filter((x) => hexNorm(x));
   for (const a of [alvo, 4.5]) { const ok = cands.find((x) => crMin(x, bgs) >= a); if (ok) return ok; }
   return cands.reduce((b, x) => (crMin(x, bgs) > crMin(b, bgs) ? x : b));
 }
-// aproxima a cor do preto ou do branco (o que der contraste) até passar do alvo, mantendo o matiz
+// pushes the color toward black or white (whichever gives contrast) until it passes the target, keeping the hue
 export function ajustarContraste(cor, bgs, alvo = 4.5) {
   if (crMin(cor, bgs) >= alvo) return cor;
   const cands = [];
@@ -139,8 +139,8 @@ function apoio(ink, bgs) {
   for (let t = 0.42; t > 0.01; t -= 0.04) { const x = mix(ink, m, t); if (crMin(x, bgs) >= 4.6) return x; }
   return ink;
 }
-// degradê em que nenhum texto passa de 4,5:1 nas duas pontas: aproxima as pontas do lado que exige menos mudança
-// (usado onde o texto atravessa o degradê inteiro: lâmina, banner, seção; no site, as faixas dispensam isto)
+// gradient where no text passes 4.5:1 at both ends: pulls the ends together from the side that needs the smaller change
+// (used where the text crosses the whole gradient: slide, banner, section; on the site, the bands make this unnecessary)
 export function suavizar(cores, alvo = 4.5) {
   const amo = amostras(cores);
   if (crMin('#141414', amo) >= alvo || crMin('#ffffff', amo) >= alvo) return cores.slice();
@@ -150,10 +150,10 @@ export function suavizar(cores, alvo = 4.5) {
   });
   return (opcoes[0].custo <= opcoes[1].custo ? opcoes[0] : opcoes[1]).cs;
 }
-// escurecer / clarear um fundo existente (um passo que se vê, sem virar outra paleta)
+// darken / lighten an existing background (a visible step, without becoming another palette)
 export function tonalizar(base, tipo, tinta = null) {
   const l = lum(base);
-  // fundo claro escurece puxando para a tinta da marca (papel creme vira kraft, não cinza)
+  // a light background darkens toward the brand ink (cream paper becomes kraft, not gray)
   if (tipo === 'escurecer') return l > 0.45 ? mix(base, tinta && lum(tinta) < 0.1 ? tinta : mix(base, '#000000', 0.8), 0.2) : l > 0.1 ? mix(base, '#000000', 0.34) : mix(base, '#000000', 0.5);
   return l < 0.05 ? mix(base, '#ffffff', 0.13) : l < 0.3 ? mix(base, '#ffffff', 0.32) : mix(base, '#ffffff', 0.62);
 }
@@ -162,7 +162,7 @@ export function gradiente(cores, direcao = 'vertical') {
   if (direcao === 'radial') return `radial-gradient(120% 120% at 50% 12%, ${lista})`;
   return `linear-gradient(${{ horizontal: '90deg', diagonal: '135deg' }[direcao] || '180deg'}, ${lista})`;
 }
-// o fundo pedido sobre uma base: { css, cores (paradas, para o contraste), solida (cor única ou null), direcao }
+// the requested background over a base: { css, cores (stops, for contrast), solida (single color or null), direcao }
 export function fundoDe(valor, base = '#ffffff', tinta = null) {
   if (!valor) return null;
   if (valor.tipo === 'escurecer' || valor.tipo === 'clarear') { const x = tonalizar(hexNorm(base) || '#ffffff', valor.tipo, hexNorm(tinta)); return { css: x, cores: [x], solida: x, direcao: valor.direcao }; }
@@ -174,8 +174,8 @@ export function fundoDe(valor, base = '#ffffff', tinta = null) {
 }
 
 // ------------------------------------------------------------------ tema do site sobre um fundo novo
-// c = cores da marca (tokens da paleta). bgs = as cores do fundo (1 = sólido; várias = amostras de um degradê).
-// cartao: a cor dos cartões (no sólido, o próprio fundo, com borda; no degradê, um tom claro/escuro do meio).
+// c = brand colors (palette tokens). bgs = the background colors (1 = solid; several = samples of a gradient).
+// cartao: the card color (on solid, the background itself, with a border; on a gradient, a light/dark tone from the middle).
 function tema(bgs, c, { cartao = null } = {}) {
   const m = mediaCor(bgs), escuroF = lum(m) < 0.2;
   const card = cartao || (bgs.length === 1 ? bgs[0] : escuroF ? mix(m, '#ffffff', 0.1) : mix(m, '#ffffff', 0.74));
@@ -184,8 +184,8 @@ function tema(bgs, c, { cartao = null } = {}) {
   const muted = apoio(ink, todos);
   const surf = escuroF ? mix(card, '#ffffff', 0.06) : mix(card, ink, 0.045);
   const T = tokensPaleta({ c: { bg: card, surf, ink, muted, pri: c.pri, sec: c.sec, acc: c.acc } });
-  T.onPri = c.onPri; T.onSec = c.onSec; T.onAcc = c.onAcc; // os botões continuam os da marca
-  // a cor da marca como TEXTO (sobrelinhas de 12 px, preços, números): a primeira que passa de 4,5:1; se precisar
+  T.onPri = c.onPri; T.onSec = c.onSec; T.onAcc = c.onAcc; // the buttons stay the brand ones
+  // the brand color as TEXT (12 px eyebrows, prices, numbers): the first one above 4.5:1; if needed
   // escurecer demais (vira outra cor), fica a tinta
   const ajustada = ajustarContraste(c.pri, todos, 4.5);
   T.priTxt = [c.pri, c.acc, c.priTxt].find((x) => x && crMin(x, todos) >= 4.5) || (dist(ajustada, c.pri) < 90 ? ajustada : ink);
@@ -197,7 +197,7 @@ function tema(bgs, c, { cartao = null } = {}) {
   T.dark = escuroF;
   T.bgs = todos;
   T.pagina = bgs.length === 1 ? bgs[0] : m;
-  // a cor principal some no fundo (verde da marca num fundo verde)? os botões passam para a tinta
+  // the main color disappears on the background (brand green on a green background)? the buttons switch to the ink
   T.btnSome = some(c.pri, bgs);
   if (T.dark && contraste(T.deep, T.pagina) < 1.25) T.deep = mix(T.pagina, '#ffffff', 0.09);
   if (!T.dark && contraste(T.deep, T.pagina) < 3) T.deep = mix(ink, c.pri, 0.25);
@@ -207,13 +207,13 @@ function tema(bgs, c, { cartao = null } = {}) {
   T.priCine = [c.pri, c.acc, c.sec, T.priTxt].find((x) => contraste(x, T.cine) >= 4.5) || '#ffffff';
   return T;
 }
-// uma cor "some" num fundo quando falta contraste de luz E de matiz (vermelho no verde continua visível)
+// a color "disappears" on a background when both light and hue contrast are missing (red on green stays visible)
 const some = (cor, bgs) => bgs.some((b) => contraste(cor, b) < 1.6 && dist(cor, b) < 120);
 const VARS_ZONA = ['bg', 'surf', 'ink', 'muted', 'line', 'soft', 'soft2', 'priTxt', 'secTxt', 'acc2', 'sh', 'grade'];
 const VARS_RAIZ = [...VARS_ZONA, 'deep', 'onDeep', 'numCor', 'cine', 'priCine'];
 const varsDe = (T, lista = VARS_ZONA) => lista.map((k) => `--${k}:${T[k]}`).join(';');
 
-// o que o documento do site precisa saber (vem do ctx ou do próprio documento, no iframe)
+// what the site document needs to know (comes from ctx or from the document itself, in the iframe)
 const BLOCOS_FIM = new Set(['cta', 'rodape']);
 function infoSite(ctx) {
   if (!ctx) return null;
@@ -222,7 +222,7 @@ function infoSite(ctx) {
   }
   return ctx.c && ctx.c.bg ? ctx : null;
 }
-// lê a paleta do <style id="vars"> e os blocos do corpo (é o que o iframe do estúdio tem)
+// reads the palette from <style id="vars"> and the body blocks (what the studio iframe has)
 export function infoDoDocumento(doc) {
   const txt = (doc.getElementById('vars') || {}).textContent || '';
   const v = (k) => { const m = new RegExp(`--${k}:([^;}]+)`).exec(txt); return m ? m[1].trim() : null; };
@@ -236,7 +236,7 @@ export function infoDoDocumento(doc) {
   return { c, hero: (/\bh-([a-z]+)/.exec(cls) || [])[1] || 'split', apos: i >= 0 ? ids.slice(i + 1) : [], dcase: v('dcase') === 'uppercase', dtr: parseFloat(v('dtr')) || 0, textura: (/\btx-([a-z]+)/.exec(cls) || [])[1] || 'lisa' };
 }
 
-// cor que o fundo do topo do site passa a ter (o topo cinematográfico redesenha a cena com ela); null = sem ajuste
+// color the top of the site background takes on (the cinematic top redraws the scene with it); null = no adjustment
 export function corDoTopo(ctx) {
   const res = resolverAjustes(ctx && ctx.ajustes, 'site');
   let cor = null;
@@ -262,14 +262,14 @@ const SITE = {
   gigantes: '.rod-gigante,.hcn-nome',
   textos: 'p,li,dd,dt,blockquote,figcaption,summary,label,small,.lead,.eyebrow,.kicker,.selo,.tag,.sec-n,.serv-n,.plano-n,.faq-n,.num-i,.he-num,.nav-links a,.he-sum a,.he-sum b,.to-in,.to-cupom,.gal-rot,.adesivo,.prova,.cta-contato,.copy,.chip small,.flt small,.etq small,.etq b,.cal-top b,.cal-mes,.dia,.hora,.num span,.hm-fato span,.li span,.ad-rot,.ad-dica,.hcn-cred,.gal-bast,.lead-nota,.faixa-info,.menu-nota,.entrega-chip,.cal-toast,.plano-preco .suf,.depo figcaption,.nav-gaveta a,.letreiro-in b',
   rotulos: '.kicker,.eyebrow,.tag,.sec-n,.serv-n,.plano-n,.faq-n,.num-i,.he-num,.ad-rot,.hcn-cred,.cal-mes,.li small,.rod h4,.he-sum b,.to-cupom,.adesivo small,.etq small,.cal-top small,.hf-card label,.ad-leg span',
-  // o que cresce com "tamanho": títulos e textos folha (sem aninhar zoom sobre zoom)
+  // what grows with "size": titles and leaf texts (no zoom stacking on zoom)
   titulosZ: 'h1,h2,h3,.rod-slogan,.hf-card>b,.faq-ajuda>b,.depo-dest blockquote',
   textosZ: 'p:not(.rod-slogan),li:not(:has(h1,h2,h3,h4,p,.btn,figure,a.serv)),dd,dt,blockquote:not(.depo-dest blockquote),figcaption:not(:has(h1,h2,h3)),summary,label,.selo,.tag,.eyebrow,.kicker,.nav-links,.he-sum,.cta-contato,.copy,.lead-nota,.faixa-info,.menu-nota,.ad-dica,.gal-rot',
   textosZbase: 'p,li,dd,dt,blockquote,figcaption,summary,label,.selo,.tag,.eyebrow,.kicker,.nav-links,.he-sum,.cta-contato,.copy,.lead-nota,.faixa-info,.menu-nota,.ad-dica,.gal-rot',
-  // fundos próprios onde a cor de texto da página não entra (a não ser que a região seja pedida)
+  // own backgrounds where the page text color does not enter (unless that region is requested)
   bandas: ['.hero-central', '.hero-cinema', '.sec-numeros', '.cta-final', '.rodape', '.plano.dest', '.depo-dest', '.t-item', '.letreiro', '.topo-oferta', '.btn', '.tag', '.hf-palco', '.cal-toast', '.adesivo', '.gal-bast', '.g4 figcaption', '.ad-rot', '.dia.on', '.chip-ic', '.flt-ic', '.avs', '.giro'],
 };
-// seletores de um tipo (titulos/textos/botoes) dentro de uma região (ou em tudo)
+// selectors of one kind (titulos/textos/botoes) inside a region (or in everything)
 function alvoSite(elemento, { descendentes = true } = {}) {
   const semEx = `:not(${W(EXCLUI)})`;
   if (elemento === 'tudo') return `${W('body,body *')}${semEx}`;
@@ -279,7 +279,7 @@ function alvoSite(elemento, { descendentes = true } = {}) {
   if (elemento === 'botoes') return `${W('.btn,.btn *')}${semEx}`;
   return null;
 }
-// alvos do "tamanho" (zoom só em folhas: nada de zoom sobre zoom)
+// "size" targets (zoom only on leaves: no zoom on zoom)
 function alvosZoom(elemento) {
   const tit = SITE.titulosZ, txt = `${W(SITE.textosZ)}:not(${W(`${SITE.textosZbase.split(',').map((x) => `${x} *`).join(',')},h1 *,h2 *,h3 *,.btn *`)})`;
   const r = SITE.regiao[elemento];
@@ -296,7 +296,7 @@ function alvosZoom(elemento) {
 function cssSite(res, I) {
   const c = I.c, out = [];
   folgaFeita = false;
-  // zonas de texto: onde está cada fundo (a primeira é a página); bandas: fundos próprios que ficam como estão
+  // text zones: where each background is (the first is the page); bandas: own backgrounds that stay as they are
   const E = { zonas: [{ sel: 'body', T: null, bgs: [c.bg], cartao: c.bg }], bandas: new Set(SITE.bandas), seguem: false };
   const temaBase = { ...c, bgs: [c.bg], pagina: c.bg };
   E.zonas[0].T = temaBase;
@@ -313,7 +313,7 @@ function cssSite(res, I) {
   }
   const naoBanda = () => `:not(${W([...E.bandas].map((b) => `${b},${b} *`).join(','))})`;
 
-  // cor do texto: validada contra o fundo de cada zona (o texto continua legível)
+  // text color: validated against each zone's background (the text stays readable)
   const TODO_TEXTO = `${SITE.titulos},${SITE.textos},a:not(.btn),span,b,strong,em`;
   for (const { elemento, valor } of res.cor_texto || []) {
     if (elemento === 'botoes') {
@@ -328,20 +328,20 @@ function cssSite(res, I) {
       const cor = corTexto(valor, bgs, elemento === 'titulos' ? 3.2 : 4.5);
       const escopo = W(z.sel);
       const tipo = elemento === 'titulos' ? SITE.titulos : elemento === 'textos' ? SITE.textos : TODO_TEXTO;
-      const nb = `${regiao ? '' : naoBanda()}:not(${W(EXCLUI)})`; // o logo (identidade) e as cenas não mudam de cor
+      const nb = `${regiao ? '' : naoBanda()}:not(${W(EXCLUI)})`; // the logo (identity) and the scenes do not change color
       out.push(`${elemento === 'tudo' || regiao ? `${escopo}${nb},` : ''}${escopo} ${W(tipo)}${nb}{color:${cor}!important}`);
-      // o texto de apoio acompanha (um passo na direção do fundo, sem perder o contraste)
+      // the support text follows (one step toward the background, without losing contrast)
       if (elemento !== 'titulos') out.push(`${escopo}{--muted:${apoio(cor, bgs)}!important}`);
     }
   }
 
-  // caixa (maiúsculas…): todos os textos do alvo, inclusive os que têm text-transform próprio; formulários fora
+  // case (uppercase…): every text in the target, including those with their own text-transform; forms excluded
   for (const { elemento, valor } of res.caixa || []) {
     const sel = alvoSite(elemento);
     if (!sel) continue;
     const up = valor === 'maiusculas';
     out.push(`${sel}{text-transform:${TRANSFORM[valor]}!important}`);
-    // o logo e as ilustrações não herdam (o logo tem a caixa decidida na identidade; a cena é "foto")
+    // the logo and illustrations do not inherit (the logo's case is decided in the identity; the scene is a "photo")
     if (elemento === 'tudo' || elemento === 'menu' || elemento === 'rodape') out.push(`${W('.marca,svg')}{text-transform:none!important}`);
     if (up || valor === 'capitalizada') out.push(...folgaTexto());
     if (up) {
@@ -377,7 +377,7 @@ function cssSite(res, I) {
     else if (elemento === 'botoes') out.push(`${W('.btn,.btn *')}{font-weight:${btn}!important}`);
   }
 
-  // espaço entre letras (os rótulos já espaçados não encolhem no "amplo")
+  // letter spacing (labels already spaced out do not shrink on "wide")
   for (const { elemento, valor } of res.espaco || []) {
     const amplo = valor === 'amplo';
     const pre = SITE.regiao[elemento] ? `${W(SITE.regiao[elemento])} ` : '';
@@ -390,13 +390,13 @@ function cssSite(res, I) {
     if (elemento === 'botoes' || elemento === 'tudo' || SITE.regiao[elemento]) out.push(`${pre}${W('.btn')}{letter-spacing:${amplo ? '.08em' : '-.01em'}!important}`);
   }
 
-  // itálico
+  // italic
   for (const { elemento, valor } of res.italico || []) {
     const sel = alvoSite(elemento);
     if (sel) out.push(`${sel}{font-style:${valor === 'sim' ? 'italic' : 'normal'}!important}`);
   }
 
-  // alinhamento: texto e as linhas flexíveis (botões, selos, cabeçalhos de seção) acompanham
+  // alignment: text and flex rows (buttons, badges, section headers) follow along
   for (const { elemento, valor } of res.alinhamento || []) out.push(...alinhamentoSite(elemento, valor));
 
   // sombra
@@ -416,12 +416,12 @@ function folgaTexto() {
     `${W('.serv')}>*{min-width:0}`, `${W('.acoes .btn,.nav-gaveta .btn')}{white-space:normal;text-align:center}`];
 }
 
-// cor de texto pedida → cor final legível sobre as cores do fundo
+// requested text color → final color readable over the background colors
 export function corTextoPara(valor, bgs, alvo = 4.5) { return corTexto(valor, bgs, alvo); }
 export function apoioPara(ink, bgs) { return apoio(ink, bgs); }
 function corTexto(valor, bgs, alvo = 4.5) {
   if (valor === 'claro' || valor === 'escuro') {
-    // "claro": quase branco (tingido pelo fundo) se for legível; num fundo claro, o mais claro que ainda passa do alvo.
+    // "light": near-white (tinted by the background) if readable; on a light background, the lightest one that still passes the target.
     // "escuro": o mesmo, na outra ponta
     const x = mix(mediaCor(bgs), valor === 'claro' ? '#ffffff' : '#000000', valor === 'claro' ? 0.93 : 0.9);
     return ajustarContraste(x, bgs, alvo);
@@ -429,7 +429,7 @@ function corTexto(valor, bgs, alvo = 4.5) {
   return ajustarContraste(valor.cor, bgs, alvo);
 }
 
-// ---------- fundo da página (e "tudo")
+// ------------------------------------------------------------------ page background (and "everything")
 function fundoPaginaSite(v, I, out, E) {
   const c = I.c;
   const F = fundoDe(v, c.bg, c.ink);
@@ -446,11 +446,11 @@ function fundoPaginaSite(v, I, out, E) {
     E.zonas = [{ sel: 'body', T }];
     return;
   }
-  // degradê
+  // gradient
   E.seguem = true;
   out.push(`${W('body')}{--dh:0px!important}`, `${W('.sec.alt')}::before,${W('.sec.alt')}::after{display:none!important}`);
   if (F.direcao !== 'vertical') {
-    // horizontal / diagonal / radial: o degradê inteiro atrás de tudo; uma tinta só (as pontas são suavizadas
+    // horizontal / diagonal / radial: the whole gradient behind everything; a single ink (the ends are softened
     // se nenhuma tinta passar nas duas)
     const cores = suavizar(F.cores);
     const bgs = amostras(cores);
@@ -466,7 +466,7 @@ function fundoPaginaSite(v, I, out, E) {
     E.zonas = [{ sel: 'body', T }];
     return;
   }
-  // vertical: uma faixa por bloco, cada uma com a sua tinta (o degradê atravessa a página do topo ao fim)
+  // vertical: one band per block, each with its own ink (the gradient crosses the page from top to bottom)
   const cores = F.cores;
   const secs = (I.apos || []).filter((id) => !BLOCOS_FIM.has(id));
   const N = secs.length || 6;
@@ -485,16 +485,16 @@ function fundoPaginaSite(v, I, out, E) {
     return T;
   };
   E.zonas = [{ sel: 'body', T: Tmeio }];
-  // topo da página: faixa de oferta e menu na cor do começo
+  // top of the page: offer bar and menu in the starting color
   const T0 = tema([cores[0]], c);
   out.push(`${W('[data-bloco="oferta"]>.topo-oferta,[data-bloco="nav"]>.nav')}{${varsDe(T0)};color:var(--ink)!important}`);
   out.push(`${W('[data-bloco="nav"]>.nav')}{background:${rgba(cores[0], 0.88)}!important}`);
   out.push(...espelharClaroEscuro(T0.dark, '[data-bloco="oferta"]>.topo-oferta'));
   E.zonas.push({ sel: '[data-bloco="nav"]>.nav', T: T0, regiao: 'menu' });
-  // o topo (hero): do começo do degradê até h (o cinematográfico fica na cor do começo, com a cena redesenhada nela)
+  // the top (hero): from the start of the gradient up to h (the cinematic one stays in the starting color, with the scene redrawn in it)
   const Th = zona('[data-bloco="hero"]>.hero', cinema ? [cores[0]] : [cores[0], cor(h / 2), cor(h)], cinema ? cores[0] : `linear-gradient(180deg, ${cores[0]}, ${cor(h)})`, 'topo');
   if (heroProprio) out.push(...heroSegue(I.hero, null, Th));
-  // as seções depois do topo, na ordem do documento (por posição: continua certo se as seções mudarem de nome)
+  // the sections after the top, in document order (by position: still right if sections get renamed)
   let f = h;
   const tx = I.textura === 'pontos' ? 'radial-gradient(var(--line) 1.2px,transparent 1.4px) 0 0/22px 22px,' : I.textura === 'linhas' ? 'linear-gradient(var(--grade) 1px,transparent 1px) -1px -1px/48px 48px,linear-gradient(90deg,var(--grade) 1px,transparent 1px) -1px -1px/48px 48px,' : '';
   pesos.forEach((p, k) => {
@@ -502,11 +502,11 @@ function fundoPaginaSite(v, I, out, E) {
     const sel = `[data-bloco="hero"]${' + [data-bloco]'.repeat(k + 1)}>.sec:not(.sec-numeros)`;
     zona(sel, [cor(f0), cor((f0 + f) / 2), cor(f)], `${tx}linear-gradient(180deg, ${cor(f0)}, ${cor(f)})`, 'secoes');
   });
-  // o botão decide uma vez só, olhando o degradê inteiro (nada de botão que muda de cor no meio da página)
+  // the button decides once, looking at the whole gradient (no button changing color mid-page)
   if (some(c.pri, amostras(cores, 9))) out.push(...botaoSeSumir('body', { btnSome: true }));
 }
 
-// o topo "central" (cor principal), o "cinematográfico" (escuro) e o "com formulário" passam a mostrar o fundo novo
+// the "center" top (main color), the "cinematic" one (dark) and the "with form" one now show the new background
 function heroSegue(tipo, fundo, T) {
   const L = [];
   const pint = fundo ? `background:${fundo}!important;` : '';
@@ -524,7 +524,7 @@ function heroSegue(tipo, fundo, T) {
       `${W('body.btn-contorno .hero-central .btn:not(.fantasma)')}{background:transparent!important;color:var(--priTxt)!important;border-color:var(--priTxt)!important}`,
       `${W('body.btn-bloco .hero-central .btn')}{border-color:var(--ink)!important;box-shadow:4px 4px 0 var(--ink)!important}`);
   } else if (tipo === 'cinema') {
-    // sem o véu de cor: a cena some por máscara (serve para cor sólida e para degradê)
+    // without the color veil: the scene fades through a mask (works for solid color and gradient)
     const mascara = 'linear-gradient(90deg,transparent,rgba(0,0,0,.5) 16%,#000 57%),linear-gradient(0deg,transparent,#000 34%)';
     L.push(`${W('.hero-cinema')}{${pint}color:var(--ink)!important;--priCine:var(--priTxt)!important}`,
       `${W('.hero-cinema .hcn-veu')}{display:none!important}`,
@@ -545,7 +545,7 @@ function heroSegue(tipo, fundo, T) {
   return L;
 }
 
-// quando a cor principal some no fundo novo, os botões principais passam para a tinta (continuam botões)
+// when the main color disappears on the new background, primary buttons switch to the ink (they stay buttons)
 function botaoSeSumir(sel, T) {
   if (!T.btnSome) return [];
   const z = sel === 'body' ? '' : `${W(sel)} `;
@@ -555,14 +555,14 @@ function botaoSeSumir(sel, T) {
     `${z}${W('.checks li svg,.dia.on,.passo:last-child .passo-n,.chip-ic,.flt-ic,.cupom-ic,.hf-passos i:first-child')}${fora}{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}`];
 }
 
-// a página ficou escura (ou clara) ao contrário da paleta: o que o CSS base decide por body.dark acompanha
+// the page turned dark (or light) against the palette: what the base CSS decides by body.dark follows
 function espelharClaroEscuro(escuroNovo, escopo = '') {
   const e = escopo ? `${W(escopo)}` : W('.topo-oferta');
   if (escuroNovo) return [`${e}{background:var(--pri)!important;color:var(--onPri)!important}`, `${W('.letreiro-in b,.letreiro-in i')}{color:var(--pri)!important}`];
   return [`${e}{background:var(--ink)!important;color:var(--bg)!important}`];
 }
 
-// ---------- fundo de uma região (topo, cartões, menu)
+// ------------------------------------------------------------------ background of a region (top, cards, menu)
 function fundoRegiaoSite(regiao, v, I, out, E) {
   const c = I.c;
   const base = regiao === 'topo' ? ({ central: c.pri, cinema: mix(c.dark ? c.bg : c.ink, '#000000', c.dark ? 0.25 : 0.35), formulario: c.soft }[I.hero] || c.bg) : c.bg;
@@ -594,7 +594,7 @@ function fundoRegiaoSite(regiao, v, I, out, E) {
   }
 }
 
-// ---------- fundo das seções (o topo, o menu e o rodapé ficam)
+// ------------------------------------------------------------------ section background (top, menu and footer stay)
 function fundoSecoesSite(v, I, out, E) {
   const c = I.c;
   const F = fundoDe(v, c.bg, c.ink);
@@ -610,7 +610,7 @@ function fundoSecoesSite(v, I, out, E) {
   const cores = suavizar(F.cores);
   const T = tema(amostras(cores), c);
   const ida = gradiente(cores, F.direcao);
-  // vertical: as seções alternam o sentido, para as emendas baterem (verde→branco, branco→verde…)
+  // vertical: sections alternate direction so the seams match (green→white, white→green…)
   const volta = F.direcao === 'vertical' ? gradiente(cores.slice().reverse(), 'vertical') : ida;
   out.push(`${W(sel)}{${varsDe(T)};background:${ida}!important;color:var(--ink)!important}`, `${W('.sec.alt:not(.sec-numeros)')}{background:${volta}!important}`,
     `${W('.sec.alt')}::before,${W('.sec.alt')}::after{display:none!important}`);
@@ -618,7 +618,7 @@ function fundoSecoesSite(v, I, out, E) {
   E.zonas.push({ sel, T, regiao: 'secoes' });
 }
 
-// ---------- fundo do rodapé
+// ------------------------------------------------------------------ footer background
 function fundoRodapeSite(v, I, out, E) {
   const c = I.c;
   const F = fundoDe(v, c.deep);
@@ -633,7 +633,7 @@ function fundoRodapeSite(v, I, out, E) {
   E.zonas.push({ sel: '.rodape', T: { ...tema(bgs, c), ink, bgs }, regiao: 'rodape' });
 }
 
-// ---------- fundo dos botões
+// ------------------------------------------------------------------ button background
 function fundoBotoesSite(v, I, out, E) {
   const c = I.c;
   const F = fundoDe(v, c.pri);
@@ -645,14 +645,14 @@ function fundoBotoesSite(v, I, out, E) {
   const todos = '.btn:not(.fantasma),body.btn-contorno .btn:not(.fantasma),body .hero-central .btn:not(.fantasma),body .cta-final .btn,body .rodape .btn,body .plano.dest .btn,body.btn-contorno .btn:not(.fantasma):hover';
   out.push(`${W(todos)}{background:${pintura}!important;border-color:${F.solida ? F.solida : 'transparent'}!important;color:${ink}!important}`);
   E.botoes = bgs;
-  // um anel quando o botão novo se confunde com o fundo em volta (a página ou uma faixa de cor)
+  // a ring when the new button blends into the surrounding background (the page or a color band)
   const pag = (E.zonas[0].T && E.zonas[0].T.bgs) || [c.bg];
   if (some(mediaCor(bgs), pag)) out.push(`${W('.btn:not(.fantasma)')}{box-shadow:0 0 0 2px ${rgba(tintaPara(pag), 0.75)}!important}`);
   if (some(mediaCor(bgs), [c.pri])) out.push(`${W('body .cta-final .btn,body .plano.dest .btn')}{box-shadow:0 0 0 2px ${c.onPri}!important}`);
   if (some(mediaCor(bgs), [c.deep])) out.push(`${W('body .rodape .btn')}{box-shadow:0 0 0 2px ${c.onDeep}!important}`);
 }
 
-// ---------- "fundo" nos títulos ou nos textos: uma placa atrás (marca-texto)
+// ------------------------------------------------------------------ "background" on titles or texts: a plate behind (highlighter)
 function fundoPlacaSite(elemento, v, I, out) {
   const c = I.c;
   const F = fundoDe(v, c.soft);
@@ -714,12 +714,12 @@ function sombraSite(elemento, valor, E) {
   return L;
 }
 
-// ------------------------------------------------------------------ CARROSSÉIS, E-MAIL, ANÚNCIOS (texto)
-// Seletores por peça: o escopo (contêiner), as regiões e os tipos. Cor e fundo entram pelos motores de cor de cada
-// peça (carrossel-lam.mjs, email.mjs, anuncios.mjs); aqui fica o que é tipografia e forma.
+// ------------------------------------------------------------------ CAROUSELS, EMAIL, ADS (text)
+// Selectors per piece: the scope (container), the regions and the kinds. Color and background go in through each piece's
+// color engine (carrossel-lam.mjs, email.mjs, anuncios.mjs); what is typography and shape stays here.
 const PECA_SEL = {
   posts: {
-    escopo: '.car .car-lam,.car-amp .car-lam', // listas sem vírgula dentro de parênteses: o escopo é dividido na vírgula
+    escopo: '.car .car-lam,.car-amp .car-lam', // lists without commas inside parentheses: the scope is split on the comma
     regiao: { topo: '&.car-k0', menu: '.car-mh,.car-mn,.car-tk', rodape: '.car-pe', cartoes: '.car-cup>div,.car-cal,.car-bs-f,.car-mapa,.car-tag-c,.car-selo,.car-sv-ui' },
     titulos: '.car-tt,.car-h-oferta b,.car-cup-e b,.car-cta-of b,.car-bs-h,.car-so-l,.car-es-l,.car-nu b,.car-ad-a p,.car-ad-d p,.car-pa b,.car-dp-p b,.car-h-ano b,.car-so-ano b,.car-cal-d',
     textos: '.car-tx,.car-deck,.car-kk,.car-dp-t,.car-pt-t,.car-li li,.car-pa-x,.car-cmp-c p,.car-cmp-l,.car-lc p,.car-pr-d,.car-sv-t,.car-cup-n,.car-cup-e small,.car-cup-d span,.car-pz-h,.car-nu span,.car-eq b,.car-eq small,.car-dp-a,.car-arr,.car-fr-nota,.car-qa-t,.car-colo dd,.car-colo dt,.car-so-ano small,.car-h-ano small,.car-mh,.car-mn,.car-tk,.car-pe,.car-cal-t,.car-cal-m,.car-selo,.car-ad-l,.car-h-rel em,.car-cta-nome',
@@ -738,10 +738,10 @@ const PECA_SEL = {
     zoomTxt: '',
   },
   // classes que anuncios.mjs gera de verdade (conferidas nos 6 tamanhos × 6 estilos × 7 conceitos, com e sem oferta):
-  // títulos = tudo na fonte de display (título, número, slogan e nomes dos quadros de destaque, preço, valor do cupom);
-  // textos = a fonte de texto (sobretítulo, descrição, depoimento, legendas, frase e código do cupom, nome do item);
-  // botões = o botão (.ad-cta) e a seta redonda do 1º quadro, que usa a mesma cor dele. O selo (.ad-selo) não é cartão:
-  // é um SVG redondo numa caixa quadrada, e fundo ou sombra de cartão pintariam um quadrado atrás dele
+  // titles = everything in the display font (title, number, slogan and feature panel names, price, coupon value);
+  // texts = the text font (eyebrow, description, testimonial, captions, coupon line and code, item name);
+  // buttons = the button (.ad-cta) and the round arrow of the 1st frame, which uses its color. The badge (.ad-selo) is not a card:
+  // it is a round SVG in a square box, and a card background or shadow would paint a square behind it
   anuncios: {
     escopo: '.ad',
     regiao: { cartoes: '.ad-cup,.ad-mb-cup,.ad-depo,.ad-etq,.ad-chip,.ad-her-preco' },
@@ -758,7 +758,7 @@ function cssPeca(peca, res, ctx = null, { escopo = null } = {}) {
   const P = PECA_SEL[peca], out = [];
   const E = escopo || P.escopo;
   const c = (ctx && ctx.marca && ctx.marca.cores) || { ink: '#141414', bg: '#ffffff', pri: '#2563eb', onPri: '#ffffff' };
-  // escopa uma lista de seletores ("&" = a própria raiz do escopo)
+  // scopes a selector list ("&" = the scope root itself)
   const esc = (s) => E.split(',').map((e) => s.split(',').map((x) => (x.startsWith('&') ? `${e}${x.slice(1)}` : `${e} ${x}`)).join(',')).join(',');
   const desc = (s) => s.split(',').map((x) => `${x} *`).join(',');
   const alvo = (elemento) => {
@@ -768,8 +768,8 @@ function cssPeca(peca, res, ctx = null, { escopo = null } = {}) {
     return null;
   };
 
-  // fundo dos botões e dos cartões (o fundo da peça inteira entra pelo motor de cor dela); no e-mail, também
-  // o destaque (topo), o cabeçalho (menu) e o rodapé: fundo novo e texto recalculado, sem mexer em caixas de cor
+  // background of buttons and cards (the whole-piece background goes in through its color engine); in email, also
+  // the highlight (top), the header (menu) and the footer: new background and recomputed text, without touching color boxes
   for (const { elemento, valor } of res.fundo || []) {
     if (peca === 'email' && ['topo', 'menu', 'rodape'].includes(elemento)) {
       const sel = P.regiao[elemento];
@@ -779,7 +779,7 @@ function cssPeca(peca, res, ctx = null, { escopo = null } = {}) {
       const ink = tintaPara(bgs, [c.ink, c.bg], 4.5);
       out.push(`${W(esc(sel))}{background:${F.solida || gradiente(cores, F.direcao)}!important;background-color:${F.solida || mediaCor(bgs)}!important}`,
         `${W(esc(`${sel} h1,${sel} h2,${sel} h3,${sel} p,${sel} span,${sel} a,${sel} b,${sel} i,${sel} td,${sel} div`))}:not(.em-x-btn):not([style*="background"]):not(${W(esc(`${sel} td[style*="background"] *`))}){color:${ink}!important}`,
-        // o nome no logo em SVG (painel e ampliado) acompanha a tinta; o símbolo fica como está
+        // the name in the SVG logo (panel and enlarged) follows the ink; the symbol stays as it is
         `${W(esc(`${sel} svg text`))}{fill:${ink}!important}`);
       continue;
     }
@@ -795,19 +795,19 @@ function cssPeca(peca, res, ctx = null, { escopo = null } = {}) {
       `${W(esc(desc(sel)))}{color:inherit!important;-webkit-text-fill-color:currentColor}`);
   }
 
-  // cor do texto: nos carrosséis, a cor já conferida contra o fundo de cada lâmina (--ajt / --ajx)
+  // text color: in carousels, the color already checked against each slide's background (--ajt / --ajx)
   if (peca === 'posts') for (const { elemento } of res.cor_texto || []) {
     if (elemento === 'titulos' || elemento === 'tudo') out.push(`${W(esc(P.titulos))}{color:var(--ajt)!important}`);
     if (elemento === 'textos' || elemento === 'tudo') out.push(`${W(esc(P.textos))}:not(${W(esc(P.titulos))}){color:var(--ajx)!important}`);
   }
 
-  // caixa: o que o encaixe da peça já não faz (os títulos são medidos com a caixa certa em cada motor)
+  // case: what the piece's fitting no longer does (titles are measured with the right case in each engine)
   let textoAlto = false;
   for (const { elemento, valor } of res.caixa || []) {
     const sel = alvo(elemento);
     if (!sel) continue;
     out.push(`${sel}{text-transform:${TRANSFORM[valor]}!important}`);
-    // o nome da marca (logo) e as ilustrações não herdam
+    // the brand name (logo) and illustrations do not inherit
     if (elemento === 'tudo') out.push(`${W(esc('svg,svg *'))}{text-transform:none!important}`);
     if (peca === 'email' && ['tudo', 'titulos', 'menu', 'rodape'].includes(elemento)) out.push(`${W(esc('.em-x-logo'))}{text-transform:none!important}`);
     if (valor === 'maiusculas' && elemento !== 'titulos') {
@@ -816,7 +816,7 @@ function cssPeca(peca, res, ctx = null, { escopo = null } = {}) {
     }
   }
 
-  // tamanho dos textos (os títulos crescem no cálculo de encaixe); caixa alta em texto corrido encolhe um pouco
+  // text size (titles grow in the fitting calculation); uppercase body text shrinks a little
   const fTxt = valorPara(res, 'tamanho', 'textos') || 1, fBtn = valorPara(res, 'tamanho', 'botoes') || 1;
   const zTxt = Math.round(fTxt * (textoAlto && peca !== 'email' ? 0.93 : 1) * 1000) / 1000;
   if (zTxt !== 1 && P.zoomTxt) out.push(`${W(esc(P.zoomTxt))}{zoom:${zTxt}!important}`);
@@ -860,8 +860,8 @@ function cssPeca(peca, res, ctx = null, { escopo = null } = {}) {
 }
 
 // ------------------------------------------------------------------ API
-// CSS (string) dos ajustes que valem para a peça, na ordem (o último vence). ctx: o contexto montado (contexto.mjs)
-// ou, no site, a informação lida do documento (infoDoDocumento). Sem ctx, o site usa uma paleta neutra.
+// CSS (string) of the adjustments that apply to the piece, in order (the last one wins). ctx: the assembled context (contexto.mjs)
+// or, on the site, the information read from the document (infoDoDocumento). Without ctx, the site uses a neutral palette.
 export function ajustesCSS(ajustes, peca, ctx = null) {
   if (!PECAS.includes(peca)) return '';
   const res = resolverAjustes(ajustes, peca);
@@ -872,7 +872,7 @@ export function ajustesCSS(ajustes, peca, ctx = null) {
   }
   return cssPeca(peca, res, ctx);
 }
-// a tag <style> pronta para entrar no HTML de uma peça ('' quando não há ajuste para ela)
+// the <style> tag ready to go into a piece's HTML ('' when it has no adjustment)
 export function estiloAjustes(ajustes, peca, ctx = null, { escopo = null } = {}) {
   const res = resolverAjustes(ajustes, peca);
   if (!Object.keys(res).length) return '';
@@ -880,8 +880,8 @@ export function estiloAjustes(ajustes, peca, ctx = null, { escopo = null } = {})
   return css ? `<style data-ajustes="${peca}">${css}</style>` : '';
 }
 
-// Atualiza (ou cria) o <style id="ajustes"> do documento do site, sem recarregar o iframe. Sempre por último no
-// <head>, para vencer todo o CSS do site. ctx é opcional: sem ele, a paleta e os blocos são lidos do documento.
+// Updates (or creates) the <style id="ajustes"> of the site document, without reloading the iframe. Always last in the
+// <head>, to beat all the site CSS. ctx is optional: without it, the palette and blocks are read from the document.
 // Devolve o CSS aplicado.
 export function aplicarAjustesNoDocumento(doc, ajustes, ctx = null) {
   if (!doc || !doc.head) return '';

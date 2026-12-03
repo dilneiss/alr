@@ -1,12 +1,12 @@
-//! Suíte de Testes de Integração da Fase 30:
+//! Phase 30 Integration Test Suite:
 //! ALR Autonomous QA Test Automation Engine (Web Pages & Programas Desktop/APIs)
 //!
-//! Validações rigorosas de:
-//! 1. Execução de bateria de QA em páginas web (Checkout E2E, formulários, asserções de DOM e verificação visual).
-//! 2. Auto-recuperação (Self-Healing) de seletores quebrados via árvore de acessibilidade ByRole.
-//! 3. Execução de bateria de QA em processos de programas/APIs com checagem de código de saída (Exit Code 0), stdout e ausência de pânicos.
-//! 4. Presets canônicos do Playground (qa_web_automation e qa_program_automation) com grafos de decisão (DAG).
-//! 5. Avaliação sub-milissegundo via JevTypedJudgeEngine.
+//! Strict validations of:
+//! 1. QA suite execution on web pages (E2E checkout, forms, DOM assertions and visual verification).
+//! 2. Self-healing of broken selectors via the ByRole accessibility tree.
+//! 3. QA suite execution on program/API processes checking exit code (Exit Code 0), stdout and absence of panics.
+//! 4. Canonical Playground presets (qa_web_automation and qa_program_automation) with decision graphs (DAG).
+//! 5. Sub-millisecond evaluation via JevTypedJudgeEngine.
 
 use alr_agent::{QaAutomationEngine, QaTargetType, QaTestSpec, QaVerdict, QaWebStep};
 use alr_models::jev_playground::{
@@ -38,7 +38,7 @@ fn test_qa_web_automation_e2e_checkout() {
 #[test]
 fn test_qa_web_automation_self_healing_selector() {
     let engine = QaAutomationEngine::new();
-    // Teste com seletor alterado propositalmente para disparar self-healing
+    // Test with a selector deliberately changed to trigger self-healing
     let spec = QaTestSpec {
         id: "qa-heal-test".to_string(),
         name: "Self-Healing Test".to_string(),
@@ -108,7 +108,7 @@ fn test_qa_playground_presets_and_graphs() {
     assert_eq!(prog_graph[0].id, "in");
     assert_eq!(prog_graph[4].id, "cert");
 
-    // 3. Avaliação de apresentação do preset (modo demo explícito, não o caminho de benchmark)
+    // 3. Preset presentation evaluation (explicit demo mode, not the benchmark path)
     let engine = JevTypedJudgeEngine::demo();
 
     let resp_web = engine

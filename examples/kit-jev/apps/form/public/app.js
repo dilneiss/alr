@@ -1,14 +1,14 @@
 (function () {
   'use strict';
   const { fmt, el, api, bars, escapeHtml, toast } = JevKit;
-  JevKit.mountTopbar({ title: 'Formulário que Qualifica', tagline: 'O Jev qualifica o lead enquanto ele digita' });
+  JevKit.mountTopbar({ title: 'Form that Qualifies', tagline: 'Jev qualifies the lead as they type' });
 
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const clamp01 = (v) => Math.max(0, Math.min(1, +v || 0));
   const norm = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
   const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  const HUB = JevKit.HUB || 'https://jev.exemplo.com';
+  const HUB = JevKit.HUB || 'https://jev.example.com';
   function rid(n) {
     const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
     try { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, (b) => abc[b % 36]).join(''); }
@@ -20,7 +20,7 @@
     catch { return rid(20); }
   })();
 
-  // ------------------------------------------------------------------ ícones (SVG inline: nada de emoji na interface)
+  // ------------------------------------------------------------------ icons (inline SVG: no emoji in the interface)
   const SVGI = (inner) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
   const ICON = {
     bolt: SVGI('<path class="fill" d="M13.2 2 4.5 13.6h6.3L9.9 22l8.8-11.8h-6.4z"/>'),
@@ -45,38 +45,38 @@
     person: SVGI('<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-3.8 3.6-5.8 7-5.8s6.2 2 7 5.8"/>'),
   };
   const PRESET_IC = { ceo: ICON.tie, estudante: ICON.cap, gerente: ICON.receipt, loja: ICON.bag };
-  // o rótulo do preset vem do servidor com um emoji na frente (ex.: "<emoji> CEO decidido"): na interface o emoji sai e entra um ícone SVG
+  // the preset label comes from the server with a leading emoji (e.g. "<emoji> Decisive CEO"): the interface drops the emoji and shows an SVG icon
   const semEmoji = (s) => String(s || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
   const pad2 = (n) => String(n).padStart(2, '0');
   function restartAnim(node, cls) { if (!node) return; node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
 
   // ------------------------------------------------------------------ constantes de interface
   const QKEYS = ['altamente_qualificado', 'qualificado', 'morno', 'desqualificado'];
-  const QTONE = { altamente_qualificado: ['t-hot', 'lead quente'], qualificado: ['t-warm', 'bom lead'], morno: ['t-mild', 'morno'], desqualificado: ['t-cold', 'frio'] };
+  const QTONE = { altamente_qualificado: ['t-hot', 'hot lead'], qualificado: ['t-warm', 'good lead'], morno: ['t-mild', 'warm'], desqualificado: ['t-cold', 'cold'] };
   const QCOLOR = { altamente_qualificado: '#C4552D', qualificado: '#D9A441', morno: '#A89A6E', desqualificado: '#8F9EA2' };
   const PASSO_IC = { agendar_reuniao_especialista: ICON.calendar, enviar_proposta_expressa: ICON.doc, oferecer_curso_online: ICON.cap, nutrir_com_conteudo: ICON.sprout, descartar_com_educacao: ICON.archive };
   const PASSO_SUB = {
-    agendar_reuniao_especialista: 'lead quente: vale a hora do especialista', enviar_proposta_expressa: 'proposta pronta por e-mail, sem reunião',
-    oferecer_curso_online: 'melhor aprender a fazer sozinho', nutrir_com_conteudo: 'amadurecer e voltar a falar depois', descartar_com_educacao: 'não é cliente agora',
+    agendar_reuniao_especialista: 'hot lead: worth an expert hour', enviar_proposta_expressa: 'proposal ready by email, no meeting',
+    oferecer_curso_online: 'better to learn how to do it alone', nutrir_com_conteudo: 'mature and talk again later', descartar_com_educacao: 'not a customer right now',
   };
-  const PASSO_CURTO = { agendar_reuniao_especialista: 'Agendar reunião', enviar_proposta_expressa: 'Proposta expressa', oferecer_curso_online: 'Curso online', nutrir_com_conteudo: 'Nutrir com conteúdo', descartar_com_educacao: 'Descartar' };
+  const PASSO_CURTO = { agendar_reuniao_especialista: 'Book meeting', enviar_proposta_expressa: 'Express proposal', oferecer_curso_online: 'Online course', nutrir_com_conteudo: 'Nurture with content', descartar_com_educacao: 'Discard' };
   const BANT_KEYS = ['orcamento', 'autoridade', 'necessidade', 'urgencia_prazo'];
   const BANT_LETRA = { orcamento: 'B', autoridade: 'A', necessidade: 'N', urgencia_prazo: 'T' };
   const BCOLORS = ['#C4552D', '#D9A441', '#93A86F', '#4F6B3B'];
   const AREA_SOL = {
-    atendimento: 'Agente de atendimento 24h no WhatsApp', vendas: 'Agente de qualificação e follow-up de vendas', marketing: 'Produção de conteúdo com IA',
-    financeiro: 'Leitura de notas e conciliação automática', operacoes: 'Agente de operações integrado ao seu sistema', rh: 'Triagem de currículos e onboarding com IA',
-    dados_ti: 'Assistente de dados e relatórios automáticos', indefinido: 'Diagnóstico de oportunidades de IA',
+    atendimento: '24/7 support agent on WhatsApp', vendas: 'Sales qualification and follow-up agent', marketing: 'AI-assisted content production',
+    financeiro: 'Invoice reading and automatic reconciliation', operacoes: 'Operations agent integrated with your system', rh: 'Resume screening and AI onboarding',
+    dados_ti: 'Data assistant and automatic reports', indefinido: 'AI opportunity assessment',
   };
   const ETAPA = {
-    agendar_reuniao_especialista: ['Agendar reunião', 'aguardando horário'], reuniao_marcada: ['Reunião marcada', ''],
-    enviar_proposta_expressa: ['Enviar proposta', 'proposta expressa pronta'], proposta_enviada: ['Proposta enviada', 'simulado — nenhum e-mail sai'],
-    oferecer_curso_online: ['Oferecer curso', 'curso online'], curso_oferecido: ['Curso oferecido', 'interesse registrado'],
-    nutrir_com_conteudo: ['Nutrir com conteúdo', 'material gratuito'], material_enviado: ['Material enviado', 'voltar em 30 dias'],
-    descartar_com_educacao: ['Descartado com educação', 'recebeu conteúdos gratuitos'], encerrado: ['Encerrado', ''],
+    agendar_reuniao_especialista: ['Book meeting', 'waiting for a slot'], reuniao_marcada: ['Meeting booked', ''],
+    enviar_proposta_expressa: ['Send proposal', 'express proposal ready'], proposta_enviada: ['Proposal sent', 'simulated — no email goes out'],
+    oferecer_curso_online: ['Offer course', 'online course'], curso_oferecido: ['Course offered', 'interest recorded'],
+    nutrir_com_conteudo: ['Nurture with content', 'free material'], material_enviado: ['Material sent', 'follow up in 30 days'],
+    descartar_com_educacao: ['Politely discarded', 'received free content'], encerrado: ['Closed', ''],
   };
 
-  // ------------------------------------------------------------------ estado
+  // ------------------------------------------------------------------ state
   let CFG = null, CAMPOS = [], N = 8;
   const S = { step: -1, answers: {}, evol: [], livePt: null, base: null, last: null, run: rid(16), lead: null, busy: false, lastCh: null };
   let reqSeq = 0, shownSeq = 0, lastRes = null, pending = 0, lastShowAt = 0, lastLatency = null, gen = 1;
@@ -90,9 +90,9 @@
   }
   const keyOf = (a) => JSON.stringify(CAMPOS.map((c) => a[c.id] || ''));
 
-  // ------------------------------------------------------------------ avaliação (com descarte de respostas velhas)
-  // Cada chamada recebe um número de sequência novo (mesmo quando reaproveita um resultado ou uma chamada em voo);
-  // o painel só aceita resultados mais novos que o último exibido. "gen" isola cada preenchimento (reset/preset).
+  // ------------------------------------------------------------------ evaluation (discarding stale answers)
+  // Every call gets a new sequence number (even when it reuses a result or an in-flight call);
+  // the panel only accepts results newer than the last one shown. "gen" isolates each fill (reset/preset).
   function request(kind, ans) {
     const key = gen + '|' + keyOf(ans);
     const my = ++reqSeq;
@@ -110,7 +110,7 @@
 
   let lastErrToast = 0;
   function onEvalError(e, alreadyToasted) {
-    const msg = (e && e.message) || 'Falha ao consultar o Jev.';
+    const msg = (e && e.message) || 'Failed to query Jev.';
     const m = $('shMeta'); m.textContent = msg; m.classList.add('err');
     if (!alreadyToasted && Date.now() - lastErrToast > 8000) { lastErrToast = Date.now(); toast(msg, 'err'); }
   }
@@ -144,7 +144,7 @@
     if (S.busy || S.step < 0 || S.step >= N) return false;
     const c = CAMPOS[S.step];
     const v = norm(S.answers[c.id]);
-    if (!v || (c.tipo !== 'opcoes' && v.length < 2)) { invalid(c.tipo === 'opcoes' ? 'Escolha uma opção para continuar.' : 'Escreva uma resposta para continuar.'); return false; }
+    if (!v || (c.tipo !== 'opcoes' && v.length < 2)) { invalid(c.tipo === 'opcoes' ? 'Choose an option to continue.' : 'Write an answer to continue.'); return false; }
     S.busy = true; liveSched.cancel(); setOkBusy(true);
     try {
       if (S.step === N - 1) return await submit();
@@ -179,8 +179,8 @@
   function setOkBusy(on) {
     const b = $('okBtn'); if (!b) return;
     b.disabled = on;
-    if (on && S.step === N - 1) b.textContent = 'Enviando…';
-    else if (!on) b.innerHTML = (S.step === N - 1 ? 'Enviar' : 'OK') + ICON.check;
+    if (on && S.step === N - 1) b.textContent = 'Sending…';
+    else if (!on) b.innerHTML = (S.step === N - 1 ? 'Send' : 'OK') + ICON.check;
   }
 
   let liveOffTimer = 0;
@@ -192,12 +192,12 @@
     liveOffTimer = setTimeout(() => { if (!pending) dot.classList.remove('on'); }, 1500);
     const q = $('qlive');
     if (!q) return;
-    if (on) { q.className = 'qlive on'; q.innerHTML = '<span class="jev-spinner"></span> o Jev está lendo a sua resposta…'; }
-    else if (lastLatency != null && S.last) { q.className = 'qlive done'; q.innerHTML = `${ICON.check} lido pelo Jev em ${escapeHtml(fmt.ms(lastLatency))}`; }
+    if (on) { q.className = 'qlive on'; q.innerHTML = '<span class="jev-spinner"></span> Jev is reading your answer…'; }
+    else if (lastLatency != null && S.last) { q.className = 'qlive done'; q.innerHTML = `${ICON.check} read by Jev in ${escapeHtml(fmt.ms(lastLatency))}`; }
   }
 
-  // ------------------------------------------------------------------ instrumentos da prancheta
-  // mostrador analógico do BANT: escala 0–3 em 240°, o ponteiro gira quando o Jev reavalia
+  // ------------------------------------------------------------------ clipboard instruments
+  // analog BANT dial: 0–3 scale across 240°, the needle turns when Jev re-evaluates
   const DIAL_A0 = -120, DIAL_A1 = 120;
   const dialDeg = (v) => DIAL_A0 + (Math.max(0, Math.min(3, +v || 0)) / 3) * (DIAL_A1 - DIAL_A0);
   const f1 = (n) => n.toFixed(1);
@@ -223,13 +223,13 @@
     return s;
   }
 
-  // medidor "VU" da compra em 30 dias: o ponteiro sobe de um pivô escondido sob a placa
+  // "VU" meter for the 30-day purchase: the needle rises from a pivot hidden under the plate
   let gauge30 = null;
   function makeGauge(container, label) {
     const PX = 80, PY = 112, VR = 80, A = 42;
     const ang = (p) => -A + 2 * A * clamp01(p);
     const P = (r, d) => polar(r, d, PX, PY);
-    let s = `<div class="vu" role="img" aria-label="${escapeHtml(label)}: sem dados"><svg viewBox="0 0 160 96" aria-hidden="true">`;
+    let s = `<div class="vu" role="img" aria-label="${escapeHtml(label)}: no data"><svg viewBox="0 0 160 96" aria-hidden="true">`;
     s += '<rect class="vu-rim" x="1" y="1" width="158" height="94" rx="11"/><rect class="vu-face" x="6" y="6" width="148" height="84" rx="7"/>';
     s += `<path class="vu-hot" d="${arcPath(VR - 3.5, ang(0.7), ang(1), PX, PY)}"/><path class="vu-arc" d="${arcPath(VR, ang(0), ang(1), PX, PY)}"/>`;
     for (let k = 0; k <= 10; k++) {
@@ -246,7 +246,7 @@
     const root = container.querySelector('.vu'), ndl = container.querySelector('.vu-ndl'), vv = container.querySelector('.vu-v');
     return {
       set(p) {
-        if (p == null) { ndl.style.transform = `rotate(${-A}deg)`; vv.textContent = '—'; root.classList.remove('hot'); root.setAttribute('aria-label', `${label}: sem dados`); return; }
+        if (p == null) { ndl.style.transform = `rotate(${-A}deg)`; vv.textContent = '—'; root.classList.remove('hot'); root.setAttribute('aria-label', `${label}: no data`); return; }
         const v = clamp01(p);
         ndl.style.transform = `rotate(${ang(v).toFixed(2)}deg)`;
         vv.textContent = Math.round(v * 100) + '%';
@@ -256,16 +256,16 @@
     };
   }
 
-  // régua da qualificação: do frio (esquerda) ao quente (direita); o cursor para no valor esperado das 4 probabilidades
+  // qualification ruler: from cold (left) to hot (right); the cursor stops at the expected value of the 4 probabilities
   const RULER = ['desqualificado', 'morno', 'qualificado', 'altamente_qualificado'];
   const RULER_POS = { desqualificado: 0.125, morno: 0.375, qualificado: 0.625, altamente_qualificado: 0.875 };
-  const RULER_SHORT = { desqualificado: 'frio', morno: 'morno', qualificado: 'bom', altamente_qualificado: 'quente' }; // telas estreitas
+  const RULER_SHORT = { desqualificado: 'cold', morno: 'warm', qualificado: 'good', altamente_qualificado: 'hot' }; // narrow screens
   function renderRuler(qp, ch) {
     const box = $('qbars');
     let r = box.querySelector('.ruler');
     if (!r) {
       box.innerHTML = '';
-      r = el('div', { class: 'ruler empty', role: 'img', 'aria-label': 'Qualificação: sem dados' }, [
+      r = el('div', { class: 'ruler empty', role: 'img', 'aria-label': 'Qualification: no data' }, [
         el('div', { class: 'rl-ticks' }),
         el('div', { class: 'rl-zones' }, RULER.map((k) => el('div', { class: 'rz z-' + k, 'data-k': k }, [
           el('em', { text: '—' }), el('span', { class: 'l-long', text: CFG.labels.qualificacao[k] }), el('span', { class: 'l-short', text: RULER_SHORT[k] }),
@@ -278,7 +278,7 @@
     if (!qp) {
       r.classList.add('empty');
       zones.forEach((z) => { z.classList.remove('top'); z.querySelector('em').textContent = '—'; z.style.setProperty('--p', '0'); });
-      r.setAttribute('aria-label', 'Qualificação: sem dados');
+      r.setAttribute('aria-label', 'Qualification: no data');
       return;
     }
     let pos = 0, tot = 0;
@@ -292,21 +292,21 @@
       z.querySelector('em').textContent = fmt.pct(qp[k]);
       z.style.setProperty('--p', String(clamp01(qp[k])));
     });
-    r.setAttribute('aria-label', 'Qualificação: ' + QKEYS.map((k) => `${CFG.labels.qualificacao[k]} ${fmt.pct(qp[k])}`).join(', '));
+    r.setAttribute('aria-label', 'Qualification: ' + QKEYS.map((k) => `${CFG.labels.qualificacao[k]} ${fmt.pct(qp[k])}`).join(', '));
   }
 
   function resetPanel() {
     S.last = null; S.base = null; S.livePt = null; S.lastCh = null; lastLatency = null;
     const sum = $('sum'); sum.className = 'sum';
-    const b = $('qBadge'); b.className = 'jev-badge'; b.textContent = 'sem dados';
-    $('qTitle').textContent = 'Aguardando…';
-    $('qSub').textContent = 'Comece a responder (ou use um preset): o Jev avalia o lead a cada pausa na digitação.';
+    const b = $('qBadge'); b.className = 'jev-badge'; b.textContent = 'no data';
+    $('qTitle').textContent = 'Waiting…';
+    $('qSub').textContent = 'Start answering (or use a preset): Jev evaluates the lead at every pause in typing.';
     gauge30.set(null);
     renderRuler(null);
     const box = $('bant');
     if (!box.querySelector('.bt')) {
       for (const k of BANT_KEYS) {
-        box.append(el('div', { class: 'bt', 'data-k': k, role: 'img', 'aria-label': `${CFG.labels.bant[k].label}: sem dados` }, [
+        box.append(          el('div', { class: 'bt', 'data-k': k, role: 'img', 'aria-label': `${CFG.labels.bant[k].label}: no data` }, [
           el('div', { class: 'dialw', html: dialSvg(BANT_LETRA[k]) }),
           el('div', { class: 'bl', text: CFG.labels.bant[k].label }),
           el('div', { class: 'bv', text: '—' }),
@@ -318,16 +318,16 @@
       tile.querySelector('.dv').textContent = '—';
       tile.querySelector('.bv').textContent = '—';
       tile.querySelector('.ndl').style.transform = `rotate(${DIAL_A0}deg)`;
-      tile.setAttribute('aria-label', `${CFG.labels.bant[tile.dataset.k].label}: sem dados`);
+      tile.setAttribute('aria-label', `${CFG.labels.bant[tile.dataset.k].label}: no data`);
     });
     const ns = $('nextStep'); ns.classList.remove('on', 'swap'); delete ns.dataset.pp;
     ns.querySelector('.ns-ic').innerHTML = ICON.compass;
     ns.querySelector('.ns-t b').textContent = '—';
-    ns.querySelector('.ns-t span').textContent = 'o Jev escolhe entre 5 caminhos';
+    ns.querySelector('.ns-t span').textContent = 'Jev chooses among 5 paths';
     ns.querySelector('.ns-p').textContent = '—';
     $('areaTxt').textContent = '';
     $('changes').innerHTML = '';
-    const m = $('shMeta'); m.classList.remove('err'); m.textContent = 'aguardando a primeira resposta';
+    const m = $('shMeta'); m.classList.remove('err'); m.textContent = 'waiting for the first answer';
     updateMinibar();
   }
 
@@ -369,12 +369,12 @@
     ns.querySelector('.ns-t b').textContent = pp.label;
     ns.querySelector('.ns-t span').textContent = PASSO_SUB[pp.escolha] || '';
     ns.querySelector('.ns-p').textContent = fmt.pct(pp.probabilidades[pp.escolha]);
-    $('areaTxt').textContent = r.area && r.area.escolha !== 'indefinido' ? 'área: ' + r.area.label : '';
+    $('areaTxt').textContent = r.area && r.area.escolha !== 'indefinido' ? 'area: ' + r.area.label : '';
 
     renderChanges(r, S.base);
     if (opts.commit) { S.base = r; restartAnim($('seller'), 'clack'); }
     const m = $('shMeta'); m.classList.remove('err');
-    m.innerHTML = `${ICON.bolt}<b>${fmt.ms(r.latency_ms)}</b> · ${r.n_perguntas} decisões · ${fmt.usd(r.cost)}`;
+    m.innerHTML = `${ICON.bolt}<b>${fmt.ms(r.latency_ms)}</b> · ${r.n_perguntas} decisions · ${fmt.usd(r.cost)}`;
     $('mbTxt').textContent = `${r.qualificacao.label} · ${PASSO_CURTO[pp.escolha] || pp.label}`;
     $('mbScore').textContent = 'score ' + r.lead_score;
     $('minibar').dataset.tone = t[0];
@@ -388,7 +388,7 @@
     if (!base) return;
     const items = [];
     const dA = (r.qualificacao.probabilidades.altamente_qualificado || 0) - (base.qualificacao.probabilidades.altamente_qualificado || 0);
-    if (Math.abs(dA) >= 0.05) items.push({ txt: `quente ${dA > 0 ? '+' : '−'}${Math.round(Math.abs(dA) * 100)} pts`, v: dA, m: Math.abs(dA) });
+    if (Math.abs(dA) >= 0.05) items.push({ txt: `hot ${dA > 0 ? '+' : '−'}${Math.round(Math.abs(dA) * 100)} pts`, v: dA, m: Math.abs(dA) });
     for (const k of BANT_KEYS) {
       const d = r.bant[k].score - base.bant[k].score;
       if (Math.abs(d) >= 0.3) items.push({ txt: `${CFG.labels.bant[k].label} ${d > 0 ? '+' : '−'}${fmt.num(Math.abs(d), 1)}`, v: d, m: Math.abs(d) / 3 });
@@ -398,7 +398,7 @@
     items.sort((a, b) => b.m - a.m).slice(0, 2).forEach((it) => box.append(el('span', { class: 'chg ' + (it.v > 0 ? 'up' : 'down'), text: it.txt })));
   }
 
-  // barra compacta do vendedor no celular: aparece quando a prancheta está fora da tela
+  // compact seller bar on mobile: appears when the clipboard is off screen
   let sellerVisible = true;
   function updateMinibar() {
     const show = !!S.last && !sellerVisible && !$('viewForm').hidden && window.innerWidth <= 1080;
@@ -414,7 +414,7 @@
   });
   $('minibar').addEventListener('click', () => $('seller').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
-  // ------------------------------------------------------------------ gráfico de evolução (papel milimetrado)
+  // ------------------------------------------------------------------ evolution chart (graph paper)
   // a largura do desenho acompanha a do papel (texto sempre em escala 1:1); em telas estreitas o eixo vira 01…08
   let CW = 520;
   const CHh = 120, CL = 32, CR = 14, CT = 16, CB = 22;
@@ -446,7 +446,7 @@
     for (let i = 0; i < N; i++) if (S.evol[i]) pts.push({ i, alta: S.evol[i].alta, score: S.evol[i].score });
     const last = pts[pts.length - 1] || null;
     const colW = (CW - CL - CR) / N;
-    let s = `<svg viewBox="0 0 ${CW} ${CHh}" role="img" aria-label="Evolução da chance de o lead ser altamente qualificado, pergunta a pergunta">`;
+    let s = `<svg viewBox="0 0 ${CW} ${CHh}" role="img" aria-label="Evolution of the chance that the lead is highly qualified, question by question">`;
     if (S.step >= 0 && S.step < N) s += `<rect class="colcur" x="${(xAt(S.step) - colW / 2 + 2).toFixed(1)}" y="${CT - 9}" width="${(colW - 4).toFixed(1)}" height="${CHh - CT - CB + 11}" rx="3"/>`;
     for (const g of [0, 0.25, 0.5, 0.75, 1]) {
       const edge = g === 0 || g === 1;
@@ -477,7 +477,7 @@
     let best = null;
     for (let k = 1; k < pts.length; k++) { const d = pts[k].alta - pts[k - 1].alta; if (d >= 0.15 && (!best || d > best.d)) best = { d, p: pts[k] }; }
     if (best) {
-      // o salto maior ganha uma anotação ao lado do meio do segmento (acima da subida, longe da etiqueta do ponto final)
+      // the largest jump gets a note beside the middle of the segment (above the rise, away from the end-point label)
       const prev = pts[pts.indexOf(best.p) - 1];
       const mx = (xAt(prev.i) + xAt(best.p.i)) / 2, my = (yAt(prev.alta) + yAt(best.p.alta)) / 2;
       const left = mx - 50 > CL;
@@ -496,27 +496,27 @@
     $('chart').innerHTML = s;
   }
 
-  // ------------------------------------------------------------------ formulário (slides)
+  // ------------------------------------------------------------------ form (slides)
   function setSlide(node) { $('stage').replaceChildren(node); }
 
   function welcomeSlide() {
     const li = (ic, txt) => el('li', { html: ic + `<span>${escapeHtml(txt)}</span>` });
     return el('div', { class: 'slide welcome' }, [
-      el('span', { class: 'kicker', text: 'Implementação de IA sob medida' }),
-      el('h2', { text: 'Descubra em 2 minutos se a IA pode destravar o gargalo da sua empresa.' }),
-      el('p', { html: 'Responda 8 perguntas rápidas. Enquanto você digita, a <b>visão do vendedor</b> mostra o Jev qualificando o seu lead <b>em tempo real</b>.' }),
+      el('span', { class: 'kicker', text: 'Tailored AI implementation' }),
+      el('h2', { text: 'Find out in 2 minutes whether AI can unblock your company bottleneck.' }),
+      el('p', { html: 'Answer 8 quick questions. As you type, the <b>seller view</b> shows Jev qualifying your lead <b>in real time</b>.' }),
       el('div', { class: 'qa' }, [
-        el('button', { class: 'jev-btn jev-btn--primary big', type: 'button', id: 'startBtn', onclick: () => goTo(0), html: 'Começar' + ICON.arrow }),
-        el('span', { class: 'hint', html: 'pressione <kbd>Enter ↵</kbd>' }),
+        el('button', { class: 'jev-btn jev-btn--primary big', type: 'button', id: 'startBtn', onclick: () => goTo(0), html: 'Start' + ICON.arrow }),
+        el('span', { class: 'hint', html: 'press <kbd>Enter ↵</kbd>' }),
       ]),
-      el('ul', { class: 'wmeta' }, [li(ICON.watch, '2 minutos'), li(ICON.bolt, 'avaliado a cada pausa na digitação'), li(ICON.lock, 'nenhum vendedor real recebe os dados')]),
+      el('ul', { class: 'wmeta' }, [li(ICON.watch, '2 minutes'), li(ICON.bolt, 'evaluated at every pause in typing'), li(ICON.lock, 'no real salesperson receives the data')]),
     ]);
   }
 
   function questionSlide(i) {
     const c = CAMPOS[i];
     const s = el('div', { class: 'slide q', 'data-campo': c.id });
-    s.append(el('div', { class: 'qn' }, [el('span', { class: 'qn-i', text: pad2(i + 1) }), el('span', { class: 'qn-r', 'aria-hidden': 'true' }), el('span', { class: 'of', text: `de ${pad2(N)}` })]));
+    s.append(el('div', { class: 'qn' }, [el('span', { class: 'qn-i', text: pad2(i + 1) }), el('span', { class: 'qn-r', 'aria-hidden': 'true' }), el('span', { class: 'of', text: `of ${pad2(N)}` })]));
     s.append(el('h2', { class: 'qt', text: c.titulo }));
     if (c.ajuda) s.append(el('p', { class: 'qh', text: c.ajuda }));
     if (c.tipo === 'opcoes') {
@@ -544,10 +544,10 @@
       requestAnimationFrame(() => autoGrow(inp));
     }
     s.append(el('div', { class: 'qerr', id: 'qerr', role: 'alert' }));
-    const hint = c.tipo === 'opcoes' ? `tecle <kbd>A</kbd>–<kbd>${String.fromCharCode(64 + c.opcoes.length)}</kbd> para escolher`
-      : c.tipo === 'longo' ? 'pressione <kbd>Enter ↵</kbd> · <kbd>Shift+Enter</kbd> quebra a linha' : 'pressione <kbd>Enter ↵</kbd>';
+    const hint = c.tipo === 'opcoes' ? `press <kbd>A</kbd>–<kbd>${String.fromCharCode(64 + c.opcoes.length)}</kbd> to choose`
+      : c.tipo === 'longo' ? 'press <kbd>Enter ↵</kbd> · <kbd>Shift+Enter</kbd> for a new line' : 'press <kbd>Enter ↵</kbd>';
     s.append(el('div', { class: 'qa' }, [
-      el('button', { type: 'button', class: 'jev-btn jev-btn--primary', id: 'okBtn', onclick: () => commit(), html: (i === N - 1 ? 'Enviar' : 'OK') + ICON.check }),
+      el('button', { type: 'button', class: 'jev-btn jev-btn--primary', id: 'okBtn', onclick: () => commit(), html: (i === N - 1 ? 'Send' : 'OK') + ICON.check }),
       el('span', { class: 'hint', html: hint }),
     ]));
     return s;
@@ -591,7 +591,7 @@
 
   function updateChrome() {
     $('fprog').style.width = (S.step >= N ? 100 : (Math.max(0, S.step) / N) * 100) + '%';
-    $('fstep').textContent = S.step < 0 ? `${N} perguntas · 2 minutos` : S.step >= N ? 'Ficha concluída' : `Pergunta ${S.step + 1} de ${N}`;
+    $('fstep').textContent = S.step < 0 ? `${N} questions · 2 minutes` : S.step >= N ? 'Form completed' : `Question ${S.step + 1} of ${N}`;
     $('navPrev').disabled = S.step <= 0 || S.step >= N;
     $('navNext').disabled = S.step >= N;
   }
@@ -599,17 +599,17 @@
   function resetAll() {
     liveSched.cancel();
     S.answers = {}; S.evol = []; S.livePt = null; S.lead = null; S.run = rid(16);
-    gen++; lastRes = null; inflight.clear(); shownSeq = ++reqSeq; // descarta qualquer resposta ainda a caminho
+    gen++; lastRes = null; inflight.clear(); shownSeq = ++reqSeq; // discards any answer still in flight
     resetPanel();
     goTo(-1);
   }
 
-  // ------------------------------------------------------------------ presets com digitação automática
+  // ------------------------------------------------------------------ presets with automatic typing
   function setPresetUI(p) {
     presetRunning = !!p;
     $('presetbar').hidden = !p; $('presets').hidden = !!p;
     document.querySelectorAll('#presets .jev-chip').forEach((x) => x.classList.toggle('run', !!p && x.dataset.preset === p.id));
-    if (p) $('presetTxt').textContent = `Preenchendo como ${semEmoji(p.rotulo)}… observe a prancheta do vendedor`;
+    if (p) $('presetTxt').textContent = `Filling as ${semEmoji(p.rotulo)}… watch the seller clipboard`;
   }
   function stopPreset() { if (!presetRunning) return; presetTok++; fast = false; setPresetUI(null); }
 
@@ -665,7 +665,7 @@
     if (tok === presetTok) stopPreset();
   }
 
-  // ------------------------------------------------------------------ finais personalizados
+  // ------------------------------------------------------------------ custom endings
   function nomes() {
     const raw = norm(S.answers.nome_empresa);
     const [a, ...rest] = raw.split(',');
@@ -674,34 +674,34 @@
   }
   function portePhrase(v) {
     if (!v) return '';
-    if (/^\d/.test(v)) return `${v} pessoas`;
-    if (/^Mais de/.test(v)) return 'mais de 1.000 pessoas';
+    if (/^\d/.test(v)) return `${v} people`;
+    if (/^More than/.test(v)) return 'more than 1,000 people';
     return '';
   }
   function verbaPhrase(v) {
-    if (!v) return 'verba a definir';
-    if (/^Ainda/.test(v)) return 'ainda sem verba definida';
-    if (/^Até/.test(v)) return 'verba de até ' + v.slice(4);
-    if (/^Acima/.test(v)) return 'verba acima de ' + v.replace(/^Acima de /, '');
-    return 'verba ' + v.charAt(0).toLowerCase() + v.slice(1);
+    if (!v) return 'budget to be defined';
+    if (/^No budget/.test(v)) return 'no budget defined yet';
+    if (/^Up to/.test(v)) return 'budget up to ' + v.slice(5);
+    if (/^Above/.test(v)) return 'budget above ' + v.replace(/^Above /, '');
+    return 'budget ' + v.charAt(0).toLowerCase() + v.slice(1);
   }
   const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
 
   function whyBox(r) {
-    const box = el('div', { class: 'why' }, [el('h5', { text: 'Por que este final? O Jev escolheu entre 5 caminhos' })]);
+    const box = el('div', { class: 'why' }, [el('h5', { text: 'Why this ending? Jev chose among 5 paths' })]);
     const b = el('div'); box.append(b);
     bars(b, r.proximo_passo.probabilidades, { labels: PASSO_CURTO });
     const sc = r.sessao_custo;
     box.append(el('div', { class: 'wm', html:
       `<span>lead score <b>${r.lead_score}</b></span><span>compra em 30 dias <b>${fmt.pct(r.compra_30_dias)}</b></span>`
-      + (sc ? `<span>qualificado em <b>${sc.chamadas}</b> chamadas ao Jev · <b>${fmt.int(sc.decisoes)}</b> decisões · custo total <b>${fmt.usd(sc.custo)}</b></span>` : '') }));
+      + (sc ? `<span>qualified in <b>${sc.chamadas}</b> Jev calls · <b>${fmt.int(sc.decisoes)}</b> decisions · total cost <b>${fmt.usd(sc.custo)}</b></span>` : '') }));
     return box;
   }
 
   function endButtons() {
     return el('div', { class: 'fact fend' }, [
-      el('button', { type: 'button', class: 'jev-btn jev-btn--sm', onclick: () => switchTab('leads'), html: ICON.ledger + 'Ver no painel de leads' }),
-      el('button', { type: 'button', class: 'jev-btn jev-btn--sm jev-btn--ghost', onclick: () => { stopPreset(); resetAll(); }, html: ICON.redo + 'Novo preenchimento' }),
+      el('button', { type: 'button', class: 'jev-btn jev-btn--sm', onclick: () => switchTab('leads'), html: ICON.ledger + 'View on the leads dashboard' }),
+      el('button', { type: 'button', class: 'jev-btn jev-btn--sm jev-btn--ghost', onclick: () => { stopPreset(); resetAll(); }, html: ICON.redo + 'New submission' }),
     ]);
   }
 
@@ -726,13 +726,13 @@
     const HORAS = ['09:00', '10:30', '14:00', '16:30'];
     const seed = (S.lead && S.lead.id) || 'x';
     const busy = (k) => { let h = 7; for (const ch of seed + k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 10 < 3; };
-    const grid = el('div', { class: 'cal', role: 'group', 'aria-label': 'Horários disponíveis' });
+    const grid = el('div', { class: 'cal', role: 'group', 'aria-label': 'Available time slots' });
     days.forEach((day, di) => {
       const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
-      const col = el('div', { class: 'cal-d' }, [el('div', { class: 'cal-h', html: `<b>${escapeHtml(day.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''))}</b>${day.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}` })]);
+      const col = el('div', { class: 'cal-d' }, [el('div', { class: 'cal-h', html: `<b>${escapeHtml(day.toLocaleDateString('en-US', { weekday: 'short' }).replace('.', ''))}</b>${day.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit' })}` })]);
       HORAS.forEach((h, hi) => {
         const off = busy(di + ':' + hi) && !(di === 0 && hi === 1);
-        const b = el('button', { type: 'button', class: 'slot', text: h, disabled: off, title: off ? 'ocupado' : `${day.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}, ${h}`, 'data-dia': iso, 'data-hora': h });
+        const b = el('button', { type: 'button', class: 'slot', text: h, disabled: off, title: off ? 'busy' : `${day.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}, ${h}`, 'data-dia': iso, 'data-hora': h });
         b.addEventListener('click', () => { grid.querySelectorAll('.slot').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); onPick({ dia: iso, hora: h, date: day }); });
         col.append(b);
       });
@@ -746,7 +746,7 @@
     updateChrome(); drawChart(); thinking();
     const pp = r.proximo_passo.escolha;
     const { nome, empresa } = nomes();
-    const who = nome || 'Olá';
+    const who = nome || 'Hello';
     const area = r.area ? r.area.escolha : 'indefinido';
     const t = QTONE[r.qualificacao.escolha] || ['t-none', ''];
     const w = el('div', { class: 'slide final', 'data-final': pp });
@@ -757,82 +757,82 @@
     const ans = S.answers;
 
     if (pp === 'agendar_reuniao_especialista') {
-      w.append(el('h2', { text: `${who}, seu projeto tem cara de implementação sob medida` }));
-      w.append(el('p', { class: 'lead-p', html: `<b>${escapeHtml(AREA_SOL[area])}</b>${empresa ? ' para a ' + escapeHtml(empresa) : ''}${portePhrase(ans.porte) ? ' (' + escapeHtml(portePhrase(ans.porte)) + ')' : ''}, com ${escapeHtml(verbaPhrase(ans.orcamento))}. Escolha um horário para 30 minutos com um especialista:` }));
+      w.append(el('h2', { text: `${who}, your project looks like a tailored implementation` }));
+      w.append(el('p', { class: 'lead-p', html: `<b>${escapeHtml(AREA_SOL[area])}</b>${empresa ? ' for ' + escapeHtml(empresa) : ''}${portePhrase(ans.porte) ? ' (' + escapeHtml(portePhrase(ans.porte)) + ')' : ''}, with ${escapeHtml(verbaPhrase(ans.orcamento))}. Pick a 30-minute slot with an expert:` }));
       const box = el('div', { class: 'fbox agenda' });
       let chosen = null;
-      const confirm = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', id: 'confirmSlot', disabled: true }, ['Confirmar horário']);
-      const sel = el('span', { class: 'hint', text: 'Escolha um horário acima (horário de Brasília).' });
-      box.append(calendar((c) => { chosen = c; confirm.disabled = false; sel.textContent = `${c.date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}, às ${c.hora}`; }));
+      const confirm = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', id: 'confirmSlot', disabled: true }, ['Confirm slot']);
+      const sel = el('span', { class: 'hint', text: 'Pick a slot above (Brasília time).' });
+      box.append(calendar((c) => { chosen = c; confirm.disabled = false; sel.textContent = `${c.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}, at ${c.hora}`; }));
       box.append(el('div', { class: 'fact' }, [confirm, sel]));
       confirm.addEventListener('click', async () => {
         if (!chosen || !S.lead) return;
-        confirm.disabled = true; confirm.textContent = 'Reservando…';
+        confirm.disabled = true; confirm.textContent = 'Booking…';
         try {
           const rr = await api('/api/reservar', { lead_id: S.lead.id, sessao, dia: chosen.dia, hora: chosen.hora });
           S.lead = rr.lead;
-          const quando = chosen.date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-          box.replaceWith(okBox(`Reunião confirmada: ${quando}, às ${chosen.hora}`, 'Horário de Brasília · 30 minutos com um especialista. Demo: nenhum convite foi enviado.', 'bookedBox'));
+          const quando = chosen.date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+          box.replaceWith(okBox(`Meeting confirmed: ${quando}, at ${chosen.hora}`, 'Brasília time · 30 minutes with an expert. Demo: no invitation was sent.', 'bookedBox'));
           refreshLeadCount();
-        } catch { confirm.disabled = false; confirm.textContent = 'Confirmar horário'; }
+        } catch { confirm.disabled = false; confirm.textContent = 'Confirm slot'; }
       });
       w.append(box);
     } else if (pp === 'enviar_proposta_expressa') {
-      w.append(el('h2', { text: `${who}, sua proposta expressa já está pronta` }));
-      w.append(el('p', { class: 'lead-p', text: 'Pelo que você contou, um escopo enxuto resolve — sem precisar de reunião.' }));
+      w.append(el('h2', { text: `${who}, your express proposal is ready` }));
+      w.append(el('p', { class: 'lead-p', text: 'From what you told us, a lean scope is enough — no meeting needed.' }));
       const box = el('div', { class: 'fbox' });
-      box.append(el('div', { class: 'ptitle' }, [el('b', { text: 'Proposta · ' + AREA_SOL[area] }), el('span', { class: 'jev-badge info', text: r.area.label })]));
+      box.append(el('div', { class: 'ptitle' }, [el('b', { text: 'Proposal · ' + AREA_SOL[area] }), el('span', { class: 'jev-badge info', text: r.area.label })]));
       if (ans.processo) box.append(el('p', { class: 'quote', text: '“' + cut(norm(ans.processo), 150) + '”' }));
       box.append(el('ul', { class: 'plist' }, [
-        el('li', {}, [el('span', { class: 'n', text: '1' }), el('span', { html: '<b>Diagnóstico do processo</b> <span class="t">— 1 semana</span>' })]),
-        el('li', {}, [el('span', { class: 'n', text: '2' }), el('span', { html: '<b>Piloto com IA no seu processo</b> <span class="t">— 3 a 4 semanas</span>' })]),
-        el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: `<b>Implantação e treinamento</b> <span class="t">— investimento dentro da faixa informada (${escapeHtml(ans.orcamento || 'a definir')})</span>` })]),
+        el('li', {}, [el('span', { class: 'n', text: '1' }), el('span', { html: '<b>Process diagnosis</b> <span class="t">— 1 week</span>' })]),
+        el('li', {}, [el('span', { class: 'n', text: '2' }), el('span', { html: '<b>AI pilot in your process</b> <span class="t">— 3 to 4 weeks</span>' })]),
+        el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: `<b>Implementation and training</b> <span class="t">— investment within the stated range (${escapeHtml(ans.orcamento || 'to be defined')})</span>` })]),
       ]));
-      const btn = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', html: ICON.mail + 'Receber a proposta completa' });
-      const act = el('div', { class: 'fact' }, [btn, el('span', { class: 'hint', text: 'Prazo desejado: ' + cut(norm(ans.prazo || 'a definir'), 60) })]);
-      btn.addEventListener('click', () => finalAction('proposta', btn, act, 'Proposta registrada!', 'Num projeto real, ela chegaria no seu e-mail em minutos. Demo: nenhum e-mail foi enviado.'));
+      const btn = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', html: ICON.mail + 'Get the full proposal' });
+      const act = el('div', { class: 'fact' }, [btn, el('span', { class: 'hint', text: 'Desired timeline: ' + cut(norm(ans.prazo || 'to be defined'), 60) })]);
+      btn.addEventListener('click', () => finalAction('proposta', btn, act, 'Proposal recorded!', 'In a real project it would reach your inbox within minutes. Demo: no email was sent.'));
       box.append(act);
       w.append(box);
     } else if (pp === 'oferecer_curso_online') {
-      w.append(el('h2', { text: `${who}, o melhor caminho agora é aprender a fazer` }));
-      w.append(el('p', { class: 'lead-p', text: 'Para o seu momento, um projeto sob medida sairia caro. Com o curso online você monta o seu primeiro agente de IA em poucas semanas — no seu ritmo.' }));
+      w.append(el('h2', { text: `${who}, the best path right now is to learn how to do it` }));
+      w.append(el('p', { class: 'lead-p', text: 'For your stage, a tailored project would be expensive. With the online course you build your first AI agent in a few weeks — at your own pace.' }));
       const box = el('div', { class: 'fbox' });
-      box.append(el('div', { class: 'ptitle' }, [el('b', { text: 'Curso online · IA na Prática para Pequenos Negócios' }), el('span', { class: 'jev-badge good', text: 'ideal para você' })]));
+      box.append(el('div', { class: 'ptitle' }, [el('b', { text: 'Online course · Practical AI for Small Businesses' }), el('span', { class: 'jev-badge good', text: 'ideal for you' })]));
       box.append(el('ul', { class: 'plist' }, [
-        el('li', {}, [el('span', { class: 'n', text: '1' }), el('span', { html: `<b>Seu primeiro agente de IA</b> <span class="t">— focado em ${escapeHtml((r.area.label || '').toLowerCase())}, passo a passo</span>` })]),
-        el('li', {}, [el('span', { class: 'n', text: '2' }), el('span', { html: '<b>Modelos prontos</b> <span class="t">— WhatsApp, Instagram e planilhas</span>' })]),
-        el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: '<b>Comunidade e aulas ao vivo</b> <span class="t">— para tirar dúvidas toda semana</span>' })]),
+        el('li', {}, [el('span', { class: 'n', text: '1' }), el('span', { html: `<b>Your first AI agent</b> <span class="t">— focused on ${escapeHtml((r.area.label || '').toLowerCase())}, step by step</span>` })]),
+        el('li', {}, [el('span', { class: 'n', text: '2' }), el('span', { html: '<b>Ready-made models</b> <span class="t">— WhatsApp, Instagram and spreadsheets</span>' })]),
+        el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: '<b>Community and live classes</b> <span class="t">— to get your questions answered every week</span>' })]),
       ]));
-      const btn = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', html: ICON.cap + 'Quero conhecer o curso' });
+      const btn = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', html: ICON.cap + 'I want to know the course' });
       const act = el('div', { class: 'fact' }, [btn]);
-      btn.addEventListener('click', () => finalAction('curso', btn, act, 'Interesse registrado!', 'Demo: nada foi cobrado nem enviado.'));
+      btn.addEventListener('click', () => finalAction('curso', btn, act, 'Interest recorded!', 'Demo: nothing was charged or sent.'));
       box.append(act);
       w.append(box);
     } else if (pp === 'nutrir_com_conteudo') {
       const baixaAutoridade = r.bant.autoridade.score < 2;
-      w.append(el('h2', { text: `${who}, preparamos um material para o seu projeto amadurecer` }));
-      w.append(el('p', { class: 'lead-p', text: 'Pelo que você contou, o próximo passo é levar a ideia adiante com números na mão.' + (baixaAutoridade ? ' Incluímos um modelo para apresentar o projeto a quem decide.' : '') }));
+      w.append(el('h2', { text: `${who}, we put together material to help your project mature` }));
+      w.append(el('p', { class: 'lead-p', text: 'From what you told us, the next step is to move the idea forward with numbers in hand.' + (baixaAutoridade ? ' We included a template to present the project to whoever decides.' : '') }));
       const box = el('div', { class: 'fbox' });
       box.append(el('ul', { class: 'plist' }, [
-        el('li', {}, [el('span', { class: 'n', text: '1' }), el('span', { html: '<b>Guia: 12 processos para automatizar com IA</b> <span class="t">— e quanto cada um economiza</span>' })]),
-        el('li', {}, [el('span', { class: 'n', text: '2' }), el('span', { html: '<b>Planilha de retorno (ROI)</b> <span class="t">— para calcular quanto o projeto se paga</span>' })]),
+        el('li', {}, [el('span', { class: 'n', text: '1' }), el('span', { html: '<b>Guide: 12 processes to automate with AI</b> <span class="t">— and how much each one saves</span>' })]),
+        el('li', {}, [el('span', { class: 'n', text: '2' }), el('span', { html: '<b>Return (ROI) spreadsheet</b> <span class="t">— to calculate how quickly the project pays for itself</span>' })]),
         baixaAutoridade
-          ? el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: '<b>Modelo de apresentação</b> <span class="t">— para aprovar o projeto com a diretoria</span>' })])
-          : el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: `<b>Estudo de caso</b> <span class="t">— ${escapeHtml(AREA_SOL[area])}</span>` })]),
+          ? el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: '<b>Presentation template</b> <span class="t">— to get the project approved by the board</span>' })])
+          : el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: `<b>Case study</b> <span class="t">— ${escapeHtml(AREA_SOL[area])}</span>` })]),
       ]));
-      const btn = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', html: ICON.book + 'Receber o material gratuito' });
+      const btn = el('button', { type: 'button', class: 'jev-btn jev-btn--primary', html: ICON.book + 'Get the free material' });
       const act = el('div', { class: 'fact' }, [btn]);
-      btn.addEventListener('click', () => finalAction('material', btn, act, 'Pronto! Voltamos a falar em 30 dias.', 'Demo: nenhum e-mail foi enviado.'));
+      btn.addEventListener('click', () => finalAction('material', btn, act, 'Done! We will talk again in 30 days.', 'Demo: no email was sent.'));
       box.append(act);
       w.append(box);
     } else {
-      w.append(el('h2', { text: `Obrigado, ${who}!` }));
-      w.append(el('p', { class: 'lead-p', text: 'Pelo que você contou, uma implementação sob medida não é o melhor caminho agora — e tudo bem. Para começar a aprender IA na prática:' }));
+      w.append(el('h2', { text: `Thank you, ${who}!` }));
+      w.append(el('p', { class: 'lead-p', text: 'From what you told us, a tailored implementation is not the best path right now — and that is fine. To start learning AI hands-on:' }));
       const box = el('div', { class: 'fbox' });
       box.append(el('ul', { class: 'plist' }, [
-        el('li', {}, [el('span', { class: 'n', text: '1' }), el('span', { html: `<b><a href="${HUB}">Veja todos os apps do Jev</a></b> <span class="t">— IA decidindo em tempo real</span>` })]),
-        el('li', {}, [el('span', { class: 'n', text: '2' }), el('span', { html: '<b>Escolha um processo pequeno</b> <span class="t">— do seu dia a dia, e meça quanto tempo ele leva</span>' })]),
-        el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: '<b>Volte quando tiver um projeto</b> <span class="t">— o formulário reavalia você na hora</span>' })]),
+        el('li', {}, [el('span', { class: 'n', text: '1' }), el('span', { html: `<b><a href="${HUB}">See all Jev apps</a></b> <span class="t">— AI deciding in real time</span>` })]),
+        el('li', {}, [el('span', { class: 'n', text: '2' }), el('span', { html: '<b>Pick a small process</b> <span class="t">— from your daily routine, and measure how long it takes</span>' })]),
+        el('li', {}, [el('span', { class: 'n', text: '3' }), el('span', { html: '<b>Come back when you have a project</b> <span class="t">— the form re-evaluates you on the spot</span>' })]),
       ]));
       w.append(box);
     }
@@ -841,14 +841,14 @@
     setSlide(w);
   }
 
-  // ------------------------------------------------------------------ painel de leads
+  // ------------------------------------------------------------------ leads dashboard
   let leadFilter = 'todos', leadsData = null, leadsTimer = 0, lastLeadId = null;
   function ago(ts) {
     const s = Math.max(0, (Date.now() - ts) / 1000);
-    if (s < 60) return 'agora';
-    if (s < 3600) return `há ${Math.floor(s / 60)} min`;
-    if (s < 86400) return `há ${Math.floor(s / 3600)} h`;
-    const d = Math.floor(s / 86400); return `há ${d} dia${d > 1 ? 's' : ''}`;
+    if (s < 60) return 'now';
+    if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+    if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+    const d = Math.floor(s / 86400); return `${d} day${d > 1 ? 's' : ''} ago`;
   }
   function spark(ev) {
     const v = (ev || []).map(clamp01);
@@ -861,7 +861,7 @@
     const e = ETAPA[l.etapa] || [l.etapa, ''];
     if (l.etapa === 'reuniao_marcada' && l.reuniao) {
       const d = new Date(l.reuniao.dia + 'T12:00:00');
-      return [e[0], `${d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '')} · ${l.reuniao.hora}`];
+      return [e[0], `${d.toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: '2-digit' }).replace('.', '')} · ${l.reuniao.hora}`];
     }
     return e;
   }
@@ -874,14 +874,14 @@
       el('span', { class: 'lrank', text: '#' + rank }),
       el('span', { class: 'lscore', style: `--v:${l.lead_score};--c:${QCOLOR[q.escolha] || '#8F9EA2'}`, title: 'lead score' }, [el('span', { text: String(l.lead_score) })]),
       el('span', { class: 'lwho' }, [
-        el('b', {}, [l.nome_empresa || '—', l.meu ? el('span', { class: 'jev-badge violet you', text: 'você' }) : null]),
+        el('b', {}, [l.nome_empresa || '—', l.meu ? el('span', { class: 'jev-badge violet you', text: 'you' }) : null]),
         el('span', { text: `${l.cargo || '—'} · ${portePhrase(l.porte) || l.porte || ''}` }),
       ]),
       el('span', { class: 'lq' }, [
         el('span', { class: 'jev-badge ' + t[0], text: `${q.label || ''} ${fmt.pct(q.p)}` }),
-        el('small', { text: `compra 30d ${fmt.pct(l.compra_30_dias)} · ${(CFG.labels.area[l.area] || l.area || '')}` }),
+        el('small', { text: `30d purchase ${fmt.pct(l.compra_30_dias)} · ${(CFG.labels.area[l.area] || l.area || '')}` }),
       ]),
-      el('span', { class: 'lbant', title: 'B = orçamento · A = autoridade · N = necessidade · T = prazo' }, BANT_KEYS.map((k) => {
+      el('span', { class: 'lbant', title: 'B = budget · A = authority · N = need · T = timeline' }, BANT_KEYS.map((k) => {
         const b = (l.bant || {})[k] || { score: 0, nivel: 0 };
         return el('div', { style: `--w:${(b.score / 3) * 100}%;--c:${BCOLORS[b.nivel] || '#8F9EA2'}` }, [`${BANT_LETRA[k]} ${fmt.num(b.score, 1)}`, el('i')]);
       })),
@@ -889,12 +889,12 @@
       el('span', { class: 'lspark', html: spark(l.evolucao) + `<span>${escapeHtml(ago(l.ts))}</span>` }),
     );
     const det = el('div', { class: 'ldet' }, [
-      el('div', {}, [el('b', { text: 'Processo' }), l.processo || '—']),
-      el('div', {}, [el('b', { text: 'Custo por mês' }), l.custo || '—']),
-      el('div', {}, [el('b', { text: 'Verba · prazo' }), `${l.orcamento || '—'} · ${l.prazo || '—'}`]),
-      el('div', {}, [el('b', { text: 'Decisão' }), l.decisao || '—']),
-      el('div', {}, [el('b', { text: 'Custo de qualificar (Jev)' }), `${l.chamadas} chamadas · ${fmt.usd(l.custo_total)}`]),
-      el('div', {}, [el('b', { text: 'Próximo passo do Jev' }), CFG.labels.proximo_passo[l.proximo_passo] || l.proximo_passo]),
+      el('div', {}, [el('b', { text: 'Process' }), l.processo || '—']),
+      el('div', {}, [el('b', { text: 'Monthly cost' }), l.custo || '—']),
+      el('div', {}, [el('b', { text: 'Budget · timeline' }), `${l.orcamento || '—'} · ${l.prazo || '—'}`]),
+      el('div', {}, [el('b', { text: 'Decision' }), l.decisao || '—']),
+      el('div', {}, [el('b', { text: 'Qualification cost (Jev)' }), `${l.chamadas} calls · ${fmt.usd(l.custo_total)}`]),
+      el('div', {}, [el('b', { text: 'Jev next step' }), CFG.labels.proximo_passo[l.proximo_passo] || l.proximo_passo]),
     ]);
     btn.addEventListener('click', () => { const open = row.classList.toggle('open'); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
     row.append(btn, det);
@@ -907,17 +907,17 @@
     $('lvKpis').innerHTML = '';
     const kpi = (label, v, s) => el('div', { class: 'jev-kpi' }, [el('div', { class: 'k', text: label }), el('div', { class: 'v', text: v }), s ? el('div', { class: 's', text: s }) : null]);
     $('lvKpis').append(
-      kpi('Leads (7 dias)', fmt.int(k.total), `${fmt.int(k.hoje)} nas últimas 24\u00a0h`),
-      kpi('Quentes', fmt.int(k.quentes), k.total ? `${fmt.pct(k.quentes / k.total)} do total` : '—'),
-      kpi('Reuniões marcadas', fmt.int(k.reunioes), 'direto no formulário'),
-      kpi('Custo por lead (Jev)', fmt.usd(k.custo_medio), `${fmt.num(k.chamadas_medias, 1)} chamadas por lead, em média`),
+      kpi('Leads (7 days)', fmt.int(k.total), `${fmt.int(k.hoje)} in the last 24\u00a0h`),
+      kpi('Hot', fmt.int(k.quentes), k.total ? `${fmt.pct(k.quentes / k.total)} of the total` : '—'),
+      kpi('Meetings booked', fmt.int(k.reunioes), 'straight from the form'),
+      kpi('Cost per lead (Jev)', fmt.usd(k.custo_medio), `${fmt.num(k.chamadas_medias, 1)} calls per lead, on average`),
     );
     let list = leadsData.leads;
     if (leadFilter === 'quentes') list = list.filter((l) => l.qualificacao.escolha === 'altamente_qualificado');
     if (leadFilter === 'meus') list = list.filter((l) => l.meu);
     const box = $('lvList'); box.innerHTML = '';
     if (!list.length) {
-      box.append(el('div', { class: 'lv-empty' }, [el('div', { class: 'big', html: EMPTY_ART }), el('div', { html: leadFilter === 'todos' ? 'Nenhum lead ainda. Preencha o formulário (ou use um preset) e o lead aparece aqui, <b>já qualificado pelo Jev</b>.' : 'Nenhum lead neste filtro.' })]));
+      box.append(el('div', { class: 'lv-empty' }, [el('div', { class: 'big', html: EMPTY_ART }), el('div', { html: leadFilter === 'todos' ? 'No leads yet. Fill in the form (or use a preset) and the lead shows up here, <b>already qualified by Jev</b>.' : 'No leads in this filter.' })]));
       return;
     }
     list.forEach((l, i) => box.append(leadRow(l, leadsData.leads.indexOf(l) + 1 || i + 1)));
@@ -927,7 +927,7 @@
       leadsData = await api('/api/leads?sessao=' + encodeURIComponent(sessao), undefined, { silent: true });
       setCount(leadsData.kpis.total);
       renderLeads();
-    } catch (e) { $('lvList').innerHTML = ''; $('lvList').append(el('div', { class: 'lv-empty', text: 'Não foi possível carregar os leads agora.' })); }
+    } catch (e) { $('lvList').innerHTML = ''; $('lvList').append(el('div', { class: 'lv-empty', text: 'Could not load the leads right now.' })); }
   }
   function setCount(n, bump) {
     const c = $('leadCount'); c.textContent = fmt.int(n);
@@ -955,7 +955,7 @@
     }
   }
 
-  // ------------------------------------------------------------------ eventos globais
+  // ------------------------------------------------------------------ global events
   $('tabForm').addEventListener('click', () => switchTab('form'));
   $('tabLeads').addEventListener('click', () => switchTab('leads'));
   $('lvFilters').addEventListener('click', (e) => {
@@ -983,17 +983,17 @@
     }
   });
 
-  // ------------------------------------------------------------------ início
+  // ------------------------------------------------------------------ startup
   async function boot() {
     try { CFG = await api('/api/config', undefined, { silent: true }); }
-    catch { $('stage').replaceChildren(el('div', { class: 'jev-empty', text: 'Não foi possível carregar o formulário. Recarregue a página.' })); return; }
+    catch { $('stage').replaceChildren(el('div', { class: 'jev-empty', text: 'Could not load the form. Reload the page.' })); return; }
     CAMPOS = CFG.campos; N = CAMPOS.length;
     $('heroQ').textContent = String(CFG.n_perguntas);
     gauge30 = makeGauge($('gauge30'), 'compra em 30 dias');
     CFG.presets.forEach((p) => $('presets').append(el('button', { type: 'button', class: 'jev-chip', 'data-preset': p.id, html: (PRESET_IC[p.id] || ICON.person) + `<span>${escapeHtml(semEmoji(p.rotulo))}</span>`, onclick: () => runPreset(p) })));
     resetPanel();
     goTo(-1);
-    // autoteste dos instrumentos ao ligar (só na primeira vez): os ponteiros varrem a escala e voltam ao zero
+    // instrument self-test on power-up (first time only): the needles sweep the scale and return to zero
     document.body.classList.add('selftest');
     setTimeout(() => document.body.classList.remove('selftest'), 2600);
     refreshLeadCount();

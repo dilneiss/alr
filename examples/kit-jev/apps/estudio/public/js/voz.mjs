@@ -1,15 +1,15 @@
-// Voz: microfone (Web Speech API do navegador, pt-BR, parciais ao vivo) e "Simular fala", que emite parciais
-// palavra por palavra pelo MESMO caminho do microfone (onTexto(final, parcial)).
+// Voice: microphone (the browser Web Speech API, en-US, live partials) and "Simulate speech", which emits partials
+// word by word through the SAME microphone path (onTexto(final, parcial)).
 export const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 
 export function mensagemErro(err) {
   return ({
-    'not-allowed': 'O navegador bloqueou o microfone. Libere o acesso no cadeado da barra de endereço e tente de novo — ou use Simular fala.',
-    'service-not-allowed': 'O reconhecimento de voz não está liberado neste navegador. Use o Chrome, o Edge ou o Safari — ou use Simular fala.',
-    'audio-capture': 'Nenhum microfone encontrado. Conecte um microfone ou use Simular fala.',
-    network: 'O reconhecimento de voz do navegador precisa de internet e falhou agora. Tente de novo ou use Simular fala.',
-    'language-not-supported': 'O reconhecimento de voz em português não está disponível neste navegador.',
-  })[err] || `O microfone parou (${err}). Tente de novo ou use Simular fala.`;
+    'not-allowed': 'The browser blocked the microphone. Allow access at the padlock in the address bar and try again — or use Simulate speech.',
+    'service-not-allowed': 'Speech recognition is not enabled in this browser. Use Chrome, Edge or Safari — or use Simulate speech.',
+    'audio-capture': 'No microphone found. Connect a microphone or use Simulate speech.',
+    network: 'Browser speech recognition needs internet access and failed right now. Try again or use Simulate speech.',
+    'language-not-supported': 'English speech recognition is not available in this browser.',
+  })[err] || `The microphone stopped (${err}). Try again or use Simulate speech.`;
 }
 
 export function criarMicrofone({ onTexto, onEstado, onNivel }) {
@@ -35,16 +35,16 @@ export function criarMicrofone({ onTexto, onEstado, onNivel }) {
       };
       loop();
       M.medidor = { parar() { cancelAnimationFrame(raf); stream.getTracks().forEach((t) => t.stop()); ac.close().catch(() => {}); } };
-    } catch { /* sem medidor: segue só com o reconhecimento */ }
+    } catch { /* no meter: continue with recognition only */ }
   }
 
   function ligar() {
     if (M.ligado) return desligar();
-    if (!SR) { onEstado('erro', 'Este navegador não tem reconhecimento de voz (o Firefox não tem). Use o Chrome, o Edge ou o Safari — ou use Simular fala, ou digite abaixo.'); return false; }
-    if (!window.isSecureContext) { onEstado('erro', 'O microfone só funciona em conexão segura (https).'); return false; }
+    if (!SR) { onEstado('erro', 'This browser has no speech recognition (Firefox does not). Use Chrome, Edge or Safari — or use Simulate speech, or type below.'); return false; }
+    if (!window.isSecureContext) { onEstado('erro', 'The microphone only works on a secure connection (https).'); return false; }
     let rec;
-    try { rec = new SR(); } catch { onEstado('erro', 'Não consegui iniciar o reconhecimento de voz neste navegador.'); return false; }
-    rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+    try { rec = new SR(); } catch { onEstado('erro', 'Could not start speech recognition in this browser.'); return false; }
+    rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
     rec.onstart = () => { if (M.rec === rec) onEstado('ouvindo'); };
     rec.onresult = (e) => {
       if (M.rec !== rec) return;
@@ -69,7 +69,7 @@ export function criarMicrofone({ onTexto, onEstado, onNivel }) {
       if (M.ligado && !M.fatal) { try { rec.start(); } catch { desligar(true); } }
     };
     Object.assign(M, { ligado: true, rec, fatal: false, anteriores: '', sessao: '' });
-    try { rec.start(); } catch { M.fatal = true; onEstado('erro', 'Não foi possível ligar o microfone neste navegador.'); desligar(true); return false; }
+    try { rec.start(); } catch { M.fatal = true; onEstado('erro', 'Could not turn on the microphone in this browser.'); desligar(true); return false; }
     iniciarMedidor();
     return true;
   }
@@ -78,15 +78,15 @@ export function criarMicrofone({ onTexto, onEstado, onNivel }) {
     const rec = M.rec;
     M.ligado = false; M.rec = null;
     if (M.medidor) { M.medidor.parar(); M.medidor = null; }
-    try { rec && rec.stop(); } catch { /* já parado */ }
+    try { rec && rec.stop(); } catch { /* already stopped */ }
     onNivel && onNivel(0);
-    onEstado('parado', silencioso ? null : 'Microfone desligado.');
+    onEstado('parado', silencioso ? null : 'Microphone off.');
   }
 
   return { ligar, desligar, get ligado() { return M.ligado; } };
 }
 
-// Fala simulada: parciais palavra por palavra, finais a cada fim de frase (como o reconhecedor de verdade).
+// Simulated speech: word-by-word partials, finals at each sentence end (like the real recognizer).
 export function simularFala(texto, { onTexto, onNivel, onFim, velocidade = 1 }) {
   const frases = String(texto).match(/[^.!?]+[.!?]*/g) || [texto];
   let f = 0, w = 0, final = '', timer = null, parado = false, pausado = false;

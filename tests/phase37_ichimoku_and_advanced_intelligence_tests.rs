@@ -1,12 +1,12 @@
-//! Suíte de Testes de Integração da Fase 37:
-//! Indicador Ichimoku Kinko Hyo e Confluência Quádrupla de Nuvem Kumo
+//! Phase 37 Integration Test Suite:
+//! Ichimoku Kinko Hyo Indicator and Quadruple Kumo Cloud Confluence
 //!
-//! Validações rigorosas de:
-//! 1. Cálculo matemático de Tenkan-sen (9), Kijun-sen (26), Senkou Span A (média) e Senkou Span B (52).
+//! Strict validations of:
+//! 1. Mathematical calculation of Tenkan-sen (9), Kijun-sen (26), Senkou Span A (average) and Senkou Span B (52).
 //! 2. Rompimento de Alta da Nuvem (Kumo Breakout + TK Bullish Cross).
-//! 3. Barreira Protetiva de Baixa (Anti-Faca Caindo): Preço abaixo da Nuvem bloqueia compras sumariamente.
-//! 4. Saída Antecipada por Kumo Breakdown: Queda do preço abaixo da Nuvem liquida posições Long para estancar prejuízos.
-//! 5. Exposição e integridade dos dados de Ichimoku no `DeskStatusSnapshot`.
+//! 3. Bearish Protective Barrier (Falling Knife Defense): Price below the Cloud summarily blocks buys.
+//! 4. Early Exit on Kumo Breakdown: Price falling below the Cloud liquidates Long positions to stem losses.
+//! 5. Exposure and integrity of the Ichimoku data in `DeskStatusSnapshot`.
 
 use alr_connectors::trading::{
     generate_synthetic_candles, CryptoTraderEngine, ExchangeSimulationConfig, MultiAssetConfig,
@@ -16,28 +16,28 @@ use alr_connectors::trading::{
 
 #[test]
 fn test_ichimoku_kinko_hyo_mathematical_calculation() {
-    // Gera 60 velas com tendência
+    // Generates 60 trending candles
     let candles = generate_synthetic_candles(1234, 60, 60000.0);
     assert_eq!(candles.len(), 60);
 
     let (tenkan, kijun, span_a, span_b, is_above, is_below, tk_cross, cloud_bull) =
         TechnicalIndicators::calculate_ichimoku(&candles).expect("Ichimoku should compute");
 
-    assert!(tenkan > 0.0, "Tenkan-sen deve ser positivo");
-    assert!(kijun > 0.0, "Kijun-sen deve ser positivo");
-    assert!(span_a > 0.0, "Senkou Span A deve ser positivo");
-    assert!(span_b > 0.0, "Senkou Span B deve ser positivo");
+    assert!(tenkan > 0.0, "Tenkan-sen must be positive");
+    assert!(kijun > 0.0, "Kijun-sen must be positive");
+    assert!(span_a > 0.0, "Senkou Span A must be positive");
+    assert!(span_b > 0.0, "Senkou Span B must be positive");
 
     let expected_span_a = (tenkan + kijun) / 2.0;
     assert!(
         (span_a - expected_span_a).abs() < 1e-4,
-        "Span A deve ser exatamente a média entre Tenkan e Kijun"
+        "Span A must be exactly the average between Tenkan and Kijun"
     );
 
-    // is_above e is_below não podem ser verdadeiros ao mesmo tempo
+    // is_above and is_below cannot both be true at the same time
     assert!(!(is_above && is_below));
 
-    // Valida integração completa em TechnicalIndicators
+    // Validates full integration in TechnicalIndicators
     let indicators = TechnicalIndicators::calculate(&candles).unwrap();
     assert_eq!(indicators.ichimoku_tenkan, tenkan);
     assert_eq!(indicators.ichimoku_kijun, kijun);
@@ -85,7 +85,7 @@ fn test_ichimoku_bullish_kumo_breakout_generates_high_conviction_buy() {
     assert_eq!(
         decision.signal,
         TradingSignal::Buy,
-        "Deve emitir Buy com forte confluência Ichimoku"
+        "Must emit Buy with strong Ichimoku confluence"
     );
     assert!(
         decision
@@ -96,11 +96,11 @@ fn test_ichimoku_bullish_kumo_breakout_generates_high_conviction_buy() {
     );
     assert!(
         decision.probability_buy >= 0.85,
-        "Probabilidade de compra deve ser >= 85%"
+        "Buy probability must be >= 85%"
     );
     assert!(
         decision.position_size_multiplier >= 1.20,
-        "Multiplicador de Kelly deve ser alavancado em alta confluência"
+        "The Kelly multiplier must be leveraged under high confluence"
     );
 }
 
@@ -114,12 +114,12 @@ fn test_ichimoku_bearish_cloud_barrier_blocks_buys_during_downtrend() {
     );
 
     let mut indicators = TechnicalIndicators::default_at_price(140.0);
-    // Mesmo que médias rápidas tenham cruzado temporariamente
+    // Even if the fast averages crossed temporarily
     indicators.ema_9 = 141.0;
     indicators.ema_21 = 140.0;
     indicators.supertrend_direction = 1;
 
-    // Mas o preço está ABAIXO da Nuvem Kumo (Downtrend macro no Ichimoku)
+    // But the price is BELOW the Kumo Cloud (macro downtrend in Ichimoku)
     indicators.ichimoku_span_a = 148.0;
     indicators.ichimoku_span_b = 152.0;
     indicators.ichimoku_is_above_cloud = false;
@@ -131,7 +131,7 @@ fn test_ichimoku_bearish_cloud_barrier_blocks_buys_during_downtrend() {
     assert_eq!(
         decision.signal,
         TradingSignal::Hold,
-        "Preço abaixo da Nuvem de Ichimoku DEVE bloquear compras (Anti-Faca Caindo)"
+        "Price below the Ichimoku Cloud MUST block buys (Falling Knife Defense)"
     );
     assert!(
         decision
@@ -151,7 +151,7 @@ fn test_ichimoku_kumo_breakdown_early_exit_protects_capital() {
         ExchangeSimulationConfig::zero_fee(),
     );
 
-    // Abre posição Long a $3,500
+    // Opens a Long position at $3,500
     let _ = trader
         .execute_order(
             TradingAction::Buy,
@@ -162,7 +162,7 @@ fn test_ichimoku_kumo_breakdown_early_exit_protects_capital() {
         .unwrap();
 
     let mut indicators = TechnicalIndicators::default_at_price(3460.0);
-    // Nuvem Kumo estava entre $3,480 e $3,520, mas preço caiu para $3,460 (acima do stop de $3,430, mas abaixo da nuvem)
+    // The Kumo Cloud was between $3,480 and $3,520, but price fell to $3,460 (above the $3,430 stop, but below the cloud)
     indicators.ichimoku_span_a = 3480.0;
     indicators.ichimoku_span_b = 3520.0;
     indicators.ichimoku_is_above_cloud = false;
@@ -173,7 +173,7 @@ fn test_ichimoku_kumo_breakdown_early_exit_protects_capital() {
     assert_eq!(
         decision.signal,
         TradingSignal::Sell,
-        "Quebra da Nuvem Ichimoku DEVE acionar saída de emergência (Early Exit)"
+        "An Ichimoku Cloud breakdown MUST trigger an emergency exit (Early Exit)"
     );
     assert_eq!(decision.market_regime, "IchimokuReversalExit");
     assert!(
@@ -181,7 +181,7 @@ fn test_ichimoku_kumo_breakdown_early_exit_protects_capital() {
             .confluence_factors
             .iter()
             .any(|f| f.contains("ICHIMOKU_KUMO_BREAKDOWN_EXIT")),
-        "Fator de saída deve citar a quebra da Nuvem Kumo"
+        "The exit factor must mention the Kumo Cloud breakdown"
     );
 }
 
@@ -190,7 +190,7 @@ fn test_ichimoku_data_presence_in_desk_snapshot() {
     let config = MultiAssetConfig::default();
     let mut desk = MultiAssetTraderEngine::new(config);
 
-    // Alimenta 60 velas para BTC
+    // Feeds 60 candles for BTC
     let candles = generate_synthetic_candles(777, 60, 64000.0);
     for c in candles {
         let _ = desk.feed_candle("BTC-USDT", c);
@@ -205,11 +205,11 @@ fn test_ichimoku_data_presence_in_desk_snapshot() {
 
     assert!(
         btc.ichimoku_cloud_top > 0.0,
-        "Topo da Nuvem Ichimoku deve estar calculado"
+        "The top of the Ichimoku Cloud must be computed"
     );
     assert!(
         btc.ichimoku_cloud_bottom > 0.0,
-        "Base da Nuvem Ichimoku deve estar calculada"
+        "The base of the Ichimoku Cloud must be computed"
     );
     assert!(btc.ichimoku_cloud_top >= btc.ichimoku_cloud_bottom);
 }

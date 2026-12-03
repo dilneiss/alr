@@ -7,36 +7,36 @@
       "name": "v98_primary_seed11",
       "base_alrsr1": "data/models/v9_7/v97_primary_seed11.alrsr1",
       "artifact_path": "data/models/v9_8/v98_primary_seed11.alrsr1",
-      "artifact_bytes": 9670804,
-      "train_seconds": 51.02,
-      "peak_vram_mib": 1945.27,
+      "artifact_bytes": 9670654,
+      "train_seconds": 58.12,
+      "peak_vram_mib": 2057.56,
       "nan_steps": 0,
       "cal_summary": {
-        "cal_choice_top1_macro": 0.6955,
+        "cal_choice_top1_macro": 0.6604,
         "cal_dom_top1": {
           "banking": 0.7682,
-          "clinc": 0.5524,
-          "transfer": 0.8226
+          "clinc": 0.5,
+          "transfer": 0.7661
         },
         "cal_v98_gate": {
-          "b_cr": 0.2909,
-          "c_cr": 0.1476,
-          "t_cr": 0.4355,
+          "b_cr": 0.3409,
+          "c_cr": 0.1571,
+          "t_cr": 0.3871,
           "b_far": 0.0449,
           "b_drop_far": 0.0405,
-          "c_far": 0.0141,
-          "c_drop_far": 0.0,
+          "c_far": 0.0211,
+          "c_drop_far": 0.0141,
           "t_far": 0.0238,
-          "mfar_all": 0.0254,
-          "bigk_far": 0.0278,
-          "thr": 0.86,
-          "pa_fl": 0.3,
-          "cc_fl": 0.08
+          "mfar_all": 0.0286,
+          "bigk_far": 0.0556,
+          "thr": 0.72,
+          "pa_fl": 0.24,
+          "cc_fl": 0.05
         },
-        "cal_noul_acc": 0.7253,
+        "cal_noul_acc": 0.6593,
         "cal_score_n": 68,
-        "cal_score_q80": 0.3331,
-        "cal_score_pair_temp": 0.28
+        "cal_score_q80": 0.3693,
+        "cal_score_pair_temp": 0.34
       }
     }
   ]

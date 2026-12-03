@@ -1,27 +1,27 @@
-// Cliente do MODELO LOCAL RÁPIDO do Mini Cluely (llama.cpp, API OpenAI-compatível).
-//   produção:        FAST_LLM_URL=http://llm-fast:8080/v1   (Qwen3-4B-Instruct-2507 Q4_K_M, flash attention, cache de prompt)
-//   desenvolvimento: túnel  ssh -L 8089:127.0.0.1:8089 root@VPS  → FAST_LLM_URL=http://127.0.0.1:8089/v1 (padrão)
-// O que o torna rápido na prática: (1) prompts curtos montados a partir das decisões do Jev; (2) prefixo estável
-// [sistema+contexto][conversa] reaproveitado pelo cache do llama.cpp; (3) AQUECIMENTO: quando o modelo está ocioso,
-// processamos o prefixo da próxima resposta provável, então a 1ª palavra sai em ~0,5 s em vez de ~5 s.
-// Até FAST_LLM_PARALLEL gerações ao mesmo tempo (o servidor precisa de -np igual). Medido no KVM8 com a pergunta B chegando
+// Client for Mini Cluely’s FAST LOCAL MODEL (llama.cpp, OpenAI-compatible API).
+//   production:      FAST_LLM_URL=http://llm-fast:8080/v1   (Qwen3-4B-Instruct-2507 Q4_K_M, flash attention, prompt cache)
+//   development:     tunnel  ssh -L 8089:127.0.0.1:8089 root@VPS  → FAST_LLM_URL=http://127.0.0.1:8089/v1 (default)
+// What makes it fast in practice: (1) short prompts assembled from Jev decisions; (2) a stable prefix
+// [system+context][conversation] reused by llama.cpp’s cache; (3) WARM-UP: when the model is idle,
+// we process the prefix of the next likely answer, so the 1st word comes out in ~0.5 s instead of ~5 s.
+// Up to FAST_LLM_PARALLEL generations at the same time (the server needs the same -np). Measured on KVM8 with question B arriving
 // 1,2 s depois de A: 1 por vez → a 1ª palavra de B sai 3,5–5,2 s depois (espera A acabar); 2 em paralelo → ~1,4 s, cada uma
-// a ~12 tok/s em vez de ~21 (ainda mais rápido que a leitura). Fila curta, sem custo por uso.
+// at ~12 tok/s instead of ~21 (still faster than reading). Short queue, no per-use cost.
 const BASE = (process.env.FAST_LLM_URL || 'http://127.0.0.1:8089/v1').replace(/\/$/, '');
 const MODEL = process.env.FAST_LLM_MODEL || 'qwen3-4b';
 const LABEL = process.env.FAST_LLM_LABEL || 'Qwen3-4B · llama.cpp no servidor';
 const MAX_FILA = +(process.env.FAST_LLM_MAX_QUEUE || 6);
 const PARALELO = Math.max(1, +(process.env.FAST_LLM_PARALLEL || 1));
 
-let ativos = 0;                            // gerações + aquecimentos em curso (cada um ocupa uma vaga do servidor)
-const aquecimentos = new Set();            // aquecimentos em curso (não contam como fila para o usuário)
+let ativos = 0;                            // generations + warm-ups in progress (each takes one server slot)
+const aquecimentos = new Set();            // warm-ups in progress (they do not count as a queue for the user)
 const fila = [];                          // [{ sid, go, cancelar }]
 const stats = { geracoes: 0, aquecimentos: 0, tokens: 0, prompt_n: 0, cache_n: 0, primeiro_ms: [], tok_s: [] };
 
 function proximo() {
   while (fila.length) {
     if (ativos >= PARALELO) {
-      // uma resposta de verdade não espera aquecimento: cancela um (o que ele já leu continua no cache do servidor)
+      // a real answer does not wait for a warm-up: it cancels one (whatever it already read stays in the server cache)
       const a = aquecimentos.values().next().value;
       if (!a) return;
       a.soltar(); a.ctrl.abort();
@@ -51,11 +51,11 @@ export async function pronto(timeoutMs = 2500) {
 
 const erro = (msg, status, code) => Object.assign(new Error(msg), { status, code });
 
-// Processa só o prefixo (max_tokens 1) para deixá-lo no cache. A cada fala: 1 aquecimento, só com o modelo ocioso.
-// Com { todas: true } (partida do app, contexto novo): em todas as vagas livres — medido, a vaga que não foi aquecida lê
+// Processes only the prefix (max_tokens 1) to leave it in the cache. On every utterance: 1 warm-up, only with the model idle.
+// With { todas: true } (app start, new context): in every free slot — measured, a slot that was not warmed up reads
 // o prompt de sistema inteiro de novo (6,8 s em vez de 0,6 s). Aquecer todas a cada fala foi medido e REJEITADO (venda
 // em 2×: pior caso 5,2 s × 2,8 s aquecendo 1): as duas vagas ficavam ocupadas e o llama.cpp demora a largar o cancelado.
-// Uma resposta de verdade que chegue no meio cancela o aquecimento. Devolve a promessa do fim (ou null se não rodou).
+// A real answer that arrives in the middle cancels the warm-up. Returns the completion promise (or null if it did not run).
 export function aquecer(messages, { todas = false } = {}) {
   if (fila.length) return null;
   const n = todas && PARALELO > 1 ? PARALELO - ativos : (ativos ? 0 : 1);
@@ -75,17 +75,17 @@ export function aquecer(messages, { todas = false } = {}) {
   return Promise.all(feitos);
 }
 
-// Gera com streaming. Resposta automática (substituivel) de uma sessão substitui outra automática da MESMA sessão que ainda
-// esperava na fila (a conversa andou); pedidos feitos pelo usuário nunca são descartados. O que está rodando termina. onToken(delta) a cada pedaço. Retorna métricas: ms, primeiro_ms, tokens, tok_s, prompt_n, cache_n.
+// Generates with streaming. An automatic (replaceable) answer of a session replaces another automatic one from the SAME session that was
+// still waiting in the queue (the conversation moved on); requests made by the user are never dropped. What is running finishes. onToken(delta) on every chunk. Returns metrics: ms, primeiro_ms, tokens, tok_s, prompt_n, cache_n.
 export function gerar({ sid, substituivel = false, messages, max_tokens = 120, temperature = 0.4, onToken, onFila, signal }) {
   return new Promise((resolve, reject) => {
     if (substituivel) for (let i = fila.length - 1; i >= 0; i--) if (sid && fila[i].sid === sid && fila[i].substituivel) { fila[i].cancelar(); fila.splice(i, 1); }
-    if (fila.length >= MAX_FILA) return reject(erro('A fila do modelo de texto está cheia agora. Tente de novo em alguns segundos.', 429, 'llm_busy'));
+    if (fila.length >= MAX_FILA) return reject(erro('The text model queue is full right now. Try again in a few seconds.', 429, 'llm_busy'));
     const t0 = performance.now();
     let cancelado = false;
     const item = {
       sid, substituivel,
-      cancelar() { cancelado = true; reject(erro('Substituída por um pedido mais novo.', 409, 'substituida')); },
+      cancelar() { cancelado = true; reject(erro('Replaced by a newer request.', 409, 'substituida')); },
       go: async () => {
         if (cancelado) return terminar();
         if (signal && signal.aborted) { reject(erro('Cancelado.', 499, 'cancelado')); return terminar(); }
@@ -103,7 +103,7 @@ export function gerar({ sid, substituivel = false, messages, max_tokens = 120, t
             });
           } catch (e) {
             prontoCache = { at: 0, v: false };
-            throw erro('O modelo de texto está indisponível agora (ele pode estar reiniciando). Tente de novo em instantes.', 503, 'llm_down');
+            throw erro('The text model is unavailable right now (it may be restarting). Try again in a moment.', 503, 'llm_down');
           }
           if (!r.ok || !r.body) throw erro(`O modelo de texto respondeu ${r.status}.`, 502, 'llm_error');
           const reader = r.body.getReader();
