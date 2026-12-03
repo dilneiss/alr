@@ -2019,7 +2019,12 @@ impl ContinualSemanticStore {
             st.generation += 1;
             None
         };
-        drop(st);
+        };
+
+        // Track actual teacher calls for capability governance
+        if let Some(teacher_ledger) = &mut *TEACHER_LEDGER.lock() {
+            teacher_ledger.record_supervised_observation();
+        }
         self.append_audit(
             "rollback",
             actor,
