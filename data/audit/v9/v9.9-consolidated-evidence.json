@@ -111,6 +111,55 @@
       "kind": "claim_ledger"
     },
     {
+      "path": "data/audit/v9/v9.9.1/citation-grounding.json",
+      "sha256": "29e36a63423a828e716a422b3403d3939754a80b52c94adb6616e2b317915a7d",
+      "bytes": 3633,
+      "schema": 1,
+      "kind": "citation_grounding_shipped_examples"
+    },
+    {
+      "path": "data/audit/v9/v9.9.1/citation-precision-baseline.json",
+      "sha256": "c55b2ae863fc36aaccfbd98f6c9fdb655dc3d30b8a153b824eaa1047ba984653",
+      "bytes": 16926,
+      "schema": 1,
+      "kind": "citation_polarity_regression_baseline"
+    },
+    {
+      "path": "data/audit/v9/v9.9.1/citation-precision-after.json",
+      "sha256": "7fc12912f79537d52f7e574693537c0cb1ce599af0d57ea29e5a5a5ee10cf4ee",
+      "bytes": 16877,
+      "schema": 1,
+      "kind": "citation_polarity_regression_after"
+    },
+    {
+      "path": "data/audit/v9/v9.9.1/citation-precision-heldout.json",
+      "sha256": "7f99bc23f824b63fbc20046b63bfe862636dca819faf4c6e8268be28921808a0",
+      "bytes": 4209,
+      "schema": 1,
+      "kind": "citation_polarity_heldout_authored"
+    },
+    {
+      "path": "data/eval/decisions/v9_9_1/manifest.json",
+      "sha256": "c0b449d5f71d8630aa2752f8a634263dc3571a818832ee232e59234d22825c2e",
+      "bytes": 2211,
+      "schema": 1,
+      "kind": "heldout_corpus_manifest"
+    },
+    {
+      "path": "data/audit/v9/v9.9.1/promotion-verdict.json",
+      "sha256": "9ae98df213b2b2571ed4d4a75e98b75de0a3e09380aec7f2eb96b54aa11f6e99",
+      "bytes": 3826,
+      "schema": 1,
+      "kind": "promotion_verdict"
+    },
+    {
+      "path": "data/audit/v9/v9.9.1/telemetry.json",
+      "sha256": "011c0b29645d3dc3ff4bae7cb8243ade591dda5b4ecf191526fc99a3c7b955c6",
+      "bytes": 5154,
+      "schema": 1,
+      "kind": "development_telemetry"
+    },
+    {
       "path": "data/audit/v9/v9.9-promotion-verdict.json",
       "sha256": "a367122715188830596af2b2a49e234d016daba01df7f0032a34454c23468410",
       "bytes": 4267,

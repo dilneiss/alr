@@ -94,7 +94,12 @@
       var original = element.getAttribute(name);
       if (!original) continue;
       var translated = translateValue(original);
-      if (translated === null) continue;
+      // Never write a value that is already in place: the mutation it would
+      // trigger re-enters this function and loops forever whenever the
+      // dictionary maps a string to itself (for example
+      // "System 1 Online (< 20 µs)").
+      if (translated === null || translated === normalize(original)) continue;
+      if (element.getAttribute(name) === translated) continue;
       if (!stored) {
         stored = {};
         attrOriginals.set(element, stored);
@@ -237,24 +242,8 @@
     document.head.appendChild(style);
   }
 
-  function observe() {
-    if (observer || !document.body) return;
-    observer = new MutationObserver(function (mutations) {
-      if (applying || current !== 'en') return;
-      for (var i = 0; i < mutations.length; i += 1) {
-        var mutation = mutations[i];
-        if (mutation.type === 'childList') {
-          for (var j = 0; j < mutation.addedNodes.length; j += 1) {
-            var added = mutation.addedNodes[j];
-            if (added.nodeType === 1 || added.nodeType === 3) walk(added);
-          }
-        } else if (mutation.type === 'characterData') {
-          translateText(mutation.target);
-        } else if (mutation.type === 'attributes') {
-          translateAttributes(mutation.target);
-        }
-      }
-    });
+  function startObserving() {
+    if (!observer || !document.body) return;
     observer.observe(document.body, {
       childList: true,
       subtree: true,
@@ -262,6 +251,35 @@
       attributes: true,
       attributeFilter: ATTRS
     });
+  }
+
+  function observe() {
+    if (observer || !document.body) return;
+    observer = new MutationObserver(function (mutations) {
+      if (applying || current !== 'en') return;
+      // Our own DOM writes queue new records; pausing the observer around the
+      // pass keeps a translation that maps a value to itself from feeding
+      // back into an endless loop that freezes the page.
+      observer.disconnect();
+      try {
+        for (var i = 0; i < mutations.length; i += 1) {
+          var mutation = mutations[i];
+          if (mutation.type === 'childList') {
+            for (var j = 0; j < mutation.addedNodes.length; j += 1) {
+              var added = mutation.addedNodes[j];
+              if (added.nodeType === 1 || added.nodeType === 3) walk(added);
+            }
+          } else if (mutation.type === 'characterData') {
+            translateText(mutation.target);
+          } else if (mutation.type === 'attributes') {
+            translateAttributes(mutation.target);
+          }
+        }
+      } finally {
+        startObserving();
+      }
+    });
+    startObserving();
   }
 
   function init() {

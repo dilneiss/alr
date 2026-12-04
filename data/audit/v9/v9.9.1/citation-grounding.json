@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "metric": "citation_grounding_precision",
+  "metric_definition": "fraction of emitted citations whose evidence_id resolves to a submitted record, whose matched_excerpt is a verbatim substring of that record's excerpt, and whose sha256 equals the SHA-256 of that excerpt",
+  "not_a_restatement_of": "the unsupported V9.9 claim of 94.7% citation precision over 1,200 questions; no 1,200-question decisions corpus exists in this repository",
+  "executable": "target/release/alr.exe decisions --input examples/decisions/<scenario>.json",
+  "corpus": {
+    "scenarios": 8,
+    "questions": 21,
+    "evidence_records": 14
+  },
+  "counts": {
+    "citations": 22,
+    "resolvable": 22,
+    "excerpt_verbatim": 22,
+    "digest_matches_source_excerpt": 22,
+    "polarity_valid": 22,
+    "polarity_legacy_spelling": 0,
+    "grounded": 22
+  },
+  "polarity_vocabulary": [
+    "conflicting",
+    "contextual",
+    "contradicting",
+    "supporting"
+  ],
+  "polarity_legacy_accepted_on_input_only": [
+    "context",
+    "contradicts",
+    "supports"
+  ],
+  "rates": {
+    "resolvability": 1.0,
+    "excerpt_verbatim": 1.0,
+    "digest_match": 1.0,
+    "polarity_valid": 1.0,
+    "grounded_precision": 1.0
+  },
+  "all_action_authorized_false": true,
+  "per_scenario": [
+    {
+      "scenario": "vendor_onboarding_compliance.json",
+      "questions": 4,
+      "citations": 5,
+      "resolvable": 5,
+      "excerpt_verbatim": 5,
+      "digest_matches_source_excerpt": 5,
+      "polarity_valid": 5,
+      "grounded": 5,
+      "unresolved": []
+    },
+    {
+      "scenario": "support_refund_escalation.json",
+      "questions": 4,
+      "citations": 5,
+      "resolvable": 5,
+      "excerpt_verbatim": 5,
+      "digest_matches_source_excerpt": 5,
+      "polarity_valid": 5,
+      "grounded": 5,
+      "unresolved": []
+    },
+    {
+      "scenario": "pt_br_pix_fraud_triage.json",
+      "questions": 3,
+      "citations": 4,
+      "resolvable": 4,
+      "excerpt_verbatim": 4,
+      "digest_matches_source_excerpt": 4,
+      "polarity_valid": 4,
+      "grounded": 4,
+      "unresolved": []
+    },
+    {
+      "scenario": "prompt_injection_untrusted_web.json",
+      "questions": 2,
+      "citations": 1,
+      "resolvable": 1,
+      "excerpt_verbatim": 1,
+      "digest_matches_source_excerpt": 1,
+      "polarity_valid": 1,
+      "grounded": 1,
+      "unresolved": []
+    },
+    {
+      "scenario": "stale_compliance_certificate.json",
+      "questions": 1,
+      "citations": 0,
+      "resolvable": 0,
+      "excerpt_verbatim": 0,
+      "digest_matches_source_excerpt": 0,
+      "polarity_valid": 0,
+      "grounded": 0,
+      "unresolved": []
+    },
+    {
+      "scenario": "medical_device_lot_quarantine.json",
+      "questions": 2,
+      "citations": 1,
+      "resolvable": 1,
+      "excerpt_verbatim": 1,
+      "digest_matches_source_excerpt": 1,
+      "polarity_valid": 1,
+      "grounded": 1,
+      "unresolved": []
+    },
+    {
+      "scenario": "cloud_sla_incident_severity.json",
+      "questions": 3,
+      "citations": 4,
+      "resolvable": 4,
+      "excerpt_verbatim": 4,
+      "digest_matches_source_excerpt": 4,
+      "polarity_valid": 4,
+      "grounded": 4,
+      "unresolved": []
+    },
+    {
+      "scenario": "contract_renewal_risk.json",
+      "questions": 2,
+      "citations": 2,
+      "resolvable": 2,
+      "excerpt_verbatim": 2,
+      "digest_matches_source_excerpt": 2,
+      "polarity_valid": 2,
+      "grounded": 2,
+      "unresolved": []
+    }
+  ]
+}

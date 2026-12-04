@@ -1,0 +1,641 @@
+alr-cli v0.1.0 (D:\herd\alr\crates\alr-cli)
+├── alr-agent v0.1.0 (D:\herd\alr\crates\alr-agent)
+│   ├── alr-browser v0.1.0 (D:\herd\alr\crates\alr-browser)
+│   │   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core)
+│   │   │   ├── anyhow v1.0.104
+│   │   │   ├── async-trait v0.1.92 (proc-macro)
+│   │   │   │   ├── proc-macro2 v1.0.107
+│   │   │   │   │   └── unicode-ident v1.0.27
+│   │   │   │   ├── quote v1.0.47
+│   │   │   │   │   └── proc-macro2 v1.0.107 (*)
+│   │   │   │   └── syn v3.0.9
+│   │   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       ├── quote v1.0.47 (*)
+│   │   │   │       └── unicode-ident v1.0.27
+│   │   │   ├── chrono v0.4.45
+│   │   │   │   ├── num-traits v0.2.19
+│   │   │   │   ├── serde v1.0.229
+│   │   │   │   │   ├── serde_core v1.0.229
+│   │   │   │   │   └── serde_derive v1.0.229 (proc-macro)
+│   │   │   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │       ├── quote v1.0.47 (*)
+│   │   │   │   │       └── syn v3.0.9 (*)
+│   │   │   │   └── windows-link v0.2.1
+│   │   │   ├── parking_lot v0.12.5
+│   │   │   │   ├── lock_api v0.4.14
+│   │   │   │   │   └── scopeguard v1.2.0
+│   │   │   │   └── parking_lot_core v0.9.12
+│   │   │   │       ├── cfg-if v1.0.5
+│   │   │   │       ├── smallvec v1.16.4
+│   │   │   │       └── windows-link v0.2.1
+│   │   │   ├── serde v1.0.229 (*)
+│   │   │   ├── serde_json v1.0.154
+│   │   │   │   ├── itoa v1.0.18
+│   │   │   │   ├── memchr v2.8.3
+│   │   │   │   ├── serde_core v1.0.229
+│   │   │   │   └── zmij v1.0.23
+│   │   │   └── uuid v1.29.0
+│   │   │       ├── getrandom v0.4.3
+│   │   │       │   └── cfg-if v1.0.5
+│   │   │       └── serde_core v1.0.229
+│   │   ├── alr-perception v0.1.0 (D:\herd\alr\crates\alr-perception)
+│   │   │   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+│   │   │   ├── alr-execution v0.1.0 (D:\herd\alr\crates\alr-execution)
+│   │   │   │   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+│   │   │   │   ├── anyhow v1.0.104
+│   │   │   │   ├── chrono v0.4.45 (*)
+│   │   │   │   ├── parking_lot v0.12.5 (*)
+│   │   │   │   ├── serde v1.0.229 (*)
+│   │   │   │   ├── serde_json v1.0.154 (*)
+│   │   │   │   ├── tokio v1.54.1
+│   │   │   │   │   ├── bytes v1.12.1
+│   │   │   │   │   ├── mio v1.2.4
+│   │   │   │   │   │   └── windows-sys v0.61.2
+│   │   │   │   │   │       └── windows-link v0.2.1
+│   │   │   │   │   ├── parking_lot v0.12.5 (*)
+│   │   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   │   ├── socket2 v0.6.5
+│   │   │   │   │   │   └── windows-sys v0.61.2 (*)
+│   │   │   │   │   ├── tokio-macros v2.7.2 (proc-macro)
+│   │   │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   │   ├── quote v1.0.47 (*)
+│   │   │   │   │   │   └── syn v3.0.9 (*)
+│   │   │   │   │   └── windows-sys v0.61.2 (*)
+│   │   │   │   ├── tracing v0.1.44
+│   │   │   │   │   ├── log v0.4.35
+│   │   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   │   ├── tracing-attributes v0.1.31 (proc-macro)
+│   │   │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   │   ├── quote v1.0.47 (*)
+│   │   │   │   │   │   └── syn v2.0.119
+│   │   │   │   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   │   │       ├── quote v1.0.47 (*)
+│   │   │   │   │   │       └── unicode-ident v1.0.27
+│   │   │   │   │   └── tracing-core v0.1.36
+│   │   │   │   │       └── once_cell v1.21.4
+│   │   │   │   └── uuid v1.29.0 (*)
+│   │   │   ├── alr-world v0.1.0 (D:\herd\alr\crates\alr-world)
+│   │   │   │   ├── anyhow v1.0.104
+│   │   │   │   ├── chrono v0.4.45 (*)
+│   │   │   │   └── serde v1.0.229 (*)
+│   │   │   ├── anyhow v1.0.104
+│   │   │   ├── chrono v0.4.45 (*)
+│   │   │   ├── parking_lot v0.12.5 (*)
+│   │   │   ├── serde v1.0.229 (*)
+│   │   │   ├── serde_json v1.0.154 (*)
+│   │   │   └── tracing v0.1.44 (*)
+│   │   ├── anyhow v1.0.104
+│   │   ├── async-trait v0.1.92 (proc-macro) (*)
+│   │   ├── chrono v0.4.45 (*)
+│   │   ├── parking_lot v0.12.5 (*)
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_json v1.0.154 (*)
+│   │   ├── tokio v1.54.1 (*)
+│   │   ├── tracing v0.1.44 (*)
+│   │   └── uuid v1.29.0 (*)
+│   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+│   ├── alr-learning v0.1.0 (D:\herd\alr\crates\alr-learning)
+│   │   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+│   │   ├── anyhow v1.0.104
+│   │   ├── async-trait v0.1.92 (proc-macro) (*)
+│   │   ├── chrono v0.4.45 (*)
+│   │   ├── rand v0.8.8
+│   │   │   ├── rand_chacha v0.3.1
+│   │   │   │   ├── ppv-lite86 v0.2.21
+│   │   │   │   │   └── zerocopy v0.8.63
+│   │   │   │   └── rand_core v0.6.4
+│   │   │   │       └── getrandom v0.2.17
+│   │   │   │           └── cfg-if v1.0.5
+│   │   │   └── rand_core v0.6.4 (*)
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_json v1.0.154 (*)
+│   │   └── uuid v1.29.0 (*)
+│   ├── alr-llm v0.1.0 (D:\herd\alr\crates\alr-llm)
+│   │   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+│   │   ├── anyhow v1.0.104
+│   │   ├── async-trait v0.1.92 (proc-macro) (*)
+│   │   ├── chrono v0.4.45 (*)
+│   │   ├── reqwest v0.12.28
+│   │   │   ├── base64 v0.22.1
+│   │   │   ├── bytes v1.12.1
+│   │   │   ├── futures-core v0.3.34
+│   │   │   ├── http v1.5.0
+│   │   │   │   ├── bytes v1.12.1
+│   │   │   │   └── itoa v1.0.18
+│   │   │   ├── http-body v1.1.0
+│   │   │   │   ├── bytes v1.12.1
+│   │   │   │   └── http v1.5.0 (*)
+│   │   │   ├── http-body-util v0.1.5
+│   │   │   │   ├── bytes v1.12.1
+│   │   │   │   ├── futures-core v0.3.34
+│   │   │   │   ├── http v1.5.0 (*)
+│   │   │   │   ├── http-body v1.1.0 (*)
+│   │   │   │   └── pin-project-lite v0.2.19
+│   │   │   ├── hyper v1.12.0
+│   │   │   │   ├── atomic-waker v1.1.2
+│   │   │   │   ├── bytes v1.12.1
+│   │   │   │   ├── futures-core v0.3.34
+│   │   │   │   ├── http v1.5.0 (*)
+│   │   │   │   ├── http-body v1.1.0 (*)
+│   │   │   │   ├── httparse v1.10.1
+│   │   │   │   ├── httpdate v1.0.3
+│   │   │   │   ├── itoa v1.0.18
+│   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   ├── smallvec v1.16.4
+│   │   │   │   ├── tokio v1.54.1 (*)
+│   │   │   │   └── want v0.3.2
+│   │   │   │       └── try-lock v0.2.5
+│   │   │   ├── hyper-rustls v0.27.10
+│   │   │   │   ├── http v1.5.0 (*)
+│   │   │   │   ├── hyper v1.12.0 (*)
+│   │   │   │   ├── hyper-util v0.1.21
+│   │   │   │   │   ├── base64 v0.23.1
+│   │   │   │   │   ├── bytes v1.12.1
+│   │   │   │   │   ├── futures-channel v0.3.34
+│   │   │   │   │   │   └── futures-core v0.3.34
+│   │   │   │   │   ├── futures-util v0.3.34
+│   │   │   │   │   │   ├── futures-core v0.3.34
+│   │   │   │   │   │   ├── futures-task v0.3.34
+│   │   │   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   │   │   └── slab v0.4.12
+│   │   │   │   │   ├── http v1.5.0 (*)
+│   │   │   │   │   ├── http-body v1.1.0 (*)
+│   │   │   │   │   ├── httparse v1.10.1
+│   │   │   │   │   ├── hyper v1.12.0 (*)
+│   │   │   │   │   ├── ipnet v2.12.2
+│   │   │   │   │   ├── libc v0.2.191
+│   │   │   │   │   ├── percent-encoding v2.3.2
+│   │   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   │   ├── socket2 v0.6.5 (*)
+│   │   │   │   │   ├── tokio v1.54.1 (*)
+│   │   │   │   │   ├── tower-service v0.3.3
+│   │   │   │   │   └── tracing v0.1.44 (*)
+│   │   │   │   ├── rustls v0.23.46
+│   │   │   │   │   ├── once_cell v1.21.4
+│   │   │   │   │   ├── ring v0.17.14
+│   │   │   │   │   │   ├── cfg-if v1.0.5
+│   │   │   │   │   │   ├── getrandom v0.2.17 (*)
+│   │   │   │   │   │   └── untrusted v0.9.0
+│   │   │   │   │   ├── rustls-pki-types v1.15.1
+│   │   │   │   │   │   └── zeroize v1.9.1
+│   │   │   │   │   ├── rustls-webpki v0.103.16
+│   │   │   │   │   │   ├── ring v0.17.14 (*)
+│   │   │   │   │   │   ├── rustls-pki-types v1.15.1 (*)
+│   │   │   │   │   │   └── untrusted v0.9.0
+│   │   │   │   │   ├── subtle v2.6.1
+│   │   │   │   │   └── zeroize v1.9.1
+│   │   │   │   ├── tokio v1.54.1 (*)
+│   │   │   │   ├── tokio-rustls v0.26.6
+│   │   │   │   │   ├── rustls v0.23.46 (*)
+│   │   │   │   │   └── tokio v1.54.1 (*)
+│   │   │   │   ├── tower-service v0.3.3
+│   │   │   │   └── webpki-roots v1.0.10
+│   │   │   │       └── rustls-pki-types v1.15.1 (*)
+│   │   │   ├── hyper-util v0.1.21 (*)
+│   │   │   ├── log v0.4.35
+│   │   │   ├── percent-encoding v2.3.2
+│   │   │   ├── pin-project-lite v0.2.19
+│   │   │   ├── rustls v0.23.46 (*)
+│   │   │   ├── rustls-pki-types v1.15.1 (*)
+│   │   │   ├── serde v1.0.229 (*)
+│   │   │   ├── serde_json v1.0.154 (*)
+│   │   │   ├── serde_urlencoded v0.7.1
+│   │   │   │   ├── form_urlencoded v1.2.3
+│   │   │   │   │   └── percent-encoding v2.3.2
+│   │   │   │   ├── itoa v1.0.18
+│   │   │   │   ├── ryu v1.0.23
+│   │   │   │   └── serde v1.0.229 (*)
+│   │   │   ├── sync_wrapper v1.0.2
+│   │   │   │   └── futures-core v0.3.34
+│   │   │   ├── tokio v1.54.1 (*)
+│   │   │   ├── tokio-rustls v0.26.6 (*)
+│   │   │   ├── tower v0.5.3
+│   │   │   │   ├── futures-core v0.3.34
+│   │   │   │   ├── futures-util v0.3.34 (*)
+│   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   ├── sync_wrapper v1.0.2 (*)
+│   │   │   │   ├── tokio v1.54.1 (*)
+│   │   │   │   ├── tower-layer v0.3.3
+│   │   │   │   ├── tower-service v0.3.3
+│   │   │   │   └── tracing v0.1.44 (*)
+│   │   │   ├── tower-http v0.6.11
+│   │   │   │   ├── bitflags v2.13.2
+│   │   │   │   ├── bytes v1.12.1
+│   │   │   │   ├── futures-util v0.3.34 (*)
+│   │   │   │   ├── http v1.5.0 (*)
+│   │   │   │   ├── http-body v1.1.0 (*)
+│   │   │   │   ├── pin-project-lite v0.2.19
+│   │   │   │   ├── tower v0.5.3 (*)
+│   │   │   │   ├── tower-layer v0.3.3
+│   │   │   │   ├── tower-service v0.3.3
+│   │   │   │   └── url v2.5.9
+│   │   │   │       ├── form_urlencoded v1.2.3 (*)
+│   │   │   │       ├── idna v1.1.0
+│   │   │   │       │   ├── idna_adapter v1.2.2
+│   │   │   │       │   │   ├── icu_normalizer v2.4.0
+│   │   │   │       │   │   │   ├── icu_collections v2.4.0
+│   │   │   │       │   │   │   │   ├── displaydoc v0.2.7 (proc-macro)
+│   │   │   │       │   │   │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       │   │   │   │   │   ├── quote v1.0.47 (*)
+│   │   │   │       │   │   │   │   │   └── syn v3.0.9 (*)
+│   │   │   │       │   │   │   │   ├── potential_utf v0.1.6
+│   │   │   │       │   │   │   │   │   └── zerovec v0.11.9
+│   │   │   │       │   │   │   │   │       ├── yoke v0.8.4
+│   │   │   │       │   │   │   │   │       │   ├── stable_deref_trait v1.2.1
+│   │   │   │       │   │   │   │   │       │   ├── yoke-derive v0.8.4 (proc-macro)
+│   │   │   │       │   │   │   │   │       │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       │   │   │   │   │       │   │   ├── quote v1.0.47 (*)
+│   │   │   │       │   │   │   │   │       │   │   ├── syn v3.0.9 (*)
+│   │   │   │       │   │   │   │   │       │   │   └── synstructure v0.14.0
+│   │   │   │       │   │   │   │   │       │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       │   │   │   │   │       │   │       ├── quote v1.0.47 (*)
+│   │   │   │       │   │   │   │   │       │   │       └── syn v3.0.9 (*)
+│   │   │   │       │   │   │   │   │       │   └── zerofrom v0.1.8
+│   │   │   │       │   │   │   │   │       │       └── zerofrom-derive v0.1.8 (proc-macro)
+│   │   │   │       │   │   │   │   │       │           ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       │   │   │   │   │       │           ├── quote v1.0.47 (*)
+│   │   │   │       │   │   │   │   │       │           ├── syn v3.0.9 (*)
+│   │   │   │       │   │   │   │   │       │           └── synstructure v0.14.0 (*)
+│   │   │   │       │   │   │   │   │       ├── zerofrom v0.1.8 (*)
+│   │   │   │       │   │   │   │   │       └── zerovec-derive v0.11.7 (proc-macro)
+│   │   │   │       │   │   │   │   │           ├── proc-macro2 v1.0.107 (*)
+│   │   │   │       │   │   │   │   │           ├── quote v1.0.47 (*)
+│   │   │   │       │   │   │   │   │           └── syn v3.0.9 (*)
+│   │   │   │       │   │   │   │   ├── utf8_iter v1.1.0
+│   │   │   │       │   │   │   │   │   └── utf_types v1.0.0
+│   │   │   │       │   │   │   │   ├── yoke v0.8.4 (*)
+│   │   │   │       │   │   │   │   ├── zerofrom v0.1.8 (*)
+│   │   │   │       │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │       │   │   │   ├── icu_normalizer_data v2.4.0
+│   │   │   │       │   │   │   ├── icu_provider v2.4.0
+│   │   │   │       │   │   │   │   ├── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │       │   │   │   │   ├── icu_locale_core v2.4.0
+│   │   │   │       │   │   │   │   │   ├── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │       │   │   │   │   │   ├── litemap v0.8.3
+│   │   │   │       │   │   │   │   │   ├── tinystr v0.8.5
+│   │   │   │       │   │   │   │   │   │   ├── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │       │   │   │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │       │   │   │   │   │   ├── writeable v0.6.4
+│   │   │   │       │   │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │       │   │   │   │   ├── writeable v0.6.4
+│   │   │   │       │   │   │   │   ├── yoke v0.8.4 (*)
+│   │   │   │       │   │   │   │   ├── zerofrom v0.1.8 (*)
+│   │   │   │       │   │   │   │   ├── zerotrie v0.2.5
+│   │   │   │       │   │   │   │   │   ├── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │       │   │   │   │   │   ├── yoke v0.8.4 (*)
+│   │   │   │       │   │   │   │   │   └── zerofrom v0.1.8 (*)
+│   │   │   │       │   │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │       │   │   │   ├── smallvec v1.16.4
+│   │   │   │       │   │   │   └── zerovec v0.11.9 (*)
+│   │   │   │       │   │   └── icu_properties v2.4.0
+│   │   │   │       │   │       ├── displaydoc v0.2.7 (proc-macro) (*)
+│   │   │   │       │   │       ├── icu_collections v2.4.0 (*)
+│   │   │   │       │   │       ├── icu_locale_core v2.4.0 (*)
+│   │   │   │       │   │       ├── icu_properties_data v2.4.0
+│   │   │   │       │   │       ├── icu_provider v2.4.0 (*)
+│   │   │   │       │   │       ├── zerotrie v0.2.5 (*)
+│   │   │   │       │   │       └── zerovec v0.11.9 (*)
+│   │   │   │       │   ├── smallvec v1.16.4
+│   │   │   │       │   └── utf8_iter v1.1.0 (*)
+│   │   │   │       └── percent-encoding v2.3.2
+│   │   │   ├── tower-service v0.3.3
+│   │   │   ├── url v2.5.9 (*)
+│   │   │   └── webpki-roots v1.0.10 (*)
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_json v1.0.154 (*)
+│   │   ├── tokio v1.54.1 (*)
+│   │   ├── tracing v0.1.44 (*)
+│   │   └── uuid v1.29.0 (*)
+│   ├── alr-memory v0.1.0 (D:\herd\alr\crates\alr-memory)
+│   │   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+│   │   ├── anyhow v1.0.104
+│   │   ├── async-trait v0.1.92 (proc-macro) (*)
+│   │   ├── chrono v0.4.45 (*)
+│   │   ├── parking_lot v0.12.5 (*)
+│   │   ├── reqwest v0.12.28 (*)
+│   │   ├── rusqlite v0.41.1
+│   │   │   ├── bitflags v2.13.2
+│   │   │   ├── fallible-iterator v0.3.0
+│   │   │   ├── fallible-streaming-iterator v0.1.9
+│   │   │   ├── hashlink v0.12.2
+│   │   │   │   └── hashbrown v0.17.2
+│   │   │   │       └── foldhash v0.2.0
+│   │   │   ├── libsqlite3-sys v0.39.1
+│   │   │   └── smallvec v1.16.4
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_json v1.0.154 (*)
+│   │   ├── tokio v1.54.1 (*)
+│   │   ├── tracing v0.1.44 (*)
+│   │   └── uuid v1.29.0 (*)
+│   ├── alr-models v0.1.0 (D:\herd\alr\crates\alr-models)
+│   │   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+│   │   ├── alr-execution v0.1.0 (D:\herd\alr\crates\alr-execution) (*)
+│   │   ├── anyhow v1.0.104
+│   │   ├── async-trait v0.1.92 (proc-macro) (*)
+│   │   ├── chrono v0.4.45 (*)
+│   │   ├── hex v0.4.3
+│   │   ├── parking_lot v0.12.5 (*)
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_json v1.0.154 (*)
+│   │   ├── sha2 v0.10.9
+│   │   │   ├── cfg-if v1.0.5
+│   │   │   ├── cpufeatures v0.2.17
+│   │   │   └── digest v0.10.7
+│   │   │       ├── block-buffer v0.10.4
+│   │   │       │   └── generic-array v0.14.7
+│   │   │       │       └── typenum v1.20.1
+│   │   │       ├── crypto-common v0.1.7
+│   │   │       │   ├── generic-array v0.14.7 (*)
+│   │   │       │   └── typenum v1.20.1
+│   │   │       └── subtle v2.6.1
+│   │   ├── thiserror v1.0.69
+│   │   │   └── thiserror-impl v1.0.69 (proc-macro)
+│   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │       ├── quote v1.0.47 (*)
+│   │   │       └── syn v2.0.119 (*)
+│   │   ├── tokio v1.54.1 (*)
+│   │   ├── tracing v0.1.44 (*)
+│   │   └── uuid v1.29.0 (*)
+│   ├── alr-sandbox v0.1.0 (D:\herd\alr\crates\alr-sandbox)
+│   │   ├── hex v0.4.3
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_json v1.0.154 (*)
+│   │   ├── sha2 v0.10.9 (*)
+│   │   └── thiserror v1.0.69 (*)
+│   ├── alr-snake v0.1.0 (D:\herd\alr\crates\alr-snake)
+│   │   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+│   │   ├── alr-execution v0.1.0 (D:\herd\alr\crates\alr-execution) (*)
+│   │   ├── alr-perception v0.1.0 (D:\herd\alr\crates\alr-perception) (*)
+│   │   ├── anyhow v1.0.104
+│   │   ├── rand v0.8.8 (*)
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_json v1.0.154 (*)
+│   │   ├── tokio v1.54.1 (*)
+│   │   └── tracing v0.1.44 (*)
+│   ├── alr-spatial v0.1.0 (D:\herd\alr\crates\alr-spatial)
+│   │   ├── alr-world v0.1.0 (D:\herd\alr\crates\alr-world) (*)
+│   │   ├── anyhow v1.0.104
+│   │   ├── chrono v0.4.45 (*)
+│   │   └── serde v1.0.229 (*)
+│   ├── alr-world v0.1.0 (D:\herd\alr\crates\alr-world) (*)
+│   ├── anyhow v1.0.104
+│   ├── async-trait v0.1.92 (proc-macro) (*)
+│   ├── chrono v0.4.45 (*)
+│   ├── parking_lot v0.12.5 (*)
+│   ├── rand v0.8.8 (*)
+│   ├── serde v1.0.229 (*)
+│   ├── serde_json v1.0.154 (*)
+│   ├── thiserror v1.0.69 (*)
+│   ├── tokio v1.54.1 (*)
+│   ├── tracing v0.1.44 (*)
+│   └── uuid v1.29.0 (*)
+├── alr-browser v0.1.0 (D:\herd\alr\crates\alr-browser) (*)
+├── alr-connectors v0.1.0 (D:\herd\alr\crates\alr-connectors)
+│   ├── anyhow v1.0.104
+│   ├── async-trait v0.1.92 (proc-macro) (*)
+│   ├── axum v0.7.9
+│   │   ├── async-trait v0.1.92 (proc-macro) (*)
+│   │   ├── axum-core v0.4.5
+│   │   │   ├── async-trait v0.1.92 (proc-macro) (*)
+│   │   │   ├── bytes v1.12.1
+│   │   │   ├── futures-util v0.3.34 (*)
+│   │   │   ├── http v1.5.0 (*)
+│   │   │   ├── http-body v1.1.0 (*)
+│   │   │   ├── http-body-util v0.1.5 (*)
+│   │   │   ├── mime v0.3.18
+│   │   │   ├── pin-project-lite v0.2.19
+│   │   │   ├── rustversion v1.0.23 (proc-macro)
+│   │   │   ├── sync_wrapper v1.0.2 (*)
+│   │   │   ├── tower-layer v0.3.3
+│   │   │   ├── tower-service v0.3.3
+│   │   │   └── tracing v0.1.44 (*)
+│   │   ├── bytes v1.12.1
+│   │   ├── futures-util v0.3.34 (*)
+│   │   ├── http v1.5.0 (*)
+│   │   ├── http-body v1.1.0 (*)
+│   │   ├── http-body-util v0.1.5 (*)
+│   │   ├── hyper v1.12.0 (*)
+│   │   ├── hyper-util v0.1.21 (*)
+│   │   ├── itoa v1.0.18
+│   │   ├── matchit v0.7.3
+│   │   ├── memchr v2.8.3
+│   │   ├── mime v0.3.18
+│   │   ├── percent-encoding v2.3.2
+│   │   ├── pin-project-lite v0.2.19
+│   │   ├── rustversion v1.0.23 (proc-macro)
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_json v1.0.154 (*)
+│   │   ├── serde_path_to_error v0.1.20
+│   │   │   ├── itoa v1.0.18
+│   │   │   └── serde_core v1.0.229
+│   │   ├── serde_urlencoded v0.7.1 (*)
+│   │   ├── sync_wrapper v1.0.2 (*)
+│   │   ├── tokio v1.54.1 (*)
+│   │   ├── tower v0.5.3 (*)
+│   │   ├── tower-layer v0.3.3
+│   │   ├── tower-service v0.3.3
+│   │   └── tracing v0.1.44 (*)
+│   ├── chrono v0.4.45 (*)
+│   ├── hex v0.4.3
+│   ├── hmac v0.12.1
+│   │   └── digest v0.10.7 (*)
+│   ├── parking_lot v0.12.5 (*)
+│   ├── regex v1.13.1
+│   │   ├── aho-corasick v1.1.5
+│   │   │   └── memchr v2.8.3
+│   │   ├── memchr v2.8.3
+│   │   ├── regex-automata v0.4.18
+│   │   │   ├── aho-corasick v1.1.5 (*)
+│   │   │   ├── memchr v2.8.3
+│   │   │   └── regex-syntax v0.8.11
+│   │   └── regex-syntax v0.8.11
+│   ├── reqwest v0.12.28 (*)
+│   ├── rusqlite v0.41.1 (*)
+│   ├── serde v1.0.229 (*)
+│   ├── serde_json v1.0.154 (*)
+│   ├── sha2 v0.10.9 (*)
+│   ├── tokio v1.54.1 (*)
+│   ├── tracing v0.1.44 (*)
+│   └── uuid v1.29.0 (*)
+├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+├── alr-environment v0.1.0 (D:\herd\alr\crates\alr-environment)
+│   ├── alr-connectors v0.1.0 (D:\herd\alr\crates\alr-connectors) (*)
+│   ├── alr-world v0.1.0 (D:\herd\alr\crates\alr-world) (*)
+│   ├── anyhow v1.0.104
+│   ├── async-trait v0.1.92 (proc-macro) (*)
+│   ├── chrono v0.4.45 (*)
+│   ├── parking_lot v0.12.5 (*)
+│   ├── serde v1.0.229 (*)
+│   ├── serde_json v1.0.154 (*)
+│   ├── tracing v0.1.44 (*)
+│   └── uuid v1.29.0 (*)
+├── alr-execution v0.1.0 (D:\herd\alr\crates\alr-execution) (*)
+├── alr-games v0.1.0 (D:\herd\alr\crates\alr-games)
+│   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+│   ├── alr-environment v0.1.0 (D:\herd\alr\crates\alr-environment) (*)
+│   ├── alr-learning v0.1.0 (D:\herd\alr\crates\alr-learning) (*)
+│   ├── alr-world v0.1.0 (D:\herd\alr\crates\alr-world) (*)
+│   ├── anyhow v1.0.104
+│   ├── async-trait v0.1.92 (proc-macro) (*)
+│   ├── chrono v0.4.45 (*)
+│   ├── parking_lot v0.12.5 (*)
+│   ├── rand v0.8.8 (*)
+│   ├── serde v1.0.229 (*)
+│   ├── serde_json v1.0.154 (*)
+│   ├── tokio v1.54.1 (*)
+│   ├── tracing v0.1.44 (*)
+│   └── uuid v1.29.0 (*)
+├── alr-learning v0.1.0 (D:\herd\alr\crates\alr-learning) (*)
+├── alr-llm v0.1.0 (D:\herd\alr\crates\alr-llm) (*)
+├── alr-mcp v0.1.0 (D:\herd\alr\crates\alr-mcp)
+│   ├── alr-agent v0.1.0 (D:\herd\alr\crates\alr-agent) (*)
+│   ├── alr-connectors v0.1.0 (D:\herd\alr\crates\alr-connectors) (*)
+│   ├── alr-core v0.1.0 (D:\herd\alr\crates\alr-core) (*)
+│   ├── alr-environment v0.1.0 (D:\herd\alr\crates\alr-environment) (*)
+│   ├── alr-learning v0.1.0 (D:\herd\alr\crates\alr-learning) (*)
+│   ├── alr-llm v0.1.0 (D:\herd\alr\crates\alr-llm) (*)
+│   ├── alr-memory v0.1.0 (D:\herd\alr\crates\alr-memory) (*)
+│   ├── alr-models v0.1.0 (D:\herd\alr\crates\alr-models) (*)
+│   ├── alr-snake v0.1.0 (D:\herd\alr\crates\alr-snake) (*)
+│   ├── alr-spatial v0.1.0 (D:\herd\alr\crates\alr-spatial) (*)
+│   ├── alr-transfer v0.1.0 (D:\herd\alr\crates\alr-transfer)
+│   │   ├── alr-environment v0.1.0 (D:\herd\alr\crates\alr-environment) (*)
+│   │   ├── alr-world v0.1.0 (D:\herd\alr\crates\alr-world) (*)
+│   │   ├── anyhow v1.0.104
+│   │   ├── async-trait v0.1.92 (proc-macro) (*)
+│   │   ├── chrono v0.4.45 (*)
+│   │   ├── parking_lot v0.12.5 (*)
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_json v1.0.154 (*)
+│   │   ├── tracing v0.1.44 (*)
+│   │   └── uuid v1.29.0 (*)
+│   ├── alr-world v0.1.0 (D:\herd\alr\crates\alr-world) (*)
+│   ├── anyhow v1.0.104
+│   ├── axum v0.7.9 (*)
+│   ├── chrono v0.4.45 (*)
+│   ├── parking_lot v0.12.5 (*)
+│   ├── serde v1.0.229 (*)
+│   ├── serde_json v1.0.154 (*)
+│   ├── thiserror v1.0.69 (*)
+│   ├── tokio v1.54.1 (*)
+│   └── tracing v0.1.44 (*)
+├── alr-memory v0.1.0 (D:\herd\alr\crates\alr-memory) (*)
+├── alr-models v0.1.0 (D:\herd\alr\crates\alr-models) (*)
+├── alr-perception v0.1.0 (D:\herd\alr\crates\alr-perception) (*)
+├── alr-sandbox v0.1.0 (D:\herd\alr\crates\alr-sandbox) (*)
+├── alr-semantic v0.1.0 (D:\herd\alr\crates\alr-semantic)
+│   ├── hex v0.4.3
+│   ├── parking_lot v0.12.5 (*)
+│   ├── reqwest v0.12.28 (*)
+│   ├── serde v1.0.229 (*)
+│   ├── serde_json v1.0.154 (*)
+│   ├── sha2 v0.10.9 (*)
+│   ├── thiserror v1.0.69 (*)
+│   ├── tokio v1.54.1 (*)
+│   └── tracing v0.1.44 (*)
+├── alr-serving v0.1.0 (D:\herd\alr\crates\alr-serving)
+│   ├── alr-models v0.1.0 (D:\herd\alr\crates\alr-models) (*)
+│   ├── anyhow v1.0.104
+│   ├── axum v0.7.9 (*)
+│   ├── parking_lot v0.12.5 (*)
+│   ├── serde v1.0.229 (*)
+│   ├── serde_json v1.0.154 (*)
+│   ├── sha2 v0.10.9 (*)
+│   ├── thiserror v1.0.69 (*)
+│   ├── tokio v1.54.1 (*)
+│   ├── tracing v0.1.44 (*)
+│   └── tracing-subscriber v0.3.23
+│       ├── nu-ansi-term v0.50.3
+│       │   └── windows-sys v0.59.0
+│       │       └── windows-targets v0.52.6
+│       │           └── windows_x86_64_msvc v0.52.6
+│       ├── sharded-slab v0.1.7
+│       │   └── lazy_static v1.5.1
+│       ├── smallvec v1.16.4
+│       ├── thread_local v1.1.10
+│       │   └── cfg-if v1.0.5
+│       ├── tracing-core v0.1.36 (*)
+│       └── tracing-log v0.2.0
+│           ├── log v0.4.35
+│           ├── once_cell v1.21.4
+│           └── tracing-core v0.1.36 (*)
+├── alr-snake v0.1.0 (D:\herd\alr\crates\alr-snake) (*)
+├── alr-spatial v0.1.0 (D:\herd\alr\crates\alr-spatial) (*)
+├── alr-transfer v0.1.0 (D:\herd\alr\crates\alr-transfer) (*)
+├── alr-validation v0.1.0 (D:\herd\alr\crates\alr-validation)
+│   ├── anyhow v1.0.104
+│   ├── chrono v0.4.45 (*)
+│   ├── parking_lot v0.12.5 (*)
+│   └── serde v1.0.229 (*)
+├── alr-world v0.1.0 (D:\herd\alr\crates\alr-world) (*)
+├── anyhow v1.0.104
+├── async-trait v0.1.92 (proc-macro) (*)
+├── axum v0.7.9 (*)
+├── chrono v0.4.45 (*)
+├── clap v4.6.7
+│   ├── clap_builder v4.6.7
+│   │   ├── anstream v1.0.0
+│   │   │   ├── anstyle v1.0.14
+│   │   │   ├── anstyle-parse v1.0.0
+│   │   │   │   └── utf8parse v0.2.2
+│   │   │   ├── anstyle-query v1.1.5
+│   │   │   │   └── windows-sys v0.61.2 (*)
+│   │   │   ├── anstyle-wincon v3.0.11
+│   │   │   │   ├── anstyle v1.0.14
+│   │   │   │   ├── once_cell_polyfill v1.70.2
+│   │   │   │   └── windows-sys v0.61.2 (*)
+│   │   │   ├── colorchoice v1.0.5
+│   │   │   ├── is_terminal_polyfill v1.70.2
+│   │   │   └── utf8parse v0.2.2
+│   │   ├── anstyle v1.0.14
+│   │   ├── clap_lex v1.1.1
+│   │   └── strsim v0.11.1
+│   └── clap_derive v4.6.7 (proc-macro)
+│       ├── heck v0.5.0
+│       ├── proc-macro2 v1.0.107 (*)
+│       ├── quote v1.0.47 (*)
+│       └── syn v3.0.9 (*)
+├── colored v2.2.0
+│   ├── lazy_static v1.5.1
+│   └── windows-sys v0.59.0 (*)
+├── hex v0.4.3
+├── hmac v0.12.1 (*)
+├── image v0.25.10
+│   ├── bytemuck v1.25.2
+│   ├── byteorder-lite v0.1.0
+│   ├── image-webp v0.2.4
+│   │   ├── byteorder-lite v0.1.0
+│   │   └── quick-error v2.0.1
+│   ├── moxcms v0.8.1
+│   │   ├── num-traits v0.2.19
+│   │   └── pxfm v0.1.30
+│   ├── num-traits v0.2.19
+│   ├── png v0.18.1
+│   │   ├── bitflags v2.13.2
+│   │   ├── crc32fast v1.5.4
+│   │   │   └── cfg-if v1.0.5
+│   │   ├── fdeflate v0.3.7
+│   │   │   └── simd-adler32 v0.3.10
+│   │   ├── flate2 v1.1.10
+│   │   │   ├── crc32fast v1.5.4 (*)
+│   │   │   └── miniz_oxide v0.9.1
+│   │   │       ├── adler2 v2.0.1
+│   │   │       └── simd-adler32 v0.3.10
+│   │   └── miniz_oxide v0.8.9
+│   │       ├── adler2 v2.0.1
+│   │       └── simd-adler32 v0.3.10
+│   ├── zune-core v0.5.3
+│   └── zune-jpeg v0.5.15
+│       └── zune-core v0.5.3
+├── parking_lot v0.12.5 (*)
+├── rand v0.8.8 (*)
+├── reqwest v0.12.28 (*)
+├── rusqlite v0.41.1 (*)
+├── serde v1.0.229 (*)
+├── serde_json v1.0.154 (*)
+├── sha2 v0.10.9 (*)
+├── thiserror v1.0.69 (*)
+├── tokio v1.54.1 (*)
+├── tracing v0.1.44 (*)
+├── tracing-subscriber v0.3.23 (*)
+└── uuid v1.29.0 (*)

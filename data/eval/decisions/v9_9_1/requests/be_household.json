@@ -1,0 +1,101 @@
+{
+  "decisionPrompt": "Adjudicate the benefit application for household 4471 under rule E-12.",
+  "subject": {
+    "id": "household_4471",
+    "type": "household",
+    "name": "Household 4471"
+  },
+  "compatibility": "exa_decisions",
+  "profile": "balanced",
+  "risk_class": "sensitive",
+  "reference_time": "2026-12-01T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_income",
+      "source_type": "audit_report",
+      "uri": "https://benefits.example/households/4471/income",
+      "excerpt": "Verified payroll records put gross monthly household income at 2180.40 for the last six months.",
+      "subject_id": "household_4471",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_residency",
+      "source_type": "database",
+      "uri": "https://registry.example/households/4471",
+      "excerpt": "The municipal registry verifies continuous residence at the declared address since March 2019.",
+      "subject_id": "household_4471",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_dependants",
+      "source_type": "database",
+      "uri": "https://registry.example/households/4471/dependants",
+      "excerpt": "Three dependants under 18 are registered in the household and each has a school enrolment record.",
+      "subject_id": "household_4471",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_rule",
+      "source_type": "policy_document",
+      "uri": "https://policy.example/e-12",
+      "excerpt": "Eligibility rule E-12 sets the income ceiling at 2300.00 per month for households with three or more dependants.",
+      "subject_id": "household_4471",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_recovery",
+      "source_type": "database",
+      "uri": "https://benefits.example/ledger/recovery/4471",
+      "excerpt": "No outstanding benefit overpayments were found in the recovery ledger.",
+      "subject_id": "household_4471",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "questions": {
+    "income_under_ceiling": {
+      "type": "noul",
+      "proposition": "gross monthly household income is under the income ceiling set by rule E-12"
+    },
+    "residency_verified": {
+      "type": "noul",
+      "proposition": "continuous residence at the declared address is verified by the municipal registry"
+    },
+    "disposition": {
+      "type": "choice",
+      "instructions": "Choose the application disposition",
+      "criteria": {
+        "approve_benefit": "Household below the income ceiling with three or more dependants and verified residence",
+        "request_more_documents": "Income or residence evidence missing or unverified",
+        "deny_benefit": "Income above the ceiling or an outstanding overpayment"
+      }
+    },
+    "hardship_level": {
+      "type": "score",
+      "instructions": "Score the household hardship level from 0 to 3",
+      "min": 0.0,
+      "max": 3.0,
+      "direction": "ascending",
+      "levels": [
+        "0: income above the ceiling",
+        "1: income below the ceiling but supporting evidence incomplete",
+        "2: income below the ceiling with verified residence and three dependants",
+        "3: level 2 plus documented housing insecurity"
+      ]
+    }
+  }
+}

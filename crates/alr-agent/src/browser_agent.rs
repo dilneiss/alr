@@ -97,12 +97,12 @@ impl BrowserSkill {
         let state = alr_browser::BrowserState::new(final_dom, true);
 
         let verified = if self.verification_rule == "login_success" {
-            state.url.contains("dashboard") || state.has_element_with_text("Painel")
+            state.url.contains("dashboard") || state.has_element_with_text("Panel")
         } else if self.verification_rule == "reply_sent" {
             state
                 .alert_or_toast_present
                 .as_ref()
-                .is_some_and(|t| t.contains("sucesso"))
+                .is_some_and(|t| t.contains("success"))
                 || state.has_element_with_text("Resposta formal")
         } else if self.verification_rule == "ticket_opened" {
             state.url.contains("/tickets/") || state.has_element_with_text("Chamado #")

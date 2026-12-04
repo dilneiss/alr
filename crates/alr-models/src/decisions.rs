@@ -1439,6 +1439,101 @@ fn make_citation(
     }
 }
 
+/// Minimum share of a claim's content tokens that a record must cover before it
+/// may carry a committed polarity. Below it the record is background: it may be
+/// cited as `contextual`, never as support or contradiction.
+pub const MIN_DECISIVE_COVERAGE: f64 = 0.5;
+
+/// What a single evidence record does to the claim it is cited for.
+///
+/// Polarity is deliberately **not** a function of topical relevance. Sharing
+/// vocabulary with the question is enough to be `contextual` and never enough to
+/// be `supporting`, because that is how a citation stops meaning anything: every
+/// record that mentions the domain would endorse whichever answer was produced.
+/// The clause-level engine in [`crate::noul_evidence`] decides whether the record
+/// actually addresses the claim (with negation scoping, antonym flips, modality,
+/// temporal resolution and an on-topic coverage gate); this function only maps
+/// that verdict onto the closed [`CitationPolarity`] vocabulary.
+///
+/// Returns the polarity and the record's coverage of the claim's content tokens.
+pub fn attribute_record(state: &str, claim: &str) -> (CitationPolarity, f64) {
+    let ev = crate::noul_evidence::analyze(state, claim);
+    let supports = !ev.supporting.is_empty();
+    let denies = !ev.contradicting.is_empty();
+    let polarity = match (supports, denies) {
+        (true, true) => CitationPolarity::Conflicting,
+        (true, false) => CitationPolarity::Supporting,
+        (false, true) => CitationPolarity::Contradicting,
+        (false, false) => CitationPolarity::Contextual,
+    };
+    (polarity, ev.coverage)
+}
+
+/// Whether a record carries a committed relation to the claim, strong enough to
+/// justify citing it as support or contradiction rather than as background.
+pub fn record_is_decisive(state: &str, claim: &str) -> bool {
+    let (polarity, coverage) = attribute_record(state, claim);
+    polarity != CitationPolarity::Contextual && coverage >= MIN_DECISIVE_COVERAGE
+}
+
+/// The claim a `choice` citation is judged against: the selected candidate's
+/// **discriminating** terms only.
+///
+/// Tokens that every candidate shares cannot separate the options, so keeping
+/// them turns any record that names the domain into "support" for whichever
+/// option was selected (AGENTS.md §3.6: tokens on both sides of the map
+/// discriminate nothing). Only tokens unique to the selected candidate survive.
+fn choice_discriminating_terms(cands: &[Candidate], chosen: &str) -> Vec<String> {
+    let token_sets: Vec<(&str, BTreeSet<String>)> = cands
+        .iter()
+        .map(|c| {
+            (
+                c.label.as_str(),
+                tokenize_folded_words(&c.description).into_iter().collect(),
+            )
+        })
+        .collect();
+    let Some((_, chosen_tokens)) = token_sets.iter().find(|(label, _)| *label == chosen) else {
+        return Vec::new();
+    };
+    let mut terms: Vec<String> = chosen_tokens
+        .iter()
+        .filter(|t| t.len() >= 3)
+        .filter(|t| {
+            !token_sets
+                .iter()
+                .any(|(label, set)| *label != chosen && set.contains(*t))
+        })
+        .cloned()
+        .collect();
+    if terms.is_empty() {
+        terms = chosen_tokens.iter().cloned().collect();
+        terms.sort();
+    }
+    terms
+}
+
+/// The claim a `score` citation is judged against: the written conditions of the
+/// rubric at and above the level that was awarded.
+///
+/// A rubric encodes ascending quality, so the awarded level and everything above it
+/// is what the grade actually asserts. Evidence about a lower level cannot justify
+/// the grade, and treating every relevant record as support (the previous
+/// behaviour) told the reader that all four records endorsed the score.
+fn score_claim_text(levels: &[&str], awarded_level: usize) -> String {
+    let qualifying: Vec<&str> = levels
+        .iter()
+        .enumerate()
+        .filter(|(idx, _)| *idx >= awarded_level)
+        .map(|(_, desc)| *desc)
+        .collect();
+    if qualifying.is_empty() {
+        levels.join(". ")
+    } else {
+        qualifying.join(". ")
+    }
+}
+
 fn calibrate_optional(
     ctx: &DecisionsEvalContext<'_>,
     primitive: &str,
@@ -1773,10 +1868,29 @@ fn evaluate_choice_question(
         (None, "uncalibrated".to_string())
     };
 
+    // Attribution: only a record that actually addresses the *selected* candidate's
+    // discriminating terms may be cited as supporting or contradicting it.
+    let claim = chosen_label
+        .as_deref()
+        .and_then(|lbl| {
+            qspec
+                .criteria
+                .as_ref()
+                .and_then(|c| parse_choice_candidates(c).ok())
+                .map(|cands| choice_discriminating_terms(&cands, lbl).join(" "))
+        })
+        .unwrap_or_default();
     let citations: Vec<EvidenceCitation> = top_ev
         .iter()
         .take(3)
-        .map(|(p, r)| make_citation(p, *r, CitationPolarity::Supporting))
+        .map(|(p, r)| {
+            let polarity = if claim.is_empty() || abstained {
+                CitationPolarity::Contextual
+            } else {
+                attribute_record(&p.clean_excerpt, &claim).0
+            };
+            make_citation(p, *r, polarity)
+        })
         .collect();
 
     let (status, answer, refusal_reason) = if abstained || chosen_label.is_none() {
@@ -1869,9 +1983,22 @@ fn evaluate_noul_question(
     let mut best_true_conf = 0.0f64;
     let mut best_false_conf = 0.0f64;
     let mut saw_item_conflict = false;
+    let mut background_cits: Vec<EvidenceCitation> = Vec::new();
+    let mut addressed = false;
 
     let eval_epoch = build_eval_epoch(ctx, profile);
     for (prep, rel) in &top_ev {
+        // Attribution decides whether this record may speak to the proposition at
+        // all. A record that only shares vocabulary is background: it stays cited
+        // (as `contextual`), but it can never settle the state. This is the guard
+        // against "semantic relevance implies support" and against a topical
+        // neighbour inventing a cross-evidence conflict.
+        let (attributed, coverage) = attribute_record(&prep.clean_excerpt, &prop);
+        if attributed == CitationPolarity::Contextual || coverage < MIN_DECISIVE_COVERAGE {
+            background_cits.push(make_citation(prep, *rel, CitationPolarity::Contextual));
+            continue;
+        }
+        addressed = true;
         let out = evaluate_noul_v93_scoped(
             &prep.clean_excerpt,
             &prop,
@@ -1879,27 +2006,55 @@ fn evaluate_noul_question(
             cal_prof.as_ref(),
             Some(&eval_epoch),
         );
-        match out.state {
-            NoulDecisionState::True => {
-                best_true_conf = best_true_conf.max(out.confidence);
+        // The doctrine the citation contract states — "a citation corresponds to
+        // the record's actual relation to the claim" — is what `attribute_record`
+        // computes, so it has precedence. The relation evaluator is consulted for
+        // its calibrated confidence when it agrees, and is otherwise overruled by
+        // the auditable coverage figure rather than allowed to relabel a record
+        // whose relation the clause engine already resolved (its negation handling
+        // is wide-scope; a lexical overlap count is not).
+        let agrees = matches!(
+            (out.state, attributed),
+            (NoulDecisionState::True, CitationPolarity::Supporting)
+                | (NoulDecisionState::False, CitationPolarity::Contradicting)
+                | (
+                    NoulDecisionState::ConflictingEvidence,
+                    CitationPolarity::Conflicting
+                )
+        );
+        let record_conf = if agrees {
+            out.confidence
+        } else {
+            coverage.min(0.9)
+        };
+        match attributed {
+            CitationPolarity::Supporting => {
+                best_true_conf = best_true_conf.max(record_conf);
                 support_cits.push(make_citation(prep, *rel, CitationPolarity::Supporting));
             }
-            NoulDecisionState::False => {
-                best_false_conf = best_false_conf.max(out.confidence);
+            CitationPolarity::Contradicting => {
+                best_false_conf = best_false_conf.max(record_conf);
                 contra_cits.push(make_citation(prep, *rel, CitationPolarity::Contradicting));
             }
-            NoulDecisionState::ConflictingEvidence => {
+            CitationPolarity::Conflicting => {
                 saw_item_conflict = true;
                 contra_cits.push(make_citation(prep, *rel, CitationPolarity::Conflicting));
             }
-            NoulDecisionState::Unknown => {}
+            CitationPolarity::Contextual => {}
         }
     }
 
-    let (final_state, final_conf, reason_str, joint_probs) = if (!support_cits.is_empty()
-        && !contra_cits.is_empty())
-        || saw_item_conflict
-    {
+    let (final_state, final_conf, reason_str, joint_probs) = if !addressed {
+        // No active record addresses the proposition. Affirming or negating it from
+        // topical overlap alone would be an unsupported confident answer, so UNKNOWN
+        // is preserved instead of being decided by the neighbours of the question.
+        (
+            NoulDecisionState::Unknown,
+            0.0,
+            "no active record addresses the proposition".to_string(),
+            BTreeMap::new(),
+        )
+    } else if (!support_cits.is_empty() && !contra_cits.is_empty()) || saw_item_conflict {
         (
             NoulDecisionState::ConflictingEvidence,
             best_true_conf.max(best_false_conf).min(0.65),
@@ -1960,35 +2115,24 @@ fn evaluate_noul_question(
             .as_deref()
             .is_some_and(|m| m.eq_ignore_ascii_case("exa_boolean_nullable"));
 
+    // `citations` means evidence *for the answer*. A record that only shares
+    // vocabulary with the proposition is not that, so it is not listed here: an
+    // answer that is resolved claims exactly the records that settle it. Background
+    // records are still cited when the engine withholds an answer, because then
+    // "what was read, and why it did not settle the question" is the answer.
     let (status, answer, refusal_reason, citations, contradicting) = match final_state {
         NoulDecisionState::True => (
             DecisionResolutionStatus::Resolved,
             Value::Bool(true),
             None,
-            if support_cits.is_empty() {
-                top_ev
-                    .iter()
-                    .take(2)
-                    .map(|(p, r)| make_citation(p, *r, CitationPolarity::Supporting))
-                    .collect()
-            } else {
-                support_cits
-            },
+            support_cits,
             Vec::new(),
         ),
         NoulDecisionState::False => (
             DecisionResolutionStatus::Resolved,
             Value::Bool(false),
             None,
-            if contra_cits.is_empty() {
-                top_ev
-                    .iter()
-                    .take(2)
-                    .map(|(p, r)| make_citation(p, *r, CitationPolarity::Contradicting))
-                    .collect()
-            } else {
-                contra_cits.clone()
-            },
+            contra_cits,
             Vec::new(),
         ),
         NoulDecisionState::ConflictingEvidence => (
@@ -2000,15 +2144,7 @@ fn evaluate_noul_question(
                 format!("conflicting evidence preserves uncertainty ({reason_str})")
             }),
             support_cits,
-            if contra_cits.is_empty() {
-                top_ev
-                    .iter()
-                    .take(2)
-                    .map(|(p, r)| make_citation(p, *r, CitationPolarity::Conflicting))
-                    .collect()
-            } else {
-                contra_cits
-            },
+            contra_cits,
         ),
         NoulDecisionState::Unknown => {
             let (fallback_status, fallback_reason) = empty_evidence_status(qspec, req, shared);
@@ -2026,17 +2162,14 @@ fn evaluate_noul_question(
             } else {
                 "insufficient evidence: UNKNOWN preserved (never coerced to false)".to_string()
             };
-            (
-                final_status,
-                Value::Null,
-                Some(msg),
-                top_ev
-                    .iter()
-                    .take(2)
-                    .map(|(p, r)| make_citation(p, *r, CitationPolarity::Contextual))
-                    .collect(),
-                Vec::new(),
-            )
+            // A stale/out-of-scope/refused answer is about the evidence set, so it
+            // lists what was read. A plain abstention claims nothing and cites nothing.
+            let cited = if final_status == DecisionResolutionStatus::Abstained {
+                Vec::new()
+            } else {
+                background_cits.drain(..).take(2).collect()
+            };
+            (final_status, Value::Null, Some(msg), cited, Vec::new())
         }
     };
 
@@ -2135,10 +2268,26 @@ fn evaluate_score_question(
                 "multi_criteria_score",
             )
         };
+        let dimensions: Vec<&str> = mc
+            .criteria
+            .iter()
+            .flat_map(|c| {
+                std::iter::once(c.criterion_id.as_str())
+                    .chain(c.rubric.levels.iter().map(|lv| lv.description.as_str()))
+            })
+            .collect();
+        let claim = score_claim_text(&dimensions, 0);
         let citations: Vec<EvidenceCitation> = top_ev
             .iter()
             .take(3)
-            .map(|(p, r)| make_citation(p, *r, CitationPolarity::Supporting))
+            .map(|(p, r)| {
+                let polarity = if out.abstained || claim.is_empty() {
+                    CitationPolarity::Contextual
+                } else {
+                    attribute_record(&p.clean_excerpt, &claim).0
+                };
+                make_citation(p, *r, polarity)
+            })
             .collect();
         let status = if out.abstained {
             DecisionResolutionStatus::Abstained
@@ -2223,10 +2372,23 @@ fn evaluate_score_question(
             &out.reason,
         )
     };
+    let level_descriptions: Vec<&str> = rubric
+        .levels
+        .iter()
+        .map(|lv| lv.description.as_str())
+        .collect();
+    let claim = score_claim_text(&level_descriptions, out.level);
     let citations: Vec<EvidenceCitation> = top_ev
         .iter()
         .take(3)
-        .map(|(p, r)| make_citation(p, *r, CitationPolarity::Supporting))
+        .map(|(p, r)| {
+            let polarity = if out.abstained || claim.is_empty() {
+                CitationPolarity::Contextual
+            } else {
+                attribute_record(&p.clean_excerpt, &claim).0
+            };
+            make_citation(p, *r, polarity)
+        })
         .collect();
     let status = if out.abstained {
         DecisionResolutionStatus::Abstained
@@ -2334,6 +2496,105 @@ mod tests {
         let msg = err.to_string();
         assert!(msg.contains("unknown citation polarity"), "{msg}");
         assert!(msg.contains("supporting"), "{msg}");
+    }
+
+    #[test]
+    fn attribution_reads_the_claim_not_the_vocabulary() {
+        // The record restates the claim: it supports it.
+        let claim = "Vendor A0 holds active SOC 2 Type II certification";
+        assert_eq!(
+            attribute_record(
+                "Vendor A0 holds active SOC 2 Type II certification with zero open critical exceptions.",
+                claim
+            )
+            .0,
+            CitationPolarity::Supporting
+        );
+        // A topical neighbour that asserts something else is background, never
+        // support. This is the case the previous relevance-count rule got wrong.
+        assert_eq!(
+            attribute_record(
+                "Sanctions and adverse-media screening returned no matches for Vendor A0.",
+                claim
+            )
+            .0,
+            CitationPolarity::Contextual
+        );
+        assert!(
+            attribute_record(
+                "Vendor A0 was onboarded in 2021 and has two active contracts.",
+                claim
+            )
+            .0 == CitationPolarity::Contextual
+        );
+    }
+
+    #[test]
+    fn attribution_resolves_wide_scope_negation() {
+        // "No ... has been executed" negates the predicate across a long span; the
+        // record contradicts the claim rather than supporting it.
+        let (polarity, coverage) = attribute_record(
+            "No GDPR Data Processing Addendum has been executed by Vendor A0.",
+            "A GDPR Data Processing Addendum is executed by Vendor A0",
+        );
+        assert_eq!(polarity, CitationPolarity::Contradicting);
+        assert!(coverage >= MIN_DECISIVE_COVERAGE);
+    }
+
+    #[test]
+    fn decisiveness_is_not_relevance() {
+        let claim = "Vendor A0 holds active SOC 2 Type II certification";
+        assert!(record_is_decisive(
+            "Vendor A0 holds active SOC 2 Type II certification.",
+            claim
+        ));
+        assert!(!record_is_decisive(
+            "Vendor A0 holds two active contracts.",
+            claim
+        ));
+        // Nothing in the evidence addresses an unrelated proposition, so the
+        // runtime must not be able to settle it from any of these records.
+        assert!(!record_is_decisive(
+            "Vendor A0 holds active SOC 2 Type II certification.",
+            "Vendor A0 has agreed to a five year exclusive supply commitment"
+        ));
+    }
+
+    #[test]
+    fn choice_terms_drop_what_every_candidate_shares() {
+        let cands = vec![
+            Candidate::new(
+                "approve_vendor",
+                "Current attestation and executed DPA with no sanctions match",
+            ),
+            Candidate::new(
+                "manual_security_review",
+                "Missing or expired certification requiring manual review",
+            ),
+            Candidate::new("reject_vendor", "Confirmed sanctions screening match"),
+        ];
+        let manual = choice_discriminating_terms(&cands, "manual_security_review");
+        assert!(manual.contains(&"manual".to_string()));
+        assert!(manual.contains(&"review".to_string()));
+        // "sanctions" and "match" also appear in reject_vendor, so they cannot
+        // justify the manual-review option.
+        assert!(!manual.contains(&"sanctions".to_string()));
+        assert!(!manual.contains(&"match".to_string()));
+    }
+
+    #[test]
+    fn score_claim_keeps_the_awarded_level_and_above() {
+        let levels = [
+            "0: sanctions match or prohibition",
+            "1: unverified controls",
+            "2: partial documentation",
+            "3: current attestation and executed DPA",
+        ];
+        let claim = score_claim_text(&levels, 2);
+        assert!(!claim.contains("sanctions match"));
+        assert!(!claim.contains("unverified controls"));
+        assert!(claim.contains("partial documentation"));
+        assert!(claim.contains("current attestation and executed DPA"));
     }
 
     fn mk_ev(id: &str, excerpt: &str, trust: TrustTier) -> DecisionEvidenceItem {

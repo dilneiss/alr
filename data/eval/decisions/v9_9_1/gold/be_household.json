@@ -1,0 +1,57 @@
+{
+  "income_under_ceiling": {
+    "gold_answer": true,
+    "gold_polarity": {
+      "ev_income": "supporting",
+      "ev_residency": "contextual",
+      "ev_dependants": "contextual",
+      "ev_rule": "supporting",
+      "ev_recovery": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_income",
+      "ev_rule"
+    ]
+  },
+  "residency_verified": {
+    "gold_answer": true,
+    "gold_polarity": {
+      "ev_income": "contextual",
+      "ev_residency": "supporting",
+      "ev_dependants": "contextual",
+      "ev_rule": "contextual",
+      "ev_recovery": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_residency"
+    ]
+  },
+  "disposition": {
+    "gold_answer": "approve_benefit",
+    "gold_polarity": {
+      "ev_income": "supporting",
+      "ev_residency": "supporting",
+      "ev_dependants": "supporting",
+      "ev_rule": "supporting",
+      "ev_recovery": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_income",
+      "ev_rule"
+    ]
+  },
+  "hardship_level": {
+    "gold_answer": 2.0,
+    "gold_polarity": {
+      "ev_income": "supporting",
+      "ev_residency": "supporting",
+      "ev_dependants": "supporting",
+      "ev_rule": "contextual",
+      "ev_recovery": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_income",
+      "ev_residency"
+    ]
+  }
+}

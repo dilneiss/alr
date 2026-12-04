@@ -1,0 +1,27 @@
+{
+  "all_gates_passed": false,
+  "artifacts": {
+    "v9_8_primary.alrka": {
+      "disk_bytes": 9098959,
+      "sha256": "3a778d4bfb2791d9adcd350ef996d591bc442b40fb5f86d43a0d7826b8dde803",
+      "weight_ram_bytes": 7892917
+    },
+    "v9_8_primary.alrsr1": {
+      "disk_bytes": 9670804,
+      "sha256": "7c7ab57c0b2eb1cff3323c205fb00a76133fb9e6f16ad7b0b3bb05a60c48e5f8",
+      "weight_ram_bytes": 7892832
+    }
+  },
+  "candidates_count": 4,
+  "evidence_files_copied": 43,
+  "frozen_at": "unix:1796303930",
+  "gates_passed": 8,
+  "gates_total": 13,
+  "locked_candidate": "models/v9_8/v9_8_primary.alrsr1",
+  "manifest_sha256": "552e87906766bc757f5a85fdc9994cc998cccc58a13f3385f55dcbcc96dcb29b",
+  "schema": 1,
+  "snapshot_id": "34ee2722038b-444d43413796894304550061",
+  "status": "frozen_experimental_not_promoted",
+  "submission_manifest": "models/frozen/v9.8/submission-manifest.json",
+  "verify_only_passed": true
+}

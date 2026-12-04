@@ -1,4 +1,4 @@
-//! Gerenciador de Tarefas em Segundo Plano e Despachante de Wakeup (Estilo AgentScope & Superior)
+//! Background Task Manager and Wakeup Dispatcher (AgentScope & Superior style)
 //!
 //! Lets long-running tools (training, compilation, massive benchmarking,
 //! extensive web scraping) be offloaded to background threads.
@@ -13,7 +13,7 @@ use std::sync::Arc;
 use std::time::Instant;
 use tokio::sync::mpsc;
 
-/// Estado do ciclo de vida da tarefa em segundo plano
+/// Lifecycle state of a background task
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BackgroundTaskState {
     Running,
@@ -25,10 +25,10 @@ pub enum BackgroundTaskState {
 impl BackgroundTaskState {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Running => "Em Execução",
-            Self::Completed => "Concluída com Sucesso",
-            Self::Failed => "Falha na Execução",
-            Self::Canceled => "Cancelada",
+            Self::Running => "Running",
+            Self::Completed => "Completed Successfully",
+            Self::Failed => "Execution Failed",
+            Self::Canceled => "Canceled",
         }
     }
 }
@@ -59,7 +59,7 @@ pub struct WakeupNotification {
     pub emitted_at_epoch_ms: u128,
 }
 
-/// Recibo imediato devolvido ao agente ao despachar a tarefa
+/// Immediate receipt returned to the agent when dispatching the task
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TaskSubmissionReceipt {
     pub task_id: String,
@@ -69,7 +69,7 @@ pub struct TaskSubmissionReceipt {
     pub latency_micros: u128,
 }
 
-/// Gerenciador de Tarefas em Segundo Plano e Despachante de Wakeup
+/// Background Task Manager and Wakeup Dispatcher
 #[derive(Clone)]
 pub struct BackgroundTaskManager {
     tasks: Arc<RwLock<HashMap<String, BackgroundTaskRecord>>>,
@@ -127,7 +127,7 @@ impl BackgroundTaskManager {
 
         self.tasks.write().insert(task_id.clone(), record);
 
-        // Dispara worker assíncrono em background
+        // Spawns background async worker
         let tasks_arc = self.tasks.clone();
         let tx = self.wakeup_sender.clone();
         let tid = task_id.clone();
@@ -144,7 +144,7 @@ impl BackgroundTaskManager {
                 .map(|d| d.as_millis())
                 .unwrap_or(0);
 
-            // Atualiza registro de conclusão
+            // Updates completion record
             {
                 let mut map = tasks_arc.write();
                 if let Some(task) = map.get_mut(&tid) {
@@ -154,7 +154,7 @@ impl BackgroundTaskManager {
                 }
             }
 
-            // Emite notificação de Wakeup no canal
+            // Emits wakeup notification on channel
             let notif = WakeupNotification {
                 notification_id: format!("notif_{}", uuid::Uuid::new_v4().simple()),
                 task_id: tid,
@@ -169,7 +169,7 @@ impl BackgroundTaskManager {
         });
 
         let ack = format!(
-            "Tarefa '{}' (#{description}) delegada para execução assíncrona em background.",
+            "Task '{}' (#{description}) delegated for asynchronous background execution.",
             tool_name
         );
 
@@ -203,18 +203,18 @@ impl BackgroundTaskManager {
     pub fn cancel_task(&self, task_id: &str) -> Result<()> {
         let mut map = self.tasks.write();
         let Some(task) = map.get_mut(task_id) else {
-            bail!("Tarefa '{}' não encontrada para cancelamento", task_id);
+            bail!("Task '{}' not found for cancellation", task_id);
         };
 
         if task.state == BackgroundTaskState::Running {
             task.state = BackgroundTaskState::Canceled;
             task.error_message =
-                Some("Cancelada por instrução explícita do supervisor".to_string());
+                Some("Canceled by explicit supervisor instruction".to_string());
         }
         Ok(())
     }
 
-    /// Lista todas as tarefas registradas
+    /// Lists all registered tasks
     pub fn list_tasks(&self) -> Vec<BackgroundTaskRecord> {
         self.tasks.read().values().cloned().collect()
     }

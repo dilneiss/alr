@@ -1,0 +1,126 @@
+{
+  "k_latency_f32_dequantized": {
+    "K_10": {
+      "cold_uncached_p50_ms": 11.2338,
+      "warm_pool_p50_ms": 1.3366
+    },
+    "K_100": {
+      "cold_uncached_p50_ms": 93.15719999999999,
+      "warm_pool_p50_ms": 2.0617
+    },
+    "K_150": {
+      "cold_uncached_p50_ms": 284.67130000000003,
+      "warm_pool_p50_ms": 2.5254000000000003
+    },
+    "K_2": {
+      "cold_uncached_p50_ms": 2.7838,
+      "warm_pool_p50_ms": 0.30469999999999997
+    },
+    "K_3": {
+      "cold_uncached_p50_ms": 3.7308,
+      "warm_pool_p50_ms": 0.43820000000000003
+    },
+    "K_30": {
+      "cold_uncached_p50_ms": 29.033,
+      "warm_pool_p50_ms": 3.8411999999999997
+    },
+    "K_50": {
+      "cold_uncached_p50_ms": 51.040299999999995,
+      "warm_pool_p50_ms": 2.0576000000000003
+    }
+  },
+  "k_latency_int8_compact": {
+    "K_10": {
+      "cold_uncached_p50_ms": 31.342000000000002,
+      "warm_pool_p50_ms": 3.5726
+    },
+    "K_100": {
+      "cold_uncached_p50_ms": 318.96799999999996,
+      "warm_pool_p50_ms": 5.430400000000001
+    },
+    "K_150": {
+      "cold_uncached_p50_ms": 455.1968,
+      "warm_pool_p50_ms": 6.571300000000001
+    },
+    "K_2": {
+      "cold_uncached_p50_ms": 9.156600000000001,
+      "warm_pool_p50_ms": 0.7426
+    },
+    "K_3": {
+      "cold_uncached_p50_ms": 12.468699999999998,
+      "warm_pool_p50_ms": 1.1188
+    },
+    "K_30": {
+      "cold_uncached_p50_ms": 92.7497,
+      "warm_pool_p50_ms": 5.5695
+    },
+    "K_50": {
+      "cold_uncached_p50_ms": 164.7595,
+      "warm_pool_p50_ms": 6.3271999999999995
+    }
+  },
+  "provenance": {
+    "dataset": "cpu_kernel_profile",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "72c367248ee4fcf3036cf8f5498a65288795644dd52c03204dad779f8126da3d",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 50,
+    "source_revision": "1803bd259744dbd06b451cbf71fa5c55f271c2d7",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "18c221dcaf97389f"
+  },
+  "schema": 1,
+  "simd": {
+    "avx2_fma_enabled": true,
+    "dot_f32_384_scalar_ns": 139.45,
+    "dot_f32_384_simd_ns": 18.97,
+    "dot_f32_parity_checksum_diff": 0.0,
+    "dot_f32_speedup": 7.351080653663679,
+    "dot_i8_192_scalar_ns": 95.34,
+    "dot_i8_192_simd_ns": 11.56,
+    "dot_i8_parity_checksum_diff": 0.0,
+    "dot_i8_speedup": 8.247404844290658
+  },
+  "stage_breakdown_f32_dequantized": {
+    "bigru_ffn_ms": 64.072,
+    "bigru_share_pct": 31.655688557668174,
+    "cross_calls": 700,
+    "emb_conv_ms": 3.212,
+    "encode_calls": 65,
+    "esim_cross_ms": 128.3724,
+    "esim_share_pct": 63.42422140405172,
+    "gate_score_ms": 0.8433,
+    "maxsim_ms": 1.3783,
+    "pool_proj_ms": 3.2049,
+    "pool_proj_share_pct": 1.583426711488181,
+    "runtime_dequant_ram_bytes": 5357568,
+    "tokenize_ms": 1.3199,
+    "total_ms": 202.4028
+  },
+  "stage_breakdown_int8_compact": {
+    "bigru_ffn_ms": 224.7178,
+    "bigru_share_pct": 36.926742127972,
+    "cross_calls": 700,
+    "emb_conv_ms": 8.2504,
+    "encode_calls": 65,
+    "esim_cross_ms": 358.0299,
+    "esim_share_pct": 58.8332468162451,
+    "gate_score_ms": 1.5709,
+    "maxsim_ms": 3.4557,
+    "pool_proj_ms": 9.7016,
+    "pool_proj_share_pct": 1.5942149728625554,
+    "runtime_dequant_ram_bytes": 0,
+    "tokenize_ms": 2.824,
+    "total_ms": 608.5503
+  }
+}

@@ -360,17 +360,19 @@ jobs:
           TAG: ${{ needs.prepare-release.outputs.tag }}
         run: |
           set -euo pipefail
-          existing_sha=$(gh api "repos/${{ github.repository }}/git/refs/tags/${TAG}" --jq '.object.sha' 2>/dev/null || true)
-          if [ -z "${existing_sha}" ]; then
-            gh api "repos/${{ github.repository }}/git/refs" \
-              -f ref="refs/tags/${TAG}" \
-              -f sha="${{ github.sha }}"
-          else
+          # `gh api` prints the JSON error body on stdout, so an empty-stdout test
+          # would keep the 404 payload and send the job down the wrong branch.
+          # The exit status is the reliable signal for a missing tag.
+          if gh api "repos/${{ github.repository }}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
             resolved_sha=$(gh api "repos/${{ github.repository }}/commits/${TAG}" --jq '.sha')
             if [ "${resolved_sha}" != "${{ github.sha }}" ]; then
               echo "Tag ${TAG} already points to ${resolved_sha}, expected ${{ github.sha }}!" >&2
               exit 1
             fi
+          else
+            gh api "repos/${{ github.repository }}/git/refs" \
+              -f ref="refs/tags/${TAG}" \
+              -f sha="${{ github.sha }}"
           fi
 
       - uses: softprops/action-gh-release@v3

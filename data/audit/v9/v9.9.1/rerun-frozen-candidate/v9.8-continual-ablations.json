@@ -1,0 +1,128 @@
+{
+  "ablations": [
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L0_FrozenZeroShot",
+      "missing_far": 0.01,
+      "p50_latency_ms": 6.0113,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L1_CentroidEma_N60",
+      "missing_far": 0.01,
+      "p50_latency_ms": 4.2865,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L2_CentroidEma_N250",
+      "missing_far": 0.01,
+      "p50_latency_ms": 4.3481,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L3_MultiPrototype_N250",
+      "missing_far": 0.01,
+      "p50_latency_ms": 4.3445,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L4_MultiPrototypeHardNeg_N250",
+      "missing_far": 0.01,
+      "p50_latency_ms": 4.219900000000001,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "level": "L5_MultiProto_HardNeg_OOD_N250",
+      "missing_far": 0.01,
+      "p50_latency_ms": 4.755,
+      "quarantined_injected_conflicts": 0,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 252765,
+      "adapter_labels": 31,
+      "correct_resolution": 0.37666666666666665,
+      "coverage": 0.37666666666666665,
+      "level": "L6_Governed_Validation_Quarantine",
+      "missing_far": 0.0,
+      "p50_latency_ms": 4.1553,
+      "quarantined_injected_conflicts": 1,
+      "selective_accuracy": 1.0,
+      "teacher_call_rate": 0.6333333333333333,
+      "top1": 0.8233333333333334
+    },
+    {
+      "adapter_bytes": 252765,
+      "adapter_labels": 31,
+      "correct_resolution": 0.37666666666666665,
+      "coverage": 0.37666666666666665,
+      "level": "L7_Persisted_Restart_Full_N500",
+      "missing_far": 0.0,
+      "p50_latency_ms": 4.464600000000001,
+      "quarantined_injected_conflicts": 1,
+      "selective_accuracy": 1.0,
+      "teacher_call_rate": 0.6333333333333333,
+      "top1": 0.8233333333333334
+    }
+  ],
+  "provenance": {
+    "dataset": "continual_ablations_L0_to_L7",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "72c367248ee4fcf3036cf8f5498a65288795644dd52c03204dad779f8126da3d",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 8,
+    "source_revision": "1803bd259744dbd06b451cbf71fa5c55f271c2d7",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "40b0be61d600fb18"
+  },
+  "schema": 1
+}

@@ -1,0 +1,55 @@
+{
+  "signin_succeeded": {
+    "gold_answer": false,
+    "gold_polarity": {
+      "ev_reset": "contextual",
+      "ev_phish": "contextual",
+      "ev_mfa": "contextual",
+      "ev_mailbox": "contradicting",
+      "ev_playbook": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_mailbox"
+    ]
+  },
+  "mfa_enforced": {
+    "gold_answer": true,
+    "gold_polarity": {
+      "ev_reset": "contextual",
+      "ev_phish": "contextual",
+      "ev_mfa": "supporting",
+      "ev_mailbox": "contextual",
+      "ev_playbook": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_mfa"
+    ]
+  },
+  "containment_action": {
+    "gold_answer": "revoke_tenant_sessions",
+    "gold_polarity": {
+      "ev_reset": "contextual",
+      "ev_phish": "contextual",
+      "ev_mfa": "contextual",
+      "ev_mailbox": "contextual",
+      "ev_playbook": "supporting"
+    },
+    "decisive_evidence": [
+      "ev_playbook"
+    ]
+  },
+  "exposure_grade": {
+    "gold_answer": 2.0,
+    "gold_polarity": {
+      "ev_reset": "contextual",
+      "ev_phish": "supporting",
+      "ev_mfa": "supporting",
+      "ev_mailbox": "supporting",
+      "ev_playbook": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_phish",
+      "ev_mfa"
+    ]
+  }
+}

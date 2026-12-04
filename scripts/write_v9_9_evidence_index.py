@@ -41,6 +41,14 @@ REQUIRED_MEASUREMENTS = (
     ("data/audit/v9/v9.9-privacy-audit.json", "privacy_audit"),
     ("data/audit/v9/v9.9-sealed-final-audit.json", "sealed_final_audit"),
     ("data/audit/v9/v9.9-evidence-reconciliation.json", "claim_ledger"),
+    # V9.9.1: evidence-relation attribution and its held-out partition.
+    ("data/audit/v9/v9.9.1/citation-grounding.json", "citation_grounding_shipped_examples"),
+    ("data/audit/v9/v9.9.1/citation-precision-baseline.json", "citation_polarity_regression_baseline"),
+    ("data/audit/v9/v9.9.1/citation-precision-after.json", "citation_polarity_regression_after"),
+    ("data/audit/v9/v9.9.1/citation-precision-heldout.json", "citation_polarity_heldout_authored"),
+    ("data/eval/decisions/v9_9_1/manifest.json", "heldout_corpus_manifest"),
+    ("data/audit/v9/v9.9.1/promotion-verdict.json", "promotion_verdict"),
+    ("data/audit/v9/v9.9.1/telemetry.json", "development_telemetry"),
 )
 
 

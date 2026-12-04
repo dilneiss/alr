@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "corpus": {
+    "manifest": "data/eval/decisions/v9_9_1/manifest.json",
+    "corpus_id": "v9_9_1_heldout_authored",
+    "provenance": "Independently authored held-out partition: every scenario, proposition, rubric and gold polarity below was written by hand, before the engine was run on it. Not template-generated, not read back from the engine, not a sealed holdout.",
+    "scenarios_measured": 3,
+    "questions": 12,
+    "scenarios_available": 3,
+    "questions_available": 12
+  },
+  "binary": "target/release/alr.exe",
+  "wall_seconds": 0.16,
+  "counts": {
+    "questions": 12,
+    "questions_without_citations": 1,
+    "citations_scored": 23,
+    "polarity_true_positive": 10,
+    "polarity_false_positive": 13,
+    "legacy_polarity_spellings": 0,
+    "resolvable": 23,
+    "excerpt_verbatim": 23,
+    "digest_matches_source_excerpt": 23,
+    "grounded": 23,
+    "decisive_questions": 12,
+    "decisive_cited": 10
+  },
+  "metrics": {
+    "citation_polarity_precision": 0.4348,
+    "decisive_evidence_recall": 0.8333,
+    "answer_accuracy": 0.5,
+    "citation_grounding_rate": 1.0,
+    "action_authorized_all_false": true
+  },
+  "polarity_precision_by_gold": {
+    "supporting": {
+      "citations": 16,
+      "precision": 0.25
+    },
+    "contradicting": {
+      "citations": 2,
+      "precision": 1.0
+    },
+    "contextual": {
+      "citations": 5,
+      "precision": 0.8
+    }
+  },
+  "confusion_gold_to_emitted": [
+    {
+      "gold": "supporting",
+      "emitted": "contextual",
+      "count": 12
+    },
+    {
+      "gold": "supporting",
+      "emitted": "supporting",
+      "count": 4
+    },
+    {
+      "gold": "contextual",
+      "emitted": "contextual",
+      "count": 4
+    },
+    {
+      "gold": "contradicting",
+      "emitted": "contradicting",
+      "count": 2
+    },
+    {
+      "gold": "contextual",
+      "emitted": "supporting",
+      "count": 1
+    }
+  ],
+  "by_family": {
+    "incident_response": {
+      "citations": 16,
+      "polarity_precision": 0.5,
+      "decisive_recall": 0.875,
+      "answer_accuracy": 0.5
+    },
+    "benefits_eligibility": {
+      "citations": 7,
+      "polarity_precision": 0.2857,
+      "decisive_recall": 0.75,
+      "answer_accuracy": 0.5
+    }
+  },
+  "by_question_type": {
+    "noul": {
+      "questions": 6,
+      "answer_accuracy": 0.6667,
+      "citations": 5,
+      "polarity_precision": 1.0,
+      "decisive_recall": 0.8333
+    },
+    "choice": {
+      "questions": 3,
+      "answer_accuracy": 0.6667,
+      "citations": 9,
+      "polarity_precision": 0.4444,
+      "decisive_recall": 0.6667
+    },
+    "score": {
+      "questions": 3,
+      "answer_accuracy": 0.0,
+      "citations": 9,
+      "polarity_precision": 0.1111,
+      "decisive_recall": 1.0
+    }
+  },
+  "per_scenario": [
+    {
+      "scenario_id": "ir_glacier",
+      "family": "incident_response",
+      "questions": 4,
+      "answers_match": 1,
+      "citations": 8,
+      "polarity_tp": 3,
+      "polarity_fp": 5,
+      "polarity_precision": 0.375,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "ir_nimbus",
+      "family": "incident_response",
+      "questions": 4,
+      "answers_match": 3,
+      "citations": 8,
+      "polarity_tp": 5,
+      "polarity_fp": 3,
+      "polarity_precision": 0.625,
+      "decisive_recall": 1.0
+    },
+    {
+      "scenario_id": "be_household",
+      "family": "benefits_eligibility",
+      "questions": 4,
+      "answers_match": 2,
+      "citations": 7,
+      "polarity_tp": 2,
+      "polarity_fp": 5,
+      "polarity_precision": 0.2857,
+      "decisive_recall": 0.75
+    }
+  ],
+  "failures": [],
+  "limitations": [
+    "The corpus is template-generated from structured facts; it is not human-annotated, not a public benchmark and not a sealed holdout, and its gold polarity is constructed rather than adjudicated.",
+    "Gold polarity for `score` and `choice` questions is defined against the intended answer, not against the runtime's answer, so a wrong answer can still produce polarity mismatches that are not citation defects.",
+    "The corpus has no adversarial or prompt-injection scenarios; untrusted-input handling is measured separately on the eight shipped scenarios."
+  ]
+}

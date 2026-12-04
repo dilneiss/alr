@@ -489,14 +489,31 @@ fn detect_source(clause: &str) -> Option<String> {
 fn split_clauses(text: &str) -> Vec<String> {
     let mut sentences: Vec<String> = Vec::new();
     let mut current = String::new();
-    for ch in text.chars() {
-        if matches!(ch, '.' | '!' | '?' | ';' | '\n') {
+    let chars: Vec<char> = text.chars().collect();
+    for (index, ch) in chars.iter().enumerate() {
+        // A period only ends a sentence when it is followed by a space or the end
+        // of the text and does not sit between digits. Otherwise "TLS 1.3 is
+        // enabled" splits into "TLS 1" and "3 is enabled", and neither half can
+        // address the proposition — which is how a version number used to erase the
+        // cross-evidence conflict it should have produced.
+        let ends_sentence = match ch {
+            '.' => {
+                let next_is_blank = chars.get(index + 1).is_none_or(|c| c.is_whitespace());
+                let between_digits = index > 0
+                    && chars[index - 1].is_ascii_digit()
+                    && chars.get(index + 1).is_some_and(|c| c.is_ascii_digit());
+                next_is_blank && !between_digits
+            }
+            '!' | '?' | ';' | '\n' => true,
+            _ => false,
+        };
+        if ends_sentence {
             if !current.trim().is_empty() {
                 sentences.push(current.trim().to_string());
             }
             current.clear();
         } else {
-            current.push(ch);
+            current.push(*ch);
         }
     }
     if !current.trim().is_empty() {

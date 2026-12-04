@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "generated_at_utc": "2026-12-03T13:18:51.110481+00:00",
+  "scanned_files_count": 79,
+  "leaks_found": 0,
+  "clean": true,
+  "rules_checked": [
+    "windows_users_path",
+    "posix_home_path",
+    "local_workspace_drive_path",
+    "gpu_uuid",
+    "mac_address",
+    "private_ipv4",
+    "os_username",
+    "os_hostname"
+  ],
+  "findings": []
+}

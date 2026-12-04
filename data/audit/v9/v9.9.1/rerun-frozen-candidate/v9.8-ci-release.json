@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "generated_at_utc": "2026-12-03T13:18:50.627245+00:00",
+  "workflows": {
+    "ci_yml": {
+      "path": ".github/workflows/ci.yml",
+      "locked_gates": true,
+      "arm64_cross_check": true,
+      "tracked_bytecode_check": true
+    },
+    "release_yml": {
+      "path": ".github/workflows/release.yml",
+      "automated_main_prerelease": true,
+      "fail_closed_no_continue_on_error": true,
+      "no_silenced_failures": true,
+      "arm64_cxx_ar_env_configured": true,
+      "duplicate_artifact_basename_guard": true,
+      "tag_sha_collision_guard": true,
+      "consolidated_sha256_manifest": true
+    }
+  },
+  "tracked_python_bytecode_files": [],
+  "release_metadata_dryrun": {
+    "pkg_version": "0.1.0",
+    "tag": "v0.1.0-dev.1.local00",
+    "prerelease": true,
+    "verdict": "experimental_not_promoted",
+    "promoted": false,
+    "verdict_source": "data/audit/v9/v9.8-promotion-verdict.json",
+    "notes_file": "data/audit/v9/release/v9.8-release-notes.md"
+  },
+  "sbom_and_smoke_verification": {
+    "schema": 2,
+    "version": "0.1.0",
+    "crate_count_in_sbom": 335,
+    "cyclonedx_file": "alr-v98.cdx.json",
+    "spdx_file": "alr-v98.spdx.json",
+    "tree_checks": {
+      "alr-cli-minimal": {
+        "minimal_onnx_free": true,
+        "gpu_deps_found": []
+      },
+      "alr-serve-minimal": {
+        "minimal_onnx_free": true,
+        "gpu_deps_found": []
+      },
+      "alr-cli-default": {
+        "minimal_onnx_free": false,
+        "gpu_deps_found": []
+      },
+      "alr-serve-semantic": {
+        "minimal_onnx_free": false,
+        "gpu_deps_found": []
+      }
+    },
+    "cpu_only_verified": true,
+    "onnx_free_minimal_verified": true,
+    "smoke": {
+      "installed_sha256": "53d17a7a3a24e96286c174525f3e22439715b13e4dea5345b7b7277b8754d3ca",
+      "binary_bytes": 24861696,
+      "decide_offline_ok": true,
+      "upgrade_rollback_verified": true,
+      "uninstall_clean": true,
+      "serve_smoke": {
+        "binary_bytes": 11274240,
+        "sha256": "4e9755f77de6befb678178701c66a08cd8b0fa8e05bb178b9bf33ea8ce4f0480",
+        "help_ok": true
+      }
+    },
+    "minimal_cli_imports": [
+      "ws2_32.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "bcryptprimitives.dll",
+      "user32.dll",
+      "bcrypt.dll",
+      "advapi32.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll"
+    ],
+    "minimal_serve_imports": [
+      "ws2_32.dll",
+      "kernel32.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "ntdll.dll",
+      "bcryptprimitives.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll"
+    ],
+    "semantic_binary_imports": [
+      "ws2_32.dll",
+      "kernel32.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "ntdll.dll",
+      "bcryptprimitives.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll"
+    ],
+    "sha256_manifest": "alr-v98.sha256"
+  },
+  "local_execution_note": "Full Windows host verification, SBOM/smoke checks, and metadata checks passed locally; live GitHub Actions workflow execution occurs on push/tag in GitHub hosted runners."
+}

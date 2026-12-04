@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "iteration": "v9.9.1",
+  "corpus_id": "v9_9_1_heldout_authored",
+  "provenance": "Independently authored held-out partition: every scenario, proposition, rubric and gold polarity below was written by hand, before the engine was run on it. Not template-generated, not read back from the engine, not a sealed holdout.",
+  "what_this_measures": "Whether citation polarity survives a change of domain and phrasing outside the four parametric families of the generated regression corpus.",
+  "what_this_does_not_measure": "Scale. Three scenarios are a sanity partition, not an estimate: report them beside the generated corpus, never instead of it.",
+  "families": [
+    "benefits_eligibility",
+    "incident_response"
+  ],
+  "counts": {
+    "scenarios": 3,
+    "questions": 12,
+    "evidence": 16,
+    "gold_citation_slots": 64
+  },
+  "scenarios": [
+    {
+      "scenario_id": "ir_glacier",
+      "family": "incident_response",
+      "request": "data/eval/decisions/v9_9_1/requests/ir_glacier.json",
+      "gold": "data/eval/decisions/v9_9_1/gold/ir_glacier.json",
+      "questions": 4,
+      "evidence": 6,
+      "request_sha256": "8b323c584a716ad84a4a7061e795318451bd8258a5070adeb7adef3a7e48c577",
+      "gold_sha256": "b2718d6e0f0463e4be8894c2db3fc863d222cdd143061c543674214e1645ff09"
+    },
+    {
+      "scenario_id": "ir_nimbus",
+      "family": "incident_response",
+      "request": "data/eval/decisions/v9_9_1/requests/ir_nimbus.json",
+      "gold": "data/eval/decisions/v9_9_1/gold/ir_nimbus.json",
+      "questions": 4,
+      "evidence": 5,
+      "request_sha256": "affc6bd9b389274d9adca785e8a164c15ffaa82ab0337c5eb0c02ca0192f5a3b",
+      "gold_sha256": "8410e57dd492bacc0baf604aff40292de27e8bd0612f76324e04c63c28e319ca"
+    },
+    {
+      "scenario_id": "be_household",
+      "family": "benefits_eligibility",
+      "request": "data/eval/decisions/v9_9_1/requests/be_household.json",
+      "gold": "data/eval/decisions/v9_9_1/gold/be_household.json",
+      "questions": 4,
+      "evidence": 5,
+      "request_sha256": "68ba03f8ca62eb4ec75aabb483c3c6d68babca3192c86f43b5ba3ff3ebb26f13",
+      "gold_sha256": "309896341dfba0ccdaac5db6408ae7824a2a9279b4490d310f34dd57174d93f0"
+    }
+  ]
+}

@@ -219,6 +219,7 @@ python examples/decisions/search_and_decide_adapter.py
 
 </details>
 
+- **Citation Polarity (V9.9.1):** every citation states what the record does to the conclusion — `supporting`, `contradicting`, `conflicting` or `contextual` — and that relation is computed by the clause-level evidence engine in `noul_evidence` (negation scoping, antonym flips, modality, temporal resolution, on-topic coverage), never from how much vocabulary the record shares with the question. `choice` citations are judged against the selected candidate's discriminating terms and `score` citations against the rubric levels at or above the awarded level. A record that is merely topically relevant is cited as `contextual` and can no longer appear as support. Measured on the 240-question regression corpus: polarity correctness `40.05% -> 74.58%`, grounding `100%`, `action_authorized: false` on every answer; see [v9.9.1-final-report.md](docs/reports/v9.9.1-final-report.md).
 - **Runnable Scenarios ([examples/decisions/](examples/decisions/)):** `vendor_onboarding_compliance.json`, `support_refund_escalation.json`, `pt_br_pix_fraud_triage.json`, `prompt_injection_untrusted_web.json`, `stale_compliance_certificate.json`, `medical_device_lot_quarantine.json`, `cloud_sla_incident_severity.json`, `contract_renewal_risk.json`.
 - **Playground Grounded Decisions UI:** Start `alr playground --port 3000` (with `ALR_API_KEY` set) to run presets, compare cold-start vs grounded answers, toggle EN/PT-BR, and inspect raw `POST /v1/decisions` responses.
 
@@ -318,7 +319,8 @@ The workspace contains **25 crates** (`Cargo.toml`, `335` locked packages in SBO
 | [v9.8-performance-compression-report.md](docs/reports/v9.8-performance-compression-report.md) | AVX2+FMA kernels (`3.17x`/`5.07x`), `Int8Compact` zero-slab RAM, `p5m` Pareto, `FAST`/`BALANCED`/`DEEP_LOCAL` profiles |
 | [v9.8-development-efficiency-report.md](docs/reports/v9.8-development-efficiency-report.md) | Offline CUDA `bf16` (`15.94x`), GPU+CPU overlap (`1.146x`), sharded parallel CPU eval (`9.89x` warm), `0`-leak telemetry |
 | [ALR Decisions Docs](docs/decisions/README.md) | API reference, evidence provenance model, security boundaries, JSON Schemas, OpenAPI 3.1, and 8 runnable examples |
-| [V9 Evolution Tracker](docs/V9_EVOLUTION_TRACKER.md) | Complete chronological V9.0–V9.8 milestone log and verified evidence links |
+| [v9.9.1-final-report.md](docs/reports/v9.9.1-final-report.md) | Evidence-relation citation attribution (`40.05% -> 74.58%` polarity correctness), authored held-out partition (`43.48%`), `8/13` gates re-executed on the frozen artifact, honest NO-GO |
+| [V9 Evolution Tracker](docs/V9_EVOLUTION_TRACKER.md) | Complete chronological V9.0–V9.9.1 milestone log and verified evidence links |
 
 ### V8.9 Final Qualification Reports (Historical)
 

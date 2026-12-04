@@ -39,6 +39,7 @@ import hashlib
 import json
 import re
 import subprocess
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -92,11 +93,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path,
                     default=ROOT / "data/audit/v9/v9.9-citation-precision-at-scale.json")
+    ap.add_argument("--manifest", type=Path, default=MANIFEST,
+                    help="corpus manifest to score; the authored held-out partition uses its own")
     ap.add_argument("--limit", type=int, default=0, help="smoke-test only: score the first N scenarios")
     args = ap.parse_args()
 
+    started = time.monotonic()
     binary = find_binary()
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    manifest_path = args.manifest if args.manifest.is_absolute() else ROOT / args.manifest
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     scenarios = manifest["scenarios"]
     if args.limit:
         scenarios = scenarios[: args.limit]
@@ -257,7 +262,8 @@ def main() -> int:
         "schema": 1,
         "iteration": "v9.9",
         "corpus": {
-            "manifest": MANIFEST.relative_to(ROOT).as_posix(),
+            "manifest": manifest_path.resolve().relative_to(ROOT)
+            .as_posix() if manifest_path.resolve().is_relative_to(ROOT) else str(manifest_path),
             "corpus_id": manifest.get("corpus_id"),
             "provenance": manifest.get("provenance"),
             "scenarios_measured": len(per_scenario),
@@ -266,6 +272,7 @@ def main() -> int:
             "questions_available": manifest["counts"]["questions"],
         },
         "binary": str(binary.relative_to(ROOT)).replace("\\", "/"),
+        "wall_seconds": round(time.monotonic() - started, 2),
         "counts": {
             "questions": answered_total,
             "questions_without_citations": questions_without_citations,
@@ -325,7 +332,8 @@ def main() -> int:
         print(f"FAILURES: {len(failures)}", file=__import__("sys").stderr)
         for f in failures[:5]:
             print("  " + f, file=__import__("sys").stderr)
-    print(f"-> {args.out.relative_to(ROOT).as_posix()}")
+    out_path = args.out.resolve()
+    print(f"-> {out_path.relative_to(ROOT).as_posix() if out_path.is_relative_to(ROOT) else out_path}")
     return 1 if failures else 0
 
 

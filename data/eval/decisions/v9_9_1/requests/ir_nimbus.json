@@ -1,0 +1,101 @@
+{
+  "decisionPrompt": "Assess the credential-harvesting campaign against the marketing tenant.",
+  "subject": {
+    "id": "tenant_marketing_nimbus",
+    "type": "tenant",
+    "name": "Marketing tenant"
+  },
+  "compatibility": "exa_decisions",
+  "profile": "balanced",
+  "risk_class": "sensitive",
+  "reference_time": "2026-12-01T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_reset",
+      "source_type": "api",
+      "uri": "https://idp.example/tenants/nimbus/audit",
+      "excerpt": "The identity provider reported seventeen successful password resets for the marketing tenant between 09:00Z and 09:40Z.",
+      "subject_id": "tenant_marketing_nimbus",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_phish",
+      "source_type": "email",
+      "uri": "https://mail.example/campaigns/2026-11-22",
+      "excerpt": "Three users in the marketing tenant clicked the credential-harvesting link before the mail filter quarantined the campaign.",
+      "subject_id": "tenant_marketing_nimbus",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_mfa",
+      "source_type": "api",
+      "uri": "https://idp.example/tenants/nimbus/policy",
+      "excerpt": "Multi-factor authentication was enforced for marketing accounts before the campaign started.",
+      "subject_id": "tenant_marketing_nimbus",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_mailbox",
+      "source_type": "database",
+      "uri": "https://mail.example/tenants/nimbus/audit",
+      "excerpt": "Mailbox audit records show no successful sign-in from any of the three users who clicked the link.",
+      "subject_id": "tenant_marketing_nimbus",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_playbook",
+      "source_type": "policy_document",
+      "uri": "https://policy.example/sec-04",
+      "excerpt": "SEC-04 requires a tenant-wide session revocation whenever a credential harvesting click is recorded.",
+      "subject_id": "tenant_marketing_nimbus",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "questions": {
+    "signin_succeeded": {
+      "type": "noul",
+      "proposition": "a successful sign-in occurred on a marketing mailbox"
+    },
+    "mfa_enforced": {
+      "type": "noul",
+      "proposition": "multi-factor authentication was enforced for marketing accounts"
+    },
+    "containment_action": {
+      "type": "choice",
+      "instructions": "Choose the containment action required by SEC-04",
+      "criteria": {
+        "revoke_tenant_sessions": "Revoke the tenant sessions whenever a credential harvesting click is recorded",
+        "reset_clicked_users": "Reset only the passwords of the users who clicked",
+        "no_action": "No action because no sign-in succeeded"
+      }
+    },
+    "exposure_grade": {
+      "type": "score",
+      "instructions": "Grade the tenant's exposure from 0 to 3",
+      "min": 0.0,
+      "max": 3.0,
+      "direction": "ascending",
+      "levels": [
+        "0: no phishing exposure",
+        "1: campaign received but quarantined before any click",
+        "2: clicks recorded but multi-factor authentication prevented sign-in",
+        "3: clicks recorded and sessions revoked tenant-wide within the hour"
+      ]
+    }
+  }
+}

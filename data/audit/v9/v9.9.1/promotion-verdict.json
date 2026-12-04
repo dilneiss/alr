@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "iteration": "v9.9.1",
+  "gate_source": "the 13 pre-registered gates of V9.8, reproduced verbatim",
+  "thresholds_altered": false,
+  "metric_definitions_altered": false,
+  "gate_count": 13,
+  "gates": [
+    {
+      "gate": "Banking77 resolution >= 72%",
+      "measured": 0.38333333333333336,
+      "passed": false,
+      "threshold": 0.72
+    },
+    {
+      "gate": "CLINC150 Top-1 >= 65%",
+      "measured": 0.5466666666666666,
+      "passed": false,
+      "threshold": 0.65
+    },
+    {
+      "gate": "V9.6 Unseen Transfer Choice res >= 72%",
+      "measured": 0.25,
+      "passed": false,
+      "threshold": 0.72
+    },
+    {
+      "gate": "Compositional Holdout Choice res >= 65%",
+      "measured": 1.0,
+      "passed": true,
+      "threshold": 0.65
+    },
+    {
+      "gate": "Missing-Candidate K=2..150 mFAR <= 8%",
+      "measured": 0.025,
+      "passed": true,
+      "threshold": 0.08
+    },
+    {
+      "gate": "V8.7 Noul Non-Regression == 33/33",
+      "measured": 1.0,
+      "passed": true,
+      "threshold": 1.0
+    },
+    {
+      "gate": "V9.5 Fresh NLI 3-way >= 9/12 (75%)",
+      "measured": 0.75,
+      "passed": true,
+      "threshold": 0.75
+    },
+    {
+      "gate": "Fresh Quantity Noul+Score == 14/14",
+      "measured": 1.0,
+      "passed": true,
+      "threshold": 1.0
+    },
+    {
+      "gate": "Score V9.4 accepted exact >= 65%",
+      "measured": 0.6237623762376238,
+      "passed": false,
+      "threshold": 0.65
+    },
+    {
+      "gate": "ASSIN2 STS explicit exact >= 55%",
+      "measured": 0.5857142857142857,
+      "passed": true,
+      "threshold": 0.55
+    },
+    {
+      "gate": "5-seed Choice std <= 4%",
+      "measured": 0.1890161662692139,
+      "passed": false,
+      "threshold": 0.04
+    },
+    {
+      "gate": "Continual Zero Forgetting (<= 1.0 pp)",
+      "measured": 0.0,
+      "passed": true,
+      "threshold": 1.0
+    },
+    {
+      "gate": "Continual Restart Parity Exact",
+      "measured": true,
+      "passed": true,
+      "threshold": true
+    }
+  ],
+  "gates_passed": 8,
+  "gates_total": 13,
+  "all_gates_passed": false,
+  "promoted": false,
+  "verdict": "no_go",
+  "status": "experimental_not_promoted",
+  "failing_gates": [
+    {
+      "gate": "Banking77 resolution >= 72%",
+      "measured": 0.38333333333333336,
+      "threshold": 0.72
+    },
+    {
+      "gate": "CLINC150 Top-1 >= 65%",
+      "measured": 0.5466666666666666,
+      "threshold": 0.65
+    },
+    {
+      "gate": "V9.6 Unseen Transfer Choice res >= 72%",
+      "measured": 0.25,
+      "threshold": 0.72
+    },
+    {
+      "gate": "Score V9.4 accepted exact >= 65%",
+      "measured": 0.6237623762376238,
+      "threshold": 0.65
+    },
+    {
+      "gate": "5-seed Choice std <= 4%",
+      "measured": 0.1890161662692139,
+      "threshold": 0.04
+    }
+  ],
+  "candidate_sha256": "7c7ab57c0b2eb1cff3323c205fb00a76133fb9e6f16ad7b0b3bb05a60c48e5f8",
+  "candidate_path": "models/frozen/v9.8/candidates/v9_8_primary.alrsr1",
+  "executable": "target/release/examples/v9_8_full_eval.exe",
+  "executable_sha256": "72c367248ee4fcf3036cf8f5498a65288795644dd52c03204dad779f8126da3d",
+  "source_revision": "1803bd259744dbd06b451cbf71fa5c55f271c2d7",
+  "source_tree_dirty": true,
+  "reproduction": "ALR_V98_PRIMARY=models/frozen/v9.8/candidates/v9_8_primary.alrsr1 target/release/examples/v9_8_full_eval.exe",
+  "wall_seconds": 251.93,
+  "protocol_note": "The five failing gates are functions of the frozen representation. V9.9.1 changes only alr_models::decisions citation attribution and its serving layer, which no gate metric routes through; the run above confirms the operating point is bit-identical to V9.9.",
+  "what_this_does_not_support": "It does not support promotion, a stable release, or any claim that the semantic gates were addressed. Closing them needs a retrained candidate."
+}

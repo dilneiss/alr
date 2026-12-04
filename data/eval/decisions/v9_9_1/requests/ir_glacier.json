@@ -1,0 +1,112 @@
+{
+  "decisionPrompt": "Triage the FIN-WS-114 ransomware alert and record the incident posture.",
+  "subject": {
+    "id": "host_fin_ws_114",
+    "type": "host",
+    "name": "FIN-WS-114"
+  },
+  "compatibility": "exa_decisions",
+  "profile": "balanced",
+  "risk_class": "sensitive",
+  "reference_time": "2026-12-01T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_edr",
+      "source_type": "audit_report",
+      "uri": "https://edr.example/hosts/fin-ws-114",
+      "excerpt": "The EDR console recorded an uncontained ransomware execution on host FIN-WS-114 at 03:12Z.",
+      "subject_id": "host_fin_ws_114",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_contain",
+      "source_type": "audit_report",
+      "uri": "https://edr.example/hosts/fin-ws-114/actions",
+      "excerpt": "The on-call analyst contained the intrusion by isolating host FIN-WS-114 from the corporate network at 03:19Z.",
+      "subject_id": "host_fin_ws_114",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_egress",
+      "source_type": "api",
+      "uri": "https://proxy.example/reports/egress/2026-11-19",
+      "excerpt": "Egress review of all proxy and DNS logs found no evidence that customer data was exfiltrated from the network.",
+      "subject_id": "host_fin_ws_114",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_backup",
+      "source_type": "database",
+      "uri": "https://backup.example/jobs/fin-ws-114",
+      "excerpt": "The nightly encrypted backup for FIN-WS-114 completed at 02:40Z with no integrity errors.",
+      "subject_id": "host_fin_ws_114",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_runbook",
+      "source_type": "policy_document",
+      "uri": "https://policy.example/ir-07",
+      "excerpt": "IR-07 requires legal notification within 24 hours only after customer data exfiltration is confirmed.",
+      "subject_id": "host_fin_ws_114",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_ticket",
+      "source_type": "database",
+      "uri": "https://itsm.example/tickets/INC-88214",
+      "excerpt": "The responder shift note records that host FIN-WS-114 was rebuilt from the 02:40Z backup at 06:05Z.",
+      "subject_id": "host_fin_ws_114",
+      "published_at": "2026-10-14T00:00:00Z",
+      "retrieved_at": "2026-11-28T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "questions": {
+    "containment_confirmed": {
+      "type": "noul",
+      "proposition": "host FIN-WS-114 was isolated from the corporate network"
+    },
+    "exfiltration_confirmed": {
+      "type": "noul",
+      "proposition": "customer data was exfiltrated from the network"
+    },
+    "severity": {
+      "type": "choice",
+      "instructions": "Classify the incident severity for the shift handover",
+      "criteria": {
+        "contained_single_host": "Intrusion contained to one isolated host with no data exfiltration",
+        "reportable_breach": "Confirmed exfiltration of customer data requiring legal notification",
+        "control_gap": "Control gap without any active intrusion"
+      }
+    },
+    "response_quality": {
+      "type": "score",
+      "instructions": "Score the incident response quality from 0 to 3",
+      "min": 0.0,
+      "max": 3.0,
+      "direction": "ascending",
+      "levels": [
+        "0: intrusion not contained and no reliable backup",
+        "1: intrusion contained but recovery uncertain",
+        "2: intrusion contained and host restored from a verified backup",
+        "3: intrusion contained, host restored, and no data loss with root cause proven"
+      ]
+    }
+  }
+}

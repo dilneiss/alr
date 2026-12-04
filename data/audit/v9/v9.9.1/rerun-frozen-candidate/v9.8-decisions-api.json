@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "source_commit": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+  "binary_profile": "release",
+  "semantic_artifact_loaded": true,
+  "surfaces": {
+    "rest": {
+      "endpoint": "POST /v1/decisions",
+      "status": 200,
+      "latency_ms": 177.986
+    },
+    "mcp": {
+      "tool": "alr.decisions.evaluate",
+      "status": 200,
+      "latency_ms": 76.533
+    },
+    "cli": {
+      "command": "alr decisions --input <file>",
+      "status": 0,
+      "latency_ms": 495.394
+    }
+  },
+  "cross_surface_parity": {
+    "rest_vs_mcp_route_match": true,
+    "rest_vs_cli_route_match": true,
+    "rest_vs_cli_noul_conflict_match": true
+  },
+  "search_and_decide_offline_adapter": {
+    "route": "approve_vendor",
+    "soc2_attested": "TRUE",
+    "iso27001_verified": "FALSE",
+    "injection_stripped": 1
+  },
+  "integration_test_suite": {
+    "passed": 1,
+    "failed": 0
+  }
+}

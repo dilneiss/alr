@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "manifest_version": 1,
+  "release": "v9.9.1",
+  "generated_at_utc": "2026-12-04T18:36:30+00:00",
+  "source_revision": "1803bd259744dbd06b451cbf71fa5c55f271c2d7",
+  "verdict": "no_go",
+  "status": "experimental_not_promoted",
+  "promoted": false,
+  "qualification": {
+    "gates_passed": 8,
+    "gates_total": 13,
+    "all_gates_passed": false,
+    "gate_definitions_source": "pre_registered_gates_in_promotion_verdict"
+  },
+  "candidate": {
+    "path": "models/frozen/v9.8/candidates/v9_8_primary.alrsr1",
+    "sha256": "7c7ab57c0b2eb1cff3323c205fb00a76133fb9e6f16ad7b0b3bb05a60c48e5f8",
+    "bytes": 9670804
+  },
+  "evidence": {
+    "promotion_verdict": {
+      "path": "data/audit/v9/v9.9.1/promotion-verdict.json",
+      "status": "present",
+      "sha256": "9ae98df213b2b2571ed4d4a75e98b75de0a3e09380aec7f2eb96b54aa11f6e99"
+    },
+    "citation_precision": {
+      "path": "data/audit/v9/v9.9.1/citation-precision-after.json",
+      "status": "present",
+      "sha256": "7fc12912f79537d52f7e574693537c0cb1ce599af0d57ea29e5a5a5ee10cf4ee"
+    },
+    "citation_heldout": {
+      "path": "data/audit/v9/v9.9.1/citation-precision-heldout.json",
+      "status": "present",
+      "sha256": "7f99bc23f824b63fbc20046b63bfe862636dca819faf4c6e8268be28921808a0"
+    },
+    "heldout_corpus": {
+      "path": "data/eval/decisions/v9_9_1/manifest.json",
+      "status": "present",
+      "sha256": "c0b449d5f71d8630aa2752f8a634263dc3571a818832ee232e59234d22825c2e"
+    },
+    "telemetry": {
+      "path": "data/audit/v9/v9.9.1/telemetry.json",
+      "status": "present",
+      "sha256": "011c0b29645d3dc3ff4bae7cb8243ade591dda5b4ecf191526fc99a3c7b955c6"
+    }
+  },
+  "missing_evidence": [],
+  "production_runtime_policy": {
+    "cpu_only": true,
+    "gpu_dependencies": 0,
+    "onnx_in_minimal_profile": 0,
+    "offline_dev_gpu_allowed": true
+  },
+  "privacy": {
+    "personal_data_redacted": true,
+    "policy": "AGENTS.md \u00a73.11"
+  }
+}

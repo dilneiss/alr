@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "source_commit": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+  "binary_profile": "release",
+  "semantic_artifact_loaded": true,
+  "batch_matrix": [
+    {
+      "profile": "fast",
+      "question_count": 1,
+      "median_http_ms": 5.021,
+      "engine_total_us": 3181,
+      "shared_context_prep_us": 70,
+      "shared_model_encodes": 0,
+      "saved_redundant_prep_ops": 0,
+      "est_separate_single_ms": 14.035,
+      "batch_speedup_vs_separate": 2.8
+    },
+    {
+      "profile": "fast",
+      "question_count": 5,
+      "median_http_ms": 11.948,
+      "engine_total_us": 15295,
+      "shared_context_prep_us": 78,
+      "shared_model_encodes": 0,
+      "saved_redundant_prep_ops": 16,
+      "est_separate_single_ms": 70.176,
+      "batch_speedup_vs_separate": 5.87
+    },
+    {
+      "profile": "fast",
+      "question_count": 10,
+      "median_http_ms": 36.985,
+      "engine_total_us": 17981,
+      "shared_context_prep_us": 64,
+      "shared_model_encodes": 0,
+      "saved_redundant_prep_ops": 36,
+      "est_separate_single_ms": 140.351,
+      "batch_speedup_vs_separate": 3.79
+    },
+    {
+      "profile": "fast",
+      "question_count": 25,
+      "median_http_ms": 61.861,
+      "engine_total_us": 64466,
+      "shared_context_prep_us": 86,
+      "shared_model_encodes": 0,
+      "saved_redundant_prep_ops": 96,
+      "est_separate_single_ms": 350.878,
+      "batch_speedup_vs_separate": 5.67
+    },
+    {
+      "profile": "fast",
+      "question_count": 50,
+      "median_http_ms": 118.445,
+      "engine_total_us": 115777,
+      "shared_context_prep_us": 76,
+      "shared_model_encodes": 0,
+      "saved_redundant_prep_ops": 196,
+      "est_separate_single_ms": 701.755,
+      "batch_speedup_vs_separate": 5.92
+    },
+    {
+      "profile": "fast",
+      "question_count": 100,
+      "median_http_ms": 230.256,
+      "engine_total_us": 204455,
+      "shared_context_prep_us": 125,
+      "shared_model_encodes": 0,
+      "saved_redundant_prep_ops": 396,
+      "est_separate_single_ms": 1403.51,
+      "batch_speedup_vs_separate": 6.1
+    },
+    {
+      "profile": "balanced",
+      "question_count": 1,
+      "median_http_ms": 52.292,
+      "engine_total_us": 41386,
+      "shared_context_prep_us": 31175,
+      "shared_model_encodes": 4,
+      "saved_redundant_prep_ops": 0,
+      "est_separate_single_ms": 51.923,
+      "batch_speedup_vs_separate": 0.99
+    },
+    {
+      "profile": "balanced",
+      "question_count": 5,
+      "median_http_ms": 77.772,
+      "engine_total_us": 75850,
+      "shared_context_prep_us": 35401,
+      "shared_model_encodes": 4,
+      "saved_redundant_prep_ops": 16,
+      "est_separate_single_ms": 259.616,
+      "batch_speedup_vs_separate": 3.34
+    },
+    {
+      "profile": "balanced",
+      "question_count": 10,
+      "median_http_ms": 137.269,
+      "engine_total_us": 131979,
+      "shared_context_prep_us": 29857,
+      "shared_model_encodes": 4,
+      "saved_redundant_prep_ops": 36,
+      "est_separate_single_ms": 519.233,
+      "batch_speedup_vs_separate": 3.78
+    },
+    {
+      "profile": "balanced",
+      "question_count": 25,
+      "median_http_ms": 284.756,
+      "engine_total_us": 269603,
+      "shared_context_prep_us": 33752,
+      "shared_model_encodes": 4,
+      "saved_redundant_prep_ops": 96,
+      "est_separate_single_ms": 1298.082,
+      "batch_speedup_vs_separate": 4.56
+    },
+    {
+      "profile": "balanced",
+      "question_count": 50,
+      "median_http_ms": 477.905,
+      "engine_total_us": 478366,
+      "shared_context_prep_us": 36288,
+      "shared_model_encodes": 4,
+      "saved_redundant_prep_ops": 196,
+      "est_separate_single_ms": 2596.165,
+      "batch_speedup_vs_separate": 5.43
+    },
+    {
+      "profile": "balanced",
+      "question_count": 100,
+      "median_http_ms": 915.965,
+      "engine_total_us": 890045,
+      "shared_context_prep_us": 31782,
+      "shared_model_encodes": 4,
+      "saved_redundant_prep_ops": 396,
+      "est_separate_single_ms": 5192.33,
+      "batch_speedup_vs_separate": 5.67
+    }
+  ]
+}

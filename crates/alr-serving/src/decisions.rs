@@ -21,17 +21,16 @@ use alr_models::continual_semantic::{
 };
 use alr_models::decision_runtime::CalibrationStatus;
 use alr_models::decisions::{
-    evaluate_decisions, parse_timestamp_epoch_secs, validate_decisions_request, CitationPolarity,
-    DecisionAnswer, DecisionQuestionSpec, DecisionQuestionType, DecisionResolutionStatus,
-    DecisionsBatchStats, DecisionsEvalContext, DecisionsRequest, DecisionsResponse,
-    EvidenceCitation, TrustTier, DECISIONS_SCHEMA_VERSION,
+    evaluate_decisions, parse_timestamp_epoch_secs, validate_decisions_request, DecisionAnswer,
+    DecisionQuestionSpec, DecisionQuestionType, DecisionResolutionStatus, DecisionsBatchStats,
+    DecisionsEvalContext, DecisionsRequest, DecisionsResponse, EvidenceCitation, TrustTier,
+    DECISIONS_SCHEMA_VERSION,
 };
 use alr_models::dynamic_choice::{candidates_from_criteria, canonical_description};
 use alr_models::dynamic_score::{parse_multi_criteria_rubric, parse_rubric};
 use alr_models::intent_representation::fold_text;
-use alr_models::jev_playground::NoulDecisionState;
 use alr_models::knowledge_artifact::sha256_hex;
-use alr_models::noul_v93::{evaluate_noul_v93, tokenize_folded_words, NoulCalibrationProfile};
+use alr_models::noul_v93::tokenize_folded_words;
 use alr_models::semantic_compiler::SemanticCompilerModel;
 use alr_models::semantic_v95::decide_v95_choice;
 use axum::http::StatusCode;
@@ -1018,31 +1017,25 @@ fn extract_relevant_span(clean_excerpt: &str, target_tokens: &BTreeSet<String>) 
     format!("{s}...")
 }
 
-fn overlap_count(text: &str, target_tokens: &BTreeSet<String>) -> usize {
-    let toks: BTreeSet<String> = tokenize_folded_words(text).into_iter().collect();
-    toks.iter()
-        .filter(|t| t.len() >= 3 && target_tokens.contains(*t))
-        .count()
-}
-
 struct CitationFixContext<'a> {
     clean_excerpt_by_id: &'a HashMap<String, String>,
     original_sha256_by_id: &'a HashMap<String, String>,
     target_tokens: &'a BTreeSet<String>,
-    qspec: &'a DecisionQuestionSpec,
-    ans_status: DecisionResolutionStatus,
-    noul_state: Option<NoulDecisionState>,
-    model_opt: Option<&'a SemanticCompilerModel>,
-    cal_prof: Option<&'a NoulCalibrationProfile>,
 }
 
-fn fix_citation_list(
-    citations: &mut Vec<EvidenceCitation>,
-    fix_ctx: &CitationFixContext<'_>,
-    is_contradicting_list: bool,
-) {
-    let mut kept = Vec::with_capacity(citations.len());
-    for mut cit in citations.drain(..) {
+/// Finalise citations for the wire: restore the source digest and shorten each
+/// excerpt to the span that addresses the answer.
+///
+/// Polarity is **not** decided here. It is attribution, not formatting: it is
+/// produced once, while the answer is computed (`alr_models::decisions::
+/// attribute_record`), from the clause-level evidence engine. Re-deriving it in
+/// the serving layer ran the relation evaluator a second time over every cited
+/// record and then overwrote the answer's own attribution with a relevance count
+/// whenever the two disagreed — which is how a record that merely shared
+/// vocabulary with the question came to be presented as support for the answer.
+/// This function only touches provenance and presentation.
+fn finalize_citation_list(citations: &mut [EvidenceCitation], fix_ctx: &CitationFixContext<'_>) {
+    for cit in citations.iter_mut() {
         if let Some(orig_sha) = fix_ctx.original_sha256_by_id.get(&cit.evidence_id) {
             cit.sha256 = orig_sha.clone();
         }
@@ -1052,72 +1045,7 @@ fn fix_citation_list(
             .cloned()
             .unwrap_or_else(|| cit.matched_excerpt.clone());
         cit.matched_excerpt = extract_relevant_span(&full_excerpt, fix_ctx.target_tokens);
-
-        match fix_ctx.qspec.question_type {
-            DecisionQuestionType::Noul => {
-                let prop = fix_ctx
-                    .qspec
-                    .proposition
-                    .as_deref()
-                    .or_else(|| fix_ctx.qspec.instructions.as_ref().and_then(Value::as_str))
-                    .unwrap_or("");
-                let item_out =
-                    evaluate_noul_v93(&full_excerpt, prop, fix_ctx.model_opt, fix_ctx.cal_prof);
-                match (fix_ctx.noul_state, is_contradicting_list) {
-                    (Some(NoulDecisionState::True), false) => {
-                        if item_out.state == NoulDecisionState::True {
-                            cit.polarity = CitationPolarity::Supporting;
-                            kept.push(cit);
-                        }
-                    }
-                    (Some(NoulDecisionState::False), false) => {
-                        if item_out.state == NoulDecisionState::False {
-                            cit.polarity = CitationPolarity::Contradicting;
-                            kept.push(cit);
-                        }
-                    }
-                    (Some(NoulDecisionState::ConflictingEvidence), false) => {
-                        if item_out.state == NoulDecisionState::True {
-                            cit.polarity = CitationPolarity::Supporting;
-                            kept.push(cit);
-                        }
-                    }
-                    (Some(NoulDecisionState::ConflictingEvidence), true) => {
-                        if matches!(
-                            item_out.state,
-                            NoulDecisionState::False | NoulDecisionState::ConflictingEvidence
-                        ) {
-                            cit.polarity = if item_out.state == NoulDecisionState::False {
-                                CitationPolarity::Contradicting
-                            } else {
-                                CitationPolarity::Conflicting
-                            };
-                            kept.push(cit);
-                        }
-                    }
-                    _ => {
-                        if overlap_count(&full_excerpt, fix_ctx.target_tokens) > 0 {
-                            cit.polarity = CitationPolarity::Contextual;
-                            kept.push(cit);
-                        }
-                    }
-                }
-            }
-            DecisionQuestionType::Choice | DecisionQuestionType::Score => {
-                let hits = overlap_count(&full_excerpt, fix_ctx.target_tokens);
-                if fix_ctx.ans_status != DecisionResolutionStatus::Resolved {
-                    if hits > 0 {
-                        cit.polarity = CitationPolarity::Contextual;
-                        kept.push(cit);
-                    }
-                } else if hits > 0 {
-                    cit.polarity = CitationPolarity::Supporting;
-                    kept.push(cit);
-                }
-            }
-        }
     }
-    *citations = kept;
 }
 
 fn combined_active_text_for_question(
@@ -1361,35 +1289,13 @@ pub fn postprocess_decisions_response(
         }
 
         let target_tokens = target_tokens_for_answer(qspec, ans);
-        let noul_state = match ans.state.as_deref() {
-            Some("TRUE") => Some(NoulDecisionState::True),
-            Some("FALSE") => Some(NoulDecisionState::False),
-            Some("CONFLICTING_EVIDENCE") => Some(NoulDecisionState::ConflictingEvidence),
-            Some("UNKNOWN") => Some(NoulDecisionState::Unknown),
-            _ => None,
-        };
-        let model_opt = semantic_models_by_qid.get(qid).copied().flatten();
-        let cal_prof = model_opt.and_then(|m| {
-            m.spec.v95.as_ref().map(|v95| NoulCalibrationProfile {
-                accept_entail_threshold: v95.noul_cal.entail_threshold,
-                accept_contradict_threshold: v95.noul_cal.contradict_threshold,
-                conflict_threshold: 0.25,
-                min_margin: v95.noul_cal.min_margin,
-            })
-        });
-
         let fix_ctx = CitationFixContext {
             clean_excerpt_by_id: &prepared.clean_excerpt_by_id,
             original_sha256_by_id: &prepared.original_sha256_by_id,
             target_tokens: &target_tokens,
-            qspec,
-            ans_status: ans.status,
-            noul_state,
-            model_opt,
-            cal_prof: cal_prof.as_ref(),
         };
-        fix_citation_list(&mut ans.citations, &fix_ctx, false);
-        fix_citation_list(&mut ans.contradicting_citations, &fix_ctx, true);
+        finalize_citation_list(&mut ans.citations, &fix_ctx);
+        finalize_citation_list(&mut ans.contradicting_citations, &fix_ctx);
     }
 }
 

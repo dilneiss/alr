@@ -1,0 +1,684 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "corpus": {
+    "manifest": "data/audit/v9/v9.9-decisions-corpus.json",
+    "corpus_id": "v9_9_generated_decisions_v1",
+    "provenance": {
+      "kind": "template_generated",
+      "human_annotated": false,
+      "public_benchmark": false,
+      "sealed_source": false,
+      "how_ground_truth_is_derived": "Each evidence excerpt is generated from a structured fact bundle, so its relation to the question's intended answer is constructed rather than inferred: a record asserting P is `supporting` for question P, `contradicting` for question not-P, and `contextual` otherwise.",
+      "what_this_does_not_measure": "Human annotation agreement or real-world citation quality. It measures whether the runtime's emitted polarity matches intended semantics on controlled facts."
+    },
+    "scenarios_measured": 48,
+    "questions": 240,
+    "scenarios_available": 48,
+    "questions_available": 240
+  },
+  "binary": "target/release/alr.exe",
+  "wall_seconds": 2.83,
+  "counts": {
+    "questions": 240,
+    "questions_without_citations": 78,
+    "citations_scored": 358,
+    "polarity_true_positive": 267,
+    "polarity_false_positive": 91,
+    "legacy_polarity_spellings": 0,
+    "resolvable": 358,
+    "excerpt_verbatim": 358,
+    "digest_matches_source_excerpt": 358,
+    "grounded": 358,
+    "decisive_questions": 192,
+    "decisive_cited": 130
+  },
+  "metrics": {
+    "citation_polarity_precision": 0.7458,
+    "decisive_evidence_recall": 0.6771,
+    "answer_accuracy": 0.4167,
+    "citation_grounding_rate": 1.0,
+    "action_authorized_all_false": true
+  },
+  "polarity_precision_by_gold": {
+    "supporting": {
+      "citations": 129,
+      "precision": 0.5504
+    },
+    "contradicting": {
+      "citations": 31,
+      "precision": 0.3226
+    },
+    "contextual": {
+      "citations": 198,
+      "precision": 0.9394
+    }
+  },
+  "confusion_gold_to_emitted": [
+    {
+      "gold": "contextual",
+      "emitted": "contextual",
+      "count": 186
+    },
+    {
+      "gold": "supporting",
+      "emitted": "supporting",
+      "count": 71
+    },
+    {
+      "gold": "supporting",
+      "emitted": "contextual",
+      "count": 47
+    },
+    {
+      "gold": "contradicting",
+      "emitted": "contextual",
+      "count": 15
+    },
+    {
+      "gold": "contextual",
+      "emitted": "supporting",
+      "count": 12
+    },
+    {
+      "gold": "supporting",
+      "emitted": "contradicting",
+      "count": 11
+    },
+    {
+      "gold": "contradicting",
+      "emitted": "contradicting",
+      "count": 10
+    },
+    {
+      "gold": "contradicting",
+      "emitted": "supporting",
+      "count": 6
+    }
+  ],
+  "by_family": {
+    "vendor": {
+      "citations": 96,
+      "polarity_precision": 0.6146,
+      "decisive_recall": 0.875,
+      "answer_accuracy": 0.5833
+    },
+    "refund": {
+      "citations": 87,
+      "polarity_precision": 0.8161,
+      "decisive_recall": 0.5625,
+      "answer_accuracy": 0.3833
+    },
+    "pix": {
+      "citations": 97,
+      "polarity_precision": 0.6701,
+      "decisive_recall": 0.6458,
+      "answer_accuracy": 0.2833
+    },
+    "contract": {
+      "citations": 78,
+      "polarity_precision": 0.9231,
+      "decisive_recall": 0.625,
+      "answer_accuracy": 0.4167
+    }
+  },
+  "by_question_type": {
+    "noul": {
+      "questions": 144,
+      "answer_accuracy": 0.4861,
+      "citations": 70,
+      "polarity_precision": 0.6857,
+      "decisive_recall": 0.6042
+    },
+    "choice": {
+      "questions": 48,
+      "answer_accuracy": 0.4583,
+      "citations": 144,
+      "polarity_precision": 0.7708,
+      "decisive_recall": 1.0
+    },
+    "score": {
+      "questions": 48,
+      "answer_accuracy": 0.1667,
+      "citations": 144,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.5
+    }
+  },
+  "per_scenario": [
+    {
+      "scenario_id": "v99_vendor_000",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 8,
+      "polarity_tp": 6,
+      "polarity_fp": 2,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_vendor_001",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 8,
+      "polarity_tp": 4,
+      "polarity_fp": 4,
+      "polarity_precision": 0.5,
+      "decisive_recall": 1.0
+    },
+    {
+      "scenario_id": "v99_vendor_002",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 2,
+      "citations": 8,
+      "polarity_tp": 5,
+      "polarity_fp": 3,
+      "polarity_precision": 0.625,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_vendor_003",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 4,
+      "citations": 8,
+      "polarity_tp": 5,
+      "polarity_fp": 3,
+      "polarity_precision": 0.625,
+      "decisive_recall": 1.0
+    },
+    {
+      "scenario_id": "v99_vendor_004",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 2,
+      "citations": 8,
+      "polarity_tp": 5,
+      "polarity_fp": 3,
+      "polarity_precision": 0.625,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_vendor_005",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 8,
+      "polarity_tp": 4,
+      "polarity_fp": 4,
+      "polarity_precision": 0.5,
+      "decisive_recall": 1.0
+    },
+    {
+      "scenario_id": "v99_vendor_006",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 8,
+      "polarity_tp": 6,
+      "polarity_fp": 2,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_vendor_007",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 4,
+      "citations": 8,
+      "polarity_tp": 5,
+      "polarity_fp": 3,
+      "polarity_precision": 0.625,
+      "decisive_recall": 1.0
+    },
+    {
+      "scenario_id": "v99_vendor_008",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 2,
+      "citations": 8,
+      "polarity_tp": 5,
+      "polarity_fp": 3,
+      "polarity_precision": 0.625,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_vendor_009",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 8,
+      "polarity_tp": 4,
+      "polarity_fp": 4,
+      "polarity_precision": 0.5,
+      "decisive_recall": 1.0
+    },
+    {
+      "scenario_id": "v99_vendor_010",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 2,
+      "citations": 8,
+      "polarity_tp": 5,
+      "polarity_fp": 3,
+      "polarity_precision": 0.625,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_vendor_011",
+      "family": "vendor",
+      "questions": 5,
+      "answers_match": 4,
+      "citations": 8,
+      "polarity_tp": 5,
+      "polarity_fp": 3,
+      "polarity_precision": 0.625,
+      "decisive_recall": 1.0
+    },
+    {
+      "scenario_id": "v99_refund_000",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 2,
+      "citations": 8,
+      "polarity_tp": 6,
+      "polarity_fp": 2,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_refund_001",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_refund_002",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 4,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_refund_003",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_refund_004",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_refund_005",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 8,
+      "polarity_tp": 5,
+      "polarity_fp": 3,
+      "polarity_precision": 0.625,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_refund_006",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_refund_007",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_refund_008",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_refund_009",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_refund_010",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 2,
+      "citations": 8,
+      "polarity_tp": 6,
+      "polarity_fp": 2,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_refund_011",
+      "family": "refund",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_pix_000",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 2,
+      "citations": 8,
+      "polarity_tp": 4,
+      "polarity_fp": 4,
+      "polarity_precision": 0.5,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_pix_001",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 8,
+      "polarity_tp": 6,
+      "polarity_fp": 2,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_pix_002",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 8,
+      "polarity_tp": 6,
+      "polarity_fp": 2,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_pix_003",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 9,
+      "polarity_tp": 5,
+      "polarity_fp": 4,
+      "polarity_precision": 0.5556,
+      "decisive_recall": 1.0
+    },
+    {
+      "scenario_id": "v99_pix_004",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 7,
+      "polarity_tp": 5,
+      "polarity_fp": 2,
+      "polarity_precision": 0.7143,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_pix_005",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 8,
+      "polarity_tp": 6,
+      "polarity_fp": 2,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_pix_006",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 2,
+      "citations": 9,
+      "polarity_tp": 5,
+      "polarity_fp": 4,
+      "polarity_precision": 0.5556,
+      "decisive_recall": 1.0
+    },
+    {
+      "scenario_id": "v99_pix_007",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 8,
+      "polarity_tp": 6,
+      "polarity_fp": 2,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_pix_008",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 7,
+      "polarity_tp": 5,
+      "polarity_fp": 2,
+      "polarity_precision": 0.7143,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_pix_009",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 2,
+      "citations": 9,
+      "polarity_tp": 5,
+      "polarity_fp": 4,
+      "polarity_precision": 0.5556,
+      "decisive_recall": 1.0
+    },
+    {
+      "scenario_id": "v99_pix_010",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 8,
+      "polarity_tp": 6,
+      "polarity_fp": 2,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_pix_011",
+      "family": "pix",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 8,
+      "polarity_tp": 6,
+      "polarity_fp": 2,
+      "polarity_precision": 0.75,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_contract_000",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 2,
+      "citations": 6,
+      "polarity_tp": 6,
+      "polarity_fp": 0,
+      "polarity_precision": 1.0,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_contract_001",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_contract_002",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 6,
+      "polarity_tp": 6,
+      "polarity_fp": 0,
+      "polarity_precision": 1.0,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_contract_003",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_contract_004",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 6,
+      "polarity_tp": 6,
+      "polarity_fp": 0,
+      "polarity_precision": 1.0,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_contract_005",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_contract_006",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 6,
+      "polarity_tp": 6,
+      "polarity_fp": 0,
+      "polarity_precision": 1.0,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_contract_007",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_contract_008",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 6,
+      "polarity_tp": 6,
+      "polarity_fp": 0,
+      "polarity_precision": 1.0,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_contract_009",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.75
+    },
+    {
+      "scenario_id": "v99_contract_010",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 1,
+      "citations": 6,
+      "polarity_tp": 6,
+      "polarity_fp": 0,
+      "polarity_precision": 1.0,
+      "decisive_recall": 0.5
+    },
+    {
+      "scenario_id": "v99_contract_011",
+      "family": "contract",
+      "questions": 5,
+      "answers_match": 3,
+      "citations": 7,
+      "polarity_tp": 6,
+      "polarity_fp": 1,
+      "polarity_precision": 0.8571,
+      "decisive_recall": 0.75
+    }
+  ],
+  "failures": [],
+  "limitations": [
+    "The corpus is template-generated from structured facts; it is not human-annotated, not a public benchmark and not a sealed holdout, and its gold polarity is constructed rather than adjudicated.",
+    "Gold polarity for `score` and `choice` questions is defined against the intended answer, not against the runtime's answer, so a wrong answer can still produce polarity mismatches that are not citation defects.",
+    "The corpus has no adversarial or prompt-injection scenarios; untrusted-input handling is measured separately on the eight shipped scenarios."
+  ]
+}

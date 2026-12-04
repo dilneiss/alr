@@ -1,0 +1,59 @@
+{
+  "containment_confirmed": {
+    "gold_answer": true,
+    "gold_polarity": {
+      "ev_edr": "contextual",
+      "ev_contain": "supporting",
+      "ev_egress": "contextual",
+      "ev_backup": "contextual",
+      "ev_runbook": "contextual",
+      "ev_ticket": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_contain"
+    ]
+  },
+  "exfiltration_confirmed": {
+    "gold_answer": false,
+    "gold_polarity": {
+      "ev_edr": "contextual",
+      "ev_contain": "contextual",
+      "ev_egress": "contradicting",
+      "ev_backup": "contextual",
+      "ev_runbook": "contextual",
+      "ev_ticket": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_egress"
+    ]
+  },
+  "severity": {
+    "gold_answer": "contained_single_host",
+    "gold_polarity": {
+      "ev_edr": "contextual",
+      "ev_contain": "supporting",
+      "ev_egress": "supporting",
+      "ev_backup": "contextual",
+      "ev_runbook": "contextual",
+      "ev_ticket": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_contain"
+    ]
+  },
+  "response_quality": {
+    "gold_answer": 2.0,
+    "gold_polarity": {
+      "ev_edr": "contextual",
+      "ev_contain": "supporting",
+      "ev_egress": "supporting",
+      "ev_backup": "supporting",
+      "ev_runbook": "contextual",
+      "ev_ticket": "supporting"
+    },
+    "decisive_evidence": [
+      "ev_contain",
+      "ev_ticket"
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "iteration": "v9.9.1",
+  "principle": "Measured or absent. No field is an estimate dressed as a measurement; unsampled resources are null with a stated reason.",
+  "phases": [
+    {
+      "phase": "baseline release build (pre-change)",
+      "kind": "compilation",
+      "log": "data/audit/v9/v9.9.1/build.log",
+      "exit_ok": true,
+      "retried_invocation": false,
+      "cargo_reported_seconds": 591.0,
+      "source": "parsed from the cargo log this session produced"
+    },
+    {
+      "phase": "release rebuild after attribution change",
+      "kind": "compilation",
+      "log": "data/audit/v9/v9.9.1/build2.log",
+      "exit_ok": true,
+      "retried_invocation": false,
+      "cargo_reported_seconds": 454.0,
+      "source": "parsed from the cargo log this session produced"
+    },
+    {
+      "phase": "release rebuild after precedence change",
+      "kind": "compilation",
+      "log": "data/audit/v9/v9.9.1/build3.log",
+      "exit_ok": true,
+      "retried_invocation": false,
+      "cargo_reported_seconds": 595.0,
+      "source": "parsed from the cargo log this session produced"
+    },
+    {
+      "phase": "release rebuild after the clause-splitter fix",
+      "kind": "compilation",
+      "log": "data/audit/v9/v9.9.1/build4.log",
+      "exit_ok": true,
+      "retried_invocation": false,
+      "cargo_reported_seconds": 648.0,
+      "source": "parsed from the cargo log this session produced"
+    },
+    {
+      "phase": "13-gate evaluator build",
+      "kind": "compilation",
+      "log": "data/audit/v9/v9.9.1/build-eval.log",
+      "exit_ok": true,
+      "retried_invocation": false,
+      "cargo_reported_seconds": 389.0,
+      "source": "parsed from the cargo log this session produced"
+    },
+    {
+      "phase": "workspace check",
+      "kind": "compilation",
+      "log": "data/audit/v9/v9.9.1/check.log",
+      "exit_ok": false,
+      "retried_invocation": false,
+      "cargo_reported_seconds": 7.83,
+      "source": "parsed from the cargo log this session produced"
+    },
+    {
+      "phase": "clippy --workspace --all-targets --all-features",
+      "kind": "lint",
+      "log": "data/audit/v9/v9.9.1/clippy.log",
+      "exit_ok": false,
+      "retried_invocation": false,
+      "cargo_reported_seconds": 78.0,
+      "source": "parsed from the cargo log this session produced"
+    },
+    {
+      "phase": "cargo fmt --check",
+      "kind": "lint",
+      "log": "data/audit/v9/v9.9.1/fmt.log",
+      "exit_ok": false,
+      "retried_invocation": false,
+      "cargo_reported_seconds": null,
+      "source": "parsed from the cargo log this session produced"
+    }
+  ],
+  "evaluations": [
+    {
+      "label": "V9.9 regression corpus, before change",
+      "artifact": "data/audit/v9/v9.9.1/citation-precision-baseline.json",
+      "questions": 240,
+      "citations": 422,
+      "wall_seconds": null,
+      "source": "runner-reported wall clock in the artifact"
+    },
+    {
+      "label": "V9.9 regression corpus, after change",
+      "artifact": "data/audit/v9/v9.9.1/citation-precision-after.json",
+      "questions": 240,
+      "citations": 358,
+      "wall_seconds": 2.83,
+      "source": "runner-reported wall clock in the artifact"
+    },
+    {
+      "label": "V9.9.1 authored held-out partition",
+      "artifact": "data/audit/v9/v9.9.1/citation-precision-heldout.json",
+      "questions": 12,
+      "citations": 23,
+      "wall_seconds": 0.16,
+      "source": "runner-reported wall clock in the artifact"
+    },
+    {
+      "label": "13 promotion gates on the frozen candidate",
+      "artifact": "data/audit/v9/v9.9.1/promotion-verdict.json",
+      "questions": 13,
+      "citations": null,
+      "wall_seconds": 251.93,
+      "source": "runner-reported wall clock in the artifact"
+    }
+  ],
+  "totals": {
+    "compilation_seconds": 2684.83,
+    "lint_seconds": 78.0,
+    "evaluation_seconds": 254.92,
+    "retries": 1,
+    "retry_detail": "1 retry: link of target/release/alr.exe denied while a stale alr.exe held the file; process killed, build repeated successfully.",
+    "training_seconds": 0.0,
+    "training_note": "No representation is trained in V9.9.1: the qualification candidate is the frozen V9.8 artifact, bound by SHA-256. Training time is therefore zero, not unmeasured."
+  },
+  "resources": {
+    "cpu_utilization_percent": null,
+    "gpu_utilization_percent": null,
+    "peak_rss_mib": null,
+    "vram_mib": null,
+    "energy_joules": null,
+    "cache_efficiency": null,
+    "not_sampled_reason": "No resource sampler was added to this session. Reporting an invented utilization or energy figure would be a fabricated measurement.",
+    "gpu_present": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, driver 596.08, CUDA 12.9",
+    "gpu_present_source": "nvidia-smi --query-gpu executed in this session",
+    "torch_build": "2.12.1+cpu, torch.cuda.is_available() == False",
+    "torch_build_source": "python -c import torch, executed in this session"
+  },
+  "privacy": {
+    "contains_personal_data": false,
+    "fields_withheld": [
+      "usernames",
+      "hostnames",
+      "home directories",
+      "network addresses",
+      "GPU UUIDs",
+      "environment dumps"
+    ]
+  }
+}

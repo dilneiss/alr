@@ -109,7 +109,7 @@ unsafe fn dot_f32_neon(a: &[f32], b: &[f32]) -> f32 {
         }
         i += 4;
     }
-    let mut total = unsafe { vaddvq_f32(vaddq_f32(acc0, acc1)) };
+    let mut total = vaddvq_f32(vaddq_f32(acc0, acc1));
     while i < n {
         total += a[i] * b[i];
         i += 1;
@@ -180,7 +180,7 @@ unsafe fn dot_i8_f32_neon(q: &[i8], x: &[f32]) -> f32 {
         }
         i += 8;
     }
-    let mut total = unsafe { vaddvq_f32(vaddq_f32(acc0, acc1)) };
+    let mut total = vaddvq_f32(vaddq_f32(acc0, acc1));
     while i < n {
         total += f32::from(q[i]) * x[i];
         i += 1;
@@ -240,7 +240,7 @@ unsafe fn dot_i8_i8_neon(a: &[i8], b: &[i8]) -> i32 {
         }
         i += 16;
     }
-    let mut total = unsafe { vaddvq_s32(acc) };
+    let mut total = vaddvq_s32(acc);
     while i < n {
         total += i32::from(a[i]) * i32::from(b[i]);
         i += 1;
