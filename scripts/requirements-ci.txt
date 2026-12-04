@@ -1,0 +1,3 @@
+# Minimal Python dependencies required by CI workflow gates.
+# Kept explicit so `actions/setup-python` can cache pip by this file's hash.
+pyyaml

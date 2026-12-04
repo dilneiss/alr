@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "pid": 64984,
+  "instance_id": "64984-2",
+  "canonical_dir": "\\\\?\\D:\\herd\\alr\\data\\headless\\artifacts",
+  "requested_dir": "data/headless\\artifacts",
+  "service": "alr-serve",
+  "roles": [
+    "artifacts"
+  ],
+  "started_at": "2026-12-04T15:24:58.699332300+00:00"
+}

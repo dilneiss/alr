@@ -1,0 +1,61 @@
+{
+  "duplicate_settlement": {
+    "gold_answer": false,
+    "gold_polarity": {
+      "ev_ledger": "contradicting",
+      "ev_transcript": "contextual",
+      "ev_policy": "contextual",
+      "ev_profile": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_ledger"
+    ]
+  },
+  "cancellation_requested": {
+    "gold_answer": false,
+    "gold_polarity": {
+      "ev_ledger": "contextual",
+      "ev_transcript": "contradicting",
+      "ev_policy": "contextual",
+      "ev_profile": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_transcript"
+    ]
+  },
+  "queue": {
+    "gold_answer": "explain_charge",
+    "gold_polarity": {
+      "ev_ledger": "contextual",
+      "ev_transcript": "contextual",
+      "ev_policy": "supporting",
+      "ev_profile": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_policy"
+    ]
+  },
+  "urgency": {
+    "gold_answer": 0,
+    "gold_polarity": {
+      "ev_ledger": "contextual",
+      "ev_transcript": "contextual",
+      "ev_policy": "contextual",
+      "ev_profile": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_ledger"
+    ]
+  },
+  "chargeback_filed": {
+    "gold_answer": "UNKNOWN",
+    "gold_polarity": {
+      "ev_ledger": "contextual",
+      "ev_transcript": "contextual",
+      "ev_policy": "contextual",
+      "ev_profile": "contextual"
+    },
+    "decisive_evidence": [],
+    "gold_state": "UNKNOWN"
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "domain_a_after_a": {
+    "adapter_bytes": 232722,
+    "adapter_labels": 30,
+    "correct_resolution": 0.36666666666666664,
+    "coverage": 0.36666666666666664,
+    "missing_far": 0.0,
+    "p50_latency_ms": 4.6926,
+    "selective_accuracy": 1.0,
+    "teacher_call_rate": 0.6366666666666667,
+    "top1": 0.8233333333333334
+  },
+  "domain_a_after_b": {
+    "adapter_bytes": 232722,
+    "adapter_labels": 30,
+    "correct_resolution": 0.36666666666666664,
+    "coverage": 0.36666666666666664,
+    "missing_far": 0.0,
+    "p50_latency_ms": 4.399,
+    "selective_accuracy": 1.0,
+    "teacher_call_rate": 0.6366666666666667,
+    "top1": 0.8233333333333334
+  },
+  "domain_a_after_c": {
+    "adapter_bytes": 232722,
+    "adapter_labels": 30,
+    "correct_resolution": 0.36666666666666664,
+    "coverage": 0.36666666666666664,
+    "missing_far": 0.0,
+    "p50_latency_ms": 4.600599999999999,
+    "selective_accuracy": 1.0,
+    "teacher_call_rate": 0.6366666666666667,
+    "top1": 0.8233333333333334
+  },
+  "domain_b_after_b": {
+    "adapter_bytes": 116456,
+    "adapter_labels": 15,
+    "correct_resolution": 0.5966666666666667,
+    "coverage": 0.6,
+    "missing_far": 0.03,
+    "p50_latency_ms": 4.5766,
+    "selective_accuracy": 0.9944444444444445,
+    "teacher_call_rate": 0.4,
+    "top1": 0.8833333333333333
+  },
+  "domain_b_after_c": {
+    "adapter_bytes": 116456,
+    "adapter_labels": 15,
+    "correct_resolution": 0.5966666666666667,
+    "coverage": 0.6,
+    "missing_far": 0.03,
+    "p50_latency_ms": 4.6947,
+    "selective_accuracy": 0.9944444444444445,
+    "teacher_call_rate": 0.4,
+    "top1": 0.8833333333333333
+  },
+  "domain_c_after_c": {
+    "adapter_bytes": 38803,
+    "adapter_labels": 5,
+    "correct_resolution": 0.0,
+    "coverage": 0.0,
+    "missing_far": 0.0,
+    "p50_latency_ms": 8.5674,
+    "selective_accuracy": 0.0,
+    "teacher_call_rate": 1.0,
+    "top1": 0.8
+  },
+  "forgetting_pp": {
+    "a_after_b_pp": 0.0,
+    "a_after_c_pp": 0.0,
+    "b_after_c_pp": 0.0,
+    "max_forgetting_pp": 0.0,
+    "single_domain_prior_pp": 0.0,
+    "untouched_prior_after_c_pp": 0.0
+  },
+  "prior_after_c": {
+    "adapter_bytes": 0,
+    "adapter_labels": 0,
+    "correct_resolution": 0.2857142857142857,
+    "coverage": 0.33766233766233766,
+    "missing_far": 0.0,
+    "p50_latency_ms": 5.0168,
+    "selective_accuracy": 0.8461538461538461,
+    "teacher_call_rate": 0.6623376623376623,
+    "top1": 0.5194805194805194
+  },
+  "prior_initial": {
+    "adapter_bytes": 0,
+    "adapter_labels": 0,
+    "correct_resolution": 0.2857142857142857,
+    "coverage": 0.33766233766233766,
+    "missing_far": 0.0,
+    "p50_latency_ms": 6.8787,
+    "selective_accuracy": 0.8461538461538461,
+    "teacher_call_rate": 0.6623376623376623,
+    "top1": 0.5194805194805194
+  },
+  "provenance": {
+    "dataset": "sequential_multidomain_forgetting_A_to_B_to_C",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "bbe581c40071216338b608e3a746ffdca0fdc36034493036f1816da32694c8bb",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 3,
+    "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "864d13d04fbb4a54"
+  },
+  "schema": 1,
+  "sequence": [
+    "clinc_unseen",
+    "banking_unseen",
+    "v96_meta_first"
+  ],
+  "untouched_prior_domain": "v92_untouched_en",
+  "zero_forgetting_within_1pp": true
+}

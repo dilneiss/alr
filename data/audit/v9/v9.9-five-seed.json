@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "gate": "5-seed Choice std <= 4%",
+  "the_gate_metric": "standard deviation of CHOICE CORRECT-RESOLUTION (a 0..1 rate) across five training seeds. It is not the standard deviation of ECE, and the V9.9 report's 'SD of ECE' table does not answer this gate.",
+  "n_seeds": 5,
+  "seed_artifacts": [
+    {
+      "tag": "v98_primary_seed11_f32",
+      "artifact_bytes": 9670804,
+      "b77": null,
+      "c150": null,
+      "v96_transfer": null
+    },
+    {
+      "tag": "v98_primary_seed23",
+      "artifact_bytes": 9670660,
+      "b77": null,
+      "c150": null,
+      "v96_transfer": null
+    },
+    {
+      "tag": "v98_primary_seed37",
+      "artifact_bytes": 9670711,
+      "b77": null,
+      "c150": null,
+      "v96_transfer": null
+    },
+    {
+      "tag": "v98_primary_seed51",
+      "artifact_bytes": 9670840,
+      "b77": null,
+      "c150": null,
+      "v96_transfer": null
+    },
+    {
+      "tag": "v98_primary_seed71",
+      "artifact_bytes": 9670595,
+      "b77": null,
+      "c150": null,
+      "v96_transfer": null
+    }
+  ],
+  "per_metric_std": {
+    "banking77_res": {
+      "n": 5,
+      "mean": 0.3286666666666667,
+      "std": 0.1890161662692139
+    },
+    "clinc150_res": {
+      "n": 5,
+      "mean": 0.138,
+      "std": 0.07658256256413001
+    },
+    "clinc150_top1": {
+      "n": 5,
+      "mean": 0.5313333333333333,
+      "std": 0.021145002036204952
+    },
+    "eval_78_4state": {
+      "n": 5,
+      "mean": 0.841025641025641,
+      "std": 0.0251229717208531
+    },
+    "missing_k2_to_k150_far": {
+      "n": 5,
+      "mean": 0.015000000000000003,
+      "std": 0.012247448713915891
+    },
+    "score_v94_exact": {
+      "n": 5,
+      "mean": 0.6650146402669714,
+      "std": 0.044555939327435276
+    },
+    "v95_fresh_nli_3way": {
+      "n": 5,
+      "mean": 0.6166666666666667,
+      "std": 0.15456030825826172
+    },
+    "v96_unseen_res": {
+      "n": 5,
+      "mean": 0.225,
+      "std": 0.1268269271268702
+    }
+  },
+  "max_choice_std": 0.1890161662692139,
+  "threshold": 0.04,
+  "passed": false,
+  "provenance": {
+    "artifact": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-resource-pareto-frozen.json",
+    "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e"
+  }
+}

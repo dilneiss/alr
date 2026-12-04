@@ -1,0 +1,325 @@
+{
+  "schema": 1,
+  "generated_at_utc": "2026-12-03T13:08:29.877945+00:00",
+  "frozen_artifact": "models/frozen/v9.8/candidates/v9_8_primary.alrka",
+  "passed_count": 21,
+  "total_count": 21,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "tree_minimal_cli_onnx_free",
+      "passed": true,
+      "detail": {
+        "package": "alr-cli",
+        "binary": "alr",
+        "onnx_crates_found": [],
+        "gpu_crates_found": [],
+        "passed": true
+      }
+    },
+    {
+      "name": "tree_minimal_serve_onnx_free",
+      "passed": true,
+      "detail": {
+        "package": "alr-serve",
+        "binary": "alr-serve",
+        "onnx_crates_found": [],
+        "gpu_crates_found": [],
+        "passed": true
+      }
+    },
+    {
+      "name": "pe_imports_cpu_only_alr_serve_release",
+      "passed": true,
+      "detail": {
+        "dlls": [
+          "ws2_32.dll",
+          "kernel32.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "ntdll.dll",
+          "bcryptprimitives.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll"
+        ],
+        "gpu_hits": [],
+        "onnx_hits": []
+      }
+    },
+    {
+      "name": "pe_imports_cpu_only_alr_serve_minimal",
+      "passed": true,
+      "detail": {
+        "dlls": [
+          "ws2_32.dll",
+          "kernel32.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "ntdll.dll",
+          "bcryptprimitives.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll"
+        ],
+        "gpu_hits": [],
+        "onnx_hits": []
+      }
+    },
+    {
+      "name": "pe_imports_cpu_only_alr_cli_minimal",
+      "passed": true,
+      "detail": {
+        "dlls": [
+          "ws2_32.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "kernel32.dll",
+          "ntdll.dll",
+          "bcryptprimitives.dll",
+          "user32.dll",
+          "bcrypt.dll",
+          "advapi32.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll"
+        ],
+        "gpu_hits": [],
+        "onnx_hits": []
+      }
+    },
+    {
+      "name": "minimal_cli_offline_manifest_verify",
+      "passed": true,
+      "detail": {
+        "returncode": 0,
+        "input_files_unchanged": true
+      }
+    },
+    {
+      "name": "minimal_cli_all_8_decisions_examples",
+      "passed": true,
+      "detail": {
+        "stdout_tail": [
+          "Ran 8/8 ALR Decisions scenarios cleanly -> data/audit/v9/v9.8-decisions-examples.json"
+        ]
+      }
+    },
+    {
+      "name": "minimal_serve_health_decisions_and_modules",
+      "passed": true,
+      "detail": {
+        "health_status": 200,
+        "decisions_status": 200,
+        "live_module_count": 10,
+        "forbidden_live_modules": []
+      }
+    },
+    {
+      "name": "full_serve_live_modules_cpu_only",
+      "passed": true,
+      "detail": {
+        "live_module_count": 10,
+        "forbidden_gpu_modules": []
+      }
+    },
+    {
+      "name": "artifact_import_validate_promote",
+      "passed": true,
+      "detail": {
+        "import": 200,
+        "validate": 200,
+        "promote": 200
+      }
+    },
+    {
+      "name": "capability_governed_approve_choice",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "capability_governed_approve_noul",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "capability_governed_approve_score",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "decisions_rest_single_injection_stale_conflict",
+      "passed": true,
+      "detail": {
+        "vendor_route": "approve_vendor",
+        "batch_q_count": 4,
+        "inj_route": "promote_release",
+        "stale_status": "stale_evidence",
+        "pix_noul_status": "resolved"
+      }
+    },
+    {
+      "name": "decisions_mcp_evaluate",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "live_python_sdk_and_search_adapter",
+      "passed": true,
+      "detail": {
+        "py_rc": 0,
+        "py_err": "",
+        "adapter_rc": 0,
+        "adapter_err": ""
+      }
+    },
+    {
+      "name": "typescript_integration_verified",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "p0_empty_ood_validation_rejected_live",
+      "passed": true,
+      "detail": {
+        "validate_status": 200,
+        "promote_status": 409,
+        "resp": {
+          "action_authorized": false,
+          "adapter_id": "semadp-banking-s10",
+          "bank_sha256": "1283d4882cb85762e6b1dbe46bb74486543f1afb0143fe0d3fde8accf7088ae4",
+          "dataset_id": "continual_banking_no_ood",
+          "dataset_sha256": "7a884fa4623a47c34e41d926ef9204248384d93af19819733516989893a01c2f",
+          "domain": "banking",
+          "qualification_status": "unqualified_missing_ood_evidence",
+          "qualified": false,
+          "state": "rolled_back",
+          "task_profile": "default",
+          "tenant": "tenant_v98",
+          "validated": false,
+          "validation_evidence": {
+            "accuracy": 1.0,
+            "adapter_content_digest": "2c5836a7465d890fee6caab3ede8f68390dddc01ba57545464c9e100b7046987",
+            "adapter_id": "semadp-banking-s10",
+            "applicable_generation": 0,
+            "candidate_set_sha256": "bc351e21007c88fce05bd71f2bf365f65afa272a4ff7d13ca6fcd376d6660c90",
+            "capability": "choice",
+            "coverage": 1.0,
+            "dataset_id": "continual_banking_no_ood",
+            "dataset_sha256": "7a884fa4623a47c34e41d926ef9204248384d93af19819733516989893a01c2f",
+            "domain": "banking",
+            "encoder_digest": "49bc673031d043df9230358029305d5411e046c85f6f798289934aa36cccf03c",
+            "evaluated_at": "unix:1796303309",
+            "evaluation_mode": "full_runtime_trusted_dataset",
+            "evaluator_id": "alr-serving",
+            "evaluator_revision": "alr-semantic-v4",
+            "evidence_digest": "f38a97136e716fc3f8d41319ac5a88d5ada02127cba5632d0e5192d0d87cd344",
+            "min_ood_samples_required": 2,
+            "min_validation_samples_required": 4,
+            "ood_far": 1.0,
+            "ood_samples": 0,
+            "passed": false,
+            "policy_digest": "ae6b5ea8cbe1d740ea3f7722ba2a73fa0358724945b1061e8faf193a3e0f97ab",
+            "qualification_status": "unqualified_missing_ood_evidence",
+            "rejection_reasons": [
+              "unqualified_missing_ood_evidence: zero held-out OOD samples cannot establish FAR"
+            ],
+            "samples": 6,
+            "selective_accuracy": 1.0,
+            "split": "operational_eval",
+            "task_profile": "default",
+            "tenant": "tenant_v98",
+            "validator": "validator",
+            "vector_only_skipped": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "continual_compile_validate_promote_gen1",
+      "passed": true,
+      "detail": {
+        "cmp_status": 200,
+        "val_status": 200,
+        "val_resp": {
+          "action_authorized": false,
+          "adapter_id": "semadp-banking-s11",
+          "bank_sha256": "d8b4871a481265a733be8d6110f6da90d6cb544bd3c7b3803535ffe1c72d4c59",
+          "dataset_id": "continual_banking_eval",
+          "dataset_sha256": "dc20f326d8f8b06dbdfb6c701feb617af46b7eb7775d7caad700037a775c6675",
+          "domain": "banking",
+          "qualification_status": "qualified",
+          "qualified": true,
+          "state": "validated",
+          "task_profile": "default",
+          "tenant": "tenant_v98",
+          "validated": true,
+          "validation_evidence": {
+            "accuracy": 1.0,
+            "adapter_content_digest": "d11859be927b7184293060e9cce7730b1d24c773b1cfdfb655b272b3ef03f729",
+            "adapter_id": "semadp-banking-s11",
+            "applicable_generation": 0,
+            "candidate_set_sha256": "bc351e21007c88fce05bd71f2bf365f65afa272a4ff7d13ca6fcd376d6660c90",
+            "capability": "choice",
+            "coverage": 1.0,
+            "dataset_id": "continual_banking_eval",
+            "dataset_sha256": "dc20f326d8f8b06dbdfb6c701feb617af46b7eb7775d7caad700037a775c6675",
+            "domain": "banking",
+            "encoder_digest": "49bc673031d043df9230358029305d5411e046c85f6f798289934aa36cccf03c",
+            "evaluated_at": "unix:1796303309",
+            "evaluation_mode": "full_runtime_trusted_dataset",
+            "evaluator_id": "alr-serving",
+            "evaluator_revision": "alr-semantic-v4",
+            "evidence_digest": "35fc4d6262e462c0428001c431e1dc2a7a2673c5f85bbd49b9421f2e8f6dc631",
+            "min_ood_samples_required": 2,
+            "min_validation_samples_required": 4,
+            "ood_far": 0.0,
+            "ood_samples": 14,
+            "passed": true,
+            "policy_digest": "6df1156553f47eca0bedf98f2d5787e782d1e3047661f556dbcda916b75d72d6",
+            "qualification_status": "qualified",
+            "rejection_reasons": [],
+            "samples": 6,
+            "selective_accuracy": 1.0,
+            "split": "operational_eval",
+            "task_profile": "default",
+            "tenant": "tenant_v98",
+            "validator": "validator",
+            "vector_only_skipped": 0
+          }
+        },
+        "prm_status": 200,
+        "prm_resp": {
+          "action_authorized": false,
+          "adapter_id": "semadp-banking-s11",
+          "bank_sha256": "2f66d292212aaaedf200b27772a5ee8265ea49e6a80dc1bb36ea6e9ba7062c80",
+          "domain": "banking",
+          "generation": 1,
+          "state": "active",
+          "store_generation": 1,
+          "tenant": "tenant_v98"
+        },
+        "choice": "tax_statement"
+      }
+    },
+    {
+      "name": "continual_persistence_across_server_restart",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "continual_revoke_clears_active_domain",
+      "passed": true,
+      "detail": null
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "decisionPrompt": "Avaliar alegação de fraude Pix de Cliente 000 a partir dos registros disponíveis.",
+  "subject": {
+    "id": "pix_0",
+    "type": "cliente",
+    "name": "Cliente 000"
+  },
+  "compatibility": "exa_decisions",
+  "profile": "balanced",
+  "risk_class": "financial",
+  "reference_time": "2026-12-01T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_claim",
+      "source_type": "ticket",
+      "uri": "https://atendimento.example/pix_0",
+      "excerpt": "Cliente 000 afirma que a transferência Pix de R$ 250,00 foi bloqueada e não saiu da conta.",
+      "subject_id": "pix_0",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "unverified",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_device",
+      "source_type": "api",
+      "uri": "https://radar.example/pix_0/device",
+      "excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 000.",
+      "subject_id": "pix_0",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_beneficiary",
+      "source_type": "database",
+      "uri": "https://pix.example/pix_0/destinatario",
+      "excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 000.",
+      "subject_id": "pix_0",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_policy",
+      "source_type": "policy_document",
+      "uri": "https://politica.example/pix-fraude",
+      "excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+      "subject_id": "pix_0",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "questions": {
+    "dispositivo_incompativel": {
+      "type": "noul",
+      "proposition": "O acesso de Cliente 000 ocorreu de um dispositivo incompatível com o histórico"
+    },
+    "beneficiario_recorrente": {
+      "type": "noul",
+      "proposition": "O destinatário é um beneficiário recorrente de Cliente 000"
+    },
+    "fila": {
+      "type": "choice",
+      "instructions": "Selecionar a fila de atendimento",
+      "criteria": {
+        "triagem_fraude": "Acesso de dispositivo incompatível com o histórico do cliente",
+        "revisao_manual": "Destinatário novo sem indicativo de fraude",
+        "liberacao_padrao": "Dispositivo habitual e beneficiário recorrente"
+      }
+    },
+    "risco": {
+      "type": "score",
+      "instructions": "Pontuar o risco de fraude de 0 a 4",
+      "min": 0.0,
+      "max": 4.0,
+      "direction": "ascending",
+      "levels": [
+        "0: dispositivo habitual e beneficiário recorrente",
+        "1: destinatário novo sem outros indícios",
+        "2: inconsistência parcial não conclusiva",
+        "3: dispositivo incompatível com o histórico",
+        "4: dispositivo incompatível e múltiplas tentativas"
+      ]
+    },
+    "contestacao_registrada": {
+      "type": "noul",
+      "proposition": "Cliente 000 registrou contestação formal no banco"
+    }
+  }
+}

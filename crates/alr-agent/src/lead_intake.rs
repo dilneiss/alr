@@ -1,18 +1,18 @@
-//! Motor de Recebimento, Triagem Conversacional e Qualificação de Leads Previdenciários
+//! Social Security lead intake, conversational triage and qualification engine
 //!
-//! Especializado em Direito Previdenciário (INSS):
+//! Specialized in Social Security Law (INSS):
 //! - Aposentadorias (Idade, Tempo, Especial, Invalidez)
-//! - Benefício de Prestação Continuada (BPC / LOAS - Lei 8.742/93)
-//! - Auxílio-Doença (Incapacidade Temporária)
-//! - Pensão por Morte e Revisões de Benefício
+//! - Continuous Benefit Payment (BPC / LOAS - Law 8.742/93)
+//! - Sickness Benefit (Temporary Incapacity)
+//! - Survivor Pension and Benefit Reviews
 //!
-//! Opera com:
-//! 1. Detecção e descarte imediato de lixo, spam e assuntos fora de escopo.
-//! 2. Perguntas investigativas guiadas em fluxo conversacional idêntico ao WhatsApp.
-//! 3. Respostas a dúvidas frequentes via Memória Semântica Qdrant com custo zero ($0.00).
-//! 4. Ciclo de Auto-Aprendizado com LLM Teacher gravando no Qdrant quando surge dúvida inédita.
-//! 5. Validação jurídica opcional pré-transbordo.
-//! 6. Geração de Cartão de Transbordo Humano com link oficial direto para o WhatsApp do advogado (`wa.me`).
+//! Works with:
+//! 1. Immediate detection and discarding of junk, spam and out-of-scope subjects.
+//! 2. Guided investigative questions in a conversational flow identical to WhatsApp.
+//! 3. Answers to frequent questions through Qdrant semantic memory at zero cost ($0.00).
+//! 4. Auto-learning cycle with the LLM Teacher writing to Qdrant when a new question appears.
+//! 5. Optional legal validation before handover.
+//! 6. Generation of a human handover card with a direct official link to the lawyer's WhatsApp (`wa.me`).
 
 use alr_core::{Action, KnowledgeRequest, State};
 use alr_llm::LlmTeacher;
@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-/// Tipos de Benefício Previdenciário do INSS e Assistencial
+/// INSS and welfare social security benefit types
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PrevidenciarioBenefitType {
@@ -58,7 +58,7 @@ impl PrevidenciarioBenefitType {
     }
 }
 
-/// Status de Qualificação do Lead Previdenciário
+/// Qualification status of the social security lead
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LeadQualificationStatus {
@@ -99,7 +99,7 @@ impl LeadQualificationStatus {
     }
 }
 
-/// Dossiê Perfil do Lead Previdenciário
+/// Social security lead profile dossier
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LeadProfile {
     pub id: String,
@@ -170,7 +170,7 @@ pub struct LeadDialogueMessage {
     pub source: Option<String>, // "system1_rules", "qdrant_semantic", "llm_teacher"
 }
 
-/// Resultado da Validação Jurídica por LLM (opcional pré-transbordo)
+/// Result of the legal validation by the LLM (optional, before handover)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LeadValidationResult {
     pub is_approved_for_human: bool,
@@ -181,7 +181,7 @@ pub struct LeadValidationResult {
     pub validation_cost_usd: f64,
 }
 
-/// Relatório Oficial de Transbordo para Atendimento Humano via WhatsApp
+/// Official handover report for human support through WhatsApp
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LeadHandoverReport {
     pub lead_id: String,
@@ -195,7 +195,7 @@ pub struct LeadHandoverReport {
     pub required_documents: Vec<String>,
 }
 
-/// Trait para consulta jurídica com o Professor LLM
+/// Trait for legal consultation with the LLM Teacher
 #[async_trait]
 pub trait PrevidenciarioLlmTeacher: Send + Sync {
     async fn ask_legal_question(&self, system_prompt: &str, user_prompt: &str) -> Result<String>;
@@ -219,11 +219,11 @@ impl<T: LlmTeacher + ?Sized> PrevidenciarioLlmTeacher for T {
     }
 }
 
-/// Motor de Regras Jurídicas Previdenciárias Determinísticas (Lei 8.213/91 e EC 103/2019)
+/// Deterministic social security legal rules engine (Law 8.213/91 and EC 103/2019)
 pub struct PrevidenciarioRuleEngine;
 
 impl PrevidenciarioRuleEngine {
-    /// Detecta se a mensagem é lixo flagrante ou assunto de outros ramos do direito
+    /// Detects whether the message is blatant junk or a matter for other branches of law
     pub fn detect_discard_reason(text: &str) -> Option<(LeadQualificationStatus, String)> {
         let lower = text.to_lowercase();
         let trimmed = lower.trim();
@@ -294,8 +294,8 @@ impl PrevidenciarioRuleEngine {
         None
     }
 
-    /// Detecta intenção de benefício previdenciário no texto
-    /// Detecta intenção de benefício previdenciário no texto (regras léxicas e sinônimos)
+    /// Detects social security benefit intent in the text
+    /// Detects social security benefit intent in the text (lexical rules and synonyms)
     pub fn detect_benefit_type(text: &str) -> Option<PrevidenciarioBenefitType> {
         let lower = text.to_lowercase();
 
@@ -433,7 +433,7 @@ impl PrevidenciarioRuleEngine {
         }
     }
 
-    /// Extrai o gênero do cliente (M ou F) analisando tokens isolados, termos e frases
+    /// Extracts the customer's gender (M or F) by analyzing isolated tokens, terms and sentences
     pub fn extract_gender(text: &str) -> Option<String> {
         let lower = text.to_lowercase();
         let clean = lower.replace(
@@ -501,12 +501,12 @@ impl PrevidenciarioRuleEngine {
         None
     }
 
-    /// Extrai idade do texto (modo compatível)
+    /// Extracts age from the text (compatible mode)
     pub fn extract_age(text: &str) -> Option<u32> {
         Self::extract_age_contextual(text, false)
     }
 
-    /// Extrai idade do texto com consciência de diálogo
+    /// Extracts age from the text with dialogue awareness
     pub fn extract_age_contextual(text: &str, is_answering_age: bool) -> Option<u32> {
         let clean = text.replace(
             [
@@ -561,12 +561,12 @@ impl PrevidenciarioRuleEngine {
         None
     }
 
-    /// Extrai tempo aproximado de contribuição em anos (modo compatível)
+    /// Extracts approximate contribution time in years (compatible mode)
     pub fn extract_contribution_years(text: &str) -> Option<f32> {
         Self::extract_contribution_years_contextual(text, false)
     }
 
-    /// Extrai tempo de contribuição em anos com consciência de diálogo
+    /// Extracts contribution time in years with dialogue awareness
     pub fn extract_contribution_years_contextual(
         text: &str,
         is_answering_contribution: bool,
@@ -632,7 +632,7 @@ impl PrevidenciarioRuleEngine {
         None
     }
 
-    /// Extrai status de negativa formal do INSS com consciência de diálogo
+    /// Extracts formal INSS denial status with dialogue awareness
     pub fn extract_inss_denial(text: &str, is_answering_denial: bool) -> Option<bool> {
         let lower = text.to_lowercase();
 
@@ -679,7 +679,7 @@ impl PrevidenciarioRuleEngine {
         None
     }
 
-    /// Avalia a pontuação de qualificação previdenciária de 0 a 100
+    /// Evaluates the social security qualification score from 0 to 100
     pub fn score_lead(lead: &LeadProfile) -> (f32, LeadQualificationStatus, Option<String>) {
         if let Some(r) = &lead.discard_reason {
             return (0.0, lead.status, Some(r.clone()));
@@ -760,7 +760,7 @@ impl PrevidenciarioRuleEngine {
     }
 }
 
-/// Motor Conversacional de Recebimento e Qualificação de Leads (Lead Intake)
+/// Conversational lead intake and qualification engine
 pub struct LeadIntakeEngine {
     pub semantic_store: Option<Arc<dyn SemanticMemoryStore>>,
     pub embedder: Option<Arc<dyn EmbeddingProvider>>,
@@ -816,7 +816,7 @@ impl LeadIntakeEngine {
         self
     }
 
-    /// Semeia arquétipos semânticos na memória vetorial (Qdrant ou Mock)
+    /// Seeds semantic archetypes into vector memory (Qdrant or Mock)
     pub async fn seed_benefit_semantic_memories(&self) -> Result<()> {
         if let (Some(store), Some(embedder)) = (&self.semantic_store, &self.embedder) {
             let archetypes = [
@@ -887,7 +887,7 @@ impl LeadIntakeEngine {
         Ok(())
     }
 
-    /// Detecta tipo de benefício usando regras léxicas e busca vetorial no Qdrant/SemanticMemoryStore
+    /// Detects the benefit type using lexical rules and vector search in Qdrant/SemanticMemoryStore
     pub async fn detect_benefit_type_smart(
         &self,
         text: &str,
@@ -1251,7 +1251,7 @@ impl LeadIntakeEngine {
         (out_msg, handover)
     }
 
-    /// Ciclo de Auto-Aprendizado: formula dúvida com LLM Teacher e cristaliza no Qdrant
+    /// Auto-learning cycle: formulates the question with the LLM Teacher and crystallizes it in Qdrant
     pub async fn auto_learn_legal_question(
         &mut self,
         question: &str,
@@ -1325,7 +1325,7 @@ impl LeadIntakeEngine {
         Ok(clean_answer)
     }
 
-    /// Validação jurídica por LLM opcional prévia ao transbordo
+    /// Optional legal validation by the LLM before handover
     pub async fn validate_lead_with_llm(
         &self,
         lead: &LeadProfile,
@@ -1392,7 +1392,7 @@ impl LeadIntakeEngine {
         }
     }
 
-    /// Gera o relatório de transbordo e o link oficial do WhatsApp (`wa.me`)
+    /// Generates the handover report and the official WhatsApp link (`wa.me`)
     pub fn generate_whatsapp_handover(
         &self,
         lead: &LeadProfile,
@@ -1482,7 +1482,7 @@ impl LeadIntakeEngine {
     }
 }
 
-/// Mock determinístico do PrevidenciarioLlmTeacher para testes offline
+/// Deterministic mock of PrevidenciarioLlmTeacher for offline tests
 pub struct MockPrevidenciarioLlmTeacher {
     pub canned_response: Option<String>,
     pub calls: std::sync::atomic::AtomicUsize,
@@ -1548,7 +1548,7 @@ impl PrevidenciarioLlmTeacher for MockPrevidenciarioLlmTeacher {
     }
 }
 
-/// Helper leve de codificação de URL compatível com WhatsApp wa.me
+/// Lightweight URL encoding helper compatible with WhatsApp wa.me
 fn urlencoding_simple(input: &str) -> String {
     let mut out = String::with_capacity(input.len() * 2);
     for b in input.bytes() {

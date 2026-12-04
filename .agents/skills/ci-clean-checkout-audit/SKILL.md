@@ -9,7 +9,7 @@ Use this workflow whenever GitHub Actions Linux/ARM64 CI fails on tests or check
 
 ## 1. Identify What CI Actually Sees
 
-1. Inspect `.github/workflows/ci.yml` and `.github/workflows/release.yml` for the exact CI commands:
+1. Inspect `.github/workflows/ci.yml` (the single CI & release pipeline) for the exact CI commands:
    - `cargo fmt --all -- --check`
    - `cargo check --workspace --locked`
    - `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`

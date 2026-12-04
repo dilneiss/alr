@@ -1,6 +1,6 @@
 // =============================================================================
-// Teste de Validação do Copiloto de Call de Vendas ALR
-// 20 Falas Reais de Clientes avaliadas pela nossa API Canônica /v1/systemone
+// ALR Sales Call Copilot validation test
+// 20 real customer utterances evaluated by the canonical /v1/systemone API
 // =============================================================================
 
 const http = require('http');
@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const url = require('url');
 
-// 1. Carregador Manual de .env
+// 1. Manual .env loader
 function loadEnv() {
   const envPath = path.join(__dirname, '.env');
   if (!fs.existsSync(envPath)) return;
@@ -37,7 +37,10 @@ loadEnv();
 const ALR_API_URL = process.env.ALR_API_URL || 'http://localhost:3000/v1/systemone';
 const ALR_API_KEY = process.env.ALR_API_KEY || '';
 
-// As 7 Objeções Cadastradas para venda de Agente de IA para PME
+// The 7 objections on file for selling AI agents to SMBs.
+// This catalog is pt-BR fixture data: names, criteria and rebuttals are matched
+// against Brazilian customer speech, so they stay in their target language.
+// i18n-exempt:start
 const OBJECTION_CATALOG = {
   ta_caro: {
     name: 'Tá caro',
@@ -81,7 +84,7 @@ const OBJECTION_CATALOG = {
   },
 };
 
-// As 20 falas de clientes para teste
+// The 20 customer utterances used by the test (pt-BR fixtures)
 const TEST_CASES = [
   {
     id: 1,
@@ -200,32 +203,34 @@ const TEST_CASES = [
     category: 'fechamento',
     text: 'Perfeito, adorei a proposta! Como a gente faz pra assinar o contrato e começar hoje mesmo?',
     expected_objection: 'nenhuma',
-    expected_action: 'SEM_CARD',
+    expected_action: 'NO_CARD',
   },
   {
     id: 18,
     category: 'fechamento',
     text: 'Fechado então! Manda a chave PIX ou o link de pagamento que eu já faço a entrada agora.',
     expected_objection: 'nenhuma',
-    expected_action: 'SEM_CARD',
+    expected_action: 'NO_CARD',
   },
   {
     id: 19,
     category: 'abertura',
     text: 'Olá, bom dia! Tudo bem por aí? Consegue me ouvir direitinho?',
     expected_objection: 'nenhuma',
-    expected_action: 'SEM_CARD',
+    expected_action: 'NO_CARD',
   },
   {
     id: 20,
     category: 'diagnostico',
     text: 'Hoje a gente perde muito cliente à noite e no final de semana porque não tem ninguém pra responder no WhatsApp.',
     expected_objection: 'nenhuma',
-    expected_action: 'SEM_CARD',
+    expected_action: 'NO_CARD',
   },
 ];
 
-// Monta as 4 perguntas oficiais para o ALR System 1
+// i18n-exempt:end
+
+// Build the 4 canonical questions for the ALR System 1
 function buildAlrPayload(customerSpeech) {
   const criteriaObj = {};
   for (const [k, v] of Object.entries(OBJECTION_CATALOG)) {
@@ -233,7 +238,7 @@ function buildAlrPayload(customerSpeech) {
   }
 
   return {
-    state: `Vendedor: O que você achou das condições?\nCliente: ${customerSpeech}`,
+    state: `Vendedor: O que você achou das condições?\nCliente: ${customerSpeech}`, // i18n-exempt: pt-BR fixture
     temperature: 1.0,
     questions: {
       tem_objecao: {
@@ -248,6 +253,7 @@ function buildAlrPayload(customerSpeech) {
       fase: {
         type: 'choice',
         instructions: 'What phase is the sales call currently in?',
+        // i18n-exempt:start — pt-BR phase criteria (fixtures matched against Portuguese speech)
         criteria: {
           abertura: 'Abertura, saudações, olá, bom dia, boa tarde, conexão inicial',
           diagnostico_de_dor: 'Diagnóstico de dor, problemas atuais, desafios da empresa, perde muito cliente',
@@ -255,6 +261,7 @@ function buildAlrPayload(customerSpeech) {
           objecao: 'Objeção do cliente, achou caro, dúvida, resistência, hesitação, contra-argumento',
           fechamento: 'Fechamento do negócio, valores finais, contrato, pix, assinar, próximos passos',
         },
+        // i18n-exempt:end
       },
       terminou_de_falar: {
         type: 'noul',
@@ -264,7 +271,7 @@ function buildAlrPayload(customerSpeech) {
   };
 }
 
-// Dispara uma requisição HTTP para a nossa API do ALR
+// Sends an HTTP request to the ALR API
 function queryAlr(payload) {
   return new Promise((resolve, reject) => {
     const targetUrl = new url.URL(ALR_API_URL);
@@ -304,14 +311,14 @@ function queryAlr(payload) {
           const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
           resolve({ body, roundtripMs, statusCode: res.statusCode });
         } catch (err) {
-          reject(new Error(`Falha no parse JSON da resposta: ${err.message}`));
+          reject(new Error(`Failed to parse the JSON response: ${err.message}`));
         }
       });
     });
 
     req.on('timeout', () => {
       req.destroy();
-      reject(new Error('Timeout de 5s'));
+      reject(new Error('5s timeout'));
     });
 
     req.on('error', reject);
@@ -320,14 +327,14 @@ function queryAlr(payload) {
   });
 }
 
-// Execução sequencial dos 20 testes
+// Sequential execution of the 20 tests
 async function runTests() {
   console.log(`\n=============================================================================`);
-  console.log(`⚡ TESTE OFICIAL DO COPILOTO DE CALL DE VENDAS ALR`);
+  console.log(`⚡ ALR SALES CALL COPILOT OFFICIAL TEST`);
   console.log(`=============================================================================`);
   console.log(`📡 Endpoint ALR:  ${ALR_API_URL}`);
-  console.log(`🎯 Casos de Teste: 20 Falas Reais de Clientes (7 Objeções + Cortadas + Fechamento)`);
-  console.log(`🔒 Chave API:     ${ALR_API_KEY ? 'Configurada (Segura)' : 'Acesso Direto'}`);
+  console.log(`🎯 Test Cases: 20 real customer utterances (7 objections + cut-offs + closing)`);
+  console.log(`🔒 API key:       ${ALR_API_KEY ? 'Configured (Secure)' : 'Direct Access'}`);
   console.log(`=============================================================================\n`);
 
   let totalRoundtripMs = 0;
@@ -343,7 +350,7 @@ async function runTests() {
     try {
       res = await queryAlr(payload);
     } catch (err) {
-      console.error(`❌ Teste #${tc.id} FALHOU na conexão:`, err.message);
+      console.error(`❌ Test #${tc.id} FAILED on the connection:`, err.message);
       continue;
     }
 
@@ -358,35 +365,36 @@ async function runTests() {
     const fase = body.answers?.fase?.choice ?? 'indefinida';
     const terminou = body.answers?.terminou_de_falar?.noul ?? 1.0;
 
-    // Aplicação estrita da Regra de Decisão do Copiloto:
-    // Mostrar card se tem_objecao >= 0.6 E conf >= 0.5 E objecao != 'nenhuma'.
-    // Se a frase estiver cortada (terminou < 0.5), aguardar o restante.
-    let actionTaken = 'SEM_CARD';
-    let actionLabel = '⚪ SEM CARD';
+    // Strict application of the Copilot Decision Rule:
+    // Show the card if tem_objecao >= 0.6 AND conf >= 0.5 AND objecao != 'nenhuma'.
+    // If the sentence was cut off (terminou < 0.5), wait for the rest.
+    // `objecao` keys stay pt-BR because they are the labels of the fixture catalog.
+    let actionTaken = 'NO_CARD';
+    let actionLabel = '⚪ NO CARD';
 
     if (terminou < 0.50) {
-      actionTaken = 'ESPERAR';
-      actionLabel = '⏳ ESPERAR FALA COMPLETA (Cortada)';
+      actionTaken = 'WAIT';
+      actionLabel = '⏳ WAIT FOR THE COMPLETE UTTERANCE (cut off)';
     } else if (temObjecao >= 0.60 && objConf >= 0.50 && objChoice !== 'nenhuma') {
       actionTaken = 'CARD';
       const objMeta = OBJECTION_CATALOG[objChoice];
-      actionLabel = `🟢 MOSTRAR CARD: Quebrar objeção: "${objMeta ? objMeta.name : objChoice}"`;
+      actionLabel = `🟢 SHOW CARD: break the objection: "${objMeta ? objMeta.name : objChoice}"`;
     }
 
     const isMatch = actionTaken === tc.expected_action;
     if (isMatch) correctDecisions++;
 
     console.log(`-----------------------------------------------------------------------------`);
-    console.log(`🗣️  [#${tc.id.toString().padStart(2, '0')}] Cliente: "${tc.text}"`);
-    console.log(`📊 Decisão ALR:`);
-    console.log(`   - Tem Objeção?     ${(temObjecao * 100).toFixed(1)}% (Noul)`);
-    console.log(`   - Objeção:         ${objChoice} (${(objConf * 100).toFixed(1)}% confiança)`);
-    console.log(`   - Fase da Call:    ${fase}`);
-    console.log(`   - Terminou Fala?   ${(terminou * 100).toFixed(1)}% (Noul)`);
-    console.log(`   - Ação do Código:  ${actionLabel}`);
-    console.log(`⚡ Latência Engine:  ${engineMicros} µs (${(engineMicros / 1000).toFixed(2)} ms) | Roundtrip: ${roundtripMs.toFixed(1)} ms`);
-    console.log(`💰 Custo Tokens:     $0.00 (Zero tokens - ALR System 1 Nativo)`);
-    console.log(`🎯 Acurácia Esperada: ${isMatch ? '✅ CORRETO' : `⚠️ DIVERGÊNCIA (esperava ${tc.expected_action})`}`);
+    console.log(`🗣️  [#${tc.id.toString().padStart(2, '0')}] Customer: "${tc.text}"`);
+    console.log(`📊 ALR decision:`);
+    console.log(`   - Objection?       ${(temObjecao * 100).toFixed(1)}% (Noul)`);
+    console.log(`   - Objection:       ${objChoice} (${(objConf * 100).toFixed(1)}% confidence)`);
+    console.log(`   - Call phase:      ${fase}`);
+    console.log(`   - Finished?        ${(terminou * 100).toFixed(1)}% (Noul)`);
+    console.log(`   - Code action:     ${actionLabel}`);
+    console.log(`⚡ Engine latency:   ${engineMicros} µs (${(engineMicros / 1000).toFixed(2)} ms) | Roundtrip: ${roundtripMs.toFixed(1)} ms`);
+    console.log(`💰 Token cost:       $0.00 (zero tokens - native ALR System 1)`);
+    console.log(`🎯 Expected accuracy: ${isMatch ? '✅ CORRECT' : `⚠️ MISMATCH (expected ${tc.expected_action})`}`);
   }
 
   const avgRoundtripMs = totalRoundtripMs / totalCalls;
@@ -394,19 +402,19 @@ async function runTests() {
   const accuracyPct = (correctDecisions / totalCalls) * 100;
 
   console.log(`\n=============================================================================`);
-  console.log(`🏆 RESUMO GERAL DO BENCHMARK DE VENDAS:`);
+  console.log(`🏆 SALES BENCHMARK SUMMARY:`);
   console.log(`=============================================================================`);
-  console.log(`Decisões Processadas:     ${totalCalls} / 20`);
-  console.log(`Acurácia das Decisões:    ${accuracyPct.toFixed(1)}% (${correctDecisions}/${totalCalls})`);
-  console.log(`Latência Média do Motor:  ${avgEngineMicros.toFixed(1)} µs (${(avgEngineMicros / 1000).toFixed(3)} ms)`);
-  console.log(`Throughput Estimado:      ${Math.round(1000000 / Math.max(1, avgEngineMicros))} decisões/segundo`);
-  console.log(`Latência Média HTTP:      ${avgRoundtripMs.toFixed(2)} ms`);
-  console.log(`Custo Total Acumulado:    $0.00 (Zero custo de tokens)`);
-  console.log(`Economia vs LLMs (20 reqs): ~$0.08 a $0.40 economizados`);
+  console.log(`Decisions processed:      ${totalCalls} / 20`);
+  console.log(`Decision accuracy:        ${accuracyPct.toFixed(1)}% (${correctDecisions}/${totalCalls})`);
+  console.log(`Average engine latency:   ${avgEngineMicros.toFixed(1)} µs (${(avgEngineMicros / 1000).toFixed(3)} ms)`);
+  console.log(`Estimated throughput:     ${Math.round(1000000 / Math.max(1, avgEngineMicros))} decisions/second`);
+  console.log(`Average HTTP latency:     ${avgRoundtripMs.toFixed(2)} ms`);
+  console.log(`Accumulated total cost:   $0.00 (zero token cost)`);
+  console.log(`Savings vs LLMs (20 reqs): ~$0.08 to $0.40 saved`);
   console.log(`=============================================================================\n`);
 }
 
 runTests().catch((err) => {
-  console.error('Erro fatal ao rodar testes:', err);
+  console.error('Fatal error while running the tests:', err);
   process.exit(1);
 });

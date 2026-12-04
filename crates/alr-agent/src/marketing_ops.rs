@@ -829,7 +829,7 @@ impl CreativeTagging {
 // TASK 3: Landing page match (Score de Correspondência Anúncio vs Landing Page)
 // ============================================================================
 
-/// Dados prometidos no Anúncio ou Busca
+/// Data promised in the Ad or Search
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AdPromise {
     pub headline: String,
@@ -840,7 +840,7 @@ pub struct AdPromise {
     pub target_keyword: Option<String>,
 }
 
-/// Conteúdo auditado na Landing Page de destino
+/// Content audited on the destination Landing Page
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LandingPageContent {
     pub url: String,
@@ -852,7 +852,7 @@ pub struct LandingPageContent {
     pub cta_buttons: Vec<String>,
 }
 
-/// Classificação do alinhamento do Anúncio com a Página
+/// Classification of the alignment between Ad and Page
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum MatchStatus {
     StrongMatch,
@@ -885,7 +885,7 @@ pub struct LandingPageMatchResult {
     pub latency_micros: u128,
 }
 
-/// Motor de Avaliação de Landing Page Match (Score 0 a 10)
+/// Landing Page Match evaluation engine (Score 0 to 10)
 #[derive(Debug, Clone, Default)]
 pub struct LandingPageMatch {}
 
@@ -1047,7 +1047,7 @@ impl LandingPageMatch {
 // TASK 4: Internal link map (SEO: Decisão Booleana Noul e Mapeamento de Links)
 // ============================================================================
 
-/// Documento de página para mapeamento de links internos
+/// Page document for internal link mapping
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct InternalPageDoc {
     pub url: String,
@@ -1058,7 +1058,7 @@ pub struct InternalPageDoc {
     pub body_summary: String,
 }
 
-/// Relação tópica entre duas páginas
+/// Topical relation between two pages
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum TopicalRelationship {
     PillarToCluster,
@@ -1080,7 +1080,7 @@ impl TopicalRelationship {
     }
 }
 
-/// Tipo de texto-âncora recomendado
+/// Recommended anchor text type
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum AnchorType {
     ExactMatch,
@@ -1100,7 +1100,7 @@ impl AnchorType {
     }
 }
 
-/// Decisão booleana tipada (should_link) com fundamentação semântica
+/// Typed boolean decision (should_link) with semantic justification
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct InternalLinkDecision {
     pub source_url: String,
@@ -1115,7 +1115,7 @@ pub struct InternalLinkDecision {
     pub latency_micros: u128,
 }
 
-/// Motor de Linkagem Interna (Internal Link Map com Decisão Noul)
+/// Internal linking engine (Internal Link Map with a Noul decision)
 #[derive(Debug, Clone, Default)]
 pub struct InternalLinkMap {}
 
@@ -1278,7 +1278,7 @@ impl InternalLinkMap {
 // TASK 5: Cannibalization (Detecção de Canibalização SEO e Decisão de Fusão)
 // ============================================================================
 
-/// Perfil de SEO de uma página indexada
+/// SEO profile of an indexed page
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PageSeoProfile {
     pub url: String,
@@ -1291,7 +1291,7 @@ pub struct PageSeoProfile {
     pub average_ranking: f32,
 }
 
-/// Severidade da canibalização entre duas URLs
+/// Severity of the cannibalization between two URLs
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CannibalizationSeverity {
     None,
@@ -1309,7 +1309,7 @@ impl CannibalizationSeverity {
     }
 }
 
-/// Ação de consolidação recomendada
+/// Recommended consolidation action
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CannibalizationAction {
     KeepBoth,
@@ -1329,7 +1329,7 @@ impl CannibalizationAction {
     }
 }
 
-/// Relatório de análise de canibalização entre duas páginas
+/// Cannibalization analysis report between two pages
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CannibalizationReport {
     pub page_a_url: String,
@@ -1344,7 +1344,7 @@ pub struct CannibalizationReport {
     pub latency_micros: u128,
 }
 
-/// Motor de Detecção de Canibalização de Palavras-Chave
+/// Keyword cannibalization detection engine
 #[derive(Debug, Clone, Default)]
 pub struct CannibalizationDetector {}
 
@@ -1461,7 +1461,7 @@ impl CannibalizationDetector {
 // TASK 6: Thin-page gate (Gate de Conteúdo Fino, Originalidade e Publicação)
 // ============================================================================
 
-/// Dados de conteúdo para avaliação no gate de qualidade
+/// Content data for evaluation in the quality gate
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PageContentInput {
     pub url: String,
@@ -1474,7 +1474,7 @@ pub struct PageContentInput {
     pub structured_lists_count: usize,
 }
 
-/// Veredito do Gate de Conteúdo
+/// Content gate verdict
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum GateStatus {
     ApprovedForPublication,
@@ -1490,7 +1490,7 @@ impl GateStatus {
     }
 }
 
-/// Veredito detalhado com notas e checklist de correção
+/// Detailed verdict with scores and a remediation checklist
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ThinPageGateVerdict {
     pub overall_quality_score: f32, // 1.0 a 10.0
@@ -1505,7 +1505,7 @@ pub struct ThinPageGateVerdict {
     pub latency_micros: u128,
 }
 
-/// Motor de Gate de Qualidade de Conteúdo (Thin-Page Gate)
+/// Content quality gate engine (Thin-Page Gate)
 #[derive(Debug, Clone)]
 pub struct ThinPageGate {
     pub approval_threshold: f32, // Padrão 7.0
@@ -1687,7 +1687,7 @@ impl LlmEngine {
     }
 }
 
-/// Sentimento da citação na resposta da IA
+/// Sentiment of the citation in the AI answer
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum CitationSentiment {
     Positive,
@@ -1705,7 +1705,7 @@ impl CitationSentiment {
     }
 }
 
-/// Entrada para checagem de citação em resposta gerada por IA
+/// Input for citation checking in an AI-generated answer
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EngineCitationInput {
     pub engine: LlmEngine,
@@ -1716,7 +1716,7 @@ pub struct EngineCitationInput {
     pub brand_domain: String,
 }
 
-/// Análise da presença e destaque da marca na resposta da IA
+/// Analysis of brand presence and prominence in the AI answer
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CitationAnalysis {
     pub engine: LlmEngine,
@@ -1731,7 +1731,7 @@ pub struct CitationAnalysis {
     pub latency_micros: u128,
 }
 
-/// Relatório agregado de GEO para uma marca
+/// Aggregated GEO report for a brand
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GeoAggregatedReport {
     pub brand_name: String,
@@ -1744,7 +1744,7 @@ pub struct GeoAggregatedReport {
     pub top_prompts_missed: Vec<String>,
 }
 
-/// Motor de Auditoria de Citação em IAs Generativas (GEO Citation Checker)
+/// Citation audit engine for generative AIs (GEO Citation Checker)
 #[derive(Debug, Clone, Default)]
 pub struct CitationChecker {}
 
@@ -1943,7 +1943,7 @@ impl CitationChecker {
 // TASK 8: Who got cited instead (GEO - Concorrentes Citados e Share-of-Voice)
 // ============================================================================
 
-/// Entrada de auditoria para o rastreador de concorrência em IA
+/// Audit input for the AI competitor tracker
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LlmAuditEntry {
     pub engine: LlmEngine,
@@ -1951,7 +1951,7 @@ pub struct LlmAuditEntry {
     pub generated_response: String,
 }
 
-/// Métrica de Share-of-Voice e frequência de um concorrente
+/// Share-of-Voice metric and frequency of a competitor
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CompetitorSoV {
     pub name: String,
@@ -1960,7 +1960,7 @@ pub struct CompetitorSoV {
     pub dominant_context: String,
 }
 
-/// Relatório de Concorrentes Citados em Respostas de IA
+/// Report of competitors cited in AI answers
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CompetitorCitationReport {
     pub brand_name: String,
@@ -2079,7 +2079,7 @@ impl CompetitorCitationTracker {
 // TASK 9: Converting terms with no page (Ads -> SEO/GEO Bridge de Oportunidades)
 // ============================================================================
 
-/// Termo pago com histórico de conversão e receita em Google Ads
+/// Paid term with conversion and revenue history in Google Ads
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AdsConvertingTerm {
     pub query: String,
@@ -2089,7 +2089,7 @@ pub struct AdsConvertingTerm {
     pub cpa: f64,
 }
 
-/// Página do catálogo orgânico indexado
+/// Page of the indexed organic catalog
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct IndexedPage {
     pub url: String,
@@ -2097,7 +2097,7 @@ pub struct IndexedPage {
     pub target_keywords: Vec<String>,
 }
 
-/// Prioridade de criação de conteúdo
+/// Content creation priority
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum GapPriority {
     Critical,
@@ -2117,7 +2117,7 @@ impl GapPriority {
     }
 }
 
-/// Formato de conteúdo recomendado para a pauta
+/// Recommended content format for the editorial plan
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ContentFormatRecommendation {
     DedicatedProductLanding,
@@ -2139,7 +2139,7 @@ impl ContentFormatRecommendation {
     }
 }
 
-/// Oportunidade editorial de conteúdo baseada em conversões reais
+/// Editorial content opportunity based on real conversions
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ContentOpportunityItem {
     pub converting_query: String,
@@ -2153,7 +2153,7 @@ pub struct ContentOpportunityItem {
     pub key_entities_to_cover: Vec<String>,
 }
 
-/// Relatório de Termos que Convertem sem Página Orgânica
+/// Report of Converting Terms with No Organic Page
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ConvertingTermsGapReport {
     pub total_paid_terms_analyzed: usize,
@@ -2163,7 +2163,7 @@ pub struct ConvertingTermsGapReport {
     pub latency_micros: u128,
 }
 
-/// Motor de Identificação de Lacunas Editoriais de Conversão (Ads -> SEO Bridge)
+/// Conversion editorial gap identification engine (Ads -> SEO Bridge)
 #[derive(Debug, Clone, Default)]
 pub struct ConvertingTermsGapFinder {}
 
@@ -2295,7 +2295,7 @@ impl ConvertingTermsGapFinder {
 // MOTOR UNIFICADO: MarketingOpsEngine
 // ============================================================================
 
-/// Relatório de demonstração da suíte completa de Marketing Ops
+/// Demo report of the full Marketing Ops suite
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MarketingSuiteDemoReport {
     pub search_triage_sample: SearchTermTriageResult,
@@ -2352,7 +2352,7 @@ impl MarketingOpsEngine {
         self
     }
 
-    /// Avaliação tipada calibrada assíncrona se TypedJudge estiver presente
+    /// Calibrated asynchronous typed evaluation when a TypedJudge is present
     pub async fn calibrate_search_triage_async(&self, result: &mut SearchTermTriageResult) {
         if let Some(judge) = &self.typed_judge {
             let options = vec![
@@ -2382,7 +2382,7 @@ impl MarketingOpsEngine {
         }
     }
 
-    /// Executa uma auditoria completa de demonstração cobrindo os 9 casos de uso
+    /// Runs a complete demo audit covering the 9 use cases
     pub fn run_demo_suite(&self) -> MarketingSuiteDemoReport {
         let start = Instant::now();
 

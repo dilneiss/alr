@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "source_commit": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+  "auth_and_tenant": {
+    "missing_bearer_status": 401,
+    "cross_tenant_header_status": 403
+  },
+  "bounds_enforcement": {
+    "zero_questions_status": 400,
+    "101_questions_status": 400,
+    "invalid_question_id_status": 400,
+    "disallowed_javascript_uri_status": 400,
+    "11_score_levels_status": 400
+  },
+  "invariants": {
+    "action_authorized": false,
+    "prompt_injection_isolated": true,
+    "out_of_scope_entity_excluded": true,
+    "stale_evidence_isolated": true,
+    "uncalibrated_score_never_fabricated": true
+  }
+}

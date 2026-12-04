@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "tenant": "default",
+  "authority_id": "local-authority",
+  "authority_configured": false,
+  "revocation_seq": 0,
+  "restore_generation": 0,
+  "latest_generation": 0,
+  "ledger_tip_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "revoked_digests": [],
+  "revoked_artifact_ids": [],
+  "revoked_skill_ids": [],
+  "revoked_candidate_ids": [],
+  "updated_at": "unix:1796395481",
+  "updated_by": "system",
+  "checkpoint_sha256": "690c860230fe69548d2203f048699475312230c846c1ae8a6d82ddfd3b9d1e00"
+}

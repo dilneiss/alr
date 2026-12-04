@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "source_commit": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+  "implemented_exa_aligned_features": [
+    "decisionPrompt shared batch framing",
+    "typed_questions_choice_noul_boolean_score_ordinal",
+    "named_multi_question_batching_up_to_100",
+    "shared_evidence_preparation_and_encoding_cache",
+    "exa_boolean_nullable_uncertainty_refusal_mapping",
+    "per_question_citations_and_reasoning",
+    "optional_decoupled_search_adapter"
+  ],
+  "alr_added_capabilities": [
+    "100_percent_local_cpu_execution_zero_cloud_tokens",
+    "4_state_noul_including_explicit_CONFLICTING_EVIDENCE",
+    "order_and_label_id_invariant_choice_evaluation",
+    "monotone_ordinal_score_distributions_and_conformal_80pct_intervals",
+    "typed_evidence_staleness_and_subject_scoping",
+    "prompt_injection_clause_stripping",
+    "single_generation_strong_consistency_409_and_quarantine_423",
+    "always_action_authorized_false"
+  ],
+  "intentionally_excluded_capabilities": [
+    "built_in_proprietary_web_crawl_or_cloud_llm_generation_inside_v1_decisions"
+  ],
+  "exa_boolean_nullable_observed": {
+    "entailed_answer": true,
+    "conflict_answer": null,
+    "conflict_state": "CONFLICTING_EVIDENCE",
+    "unknown_answer": null,
+    "stale_answer": null
+  }
+}

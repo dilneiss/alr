@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "source_commit": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+  "volume": {
+    "total_gib": 931.51,
+    "used_gib": 768.18,
+    "free_gib": 163.33
+  },
+  "target_total": {
+    "bytes": 58923097874,
+    "gib": 54.876,
+    "files": 72947
+  },
+  "breakdown": {
+    "target_debug": {
+      "exists": true,
+      "bytes": 43438554958,
+      "mib": 41426.23,
+      "files": 40868
+    },
+    "target_release": {
+      "exists": true,
+      "bytes": 10302116647,
+      "mib": 9824.86,
+      "files": 19054
+    },
+    "target_minimal_release": {
+      "exists": true,
+      "bytes": 1823192975,
+      "mib": 1738.73,
+      "files": 4326
+    },
+    "data_cache": {
+      "exists": true,
+      "bytes": 355080577,
+      "mib": 338.63,
+      "files": 38
+    },
+    "data_models": {
+      "exists": true,
+      "bytes": 59015430,
+      "mib": 56.28,
+      "files": 7
+    },
+    "models_frozen": {
+      "exists": true,
+      "bytes": 663822583,
+      "mib": 633.07,
+      "files": 432
+    },
+    "data_audit_v9": {
+      "exists": true,
+      "bytes": 4301495,
+      "mib": 4.1,
+      "files": 194
+    },
+    "data_datasets": {
+      "exists": true,
+      "bytes": 1211888832,
+      "mib": 1155.75,
+      "files": 118
+    }
+  },
+  "regenerable_cleanup": {
+    "removed_bytes": 64912626,
+    "removed_items": 330
+  },
+  "policy": {
+    "separate_target_profiles": [
+      "target/debug",
+      "target/release",
+      "target/minimal-release"
+    ],
+    "preserves_frozen_models_and_audit": true,
+    "storage_guard_healthy": true
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "action_authorized_always_false": true,
+  "answers": {
+    "compliance_score": {
+      "action_authorized": false,
+      "answer": 3.001,
+      "calibration_status": "uncalibrated",
+      "citations": [
+        {
+          "evidence_id": "ev_soc2",
+          "matched_excerpt": "Acme Cloud Systems holds active SOC 2 Type II certification with zero critical findings valid until 2027-06-01.",
+          "polarity": "supporting",
+          "relevance": 0.225,
+          "sha256": "fdf8c4fc4033f048f66cf50bb9a21ba48999eb6dfab89fc338a9e84077544dc9",
+          "source_type": "audit_report",
+          "trust_tier": "trusted_external",
+          "uri": "https://trust.acme.example/soc2"
+        }
+      ],
+      "confidence": 0.8815,
+      "probabilities": {
+        "0": 0.000113,
+        "1": 1e-6,
+        "2": 0.000019,
+        "3": 0.998913,
+        "4": 0.000954
+      },
+      "question_id": "compliance_score",
+      "question_type": "score",
+      "reasoning": "v95_multilingual_score_accepted (score=3.001)",
+      "score_details": {
+        "interval_80": [
+          1.5605943777476838,
+          4.0
+        ],
+        "level": 3,
+        "level_label": "3",
+        "levels": 5,
+        "max": 4.0,
+        "min": 0.0,
+        "monotone": true,
+        "monotone_violations": 0
+      },
+      "status": "resolved"
+    },
+    "decision_route": {
+      "action_authorized": false,
+      "answer": "approve_vendor",
+      "calibration_status": "uncalibrated",
+      "citations": [
+        {
+          "evidence_id": "ev_soc2",
+          "matched_excerpt": "Acme Cloud Systems holds active SOC 2 Type II certification with zero critical findings valid until 2027-06-01.",
+          "polarity": "supporting",
+          "relevance": 0.7875,
+          "sha256": "fdf8c4fc4033f048f66cf50bb9a21ba48999eb6dfab89fc338a9e84077544dc9",
+          "source_type": "audit_report",
+          "trust_tier": "trusted_external",
+          "uri": "https://trust.acme.example/soc2"
+        }
+      ],
+      "confidence": 0.9751,
+      "id_invariant": true,
+      "order_invariant": true,
+      "probabilities": {
+        "approve_vendor": 0.992331,
+        "reject_vendor": 0.007669
+      },
+      "question_id": "decision_route",
+      "question_type": "choice",
+      "reasoning": "selected `approve_vendor` via semantic_v95_choice grounded in active evidence",
+      "status": "resolved"
+    },
+    "iso27001_listed": {
+      "action_authorized": false,
+      "answer": false,
+      "calibration_status": "uncalibrated",
+      "citations": [
+        {
+          "evidence_id": "ev_soc2",
+          "matched_excerpt": "Acme Cloud Systems holds active SOC 2 Type II certification with zero critical findings valid until 2027-06-01.",
+          "polarity": "contradicts",
+          "relevance": 0.675,
+          "sha256": "fdf8c4fc4033f048f66cf50bb9a21ba48999eb6dfab89fc338a9e84077544dc9",
+          "source_type": "audit_report",
+          "trust_tier": "trusted_external",
+          "uri": "https://trust.acme.example/soc2"
+        }
+      ],
+      "confidence": 0.95,
+      "probabilities": {
+        "false": 0.95,
+        "true": 0.0225,
+        "unknown": 0.0275
+      },
+      "question_id": "iso27001_listed",
+      "question_type": "noul",
+      "reasoning": "noul state=FALSE (contradicted)",
+      "state": "FALSE",
+      "status": "resolved"
+    },
+    "soc2_valid": {
+      "action_authorized": false,
+      "answer": true,
+      "calibration_status": "uncalibrated",
+      "citations": [
+        {
+          "evidence_id": "ev_soc2",
+          "matched_excerpt": "Acme Cloud Systems holds active SOC 2 Type II certification with zero critical findings valid until 2027-06-01.",
+          "polarity": "supports",
+          "relevance": 0.9,
+          "sha256": "fdf8c4fc4033f048f66cf50bb9a21ba48999eb6dfab89fc338a9e84077544dc9",
+          "source_type": "audit_report",
+          "trust_tier": "trusted_external",
+          "uri": "https://trust.acme.example/soc2"
+        }
+      ],
+      "confidence": 0.975,
+      "probabilities": {
+        "false": 0.011244,
+        "true": 0.975013,
+        "unknown": 0.013743
+      },
+      "question_id": "soc2_valid",
+      "question_type": "noul",
+      "reasoning": "noul state=TRUE (entailed)",
+      "state": "TRUE",
+      "status": "resolved"
+    }
+  },
+  "mean_4question_batch_ms": 6.180565,
+  "provenance": {
+    "dataset": "alr_decisions_competitive_audit",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "bbe581c40071216338b608e3a746ffdca0fdc36034493036f1816da32694c8bb",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 1,
+    "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "807841e817996e9c"
+  },
+  "provider_agnostic_cpu_only": true,
+  "question_count": 4,
+  "schema": 1
+}

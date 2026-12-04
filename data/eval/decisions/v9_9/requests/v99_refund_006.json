@@ -1,0 +1,94 @@
+{
+  "decisionPrompt": "Triage billing dispute for Holder 006 from ledger and support transcript.",
+  "subject": {
+    "id": "case_6",
+    "type": "dispute",
+    "name": "Holder 006"
+  },
+  "compatibility": "exa_decisions",
+  "profile": "balanced",
+  "risk_class": "financial",
+  "reference_time": "2026-12-01T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_ledger",
+      "source_type": "database",
+      "uri": "https://ledger.example/case_6",
+      "excerpt": "Two settled authorizations for USD 342 appear under merchant reference M-6.",
+      "subject_id": "case_6",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_transcript",
+      "source_type": "ticket",
+      "uri": "https://support.example/case_6",
+      "excerpt": "Holder 006 asked for the charge to be explained but did not request a cancellation.",
+      "subject_id": "case_6",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_policy",
+      "source_type": "policy_document",
+      "uri": "https://policy.example/refunds",
+      "excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+      "subject_id": "case_6",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_profile",
+      "source_type": "database",
+      "uri": "https://crm.example/case_6",
+      "excerpt": "Holder 006 has been a customer since 2019 with no prior disputes.",
+      "subject_id": "case_6",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "questions": {
+    "duplicate_settlement": {
+      "type": "noul",
+      "proposition": "Two settled authorizations appear for merchant reference M-6"
+    },
+    "cancellation_requested": {
+      "type": "noul",
+      "proposition": "Holder 006 requested cancellation of the pending transfer"
+    },
+    "queue": {
+      "type": "choice",
+      "instructions": "Assign the support queue",
+      "criteria": {
+        "duplicate_refund": "The ledger shows duplicate settlement for one merchant reference",
+        "cancel_transfer": "The customer asked to cancel a pending transfer",
+        "explain_charge": "The customer only asked for an explanation"
+      }
+    },
+    "urgency": {
+      "type": "score",
+      "instructions": "Rate billing urgency from 0 to 3",
+      "min": 0.0,
+      "max": 3.0,
+      "direction": "ascending",
+      "levels": [
+        "0: informational question",
+        "1: pending transfer cancellation",
+        "2: confirmed duplicate settlement",
+        "3: duplicate settlement with fraud indicators"
+      ]
+    },
+    "chargeback_filed": {
+      "type": "noul",
+      "proposition": "Holder 006 has filed a chargeback with the card network"
+    }
+  }
+}

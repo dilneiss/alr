@@ -1,11 +1,11 @@
-//! Motor Autônomo de Automação de Testes de QA (Web Pages, E-Commerce & Programas/APIs)
+//! Autonomous QA test automation engine (web pages, e-commerce & programs/APIs)
 //!
-//! Permite testar deterministicamente com zero dependência de intervenção humana:
-//! 1. Páginas da Internet (Web Apps): navegação, formulários, cliques, validações de DOM,
-//!    detecção de quebras de layout e HTTP 500, e auto-recuperação (Self-Healing) de seletores.
-//! 2. Programas e APIs Desktop: execução de binários, injeção de parâmetros, assert de saída
-//!    stdout/stderr, código de saída (Exit Code 0), ausência de memory leaks ou pânicos.
-//! 3. Relatório formal de QA com veredito (Pass/Fail) e evidências detalhadas.
+//! Allows deterministic testing with zero human intervention:
+//! 1. Internet pages (web apps): navigation, forms, clicks, DOM validations,
+//!    layout break and HTTP 500 detection, and selector self-healing.
+//! 2. Desktop programs and APIs: binary execution, parameter injection, stdout/stderr
+//!    assertions, exit code (0), absence of memory leaks or panics.
+//! 3. Formal QA report with a verdict (Pass/Fail) and detailed evidence.
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-/// Tipo de alvo a ser testado pelo motor de QA
+/// Type of target tested by the QA engine
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum QaTargetType {
     WebPage,
@@ -31,7 +31,7 @@ impl QaTargetType {
     }
 }
 
-/// Ação ou passo individual de teste em página Web
+/// Individual action or test step on a web page
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum QaWebStep {
     Navigate(String),
@@ -51,7 +51,7 @@ pub enum QaWebStep {
     AssertNoErrors,
 }
 
-/// Asserção para teste em programa executável ou processo
+/// Assertion for a test on an executable program or process
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum QaProgramAssertion {
     ExpectedExitCode(i32),
@@ -61,7 +61,7 @@ pub enum QaProgramAssertion {
     ZeroPanics,
 }
 
-/// Especificação de uma Bateria de Testes de QA
+/// Specification of a QA test suite
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QaTestSpec {
     pub id: String,
@@ -135,7 +135,7 @@ impl QaTestSpec {
     }
 }
 
-/// Resultado de uma asserção individual
+/// Result of an individual assertion
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QaAssertionResult {
     pub name: String,
@@ -145,7 +145,7 @@ pub struct QaAssertionResult {
     pub duration_ms: u64,
 }
 
-/// Veredito consolidado da suíte de testes
+/// Consolidated test suite verdict
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum QaVerdict {
     ApprovedForRelease,
@@ -153,7 +153,7 @@ pub enum QaVerdict {
     RejectedWithBugs,
 }
 
-/// Relatório consolidado de execução de QA
+/// Consolidated QA execution report
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QaSuiteReport {
     pub spec_id: String,
@@ -170,7 +170,7 @@ pub struct QaSuiteReport {
     pub execution_log: Vec<String>,
 }
 
-/// Motor Autônomo de Testes de QA
+/// Autonomous QA testing engine
 #[derive(Default, Clone)]
 pub struct QaAutomationEngine {
     #[allow(dead_code)]
@@ -182,7 +182,7 @@ impl QaAutomationEngine {
         Self::default()
     }
 
-    /// Executa uma bateria completa de QA em página Web
+    /// Runs a complete QA suite on a web page
     pub fn run_web_qa(&self, spec: &QaTestSpec) -> Result<QaSuiteReport> {
         let t0 = Instant::now();
         let mut results = Vec::new();
@@ -375,7 +375,7 @@ impl QaAutomationEngine {
         })
     }
 
-    /// Executa uma bateria completa de QA em processo de programa ou executável
+    /// Runs a complete QA suite on a program process or executable
     pub fn run_program_qa(&self, spec: &QaTestSpec) -> Result<QaSuiteReport> {
         let t0 = Instant::now();
         let mut results = Vec::new();
@@ -505,7 +505,7 @@ impl QaAutomationEngine {
         })
     }
 
-    /// Executa qualquer bateria de teste roteando pelo tipo de alvo
+    /// Runs any test suite, routing by target type
     pub fn run_qa_suite(&self, spec: &QaTestSpec) -> Result<QaSuiteReport> {
         match spec.target_type {
             QaTargetType::WebPage | QaTargetType::RestApi => self.run_web_qa(spec),

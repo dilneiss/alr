@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "generated_at_utc": "2026-12-03T13:08:29.876929+00:00",
+  "cpu_only_policy_satisfied": true,
+  "onnx_free_minimal_verified": true,
+  "dependency_trees": {
+    "minimal_cli": {
+      "package": "alr-cli",
+      "binary": "alr",
+      "onnx_crates_found": [],
+      "gpu_crates_found": [],
+      "passed": true
+    },
+    "minimal_serve": {
+      "package": "alr-serve",
+      "binary": "alr-serve",
+      "onnx_crates_found": [],
+      "gpu_crates_found": [],
+      "passed": true
+    }
+  },
+  "pe_binary_audits": {
+    "alr_serve_release": {
+      "binary": "target/release/alr-serve.exe",
+      "sha256": "5eb505ece6fd443d10cb504653ff3caff13ac5ed8d50fbafafc1a4ee09964db6",
+      "size_bytes": 11295744,
+      "pe_imported_dlls": [
+        "ws2_32.dll",
+        "kernel32.dll",
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "ntdll.dll",
+        "bcryptprimitives.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll"
+      ],
+      "gpu_dll_hits": [],
+      "onnx_dll_hits": [],
+      "cpu_only_passed": true
+    },
+    "alr_serve_minimal": {
+      "binary": "target/minimal-release/release/alr-serve.exe",
+      "sha256": "4e9755f77de6befb678178701c66a08cd8b0fa8e05bb178b9bf33ea8ce4f0480",
+      "size_bytes": 11274240,
+      "pe_imported_dlls": [
+        "ws2_32.dll",
+        "kernel32.dll",
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "ntdll.dll",
+        "bcryptprimitives.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll"
+      ],
+      "gpu_dll_hits": [],
+      "onnx_dll_hits": [],
+      "cpu_only_passed": true
+    },
+    "alr_cli_minimal": {
+      "binary": "target/minimal-release/release/alr.exe",
+      "sha256": "53d17a7a3a24e96286c174525f3e22439715b13e4dea5345b7b7277b8754d3ca",
+      "size_bytes": 24861696,
+      "pe_imported_dlls": [
+        "ws2_32.dll",
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "kernel32.dll",
+        "ntdll.dll",
+        "bcryptprimitives.dll",
+        "user32.dll",
+        "bcrypt.dll",
+        "advapi32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll"
+      ],
+      "gpu_dll_hits": [],
+      "onnx_dll_hits": [],
+      "cpu_only_passed": true
+    }
+  },
+  "optional_legacy_onnx_cli_audit": {
+    "binary": "target/release/alr.exe",
+    "sha256": "b270fbb29956ab1b142cb5cd111a2e8699eb63cd283510174fe15724d8d32d0f",
+    "size_bytes": 45882880,
+    "pe_imported_dlls": [
+      "KERNEL32.DLL",
+      "ws2_32.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "bcryptprimitives.dll",
+      "dxcore.dll",
+      "dxgi.dll",
+      "d3d12.dll",
+      "DirectML.dll",
+      "user32.dll",
+      "bcrypt.dll",
+      "advapi32.dll",
+      "dbghelp.dll",
+      "setupapi.dll",
+      "api-ms-win-core-path-l1-1-0.dll",
+      "MSVCP140.dll",
+      "MSVCP140_1.dll",
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll"
+    ],
+    "upstream_ort_win64_dll_hits": [
+      "DirectML.dll"
+    ],
+    "note": "Default alr-cli includes optional legacy V4 `onnx` feature; on Win64, upstream `ort-sys` pulls DirectML, so Windows CPU-only production ships `--no-default-features` alr-minimal + pure-Rust alr-serve."
+  },
+  "live_module_audit": {
+    "alr_serve_release_module_count": 10,
+    "forbidden_gpu_modules": [],
+    "sample_module_names": [
+      "KERNEL32.DLL",
+      "KERNELBASE.dll",
+      "RPCRT4.dll",
+      "VCRUNTIME140.dll",
+      "alr-serve.exe",
+      "bcryptprimitives.dll",
+      "mswsock.dll",
+      "ntdll.dll",
+      "ucrtbase.dll",
+      "ws2_32.dll"
+    ]
+  }
+}

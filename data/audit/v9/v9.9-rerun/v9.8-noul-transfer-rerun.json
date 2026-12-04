@@ -1,0 +1,164 @@
+{
+  "provenance": {
+    "dataset": "noul_transfer",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "bbe581c40071216338b608e3a746ffdca0fdc36034493036f1816da32694c8bb",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 0,
+    "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "d5710a43c3a7a6c8"
+  },
+  "schema": 1,
+  "v96_primary_with_v98_rules": {
+    "assin2_val_sample_200": {
+      "denominator": 200,
+      "numerator": 162,
+      "rate": 0.81
+    },
+    "eval_78_4state": {
+      "denominator": 78,
+      "numerator": 70,
+      "rate": 0.8974358974358975
+    },
+    "v87_controlled": {
+      "denominator": 33,
+      "numerator": 33,
+      "rate": 1.0
+    },
+    "v87_struct_only_baseline": {
+      "denominator": 33,
+      "numerator": 33,
+      "rate": 1.0
+    },
+    "v95_fresh_nli_3way": {
+      "denominator": 12,
+      "numerator": 9,
+      "rate": 0.75
+    },
+    "v95_fresh_quantity_noul": {
+      "denominator": 12,
+      "numerator": 12,
+      "rate": 1.0
+    },
+    "v95_fresh_quantity_score": {
+      "denominator": 2,
+      "numerator": 1,
+      "rate": 0.5
+    },
+    "v95_fresh_quantity_total": {
+      "denominator": 14,
+      "numerator": 13,
+      "rate": 0.9285714285714286
+    },
+    "v96_transfer_noul_4state": {
+      "denominator": 58,
+      "numerator": 19,
+      "rate": 0.3275862068965517
+    }
+  },
+  "v97_primary_with_v98_rules": {
+    "assin2_val_sample_200": {
+      "denominator": 200,
+      "numerator": 155,
+      "rate": 0.775
+    },
+    "eval_78_4state": {
+      "denominator": 78,
+      "numerator": 67,
+      "rate": 0.8589743589743589
+    },
+    "v87_controlled": {
+      "denominator": 33,
+      "numerator": 33,
+      "rate": 1.0
+    },
+    "v87_struct_only_baseline": {
+      "denominator": 33,
+      "numerator": 33,
+      "rate": 1.0
+    },
+    "v95_fresh_nli_3way": {
+      "denominator": 12,
+      "numerator": 8,
+      "rate": 0.6666666666666666
+    },
+    "v95_fresh_quantity_noul": {
+      "denominator": 12,
+      "numerator": 12,
+      "rate": 1.0
+    },
+    "v95_fresh_quantity_score": {
+      "denominator": 2,
+      "numerator": 2,
+      "rate": 1.0
+    },
+    "v95_fresh_quantity_total": {
+      "denominator": 14,
+      "numerator": 14,
+      "rate": 1.0
+    },
+    "v96_transfer_noul_4state": {
+      "denominator": 58,
+      "numerator": 19,
+      "rate": 0.3275862068965517
+    }
+  },
+  "v98_primary": {
+    "assin2_val_sample_200": {
+      "denominator": 200,
+      "numerator": 161,
+      "rate": 0.805
+    },
+    "eval_78_4state": {
+      "denominator": 78,
+      "numerator": 67,
+      "rate": 0.8589743589743589
+    },
+    "v87_controlled": {
+      "denominator": 33,
+      "numerator": 33,
+      "rate": 1.0
+    },
+    "v87_struct_only_baseline": {
+      "denominator": 33,
+      "numerator": 33,
+      "rate": 1.0
+    },
+    "v95_fresh_nli_3way": {
+      "denominator": 12,
+      "numerator": 9,
+      "rate": 0.75
+    },
+    "v95_fresh_quantity_noul": {
+      "denominator": 12,
+      "numerator": 12,
+      "rate": 1.0
+    },
+    "v95_fresh_quantity_score": {
+      "denominator": 2,
+      "numerator": 1,
+      "rate": 0.5
+    },
+    "v95_fresh_quantity_total": {
+      "denominator": 14,
+      "numerator": 13,
+      "rate": 0.9285714285714286
+    },
+    "v96_transfer_noul_4state": {
+      "denominator": 58,
+      "numerator": 23,
+      "rate": 0.39655172413793105
+    }
+  }
+}

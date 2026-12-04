@@ -1,0 +1,89 @@
+{
+  "assin2_sts_interval_80_coverage": 0.9428571428571428,
+  "choice_heldout_mean_ece": 0.06979543472192283,
+  "k_latency": {
+    "K_10": {
+      "cold_uncached_p50_ms": 21.6159,
+      "warm_pool_p50_ms": 2.4304
+    },
+    "K_100": {
+      "cold_uncached_p50_ms": 204.1553,
+      "warm_pool_p50_ms": 4.2989999999999995
+    },
+    "K_150": {
+      "cold_uncached_p50_ms": 313.7315,
+      "warm_pool_p50_ms": 5.3496999999999995
+    },
+    "K_2": {
+      "cold_uncached_p50_ms": 6.427300000000001,
+      "warm_pool_p50_ms": 0.4532
+    },
+    "K_3": {
+      "cold_uncached_p50_ms": 9.2636,
+      "warm_pool_p50_ms": 0.8101999999999999
+    },
+    "K_30": {
+      "cold_uncached_p50_ms": 62.1059,
+      "warm_pool_p50_ms": 3.6132
+    },
+    "K_50": {
+      "cold_uncached_p50_ms": 115.7788,
+      "warm_pool_p50_ms": 3.6889000000000003
+    }
+  },
+  "provenance": {
+    "dataset": "calibration_and_latency",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "bbe581c40071216338b608e3a746ffdca0fdc36034493036f1816da32694c8bb",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 0,
+    "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "db8a07d380d4341d"
+  },
+  "schema": 1,
+  "score_v94_ece": 0.09336858039203322,
+  "score_v94_interval_80_coverage": 0.8247422680412371,
+  "v97_choice_heldout_mean_ece": 0.10135942006506592,
+  "v97_k_latency": {
+    "K_10": {
+      "cold_uncached_p50_ms": 10.8272,
+      "warm_pool_p50_ms": 1.4963000000000002
+    },
+    "K_100": {
+      "cold_uncached_p50_ms": 215.38150000000002,
+      "warm_pool_p50_ms": 4.6617999999999995
+    },
+    "K_150": {
+      "cold_uncached_p50_ms": 344.0394,
+      "warm_pool_p50_ms": 5.375
+    },
+    "K_2": {
+      "cold_uncached_p50_ms": 3.4359,
+      "warm_pool_p50_ms": 0.2739
+    },
+    "K_3": {
+      "cold_uncached_p50_ms": 4.4018,
+      "warm_pool_p50_ms": 0.603
+    },
+    "K_30": {
+      "cold_uncached_p50_ms": 31.578000000000003,
+      "warm_pool_p50_ms": 2.0349999999999997
+    },
+    "K_50": {
+      "cold_uncached_p50_ms": 120.3741,
+      "warm_pool_p50_ms": 4.4025
+    }
+  },
+  "v97_score_v94_ece": 0.0961717067223445
+}

@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "generated_at_utc": "2026-12-04T15:24:56+00:00",
+  "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+  "policy": "AGENTS.md \u00a73.11 - no names, usernames, home directories, hostnames, IPs or tokens in public artifacts",
+  "files_scanned": [
+    "data/audit/v9/v9.9-citation-grounding.json",
+    "data/audit/v9/v9.9-consolidated-evidence.json",
+    "data/audit/v9/v9.9-corpus-identities.json",
+    "data/audit/v9/v9.9-cpu-only-runtime-proof.json",
+    "data/audit/v9/v9.9-evidence-reconciliation.json",
+    "data/audit/v9/v9.9-five-seed.json",
+    "data/audit/v9/v9.9-frozen-candidates.json",
+    "data/audit/v9/v9.9-metric-definitions.json",
+    "data/audit/v9/v9.9-privacy-audit.json",
+    "data/audit/v9/v9.9-production-readiness.json",
+    "data/audit/v9/v9.9-promotion-verdict.json",
+    "data/audit/v9/v9.9-resource-consumption.json",
+    "data/audit/v9/v9.9-sealed-final-audit.json",
+    "docs/reports/v9.9-decisions-integrity-report.md",
+    "docs/reports/v9.9-evidence-reconciliation.md",
+    "docs/reports/v9.9-final-report.md",
+    "docs/reports/v9.9-qualification-audit.md",
+    "docs/reports/v9.9-scientific-qualification-report.md"
+  ],
+  "patterns_checked": [
+    "windows_user_path",
+    "posix_home_path",
+    "user_profile_path",
+    "email",
+    "ipv4",
+    "hostname"
+  ],
+  "allowlist": [
+    "127.0.0.1",
+    "0.0.0.0",
+    "::1"
+  ],
+  "allowlist_reason": "Loopback/bind addresses identify no person or host. The ipv4 pattern is left strict, so a non-loopback address still fails the audit.",
+  "allowlisted_matches": [
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "0.0.0.0"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "0.0.0.0"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "0.0.0.0"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "0.0.0.0"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "0.0.0.0"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "0.0.0.0"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-privacy-audit.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-production-readiness.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    },
+    {
+      "file": "data/audit/v9/v9.9-resource-consumption.json",
+      "pattern": "ipv4",
+      "match_preview": "127.0.0.1"
+    }
+  ],
+  "findings": [],
+  "passed": true
+}

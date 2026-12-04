@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "generated_at_utc": "2026-12-04T15:24:56+00:00",
+  "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+  "live_server": {
+    "runs": 3,
+    "command": "ALR_BIND_HOST=127.0.0.1 ALR_PORT=<port> alr-serve --json",
+    "ready_ms": {
+      "min": 504.99,
+      "median": 515.41,
+      "max": 517.32
+    },
+    "startup_total_ms": {
+      "min": 11,
+      "median": 12,
+      "max": 14
+    },
+    "decisions_latency_ms": {
+      "min": 5.57,
+      "median": 6.14,
+      "max": 6.87
+    },
+    "decisions_http_status": [
+      200,
+      200,
+      200
+    ],
+    "decisions_compatibility_mode": "exa_decisions",
+    "decisions_provider": "ALR Local CPU Runtime",
+    "decisions_questions_answered": 4,
+    "action_authorized_all_false": true,
+    "exit_code_note": "The probe terminates the server, so a non-zero exit code here is the shutdown path, not a startup failure; readiness and the served response are the health evidence."
+  },
+  "evaluation": {
+    "cold_wall_sec": 267.12,
+    "frozen_candidate_wall_sec": 266.91,
+    "log_cold": "data/audit/v9/v9.9-full-eval-rerun.log",
+    "log_frozen": "data/audit/v9/v9.9-full-eval-frozen-candidate.log"
+  },
+  "production_process": {
+    "binary": "target/minimal-release/release/alr.exe",
+    "command": "alr decisions --input examples/decisions/vendor_onboarding_compliance.json",
+    "measurement": {
+      "supported": true,
+      "runs": 3,
+      "wall_ms": {
+        "min": 46.18,
+        "median": 49.34,
+        "max": 56.86
+      },
+      "peak_working_set_mib": {
+        "min": 10.422,
+        "median": 10.445,
+        "max": 10.68
+      },
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "note": "The first run pays page-cache warm-up; quote the range, not one sample. Peak working set is dominated by the loaded artifact, not by the request."
+    }
+  },
+  "model_artifacts": {
+    "v98_frozen_primary": {
+      "path": "models/frozen/v9.8/candidates/v9_8_primary.alrsr1",
+      "exists": true,
+      "bytes": 9670804,
+      "sha256": "7c7ab57c0b2eb1cff3323c205fb00a76133fb9e6f16ad7b0b3bb05a60c48e5f8"
+    },
+    "v98_working_primary": {
+      "path": "models/v9_8/v9_8_primary.alrsr1",
+      "exists": true,
+      "bytes": 9670654,
+      "sha256": "053b38ffd35b963d2af614f59b222784a94872a8e0689fc4cfa182eea2079894"
+    }
+  },
+  "binary_sizes": {
+    "minimal_cli": 25128448,
+    "minimal_serve": 11691520,
+    "release_serve": 11295744
+  },
+  "offline_dev_policy": {
+    "cuda_allowed_offline": true,
+    "gpu_used_for_this_iteration": false,
+    "note": "No GPU was used to produce any V9.9 number; every figure here is CPU-only."
+  }
+}

@@ -5,7 +5,7 @@
   <p><em>Learn once. Decide locally.</em> Open-source typed decision runtime (<code>Choice</code>, <code>Noul</code>, <code>Score</code>) with provider-agnostic <strong>ALR Decisions</strong> (<code>POST /v1/decisions</code>, MCP <code>alr.decisions.evaluate</code>, CLI <code>alr decisions</code>), fail-closed continual semantic learning, AVX2+FMA &amp; <code>Int8Compact</code> CPU kernels, and wire-compatible <code>/v1/systemone</code> JEV support &mdash; running 100% on local CPU with zero GPU runtime dependencies.</p>
 </div>
 
-[![CI](https://github.com/dilneiss/alr/actions/workflows/ci.yml/badge.svg)](https://github.com/dilneiss/alr/actions/workflows/ci.yml)
+[![CI & Release Pipeline](https://github.com/dilneiss/alr/actions/workflows/ci.yml/badge.svg)](https://github.com/dilneiss/alr/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-1.98.1%20%2B%201.100.0-blue.svg)](https://www.rust-lang.org)
 [![Minimal Server](https://img.shields.io/badge/Minimal%20alr--serve-11.27%20MB%20(0%20ONNX)-success.svg)](docs/reports/v9.8-performance-compression-report.md)
@@ -51,7 +51,7 @@ Measured flagship output ([v6-flagship-demo.json](data/audit/v6/v6-flagship-demo
 
 ### Toolchain & MSRV Note
 
-- **Verified toolchains on host (`Windows x86_64`):** `rustc 1.98.1` and `rustc 1.100.0` (both pass `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` with zero warnings); [ci.yml](.github/workflows/ci.yml) defines Linux `x86_64` & `aarch64` checks and [release.yml](.github/workflows/release.yml) automates fail-closed multi-platform SBOM/checksum pre-releases.
+- **Verified toolchains on host (`Windows x86_64`):** `rustc 1.98.1` and `rustc 1.100.0` (both pass `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` with zero warnings); the single [ci.yml](.github/workflows/ci.yml) pipeline defines Linux `x86_64` & `aarch64` checks **and** automates fail-closed multi-platform SBOM/checksum pre-releases in one workflow run (no duplicated gates, no concurrent release runs).
 - **Headless release binaries (V9.8 Windows `x86_64`):** Pure-Rust minimal `alr-serve.exe` **`11,274,240 B`** (`10.75 MiB`, `0` ONNX/GPU deps), full semantic `alr-serve.exe` **`11,295,744 B`** (`0` GPU/DirectML PE imports), and minimal ONNX-free CLI `alr.exe` **`24,861,696 B`**.
 - **MSRV policy:** `Cargo.toml` does not pin a `rust-version` field; recent stable Rust toolchains are expected.
 - **Strict CPU-only production & zero required model downloads:** All production binaries run **100% on CPU**; GPU (`CUDA`/`bf16`) is authorized exclusively for offline development/training scripts (`scripts/`).
@@ -130,6 +130,7 @@ ALR exposes three typed primitives unified onto canonical `JevTypedJudgeEngine` 
 <details>
 <summary>Sample <code>POST /v1/systemone</code> request &amp; response (validated domain)</summary>
 
+<!-- i18n-exempt:start — pt-BR request/response fixture (the engine parses it as data) -->
 ```bash
 curl -sS http://127.0.0.1:3000/v1/systemone \
   -H "Content-Type: application/json" \
@@ -158,6 +159,7 @@ curl -sS http://127.0.0.1:3000/v1/systemone \
     }
   }'
 ```
+<!-- i18n-exempt:end -->
 
 ```json
 {

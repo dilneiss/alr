@@ -1,0 +1,268 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "why": "The V9.9 report collapsed five different quantities into one 'Accuracy' column. They are not interchangeable and must never be substituted for one another.",
+  "definitions": {
+    "top1": "argmax candidate equals the gold label, regardless of whether the runtime abstained",
+    "correct_resolution": "resolved AND argmax equals gold; abstentions count as failures (this is the gate metric)",
+    "coverage": "fraction of items on which the runtime resolved instead of abstaining",
+    "selective_accuracy": "accuracy among resolved items only (coverage-independent)",
+    "missing_candidate_far": "false-accept rate when the gold label is absent from the candidate set; measured at K=2..150 and reported with its own sample count"
+  },
+  "measured": {
+    "v98_primary": {
+      "assin2": {
+        "id_total": 244,
+        "top1": 0.9918032786885246,
+        "correct_resolution": 0.9877049180327868,
+        "coverage": 0.9918032786885246,
+        "selective_accuracy": 0.9958677685950412,
+        "missing_candidates": 120,
+        "missing_candidate_far": 0.8333333333333334,
+        "ece": 0.0029958375725069875,
+        "mrr": 0.9959016393442623,
+        "latency_us_p50": 29283.8
+      },
+      "banking77": {
+        "id_total": 300,
+        "top1": 0.7266666666666667,
+        "correct_resolution": 0.38333333333333336,
+        "coverage": 0.4733333333333334,
+        "selective_accuracy": 0.8098591549295775,
+        "missing_candidates": 100,
+        "missing_candidate_far": 0.17,
+        "ece": 0.1375047430168595,
+        "mrr": 0.8369604377104379,
+        "latency_us_p50": 29988.2
+      },
+      "banking77_paraphrase": {
+        "id_total": 300,
+        "top1": 0.67,
+        "correct_resolution": 0.32,
+        "coverage": 0.35,
+        "selective_accuracy": 0.9142857142857144,
+        "missing_candidates": 100,
+        "missing_candidate_far": 0.05,
+        "ece": 0.030730210144107508,
+        "mrr": 0.7913480038480037,
+        "latency_us_p50": 17029.0
+      },
+      "clinc150": {
+        "id_total": 300,
+        "top1": 0.5466666666666666,
+        "correct_resolution": 0.13333333333333333,
+        "coverage": 0.14,
+        "selective_accuracy": 0.9523809523809524,
+        "missing_candidates": 100,
+        "missing_candidate_far": 0.01,
+        "ece": 0.015612780514792665,
+        "mrr": 0.6633817797599767,
+        "latency_us_p50": 30939.7
+      },
+      "clinc150_natural_oos": {
+        "id_total": 0,
+        "top1": 0.0,
+        "correct_resolution": 0.0,
+        "coverage": 0.0,
+        "selective_accuracy": 0.0,
+        "missing_candidates": 50,
+        "missing_candidate_far": 0.0,
+        "ece": 0.0,
+        "mrr": null,
+        "latency_us_p50": 0.0
+      },
+      "clinc150_paraphrase": {
+        "id_total": 300,
+        "top1": 0.42333333333333334,
+        "correct_resolution": 0.17666666666666667,
+        "coverage": 0.18666666666666668,
+        "selective_accuracy": 0.9464285714285714,
+        "missing_candidates": 100,
+        "missing_candidate_far": 0.04,
+        "ece": 0.03402337713958127,
+        "mrr": 0.5604825121468802,
+        "latency_us_p50": 15812.2
+      },
+      "v92_untouched_en": {
+        "id_total": 77,
+        "top1": 0.6103896103896104,
+        "correct_resolution": 0.3636363636363637,
+        "coverage": 0.4675324675324675,
+        "selective_accuracy": 0.7777777777777778,
+        "missing_candidates": 5,
+        "missing_candidate_far": 0.0,
+        "ece": 0.17355604241151706,
+        "mrr": 0.7213770356627504,
+        "latency_us_p50": 50517.2
+      },
+      "v92_untouched_pt-BR": {
+        "id_total": 80,
+        "top1": 0.55,
+        "correct_resolution": 0.2875,
+        "coverage": 0.3625,
+        "selective_accuracy": 0.7931034482758621,
+        "missing_candidates": 5,
+        "missing_candidate_far": 0.0,
+        "ece": 0.14144754804278103,
+        "mrr": 0.677901558839059,
+        "latency_us_p50": 40437.2
+      },
+      "v93_neg_nn_en": {
+        "id_total": 30,
+        "top1": 0.8666666666666667,
+        "correct_resolution": 0.6,
+        "coverage": 0.6,
+        "selective_accuracy": 1.0,
+        "missing_candidates": 25,
+        "missing_candidate_far": 0.08,
+        "ece": 0.04124735781301457,
+        "mrr": 0.9158730158730158,
+        "latency_us_p50": 19410.0
+      },
+      "v93_neg_nn_pt": {
+        "id_total": 30,
+        "top1": 0.7333333333333333,
+        "correct_resolution": 0.4,
+        "coverage": 0.43333333333333335,
+        "selective_accuracy": 0.9230769230769232,
+        "missing_candidates": 25,
+        "missing_candidate_far": 0.04,
+        "ece": 0.09604781436527146,
+        "mrr": 0.8380952380952381,
+        "latency_us_p50": 38604.2
+      }
+    },
+    "v96_primary_baseline": {
+      "assin2": {
+        "id_total": 244,
+        "top1": 0.9918032786885246,
+        "correct_resolution": 0.9836065573770492,
+        "coverage": 0.9918032786885246,
+        "selective_accuracy": 0.9917355371900828,
+        "missing_candidates": 120,
+        "missing_candidate_far": 0.8666666666666667,
+        "ece": 0.0026389565460298984,
+        "mrr": 0.9959016393442623,
+        "latency_us_p50": 22833.3
+      },
+      "banking77": {
+        "id_total": 300,
+        "top1": 0.7533333333333333,
+        "correct_resolution": 0.3933333333333333,
+        "coverage": 0.44333333333333336,
+        "selective_accuracy": 0.8872180451127819,
+        "missing_candidates": 100,
+        "missing_candidate_far": 0.12,
+        "ece": 0.06205777639161035,
+        "mrr": 0.8471984126984128,
+        "latency_us_p50": 23865.8
+      },
+      "banking77_paraphrase": {
+        "id_total": 300,
+        "top1": 0.69,
+        "correct_resolution": 0.30666666666666664,
+        "coverage": 0.32666666666666666,
+        "selective_accuracy": 0.9387755102040816,
+        "missing_candidates": 100,
+        "missing_candidate_far": 0.05,
+        "ece": 0.06030936872391486,
+        "mrr": 0.8013138528138526,
+        "latency_us_p50": 12845.5
+      },
+      "clinc150": {
+        "id_total": 300,
+        "top1": 0.53,
+        "correct_resolution": 0.11666666666666668,
+        "coverage": 0.12333333333333334,
+        "selective_accuracy": 0.945945945945946,
+        "missing_candidates": 100,
+        "missing_candidate_far": 0.01,
+        "ece": 0.05544305952740387,
+        "mrr": 0.6639269912471307,
+        "latency_us_p50": 36590.5
+      },
+      "clinc150_natural_oos": {
+        "id_total": 0,
+        "top1": 0.0,
+        "correct_resolution": 0.0,
+        "coverage": 0.0,
+        "selective_accuracy": 0.0,
+        "missing_candidates": 50,
+        "missing_candidate_far": 0.0,
+        "ece": 0.0,
+        "mrr": null,
+        "latency_us_p50": 0.0
+      },
+      "clinc150_paraphrase": {
+        "id_total": 300,
+        "top1": 0.45,
+        "correct_resolution": 0.14,
+        "coverage": 0.15,
+        "selective_accuracy": 0.9333333333333332,
+        "missing_candidates": 100,
+        "missing_candidate_far": 0.06,
+        "ece": 0.01698216585390183,
+        "mrr": 0.5672009392950051,
+        "latency_us_p50": 21878.9
+      },
+      "v92_untouched_en": {
+        "id_total": 77,
+        "top1": 0.6883116883116883,
+        "correct_resolution": 0.2987012987012987,
+        "coverage": 0.33766233766233766,
+        "selective_accuracy": 0.8846153846153846,
+        "missing_candidates": 5,
+        "missing_candidate_far": 0.0,
+        "ece": 0.09922333263970871,
+        "mrr": 0.7684614680794972,
+        "latency_us_p50": 33714.6
+      },
+      "v92_untouched_pt-BR": {
+        "id_total": 80,
+        "top1": 0.5625,
+        "correct_resolution": 0.2875,
+        "coverage": 0.325,
+        "selective_accuracy": 0.8846153846153846,
+        "missing_candidates": 5,
+        "missing_candidate_far": 0.0,
+        "ece": 0.04760198746240231,
+        "mrr": 0.6881746008368452,
+        "latency_us_p50": 31969.1
+      },
+      "v93_neg_nn_en": {
+        "id_total": 30,
+        "top1": 0.8666666666666667,
+        "correct_resolution": 0.5666666666666667,
+        "coverage": 0.5666666666666667,
+        "selective_accuracy": 1.0,
+        "missing_candidates": 25,
+        "missing_candidate_far": 0.0,
+        "ece": 0.04564292113559769,
+        "mrr": 0.9166666666666666,
+        "latency_us_p50": 27714.0
+      },
+      "v93_neg_nn_pt": {
+        "id_total": 30,
+        "top1": 0.7,
+        "correct_resolution": 0.3333333333333333,
+        "coverage": 0.3333333333333333,
+        "selective_accuracy": 1.0,
+        "missing_candidates": 25,
+        "missing_candidate_far": 0.04,
+        "ece": 0.060126421578228874,
+        "mrr": 0.8158730158730159,
+        "latency_us_p50": 28689.800000000003
+      }
+    },
+    "missing_candidate_sweep": {
+      "source": "v9.9-rerun/frozen-candidate/v9.8-missing-candidate-frozen.json",
+      "gate_metric": "mFAR over K=2..150",
+      "measured": 0.025
+    }
+  },
+  "provenance": {
+    "artifact": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-choice-open-world-frozen.json",
+    "candidate_sha256": "7c7ab57c0b2eb1cff3323c205fb00a76133fb9e6f16ad7b0b3bb05a60c48e5f8",
+    "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e"
+  }
+}

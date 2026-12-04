@@ -1,0 +1,62 @@
+{
+  "auto_renewal_consistent": {
+    "gold_answer": true,
+    "gold_polarity": {
+      "ev_msa": "supporting",
+      "ev_addendum": "supporting",
+      "ev_email": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_msa",
+      "ev_addendum"
+    ]
+  },
+  "addendum_terminates_renewal": {
+    "gold_answer": false,
+    "gold_polarity": {
+      "ev_msa": "contextual",
+      "ev_addendum": "contradicting",
+      "ev_email": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_addendum"
+    ]
+  },
+  "workflow": {
+    "gold_answer": "standard_renewal",
+    "gold_polarity": {
+      "ev_msa": "contextual",
+      "ev_addendum": "contextual",
+      "ev_email": "contextual",
+      "ev_policy": "supporting"
+    },
+    "decisive_evidence": [
+      "ev_policy"
+    ]
+  },
+  "risk": {
+    "gold_answer": 0,
+    "gold_polarity": {
+      "ev_msa": "contextual",
+      "ev_addendum": "contextual",
+      "ev_email": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_addendum"
+    ]
+  },
+  "penalty_clause_present": {
+    "gold_answer": "UNKNOWN",
+    "gold_polarity": {
+      "ev_msa": "contextual",
+      "ev_addendum": "contextual",
+      "ev_email": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [],
+    "gold_state": "UNKNOWN"
+  }
+}

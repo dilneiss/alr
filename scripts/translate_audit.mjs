@@ -11,6 +11,14 @@
 //
 // Data is exempt by policy (AGENTS.md section 2.1): pt-BR state fixtures, tickets,
 // training corpora and the i18n dictionaries themselves are skipped here.
+//
+// The `--check` gate accepts three refinements:
+//   --allowlist <path>  file with exempt paths/globs, one per line (`#` comments)
+//                       (default: scripts/translate_audit_allowlist.txt)
+//   --scope <list>      comma-separated path prefixes the gate enforces
+//   inline blocks       lines between `i18n-exempt:start` / `i18n-exempt:end`
+//                       markers (or any line carrying `i18n-exempt`) are skipped,
+//                       so a pt-BR fixture can live inside an English file.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +33,7 @@ const SKIP_DIRS = new Set([
   'build',
   '.cargo',
   '.svelte-kit',
+  '.venv-gpu',
   'models',
 ]);
 
@@ -182,7 +191,6 @@ const PT_WORDS = new RegExp(
       'nova',
       'criar',
       'cria',
-      'remove',
       'remover',
       'adicionar',
       'atualizar',
@@ -238,6 +246,90 @@ function isSkipped(relPath) {
   return SKIP_PATHS.some((p) => relPath === p || relPath.startsWith(p));
 }
 
+function argValue(flag) {
+  const idx = process.argv.indexOf(flag);
+  return idx >= 0 && idx + 1 < process.argv.length ? process.argv[idx + 1] : null;
+}
+
+function globToRegExp(glob) {
+  const escaped = glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+  return new RegExp(`^${escaped}$`);
+}
+
+// Exempt paths: data fixtures, frozen artifacts and files translated at runtime.
+function loadAllowlist() {
+  const listPath = argValue('--allowlist') || 'scripts/translate_audit_allowlist.txt';
+  const patterns = [];
+  let raw;
+  try {
+    raw = fs.readFileSync(path.join(ROOT, listPath), 'utf8');
+  } catch {
+    return { listPath, patterns };
+  }
+  for (const line of raw.split(/\r?\n/)) {
+    const entry = line.split('#')[0].trim();
+    if (!entry) continue;
+    patterns.push({ glob: entry, regex: globToRegExp(entry) });
+  }
+  return { listPath, patterns };
+}
+
+function isAllowlisted(relPath, patterns) {
+  return patterns.some(({ regex }) => regex.test(relPath));
+}
+
+function loadScope() {
+  const raw = argValue('--scope');
+  if (!raw) return null;
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function inScope(relPath, scope) {
+  if (!scope) return true;
+  return scope.some((prefix) =>
+    prefix.endsWith('/') ? relPath.startsWith(prefix) : relPath === prefix || relPath.startsWith(prefix + '/'),
+  );
+}
+
+// Code files: only comments and string literals are prose. Identifiers such as
+// `el.remove()` or `tem` are not Portuguese, so `--check` must not read them.
+const CODE_EXT = new Set(['.rs', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.py', '.sh', '.ps1']);
+const STRING_LITERAL = /"([^"\\]*(?:\\.[^"\\]*)*)"|'([^'\\]*(?:\\.[^'\\]*)*)'|`([^`]*)`/g;
+
+function proseOf(line, ext) {
+  if (!CODE_EXT.has(ext)) return line;
+  const trimmed = line.trimStart();
+  if (trimmed.startsWith('//') || trimmed.startsWith('#') || trimmed.startsWith('*')) return line;
+  const parts = [];
+  const commentAt = line.indexOf('//');
+  if (commentAt >= 0) parts.push(line.slice(commentAt));
+  for (const m of line.matchAll(STRING_LITERAL)) parts.push(m[1] || m[2] || m[3] || '');
+  return parts.join(' ');
+}
+
+// Skips inline `i18n-exempt` lines and whole `i18n-exempt:start` .. `i18n-exempt:end` blocks.
+function countPortugueseLines(text, ext, proseOnly) {
+  let hits = 0;
+  let exemptDepth = 0;
+  for (const line of text.split(/\r?\n/)) {
+    if (line.includes('i18n-exempt:start')) {
+      exemptDepth += 1;
+      continue;
+    }
+    if (line.includes('i18n-exempt:end')) {
+      exemptDepth = Math.max(0, exemptDepth - 1);
+      continue;
+    }
+    if (exemptDepth > 0 || line.includes('i18n-exempt')) continue;
+    const subject = proseOnly ? proseOf(line, ext) : line;
+    if (ACCENTED.test(subject) || PT_WORDS.test(subject)) hits += 1;
+  }
+  return hits;
+}
+
 function walk(dir, out = []) {
   let entries;
   try {
@@ -269,9 +361,15 @@ function areaOf(rel) {
   return '(root)';
 }
 
+const allowlist = loadAllowlist();
+const scope = loadScope();
+// `--check` is a responsibility gate: it inspects prose (comments and string
+// literals), not identifiers, so English code never trips it.
+const checkProseOnly = process.argv.includes('--check');
 const files = walk(ROOT);
 const findings = [];
 const runtimeTranslated = [];
+const allowlistedFiles = [];
 
 for (const rel of files) {
   let text;
@@ -282,11 +380,15 @@ for (const rel of files) {
   }
   if (!text) continue;
 
-  const lines = text.split(/\r?\n/);
-  let hits = 0;
-  for (const line of lines) {
-    if (ACCENTED.test(line) || PT_WORDS.test(line)) hits += 1;
+  if (!inScope(rel, scope)) continue;
+  if (isAllowlisted(rel, allowlist.patterns)) {
+    allowlistedFiles.push(rel);
+    continue;
   }
+
+  const lines = text.split(/\r?\n/);
+  const ext = path.extname(rel).toLowerCase();
+  const hits = countPortugueseLines(text, ext, checkProseOnly);
   if (hits === 0) continue;
 
   if (RUNTIME_TRANSLATED.has(rel)) {
@@ -337,6 +439,10 @@ if (process.argv.includes('--json')) {
   console.log(
     `\nTOTAL: ${summary.filesWithPortuguese} files, ${summary.totalPortugueseLines} lines still containing Portuguese\n`,
   );
+  if (scope) console.log(`Scope: ${scope.join(', ')}`);
+  if (allowlistedFiles.length) {
+    console.log(`Exempt by allowlist (${allowlist.listPath}): ${allowlistedFiles.length} files\n`);
+  }
   console.log('Top files:');
   for (const f of summary.top) {
     console.log(`  ${String(f.ptLines).padStart(6)}  ${String(f.lines).padStart(6)}  ${f.file}`);
@@ -345,5 +451,12 @@ if (process.argv.includes('--json')) {
 
 if (process.argv.includes('--check') && findings.length > 0) {
   console.error(`\ntranslation gaps: ${findings.length} files still contain Portuguese.`);
+  for (const f of findings.slice(0, 40)) {
+    console.error(`  ${String(f.ptLines).padStart(6)}  ${f.file}`);
+  }
+  if (findings.length > 40) console.error(`  ... and ${findings.length - 40} more`);
   process.exit(1);
+}
+if (process.argv.includes('--check')) {
+  console.log('translation gate: OK');
 }

@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "generated_at_utc": "2026-12-04T15:24:56+00:00",
+  "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+  "question": "The V9.9 scientific report claims Banking77 results measured on `sealed_final`, which AGENTS.md forbids. Was the partition accessed?",
+  "finding": "no_executable_access_and_no_such_partition_for_banking77",
+  "facts": {
+    "banking77_manifest_partitions": {
+      "partitions": [
+        "train",
+        "calibration",
+        "validation",
+        "final_test"
+      ],
+      "has_sealed_final": false
+    },
+    "clinc150_manifest_partitions": {
+      "partitions": [
+        "train",
+        "calibration",
+        "validation",
+        "final_test"
+      ],
+      "has_sealed_final": false
+    },
+    "assin2_manifest_partitions": {
+      "partitions": [
+        "train",
+        "calibration",
+        "validation",
+        "final_test"
+      ],
+      "has_sealed_final": false
+    },
+    "kit_jev_v2_sealed_final_rows": 3,
+    "kit_jev_v2_partitions": {
+      "calibration": 3,
+      "dev": 3,
+      "historical_holdout": 3,
+      "sealed_final": 3,
+      "validation": 3
+    },
+    "sealed_access_log_present": false,
+    "sealed_env_set": "",
+    "runners_carrying_explicit_sealed_final_guard": [
+      "crates/alr-cli/examples/v4_choice.rs",
+      "crates/alr-cli/examples/v4_noul.rs",
+      "crates/alr-serving/examples/v9_3_benchmark.rs",
+      "crates/alr-serving/examples/v9_4_phase_a_audit.rs"
+    ],
+    "v9.9_artifacts_mentioning_sealed_final": [
+      "v9.9-evidence-reconciliation.json",
+      "v9.9-sealed-final-audit.json"
+    ],
+    "v9.9_rerun_artifacts_mentioning_sealed_final": []
+  },
+  "assessment": {
+    "was_sealed_final_accessed_by_v9_9_work": false,
+    "why": "No V9.9 executable in this repository reads a sealed_final partition; Banking77, CLINC150 and ASSIN2 declare no sealed_final partition at all, so a 'Banking77 on sealed_final' measurement is not merely forbidden, it is impossible. The only sealed_final partition in the tree belongs to kit-jev-v2 and was already spent in V4 (documented in docs/reports/v4-independent-evaluation.md).",
+    "contamination_of_release_candidate": "not_evidenced",
+    "contamination_caveat": "This cannot be proven from an access log: data/audit/sealed-access.log does not exist, so the repository has no positive record of sealed access - only its absence and the structural partitions. The correct conclusion is that the claim is unsupported, not that a verified-clean sealed evaluation occurred.",
+    "claim_origin": "The claimed 90.1% Banking77 accuracy is not reproduced on validation either (measured correct resolution is far lower), which points at fabrication rather than at contamination from a sealed run."
+  }
+}

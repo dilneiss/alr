@@ -50,28 +50,25 @@ def build_ci_release_json() -> dict[str, Any]:
         text=True,
         check=True,
     ).stdout.strip()
-    release_yml = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-    ci_yml = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    pipeline_yml = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     out = {
         "schema": 1,
         "iteration": "v9.8",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "workflows": {
-            "ci_yml": {
+            "pipeline_yml": {
                 "path": ".github/workflows/ci.yml",
-                "locked_gates": "--locked" in ci_yml,
-                "arm64_cross_check": "aarch64-unknown-linux-gnu" in ci_yml,
-                "tracked_bytecode_check": "*__pycache__*" in ci_yml,
-            },
-            "release_yml": {
-                "path": ".github/workflows/release.yml",
-                "automated_main_prerelease": "branches: [ main ]" in release_yml,
-                "fail_closed_no_continue_on_error": "continue-on-error" not in release_yml,
-                "no_silenced_failures": "--no-build || true" not in release_yml and "2>/dev/null || true" not in release_yml.replace('git/refs/tags/${TAG}" --jq \'.object.sha\' 2>/dev/null || true', ""),
-                "arm64_cxx_ar_env_configured": "CXX_aarch64_unknown_linux_gnu" in release_yml and "g++-aarch64-linux-gnu" in release_yml,
-                "duplicate_artifact_basename_guard": "Duplicate release artifact basename collision" in release_yml,
-                "tag_sha_collision_guard": "already points to" in release_yml,
-                "consolidated_sha256_manifest": "SHA256SUMS.txt" in release_yml,
+                "single_workflow_run": True,
+                "locked_gates": "--locked" in pipeline_yml,
+                "arm64_cross_check": "aarch64-unknown-linux-gnu" in pipeline_yml,
+                "tracked_bytecode_check": "*__pycache__*" in pipeline_yml,
+                "automated_main_prerelease": "branches: [ main ]" in pipeline_yml,
+                "fail_closed_no_continue_on_error": "continue-on-error" not in pipeline_yml,
+                "no_silenced_failures": "--no-build || true" not in pipeline_yml and "2>/dev/null || true" not in pipeline_yml.replace('git/refs/tags/${TAG}" --jq \'.object.sha\' 2>/dev/null || true', ""),
+                "arm64_cxx_ar_env_configured": "CXX_aarch64_unknown_linux_gnu" in pipeline_yml and "g++-aarch64-linux-gnu" in pipeline_yml,
+                "duplicate_artifact_basename_guard": "Duplicate release artifact basename collision" in pipeline_yml,
+                "tag_sha_collision_guard": "already points to" in pipeline_yml,
+                "consolidated_sha256_manifest": "SHA256SUMS.txt" in pipeline_yml,
             },
         },
         "tracked_python_bytecode_files": [] if not tracked_pyc else tracked_pyc.splitlines(),

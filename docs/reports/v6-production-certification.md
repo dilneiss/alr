@@ -93,6 +93,6 @@ Verified by [generate_sbom_and_verify_release.py](../../scripts/generate_sbom_an
 
 ### Unverified / Platform Blockers Disclosed Honestly
 
-1. **Cross-platform native execution:** Only **Windows `x86_64`** was built and executed locally. **Linux `x86_64`, Linux `ARM64`, and macOS `ARM64`** are configured in [ci.yml](../../.github/workflows/ci.yml) and [release.yml](../../.github/workflows/release.yml) but remain **CI/release-runner pending**, not executed in this Windows environment.
-2. **Dependency vulnerability & license scanners (`cargo-audit` / `cargo-deny`):** Neither CLI tool is installed on this host, so automated RustSec advisory auditing did not run locally (`release.yml` includes the CI step).
+1. **Cross-platform native execution:** Only **Windows `x86_64`** was built and executed locally. **Linux `x86_64`, Linux `ARM64`, and macOS `ARM64`** are configured in the single [ci.yml](../../.github/workflows/ci.yml) pipeline but remain **CI/release-runner pending**, not executed in this Windows environment.
+2. **Dependency vulnerability & license scanners (`cargo-audit` / `cargo-deny`):** Neither CLI tool is installed on this host, so automated RustSec advisory auditing did not run locally (`ci.yml` includes the CI step).
 3. **Docker image build & daemon execution:** The updated `--no-default-features` multi-stage [Dockerfile](../../Dockerfile) was authored cleanly, while Docker container build/run was not executed on this machine.

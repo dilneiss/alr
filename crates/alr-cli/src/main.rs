@@ -286,7 +286,7 @@ enum Commands {
     /// Runs the JEV-1.13 Playground test suite in the terminal (Agent Guardrail, Support Routing, Lead Qualification)
     #[command(name = "playground-test")]
     PlaygroundTest,
-    /// Adaptador local-first de professor: System 1 local e LLM apenas como fallback (loopback)
+    /// Local-first teacher adapter: local System 1 and the LLM only as a fallback (loopback)
     #[command(name = "teacher-adapter")]
     TeacherAdapter {
         #[arg(long, default_value_t = 5273)]

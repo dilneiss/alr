@@ -1,9 +1,9 @@
-//! Protocolo A2A (Agent-to-Agent), Pipelines Multiagente & Cards de Aprovação HitL
+//! A2A (Agent-to-Agent) protocol, multi-agent pipelines & HitL approval cards
 //!
-//! Inspirado no AgentScope, porém executado nativamente em Rust:
-//! - Comunicação padronizada entre múltiplos agentes heterogêneos com chave de idempotência.
-//! - Pipeline de execução sequencial e paralela de agentes.
-//! - Cards de Aprovação Humana (Human-in-the-Loop) para operações de alto risco.
+//! Inspired by AgentScope, but executed natively in Rust:
+//! - Standardized communication between heterogeneous agents with an idempotency key.
+//! - Sequential and parallel agent execution pipelines.
+//! - Human-in-the-Loop approval cards for high-risk operations.
 //! - Visualizador de Diff (DiffPreview) entre estado original e proposto.
 
 use anyhow::Result;
@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use std::time::Instant;
 use uuid::Uuid;
 
-/// Cartão de Identidade e Capacidades do Agente (AgentCard A2A)
+/// Agent identity and capability card (A2A AgentCard)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AgentCard {
     pub id: String,
@@ -74,7 +74,7 @@ impl A2AMessage {
     }
 }
 
-/// Status de um Card de Aprovação Humana (Human-in-the-Loop)
+/// Status of a Human-in-the-Loop approval card
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HitlStatus {
     Pending,
@@ -94,7 +94,7 @@ impl HitlStatus {
     }
 }
 
-/// Card de Aprovação Humana para Operações Críticas
+/// Human approval card for critical operations
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HitlApprovalCard {
     pub approval_id: String,
@@ -173,7 +173,7 @@ impl DiffEngine {
         Self
     }
 
-    /// Calcula o diff unificado entre duas strings de código ou configuração
+    /// Computes the unified diff between two code or configuration strings
     pub fn compute_diff(&self, original: &str, proposed: &str) -> DiffPreviewReport {
         let orig_lines: Vec<&str> = original.lines().collect();
         let prop_lines: Vec<&str> = proposed.lines().collect();
@@ -298,7 +298,7 @@ impl A2APipelineRunner {
         self.agents.values().cloned().collect()
     }
 
-    /// Executa um pipeline de colaboração entre 3 agentes A2A
+    /// Runs a collaboration pipeline between 3 A2A agents
     pub fn execute_collaborative_pipeline(&self, customer_message: &str) -> Result<Value> {
         let t0 = Instant::now();
         let task_id = format!("task_{}", Uuid::new_v4());

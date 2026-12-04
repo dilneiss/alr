@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "generated_at_utc": "2026-12-04T15:24:56+00:00",
+  "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+  "live_cpu_only_server": {
+    "runs": 3,
+    "command": "ALR_BIND_HOST=127.0.0.1 ALR_PORT=<port> alr-serve --json",
+    "ready_ms": {
+      "min": 504.99,
+      "median": 515.41,
+      "max": 517.32
+    },
+    "startup_total_ms": {
+      "min": 11,
+      "median": 12,
+      "max": 14
+    },
+    "decisions_latency_ms": {
+      "min": 5.57,
+      "median": 6.14,
+      "max": 6.87
+    },
+    "decisions_http_status": [
+      200,
+      200,
+      200
+    ],
+    "decisions_compatibility_mode": "exa_decisions",
+    "decisions_provider": "ALR Local CPU Runtime",
+    "decisions_questions_answered": 4,
+    "action_authorized_all_false": true,
+    "exit_code_note": "The probe terminates the server, so a non-zero exit code here is the shutdown path, not a startup failure; readiness and the served response are the health evidence."
+  },
+  "binary_inventory": {
+    "minimal_cli": {
+      "path": "target/minimal-release/release/alr.exe",
+      "sha256": "e736560fe0c7ed70778a67b9f684c14ceb61cdba48d62c69f0144ac6938ed7e7",
+      "size_bytes": 25128448,
+      "gpu_dll_hits": [],
+      "cpu_only_passed": true
+    },
+    "minimal_serve": {
+      "path": "target/minimal-release/release/alr-serve.exe",
+      "sha256": "93c41518dc491e9c96239a0afd9caaac9b93a16530d814ba9fed89b2ef6595e0",
+      "size_bytes": 11691520,
+      "gpu_dll_hits": [],
+      "cpu_only_passed": true
+    },
+    "release_serve": {
+      "path": "target/release/alr-serve.exe",
+      "sha256": "5eb505ece6fd443d10cb504653ff3caff13ac5ed8d50fbafafc1a4ee09964db6",
+      "size_bytes": 11295744,
+      "gpu_dll_hits": [],
+      "cpu_only_passed": true
+    }
+  },
+  "workspace_quality_gates": {
+    "log": "data/audit/v9/v9.9-quality-gates.log",
+    "present": true,
+    "test_targets": 146,
+    "tests_passed": 921,
+    "tests_failed": 0,
+    "tests_ignored": 1,
+    "fmt_status": 0,
+    "clippy_status": 0,
+    "tests_status": 0
+  },
+  "decisions_contract": {
+    "action_authorized_false": true,
+    "provider": "ALR Local CPU Runtime",
+    "compatibility_mode": "exa_decisions",
+    "citation_grounding_artifact": "data/audit/v9/v9.9-citation-grounding.json"
+  },
+  "known_limitations": [
+    "No V9.9 model candidate was trained or frozen; every model number here re-evaluates the frozen V9.8 candidate.",
+    "The decisions corpus is 21 questions; citation precision at larger n is unmeasured.",
+    "Citation polarity strings are inconsistent (supporting/supports/contradicts/context) and were not changed, to keep comparability with committed evidence.",
+    "The default (unpinned) evaluation path loads a working artifact that differs from the frozen candidate; qualification must pin the candidate hash.",
+    "5 of 13 promotion gates fail; the release is not production-promoted."
+  ],
+  "production_ready": false,
+  "production_ready_reason": "5 of 13 pre-registered gates fail and no V9.9 candidate is frozen",
+  "privacy": {
+    "artifact": "data/audit/v9/v9.9-privacy-audit.json",
+    "findings": 0,
+    "allowlisted_loopback_matches": 27
+  }
+}

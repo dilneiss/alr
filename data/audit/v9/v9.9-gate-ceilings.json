@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "source": {
+    "verdict": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-promotion-verdict-frozen.json",
+    "open_world": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-choice-open-world-frozen.json",
+    "summary": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-benchmark-summary-frozen.json",
+    "baseline": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-baseline-frozen.json"
+  },
+  "note": "Ceilings are arithmetic consequences of the recorded numbers. Thresholds, partitions and gate definitions are unchanged; nothing here is a re-definition of a gate.",
+  "gates": {
+    "banking77_resolution": {
+      "gate": "Banking77 resolution >= 72%",
+      "threshold": 0.72,
+      "measured_gate_run": 0.3833,
+      "passed": false,
+      "top1": 0.7267,
+      "resolution_ceiling_top1": 0.7267,
+      "resolved_share_of_correct": 0.5275,
+      "share_of_correct_needed_for_gate": 0.9908,
+      "coverage": 0.4733,
+      "selective_accuracy": 0.8099,
+      "id_correct_score_p10_p50_p90": [
+        0.5762,
+        0.8795,
+        0.9843
+      ],
+      "oos_score_p50_p90_max": [
+        0.601,
+        0.893,
+        0.9678
+      ],
+      "verdict": "blocked_by_artifact_accuracy",
+      "reason": "Resolution cannot exceed Top-1 (72.67%). Reaching 72% therefore requires accepting 99.1% of correct Top-1 answers, versus 52.8% accepted today. The acceptance threshold that would buy that coverage admits out-of-scope items at a rate incompatible with the <=8% missing-FAR gate, because correct-ID p10 (0.576) and OOS p50 (0.601) overlap. Closing it needs a higher-Top-1 artifact, i.e. retraining, not a threshold change."
+    },
+    "clinc150_top1": {
+      "gate": "CLINC150 Top-1 >= 65%",
+      "threshold": 0.65,
+      "measured_gate_run": 0.5467,
+      "passed": false,
+      "top1_5seed_mean_archived": 0.5347,
+      "top1_5seed_std_archived": 0.0221,
+      "top1_5seed_mean_live": 0.5313,
+      "resolution_ceiling_top1": 0.5467,
+      "verdict": "arithmetically_unreachable",
+      "reason": "Top-1 is threshold-free: no acceptance, abstention or calibration change can move it. At 54.67% the gate's 65% is out of reach by 10.33%, and the five-seed mean agrees (53.47% archived, 53.13% live). Only a new artifact can move this."
+    },
+    "v96_unseen_transfer_resolution": {
+      "gate": "V9.6 Unseen Transfer Choice res >= 72%",
+      "threshold": 0.72,
+      "measured_gate_run": 0.25,
+      "passed": false,
+      "top1": 0.6667,
+      "resolution_ceiling_top1": 0.6667,
+      "resolved_share_of_correct": 0.375,
+      "verdict": "arithmetically_unreachable",
+      "reason": "Top-1 on the unseen-transfer partition is 66.67%, below the 72% resolution threshold. Even with every correct answer resolved the gate cannot pass; the gap is in representation quality, so it is blocked pending retraining."
+    },
+    "score_v94_exact": {
+      "gate": "Score V9.4 accepted exact >= 65%",
+      "threshold": 0.65,
+      "measured_gate_run": 0.6238,
+      "passed": false,
+      "archived_5seed_mean": 0.7017,
+      "archived_5seed_std": 0.0841,
+      "live_5seed_mean": 0.665,
+      "live_5seed_std": 0.0446,
+      "verdict": "failed_on_recorded_seed_straddles_threshold",
+      "reason": "The recorded run measures 62.38%. The archived five-seed mean is 70.17% +/- 8.41%, so the metric straddles the 65% threshold across seeds. The gate is honestly FAILED on the seed it records; re-porting a different seed would be gate-shopping and is not done here."
+    },
+    "five_seed_choice_std": {
+      "gate": "5-seed Choice std <= 4%",
+      "threshold": 0.04,
+      "measured_gate_run": 0.189,
+      "passed": false,
+      "which_metric": "max(std of banking77_res, clinc150_res, v96_unseen_res) over 5 seeds",
+      "live": {
+        "banking77_res": [
+          0.3287,
+          0.189
+        ],
+        "clinc150_res": [
+          0.138,
+          0.0766
+        ],
+        "v96_unseen_res": [
+          0.225,
+          0.1268
+        ]
+      },
+      "archived": {
+        "banking77_res": [
+          0.3987,
+          0.0407
+        ],
+        "clinc150_res": [
+          0.1607,
+          0.0223
+        ],
+        "v96_unseen_res": [
+          0.2146,
+          0.0327
+        ]
+      },
+      "verdict": "failed_with_reproducibility_discrepancy",
+      "reason": "The gate evaluates the live-recomputed block: Banking77 resolution 32.87% +/- 18.90%. The archived per-seed block for the same five seeds records 39.87% +/- 4.07%, i.e. a 14.8-point higher std and a 7.0-point higher archived mean. The gate failure is therefore partly a replay discrepancy, not pure model instability; it stays FAILED because the shipped gate uses the live block, and it cannot be closed honestly until the replay path reproduces the archived per-seed runs."
+    }
+  },
+  "summary": {
+    "gates_total": 13,
+    "gates_passed": 8,
+    "failing": 5,
+    "arithmetically_unreachable": 2,
+    "blocked_by_artifact_accuracy": 1,
+    "failed_on_recorded_seed_straddles_threshold": 1,
+    "failed_with_reproducibility_discrepancy": 1,
+    "closed_by_this_work": 0,
+    "promoted": false
+  }
+}

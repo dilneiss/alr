@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "policy": "GPU authorized strictly for offline dev/training/distillation; production runtime is 100% pure-Rust CPU-only.",
+  "hardware": {
+    "cpu": {
+      "os": "Windows-10-10.0.26300-SP0",
+      "machine": "AMD64",
+      "logical_cpus": 20,
+      "physical_cores": 14,
+      "cpu_model": "13th Gen Intel(R) Core(TM) i7-13650HX"
+    },
+    "ram": {
+      "total_bytes": 68388864000,
+      "available_bytes": 33370533888,
+      "total_gib": 63.69,
+      "available_gib": 31.08
+    },
+    "gpu": {
+      "pytorch_version": "2.11.0+cu128",
+      "cuda_available": true,
+      "cuda_build_version": "12.8",
+      "cudnn_available": true,
+      "cudnn_version": 91900,
+      "device_count": 1,
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+          "compute_capability": "8.6",
+          "multi_processor_count": 20,
+          "total_vram_mib": 6143.5,
+          "free_vram_mib": 5161.0,
+          "bf16_supported": true
+        }
+      ]
+    }
+  },
+  "resource_plan_auto": {
+    "requested": {
+      "device": "auto",
+      "precision": "auto",
+      "workers": "auto",
+      "cpu_threads": "auto"
+    },
+    "resolved": {
+      "device": "cuda:0",
+      "precision": "bf16",
+      "cpu_workers": 14,
+      "torch_cpu_threads": 8,
+      "pin_memory": true,
+      "tf32_enabled": true,
+      "shared_target_lock_avoidance": "isolated CARGO_TARGET_DIR or serialized cargo execution"
+    },
+    "available_ram_gib": 31.08
+  },
+  "cpu_override_fallback_plan": {
+    "requested": {
+      "device": "cpu",
+      "precision": "fp32",
+      "workers": "4",
+      "cpu_threads": "4"
+    },
+    "resolved": {
+      "device": "cpu",
+      "precision": "fp32",
+      "cpu_workers": 4,
+      "torch_cpu_threads": 4,
+      "pin_memory": false,
+      "tf32_enabled": false,
+      "shared_target_lock_avoidance": "isolated CARGO_TARGET_DIR or serialized cargo execution"
+    },
+    "available_ram_gib": 31.08
+  },
+  "pretokenization_cache": {
+    "cache_key": "f2f274187a999ef1",
+    "cache_file": "data/cache/v9_7/pretok_f2f274187a999ef1.npz",
+    "cache_bytes": 6753874,
+    "texts": 20843,
+    "cold_build_ms": null,
+    "warm_load_ms": 40.44
+  },
+  "benchmarks": {
+    "A0_cpu_unfused_fp32": {
+      "mode": "A0_cpu_unfused_fp32",
+      "device": "cpu",
+      "amp_dtype": "float32",
+      "fused_encode": false,
+      "steps": 40,
+      "elapsed_sec": 22.3629,
+      "ms_per_step": 559.07,
+      "approx_sequences_per_sec": 484.7,
+      "peak_vram_mib": 0.0,
+      "initial_loss": 6.06716,
+      "final_loss": 5.77738,
+      "mean_loss": 4.44498,
+      "nan_or_inf_count": 0
+    },
+    "A1_cpu_fused_fp32": {
+      "mode": "A1_cpu_fused_fp32",
+      "device": "cpu",
+      "amp_dtype": "float32",
+      "fused_encode": true,
+      "steps": 40,
+      "elapsed_sec": 21.4637,
+      "ms_per_step": 536.59,
+      "approx_sequences_per_sec": 505.0,
+      "peak_vram_mib": 0.0,
+      "initial_loss": 6.06716,
+      "final_loss": 5.77738,
+      "mean_loss": 4.44498,
+      "nan_or_inf_count": 0
+    },
+    "A2_cuda_fp32_tf32_fused": {
+      "mode": "A2_cuda_fp32_tf32_fused",
+      "device": "cuda:0",
+      "amp_dtype": "float32",
+      "fused_encode": true,
+      "steps": 40,
+      "elapsed_sec": 9.0118,
+      "ms_per_step": 225.3,
+      "approx_sequences_per_sec": 1202.9,
+      "peak_vram_mib": 475.25,
+      "initial_loss": 6.06696,
+      "final_loss": 5.77551,
+      "mean_loss": 4.44463,
+      "nan_or_inf_count": 0
+    },
+    "A3_cuda_amp_bf16_fused": {
+      "mode": "A3_cuda_amp_bf16_fused",
+      "device": "cuda:0",
+      "amp_dtype": "torch.bfloat16",
+      "fused_encode": true,
+      "steps": 40,
+      "elapsed_sec": 1.9116,
+      "ms_per_step": 47.79,
+      "approx_sequences_per_sec": 5670.6,
+      "peak_vram_mib": 420.51,
+      "initial_loss": 6.06703,
+      "final_loss": 5.77595,
+      "mean_loss": 4.44633,
+      "nan_or_inf_count": 0
+    },
+    "A4_cuda_amp_fp16_fused": {
+      "mode": "A4_cuda_amp_fp16_fused",
+      "device": "cuda:0",
+      "amp_dtype": "torch.float16",
+      "fused_encode": true,
+      "steps": 40,
+      "elapsed_sec": 7.1622,
+      "ms_per_step": 179.05,
+      "approx_sequences_per_sec": 1513.5,
+      "peak_vram_mib": 413.78,
+      "initial_loss": 6.16391,
+      "final_loss": 5.73019,
+      "mean_loss": 4.52758,
+      "nan_or_inf_count": 0
+    },
+    "A5_cuda_vram_auto_scaled_bf16": {
+      "mode": "A5_cuda_vram_auto_scaled_bf16",
+      "device": "cuda:0",
+      "amp_dtype": "torch.bfloat16",
+      "fused_encode": true,
+      "steps": 40,
+      "elapsed_sec": 4.7583,
+      "ms_per_step": 118.96,
+      "approx_sequences_per_sec": 7725.5,
+      "peak_vram_mib": 801.94,
+      "initial_loss": 6.65188,
+      "final_loss": 5.19488,
+      "mean_loss": 5.19967,
+      "nan_or_inf_count": 0
+    }
+  },
+  "attribution": {
+    "cpu_vectorization_A0_to_A1": 1.04,
+    "gpu_bf16_vs_fused_cpu_A1_to_A3": 11.23,
+    "combined_step_speedup_A0_to_A3": 11.7,
+    "throughput_gain_A0_to_A5": 15.94
+  },
+  "vram_batch_probe": {
+    "vram_budget_mib": 2484.35,
+    "selected": {
+      "multiplier": 4,
+      "batches": {
+        "e5": 384,
+        "q": 256,
+        "nli": 128
+      },
+      "ms_per_step": 115.43,
+      "seq_per_sec": 7961.2,
+      "peak_vram_mib": 789.93,
+      "within_vram_budget": true,
+      "oom": false
+    },
+    "trials": [
+      {
+        "multiplier": 1,
+        "batches": {
+          "e5": 96,
+          "q": 64,
+          "nli": 32
+        },
+        "ms_per_step": 85.5,
+        "seq_per_sec": 5041.1,
+        "peak_vram_mib": 420.51,
+        "within_vram_budget": true,
+        "oom": false
+      },
+      {
+        "multiplier": 2,
+        "batches": {
+          "e5": 192,
+          "q": 128,
+          "nli": 64
+        },
+        "ms_per_step": 92.89,
+        "seq_per_sec": 3789.5,
+        "peak_vram_mib": 543.74,
+        "within_vram_budget": true,
+        "oom": false
+      },
+      {
+        "multiplier": 4,
+        "batches": {
+          "e5": 384,
+          "q": 256,
+          "nli": 128
+        },
+        "ms_per_step": 115.43,
+        "seq_per_sec": 7961.2,
+        "peak_vram_mib": 789.93,
+        "within_vram_budget": true,
+        "oom": false
+      },
+      {
+        "multiplier": 6,
+        "batches": {
+          "e5": 576,
+          "q": 384,
+          "nli": 192
+        },
+        "ms_per_step": 159.91,
+        "seq_per_sec": 6553.8,
+        "peak_vram_mib": 1082.11,
+        "within_vram_budget": true,
+        "oom": false
+      },
+      {
+        "multiplier": 8,
+        "batches": {
+          "e5": 768,
+          "q": 512,
+          "nli": 256
+        },
+        "ms_per_step": 201.46,
+        "seq_per_sec": 6651.5,
+        "peak_vram_mib": 1393.27,
+        "within_vram_budget": true,
+        "oom": false
+      }
+    ]
+  },
+  "concurrent_gpu_train_plus_rust_cpu_eval": {
+    "sequential_wall_sec": 76.6448,
+    "sequential_components": {
+      "gpu_train_sec": 9.4577,
+      "rust_eval_sec": 64.1396
+    },
+    "concurrent_wall_sec": 66.8871,
+    "concurrent_components": {
+      "gpu_train_sec": 9.5422,
+      "rust_eval_sec": 66.8851
+    },
+    "overlap_speedup": 1.146,
+    "rust_eval_returncode": 0,
+    "rust_eval_mode": "compiled_rust_v9_8_full_eval_quick",
+    "shared_target_lock_avoided": true
+  },
+  "total_script_wall_sec": 314.137
+}

@@ -1,9 +1,9 @@
 //! Gerenciador de Tarefas em Segundo Plano e Despachante de Wakeup (Estilo AgentScope & Superior)
 //!
-//! Permite que ferramentas de execução demorada (treinamento, compilação, benchmarking massivo,
-//! web scraping extensivo) sejam descarregadas para threads em background.
-//! Ao concluir, o `WakeupDispatcher` dispara um evento estruturado que acorda o agente
-//! para prosseguir autonomamente com a resolução da tarefa.
+//! Lets long-running tools (training, compilation, massive benchmarking,
+//! extensive web scraping) be offloaded to background threads.
+//! When they finish, the `WakeupDispatcher` fires a structured event that wakes the agent
+//! so it can continue resolving the task autonomously.
 
 use anyhow::{bail, Result};
 use parking_lot::RwLock;
@@ -33,7 +33,7 @@ impl BackgroundTaskState {
     }
 }
 
-/// Registro estruturado de uma tarefa em segundo plano
+/// Structured record of a background task
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BackgroundTaskRecord {
     pub task_id: String,
@@ -47,7 +47,7 @@ pub struct BackgroundTaskRecord {
     pub error_message: Option<String>,
 }
 
-/// Evento de Wakeup emitido ao término de uma tarefa
+/// Wakeup event emitted when a task finishes
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WakeupNotification {
     pub notification_id: String,
@@ -93,7 +93,7 @@ impl BackgroundTaskManager {
         }
     }
 
-    /// Submete uma tarefa em segundo plano com execução assíncrona simulada ou real
+    /// Submits a background task with simulated or real asynchronous execution
     pub fn submit_task(
         &self,
         agent_id: &str,
@@ -182,24 +182,24 @@ impl BackgroundTaskManager {
         })
     }
 
-    /// Consulta o estado atual de uma tarefa
+    /// Queries the current state of a task
     pub fn get_task_status(&self, task_id: &str) -> Option<BackgroundTaskRecord> {
         self.tasks.read().get(task_id).cloned()
     }
 
-    /// Tenta receber uma notificação de wakeup disponível (não-bloqueante)
+    /// Tries to receive an available wakeup notification (non-blocking)
     pub fn try_recv_wakeup(&self) -> Option<WakeupNotification> {
         let mut rx = self.wakeup_receiver.try_lock().ok()?;
         rx.try_recv().ok()
     }
 
-    /// Aguarda a próxima notificação de wakeup (bloqueante assíncrono)
+    /// Waits for the next wakeup notification (blocking, async)
     pub async fn wait_for_wakeup(&self) -> Option<WakeupNotification> {
         let mut rx = self.wakeup_receiver.lock().await;
         rx.recv().await
     }
 
-    /// Cancela uma tarefa em execução
+    /// Cancels a running task
     pub fn cancel_task(&self, task_id: &str) -> Result<()> {
         let mut map = self.tasks.write();
         let Some(task) = map.get_mut(task_id) else {

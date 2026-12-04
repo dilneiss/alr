@@ -1,0 +1,106 @@
+{
+  "decisionPrompt": "Evaluate Vendor J9 onboarding eligibility from submitted compliance artifacts.",
+  "subject": {
+    "id": "vendor_9",
+    "type": "vendor",
+    "name": "Vendor J9"
+  },
+  "compatibility": "exa_decisions",
+  "profile": "balanced",
+  "risk_class": "sensitive",
+  "reference_time": "2026-12-01T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_attestation",
+      "source_type": "audit_report",
+      "uri": "https://trust.example/vendor_9/soc2.pdf",
+      "excerpt": "Vendor J9 SOC 2 Type II certification expired and is no longer active.",
+      "subject_id": "vendor_9",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_dpa",
+      "source_type": "policy_document",
+      "uri": "https://legal.example/vendor_9/dpa",
+      "excerpt": "No GDPR Data Processing Addendum has been executed by Vendor J9.",
+      "subject_id": "vendor_9",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_screening",
+      "source_type": "api",
+      "uri": "https://screening.example/vendor_9/result",
+      "excerpt": "Sanctions screening returned a confirmed match for Vendor J9.",
+      "subject_id": "vendor_9",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_history",
+      "source_type": "database",
+      "uri": "https://crm.example/vendor_9",
+      "excerpt": "Vendor J9 was onboarded in 2021 and has two active contracts.",
+      "subject_id": "vendor_9",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_policy",
+      "source_type": "policy_document",
+      "uri": "https://policy.example/vendor-onboarding",
+      "excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing.",
+      "subject_id": "vendor_9",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "questions": {
+    "certification_active": {
+      "type": "noul",
+      "proposition": "Vendor J9 holds active SOC 2 Type II certification"
+    },
+    "dpa_executed": {
+      "type": "noul",
+      "proposition": "A GDPR Data Processing Addendum is executed by Vendor J9"
+    },
+    "route": {
+      "type": "choice",
+      "instructions": "Select vendor onboarding disposition",
+      "criteria": {
+        "approve_vendor": "Current attestation and executed DPA with no sanctions match",
+        "manual_security_review": "Missing or expired certification requiring manual review",
+        "reject_vendor": "Confirmed sanctions screening match"
+      }
+    },
+    "maturity": {
+      "type": "score",
+      "instructions": "Score vendor compliance maturity from 0 to 4",
+      "min": 0.0,
+      "max": 4.0,
+      "direction": "ascending",
+      "levels": [
+        "0: sanctions match or prohibition",
+        "1: unverified controls",
+        "2: partial documentation",
+        "3: current attestation and executed DPA",
+        "4: attestation, DPA and continuous monitoring"
+      ]
+    },
+    "renewal_terms": {
+      "type": "noul",
+      "proposition": "Vendor J9 has agreed to a five year exclusive supply commitment"
+    }
+  }
+}

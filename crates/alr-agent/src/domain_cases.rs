@@ -1,11 +1,11 @@
-//! Casos Especializados de Decisão de Domínio do JEV (Domain Decision Cases)
+//! JEV specialized domain decision cases
 //!
-//! Implementação nativa em Rust para inferência em sub-microssegundos:
-//! 1. `CustomerWorkflowCase`: 4 formulários essenciais de e-commerce (Estorno, Substituição, Troca de Endereço, Cancelamento).
-//! 2. `BrowserActionSupervisorCase`: Supervisão de ações no DOM do navegador contra ações de alto risco ou destrutivas.
-//! 3. `DroneTelemetryRiskCase`: Avaliação de telemetria, baterias e sensores de proximidade para navegação autônoma segura.
-//! 4. `SilentApiFailureDetectorCase`: Detecção analítica de falhas silenciosas em APIs externas com falsos HTTP 200 OK.
-//! 5. `MediaSegmentClassifierCase`: Classificação de segmentos de vídeo e transcrições (Patrocínio, Auto-promoção, Conteúdo, Abertura).
+//! Native Rust implementation for sub-microsecond inference:
+//! 1. `CustomerWorkflowCase`: 4 essential e-commerce forms (Refund, Replacement, Address Change, Cancellation).
+//! 2. `BrowserActionSupervisorCase`: supervision of browser DOM actions against high-risk or destructive actions.
+//! 3. `DroneTelemetryRiskCase`: evaluation of telemetry, batteries and proximity sensors for safe autonomous navigation.
+//! 4. `SilentApiFailureDetectorCase`: analytical detection of silent failures in external APIs that return a false HTTP 200 OK.
+//! 5. `MediaSegmentClassifierCase`: classification of video segments and transcripts (Sponsorship, Self-promotion, Content, Opening).
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
@@ -47,7 +47,7 @@ impl CustomerWorkflowEngine {
         Self
     }
 
-    /// Avalia formulário de Reembolso / Estorno
+    /// Evaluates the Refund form
     pub fn evaluate_refund(
         &self,
         order_id: &str,
@@ -109,7 +109,7 @@ impl CustomerWorkflowEngine {
         })
     }
 
-    /// Avalia formulário de Substituição de Produto com Defeito
+    /// Evaluates the Defective Product Replacement form
     pub fn evaluate_replacement(
         &self,
         order_id: &str,
@@ -156,7 +156,7 @@ impl CustomerWorkflowEngine {
         })
     }
 
-    /// Avalia formulário de Troca de Endereço de Entrega
+    /// Evaluates the Delivery Address Change form
     pub fn evaluate_address_change(
         &self,
         order_id: &str,
@@ -209,7 +209,7 @@ impl CustomerWorkflowEngine {
         })
     }
 
-    /// Avalia formulário de Cancelamento de Pedido
+    /// Evaluates the Order Cancellation form
     pub fn evaluate_cancellation(
         &self,
         order_id: &str,
@@ -297,7 +297,7 @@ impl BrowserActionSupervisor {
         Self
     }
 
-    /// Avalia se a ação proposta no DOM é segura ou deve ser interceptada pelo RiskEngine
+    /// Evaluates whether the proposed DOM action is safe or must be intercepted by the RiskEngine
     pub fn supervise_action(
         &self,
         action: BrowserActionType,
@@ -407,7 +407,7 @@ impl DroneTelemetryEvaluator {
         Self
     }
 
-    /// Avalia a telemetria do drone e calcula a ação de controle de risco
+    /// Evaluates the drone telemetry and computes the risk control action
     pub fn evaluate(&self, telemetry: &DroneTelemetrySnapshot) -> Result<DroneRiskEvaluation> {
         let t0 = Instant::now();
         let mut alerts = Vec::new();
@@ -507,7 +507,7 @@ impl SilentApiFailureDetector {
         Self
     }
 
-    /// Detecta se uma resposta de API com código 200 OK possui falhas silenciosas
+    /// Detects whether an API response with status 200 OK hides silent failures
     pub fn audit_response(&self, probe: &HttpResponseProbe) -> Result<SilentFailureVerdict> {
         let t0 = Instant::now();
         let trimmed = probe.body_text.trim();
@@ -612,7 +612,7 @@ impl MediaSegmentClassifier {
         Self
     }
 
-    /// Classifica um trecho de transcrição de vídeo ou áudio
+    /// Classifies a segment of a video or audio transcript
     pub fn classify_segment(&self, text: &str) -> Result<MediaSegmentClassification> {
         let t0 = Instant::now();
         let lower = text.to_lowercase();

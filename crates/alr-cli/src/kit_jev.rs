@@ -334,8 +334,8 @@ enum KitMatch {
     Abstain,
 }
 
-/// Compara uma resposta com o gabarito. `Noul` exatamente 0,5 é abstenção
-/// (não é “sim” nem “não”) e por isso fica fora da acurácia condicionada à cobertura.
+/// Compares an answer with the ground truth. A `Noul` of exactly 0.5 is abstention
+/// (neither "yes" nor "no"), so it stays out of the coverage-conditioned accuracy.
 fn confere(answer: &JevAnswerOutput, esperado: &serde_json::Value, tipo: &str) -> KitMatch {
     if let serde_json::Value::Array(alternativas) = esperado {
         if alternativas

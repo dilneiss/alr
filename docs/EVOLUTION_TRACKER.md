@@ -114,7 +114,7 @@ reverted), **hypothesis**.
 | 99 | Adaptive cascade (`DecisionBudgetProfile`) & active learning | **validated** | `v5-adaptive-cascade.json` (`97%` E5 saved B77; `-80 pts` OOS FAR CLINC), `v5-active-learning.json` |
 | 100 | Byte-bounded retention (`ClassBalancedReservoir`) & masking ablation | **validated** | `v5-retention.json` (`150/150` CLINC classes retained), `v5-masking-ablation.json` |
 | 101 | Score regression & HTTP hardening (`413`, `429`, `503`, `408`) | **validated** | `v5_score_regression.rs` (3/3 pass), `v5_http_security_tests.rs` (3/3 pass) |
-| 102 | Learning Lab MVP, flagship example, polyglot clients & CI release matrix | **validated** | `v5_learning_lab_tests.rs`, `customer_support_intelligence.rs`, `.github/workflows/release.yml` |
+| 102 | Learning Lab MVP, flagship example, polyglot clients & CI release matrix | **validated** | `v5_learning_lab_tests.rs`, `customer_support_intelligence.rs`, `.github/workflows/ci.yml` |
 | 103 | Paired HTTP benchmarks (ON vs OFF) & optional `--no-default-features` ONNX gate | **validated** | `v5-http-paired-summary.json`, `cargo check -p alr-semantic --no-default-features` |
 
 ## 1d. V6 round (continuous intelligence, knowledge consolidation, and production certification)

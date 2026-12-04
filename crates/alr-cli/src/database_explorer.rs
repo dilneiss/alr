@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-/// Informações sobre um Banco de Dados gerenciado pelo ALR
+/// Information about a database managed by ALR
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StoreInfo {
     pub id: String,
@@ -21,7 +21,7 @@ pub struct StoreInfo {
     pub status: String,
 }
 
-/// Metadados de uma Tabela ou Coleção Vetorial
+/// Metadata of a Table or Vector Collection
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TableInfo {
     pub name: String,
@@ -41,7 +41,7 @@ pub struct ColumnInfo {
     pub description: String,
 }
 
-/// Resposta com dados da tabela, paginação e latência de leitura
+/// Response with table data, pagination and read latency
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TableDataResponse {
     pub store: String,
@@ -55,7 +55,7 @@ pub struct TableDataResponse {
     pub store_info: StoreInfo,
 }
 
-/// Motor de Exploração e Leitura de Bancos de Dados do ALR
+/// ALR database exploration and reading engine
 #[derive(Clone)]
 pub struct DatabaseExplorerEngine {
     data_dir: PathBuf,
@@ -75,7 +75,7 @@ impl DatabaseExplorerEngine {
         engine
     }
 
-    /// Garante que os bancos de dados do ALR existam e estejam semeados com dados operacionais
+    /// Ensures the ALR databases exist and are seeded with operational data
     pub fn ensure_initialized(&self) -> Result<()> {
         if !self.data_dir.exists() {
             std::fs::create_dir_all(&self.data_dir).context("Falha ao criar diretório data/")?;
@@ -383,7 +383,7 @@ impl DatabaseExplorerEngine {
         Ok(())
     }
 
-    /// Retorna a lista de todos os Bancos de Dados disponíveis no ALR
+    /// Returns the list of all databases available in ALR
     pub fn get_stores(&self) -> Vec<StoreInfo> {
         let mem_path = self.data_dir.join("alr_memory.db");
         let sup_path = self.data_dir.join("support.db");
@@ -466,7 +466,7 @@ impl DatabaseExplorerEngine {
         }
     }
 
-    /// Retorna as tabelas / coleções pertencentes a uma base de dados específica
+    /// Returns the tables / collections belonging to a specific database
     pub fn get_tables(&self, store_id: &str) -> Result<Vec<TableInfo>> {
         match store_id {
             "sqlite_memory" => {
@@ -626,7 +626,7 @@ impl DatabaseExplorerEngine {
         }
     }
 
-    /// Retorna os dados, colunas e paginação de uma tabela ou coleção vetorial
+    /// Returns the data, columns and pagination of a table or vector collection
     pub fn get_table_data(
         &self,
         store_id: &str,
@@ -793,7 +793,7 @@ impl DatabaseExplorerEngine {
         })
     }
 
-    /// Retorna dados simulados e estruturados de alta fidelidade para as coleções do Qdrant
+    /// Returns high-fidelity simulated structured data for the Qdrant collections
     fn get_qdrant_table_data(
         &self,
         store_info: StoreInfo,

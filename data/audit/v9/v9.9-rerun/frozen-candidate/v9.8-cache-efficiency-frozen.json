@@ -1,0 +1,37 @@
+{
+  "cache_dir": "data/cache/v9_8",
+  "cache_dir_bytes": 579573,
+  "cache_schema": "v9.8-shard-cache-v2",
+  "invalidation_verified": true,
+  "provenance": {
+    "dataset": "cache_efficiency",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "2fd95dd52fbb1f239bccb6e1ac6335904209dfaeebbd43d6f05c11e46eb170ed",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 0,
+    "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "c497960f71e678a1"
+  },
+  "runtime_text_cache": {
+    "entries": 2173,
+    "hit_rate": 0.9934515320002447,
+    "hits": 925719,
+    "misses": 6102
+  },
+  "schema": 1,
+  "shard_bytes_read": 328469,
+  "shard_bytes_written": 0,
+  "shard_hits": 204,
+  "shard_misses": 0
+}

@@ -1,12 +1,12 @@
-//! Gerenciador de Contexto, Compactação e Offloading de Saídas de Ferramentas (Estilo AgentScope & Superior)
+//! Context manager, compaction and tool-output offloading (AgentScope-style and beyond)
 //!
-//! Resolve o problema de degradação e estouro de contexto quando ferramentas retornam
-//! saídas volumosas (scraping web, dumps de logs, queries SQL grandes).
+//! Solves context degradation and overflow when tools return
+//! large outputs (web scraping, log dumps, big SQL queries).
 //!
-//! 1. `ToolResultOffloader`: Descarrega payloads pesados (> 1KB) para armazenamento seguro,
-//!    gerando referência criptográfica SHA-256 e resumo estruturado para o agente.
-//! 2. `ContextCompactor`: Compacta dinamicamente históricos de conversas e passos de ferramentas,
-//!    preservando intenção original e estado atual sem perda de precisão.
+//! 1. `ToolResultOffloader`: offloads heavy payloads (> 1KB) to safe storage,
+//!    producing a SHA-256 cryptographic reference and a structured summary for the agent.
+//! 2. `ContextCompactor`: dynamically compacts conversation histories and tool steps,
+//!    preserving the original intent and current state without loss of precision.
 
 use anyhow::Result;
 use parking_lot::RwLock;
@@ -15,7 +15,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-/// Representação de uma saída de ferramenta processada pelo Offloader
+/// Representation of a tool output processed by the offloader
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProcessedToolResult {
     pub is_offloaded: bool,
@@ -58,7 +58,7 @@ impl ToolResultOffloader {
         }
     }
 
-    /// Processa o resultado bruto de uma ferramenta. Se ultrapassar o limiar, faz o offload.
+    /// Processes the raw result of a tool. If it exceeds the threshold, performs the offload.
     pub fn process_tool_output(
         &self,
         tool_name: &str,
@@ -134,7 +134,7 @@ impl ToolResultOffloader {
         })
     }
 
-    /// Recupera o payload cru completo através da referência de armazenamento
+    /// Retrieves the full raw payload through the storage reference
     pub fn get_offloaded_payload(&self, storage_ref: &str) -> Option<String> {
         let clean_id = storage_ref.strip_prefix("ref://").unwrap_or(storage_ref);
         self.storage
@@ -149,7 +149,7 @@ impl ToolResultOffloader {
     }
 }
 
-/// Hash simples e ultrarrápido para identificação determinística de payloads sem overhead
+/// Simple, ultra-fast hash for deterministic payload identification with no overhead
 fn md5_or_simple_hash(bytes: &[u8]) -> u64 {
     let mut h: u64 = 0xcbf29ce484222325;
     for &b in bytes {
@@ -196,8 +196,8 @@ impl ContextCompactor {
         Self { max_context_chars }
     }
 
-    /// Compacta o histórico preservando a mensagem inicial do usuário e os 2 últimos turnos,
-    /// resumindo passos intermediários de ferramentas para evitar poluição da janela
+    /// Compacts the history preserving the user's first message and the last 2 turns,
+    /// summarizing intermediate tool steps to avoid polluting the context window
     pub fn compact_turns(&self, turns: &[ContextTurn]) -> Result<CompactionReport> {
         let t0 = Instant::now();
         let total_chars: usize = turns.iter().map(|t| t.content.len()).sum();

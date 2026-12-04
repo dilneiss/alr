@@ -21,10 +21,10 @@ use alr_models::continual_semantic::{
 };
 use alr_models::decision_runtime::CalibrationStatus;
 use alr_models::decisions::{
-    evaluate_decisions, parse_timestamp_epoch_secs, validate_decisions_request, DecisionAnswer,
-    DecisionQuestionSpec, DecisionQuestionType, DecisionResolutionStatus, DecisionsBatchStats,
-    DecisionsEvalContext, DecisionsRequest, DecisionsResponse, EvidenceCitation, TrustTier,
-    DECISIONS_SCHEMA_VERSION,
+    evaluate_decisions, parse_timestamp_epoch_secs, validate_decisions_request, CitationPolarity,
+    DecisionAnswer, DecisionQuestionSpec, DecisionQuestionType, DecisionResolutionStatus,
+    DecisionsBatchStats, DecisionsEvalContext, DecisionsRequest, DecisionsResponse,
+    EvidenceCitation, TrustTier, DECISIONS_SCHEMA_VERSION,
 };
 use alr_models::dynamic_choice::{candidates_from_criteria, canonical_description};
 use alr_models::dynamic_score::{parse_multi_criteria_rubric, parse_rubric};
@@ -1066,19 +1066,19 @@ fn fix_citation_list(
                 match (fix_ctx.noul_state, is_contradicting_list) {
                     (Some(NoulDecisionState::True), false) => {
                         if item_out.state == NoulDecisionState::True {
-                            cit.polarity = "supports".to_string();
+                            cit.polarity = CitationPolarity::Supporting;
                             kept.push(cit);
                         }
                     }
                     (Some(NoulDecisionState::False), false) => {
                         if item_out.state == NoulDecisionState::False {
-                            cit.polarity = "contradicts".to_string();
+                            cit.polarity = CitationPolarity::Contradicting;
                             kept.push(cit);
                         }
                     }
                     (Some(NoulDecisionState::ConflictingEvidence), false) => {
                         if item_out.state == NoulDecisionState::True {
-                            cit.polarity = "supports".to_string();
+                            cit.polarity = CitationPolarity::Supporting;
                             kept.push(cit);
                         }
                     }
@@ -1088,16 +1088,16 @@ fn fix_citation_list(
                             NoulDecisionState::False | NoulDecisionState::ConflictingEvidence
                         ) {
                             cit.polarity = if item_out.state == NoulDecisionState::False {
-                                "contradicts".to_string()
+                                CitationPolarity::Contradicting
                             } else {
-                                "conflicting".to_string()
+                                CitationPolarity::Conflicting
                             };
                             kept.push(cit);
                         }
                     }
                     _ => {
                         if overlap_count(&full_excerpt, fix_ctx.target_tokens) > 0 {
-                            cit.polarity = "context".to_string();
+                            cit.polarity = CitationPolarity::Contextual;
                             kept.push(cit);
                         }
                     }
@@ -1107,11 +1107,11 @@ fn fix_citation_list(
                 let hits = overlap_count(&full_excerpt, fix_ctx.target_tokens);
                 if fix_ctx.ans_status != DecisionResolutionStatus::Resolved {
                     if hits > 0 {
-                        cit.polarity = "context".to_string();
+                        cit.polarity = CitationPolarity::Contextual;
                         kept.push(cit);
                     }
                 } else if hits > 0 {
-                    cit.polarity = "supporting".to_string();
+                    cit.polarity = CitationPolarity::Supporting;
                     kept.push(cit);
                 }
             }

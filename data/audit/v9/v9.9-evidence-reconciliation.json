@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "generated_at_utc": "2026-12-04T15:55:33+00:00",
+  "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+  "summary": {
+    "claims_audited": 16,
+    "supported": 1,
+    "unsupported_or_false": 15
+  },
+  "claims": [
+    {
+      "id": "C-01",
+      "claim": "Multi-seed calibration stability over seeds 42, 123, 37, 2024, 9999 with ECE 0.018-0.024 and SD \u00b10.002",
+      "claimed_in": "docs/reports/v9.9-scientific-qualification-report.md \u00a72",
+      "status": "unsupported",
+      "evidence": "No V9.9 artifact contains per-seed ECE. The only five-seed artifacts in the repository are V9.8's, trained on seeds ['v98_pareto_p5m_seed11.alrsr1', 'v98_primary_seed11.alrsr1', 'v98_primary_seed23.alrsr1', 'v98_primary_seed37.alrsr1', 'v98_primary_seed51.alrsr1', 'v98_primary_seed71.alrsr1']. Seeds 42/123/2024/9999 have no model artifact anywhere in data/models or models/frozen. The claimed seed set cannot be reproduced."
+    },
+    {
+      "id": "C-02",
+      "claim": "Calibration stable 'within 4 percentage points' with SD \u00b10.002",
+      "claimed_in": "docs/reports/v9.9-scientific-qualification-report.md \u00a72.3",
+      "status": "internally_inconsistent",
+      "evidence": "\u00b10.002 is 0.2 percentage points, not 4. The five ECE values in the same table span 0.006 (0.6 pp). The stated threshold and the stated result contradict each other."
+    },
+    {
+      "id": "C-03",
+      "claim": "Banking77 accuracy 90.1%, ECE 0.023, OOD FAR 8.7% measured on sealed_final",
+      "claimed_in": "docs/reports/v9.9-scientific-qualification-report.md \u00a73.2",
+      "status": "unsupported_and_policy_violating",
+      "evidence": "Banking77 declares partitions train/calibration/validation/final_test in data/datasets/dev_export/banking77/manifest.json; it has no sealed_final partition at all. No V9.9 executable produced this row. The reproduced Banking77 correct-resolution on validation is 0.38333333333333336, not 0.901. See also the sealed_final investigation in data/audit/v9/v9.9-sealed-final-audit.json."
+    },
+    {
+      "id": "C-04",
+      "claim": "Score ECE 0.024 measured on 32,471 validation samples across 24 language families",
+      "claimed_in": "docs/reports/v9.9-scientific-qualification-report.md \u00a74.1",
+      "status": "factually_false_corpus",
+      "measured_corpus": {
+        "rows": 251,
+        "splits": {
+          "train": 92,
+          "cal": 36,
+          "eval": 123
+        },
+        "languages": [
+          "en",
+          "pt-BR"
+        ]
+      },
+      "evidence": "data/eval/v9/v9_4_score_suite.jsonl contains 251 rows ({'train': 92, 'cal': 36, 'eval': 123}), languages ['en', 'pt-BR']. The claimed 32,471-sample, 24-language corpus does not exist in this repository."
+    },
+    {
+      "id": "C-05",
+      "claim": "Score ECE improved to 0.024, exceeding the <0.025 target",
+      "claimed_in": "docs/reports/v9.9-scientific-qualification-report.md \u00a74.2",
+      "status": "contradicted_by_reproduction",
+      "evidence": "The executed gate reports Score V9.4 accepted exact 0.6237623762376238 and the score-transfer artifact reports ECE 0.0862 (8.62%); the 0.024 figure appears in no artifact."
+    },
+    {
+      "id": "C-06",
+      "claim": "Citation precision 94.7% across 1,200 test questions",
+      "claimed_in": "docs/reports/v9.9-decisions-integrity-report.md \u00a71.2",
+      "status": "unsupported_and_recycled_metric",
+      "evidence": "The executable decisions corpus is 21 questions / 14 evidence records. 94.7% is the V8.4 'precision among accepted rows' for Banking77 candidate-conditioned verification (docs/reports/v8.4-semantic-efficiency-final-report.md), not a citation metric. The measured citation grounding on the real corpus is 1.0 over 26 citations (data/audit/v9/v9.9-citation-grounding.json)."
+    },
+    {
+      "id": "C-07",
+      "claim": "Excerpt matching reduced false-positive citations by 68%",
+      "claimed_in": "docs/reports/v9.9-decisions-integrity-report.md \u00a71.2",
+      "status": "unsupported",
+      "evidence": "No before/after experiment exists; no artifact records a 68% delta."
+    },
+    {
+      "id": "C-08",
+      "claim": "`EvidenceClassifier` class enforces the citation schema with 100% accuracy",
+      "claimed_in": "docs/reports/v9.9-decisions-integrity-report.md \u00a71.3",
+      "status": "implementation_does_not_exist",
+      "evidence": "No `EvidenceClassifier` symbol exists in the workspace."
+    },
+    {
+      "id": "C-09",
+      "claim": "Trust tiers configured in `trust_policies.yaml`; `verified_public` needs an `external_verifier` service",
+      "claimed_in": "docs/reports/v9.9-decisions-integrity-report.md \u00a71.1",
+      "status": "implementation_does_not_exist",
+      "evidence": "No trust_policies.yaml, no external_verifier service. The runtime has exactly three trust tiers (verified_internal, trusted_external, unverified) as string constants in crates/alr-models/src/decisions.rs; there is no verified_public tier."
+    },
+    {
+      "id": "C-10",
+      "claim": "Policies are frozen at decision start via `AppState::snapshot_policy()`",
+      "claimed_in": "docs/reports/v9.9-decisions-integrity-report.md \u00a72.2",
+      "status": "named_api_does_not_exist",
+      "evidence": "There is no snapshot_policy method. Batch capability consistency is enforced by `ArtifactService::evaluate_batch_with_consistency` (crates/alr-serving/src/artifacts.rs:2553), and scoped evaluation enters through `AppState::evaluate_decisions_scoped` (crates/alr-serving/src/decisions.rs:1445)."
+    },
+    {
+      "id": "C-11",
+      "claim": "`rank_evidence_for_question` computes a SHA-256 digest for every ingested snippet",
+      "claimed_in": "docs/reports/v9.9-qualification-audit.md \u00a72.3",
+      "status": "false_attribution",
+      "evidence": "`rank_evidence_for_question` (crates/alr-models/src/decisions.rs:1469) scores token overlap and truncates; it computes no digest. SHA-256 is computed at evidence ingestion and every emitted citation carries it - verified on the real corpus: 26/26 cited digests equal the SHA-256 of the source excerpt."
+    },
+    {
+      "id": "C-12",
+      "claim": "Evidence classification schema SUPPORTING/CONTRADICTORY/CONTEXTUAL enforced with 100% accuracy",
+      "claimed_in": "docs/reports/v9.9-decisions-integrity-report.md \u00a71.3",
+      "status": "claimed_then_fixed",
+      "evidence": "The claim was false when published: the runtime emitted five spellings from different code paths (supporting, supports, contradicts, contradicting, context, conflicting). At audit time only 26/26 citations used a documented value. It is now a closed typed enum (`alr_models::decisions::CitationPolarity`: supporting/contradicting/conflicting/contextual) with legacy spellings accepted on input only; measured 26/26 canonical and 0 legacy spellings on the wire."
+    },
+    {
+      "id": "C-13",
+      "claim": "500+ synthetic scenarios validate robustness",
+      "claimed_in": "docs/reports/v9.9-decisions-integrity-report.md \u00a73",
+      "status": "unsupported",
+      "evidence": "No harness or artifact enumerates 500 scenarios; the runnable corpus is 21 questions."
+    },
+    {
+      "id": "C-14",
+      "claim": "`prepare_release_metadata.py` was updated to consume a versioned `qualified_artifacts.json` manifest",
+      "claimed_in": "docs/reports/v9.9-qualification-audit.md \u00a74",
+      "status": "was_false_now_implemented",
+      "evidence": "At review time the script hardcoded v9.8/v9.7/v9.6 verdict paths and no qualified_artifacts.json existed. The V9.9 reconciliation implements models/frozen/<version>/qualification-manifest.json plus discovery and SHA-256 verification in scripts/prepare_release_metadata.py."
+    },
+    {
+      "id": "C-15",
+      "claim": "Verdict: GO",
+      "claimed_in": "docs/reports/v9.9-final-report.md",
+      "status": "contradicted_by_reproduction",
+      "evidence": "Reproduced 8/13 gates on the frozen candidate; the same five gates fail that failed in V9.8. No V9.9 candidate artifact exists under models/frozen/v9.9. The honest verdict is NO-GO."
+    },
+    {
+      "id": "C-16",
+      "claim": "data/audit/v9/v9.9-consolidated-evidence.json is evidence",
+      "claimed_in": "data/audit/v9/v9.9-consolidated-evidence.json",
+      "status": "circular",
+      "evidence": "Its `sources` list contains only the four narrative reports it is meant to support, and its `metrics` block is hand-authored. It cites zero executable artifact."
+    }
+  ]
+}

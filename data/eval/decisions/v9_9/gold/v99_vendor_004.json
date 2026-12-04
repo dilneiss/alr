@@ -1,0 +1,66 @@
+{
+  "certification_active": {
+    "gold_answer": true,
+    "gold_polarity": {
+      "ev_attestation": "supporting",
+      "ev_dpa": "contextual",
+      "ev_screening": "contextual",
+      "ev_history": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_attestation"
+    ]
+  },
+  "dpa_executed": {
+    "gold_answer": true,
+    "gold_polarity": {
+      "ev_attestation": "contextual",
+      "ev_dpa": "supporting",
+      "ev_screening": "contextual",
+      "ev_history": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_dpa"
+    ]
+  },
+  "route": {
+    "gold_answer": "approve_vendor",
+    "gold_polarity": {
+      "ev_attestation": "supporting",
+      "ev_dpa": "supporting",
+      "ev_screening": "contextual",
+      "ev_history": "contextual",
+      "ev_policy": "supporting"
+    },
+    "decisive_evidence": [
+      "ev_policy"
+    ]
+  },
+  "maturity": {
+    "gold_answer": 3,
+    "gold_polarity": {
+      "ev_attestation": "supporting",
+      "ev_dpa": "supporting",
+      "ev_screening": "contextual",
+      "ev_history": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_attestation"
+    ]
+  },
+  "renewal_terms": {
+    "gold_answer": "UNKNOWN",
+    "gold_polarity": {
+      "ev_attestation": "contextual",
+      "ev_dpa": "contextual",
+      "ev_screening": "contextual",
+      "ev_history": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [],
+    "gold_state": "UNKNOWN"
+  }
+}

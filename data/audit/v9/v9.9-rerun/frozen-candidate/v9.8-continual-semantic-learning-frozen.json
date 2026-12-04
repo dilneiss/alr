@@ -1,0 +1,332 @@
+{
+  "banking77_unseen_250_curve": [
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.38333333333333336,
+      "coverage": 0.47333333333333333,
+      "examples_seen": 0,
+      "missing_far": 0.17,
+      "p50_latency_ms": 8.342,
+      "selective_accuracy": 0.8098591549295775,
+      "teacher_call_rate": 0.5266666666666666,
+      "top1": 0.7266666666666667
+    },
+    {
+      "adapter_bytes": 15795,
+      "adapter_labels": 5,
+      "correct_resolution": 0.27666666666666667,
+      "coverage": 0.29,
+      "examples_seen": 5,
+      "missing_far": 0.07,
+      "p50_latency_ms": 4.1853,
+      "selective_accuracy": 0.9540229885057471,
+      "teacher_call_rate": 0.9033333333333333,
+      "top1": 0.72
+    },
+    {
+      "adapter_bytes": 62696,
+      "adapter_labels": 15,
+      "correct_resolution": 0.4266666666666667,
+      "coverage": 0.4633333333333333,
+      "examples_seen": 25,
+      "missing_far": 0.04,
+      "p50_latency_ms": 4.4459,
+      "selective_accuracy": 0.920863309352518,
+      "teacher_call_rate": 0.61,
+      "top1": 0.8033333333333333
+    },
+    {
+      "adapter_bytes": 116456,
+      "adapter_labels": 15,
+      "correct_resolution": 0.5633333333333334,
+      "coverage": 0.5666666666666667,
+      "examples_seen": 100,
+      "missing_far": 0.01,
+      "p50_latency_ms": 4.158399999999999,
+      "selective_accuracy": 0.9941176470588236,
+      "teacher_call_rate": 0.43666666666666665,
+      "top1": 0.8633333333333333
+    },
+    {
+      "adapter_bytes": 116456,
+      "adapter_labels": 15,
+      "correct_resolution": 0.6133333333333333,
+      "coverage": 0.6166666666666667,
+      "examples_seen": 250,
+      "missing_far": 0.04,
+      "p50_latency_ms": 4.3932,
+      "selective_accuracy": 0.9945945945945946,
+      "teacher_call_rate": 0.38666666666666666,
+      "top1": 0.88
+    }
+  ],
+  "clinc150_unseen_500_curve": [
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "examples_seen": 0,
+      "missing_far": 0.01,
+      "p50_latency_ms": 5.464700000000001,
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "teacher_reduction_relative": 0.0,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "examples_seen": 1,
+      "missing_far": 0.01,
+      "p50_latency_ms": 3.9045,
+      "promoted_state": "rolled_back",
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "teacher_reduction_relative": 0.0,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "examples_seen": 5,
+      "missing_far": 0.01,
+      "p50_latency_ms": 3.7529,
+      "promoted_state": "rolled_back",
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "teacher_reduction_relative": 0.0,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "examples_seen": 10,
+      "missing_far": 0.01,
+      "p50_latency_ms": 3.6976999999999998,
+      "promoted_state": "rolled_back",
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "teacher_reduction_relative": 0.0,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "examples_seen": 20,
+      "missing_far": 0.01,
+      "p50_latency_ms": 3.7516,
+      "promoted_state": "rolled_back",
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "teacher_reduction_relative": 0.0,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 0,
+      "adapter_labels": 0,
+      "correct_resolution": 0.13333333333333333,
+      "coverage": 0.14,
+      "examples_seen": 50,
+      "missing_far": 0.01,
+      "p50_latency_ms": 3.7399,
+      "promoted_state": "rolled_back",
+      "selective_accuracy": 0.9523809523809523,
+      "teacher_call_rate": 0.86,
+      "teacher_reduction_relative": 0.0,
+      "top1": 0.5466666666666666
+    },
+    {
+      "adapter_bytes": 189714,
+      "adapter_labels": 30,
+      "correct_resolution": 0.37,
+      "coverage": 0.39,
+      "examples_seen": 100,
+      "missing_far": 0.05,
+      "p50_latency_ms": 3.899,
+      "promoted_state": "validated",
+      "selective_accuracy": 0.9487179487179487,
+      "teacher_call_rate": 0.71,
+      "teacher_reduction_relative": 0.17441860465116282,
+      "top1": 0.7133333333333334
+    },
+    {
+      "adapter_bytes": 189714,
+      "adapter_labels": 30,
+      "correct_resolution": 0.37,
+      "coverage": 0.39,
+      "examples_seen": 250,
+      "missing_far": 0.05,
+      "p50_latency_ms": 3.9709999999999996,
+      "promoted_state": "rolled_back",
+      "selective_accuracy": 0.9487179487179487,
+      "teacher_call_rate": 0.71,
+      "teacher_reduction_relative": 0.17441860465116282,
+      "top1": 0.7133333333333334
+    },
+    {
+      "adapter_bytes": 232722,
+      "adapter_labels": 30,
+      "correct_resolution": 0.37666666666666665,
+      "coverage": 0.37666666666666665,
+      "examples_seen": 500,
+      "missing_far": 0.0,
+      "p50_latency_ms": 3.9933,
+      "promoted_state": "validated",
+      "selective_accuracy": 1.0,
+      "teacher_call_rate": 0.6333333333333333,
+      "teacher_reduction_relative": 0.26356589147286824,
+      "top1": 0.8233333333333334
+    }
+  ],
+  "persistence_and_governance": {
+    "after_restart_cr": 0.37666666666666665,
+    "before_restart_cr": 0.37666666666666665,
+    "forgetting_on_untouched_domain_pp": 0.0,
+    "restart_parity_exact": true,
+    "restart_stream_digest_after": "e82b1eb03beb8267f3570d1e92e83da29946b00e826b7383e8438fed18307f80",
+    "restart_stream_digest_before": "e82b1eb03beb8267f3570d1e92e83da29946b00e826b7383e8438fed18307f80",
+    "restart_stream_digest_exact_match": true,
+    "revoke_cleared_active": true,
+    "rollback_restored_cr": 0.37,
+    "sequential_max_forgetting_pp": 0.0
+  },
+  "provenance": {
+    "dataset": "continual_semantic_learning",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "2fd95dd52fbb1f239bccb6e1ac6335904209dfaeebbd43d6f05c11e46eb170ed",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 950,
+    "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "c497960f71e678a1"
+  },
+  "schema": 1,
+  "v96_transfer_meta_bilingual_curves": [
+    {
+      "curve": [
+        {
+          "adapter_bytes": 0,
+          "adapter_labels": 0,
+          "correct_resolution": 0.6,
+          "coverage": 0.6,
+          "examples_seen": 0,
+          "missing_far": 0.0,
+          "p50_latency_ms": 1.7398999999999998,
+          "selective_accuracy": 1.0,
+          "teacher_call_rate": 0.4,
+          "top1": 0.8
+        },
+        {
+          "adapter_bytes": 7759,
+          "adapter_labels": 1,
+          "correct_resolution": 0.8,
+          "coverage": 0.8,
+          "examples_seen": 5,
+          "missing_far": 0.0,
+          "p50_latency_ms": 1.977,
+          "selective_accuracy": 1.0,
+          "teacher_call_rate": 0.4,
+          "top1": 0.9
+        },
+        {
+          "adapter_bytes": 15522,
+          "adapter_labels": 2,
+          "correct_resolution": 0.8,
+          "coverage": 0.9,
+          "examples_seen": 25,
+          "missing_far": 0.0,
+          "p50_latency_ms": 1.7895999999999999,
+          "selective_accuracy": 0.8888888888888888,
+          "teacher_call_rate": 0.3,
+          "top1": 0.9
+        },
+        {
+          "adapter_bytes": 38803,
+          "adapter_labels": 5,
+          "correct_resolution": 0.3,
+          "coverage": 0.3,
+          "examples_seen": 90,
+          "missing_far": 0.0,
+          "p50_latency_ms": 1.6814,
+          "selective_accuracy": 1.0,
+          "teacher_call_rate": 0.7,
+          "top1": 0.9
+        }
+      ],
+      "domain": "greenhouse_climate"
+    },
+    {
+      "curve": [
+        {
+          "adapter_bytes": 0,
+          "adapter_labels": 0,
+          "correct_resolution": 0.3,
+          "coverage": 0.4,
+          "examples_seen": 0,
+          "missing_far": 0.0,
+          "p50_latency_ms": 12.2588,
+          "selective_accuracy": 0.75,
+          "teacher_call_rate": 0.6,
+          "top1": 0.8
+        },
+        {
+          "adapter_bytes": 7760,
+          "adapter_labels": 1,
+          "correct_resolution": 0.5,
+          "coverage": 0.6,
+          "examples_seen": 5,
+          "missing_far": 0.0,
+          "p50_latency_ms": 1.8056999999999999,
+          "selective_accuracy": 0.8333333333333334,
+          "teacher_call_rate": 0.5,
+          "top1": 0.8
+        },
+        {
+          "adapter_bytes": 15517,
+          "adapter_labels": 2,
+          "correct_resolution": 0.7,
+          "coverage": 0.9,
+          "examples_seen": 25,
+          "missing_far": 0.0,
+          "p50_latency_ms": 1.7505,
+          "selective_accuracy": 0.7777777777777778,
+          "teacher_call_rate": 0.3,
+          "top1": 0.8
+        },
+        {
+          "adapter_bytes": 38808,
+          "adapter_labels": 5,
+          "correct_resolution": 0.2,
+          "coverage": 0.2,
+          "examples_seen": 90,
+          "missing_far": 0.0,
+          "p50_latency_ms": 2.345,
+          "selective_accuracy": 1.0,
+          "teacher_call_rate": 0.8,
+          "top1": 0.9
+        }
+      ],
+      "domain": "museum_conservation"
+    }
+  ]
+}

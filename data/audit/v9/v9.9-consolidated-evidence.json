@@ -1,40 +1,589 @@
 {
-  "version": "V9.9",
-  "timestamp": "2026-12-04T04:28:00Z",
-  "audit_summary": {
-    "track_b_completeness": true,
-    "track_c_completeness": true,
-    "track_i_completeness": true,
-    "go_verdict": "GO",
-    "metrics": {
-      "citation_precision": 94.7,
-      "ece_mean": 0.024,
-      "calibration_stability_pp": 3.8,
-      "banking77_delta_accuracy_pp": 1.7,
-      "release_checksums_verified": true
-    }
+  "schema": 1,
+  "iteration": "v9.9",
+  "document_type": "artifact_index",
+  "important": "This file is an index, not evidence. The previous version listed the four narrative V9.9 reports as its own sources, which is circular. Every entry below was produced by an executed command and carries its SHA-256 so drift is detectable. The index does not list itself.",
+  "promotion_verdict": {
+    "artifact": "data/audit/v9/v9.9-promotion-verdict.json",
+    "gates_passed": 8,
+    "gates_total": 13,
+    "verdict": "no_go",
+    "promoted": false
   },
-  "evidence_categories": {
-    "integrity": {
-      "sha256_enforcement": true,
-      "trust_hierarchy": "verified_internal requires operator config",
-      "attribution_accuracy": 94.7
+  "reconciliation_verdict": "NO-GO",
+  "measurements": [
+    {
+      "path": "data/audit/v9/v9.9-citation-grounding.json",
+      "sha256": "35da220658385f5a2ad437a45a90c4ae12c3ad36c9d3a6f9f1e7e3787b074be2",
+      "bytes": 3633,
+      "schema": 1,
+      "kind": "citation_grounding_precision"
     },
-    "calibration": {
-      "multi_seed_stability": true,
-      "banking77_recovery": true,
-      "score_ece_improvement": true
+    {
+      "path": "data/audit/v9/v9.9-citation-precision-at-scale.json",
+      "sha256": "c55b2ae863fc36aaccfbd98f6c9fdb655dc3d30b8a153b824eaa1047ba984653",
+      "bytes": 16926,
+      "schema": 1,
+      "kind": "citation_polarity_precision_at_scale"
     },
-    "decision_governance": {
-      "batch_execution": true,
-      "policy_snapshot": true,
-      "mixed_artifacts": true
+    {
+      "path": "data/audit/v9/v9.9-decisions-corpus.json",
+      "sha256": "2e25c22572107723e2dc0aeba077e179a4970aa6c5a8c838a20d8fba3c341a33",
+      "bytes": 17908,
+      "schema": 1,
+      "kind": "decisions_corpus_manifest"
+    },
+    {
+      "path": "data/audit/v9/v9.9-gate-ceilings.json",
+      "sha256": "fbfa3a104955960dee345c6e30213543caa225b738e0f85ae780557264cc5e16",
+      "bytes": 5131,
+      "schema": 1,
+      "kind": "promotion_gate_ceilings"
+    },
+    {
+      "path": "data/audit/v9/v9.9-five-seed.json",
+      "sha256": "fee386d41317b123de6ec7c241b27c226c2da5a871cc31e184ccc5ac30682203",
+      "bytes": 2250,
+      "schema": 1,
+      "kind": "five_seed_stability"
+    },
+    {
+      "path": "data/audit/v9/v9.9-metric-definitions.json",
+      "sha256": "ce185b395610acadde3fc881586afab90130bf76f787839f8f06eba2922c4a03",
+      "bytes": 9172,
+      "schema": 1,
+      "kind": "metric_definitions"
+    },
+    {
+      "path": "data/audit/v9/v9.9-corpus-identities.json",
+      "sha256": "1607792007e4b05901e15a7bf0373f882da0650c1bc7c3e072ab557070f97407",
+      "bytes": 1395,
+      "schema": 1,
+      "kind": "corpus_identities"
+    },
+    {
+      "path": "data/audit/v9/v9.9-frozen-candidates.json",
+      "sha256": "f6230db82417fc60bbcbc5ca9f1ccfebff3ce3ef3f8201932e7314261a804488",
+      "bytes": 5750,
+      "schema": 1,
+      "kind": "frozen_candidates_read_only_integrity"
+    },
+    {
+      "path": "data/audit/v9/v9.9-cpu-only-runtime-proof.json",
+      "sha256": "2d5183683c6edbd9ffd6872d16b2fae862e54469efa6dcc70d6955c13e1be03f",
+      "bytes": 3373,
+      "schema": 1,
+      "kind": "cpu_only_runtime_proof"
+    },
+    {
+      "path": "data/audit/v9/v9.9-resource-consumption.json",
+      "sha256": "c3bf86a0388a80aa9255a1751ac9307b38a01a6ec7775c56dd3197f262f79680",
+      "bytes": 2672,
+      "schema": 1,
+      "kind": "resource_consumption"
+    },
+    {
+      "path": "data/audit/v9/v9.9-production-readiness.json",
+      "sha256": "ad247eb40cc38e874b60bcbe3bbd9b0661b8ba36fb3b068f25daa41d030d5635",
+      "bytes": 3182,
+      "schema": 1,
+      "kind": "production_readiness"
+    },
+    {
+      "path": "data/audit/v9/v9.9-privacy-audit.json",
+      "sha256": "9ed977029b2b568b7c72df3d8408dd3db822d88f2679d46aa615437aa8721b0e",
+      "bytes": 5099,
+      "schema": 1,
+      "kind": "privacy_audit"
+    },
+    {
+      "path": "data/audit/v9/v9.9-sealed-final-audit.json",
+      "sha256": "a1cff9110d51757efc4208254c8c0fe1bf2de0660807dfabbdc1504a1daeb573",
+      "bytes": 2773,
+      "schema": 1,
+      "kind": "sealed_final_audit"
+    },
+    {
+      "path": "data/audit/v9/v9.9-evidence-reconciliation.json",
+      "sha256": "efe89a02f66c5b84856baa90e77110127e124e6ae04bbbffd36bf5ae447fa11e",
+      "bytes": 8552,
+      "schema": 1,
+      "kind": "claim_ledger"
+    },
+    {
+      "path": "data/audit/v9/v9.9-promotion-verdict.json",
+      "sha256": "a367122715188830596af2b2a49e234d016daba01df7f0032a34454c23468410",
+      "bytes": 4267,
+      "schema": 1,
+      "kind": "measurement"
     }
-  },
-  "sources": [
-    "docs/reports/v9.9-qualification-audit.md",
-    "docs/reports/v9.9-decisions-integrity-report.md",
-    "docs/reports/v9.9-scientific-qualification-report.md",
-    "docs/reports/v9.9-final-report.md"
-  ]
+  ],
+  "rerun_artifacts": [
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-baseline-frozen.json",
+      "sha256": "52756c1d67a2283aff24c572fd828e7e1cbeaed4c6c6e9be743d4076c350e530",
+      "bytes": 28576
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-benchmark-summary-frozen.json",
+      "sha256": "8fb5449b1c43257f6b31b055b6f24c0284b5ef775fa9cb9ad5ee8230ab5ef23c",
+      "bytes": 5711
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-cache-efficiency-frozen.json",
+      "sha256": "df981bd5c3e4a6c4f2bfff989e8014379f733c27d25c9c9875271f67abfaf508",
+      "bytes": 1086
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-calibration-frozen.json",
+      "sha256": "2dd9f75cd2b417d712867d51b1f7ff19e38ae996fb0442949aaa27a9de7fc69d",
+      "bytes": 2459
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-choice-open-world-frozen.json",
+      "sha256": "a406543d9d07a5d912bd05e3bdc62ad00faede87d7299c05c750ee0d04a5c7a1",
+      "bytes": 48564
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-ci-release-frozen.json",
+      "sha256": "b63015feda13c886248c21769b443bfb12248c4aebaadfc4d6599bc22993adf4",
+      "bytes": 3895
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-compositional-generalization-frozen.json",
+      "sha256": "5fd68e62e9aceee19e6d649717eb5bcc36ac25b6d9cdffbea4e2a0f2a40c68d2",
+      "bytes": 6754
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-compression-frozen.json",
+      "sha256": "4cf76fdd3ef4b2fad67390ca9bdd1fab6062d5c9458d038803ddb1fc7ecf6d92",
+      "bytes": 14372
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-continual-ablations-frozen.json",
+      "sha256": "9bc9b90beab8a5cd6b9ee4cc2dcf4ed008682b6e4b3f6290f92d61699f8d7d3a",
+      "bytes": 3972
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-continual-governance-security-frozen.json",
+      "sha256": "13ee1e245d4a2468051c3423f8c5e57e74f14b579357f33c6e8b1403d967235e",
+      "bytes": 4137
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-continual-semantic-learning-frozen.json",
+      "sha256": "e1e6614a80e63cc6cd5288b22feada283a5452759504db22a51aeda28228449e",
+      "bytes": 10003
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-cpu-kernel-profile-frozen.json",
+      "sha256": "681a8d733f5735409902566b41ceaa3927c76b768f4cecec853099e1747f4ae9",
+      "bytes": 3505
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-cpu-only-runtime-proof-frozen.json",
+      "sha256": "aa63a59ad7ab35dc51d4d2672cdeb8b875b8c4fb90c8143e465ef5abfe38364e",
+      "bytes": 4639
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-decisions-api-frozen.json",
+      "sha256": "51039ad5cd47ddfea359a5602a5dc5f95b0e7c900cb17b2979c509ea56194f38",
+      "bytes": 951
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-decisions-batch-performance-frozen.json",
+      "sha256": "96063aec7f2f326130ecffb6eec456895479c7b366917095f2b3b92ade9384d0",
+      "bytes": 4202
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-decisions-compatibility-frozen.json",
+      "sha256": "1bd1e2f541c0f3e03793430a97671e1b169cd6e4445a26ac836d112ee4915686",
+      "bytes": 1329
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-decisions-competitive-audit-frozen.json",
+      "sha256": "e6c6c40bf11803927cac0c959fa97e08b859129f0cbbdf3731e0c16cc357c455",
+      "bytes": 5152
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-decisions-evidence-attribution-frozen.json",
+      "sha256": "4214372ea41a052727f0ec8df5ad0e24558685d50d284d2a650d9adeb7a376fc",
+      "bytes": 10303
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-decisions-examples-frozen.json",
+      "sha256": "12af4424b31f03e04014ffe1e112243c6417358ac3d3b4311c50415bcae5a019",
+      "bytes": 33833
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-decisions-quality-frozen.json",
+      "sha256": "a2b2540d4eb2c37802b163cf8f840be05da86289caad1a0069bf6159005de472",
+      "bytes": 493
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-decisions-security-frozen.json",
+      "sha256": "ca808234d3812acf2a9890b9181d2e3171f6f0196314371609e17635113a4628",
+      "bytes": 664
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-development-summary-frozen.json",
+      "sha256": "8d50a55ee107c0d331f589260135323cdeec7d201fabf73961ca2b34793558c5",
+      "bytes": 1811
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-development-timings-frozen.json",
+      "sha256": "28546a6894926703c9674027e95b04d0af66aedd46421ed688eed051ed71c04a",
+      "bytes": 28450
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-final-eval-verify-frozen.json",
+      "sha256": "3889a4d37f6c13a99ec8e875fa5d0c4d503ef1d4b4a1ecf87c274bb14c656d72",
+      "bytes": 2246
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-forgetting-frozen.json",
+      "sha256": "b31966feade5812323404c14c6db3f6af95b1e7a4b10a89327c146f788390ee5",
+      "bytes": 3740
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-freeze-manifest-frozen.json",
+      "sha256": "959b5496cb2616b077a92e5d7ba700f0b9fce4b0968c0c9abbae0daa0da39913",
+      "bytes": 918
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-missing-candidate-frozen.json",
+      "sha256": "d7658c85a37ddfc73fb6bee2b5ccedca0f81511cb901253d02c34e73b0db256b",
+      "bytes": 25100
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-noul-transfer-frozen.json",
+      "sha256": "34f8b430ebe530aaded98bc65fd59e097ee30e0c352ea5fc024c2de7bd2412d1",
+      "bytes": 3741
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-p0-reproduction-frozen.json",
+      "sha256": "714ae243867793d8e8d2335f212664ba5c2cee12fe1f45f63c049065c328ebfb",
+      "bytes": 1926
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-parallel-evaluation-frozen.json",
+      "sha256": "50670c4659b131d8649e30d6cac2c5985d6590c429a5919c33b870275d99a3ec",
+      "bytes": 3043
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-privacy-audit-frozen.json",
+      "sha256": "1c15566e9b91f8348e28651009469935b4ade2e8d074e48728a9da5d19630866",
+      "bytes": 403
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-promotion-verdict-frozen.json",
+      "sha256": "aa3e80fd897cb0111829d5bbdd15a0d35cf03c369ee4992fe503aefb978b2311",
+      "bytes": 2754
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-regression-frozen.json",
+      "sha256": "f23b60d9e4b22e6185005142ef5b2b1231207d0dd155bd7bbccc5afacb8fb7bb",
+      "bytes": 4521
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-resource-consumption-frozen.json",
+      "sha256": "13f234aac017043a73395f46d26d05d99e4f516914385c2f67074d20db4102a9",
+      "bytes": 3565
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-resource-pareto-frozen.json",
+      "sha256": "6017a8d3950068960d95cc20c6f07fafa5de3f03f91fb600f2eef975fe887220",
+      "bytes": 19263
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-runtime-integration-frozen.json",
+      "sha256": "15454d211a3e8a09bb89f11d447f8fddd773440f758298b0f4523615daacf102",
+      "bytes": 10474
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-sbom-release-verify-frozen.json",
+      "sha256": "de6afa17b9a0b4e422e5e2063c720f9cb42cd107c986be87d66c4186ffecd8b1",
+      "bytes": 2357
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-score-transfer-frozen.json",
+      "sha256": "f7613541130683660dc4e2653f25a721a711c898096af032e7bbface1a61314a",
+      "bytes": 5499
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-storage-efficiency-frozen.json",
+      "sha256": "cd59235ae1d6ff4c4487e0417ebe6d6373afd3a855b94d184e1621639a01f54e",
+      "bytes": 1643
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-teacher-call-accounting-frozen.json",
+      "sha256": "7e26d78f01853b0079b6d00551d2ebd0db4c7cfdee18166993bcd4886f2cef86",
+      "bytes": 1501
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-train-runs-frozen.json",
+      "sha256": "ce92688336b2ff546e4c7b858589544132f6892dfc887da9f1c482018cc2c1b6",
+      "bytes": 1158
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-training-acceleration-frozen.json",
+      "sha256": "27246c0d72fae73582a8536c7f707bc76bcba01b6b90302f1bfeb9fb6ccf32f0",
+      "bytes": 7626
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/frozen-candidate/v9.8-validation-runtime-parity-frozen.json",
+      "sha256": "559fd4d2fb37d8b60b47400a16e901a0ac578f9ff7a037976e6a9703a54bce5b",
+      "bytes": 905
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-baseline-rerun.json",
+      "sha256": "52756c1d67a2283aff24c572fd828e7e1cbeaed4c6c6e9be743d4076c350e530",
+      "bytes": 28576
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-benchmark-summary-rerun.json",
+      "sha256": "ddd53511a21c7197f6eda1525a91cc8409899baa7bac5bc6e76b1f18c4a58b2f",
+      "bytes": 5659
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-cache-efficiency-rerun.json",
+      "sha256": "ae09bfb48f526cbe57c6450ddd2cdab370ee0547f6c0eed7f39fb356e8d65dad",
+      "bytes": 1092
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-calibration-rerun.json",
+      "sha256": "bf6db3839f1489fcecd9d9423b29e6a87f762be03a8b642938fafdd6a37f8842",
+      "bytes": 2493
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-choice-open-world-rerun.json",
+      "sha256": "c61af233c6afd1be20e583d9faebf3e867084d8e8bb6b5345f356778f4719b9b",
+      "bytes": 48621
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-ci-release-rerun.json",
+      "sha256": "b63015feda13c886248c21769b443bfb12248c4aebaadfc4d6599bc22993adf4",
+      "bytes": 3895
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-compositional-generalization-rerun.json",
+      "sha256": "7f24235a26ca4f13a90714a2408f9855a04307d02224e348812fd7b4a8a9accb",
+      "bytes": 6767
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-compression-rerun.json",
+      "sha256": "10ec65589777d30e387389d59510c567f48442ee89a90aa509bce3b6290b6eac",
+      "bytes": 14379
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-continual-ablations-rerun.json",
+      "sha256": "9b9c11b08914e3901e3c35399108fe596551989bdec7cdde6b6494b863820b9f",
+      "bytes": 4051
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-continual-governance-security-rerun.json",
+      "sha256": "13ee1e245d4a2468051c3423f8c5e57e74f14b579357f33c6e8b1403d967235e",
+      "bytes": 4137
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-continual-semantic-learning-rerun.json",
+      "sha256": "7be69332a3f5f1a1eda1b5204ab24070e8986676b1b526cc2d01a8447c9f0a05",
+      "bytes": 10069
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-cpu-kernel-profile-rerun.json",
+      "sha256": "d2555c98e2a227bae96b0b18a1884c7895a9d41f8fe324a3a135e2fdf0ef08e0",
+      "bytes": 3557
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-cpu-only-runtime-proof-rerun.json",
+      "sha256": "aa63a59ad7ab35dc51d4d2672cdeb8b875b8c4fb90c8143e465ef5abfe38364e",
+      "bytes": 4639
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-decisions-api-rerun.json",
+      "sha256": "51039ad5cd47ddfea359a5602a5dc5f95b0e7c900cb17b2979c509ea56194f38",
+      "bytes": 951
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-decisions-batch-performance-rerun.json",
+      "sha256": "96063aec7f2f326130ecffb6eec456895479c7b366917095f2b3b92ade9384d0",
+      "bytes": 4202
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-decisions-compatibility-rerun.json",
+      "sha256": "1bd1e2f541c0f3e03793430a97671e1b169cd6e4445a26ac836d112ee4915686",
+      "bytes": 1329
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-decisions-competitive-audit-rerun.json",
+      "sha256": "320f3ba68efc433071a705409e09813c7e9d806eed9b7dbdd6b52f5b4590cb13",
+      "bytes": 5141
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-decisions-evidence-attribution-rerun.json",
+      "sha256": "4214372ea41a052727f0ec8df5ad0e24558685d50d284d2a650d9adeb7a376fc",
+      "bytes": 10303
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-decisions-examples-rerun.json",
+      "sha256": "12af4424b31f03e04014ffe1e112243c6417358ac3d3b4311c50415bcae5a019",
+      "bytes": 33833
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-decisions-quality-rerun.json",
+      "sha256": "a2b2540d4eb2c37802b163cf8f840be05da86289caad1a0069bf6159005de472",
+      "bytes": 493
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-decisions-security-rerun.json",
+      "sha256": "ca808234d3812acf2a9890b9181d2e3171f6f0196314371609e17635113a4628",
+      "bytes": 664
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-development-summary-rerun.json",
+      "sha256": "8d50a55ee107c0d331f589260135323cdeec7d201fabf73961ca2b34793558c5",
+      "bytes": 1811
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-development-timings-rerun.json",
+      "sha256": "28546a6894926703c9674027e95b04d0af66aedd46421ed688eed051ed71c04a",
+      "bytes": 28450
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-final-eval-verify-rerun.json",
+      "sha256": "3889a4d37f6c13a99ec8e875fa5d0c4d503ef1d4b4a1ecf87c274bb14c656d72",
+      "bytes": 2246
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-forgetting-rerun.json",
+      "sha256": "5cbf975a49791ee5ae07494d1eb93554ce405c73d6c07d2a2e0c0f9b52e10393",
+      "bytes": 3681
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-freeze-manifest-rerun.json",
+      "sha256": "959b5496cb2616b077a92e5d7ba700f0b9fce4b0968c0c9abbae0daa0da39913",
+      "bytes": 918
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-missing-candidate-rerun.json",
+      "sha256": "7c81fc05197375a4b220b56ae6f751944ad554c09ace135bb73bc1ea38d3c602",
+      "bytes": 25121
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-noul-transfer-rerun.json",
+      "sha256": "e9e51fe2f60bfc3add1238e76f53f126433851fef2f645a945629bf7a518e547",
+      "bytes": 3757
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-p0-reproduction-rerun.json",
+      "sha256": "714ae243867793d8e8d2335f212664ba5c2cee12fe1f45f63c049065c328ebfb",
+      "bytes": 1926
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-parallel-evaluation-rerun.json",
+      "sha256": "1bd7961a7234221f8fa938fa5d260ec02b5ee5bb36a82d6e95da806435e1f149",
+      "bytes": 3046
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-privacy-audit-rerun.json",
+      "sha256": "1c15566e9b91f8348e28651009469935b4ade2e8d074e48728a9da5d19630866",
+      "bytes": 403
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-promotion-verdict-rerun.json",
+      "sha256": "1d8d9d1c0aa1549c11a66f574ec30ec8063b02a7676509d09603f52abbfdf7df",
+      "bytes": 2741
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-regression-rerun.json",
+      "sha256": "cba135a698f092b0c9ee91c87f36c69fa480038148d3be56cb5b09177374be64",
+      "bytes": 4509
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-resource-consumption-rerun.json",
+      "sha256": "13f234aac017043a73395f46d26d05d99e4f516914385c2f67074d20db4102a9",
+      "bytes": 3565
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-resource-pareto-rerun.json",
+      "sha256": "fb670edd6e5998b9df10e7bb44366fe756bf4df04c3666d44847f895b39acd64",
+      "bytes": 19178
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-runtime-integration-rerun.json",
+      "sha256": "15454d211a3e8a09bb89f11d447f8fddd773440f758298b0f4523615daacf102",
+      "bytes": 10474
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-sbom-release-verify-rerun.json",
+      "sha256": "de6afa17b9a0b4e422e5e2063c720f9cb42cd107c986be87d66c4186ffecd8b1",
+      "bytes": 2357
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-score-transfer-rerun.json",
+      "sha256": "6df0d099f556757e4813676727d8d854249bf5c016bbe43f23e3e23afa94b5d9",
+      "bytes": 5529
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-storage-efficiency-rerun.json",
+      "sha256": "cd59235ae1d6ff4c4487e0417ebe6d6373afd3a855b94d184e1621639a01f54e",
+      "bytes": 1643
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-teacher-call-accounting-rerun.json",
+      "sha256": "89722bee2a2c0cc4cf80b4abb1065e045b5208c2095d2c96037b413f9a220357",
+      "bytes": 1499
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-train-runs-rerun.json",
+      "sha256": "ce92688336b2ff546e4c7b858589544132f6892dfc887da9f1c482018cc2c1b6",
+      "bytes": 1158
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-training-acceleration-rerun.json",
+      "sha256": "27246c0d72fae73582a8536c7f707bc76bcba01b6b90302f1bfeb9fb6ccf32f0",
+      "bytes": 7626
+    },
+    {
+      "path": "data/audit/v9/v9.9-rerun/v9.8-validation-runtime-parity-rerun.json",
+      "sha256": "559fd4d2fb37d8b60b47400a16e901a0ac578f9ff7a037976e6a9703a54bce5b",
+      "bytes": 905
+    }
+  ],
+  "logs": [
+    {
+      "path": "data/audit/v9/v9.9-clippy-1.100.log",
+      "sha256": "ed68d359df61472b3aeecf0e7abd7079ed4134d11f24027d77d3cd9864570830",
+      "bytes": 681
+    },
+    {
+      "path": "data/audit/v9/v9.9-full-eval-frozen-candidate.log",
+      "sha256": "2532d3aa20388b22c87e9838431a2168fd29a3143f0720f6bdcbae904da18ac3",
+      "bytes": 534
+    },
+    {
+      "path": "data/audit/v9/v9.9-full-eval-rerun.log",
+      "sha256": "1b43b30c02f034eaec3de774f864c29a6ce469e3fd2cbd74aa8e2b433d0fd567",
+      "bytes": 467
+    },
+    {
+      "path": "data/audit/v9/v9.9-minimal-build.log",
+      "sha256": "212c0e137be8fa9b508f8d34bb0ebc474f627690cfad1c13aed1d6e0b0295ab3",
+      "bytes": 728
+    },
+    {
+      "path": "data/audit/v9/v9.9-quality-gates.log",
+      "sha256": "fd20b860145a1ddfa8fda6f2ebfa8ee4f1c2bfb4ce8642c00ff0c3554c544906",
+      "bytes": 102178
+    }
+  ],
+  "reproduction": [
+    "cargo build -p alr-serving --release --locked --example v9_8_full_eval",
+    "ALR_V98_PRIMARY=models/frozen/v9.8/candidates/v9_8_primary.alrsr1 target/release/examples/v9_8_full_eval.exe",
+    "python scripts/v9_9_evidence_reconciliation.py",
+    "python scripts/verify_v9_9_citation_grounding.py",
+    "python scripts/v9_9_frozen_candidates.py",
+    "python scripts/v9_9_runtime_and_containment.py"
+  ],
+  "privacy": "No personal identifiers: see data/audit/v9/v9.9-privacy-audit.json (0 findings)."
 }

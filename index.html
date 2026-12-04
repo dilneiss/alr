@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -852,7 +852,7 @@
     }
 
     /* =========================================================================
-       5. Modal / Drawer "Minhas Objeções"
+       5. "My Objections" Modal / Drawer
        ========================================================================= */
     .drawer-overlay {
       position: fixed;
@@ -1074,56 +1074,56 @@
         <div class="brand-logo">⚡</div>
         <div>
           <div class="brand-title">
-            ALR Copiloto de Call de Vendas
-            <span class="brand-badge">System 1 Nativo</span>
+            ALR Sales Call Copilot
+            <span class="brand-badge">Native System 1</span>
           </div>
           <div class="status-indicator">
             <span class="status-dot"></span>
-            <span id="backend-status-text">Conectado ao ALR (Porta 3000)</span>
+            <span id="backend-status-text">Connected to ALR (port 3000)</span>
           </div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <label class="toggle-autolearn-label" title="Quando o cliente trouxer uma objeção inédita, o Professor LLM formula e memoriza a resposta na hora">
+        <label class="toggle-autolearn-label" title="When the customer raises a brand-new objection, the LLM Teacher drafts and memorizes the answer on the spot">
           <input type="checkbox" id="toggle-autolearn" checked>
-          <span>🧠 Auto-Aprender com LLM</span>
+          <span>🧠 Auto-learn with the LLM</span>
         </label>
         <button class="btn-secondary" id="btn-open-objections">
-          📋 Minhas Objeções (<span id="objection-count-badge">7</span>)
+          📋 My objections (<span id="objection-count-badge">7</span>)
         </button>
         <button class="btn-primary-listen" id="btn-toggle-listen">
           <span id="listen-icon">🎙️</span>
-          <span id="listen-text">Começar a ouvir</span>
+          <span id="listen-text">Start listening</span>
         </button>
       </div>
     </div>
 
-    <!-- Barra de Fase da Call -->
+    <!-- Call phase bar -->
     <div class="phase-strip">
       <div class="phase-step active" id="phase-abertura">
         <span class="phase-step-num">1</span>
-        <span>Abertura</span>
+        <span>Opening</span>
       </div>
       <span class="phase-arrow">→</span>
       <div class="phase-step" id="phase-diagnostico_de_dor">
         <span class="phase-step-num">2</span>
-        <span>Diagnóstico de Dor</span>
+        <span>Pain Diagnosis</span>
       </div>
       <span class="phase-arrow">→</span>
       <div class="phase-step" id="phase-apresentacao">
         <span class="phase-step-num">3</span>
-        <span>Apresentação</span>
+        <span>Presentation</span>
       </div>
       <span class="phase-arrow">→</span>
       <div class="phase-step" id="phase-objecao">
         <span class="phase-step-num">4</span>
-        <span>Objeção</span>
+        <span>Objection</span>
       </div>
       <span class="phase-arrow">→</span>
       <div class="phase-step" id="phase-fechamento">
         <span class="phase-step-num">5</span>
-        <span>Fechamento</span>
+        <span>Closing</span>
       </div>
     </div>
   </header>
@@ -1132,13 +1132,13 @@
        2. Main 3-Column Studio Layout
        ======================================================================= -->
   <main>
-    <!-- Coluna Esquerda: Você (Vendedor) -->
-    <section class="stream-column" aria-label="Transcrição do Vendedor">
+    <!-- Left column: you (the salesperson) -->
+    <section class="stream-column" aria-label="Salesperson transcript">
       <div class="column-header">
         <div class="column-title">
-          <span>🎙️ Você (Vendedor)</span>
+          <span>🎙️ You (salesperson)</span>
         </div>
-        <span class="channel-badge badge-seller">Canal 1: Mic</span>
+        <span class="channel-badge badge-seller">Channel 1: Mic</span>
       </div>
       <div class="audio-meter">
         <div class="audio-meter-fill" id="meter-seller"></div>
@@ -1146,34 +1146,34 @@
       <div class="stream-feed" id="feed-seller">
         <div class="empty-state">
           <div class="empty-icon">🎧</div>
-          <p>Aguardando áudio do microfone do vendedor...</p>
+          <p>Waiting for audio from the salesperson's microphone...</p>
         </div>
       </div>
     </section>
 
-    <!-- Coluna Central: Card Grande de Quebra de Objeção -->
+    <!-- Center column: large objection-handling card -->
     <section class="center-stage">
       
-      <!-- Card Central Dinâmico -->
+      <!-- Dynamic center card -->
       <div class="hero-card" id="hero-card">
-        <!-- Estado Ocioso (Aguardando Objeção) -->
+        <!-- Idle state (waiting for an objection) -->
         <div class="hero-idle" id="hero-idle-state">
           <div class="hero-idle-radar">🎯</div>
-          <div class="hero-idle-title">Escutando call de vendas...</div>
+          <div class="hero-idle-title">Listening to the sales call...</div>
           <p class="hero-idle-desc">
-            Assim que o cliente soltar uma objeção no Google Meet, o ALR classificará a intenção em <strong>sub-milissegundo</strong> e o card de combate aparecerá aqui na hora com o seu argumento.
+            As soon as the customer raises an objection on Google Meet, ALR classifies the intent in <strong>sub-millisecond</strong> time and the handling card appears here immediately with your argument.
           </p>
         </div>
 
-        <!-- Estado Ativo (Objeção Detectada) -->
+        <!-- Active state (objection detected) -->
         <div id="hero-active-state" style="display: none; flex-direction: column; gap: 18px;">
           <div class="hero-card-header">
             <div class="hero-card-tag">
-              ⚡ Quebrar objeção: <span id="hero-obj-name">Tá caro</span>
+              ⚡ Break the objection: <span id="hero-obj-name">Too expensive</span>
             </div>
             <div class="hero-card-metrics">
               <span class="metric-chip confidence-high" id="hero-confidence">
-                🎯 98% confiança
+                🎯 98% confidence
               </span>
               <span class="metric-chip speed" id="hero-latency">
                 ⚡ 12 ms
@@ -1182,46 +1182,47 @@
           </div>
 
           <div class="hero-trigger-box">
-            <span class="hero-trigger-label">Fala do Cliente Detectada:</span>
-            <span id="hero-trigger-text">"Cinco mil reais tá muito caro pro meu orçamento agora."</span>
+            <span class="hero-trigger-label">Detected customer speech:</span>
+            <span id="hero-trigger-text">"Five thousand is way too expensive for my budget right now."</span>
           </div>
 
           <div class="hero-argument-box">
             <div class="hero-argument-header">
-              <span class="hero-argument-label">🛡️ Seu Argumento Pronto:</span>
+              <span class="hero-argument-label">🛡️ Your ready-to-use argument:</span>
             </div>
             <div class="hero-argument-text" id="hero-argument-text">
-              O agente de IA não é custo, é um vendedor 24/7 sem encargos trabalhistas. Com 2 vendas a mais no mês ele já se paga sozinho.
+              The AI agent is not a cost, it is a 24/7 salesperson with no payroll charges. Two extra sales a month already pay for it.
             </div>
           </div>
 
           <div class="hero-card-actions">
             <button class="btn-copy" id="btn-copy-argument">
-              📋 Copiar Argumento
+              📋 Copy argument
             </button>
             <button class="btn-dismiss" id="btn-dismiss-card">
-              ✓ Marcar como Superada
+              ✓ Mark as handled
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Histórico Discreto de Objeções Anteriores -->
+      <!-- Compact history of earlier objections -->
       <div class="history-card">
         <div class="history-header">
-          <span>🕒 Objeções Anteriores Nesta Call</span>
-          <span id="history-count">0 registradas</span>
+          <span>🕒 Earlier objections in this call</span>
+          <span id="history-count">0 recorded</span>
         </div>
         <div class="history-list" id="history-list">
-          <span style="font-size: 12px; color: var(--text-dim);">Nenhuma objeção anterior na reunião.</span>
+          <span style="font-size: 12px; color: var(--text-dim);">No earlier objection in this meeting.</span>
         </div>
       </div>
 
-      <!-- Barra de Simulação Rápida / Teste Manual sem Meet -->
+      <!-- Quick simulation bar / manual test without Meet -->
       <div class="test-toolbar">
         <div class="test-toolbar-header">
-          <span>🧪 Simular Fala do Cliente (1-Clique para Testar ou Gravar Tela):</span>
+          <span>🧪 Simulate customer speech (one click to test or record the screen):</span>
         </div>
+        <!-- i18n-exempt:start — simulated Brazilian customer utterances (fixtures) -->
         <div class="test-chips">
           <button class="btn-test-chip" data-test="Achei cinco mil reais muito caro pro meu orçamento agora.">💸 Tá caro</button>
           <button class="btn-test-chip" data-test="Tenho uma oficina pequena, será que funciona pro meu nicho?">🔧 Funciona pra mim?</button>
@@ -1232,21 +1233,22 @@
           <button class="btn-test-chip" data-test="Tenho medo do robô alucinar e falar besteira com meu cliente.">🔒 Não confio</button>
           <button class="btn-test-chip" data-test="Perfeito, adorei a proposta! Onde eu assino o contrato?">✅ Fechamento OK</button>
         </div>
+        <!-- i18n-exempt:end -->
         <div class="test-input-row">
-          <input type="text" class="test-input" id="test-custom-input" placeholder="Ou digite qualquer fala real do cliente para testar...">
-          <button class="btn-test-submit" id="btn-test-submit">Testar Fala</button>
+          <input type="text" class="test-input" id="test-custom-input" placeholder="Or type any real customer utterance to test...">
+          <button class="btn-test-submit" id="btn-test-submit">Test utterance</button>
         </div>
       </div>
 
     </section>
 
-    <!-- Coluna Direita: Cliente (Meet) -->
-    <section class="stream-column" aria-label="Transcrição do Cliente">
+    <!-- Right column: customer (Meet) -->
+    <section class="stream-column" aria-label="Customer transcript">
       <div class="column-header">
         <div class="column-title">
-          <span>👤 Cliente (Google Meet)</span>
+          <span>👤 Customer (Google Meet)</span>
         </div>
-        <span class="channel-badge badge-customer">Canal 2: Meet Tab</span>
+        <span class="channel-badge badge-customer">Channel 2: Meet tab</span>
       </div>
       <div class="audio-meter">
         <div class="audio-meter-fill" id="meter-customer"></div>
@@ -1254,7 +1256,7 @@
       <div class="stream-feed" id="feed-customer">
         <div class="empty-state">
           <div class="empty-icon">🎧</div>
-          <p>Aguardando fala do cliente na aba do Google Meet...</p>
+          <p>Waiting for customer speech on the Google Meet tab...</p>
         </div>
       </div>
     </section>
@@ -1266,92 +1268,94 @@
   <footer>
     <div class="hud-grid">
       <div class="hud-item">
-        <span>⚡ Latência Média p50:</span>
+        <span>⚡ Average latency p50:</span>
         <strong class="hud-val-latency" id="hud-avg-latency">0.00 ms</strong>
       </div>
       <div class="hud-item">
-        <span>🎯 Decisões Avaliadas:</span>
+        <span>🎯 Decisions evaluated:</span>
         <strong id="hud-total-decisions">0</strong>
       </div>
       <div class="hud-item">
-        <span>🛡️ Objeções Quebradas:</span>
+        <span>🛡️ Objections handled:</span>
         <strong id="hud-objections-count">0</strong>
       </div>
       <div class="hud-item">
-        <span>💰 Custo Acumulado:</span>
-        <strong class="hud-val-cost" id="hud-total-cost">$0.00 (Zero Tokens)</strong>
+        <span>💰 Accumulated cost:</span>
+        <strong class="hud-val-cost" id="hud-total-cost">$0.00 (zero tokens)</strong>
       </div>
       <div class="hud-item">
-        <span>🧠 Motor Ativo:</span>
+        <span>🧠 Active engine:</span>
         <strong>alr-systemone-native-v1</strong>
       </div>
     </div>
   </footer>
 
   <!-- =======================================================================
-       4. Modal / Drawer "Minhas Objeções"
+       4. "My Objections" modal / drawer
        ======================================================================= -->
   <div class="drawer-overlay" id="drawer-objections">
     <div class="drawer-content">
       <div class="drawer-header">
-        <div class="drawer-title">📋 Gerenciar Minhas Objeções</div>
+        <div class="drawer-title">📋 Manage my objections</div>
         <button class="btn-close" id="btn-close-drawer">✕</button>
       </div>
 
       <div class="drawer-body">
-        <!-- Formulário para Criar / Editar -->
+        <!-- Create / edit form -->
         <div class="objection-form">
           <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">
-            <span id="form-mode-title">Adicionar Nova Objeção</span>
+            <span id="form-mode-title">Add a new objection</span>
           </div>
           <input type="hidden" id="form-obj-id" value="">
 
           <div class="form-group">
-            <label class="form-label" for="form-obj-name">Nome da Objeção (Ex: "Tá caro"):</label>
-            <input type="text" class="form-input" id="form-obj-name" placeholder="Ex: Tá caro">
+            <label class="form-label" for="form-obj-name">Objection name (e.g. "Too expensive"):</label>
+            <input type="text" class="form-input" id="form-obj-name" placeholder="e.g. Too expensive">
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="form-obj-triggers">Como ela soa / Gatilhos na fala do cliente:</label>
-            <input type="text" class="form-input" id="form-obj-triggers" placeholder="Ex: preço alto, valor salgado, não cabe no orçamento, sem dinheiro">
+            <label class="form-label" for="form-obj-triggers">How it sounds / triggers in the customer's speech:</label>
+            <input type="text" class="form-input" id="form-obj-triggers" placeholder="e.g. high price, too salty, does not fit the budget, no money">
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="form-obj-argument">Seu Argumento de Quebra / Rebatida:</label>
-            <textarea class="form-textarea" id="form-obj-argument" placeholder="Escreva o texto exato do seu argumento para falar na call..."></textarea>
+            <label class="form-label" for="form-obj-argument">Your objection-handling argument / rebuttal:</label>
+            <textarea class="form-textarea" id="form-obj-argument" placeholder="Write the exact text of the argument you will say on the call..."></textarea>
           </div>
 
           <div style="display: flex; gap: 10px; justify-content: flex-end;">
-            <button class="btn-secondary" id="btn-cancel-edit" style="display: none;">Cancelar</button>
+            <button class="btn-secondary" id="btn-cancel-edit" style="display: none;">Cancel</button>
             <button class="btn-primary-listen" id="btn-save-objection" style="padding: 8px 18px; font-size: 13px;">
-              💾 Salvar Objeção
+              💾 Save objection
             </button>
           </div>
         </div>
 
         <div class="objection-list-header">
-          <span style="font-size: 13px; font-weight: 700;">Objeções Ativas</span>
-          <button class="btn-icon" id="btn-reset-defaults" style="font-size: 11px;">Restaurar 7 Padrões</button>
+          <span style="font-size: 13px; font-weight: 700;">Active objections</span>
+          <button class="btn-icon" id="btn-reset-defaults" style="font-size: 11px;">Restore the 7 defaults</button>
         </div>
 
         <div id="objections-list-container" style="display: flex; flex-direction: column; gap: 12px;">
-          <!-- Itens renderizados via JS -->
+          <!-- Items rendered by JS -->
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast de Notificação -->
+  <!-- Notification toast -->
   <div class="toast" id="toast">
     <span>📋</span>
-    <span id="toast-message">Argumento copiado com sucesso!</span>
+    <span id="toast-message">Argument copied successfully!</span>
   </div>
 
   <!-- =======================================================================
-       5. Lógica da Aplicação (JS Puro, Zero Frameworks)
+       5. Application logic (plain JS, zero frameworks)
        ======================================================================= -->
   <script>
-    // As 7 Objeções Canônicas para venda de Agente de IA para PME
+    // The 7 canonical objections for selling AI agents to SMBs.
+    // i18n-exempt:start — pt-BR fixture data (names, triggers and rebuttals are
+    // matched against Portuguese customer speech and must stay in that language).
     const DEFAULT_OBJECTIONS = [
       {
         id: 'ta_caro',
@@ -1397,7 +1401,9 @@
       }
     ];
 
-    // Estado da Aplicação
+    // i18n-exempt:end
+
+    // Application state
     const state = {
       isListening: false,
       sellerStream: null,
@@ -1410,26 +1416,26 @@
       objections: [],
       history: [],
       
-      // Métricas
+      // Metrics
       totalDecisions: 0,
       totalLatencyMs: 0,
       objectionsOvercome: 0,
       lastActiveCardId: null,
       
-      // Controle de Cancelamento / Debounce
+      // Cancellation / debounce control
       pendingRequestId: 0,
       partialTimeoutId: null,
       conversationBuffer: []
     };
 
-    // Inicialização
+    // Startup
     function init() {
       loadSavedObjections();
       bindEvents();
       checkBackendHealth();
     }
 
-    // Carrega objeções do localStorage ou padrão
+    // Load objections from localStorage or fall back to the defaults
     function loadSavedObjections() {
       const saved = localStorage.getItem('alr_sales_objections');
       if (saved) {
@@ -1460,34 +1466,34 @@
           <div class="objection-item-header">
             <span class="objection-item-name">${escapeHtml(obj.name)}</span>
             <div class="objection-item-actions">
-              <button class="btn-icon" onclick="editObjection('${obj.id}')">Editar</button>
-              <button class="btn-icon delete" onclick="deleteObjection('${obj.id}')">Excluir</button>
+              <button class="btn-icon" onclick="editObjection('${obj.id}')">Edit</button>
+              <button class="btn-icon delete" onclick="deleteObjection('${obj.id}')">Delete</button>
             </div>
           </div>
-          <div class="objection-item-triggers">Gatilhos: "${escapeHtml(obj.triggers)}"</div>
+          <div class="objection-item-triggers">Triggers: "${escapeHtml(obj.triggers)}"</div>
           <div class="objection-item-argument">${escapeHtml(obj.argument)}</div>
         </div>
       `).join('');
     }
 
-    // Healthcheck com o Backend ALR via /api/health
+    // Healthcheck against the ALR backend via /api/health
     async function checkBackendHealth() {
       const el = document.getElementById('backend-status-text');
       try {
         const resp = await fetch('/api/health');
         if (resp.ok) {
           const data = await resp.json();
-          el.textContent = `Conectado ao ALR (${data.alr_api_url})`;
+          el.textContent = `Connected to ALR (${data.alr_api_url})`;
         } else {
-          el.textContent = 'Aviso: Backend ALR não respondeu 200';
+          el.textContent = 'Warning: the ALR backend did not answer 200';
         }
       } catch (err) {
-        el.textContent = 'Aguardando inicialização do servidor local...';
+        el.textContent = 'Waiting for the local server to start...';
       }
     }
 
     // =========================================================================
-    // 2. Ouvido: Captura de Áudio e Web Speech API Dual Channel em pt-BR
+    // 2. Listening: audio capture and dual-channel Web Speech API in pt-BR
     // =========================================================================
     async function toggleListening() {
       if (state.isListening) {
@@ -1503,14 +1509,14 @@
       const text = document.getElementById('listen-text');
 
       try {
-        // 1. Canal 1: Microfone do Vendedor
+        // 1. Channel 1: salesperson microphone
         state.sellerStream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true }
         });
         setupAudioMeter(state.sellerStream, 'meter-seller', 'sellerAudioContext');
 
-        // 2. Canal 2: Áudio da Aba do Google Meet (Compartilhamento de Aba com Áudio)
-        // No Chrome, getDisplayMedia com audio: true captura a trilha de som da aba do Meet
+        // 2. Channel 2: Google Meet tab audio (tab sharing with audio)
+        // In Chrome, getDisplayMedia with audio: true captures the sound track of the Meet tab
         try {
           state.meetStream = await navigator.mediaDevices.getDisplayMedia({
             video: true,
@@ -1518,21 +1524,21 @@
           });
           setupAudioMeter(state.meetStream, 'meter-customer', 'customerAudioContext');
         } catch (displayErr) {
-          console.warn('[AUDIO] getDisplayMedia Meet não selecionado ou cancelado:', displayErr.message);
-          showToast('Dica: Para ouvir o cliente do Meet, compartilhe a aba do Google Meet com áudio.');
+          console.warn('[AUDIO] getDisplayMedia for Meet not selected or cancelled:', displayErr.message);
+          showToast('Tip: to hear the Meet customer, share the Google Meet tab with audio.');
         }
 
-        // 3. Inicializa Web Speech API nos dois canais
+        // 3. Start the Web Speech API on both channels
         initSpeechRecognition();
 
         state.isListening = true;
         btn.classList.add('listening');
         icon.textContent = '⏹️';
-        text.textContent = 'Ouvindo call...';
-        showToast('🎙️ Copiloto ouvindo microfone e aba da reunião!');
+        text.textContent = 'Listening to the call...';
+        showToast('🎙️ Copilot listening to the microphone and the meeting tab!');
       } catch (err) {
-        console.error('Falha ao iniciar escuta de áudio:', err);
-        showToast(`Erro ao acessar áudio: ${err.message}`);
+        console.error('Failed to start audio listening:', err);
+        showToast(`Error while accessing audio: ${err.message}`);
       }
     }
 
@@ -1559,17 +1565,17 @@
       state.isListening = false;
       btn.classList.remove('listening');
       icon.textContent = '🎙️';
-      text.textContent = 'Começar a ouvir';
+      text.textContent = 'Start listening';
       document.getElementById('meter-seller').style.width = '0%';
       document.getElementById('meter-customer').style.width = '0%';
       showToast('Ouvido pausado.');
     }
 
-    // Inicialização da Web Speech API para os dois canais
+    // Web Speech API setup for both channels
     function initSpeechRecognition() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        showToast('Seu navegador não suporta Web Speech API. Use o Google Chrome.');
+        showToast('Your browser does not support the Web Speech API. Use Google Chrome.');
         return;
       }
 
@@ -1592,7 +1598,7 @@
         }
         if (finalText) {
           addSpeechBubble('seller', finalText, false);
-          recordConversation('Você', finalText);
+          recordConversation('You', finalText);
         } else if (interimText) {
           addSpeechBubble('seller', interimText, true);
         }
@@ -1632,7 +1638,7 @@
           handleCustomerSpeech(finalText, false);
         } else if (interimText) {
           addSpeechBubble('customer', interimText, true);
-          // Em pausa curta, já pergunta ao ALR com texto parcial
+          // On a short pause, already ask ALR with the partial text
           handleCustomerSpeech(interimText, true);
         }
       };
@@ -1696,17 +1702,17 @@
         }
         updateMeter();
       } catch (err) {
-        console.warn('[VU METER] Falha ao configurar medidor:', err);
+        console.warn('[VU METER] Failed to set up the meter:', err);
       }
     }
 
     // =========================================================================
-    // 3. Decisão: Chamada ao ALR System 1 com 4 Perguntas em Paralelo
+    // 3. Decision: call ALR System 1 with 4 questions in parallel
     // =========================================================================
     function handleCustomerSpeech(speechText, isPartial) {
       if (!speechText || speechText.trim().length < 4) return;
 
-      // Se for parcial, cancela o timeout anterior e aplica debounce de 450ms
+      // For partial speech, cancel the previous timeout and apply a 450ms debounce
       if (isPartial) {
         if (state.partialTimeoutId) clearTimeout(state.partialTimeoutId);
         state.partialTimeoutId = setTimeout(() => {
@@ -1715,7 +1721,7 @@
         return;
       }
 
-      // Se for fala finalizada, cancela chamada parcial pendente e dispara imediatamente
+      // For finished speech, cancel the pending partial call and dispatch immediately
       if (state.partialTimeoutId) {
         clearTimeout(state.partialTimeoutId);
         state.partialTimeoutId = null;
@@ -1727,14 +1733,17 @@
       const requestId = ++state.pendingRequestId;
       const t0 = performance.now();
 
-      // Monta os critérios com base nas objeções ativas salvas pelo vendedor
+      // Build the criteria from the active objections saved by the salesperson
       const criteriaObj = {};
       for (const obj of state.objections) {
         criteriaObj[obj.id] = `${obj.name}, ${obj.triggers}`;
       }
+      // pt-BR fixture criterion: it is matched against Portuguese customer speech
+      // i18n-exempt:start — pt-BR fixture criterion, matched against Portuguese speech
       criteriaObj['nenhuma'] = 'nenhuma objeção, cliente neutro, concordando com proposta, saudações ou fechamento positivo';
+      // i18n-exempt:end
 
-      // Monta o state com as últimas falas em português
+      // Build the state from the latest utterances (pt-BR fixture speech)
       const stateHistory = state.conversationBuffer.slice(-3).map(c => `${c.speaker}: ${c.text}`).join('\n');
       const stateContent = stateHistory
         ? `${stateHistory}\nCliente: ${spokenText}`
@@ -1756,6 +1765,7 @@
           fase: {
             type: 'choice',
             instructions: 'What phase is the sales call currently in?',
+            // i18n-exempt:start — pt-BR phase criteria (fixtures matched against Portuguese speech)
             criteria: {
               abertura: 'Abertura, saudações, olá, bom dia, boa tarde, conexão inicial',
               diagnostico_de_dor: 'Diagnóstico de dor, problemas atuais, desafios da empresa, perde muito cliente',
@@ -1763,6 +1773,7 @@
               objecao: 'Objeção do cliente, achou caro, dúvida, resistência, hesitação, contra-argumento',
               fechamento: 'Fechamento do negócio, valores finais, contrato, pix, assinar, próximos passos',
             },
+            // i18n-exempt:end
           },
           terminou_de_falar: {
             type: 'noul',
@@ -1781,7 +1792,7 @@
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
 
-        // Se uma fala mais nova chegou enquanto essa estava em trânsito, descarta a chamada parcial obsoleta!
+        // If newer speech arrived while this call was in flight, drop the stale partial call!
         if (requestId !== state.pendingRequestId) {
           return;
         }
@@ -1793,7 +1804,7 @@
       }
     }
 
-    // Aplicação das Regras Estritas do Copiloto
+    // Strict Copilot decision rules
     function processAlrDecision(data, spokenText, elapsedMs) {
       state.totalDecisions++;
       state.totalLatencyMs += elapsedMs;
@@ -1813,9 +1824,9 @@
         return;
       }
 
-      // 3. Regra no código: mostrar o card se tem_objecao for pelo menos 0,6 e a confiança da objeção pelo menos 0,5
+      // 3. Code rule: show the card when tem_objecao is at least 0.6 and objection confidence at least 0.5
       if (temObjecao >= 0.60 && objConf >= 0.50 && objChoice !== 'nenhuma') {
-        // Regra: Não repetir o mesmo card seguido
+        // Rule: do not repeat the same card back to back
         if (state.lastActiveCardId === objChoice) {
           return;
         }
@@ -1823,7 +1834,7 @@
         const objMeta = state.objections.find(o => o.id === objChoice) || {
           id: objChoice,
           name: objChoice,
-          argument: 'Argumento não cadastrado para esta objeção.'
+          argument: 'No argument on file for this objection.'
         };
 
         showObjectionHeroCard(objMeta, spokenText, objConf, elapsedMs, false);
@@ -1836,7 +1847,7 @@
     }
 
     async function triggerLlmAutoLearning(spokenText, elapsedMs) {
-      showToast('🧠 ALR: Objeção inédita detectada! Consultando Professor LLM...');
+      showToast('🧠 ALR: brand-new objection detected! Asking the LLM Teacher...');
 
       try {
         const resp = await fetch('/alr/auto-learn', {
@@ -1857,7 +1868,7 @@
             saveObjections();
           }
           showObjectionHeroCard(learned, spokenText, 1.0, elapsedMs, true);
-          showToast(`✨ Objeção "${learned.name}" aprendida e memorizada no ALR!`);
+          showToast(`✨ Objection "${learned.name}" learned and memorized in ALR!`);
         }
       } catch (err) {
         console.error('[AUTO LEARN ERROR]', err);
@@ -1875,14 +1886,14 @@
       document.getElementById('hero-card').classList.add('has-objection');
 
       document.getElementById('hero-obj-name').innerHTML = isLlmLearned
-        ? `${escapeHtml(objMeta.name)} <span style="font-size:10px; background:rgba(168,85,247,0.25); color:#c084fc; border:1px solid rgba(168,85,247,0.5); padding:2px 8px; border-radius:4px; font-weight:700; margin-left:6px; vertical-align:middle;">🧠 APRENDIDO POR LLM</span>`
+        ? `${escapeHtml(objMeta.name)} <span style="font-size:10px; background:rgba(168,85,247,0.25); color:#c084fc; border:1px solid rgba(168,85,247,0.5); padding:2px 8px; border-radius:4px; font-weight:700; margin-left:6px; vertical-align:middle;">🧠 LEARNED BY LLM</span>`
         : escapeHtml(objMeta.name);
-      document.getElementById('hero-confidence').textContent = `🎯 ${Math.round(confidence * 100)}% confiança`;
+      document.getElementById('hero-confidence').textContent = `🎯 ${Math.round(confidence * 100)}% confidence`;
       document.getElementById('hero-latency').textContent = `⚡ ${latencyMs} ms`;
       document.getElementById('hero-trigger-text').textContent = `"${triggerText}"`;
       document.getElementById('hero-argument-text').textContent = objMeta.argument;
 
-      // Registra no histórico da call
+      // Record it in the call history
       addToHistory(objMeta, confidence);
     }
 
@@ -1891,7 +1902,7 @@
       document.getElementById('hero-card').classList.remove('has-objection');
       document.getElementById('hero-active-state').style.display = 'none';
       document.getElementById('hero-idle-state').style.display = 'flex';
-      showToast('Objeção marcada como superada!');
+      showToast('Objection marked as handled!');
     }
 
     function updatePhaseTracker(fase) {
@@ -1966,7 +1977,7 @@
     }
 
     // =========================================================================
-    // 4. Modal / Drawer de Objeções (CRUD Completo)
+    // 4. Objections modal / drawer (full CRUD)
     // =========================================================================
     function openDrawer() {
       document.getElementById('drawer-objections').classList.add('open');
@@ -1978,7 +1989,7 @@
     }
 
     function resetObjectionForm() {
-      document.getElementById('form-mode-title').textContent = 'Adicionar Nova Objeção';
+      document.getElementById('form-mode-title').textContent = 'Add a new objection';
       document.getElementById('form-obj-id').value = '';
       document.getElementById('form-obj-name').value = '';
       document.getElementById('form-obj-triggers').value = '';
@@ -1993,7 +2004,7 @@
       const argument = document.getElementById('form-obj-argument').value.trim();
 
       if (!name || !triggers || !argument) {
-        showToast('Preencha o nome, os gatilhos e o argumento da objeção.');
+        showToast('Fill in the objection name, triggers and argument.');
         return;
       }
 
@@ -2002,10 +2013,10 @@
       const existingIdx = state.objections.findIndex(o => o.id === id);
       if (existingIdx >= 0) {
         state.objections[existingIdx] = { id, name, triggers, argument };
-        showToast(`Objeção "${name}" atualizada!`);
+        showToast(`Objection "${name}" updated!`);
       } else {
         state.objections.push({ id, name, triggers, argument });
-        showToast(`Objeção "${name}" adicionada com sucesso!`);
+        showToast(`Objection "${name}" added successfully!`);
       }
 
       saveObjections();
@@ -2015,7 +2026,7 @@
     window.editObjection = function(id) {
       const obj = state.objections.find(o => o.id === id);
       if (!obj) return;
-      document.getElementById('form-mode-title').textContent = `Editar Objeção: ${obj.name}`;
+      document.getElementById('form-mode-title').textContent = `Edit objection: ${obj.name}`;
       document.getElementById('form-obj-id').value = obj.id;
       document.getElementById('form-obj-name').value = obj.name;
       document.getElementById('form-obj-triggers').value = obj.triggers;
@@ -2025,23 +2036,23 @@
     };
 
     window.deleteObjection = function(id) {
-      if (confirm('Tem certeza que deseja excluir esta objeção?')) {
+      if (confirm('Are you sure you want to delete this objection?')) {
         state.objections = state.objections.filter(o => o.id !== id);
         saveObjections();
-        showToast('Objeção excluída.');
+        showToast('Objection deleted.');
       }
     };
 
     function resetDefaults() {
-      if (confirm('Restaurar as 7 objeções padrão do ALR para venda de Agentes de IA?')) {
+      if (confirm('Restore the 7 default ALR objections for selling AI agents?')) {
         state.objections = [...DEFAULT_OBJECTIONS];
         saveObjections();
-        showToast('7 Objeções padrão restauradas!');
+        showToast('7 default objections restored!');
       }
     }
 
     // =========================================================================
-    // 5. Utilitários e Event Bindings
+    // 5. Utilities and event bindings
     // =========================================================================
     function bindEvents() {
       document.getElementById('btn-toggle-listen').addEventListener('click', toggleListening);
@@ -2055,11 +2066,11 @@
       document.getElementById('btn-copy-argument').addEventListener('click', () => {
         const text = document.getElementById('hero-argument-text').textContent;
         navigator.clipboard.writeText(text).then(() => {
-          showToast('📋 Argumento copiado para a área de transferência!');
+          showToast('📋 Argument copied to the clipboard!');
         });
       });
 
-      // Toolbar de Testes Rápidos
+      // Quick test toolbar
       document.querySelectorAll('.btn-test-chip').forEach(btn => {
         btn.addEventListener('click', () => {
           const phrase = btn.getAttribute('data-test');

@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "generated_at_utc": "2026-12-04T15:24:56+00:00",
+  "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+  "host": {
+    "os": "Windows",
+    "os_release": "10",
+    "machine": "AMD64",
+    "logical_cpus": 20
+  },
+  "policy": "Deployed ALR runs 100% CPU-only in pure Rust. CUDA/PyTorch remain permitted for offline development only and must not appear in production dependency trees or binaries.",
+  "dependency_trees": {
+    "minimal_cli": {
+      "command": "cargo tree -p alr-cli --no-default-features -e normal --locked",
+      "exit_code": 0,
+      "crates_in_tree": 641,
+      "onnx_crates_found": [],
+      "gpu_crates_found": [],
+      "passed": true,
+      "stderr_tail": []
+    },
+    "minimal_serve": {
+      "command": "cargo tree -p alr-serve --no-default-features -e normal --locked",
+      "exit_code": 0,
+      "crates_in_tree": 234,
+      "onnx_crates_found": [],
+      "gpu_crates_found": [],
+      "passed": true,
+      "stderr_tail": []
+    }
+  },
+  "binaries": {
+    "minimal_cli": {
+      "path": "target/minimal-release/release/alr.exe",
+      "exists": true,
+      "sha256": "e736560fe0c7ed70778a67b9f684c14ceb61cdba48d62c69f0144ac6938ed7e7",
+      "size_bytes": 25128448,
+      "pe_imported_dlls": [
+        "VCRUNTIME140.dll",
+        "advapi32.dll",
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "bcrypt.dll",
+        "bcryptprimitives.dll",
+        "kernel32.dll",
+        "ntdll.dll",
+        "user32.dll",
+        "ws2_32.dll"
+      ],
+      "gpu_dll_hits": [],
+      "cpu_only_passed": true
+    },
+    "minimal_serve": {
+      "path": "target/minimal-release/release/alr-serve.exe",
+      "exists": true,
+      "sha256": "93c41518dc491e9c96239a0afd9caaac9b93a16530d814ba9fed89b2ef6595e0",
+      "size_bytes": 11691520,
+      "pe_imported_dlls": [
+        "VCRUNTIME140.dll",
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "bcryptprimitives.dll",
+        "kernel32.dll",
+        "ntdll.dll",
+        "ws2_32.dll"
+      ],
+      "gpu_dll_hits": [],
+      "cpu_only_passed": true
+    },
+    "release_serve": {
+      "path": "target/release/alr-serve.exe",
+      "exists": true,
+      "sha256": "5eb505ece6fd443d10cb504653ff3caff13ac5ed8d50fbafafc1a4ee09964db6",
+      "size_bytes": 11295744,
+      "pe_imported_dlls": [
+        "VCRUNTIME140.dll",
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "bcryptprimitives.dll",
+        "kernel32.dll",
+        "ntdll.dll",
+        "ws2_32.dll"
+      ],
+      "gpu_dll_hits": [],
+      "cpu_only_passed": true
+    }
+  },
+  "cpu_only_policy_satisfied": true
+}

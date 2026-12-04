@@ -2,136 +2,136 @@
 name: alr-systemone
 license: MIT
 description: >
-  Construa software inteligente com ALR System 1 (Motor de Decisões Tipadas no estilo Jev):
-  pequenas unidades de inteligência de IA utilizáveis como primitivas de programação.
-  Seus modelos System One transformam linguagem natural e o estado da aplicação
-  em julgamentos tipados e probabilidades calibradas (Choice, Noul, Score) que o código
-  consome diretamente, sem geração de texto autoregressiva e sem parsing de JSON.
-  Execução 100% local em CPU com latência em sub-microssegundos (~20 µs a 400 µs),
-  custo zero ($0.00) e zero dependência de GPU ou chaves pagas.
-  Aplicações incluem roteamento, ranqueamento, extração de valores, verificação de citações,
-  defesa contra injeções SQL, copilotos de vendas ao vivo, automação de QA e experiências
-  interativas em tempo real.
+  Build intelligent software with ALR System 1 (Jev-style Typed Decision Engine):
+  small AI intelligence units usable as programming primitives.
+  Your System One models turn natural language and application state
+  into typed judgments and calibrated probabilities (Choice, Noul, Score) that code
+  consumes directly, with no autoregressive text generation and no JSON parsing.
+  100% local CPU execution with sub-microsecond latency (~20 µs to 400 µs),
+  zero cost ($0.00) and zero GPU or paid-key dependencies.
+  Applications include routing, ranking, value extraction, citation verification,
+  SQL injection defense, live sales copilots, QA automation and
+  interactive real-time experiences.
 ---
 
-# Construir com ALR System 1 (TypeSafe Jev Engine)
+# Build with ALR System 1 (TypeSafe Jev Engine)
 
-O **ALR System 1** torna as unidades de inteligência de IA utilizáveis como primitivas de programação: julgamentos rápidos e modulares que você compõe para construir capacidades sofisticadas de software. Seus **modelos System One** retornam decisões focadas e probabilidades numéricas calibradas que o código consome diretamente, eliminando a lentidão, as alucinações e a fragilidade do parsing de JSON gerado por LLMs convencionais.
+**ALR System 1** turns AI intelligence units into programming primitives: fast, modular judgments you compose to build sophisticated software capabilities. Its **System One models** return focused decisions and calibrated numeric probabilities that code consumes directly, eliminating the latency, the hallucinations and the JSON-parsing fragility of conventional LLMs.
 
-O código é o dono do fluxo de trabalho (*Code owns the workflow*); o modelo fornece **bom senso programável** exatamente onde o código tradicional necessita de compreensão semântica.
+Code owns the workflow; the model provides **programmable common sense** exactly where traditional code needs semantic understanding.
 
-O ALR foi construído sobre a premissa de que:
-> **"A LLM pode ensinar o agente, mas não precisa controlar permanentemente o agente."**
+ALR was built on the premise that:
+> **"The LLM can teach the agent, but it does not need to permanently control the agent."**
 
-Enquanto o JEV original exige chamadas de API pagas na nuvem ou modelos de 2B/9B/27B em GPUs pesadas, o ALR oferece o mesmo protocolo canônico (`/v1/systemone`) rodando **100% localmente em CPU**, em **sub-microssegundos**, a **custo zero ($0.00)** e com **15 recipes cognitivas** e **5 casos de domínio corporativo** já compilados em código nativo Rust.
+While the original JEV requires paid cloud API calls or 2B/9B/27B models on heavy GPUs, ALR offers the same canonical protocol (`/v1/systemone`) running **100% locally on CPU**, in **sub-microseconds**, at **zero cost ($0.00)** and with **15 cognitive recipes** and **5 enterprise domain cases** already compiled into native Rust code.
 
 ---
 
-## 1. As 3 Primitivas Fundamentais de Decisão
+## 1. The 3 Fundamental Decision Primitives
 
-Escolha a primitiva de acordo com o significado do julgamento necessário:
+Pick the primitive that matches the meaning of the judgment you need:
 
-| Necessidade | Primitiva | Distinção e Contrato | Exemplo Típico |
+| Need | Primitive | Distinction and Contract | Typical Example |
 | :--- | :--- | :--- | :--- |
-| **Uma opção de um conjunto definido** | **`Choice`** | Seleciona exatamente um candidato; sua distribuição Softmax compara as opções concorrentes e fornece uma métrica de `confidence` (concentração da distribuição). | Roteamento de tickets de suporte, escolha de ferramenta (*function calling*), classificação de intenção de compra. |
-| **Se uma condição específica é verdadeira** | **`Noul`** | Retorna a probabilidade booleana direta ($P(\text{sim})$ de $0.0$ a $1.0$). Não possui confiança separada. Permite múltiplas perguntas simultâneas onde várias condições podem coexistir. | Verificação de urgência, detecção de fraude, gatilho de emergência em telemetria, detecção de injeção de prompt. |
-| **Grau ou intensidade em uma dimensão ordenada** | **`Score`** | Posição contínua calculada pela média ponderada das probabilidades dos níveis ordenados ($\sum i \cdot P(\text{nível}_i)$). Produz um valor esperado comparável entre itens. | Nível de satisfação do cliente (0 a 3), risco de cancelamento (*churn*), prioridade de execução. |
+| **One option out of a defined set** | **`Choice`** | Selects exactly one candidate; its Softmax distribution compares the competing options and provides a `confidence` metric (concentration of the distribution). | Support ticket routing, tool choice (*function calling*), purchase-intent classification. |
+| **Whether a specific condition is true** | **`Noul`** | Returns the direct boolean probability ($P(\text{yes})$ from $0.0$ to $1.0$). It has no separate confidence. It allows multiple simultaneous questions where several conditions can coexist. | Urgency check, fraud detection, emergency trigger in telemetry, prompt-injection detection. |
+| **Degree or intensity on an ordered dimension** | **`Score`** | Continuous position computed as the weighted mean of the ordered-level probabilities ($\sum i \cdot P(\text{level}_i)$). Produces an expected value comparable across items. | Customer satisfaction level (0 to 3), churn risk, execution priority. |
 
 ---
 
-## 2. Padrões de Arquitetura e Casos de Uso (Cookbooks)
+## 2. Architecture Patterns and Use Cases (Cookbooks)
 
-Não se limite à classificação simples. O ALR System 1 permite combinar primitivas em padrões elegantes:
+Do not limit yourself to plain classification. ALR System 1 lets you combine primitives into elegant patterns:
 
-### A. Roteamento com Extração de Parâmetros (*Route and Fill*)
-Uma requisição única seleciona o manipulador (*handler*) e preenche seus parâmetros tipados. Perguntas especulativas dos ramos possíveis são feitas em paralelo na mesma chamada; o código consome apenas as respostas do ramo selecionado.
-- *Exemplo*: Identifica se o usuário quer pagar com PIX ou Cartão e já avalia o parcelamento desejado.
+### A. Route and Fill
+A single request selects the handler and fills its typed parameters. Speculative questions for the possible branches are asked in parallel in the same call; the code consumes only the answers of the selected branch.
+- *Example*: Identifies whether the user wants to pay with PIX or card and already evaluates the desired installment plan.
 
-### B. Selecionar em vez de Gerar (*Select Instead of Generate*)
-Em vez de pedir para a IA escrever ou formatar valores, localize candidatos potenciais no código ou no texto-fonte (quantias, telefones, datas, códigos de rastreio), use uma decisão do System 1 para escolher o índice correto e deixe o código normalizar deterministicamente.
+### B. Select Instead of Generate
+Instead of asking the AI to write or format values, locate potential candidates in the code or in the source text (amounts, phone numbers, dates, tracking codes), use a System 1 decision to choose the correct index, and let the code normalize deterministically.
 - *Recipes*: `AmountExtractor`, `PhoneValidator`, `DateExtractionRecipe`.
 
-### C. Ranqueamento e Julgamento de Evidências (*Reranking & Evidence*)
-Recupere $N$ candidatos de bancos relacionais ou vetoriais (SQLite, Qdrant) e avalie a relevância de cada um em relação à consulta com uma pergunta `Score` ou `Choice`.
+### C. Reranking & Evidence
+Retrieve $N$ candidates from relational or vector stores (SQLite, Qdrant) and score each one's relevance to the query with a `Score` or `Choice` question.
 - *Recipes*: `RerankRecipe`, `SemanticSearchRecipe`, `RagFilterRecipe`.
 
-### D. Dados Reutilizáveis e Pontuação Composta (*Composite Scoring*)
-Avalie dimensões semânticas independentes uma única vez (`tem_urgência`, `relevância_técnica`, `severidade`). O código aplica pesos, filtros e thresholds dinâmicos sem precisar reexecutar a inferência quando os pesos mudam.
+### D. Reusable Data and Composite Scoring
+Evaluate independent semantic dimensions once (`is_urgent`, `technical_relevance`, `severity`). The code applies weights, filters and dynamic thresholds without re-running inference when the weights change.
 
-### E. Verificação, Portões de Confiança e Escalonamento (*Verification Gates*)
-Verifique afirmações geradas ou campos críticos contra suas fontes de evidência. Se a confiança for menor que o limiar de segurança (ex: $< 0.75$), o fluxo escala automaticamente para aprovação humana ou aciona o Professor LLM.
+### E. Verification Gates and Escalation
+Verify generated claims or critical fields against their evidence sources. If confidence is below the safety threshold (e.g. $< 0.75$), the flow automatically escalates to human approval or triggers the LLM Teacher.
 - *Recipes*: `CitationChecker`, `SqlGuardrail`, `VerificationGateRecipe`.
 
-### F. Copiloto em Tempo Real (*Real-Time Interactive Copilot*)
-Em reuniões ao vivo (ex: Google Meet), o áudio é transcrito e submetido ao `/v1/systemone` a cada fala. O sistema avalia em $\approx 400\text{ µs}$ se houve objeção, qual é a objeção e se a fala terminou, exibindo o card de desarme para o vendedor na hora exata sem latência perceptível.
+### F. Real-Time Interactive Copilot
+In live meetings (e.g. Google Meet), audio is transcribed and submitted to `/v1/systemone` on every utterance. The system evaluates in $\approx 400\text{ µs}$ whether an objection was raised, which objection it is and whether the utterance ended, showing the objection-handling card to the salesperson at the exact moment with no perceptible latency.
 
 
-### G. Catálogo Oficial dos 20 Cookbooks TypeSafe JEV + Smart Home Demo
-O ALR implementa nativamente todos os **20 Cookbooks oficiais do TypeSafe JEV** mais a **Demonstração Completa de Smart Home**, com documentação exaustiva e exemplos práticos de código em Python, TypeScript, cURL e Rust no guia [`docs/cookbooks-reference.md`](../../docs/cookbooks-reference.md):
+### G. Official Catalog of the 20 TypeSafe JEV Cookbooks + Smart Home Demo
+ALR natively implements all **20 official TypeSafe JEV Cookbooks** plus the **Complete Smart Home Demonstration**, with exhaustive documentation and hands-on code examples in Python, TypeScript, cURL and Rust in the guide [`docs/cookbooks-reference.md`](../../../docs/cookbooks-reference.md):
 
-| # | Cookbook Oficial | Primitiva / Padrão | Caso de Uso e Benefício | Referência Completa |
+| # | Official Cookbook | Primitive / Pattern | Use Case and Benefit | Full Reference |
 |---|---|---|---|---|
-| 01 | **Consistency Noul** | `Noul` + Auto-Consistência | Amostragem térmica com variância para detecção de incerteza em transações financeiras e riscos críticos. | [`docs/cookbooks-reference.md#01-consistency-noul`](../../docs/cookbooks-reference.md#01-consistency-noul) |
-| 02 | **Consistency Choice** | `Choice` + Moderação | Portão de incerteza com medição de entropia Softmax e fallback automático para moderação humana. | [`docs/cookbooks-reference.md#02-consistency-choice`](../../docs/cookbooks-reference.md#02-consistency-choice) |
-| 03 | **Parallel Questions** | Batching Heterogêneo | Avaliação de $N$ perguntas simultâneas (`choice`, `noul`, `score`) em 1 única requisição HTTP com 10x speedup. | [`docs/cookbooks-reference.md#03-parallel-questions`](../../docs/cookbooks-reference.md#03-parallel-questions) |
-| 04 | **Reranking** | `Score` + BM25 | Reordenação semântica de candidatos recuperados de Qdrant ou SQLite com pontuação de aderência factual. | [`docs/cookbooks-reference.md#04-reranking`](../../docs/cookbooks-reference.md#04-reranking) |
-| 05 | **Semantic Find** | `Choice` + `Noul` | Varredura linha por linha em contratos e documentos (`[L1]...[LN]`) com flag de existência factual. | [`docs/cookbooks-reference.md#05-semantic-find`](../../docs/cookbooks-reference.md#05-semantic-find) |
-| 06 | **Autoformat** | `Choice` Estrutural | Reconstrução da estrutura de documentos (Markdown `#`, `-`, ` ``` `) a partir de texto bruto desformatado. | [`docs/cookbooks-reference.md#06-autoformat`](../../docs/cookbooks-reference.md#06-autoformat) |
-| 07 | **Function Calling** | `Choice` + `Noul` | Mapeamento determinístico de comandos para ferramentas com verificação e cobrança de argumentos faltantes. | [`docs/cookbooks-reference.md#07-function-calling`](../../docs/cookbooks-reference.md#07-function-calling) |
-| 08 | **Skill Suggestion** | `Choice` Turn-by-Turn | Recomendação da melhor habilidade procedural do catálogo de agentes a cada turno do diálogo. | [`docs/cookbooks-reference.md#08-skill-suggestion`](../../docs/cookbooks-reference.md#08-skill-suggestion) |
-| 09 | **Entity Alignment** | `Score` + `Noul` | Alinhamento semântico entre esquemas heterogêneos de bancos de dados para migrações automáticas. | [`docs/cookbooks-reference.md#09-entity-alignment`](../../docs/cookbooks-reference.md#09-entity-alignment) |
-| 10 | **Classifying RAG Passages** | `Noul` + `Score` | Filtro e classificação de relevância RAG antes de alimentar o modelo, eliminando ruídos e contradições. | [`docs/cookbooks-reference.md#10-classifying-rag-passages`](../../docs/cookbooks-reference.md#10-classifying-rag-passages) |
-| 11 | **Citation Check** | `Noul` de Fidelidade | Verificação formal de citações RAG contra o documento original para detecção rigorosa de alucinações. | [`docs/cookbooks-reference.md#11-citation-check`](../../docs/cookbooks-reference.md#11-citation-check) |
-| 12 | **LLM Guardrails** | `Noul` Multi-Ameaça | Barreiras de segurança léxicas e de probabilidade contra injeção de prompt, bypass de regras e vazamento. | [`docs/cookbooks-reference.md#12-llm-guardrails`](../../docs/cookbooks-reference.md#12-llm-guardrails) |
-| 13 | **SDE Cascade** | Cascata em 2 Estágios | Extração de dados estruturados em cascata (Classificação de Escopo $\to$ Preenchimento de Campos). | [`docs/cookbooks-reference.md#13-sde-cascade`](../../docs/cookbooks-reference.md#13-sde-cascade) |
-| 14 | **Date Extraction** | `Choice` + Normalização | Extração e normalização de datas absolutas e relativas ("amanhã", "daqui a 3 dias") para o padrão ISO 8601. | [`docs/cookbooks-reference.md#14-date-extraction`](../../docs/cookbooks-reference.md#14-date-extraction) |
-| 15 | **Pre-parsed Value Extraction** | Seleção de Spans | Extração de valores pré-parseados (e-mail, telefone E.164, quantias monetárias BRL/USD/EUR). | [`docs/cookbooks-reference.md#15-pre-parsed-value-extraction`](../../docs/cookbooks-reference.md#15-pre-parsed-value-extraction) |
-| 16 | **Hierarchical Classification** | Beam Search em Árvore | Classificação taxonômica hierárquica em árvore (Categoria Raiz $\to$ Subcategoria $\to$ Especialidade). | [`docs/cookbooks-reference.md#16-hierarchical-classification`](../../docs/cookbooks-reference.md#16-hierarchical-classification) |
-| 17 | **Autoresearch Feature Discovery** | `Score` Composto | Descoberta automática de features com pontuação composta ponderada no código cliente. | [`docs/cookbooks-reference.md#17-autoresearch-feature-discovery`](../../docs/cookbooks-reference.md#17-autoresearch-feature-discovery) |
-| 18 | **Classification Using Confidence** | Portão de Confiança | Portão de decisão que recua para abstração mais ampla e segura se a confiança for inferior ao limiar. | [`docs/cookbooks-reference.md#18-classification-using-confidence`](../../docs/cookbooks-reference.md#18-classification-using-confidence) |
-| 19 | **Speculative Fan-out** | Perguntas Especulativas | Disparo de perguntas especulativas de múltiplos ramos futuros simultaneamente na mesma chamada. | [`docs/cookbooks-reference.md#19-speculative-fan-out`](../../docs/cookbooks-reference.md#19-speculative-fan-out) |
-| 20 | **Intent Routing** | Roteador Multi-Ramo | Roteamento de intenções com critérios mutuamente exclusivos e garantia de fallback seguro. | [`docs/cookbooks-reference.md#20-intent-routing`](../../docs/cookbooks-reference.md#20-intent-routing) |
-| 21 | **Smart Home Demo** | Arquitetura Integrada | Assistente residencial em tempo real com controle de iluminação, clima, TV e leque especulativo em $< 50\text{ µs}$. | [`docs/cookbooks-reference.md#21-smart-home-assistant-demo`](../../docs/cookbooks-reference.md#21-smart-home-assistant-demo) |
+| 01 | **Consistency Noul** | `Noul` + Self-Consistency | Temperature sampling with variance to detect uncertainty in financial transactions and critical risks. | [`docs/cookbooks-reference.md#01-consistency-noul`](../../../docs/cookbooks-reference.md#01-consistency-noul) |
+| 02 | **Consistency Choice** | `Choice` + Moderation | Uncertainty gate with Softmax entropy measurement and automatic fallback to human moderation. | [`docs/cookbooks-reference.md#02-consistency-choice`](../../../docs/cookbooks-reference.md#02-consistency-choice) |
+| 03 | **Parallel Questions** | Heterogeneous Batching | Evaluation of $N$ simultaneous questions (`choice`, `noul`, `score`) in a single HTTP request with 10x speedup. | [`docs/cookbooks-reference.md#03-parallel-questions`](../../../docs/cookbooks-reference.md#03-parallel-questions) |
+| 04 | **Reranking** | `Score` + BM25 | Semantic reordering of candidates retrieved from Qdrant or SQLite with a factual adherence score. | [`docs/cookbooks-reference.md#04-reranking`](../../../docs/cookbooks-reference.md#04-reranking) |
+| 05 | **Semantic Find** | `Choice` + `Noul` | Line-by-line scan of contracts and documents (`[L1]...[LN]`) with a factual-existence flag. | [`docs/cookbooks-reference.md#05-semantic-find`](../../../docs/cookbooks-reference.md#05-semantic-find) |
+| 06 | **Autoformat** | Structural `Choice` | Reconstruction of document structure (Markdown `#`, `-`, ` ``` `) from raw unformatted text. | [`docs/cookbooks-reference.md#06-autoformat`](../../../docs/cookbooks-reference.md#06-autoformat) |
+| 07 | **Function Calling** | `Choice` + `Noul` | Deterministic mapping of commands to tools with verification and reporting of missing arguments. | [`docs/cookbooks-reference.md#07-function-calling`](../../../docs/cookbooks-reference.md#07-function-calling) |
+| 08 | **Skill Suggestion** | Turn-by-Turn `Choice` | Recommendation of the best procedural skill from the agent catalog on every dialogue turn. | [`docs/cookbooks-reference.md#08-skill-suggestion`](../../../docs/cookbooks-reference.md#08-skill-suggestion) |
+| 09 | **Entity Alignment** | `Score` + `Noul` | Semantic alignment between heterogeneous database schemas for automated migrations. | [`docs/cookbooks-reference.md#09-entity-alignment`](../../../docs/cookbooks-reference.md#09-entity-alignment) |
+| 10 | **Classifying RAG Passages** | `Noul` + `Score` | Relevance filtering and classification of RAG passages before feeding the model, removing noise and contradictions. | [`docs/cookbooks-reference.md#10-classifying-rag-passages`](../../../docs/cookbooks-reference.md#10-classifying-rag-passages) |
+| 11 | **Citation Check** | Fidelity `Noul` | Formal verification of RAG citations against the original document for rigorous hallucination detection. | [`docs/cookbooks-reference.md#11-citation-check`](../../../docs/cookbooks-reference.md#11-citation-check) |
+| 12 | **LLM Guardrails** | Multi-Threat `Noul` | Lexical and probability safety barriers against prompt injection, rule bypass and leakage. | [`docs/cookbooks-reference.md#12-llm-guardrails`](../../../docs/cookbooks-reference.md#12-llm-guardrails) |
+| 13 | **SDE Cascade** | Two-Stage Cascade | Structured data extraction in cascade (Scope Classification $\to$ Field Filling). | [`docs/cookbooks-reference.md#13-sde-cascade`](../../../docs/cookbooks-reference.md#13-sde-cascade) |
+| 14 | **Date Extraction** | `Choice` + Normalization | Extraction and normalization of absolute and relative dates ("tomorrow", "in 3 days") to ISO 8601. | [`docs/cookbooks-reference.md#14-date-extraction`](../../../docs/cookbooks-reference.md#14-date-extraction) |
+| 15 | **Pre-parsed Value Extraction** | Span Selection | Extraction of pre-parsed values (e-mail, E.164 phone numbers, BRL/USD/EUR monetary amounts). | [`docs/cookbooks-reference.md#15-pre-parsed-value-extraction`](../../../docs/cookbooks-reference.md#15-pre-parsed-value-extraction) |
+| 16 | **Hierarchical Classification** | Tree Beam Search | Hierarchical taxonomic classification in a tree (Root Category $\to$ Subcategory $\to$ Specialty). | [`docs/cookbooks-reference.md#16-hierarchical-classification`](../../../docs/cookbooks-reference.md#16-hierarchical-classification) |
+| 17 | **Autoresearch Feature Discovery** | Composite `Score` | Automatic feature discovery with weighted composite scoring in the client code. | [`docs/cookbooks-reference.md#17-autoresearch-feature-discovery`](../../../docs/cookbooks-reference.md#17-autoresearch-feature-discovery) |
+| 18 | **Classification Using Confidence** | Confidence Gate | Decision gate that retreats to a broader, safer abstraction when confidence is below the threshold. | [`docs/cookbooks-reference.md#18-classification-using-confidence`](../../../docs/cookbooks-reference.md#18-classification-using-confidence) |
+| 19 | **Speculative Fan-out** | Speculative Questions | Firing speculative questions for multiple future branches simultaneously in the same call. | [`docs/cookbooks-reference.md#19-speculative-fan-out`](../../../docs/cookbooks-reference.md#19-speculative-fan-out) |
+| 20 | **Intent Routing** | Multi-Branch Router | Intent routing with mutually exclusive criteria and a guaranteed safe fallback. | [`docs/cookbooks-reference.md#20-intent-routing`](../../../docs/cookbooks-reference.md#20-intent-routing) |
+| 21 | **Smart Home Demo** | Integrated Architecture | Real-time home assistant with lighting, climate, TV and speculative fan-out control in $< 50\text{ µs}$. | [`docs/cookbooks-reference.md#21-smart-home-assistant-demo`](../../../docs/cookbooks-reference.md#21-smart-home-assistant-demo) |
 ---
 
-## 3. As 15 Recipes Especializadas de Decisão Nativas
+## 3. The 15 Native Specialized Decision Recipes
 
-O ALR traz 15 receitas cognitivas compiladas em Rust (`crates/alr-agent/src/recipes.rs`):
+ALR ships 15 cognitive recipes compiled in Rust (`crates/alr-agent/src/recipes.rs`):
 
-1. **`AmountExtractor`**: Extração e normalização de quantias monetárias (BRL, USD, EUR), detecção de intervalos e conversão para float sem regex frágil.
-2. **`PhoneValidator`**: Validação de telefones com normalização E.164, detecção de DDD, dígito 9 e identificação de celular vs fixo.
-3. **`EntityAligner`**: Alinhamento semântico entre esquemas heterogêneos de bancos de dados para migração automática.
-4. **`CitationChecker`**: Verificação formal de citações RAG contra documentos de referência e cálculo de fidelidade semântica (*hallucination detector*).
-5. **`SqlGuardrail`**: Auditoria léxica e de AST de queries SQL (bloqueio de injeção SQL, deleção em massa sem WHERE e comandos perigosos).
-6. **`RerankRecipe`**: Ranqueamento de passagens recuperadas combinando pontuações léxicas e semânticas.
-7. **`SemanticSearchRecipe`**: Identificação da melhor resposta entre passagens candidatas com flag booleana `has_answer`.
-8. **`RagFilterRecipe`**: Filtro de relevância de documentos antes da injeção no contexto do agente.
-9. **`DateExtractionRecipe`**: Extração de datas absolutas e relativas ("ontem", "daqui a 3 dias") convertidas para ISO 8601.
-10. **`FunctionCallingDecisionRecipe`**: Escolha determinística da melhor ferramenta a invocar e validação de argumentos obrigatórios.
-11. **`SkillSuggestionRecipe`**: Recomendação da melhor habilidade do repositório para o objetivo do usuário.
-12. **`VerificationGateRecipe`**: Auditoria de propostas e planos gerados antes da execução física.
-13. **`FeatureExtractionRecipe`**: Extração de atributos analíticos (urgência, sentimento, complexidade técnica).
-14. **`HierarchicalClassificationRecipe`**: Classificação taxonômica em árvore hierárquica (Categoria $\to$ Subcategoria $\to$ Especialidade).
-15. **`StructureRecoveryRecipe`**: Reconstrução da estrutura de documentos a partir de texto bruto desformatado.
-
----
-
-## 4. Os 5 Casos de Domínio Corporativo
-
-Em `crates/alr-agent/src/domain_cases.rs`, o ALR possui os 5 casos canônicos de missão crítica:
-1. **`CustomerWorkflowCase`**: Validação de formulários de suporte (estorno, substituição, alteração de endereço).
-2. **`DroneTelemetryRiskCase`**: Avaliação de risco em voos de drones com telemetria contínua e acionamento de RTL (*Return to Launch*) ou freio de emergência.
-3. **`DoomDecisionCase`**: Seleção de ações em ambientes de alta cadência e jogos de ação em tempo real.
-4. **`SilentApiFailureDetector`**: Detecção de falhas silenciosas em APIs externas (payloads vazios que retornam HTTP 200).
-5. **`MediaSegmentClassifier`**: Classificação de segmentos de podcasts e vídeos (`sponsor`, `intro`, `content`).
+1. **`AmountExtractor`**: Extraction and normalization of monetary amounts (BRL, USD, EUR), range detection and float conversion without brittle regexes.
+2. **`PhoneValidator`**: Phone validation with E.164 normalization, area-code (DDD) detection, the leading 9 digit, and mobile vs. landline identification.
+3. **`EntityAligner`**: Semantic alignment between heterogeneous database schemas for automated migration.
+4. **`CitationChecker`**: Formal verification of RAG citations against reference documents and semantic-fidelity scoring (*hallucination detector*).
+5. **`SqlGuardrail`**: Lexical and AST auditing of SQL queries (SQL-injection blocking, bulk deletion without WHERE, and dangerous commands).
+6. **`RerankRecipe`**: Ranking of retrieved passages combining lexical and semantic scores.
+7. **`SemanticSearchRecipe`**: Identification of the best answer among candidate passages with a `has_answer` boolean flag.
+8. **`RagFilterRecipe`**: Document relevance filtering before injection into the agent context.
+9. **`DateExtractionRecipe`**: Extraction of absolute and relative dates ("yesterday", "in 3 days") converted to ISO 8601.
+10. **`FunctionCallingDecisionRecipe`**: Deterministic choice of the best tool to invoke and validation of required arguments.
+11. **`SkillSuggestionRecipe`**: Recommendation of the best skill in the repository for the user's goal.
+12. **`VerificationGateRecipe`**: Auditing of generated proposals and plans before physical execution.
+13. **`FeatureExtractionRecipe`**: Extraction of analytical attributes (urgency, sentiment, technical complexity).
+14. **`HierarchicalClassificationRecipe`**: Taxonomic classification in a hierarchical tree (Category $\to$ Subcategory $\to$ Specialty).
+15. **`StructureRecoveryRecipe`**: Reconstruction of document structure from raw unformatted text.
 
 ---
 
-## 5. Especificação da API `/v1/systemone`
+## 4. The 5 Enterprise Domain Cases
 
-O endpoint oficial é servido em `POST http://localhost:3000/v1/systemone` (ou `/api/v1/systemone`):
+In `crates/alr-agent/src/domain_cases.rs`, ALR ships the 5 canonical mission-critical cases:
+1. **`CustomerWorkflowCase`**: Support form validation (refund, replacement, address change).
+2. **`DroneTelemetryRiskCase`**: Risk assessment on drone flights with continuous telemetry and RTL (*Return to Launch*) or emergency-brake triggering.
+3. **`DoomDecisionCase`**: Action selection in high-cadence environments and real-time action games.
+4. **`SilentApiFailureDetector`**: Detection of silent failures in external APIs (empty payloads that still return HTTP 200).
+5. **`MediaSegmentClassifier`**: Classification of podcast and video segments (`sponsor`, `intro`, `content`).
 
-### Formato da Requisição (JSON)
+---
+
+## 5. `/v1/systemone` API Specification
+
+The official endpoint is served at `POST http://localhost:3000/v1/systemone` (or `/api/v1/systemone`):
+
+### Request Format (JSON)
 ```json
 {
   "state": "O cliente disse: Achei a proposta ótima, mas cinco mil reais está muito caro pro meu orçamento agora.",
@@ -167,7 +167,7 @@ O endpoint oficial é servido em `POST http://localhost:3000/v1/systemone` (ou `
 }
 ```
 
-### Formato da Resposta (JSON)
+### Response Format (JSON)
 ```json
 {
   "answers": {
@@ -216,14 +216,14 @@ O endpoint oficial é servido em `POST http://localhost:3000/v1/systemone` (ou `
 
 ---
 
-## 6. Como Iniciar e Usar no seu Projeto
+## 6. How to Start and Use It in Your Project
 
-### 1. Iniciar o Motor ALR
+### 1. Start the ALR Engine
 ```bash
 cargo run -p alr-cli -- playground --port 3000
 ```
 
-### 2. Disparar uma Consulta via cURL
+### 2. Send a Request via cURL
 ```bash
 curl -X POST http://localhost:3000/v1/systemone \
   -H "Content-Type: application/json" \
@@ -243,7 +243,7 @@ curl -X POST http://localhost:3000/v1/systemone \
   }'
 ```
 
-### 3. Integração com Python (Compatível com `requests` ou SDK JEV)
+### 3. Python Integration (Compatible with `requests` or the JEV SDK)
 ```python
 import requests
 
@@ -267,12 +267,12 @@ payload = {
 }
 
 resp = requests.post("http://localhost:3000/v1/systemone", json=payload).json()
-print("Time:", resp["answers"]["time"]["choice"])
-print("Probabilidade de Urgência:", resp["answers"]["urgente"]["noul"])
-print(f"Latência: {resp['latency_micros']} µs (Custo: $0.00)")
+print("Queue:", resp["answers"]["time"]["choice"])
+print("Urgency probability:", resp["answers"]["urgente"]["noul"])
+print(f"Latency: {resp['latency_micros']} µs (Cost: $0.00)")
 ```
 
-### 4. Integração com Node.js / TypeScript
+### 4. Node.js / TypeScript Integration
 ```typescript
 const response = await fetch("http://localhost:3000/v1/systemone", {
   method: "POST",
@@ -295,15 +295,15 @@ const response = await fetch("http://localhost:3000/v1/systemone", {
 
 const data = await response.json();
 console.log(data.answers.intencao.choice); // "perguntar_preco"
-console.log(`Decisão tomada em ${data.latency_micros} µs`);
+console.log(`Decision made in ${data.latency_micros} µs`);
 ```
 
 ---
 
-## 7. Boas Práticas e Diretrizes de Design
+## 7. Best Practices and Design Guidelines
 
-1. **Faça perguntas independentes sobre o mesmo estado juntas**: O ALR processa todas as perguntas do dicionário `questions` em uma só chamada em sub-milissegundo.
-2. **Defina critérios explícitos e contrastantes**: Se houver dúvida ou ambiguidade, forneça descrições que diferenciem casos de borda e sempre inclua uma opção `nenhuma` ou fallback quando nada puder se aplicar.
-3. **Use `Noul` para decisões de Sim/Não**: Mais rápido e sem necessidade de definir chaves redundantes.
-4. **Use `Score` para ranqueamento e prioridade**: Evita empates e fornece um valor contínuo que reflete o peso das probabilidades em cada nível.
-5. **Aproveite a Memória de Aprendizado**: Quando uma decisão exigir nova regra, utilize o ciclo cognitivo do ALR para ensinar a LLM uma única vez e cristalizar o resultado no `LearningLedger`.
+1. **Ask independent questions about the same state together**: ALR processes every question in the `questions` dictionary in one sub-millisecond call.
+2. **Define explicit, contrasting criteria**: When there is doubt or ambiguity, provide descriptions that separate edge cases and always include a fallback option when nothing applies.
+3. **Use `Noul` for yes/no decisions**: Faster and no need to define redundant keys.
+4. **Use `Score` for ranking and priority**: Avoids ties and provides a continuous value that reflects the probability mass at each level.
+5. **Lean on the learning memory**: When a decision needs a new rule, use the ALR cognitive cycle to teach the LLM once and crystallize the result in the `LearningLedger`.

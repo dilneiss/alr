@@ -1,0 +1,460 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "corpus_id": "v9_9_generated_decisions_v1",
+  "generator": "scripts/build_v9_9_decisions_corpus.py",
+  "provenance": {
+    "kind": "template_generated",
+    "human_annotated": false,
+    "public_benchmark": false,
+    "sealed_source": false,
+    "how_ground_truth_is_derived": "Each evidence excerpt is generated from a structured fact bundle, so its relation to the question's intended answer is constructed rather than inferred: a record asserting P is `supporting` for question P, `contradicting` for question not-P, and `contextual` otherwise.",
+    "what_this_does_not_measure": "Human annotation agreement or real-world citation quality. It measures whether the runtime's emitted polarity matches intended semantics on controlled facts."
+  },
+  "counts": {
+    "scenarios": 48,
+    "questions": 240,
+    "evidence_records": 204,
+    "families": [
+      "vendor",
+      "refund",
+      "pix",
+      "contract"
+    ],
+    "per_family": 12
+  },
+  "scenarios": [
+    {
+      "scenario_id": "v99_vendor_000",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_000.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_000.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "14e14dcc7f7a9ff9f0b665836ba705d64bc362313109023b74bc4d6cdd3f3073"
+    },
+    {
+      "scenario_id": "v99_vendor_001",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_001.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_001.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "9acac73e0656452a80e4cd54ff9db066dda8aa25cce68c1bab7d2c04bdc49831"
+    },
+    {
+      "scenario_id": "v99_vendor_002",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_002.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_002.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "f6ff5e69769322169ba72b15a5be0f56f88c53e2205a77f42a486d143def1463"
+    },
+    {
+      "scenario_id": "v99_vendor_003",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_003.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_003.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "fae628a9653cfedc1720c0e6eef0eaf7316cf30291df7d612a1036a8b57194d2"
+    },
+    {
+      "scenario_id": "v99_vendor_004",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_004.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_004.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "b17e0d37041919e19ab731882afb96dc157ca96d489b5af2b292637ec06b6f1d"
+    },
+    {
+      "scenario_id": "v99_vendor_005",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_005.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_005.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "0ace3667bdd2841b72a22f952cca94f410c1091bcf01e3125b62724e0e6df327"
+    },
+    {
+      "scenario_id": "v99_vendor_006",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_006.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_006.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "b52e9d9d17e23a2179329c7d0743345b995d17f7e056a41773e0e9a64e2a87fb"
+    },
+    {
+      "scenario_id": "v99_vendor_007",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_007.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_007.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "fc4c3aff0941396c564ba0d7002598a3cdb40e939ddadc343bb64f991d0a4d53"
+    },
+    {
+      "scenario_id": "v99_vendor_008",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_008.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_008.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "2ec51ebdb976fcd4683e87df5125d89938905e4a6b9c878e84afbc87dd764747"
+    },
+    {
+      "scenario_id": "v99_vendor_009",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_009.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_009.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "9ff8ed32bca0b179cbbd48679671be17c92900102b9cff89e18f50e9fe5996de"
+    },
+    {
+      "scenario_id": "v99_vendor_010",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_010.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_010.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "0db1f817e59c87a0846e6c1bb690f5f411d56f7d1eae5200de8462834c39e1f4"
+    },
+    {
+      "scenario_id": "v99_vendor_011",
+      "family": "vendor",
+      "request": "data/eval/decisions/v9_9/requests/v99_vendor_011.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_vendor_011.json",
+      "questions": 5,
+      "evidence": 5,
+      "request_sha256": "6ddcc2d1c5256c6608cdc2649c05984683aef073923df9d92155fc3b1016712e"
+    },
+    {
+      "scenario_id": "v99_refund_000",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_000.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_000.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "27aea55d6c5d3b69b89e1832228a40d41a94e903bcbb1d8876984598b4e6aa5a"
+    },
+    {
+      "scenario_id": "v99_refund_001",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_001.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_001.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "7c569c6b8cf9a04e131841d8ef84dc0f5638a0486155f37ccb33e026be4ebfba"
+    },
+    {
+      "scenario_id": "v99_refund_002",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_002.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_002.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "62d418512ddfaab9080f7228f548d330adb0221bc608cdaf83570db898836c42"
+    },
+    {
+      "scenario_id": "v99_refund_003",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_003.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_003.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "59005c3e624c50c207892729a83ad8f9e648092eea24c99ec8fb5be86a4681f3"
+    },
+    {
+      "scenario_id": "v99_refund_004",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_004.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_004.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "9dfe36b9f0e90e26c6c2d3bfb3640c8ed16ee9d867c956cf25cdaac17dc3c3a4"
+    },
+    {
+      "scenario_id": "v99_refund_005",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_005.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_005.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "a738a903246748268c7eee153119926b5ddbac96e7c7d2b7665e4d4ee4d56e8b"
+    },
+    {
+      "scenario_id": "v99_refund_006",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_006.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_006.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "bf4cdd21320070b93ac697b071aa9d9388678988947a283c1c2f3f352afdd4de"
+    },
+    {
+      "scenario_id": "v99_refund_007",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_007.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_007.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "9aa2612783119cc5ffcfd835fe4fc12350c235e2901b0eeea126f9e31a833661"
+    },
+    {
+      "scenario_id": "v99_refund_008",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_008.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_008.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "a617f3a9c3ef7007e5fe41348188ea3d43eda40cc47c61b4389e738615aaee7b"
+    },
+    {
+      "scenario_id": "v99_refund_009",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_009.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_009.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "f55da5b5fa1bc7b6d2b52ff1a65703d867d8dca608cc51566008f80c0f0cb320"
+    },
+    {
+      "scenario_id": "v99_refund_010",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_010.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_010.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "d98b4694fc8590f93813e478e7a1c0c4859bde10d9a8d8ef6a982754df22bc50"
+    },
+    {
+      "scenario_id": "v99_refund_011",
+      "family": "refund",
+      "request": "data/eval/decisions/v9_9/requests/v99_refund_011.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_refund_011.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "030aedde0da27feefd0784e2c220ccefac2c0df8ec1e78d3dd2bdfa0645bea8c"
+    },
+    {
+      "scenario_id": "v99_pix_000",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_000.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_000.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "18e2959d605a7645e1b570df6e36cfc6b666af913a32c766ff20a685bedaf092"
+    },
+    {
+      "scenario_id": "v99_pix_001",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_001.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_001.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "8a2fede9a476da49b3d7be627a8f17e55e73a370cdb56cf029962abd009fd6d7"
+    },
+    {
+      "scenario_id": "v99_pix_002",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_002.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_002.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "74fe86ca4bc59d3f48335d1c49b31ea3f798b4c4d5fe5da41c08610ef4c19391"
+    },
+    {
+      "scenario_id": "v99_pix_003",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_003.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_003.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "57349bc9534fe59bee513576780c62b2958ccb8c0cc5adab5585a2888c8e16a4"
+    },
+    {
+      "scenario_id": "v99_pix_004",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_004.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_004.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "504449d54d8addca4ee30b24331915ba2f273ebd8b787d8d233a9b8abb404727"
+    },
+    {
+      "scenario_id": "v99_pix_005",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_005.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_005.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "66123339aa3db7bce9d73a1aa2fc4737d3d7460d2f5d7e1bc3842266be5279be"
+    },
+    {
+      "scenario_id": "v99_pix_006",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_006.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_006.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "5e6ef4aa2b8f379d9271c5cc72011c194e72b17df0145568212b520e14507869"
+    },
+    {
+      "scenario_id": "v99_pix_007",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_007.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_007.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "8651e7c6cf30144a00aac6de198df248e4aff3159bcf10eee613b391c7e76423"
+    },
+    {
+      "scenario_id": "v99_pix_008",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_008.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_008.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "cbd105a9038f0724513f3decdd812fa686c4f698835862618a8c44030127f159"
+    },
+    {
+      "scenario_id": "v99_pix_009",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_009.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_009.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "d1a675a02a1582cb9f8275e6b7e2a05ae9c330150158a898e1cd6cfc4e188969"
+    },
+    {
+      "scenario_id": "v99_pix_010",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_010.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_010.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "107cb2ecbb35d73a2497f3a2bdd566377b4213ffb22a64c8ee383ba5d76c61da"
+    },
+    {
+      "scenario_id": "v99_pix_011",
+      "family": "pix",
+      "request": "data/eval/decisions/v9_9/requests/v99_pix_011.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_pix_011.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "342b4649186004c34635d6e55d53afb1f4afd77eb3b84d5b64aa222ca5969160"
+    },
+    {
+      "scenario_id": "v99_contract_000",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_000.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_000.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "8e820a3b5dec8c1b8dedc02b7c3caa07bca1f58e72eb3e17648a9b97a6d0509a"
+    },
+    {
+      "scenario_id": "v99_contract_001",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_001.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_001.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "e49cf1ab4d5983d2863e883168b9a794900a660f3dc0a78c7ee1f42506881b80"
+    },
+    {
+      "scenario_id": "v99_contract_002",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_002.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_002.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "1d28ca66f1e170084f52325cfadb4f72023e38f57ea7a282cbf9c5c60920bb8d"
+    },
+    {
+      "scenario_id": "v99_contract_003",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_003.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_003.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "02ba8dfa43a41f6a052418f8e6c9a5d9acba9b4b476a3df778afc3118d0aecba"
+    },
+    {
+      "scenario_id": "v99_contract_004",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_004.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_004.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "631254978a49a95278765c141465b271a3ff8512f51150b49e74a62ae11aaad6"
+    },
+    {
+      "scenario_id": "v99_contract_005",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_005.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_005.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "c739e1ca364a7386001be31e03c116a19a64b838a43429add89bd1cc53e8f3ad"
+    },
+    {
+      "scenario_id": "v99_contract_006",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_006.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_006.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "b097120fbce84202a2393d78c50ed14f52d8bddfeccbc52f924d6f21ce21aac4"
+    },
+    {
+      "scenario_id": "v99_contract_007",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_007.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_007.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "a5131251f6954a207fe1949f08fc9d10f3762d3351a7ac9c63b9afcb01e0f687"
+    },
+    {
+      "scenario_id": "v99_contract_008",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_008.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_008.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "32a0a9370f76feada1f78e7a30153ac899f54dd7805af90956e316424c9de5db"
+    },
+    {
+      "scenario_id": "v99_contract_009",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_009.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_009.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "888e011658d7a08b250b9afc011c48123cbe685f1eda611ded994afa57ccfee7"
+    },
+    {
+      "scenario_id": "v99_contract_010",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_010.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_010.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "2fc5c4fa12f1eaf2f83b9981066ccddffe6a38f082d4ed6f8c4d7d7953a848ce"
+    },
+    {
+      "scenario_id": "v99_contract_011",
+      "family": "contract",
+      "request": "data/eval/decisions/v9_9/requests/v99_contract_011.json",
+      "gold": "data/eval/decisions/v9_9/gold/v99_contract_011.json",
+      "questions": 5,
+      "evidence": 4,
+      "request_sha256": "1bae746576357251386667cff55bc298b02a44b0c08f47b58d0369912a60dd1c"
+    }
+  ]
+}

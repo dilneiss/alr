@@ -3,6 +3,37 @@
   "$id": "https://alr.local/schemas/v1/decisions-response.schema.json",
   "title": "ALR DecisionsResponse",
   "type": "object",
+  "$defs": {
+    "evidence_citation": {
+      "type": "object",
+      "required": [
+        "evidence_id",
+        "source_type",
+        "sha256",
+        "trust_tier",
+        "relevance",
+        "polarity",
+        "matched_excerpt"
+      ],
+      "properties": {
+        "evidence_id": { "type": "string" },
+        "source_type": { "type": "string" },
+        "uri": { "type": ["string", "null"] },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "trust_tier": {
+          "type": "string",
+          "enum": ["verified_internal", "trusted_external", "unverified"]
+        },
+        "relevance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "polarity": {
+          "type": "string",
+          "enum": ["supporting", "contradicting", "conflicting", "contextual"],
+          "description": "Canonical citation polarity. Exactly one spelling per value; the legacy spellings `supports`, `contradicts` and `context` from V9.8-and-earlier artifacts are accepted on input only and never emitted."
+        },
+        "matched_excerpt": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
   "required": [
     "schema",
     "request_id",
@@ -83,8 +114,14 @@
           "calibrated_probability": { "type": ["number", "null"] },
           "calibration_status": { "type": "string" },
           "score_details": { "type": "object" },
-          "citations": { "type": "array" },
-          "contradicting_citations": { "type": "array" },
+          "citations": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/evidence_citation" }
+          },
+          "contradicting_citations": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/evidence_citation" }
+          },
           "reasoning": { "type": "string" },
           "refusal_reason": { "type": ["string", "null"] },
           "order_invariant": { "type": "boolean" },

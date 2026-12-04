@@ -93,3 +93,20 @@ Existing compatibility routes (`/v1/systemone`, `/api/v1/decisions`, `alr.decide
 | `409 Conflict` | `consistency: "strong"` detected an active artifact generation, commit epoch, continual adapter generation, or revocation transition during batch execution. |
 | `413 Payload Too Large` | Evidence count, excerpt size, or total evidence byte cap exceeded. |
 | `423 Locked` | Serving runtime is quarantined pending restore reconciliation. |
+
+---
+
+## Citation Polarity
+
+Every entry in `citations` and `contradicting_citations` carries `polarity`, which states what the cited record does to the answer. The vocabulary is **closed**: exactly four wire values exist (`alr_models::decisions::CitationPolarity`).
+
+| `polarity` | Meaning |
+|---|---|
+| `supporting` | The record supports the resolved answer (`citations`). |
+| `contradicting` | The record contradicts the resolved answer (`contradicting_citations`). |
+| `conflicting` | The record is internally inconsistent about the proposition. |
+| `contextual` | The record is relevant background, neither support nor contradiction. |
+
+`polarity` is a typed enum, not a free-form string: an unknown value is a deserialization error, never a silent fallback. Before V9.9 the runtime emitted five spellings from different code paths (`supporting`, `supports`, `contradicts`, `contradicting`, `context`, `conflicting`), so a consumer keying on one spelling silently dropped citations emitted by another.
+
+**Compatibility is one-directional.** Response payloads always carry a canonical value. Reading an older artifact (V9.8 and earlier) still works: the legacy spellings `supports`, `contradicts` and `context` are accepted on input and collapse onto `supporting`, `contradicting` and `contextual`. Committed evidence files under `models/frozen/*/evidence/` are historical records and were deliberately **not** rewritten.

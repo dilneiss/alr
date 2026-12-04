@@ -36,7 +36,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-/// Decodificador Base64 puro em Rust (Zero dependências externas)
+/// Pure Rust Base64 decoder (zero external dependencies)
 pub fn decode_base64(input: &str) -> Option<Vec<u8>> {
     let clean: String = input
         .split(',')
@@ -78,7 +78,7 @@ pub fn decode_base64(input: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// Motores Reais e Não-Mockados do ALR para o Playground
+/// ALR real, non-mocked engines for the Playground
 pub struct PlaygroundRealEngines {
     pub cctv_engine: Arc<Mutex<CctvSurveillanceEngine>>,
     pub attribute_extractor: Arc<VisualAttributeExtractor>,
@@ -198,7 +198,7 @@ impl PlaygroundRealEngines {
     // 1. VISÃO COMPUTACIONAL: ATRIBUTOS E DETECÇÃO DE ERROS EM IMAGEM REAL
     // =========================================================================
 
-    /// Processa uma imagem real (enviada em Base64 ou gerada via preset) usando o VisualAttributeExtractor e ScreenErrorDetector
+    /// Processes a real image (sent as Base64 or generated from a preset) using the VisualAttributeExtractor and ScreenErrorDetector
     pub fn process_image_attributes(
         &self,
         image_base64: Option<&str>,
@@ -263,7 +263,7 @@ impl PlaygroundRealEngines {
         }))
     }
 
-    /// Gera imagens de alta fidelidade para os presets de teste
+    /// Generates high-fidelity images for the test presets
     fn generate_preset_image(preset: &str) -> RawImage {
         match preset {
             "tenis_nike" => {
@@ -322,7 +322,7 @@ impl PlaygroundRealEngines {
     // 2. CÂMERA CCTV: PROCESSAMENTO TEMPORAL & DETECÇÃO REAL DE INVASÃO
     // =========================================================================
 
-    /// Processa um quadro da câmera no CctvSurveillanceEngine com detecção de movimento real
+    /// Processes a camera frame in the CctvSurveillanceEngine with real motion detection
     pub fn process_cctv_frame(
         &self,
         frame_idx: u64,
@@ -492,7 +492,7 @@ impl PlaygroundRealEngines {
         }))
     }
 
-    /// Retorna a árvore de taxonomia cadastrada no ALR
+    /// Returns the taxonomy tree registered in ALR
     pub fn get_taxonomy_tree(&self) -> Value {
         let cat = self.categorizer.read();
         let categories = &cat.taxonomy.path_index;
@@ -502,7 +502,7 @@ impl PlaygroundRealEngines {
         })
     }
 
-    /// Cristaliza uma correção humana como skill determinística de categorização
+    /// Crystallizes a human correction as a deterministic categorization skill
     pub fn learn_correction(&self, title: &str, correct_category: &str) -> Result<Value> {
         let t0 = Instant::now();
         let tags: Vec<String> = correct_category
@@ -527,9 +527,9 @@ impl PlaygroundRealEngines {
         }))
     }
 
-    /// Persiste a taxonomia do usuário no Qdrant e recupera os três candidatos semânticos.
-    /// Se o serviço estiver indisponível, mantém a demonstração operacional com o mesmo
-    /// cálculo vetorial local e declara explicitamente o backend de contingência.
+    /// Persists the user taxonomy in Qdrant and retrieves the three semantic candidates.
+    /// If the service is unavailable, it keeps the demo operational with the same
+    /// local vector computation and explicitly declares the contingency backend.
     pub async fn categorize_with_custom_categories(
         &self,
         title: &str,

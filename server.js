@@ -1,6 +1,6 @@
 // =============================================================================
-// Copiloto de Call de Vendas ALR (TypeSafe Jev Decision Engine)
-// Servidor HTTP e Proxy Reverso Isolado - Node.js Puro (Sem Dependências)
+// ALR Sales Call Copilot (TypeSafe Jev Decision Engine)
+// Isolated HTTP Server and Reverse Proxy - Pure Node.js (No Dependencies)
 // =============================================================================
 
 const http = require('http');
@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const url = require('url');
 
-// 1. Carregador Manual de Arquivo .env (Zero Dependências)
+// 1. Manual .env Loader (Zero Dependencies)
 function loadEnv() {
   const envPath = path.join(__dirname, '.env');
   if (!fs.existsSync(envPath)) return;
@@ -31,7 +31,7 @@ function loadEnv() {
       }
     }
   } catch (err) {
-    console.warn('[ENV] Aviso ao carregar .env:', err.message);
+    console.warn('[ENV] Warning while loading .env:', err.message);
   }
 }
 
@@ -41,7 +41,7 @@ const PORT = parseInt(process.env.PORT || '3001', 10);
 const ALR_API_URL = process.env.ALR_API_URL || 'http://localhost:3000/v1/systemone';
 const ALR_API_KEY = process.env.ALR_API_KEY || '';
 
-// 2. MIME Types suportados para entrega de assets estáticos
+// 2. MIME types supported for static asset delivery
 const MIME_TYPES = {
   '.html': 'text/html; charset=UTF-8',
   '.js': 'application/javascript; charset=UTF-8',
@@ -54,7 +54,7 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
 };
 
-// 3. Função de Despacho HTTP / HTTPS para a nossa API do ALR
+// 3. HTTP / HTTPS dispatch function for the ALR API
 function forwardToAlr(bodyBuffer, clientReq, clientRes) {
   const targetUrl = new url.URL(ALR_API_URL);
   const isHttps = targetUrl.protocol === 'https:';
@@ -67,7 +67,7 @@ function forwardToAlr(bodyBuffer, clientReq, clientRes) {
     'Accept': 'application/json',
   };
 
-  // Se houver chave/token configurado no .env, adiciona no header sem jamais expor ao cliente
+  // If a key/token is configured in .env, add it to the header without ever exposing it to the client
   if (ALR_API_KEY && ALR_API_KEY.trim() !== '') {
     headers['Authorization'] = ALR_API_KEY.startsWith('Bearer ')
       ? ALR_API_KEY
@@ -106,18 +106,18 @@ function forwardToAlr(bodyBuffer, clientReq, clientRes) {
     if (!clientRes.headersSent) {
       clientRes.writeHead(504, { 'Content-Type': 'application/json' });
       clientRes.end(JSON.stringify({
-        error: 'Timeout de 10s na conexão com o backend ALR',
+        error: '10s timeout while connecting to the ALR backend',
         target: ALR_API_URL,
       }));
     }
   });
 
   alrReq.on('error', (err) => {
-    console.error(`[ALR PROXY ERROR] Falha ao conectar em ${ALR_API_URL}:`, err.message);
+    console.error(`[ALR PROXY ERROR] Failed to connect to ${ALR_API_URL}:`, err.message);
     if (!clientRes.headersSent) {
       clientRes.writeHead(502, { 'Content-Type': 'application/json' });
       clientRes.end(JSON.stringify({
-        error: `Não foi possível conectar ao motor ALR em ${ALR_API_URL}. Certifique-se de que o ALR está rodando (cargo run -p alr-cli -- playground --port 3000).`,
+        error: `Could not connect to the ALR engine at ${ALR_API_URL}. Make sure ALR is running (cargo run -p alr-cli -- playground --port 3000).`,
         details: err.message,
       }));
     }
@@ -127,11 +127,11 @@ function forwardToAlr(bodyBuffer, clientReq, clientRes) {
   alrReq.end();
 }
 
-// 3.5. Gerador de Quebra de Objeção via Professor LLM / Motor Semântico do ALR
+// 3.5. Objection-Handling Generator via LLM Teacher / ALR Semantic Engine
 async function generateLlmObjection(customerSpeech, conversationContext) {
   const norm = customerSpeech.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-  // 1. Se houver chave LLM (OpenAI ou OpenRouter), pode consultar a API externa
+  // 1. If an LLM key is available (OpenAI or OpenRouter), the external API may be queried
   const apiKey = process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY;
   const baseUrl = process.env.LLM_BASE_URL || (process.env.OPENROUTER_API_KEY ? 'https://openrouter.ai/api/v1' : 'https://api.openai.com/v1');
   const model = process.env.LLM_MODEL || (process.env.OPENROUTER_API_KEY ? 'openai/gpt-4o-mini' : 'gpt-4o-mini');
@@ -143,19 +143,19 @@ async function generateLlmObjection(customerSpeech, conversationContext) {
         messages: [
           {
             role: 'system',
-            content: `Você é o Professor Cognitivo do ALR para Vendas de Agentes de IA para PME.
-O cliente soltou uma objeção nova que o vendedor não tem cadastrada.
-Responda EXCLUSIVAMENTE um objeto JSON válido (sem markdown, sem blocos de código):
+            content: `You are the ALR Cognitive Teacher for AI Agent Sales to SMBs.
+The customer raised a new objection that the salesperson does not have on file.
+Reply EXCLUSIVELY with a valid JSON object (no markdown, no code blocks) in Brazilian Portuguese:
 {
-  "id": "slug_curto_sem_acentos",
-  "name": "Nome Curto da Objeção",
-  "triggers": "gatilhos, palavras-chave separadas por virgula",
-  "argument": "Argumento persuasivo e direto de 2 a 3 frases para o vendedor falar agora na call."
+  "id": "short_slug_without_accents",
+  "name": "Short Objection Name",
+  "triggers": "triggers, comma-separated keywords",
+  "argument": "Persuasive and direct argument of 2 to 3 sentences for the salesperson to say on the call right now."
 }`
           },
           {
             role: 'user',
-            content: `Contexto anterior da call:\n${conversationContext || 'Nenhum'}\n\nFala do cliente:\n"${customerSpeech}"`
+            content: `Earlier call context:\n${conversationContext || 'None'}\n\nCustomer speech:\n"${customerSpeech}"`
           }
         ],
         temperature: 0.3
@@ -205,11 +205,14 @@ Responda EXCLUSIVAMENTE um objeto JSON válido (sem markdown, sem blocos de cód
         };
       }
     } catch (llmErr) {
-      console.warn('[LLM TEACHER] Falha na chamada externa, usando motor semântico local do ALR:', llmErr.message);
+      console.warn('[LLM TEACHER] External call failed, using the local ALR semantic engine:', llmErr.message);
     }
   }
 
-  // 2. Motor Semântico Local do ALR (Custo zero, offline e resiliente)
+  // 2. Local ALR Semantic Engine (zero cost, offline and resilient).
+  // The catalog below (names, triggers and arguments) is pt-BR fixture data: these are
+  // the canned replies matched against Brazilian customer speech, so they stay as-is.
+  // i18n-exempt:start
   if (norm.includes('lgpd') || norm.includes('sigilo') || norm.includes('privacidade') || norm.includes('nda') || norm.includes('juridico') || norm.includes('vazar')) {
     return {
       id: 'conformidade_lgpd_sigilo',
@@ -246,7 +249,7 @@ Responda EXCLUSIVAMENTE um objeto JSON válido (sem markdown, sem blocos de cód
     };
   }
 
-  // Fallback Genérico Estruturado
+  // Structured generic fallback
   const words = norm.split(/\s+/).filter(w => w.length >= 4);
   const mainKeywords = words.slice(0, 4).join(', ');
   const topicName = words.slice(0, 2).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') || 'Condição Específica';
@@ -259,12 +262,14 @@ Responda EXCLUSIVAMENTE um objeto JSON válido (sem markdown, sem blocos de cód
   };
 }
 
-// 4. Criação do Servidor HTTP
+// i18n-exempt:end
+
+// 4. HTTP server creation
 const server = http.createServer((req, res) => {
   const parsedUrl = new url.URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = parsedUrl.pathname;
 
-  // Habilita preflight CORS
+  // Enable CORS preflight
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
@@ -274,7 +279,7 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
-  // ROTA 1: Proxy para a nossa API do ALR (/alr ou /api/alr)
+  // ROUTE 1: Proxy to the ALR API (/alr or /api/alr)
   if ((pathname === '/alr' || pathname === '/api/alr') && req.method === 'POST') {
     const chunks = [];
     req.on('data', (chunk) => chunks.push(chunk));
@@ -285,7 +290,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // ROTA 1.5: Auto-Aprendizado por LLM (/alr/auto-learn ou /api/alr/auto-learn)
+  // ROUTE 1.5: LLM auto-learning (/alr/auto-learn or /api/alr/auto-learn)
   if ((pathname === '/alr/auto-learn' || pathname === '/api/alr/auto-learn') && req.method === 'POST') {
     const chunks = [];
     req.on('data', (chunk) => chunks.push(chunk));
@@ -297,7 +302,7 @@ const server = http.createServer((req, res) => {
 
         if (!customerSpeech) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
-          return res.end(JSON.stringify({ error: 'customer_speech é obrigatório' }));
+          return res.end(JSON.stringify({ error: 'customer_speech is required' }));
         }
 
         const learned = await generateLlmObjection(customerSpeech, conversationContext);
@@ -319,7 +324,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // ROTA 2: Healthcheck e Informações do Backend (sem expor a chave)
+  // ROUTE 2: Healthcheck and backend information (without exposing the key)
   if (pathname === '/api/health' && req.method === 'GET') {
     res.writeHead(200, {
       'Content-Type': 'application/json',
@@ -327,7 +332,7 @@ const server = http.createServer((req, res) => {
     });
     res.end(JSON.stringify({
       status: 'ok',
-      service: 'ALR Copiloto de Call de Vendas',
+      service: 'ALR Sales Call Copilot',
       alr_api_url: ALR_API_URL,
       has_api_key: Boolean(ALR_API_KEY && ALR_API_KEY.trim() !== ''),
       port: PORT,
@@ -336,15 +341,15 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // ROTA 3: Entrega de Arquivos Estáticos (index.html, etc.)
+  // ROUTE 3: Static file delivery (index.html, etc.)
   if (req.method === 'GET' || req.method === 'HEAD') {
     let filePath = pathname === '/' ? '/index.html' : pathname;
 
-    // Normaliza caminho e previne directory traversal
+    // Normalize the path and prevent directory traversal
     const safePath = path.normalize(filePath).replace(/^(\.\.[\/\\])+/, '');
     let fullPath = path.join(__dirname, safePath);
 
-    // Se não existir na raiz, verifica dentro de ./public
+    // If it does not exist at the root, check inside ./public
     if (!fs.existsSync(fullPath)) {
       fullPath = path.join(__dirname, 'public', safePath);
     }
@@ -358,7 +363,7 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // Se for rota desconhecida, serve o index.html como fallback SPA
+    // For unknown routes, serve index.html as the SPA fallback
     const indexPath = fs.existsSync(path.join(__dirname, 'index.html'))
       ? path.join(__dirname, 'index.html')
       : path.join(__dirname, 'public', 'index.html');
@@ -371,27 +376,27 @@ const server = http.createServer((req, res) => {
     }
 
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=UTF-8' });
-    res.end('404 Não Encontrado');
+    res.end('404 Not Found');
     return;
   }
 
   res.writeHead(405, { 'Content-Type': 'text/plain' });
-  res.end('Método não permitido');
+  res.end('Method not allowed');
 });
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`\n======================================================`);
-  console.log(`🚀 COPILOTO DE CALL DE VENDAS ALR INICIADO`);
+  console.log(`🚀 ALR SALES CALL COPILOT STARTED`);
   console.log(`======================================================`);
   console.log(`📡 URL Local:      http://localhost:${PORT}`);
   console.log(`⚡ Proxy ALR API:   ${ALR_API_URL}`);
-  console.log(`🔒 Autenticação:   ${ALR_API_KEY ? 'Ativada (Protegida no Backend)' : 'Sem chave (Acesso Direto)'}`);
+  console.log(`🔒 Authentication:  ${ALR_API_KEY ? 'Enabled (Protected in the Backend)' : 'No key (Direct Access)'}`);
   console.log(`======================================================\n`);
 });
 
-// Tratamento de Encerramento Gracioso
+// Graceful shutdown handling
 process.on('SIGINT', () => {
-  console.log('\nEncerrando Copiloto ALR...');
+  console.log('\nShutting down the ALR Copilot...');
   server.close(() => process.exit(0));
 });
 

@@ -3044,9 +3044,23 @@ fn main() {
         p5m_p
     };
 
+    // Candidate pinning. The default working artifact and the frozen submission
+    // artifact are NOT the same file, so a reproduction that wants to qualify the
+    // *frozen* candidate must be able to name it. `--v98-primary <path>` (or the
+    // `ALR_V98_PRIMARY` environment variable) pins the candidate without changing
+    // any metric definition or threshold; the default is unchanged.
+    let pinned_v98 = args
+        .windows(2)
+        .find(|w| w[0] == "--v98-primary")
+        .map(|w| w[1].clone())
+        .or_else(|| std::env::var("ALR_V98_PRIMARY").ok())
+        .filter(|p| !p.is_empty() && Path::new(p).exists());
     let v98_primary_p = "models/v9_8/v9_8_primary.alrsr1";
     let v98_p5m_p = "data/models/v9_8/v98_pareto_p5m_seed11.alrsr1";
-    let v98_primary_path = if Path::new(v98_primary_p).exists() {
+    let v98_primary_path = if let Some(p) = pinned_v98.as_deref() {
+        println!("Pinned V9.8 candidate: {p}");
+        p
+    } else if Path::new(v98_primary_p).exists() {
         v98_primary_p
     } else {
         v97_primary_path

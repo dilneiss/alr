@@ -34,7 +34,7 @@ ALR V5 set out to prove or disprove with independent public benchmarks whether t
 | Continual retention (10 domains / B77 stream) | Reservoir / Diversity only | **`ClassBalancedReservoir` (`150/150` / `77/77` classes, `64 KB` cap)** | [`v5-retention.json`](../../data/audit/v5/v5-retention.json) |
 | CPU student throughput & paired HTTP ON/OFF | `1.21 ms` p50 (`13.80 ms` p95) | **`69 µs` (`11,397 QPS`)** student; **`0.418 ms` p50 ON vs `0.380 ms` OFF** (`c=1`) | [`v5-perf-bench.json`](../../data/audit/v5/v5-perf-bench.json) |
 | Learning Lab MVP & integration clients | Missing | Live REST + UI workflow, `alr decide`, MCP `alr.decide`, 5 language clients | [`learning_lab.rs`](../../crates/alr-cli/src/learning_lab.rs) |
-| Minimal packaging & optional ONNX | Coupled in default build | `--no-default-features` check passes, `0` weights bundled, release workflow | [`.github/workflows/release.yml`](../../.github/workflows/release.yml) |
+| Minimal packaging & optional ONNX | Coupled in default build | `--no-default-features` check passes, `0` weights bundled, release workflow | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) |
 
 ---
 
@@ -61,7 +61,7 @@ Preserving V4's non-negotiable engineering standard, every strategy that degrade
 2. **Multi-skill closed-world softmax causes extreme false acceptance**: Combining 7 single-domain Banking77 skills without a negative boundary accepted **`87.03%`** of near-topic non-target banking queries and **`74.00%`** of CLINC OOS queries. Training with explicit `__background__` negatives cut those rates by `-62.67` and `-48.00` percentage points, though residual `24%–26%` false acceptance shows that composition across sibling intents should add OOD prototype distance checks alongside softmax probabilities.
 3. **1-layer MLP and unvalidated calibrators are fragile in pure Rust SGD**: Fixed-LR 1-layer dense MLPs collapsed on 150-class CLINC150 (`0.67%` vs `96.93%` convex linear), `Beta` calibration catastrophically misfit L2-regularized probabilities (`NLL 1.766–5.299`), and `Platt` spiked on narrow sparse logit ranges (`NLL 1.943` CLINC / `5.803` ASSIN 2). Validation selection across `[Identity, Temperature, Platt, Isotonic, Beta]` catches these divergences before deployment.
 4. **Pretrained encoder overlap & NLI template limits**: Public encoders (`e5-small`, `minilmv2-l6-mnli`) may have encountered public paraphrases during upstream pretraining; validation improvements reflect public benchmark generalization rather than proprietary blind sets. Meanwhile, NLI zero-shot hypothesis formulation did not rescue rule-based Kit-JEV `Noul` policy checks (`AUC 0.557–0.581`), validating V5's task router splitting deterministic predicates from lexical/entailment checks.
-5. **Local security scan availability**: `cargo-audit` and `cargo-deny` binaries are not installed on this local Windows workstation; dependency auditing (`cargo audit`) is configured as a CI step inside [`.github/workflows/release.yml`](../../.github/workflows/release.yml).
+5. **Local security scan availability**: `cargo-audit` and `cargo-deny` binaries are not installed on this local Windows workstation; dependency auditing (`cargo audit`) is configured as a CI step inside [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
 
 ---
 

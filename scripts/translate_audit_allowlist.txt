@@ -1,0 +1,16 @@
+# Translation-gate exemptions (AGENTS.md section 2.1).
+#
+# Data is exempt: pt-BR state fixtures, tickets, corpora, tokenizer/vocabulary
+# tables and the i18n dictionaries are inputs the engine must parse, not prose
+# about the engine. One path or glob per line; `#` starts a comment.
+#
+# Files that only carry pt-BR fixtures inside otherwise-English prose should use
+# inline `i18n-exempt:start` / `i18n-exempt:end` markers instead of a whole-file
+# entry here, so the rest of the file is still gated.
+
+data/**
+models/**
+static/alr-i18n-en.json
+static/alr-i18n.js
+examples/kit-jev/catalogo/catalogo.json
+package-lock.json

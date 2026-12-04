@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "score_suite": {
+    "path": "data/eval/v9/v9_4_score_suite.jsonl",
+    "rows": 251,
+    "splits": {
+      "train": 92,
+      "cal": 36,
+      "eval": 123
+    },
+    "languages": [
+      "en",
+      "pt-BR"
+    ],
+    "sha256": "dd575d814f6c96c924657c734875e10f58d3088bb04df5b27136746927565ee1"
+  },
+  "decisions_corpus": {
+    "path": "examples/decisions/*.json",
+    "questions": 21,
+    "evidence_records": 14
+  },
+  "seed_artifacts": {
+    "dir": "data/models/v9_8",
+    "files": [
+      "v98_pareto_p5m_seed11.alrsr1",
+      "v98_primary_seed11.alrsr1",
+      "v98_primary_seed23.alrsr1",
+      "v98_primary_seed37.alrsr1",
+      "v98_primary_seed51.alrsr1",
+      "v98_primary_seed71.alrsr1"
+    ],
+    "sha256": {
+      "v98_pareto_p5m_seed11.alrsr1": "5362b5c8399a3ffe1e859a6992dd48e399f932f6734544af7f8f9e17b93bd5ff",
+      "v98_primary_seed11.alrsr1": "053b38ffd35b963d2af614f59b222784a94872a8e0689fc4cfa182eea2079894",
+      "v98_primary_seed23.alrsr1": "77e78c2b3a6a6f706d8861dec3b89cc450b51b2e66ea90ce3eb0ea8835961324",
+      "v98_primary_seed37.alrsr1": "c04e4b2952990befdc131027fb61a030092ba1e2bcb349da04b94ffd4d5f8462",
+      "v98_primary_seed51.alrsr1": "76eeef9aa8e34d252f8e7f5d8da6b2a11cecdec8e06829e7a9aa86e427eebe25",
+      "v98_primary_seed71.alrsr1": "e35e5e39ac6a653aa870cd5bb680ba9c7241dede4b8d8f10ff274a5765f05e1c"
+    }
+  }
+}

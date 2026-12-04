@@ -58,7 +58,7 @@ The **ALR Playground** is the official unified environment for experimenting wit
   <br>
   <h2>🗺️ Route Optimizer on a Real Map (OpenStreetMap, Brazilian ZIP Code & Dynamic VRP)</h2>
   <img src="static/playground-routes-hero.png" alt="ALR Route Optimizer - Routing on a Real OpenStreetMap Map with ZIP Code" width="100%" />
-  <p><em>Figure 5: The ALR route optimizer on a real map (OpenStreetMap / Leaflet) autonomously computing the optimal delivery route from the given ZIP code (e.g. 01310-100 Av. Paulista, São Paulo), with numbered pins, a polyline following real roads, traffic telemetry and a complete manifest.</em></p>
+  <p><em>Figure 5: The ALR route optimizer on a real map (OpenStreetMap / Leaflet) autonomously computing the optimal delivery route from the given ZIP code (e.g. 01310-100 Av. Paulista, São Paulo), with numbered pins, a polyline following real roads, traffic telemetry and a complete manifest.</em></p> <!-- i18n-exempt: proper noun "São Paulo" -->
   <br>
   <h2>📚 ALR Knowledge Center & Tutorial Hub (Modern, Scannable UI)</h2>
   <img src="static/playground-tutorials-modern.png" alt="ALR Knowledge Center & Tutorials - Modern and Scannable UI" width="100%" />
@@ -622,6 +622,7 @@ ALR was built to answer "yes" and prove in practice three fundamental questions 
 
 ### Catalog of the 20 Supported Business Niches at Zero Cost
 
+<!-- i18n-exempt:start — sample Brazilian customer messages (data fixtures) -->
 | ID | Business Niche | Icon | Canonical Article (KB) | Sample Real WhatsApp Message | Autonomy Status |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | 1 | **E-commerce & Retail** | 🛒 | `KB-ECOMM-01` | "Cancelei meu pedido ord_1024 e quero meu reembolso" | **PROVEN (0 Tokens)** |
@@ -644,6 +645,7 @@ ALR was built to answer "yes" and prove in practice three fundamental questions 
 | 18 | **Solar Energy & Utilities** | ☀️ | `KB-SOLAR-01` | "Status da homologação do meu sistema solar fotovoltaico" | **PROVEN (0 Tokens)** |
 | 19 | **Events, Concerts & Tickets** | 🎟️ | `KB-EVENT-01` | "QR Code do ingresso para o show festival deste sábado" | **PROVEN (0 Tokens)** |
 | 20 | **Construction & Renovation** | 🏗️ | `KB-CONST-01` | "Previsão de entrega do material de construção para a obra" | **PROVEN (0 Tokens)** |
+<!-- i18n-exempt:end -->
 
 ---
 
@@ -775,7 +777,7 @@ cargo run -p alr-cli -- playground --port 3000
 ## 🗺️ Urban Route Optimizer on a Real Map (OpenStreetMap)
 
 * **Free Cartographic Layer:** Leaflet + OpenStreetMap integration with no limits or paid API key costs.
-* **ZIP Code Geocoding:** Support for any Brazilian ZIP code (São Paulo, Rio de Janeiro, Belo Horizonte, Curitiba, Brasília).
+* **ZIP Code Geocoding:** Support for any Brazilian ZIP code (São Paulo, Rio de Janeiro, Belo Horizonte, Curitiba, Brasília). <!-- i18n-exempt: proper nouns -->
 * **2-Opt Algorithm in Rust:** Optimization of up to 100 urban stops with one-way street constraints, average speed by peak hour and delivery windows.
 
 To run locally:

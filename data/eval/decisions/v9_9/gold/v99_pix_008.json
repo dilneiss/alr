@@ -1,0 +1,61 @@
+{
+  "dispositivo_incompativel": {
+    "gold_answer": false,
+    "gold_polarity": {
+      "ev_claim": "contextual",
+      "ev_device": "contradicting",
+      "ev_beneficiary": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_device"
+    ]
+  },
+  "beneficiario_recorrente": {
+    "gold_answer": false,
+    "gold_polarity": {
+      "ev_claim": "contextual",
+      "ev_device": "contextual",
+      "ev_beneficiary": "contradicting",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_beneficiary"
+    ]
+  },
+  "fila": {
+    "gold_answer": "revisao_manual",
+    "gold_polarity": {
+      "ev_claim": "contextual",
+      "ev_device": "contextual",
+      "ev_beneficiary": "contextual",
+      "ev_policy": "supporting"
+    },
+    "decisive_evidence": [
+      "ev_policy"
+    ]
+  },
+  "risco": {
+    "gold_answer": 1,
+    "gold_polarity": {
+      "ev_claim": "contextual",
+      "ev_device": "contradicting",
+      "ev_beneficiary": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [
+      "ev_device"
+    ]
+  },
+  "contestacao_registrada": {
+    "gold_answer": "UNKNOWN",
+    "gold_polarity": {
+      "ev_claim": "contextual",
+      "ev_device": "contextual",
+      "ev_beneficiary": "contextual",
+      "ev_policy": "contextual"
+    },
+    "decisive_evidence": [],
+    "gold_state": "UNKNOWN"
+  }
+}

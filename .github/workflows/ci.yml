@@ -1,31 +1,57 @@
-name: CI - Multi-Arch & Quality Gates
+name: CI & Release Pipeline
 
 on:
   push:
     branches: [ main ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      release_channel:
+        description: "Release channel classification"
+        type: choice
+        default: auto
+        options: [ auto, prerelease, stable ]
+      tag_override:
+        description: "Optional explicit tag name (defaults to v<version>-dev.<run>.<sha> on main)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
+# A single workflow run per ref: a newer push to `main` waits for the run in
+# progress instead of starting a second CI/release execution in parallel.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pipeline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  workflow-and-policy-checks:
-    name: Hygiene, Workflows & CPU-Only Policy
+  # Stage 1 - the single source of quality truth. Format, check, clippy, tests,
+  # CPU-only/SBOM policy and the security audit run exactly once per run.
+  quality-gates:
+    name: Quality Gates (Hygiene, Format, Clippy, Tests, SBOM, Audit)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: scripts/requirements-ci.txt
+
+      - uses: Swatinem/rust-cache@v2
 
       - name: Verify Zero Tracked Python Cache Artifacts
         run: |
@@ -36,14 +62,9 @@ jobs:
             exit 1
           fi
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
       - name: Validate Workflow YAML & Release Metadata Logic
-        run: |
-          python3 -m pip install --quiet pyyaml
+        run: |-
+          python3 -m pip install --quiet -r scripts/requirements-ci.txt
           python3 - <<'PY'
           import pathlib, yaml
           for wf in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
@@ -53,32 +74,26 @@ jobs:
           PY
           python3 scripts/prepare_release_metadata.py --sha "${{ github.sha }}" --run-number "${{ github.run_number }}" --notes-out /tmp/ci-release-notes.md
 
-      - name: Check CPU-Only & ONNX-Free Minimal Dependency Trees
+      - name: Verify Documentation Links
+        run: python3 scripts/check_doc_links.py
+
+      # AGENTS.md section 2.1: artifacts are written in English, data fixtures are exempt.
+      # The allowlist carries the policy exemptions and inline `i18n-exempt` blocks mark
+      # pt-BR fixtures inside translated files. The scope lists the areas that are already
+      # translated; it grows as the remaining areas (crates, tests, scripts, examples) are
+      # cleaned up, so the gate never lets a translated area regress.
+      - name: Verify Translation Policy
         run: |
-          python3 scripts/generate_sbom_and_verify_release.py --check-only --out-dir /tmp/ci-sbom --prefix ci-policy
-
-  check-and-test-linux:
-    name: Linux x86_64 (Ubuntu Latest)
-    needs: workflow-and-policy-checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-
-      - uses: Swatinem/rust-cache@v2
+          node scripts/translate_audit.mjs --check \
+            --allowlist scripts/translate_audit_allowlist.txt \
+            --scope deploy,index.html,server.js,teste.js,README.md,README_DEMOS.md
 
       - name: Cargo Format Check
         run: cargo fmt --all -- --check
 
-      - name: Cargo Check Workspace
-        run: cargo check --workspace --locked
-
-      - name: Check Minimal ONNX-Free Profiles
+      - name: Cargo Check Workspace & Minimal ONNX-Free Profiles
         run: |
+          cargo check --workspace --locked
           cargo check -p alr-cli --bin alr --no-default-features --locked
           cargo check -p alr-serve --bin alr-serve --no-default-features --locked
           cargo check -p alr-serve --bin alr-serve --features semantic --locked
@@ -86,12 +101,23 @@ jobs:
       - name: Clippy Warnings Gate
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
+      - name: Fail-closed SBOM generation and CPU-only / ONNX-free policy check
+        run: python3 scripts/generate_sbom_and_verify_release.py --check-only --out-dir dist-verify --prefix alr-verify --report-out dist-verify/policy-report.json
+
       - name: Run Workspace Tests
         run: cargo test --workspace --locked --no-fail-fast
 
-  check-linux-arm64:
-    name: Linux ARM64 (aarch64-unknown-linux-gnu)
-    needs: workflow-and-policy-checks
+      - name: Fail-closed dependency vulnerability audit (cargo-audit)
+        run: |
+          if ! command -v cargo-audit >/dev/null 2>&1; then
+            cargo install cargo-audit --locked
+          fi
+          cargo audit
+
+  # Stage 2a - Linux ARM64 cross-compilation parity.
+  linux-arm64-cross-check:
+    name: Linux ARM64 Cross-Check (aarch64-unknown-linux-gnu)
+    needs: quality-gates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -117,3 +143,243 @@ jobs:
           cargo check --target aarch64-unknown-linux-gnu --workspace --locked
           cargo check --target aarch64-unknown-linux-gnu -p alr-cli --bin alr --no-default-features --locked
           cargo check --target aarch64-unknown-linux-gnu -p alr-serve --bin alr-serve --no-default-features --locked
+
+  # Stage 2b - release metadata. Skipped on pull requests (no publishing there).
+  prepare-release:
+    name: Compute Release Tag, Channel & Notes
+    needs: quality-gates
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      verdict: ${{ steps.meta.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Generate release metadata and disclosed release notes
+        id: meta
+        env:
+          RELEASE_CHANNEL: ${{ inputs.release_channel || 'auto' }}
+          TAG_OVERRIDE: ${{ inputs.tag_override || '' }}
+        run: |-
+          mkdir -p release-meta
+          python3 scripts/prepare_release_metadata.py --notes-out release-meta/release-notes.md
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-meta
+          path: release-meta/*
+
+  build-matrix:
+    name: Build CPU-Only Artifacts (${{ matrix.target }})
+    needs: prepare-release
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset: alr-linux-x86_64
+            serve_asset: alr-serve-linux-x86_64
+            ext: ""
+            cross: false
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+            asset: alr-linux-aarch64
+            serve_asset: alr-serve-linux-aarch64
+            ext: ""
+            cross: true
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: alr-windows-x86_64
+            serve_asset: alr-serve-windows-x86_64
+            ext: ".exe"
+            cross: false
+          - os: macos-15
+            target: aarch64-apple-darwin
+            asset: alr-macos-aarch64
+            serve_asset: alr-serve-macos-aarch64
+            ext: ""
+            cross: false
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install cross-linker for Linux ARM64
+        if: matrix.cross == true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils
+
+      - name: Build CPU-only binaries
+        shell: bash
+        env:
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+          CXX_aarch64_unknown_linux_gnu: aarch64-linux-gnu-g++
+          AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+        run: |
+          set -euo pipefail
+          cargo build --release --locked -p alr-cli --bin alr --no-default-features --target-dir target/minimal-release --target ${{ matrix.target }}
+          cargo build --release --locked -p alr-serve --bin alr-serve --no-default-features --target-dir target/minimal-release --target ${{ matrix.target }}
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            # On Windows, upstream `ort-sys` static archives pull `DirectML.dll`; build pure-Rust CPU `alr-serve` (zero ONNX/DirectML).
+            cargo build --release --locked -p alr-serve --bin alr-serve --target ${{ matrix.target }}
+          else
+            cargo build --release --locked -p alr-cli --bin alr --target ${{ matrix.target }}
+            cargo build --release --locked -p alr-serve --bin alr-serve --features semantic --target ${{ matrix.target }}
+          fi
+
+      - name: Package, smoke-verify binaries, generate SBOMs & GNU checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          ext="${{ matrix.ext }}"
+          cli_min="dist/${{ matrix.asset }}-minimal${ext}"
+          srv_min="dist/${{ matrix.serve_asset }}-minimal${ext}"
+
+          cp "target/minimal-release/${{ matrix.target }}/release/alr${ext}" "$cli_min"
+          cp "target/minimal-release/${{ matrix.target }}/release/alr-serve${ext}" "$srv_min"
+
+          sha_files=("${{ matrix.asset }}-minimal${ext}" "${{ matrix.serve_asset }}-minimal${ext}")
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            srv_pure="dist/${{ matrix.serve_asset }}${ext}"
+            cp "target/${{ matrix.target }}/release/alr-serve${ext}" "$srv_pure"
+            sem_bin="$srv_pure"
+            sha_files+=("${{ matrix.serve_asset }}${ext}")
+          else
+            cli_def="dist/${{ matrix.asset }}${ext}"
+            srv_sem="dist/${{ matrix.serve_asset }}-semantic${ext}"
+            cp "target/${{ matrix.target }}/release/alr${ext}" "$cli_def"
+            cp "target/${{ matrix.target }}/release/alr-serve${ext}" "$srv_sem"
+            sem_bin="$srv_sem"
+            sha_files+=("${{ matrix.asset }}${ext}" "${{ matrix.serve_asset }}-semantic${ext}")
+          fi
+
+          cat > "dist/${{ matrix.asset }}.metadata.json" <<EOF
+          {
+            "target": "${{ matrix.target }}",
+            "git_sha": "${{ github.sha }}",
+            "tag": "${{ needs.prepare-release.outputs.tag }}",
+            "cpu_only_runtime": true,
+            "onnx_models_bundled": false,
+            "artifacts": [
+              "${{ matrix.asset }}-minimal${ext}",
+              "${{ matrix.serve_asset }}-minimal${ext}"
+            ],
+            "built_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+
+          extra_flag=""
+          if [ "${{ matrix.cross }}" = "true" ]; then
+            extra_flag="--check-only"
+          fi
+
+          py_cmd="python3"
+          if ! command -v "$py_cmd" >/dev/null 2>&1; then
+            py_cmd="python"
+          fi
+          "$py_cmd" scripts/generate_sbom_and_verify_release.py \
+            --out-dir dist \
+            --prefix "${{ matrix.asset }}" \
+            --target "${{ matrix.target }}" \
+            --no-build \
+            $extra_flag \
+            --bin-path "$cli_min" \
+            --serve-bin-path "$srv_min" \
+            --semantic-bin-path "$sem_bin" \
+            --sha256-out "dist/${{ matrix.asset }}.sha256" \
+            --sha256-files "${sha_files[@]}" \
+            --report-out "dist/${{ matrix.asset }}.verification.json"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/*
+
+  publish-release:
+    name: Verify Checksums & Publish GitHub Release
+    needs: [ prepare-release, build-matrix ]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Consolidate artifacts and fail-closed SHA256SUMS verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-files
+          python3 - <<'PY'
+          import pathlib, shutil, sys
+          src_root = pathlib.Path("artifacts")
+          dst_root = pathlib.Path("release-files")
+          seen = {}
+          for p in sorted(src_root.rglob("*")):
+              if p.is_file() and p.name != "release-notes.md":
+                  if p.name in seen:
+                      raise SystemExit(f"Duplicate release artifact basename collision: {p.name} ({seen[p.name]} vs {p})")
+                  seen[p.name] = str(p)
+                  shutil.copy2(p, dst_root / p.name)
+          if not seen:
+              raise SystemExit("No release artifacts collected under release-files/")
+          print(f"Consolidated {len(seen)} unique release files without basename collisions.")
+          PY
+          (
+            cd release-files
+            rm -f SHA256SUMS.txt
+            sha256sum alr-* | grep -v '\.sha256$' > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+
+      - name: Ensure release tag exists idempotently at audited commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare-release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          existing_sha=$(gh api "repos/${{ github.repository }}/git/refs/tags/${TAG}" --jq '.object.sha' 2>/dev/null || true)
+          if [ -z "${existing_sha}" ]; then
+            gh api "repos/${{ github.repository }}/git/refs" \
+              -f ref="refs/tags/${TAG}" \
+              -f sha="${{ github.sha }}"
+          else
+            resolved_sha=$(gh api "repos/${{ github.repository }}/commits/${TAG}" --jq '.sha')
+            if [ "${resolved_sha}" != "${{ github.sha }}" ]; then
+              echo "Tag ${TAG} already points to ${resolved_sha}, expected ${{ github.sha }}!" >&2
+              exit 1
+            fi
+          fi
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.prepare-release.outputs.tag }}
+          name: "ALR ${{ needs.prepare-release.outputs.tag }}"
+          body_path: artifacts/release-meta/release-notes.md
+          prerelease: ${{ needs.prepare-release.outputs.prerelease }}
+          make_latest: ${{ needs.prepare-release.outputs.prerelease == 'false' }}
+          fail_on_unmatched_files: true
+          files: |
+            release-files/*

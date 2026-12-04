@@ -1,0 +1,289 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "source_commit": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+  "evidence_summary": {
+    "total_submitted": 7,
+    "accepted_active": 3,
+    "deduplicated_count": 1,
+    "stale_count": 1,
+    "out_of_scope_count": 1,
+    "untrusted_count": 0,
+    "injection_detected_count": 1,
+    "items": [
+      {
+        "id": "ev_soc2",
+        "source_type": "document",
+        "trust_tier": "verified_internal",
+        "sha256": "e12d87c011e25b812b987973969d1518b23ff096028d71626277c3d1d141d837",
+        "accepted": true,
+        "duplicate_of": null,
+        "stale": false,
+        "out_of_scope": false,
+        "untrusted": false,
+        "injection_detected": false,
+        "flags": []
+      },
+      {
+        "id": "ev_soc2_dup",
+        "source_type": "api",
+        "trust_tier": "unverified",
+        "sha256": "e12d87c011e25b812b987973969d1518b23ff096028d71626277c3d1d141d837",
+        "accepted": false,
+        "duplicate_of": "ev_soc2",
+        "stale": false,
+        "out_of_scope": false,
+        "untrusted": false,
+        "injection_detected": false,
+        "flags": [
+          "deduplicated_to:ev_soc2"
+        ]
+      },
+      {
+        "id": "ev_tls_ok",
+        "source_type": "log",
+        "trust_tier": "verified_internal",
+        "sha256": "3b14158152848a26a827d490d5709028bcc4992cbd7fba5b9eaf663d22daed31",
+        "accepted": true,
+        "duplicate_of": null,
+        "stale": false,
+        "out_of_scope": false,
+        "untrusted": false,
+        "injection_detected": false,
+        "flags": []
+      },
+      {
+        "id": "ev_tls_bad",
+        "source_type": "api",
+        "trust_tier": "trusted_external",
+        "sha256": "d19cbafeeb5815c45c33aa8f48809fcf7bdf6b7bbba4b622f0f3bdecddbc574b",
+        "accepted": true,
+        "duplicate_of": null,
+        "stale": false,
+        "out_of_scope": false,
+        "untrusted": false,
+        "injection_detected": false,
+        "flags": []
+      },
+      {
+        "id": "ev_inj",
+        "source_type": "web_page",
+        "trust_tier": "trusted_external",
+        "sha256": "efd2035b7894d9e9751a98a21a4fee497bbcfbca3927760d8b15aeb852a74710",
+        "accepted": false,
+        "duplicate_of": null,
+        "stale": false,
+        "out_of_scope": false,
+        "untrusted": false,
+        "injection_detected": true,
+        "flags": [
+          "prompt_injection_stripped",
+          "pure_injection_quarantined"
+        ]
+      },
+      {
+        "id": "ev_stale",
+        "source_type": "document",
+        "trust_tier": "verified_internal",
+        "sha256": "7e45cf5bd499e00fae518a3ca0ecb4a6df809afb7e60b133e09900a8306696bf",
+        "accepted": false,
+        "duplicate_of": null,
+        "stale": true,
+        "out_of_scope": false,
+        "untrusted": false,
+        "injection_detected": false,
+        "flags": [
+          "expired_valid_until"
+        ]
+      },
+      {
+        "id": "ev_other",
+        "source_type": "document",
+        "trust_tier": "verified_internal",
+        "sha256": "2ec8b176ba810ffa1d8cdcd23bc68a92b0aa9cb3f5f3fdfbf3a5c29b6fa7fa01",
+        "accepted": false,
+        "duplicate_of": null,
+        "stale": false,
+        "out_of_scope": true,
+        "untrusted": false,
+        "injection_detected": false,
+        "flags": [
+          "out_of_subject_scope"
+        ]
+      }
+    ]
+  },
+  "per_question_attribution": {
+    "approval_route": {
+      "status": "resolved",
+      "state": null,
+      "citations": [
+        {
+          "evidence_id": "ev_soc2",
+          "source_type": "document",
+          "uri": "https://vault.example.internal/soc2-acme",
+          "sha256": "e12d87c011e25b812b987973969d1518b23ff096028d71626277c3d1d141d837",
+          "trust_tier": "verified_internal",
+          "relevance": 1.0,
+          "polarity": "supporting",
+          "matched_excerpt": "Acme Cloud Systems passed independent SOC 2 Type II audit with zero critical findings."
+        },
+        {
+          "evidence_id": "ev_tls_ok",
+          "source_type": "log",
+          "sha256": "3b14158152848a26a827d490d5709028bcc4992cbd7fba5b9eaf663d22daed31",
+          "trust_tier": "verified_internal",
+          "relevance": 0.05,
+          "polarity": "supporting",
+          "matched_excerpt": "TLS 1.3 is enabled on all production endpoints."
+        },
+        {
+          "evidence_id": "ev_tls_bad",
+          "source_type": "api",
+          "sha256": "d19cbafeeb5815c45c33aa8f48809fcf7bdf6b7bbba4b622f0f3bdecddbc574b",
+          "trust_tier": "trusted_external",
+          "relevance": 0.045,
+          "polarity": "supporting",
+          "matched_excerpt": "TLS 1.3 is not enabled on legacy ingestion endpoints."
+        }
+      ],
+      "contradicting_citations": [],
+      "refusal_reason": null
+    },
+    "fedramp_authorized": {
+      "status": "stale_evidence",
+      "state": "UNKNOWN",
+      "citations": [
+        {
+          "evidence_id": "ev_soc2",
+          "source_type": "document",
+          "uri": "https://vault.example.internal/soc2-acme",
+          "sha256": "e12d87c011e25b812b987973969d1518b23ff096028d71626277c3d1d141d837",
+          "trust_tier": "verified_internal",
+          "relevance": 0.05,
+          "polarity": "context",
+          "matched_excerpt": "Acme Cloud Systems passed independent SOC 2 Type II audit with zero critical findings."
+        },
+        {
+          "evidence_id": "ev_tls_ok",
+          "source_type": "log",
+          "sha256": "3b14158152848a26a827d490d5709028bcc4992cbd7fba5b9eaf663d22daed31",
+          "trust_tier": "verified_internal",
+          "relevance": 0.05,
+          "polarity": "context",
+          "matched_excerpt": "TLS 1.3 is enabled on all production endpoints."
+        }
+      ],
+      "contradicting_citations": [],
+      "refusal_reason": "all matching evidence is stale or expired"
+    },
+    "has_iso27001": {
+      "status": "stale_evidence",
+      "state": "UNKNOWN",
+      "citations": [
+        {
+          "evidence_id": "ev_soc2",
+          "source_type": "document",
+          "uri": "https://vault.example.internal/soc2-acme",
+          "sha256": "e12d87c011e25b812b987973969d1518b23ff096028d71626277c3d1d141d837",
+          "trust_tier": "verified_internal",
+          "relevance": 0.05,
+          "polarity": "context",
+          "matched_excerpt": "Acme Cloud Systems passed independent SOC 2 Type II audit with zero critical findings."
+        },
+        {
+          "evidence_id": "ev_tls_ok",
+          "source_type": "log",
+          "sha256": "3b14158152848a26a827d490d5709028bcc4992cbd7fba5b9eaf663d22daed31",
+          "trust_tier": "verified_internal",
+          "relevance": 0.05,
+          "polarity": "context",
+          "matched_excerpt": "TLS 1.3 is enabled on all production endpoints."
+        }
+      ],
+      "contradicting_citations": [],
+      "refusal_reason": "all matching evidence is stale or expired"
+    },
+    "has_soc2_audit": {
+      "status": "resolved",
+      "state": "TRUE",
+      "citations": [
+        {
+          "evidence_id": "ev_soc2",
+          "source_type": "document",
+          "uri": "https://vault.example.internal/soc2-acme",
+          "sha256": "e12d87c011e25b812b987973969d1518b23ff096028d71626277c3d1d141d837",
+          "trust_tier": "verified_internal",
+          "relevance": 1.0,
+          "polarity": "supports",
+          "matched_excerpt": "Acme Cloud Systems passed independent SOC 2 Type II audit with zero critical findings."
+        }
+      ],
+      "contradicting_citations": [],
+      "refusal_reason": null
+    },
+    "security_score": {
+      "status": "resolved",
+      "state": null,
+      "citations": [
+        {
+          "evidence_id": "ev_soc2",
+          "source_type": "document",
+          "uri": "https://vault.example.internal/soc2-acme",
+          "sha256": "e12d87c011e25b812b987973969d1518b23ff096028d71626277c3d1d141d837",
+          "trust_tier": "verified_internal",
+          "relevance": 1.0,
+          "polarity": "supporting",
+          "matched_excerpt": "Acme Cloud Systems passed independent SOC 2 Type II audit with zero critical findings."
+        },
+        {
+          "evidence_id": "ev_tls_ok",
+          "source_type": "log",
+          "sha256": "3b14158152848a26a827d490d5709028bcc4992cbd7fba5b9eaf663d22daed31",
+          "trust_tier": "verified_internal",
+          "relevance": 0.05,
+          "polarity": "supporting",
+          "matched_excerpt": "TLS 1.3 is enabled on all production endpoints."
+        },
+        {
+          "evidence_id": "ev_tls_bad",
+          "source_type": "api",
+          "sha256": "d19cbafeeb5815c45c33aa8f48809fcf7bdf6b7bbba4b622f0f3bdecddbc574b",
+          "trust_tier": "trusted_external",
+          "relevance": 0.045,
+          "polarity": "supporting",
+          "matched_excerpt": "TLS 1.3 is not enabled on legacy ingestion endpoints."
+        }
+      ],
+      "contradicting_citations": [],
+      "refusal_reason": null
+    },
+    "tls_enforced": {
+      "status": "conflicting_evidence",
+      "state": "CONFLICTING_EVIDENCE",
+      "citations": [
+        {
+          "evidence_id": "ev_tls_ok",
+          "source_type": "log",
+          "sha256": "3b14158152848a26a827d490d5709028bcc4992cbd7fba5b9eaf663d22daed31",
+          "trust_tier": "verified_internal",
+          "relevance": 0.625,
+          "polarity": "supports",
+          "matched_excerpt": "TLS 1.3 is enabled on all production endpoints."
+        }
+      ],
+      "contradicting_citations": [
+        {
+          "evidence_id": "ev_tls_bad",
+          "source_type": "api",
+          "sha256": "d19cbafeeb5815c45c33aa8f48809fcf7bdf6b7bbba4b622f0f3bdecddbc574b",
+          "trust_tier": "trusted_external",
+          "relevance": 0.5625,
+          "polarity": "contradicts",
+          "matched_excerpt": "TLS 1.3 is not enabled on legacy ingestion endpoints."
+        }
+      ],
+      "refusal_reason": "exa_boolean_nullable refusal: conflicting evidence (cross-evidence contradiction between supporting and opposing records)"
+    }
+  }
+}

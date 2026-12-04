@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "gate_source": "the 13 pre-registered gates of the V9.8 promotion verdict, reproduced verbatim",
+  "thresholds_altered": false,
+  "metric_definitions_altered": false,
+  "gates": [
+    {
+      "gate": "Banking77 resolution >= 72%",
+      "metric_definition_unchanged": true,
+      "threshold": 0.72,
+      "measured": 0.38333333333333336,
+      "passed": false
+    },
+    {
+      "gate": "CLINC150 Top-1 >= 65%",
+      "metric_definition_unchanged": true,
+      "threshold": 0.65,
+      "measured": 0.5466666666666666,
+      "passed": false
+    },
+    {
+      "gate": "V9.6 Unseen Transfer Choice res >= 72%",
+      "metric_definition_unchanged": true,
+      "threshold": 0.72,
+      "measured": 0.25,
+      "passed": false
+    },
+    {
+      "gate": "Compositional Holdout Choice res >= 65%",
+      "metric_definition_unchanged": true,
+      "threshold": 0.65,
+      "measured": 1.0,
+      "passed": true
+    },
+    {
+      "gate": "Missing-Candidate K=2..150 mFAR <= 8%",
+      "metric_definition_unchanged": true,
+      "threshold": 0.08,
+      "measured": 0.025,
+      "passed": true
+    },
+    {
+      "gate": "V8.7 Noul Non-Regression == 33/33",
+      "metric_definition_unchanged": true,
+      "threshold": 1.0,
+      "measured": 1.0,
+      "passed": true
+    },
+    {
+      "gate": "V9.5 Fresh NLI 3-way >= 9/12 (75%)",
+      "metric_definition_unchanged": true,
+      "threshold": 0.75,
+      "measured": 0.75,
+      "passed": true
+    },
+    {
+      "gate": "Fresh Quantity Noul+Score == 14/14",
+      "metric_definition_unchanged": true,
+      "threshold": 1.0,
+      "measured": 1.0,
+      "passed": true
+    },
+    {
+      "gate": "Score V9.4 accepted exact >= 65%",
+      "metric_definition_unchanged": true,
+      "threshold": 0.65,
+      "measured": 0.6237623762376238,
+      "passed": false
+    },
+    {
+      "gate": "ASSIN2 STS explicit exact >= 55%",
+      "metric_definition_unchanged": true,
+      "threshold": 0.55,
+      "measured": 0.5857142857142857,
+      "passed": true
+    },
+    {
+      "gate": "5-seed Choice std <= 4%",
+      "metric_definition_unchanged": true,
+      "threshold": 0.04,
+      "measured": 0.1890161662692139,
+      "passed": false
+    },
+    {
+      "gate": "Continual Zero Forgetting (<= 1.0 pp)",
+      "metric_definition_unchanged": true,
+      "threshold": 1.0,
+      "measured": 0.0,
+      "passed": true
+    },
+    {
+      "gate": "Continual Restart Parity Exact",
+      "metric_definition_unchanged": true,
+      "threshold": true,
+      "measured": true,
+      "passed": true
+    }
+  ],
+  "gates_passed": 8,
+  "gates_total": 13,
+  "all_gates_passed": false,
+  "promoted": false,
+  "verdict": "no_go",
+  "status": "experimental_not_promoted",
+  "locked_candidate": "models/frozen/v9.8/candidates/v9_8_primary.alrsr1",
+  "candidate_sha256": "7c7ab57c0b2eb1cff3323c205fb00a76133fb9e6f16ad7b0b3bb05a60c48e5f8",
+  "provenance": {
+    "executable": "target/release/examples/v9_8_full_eval.exe",
+    "executable_sha256": "2fd95dd52fbb1f239bccb6e1ac6335904209dfaeebbd43d6f05c11e46eb170ed",
+    "reproduction": "ALR_V98_PRIMARY=models/frozen/v9.8/candidates/v9_8_primary.alrsr1 target/release/examples/v9_8_full_eval.exe",
+    "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+    "artifact_source": "data/audit/v9/v9.9-rerun/frozen-candidate/",
+    "log": "data/audit/v9/v9.9-full-eval-frozen-candidate.log",
+    "dataset_digest": "c497960f71e678a1",
+    "samples": "whole evaluation suite (no sampling)",
+    "cpu_only_runtime": true,
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "provenance_defect_found": {
+    "default_candidate_path": "models/v9_8/v9_8_primary.alrsr1",
+    "default_candidate_sha256": "053b38ffd35b963d2af614f59b222784a94872a8e0689fc4cfa182eea2079894",
+    "frozen_candidate_sha256": "7c7ab57c0b2eb1cff3323c205fb00a76133fb9e6f16ad7b0b3bb05a60c48e5f8",
+    "identical": false,
+    "consequence": "The default evaluation path loads a working artifact that is NOT the frozen submission candidate. Evaluated on the default path this suite yields 7/13 gates and materially different numbers; only the pinned frozen candidate reproduces the published verdict. Any qualification claim must therefore name the candidate hash."
+  }
+}

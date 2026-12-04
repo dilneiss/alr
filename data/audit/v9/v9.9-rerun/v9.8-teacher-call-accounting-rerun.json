@@ -1,0 +1,50 @@
+{
+  "banking77_unseen_n250": {
+    "actual_teacher_calls": 250,
+    "escalation_demand": 120,
+    "escalation_demand_rate": 0.4,
+    "local_abstained": 119,
+    "local_resolved": 180,
+    "supervised_observations": 60,
+    "total_evaluated": 300
+  },
+  "clinc150_unseen_n0": {
+    "actual_teacher_calls": 0,
+    "escalation_demand": 256,
+    "escalation_demand_rate": 0.8533333333333334,
+    "local_abstained": 256,
+    "local_resolved": 44,
+    "supervised_observations": 0,
+    "total_evaluated": 300
+  },
+  "clinc150_unseen_n500": {
+    "actual_teacher_calls": 500,
+    "escalation_demand": 191,
+    "escalation_demand_rate": 0.6366666666666667,
+    "local_abstained": 190,
+    "local_resolved": 109,
+    "supervised_observations": 100,
+    "total_evaluated": 300
+  },
+  "provenance": {
+    "dataset": "teacher_call_accounting",
+    "executable": "v9_8_full_eval.exe",
+    "executable_sha256": "bbe581c40071216338b608e3a746ffdca0fdc36034493036f1816da32694c8bb",
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+    },
+    "profile": "release",
+    "reproduction": "v9_8_full_eval",
+    "samples": 3,
+    "source_revision": "540481a9910f48c2f870e6f9b3e34bb6cd7d738e",
+    "toolchain": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "worktree_clean": false,
+    "worktree_snapshot": "864d13d04fbb4a54"
+  },
+  "schema": 1
+}

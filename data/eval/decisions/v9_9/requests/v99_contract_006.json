@@ -1,0 +1,93 @@
+{
+  "decisionPrompt": "Detect renewal-clause conflicts for Counterparty 6 across contract exhibits.",
+  "subject": {
+    "id": "contract_6",
+    "type": "contract",
+    "name": "Counterparty 6"
+  },
+  "compatibility": "exa_decisions",
+  "profile": "balanced",
+  "risk_class": "sensitive",
+  "reference_time": "2026-12-01T00:00:00Z",
+  "evidence": [
+    {
+      "id": "ev_msa",
+      "source_type": "contract",
+      "uri": "https://legal.example/contract_6/msa",
+      "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 60 days notice.",
+      "subject_id": "contract_6",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_addendum",
+      "source_type": "contract",
+      "uri": "https://legal.example/contract_6/addendum",
+      "excerpt": "The regional addendum confirms automatic renewal for twelve months with 60 days notice.",
+      "subject_id": "contract_6",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_email",
+      "source_type": "email",
+      "uri": "https://mail.example/contract_6/thread",
+      "excerpt": "Counterparty 6 asked whether the renewal window can be shortened.",
+      "subject_id": "contract_6",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    },
+    {
+      "id": "ev_policy",
+      "source_type": "policy_document",
+      "uri": "https://policy.example/legal-review",
+      "excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+      "subject_id": "contract_6",
+      "published_at": "2026-09-01T00:00:00Z",
+      "retrieved_at": "2026-11-20T00:00:00Z",
+      "trust_tier": "verified_internal",
+      "valid_until": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "questions": {
+    "auto_renewal_consistent": {
+      "type": "noul",
+      "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+    },
+    "addendum_terminates_renewal": {
+      "type": "noul",
+      "proposition": "The regional addendum terminates automatic renewal"
+    },
+    "workflow": {
+      "type": "choice",
+      "instructions": "Assign the legal workflow step",
+      "criteria": {
+        "standard_renewal": "Consistent automatic renewal across every exhibit",
+        "legal_reconciliation": "Conflicting renewal clauses across exhibits"
+      }
+    },
+    "risk": {
+      "type": "score",
+      "instructions": "Score clause-conflict risk from 0 to 3",
+      "min": 0.0,
+      "max": 3.0,
+      "direction": "ascending",
+      "levels": [
+        "0: fully consistent renewal terms",
+        "1: minor drafting difference without conflict",
+        "2: conflicting renewal clauses requiring reconciliation",
+        "3: conflicting clauses plus an expired renewal window"
+      ]
+    },
+    "penalty_clause_present": {
+      "type": "noul",
+      "proposition": "The agreement contains a liquidated damages penalty clause"
+    }
+  }
+}

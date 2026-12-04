@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Instant;
 
-/// Emoção primária identificada na comunicação do cliente
+/// Primary emotion identified in the customer's communication
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum PrimaryEmotion {
     Raiva,
@@ -45,7 +45,7 @@ impl PrimaryEmotion {
     }
 }
 
-/// Intenção explícita ou implícita do cliente na interação
+/// Explicit or implicit intent of the customer in the interaction
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum InteractionIntent {
     ApenasPerguntando,
@@ -80,7 +80,7 @@ impl InteractionIntent {
     }
 }
 
-/// Nível multidimensional de urgência da solicitação
+/// Multidimensional urgency level of the request
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum UrgencyLevel {
     Baixa,
@@ -112,7 +112,7 @@ impl UrgencyLevel {
     }
 }
 
-/// Roteamento inteligente de destino baseado na matriz emocional e de urgência
+/// Smart routing destination based on the emotional and urgency matrix
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum RoutingDestination {
     AutoAtendimentoN1,     // Zero Tokens - FAQ, dúvidas básicas, rastreio
@@ -147,7 +147,7 @@ impl RoutingDestination {
     }
 }
 
-/// Perfil multidimensional completo de sentimento, intenção e risco do cliente
+/// Complete multidimensional profile of the customer's sentiment, intent and risk
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MultiDimensionalSentimentProfile {
     pub primary_emotion: PrimaryEmotion,
@@ -165,7 +165,7 @@ pub struct MultiDimensionalSentimentProfile {
     pub latency_micros: u128,
 }
 
-/// Normalização fonética e remoção de acentos em português
+/// Phonetic normalization and accent removal for Portuguese
 pub fn normalize_pt(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -186,7 +186,7 @@ pub fn normalize_pt(text: &str) -> String {
     out
 }
 
-/// Motor de Análise Profunda de Sentimentos, Urgência e Estado Emocional
+/// Deep sentiment, urgency and emotional state analysis engine
 pub struct CustomerSentimentEngine {
     pub typed_judge: Option<Arc<dyn TypedJudge>>,
 }
@@ -207,7 +207,7 @@ impl CustomerSentimentEngine {
         self
     }
 
-    /// Análise ultra-rápida em CPU (< 10 µs)
+    /// Ultra-fast CPU analysis (< 10 µs)
     pub fn analyze(&self, text: &str) -> MultiDimensionalSentimentProfile {
         let start = Instant::now();
         let mut profile = self.analyze_internal(text);
@@ -215,7 +215,7 @@ impl CustomerSentimentEngine {
         profile
     }
 
-    /// Análise assíncrona com calibração probabilística via TypedJudge se configurado
+    /// Asynchronous analysis with probabilistic calibration through TypedJudge when configured
     pub async fn analyze_async(&self, text: &str) -> MultiDimensionalSentimentProfile {
         let start = Instant::now();
         let mut profile = self.analyze_internal(text);
@@ -261,7 +261,7 @@ impl CustomerSentimentEngine {
         profile
     }
 
-    /// Análise em lote
+    /// Batch analysis
     pub fn batch_analyze(&self, texts: &[&str]) -> Vec<MultiDimensionalSentimentProfile> {
         texts.iter().map(|t| self.analyze(t)).collect()
     }

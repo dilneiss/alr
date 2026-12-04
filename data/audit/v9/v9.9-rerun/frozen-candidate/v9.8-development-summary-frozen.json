@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "iteration": "v9.8",
+  "generated_at_utc": "2026-12-03T13:18:50.630257+00:00",
+  "gpu_vs_cpu_attribution": {
+    "cpu_vectorization_A0_to_A1": 1.04,
+    "gpu_bf16_vs_fused_cpu_A1_to_A3": 11.23,
+    "combined_step_speedup_A0_to_A3": 11.7,
+    "throughput_gain_A0_to_A5": 15.94
+  },
+  "concurrent_gpu_cpu_overlap": {
+    "sequential_wall_sec": 76.6448,
+    "sequential_components": {
+      "gpu_train_sec": 9.4577,
+      "rust_eval_sec": 64.1396
+    },
+    "concurrent_wall_sec": 66.8871,
+    "concurrent_components": {
+      "gpu_train_sec": 9.5422,
+      "rust_eval_sec": 66.8851
+    },
+    "overlap_speedup": 1.146,
+    "rust_eval_returncode": 0,
+    "rust_eval_mode": "compiled_rust_v9_8_full_eval_quick",
+    "shared_target_lock_avoided": true
+  },
+  "pretokenization_cache": {
+    "cache_key": "f2f274187a999ef1",
+    "cache_file": "data/cache/v9_7/pretok_f2f274187a999ef1.npz",
+    "cache_bytes": 6753874,
+    "texts": 20843,
+    "cold_build_ms": null,
+    "warm_load_ms": 40.44
+  },
+  "rust_shard_and_text_cache": {
+    "shard_hits": 204,
+    "shard_misses": 0,
+    "cache_dir_bytes": 541829,
+    "runtime_text_cache": {
+      "entries": 2177,
+      "hit_rate": 0.981395149101703,
+      "hits": 936988,
+      "misses": 17763
+    }
+  },
+  "parallel_cpu_eval_workers": 15,
+  "parallel_eval_wall_sec": 230.5385198,
+  "speedup_vs_v97": 9.88988739052362,
+  "training_vs_eval_ratio": {
+    "offline_gpu_training_and_accel_sec": 1958.812,
+    "pure_rust_cpu_evaluation_and_repro_sec": 2819.498,
+    "note": "Includes iterative GPU calibration runs, full 5-seed + p5m training, and full CPU evaluation (initial + warm-cache validation + diagnostics)."
+  },
+  "total_iteration_span_sec": 48239.387,
+  "active_command_wall_sec": 9197.838
+}

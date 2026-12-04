@@ -1,12 +1,12 @@
 //! Teacher adapter local-first.
 //!
-//! Expõe `POST /api/decide-jev` somente em loopback. A decisão é resolvida
-//! primeiro pelo motor System 1 local (`JevTypedJudgeEngine`); o provedor LLM
-//! configurado em `LLM_BASE_URL`/`LLM_API_KEY`/`LLM_MODEL` só é consultado
-//! quando a confiança local fica abaixo do limiar, quando a resposta local é
-//! inválida ou quando o motor local falha.
+//! Exposes `POST /api/decide-jev` on loopback only. The decision is resolved
+//! first by the local System 1 engine (`JevTypedJudgeEngine`); the LLM provider
+//! configured in `LLM_BASE_URL`/`LLM_API_KEY`/`LLM_MODEL` is only queried
+//! when local confidence falls below the threshold, when the local answer is
+//! invalid, or when the local engine fails.
 //!
-//! Nenhuma credencial é impressa ou gravada em log.
+//! No credential is printed or written to a log.
 
 use alr_models::jev_playground::{JevAnswerOutput, JevDecisionRequest, JevTypedJudgeEngine};
 use axum::{
@@ -89,8 +89,8 @@ impl AdapterState {
     }
 }
 
-/// Lê o token do ambiente ou de um arquivo com permissão restrita. Quando o
-/// arquivo não existe, gera um token aleatório e o grava com modo 0600.
+/// Reads the token from the environment or from a file with restricted permissions. When the
+/// file does not exist, it generates a random token and writes it with mode 0600.
 fn load_or_create_token() -> anyhow::Result<String> {
     if let Ok(token) = std::env::var(TOKEN_ENV) {
         let token = token.trim().to_string();
@@ -130,8 +130,8 @@ fn restrict_file_permissions(path: &std::path::Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// No Windows o controle de acesso é feito pela ACL do perfil do usuário; não
-/// há equivalente direto e portável de `chmod 600` via std.
+/// On Windows, access control is handled by the user profile ACL; there is no
+/// direct, portable equivalent of `chmod 600` through std.
 #[cfg(not(unix))]
 fn restrict_file_permissions(_path: &std::path::Path) -> anyhow::Result<()> {
     Ok(())
@@ -157,8 +157,8 @@ fn authorized(headers: &HeaderMap, expected: &str) -> bool {
     constant_time_eq(token.as_bytes(), expected.as_bytes())
 }
 
-/// Confiança de uma resposta tipada. `Noul` não carrega confiança explícita:
-/// usamos a distância da decisão ao ponto de máxima incerteza.
+/// Confidence of a typed answer. `Noul` carries no explicit confidence:
+/// we use the decision's distance from the point of maximum uncertainty.
 fn answer_confidence(answer: &JevAnswerOutput) -> f32 {
     match answer {
         JevAnswerOutput::Noul { noul } => noul.clamp(0.0, 1.0).max(1.0 - noul.clamp(0.0, 1.0)),
@@ -232,7 +232,7 @@ fn strip_code_fence(content: &str) -> &str {
     trimmed
 }
 
-/// Valida o contrato mínimo de cada resposta contra a pergunta original.
+/// Validates the minimum contract of each answer against the original question.
 fn validate_answers(
     req: &JevDecisionRequest,
     answers: &HashMap<String, JevAnswerOutput>,
@@ -482,7 +482,7 @@ async fn decide(
     }
 }
 
-/// Router do adaptador (mantido privado: o estado contém o token).
+/// Adapter router (kept private: the state holds the token).
 fn create_router(state: AdapterState) -> Router {
     Router::new()
         .route("/health", get(health))
@@ -491,7 +491,7 @@ fn create_router(state: AdapterState) -> Router {
         .with_state(state)
 }
 
-/// Inicia o adaptador em 127.0.0.1 (nunca em 0.0.0.0).
+/// Starts the adapter on 127.0.0.1 (never on 0.0.0.0).
 pub async fn run(port: u16) -> anyhow::Result<()> {
     crate::playground_server::load_dotenv();
 

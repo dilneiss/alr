@@ -22,7 +22,7 @@ use tokio::net::TcpListener;
 // entrada passa a ser respondida localmente, sem novo professor.
 // ==========================================================================
 
-/// Correção humana cristalizada pelo ciclo de aprendizado do Playground.
+/// Human correction crystallized by the Playground learning cycle.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LearnedDecision {
     pub id: String,
@@ -39,7 +39,7 @@ pub struct LearnedDecision {
     pub times_reused: u64,
 }
 
-/// Assinatura estável de um estado: normaliza espaços e caixa antes do hash FNV-1a.
+/// Stable signature of a state: normalizes whitespace and case before the FNV-1a hash.
 pub fn learning_signature(module: &str, state: &str) -> String {
     let normalized = format!("{module}\u{1f}{state}")
         .split_whitespace()
@@ -54,7 +54,7 @@ pub fn learning_signature(module: &str, state: &str) -> String {
     format!("{hash:016x}")
 }
 
-/// Livro-razão persistente em disco das decisões ensinadas ao runtime.
+/// Persistent on-disk ledger of the decisions taught to the runtime.
 pub struct LearningLedger {
     path: std::path::PathBuf,
     entries: parking_lot::Mutex<Vec<LearnedDecision>>,
@@ -81,7 +81,7 @@ impl LearningLedger {
         }
     }
 
-    /// Registra uma correção; repetir o mesmo estado atualiza a resposta ensinada.
+    /// Records a correction; repeating the same state updates the taught answer.
     fn record(&self, mut entry: LearnedDecision) -> LearnedDecision {
         let mut entries = self.entries.lock();
         if let Some(existing) = entries
@@ -102,7 +102,7 @@ impl LearningLedger {
         entry
     }
 
-    /// Procura uma regra aprendida para o estado e contabiliza a reutilização.
+    /// Looks up a learned rule for the state and counts the reuse.
     fn resolve(&self, module: &str, signature: &str) -> Option<LearnedDecision> {
         let mut entries = self.entries.lock();
         let position = entries
@@ -123,7 +123,7 @@ impl LearningLedger {
     }
 }
 
-/// Evidência textual que sustentou uma sugestão local de resposta correta.
+/// Textual evidence that supported a correct local answer suggestion.
 #[derive(Debug, Clone, serde::Serialize)]
 struct SuggestionEvidence {
     candidate: String,
@@ -163,7 +163,7 @@ const REVERSIBLE_SIGNALS: &[&str] = &[
     "aprovado",
 ];
 
-/// Normaliza um rótulo para comparação léxica.
+/// Normalizes a label for lexical comparison.
 fn normalize_label(text: &str) -> String {
     text.to_lowercase()
         .chars()
@@ -174,7 +174,7 @@ fn normalize_label(text: &str) -> String {
         .join(" ")
 }
 
-/// Palavras funcionais que não carregam sinal decisório e não podem gerar aderência.
+/// Function words that carry no decision signal and must not create adherence.
 const STOPWORDS: &[&str] = &[
     "about", "after", "again", "also", "and", "another", "any", "are", "because", "been", "before",
     "being", "both", "but", "can", "cannot", "could", "does", "doing", "done", "down", "during",
@@ -188,9 +188,9 @@ const STOPWORDS: &[&str] = &[
     "sobre", "entre",
 ];
 
-/// Pontua a aderência léxico-semântica entre o estado e um candidato de resposta.
-/// Duas palavras aderem quando são idênticas, ou compartilham o radical sem colidir com
-/// palavras funcionais (evita que "with" adira indevidamente a "without").
+/// Scores the lexical-semantic adherence between the state and an answer candidate.
+/// Two words adhere when they are identical, or share the stem without colliding with
+/// function words (prevents "with" from wrongly adhering to "without").
 fn terms_adhere(a: &str, b: &str) -> bool {
     if a.len() < 4 || b.len() < 4 || STOPWORDS.contains(&a) || STOPWORDS.contains(&b) {
         return false;
@@ -202,7 +202,7 @@ fn terms_adhere(a: &str, b: &str) -> bool {
     a.len() >= 6 && b.len() >= 6 && (a.starts_with(b) || b.starts_with(a))
 }
 
-/// Pontua a aderência léxico-semântica entre o estado e o texto de evidência do candidato.
+/// Scores the lexical-semantic adherence between the state and the candidate evidence text.
 fn score_candidate(state_tokens: &[String], evidence_text: &str) -> (f64, Vec<String>) {
     let evidence_norm = normalize_label(evidence_text);
     let evidence_tokens: Vec<&str> = evidence_norm
@@ -240,7 +240,7 @@ fn score_candidate(state_tokens: &[String], evidence_text: &str) -> (f64, Vec<St
     ((lexical * 0.7) + (semantic.max(0.0) * 0.3), matched)
 }
 
-/// Sugere localmente a resposta provável, sem qualquer chamada a modelo externo.
+/// Suggests the likely answer locally, without any call to an external model.
 pub fn suggest_local_answer(
     module: &str,
     state: &str,
@@ -449,7 +449,7 @@ pub fn shared_decision_runtime() -> &'static alr_serving::DecisionRuntime {
     })
 }
 
-/// Servidor Web Axum para o Playground Universal de Demonstração e Testes do ALR
+/// Axum web server for the ALR Universal Playground for demos and tests
 pub struct JevPlaygroundServer {
     pub port: u16,
     engine: Arc<JevTypedJudgeEngine>,
@@ -460,8 +460,8 @@ pub struct JevPlaygroundServer {
     http_security: crate::http_security::HttpSecurityConfig,
 }
 
-/// Host de bind do Playground e do MCP. O padrão é loopback; use
-/// `ALR_BIND_HOST=0.0.0.0` apenas quando a exposição externa for intencional.
+/// Bind host for the Playground and MCP. The default is loopback; use
+/// `ALR_BIND_HOST=0.0.0.0` only when external exposure is intentional.
 pub fn resolve_bind_ip() -> Result<IpAddr> {
     let raw = std::env::var("ALR_BIND_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
     let raw = raw.trim();
@@ -472,7 +472,7 @@ pub fn resolve_bind_ip() -> Result<IpAddr> {
         .map_err(|_| anyhow::anyhow!("ALR_BIND_HOST inválido: '{}'", raw))
 }
 
-/// Avisa quando o processo escuta fora do loopback sem token de API.
+/// Warns when the process listens outside loopback without an API token.
 pub fn warn_if_remote_without_api_key(ip: IpAddr) {
     if ip.is_loopback() {
         return;
@@ -1398,9 +1398,9 @@ async fn handle_presets() -> Json<Vec<JevPlaygroundPreset>> {
     Json(JevPlaygroundPreset::all_presets())
 }
 
-/// Professor remoto (opcional): com ALR_TEACHER_URL e ALR_TEACHER_KEY definidos,
-/// o ALR consulta o mesmo provedor do JEV e responde com a mesma qualidade;
-/// sem professor, segue a heurística local.
+/// Remote teacher (optional): with ALR_TEACHER_URL and ALR_TEACHER_KEY set,
+/// ALR queries the same provider as JEV and answers with the same quality;
+/// without a teacher, it follows the local heuristic.
 fn teacher_log(msg: &str) {
     use std::io::Write;
     let caminho = std::env::var("ALR_TEACHER_LOG")
@@ -1471,7 +1471,7 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     diff == 0
 }
 
-/// Valida autenticação Bearer token contra a variável ALR_API_KEY com comparação em tempo constante
+/// Validates Bearer token authentication against the ALR_API_KEY variable with constant-time comparison
 fn verify_api_key(
     headers: &axum::http::HeaderMap,
 ) -> Result<(), (axum::http::StatusCode, Json<serde_json::Value>)> {
@@ -1499,7 +1499,7 @@ fn verify_api_key(
     Ok(())
 }
 
-/// Middleware defensivo para adicionar cabeçalhos de segurança HTTP em todas as respostas
+/// Defensive middleware that adds HTTP security headers to every response
 async fn add_security_headers(
     req: axum::extract::Request,
     next: axum::middleware::Next,
@@ -1525,13 +1525,13 @@ async fn add_security_headers(
 // ACESSO AO PLAYGROUND: SENHA CONFIGURADA NO .ENV + SESSÃO VIA COOKIE
 // ==========================================================================
 
-/// Variável de ambiente (carregada do `.env`) com a senha de acesso ao Playground.
+/// Environment variable (loaded from `.env`) with the Playground access password.
 pub const PLAYGROUND_PASSWORD_ENV: &str = "ALR_PLAYGROUND_PASSWORD";
-/// Cookie de sessão emitido após o login na tela de senha do Playground.
+/// Session cookie issued after logging in on the Playground password screen.
 const PLAYGROUND_SESSION_COOKIE: &str = "alr_playground_session";
 
-/// Lê o `.env` da raiz do projeto sem sobrescrever variáveis já definidas no
-/// ambiente do processo. Nenhuma credencial fica fixada no código-fonte.
+/// Reads the project-root `.env` without overwriting variables already set in the
+/// process environment. No credential is hard-coded in the source.
 pub fn load_dotenv() {
     let Ok(raw) = std::fs::read_to_string(".env") else {
         return;
@@ -1599,8 +1599,8 @@ fn has_playground_session(headers: &axum::http::HeaderMap) -> bool {
         .is_some_and(|token| playground_sessions().lock().contains(&token))
 }
 
-/// Aceita o token de API (`ALR_API_KEY`) em clientes programáticos: o Copiloto
-/// e integrações continuam acessando o playground sem a senha da tela de login.
+/// Accepts the API token (`ALR_API_KEY`) from programmatic clients: the Copilot
+/// and integrations keep reaching the playground without the login screen password.
 fn has_valid_api_key(headers: &axum::http::HeaderMap) -> bool {
     let Ok(expected) = std::env::var("ALR_API_KEY") else {
         return false;
@@ -1620,8 +1620,8 @@ fn has_valid_api_key(headers: &axum::http::HeaderMap) -> bool {
     constant_time_eq(token.as_bytes(), expected.as_bytes())
 }
 
-/// Portão de acesso: sem sessão válida (ou token de API), só a tela de senha é
-/// servida. `/health` permanece público para monitoramento.
+/// Access gate: without a valid session (or an API token), only the password screen
+/// is served. `/health` stays public for monitoring.
 async fn require_playground_password(
     req: axum::extract::Request,
     next: axum::middleware::Next,
@@ -1717,7 +1717,7 @@ async fn handle_logout(headers: axum::http::HeaderMap) -> axum::response::Respon
         .into_response()
 }
 
-/// Tela de login do Playground, servida em `/` e `/login` enquanto não autenticado.
+/// Playground login screen, served at `/` and `/login` while unauthenticated.
 fn login_page_html() -> &'static str {
     LOGIN_PAGE
 }
@@ -2226,7 +2226,7 @@ async fn handle_ecommerce_taxonomy(engines: Arc<PlaygroundRealEngines>) -> Json<
     Json(engines.get_taxonomy_tree())
 }
 
-/// Sugere localmente a resposta mais provável para o estado informado.
+/// Suggests the most likely answer for the given state locally.
 async fn handle_learning_suggest(
     ledger: Arc<LearningLedger>,
     Json(payload): Json<serde_json::Value>,
@@ -2262,7 +2262,7 @@ async fn handle_learning_suggest(
     (axum::http::StatusCode::OK, Json(suggestion)).into_response()
 }
 
-/// Cristaliza a correção humana; no módulo de e-commerce também vira regra do categorizador.
+/// Crystallizes the human correction; in the e-commerce module it also becomes a categorizer rule.
 async fn handle_learning_correct(
     ledger: Arc<LearningLedger>,
     engines: Arc<PlaygroundRealEngines>,
@@ -2339,7 +2339,7 @@ async fn handle_learning_correct(
         .into_response()
 }
 
-/// Comprova a reutilização: o mesmo estado agora é respondido pela regra aprendida.
+/// Proves the reuse: the same state is now answered by the learned rule.
 async fn handle_learning_replay(
     ledger: Arc<LearningLedger>,
     Json(payload): Json<serde_json::Value>,
@@ -2386,10 +2386,10 @@ async fn handle_learning_skills(ledger: Arc<LearningLedger>) -> Json<serde_json:
     }))
 }
 
-/// Auto-aprendizado por LLM para o Copiloto de Call de Vendas:
-/// Quando uma fala inédita traz uma objeção sem correspondência prévia,
-/// o Professor LLM formula a categoria, gatilhos e argumento de quebra,
-/// e cristaliza a regra na memória para reuso em sub-milissegundos com $0 de custo.
+/// LLM auto-learning for the Sales Call Copilot:
+/// when a new utterance brings an objection with no previous match,
+/// the LLM Teacher formulates the category, triggers and rebuttal argument,
+/// and crystallizes the rule in memory for reuse in sub-milliseconds at $0 cost.
 async fn handle_sales_copilot_auto_learn(
     ledger: Arc<LearningLedger>,
     _engines: Arc<PlaygroundRealEngines>,

@@ -2,8 +2,8 @@ use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-/// Estado da decisão: o JEV aceita string ou objeto JSON (os apps do kit mandam
-/// `{contexto: {...}, tarefa: "..."}`); guardamos os dois e expomos `as_text()`.
+/// State of the decision: JEV accepts a string or a JSON object (kit apps send
+/// `{contexto: {...}, tarefa: "..."}`); we keep both and expose `as_text()`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(untagged)]
 pub enum JevState {
@@ -18,7 +18,7 @@ impl Default for JevState {
 }
 
 impl JevState {
-    /// texto plano para a heurística local (objeto vira JSON)
+    /// Plain text for the local heuristic (an object becomes JSON)
     pub fn as_text(&self) -> String {
         match self {
             JevState::Texto(s) => s.clone(),
@@ -63,8 +63,8 @@ pub struct JevQuestionInput {
 
 /// Serializa um `HashMap` em ordem de chave.
 ///
-/// O conteúdo já era determinístico; a ordem de iteração não era, e isso tornava
-/// os artefatos de avaliação impossíveis de hashear entre execuções.
+/// The content was already deterministic; the iteration order was not, which made
+/// the evaluation artifacts impossible to hash consistently across runs.
 fn serialize_sorted_map<S, V>(map: &HashMap<String, V>, serializer: S) -> Result<S::Ok, S::Error>
 where
     S: serde::Serializer,
@@ -128,7 +128,7 @@ pub struct JevUsage {
     pub cost: f64,
 }
 
-/// Comparativo Econômico Transparente: ALR ($0.00) vs JEV ($0.000016) vs Cloud LLM ($0.0025)
+/// Transparent economic comparison: ALR ($0.00) vs JEV ($0.000016) vs Cloud LLM ($0.0025)
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct JevCostComparison {
     pub input_tokens: usize,
@@ -139,7 +139,7 @@ pub struct JevCostComparison {
     pub savings_multiplier: String,
 }
 
-/// Nó individual do Grafo Visual de Raciocínio (Pipeline DAG)
+/// Single node of the visual reasoning graph (pipeline DAG)
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct JevReasoningNode {
     pub id: String,
@@ -183,7 +183,7 @@ pub struct JevUiDecisionRecommendation {
     #[serde(default)]
     pub reasoning_graph: Vec<JevReasoningNode>,
 }
-/// Construtores dos Grafos Visuais de Raciocínio (Pipeline DAG)
+/// Builders for the visual reasoning graphs (pipeline DAG)
 pub fn build_guardrail_graph() -> Vec<JevReasoningNode> {
     vec![
         JevReasoningNode::new(
@@ -1713,7 +1713,7 @@ impl JevPlaygroundPreset {
         }
     }
 
-    /// Preset: Caso JEV Customer Workflow (4 Formulários de E-commerce)
+    /// Preset: JEV Customer Workflow case (4 e-commerce forms)
     pub fn jev_customer_workflow() -> Self {
         let state = "Formulário de Atendimento:\nPedido: ORD-98721\nValor: R$ 450,00\nData da Compra: Há 7 dias\nMotivo: Produto com tamanho incompatível, solicitando estorno PIX\nHistórico do Cliente: Sem registros de chargeback abusivo".to_string();
         let mut criteria = HashMap::new();
@@ -2141,7 +2141,7 @@ fn is_stopword(w: &str) -> bool {
             | "ate"
     )
 }
-/// Verifica se uma palavra ou frase com múltiplos termos está presente com fronteira de palavra
+/// Checks whether a word or multi-term phrase appears with word-boundary matching
 fn has_bounded_match(_text_norm: &str, text_words: &[String], needle: &str) -> bool {
     if !needle.is_empty()
         && needle
@@ -2226,10 +2226,10 @@ fn has_same_clause_phrase(text_norm: &str, needle_norm: &str) -> bool {
     }
     false
 }
-/// Extrai das instruções (pergunta) as regras em linguagem natural que apontam
-/// para uma opção, no formato `termo, termo -> opcao`, tal como os apps do kit
-/// descrevem: "contrato, aditivo ou distrato → contratos".
-/// Retorna um mapa opcao -> lista de termos, independente de dicionário global.
+/// Extracts from the instructions (question) the natural-language rules that point
+/// to an option, in the `term, term -> option` format used by the kit apps:
+/// "contrato, aditivo ou distrato → contratos".
+/// Returns an option -> term list map, independent of any global dictionary.
 fn parse_arrow_rules(
     instructions: &str,
     criteria_map: &HashMap<String, String>,
@@ -2261,8 +2261,8 @@ fn parse_arrow_rules(
     out
 }
 
-/// Extrai das instruções o bloco "Sim para: ... Não para: ..." de perguntas noul,
-/// devolvendo (positivos, negativos) em termos normalizados.
+/// Extracts the "Yes for: ... No for: ..." block from noul question instructions,
+/// returning (positives, negatives) as normalized terms.
 fn parse_sim_nao_blocks(instructions: &str) -> (Vec<String>, Vec<String>) {
     if !instructions
         .as_bytes()
@@ -2524,7 +2524,7 @@ pub enum NoulDecisionState {
     ConflictingEvidence,
 }
 
-/// Resultado interno de uma pergunta `noul`, com a evidência que o produziu.
+/// Internal result of a `noul` question, with the evidence that produced it.
 #[derive(Debug, Clone)]
 pub struct NoulAssessment {
     /// Probability that the proposition is true. Exactly 0.5 means abstention:
@@ -2563,7 +2563,7 @@ pub struct DynamicNoulOutcome {
     pub v93_reasoning: Option<crate::noul_v93::NoulV93Outcome>,
 }
 
-/// Traço de uma pergunta executada, para diagnóstico e para o Learning Lab.
+/// Trace of an executed question, for diagnostics and for the Learning Lab.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QuestionTrace {
     pub question_id: String,

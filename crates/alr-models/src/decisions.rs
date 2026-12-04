@@ -368,6 +368,89 @@ pub enum DecisionResolutionStatus {
     Refused,
 }
 
+/// Canonical polarity of an emitted evidence citation.
+///
+/// The decisions path used to emit five different spellings from different code
+/// paths (`supporting`, `supports`, `contradicting`, `contradicts`, `context`,
+/// `conflicting`), so a consumer keying on one spelling silently dropped
+/// citations emitted by another. Exactly one spelling per polarity now exists.
+///
+/// Compatibility is one-directional and deliberate: the legacy spellings found in
+/// committed V9.8 evidence are still *accepted* when deserializing, but everything
+/// serialized from this revision onward is canonical ([`CitationPolarity::as_str`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CitationPolarity {
+    /// The evidence record supports the resolved answer.
+    Supporting,
+    /// The evidence record contradicts the resolved answer.
+    Contradicting,
+    /// The record is internally inconsistent about the proposition.
+    Conflicting,
+    /// The record is relevant background, neither support nor contradiction.
+    Contextual,
+}
+
+impl CitationPolarity {
+    /// Every canonical value, in declaration order.
+    pub const ALL: [CitationPolarity; 4] = [
+        CitationPolarity::Supporting,
+        CitationPolarity::Contradicting,
+        CitationPolarity::Conflicting,
+        CitationPolarity::Contextual,
+    ];
+
+    /// The single wire spelling for this polarity.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            CitationPolarity::Supporting => "supporting",
+            CitationPolarity::Contradicting => "contradicting",
+            CitationPolarity::Conflicting => "conflicting",
+            CitationPolarity::Contextual => "contextual",
+        }
+    }
+
+    /// Parse a canonical value or one of the legacy aliases still present in
+    /// committed evidence artifacts. Returns `None` for anything else so callers
+    /// cannot silently accept an unknown spelling.
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "supporting" | "supports" | "support" => Some(CitationPolarity::Supporting),
+            "contradicting" | "contradicts" | "contradict" => Some(CitationPolarity::Contradicting),
+            "conflicting" | "conflict" => Some(CitationPolarity::Conflicting),
+            "contextual" | "context" => Some(CitationPolarity::Contextual),
+            _ => None,
+        }
+    }
+}
+
+impl std::fmt::Display for CitationPolarity {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl Serialize for CitationPolarity {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl<'de> Deserialize<'de> for CitationPolarity {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let raw = String::deserialize(deserializer)?;
+        CitationPolarity::parse(&raw).ok_or_else(|| {
+            serde::de::Error::custom(format!(
+                "unknown citation polarity `{raw}`; expected one of {}",
+                CitationPolarity::ALL
+                    .iter()
+                    .map(|p| p.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ))
+        })
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EvidenceCitation {
     pub evidence_id: String,
@@ -377,7 +460,7 @@ pub struct EvidenceCitation {
     pub sha256: String,
     pub trust_tier: String,
     pub relevance: f64,
-    pub polarity: String,
+    pub polarity: CitationPolarity,
     pub matched_excerpt: String,
 }
 
@@ -1333,7 +1416,11 @@ fn collect_question_tokens(
     set
 }
 
-fn make_citation(prep: &PreparedEvidence, relevance: f64, polarity: &str) -> EvidenceCitation {
+fn make_citation(
+    prep: &PreparedEvidence,
+    relevance: f64,
+    polarity: CitationPolarity,
+) -> EvidenceCitation {
     let excerpt_preview = if prep.clean_excerpt.chars().count() > 240 {
         let s: String = prep.clean_excerpt.chars().take(240).collect();
         format!("{s}...")
@@ -1347,7 +1434,7 @@ fn make_citation(prep: &PreparedEvidence, relevance: f64, polarity: &str) -> Evi
         sha256: prep.sha256.clone(),
         trust_tier: prep.item.trust_tier.as_str().to_string(),
         relevance: (relevance * 10_000.0).round() / 10_000.0,
-        polarity: polarity.to_string(),
+        polarity,
         matched_excerpt: excerpt_preview,
     }
 }
@@ -1689,7 +1776,7 @@ fn evaluate_choice_question(
     let citations: Vec<EvidenceCitation> = top_ev
         .iter()
         .take(3)
-        .map(|(p, r)| make_citation(p, *r, "supporting"))
+        .map(|(p, r)| make_citation(p, *r, CitationPolarity::Supporting))
         .collect();
 
     let (status, answer, refusal_reason) = if abstained || chosen_label.is_none() {
@@ -1795,15 +1882,15 @@ fn evaluate_noul_question(
         match out.state {
             NoulDecisionState::True => {
                 best_true_conf = best_true_conf.max(out.confidence);
-                support_cits.push(make_citation(prep, *rel, "supports"));
+                support_cits.push(make_citation(prep, *rel, CitationPolarity::Supporting));
             }
             NoulDecisionState::False => {
                 best_false_conf = best_false_conf.max(out.confidence);
-                contra_cits.push(make_citation(prep, *rel, "contradicts"));
+                contra_cits.push(make_citation(prep, *rel, CitationPolarity::Contradicting));
             }
             NoulDecisionState::ConflictingEvidence => {
                 saw_item_conflict = true;
-                contra_cits.push(make_citation(prep, *rel, "conflicting"));
+                contra_cits.push(make_citation(prep, *rel, CitationPolarity::Conflicting));
             }
             NoulDecisionState::Unknown => {}
         }
@@ -1882,7 +1969,7 @@ fn evaluate_noul_question(
                 top_ev
                     .iter()
                     .take(2)
-                    .map(|(p, r)| make_citation(p, *r, "supports"))
+                    .map(|(p, r)| make_citation(p, *r, CitationPolarity::Supporting))
                     .collect()
             } else {
                 support_cits
@@ -1897,7 +1984,7 @@ fn evaluate_noul_question(
                 top_ev
                     .iter()
                     .take(2)
-                    .map(|(p, r)| make_citation(p, *r, "contradicts"))
+                    .map(|(p, r)| make_citation(p, *r, CitationPolarity::Contradicting))
                     .collect()
             } else {
                 contra_cits.clone()
@@ -1917,7 +2004,7 @@ fn evaluate_noul_question(
                 top_ev
                     .iter()
                     .take(2)
-                    .map(|(p, r)| make_citation(p, *r, "conflicting"))
+                    .map(|(p, r)| make_citation(p, *r, CitationPolarity::Conflicting))
                     .collect()
             } else {
                 contra_cits
@@ -1946,7 +2033,7 @@ fn evaluate_noul_question(
                 top_ev
                     .iter()
                     .take(2)
-                    .map(|(p, r)| make_citation(p, *r, "context"))
+                    .map(|(p, r)| make_citation(p, *r, CitationPolarity::Contextual))
                     .collect(),
                 Vec::new(),
             )
@@ -2051,7 +2138,7 @@ fn evaluate_score_question(
         let citations: Vec<EvidenceCitation> = top_ev
             .iter()
             .take(3)
-            .map(|(p, r)| make_citation(p, *r, "supporting"))
+            .map(|(p, r)| make_citation(p, *r, CitationPolarity::Supporting))
             .collect();
         let status = if out.abstained {
             DecisionResolutionStatus::Abstained
@@ -2139,7 +2226,7 @@ fn evaluate_score_question(
     let citations: Vec<EvidenceCitation> = top_ev
         .iter()
         .take(3)
-        .map(|(p, r)| make_citation(p, *r, "supporting"))
+        .map(|(p, r)| make_citation(p, *r, CitationPolarity::Supporting))
         .collect();
     let status = if out.abstained {
         DecisionResolutionStatus::Abstained
@@ -2185,6 +2272,69 @@ fn evaluate_score_question(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The wire vocabulary is closed: exactly these four spellings, nothing else.
+    #[test]
+    fn citation_polarity_exposes_one_spelling_per_value() {
+        let canonical: Vec<&str> = CitationPolarity::ALL.iter().map(|p| p.as_str()).collect();
+        assert_eq!(
+            canonical,
+            vec!["supporting", "contradicting", "conflicting", "contextual"]
+        );
+        // Guard against a future variant being added without a wire spelling.
+        for p in CitationPolarity::ALL {
+            assert_eq!(CitationPolarity::parse(p.as_str()), Some(p));
+            assert_eq!(p.to_string(), p.as_str());
+        }
+    }
+
+    /// Committed V9.8 evidence still deserializes: legacy spellings are accepted
+    /// on input only, and collapse onto the canonical value.
+    #[test]
+    fn citation_polarity_accepts_legacy_aliases_on_input() {
+        assert_eq!(
+            CitationPolarity::parse("supports"),
+            Some(CitationPolarity::Supporting)
+        );
+        assert_eq!(
+            CitationPolarity::parse("contradicts"),
+            Some(CitationPolarity::Contradicting)
+        );
+        assert_eq!(
+            CitationPolarity::parse("context"),
+            Some(CitationPolarity::Contextual)
+        );
+        assert_eq!(
+            CitationPolarity::parse("conflicting"),
+            Some(CitationPolarity::Conflicting)
+        );
+
+        let legacy: CitationPolarity = serde_json::from_str("\"supports\"").unwrap();
+        assert_eq!(legacy, CitationPolarity::Supporting);
+        let legacy: CitationPolarity = serde_json::from_str("\"context\"").unwrap();
+        assert_eq!(legacy, CitationPolarity::Contextual);
+    }
+
+    /// Serialization is canonical even when the value arrived through an alias.
+    #[test]
+    fn citation_polarity_serializes_canonically() {
+        let parsed: CitationPolarity = serde_json::from_str("\"contradicts\"").unwrap();
+        assert_eq!(serde_json::to_string(&parsed).unwrap(), "\"contradicting\"");
+        for p in CitationPolarity::ALL {
+            let wire = serde_json::to_string(&p).unwrap();
+            assert_eq!(wire, format!("\"{}\"", p.as_str()));
+        }
+    }
+
+    /// An unknown spelling is an error, never a silent fallback.
+    #[test]
+    fn citation_polarity_rejects_unknown_values() {
+        assert_eq!(CitationPolarity::parse("maybe"), None);
+        let err = serde_json::from_str::<CitationPolarity>("\"maybe\"").unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains("unknown citation polarity"), "{msg}");
+        assert!(msg.contains("supporting"), "{msg}");
+    }
 
     fn mk_ev(id: &str, excerpt: &str, trust: TrustTier) -> DecisionEvidenceItem {
         DecisionEvidenceItem {

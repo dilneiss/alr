@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "iteration": "v9.9",
+  "check": "frozen_candidates_read_only_integrity",
+  "method": "recompute sha256 of every artifact referenced by models/frozen/*/submission-manifest.json, normalizing legacy Windows separators and legacy repo-root-relative paths",
+  "releases": [
+    {
+      "release": "v5",
+      "manifest": "models/frozen/v5/submission-manifest.json",
+      "git_revision": "ce6038369e27eb8d5bb5e2a4f144ba2addf6bf86",
+      "refs": 8,
+      "verified": 8,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v6",
+      "manifest": "models/frozen/v6/submission-manifest.json",
+      "git_revision": "5c1e5d1cdd3181ea28f4feb5fcae0324e920226c",
+      "refs": 20,
+      "verified": 20,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v8.3",
+      "manifest": "models/frozen/v8.3/submission-manifest.json",
+      "git_revision": "78052cc61f8f53aa820ea63d2bdc921ca7eb77da",
+      "refs": 10,
+      "verified": 10,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v8.4",
+      "manifest": "models/frozen/v8.4/submission-manifest.json",
+      "git_revision": "4b576ecb06174f15b4e2c25fe890bfcb92167855",
+      "refs": 2,
+      "verified": 2,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v8.5",
+      "manifest": "models/frozen/v8.5/submission-manifest.json",
+      "git_revision": "e93c7c404cfc2be16c4cf718a41f61357e3523df",
+      "refs": 9,
+      "verified": 9,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v8.6",
+      "manifest": "models/frozen/v8.6/submission-manifest.json",
+      "git_revision": "62fae4bd1265c70f8ae5a07243d53bc933bfe7a9",
+      "refs": 29,
+      "verified": 29,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v8.7",
+      "manifest": "models/frozen/v8.7/submission-manifest.json",
+      "git_revision": "8237623a9e9161b6435f19529364d1cc0a1e87a6",
+      "refs": 44,
+      "verified": 44,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v9.0",
+      "manifest": "models/frozen/v9.0/submission-manifest.json",
+      "git_revision": "4d1bb10f9091a0f10c72a5471f43b6de28ab8d50",
+      "refs": 12,
+      "verified": 12,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v9.1",
+      "manifest": "models/frozen/v9.1/submission-manifest.json",
+      "git_revision": "76e8eaaeeaf4fcc7e89e39c7bad40e53dec0cf75",
+      "refs": 10,
+      "verified": 10,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v9.2",
+      "manifest": "models/frozen/v9.2/submission-manifest.json",
+      "git_revision": "ca33cf998c2c48ea6ec68ea641c89ca7afbf48dd",
+      "refs": 10,
+      "verified": 10,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v9.3",
+      "manifest": "models/frozen/v9.3/submission-manifest.json",
+      "git_revision": "3801962bde192be1f236e0bae43f251d12c0ac38",
+      "refs": 14,
+      "verified": 14,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v9.4",
+      "manifest": "models/frozen/v9.4/submission-manifest.json",
+      "git_revision": "72c59a97d6a740a494f28366dd0682d9e7348342",
+      "refs": 10,
+      "verified": 10,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v9.5",
+      "manifest": "models/frozen/v9.5/submission-manifest.json",
+      "git_revision": "b005d47e5bc1b50f11b9afbff5e0c7ef87be5ef8",
+      "refs": 8,
+      "verified": 8,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v9.6",
+      "manifest": "models/frozen/v9.6/submission-manifest.json",
+      "git_revision": "8373fb5cb067dc1141092c8ad5b1816fa036dd93",
+      "refs": 8,
+      "verified": 8,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v9.7",
+      "manifest": "models/frozen/v9.7/submission-manifest.json",
+      "git_revision": "3b8c4cc0d49597e09c9d497c0ad3ec95cf69b786",
+      "refs": 8,
+      "verified": 8,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    },
+    {
+      "release": "v9.8",
+      "manifest": "models/frozen/v9.8/submission-manifest.json",
+      "git_revision": "34ee2722038b3bb7da0870c18df9d0345c7d353d",
+      "refs": 8,
+      "verified": 8,
+      "drift": [],
+      "missing_gitignored": [],
+      "missing_absent": [],
+      "unchecked_without_recorded_hash": []
+    }
+  ],
+  "summary": {
+    "manifests": 16,
+    "refs": 210,
+    "verified": 210,
+    "drift": 0,
+    "missing_gitignored": 0,
+    "missing_absent": 0,
+    "clean": true
+  }
+}
