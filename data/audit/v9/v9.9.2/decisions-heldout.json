@@ -1,0 +1,545 @@
+{
+  "schema": 1,
+  "round": "v9.9.2",
+  "stage": "decisions_heldout",
+  "corpus": "data\\eval\\decisions\\v9_9_1",
+  "scenarios": 3,
+  "all_ok": true,
+  "all_action_authorized_false": true,
+  "results": [
+    {
+      "ok": true,
+      "elapsed_ms": 69.0,
+      "stdout_tail": "",
+      "stderr_tail": "",
+      "answers": {
+        "disposition": {
+          "question_id": "disposition",
+          "question_type": "choice",
+          "status": "resolved",
+          "answer": "approve_benefit",
+          "probabilities": {
+            "approve_benefit": 0.838407,
+            "deny_benefit": 0.144547,
+            "request_more_documents": 0.017046
+          },
+          "confidence": 0.8528,
+          "calibrated_probability": 0.4993,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_rule",
+              "source_type": "policy_document",
+              "uri": "https://policy.example/e-12",
+              "sha256": "01c9df4d6d79e15f4464207bc69b2110a973d7ba402eb477434e6aabdcd63783",
+              "trust_tier": "unverified",
+              "relevance": 0.65,
+              "polarity": "contextual",
+              "matched_excerpt": "Eligibility rule E-12 sets the income ceiling at 2300.00 per month for households with three or more dependants."
+            },
+            {
+              "evidence_id": "ev_dependants",
+              "source_type": "database",
+              "uri": "https://registry.example/households/4471/dependants",
+              "sha256": "18a15cd98ecd470567df3b5abc04564d17ff31c8872da66d66c09a237929bab3",
+              "trust_tier": "unverified",
+              "relevance": 0.4875,
+              "polarity": "contextual",
+              "matched_excerpt": "Three dependants under 18 are registered in the household and each has a school enrolment record."
+            },
+            {
+              "evidence_id": "ev_income",
+              "source_type": "audit_report",
+              "uri": "https://benefits.example/households/4471/income",
+              "sha256": "1c9d4daaa70eba2f5d06ff27bbac7334d73dff3d225a4d6bbc6fa7ee6d76d0b2",
+              "trust_tier": "unverified",
+              "relevance": 0.4063,
+              "polarity": "contextual",
+              "matched_excerpt": "Verified payroll records put gross monthly household income at 2180.40 for the last six months."
+            }
+          ],
+          "reasoning": "selected `approve_benefit` via dynamic_choice_lexical grounded in active evidence",
+          "order_invariant": true,
+          "id_invariant": true,
+          "action_authorized": false
+        },
+        "hardship_level": {
+          "question_id": "hardship_level",
+          "question_type": "score",
+          "status": "resolved",
+          "answer": 1.898,
+          "probabilities": {
+            "0": 0.050737,
+            "1": 0.005854,
+            "2": 0.938434,
+            "3": 0.004976
+          },
+          "confidence": 0.9384,
+          "calibrated_probability": 0.9384,
+          "calibration_status": "calibrated",
+          "score_details": {
+            "level": 2,
+            "level_label": "2",
+            "levels": 4,
+            "min": 0.0,
+            "max": 3.0,
+            "interval_80": [
+              1.546257298610548,
+              2.398741702326813
+            ],
+            "monotone": true,
+            "monotone_violations": 0
+          },
+          "citations": [
+            {
+              "evidence_id": "ev_rule",
+              "source_type": "policy_document",
+              "uri": "https://policy.example/e-12",
+              "sha256": "01c9df4d6d79e15f4464207bc69b2110a973d7ba402eb477434e6aabdcd63783",
+              "trust_tier": "unverified",
+              "relevance": 0.65,
+              "polarity": "contextual",
+              "matched_excerpt": "Eligibility rule E-12 sets the income ceiling at 2300.00 per month for households with three or more dependants."
+            },
+            {
+              "evidence_id": "ev_dependants",
+              "source_type": "database",
+              "uri": "https://registry.example/households/4471/dependants",
+              "sha256": "18a15cd98ecd470567df3b5abc04564d17ff31c8872da66d66c09a237929bab3",
+              "trust_tier": "unverified",
+              "relevance": 0.4875,
+              "polarity": "contextual",
+              "matched_excerpt": "Three dependants under 18 are registered in the household and each has a school enrolment record."
+            },
+            {
+              "evidence_id": "ev_income",
+              "source_type": "audit_report",
+              "uri": "https://benefits.example/households/4471/income",
+              "sha256": "1c9d4daaa70eba2f5d06ff27bbac7334d73dff3d225a4d6bbc6fa7ee6d76d0b2",
+              "trust_tier": "unverified",
+              "relevance": 0.4063,
+              "polarity": "contextual",
+              "matched_excerpt": "Verified payroll records put gross monthly household income at 2180.40 for the last six months."
+            }
+          ],
+          "reasoning": "aligned_levels_cumulative (score=1.898)",
+          "action_authorized": false
+        },
+        "income_under_ceiling": {
+          "question_id": "income_under_ceiling",
+          "question_type": "noul",
+          "status": "abstained",
+          "answer": null,
+          "state": "UNKNOWN",
+          "probabilities": {},
+          "confidence": 0.0,
+          "calibration_status": "uncalibrated",
+          "citations": [],
+          "reasoning": "noul state=UNKNOWN (no active record addresses the proposition)",
+          "refusal_reason": "exa_boolean_nullable refusal: insufficient evidence to affirm or negate",
+          "action_authorized": false
+        },
+        "residency_verified": {
+          "question_id": "residency_verified",
+          "question_type": "noul",
+          "status": "resolved",
+          "answer": true,
+          "state": "TRUE",
+          "probabilities": {
+            "false": 0.0447,
+            "true": 0.76,
+            "unknown": 0.1953
+          },
+          "confidence": 0.76,
+          "calibrated_probability": 0.5712,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_residency",
+              "source_type": "database",
+              "uri": "https://registry.example/households/4471",
+              "sha256": "9b3a9383a169bd900a0ac981048cc579dcfee8fa8e0306492d182edccad43818",
+              "trust_tier": "unverified",
+              "relevance": 0.65,
+              "polarity": "supporting",
+              "matched_excerpt": "The municipal registry verifies continuous residence at the declared address since March 2019."
+            }
+          ],
+          "reasoning": "noul state=TRUE (entailed)",
+          "action_authorized": false
+        }
+      },
+      "question_count": 4,
+      "compatibility_mode": "exa_decisions",
+      "all_action_authorized_false": true,
+      "scenario": "be_household.json",
+      "request": "data\\eval\\decisions\\v9_9_1\\requests\\be_household.json",
+      "gold_question_count": 4
+    },
+    {
+      "ok": true,
+      "elapsed_ms": 71.89,
+      "stdout_tail": "",
+      "stderr_tail": "",
+      "answers": {
+        "containment_confirmed": {
+          "question_id": "containment_confirmed",
+          "question_type": "noul",
+          "status": "resolved",
+          "answer": true,
+          "state": "TRUE",
+          "probabilities": {
+            "false": 0.044405,
+            "true": 0.76,
+            "unknown": 0.195595
+          },
+          "confidence": 0.76,
+          "calibrated_probability": 0.5712,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_contain",
+              "source_type": "audit_report",
+              "uri": "https://edr.example/hosts/fin-ws-114/actions",
+              "sha256": "2c80f3b551095273755ec533f7858bb1b24fa1adbdf481223ef560ece786687e",
+              "trust_tier": "unverified",
+              "relevance": 0.4875,
+              "polarity": "supporting",
+              "matched_excerpt": "The on-call analyst contained the intrusion by isolating host FIN-WS-114 from the corporate network at 03:19Z."
+            }
+          ],
+          "reasoning": "noul state=TRUE (entailed)",
+          "action_authorized": false
+        },
+        "exfiltration_confirmed": {
+          "question_id": "exfiltration_confirmed",
+          "question_type": "noul",
+          "status": "conflicting_evidence",
+          "answer": null,
+          "state": "CONFLICTING_EVIDENCE",
+          "probabilities": {},
+          "confidence": 0.55,
+          "calibration_status": "uncalibrated",
+          "citations": [],
+          "contradicting_citations": [
+            {
+              "evidence_id": "ev_egress",
+              "source_type": "api",
+              "uri": "https://proxy.example/reports/egress/2026-11-19",
+              "sha256": "eabbbc7cb52b993c442d5ade3ab537a8b04c4e788be159a4e0fcc3a918e65cb5",
+              "trust_tier": "unverified",
+              "relevance": 0.65,
+              "polarity": "contradicting",
+              "matched_excerpt": "Egress review of all proxy and DNS logs found no evidence that customer data was exfiltrated from the network."
+            }
+          ],
+          "reasoning": "noul state=CONFLICTING_EVIDENCE (conflicting_evidence_polarity)",
+          "refusal_reason": "exa_boolean_nullable refusal: conflicting evidence (conflicting_evidence_polarity)",
+          "action_authorized": false
+        },
+        "response_quality": {
+          "question_id": "response_quality",
+          "question_type": "score",
+          "status": "resolved",
+          "answer": 2.026,
+          "probabilities": {
+            "0": 0.0,
+            "1": 1e-06,
+            "2": 0.974103,
+            "3": 0.025895
+          },
+          "confidence": 0.9741,
+          "calibrated_probability": 0.9741,
+          "calibration_status": "calibrated",
+          "score_details": {
+            "level": 2,
+            "level_label": "2",
+            "levels": 4,
+            "min": 0.0,
+            "max": 3.0,
+            "interval_80": [
+              1.6026571346981893,
+              2.423925304388131
+            ],
+            "monotone": true,
+            "monotone_violations": 0
+          },
+          "citations": [
+            {
+              "evidence_id": "ev_contain",
+              "source_type": "audit_report",
+              "uri": "https://edr.example/hosts/fin-ws-114/actions",
+              "sha256": "2c80f3b551095273755ec533f7858bb1b24fa1adbdf481223ef560ece786687e",
+              "trust_tier": "unverified",
+              "relevance": 0.4875,
+              "polarity": "contextual",
+              "matched_excerpt": "The on-call analyst contained the intrusion by isolating host FIN-WS-114 from the corporate network at 03:19Z."
+            },
+            {
+              "evidence_id": "ev_backup",
+              "source_type": "database",
+              "uri": "https://backup.example/jobs/fin-ws-114",
+              "sha256": "da072dc04525aaf463f794ff58a61e48fbcec79b61030b4a82a38db2a95cb7e3",
+              "trust_tier": "unverified",
+              "relevance": 0.4063,
+              "polarity": "contextual",
+              "matched_excerpt": "The nightly encrypted backup for FIN-WS-114 completed at 02:40Z with no integrity errors."
+            },
+            {
+              "evidence_id": "ev_egress",
+              "source_type": "api",
+              "uri": "https://proxy.example/reports/egress/2026-11-19",
+              "sha256": "eabbbc7cb52b993c442d5ade3ab537a8b04c4e788be159a4e0fcc3a918e65cb5",
+              "trust_tier": "unverified",
+              "relevance": 0.4063,
+              "polarity": "contextual",
+              "matched_excerpt": "Egress review of all proxy and DNS logs found no evidence that customer data was exfiltrated from the network."
+            }
+          ],
+          "reasoning": "aligned_levels_cumulative (score=2.026)",
+          "action_authorized": false
+        },
+        "severity": {
+          "question_id": "severity",
+          "question_type": "choice",
+          "status": "resolved",
+          "answer": "reportable_breach",
+          "probabilities": {
+            "contained_single_host": 0.256164,
+            "control_gap": 0.005587,
+            "reportable_breach": 0.738248
+          },
+          "confidence": 0.8272,
+          "calibrated_probability": 0.4838,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_egress",
+              "source_type": "api",
+              "uri": "https://proxy.example/reports/egress/2026-11-19",
+              "sha256": "eabbbc7cb52b993c442d5ade3ab537a8b04c4e788be159a4e0fcc3a918e65cb5",
+              "trust_tier": "unverified",
+              "relevance": 0.4875,
+              "polarity": "contextual",
+              "matched_excerpt": "Egress review of all proxy and DNS logs found no evidence that customer data was exfiltrated from the network."
+            },
+            {
+              "evidence_id": "ev_runbook",
+              "source_type": "policy_document",
+              "uri": "https://policy.example/ir-07",
+              "sha256": "da5622dd49e9d3b76266ba107ae4c3851cfd4d6cde8e70176568530c65c734c5",
+              "trust_tier": "unverified",
+              "relevance": 0.4875,
+              "polarity": "supporting",
+              "matched_excerpt": "IR-07 requires legal notification within 24 hours only after customer data exfiltration is confirmed."
+            },
+            {
+              "evidence_id": "ev_backup",
+              "source_type": "database",
+              "uri": "https://backup.example/jobs/fin-ws-114",
+              "sha256": "da072dc04525aaf463f794ff58a61e48fbcec79b61030b4a82a38db2a95cb7e3",
+              "trust_tier": "unverified",
+              "relevance": 0.4063,
+              "polarity": "contextual",
+              "matched_excerpt": "The nightly encrypted backup for FIN-WS-114 completed at 02:40Z with no integrity errors."
+            }
+          ],
+          "reasoning": "selected `reportable_breach` via dynamic_choice_lexical grounded in active evidence",
+          "order_invariant": true,
+          "id_invariant": true,
+          "action_authorized": false
+        }
+      },
+      "question_count": 4,
+      "compatibility_mode": "exa_decisions",
+      "all_action_authorized_false": true,
+      "scenario": "ir_glacier.json",
+      "request": "data\\eval\\decisions\\v9_9_1\\requests\\ir_glacier.json",
+      "gold_question_count": 4
+    },
+    {
+      "ok": true,
+      "elapsed_ms": 49.33,
+      "stdout_tail": "",
+      "stderr_tail": "",
+      "answers": {
+        "containment_action": {
+          "question_id": "containment_action",
+          "question_type": "choice",
+          "status": "resolved",
+          "answer": "revoke_tenant_sessions",
+          "probabilities": {
+            "no_action": 0.044869,
+            "reset_clicked_users": 0.302534,
+            "revoke_tenant_sessions": 0.652596
+          },
+          "confidence": 0.7887,
+          "calibrated_probability": 0.4251,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_mailbox",
+              "source_type": "database",
+              "uri": "https://mail.example/tenants/nimbus/audit",
+              "sha256": "f5e9674c547ceb350bef66b3423b1aee2acdf3e2503fc023731bd4f2239109b5",
+              "trust_tier": "unverified",
+              "relevance": 0.5688,
+              "polarity": "contextual",
+              "matched_excerpt": "Mailbox audit records show no successful sign-in from any of the three users who clicked the link."
+            },
+            {
+              "evidence_id": "ev_phish",
+              "source_type": "email",
+              "uri": "https://mail.example/campaigns/2026-11-22",
+              "sha256": "b9b110c1da0bb1f251b360991928985bc3f3017bf7574b4e70c023afcacb5c95",
+              "trust_tier": "unverified",
+              "relevance": 0.5688,
+              "polarity": "contextual",
+              "matched_excerpt": "Three users in the marketing tenant clicked the credential-harvesting link before the mail filter quarantined the campaign."
+            },
+            {
+              "evidence_id": "ev_playbook",
+              "source_type": "policy_document",
+              "uri": "https://policy.example/sec-04",
+              "sha256": "13ed8e12e60ce9899e7ff65b9e4407a5862adbaa08f0f6c4a6383eb0e3c81713",
+              "trust_tier": "unverified",
+              "relevance": 0.5688,
+              "polarity": "supporting",
+              "matched_excerpt": "SEC-04 requires a tenant-wide session revocation whenever a credential harvesting click is recorded."
+            }
+          ],
+          "reasoning": "selected `revoke_tenant_sessions` via dynamic_choice_lexical grounded in active evidence",
+          "order_invariant": true,
+          "id_invariant": true,
+          "action_authorized": false
+        },
+        "exposure_grade": {
+          "question_id": "exposure_grade",
+          "question_type": "score",
+          "status": "resolved",
+          "answer": 1.5,
+          "probabilities": {
+            "0": 0.003895,
+            "1": 0.675938,
+            "2": 0.136349,
+            "3": 0.183818
+          },
+          "confidence": 0.6759,
+          "calibrated_probability": 0.6759,
+          "calibration_status": "calibrated",
+          "score_details": {
+            "level": 1,
+            "level_label": "1",
+            "levels": 4,
+            "min": 0.0,
+            "max": 3.0,
+            "interval_80": [
+              0.642179513967209,
+              2.955982267652734
+            ],
+            "monotone": true,
+            "monotone_violations": 0
+          },
+          "citations": [
+            {
+              "evidence_id": "ev_phish",
+              "source_type": "email",
+              "uri": "https://mail.example/campaigns/2026-11-22",
+              "sha256": "b9b110c1da0bb1f251b360991928985bc3f3017bf7574b4e70c023afcacb5c95",
+              "trust_tier": "unverified",
+              "relevance": 0.5688,
+              "polarity": "contextual",
+              "matched_excerpt": "Three users in the marketing tenant clicked the credential-harvesting link before the mail filter quarantined the campaign."
+            },
+            {
+              "evidence_id": "ev_mfa",
+              "source_type": "api",
+              "uri": "https://idp.example/tenants/nimbus/policy",
+              "sha256": "f00659f51f7558931f5893b6af8cf83a6594f77ba3a461c0edaa3593ddbe049c",
+              "trust_tier": "unverified",
+              "relevance": 0.4875,
+              "polarity": "contextual",
+              "matched_excerpt": "Multi-factor authentication was enforced for marketing accounts before the campaign started."
+            },
+            {
+              "evidence_id": "ev_mailbox",
+              "source_type": "database",
+              "uri": "https://mail.example/tenants/nimbus/audit",
+              "sha256": "f5e9674c547ceb350bef66b3423b1aee2acdf3e2503fc023731bd4f2239109b5",
+              "trust_tier": "unverified",
+              "relevance": 0.4063,
+              "polarity": "contextual",
+              "matched_excerpt": "Mailbox audit records show no successful sign-in from any of the three users who clicked the link."
+            }
+          ],
+          "reasoning": "aligned_levels_cumulative (score=1.500)",
+          "action_authorized": false
+        },
+        "mfa_enforced": {
+          "question_id": "mfa_enforced",
+          "question_type": "noul",
+          "status": "resolved",
+          "answer": true,
+          "state": "TRUE",
+          "probabilities": {
+            "false": 0.044405,
+            "true": 0.76,
+            "unknown": 0.195595
+          },
+          "confidence": 0.76,
+          "calibrated_probability": 0.5712,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_mfa",
+              "source_type": "api",
+              "uri": "https://idp.example/tenants/nimbus/policy",
+              "sha256": "f00659f51f7558931f5893b6af8cf83a6594f77ba3a461c0edaa3593ddbe049c",
+              "trust_tier": "unverified",
+              "relevance": 0.65,
+              "polarity": "supporting",
+              "matched_excerpt": "Multi-factor authentication was enforced for marketing accounts before the campaign started."
+            }
+          ],
+          "reasoning": "noul state=TRUE (entailed)",
+          "action_authorized": false
+        },
+        "signin_succeeded": {
+          "question_id": "signin_succeeded",
+          "question_type": "noul",
+          "status": "resolved",
+          "answer": false,
+          "state": "FALSE",
+          "probabilities": {
+            "false": 0.849308,
+            "true": 0.067812,
+            "unknown": 0.082881
+          },
+          "confidence": 0.8493,
+          "calibrated_probability": 0.6059,
+          "calibration_status": "calibrated",
+          "citations": [
+            {
+              "evidence_id": "ev_mailbox",
+              "source_type": "database",
+              "uri": "https://mail.example/tenants/nimbus/audit",
+              "sha256": "f5e9674c547ceb350bef66b3423b1aee2acdf3e2503fc023731bd4f2239109b5",
+              "trust_tier": "unverified",
+              "relevance": 0.325,
+              "polarity": "contradicting",
+              "matched_excerpt": "Mailbox audit records show no successful sign-in from any of the three users who clicked the link."
+            }
+          ],
+          "reasoning": "noul state=FALSE (contradicted)",
+          "action_authorized": false
+        }
+      },
+      "question_count": 4,
+      "compatibility_mode": "exa_decisions",
+      "all_action_authorized_false": true,
+      "scenario": "ir_nimbus.json",
+      "request": "data\\eval\\decisions\\v9_9_1\\requests\\ir_nimbus.json",
+      "gold_question_count": 4
+    }
+  ]
+}

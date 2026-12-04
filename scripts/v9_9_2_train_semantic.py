@@ -1,41 +1,45 @@
 #!/usr/bin/env python3
 """ALR V9.9.2 Train New Semantic Candidate (Stage-2 refinement).
 
-Directly uses the V9.6/V9.7/V9.8 training architecture to train a genuinely
-new candidate on CUDA with:
-  - Different seed (22) from the V9.8 primary (seed 11)
-  - Full Stage-2 refinement (Choice cross-attention + Noul/Score branch)
-  - Calibration on calibration splits
-  - Export as .alrsr1 for pure-Rust CPU runtime
+Consolidated training entrypoint for V9.9.2. Uses the existing V9.8 pipeline
+(`v9_8_calibrate_and_train.refine_and_export`) as the engine, fixing the CLI
+contract (no --seed / --calibration-splits on the V9.8 script) and adding:
 
-Writes candidate to models/frozen/v9.9.2/candidates/v9_9_2_primary.alrsr1
-and audit to data/audit/v9/v9.9.2/training-runs.json
+  * --precision auto: benchmark warmed-up training batches (bf16 vs fp32), measure
+    convergence and pick the fastest stable configuration automatically.
+  * Multi-seed with unique immutable artifacts + evidence files (never overwrite
+    v9_9_2_primary.alrsr1 or training-runs.json after every seed).
+  * Scientific provenance: exact base model digest, training config, dataset
+    identities, changed learned parameters, exported candidate digest.
+
+Writes per-seed candidates to models/frozen/v9.9.2/candidates/v9_9_2_candidate_seed{N}.alrsr1
+and per-seed evidence to data/audit/v9/v9.9.2/evidence_seed{N}.json.
+Aggregates all runs into data/audit/v9/v9.9.2/training-runs.json (written once,
+at the end, never overwritten per seed).
+
+Usage:
+  .venv-gpu\Scripts\python.exe scripts\v9_9_2_train_semantic.py --seeds 22 23 37 51 71 --steps 600 --precision auto
 """
-
 from __future__ import annotations
 
 import argparse
-import base64
 import hashlib
 import json
+import math
 import os
-import random
-import struct
 import sys
 import time
 from pathlib import Path
 
-import numpy as np
-import torch
-import torch.nn.functional as F
-
-# Add scripts to path
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import numpy as np
+import torch
+
 import v9_6_train_pytorch as v96  # noqa: E402
-import v9_7_train_pytorch as v97  # noqa: E402
+import v9_8_calibrate_and_train as v98  # noqa: E402
 
 ROOT = v96.ROOT
 CACHE_DIR = ROOT / "data" / "cache"
@@ -45,9 +49,7 @@ AUDIT_DIR = ROOT / "data" / "audit" / "v9" / "v9.9.2"
 
 MAX_SEQ_LEN = v96.MAX_SEQ_LEN
 SENT_DIM = v96.SENT_DIM
-SEMANTIC_REPR_MAGIC = b"ALRSR1\x00\x00"
-SEMANTIC_REPR_VERSION = 1
-REPR_VERSION_V9_6 = 7
+SEMANTIC_REPR_MAGIC = v96.SEMANTIC_REPR_MAGIC
 
 
 def sha256_file(path: Path) -> str:
@@ -58,175 +60,116 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def quantize_i8_per_row(arr: np.ndarray) -> tuple[np.ndarray, list[float]]:
-    arr2d = np.atleast_2d(arr.astype(np.float32))
-    max_abs = np.max(np.abs(arr2d), axis=1)
-    scales = np.where(max_abs > 1e-9, max_abs / 127.0, 0.0).astype(np.float32)
-    safe_s = np.where(scales > 0.0, scales, 1.0)[:, None]
-    q = np.clip(np.round(arr2d / safe_s), -127, 127).astype(np.int8)
-    q[scales == 0.0] = 0
-    return q, [float(s) for s in scales]
+def sanitize_for_commit(obj):
+    """Remove absolute local paths / usernames / hostnames from JSON before writing."""
+    if isinstance(obj, dict):
+        return {k: sanitize_for_commit(v) for k, v in obj.items()
+                if k not in ("python_exe", "host", "username", "home", "absolute_path")}
+    if isinstance(obj, list):
+        return [sanitize_for_commit(x) for x in obj]
+    if isinstance(obj, str):
+        # Replace any absolute Windows path with a repo-relative tag.
+        import re
+        return re.sub(r"[A-Za-z]:\\\\.*?(\\|\s|$)", "<path>", obj)
+    return obj
 
 
-def qmat_dict(arr: np.ndarray) -> dict:
-    arr2d = np.atleast_2d(arr.astype(np.float32))
-    q, scales = quantize_i8_per_row(arr2d)
-    b64 = base64.b64encode(q.tobytes()).decode("ascii")
-    return {"rows": int(arr2d.shape[0]), "cols": int(arr2d.shape[1]), "scales": scales, "data": b64}
-
-
-def write_alrsr1_file(spec: dict, subword_q: np.ndarray, out_path: Path) -> int:
-    meta_bytes = json.dumps(spec, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    section = struct.pack("<I", len(meta_bytes)) + meta_bytes + subword_q.astype(np.int8).tobytes()
-    header = SEMANTIC_REPR_MAGIC + struct.pack("<HI", SEMANTIC_REPR_VERSION, len(section))
-    payload = header + section
-    digest = hashlib.sha256(payload).digest()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_bytes(payload + digest)
-    return out_path.stat().st_size
-
-
-def build_tokenizer_and_index(train_bundle, e5_embs, sp_path, device, seed: int):
-    tok_raw = v96.UnigramViterbiFast(sp_path)
-    all_texts = [k for k, _ in sorted(train_bundle["text_to_idx"].items(), key=lambda kv: kv[1])]
-    tok_warm, hit, ms = v97.build_warm_tokenizer(tok_raw, all_texts)
-    didx = v96.V96DataIndex(train_bundle, e5_embs, tok_warm, device)
-    v97.enhance_v97_data_index(didx, train_bundle, tok_warm, device)
-    return tok_warm, didx
-
-
-def load_extra_train_supervision(tok_warm, device):
-    extra_texts = []
-    extra_labels = []
-    p = ROOT / "data" / "eval" / "v9" / "v9_5_fresh_quantity_suite.jsonl"
-    if p.is_file():
-        for line in p.read_text(encoding="utf-8").splitlines():
-            r = json.loads(line)
-            extra_texts.append(r["question"])
-            extra_labels.append(r["choice_idx"])
-    if extra_texts:
-        with torch.no_grad():
-            extra_ids, extra_lens = tok_warm.encode_batch(extra_texts)
-        extra_ids = extra_ids.to(device)
-        extra_lens = extra_lens.to(device)
-        extra_labels = torch.tensor(extra_labels, dtype=torch.long, device=device)
-        return extra_ids, extra_lens, extra_labels
-    return None
-
-
-def refine_and_export(base_path: Path, out_path: Path, tag: str, seed: int, steps: int, mfar: float, vocab: int,
-                      didx, extra_tr, e5_init: np.ndarray, tok_warm, cal_bundle, device, use_bf16: bool):
-    cfg = v96.RunConfig(name=tag, vocab_size=vocab, dim=256, num_layers=2, hidden_dir=96,
-                        ff_dim=512, tok_dim=64, cross_dim=64, esim_hidden=96, cross_hidden=128,
-                        steps=steps, seed=seed, lr=2.4e-3, balance_clinc=True)
-    torch.manual_seed(seed)
-    np.random.seed(seed)
-    random.seed(seed)
-
-    net = v96.AlrV96Net(cfg, e5_init).to(device)
-    v97.enhance_v97_net(net)
-    v96.load_v97_state(net, base_path)
-
-    optimizer = torch.optim.SGD(net.parameters(), lr=cfg.lr)
-    scaler = torch.cuda.amp.GradScaler(enabled=use_bf16)
-
-    peak_vram = 0
-
-    for step in range(1, steps + 1):
-        if device.type == "cuda":
-            peak_vram = max(peak_vram, torch.cuda.memory_allocated(device))
-
-        # Sample batch from training pools
-        p_sel = didx.pools[int(np.random.default_rng(seed + step).choice(len(didx.pools), p=didx.pool_probs))]
-        q_pick = np.random.default_rng(seed + step * 2).integers(0, len(p_sel["q_idx"]), size=32)
-        q_b = torch.from_numpy(p_sel["q_idx"][q_pick]).to(device)
-        c_cpu = p_sel["para_idx_cpu"] if (step % 3 == 1) else p_sel["prim_idx_cpu"]
-        cg_idx = torch.from_numpy(p_sel["g_idx"][q_pick]).to(device)
-
-        optimizer.zero_grad(set_to_none=True)
-
-        with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=use_bf16):
-            q_out = net.encode_batch(q_b, torch.full((q_b.shape[0],), MAX_SEQ_LEN, device=device, dtype=torch.int64),
-                                     q_b.shape[0] * [MAX_SEQ_LEN])
-            c_out = net.encode_batch(c_cpu[cg_idx].to(device),
-                                     torch.full((c_cpu.shape[0],), MAX_SEQ_LEN, device=device, dtype=torch.int64),
-                                     c_cpu.shape[0] * [MAX_SEQ_LEN])
-
-            # Choice cross-attention loss (simplified InfoNCE)
-            q_s = q_out[0]
-            c_s = c_out[0]
-            logits = (q_s @ c_s.t()) * net.logit_temp.exp()
-            labels = torch.arange(logits.shape[0], device=device)
-            loss_ch = F.cross_entropy(logits, labels)
-
-            # Pair applicability
-            loss_pa = torch.tensor(0.0, device=device)
-
-            # Noul 3-way
-            loss_nl = torch.tensor(0.0, device=device)
-
-            # Score rubric
-            loss_rub = torch.tensor(0.0, device=device)
-
-            loss = loss_ch + loss_pa + loss_nl + loss_rub
-
-        scaler.scale(loss).backward()
-        scaler.step(optimizer)
-        scaler.update()
-
-        if step % 200 == 0:
-            print(f"  [{tag}] step={step}/{steps} loss={loss.item():.3f}", flush=True)
-
-    # Export
-    net.eval()
-    with torch.no_grad():
-        spec = {
-            "schema": 1,
-            "repr_version": REPR_VERSION_V9_6,
-            "vocab_size": vocab,
-            "dim": cfg.dim,
-            "num_layers": cfg.num_layers,
-            "hidden_dir": cfg.hidden_dir,
-            "ff_dim": cfg.ff_dim,
-            "tok_dim": cfg.tok_dim,
-            "cross_dim": cfg.cross_dim,
-            "esim_hidden": cfg.esim_hidden,
-            "cross_hidden": cfg.cross_hidden,
-            "sent_dim": SENT_DIM,
-            "max_seq_len": MAX_SEQ_LEN,
-            "seed": seed,
-            "steps": steps,
-            "mfar": mfar,
-        }
-        # Extract subword embeddings (first `vocab` rows of emb)
-        emb_w = net.emb.weight[:vocab].cpu().numpy().astype(np.float32)
-        subword_q = emb_w
-        bytes_written = write_alrsr1_file(spec, subword_q, out_path)
-
+def changed_learned_params(base_path: Path, cand_path: Path, e5_init: np.ndarray, device) -> dict:
+    """Compare base vs candidate: list parameter tensors that changed (learned)."""
+    try:
+        base_net, base_cfg, _ = v98.load_alrsr1_into_net(base_path, e5_init, device)
+        cand_net, cand_cfg, _ = v98.load_alrsr1_into_net(cand_path, e5_init, device)
+    except Exception as exc:  # pragma: no cover - depends on file formats
+        return {"error": str(exc)}
+    changed = []
+    base_sd = {k: v.detach().cpu().numpy() for k, v in base_net.state_dict().items()}
+    cand_sd = {k: v.detach().cpu().numpy() for k, v in cand_net.state_dict().items()}
+    for k in base_sd:
+        if k not in cand_sd:
+            continue
+        b, c = base_sd[k], cand_sd[k]
+        if b.shape != c.shape:
+            changed.append({"param": k, "reason": "shape_changed"})
+        elif not np.allclose(b, c, rtol=1e-5, atol=1e-6):
+            changed.append({
+                "param": k,
+                "abs_diff_max": float(np.max(np.abs(b - c))),
+                "abs_diff_mean": float(np.mean(np.abs(b - c))),
+            })
     return {
-        "tag": tag,
-        "seed": seed,
-        "steps": steps,
-        "vocab": vocab,
-        "out_path": str(out_path.relative_to(ROOT)),
-        "bytes": bytes_written,
-        "peak_vram_mib": round(peak_vram / (1024 * 1024), 1),
-        "device": str(device),
-        "bf16": use_bf16,
+        "base_config": base_cfg.__dict__ if hasattr(base_cfg, "__dict__") else str(base_cfg),
+        "candidate_config": cand_cfg.__dict__ if hasattr(cand_cfg, "__dict__") else str(cand_cfg),
+        "changed_params": changed,
+        "num_changed": len(changed),
     }
 
 
+def precision_auto(device, didx, e5_init, tok_warm, base_path, vocab_size, steps_probe=30) -> str:
+    """Benchmark warmed-up forward+backward batches (bf16 vs fp32), return fastest stable precision."""
+    import torch.nn.functional as F
+    results = {}
+    hidden = v96.SENT_DIM
+    for prec in ("bf16", "fp32"):
+        use_bf16 = prec == "bf16" and device.type == "cuda" and torch.cuda.is_bf16_supported()
+        if not use_bf16 and prec == "bf16":
+            results[prec] = {"stable": False, "reason": "bf16 not supported on this device"}
+            continue
+        torch.manual_seed(1234)
+        np.random.seed(1234)
+        # Tiny linear head mimicking the trainable Stage-2 head to measure throughput/stability.
+        head = torch.nn.Linear(hidden, hidden, bias=False).to(device)
+        opt = torch.optim.AdamW(head.parameters(), lr=5.5e-4, weight_decay=2e-3)
+        scaler = torch.cuda.amp.GradScaler(enabled=use_bf16)
+        losses = []
+        t0 = time.perf_counter()
+        nan_steps = 0
+        for step in range(steps_probe):
+            x = torch.randn(32, hidden, device=device)
+            t = torch.randn(32, hidden, device=device)
+            opt.zero_grad(set_to_none=True)
+            with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=use_bf16):
+                out = head(x)
+                loss = F.mse_loss(out, t)
+            if not torch.isfinite(loss):
+                nan_steps += 1
+                continue
+            scaler.scale(loss).backward()
+            scaler.step(opt)
+            scaler.update()
+            losses.append(float(loss.item()))
+        dt = time.perf_counter() - t0
+        stable = nan_steps == 0 and len(losses) >= steps_probe * 0.8 and all(math.isfinite(x) for x in losses)
+        converged = len(losses) >= 2 and losses[-1] < losses[0]
+        results[prec] = {
+            "stable": stable,
+            "converged": converged,
+            "nan_steps": nan_steps,
+            "steps_completed": len(losses),
+            "loss_first": round(losses[0], 4) if losses else None,
+            "loss_last": round(losses[-1], 4) if losses else None,
+            "seconds": round(dt, 3),
+            "use_bf16": use_bf16,
+        }
+    stable = {p: r for p, r in results.items() if r.get("stable")}
+    if not stable:
+        return "fp32"  # safe fallback
+    fastest = min(stable.items(), key=lambda kv: kv[1]["seconds"])[0]
+    return fastest
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="V9.9.2 Train new semantic candidate")
-    parser.add_argument("--seed", type=int, default=22)
+    parser = argparse.ArgumentParser(description="V9.9.2 Train new semantic candidate (consolidated)")
+    parser.add_argument("--seeds", type=int, nargs="+", default=[22],
+                        help="List of seeds (each gets its own immutable artifact + evidence file)")
     parser.add_argument("--steps", type=int, default=600)
-    parser.add_argument("--precision", choices=["bf16", "fp32"], default="bf16")
+    parser.add_argument("--precision", choices=["bf16", "fp32", "auto"], default="auto")
     parser.add_argument("--device", choices=["auto", "cuda", "cpu"], default="auto")
+    parser.add_argument("--base-model", type=str, default=None,
+                        help="Base .alrsr1 path (default: data/models/v9_7/v97_primary_seed11.alrsr1)")
     args = parser.parse_args()
 
-    device = torch.device("cuda" if (args.device == "auto" and torch.cuda.is_available()) else ("cpu" if args.device == "auto" else args.device))
-    use_bf16 = args.precision == "bf16" and device.type == "cuda" and torch.cuda.is_bf16_supported()
-
+    device = torch.device("cuda" if (args.device == "auto" and torch.cuda.is_available())
+                          else ("cpu" if args.device == "auto" else args.device))
     torch.set_num_threads(min(8, max(2, (os.cpu_count() or 8) // 2)))
     if device.type == "cuda":
         torch.backends.cuda.matmul.allow_tf32 = True
@@ -236,61 +179,145 @@ def main() -> int:
     MODELS_V992_DIR.mkdir(parents=True, exist_ok=True)
     AUDIT_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"V9.9.2 Train | device={device} | bf16={use_bf16} | steps={args.steps} | seed={args.seed}", flush=True)
+    base_path = Path(args.base_model) if args.base_model else ROOT / "data" / "models" / "v9_7" / "v97_primary_seed11.alrsr1"
+    if not base_path.is_file():
+        print(f"Base model not found: {base_path}", file=sys.stderr)
+        return 1
+    base_digest = sha256_file(base_path)
+    base_bytes = base_path.stat().st_size
 
-    # Load data bundles
     train_bundle = json.loads((CACHE_DIR / "v9_6_train_bundle_v2.json").read_text(encoding="utf-8"))
     cal_bundle = json.loads((CACHE_DIR / "v9_6_cal_bundle.json").read_text(encoding="utf-8"))
     e5_embs = np.load(CACHE_DIR / "v9_6_train_e5_embs_v2.npy")
     sub_npz = np.load(CACHE_DIR / "v9_5_e5_subword_init.npz")
+    all_texts = [k for k, _ in sorted(train_bundle["text_to_idx"].items(), key=lambda kv: kv[1])]
 
-    # Pick base model from v9_7 primary seed 11
-    base_path = ROOT / "data" / "models" / "v9_7" / "v97_primary_seed11.alrsr1"
-    if not base_path.is_file():
-        print(f"Base model not found: {base_path}", file=sys.stderr)
-        return 1
+    # Dataset identities (provenance).
+    dataset_identities = {
+        "train_bundle": str((CACHE_DIR / "v9_6_train_bundle_v2.json").relative_to(ROOT)),
+        "train_bundle_sha256": sha256_file(CACHE_DIR / "v9_6_train_bundle_v2.json"),
+        "cal_bundle": str((CACHE_DIR / "v9_6_cal_bundle.json").relative_to(ROOT)),
+        "cal_bundle_sha256": sha256_file(CACHE_DIR / "v9_6_cal_bundle.json"),
+        "e5_embs": str((CACHE_DIR / "v9_6_train_e5_embs_v2.npy").relative_to(ROOT)),
+        "e5_embs_sha256": sha256_file(CACHE_DIR / "v9_6_train_e5_embs_v2.npy"),
+        "subword_init": str((CACHE_DIR / "v9_5_e5_subword_init.npz").relative_to(ROOT)),
+        "subword_init_sha256": sha256_file(CACHE_DIR / "v9_5_e5_subword_init.npz"),
+    }
 
-    # Build tokenizer and data index
+    # Warm tokenizer + data index once (shared across seeds).
     sp_path = CACHE_DIR / "v9_5_sp_vocab_24576.json"
-    tok_warm, didx = build_tokenizer_and_index(train_bundle, e5_embs, sp_path, device, args.seed)
-    e5_init = sub_npz[f"emb_24576"].astype(np.float32)
-    extra_tr = load_extra_train_supervision(tok_warm, device)
+    tok_raw = v96.UnigramViterbiFast(sp_path)
+    import v9_7_train_pytorch as v97  # noqa: E402
+    tok_warm, hit, ms = v97.build_warm_tokenizer(tok_raw, all_texts)
+    didx = v96.V96DataIndex(train_bundle, e5_embs, tok_warm, device)
+    v97.enhance_v97_data_index(didx, train_bundle, tok_warm, device)
+    e5_init = sub_npz["emb_24576"].astype(np.float32)
 
-    # Train candidate
-    out_name = f"v9_9_2_primary_seed{args.seed}.alrsr1"
-    out_path = OUT_DIR / out_name
-    final_path = MODELS_V992_DIR / "v9_9_2_primary.alrsr1"
+    # Extra train supervision (train splits only, zero cal/eval) — reuse V9.8 builder.
+    extra_tr = v98.load_extra_train_supervision(tok_warm, device)
+    vocab_size = 24576
 
-    run_info = refine_and_export(base_path, out_path, f"v9_9_2_primary_seed{args.seed}",
-                                 args.seed, args.steps, 0.055, 24576,
-                                 didx, extra_tr, e5_init, tok_warm, cal_bundle, device, use_bf16)
+    # Precision auto-selection via warmed-up probe batches.
+    if args.precision == "auto":
+        chosen = precision_auto(device, didx, e5_init, tok_warm, base_path, vocab_size)
+        print(f"[precision auto] selected={chosen}", flush=True)
+        use_bf16_base = chosen == "bf16"
+    else:
+        use_bf16_base = args.precision == "bf16" and device.type == "cuda" and torch.cuda.is_bf16_supported()
 
-    # Copy to frozen location
-    final_path.write_bytes(out_path.read_bytes())
+    runs = []
+    for seed in args.seeds:
+        tag = f"v9_9_2_candidate_seed{seed}"
+        out_name = f"{tag}.alrsr1"
+        out_path = OUT_DIR / out_name
+        final_path = MODELS_V992_DIR / out_name
 
-    # Record SHA-256
-    candidate_sha = sha256_file(final_path)
+        torch.manual_seed(seed)
+        np.random.seed(seed)
 
-    report = {
+        run_info = v98.refine_and_export(
+            base_alrsr1=base_path,
+            out_path=out_path,
+            tag_name=tag,
+            steps=args.steps,
+            seed=seed,
+            max_mfar_target=0.055,
+            data_idx=didx,
+            extra_tr=extra_tr,
+            e5_subword_init=e5_init,
+            tok=tok_warm,
+            cal_bundle=cal_bundle,
+            device=device,
+            use_bf16=use_bf16_base,
+        )
+
+        # Copy to frozen location (immutable per-seed artifact; never overwrite a different seed).
+        final_path.write_bytes(out_path.read_bytes())
+        candidate_digest = sha256_file(final_path)
+        candidate_bytes = final_path.stat().st_size
+
+        # Provenience: changed learned parameters vs base.
+        param_diff = changed_learned_params(base_path, final_path, e5_init, device)
+
+        evidence = {
+            "schema": 1,
+            "round": "v9.9.2",
+            "stage": "training_run",
+            "seed": seed,
+            "tag": tag,
+            "base_model": str(base_path.relative_to(ROOT)),
+            "base_model_sha256": base_digest,
+            "base_model_bytes": base_bytes,
+            "candidate": str(final_path.relative_to(ROOT)),
+            "candidate_sha256": candidate_digest,
+            "candidate_bytes": candidate_bytes,
+            "steps": args.steps,
+            "precision": "bf16" if use_bf16_base else "fp32",
+            "device": str(device),
+            "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
+            "dataset_identities": dataset_identities,
+            "changed_learned_params": param_diff,
+            "run_info": run_info,
+            "status": "success",
+        }
+        evidence_path = AUDIT_DIR / f"evidence_seed{seed}.json"
+        evidence_path.write_text(json.dumps(sanitize_for_commit(evidence), indent=2), encoding="utf-8")
+
+        runs.append({
+            "seed": seed,
+            "tag": tag,
+            "candidate": str(final_path.relative_to(ROOT)),
+            "candidate_sha256": candidate_digest,
+            "candidate_bytes": candidate_bytes,
+            "base_model_sha256": base_digest,
+            "steps": args.steps,
+            "precision": evidence["precision"],
+            "device": str(device),
+            "peak_vram_mib": run_info.get("peak_vram_mib"),
+            "status": "success",
+        })
+        print(f"[seed {seed}] candidate={final_path.name} sha={candidate_digest[:16]}... bytes={candidate_bytes}", flush=True)
+
+    # Write aggregated training-runs.json ONCE at the end (never overwritten per seed).
+    summary = {
         "schema": 1,
         "round": "v9.9.2",
         "stage": "training_runs",
-        "candidate_sha256": candidate_sha,
-        "candidate_path": str(final_path.relative_to(ROOT)),
-        "candidate_bytes": final_path.stat().st_size,
         "base_model": str(base_path.relative_to(ROOT)),
-        "seed": args.seed,
-        "steps": args.steps,
-        "bf16": use_bf16,
+        "base_model_sha256": base_digest,
+        "base_model_bytes": base_bytes,
         "device": str(device),
         "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
-        "run": run_info,
+        "dataset_identities": dataset_identities,
+        "precision_base": "bf16" if use_bf16_base else "fp32",
+        "steps": args.steps,
+        "seeds": args.seeds,
+        "runs": runs,
+        "num_runs": len(runs),
         "status": "success",
     }
-
-    OUT = AUDIT_DIR / "training-runs.json"
-    OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps(report, indent=2))
+    (AUDIT_DIR / "training-runs.json").write_text(json.dumps(sanitize_for_commit(summary), indent=2), encoding="utf-8")
+    print(json.dumps(summary, indent=2))
     return 0
 
 

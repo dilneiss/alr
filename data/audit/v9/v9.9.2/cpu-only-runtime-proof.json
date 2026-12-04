@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "round": "v9.9.2",
+  "stage": "cpu_only_runtime_proof",
+  "base_model_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
+  "candidate_sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
+  "candidate_bytes": 9670829,
+  "artifact": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed22.alrsr1",
+  "format": "ALRSR1 (pure-Rust CPU executable artifact)",
+  "cuda_used_for_training": true,
+  "cuda_used_for_runtime": false,
+  "production_deps_cuda": false,
+  "production_deps_pytorch": false,
+  "runtime": "alr-serve / alr decisions (pure Rust CPU)",
+  "preflight_production_invariance": true,
+  "decisions_runtime_ok": true,
+  "status": "verified_cpu_only"
+}

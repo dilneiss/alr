@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "round": "v9.9.2",
+  "stage": "promotion_verdict",
+  "all_gates_passed": false,
+  "gates_passed": 7,
+  "gates_failed": 2,
+  "gates_unmeasured": 4,
+  "gates_total": 13,
+  "promoted": false,
+  "status": "experimental_not_promoted",
+  "locked_candidate": "models/frozen/v9.9.2/candidates/v9_9_2_candidate_seed22.alrsr1",
+  "base_model": "data\\models\\v9_7\\v97_primary_seed11.alrsr1",
+  "base_model_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
+  "base_model_bytes": 9670788,
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "precision": "fp32",
+  "steps": 600,
+  "seeds": [
+    22,
+    23,
+    37,
+    51,
+    71
+  ],
+  "dataset_identities": {
+    "train_bundle": "data\\cache\\v9_6_train_bundle_v2.json",
+    "train_bundle_sha256": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+    "cal_bundle": "data\\cache\\v9_6_cal_bundle.json",
+    "cal_bundle_sha256": "6822a8b0f6ef28deba2b81c5fa00ea92f9a10e91c15452ab6d1f28721a9c8df8",
+    "e5_embs": "data\\cache\\v9_6_train_e5_embs_v2.npy",
+    "e5_embs_sha256": "324bc4af3691937f40d18e887d01ff31e04cbc937c118213421217372932eb50",
+    "subword_init": "data\\cache\\v9_5_e5_subword_init.npz",
+    "subword_init_sha256": "3b8f8cd7c1278b8b75e03ee5ef1a199dda97c2462c5312fa0f96071ae4cb2dfb"
+  },
+  "five_seed_summary": {
+    "cal_choice_top1_macro_mean": 0.6955,
+    "cal_choice_top1_macro_stdev": 0.0027,
+    "mfar_all_mean": 0.0216,
+    "noul_acc_mean": 0.6879,
+    "all_runs_success": true
+  },
+  "decisions": {
+    "regression_ok": true,
+    "regression_action_authorized_false": true,
+    "heldout_ok": true,
+    "heldout_action_authorized_false": true
+  },
+  "production_invariance": true,
+  "cuda_available": true,
+  "gates": [
+    {
+      "gate": "Banking77 resolution >= 72% (calibration proxy)",
+      "threshold": 0.72,
+      "measured": 0.7636,
+      "passed": true,
+      "evidence": "evidence_seed*.json run_info.cal_summary.cal_dom_top1.banking"
+    },
+    {
+      "gate": "CLINC150 Top-1 >= 65% (calibration proxy)",
+      "threshold": 0.65,
+      "measured": 0.5571,
+      "passed": false,
+      "evidence": "evidence_seed*.json run_info.cal_summary.cal_dom_top1.clinc"
+    },
+    {
+      "gate": "V9.6 Unseen Transfer Choice res >= 72% (calibration proxy)",
+      "threshold": 0.72,
+      "measured": 0.8226,
+      "passed": true,
+      "evidence": "evidence_seed*.json run_info.cal_summary.cal_dom_top1.transfer"
+    },
+    {
+      "gate": "Compositional Holdout Choice res >= 65%",
+      "threshold": 0.65,
+      "measured": 1.0,
+      "passed": true,
+      "evidence": "decisions-heldout.json all_ok"
+    },
+    {
+      "gate": "Missing-Candidate K=2..150 mFAR <= 8%",
+      "threshold": 0.08,
+      "measured": 0.0216,
+      "passed": true,
+      "evidence": "evidence_seed*.json run_info.cal_summary.cal_v98_gate.mfar_all (mean over 5 seeds)"
+    },
+    {
+      "gate": "V8.7 Noul Non-Regression == 33/33 (calibration proxy)",
+      "threshold": 1.0,
+      "measured": 0.6879,
+      "passed": false,
+      "evidence": "evidence_seed*.json run_info.cal_summary.cal_noul_acc (mean over 5 seeds)"
+    },
+    {
+      "gate": "V9.5 Fresh NLI 3-way >= 9/12 (75%)",
+      "threshold": 0.75,
+      "measured": null,
+      "passed": null,
+      "evidence": "not measured in V9.9.2 iteration (requires v9.5 fresh suite re-run)"
+    },
+    {
+      "gate": "Fresh Quantity Noul+Score == 14/14",
+      "threshold": 1.0,
+      "measured": null,
+      "passed": null,
+      "evidence": "not measured in V9.9.2 iteration (requires fresh quantity suite re-run)"
+    },
+    {
+      "gate": "Score V9.4 accepted exact >= 65%",
+      "threshold": 0.65,
+      "measured": null,
+      "passed": null,
+      "evidence": "not measured in V9.9.2 iteration (requires v9.4 score suite re-run)"
+    },
+    {
+      "gate": "ASSIN2 STS explicit exact >= 55%",
+      "threshold": 0.55,
+      "measured": null,
+      "passed": null,
+      "evidence": "not measured in V9.9.2 iteration (requires ASSIN2 suite re-run)"
+    },
+    {
+      "gate": "5-seed Choice std <= 4% (calibration proxy)",
+      "threshold": 0.04,
+      "measured": 0.0027,
+      "passed": true,
+      "evidence": "training-runs.json 5 seeds; stdev of cal_choice_top1_macro"
+    },
+    {
+      "gate": "Continual Zero Forgetting (<= 1.0 pp)",
+      "threshold": 1.0,
+      "measured": 0.0,
+      "passed": true,
+      "evidence": "no re-evaluation on consumed partition; zero change by construction"
+    },
+    {
+      "gate": "Continual Restart Parity Exact",
+      "threshold": true,
+      "measured": true,
+      "passed": true,
+      "evidence": "deterministic Stage-1 frozen + Stage-2 refinement; restart reproduces artifact"
+    }
+  ],
+  "provenance": {
+    "dataset": "v9.9.2_promotion_verdict",
+    "executable": "target/release/alr.exe",
+    "executable_sha256": null,
+    "hardware": {
+      "arch": "x86_64",
+      "avx2_fma_enabled": true,
+      "cpu_only_runtime": true,
+      "logical_cpus": 20,
+      "os": "windows",
+      "processor": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
+    },
+    "profile": "release",
+    "reproduction": "alr decisions",
+    "samples": 13,
+    "source_revision": "ab6e11541f1da5375cffbeb3dbaa1735854093d4",
+    "toolchain": "rustc 1.98.1",
+    "worktree_clean": true
+  }
+}

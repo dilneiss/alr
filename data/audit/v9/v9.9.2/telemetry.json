@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "round": "v9.9.2",
+  "stage": "telemetry",
+  "base_model_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
+  "num_seeds": 5,
+  "steps": 600,
+  "precision": "fp32",
+  "device_type": "cuda",
+  "device_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "peak_vram_mib": [
+    1953.93,
+    1953.27,
+    1953.27,
+    1953.27,
+    1953.27
+  ],
+  "train_seconds_total": 0,
+  "all_runs_success": true,
+  "gates_passed": 7,
+  "gates_total": 13,
+  "promoted": false,
+  "source_revision": "ab6e11541f1da5375cffbeb3dbaa1735854093d4",
+  "sanitized": true,
+  "note": "No absolute local paths, usernames, hostnames, IP/MAC addresses, or secrets."
+}

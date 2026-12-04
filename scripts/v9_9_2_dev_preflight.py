@@ -74,14 +74,21 @@ def free_space(path: Path) -> int:
         return free
 
 
+def _rel_or_tag(path: Path) -> str:
+    """Retorna identificador relativo ao repo quando possível, sem expor caminhos absolutos do usuário."""
+    try:
+        return str(path.resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        return f"<{path.name}>"
+
 def check_python_interpreter(report: dict) -> None:
     exe = Path(sys.executable)
-    report["python_exe"] = str(exe)
+    report["python_exe"] = _rel_or_tag(exe)
     report["python_version"] = sys.version.split()[0]
     report["is_venv_gpu"] = exe == VENV_PYTHON or str(VENV_PYTHON) in str(exe)
     if not report["is_venv_gpu"]:
         report["issue"] = (
-            f"running on {exe}; expected isolated dev env {VENV_PYTHON}. "
+            f"running on {_rel_or_tag(exe)}; expected isolated dev env {_rel_or_tag(VENV_PYTHON)}. "
             "Re-run with: .venv-gpu\\Scripts\\python.exe scripts\\v9_9_2_dev_preflight.py"
         )
 

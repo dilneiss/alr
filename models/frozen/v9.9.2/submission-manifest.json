@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "round": "v9.9.2",
+  "stage": "freeze_manifest",
+  "locked_candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed22.alrsr1",
+  "locked_candidate_sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
+  "locked_candidate_bytes": 9670829,
+  "base_model": "data\\models\\v9_7\\v97_primary_seed11.alrsr1",
+  "base_model_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
+  "base_model_bytes": 9670788,
+  "candidates": [
+    {
+      "seed": 22,
+      "tag": "v9_9_2_candidate_seed22",
+      "candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed22.alrsr1",
+      "candidate_sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
+      "candidate_bytes": 9670829,
+      "status": "success"
+    },
+    {
+      "seed": 23,
+      "tag": "v9_9_2_candidate_seed23",
+      "candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed23.alrsr1",
+      "candidate_sha256": "f5e2d2092d470376a54bdd68c74769d01337409ec3d635d8321e3b68aa6d6c28",
+      "candidate_bytes": 9670839,
+      "status": "success"
+    },
+    {
+      "seed": 37,
+      "tag": "v9_9_2_candidate_seed37",
+      "candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed37.alrsr1",
+      "candidate_sha256": "139bf49c463a71a7cc9c212158d0c85257030eb38fb83b3ed9c38fd69e764fdf",
+      "candidate_bytes": 9670786,
+      "status": "success"
+    },
+    {
+      "seed": 51,
+      "tag": "v9_9_2_candidate_seed51",
+      "candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed51.alrsr1",
+      "candidate_sha256": "8a8c94e9a0a9e2fe2b85795b0a2c9b341ab63a670dc9b4cc1f275a143945c30f",
+      "candidate_bytes": 9670839,
+      "status": "success"
+    },
+    {
+      "seed": 71,
+      "tag": "v9_9_2_candidate_seed71",
+      "candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed71.alrsr1",
+      "candidate_sha256": "1098f6d2d0dc13a8a04d78359e0c0fdd0409e591d386677b94721a44dc38e89a",
+      "candidate_bytes": 9670873,
+      "status": "success"
+    }
+  ],
+  "promotion_verdict": "data\\audit\\v9\\v9.9.2\\promotion-verdict.json",
+  "promoted": false,
+  "status": "experimental_not_promoted",
+  "all_gates_passed": false,
+  "reconstruction_note": "V9.9.2 Continual Semantic Learning freeze (models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed22.alrsr1, all_gates_passed=False): 7/13 gates passed (2 failed, 4 unmeasured). Trained on CUDA offline; exported ALRSR1 for 100% CPU-only runtime."
+}

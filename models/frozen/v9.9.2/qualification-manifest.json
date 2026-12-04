@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "round": "v9.9.2",
+  "stage": "qualification_manifest",
+  "gate_definitions_source": "pre_registered_gates_in_promotion_verdict",
+  "promotion_verdict": {
+    "path": "data\\audit\\v9\\v9.9.2\\promotion-verdict.json",
+    "all_gates_passed": false,
+    "gates_passed": 7,
+    "gates_total": 13,
+    "promoted": false
+  },
+  "locked_candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed22.alrsr1",
+  "locked_candidate_sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
+  "status": "experimental_not_promoted"
+}
