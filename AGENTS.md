@@ -96,7 +96,72 @@ languages inside a new block of code.
 
 ---
 
-## 3.1 ALR Development Acceleration Policy (Non-Negotiable)
+## 3.2 Scientific Rigor Rules (Permanent, Non-Negotiable)
+
+These rules prevent recurring scientific reporting errors identified in V9.9.2.
+Every future iteration MUST follow them:
+
+1. **Process success is not semantic correctness.** A CLI execution that returns
+   exit code 0 proves the binary ran; it does NOT prove the answer is correct.
+   Answer accuracy requires explicit gold-label comparison.
+2. **Calibration data is not independent evaluation.** Calibration top-1,
+   calibration mFAR, and calibration NUL accuracy measured on the calibration
+   partition are diagnostics, not promotion metrics. They must NEVER satisfy
+   an original promotion gate.
+3. **Top-1 is not correct resolution.** Calibration top-1 reports which
+   candidate was ranked first; correct resolution reports whether the final
+   answer matches the gold label. These are different measurements.
+4. **Proxy metrics cannot satisfy promotion gates.** A proxy may be reported
+   as an explicitly labeled diagnostic (e.g., `proxy_diagnostic.cal_top1_mean`),
+   but it must never fill the `measured` field of a gate. Unmeasured gates
+   remain `null`.
+5. **Unmeasured results must remain null.** If a gate cannot be measured in
+   the current iteration, its `measured` and `passed` fields are `null`.
+   Do not infer, extrapolate, or substitute.
+6. **Historical results cannot authorize a newly trained candidate.**
+   Numbers from V9.9.1 or V9.8 do not carry over to V9.9.2 candidates.
+   Each candidate must be evaluated independently against its own artifacts.
+7. **Every promotion metric requires executable evidence.** A gate is "passed"
+   only if an actual evaluation run produced a measured value meeting the
+   threshold. "The model should be better because we trained it" is not evidence.
+8. **Model, dataset, executable, and policy identities must be verified.**
+   Every report must bind: model SHA-256, dataset identity, executable
+   SHA-256, and policy version. Mismatched identities invalidate the result.
+9. **Reports must consume measured results, not manufacture verdicts.**
+   The promotion-verdict generator reads JSON evidence files and writes the
+   verdict. It never invents numbers. If evidence is missing, the verdict
+   says "unmeasured" and `promoted = false`.
+10. **Telemetry aggregates actual recorded values.** `train_seconds_total`
+    is the sum of per-seed `run_info.train_seconds` values, not 0.
+    Calibration means are computed with `statistics.mean()`, not copied
+    from the first seed.
+11. **Manifests are content-addressed.** The primary identifier of an artifact
+    is its SHA-256 hash; the file path is secondary. Paths use forward slashes
+    (`models/frozen/...`, not `models\frozen\...`).
+12. **Do not duplicate binary weights unnecessarily.** If a candidate exists
+    in `models/frozen/v9.9.2/candidates/`, the manifest references it there.
+    Do not copy the same bytes to a second location.
+13. **Abstention investigation must attribute rejections to specific causes.**
+    Measure: joint confidence threshold, applicability threshold, correctness
+    threshold, structural guards, candidate-relative margin, and incorrect
+    ranking — independently. Do not lower thresholds indiscriminately.
+14. **Evidence-relation implementation is structural/lexical.** Retraining
+    a neural model does not automatically improve the citation polarity or
+    evidence grounding path. Verify whether new weights actually participate
+    in Choice, Noul, Score, and evidence attribution before claiming improvement.
+
+### Automated Manifest Validation
+
+Qualification manifests containing substituted metrics, missing required
+evidence, or unsupported pass states must be rejected by automated validation.
+The `scripts/v9_9_2_fix_manifests.py` script verifies:
+- All candidate SHA-256 hashes match the files on disk
+- Forward-slash path normalization
+- Content-addressed references (SHA-256 as primary identifier)
+- No duplication of binary weights
+- Git revision binding
+- Executable hash binding
+- Compatible with `alr final-eval --verify-only`
 
 * **GPU Acceleration Is Offline-Dev-Only**: CUDA, PyTorch, and dedicated GPU hardware are authorized exclusively for offline development, training, distillation, teacher supervision preparation, and research experiments.
 * **Production Runtime Is 100% CPU-Only**: Deployed ALR inference, serving (`alr-serve`, REST, MCP), calibration, operational learning, knowledge compilation, and artifact loading MUST execute entirely in pure Rust on CPU.

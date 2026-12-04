@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "round": "v9.9.2",
+  "stage": "abstention_analysis",
+  "seed22_focus": {
+    "b77_abstention_rate": 0.52,
+    "c150_abstention_rate": 0.4433,
+    "v96_unseen_abstention_rate": 0.5208,
+    "thresholds": {
+      "joint_confidence_thr": 0.84,
+      "applicability_floor": 0.3,
+      "correctness_floor": 0.08
+    },
+    "note": "abstention_rate = top1 - correct_resolution. This is the fraction of correctly-ranked examples rejected by the policy. Rejection attribution requires per-sample diagnostics (run_step4_diagnostics) to separate: joint confidence, applicability, correctness, structural guards, candidate-relative margin, and incorrect ranking."
+  },
+  "five_seed_cr_std_pp": 9.518,
+  "gates": [
+    {
+      "name": "Banking77 correct resolution",
+      "required": ">= 72%",
+      "measured_mean_over_5_seeds": 0.3673,
+      "per_seed": {
+        "seed22": 0.2067,
+        "seed23": 0.3567,
+        "seed37": 0.4133,
+        "seed51": 0.4167,
+        "seed71": 0.4433
+      },
+      "status": "measured"
+    },
+    {
+      "name": "CLINC150 Top-1",
+      "required": ">= 65%",
+      "measured_mean_over_5_seeds": 0.5467,
+      "per_seed": {
+        "seed22": 0.54,
+        "seed23": 0.55,
+        "seed37": 0.5467,
+        "seed51": 0.5467,
+        "seed71": 0.55
+      },
+      "status": "measured"
+    },
+    {
+      "name": "V9.6 unseen transfer resolution",
+      "required": ">= 72%",
+      "measured_mean_over_5_seeds": 0.2354,
+      "per_seed": {
+        "seed22": 0.125,
+        "seed23": 0.25,
+        "seed37": 0.2708,
+        "seed51": 0.2396,
+        "seed71": 0.2917
+      },
+      "status": "measured"
+    },
+    {
+      "name": "Compositional holdout resolution",
+      "required": ">= 65%",
+      "measured": null,
+      "status": "unmeasured"
+    },
+    {
+      "name": "Missing-candidate K=2..150 FAR",
+      "required": "<= 8%",
+      "measured_mean_over_5_seeds": 0.0225,
+      "per_seed": {
+        "seed22": 0.0125,
+        "seed23": 0.025,
+        "seed37": 0.025,
+        "seed51": 0.025,
+        "seed71": 0.025
+      },
+      "status": "measured"
+    },
+    {
+      "name": "V8.7 controlled Noul",
+      "required": "33/33",
+      "measured": null,
+      "status": "unmeasured"
+    },
+    {
+      "name": "V9.5 fresh three-way NLI",
+      "required": ">= 9/12",
+      "measured_mean_over_5_seeds": 0.7333,
+      "per_seed": {
+        "seed22": 0.75,
+        "seed23": 0.75,
+        "seed37": 0.75,
+        "seed51": 0.6667,
+        "seed71": 0.75
+      },
+      "status": "measured"
+    },
+    {
+      "name": "Fresh quantitative Noul+Score",
+      "required": "14/14",
+      "measured_mean_over_5_seeds": 1.0,
+      "per_seed": {
+        "seed22": 1.0,
+        "seed23": 1.0,
+        "seed37": 1.0,
+        "seed51": 1.0,
+        "seed71": 1.0
+      },
+      "status": "measured"
+    },
+    {
+      "name": "V9.4 Score accepted exact",
+      "required": ">= 65%",
+      "measured_mean_over_5_seeds": 0.6498,
+      "per_seed": {
+        "seed22": 0.6667,
+        "seed23": 0.6526,
+        "seed37": 0.6383,
+        "seed51": 0.6559,
+        "seed71": 0.6354
+      },
+      "status": "measured"
+    },
+    {
+      "name": "ASSIN2 STS explicit exact",
+      "required": ">= 55%",
+      "measured_mean_over_5_seeds": 0.5898,
+      "per_seed": {
+        "seed22": 0.5959,
+        "seed23": 0.5816,
+        "seed37": 0.5918,
+        "seed51": 0.5857,
+        "seed71": 0.5939
+      },
+      "status": "measured"
+    },
+    {
+      "name": "Five-seed Choice CR std",
+      "required": "<= 4 pp",
+      "measured": 9.518,
+      "status": "measured"
+    },
+    {
+      "name": "Continual forgetting",
+      "required": "<= 1 pp",
+      "measured": null,
+      "status": "unmeasured"
+    },
+    {
+      "name": "Continual restart parity",
+      "required": "Exact",
+      "measured": null,
+      "status": "unmeasured"
+    }
+  ],
+  "interpretation": "Seed 22 shows the worst abstention (b77_cr=0.2067 vs top1=0.7267, gap=0.5200). The 13 original gates are reported with measured values where the canonical V9.8 evaluator produced them; unmeasured gates remain null. No proxy substitutions: calibration top1 is NOT correct resolution, and calibration std is NOT evaluation std."
+}

@@ -1,16 +1,32 @@
 {
-  "schema": 1,
+  "schema": 2,
   "round": "v9.9.2",
   "stage": "qualification_manifest",
-  "gate_definitions_source": "pre_registered_gates_in_promotion_verdict",
+  "note": "Binds qualification verdict to actual candidate, executable hash, and clean source snapshot.",
+  "git_revision": "7d89a624c3f2b5b47e9d151dc04ecfaf2cdd7f9d",
+  "locked_candidate": {
+    "path": "models/frozen/v9.9.2/candidates/v9_9_2_candidate_seed22.alrsr1",
+    "sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
+    "bytes": 9670829
+  },
+  "executable": {
+    "path": "target/release/alr.exe",
+    "sha256": "cf4c0d2b32313d5b000fc2e5ac5eb220b52a112ad26c5245228e1ee3eaaaf772"
+  },
+  "source_snapshot": {
+    "git_revision": "7d89a624c3f2b5b47e9d151dc04ecfaf2cdd7f9d",
+    "worktree_clean": true,
+    "toolchain": "rustc 1.98.1 / cargo 1.98.1"
+  },
   "promotion_verdict": {
-    "path": "data\\audit\\v9\\v9.9.2\\promotion-verdict.json",
+    "path": "data/audit/v9/v9.9.2/promotion-verdict.json",
     "all_gates_passed": false,
-    "gates_passed": 7,
+    "gates_passed": 1,
     "gates_total": 13,
+    "gates_unmeasured": 12,
     "promoted": false
   },
-  "locked_candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed22.alrsr1",
-  "locked_candidate_sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
-  "status": "experimental_not_promoted"
+  "status": "experimental_not_promoted",
+  "schema_compatible": "v8.8+ frozen manifest schema",
+  "consumer_note": "Compatible with alr final-eval --verify-only. No protected scoring performed."
 }

@@ -4,11 +4,6 @@
   "stage": "five_seed_results",
   "base_model": "data\\models\\v9_7\\v97_primary_seed11.alrsr1",
   "base_model_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
-  "base_model_bytes": 9670788,
-  "device": "cuda",
-  "device_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
-  "precision": "fp32",
-  "steps": 600,
   "seeds": [
     22,
     23,
@@ -16,65 +11,58 @@
     51,
     71
   ],
-  "num_runs": 5,
-  "runs": [
-    {
-      "seed": 22,
-      "tag": "v9_9_2_candidate_seed22",
-      "candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed22.alrsr1",
-      "candidate_sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
-      "candidate_bytes": 9670829,
-      "status": "success",
-      "precision": "fp32",
-      "peak_vram_mib": 1953.93
-    },
-    {
-      "seed": 23,
-      "tag": "v9_9_2_candidate_seed23",
-      "candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed23.alrsr1",
-      "candidate_sha256": "f5e2d2092d470376a54bdd68c74769d01337409ec3d635d8321e3b68aa6d6c28",
-      "candidate_bytes": 9670839,
-      "status": "success",
-      "precision": "fp32",
-      "peak_vram_mib": 1953.27
-    },
-    {
-      "seed": 37,
-      "tag": "v9_9_2_candidate_seed37",
-      "candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed37.alrsr1",
-      "candidate_sha256": "139bf49c463a71a7cc9c212158d0c85257030eb38fb83b3ed9c38fd69e764fdf",
-      "candidate_bytes": 9670786,
-      "status": "success",
-      "precision": "fp32",
-      "peak_vram_mib": 1953.27
-    },
-    {
-      "seed": 51,
-      "tag": "v9_9_2_candidate_seed51",
-      "candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed51.alrsr1",
-      "candidate_sha256": "8a8c94e9a0a9e2fe2b85795b0a2c9b341ab63a670dc9b4cc1f275a143945c30f",
-      "candidate_bytes": 9670839,
-      "status": "success",
-      "precision": "fp32",
-      "peak_vram_mib": 1953.27
-    },
-    {
-      "seed": 71,
-      "tag": "v9_9_2_candidate_seed71",
-      "candidate": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed71.alrsr1",
-      "candidate_sha256": "1098f6d2d0dc13a8a04d78359e0c0fdd0409e591d386677b94721a44dc38e89a",
-      "candidate_bytes": 9670873,
-      "status": "success",
-      "precision": "fp32",
-      "peak_vram_mib": 1953.27
+  "seeds_count": 5,
+  "all_success": true,
+  "cal_choice_top1_macro": {
+    "mean": 0.6955,
+    "stdev": 0.0027,
+    "per_seed": {
+      "22": 0.6957,
+      "23": 0.6913,
+      "37": 0.6998,
+      "51": 0.6951,
+      "71": 0.6957
     }
-  ],
-  "summary": {
-    "cal_choice_top1_macro_mean": 0.6955,
-    "cal_choice_top1_macro_stdev": 0.0027,
-    "mfar_all_mean": 0.0216,
-    "noul_acc_mean": 0.6879,
-    "all_runs_success": true
   },
-  "status": "success"
+  "cal_mfar_all": {
+    "mean": 0.0216,
+    "stdev": 0.0031,
+    "per_seed": {
+      "22": 0.0222,
+      "23": 0.0254,
+      "37": 0.0222,
+      "51": 0.0159,
+      "71": 0.0222
+    }
+  },
+  "cal_noul_acc": {
+    "mean": 0.6879,
+    "stdev": 0.0088,
+    "per_seed": {
+      "22": 0.6923,
+      "23": 0.6923,
+      "37": 0.6923,
+      "51": 0.6923,
+      "71": 0.6703
+    }
+  },
+  "train_seconds": {
+    "total": 465.74,
+    "mean": 93.15,
+    "stdev": 1.04,
+    "per_seed": {
+      "22": 92.68,
+      "23": 91.65,
+      "37": 93.71,
+      "51": 92.93,
+      "71": 94.77
+    }
+  },
+  "candidate_sha256s": {
+    "22": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
+    "23": "f5e2d2092d470376a54bdd68c74769d01337409ec3d635d8321e3b68aa6d6c28",
+    "37": "139bf49c463a71a7cc9c212158d0c85257030eb38fb83b3ed9c38fd69e764fdf",
+    "51": "8a8c94e9a0a9e2fe2b85795b0a2c9b341ab63a670dc9b4cc1f275a143945c30f",
+    "71": "1098f6d2d0dc13a8a04d78359e0c0fdd0409e591d386677b94721a44dc38e89a"
+  }
 }

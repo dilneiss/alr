@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "round": "v9.9.2",
+  "stage": "weights_verification",
+  "base_model": "data\\models\\v9_7\\v97_primary_seed11.alrsr1",
+  "base_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
+  "base_header": {
+    "valid": true,
+    "version": 12626,
+    "config": {
+      "raw": "9300529033007b22666c61766f72223a2264697374696c6c65645f636f6e7465787475616c5f763931222c2264696d223a3235362c22766f636162223a5b5d2c22766f6361625f696466223a5b5d2c22766f6361625f7363616c6573223a5b5d2c22737562776f72645f6275636b657473223a32343537362c22737562776f72645f7363616c6573223a5b302e303031323539343136383037343432393033352c392e3939393939393933393232353239652d30392c302e30303332333737323934323634373333"
+    }
+  },
+  "candidates": {
+    "22": {
+      "path": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed22.alrsr1",
+      "sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
+      "header": {
+        "valid": true,
+        "version": 12626,
+        "config": {
+          "raw": "93007b9033007b22666c61766f72223a2264697374696c6c65645f636f6e7465787475616c5f763931222c2264696d223a3235362c22766f636162223a5b5d2c22766f6361625f696466223a5b5d2c22766f6361625f7363616c6573223a5b5d2c22737562776f72645f6275636b657473223a32343537362c22737562776f72645f7363616c6573223a5b302e303031323539343136383037343432393033352c392e3939393939393933393232353239652d30392c302e30303332333737323934323634373333"
+        }
+      },
+      "weight_comparison": {
+        "base_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
+        "candidate_sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
+        "base_size": 9670788,
+        "candidate_size": 9670829,
+        "size_diff_bytes": 41,
+        "diff_count": 8991038,
+        "diff_percentage": 92.9711,
+        "first_diff_offset": 10,
+        "last_diff_offset": 9670787,
+        "note": "Byte-level comparison between base and candidate .alrsr1 files. Differences are expected in the learned parameter tensors (19-20 per seed). This does NOT prove improved intelligence; it confirms export fidelity."
+      }
+    },
+    "23": {
+      "path": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed23.alrsr1",
+      "sha256": "f5e2d2092d470376a54bdd68c74769d01337409ec3d635d8321e3b68aa6d6c28",
+      "header": {
+        "valid": true,
+        "version": 12626,
+        "config": {
+          "raw": "9300859033007b22666c61766f72223a2264697374696c6c65645f636f6e7465787475616c5f763931222c2264696d223a3235362c22766f636162223a5b5d2c22766f6361625f696466223a5b5d2c22766f6361625f7363616c6573223a5b5d2c22737562776f72645f6275636b657473223a32343537362c22737562776f72645f7363616c6573223a5b302e303031323539343136383037343432393033352c392e3939393939393933393232353239652d30392c302e30303332333737323934323634373333"
+        }
+      },
+      "weight_comparison": {
+        "base_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
+        "candidate_sha256": "f5e2d2092d470376a54bdd68c74769d01337409ec3d635d8321e3b68aa6d6c28",
+        "base_size": 9670788,
+        "candidate_size": 9670839,
+        "size_diff_bytes": 51,
+        "diff_count": 8988506,
+        "diff_percentage": 92.9449,
+        "first_diff_offset": 10,
+        "last_diff_offset": 9670787,
+        "note": "Byte-level comparison between base and candidate .alrsr1 files. Differences are expected in the learned parameter tensors (19-20 per seed). This does NOT prove improved intelligence; it confirms export fidelity."
+      }
+    },
+    "37": {
+      "path": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed37.alrsr1",
+      "sha256": "139bf49c463a71a7cc9c212158d0c85257030eb38fb83b3ed9c38fd69e764fdf",
+      "header": {
+        "valid": true,
+        "version": 12626,
+        "config": {
+          "raw": "9300509033007b22666c61766f72223a2264697374696c6c65645f636f6e7465787475616c5f763931222c2264696d223a3235362c22766f636162223a5b5d2c22766f6361625f696466223a5b5d2c22766f6361625f7363616c6573223a5b5d2c22737562776f72645f6275636b657473223a32343537362c22737562776f72645f7363616c6573223a5b302e303031323539343136383037343432393033352c392e3939393939393933393232353239652d30392c302e30303332333737323934323634373333"
+        }
+      },
+      "weight_comparison": {
+        "base_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
+        "candidate_sha256": "139bf49c463a71a7cc9c212158d0c85257030eb38fb83b3ed9c38fd69e764fdf",
+        "base_size": 9670788,
+        "candidate_size": 9670786,
+        "size_diff_bytes": -2,
+        "diff_count": 8988180,
+        "diff_percentage": 92.9415,
+        "first_diff_offset": 10,
+        "last_diff_offset": 9670785,
+        "note": "Byte-level comparison between base and candidate .alrsr1 files. Differences are expected in the learned parameter tensors (19-20 per seed). This does NOT prove improved intelligence; it confirms export fidelity."
+      }
+    },
+    "51": {
+      "path": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed51.alrsr1",
+      "sha256": "8a8c94e9a0a9e2fe2b85795b0a2c9b341ab63a670dc9b4cc1f275a143945c30f",
+      "header": {
+        "valid": true,
+        "version": 12626,
+        "config": {
+          "raw": "9300859033007b22666c61766f72223a2264697374696c6c65645f636f6e7465787475616c5f763931222c2264696d223a3235362c22766f636162223a5b5d2c22766f6361625f696466223a5b5d2c22766f6361625f7363616c6573223a5b5d2c22737562776f72645f6275636b657473223a32343537362c22737562776f72645f7363616c6573223a5b302e303031323539343136383037343432393033352c392e3939393939393933393232353239652d30392c302e30303332333737323934323634373333"
+        }
+      },
+      "weight_comparison": {
+        "base_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
+        "candidate_sha256": "8a8c94e9a0a9e2fe2b85795b0a2c9b341ab63a670dc9b4cc1f275a143945c30f",
+        "base_size": 9670788,
+        "candidate_size": 9670839,
+        "size_diff_bytes": 51,
+        "diff_count": 8992044,
+        "diff_percentage": 92.9815,
+        "first_diff_offset": 10,
+        "last_diff_offset": 9670787,
+        "note": "Byte-level comparison between base and candidate .alrsr1 files. Differences are expected in the learned parameter tensors (19-20 per seed). This does NOT prove improved intelligence; it confirms export fidelity."
+      }
+    },
+    "71": {
+      "path": "models\\frozen\\v9.9.2\\candidates\\v9_9_2_candidate_seed71.alrsr1",
+      "sha256": "1098f6d2d0dc13a8a04d78359e0c0fdd0409e591d386677b94721a44dc38e89a",
+      "header": {
+        "valid": true,
+        "version": 12626,
+        "config": {
+          "raw": "9300a79033007b22666c61766f72223a2264697374696c6c65645f636f6e7465787475616c5f763931222c2264696d223a3235362c22766f636162223a5b5d2c22766f6361625f696466223a5b5d2c22766f6361625f7363616c6573223a5b5d2c22737562776f72645f6275636b657473223a32343537362c22737562776f72645f7363616c6573223a5b302e303031323539343136383037343432393033352c392e3939393939393933393232353239652d30392c302e30303332333737323934323634373333"
+        }
+      },
+      "weight_comparison": {
+        "base_sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",
+        "candidate_sha256": "1098f6d2d0dc13a8a04d78359e0c0fdd0409e591d386677b94721a44dc38e89a",
+        "base_size": 9670788,
+        "candidate_size": 9670873,
+        "size_diff_bytes": 85,
+        "diff_count": 8991957,
+        "diff_percentage": 92.9806,
+        "first_diff_offset": 10,
+        "last_diff_offset": 9670787,
+        "note": "Byte-level comparison between base and candidate .alrsr1 files. Differences are expected in the learned parameter tensors (19-20 per seed). This does NOT prove improved intelligence; it confirms export fidelity."
+      }
+    }
+  },
+  "metadata_corrections": {
+    "base_config_seed": 11,
+    "base_config_steps": 2000,
+    "note": "The base model was trained with seed=11, steps=2000. V9.9.2 refinement uses 600 additional steps with per-seed randomization. This metadata must be recorded separately from the base configuration."
+  }
+}
