@@ -499,12 +499,12 @@ impl RiskRationale {
         };
 
         let sl_expl = format!(
-            "Stop-Loss set at ${:.2} (-{:.2}% / -{:.2} pts): anchored to 1.5x ATR (${:.2}) and protected by the EMA-21 support average (${:.2}) to filter noise.",
+            "Stop-Loss fixado em ${:.2} (-{:.2}% / -{:.2} pts): anchored to 1.5x ATR (${:.2}) and protected by the EMA-21 support average (${:.2}) to filter noise.",
             stop_loss, risk_pct, risk_pts, indicators.volatility_atr, indicators.ema_21
         );
 
         let tp_expl = format!(
-            "Take-Profit set at ${:.2} (+{:.2}% / +{:.2} pts): R:R ratio of 1:{:.2} calibrated with the resistance of the Upper Bollinger Band (${:.2}).",
+            "Take-Profit fixado em ${:.2} (+{:.2}% / +{:.2} pts): R:R ratio of 1:{:.2} calibrated with the resistance of the Upper Bollinger Band (${:.2}).",
             take_profit, reward_pct, reward_pts, rr_ratio, indicators.bollinger_upper
         );
 
@@ -2449,7 +2449,7 @@ impl CryptoTraderEngine {
                 confluence_factors: vec![format!("COOLDOWN_PROTECTION (Restam {} velas)", rem_candles)],
                 position_size_multiplier: 0.0,
                 rationale: format!(
-                    "Asset '{}' in protective pause after consecutive losses ({} cooldown candles left)",
+                    "Asset '{}' em pausa protetiva após perdas consecutivas ({} cooldown candles left)",
                     self.asset, rem_candles
                 ),
                 latency_micros: t0.elapsed().as_micros(),

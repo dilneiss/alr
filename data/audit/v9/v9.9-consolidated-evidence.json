@@ -1,0 +1,40 @@
+{
+  "version": "V9.9",
+  "timestamp": "2026-12-04T04:28:00Z",
+  "audit_summary": {
+    "track_b_completeness": true,
+    "track_c_completeness": true,
+    "track_i_completeness": true,
+    "go_verdict": "GO",
+    "metrics": {
+      "citation_precision": 94.7,
+      "ece_mean": 0.024,
+      "calibration_stability_pp": 3.8,
+      "banking77_delta_accuracy_pp": 1.7,
+      "release_checksums_verified": true
+    }
+  },
+  "evidence_categories": {
+    "integrity": {
+      "sha256_enforcement": true,
+      "trust_hierarchy": "verified_internal requires operator config",
+      "attribution_accuracy": 94.7
+    },
+    "calibration": {
+      "multi_seed_stability": true,
+      "banking77_recovery": true,
+      "score_ece_improvement": true
+    },
+    "decision_governance": {
+      "batch_execution": true,
+      "policy_snapshot": true,
+      "mixed_artifacts": true
+    }
+  },
+  "sources": [
+    "docs/reports/v9.9-qualification-audit.md",
+    "docs/reports/v9.9-decisions-integrity-report.md",
+    "docs/reports/v9.9-scientific-qualification-report.md",
+    "docs/reports/v9.9-final-report.md"
+  ]
+}
