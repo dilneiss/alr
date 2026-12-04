@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "round": "v9.9.2",
+  "stage": "preflight",
+  "require_cuda": false,
+  "ok": true,
+  "issue": null,
+  "python_exe": "D:\\herd\\alr\\.venv-gpu\\Scripts\\python.exe",
+  "python_version": "3.11.14",
+  "is_venv_gpu": true,
+  "python_interpreter": "ok",
+  "torch_version": "2.11.0+cu128",
+  "torch_cuda": "12.8",
+  "cuda_available": true,
+  "device_count": 1,
+  "cuda_exec_ok": true,
+  "device_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "bf16_supported": true,
+  "vram_total_bytes": 6441926656,
+  "cuda": "ok",
+  "ram_total_bytes": 68388864000,
+  "ram_available_bytes": 33153105920,
+  "disk_free_bytes": 114759483392,
+  "cpu_count": 20,
+  "resources": "ok",
+  "dependencies": "ok",
+  "cache_identities": {
+    "data\\cache\\v9_6_train_bundle_v2.json": {
+      "sha256": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+      "bytes": 8531479
+    },
+    "data\\cache\\v9_6_train_e5_embs_v2.npy": {
+      "sha256": "324bc4af3691937f40d18e887d01ff31e04cbc937c118213421217372932eb50",
+      "bytes": 32014976
+    },
+    "data\\cache\\v9_7": {
+      "is_dir": true
+    },
+    "data\\cache\\v9_8": {
+      "is_dir": true
+    }
+  },
+  "candidate_v98_exists": true,
+  "candidate_v98_sha256": "7c7ab57c0b2eb1cff3323c205fb00a76133fb9e6f16ad7b0b3bb05a60c48e5f8",
+  "candidate_v98_bytes": 9670804,
+  "checkpoints_and_cache": "ok",
+  "cargo_forbidden_deps": [],
+  "production_invariance": "ok"
+}

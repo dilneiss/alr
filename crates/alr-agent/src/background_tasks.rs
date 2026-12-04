@@ -208,8 +208,7 @@ impl BackgroundTaskManager {
 
         if task.state == BackgroundTaskState::Running {
             task.state = BackgroundTaskState::Canceled;
-            task.error_message =
-                Some("Canceled by explicit supervisor instruction".to_string());
+            task.error_message = Some("Canceled by explicit supervisor instruction".to_string());
         }
         Ok(())
     }

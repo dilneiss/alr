@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "round": "v9.9.2",
+  "stage": "cuda_training_proof",
+  "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "torch_version": "2.11.0+cu128",
+  "torch_cuda": "12.8",
+  "cuda_available": true,
+  "bf16_supported": true,
+  "results": {
+    "fp32_tf32": {
+      "label": "fp32/tf32",
+      "dtype": "torch.float32",
+      "device": "cuda:0",
+      "device_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "bf16_supported": true,
+      "forward_ms": 250.1312,
+      "update_ms": 16.691,
+      "total_step_ms": 266.8222,
+      "loss": 0.4969187378883362,
+      "loss_finite": true,
+      "grads_finite": true,
+      "params_changed": 31,
+      "params_total": 55,
+      "max_param_delta": 7.06e-06,
+      "vram_allocated_bytes_after": 21944832,
+      "ok": true
+    },
+    "bf16": {
+      "label": "bf16",
+      "dtype": "torch.bfloat16",
+      "device": "cuda:0",
+      "device_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "bf16_supported": true,
+      "forward_ms": 306.6623,
+      "update_ms": 0.4881,
+      "total_step_ms": 307.1504,
+      "loss": 0.4969131350517273,
+      "loss_finite": true,
+      "grads_finite": true,
+      "params_changed": 31,
+      "params_total": 55,
+      "max_param_delta": 7.07e-06,
+      "vram_allocated_bytes_after": 21954560,
+      "ok": true
+    }
+  },
+  "fastest_stable_precision": "fp32_tf32",
+  "ok": true
+}
