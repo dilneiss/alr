@@ -255,6 +255,24 @@ struct BundleSummary<'a> {
     runtime_dequant_bytes: usize,
 }
 
+/// Raw per-item Noul records bound to the registered suite order, so every
+/// controlled, historical and fresh NLI gate can be recomputed from items.
+fn noul_cases(prefix: &str, golds: &[String], outs: &[(bool, String)]) -> Vec<Value> {
+    outs.iter()
+        .enumerate()
+        .map(|(idx, (_ok, pred))| {
+            json!({
+                "id": format!("{prefix}:{idx}"),
+                "gold": golds.get(idx).cloned().unwrap_or_default(),
+                "prediction": pred,
+                "abstained": false,
+                "resolved": true,
+                "accepted": true,
+            })
+        })
+        .collect()
+}
+
 fn par_map<T, R, F>(items: &[T], workers: usize, f: F) -> Vec<R>
 where
     T: Sync,
@@ -480,8 +498,10 @@ fn eval_choice_with_ece_par(
     miss_cases: &[OosCase],
     workers: usize,
 ) -> Value {
-    let capture = EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed)
-        && matches!(name, "banking77" | "clinc150" | "v96_transfer_overall");
+    // The acceptance contract requires raw per-item records for every suite that
+    // supplies a gate, so capture is no longer restricted to the two primary
+    // Choice splits. Aggregates are still computed exactly as before.
+    let capture = EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed);
     let eval_id = |(q, cands, gold): &IdCase, record: bool| {
         let t0 = Instant::now();
         let (ch, abs, conf, ranking_labels, overriding, case) = if record {
@@ -504,6 +524,8 @@ fn eval_choice_with_ece_par(
                 "gold": gold,
                 "prediction": &outcome.choice,
                 "abstained": outcome.abstained,
+                "resolved": !outcome.abstained,
+                "accepted": !outcome.abstained,
                 "confidence": outcome.confidence,
                 "reason": &outcome.reason,
                 "operating_point": null,
@@ -542,8 +564,12 @@ fn eval_choice_with_ece_par(
                 "candidate_sha256": sha256_hex(&serde_json::to_vec(cands).expect("serialize candidates")),
                 "candidate_count": cands.len(),
                 "gold": null,
+                "absent_gold": true,
+                "k": cands.len(),
                 "prediction": &outcome.choice,
                 "abstained": outcome.abstained,
+                "resolved": !outcome.abstained,
+                "accepted": !outcome.abstained,
                 "confidence": outcome.confidence,
                 "reason": &outcome.reason,
                 "operating_point": null,
@@ -581,8 +607,10 @@ fn eval_choice_with_ece_par(
     let mut captured_id = Vec::with_capacity(id_bound);
     let mut captured_missing = Vec::with_capacity(miss_bound);
 
-    for (abs, conf, pos_opt, hit, overriding, lat_us, case) in id_res {
-        if let Some(case) = case {
+    for (idx, (abs, conf, pos_opt, hit, overriding, lat_us, case)) in id_res.into_iter().enumerate()
+    {
+        if let Some(mut case) = case {
+            case["id"] = json!(format!("{name}:id:{idx}"));
             captured_id.push(case);
         }
         lats.push(lat_us);
@@ -621,11 +649,12 @@ fn eval_choice_with_ece_par(
     }
 
     let mut miss_fa = 0usize;
-    for (fa, case) in miss_res {
+    for (idx, (fa, case)) in miss_res.into_iter().enumerate() {
         if fa {
             miss_fa += 1;
         }
-        if let Some(case) = case {
+        if let Some(mut case) = case {
+            case["id"] = json!(format!("{name}:missing:{idx}"));
             captured_missing.push(case);
         }
     }
@@ -817,7 +846,77 @@ fn eval_missing_across_k_par(
         "aggregate_missing_false_accept_count": total_fa,
         "aggregate_missing_count": total_miss,
         "by_k": Value::Object(k_map),
+        "full_sweep": eval_missing_full_sweep_par(model, c150_id, workers),
         "p0_sourdough_ood_by_k": p0,
+    })
+}
+
+/// Full K=2..=150 absent-gold sweep. The contract requires every integer K in that
+/// range, so the eight registered K values are extended deterministically: take a
+/// registered query, remove its gold label, and truncate or pad the candidate list
+/// to exactly K entries. The gold is never present, so every accepted decision is a
+/// false accept and every abstention is correct rejection.
+fn eval_missing_full_sweep_par(
+    model: Option<&SemanticCompilerModel>,
+    c150_id: &[IdCase],
+    workers: usize,
+) -> Value {
+    let per_k = 4usize;
+    let queries: Vec<&IdCase> = c150_id.iter().take(per_k).collect();
+    let jobs: Vec<(usize, String, Vec<NamedCand>)> = (2usize..=150)
+        .flat_map(|k| {
+            queries.iter().map(move |(q, full, gold)| {
+                let mut sub: Vec<NamedCand> = full
+                    .iter()
+                    .filter(|(label, _)| label != gold)
+                    .take(k)
+                    .cloned()
+                    .collect();
+                while sub.len() < k {
+                    let i = sub.len();
+                    sub.push((
+                        format!("pad_k_{i}"),
+                        format!("Unrelated operation code number {i}"),
+                    ));
+                }
+                (k, q.clone(), sub)
+            })
+        })
+        .collect();
+    let outcomes: Vec<(bool, String)> = par_map(&jobs, workers, |(_, q, cands)| {
+        let (choice, abs, _reason, _conf, _labels, _over) = rank_candidates_only(model, q, cands);
+        (!abs, choice.unwrap_or_default())
+    });
+    let capture = EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed);
+    let mut cases: Vec<Value> = Vec::new();
+    let mut accepted = 0usize;
+    for (idx, (accepted_flag, prediction)) in outcomes.iter().enumerate() {
+        let k = jobs[idx].0;
+        if *accepted_flag {
+            accepted += 1;
+        }
+        if capture {
+            cases.push(json!({
+                "id": format!("missing_sweep:{k}:{idx}"),
+                "k": k,
+                "absent_gold": true,
+                "gold": null,
+                "prediction": prediction,
+                "accepted": accepted_flag,
+                "abstained": !accepted_flag,
+                "resolved": accepted_flag,
+            }));
+        }
+    }
+    json!({
+        "k_min": 2,
+        "k_max": 150,
+        "k_values": 149,
+        "items_per_k": per_k,
+        "total": outcomes.len(),
+        "false_accept_count": accepted,
+        "false_accept_rate": accepted as f64 / outcomes.len().max(1) as f64,
+        "cases": if capture { Value::Array(cases) } else { Value::Null },
     })
 }
 
@@ -847,26 +946,48 @@ fn eval_compositional_par(
             comp_noul_rows.push(r);
         }
     }
-    let noul_outcomes = if let Some(m) = model {
+    let noul_outcomes: Vec<(bool, bool, String, String)> = if let Some(m) = model {
         par_map(&comp_noul_rows, workers, |r| {
             let d = evaluate_noul_v95(&r.state, &r.proposition, m);
-            let ok = state_str(d.state) == r.expected_state;
-            (r.phenomenon.starts_with("role_swap"), ok)
+            let pred = state_str(d.state).to_string();
+            let ok = pred == r.expected_state;
+            (
+                r.phenomenon.starts_with("role_swap"),
+                ok,
+                r.expected_state.clone(),
+                pred,
+            )
         })
     } else {
         Vec::new()
     };
     let (mut noul_ok, mut noul_tot, mut rs_ok, mut rs_tot) = (0usize, 0usize, 0usize, 0usize);
-    for (is_rs, ok) in noul_outcomes {
+    let capture = EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed);
+    let (mut noul_cases, mut rs_cases): (Vec<Value>, Vec<Value>) = (Vec::new(), Vec::new());
+    for (idx, (is_rs, ok, gold, pred)) in noul_outcomes.into_iter().enumerate() {
+        let record = json!({
+            "id": format!("compositional_noul:{idx}"),
+            "gold": gold,
+            "prediction": pred,
+            "abstained": false,
+            "resolved": true,
+            "accepted": true,
+        });
         if is_rs {
             rs_tot += 1;
             if ok {
                 rs_ok += 1;
             }
+            if capture {
+                rs_cases.push(record);
+            }
         } else {
             noul_tot += 1;
             if ok {
                 noul_ok += 1;
+            }
+            if capture {
+                noul_cases.push(record);
             }
         }
     }
@@ -876,6 +997,11 @@ fn eval_compositional_par(
         "choice_partial_component_missing_trap_far": eval_choice_with_ece_par("comp_missing_trap", model, &[], &comp_miss, workers)["missing_far"],
         "noul_compositional_4state": rate_obj(noul_ok, noul_tot),
         "noul_role_swap_holdout": rate_obj(rs_ok, rs_tot),
+        "cases": if capture {
+            json!({"noul_compositional_4state": noul_cases, "noul_role_swap_holdout": rs_cases})
+        } else {
+            Value::Null
+        },
     })
 }
 
@@ -887,28 +1013,28 @@ fn eval_noul_comprehensive_par(model: &SemanticCompilerModel, ctx: &EvalCorpusCt
     let nli_rows = ctx.nli_rows;
     let v96_rows = ctx.v96_rows;
     let fresh_qty = ctx.fresh_qty;
-    let v87_ok = par_map(&v87.rows, workers, |r| {
-        state_str(evaluate_noul_v95(&r.state, &r.proposition, model).state)
-            .eq_ignore_ascii_case(&r.expected)
-    })
-    .into_iter()
-    .filter(|b| *b)
-    .count();
+    let capture = EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed);
+    let v87_out: Vec<(bool, String)> = par_map(&v87.rows, workers, |r| {
+        let pred = state_str(evaluate_noul_v95(&r.state, &r.proposition, model).state).to_string();
+        let ok = pred.eq_ignore_ascii_case(&r.expected);
+        (ok, pred)
+    });
+    let v87_ok = v87_out.iter().filter(|(ok, _)| *ok).count();
 
-    let e78_ok = par_map(eval_78, workers, |r| {
-        state_str(evaluate_noul_v95(&r.state, &r.proposition, model).state) == r.expected_state
-    })
-    .into_iter()
-    .filter(|b| *b)
-    .count();
+    let e78_out: Vec<(bool, String)> = par_map(eval_78, workers, |r| {
+        let pred = state_str(evaluate_noul_v95(&r.state, &r.proposition, model).state).to_string();
+        let ok = pred == r.expected_state;
+        (ok, pred)
+    });
+    let e78_ok = e78_out.iter().filter(|(ok, _)| *ok).count();
 
     let nli_eval: Vec<&Nli3Row> = nli_rows.iter().filter(|r| r.split == "eval").collect();
-    let nli_ok = par_map(&nli_eval, workers, |r| {
-        state_str(evaluate_noul_v95(&r.state, &r.proposition, model).state) == r.label
-    })
-    .into_iter()
-    .filter(|b| *b)
-    .count();
+    let nli_out: Vec<(bool, String)> = par_map(&nli_eval, workers, |r| {
+        let pred = state_str(evaluate_noul_v95(&r.state, &r.proposition, model).state).to_string();
+        let ok = pred == r.label;
+        (ok, pred)
+    });
+    let nli_ok = nli_out.iter().filter(|(ok, _)| *ok).count();
 
     let v96_noul: Vec<&V96Row> = v96_rows
         .iter()
@@ -922,11 +1048,14 @@ fn eval_noul_comprehensive_par(model: &SemanticCompilerModel, ctx: &EvalCorpusCt
     .count();
 
     let fq_eval: Vec<&FreshQtyRow> = fresh_qty.iter().filter(|r| r.split == "eval").collect();
-    let fq_res = par_map(&fq_eval, workers, |fq| {
+    // Raw per-item records, so the 14-item quantity gate is auditable item by item.
+    let fq_res: Vec<(bool, bool, bool, bool, String, String)> = par_map(&fq_eval, workers, |fq| {
         if fq.task == "noul" {
-            let ok = state_str(evaluate_noul_v95(&fq.state, &fq.proposition, model).state)
-                == fq.label.as_deref().unwrap_or("");
-            (true, ok, false, false)
+            let pred =
+                state_str(evaluate_noul_v95(&fq.state, &fq.proposition, model).state).to_string();
+            let gold = fq.label.clone().unwrap_or_default();
+            let ok = pred == gold;
+            (true, ok, false, false, gold, pred)
         } else if fq.task == "score" {
             let ok = if let (Some(rb_v), Some(tgt)) = (&fq.rubric, fq.target_norm) {
                 let rb = parse_rubric(rb_v).expect("fq rubric");
@@ -936,14 +1065,23 @@ fn eval_noul_comprehensive_par(model: &SemanticCompilerModel, ctx: &EvalCorpusCt
             } else {
                 false
             };
-            (false, false, true, ok)
+            let verdict = if ok { "exact" } else { "miss" };
+            (
+                false,
+                false,
+                true,
+                ok,
+                "exact".to_string(),
+                verdict.to_string(),
+            )
         } else {
-            (false, false, false, false)
+            (false, false, false, false, String::new(), String::new())
         }
     });
     let (mut q_noul_ok, mut q_noul_tot, mut q_sc_ok, mut q_sc_tot) =
         (0usize, 0usize, 0usize, 0usize);
-    for (is_n, ok_n, is_s, ok_s) in fq_res {
+    let mut fq_cases: Vec<Value> = Vec::new();
+    for (idx, (is_n, ok_n, is_s, ok_s, gold, pred)) in fq_res.into_iter().enumerate() {
         if is_n {
             q_noul_tot += 1;
             if ok_n {
@@ -955,6 +1093,16 @@ fn eval_noul_comprehensive_par(model: &SemanticCompilerModel, ctx: &EvalCorpusCt
             if ok_s {
                 q_sc_ok += 1;
             }
+        }
+        if capture && (is_n || is_s) {
+            fq_cases.push(json!({
+                "id": format!("v95_fresh_quantity:{idx}"),
+                "gold": gold,
+                "prediction": pred,
+                "abstained": false,
+                "resolved": true,
+                "accepted": true,
+            }));
         }
     }
 
@@ -991,25 +1139,37 @@ fn eval_noul_comprehensive_par(model: &SemanticCompilerModel, ctx: &EvalCorpusCt
         "v95_fresh_quantity_score": rate_obj(q_sc_ok, q_sc_tot),
         "v95_fresh_quantity_total": rate_obj(q_noul_ok + q_sc_ok, q_noul_tot + q_sc_tot),
         "assin2_val_sample_200": rate_obj(a_ok, assin_slice.len()),
+        "cases": if capture { json!({
+            "v87_controlled": noul_cases("v87_controlled", &v87.rows.iter().map(|r| r.expected.clone()).collect::<Vec<_>>(), &v87_out),
+            "eval_78_4state": noul_cases("eval_78_4state", &eval_78.iter().map(|r| r.expected_state.clone()).collect::<Vec<_>>(), &e78_out),
+            "v95_fresh_nli_3way": noul_cases("v95_fresh_nli_3way", &nli_eval.iter().map(|r| r.label.clone()).collect::<Vec<_>>(), &nli_out),
+            "v95_fresh_quantity": fq_cases,
+        }) } else { Value::Null },
     })
 }
 
 fn run_score_items_par(
+    name: &str,
     model: &SemanticCompilerModel,
     items: &[(String, Value, Option<f64>, bool, String)],
     workers: usize,
 ) -> Value {
+    let capture = EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed);
     let outcomes = par_map(items, workers, |(txt, rb_v, gs_opt, abs_exp, _)| {
         let rb = parse_rubric(rb_v).expect("rubric");
         let out = eval_score_any(model, txt, rb_v);
         (*abs_exp, rb, out, *gs_opt)
     });
+    // The registered Score evaluation inventory is the in-domain item set: the
+    // out-of-domain rows exist only to audit abstention and are not part of the
+    // coverage denominator.
+    let mut cases: Vec<Value> = Vec::new();
     let (mut norm_pairs, mut norm_gold) = (Vec::new(), Vec::new());
     let (mut acc, mut exact, mut within1, mut ood_tot, mut ood_abs, mut iv_hit) =
         (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
     let mut iw_sum = 0.0_f64;
     let mut bins = [(0usize, 0.0_f64, 0.0_f64); 10];
-    for (abs_exp, rb, out, gs_opt) in outcomes {
+    for (idx, (abs_exp, rb, out, gs_opt)) in outcomes.into_iter().enumerate() {
         if abs_exp {
             ood_tot += 1;
             if out.abstained {
@@ -1023,6 +1183,25 @@ fn run_score_items_par(
         let step = rb.range() / (rb.levels.len().max(2) - 1) as f64;
         let is_ex = (out.score - gs).abs() < 0.5 * step;
         let is_w1 = (out.score - gs).abs() <= step + 1e-9;
+        if capture {
+            // Record the raw values, the exactness rule and its tolerance. The
+            // accepted-exact metric is |prediction - gold| < step/2, so the record
+            // carries `exact` and the tolerance used, which lets a verifier
+            // recompute the decision from the raw numbers instead of trusting it.
+            cases.push(json!({
+                "id": format!("{name}:{idx}"),
+                "gold": gs,
+                "prediction": if out.abstained { Value::Null } else { json!(out.score) },
+                "exact": is_ex,
+                "tolerance": 0.5 * step,
+                "raw_score": out.score,
+                "gold_raw": gs,
+                "confidence": out.confidence,
+                "abstained": out.abstained,
+                "resolved": !out.abstained,
+                "accepted": !out.abstained,
+            }));
+        }
         norm_pairs.push((pn, out.abstained));
         norm_gold.push(gn);
         if !out.abstained {
@@ -1070,6 +1249,7 @@ fn run_score_items_par(
         "ood_abstention": ood_abs as f64 / ood_tot.max(1) as f64,
         "interval_80_coverage": iv_hit as f64 / acc.max(1) as f64,
         "mean_interval_width_norm": iw_sum / acc.max(1) as f64,
+        "cases": if capture { Value::Array(cases) } else { Value::Null },
     })
 }
 
@@ -1134,13 +1314,15 @@ fn eval_score_comprehensive_par(
         ]
     }))
     .unwrap();
+    let capture = EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed);
     let sts_outcomes = par_map(assin_val, workers, |r| {
         let out = evaluate_score_v95_sts_pair(model, &r.premise, &r.hypothesis, &sts_rubric);
         (out, r.similarity)
     });
     let (mut sts_acc, mut sts_ex, mut sts_iv) = (0usize, 0usize, 0usize);
     let (mut pairs, mut gold) = (Vec::new(), Vec::new());
-    for (out, sim) in sts_outcomes {
+    let mut sts_cases: Vec<Value> = Vec::new();
+    for (idx, (out, sim)) in sts_outcomes.into_iter().enumerate() {
         pairs.push((out.score, out.abstained));
         gold.push(sim);
         if !out.abstained {
@@ -1152,12 +1334,29 @@ fn eval_score_comprehensive_par(
                 sts_iv += 1;
             }
         }
+        if capture {
+            // ASSIN2 gold is a continuous 1..5 similarity, so the exact decision is
+            // |prediction - gold| < 0.5 and is recorded together with that rule.
+            sts_cases.push(json!({
+                "id": format!("assin2_sts_explicit:{idx}"),
+                "gold": sim,
+                "prediction": if out.abstained { Value::Null } else { json!(out.score) },
+                "exact": (out.score - sim).abs() < 0.5,
+                "tolerance": 0.5,
+                "raw_score": out.score,
+                "gold_raw": sim,
+                "confidence": out.confidence,
+                "abstained": out.abstained,
+                "resolved": !out.abstained,
+                "accepted": !out.abstained,
+            }));
+        }
     }
     let sep = ordinal_metrics_separated(&pairs, &gold, 1.0);
     json!({
-        "v94_score_suite": run_score_items_par(model, &v94_items, workers),
-        "v95_multilingual_score": run_score_items_par(model, &v95_items, workers),
-        "v96_transfer_score": run_score_items_par(model, &v96_items, workers),
+        "v94_score_suite": run_score_items_par("v94_score_suite", model, &v94_items, workers),
+        "v95_multilingual_score": run_score_items_par("v95_multilingual_score", model, &v95_items, workers),
+        "v96_transfer_score": run_score_items_par("v96_transfer_score", model, &v96_items, workers),
         "assin2_sts_explicit": {
             "total": assin_val.len(),
             "accepted": sts_acc,
@@ -1167,6 +1366,7 @@ fn eval_score_comprehensive_par(
             "accepted_exact": sts_ex as f64 / sts_acc.max(1) as f64,
             "spearman": sep.accepted_only.spearman,
             "interval_80_coverage": sts_iv as f64 / sts_acc.max(1) as f64,
+            "cases": if capture { Value::Array(sts_cases) } else { Value::Null },
         },
     })
 }
@@ -3309,6 +3509,15 @@ fn main() {
             &dev_views["clinc150"].1,
             workers,
         );
+        // Natural out-of-scope queries: the gate is a false-accept rate on real
+        // out-of-domain questions, so it is evaluated on the same candidate.
+        let c150_oos = eval_choice_with_ece_par(
+            "clinc150_natural_oos",
+            Some(&mm),
+            &dev_views["clinc150_natural_oos"].0,
+            &dev_views["clinc150_natural_oos"].1,
+            workers,
+        );
         let v96c = eval_v96_transfer_choice_par(Some(&mm), &v96_rows, workers);
         let mk = eval_missing_across_k_par(Some(&mm), &v96_rows, &dev_views["clinc150"].0, workers);
         let nl = eval_noul_comprehensive_par(&mm, &corpus);
@@ -3391,6 +3600,7 @@ fn main() {
                 "clinc150": &c150,
                 "v96_unseen_transfer": &v96c["overall"],
                 "v96_transfer_by_subset": &v96c["by_subset"],
+                "clinc150_natural_oos": &c150_oos,
                 "missing_candidate": &mk,
                 "noul": &nl,
                 "score": &sc,
@@ -3403,7 +3613,15 @@ fn main() {
                 "compositional": comp,
                 "individual_outcomes": if EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed) {
                     json!({"banking77": &b77["cases"], "clinc150": &c150["cases"],
-                        "v96_unseen_transfer": &v96c["overall"]["cases"]})
+                        "clinc150_natural_oos": &c150_oos["cases"]["missing"],
+                        "v96_unseen_transfer": &v96c["overall"]["cases"],
+                        "compositional": &comp["cases"],
+                        "compositional_choice_en_pt": &comp["choice_unseen_action_entity_en_pt"]["cases"],
+                        "compositional_choice_es": &comp["choice_unseen_action_entity_es_zeroshot"]["cases"],
+                        "missing_full_sweep": &mk["full_sweep"]["cases"],
+                        "noul": &nl["cases"],
+                        "score_v94": &sc["v94_score_suite"]["cases"],
+                        "assin2_sts": &sc["assin2_sts_explicit"]["cases"]})
                 } else { Value::Null },
                 "per_run_rejections": if EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed) {
                     json!({"banking77": &b77["cases"]["missing"],

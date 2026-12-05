@@ -241,6 +241,13 @@ enum Commands {
         /// SHA-256 of the requested standalone ALRSR1 semantic representation.
         #[arg(long, requires = "governed_data_dir")]
         expected_semantic_sha256: Option<String>,
+        /// Development-only research evaluation of an explicitly named experimental
+        /// ALRSR1 candidate. The artifact is decoded in-process, is never activated in
+        /// production, receives no capability grants, and no answer may authorize an
+        /// action. This exists so a candidate can be measured before it passes
+        /// production governance, without weakening production authorization.
+        #[arg(long, conflicts_with_all = ["governed_data_dir", "expected_semantic_sha256"])]
+        research_artifact: Option<std::path::PathBuf>,
     },
     /// Execute read-only single-shot final evaluation against a maintainer-controlled submission manifest.
     #[command(name = "final-eval")]
@@ -1686,6 +1693,7 @@ async fn main() -> Result<()> {
             compatibility,
             governed_data_dir,
             expected_semantic_sha256,
+            research_artifact,
         } => {
             let raw = if std::path::Path::new(&input).is_file() {
                 std::fs::read_to_string(&input)?
@@ -1843,6 +1851,101 @@ async fn main() -> Result<()> {
                 let mut output = serde_json::to_value(response)?;
                 output["candidate_sha256"] = serde_json::Value::String(actual_sha);
                 output["active_artifact_sha256"] = serde_json::Value::String(artifact_sha);
+                output["actual_specialists"] = serde_json::Value::Object(specialists);
+                println!("{}", serde_json::to_string_pretty(&output)?);
+                return Ok(());
+            }
+            if let Some(path) = research_artifact {
+                anyhow::ensure!(
+                    path.is_file(),
+                    "research artifact not found: {}",
+                    path.display()
+                );
+                let bytes = std::fs::read(&path)?;
+                let research_sha = alr_models::knowledge_artifact::sha256_hex(&bytes);
+                let model =
+                    alr_models::semantic_compiler::SemanticCompilerModel::from_bytes(&bytes)
+                        .map_err(|e| anyhow::anyhow!("decode research artifact: {e}"))?;
+                // Record the digest of the model actually decoded, and require the
+                // encoding to be stable so the record cannot describe a different
+                // model than the one that produced the answers.
+                let reencoded = model
+                    .to_bytes()
+                    .map_err(|e| anyhow::anyhow!("re-encode research artifact: {e}"))?;
+                let decoded_sha = alr_models::knowledge_artifact::sha256_hex(&reencoded);
+                let redecode =
+                    alr_models::semantic_compiler::SemanticCompilerModel::from_bytes(&reencoded)
+                        .map_err(|e| anyhow::anyhow!("re-decode research artifact: {e}"))?;
+                let twice = redecode
+                    .to_bytes()
+                    .map_err(|e| anyhow::anyhow!("re-encode research artifact twice: {e}"))?;
+                anyhow::ensure!(
+                    alr_models::knowledge_artifact::sha256_hex(&twice) == decoded_sha,
+                    "research artifact encoding is not stable"
+                );
+                let exec_prof = prepared.sanitized_request.profile.unwrap_or_default();
+                let svc = alr_models::decision_runtime::UnifiedDecisionService::from_env(
+                    alr_semantic::SEMANTIC_ENGINE_VERSION,
+                )
+                .with_profile(exec_prof.to_budget_profile());
+                let ctx = alr_models::decisions::DecisionsEvalContext {
+                    semantic_model: Some(&model),
+                    decision_service: Some(&svc),
+                    risk_class: parsed_risk,
+                    model_name: alr_semantic::SEMANTIC_ENGINE_VERSION,
+                    ..Default::default()
+                };
+                let mut resp =
+                    alr_models::decisions::evaluate_decisions(&prepared.sanitized_request, &ctx)?;
+                let empty_models = std::collections::HashMap::new();
+                let empty_banks = std::collections::HashMap::new();
+                alr_serving::decisions::postprocess_decisions_response(
+                    &dec_req,
+                    &prepared,
+                    &mut resp,
+                    &empty_models,
+                    None,
+                    &empty_banks,
+                );
+                // Research evaluation can never authorize an action, at the response
+                // level or at the answer level.
+                resp.action_authorized = false;
+                for answer in resp.answers.values_mut() {
+                    answer.action_authorized = false;
+                }
+                let mut specialists = serde_json::Map::new();
+                for (qid, answer) in &resp.answers {
+                    let strategy = answer.decision_strategy.clone();
+                    let used_semantic = strategy.starts_with("semantic_v95_")
+                        || strategy == "structural_evidence_semantic_v93"
+                        || strategy == "continual_semantic_choice";
+                    let capability = prepared
+                        .sanitized_request
+                        .questions
+                        .get(qid)
+                        .map(|spec| spec.question_type.as_str().to_string())
+                        .unwrap_or_default();
+                    specialists.insert(
+                        qid.clone(),
+                        serde_json::json!({
+                            "capability": capability,
+                            "specialist": strategy,
+                            "semantic_sha256": if used_semantic {
+                                serde_json::Value::String(research_sha.clone())
+                            } else {
+                                serde_json::Value::Null
+                            },
+                            "loaded_semantic_sha256": research_sha,
+                            "research_only": true,
+                        }),
+                    );
+                }
+                let mut output = serde_json::to_value(&resp)?;
+                output["candidate_sha256"] = serde_json::Value::String(research_sha);
+                output["decoded_semantic_sha256"] = serde_json::Value::String(decoded_sha);
+                output["research_only"] = serde_json::Value::Bool(true);
+                output["capability_grants"] = serde_json::json!([]);
+                output["production_activation"] = serde_json::Value::Bool(false);
                 output["actual_specialists"] = serde_json::Value::Object(specialists);
                 println!("{}", serde_json::to_string_pretty(&output)?);
                 return Ok(());

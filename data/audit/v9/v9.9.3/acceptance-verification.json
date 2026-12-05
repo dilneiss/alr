@@ -14,7 +14,7 @@
         "warnings"
       ],
       "exit_code": 0,
-      "log_sha256": "209b4c89f988ce01323cb3756523b768083e9cc3c13ec0dc1d4df8a5f89748e8"
+      "log_sha256": "d91e5d56eb76893637f076a63150a3fd68eb9e0083120da6aaeb8d938f317fab"
     },
     "cpu_only": {
       "command": [
@@ -53,7 +53,7 @@
         "--locked"
       ],
       "exit_code": 0,
-      "log_sha256": "6f330c7901392aa2730a317ea2809969605bac19d9c197da92ea671f216bb0bf"
+      "log_sha256": "0a5c21f1cf687d4e661a29434bbc0fc63cacd0f00009df5801f37193aba694d7"
     },
     "regression": {
       "command": [
@@ -64,7 +64,7 @@
         "--no-fail-fast"
       ],
       "exit_code": 0,
-      "log_sha256": "5520c4952922762e70071fd2aa9043b90a8c332369630d12fa0f29b6d24cb4b6"
+      "log_sha256": "872d1d50c0803b8f26b75fb85ab285bdaf8c53ed10a2a3338f6aede283338007"
     },
     "tests": {
       "command": [
@@ -75,27 +75,32 @@
         "--no-fail-fast"
       ],
       "exit_code": 0,
-      "log_sha256": "19d937238bc3cb429a11ad7fbf556598eb1bb861339db4c4a7391c719a985cc2"
+      "log_sha256": "a56205fd8666ea35a293689311556f13ee426b647204ae691da93b3243349224"
     }
   },
-  "errors": [],
+  "errors": [
+    "D01/D02: related evidence has missing or substituted questions"
+  ],
   "gates": {
     "D01": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 240,
+      "measured": 0.3625,
+      "numerator": 87,
+      "passed": false,
       "threshold": 0.8
     },
     "D02": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 362,
+      "measured": 0.7375690607734806,
+      "numerator": 267,
+      "passed": false,
       "threshold": 0.9
     },
     "D03": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 204,
+      "measured": 0.6568627450980392,
+      "numerator": 134,
+      "passed": false,
       "threshold": 0.85
     },
     "D04": {
@@ -129,9 +134,10 @@
       "threshold": 0
     },
     "D09": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": null,
+      "measured": 0,
+      "numerator": null,
+      "passed": true,
       "threshold": 0
     },
     "D10": {
@@ -162,45 +168,52 @@
       "threshold": 0.72
     },
     "G04": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 24,
+      "measured": 1.0,
+      "numerator": 24,
+      "passed": true,
       "threshold": 0.65
     },
     "G05": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 596,
+      "measured": 0.0,
+      "numerator": 0,
+      "passed": true,
       "threshold": 0.08
     },
     "G06": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 33,
+      "measured": 1.0,
+      "numerator": 33,
+      "passed": true,
       "threshold": 1.0
     },
     "G07": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 12,
+      "measured": 0.75,
+      "numerator": 9,
+      "passed": true,
       "threshold": 0.75
     },
     "G08": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 14,
+      "measured": 1.0,
+      "numerator": 14,
+      "passed": true,
       "threshold": 1.0
     },
     "G09": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 98,
+      "measured": 0.6428571428571429,
+      "numerator": 63,
+      "passed": false,
       "threshold": 0.65
     },
     "G10": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 490,
+      "measured": 0.5938775510204082,
+      "numerator": 291,
+      "passed": true,
       "threshold": 0.55
     },
     "G11": {
@@ -237,9 +250,10 @@
       "threshold": 0.05
     },
     "R03": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 50,
+      "measured": 0.0,
+      "numerator": 0,
+      "passed": true,
       "threshold": 0.05
     },
     "R04": {
@@ -257,21 +271,24 @@
       "threshold": 0.9
     },
     "R06": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 115,
+      "measured": 0.8521739130434782,
+      "numerator": 98,
+      "passed": true,
       "threshold": 0.8
     },
     "R07": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 98,
+      "measured": 0.13292180634652312,
+      "numerator": null,
+      "passed": false,
       "threshold": 0.08
     },
     "R08": {
-      "measured": null,
-      "passed": null,
-      "reason": "unmeasured: no raw observations",
+      "denominator": 78,
+      "measured": 0.8589743589743589,
+      "numerator": 67,
+      "passed": true,
       "threshold": 0.858974358974359
     },
     "R09": {
@@ -286,11 +303,11 @@
   "schema": 1,
   "summary": {
     "engineering_ok": true,
-    "evidence_ok": true,
-    "gates_failed": 7,
-    "gates_measured": 8,
-    "gates_passed": 1,
+    "evidence_ok": false,
+    "gates_failed": 12,
+    "gates_measured": 23,
+    "gates_passed": 11,
     "gates_total": 32,
-    "gates_unmeasured": 24
+    "gates_unmeasured": 9
   }
 }

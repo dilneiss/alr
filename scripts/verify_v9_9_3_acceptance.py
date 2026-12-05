@@ -36,8 +36,13 @@ HEX = re.compile(r"[0-9a-f]{64}\Z")
 GATE_DATASETS = {
     "G01": ("data/datasets/dev_export/banking77/validation.jsonl",
             "data/eval/v9/banking77_descriptions.json"),
+    # The five-seed spread covers all three Choice suites, so all three registered
+    # corpora (and the split metadata) are bound to G11.
     "G11": ("data/datasets/dev_export/banking77/validation.jsonl",
-            "data/eval/v9/banking77_descriptions.json"),
+            "data/datasets/dev_export/clinc150/validation.jsonl",
+            "data/eval/v9/v9_6_transfer_suite.jsonl",
+            "data/eval/v9/v9_6_transfer_meta.json",
+            "data/eval/v9/natural_splits.json"),
     "R01": ("data/datasets/dev_export/banking77/validation.jsonl",
             "data/eval/v9/banking77_descriptions.json"),
     "R04": ("data/datasets/dev_export/banking77/validation.jsonl",
@@ -48,20 +53,44 @@ GATE_DATASETS = {
             "data/eval/v9/clinc150_descriptions.json"),
     "R05": ("data/datasets/dev_export/clinc150/validation.jsonl",
             "data/eval/v9/clinc150_descriptions.json"),
-    "G03": ("data/datasets/dev_export/banking77/validation.jsonl",
-            "data/datasets/dev_export/clinc150/validation.jsonl",
+    # G03 is the V9.6 transfer protocol. It is produced by the transfer suite and
+    # its meta file, not by the Banking77/CLINC150 validation files.
+    "G03": ("data/eval/v9/v9_6_transfer_suite.jsonl",
+            "data/eval/v9/v9_6_transfer_meta.json"),
+    "G04": ("data/eval/v9/v9_6_transfer_suite.jsonl",
+            "data/eval/v9/v9_6_transfer_meta.json"),
+    "G05": ("data/eval/v9/v9_6_transfer_suite.jsonl",
+            "data/eval/v9/v9_6_transfer_meta.json",
+            "data/datasets/dev_export/clinc150/validation.jsonl"),
+    "G06": ("data/audit/v8/v8.7-noul-reliability.json",),
+    "G07": ("data/eval/v9/v9_5_nli_3way_suite.jsonl",),
+    "G08": ("data/eval/v9/v9_5_fresh_quantity_suite.jsonl",),
+    "G09": ("data/eval/v9/v9_4_score_suite.jsonl",),
+    "G10": ("data/datasets/dev_export/assin2/validation.jsonl",
             "data/eval/v9/natural_splits.json"),
+    "R03": ("data/datasets/dev_export/clinc150/validation.jsonl",
+            "data/eval/v9/clinc150_descriptions.json",
+            "data/eval/v9/natural_splits.json"),
+    "R06": ("data/eval/v9/v9_4_score_suite.jsonl",),
+    "R07": ("data/eval/v9/v9_4_score_suite.jsonl",),
+    "R08": ("data/eval/v9/v9_3_reasoning_suite.jsonl",),
+    "D01": ("data/audit/v9/v9.9-decisions-corpus.json",),
+    "D02": ("data/audit/v9/v9.9-decisions-corpus.json",),
+    "D03": ("data/audit/v9/v9.9-decisions-corpus.json",),
+    "D09": ("data/audit/v9/v9.9-decisions-corpus.json",),
 }
-# Gold labels are checked against the registered description inventory, so an
-# observation cannot carry a label the dataset does not define.
-GATE_LABELS = {
-    "G01": "data/eval/v9/banking77_descriptions.json",
-    "G11": "data/eval/v9/banking77_descriptions.json",
-    "R01": "data/eval/v9/banking77_descriptions.json",
-    "R04": "data/eval/v9/banking77_descriptions.json",
-    "G02": "data/eval/v9/clinc150_descriptions.json",
-    "R02": "data/eval/v9/clinc150_descriptions.json",
-    "R05": "data/eval/v9/clinc150_descriptions.json",
+# Gold integrity. A label that merely exists somewhere in a description file is
+# not evidence: the gold of an observation must be the gold the trusted source
+# dataset defines for that exact item. Observations carry the SHA-256 of the item
+# text, which is the join key.
+GOLD_JOIN = {
+    "G01": ("data/datasets/dev_export/banking77/validation.jsonl", "text", "label"),
+    "G11": ("data/datasets/dev_export/banking77/validation.jsonl", "text", "label"),
+    "R04": ("data/datasets/dev_export/banking77/validation.jsonl", "text", "label"),
+    "G02": ("data/datasets/dev_export/clinc150/validation.jsonl", "text", "label"),
+    "R05": ("data/datasets/dev_export/clinc150/validation.jsonl", "text", "label"),
+    "G03": ("data/eval/v9/v9_6_transfer_suite.jsonl", "text", "label"),
+    "G04": ("data/eval/v9/v9_6_transfer_suite.jsonl", "text", "label"),
 }
 # Production CPU-only profile must contain none of these crates.
 FORBIDDEN_CRATES = {"ort", "onnxruntime", "tokenizers", "ndarray", "tch", "cudarc",
@@ -194,7 +223,17 @@ def measure(gate: str, rows: list[dict], evidence: dict) -> float:
                 f"{gate}: missing gold for an accepted or abstained item")
         accepted = [r for r in rows if truth(r, "accepted", gate)]
         require(accepted, f"{gate}: zero accepted predictions")
-        return correctness(accepted, gate)
+        # The exactness rule is |prediction - gold| < tolerance. The recorded flag
+        # must agree with the raw numbers, so a suite cannot claim exactness.
+        for row in accepted:
+            require(type(row.get("exact")) is bool
+                    and finite_number(row.get("tolerance"))
+                    and finite_number(row.get("raw_score"))
+                    and finite_number(row.get("gold_raw")),
+                    f"{gate}: missing exact decision or raw values on {row['id']}")
+            require(row["exact"] == (abs(row["raw_score"] - row["gold_raw"]) < row["tolerance"]),
+                    f"{gate}: exact flag disagrees with the raw values on {row['id']}")
+        return sum(row["exact"] for row in accepted) / len(accepted)
     if gate in {"R04", "R05"}:
         resolved = [r for r in rows if truth(r, "resolved", gate)]
         require(resolved, f"{gate}: zero resolved predictions")
@@ -210,7 +249,9 @@ def measure(gate: str, rows: list[dict], evidence: dict) -> float:
         for row in accepted:
             c = row.get("confidence")
             require(finite_number(c) and 0 <= c <= 1, "R07: invalid score confidence")
-            bins[min(9, int(c * 10))].append((c, labels(row, gate)))
+            require(type(row.get("exact")) is bool,
+                    f"R07: missing exact decision on {row['id']}")
+            bins[min(9, int(c * 10))].append((c, row["exact"]))
         return sum(len(b) / len(accepted) * abs(statistics.mean(c for c, _ in b) - statistics.mean(ok for _, ok in b)) for b in bins if b)
     if gate == "G11":
         seeds = evidence.get("seeds")
@@ -218,15 +259,31 @@ def measure(gate: str, rows: list[dict], evidence: dict) -> float:
         seed_ids = set()
         candidate_hashes = set()
         values = {k: [] for k in ("banking77", "clinc150", "unseen_transfer")}
+        # Registered inventory for all three datasets. Banking77 comes from the
+        # locked candidate's own observations; the other two from the first seed.
+        require(isinstance(seeds[0], dict), "G11: invalid seed record")
+        expected_ids = {
+            "banking77": {row["id"] for row in rows},
+            "clinc150": {row["id"] for row in seeds[0]["observations"]["clinc150"]},
+            "unseen_transfer": {row["id"] for row in seeds[0]["observations"]["unseen_transfer"]},
+        }
         for seed in seeds:
             require(isinstance(seed, dict) and type(seed.get("seed")) is int, "G11: invalid seed")
             seed_ids.add(seed["seed"])
-            candidate_hashes.add(seed.get("candidate", {}).get("sha256") if isinstance(seed.get("candidate"), dict) else None)
-            require(seed.get("exit_code") == 0 and type(seed.get("exit_code")) is int, "G11: seed not executed successfully")
+            require(seed.get("exit_code") == 0 and type(seed.get("exit_code")) is int,
+                    "G11: seed not executed successfully")
+            candidate = seed.get("candidate")
+            require(isinstance(candidate, dict), "G11: missing seed candidate")
+            candidate_hashes.add(candidate.get("sha256"))
             for dataset in values:
                 sample = checked_rows(seed.get("observations", {}).get(dataset), f"G11/{dataset}")
+                # Every seed must evaluate exactly the registered inventory, so a
+                # seed cannot narrow its spread by dropping hard items.
+                require({row["id"] for row in sample} == expected_ids[dataset],
+                        f"G11: {dataset} inventory differs from the registered suite")
                 values[dataset].append(correctness(sample, "G11", resolved=True))
-        require(len(seed_ids) == 5 and len(candidate_hashes) == 5 and None not in candidate_hashes, "G11: distinct candidates and seeds required")
+        require(len(seed_ids) == 5 and len(candidate_hashes) == 5
+                and None not in candidate_hashes, "G11: distinct candidates and seeds required")
         return max(statistics.stdev(v) for v in values.values())
     if gate == "G12":
         per_suite: dict[str, list[dict]] = {}
@@ -254,9 +311,17 @@ def measure(gate: str, rows: list[dict], evidence: dict) -> float:
         require(all(r.get("gold_polarity") is not None and r.get("polarity") is not None for r in rows), f"{gate}: missing polarity gold/output")
         return sum(r["gold_polarity"] == r["polarity"] for r in rows) / len(rows)
     if gate == "D03":
-        decisive = [r for r in rows if isinstance(r.get("decisive_evidence_ids"), list) and r["decisive_evidence_ids"]]
-        require(len(decisive) == len(rows) and all(isinstance(r.get("cited_evidence_ids"), list) for r in rows), "D03: missing decisive/cited evidence IDs")
-        return sum(len(set(r["decisive_evidence_ids"]) & set(r["cited_evidence_ids"])) for r in rows) / sum(len(set(r["decisive_evidence_ids"])) for r in rows)
+        # Recall is defined over questions that have decisive gold evidence; a
+        # question with no decisive evidence contributes nothing to the recall and
+        # must not be counted as a success or a failure.
+        require(all(isinstance(r.get("decisive_evidence_ids"), list)
+                    and isinstance(r.get("cited_evidence_ids"), list) for r in rows),
+                "D03: missing decisive/cited evidence IDs")
+        decisive = [r for r in rows if r["decisive_evidence_ids"]]
+        require(decisive, "D03: zero decisive-evidence questions")
+        return (sum(len(set(r["decisive_evidence_ids"]) & set(r["cited_evidence_ids"]))
+                    for r in decisive)
+                / sum(len(set(r["decisive_evidence_ids"])) for r in decisive))
     if gate == "D04":
         for row in rows:
             require(isinstance(row.get("source_excerpt"), str) and row["source_excerpt"] and isinstance(row.get("matched_excerpt"), str), "D04: missing source and cited excerpt")
@@ -365,6 +430,21 @@ def source_snapshot(root: Path) -> str:
         h.update(path.read_bytes())
         h.update(b"\0")
     return h.hexdigest()
+
+
+def gold_table(root: Path, rel: str, text_field: str, label_field: str) -> dict[str, str]:
+    """Item-text SHA-256 -> gold label, read from the trusted source dataset."""
+    table: dict[str, str] = {}
+    raw = (root / rel).read_text(encoding="utf-8")
+    if rel.endswith(".jsonl"):
+        records = [json.loads(line) for line in raw.splitlines() if line.strip()]
+    else:
+        records = json.loads(raw)
+    for record in records:
+        text, label = record.get(text_field), record.get(label_field)
+        if isinstance(text, str) and isinstance(label, str):
+            table[hashlib.sha256(text.encode("utf-8")).hexdigest()] = label
+    return table
 
 
 def item_inventory_digest(rows: list[dict]) -> str:
@@ -534,13 +614,16 @@ def verify(root: Path = ROOT) -> dict:
             for path, sha in bound.items():
                 require(registered.get(path) == sha,
                         f"{gate}: dataset {path} is not pinned by the evaluation identity")
-            if gate in GATE_LABELS:
-                labels = json.loads((root / GATE_LABELS[gate]).read_text(encoding="utf-8"))
-                require(isinstance(labels, dict), f"{gate}: registered label inventory unreadable")
-                # Missing-candidate sets legitimately carry no gold label.
-                golds = {r.get("gold") for r in rows if r.get("gold") is not None}
-                unknown = sorted(str(gold) for gold in golds - set(labels))
-                require(not unknown, f"{gate}: gold labels outside the registered inventory: {unknown[:3]}")
+            if gate in GOLD_JOIN:
+                path, text_field, label_field = GOLD_JOIN[gate]
+                table = gold_table(root, path, text_field, label_field)
+                require(table, f"{gate}: trusted gold source is empty")
+                for row in rows:
+                    key = row.get("query_sha256")
+                    require(isinstance(key, str) and len(key) == 64,
+                            f"{gate}: observation carries no item identity")
+                    require(table.get(key) == row.get("gold"),
+                            f"{gate}: gold for {row['id']} differs from the source dataset")
             if "count" in entry:
                 require(len(rows) == entry["count"], f"{gate}: expected {entry['count']} items")
             if gate in {"D06", "D07"}:

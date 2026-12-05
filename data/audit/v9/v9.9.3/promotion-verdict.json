@@ -8,8 +8,40 @@
     "path": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed104.alrsr1",
     "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
   },
-  "source_snapshot_sha256": "05532d0fe9b492c3aff0a57b6a8c2a7464e06cc38e51a40be50dc0f5e747d02a",
+  "source_snapshot_sha256": "f8b5783cdd663d3601dade3f18d507b4684a630e535a420a8dc779d10054f047",
   "measured_from_real_per_item_data": {
+    "D01": {
+      "value": 0.3625,
+      "operator": ">=",
+      "threshold": 0.8,
+      "passed": false,
+      "numerator": 87,
+      "denominator": 240
+    },
+    "D02": {
+      "value": 0.7375690607734806,
+      "operator": ">=",
+      "threshold": 0.9,
+      "passed": false,
+      "numerator": 267,
+      "denominator": 362
+    },
+    "D03": {
+      "value": 0.6568627450980392,
+      "operator": ">=",
+      "threshold": 0.85,
+      "passed": false,
+      "numerator": 134,
+      "denominator": 204
+    },
+    "D09": {
+      "value": 0,
+      "operator": "==",
+      "threshold": 0,
+      "passed": true,
+      "numerator": null,
+      "denominator": null
+    },
     "G01": {
       "value": 0.4633333333333333,
       "operator": ">=",
@@ -33,6 +65,62 @@
       "passed": false,
       "numerator": 30,
       "denominator": 96
+    },
+    "G04": {
+      "value": 1.0,
+      "operator": ">=",
+      "threshold": 0.65,
+      "passed": true,
+      "numerator": 24,
+      "denominator": 24
+    },
+    "G05": {
+      "value": 0.0,
+      "operator": "<=",
+      "threshold": 0.08,
+      "passed": true,
+      "numerator": 0,
+      "denominator": 596
+    },
+    "G06": {
+      "value": 1.0,
+      "operator": "==",
+      "threshold": 1.0,
+      "passed": true,
+      "numerator": 33,
+      "denominator": 33
+    },
+    "G07": {
+      "value": 0.75,
+      "operator": ">=",
+      "threshold": 0.75,
+      "passed": true,
+      "numerator": 9,
+      "denominator": 12
+    },
+    "G08": {
+      "value": 1.0,
+      "operator": "==",
+      "threshold": 1.0,
+      "passed": true,
+      "numerator": 14,
+      "denominator": 14
+    },
+    "G09": {
+      "value": 0.6428571428571429,
+      "operator": ">=",
+      "threshold": 0.65,
+      "passed": false,
+      "numerator": 63,
+      "denominator": 98
+    },
+    "G10": {
+      "value": 0.5938775510204082,
+      "operator": ">=",
+      "threshold": 0.55,
+      "passed": true,
+      "numerator": 291,
+      "denominator": 490
     },
     "G11": {
       "value": 0.1004987562112089,
@@ -58,6 +146,14 @@
       "numerator": 2,
       "denominator": 100
     },
+    "R03": {
+      "value": 0.0,
+      "operator": "<=",
+      "threshold": 0.05,
+      "passed": true,
+      "numerator": 0,
+      "denominator": 50
+    },
     "R04": {
       "value": 0.7897727272727273,
       "operator": ">=",
@@ -73,39 +169,53 @@
       "passed": false,
       "numerator": 49,
       "denominator": 56
+    },
+    "R06": {
+      "value": 0.8521739130434782,
+      "operator": ">=",
+      "threshold": 0.8,
+      "passed": true,
+      "numerator": 98,
+      "denominator": 115
+    },
+    "R07": {
+      "value": 0.13292180634652312,
+      "operator": "<=",
+      "threshold": 0.08,
+      "passed": false,
+      "numerator": null,
+      "denominator": 98
+    },
+    "R08": {
+      "value": 0.8589743589743589,
+      "operator": ">=",
+      "threshold": 0.858974358974359,
+      "passed": true,
+      "numerator": 67,
+      "denominator": 78
     }
   },
   "failed_gates": [
-    "G01",
-    "G02",
-    "G03",
-    "G11",
-    "R01",
-    "R04",
-    "R05"
-  ],
-  "unmeasured_gates": [
     "D01",
     "D02",
     "D03",
+    "G01",
+    "G02",
+    "G03",
+    "G09",
+    "G11",
+    "R01",
+    "R04",
+    "R05",
+    "R07"
+  ],
+  "unmeasured_gates": [
     "D04",
     "D05",
     "D08",
-    "D09",
     "D10",
-    "G04",
-    "G05",
-    "G06",
-    "G07",
-    "G08",
-    "G09",
-    "G10",
     "G12",
     "G13",
-    "R03",
-    "R06",
-    "R07",
-    "R08",
     "R09"
   ],
   "blocked_gates": {
@@ -128,7 +238,7 @@
           "warnings"
         ],
         "exit_code": 0,
-        "log_sha256": "209b4c89f988ce01323cb3756523b768083e9cc3c13ec0dc1d4df8a5f89748e8"
+        "log_sha256": "d91e5d56eb76893637f076a63150a3fd68eb9e0083120da6aaeb8d938f317fab"
       },
       "cpu_only": {
         "command": [
@@ -167,7 +277,7 @@
           "--locked"
         ],
         "exit_code": 0,
-        "log_sha256": "6f330c7901392aa2730a317ea2809969605bac19d9c197da92ea671f216bb0bf"
+        "log_sha256": "0a5c21f1cf687d4e661a29434bbc0fc63cacd0f00009df5801f37193aba694d7"
       },
       "regression": {
         "command": [
@@ -178,7 +288,7 @@
           "--no-fail-fast"
         ],
         "exit_code": 0,
-        "log_sha256": "5520c4952922762e70071fd2aa9043b90a8c332369630d12fa0f29b6d24cb4b6"
+        "log_sha256": "872d1d50c0803b8f26b75fb85ab285bdaf8c53ed10a2a3338f6aede283338007"
       },
       "tests": {
         "command": [
@@ -189,7 +299,7 @@
           "--no-fail-fast"
         ],
         "exit_code": 0,
-        "log_sha256": "19d937238bc3cb429a11ad7fbf556598eb1bb861339db4c4a7391c719a985cc2"
+        "log_sha256": "a56205fd8666ea35a293689311556f13ee426b647204ae691da93b3243349224"
       }
     },
     "errors": []

@@ -44,15 +44,33 @@ class AcceptanceVerifierTests(unittest.TestCase):
         return {"path": name, "sha256": hashlib.sha256(contents).hexdigest()}
 
     LABELS = ("a", "b", "yes", "no", "x", "same", "different", "answer")
+    BANK_TEXT = "alpha item text"
+    CLINC_TEXT = "beta item text"
+
+    @staticmethod
+    def _text_sha(text):
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
     def _corpus(self):
         labels = json.dumps({label: {"primary": label} for label in self.LABELS}).encode()
+        bank = json.dumps({"id": "b1", "text": self.BANK_TEXT, "label": "a"}).encode() + b"\n"
+        clinc = json.dumps({"id": "c1", "text": self.CLINC_TEXT, "label": "b"}).encode() + b"\n"
+        transfer = json.dumps({"text": "gamma item text", "label": "x"}).encode() + b"\n"
         return {
-            "data/datasets/dev_export/banking77/validation.jsonl": b"",
-            "data/datasets/dev_export/clinc150/validation.jsonl": b"",
+            "data/datasets/dev_export/banking77/validation.jsonl": bank,
+            "data/datasets/dev_export/clinc150/validation.jsonl": clinc,
             "data/eval/v9/banking77_descriptions.json": labels,
             "data/eval/v9/clinc150_descriptions.json": labels,
             "data/eval/v9/natural_splits.json": b"{}",
+            "data/eval/v9/v9_6_transfer_suite.jsonl": transfer,
+            "data/eval/v9/v9_6_transfer_meta.json": b"{}",
+            "data/audit/v8/v8.7-noul-reliability.json": b'{"rows": []}',
+            "data/eval/v9/v9_5_nli_3way_suite.jsonl": b"",
+            "data/eval/v9/v9_5_fresh_quantity_suite.jsonl": b"",
+            "data/eval/v9/v9_3_reasoning_suite.jsonl": b"",
+            "data/eval/v9/v9_4_score_suite.jsonl": b"",
+            "data/datasets/dev_export/assin2/validation.jsonl": b"",
+            "data/audit/v9/v9.9-decisions-corpus.json": b"{}",
         }
 
     def _artifacts(self):
@@ -74,7 +92,8 @@ class AcceptanceVerifierTests(unittest.TestCase):
             seeds.append({"seed": seed, "candidate": candidate, "executable": self.artifacts["executable"],
                           "source": self.artifacts["source"], "datasets": self.artifacts["datasets"],
                           "policy": self.artifacts["policy"], "exit_code": 0,
-                          "observations": {suite: [{"id": "a", "gold": "yes", "prediction": "yes", "resolved": True}]
+                          "observations": {suite: [{"id": "a", "query_sha256": self._text_sha(self.BANK_TEXT),
+                                                    "gold": "a", "prediction": "a", "resolved": True}]
                                            for suite in ("banking77", "clinc150", "unseen_transfer")}})
         return seeds
 
@@ -115,7 +134,9 @@ class AcceptanceVerifierTests(unittest.TestCase):
     def test_self_declared_pass_is_not_measurement(self):
         data = self.files["five-seed-evaluation.json"]
         data["passed"] = True
-        data["observations"]["G01"] = [{"id": "one", "gold": "a", "prediction": "b", "resolved": True}]
+        data["observations"]["G01"] = [
+            {"id": "one", "query_sha256": self._text_sha(self.BANK_TEXT),
+             "gold": "a", "prediction": "b", "resolved": True}]
         self.flush()
         result = verifier.verify(self.root)
         self.assertEqual(result["gates"]["G01"]["measured"], 0)
@@ -124,7 +145,9 @@ class AcceptanceVerifierTests(unittest.TestCase):
     def test_calibration_cannot_substitute_for_eval(self):
         data = self.files["five-seed-evaluation.json"]
         data["partition"] = "calibration"
-        data["observations"]["G01"] = [{"id": "one", "gold": "a", "prediction": "a", "resolved": True}]
+        data["observations"]["G01"] = [
+            {"id": "one", "query_sha256": self._text_sha(self.BANK_TEXT),
+             "gold": "a", "prediction": "a", "resolved": True}]
         self.flush()
         self.assertIsNone(verifier.verify(self.root)["gates"]["G01"]["passed"])
 
@@ -135,8 +158,10 @@ class AcceptanceVerifierTests(unittest.TestCase):
 
     def test_assin2_accepted_exact_excludes_abstentions_and_rejects_zero_accepted(self):
         rows = [
-            {"id": "accepted", "gold": "yes", "prediction": "yes", "accepted": True},
-            {"id": "abstained", "gold": "yes", "prediction": "no", "accepted": False},
+            {"id": "accepted", "gold": 4.0, "prediction": 4.2, "accepted": True,
+             "exact": True, "tolerance": 0.5, "raw_score": 4.2, "gold_raw": 4.0},
+            {"id": "abstained", "gold": 4.0, "prediction": None, "accepted": False,
+             "exact": False, "tolerance": 0.5, "raw_score": 1.0, "gold_raw": 4.0},
         ]
         self.assertEqual(verifier.measure("G10", rows, {}), 1.0)
         rows[0]["accepted"] = False
@@ -145,8 +170,10 @@ class AcceptanceVerifierTests(unittest.TestCase):
 
     def test_score_ece_excludes_abstentions_and_rejects_zero_accepted(self):
         rows = [
-            {"id": "accepted", "gold": 2, "prediction": 2, "confidence": 1.0, "accepted": True},
-            {"id": "abstained", "gold": 2, "prediction": 0, "confidence": 1.0, "accepted": False},
+            {"id": "accepted", "gold": 2, "prediction": 2, "confidence": 1.0, "accepted": True,
+             "exact": True, "tolerance": 0.25, "raw_score": 2.0, "gold_raw": 2.0},
+            {"id": "abstained", "gold": 2, "prediction": None, "confidence": 1.0, "accepted": False,
+             "exact": False, "tolerance": 0.25, "raw_score": 0.0, "gold_raw": 2.0},
         ]
         self.assertEqual(verifier.measure("R07", rows, {}), 0.0)
         rows[0]["accepted"] = False
@@ -181,12 +208,16 @@ class AcceptanceVerifierTests(unittest.TestCase):
     def test_gate_result_reports_actual_accepted_and_resolved_denominators(self):
         five = self.files["five-seed-evaluation.json"]
         five["observations"]["G10"] = [
-            {"id": "a", "gold": "same", "prediction": "same", "accepted": True},
-            {"id": "b", "gold": "same", "prediction": "different", "accepted": False},
+            {"id": "a", "gold": 4.0, "prediction": 4.1, "accepted": True,
+             "exact": True, "tolerance": 0.5, "raw_score": 4.1, "gold_raw": 4.0},
+            {"id": "b", "gold": 4.0, "prediction": None, "accepted": False,
+             "exact": False, "tolerance": 0.5, "raw_score": 1.0, "gold_raw": 4.0},
         ]
         five["observations"]["R07"] = [
-            {"id": "a", "gold": 1, "prediction": 1, "confidence": 1.0, "accepted": True},
-            {"id": "b", "gold": 1, "prediction": 0, "confidence": 1.0, "accepted": False},
+            {"id": "a", "gold": 1.0, "prediction": 1.0, "confidence": 1.0, "accepted": True,
+             "exact": True, "tolerance": 0.25, "raw_score": 1.0, "gold_raw": 1.0},
+            {"id": "b", "gold": 1.0, "prediction": None, "confidence": 1.0, "accepted": False,
+             "exact": False, "tolerance": 0.25, "raw_score": 0.0, "gold_raw": 1.0},
         ]
         regression = self.files["decisions-regression.json"]
         regression["partition"] = "regression"
@@ -231,7 +262,8 @@ class AcceptanceVerifierTests(unittest.TestCase):
     def test_incomplete_suite_inventory_cannot_shrink_denominator(self):
         data = self.files["five-seed-evaluation.json"]
         data["observations"]["G01"] = [
-            {"id": "one", "gold": "a", "prediction": "a", "resolved": True}]
+            {"id": "one", "query_sha256": self._text_sha(self.BANK_TEXT),
+             "gold": "a", "prediction": "a", "resolved": True}]
         self.flush()
         baseline_path = self.audit / "baseline.json"
         baseline = json.loads(baseline_path.read_text())
@@ -288,7 +320,11 @@ class AcceptanceVerifierTests(unittest.TestCase):
 
     def test_five_seed_stability_uses_max_sample_std(self):
         five = self.files["five-seed-evaluation.json"]
-        five["observations"]["G11"] = [{"id": "computed", "gold": "x", "prediction": "x"}]
+        # The seed observations use item id "a", and G11 requires every seed to
+        # evaluate exactly the same registered inventory.
+        five["observations"]["G11"] = [
+            {"id": "a", "query_sha256": self._text_sha(self.BANK_TEXT),
+             "gold": "a", "prediction": "a", "resolved": True}]
         for index, seed in enumerate(five["seeds"]):
             if index == 0:
                 seed["observations"]["clinc150"][0]["prediction"] = "wrong"
@@ -355,7 +391,8 @@ class AcceptanceVerifierTests(unittest.TestCase):
     def test_gate_dataset_binding_must_match_registered_corpus(self):
         data = self.files["five-seed-evaluation.json"]
         data["observations"]["G01"] = [
-            {"id": "one", "gold": "a", "prediction": "a", "resolved": True}]
+            {"id": "one", "query_sha256": self._text_sha(self.BANK_TEXT),
+             "gold": "a", "prediction": "a", "resolved": True}]
         self.flush()
         path = self.audit / "baseline.json"
         baseline = json.loads(path.read_text())

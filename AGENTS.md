@@ -34,12 +34,18 @@ ALR is a **25-crate Rust Cargo Workspace** (`alr-core`, `alr-memory`, `alr-learn
 
 **V9.9.3 mission status: IN_PROGRESS / NOT PROMOTED (2026-12-05).** The engineering
 gate passes on executed, content-addressed logs (`data/audit/v9/v9.9.3/regression.json`).
-The acceptance verifier reports 8 measured gates, 1 passing (R02), 7 failing and 24
-unmeasured, and exits nonzero. Measured attribution: the Banking77 ranking is above
-its gate (Top-1 72.9%) while the acceptance policy rejects about 40% of correct top-1
-items and accepts 24% of missing-candidate sets; CLINC150 Top-1 54.8% and
-unseen-transfer Top-1 64.6% remain below their gates, so they require a representation
-change, not threshold tuning. Do not promote this round or treat it as accepted.
+The acceptance verifier reports 23 measured gates, 11 passing, 12 failing and 9
+unmeasured (D06/D07 blocked on independent human review), and exits nonzero.
+Eleven suites that previously emitted only aggregates now record raw per-item rows, and
+`alr decisions --research-artifact` measures a candidate before promotion without
+granting capability or authorizing any action.
+Measured attribution: Banking77 ranks above its gate (Top-1 72.3%) while correct
+resolution is 46.3%, the acceptance policy rejects about 40% of correct top-1 items and
+accepts 24% of missing-candidate sets; CLINC150 Top-1 55.3% and unseen-transfer Top-1
+64.6% remain below their gates, so they require a representation change, not threshold
+tuning; Decisions reaches 36.3% answer accuracy, 73.8% citation polarity and 65.7%
+decisive-evidence recall, with 31% of answers citing nothing.
+Do not promote this round or treat it as accepted.
 
 ---
 

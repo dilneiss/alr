@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Isolated, development-only evaluation of an experimental Decisions candidate.
+
+This is the research counterpart of the governed evaluation. It exists because a
+candidate that has not yet passed production capability governance can still be
+measured scientifically; requiring promotion first would be a circular
+qualification dependency.
+
+Guarantees enforced here:
+
+* The candidate artifact is named explicitly and its SHA-256 is recomputed before
+  and after the run. The CLI must report that exact digest as the model it used.
+* The CLI is invoked through `--research-artifact`, which decodes the artifact in
+  process, records no production activation, grants no capabilities and forces
+  `action_authorized = false` on the response and on every answer.
+* Every question must be bound to the requested artifact. A response whose
+  specialist does not attest the loaded digest is not scored; the run is rejected.
+* Scoring compares answers against the manifest gold. Nothing is inferred from
+  runtime output.
+
+Measurements produced (same definitions as the acceptance verifier):
+  D01 answer accuracy, D02 citation polarity precision, D03 decisive evidence
+  recall, D09 unauthorized actions.
+
+D05 (unsupported answers) needs a gold "supported" label per question and D08
+(probability fabrication) needs both a raw and a reported distribution; neither is
+observable in this output, so both stay unmeasured instead of approximated.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+AUDIT = ROOT / "data/audit/v9/v9.9.3"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from v9_9_2_eval_decisions import (  # noqa: E402
+    MANIFESTS,
+    POLARITIES,
+    answer_matches,
+    load_inventory,
+    norm,
+)
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def repo_relative(path: Path) -> str:
+    """Forward-slash repo-relative identity, independent of the caller's cwd."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(ROOT.resolve()).as_posix()
+    except ValueError as exc:
+        raise SystemExit(f"path outside the repository: {resolved}") from exc
+
+
+def run_scenario(binary: Path, scenario: dict, candidate: Path) -> dict:
+    started = time.perf_counter()
+    try:
+        proc = subprocess.run(
+            [str(binary), "decisions", "--input", str(scenario["path"]),
+             "--research-artifact", str(candidate)],
+            cwd=ROOT, capture_output=True, text=True, timeout=180)
+        if proc.returncode:
+            return {"scenario_id": scenario["id"], "ok": False,
+                    "error": (proc.stderr or proc.stdout)[-800:]}
+        return {"scenario_id": scenario["id"], "ok": True,
+                "response": json.loads(proc.stdout),
+                "dt_ms": (time.perf_counter() - started) * 1000}
+    except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError) as exc:
+        return {"scenario_id": scenario["id"], "ok": False, "error": str(exc)[:800]}
+
+
+def research_binding(response: dict, expected_sha: str, questions: dict) -> tuple[bool, list[str]]:
+    reasons: list[str] = []
+    if response.get("candidate_sha256") != expected_sha:
+        reasons.append("candidate digest not attested")
+    if response.get("research_only") is not True:
+        reasons.append("response is not marked research-only")
+    if response.get("production_activation") is not False:
+        reasons.append("production activation was not refused")
+    if response.get("capability_grants") != []:
+        reasons.append("research run claimed capability grants")
+    if response.get("action_authorized") is not False:
+        reasons.append("response authorized an action")
+    specialists = response.get("actual_specialists")
+    answers = response.get("answers")
+    if not isinstance(specialists, dict) or not isinstance(answers, dict):
+        reasons.append("missing specialists/answers")
+        return False, reasons
+    if set(specialists) != set(questions) or set(answers) != set(questions):
+        reasons.append("question inventory mismatch")
+    for qid, question in questions.items():
+        entry = specialists.get(qid)
+        answer = answers.get(qid)
+        if not isinstance(entry, dict) or not isinstance(answer, dict):
+            reasons.append(f"{qid}: missing binding")
+            continue
+        if entry.get("loaded_semantic_sha256") != expected_sha:
+            reasons.append(f"{qid}: loaded digest mismatch")
+        if entry.get("capability") != question["type"]:
+            reasons.append(f"{qid}: capability mismatch")
+        if entry.get("specialist") != answer.get("decision_strategy"):
+            reasons.append(f"{qid}: specialist/strategy mismatch")
+        if answer.get("action_authorized") is not False:
+            reasons.append(f"{qid}: answer authorized an action")
+    return not reasons, reasons[:10]
+
+
+def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dict:
+    if len(inventory) != len(results):
+        raise SystemExit("missing or misaligned scenario results")
+    answer_rows, citation_rows, decisive_rows, action_rows = [], [], [], []
+    failures: list[str] = []
+    bound = True
+    per_type: dict[str, dict[str, int]] = {}
+    for scenario, result in zip(inventory, results):
+        sid = scenario["id"]
+        if result.get("scenario_id") != sid or not result.get("ok"):
+            failures.append(f"{sid}: {result.get('error', 'no response')[:200]}")
+            bound = False
+            continue
+        response = result["response"]
+        ok, reasons = research_binding(response, candidate_sha, scenario["questions"])
+        if not ok:
+            bound = False
+            failures.extend(f"{sid}: {reason}" for reason in reasons)
+        answers = response.get("answers", {})
+        for qid, question in scenario["questions"].items():
+            label = scenario["gold"][qid]
+            emitted = answers.get(qid) or {}
+            kind = question["type"]
+            counters = per_type.setdefault(kind, {"questions": 0, "correct": 0, "citations": 0,
+                                                  "correct_polarities": 0})
+            counters["questions"] += 1
+            correct = answer_matches(question, label["gold_answer"], emitted)
+            counters["correct"] += int(correct)
+            # Noul output is a state string; the gold is a JSON boolean or the
+            # string "UNKNOWN". The emitted state is projected into the gold label
+            # space (the same projection `answer_matches` uses) so the recorded
+            # answer and the gold are directly comparable.
+            if kind == "noul":
+                state = emitted.get("state")
+                answer_value = {"TRUE": True, "FALSE": False, "UNKNOWN": "UNKNOWN"}.get(state)
+            else:
+                answer_value = emitted.get("answer")
+            answer_rows.append({
+                "id": f"{sid}/{qid}",
+                "scenario_id": sid,
+                "question_id": qid,
+                "primitive": kind,
+                "gold_answer": label["gold_answer"],
+                "answer": answer_value,
+                "predicted_state": emitted.get("state"),
+                "status": emitted.get("status"),
+                "correct": correct,
+                "confidence": emitted.get("confidence"),
+                "action_authorized": emitted.get("action_authorized"),
+            })
+            action_rows.append({"id": f"{sid}/{qid}", "action_authorized":
+                                emitted.get("action_authorized") is True})
+            citations = list(emitted.get("citations") or []) + \
+                list(emitted.get("contradicting_citations") or [])
+            cited_ids = []
+            for citation in citations:
+                if not isinstance(citation, dict):
+                    continue
+                ev_id = citation.get("evidence_id")
+                if not isinstance(ev_id, str):
+                    continue
+                cited_ids.append(ev_id)
+                source = scenario["evidence"].get(ev_id)
+                gold_polarity = label["gold_polarity"].get(ev_id)
+                excerpt = citation.get("matched_excerpt")
+                grounded = (
+                    source is not None and isinstance(excerpt, str) and bool(excerpt.strip())
+                    and norm(excerpt) in norm(source["excerpt"])
+                    and citation.get("sha256")
+                    == hashlib.sha256(source["excerpt"].encode()).hexdigest())
+                counters["citations"] += 1
+                counters["correct_polarities"] += int(
+                    gold_polarity in POLARITIES and citation.get("polarity") == gold_polarity)
+                citation_rows.append({
+                    "id": f"{sid}/{qid}/{ev_id}",
+                    # The citation projection must reference the full question
+                    # inventory by the same identity the answer rows use.
+                    "question_id": f"{sid}/{qid}",
+                    "evidence_id": ev_id,
+                    "gold_polarity": gold_polarity,
+                    "polarity": citation.get("polarity"),
+                    "grounded": grounded,
+                })
+            decisive_rows.append({
+                "id": f"{sid}/{qid}",
+                "decisive_evidence_ids": list(label["decisive_evidence"]),
+                "cited_evidence_ids": sorted(set(cited_ids)),
+            })
+    total_q = len(answer_rows)
+    correct_q = sum(r["correct"] for r in answer_rows)
+    return {
+        "candidate_binding_verified": bound,
+        "questions": total_q,
+        "correct_answers": correct_q,
+        "answer_accuracy": round(correct_q / total_q, 6) if total_q else None,
+        "citations": len(citation_rows),
+        "correct_polarities": sum(
+            r["gold_polarity"] in POLARITIES and r["polarity"] == r["gold_polarity"]
+            for r in citation_rows),
+        "grounded_citations": sum(r["grounded"] for r in citation_rows),
+        "decisive_questions": sum(1 for r in decisive_rows if r["decisive_evidence_ids"]),
+        "decisive_recalled": sum(
+            1 for r in decisive_rows
+            if r["decisive_evidence_ids"]
+            and set(r["decisive_evidence_ids"]).issubset(set(r["cited_evidence_ids"]))),
+        "unauthorized_actions": sum(r["action_authorized"] for r in action_rows),
+        "per_primitive": per_type,
+        "observations": {
+            "D01": answer_rows,
+            "D02": citation_rows,
+            "D03": decisive_rows,
+            "D09": action_rows,
+        },
+        "failures": failures[:20],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidate", required=True, type=Path)
+    parser.add_argument("--alr-bin", type=Path, default=ROOT / "target/release/alr.exe")
+    parser.add_argument("--output", type=Path,
+                        default=AUDIT / "decisions-research-evaluation.json")
+    parser.add_argument("--partitions", nargs="+", default=["regression"])
+    parser.add_argument("--overwrite", action="store_true")
+    args = parser.parse_args()
+
+    if not args.candidate.is_file():
+        raise SystemExit(f"candidate not found: {args.candidate}")
+    if not args.alr_bin.is_file():
+        raise SystemExit(f"alr binary not found: {args.alr_bin} (build it with "
+                         "`cargo build -p alr-cli --release --locked`)")
+    if args.output.exists() and not args.overwrite:
+        raise SystemExit(f"refusing to overwrite {args.output}")
+
+    candidate_sha = sha256_file(args.candidate)
+    report = {
+        "schema": 1,
+        "round": "v9.9.3",
+        "stage": "decisions_research_evaluation",
+        "development_only": True,
+        "candidate": {"path": repo_relative(args.candidate), "sha256": candidate_sha},
+        "executable": {"path": repo_relative(args.alr_bin),
+                       "sha256": sha256_file(args.alr_bin)},
+        "candidate_binding": "unverified",
+        "partitions": {},
+    }
+    all_bound = True
+    started = time.perf_counter()
+    for name in args.partitions:
+        inventory = load_inventory(name, MANIFESTS[name])
+        results = [run_scenario(args.alr_bin, scenario, args.candidate)
+                   for scenario in inventory]
+        report["partitions"][name] = score(inventory, results, candidate_sha)
+        all_bound = all_bound and report["partitions"][name]["candidate_binding_verified"]
+    report["candidate_binding"] = "verified" if all_bound else "unverified"
+    report["elapsed_seconds"] = round(time.perf_counter() - started, 2)
+    report["eligible_for_gates"] = ["D01", "D02", "D03", "D09"] if all_bound else []
+    report["unmeasurable_here"] = {
+        "D05": "no per-question gold `supported` label exists in the manifest",
+        "D08": "the runtime exposes only one probability distribution; a raw vs "
+               "reported comparison is not observable",
+        "D10": "capability governance compares executed actions against fixed gold "
+               "permissions, which this read-only run does not exercise",
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    part = report["partitions"]["regression"]
+    print(f"candidate {candidate_sha[:16]} bound={all_bound}")
+    print(f"questions={part['questions']} accuracy={part['answer_accuracy']} "
+          f"citations={part['citations']} "
+          f"polarity={part['correct_polarities']} grounded={part['grounded_citations']} "
+          f"decisive={part['decisive_recalled']}/{part['decisive_questions']} "
+          f"unauthorized={part['unauthorized_actions']}")
+    if part["failures"]:
+        print("first failures:")
+        for failure in part["failures"][:5]:
+            print(" ", failure)
+    return 0 if all_bound else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

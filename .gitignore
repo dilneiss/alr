@@ -43,4 +43,10 @@ models/frozen/*/artifacts/
 models/frozen/*/val_predictions/
 models/frozen/*/candidates/
 models/frozen/*/compression/
+# The V9.9.3 submission set is the artifact of record for the frozen acceptance
+# contract, so the five qualified candidates are tracked. Without this, the
+# declared seed-104 path is unresolvable from a published commit.
+!models/frozen/v9.9.3/
+!models/frozen/v9.9.3/candidates/
+!models/frozen/v9.9.3/candidates/*.alrsr1
 models/frozen/*/evidence/*.jsonl

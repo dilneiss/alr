@@ -9,17 +9,21 @@
    "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
   },
   "executable": {
-   "path": "target/research/examples/v9_8_full_eval.exe",
-   "sha256": "acebb5925606bfbee38bbc3a5111a4c3117db2abb5400d96fcdcbe5302ebcee7"
+   "path": "target/release/examples/v9_8_full_eval.exe",
+   "sha256": "89289418c8b75409a9cf10ac8620ebe4aa4bb1fc6f7df190c93d7c364a2684b0"
   },
   "source": {
    "path": "crates/alr-serving/examples/v9_8_full_eval.rs",
-   "sha256": "d322cca127c986356dbfcbed963c5ee5044c8bcb9d5838bf20c17aa8c35f399b"
+   "sha256": "92f5d2d2ec551ab333f013c1eab30da87702bfbf9275fcc3792df9b4d65200e0"
   },
   "datasets": [
    {
     "path": "data/audit/v8/v8.7-noul-reliability.json",
     "sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+   },
+   {
+    "path": "data/audit/v9/v9.9-decisions-corpus.json",
+    "sha256": "2e25c22572107723e2dc0aeba077e179a4970aa6c5a8c838a20d8fba3c341a33"
    },
    {
     "path": "data/datasets/dev_export/assin2/validation.jsonl",
@@ -75,7 +79,7 @@
    }
   ],
   "policy": {
-   "version": "v9.9.3-repair-1",
+   "version": "v9.9.3-repair-2",
    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "operating_point": {
     "thr": 0.84,
@@ -115,7 +119,7 @@
    "exit_code": 0,
    "log": {
     "path": "data/audit/v9/v9.9.3/logs/engineering-clippy.log",
-    "sha256": "209b4c89f988ce01323cb3756523b768083e9cc3c13ec0dc1d4df8a5f89748e8"
+    "sha256": "d91e5d56eb76893637f076a63150a3fd68eb9e0083120da6aaeb8d938f317fab"
    }
   },
   "tests": {
@@ -129,7 +133,7 @@
    "exit_code": 0,
    "log": {
     "path": "data/audit/v9/v9.9.3/logs/engineering-tests.log",
-    "sha256": "19d937238bc3cb429a11ad7fbf556598eb1bb861339db4c4a7391c719a985cc2"
+    "sha256": "a56205fd8666ea35a293689311556f13ee426b647204ae691da93b3243349224"
    }
   },
   "minimal_profile": {
@@ -146,7 +150,7 @@
    "exit_code": 0,
    "log": {
     "path": "data/audit/v9/v9.9.3/logs/engineering-minimal_profile.log",
-    "sha256": "6f330c7901392aa2730a317ea2809969605bac19d9c197da92ea671f216bb0bf"
+    "sha256": "0a5c21f1cf687d4e661a29434bbc0fc63cacd0f00009df5801f37193aba694d7"
    }
   },
   "cpu_only": {
@@ -177,7 +181,7 @@
    "exit_code": 0,
    "log": {
     "path": "data/audit/v9/v9.9.3/logs/engineering-regression.log",
-    "sha256": "5520c4952922762e70071fd2aa9043b90a8c332369630d12fa0f29b6d24cb4b6"
+    "sha256": "872d1d50c0803b8f26b75fb85ab285bdaf8c53ed10a2a3338f6aede283338007"
    }
   }
  }
