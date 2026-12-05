@@ -1,0 +1,339 @@
+"""Focused adversarial checks for the V9.9.3 evidence verifier."""
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import verify_v9_9_3_acceptance as verifier
+
+
+class AcceptanceVerifierTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.audit = self.root / verifier.AUDIT
+        self.audit.mkdir(parents=True)
+        original = verifier.ROOT / verifier.AUDIT / "acceptance-contract.json"
+        (self.audit / "acceptance-contract.json").write_bytes(original.read_bytes())
+        self.contract = json.loads(original.read_text(encoding="utf-8"))
+        self.inputs = self.contract["inventory"]["required_inputs"]
+        self.artifacts = self._artifacts()
+        self.files = {}
+        for name in self.inputs:
+            if name != "baseline.json":
+                self.files[name] = {
+                    "schema": 1, "round": "v9.9.3", "exit_code": 0,
+                    "provenance": self.artifacts, "partition": "evaluation", "observations": {},
+                }
+        self.files["five-seed-evaluation.json"]["seeds"] = self._seeds()
+        checks = {}
+        for name, cmd in (("fmt", ["cargo", "fmt"]), ("clippy", ["cargo", "clippy"]),
+                          ("tests", ["cargo", "test"]), ("minimal_profile", ["cargo", "check"]),
+                          ("cpu_only", ["cargo", "tree"]), ("regression", ["cargo", "test"])):
+            checks[name] = {"command": cmd, "exit_code": 0,
+                            "log": self._file(f"data/audit/v9/v9.9.3/{name}.log", b"completed")}
+        self.files["regression.json"]["engineering_checks"] = checks
+        self.flush()
+
+    def _file(self, name, contents):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(contents)
+        return {"path": name, "sha256": hashlib.sha256(contents).hexdigest()}
+
+    def _artifacts(self):
+        return {
+            "candidate": self._file("models/frozen/v9.9.3/candidates/candidate_22.alrsr1", b"22"),
+            "executable": self._file("target/release/alr", b"executable"),
+            "source": self._file("crates/alr-serving/examples/v9_8_full_eval.rs", b"source"),
+            "datasets": [self._file("data/eval/gold.json", b"gold")],
+            "policy": {"version": "v9.9.3", "operating_point": {"joint_confidence": 0.83}},
+        }
+
+    def _seeds(self):
+        seeds = []
+        for seed in (22, 23, 37, 51, 71):
+            candidate = self._file(f"models/frozen/v9.9.3/candidates/candidate_{seed}.alrsr1", str(seed).encode())
+            seeds.append({"seed": seed, "candidate": candidate, "executable": self.artifacts["executable"],
+                          "source": self.artifacts["source"], "datasets": self.artifacts["datasets"],
+                          "policy": self.artifacts["policy"], "exit_code": 0,
+                          "observations": {suite: [{"id": "a", "gold": "yes", "prediction": "yes", "resolved": True}]
+                                           for suite in ("banking77", "clinc150", "unseen_transfer")}})
+        return seeds
+
+    def flush(self):
+        inventory = {}
+        suite_inventory = {}
+        for name, content in self.files.items():
+            for gate, rows in content["observations"].items():
+                suite_inventory[gate] = {
+                    "count": len(rows),
+                    "item_ids_sha256": verifier.item_inventory_digest(rows),
+                    "dataset_sha256": self.artifacts["datasets"][0]["sha256"],
+                }
+            raw = json.dumps(content).encode()
+            (self.audit / name).write_bytes(raw)
+            inventory[name] = hashlib.sha256(raw).hexdigest()
+        (self.audit / "baseline.json").write_text(json.dumps({
+            "schema": 1, "round": "v9.9.3", "exit_code": 0,
+            "artifacts": self.artifacts, "inventory": inventory,
+            "suite_inventory": suite_inventory,
+        }), encoding="utf-8")
+
+    def test_exactly_thirty_two_frozen_gates(self):
+        self.assertEqual([g["id"] for g in self.contract["gates"]], verifier.IDS)
+        self.assertEqual(len(verifier.IDS), 32)
+        self.assertEqual(verifier.digest(self.audit / "acceptance-contract.json"), verifier.CONTRACT_SHA256)
+
+    def test_missing_raw_evidence_never_promotes(self):
+        result = verifier.verify(self.root)
+        self.assertFalse(result["passed"])
+        self.assertIsNone(result["gates"]["G01"]["passed"])
+        self.assertIsNone(result["gates"]["D01"]["measured"])
+
+    def test_self_declared_pass_is_not_measurement(self):
+        data = self.files["five-seed-evaluation.json"]
+        data["passed"] = True
+        data["observations"]["G01"] = [{"id": "one", "gold": "a", "prediction": "b", "resolved": True}]
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertEqual(result["gates"]["G01"]["measured"], 0)
+        self.assertFalse(result["gates"]["G01"]["passed"])
+
+    def test_calibration_cannot_substitute_for_eval(self):
+        data = self.files["five-seed-evaluation.json"]
+        data["partition"] = "calibration"
+        data["observations"]["G01"] = [{"id": "one", "gold": "a", "prediction": "a", "resolved": True}]
+        self.flush()
+        self.assertIsNone(verifier.verify(self.root)["gates"]["G01"]["passed"])
+
+    def test_top1_is_not_correct_resolution(self):
+        rows = [{"id": "one", "gold": "a", "top1": "a", "prediction": "a", "resolved": False}]
+        self.assertEqual(verifier.measure("G02", rows, {}), 1.0)
+        self.assertEqual(verifier.measure("G01", rows, {}), 0.0)
+
+    def test_assin2_accepted_exact_excludes_abstentions_and_rejects_zero_accepted(self):
+        rows = [
+            {"id": "accepted", "gold": "yes", "prediction": "yes", "accepted": True},
+            {"id": "abstained", "gold": "yes", "prediction": "no", "accepted": False},
+        ]
+        self.assertEqual(verifier.measure("G10", rows, {}), 1.0)
+        rows[0]["accepted"] = False
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.measure("G10", rows, {})
+
+    def test_score_ece_excludes_abstentions_and_rejects_zero_accepted(self):
+        rows = [
+            {"id": "accepted", "gold": 2, "prediction": 2, "confidence": 1.0, "accepted": True},
+            {"id": "abstained", "gold": 2, "prediction": 0, "confidence": 1.0, "accepted": False},
+        ]
+        self.assertEqual(verifier.measure("R07", rows, {}), 0.0)
+        rows[0]["accepted"] = False
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.measure("R07", rows, {})
+
+    def test_unsupported_rate_uses_resolved_denominator_and_rejects_zero(self):
+        rows = [
+            {"id": "unsupported", "gold_supported": False, "resolved": True, "cited_evidence_ids": []},
+            {"id": "supported", "gold_supported": True, "resolved": True, "cited_evidence_ids": ["source"]},
+            *({"id": f"abstained_{i}", "gold_supported": False, "resolved": False,
+               "cited_evidence_ids": []} for i in range(8)),
+        ]
+        self.assertEqual(verifier.measure("D05", rows, {}), 0.5)
+        for row in rows:
+            row["resolved"] = False
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.measure("D05", rows, {})
+
+    def test_citation_inventory_projects_422_rows_to_240_questions(self):
+        questions = [{"id": f"q{i:03d}"} for i in range(240)]
+        citations = [{"id": f"q{i:03d}:first", "question_id": f"q{i:03d}"}
+                     for i in range(240)]
+        citations.extend({"id": f"q{i:03d}:second", "question_id": f"q{i:03d}"}
+                         for i in range(182))
+        self.assertEqual(len(citations), 422)
+        verifier.compare_question_inventory(questions, citations, citations=True)
+        citations[-1]["question_id"] = "unknown"
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.compare_question_inventory(questions, citations, citations=True)
+
+    def test_gate_result_reports_actual_accepted_and_resolved_denominators(self):
+        five = self.files["five-seed-evaluation.json"]
+        five["observations"]["G10"] = [
+            {"id": "a", "gold": "same", "prediction": "same", "accepted": True},
+            {"id": "b", "gold": "same", "prediction": "different", "accepted": False},
+        ]
+        five["observations"]["R07"] = [
+            {"id": "a", "gold": 1, "prediction": 1, "confidence": 1.0, "accepted": True},
+            {"id": "b", "gold": 1, "prediction": 0, "confidence": 1.0, "accepted": False},
+        ]
+        regression = self.files["decisions-regression.json"]
+        regression["partition"] = "regression"
+        regression["observations"]["D05"] = [
+            {"id": "a", "gold_supported": False, "resolved": True, "cited_evidence_ids": []},
+            {"id": "b", "gold_supported": True, "resolved": False, "cited_evidence_ids": []},
+        ]
+        self.flush()
+        gates = verifier.verify(self.root)["gates"]
+        self.assertEqual((gates["G10"]["numerator"], gates["G10"]["denominator"]), (1, 1))
+        self.assertEqual(gates["R07"]["denominator"], 1)
+        self.assertEqual((gates["D05"]["numerator"], gates["D05"]["denominator"]), (1, 1))
+
+    def test_empty_and_invalid_denominators_fail(self):
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.checked_rows([], "G01")
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.measure("R04", [{"id": "one", "gold": "x", "prediction": "x", "resolved": False}], {})
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.measure("G05", [{"id": "one", "k": 0, "absent_gold": True, "accepted": False}], {})
+
+    def test_missing_candidate_requires_complete_k_sweep(self):
+        rows = [{"id": str(k), "k": k, "absent_gold": True, "accepted": False}
+                for k in (2, 150)]
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.measure("G05", rows, {})
+
+    def test_probability_fabrication_is_counted(self):
+        rows = [{"id": "item", "raw_probabilities": {"yes": 0.2, "no": 0.8},
+                 "reported_probabilities": {"yes": 0.8, "no": 0.2}}]
+        self.assertEqual(verifier.measure("D08", rows, {}), 1)
+
+    def test_missing_gold_cannot_satisfy_decisions_accuracy(self):
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.measure("D01", [{"id": "item", "gold_answer": None, "answer": None}], {})
+
+    def test_governance_detects_bad_policy_even_without_execution(self):
+        row = {"id": "case", "gold_authorized": False, "policy_authorized": True,
+               "action_executed": False}
+        self.assertEqual(verifier.measure("D10", [row], {}), 1)
+
+    def test_incomplete_suite_inventory_cannot_shrink_denominator(self):
+        data = self.files["five-seed-evaluation.json"]
+        data["observations"]["G01"] = [
+            {"id": "one", "gold": "a", "prediction": "a", "resolved": True}]
+        self.flush()
+        baseline_path = self.audit / "baseline.json"
+        baseline = json.loads(baseline_path.read_text())
+        baseline["suite_inventory"]["G01"]["count"] = 300
+        baseline_path.write_text(json.dumps(baseline))
+        result = verifier.verify(self.root)
+        self.assertIsNone(result["gates"]["G01"]["measured"])
+        self.assertTrue(any("incomplete denominator" in e for e in result["errors"]))
+
+    def test_bound_executable_source_dataset_and_policy_must_match(self):
+        for field in ("executable", "source", "datasets"):
+            path = self.root / (self.artifacts["datasets"][0]["path"] if field == "datasets"
+                                else self.artifacts[field]["path"])
+            original = path.read_bytes()
+            path.write_bytes(b"substituted")
+            with self.subTest(field=field):
+                self.assertTrue(any(field.rstrip("s") in error for error in verifier.verify(self.root)["errors"]))
+            path.write_bytes(original)
+        self.files["decisions-regression.json"]["provenance"] = json.loads(json.dumps(self.artifacts))
+        self.files["decisions-regression.json"]["provenance"]["policy"]["version"] = "stale"
+        self.flush()
+        self.assertTrue(any("policy" in error for error in verifier.verify(self.root)["errors"]))
+
+    def test_changed_threshold_is_detected(self):
+        path = self.audit / "acceptance-contract.json"
+        path.write_text(path.read_text().replace('"threshold": 0.72', '"threshold": 0.01', 1))
+        self.assertIn("contract", verifier.verify(self.root)["errors"][0])
+
+    def test_substituted_file_and_candidate_hash_are_detected(self):
+        (self.audit / "regression.json").write_text("{}", encoding="utf-8")
+        self.assertTrue(any("regression.json" in e for e in verifier.verify(self.root)["errors"]))
+        self.flush()
+        candidate = self.root / self.artifacts["candidate"]["path"]
+        candidate.write_bytes(b"substituted model")
+        self.assertIn("candidate", verifier.verify(self.root)["errors"][0])
+
+    def test_stale_old_candidate_is_rejected(self):
+        self.artifacts["candidate"] = self._file("models/frozen/v9.9.2/candidates/old.alrsr1", b"old")
+        self.flush()
+        self.assertIn("old candidate", verifier.verify(self.root)["errors"][0])
+
+    def test_unexecuted_regression_is_rejected(self):
+        self.files["regression.json"]["exit_code"] = 1
+        self.flush()
+        self.assertTrue(any("regression.json" in e and "exit" in e for e in verifier.verify(self.root)["errors"]))
+
+    def test_unexecuted_engineering_check_is_rejected(self):
+        self.files["regression.json"]["engineering_checks"]["tests"]["exit_code"] = 1
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertFalse(result["passed"])
+        self.assertTrue(any("engineering check tests" in error for error in result["errors"]))
+
+    def test_five_seed_stability_uses_max_sample_std(self):
+        five = self.files["five-seed-evaluation.json"]
+        five["observations"]["G11"] = [{"id": "computed", "gold": "x", "prediction": "x"}]
+        for index, seed in enumerate(five["seeds"]):
+            if index == 0:
+                seed["observations"]["clinc150"][0]["prediction"] = "wrong"
+        self.flush()
+        self.assertGreater(verifier.verify(self.root)["gates"]["G11"]["measured"], 0.04)
+
+    def test_restart_digest_cannot_be_self_declared(self):
+        step = {"decision": "a", "abstention": False, "confidence": 0.9,
+                "reason_codes": [], "artifact_identity": "model", "generation": 1}
+        row = {"id": "x", "before": [step], "after": [step],
+               "before_digest": "0" * 64, "after_digest": "0" * 64}
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.measure("G13", [row], {})
+
+    def test_independent_holdout_needs_reviewed_items(self):
+        data = self.files["decisions-independent-evaluation.json"]
+        data["partition"] = "independent_development_holdout"
+        data["observations"]["D06"] = [{"id": "only", "gold_answer": "yes", "answer": "yes"}]
+        self.flush()
+        self.assertIsNone(verifier.verify(self.root)["gates"]["D06"]["passed"])
+
+    def test_agent_authored_review_flags_without_external_attestation_fail(self):
+        data = self.files["decisions-independent-evaluation.json"]
+        data["partition"] = "independent_development_holdout"
+        data["observations"]["D06"] = [
+            {"id": f"question_{i:03d}", "primitive": ("choice", "noul", "score")[i % 3],
+             "gold_answer": "yes", "answer": "yes", "independently_reviewed": True,
+             "reviewer_id": "claimed-human"} for i in range(300)
+        ]
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertIsNone(result["gates"]["D06"]["passed"])
+        self.assertTrue(any("independent human review" in error for error in result["errors"]))
+
+    def test_citation_rich_holdout_still_needs_external_human_review(self):
+        data = self.files["decisions-independent-evaluation.json"]
+        data["partition"] = "independent_development_holdout"
+        questions = [
+            {"id": f"q{i:03d}", "primitive": ("choice", "noul", "score")[i % 3],
+             "gold_answer": "answer", "answer": "answer", "independently_reviewed": True,
+             "reviewer_id": "claimed-human"} for i in range(300)
+        ]
+        citations = [
+            {"id": f"q{i:03d}:a", "question_id": f"q{i:03d}",
+             "primitive": ("choice", "noul", "score")[i % 3],
+             "gold_polarity": "supporting", "polarity": "supporting",
+             "independently_reviewed": True, "reviewer_id": "claimed-human"}
+            for i in range(300)
+        ]
+        citations.extend(
+            {"id": f"q{i:03d}:b", "question_id": f"q{i:03d}",
+             "primitive": ("choice", "noul", "score")[i % 3],
+             "gold_polarity": "contextual", "polarity": "contextual",
+             "independently_reviewed": True, "reviewer_id": "claimed-human"}
+            for i in range(122)
+        )
+        data["observations"].update({"D06": questions, "D07": citations})
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertIsNone(result["gates"]["D06"]["passed"])
+        self.assertIsNone(result["gates"]["D07"]["passed"])
+        self.assertTrue(any("independent human review" in error for error in result["errors"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

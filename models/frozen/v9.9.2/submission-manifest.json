@@ -3,7 +3,7 @@
   "round": "v9.9.2",
   "stage": "freeze_manifest",
   "note": "Content-addressed manifest. Paths use forward slashes. SHA-256 is the primary identifier; path is secondary.",
-  "git_revision": "7d89a624c3f2b5b47e9d151dc04ecfaf2cdd7f9d",
+  "git_revision": "b9293bfe54bd65287b550a18d3133a97474ae6fe",
   "base_model": {
     "path": "data/models/v9_7/v97_primary_seed11.alrsr1",
     "sha256": "26bef14a3ccc7e424e36832693b294bc8c682147ce8447aeba65cfa2007ac7b1",

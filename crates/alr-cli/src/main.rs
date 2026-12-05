@@ -235,6 +235,12 @@ enum Commands {
         risk: String,
         #[arg(long, default_value = "alr")]
         compatibility: String,
+        /// Isolated runtime directory with an active, independently authorized artifact.
+        #[arg(long, requires = "expected_semantic_sha256")]
+        governed_data_dir: Option<std::path::PathBuf>,
+        /// SHA-256 of the requested standalone ALRSR1 semantic representation.
+        #[arg(long, requires = "governed_data_dir")]
+        expected_semantic_sha256: Option<String>,
     },
     /// Execute read-only single-shot final evaluation against a maintainer-controlled submission manifest.
     #[command(name = "final-eval")]
@@ -1678,6 +1684,8 @@ async fn main() -> Result<()> {
             profile,
             risk,
             compatibility,
+            governed_data_dir,
+            expected_semantic_sha256,
         } => {
             let raw = if std::path::Path::new(&input).is_file() {
                 std::fs::read_to_string(&input)?
@@ -1720,6 +1728,125 @@ async fn main() -> Result<()> {
                 alr_serving::decisions::CallerEvidenceTrustPolicy::default(),
             )
             .map_err(|e| anyhow::anyhow!("{}", e.message()))?;
+            if let (Some(data_dir), Some(expected_sha)) =
+                (governed_data_dir, expected_semantic_sha256)
+            {
+                anyhow::ensure!(data_dir.is_dir(), "governed runtime directory is missing");
+                anyhow::ensure!(
+                    expected_sha.len() == 64 && expected_sha.bytes().all(|b| b.is_ascii_hexdigit()),
+                    "expected semantic SHA-256 must contain 64 hex digits"
+                );
+                let mut cfg = alr_serving::config::ServeConfig::from_env()
+                    .map_err(|e| anyhow::anyhow!("governed runtime config: {e}"))?;
+                anyhow::ensure!(
+                    cfg.capability_governance
+                        == alr_serving::config::CapabilityGovernanceMode::Strict,
+                    "development evaluation requires strict capability governance"
+                );
+                cfg.data_dir = data_dir;
+                let state =
+                    alr_serving::server::AppState::new(cfg).context("opening governed runtime")?;
+                let (artifact_id, artifact_sha, generation) = state
+                    .artifacts
+                    .active_identity()
+                    .context("no active governed artifact in isolated runtime")?;
+                let artifact = state
+                    .artifacts
+                    .active_artifact()
+                    .context("governed artifact unavailable")?;
+                let semantic = artifact
+                    .semantic_representation()
+                    .context("active artifact has no ALRSR1 representation")?;
+                let actual_sha = alr_models::knowledge_artifact::sha256_hex(
+                    &semantic
+                        .to_bytes()
+                        .context("encoding active semantic representation")?,
+                );
+                anyhow::ensure!(
+                    actual_sha.eq_ignore_ascii_case(&expected_sha),
+                    "requested semantic model was not loaded: expected {expected_sha}, active {actual_sha}"
+                );
+                let default_domain = prepared
+                    .sanitized_request
+                    .domain
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|d| !d.is_empty())
+                    .unwrap_or(&state.config.learning.domain);
+                let default_profile = prepared
+                    .sanitized_request
+                    .task_profile
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|p| !p.is_empty())
+                    .unwrap_or("default");
+                let mut specialists = serde_json::Map::new();
+                for (qid, spec) in &prepared.sanitized_request.questions {
+                    let capability = spec.question_type.as_str();
+                    let domain = spec
+                        .domain
+                        .as_deref()
+                        .map(str::trim)
+                        .filter(|d| !d.is_empty())
+                        .unwrap_or(default_domain);
+                    let status = state
+                        .artifacts
+                        .capability_status_summary(Some(domain), Some(default_profile));
+                    let auth = &status["capabilities"][capability];
+                    anyhow::ensure!(
+                        auth["authorized"] == true
+                            && auth["artifact_sha256"] == artifact_sha
+                            && auth["active_generation"] == generation,
+                        "{qid}: semantic {capability} not authorized for {domain}/{default_profile}: {}",
+                        auth["reason"].as_str().unwrap_or("no authorization evidence")
+                    );
+                    specialists.insert(
+                        qid.clone(),
+                        serde_json::json!({
+                            "capability": capability,
+                            "specialist": "governed_semantic",
+                            "semantic_sha256": actual_sha,
+                            "artifact_sha256": artifact_sha,
+                            "artifact_generation": generation,
+                            "domain": domain,
+                            "task_profile": default_profile,
+                            "governance_reason": auth["reason"],
+                        }),
+                    );
+                }
+                dec_req.consistency = Some("strong".to_string());
+                let response = state
+                    .evaluate_decisions_scoped(&dec_req)
+                    .map_err(|e| anyhow::anyhow!("governed Decisions evaluation: {e:?}"))?;
+                for (qid, answer) in &response.answers {
+                    let entry = specialists
+                        .get_mut(qid)
+                        .with_context(|| format!("missing capability status for {qid}"))?;
+                    let strategy = &answer.decision_strategy;
+                    let used_semantic = strategy.starts_with("semantic_v95_")
+                        || strategy == "structural_evidence_semantic_v93"
+                        || strategy == "continual_semantic_choice";
+                    entry["specialist"] = serde_json::Value::String(strategy.clone());
+                    entry["semantic_sha256"] = if used_semantic {
+                        serde_json::Value::String(actual_sha.clone())
+                    } else {
+                        serde_json::Value::Null
+                    };
+                    entry["loaded_semantic_sha256"] = serde_json::Value::String(actual_sha.clone());
+                }
+                anyhow::ensure!(
+                    response.artifact_generation == generation
+                        && state.artifacts.active_identity()
+                            == Some((artifact_id.clone(), artifact_sha.clone(), generation)),
+                    "governed artifact identity changed during evaluation"
+                );
+                let mut output = serde_json::to_value(response)?;
+                output["candidate_sha256"] = serde_json::Value::String(actual_sha);
+                output["active_artifact_sha256"] = serde_json::Value::String(artifact_sha);
+                output["actual_specialists"] = serde_json::Value::Object(specialists);
+                println!("{}", serde_json::to_string_pretty(&output)?);
+                return Ok(());
+            }
             let exec_prof = prepared.sanitized_request.profile.unwrap_or_default();
             let svc = alr_models::decision_runtime::UnifiedDecisionService::from_env(
                 alr_semantic::SEMANTIC_ENGINE_VERSION,

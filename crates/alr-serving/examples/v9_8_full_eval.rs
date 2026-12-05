@@ -306,6 +306,8 @@ fn capture_sanitized(reproduction: &str, dataset: &str, samples: usize) -> Value
 }
 
 static PROBE_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static EVAL_MODEL_JSON_CASES: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
 
 fn write_pretty(path: &str, v: &Value) {
     if PROBE_ONLY.load(Ordering::Relaxed) {
@@ -322,6 +324,43 @@ fn file_sha256(path: &str) -> String {
     std::fs::read(path)
         .map(|b| sha256_hex(&b))
         .unwrap_or_else(|_| format!("missing:{path}"))
+}
+
+fn evidence_sha256(path: &str) -> Value {
+    std::fs::read(path)
+        .map(|bytes| json!(sha256_hex(&bytes)))
+        .unwrap_or(Value::Null)
+}
+
+fn ratio_evidence(numerator: &Value, denominator: &Value) -> Value {
+    match (numerator.as_u64(), denominator.as_u64()) {
+        (Some(n), Some(d)) if d > 0 => {
+            json!({"numerator": n, "denominator": d, "rate": n as f64 / d as f64})
+        }
+        _ => json!({"numerator": numerator, "denominator": denominator, "rate": null}),
+    }
+}
+
+fn choice_evidence(result: &Value) -> Value {
+    json!({
+        "top1": ratio_evidence(&result["top1_count"], &result["id_total"]),
+        "correct_resolution": ratio_evidence(&result["correct_resolution_count"], &result["id_total"]),
+        "coverage": ratio_evidence(&result["accepted_count"], &result["id_total"]),
+        "selective_accuracy": ratio_evidence(&result["correct_resolution_count"], &result["accepted_count"]),
+        "missing_false_acceptance": ratio_evidence(&result["missing_false_accept_count"], &result["missing_total"]),
+        "individual_outcomes": null,
+    })
+}
+
+fn score_evidence(result: &Value) -> Value {
+    json!({
+        "coverage": ratio_evidence(&result["accepted"], &result["total"]),
+        "accepted_exact": ratio_evidence(&result["exact_count"], &result["accepted"]),
+        "accepted_within_one": ratio_evidence(&result["within_one_count"], &result["accepted"]),
+        "ood_abstention": ratio_evidence(&result["ood_abstention_count"], &result["ood_total"]),
+        "interval_80_coverage": ratio_evidence(&result["interval_80_hit_count"], &result["accepted"]),
+        "individual_outcomes": null,
+    })
 }
 
 fn load_alrsr1(path: &str) -> SemanticCompilerModel {
@@ -441,26 +480,111 @@ fn eval_choice_with_ece_par(
     miss_cases: &[OosCase],
     workers: usize,
 ) -> Value {
-    let id_res = par_map(id_cases, workers, |(q, cands, gold)| {
+    let capture = EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed)
+        && matches!(name, "banking77" | "clinc150" | "v96_transfer_overall");
+    let eval_id = |(q, cands, gold): &IdCase, record: bool| {
         let t0 = Instant::now();
-        let (ch, abs, _, conf, ranking_labels, overriding) = rank_candidates_only(model, q, cands);
+        let (ch, abs, conf, ranking_labels, overriding, case) = if record {
+            let m = model.expect("case capture requires a semantic model");
+            let outcome = m.decide(q, cands);
+            let labels: Vec<String> = outcome.ranking.iter().map(|r| r.label.clone()).collect();
+            let overriding = outcome
+                .decision_evidence
+                .as_ref()
+                .is_some_and(|ev| ev.selected_differs_from_raw_semantic)
+                || outcome
+                    .choice
+                    .as_deref()
+                    .zip(labels.first().map(String::as_str))
+                    .is_some_and(|(selected, top)| selected != top);
+            let case = json!({
+                "query_sha256": sha256_hex(q.as_bytes()),
+                "candidate_sha256": sha256_hex(&serde_json::to_vec(cands).expect("serialize candidates")),
+                "candidate_count": cands.len(),
+                "gold": gold,
+                "prediction": &outcome.choice,
+                "abstained": outcome.abstained,
+                "confidence": outcome.confidence,
+                "reason": &outcome.reason,
+                "operating_point": null,
+                "decision_evidence": &outcome.decision_evidence,
+                "ranking_top_10": outcome.ranking.iter().take(10).map(|r| json!({
+                    "label": r.label,
+                    "raw_logit": r.raw_logit,
+                    "compatibility_prob": r.compatibility_prob,
+                })).collect::<Vec<_>>(),
+            });
+            (
+                outcome.choice,
+                outcome.abstained,
+                outcome.confidence,
+                labels,
+                overriding,
+                Some(case),
+            )
+        } else {
+            let (ch, abs, _reason, conf, labels, overriding) =
+                rank_candidates_only(model, q, cands);
+            (ch, abs, conf, labels, overriding, None)
+        };
         let lat_us = t0.elapsed().as_secs_f64() * 1e6;
         let pos = ranking_labels.iter().position(|l| l == gold);
         let hit = ch.as_deref() == Some(gold.as_str());
-        (abs, conf, pos, hit, overriding, lat_us)
+        (abs, conf, pos, hit, overriding, lat_us, case)
+    };
+    let eval_miss = |(q, cands): &OosCase, record: bool| {
+        if record {
+            let outcome = model
+                .expect("case capture requires a semantic model")
+                .decide(q, cands);
+            let case = json!({
+                "query_sha256": sha256_hex(q.as_bytes()),
+                "candidate_sha256": sha256_hex(&serde_json::to_vec(cands).expect("serialize candidates")),
+                "candidate_count": cands.len(),
+                "gold": null,
+                "prediction": &outcome.choice,
+                "abstained": outcome.abstained,
+                "confidence": outcome.confidence,
+                "reason": &outcome.reason,
+                "operating_point": null,
+                "decision_evidence": &outcome.decision_evidence,
+                "ranking_top_10": outcome.ranking.iter().take(10).map(|r| json!({
+                    "label": r.label,
+                    "raw_logit": r.raw_logit,
+                    "compatibility_prob": r.compatibility_prob,
+                })).collect::<Vec<_>>(),
+            });
+            (!outcome.abstained, Some(case))
+        } else {
+            let (_, abs, _, _, _, _) = rank_candidates_only(model, q, cands);
+            (!abs, None)
+        }
+    };
+    let id_bound = if capture { id_cases.len() } else { 0 };
+    let miss_bound = if capture { miss_cases.len() } else { 0 };
+    let mut id_res = par_map(&id_cases[..id_bound], workers, |case| eval_id(case, true));
+    id_res.extend(par_map(&id_cases[id_bound..], workers, |case| {
+        eval_id(case, false)
+    }));
+    let mut miss_res = par_map(&miss_cases[..miss_bound], workers, |case| {
+        eval_miss(case, true)
     });
-    let miss_res = par_map(miss_cases, workers, |(q, cands)| {
-        let (_, abs, _, _, _, _) = rank_candidates_only(model, q, cands);
-        !abs
-    });
+    miss_res.extend(par_map(&miss_cases[miss_bound..], workers, |case| {
+        eval_miss(case, false)
+    }));
 
     let (mut top1, mut acc, mut ok, mut override_cnt) = (0usize, 0usize, 0usize, 0usize);
     let (mut r2, mut r3, mut r5, mut r10) = (0usize, 0usize, 0usize, 0usize);
     let mut mrr_sum = 0.0_f64;
     let mut lats = Vec::with_capacity(id_res.len());
     let mut bins = [(0usize, 0.0_f64, 0.0_f64); 10];
+    let mut captured_id = Vec::with_capacity(id_bound);
+    let mut captured_missing = Vec::with_capacity(miss_bound);
 
-    for (abs, conf, pos_opt, hit, overriding, lat_us) in id_res {
+    for (abs, conf, pos_opt, hit, overriding, lat_us, case) in id_res {
+        if let Some(case) = case {
+            captured_id.push(case);
+        }
         lats.push(lat_us);
         if overriding {
             override_cnt += 1;
@@ -496,7 +620,15 @@ fn eval_choice_with_ece_par(
         }
     }
 
-    let miss_fa = miss_res.into_iter().filter(|fa| *fa).count();
+    let mut miss_fa = 0usize;
+    for (fa, case) in miss_res {
+        if fa {
+            miss_fa += 1;
+        }
+        if let Some(case) = case {
+            captured_missing.push(case);
+        }
+    }
     let mut ece = 0.0_f64;
     if acc > 0 {
         for (c, sp, sy) in &bins {
@@ -522,6 +654,10 @@ fn eval_choice_with_ece_par(
     json!({
         "split": name,
         "top1": top1_r,
+        "top1_count": top1,
+        "accepted_count": acc,
+        "correct_resolution_count": ok,
+        "missing_false_accept_count": miss_fa,
         "recall_at_2": rate_obj(r2, n),
         "recall_at_3": rate_obj(r3, n),
         "recall_at_5": rate_obj(r5, n),
@@ -537,6 +673,15 @@ fn eval_choice_with_ece_par(
         "ece": ece,
         "id_total": n,
         "missing_total": mn,
+        "cases": if capture { json!({
+            "capture_complete": captured_id.len() == n && captured_missing.len() == mn,
+            "id_captured": captured_id.len(),
+            "id_total": n,
+            "missing_captured": captured_missing.len(),
+            "missing_total": mn,
+            "id": captured_id,
+            "missing": captured_missing,
+        }) } else { Value::Null },
     })
 }
 
@@ -634,8 +779,9 @@ fn eval_missing_across_k_par(
             })
             .collect();
         let res = eval_choice_with_ece_par(&key, model, &id_k, &miss_k, workers);
-        let fa_n =
-            (res["missing_far"].as_f64().unwrap_or(0.0) * miss_k.len() as f64).round() as usize;
+        let fa_n = res["missing_false_accept_count"]
+            .as_u64()
+            .expect("missing false-accept count") as usize;
         total_miss += miss_k.len();
         total_fa += fa_n;
         k_map.insert(format!("K_{k}"), res);
@@ -668,6 +814,7 @@ fn eval_missing_across_k_par(
     }
     json!({
         "aggregate_missing_far": total_fa as f64 / total_miss.max(1) as f64,
+        "aggregate_missing_false_accept_count": total_fa,
         "aggregate_missing_count": total_miss,
         "by_k": Value::Object(k_map),
         "p0_sourdough_ood_by_k": p0,
@@ -908,6 +1055,10 @@ fn run_score_items_par(
     }
     json!({
         "total": norm_gold.len(),
+        "exact_count": exact,
+        "within_one_count": within1,
+        "ood_abstention_count": ood_abs,
+        "interval_80_hit_count": iv_hit,
         "accepted": acc,
         "coverage": acc as f64 / norm_gold.len().max(1) as f64,
         "accepted_exact": exact as f64 / acc.max(1) as f64,
@@ -1009,6 +1160,9 @@ fn eval_score_comprehensive_par(
         "v96_transfer_score": run_score_items_par(model, &v96_items, workers),
         "assin2_sts_explicit": {
             "total": assin_val.len(),
+            "accepted": sts_acc,
+            "exact_count": sts_ex,
+            "interval_80_hit_count": sts_iv,
             "coverage": sts_acc as f64 / assin_val.len().max(1) as f64,
             "accepted_exact": sts_ex as f64 / sts_acc.max(1) as f64,
             "spearman": sep.accepted_only.spearman,
@@ -3049,12 +3203,18 @@ fn main() {
     // *frozen* candidate must be able to name it. `--v98-primary <path>` (or the
     // `ALR_V98_PRIMARY` environment variable) pins the candidate without changing
     // any metric definition or threshold; the default is unchanged.
-    let pinned_v98 = args
+    let requested_v98 = args
         .windows(2)
         .find(|w| w[0] == "--v98-primary")
         .map(|w| w[1].clone())
-        .or_else(|| std::env::var("ALR_V98_PRIMARY").ok())
-        .filter(|p| !p.is_empty() && Path::new(p).exists());
+        .or_else(|| std::env::var("ALR_V98_PRIMARY").ok());
+    let pinned_v98 = requested_v98.map(|path| {
+        assert!(
+            !path.is_empty() && Path::new(&path).is_file(),
+            "requested V9.8 candidate not found: {path}"
+        );
+        path
+    });
     let v98_primary_p = "models/v9_8/v9_8_primary.alrsr1";
     let v98_p5m_p = "data/models/v9_8/v98_pareto_p5m_seed11.alrsr1";
     let v98_primary_path = if let Some(p) = pinned_v98.as_deref() {
@@ -3066,6 +3226,26 @@ fn main() {
         v97_primary_path
     };
 
+    if let Some(path) = args
+        .windows(2)
+        .find(|w| w[0] == "--eval-model")
+        .map(|w| &w[1])
+    {
+        assert!(
+            Path::new(path).is_file(),
+            "requested evaluation model not found: {path}"
+        );
+    }
+    assert!(
+        !args.iter().any(|a| a == "--eval-model-json") || args.iter().any(|a| a == "--eval-model"),
+        "--eval-model-json requires --eval-model <path>"
+    );
+    assert!(
+        !args.iter().any(|a| a == "--eval-model-json-cases")
+            || (args.iter().any(|a| a == "--eval-model-json")
+                && args.iter().any(|a| a == "--eval-model")),
+        "--eval-model-json-cases requires --eval-model-json and --eval-model <path>"
+    );
     let m96 = load_alrsr1(v96_path);
     let m97 = load_alrsr1(v97_primary_path);
     let m98 = load_alrsr1(v98_primary_path);
@@ -3109,6 +3289,11 @@ fn main() {
         .find(|w| w[0] == "--eval-model")
         .map(|w| w[1].clone())
     {
+        EVAL_MODEL_JSON_CASES.store(
+            args.iter().any(|a| a == "--eval-model-json-cases")
+                && args.iter().any(|a| a == "--eval-model-json"),
+            Ordering::Relaxed,
+        );
         let mm = load_alrsr1(&mp);
         let b77 = eval_choice_with_ece_par(
             "banking77",
@@ -3130,6 +3315,106 @@ fn main() {
         let sc = eval_score_comprehensive_par(
             &mm, &v94_score, &v95_rows, &v96_rows, &assin_val, workers,
         );
+        // V9.9.3: optional structured per-model evidence emission. This is the
+        // same evaluation (and therefore the same measurements) as the text
+        // report below; it only adds the fields needed by the promotion
+        // verdict generator (compositional holdout, Noul/score details, and
+        // the complete identity binding of the evaluated artifact).
+        if args.iter().any(|a| a == "--eval-model-json") {
+            let comp = eval_compositional_par(Some(&mm), &v96_rows, workers);
+            let exe_path = std::env::current_exe().expect("locate evaluation executable");
+            let exe_sha = evidence_sha256(exe_path.to_str().expect("UTF-8 executable path"));
+            assert!(
+                !exe_sha.is_null(),
+                "evaluation executable SHA-256 unavailable"
+            );
+            let dataset_files = [
+                "data/eval/v9/natural_splits.json",
+                "data/eval/v9/banking77_descriptions.json",
+                "data/eval/v9/clinc150_descriptions.json",
+                "data/audit/v8/v8.7-noul-reliability.json",
+                "data/eval/v9/v9_3_reasoning_suite.jsonl",
+                "data/eval/v9/v9_4_score_suite.jsonl",
+                "data/eval/v9/v9_5_multilingual_suite.jsonl",
+                "data/eval/v9/v9_5_fresh_quantity_suite.jsonl",
+                "data/eval/v9/v9_5_nli_3way_suite.jsonl",
+                "data/eval/v9/v9_6_transfer_suite.jsonl",
+                "data/eval/v9/v9_6_transfer_meta.json",
+                "data/datasets/dev_export/assin2/validation.jsonl",
+            ];
+            let dataset_identity: BTreeMap<&str, Value> = dataset_files
+                .iter()
+                .map(|path| (*path, evidence_sha256(path)))
+                .collect();
+            let choice_counts = json!({
+                "banking77": choice_evidence(&b77),
+                "clinc150": choice_evidence(&c150),
+                "v96_unseen_transfer": choice_evidence(&v96c["overall"]),
+                "missing_aggregate": ratio_evidence(&mk["aggregate_missing_false_accept_count"], &mk["aggregate_missing_count"]),
+                "v96_by_subset": v96c["by_subset"].as_object().map(|subsets|
+                    subsets.iter().map(|(key, val)| (key.clone(), choice_evidence(val))).collect::<BTreeMap<_, _>>()),
+                "missing_by_k": mk["by_k"].as_object().map(|subsets|
+                    subsets.iter().map(|(key, val)| (key.clone(), choice_evidence(val))).collect::<BTreeMap<_, _>>()),
+                "compositional_en_pt": choice_evidence(&comp["choice_unseen_action_entity_en_pt"]),
+                "compositional_es": choice_evidence(&comp["choice_unseen_action_entity_es_zeroshot"]),
+            });
+            let score_counts = json!({
+                "v94_score_suite": score_evidence(&sc["v94_score_suite"]),
+                "v95_multilingual_score": score_evidence(&sc["v95_multilingual_score"]),
+                "v96_transfer_score": score_evidence(&sc["v96_transfer_score"]),
+                "assin2_sts_explicit": {
+                    "coverage": ratio_evidence(&sc["assin2_sts_explicit"]["accepted"], &sc["assin2_sts_explicit"]["total"]),
+                    "accepted_exact": ratio_evidence(&sc["assin2_sts_explicit"]["exact_count"], &sc["assin2_sts_explicit"]["accepted"]),
+                    "interval_80_coverage": ratio_evidence(&sc["assin2_sts_explicit"]["interval_80_hit_count"], &sc["assin2_sts_explicit"]["accepted"]),
+                },
+            });
+            let out = json!({
+                "schema": 1,
+                "kind": "v9_9_3_per_model_eval",
+                "provenance": {
+                    "model_path": mp.replace('\\', "/"),
+                    "model_sha256": evidence_sha256(&mp),
+                    "executable": "v9_8_full_eval",
+                    "executable_sha256": exe_sha,
+                    "source_snapshot": option_env!("ALR_SOURCE_SNAPSHOT"),
+                    "calibration_identity": null,
+                    "dataset_sha256": dataset_identity,
+                    "dataset_digest_legacy": data_digest,
+                    "cpu_only_runtime": true,
+                    "avx2_fma_enabled": has_avx2_fma(),
+                    "workers": workers,
+                    "cache_enabled": use_cache,
+                    "probe_only": probe_only,
+                    "evaluated_on": "dev views + fresh suites (evaluation splits only)"
+                },
+                "banking77": &b77,
+                "clinc150": &c150,
+                "v96_unseen_transfer": &v96c["overall"],
+                "v96_transfer_by_subset": &v96c["by_subset"],
+                "missing_candidate": &mk,
+                "noul": &nl,
+                "score": &sc,
+                "counts": {"choice": choice_counts, "score": score_counts},
+                "noul_counts": &nl,
+                "compositional_noul_counts": {
+                    "noul_compositional_4state": &comp["noul_compositional_4state"],
+                    "noul_role_swap_holdout": &comp["noul_role_swap_holdout"],
+                },
+                "compositional": comp,
+                "individual_outcomes": if EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed) {
+                    json!({"banking77": &b77["cases"], "clinc150": &c150["cases"],
+                        "v96_unseen_transfer": &v96c["overall"]["cases"]})
+                } else { Value::Null },
+                "per_run_rejections": if EVAL_MODEL_JSON_CASES.load(Ordering::Relaxed) {
+                    json!({"banking77": &b77["cases"]["missing"],
+                        "clinc150": &c150["cases"]["missing"],
+                        "v96_unseen_transfer": &v96c["overall"]["cases"]["missing"]})
+                } else { Value::Null },
+                "forgetting_after_restart": null,
+                "qualification_complete": false
+            });
+            println!("EVAL_MODEL_JSON {}", out);
+        }
         println!(
             "EVAL_MODEL {}:\n  b77 top1={:.4} cr={:.4} mfar={:.4} sel={:.4}\n  c150 top1={:.4} cr={:.4} mfar={:.4}\n  v96_unseen top1={:.4} cr={:.4}\n  mk_mfar={:.4} | e78={:.4} nli3={:.4} fqty={:.4}\n  sc94 ex={:.4} cov={:.4} iv80={:.4} ece={:.4} | sts={:.4}",
             mp,

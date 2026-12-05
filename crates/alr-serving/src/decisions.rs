@@ -1322,6 +1322,7 @@ fn unauthorized_abstain_answer(
         citations: Vec::new(),
         contradicting_citations: Vec::new(),
         reasoning: format!("capability_unauthorized:{reason}"),
+        decision_strategy: "capability_gate".to_string(),
         refusal_reason: Some(format!("capability_unauthorized:{reason}")),
         order_invariant: None,
         id_invariant: None,

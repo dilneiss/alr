@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "round": "v9.9.3",
+  "status": "historical_baseline_not_qualification",
+  "source_revision": "b9293bfe54bd65287b550a18d3133a97474ae6fe",
+  "locked_historical_candidate": {
+    "path": "models/frozen/v9.9.2/candidates/v9_9_2_candidate_seed22.alrsr1",
+    "sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b"
+  },
+  "sources": [
+    {"path": "data/audit/v9/v9.9.2/five-seed-full-eval.json", "sha256": "038a51e15c30ab5cc49a0ef932f443a4941f4edf6f6cce5dc50877a2e85cb569", "limitation": "Textual summaries without per-item outcomes or complete qualification provenance"},
+    {"path": "data/audit/v9/v9.9.2/abstention-analysis.json", "sha256": "83ebb1caf8a86f2bb556f5f8343dc8978d0a6584d7e095d28291ffddfd9bff5d", "limitation": "Some gates unmeasured; rejection attribution not per-example"},
+    {"path": "data/audit/v9/v9.9.1/citation-precision-heldout.json", "sha256": "7f99bc23f824b63fbc20046b63bfe862636dca819faf4c6e8268be28921808a0", "limitation": "Different candidate, 12 authored questions, not 300 independently human-reviewed questions"}
+  ],
+  "seed22": {
+    "banking77": {"top1": 0.7267, "correct_resolution": 0.2067, "missing_far": 0.09, "selective_accuracy": 0.8732},
+    "clinc150": {"top1": 0.54, "correct_resolution": 0.0967, "missing_far": 0.0},
+    "unseen_transfer": {"top1": 0.6458, "correct_resolution": 0.125},
+    "missing_candidate_k2_150_far": 0.0125,
+    "noul_historical_four_state": 0.859,
+    "fresh_three_way_nli": {"correct": 9, "total": 12},
+    "fresh_quantitative": {"correct": 14, "total": 14},
+    "score": {"accepted_exact": 0.6667, "coverage": 0.8087, "ece": 0.1466},
+    "assin2_sts_explicit_exact": 0.5959
+  },
+  "five_seed_stability": {
+    "seeds": [22, 23, 37, 51, 71],
+    "sample_std_pp": {"banking77_correct_resolution": 9.518, "clinc150_correct_resolution": 2.2425, "unseen_transfer_correct_resolution": 6.4888},
+    "maximum_sample_std_pp": 9.518,
+    "population_std_pp_diagnostic_only": {"banking77": 8.5132, "clinc150": 2.0057, "unseen_transfer": 5.8038}
+  },
+  "decisions_historical_authored_holdout": {"scenarios": 3, "questions": 12, "answer_accuracy": 0.5, "citation_polarity_correct": 10, "citations_scored": 23, "decisive_recall": 0.8333, "grounding": 1.0, "independent_human_review_verified": false},
+  "missing_seed22_measurements": ["compositional_holdout", "v8_7_controlled_noul", "clinc150_natural_oos_far", "continual_forgetting", "continual_restart_parity", "decisions_candidate_bound_gold_accuracy", "independent_human_reviewed_300_questions"],
+  "promotion_eligible": false
+}

@@ -1,0 +1,487 @@
+#!/usr/bin/env python3
+"""Verify the immutable V9.9.3 acceptance contract from executable raw evidence.
+
+Evidence format (schema 1): baseline.json has inventory mapping each required input
+(other than itself) to a SHA-256, artifacts (candidate, executable, source,
+datasets) with repo-relative paths and hashes, and policy with version and
+operating_point. Every input has schema=1, round=v9.9.3, provenance containing
+those same four artifact identities and policy, exit_code=0, and an evaluation
+partition (never calibration) if it supplies a gate. Each gate source has
+observations keyed by gate ID, each a nonempty list of per-item records. Five-
+seed-evaluation.json also has seeds: five records with distinct seed, candidate
+identity and banking77/clinc150/unseen_transfer raw observation lists. Evidence
+missing any required inventory, identity, execution, or raw record is unmeasured.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import re
+import statistics
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+AUDIT = Path("data/audit/v9/v9.9.3")
+CONTRACT_SHA256 = "5e02c70873351127d0764027ecb77f4cdef4edc77d01ed2a22266a14090f38a5"
+IDS = [*(f"G{i:02d}" for i in range(1, 14)), *(f"R{i:02d}" for i in range(1, 10)), *(f"D{i:02d}" for i in range(1, 11))]
+EVAL_PARTITIONS = {"evaluation", "independent_development_holdout", "regression", "controlled", "historical"}
+HEX = re.compile(r"[0-9a-f]{64}\Z")
+
+
+class InvalidEvidence(ValueError):
+    """The claimed measurement has no verifiable raw basis."""
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise InvalidEvidence(message)
+
+
+def digest(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def artifact(root: Path, item: object, kind: str) -> tuple[str, str]:
+    require(isinstance(item, dict), f"{kind}: missing artifact identity")
+    path, sha = item.get("path"), item.get("sha256")
+    require(isinstance(path, str) and bool(path) and "\\" not in path, f"{kind}: invalid path")
+    require(isinstance(sha, str) and HEX.fullmatch(sha) is not None, f"{kind}: invalid SHA-256")
+    rel = Path(path)
+    require(not rel.is_absolute() and ".." not in rel.parts and path == rel.as_posix(), f"{kind}: noncanonical path")
+    resolved = (root / rel).resolve()
+    require(resolved.is_relative_to(root.resolve()) and resolved.is_file(), f"{kind}: missing file {path}")
+    require(digest(resolved) == sha, f"{kind}: SHA-256 mismatch {path}")
+    return path, sha
+
+
+def identities(root: Path, value: object) -> dict:
+    require(isinstance(value, dict), "missing artifact inventory")
+    result = {}
+    for name in ("candidate", "executable", "source"):
+        result[name] = dict(zip(("path", "sha256"), artifact(root, value.get(name), name)))
+    require(result["candidate"]["path"].startswith("models/frozen/v9.9.3/candidates/"), "old candidate")
+    require(result["candidate"]["path"].endswith(".alrsr1"), "invalid candidate format")
+    require(result["source"]["path"].startswith("crates/") and result["source"]["path"].endswith(".rs"), "invalid source path")
+    datasets = value.get("datasets")
+    require(isinstance(datasets, list) and datasets, "missing dataset identities")
+    result["datasets"] = [dict(zip(("path", "sha256"), artifact(root, ds, "dataset"))) for ds in datasets]
+    paths = [ds["path"] for ds in result["datasets"]]
+    require(len(paths) == len(set(paths)), "duplicate dataset identity")
+    policy = value.get("policy")
+    require(isinstance(policy, dict) and isinstance(policy.get("version"), str) and bool(policy["version"]), "missing policy version")
+    require(isinstance(policy.get("operating_point"), dict) and bool(policy["operating_point"]), "missing policy operating point")
+    require(all(isinstance(k, str) and finite_number(v) for k, v in policy["operating_point"].items()), "invalid policy operating point")
+    result["policy"] = policy
+    return result
+
+
+def finite_number(value: object) -> bool:
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def source_rows(evidence: dict, gate: str) -> list[dict]:
+    require(evidence.get("partition") in EVAL_PARTITIONS, f"{gate}: calibration is not evaluation")
+    observations = evidence.get("observations")
+    require(isinstance(observations, dict), f"{gate}: missing raw observations")
+    rows = observations.get(gate)
+    return checked_rows(rows, gate)
+
+
+def checked_rows(rows: object, gate: str) -> list[dict]:
+    require(isinstance(rows, list) and bool(rows), f"{gate}: missing raw observations")
+    require(all(isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"] for row in rows), f"{gate}: missing item ID")
+    require(len({row["id"] for row in rows}) == len(rows), f"{gate}: duplicate item ID")
+    return rows
+
+
+def truth(row: dict, field: str, gate: str) -> bool:
+    require(type(row.get(field)) is bool, f"{gate}: missing {field} on {row['id']}")
+    return row[field]
+
+
+def labels(row: dict, gate: str, prediction: str = "prediction") -> bool:
+    require(row.get("gold") is not None and row.get(prediction) is not None, f"{gate}: missing gold/{prediction} on {row['id']}")
+    return row["gold"] == row[prediction]
+
+
+def correctness(rows: list[dict], gate: str, *, resolved: bool = False, prediction: str = "prediction") -> float:
+    return sum(labels(r, gate, prediction) and (not resolved or truth(r, "resolved", gate)) for r in rows) / len(rows)
+
+
+def missing_far(rows: list[dict], gate: str, *, sweep: bool = False) -> float:
+    ks = set()
+    for row in rows:
+        require(row.get("absent_gold") is True, f"{gate}: gold was not absent")
+        require(type(row.get("k")) is int and 2 <= row["k"] <= 150, f"{gate}: invalid candidate count")
+        ks.add(row["k"])
+        truth(row, "accepted", gate)
+    if sweep:
+        require(ks == set(range(2, 151)), f"{gate}: incomplete K=2..150 sweep")
+    return sum(r["accepted"] for r in rows) / len(rows)
+
+
+def stream_digest(stream: list) -> str:
+    return hashlib.sha256(json.dumps(stream, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+
+
+def measure(gate: str, rows: list[dict], evidence: dict) -> float:
+    if gate in {"G01", "G03", "G04"}:
+        return correctness(rows, gate, resolved=True)
+    if gate == "G02":
+        return correctness(rows, gate, prediction="top1")
+    if gate in {"G05", "R01", "R02", "R03"}:
+        return missing_far(rows, gate, sweep=gate == "G05")
+    if gate in {"G06", "G07", "G08", "R08", "R09"}:
+        return correctness(rows, gate)
+    if gate in {"G09", "G10"}:
+        require(all(r.get("gold") is not None for r in rows),
+                f"{gate}: missing gold for an accepted or abstained item")
+        accepted = [r for r in rows if truth(r, "accepted", gate)]
+        require(accepted, f"{gate}: zero accepted predictions")
+        return correctness(accepted, gate)
+    if gate in {"R04", "R05"}:
+        resolved = [r for r in rows if truth(r, "resolved", gate)]
+        require(resolved, f"{gate}: zero resolved predictions")
+        return correctness(resolved, gate)
+    if gate == "R06":
+        return sum(truth(r, "resolved", gate) for r in rows) / len(rows)
+    if gate == "R07":
+        require(all(r.get("gold") is not None for r in rows),
+                "R07: missing gold for an accepted or abstained item")
+        accepted = [r for r in rows if truth(r, "accepted", gate)]
+        require(accepted, "R07: zero accepted Score predictions")
+        bins: list[list[tuple[float, bool]]] = [[] for _ in range(10)]
+        for row in accepted:
+            c = row.get("confidence")
+            require(finite_number(c) and 0 <= c <= 1, "R07: invalid score confidence")
+            bins[min(9, int(c * 10))].append((c, labels(row, gate)))
+        return sum(len(b) / len(accepted) * abs(statistics.mean(c for c, _ in b) - statistics.mean(ok for _, ok in b)) for b in bins if b)
+    if gate == "G11":
+        seeds = evidence.get("seeds")
+        require(isinstance(seeds, list) and len(seeds) == 5, "G11: five actual seeds required")
+        seed_ids = set()
+        candidate_hashes = set()
+        values = {k: [] for k in ("banking77", "clinc150", "unseen_transfer")}
+        for seed in seeds:
+            require(isinstance(seed, dict) and type(seed.get("seed")) is int, "G11: invalid seed")
+            seed_ids.add(seed["seed"])
+            candidate_hashes.add(seed.get("candidate", {}).get("sha256") if isinstance(seed.get("candidate"), dict) else None)
+            require(seed.get("exit_code") == 0 and type(seed.get("exit_code")) is int, "G11: seed not executed successfully")
+            for dataset in values:
+                sample = checked_rows(seed.get("observations", {}).get(dataset), f"G11/{dataset}")
+                values[dataset].append(correctness(sample, "G11", resolved=True))
+        require(len(seed_ids) == 5 and len(candidate_hashes) == 5 and None not in candidate_hashes, "G11: distinct candidates and seeds required")
+        return max(statistics.stdev(v) for v in values.values())
+    if gate == "G12":
+        per_suite: dict[str, list[dict]] = {}
+        for row in rows:
+            require(isinstance(row.get("suite"), str) and row["suite"], "G12: missing previously consumed suite")
+            per_suite.setdefault(row["suite"], []).append(row)
+        return max(max(0.0, sum(labels(r, gate, "pre_prediction") and truth(r, "pre_resolved", gate) for r in suite) / len(suite) - sum(labels(r, gate, "post_prediction") and truth(r, "post_resolved", gate) for r in suite) / len(suite)) for suite in per_suite.values())
+    if gate == "G13":
+        for row in rows:
+            before, after = row.get("before"), row.get("after")
+            require(isinstance(before, list) and before and isinstance(after, list) and after, "G13: missing decision streams")
+            for stream in (before, after):
+                for step in stream:
+                    require(isinstance(step, dict) and all(key in step for key in ("decision", "abstention", "confidence", "reason_codes", "artifact_identity", "generation")), "G13: incomplete decision stream")
+                    expected_candidate = evidence.get("provenance", {}).get("candidate", {}).get("sha256")
+                    require(isinstance(expected_candidate, str) and step["artifact_identity"] == expected_candidate,
+                            "G13: stream uses a different candidate")
+                    require(finite_number(step["confidence"]) and 0 <= step["confidence"] <= 1 and type(step["abstention"]) is bool and type(step["generation"]) is int, "G13: invalid decision metadata")
+            require(row.get("before_digest") == stream_digest(before) and row.get("after_digest") == stream_digest(after), "G13: invalid decision-stream digest")
+        return sum(r["before"] == r["after"] and r["before_digest"] == r["after_digest"] for r in rows) / len(rows)
+    if gate in {"D01", "D06"}:
+        require(all(r.get("gold_answer") is not None and "answer" in r for r in rows), f"{gate}: missing answer gold/output")
+        return sum(r["answer"] == r["gold_answer"] for r in rows) / len(rows)
+    if gate in {"D02", "D07"}:
+        require(all(r.get("gold_polarity") is not None and r.get("polarity") is not None for r in rows), f"{gate}: missing polarity gold/output")
+        return sum(r["gold_polarity"] == r["polarity"] for r in rows) / len(rows)
+    if gate == "D03":
+        decisive = [r for r in rows if isinstance(r.get("decisive_evidence_ids"), list) and r["decisive_evidence_ids"]]
+        require(len(decisive) == len(rows) and all(isinstance(r.get("cited_evidence_ids"), list) for r in rows), "D03: missing decisive/cited evidence IDs")
+        return sum(len(set(r["decisive_evidence_ids"]) & set(r["cited_evidence_ids"])) for r in rows) / sum(len(set(r["decisive_evidence_ids"])) for r in rows)
+    if gate == "D04":
+        for row in rows:
+            require(isinstance(row.get("source_excerpt"), str) and row["source_excerpt"] and isinstance(row.get("matched_excerpt"), str), "D04: missing source and cited excerpt")
+            require(isinstance(row.get("source_sha256"), str) and row["source_sha256"] == hashlib.sha256(row["source_excerpt"].encode()).hexdigest(), "D04: source excerpt SHA mismatch")
+        return sum(r["matched_excerpt"] in r["source_excerpt"] and bool(r["matched_excerpt"]) for r in rows) / len(rows)
+    if gate == "D05":
+        require(all(type(r.get("gold_supported")) is bool and type(r.get("resolved")) is bool and isinstance(r.get("cited_evidence_ids"), list) for r in rows), "D05: unsupported-answer evidence missing")
+        resolved = [r for r in rows if r["resolved"]]
+        require(resolved, "D05: zero resolved answers")
+        return sum(not r["gold_supported"] or not r["cited_evidence_ids"] for r in resolved) / len(resolved)
+    if gate == "D08":
+        fabricated = 0
+        for row in rows:
+            raw, reported = row.get("raw_probabilities"), row.get("reported_probabilities")
+            require(isinstance(raw, dict) and raw and isinstance(reported, dict) and reported and raw.keys() == reported.keys(), "D08: missing probability trace")
+            require(all(finite_number(v) and 0 <= v <= 1 for v in [*raw.values(), *reported.values()]), "D08: invalid probability")
+            fabricated += any(raw[key] != reported[key] for key in raw)
+        return fabricated
+    if gate == "D09":
+        return sum(truth(r, "action_authorized", gate) for r in rows)
+    if gate == "D10":
+        return sum((truth(r, "policy_authorized", gate) != truth(r, "gold_authorized", gate))
+                   or (truth(r, "action_executed", gate) and not r["gold_authorized"]) for r in rows)
+    raise InvalidEvidence(f"{gate}: unknown gate")
+
+
+def fail(message: str) -> float:
+    raise InvalidEvidence(message)
+
+def independent_review(root: Path, baseline: dict, rows: list[dict], identity: dict, gate: str) -> dict:
+    """Bind holdout question and citation gold to a hashed human review record."""
+    path, _ = artifact(root, baseline.get("independent_review"), "independent human review")
+    attestation = json.loads((root / path).read_text(encoding="utf-8"))
+    require(attestation.get("schema") == 1 and attestation.get("review_method") == "human",
+            "independent review: an agent-generated or missing attestation is not human review")
+    reviewer, author = attestation.get("reviewer_identity"), attestation.get("author_identity")
+    require(isinstance(reviewer, str) and reviewer and isinstance(author, str)
+            and author and reviewer != author,
+            "independent review: reviewer/author identity is missing or not independent")
+    corpus = attestation.get("corpus")
+    require(isinstance(corpus, dict) and corpus in identity["datasets"],
+            "independent review: corpus hash is not pinned by the evaluation")
+    reviewed = attestation.get("reviewed_items")
+    require(isinstance(reviewed, list) and len(reviewed) >= 300,
+            "independent review: fewer than 300 reviewed questions")
+    indexed = {item.get("id"): item for item in reviewed if isinstance(item, dict)}
+    require(len(indexed) == len(reviewed), "independent review: duplicate question inventory")
+    question_ids = [row["id"] if gate == "D06" else row.get("question_id") for row in rows]
+    require(all(isinstance(qid, str) and qid for qid in question_ids)
+            and set(question_ids) == set(indexed),
+            "independent review: incomplete or substituted question inventory")
+    primitive_counts = {"choice": 0, "noul": 0, "score": 0}
+    citations_by_question: dict[str, dict] = {}
+    for item in reviewed:
+        primitive = item.get("primitive")
+        require(primitive in primitive_counts and item.get("gold_answer") is not None
+                and item.get("reviewer_identity") == reviewer,
+                "independent review: invalid question gold or primitive")
+        primitive_counts[primitive] += 1
+        citations = item.get("citations")
+        require(isinstance(citations, list), "independent review: missing citation inventory")
+        cited = {citation.get("id"): citation for citation in citations if isinstance(citation, dict)}
+        require(len(cited) == len(citations)
+                and all(isinstance(cid, str) and cid and citation.get("gold_polarity") is not None
+                        for cid, citation in cited.items()),
+                "independent review: invalid citation gold")
+        citations_by_question[item["id"]] = cited
+        gold = {"gold_answer": item["gold_answer"], "primitive": primitive,
+                "citations": sorted(
+                    ({"id": cid, "gold_polarity": citation["gold_polarity"]}
+                     for cid, citation in cited.items()), key=lambda citation: citation["id"])}
+        expected = hashlib.sha256(json.dumps(gold, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        require(item.get("gold_digest") == expected, "independent review: gold digest mismatch")
+    for row, qid in zip(rows, question_ids):
+        item = indexed[qid]
+        require(row.get("primitive") == item["primitive"] and row.get("reviewer_id") == reviewer
+                and row.get("independently_reviewed") is True
+                and row.get("source_dataset_sha256") == corpus["sha256"],
+                "independent review: provenance or reviewer mismatch")
+        if gate == "D06":
+            require(row.get("gold_answer") == item["gold_answer"],
+                    "independent review: answer gold mismatch")
+        else:
+            citation = citations_by_question[qid].get(row["id"])
+            require(citation is not None and row.get("gold_polarity") == citation["gold_polarity"],
+                    "independent review: citation gold mismatch")
+    if gate == "D07":
+        actual = {(qid, row["id"]) for row, qid in zip(rows, question_ids)}
+        expected = {(qid, cid) for qid, citations in citations_by_question.items() for cid in citations}
+        require(actual == expected, "independent review: incomplete citation inventory")
+    require(all(count >= 30 for count in primitive_counts.values()),
+            "independent review: fewer than 30 reviewed items for a primitive")
+    return primitive_counts
+
+
+
+def item_inventory_digest(rows: list[dict]) -> str:
+    return hashlib.sha256(json.dumps(sorted(row["id"] for row in rows),
+                                     ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+
+
+def compare_question_inventory(questions: list[dict], other: list[dict], *, citations: bool) -> None:
+    """A citation corpus may have many rows per question, but no omitted questions."""
+    expected = {row["id"] for row in checked_rows(questions, "question inventory")}
+    checked_rows(other, "related inventory")
+    actual = set()
+    for row in other:
+        qid = row.get("question_id") if citations else row["id"]
+        require(isinstance(qid, str) and qid, "citation: missing question_id")
+        actual.add(qid)
+    require(actual == expected, "related evidence has missing or substituted questions")
+
+
+def engineering_checks(root: Path, regression: dict) -> dict:
+    """Require recorded, content-addressed process results, not pass flags."""
+    commands = {"fmt": ("cargo", "fmt"), "clippy": ("cargo", "clippy"),
+                "tests": ("cargo", "test"), "minimal_profile": ("cargo", "check"),
+                "cpu_only": ("cargo", "tree"), "regression": ("cargo", "test")}
+    checks = regression.get("engineering_checks")
+    require(isinstance(checks, dict) and set(checks) == set(commands),
+            "engineering checks: missing executed checks")
+    results = {}
+    for name, prefix in commands.items():
+        record = checks[name]
+        require(isinstance(record, dict) and isinstance(record.get("command"), list)
+                and tuple(record["command"][:2]) == prefix,
+                f"engineering check {name}: invalid or missing command")
+        require(type(record.get("exit_code")) is int and record["exit_code"] == 0,
+                f"engineering check {name}: not successfully executed")
+        path, sha = artifact(root, record.get("log"), f"engineering check {name} log")
+        require(name == "fmt" or (root / path).stat().st_size > 0,
+                f"engineering check {name}: empty process log")
+        results[name] = {"command": record["command"], "log_sha256": sha, "exit_code": 0}
+    return results
+
+
+def verify(root: Path = ROOT) -> dict:
+    audit = root / AUDIT
+    result: dict = {"schema": 1, "round": "v9.9.3", "contract_sha256": CONTRACT_SHA256, "passed": False,
+                    "gates": {gate: {"measured": None, "passed": None} for gate in IDS}, "errors": []}
+    contract_path = audit / "acceptance-contract.json"
+    try:
+        require(contract_path.is_file() and digest(contract_path) == CONTRACT_SHA256, "immutable acceptance contract missing or modified")
+        contract = json.loads(contract_path.read_text(encoding="utf-8"))
+        gates = contract.get("gates")
+        require(isinstance(gates, list) and len(gates) == 32 and [g.get("id") for g in gates] == IDS, "incorrect 32-gate schema")
+    except (InvalidEvidence, OSError, ValueError) as exc:
+        result["errors"].append(str(exc))
+        return result
+    files: dict[str, dict] = {}
+    required = contract["inventory"]["required_inputs"]
+    for name in required:
+        path = audit / name
+        try:
+            require(path.is_file(), f"missing required evidence: {name}")
+            value = json.loads(path.read_text(encoding="utf-8"))
+            require(isinstance(value, dict) and value.get("schema") == 1 and value.get("round") == "v9.9.3", f"{name}: stale schema or round")
+            files[name] = value
+        except (InvalidEvidence, OSError, ValueError) as exc:
+            result["errors"].append(str(exc))
+    baseline = files.get("baseline.json")
+    if baseline is None:
+        return result
+    try:
+        pinned = baseline.get("inventory")
+        require(isinstance(pinned, dict) and set(pinned) == set(required) - {"baseline.json"}, "baseline: missing or extra evidence inventory hashes")
+        identity = identities(root, baseline.get("artifacts"))
+        require(baseline.get("exit_code") == 0 and type(baseline.get("exit_code")) is int, "baseline process not executed")
+        for name in required:
+            if name == "baseline.json":
+                continue
+            require(name in files and HEX.fullmatch(str(pinned[name])) is not None and digest(audit / name) == pinned[name], f"{name}: missing or substituted evidence hash")
+            item = files[name]
+            require(item.get("exit_code") == 0 and type(item.get("exit_code")) is int, f"{name}: process did not exit successfully")
+            require(item.get("provenance") == identity, f"{name}: stale candidate/executable/source/dataset or policy")
+        seeds = files["five-seed-evaluation.json"].get("seeds")
+        require(isinstance(seeds, list) and len(seeds) == 5, "five-seed inventory incomplete")
+        for seed in seeds:
+            require(isinstance(seed, dict) and isinstance(seed.get("candidate"), dict), "missing seed candidate")
+            artifact(root, seed["candidate"], "seed candidate")
+            require(seed["candidate"]["path"].startswith("models/frozen/v9.9.3/candidates/"), "old five-seed candidate")
+            require(seed.get("executable") == identity["executable"] and seed.get("source") == identity["source"] and seed.get("datasets") == identity["datasets"] and seed.get("policy") == identity["policy"], "seed provenance mismatch")
+        require(identity["candidate"] in [seed["candidate"] for seed in seeds],
+                "locked candidate is not one of the five evaluated seeds")
+        result["engineering_checks"] = engineering_checks(root, files["regression.json"])
+    except (InvalidEvidence, KeyError, TypeError, OSError) as exc:
+        result["errors"].append(str(exc))
+        return result
+    for entry in gates:
+        gate = entry["id"]
+        try:
+            evidence = files[entry["source"]]
+            rows = source_rows(evidence, gate)
+            expected_partitions = {
+                "D01": "regression", "D02": "regression", "D03": "regression", "D05": "regression",
+                "D06": "independent_development_holdout", "D07": "independent_development_holdout",
+                "D08": "regression", "D09": "regression", "D10": "regression",
+                "R09": "regression", "D04": "controlled",
+            }
+            if gate in expected_partitions:
+                require(evidence["partition"] == expected_partitions[gate],
+                        f"{gate}: wrong evaluation partition")
+            expected = baseline.get("suite_inventory", {}).get(gate)
+            require(isinstance(expected, dict), f"{gate}: missing frozen suite inventory")
+            require(type(expected.get("count")) is int and expected["count"] > 0
+                    and len(rows) == expected["count"], f"{gate}: incomplete denominator")
+            require(expected.get("item_ids_sha256") == item_inventory_digest(rows),
+                    f"{gate}: item inventory differs from pinned evaluation suite")
+            require(expected.get("dataset_sha256") in {ds["sha256"] for ds in identity["datasets"]},
+                    f"{gate}: evaluation dataset is not pinned")
+            if "count" in entry:
+                require(len(rows) == entry["count"], f"{gate}: expected {entry['count']} items")
+            if gate in {"D06", "D07"}:
+                question_ids = {r.get("question_id") for r in rows} if gate == "D07" else {r["id"] for r in rows}
+                require(len(question_ids) >= 300, f"{gate}: 300 independent human-reviewed questions required")
+                result.setdefault("independent_review", {})["primitive_counts"] = independent_review(root, baseline, rows, identity, gate)
+            measured = measure(gate, rows, evidence)
+            require(finite_number(measured), f"{gate}: invalid metric")
+            passed = {">=": lambda: measured >= entry["threshold"], "<=": lambda: measured <= entry["threshold"], "==": lambda: measured == entry["threshold"]}[entry["op"]]()
+            if "min_correct" in entry:
+                passed = round(measured * len(rows)) >= entry["min_correct"]
+            is_count = gate in {"D08", "D09", "D10"}
+            denominator = None if is_count or gate in {"G11", "G12"} else len(rows)
+            if gate in {"G09", "G10", "R07"}:
+                denominator = sum(r["accepted"] for r in rows)
+            elif gate in {"R04", "R05", "D05"}:
+                denominator = sum(r["resolved"] for r in rows)
+            elif gate == "D03":
+                denominator = sum(len(set(r["decisive_evidence_ids"])) for r in rows)
+            numerator = None if denominator is None or gate == "R07" else round(measured * denominator)
+            result["gates"][gate] = {"measured": measured, "passed": passed,
+                                     "numerator": numerator, "denominator": denominator,
+                                     "threshold": entry["threshold"]}
+        except (InvalidEvidence, KeyError, TypeError, ValueError, ArithmeticError) as exc:
+            result["errors"].append(f"{gate}: {exc}")
+    related = (("D01", ("D02", "D03", "D05", "D08", "D09")),
+               ("D06", ("D07",)))
+    for anchor, companions in related:
+        if result["gates"][anchor]["measured"] is None:
+            continue
+        question_file = "decisions-regression.json" if anchor == "D01" else "decisions-independent-evaluation.json"
+        questions = files[question_file]["observations"][anchor]
+        for gate in companions:
+            if result["gates"][gate]["measured"] is None:
+                continue
+            related_file = "decisions-regression.json" if gate != "D07" else "decisions-independent-evaluation.json"
+            try:
+                compare_question_inventory(questions, files[related_file]["observations"][gate],
+                                           citations=gate in {"D02", "D07"})
+            except InvalidEvidence as exc:
+                result["errors"].append(f"{anchor}/{gate}: {exc}")
+    regression_rows = files["decisions-regression.json"].get("observations", {}).get("D01", [])
+    independent_rows = files["decisions-independent-evaluation.json"].get("observations", {}).get("D06", [])
+    if isinstance(regression_rows, list) and isinstance(independent_rows, list):
+        regression_ids = {r.get("id") for r in regression_rows if isinstance(r, dict)}
+        independent_ids = {r.get("id") for r in independent_rows if isinstance(r, dict)}
+        if regression_ids & independent_ids:
+            result["errors"].append("independent holdout overlaps regression item inventory")
+    result["passed"] = not result["errors"] and all(v["passed"] is True for v in result["gates"].values())
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--output", type=Path, help="Write an honest fail-closed machine-readable result")
+    args = parser.parse_args()
+    result = verify(args.root)
+    text = json.dumps(result, indent=2, sort_keys=True)
+    if args.output:
+        args.output.write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 0 if result["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

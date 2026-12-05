@@ -123,6 +123,7 @@
             "items": { "$ref": "#/$defs/evidence_citation" }
           },
           "reasoning": { "type": "string" },
+          "decision_strategy": { "type": "string" },
           "refusal_reason": { "type": ["string", "null"] },
           "order_invariant": { "type": "boolean" },
           "id_invariant": { "type": "boolean" },

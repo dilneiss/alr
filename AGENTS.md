@@ -170,6 +170,26 @@ The `scripts/v9_9_2_fix_manifests.py` script verifies:
 
 ---
 
+## 3.3 Outcome-Based Development and Mandatory Acceptance
+
+1. Implementing code does not establish that the objective was achieved.
+2. A failed acceptance criterion keeps the corresponding task incomplete.
+3. Continue justified correction cycles while authorized execution resources remain available.
+4. Investigate root causes; do not repeat ineffective fixes or blind parameter searches.
+5. Never lower acceptance thresholds to manufacture a pass.
+6. Never substitute a proxy, calibration result, process exit code, or historical result for the registered metric.
+7. Preserve independent training, selection, calibration, qualification, and protected-final partitions.
+8. Persist mission state, experiment evidence, blockers, and the next actionable hypothesis so interrupted work can resume.
+9. Use available CPU and offline-development GPU acceleration intelligently, with bounded resource usage.
+10. Production inference, serving, learning, and calibration remain CPU-only.
+11. Failed or unmeasured mandatory objectives prohibit completion and scientific promotion.
+12. Acceptance requires reproducible executable checks of raw measurements, not a report's prose or claimed pass flag.
+13. Report genuine blockers as blockers, never as successful delivery.
+14. Bind every completed mission to reproducible model, executable, source, dataset, and policy identities.
+15. Promote no scientific candidate without valid qualification of every mandatory gate.
+
+---
+
 ## 4. How to Run and Validate Quickly
 
 ### Run the Full Test Suite & Quality Gates

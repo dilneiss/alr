@@ -522,6 +522,9 @@ pub struct DecisionAnswer {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub contradicting_citations: Vec<EvidenceCitation>,
     pub reasoning: String,
+    /// Specialist that produced this decision, not merely a loaded model.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub decision_strategy: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refusal_reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1731,6 +1734,7 @@ fn evaluate_choice_question(
             citations: Vec::new(),
             contradicting_citations: Vec::new(),
             reasoning: reason.clone(),
+            decision_strategy: "evidence_gate".to_string(),
             refusal_reason: Some(reason),
             order_invariant: Some(true),
             id_invariant: Some(true),
@@ -1923,6 +1927,7 @@ fn evaluate_choice_question(
             }
             _ => format!("abstained via {strategy}: {reason}"),
         },
+        decision_strategy: strategy,
         refusal_reason,
         order_invariant: Some(lex_out.order_invariant),
         id_invariant: Some(lex_out.identifier_invariant),
@@ -1956,6 +1961,7 @@ fn evaluate_noul_question(
             citations: Vec::new(),
             contradicting_citations: Vec::new(),
             reasoning: reason.clone(),
+            decision_strategy: "evidence_gate".to_string(),
             refusal_reason: Some(reason),
             order_invariant: None,
             id_invariant: None,
@@ -2191,6 +2197,11 @@ fn evaluate_noul_question(
             noul_state_str(final_state),
             reason_str
         ),
+        decision_strategy: if model_opt.is_some() {
+            "structural_evidence_semantic_v93".to_string()
+        } else {
+            "structural_evidence".to_string()
+        },
         refusal_reason,
         order_invariant: None,
         id_invariant: None,
@@ -2226,6 +2237,7 @@ fn evaluate_score_question(
             citations: Vec::new(),
             contradicting_citations: Vec::new(),
             reasoning: reason.clone(),
+            decision_strategy: "evidence_gate".to_string(),
             refusal_reason: Some(reason),
             order_invariant: None,
             id_invariant: None,
@@ -2326,6 +2338,13 @@ fn evaluate_score_question(
                 .uncertainty_reason
                 .clone()
                 .unwrap_or_else(|| format!("multi-criteria score {:.3}", out.overall_score)),
+            decision_strategy: if profile != DecisionExecutionProfile::Fast
+                && ctx.semantic_model.is_some_and(|m| m.spec.v95.is_some())
+            {
+                "semantic_v95_multi_criteria".to_string()
+            } else {
+                "lexical_multi_criteria".to_string()
+            },
             refusal_reason: out.uncertainty_reason,
             order_invariant: None,
             id_invariant: None,
@@ -2333,6 +2352,13 @@ fn evaluate_score_question(
         });
     }
 
+    let score_strategy = if profile != DecisionExecutionProfile::Fast
+        && ctx.semantic_model.is_some_and(|m| m.spec.v95.is_some())
+    {
+        "semantic_v95_score"
+    } else {
+        "lexical_score"
+    };
     let rubric: Rubric = parse_rubric(crit)?;
     let out: RubricScoreOutcome = if profile != DecisionExecutionProfile::Fast {
         if let Some(m) = ctx.semantic_model {
@@ -2424,6 +2450,7 @@ fn evaluate_score_question(
         citations,
         contradicting_citations: Vec::new(),
         reasoning: format!("{} (score={:.3})", out.reason, out.score),
+        decision_strategy: score_strategy.to_string(),
         refusal_reason: out.uncertainty_reason,
         order_invariant: None,
         id_invariant: None,
