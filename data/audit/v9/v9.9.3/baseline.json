@@ -1,35 +1,139 @@
 {
-  "schema": 1,
-  "round": "v9.9.3",
-  "status": "historical_baseline_not_qualification",
-  "source_revision": "b9293bfe54bd65287b550a18d3133a97474ae6fe",
-  "locked_historical_candidate": {
-    "path": "models/frozen/v9.9.2/candidates/v9_9_2_candidate_seed22.alrsr1",
-    "sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b"
+ "schema": 1,
+ "round": "v9.9.3",
+ "exit_code": 0,
+ "status": "repaired_evidence_partial",
+ "source_revision": "b9293bfe54bd65287b550a18d3133a97474ae6fe",
+ "artifacts": {
+  "candidate": {
+   "path": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed104.alrsr1",
+   "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
   },
-  "sources": [
-    {"path": "data/audit/v9/v9.9.2/five-seed-full-eval.json", "sha256": "038a51e15c30ab5cc49a0ef932f443a4941f4edf6f6cce5dc50877a2e85cb569", "limitation": "Textual summaries without per-item outcomes or complete qualification provenance"},
-    {"path": "data/audit/v9/v9.9.2/abstention-analysis.json", "sha256": "83ebb1caf8a86f2bb556f5f8343dc8978d0a6584d7e095d28291ffddfd9bff5d", "limitation": "Some gates unmeasured; rejection attribution not per-example"},
-    {"path": "data/audit/v9/v9.9.1/citation-precision-heldout.json", "sha256": "7f99bc23f824b63fbc20046b63bfe862636dca819faf4c6e8268be28921808a0", "limitation": "Different candidate, 12 authored questions, not 300 independently human-reviewed questions"}
+  "executable": {
+   "path": "target/research/examples/v9_8_full_eval.exe",
+   "sha256": "acebb5925606bfbee38bbc3a5111a4c3117db2abb5400d96fcdcbe5302ebcee7"
+  },
+  "source": {
+   "path": "crates/alr-serving/examples/v9_8_full_eval.rs",
+   "sha256": "d322cca127c986356dbfcbed963c5ee5044c8bcb9d5838bf20c17aa8c35f399b"
+  },
+  "datasets": [
+   {
+    "path": "data/audit/v8/v8.7-noul-reliability.json",
+    "sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+   },
+   {
+    "path": "data/datasets/dev_export/assin2/validation.jsonl",
+    "sha256": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4"
+   },
+   {
+    "path": "data/eval/v9/banking77_descriptions.json",
+    "sha256": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339"
+   },
+   {
+    "path": "data/eval/v9/clinc150_descriptions.json",
+    "sha256": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8"
+   },
+   {
+    "path": "data/eval/v9/natural_splits.json",
+    "sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c"
+   },
+   {
+    "path": "data/eval/v9/v9_3_reasoning_suite.jsonl",
+    "sha256": "293cfd55eda0e88d33afed1eb5645c04bfea0487227a63b5d502af0a91d9408d"
+   },
+   {
+    "path": "data/eval/v9/v9_4_score_suite.jsonl",
+    "sha256": "dd575d814f6c96c924657c734875e10f58d3088bb04df5b27136746927565ee1"
+   },
+   {
+    "path": "data/eval/v9/v9_5_fresh_quantity_suite.jsonl",
+    "sha256": "bd94eb233fe427f28a11cfdaa0bc0ef65d162b178e70f0888fd6e680072f0b07"
+   },
+   {
+    "path": "data/eval/v9/v9_5_multilingual_suite.jsonl",
+    "sha256": "aad50505f375ee81931286df0d92a2c272ca8e144668c607805da98bdee02c97"
+   },
+   {
+    "path": "data/eval/v9/v9_5_nli_3way_suite.jsonl",
+    "sha256": "15d7bf6e6f6204ba3f74aa6d0a7f1f7350ede5b16ccf535e0df785bc4d8ba7a6"
+   },
+   {
+    "path": "data/eval/v9/v9_6_transfer_meta.json",
+    "sha256": "f38eb7fb683f8e1d410c2c5d80eae7c34c0126fdc40817c32f1b312396736ab9"
+   },
+   {
+    "path": "data/eval/v9/v9_6_transfer_suite.jsonl",
+    "sha256": "aa654f53829651daa71261440249534704e1d5ccb188b0163f767a7f16dbeb39"
+   }
   ],
-  "seed22": {
-    "banking77": {"top1": 0.7267, "correct_resolution": 0.2067, "missing_far": 0.09, "selective_accuracy": 0.8732},
-    "clinc150": {"top1": 0.54, "correct_resolution": 0.0967, "missing_far": 0.0},
-    "unseen_transfer": {"top1": 0.6458, "correct_resolution": 0.125},
-    "missing_candidate_k2_150_far": 0.0125,
-    "noul_historical_four_state": 0.859,
-    "fresh_three_way_nli": {"correct": 9, "total": 12},
-    "fresh_quantitative": {"correct": 14, "total": 14},
-    "score": {"accepted_exact": 0.6667, "coverage": 0.8087, "ece": 0.1466},
-    "assin2_sts_explicit_exact": 0.5959
+  "policy": {
+   "version": "v9.9.3-repair-1",
+   "operating_point": {
+    "thr": 0.84,
+    "pa_fl": 0.3,
+    "cc_fl": 0.08
+   }
+  }
+ },
+ "inventory": {
+  "ranking-ceilings.json": "e2ef6e07cfb5ae597a330437d439d411c067bd555ff96bb710418b2c58d7bbda",
+  "rejection-attribution.json": "61fdd4ddd991f791bff469dcf86a65d87d5cf41a42cbe32bfe9df4aef731c012",
+  "training-runs.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
+  "five-seed-evaluation.json": "da98db0fb5935b6b397eed4639c1a9e37006ce4133bef4c2c94f850e73f60d8f",
+  "evidence-relation.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
+  "decisions-regression.json": "d0dddacf61a537675606ff9e727f9e1ffd7b52ca8c3bc36e5ebe605e52580298",
+  "decisions-independent-evaluation.json": "1818bbc446aa33010b18e756431dd21ce0b95423ef1dab1947bf326ae025af92",
+  "calibration.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
+  "continual-learning.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
+  "forgetting.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
+  "restart-parity.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
+  "telemetry.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
+  "cpu-only-runtime-proof.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
+  "regression.json": "d0dddacf61a537675606ff9e727f9e1ffd7b52ca8c3bc36e5ebe605e52580298"
+ },
+ "suite_inventory": {
+  "G01": {
+   "count": 300,
+   "item_ids_sha256": "5202362cd7ce83478685dad6ebd051f3a8da8f6029608793bab10cf80f406689",
+   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
   },
-  "five_seed_stability": {
-    "seeds": [22, 23, 37, 51, 71],
-    "sample_std_pp": {"banking77_correct_resolution": 9.518, "clinc150_correct_resolution": 2.2425, "unseen_transfer_correct_resolution": 6.4888},
-    "maximum_sample_std_pp": 9.518,
-    "population_std_pp_diagnostic_only": {"banking77": 8.5132, "clinc150": 2.0057, "unseen_transfer": 5.8038}
+  "G02": {
+   "count": 300,
+   "item_ids_sha256": "36542a033e759d8f1ae225480d7bc67eec2d38beef33ee4bf7385c71c4fc17b2",
+   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
   },
-  "decisions_historical_authored_holdout": {"scenarios": 3, "questions": 12, "answer_accuracy": 0.5, "citation_polarity_correct": 10, "citations_scored": 23, "decisive_recall": 0.8333, "grounding": 1.0, "independent_human_review_verified": false},
-  "missing_seed22_measurements": ["compositional_holdout", "v8_7_controlled_noul", "clinc150_natural_oos_far", "continual_forgetting", "continual_restart_parity", "decisions_candidate_bound_gold_accuracy", "independent_human_reviewed_300_questions"],
-  "promotion_eligible": false
+  "G03": {
+   "count": 96,
+   "item_ids_sha256": "c25f9620fb31acc7d1ab4f541dcd4d258ba3a93b5bdb466879e5aeed95d7c069",
+   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+  },
+  "G11": {
+   "count": 300,
+   "item_ids_sha256": "5202362cd7ce83478685dad6ebd051f3a8da8f6029608793bab10cf80f406689",
+   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+  },
+  "R01": {
+   "count": 100,
+   "item_ids_sha256": "126701a10c71d7c9468e86f323a2378f98d84b9755cf0984ee011b20d3f4a879",
+   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+  },
+  "R02": {
+   "count": 100,
+   "item_ids_sha256": "e5c8b12de0c77f715244b9c94deacf38f2646d90e46b9766a6e2127187d0ca2a",
+   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+  },
+  "R04": {
+   "count": 300,
+   "item_ids_sha256": "5202362cd7ce83478685dad6ebd051f3a8da8f6029608793bab10cf80f406689",
+   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+  },
+  "R05": {
+   "count": 300,
+   "item_ids_sha256": "36542a033e759d8f1ae225480d7bc67eec2d38beef33ee4bf7385c71c4fc17b2",
+   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+  }
+ },
+ "independent_review": null,
+ "note": "Only gates with genuine per-item data are populated; all others remain unmeasured."
 }

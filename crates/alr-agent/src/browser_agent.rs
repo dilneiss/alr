@@ -99,11 +99,12 @@ impl BrowserSkill {
         let verified = if self.verification_rule == "login_success" {
             state.url.contains("dashboard") || state.has_element_with_text("Panel")
         } else if self.verification_rule == "reply_sent" {
-            state
-                .alert_or_toast_present
-                .as_ref()
-                .is_some_and(|t| t.contains("success"))
-                || state.has_element_with_text("Resposta formal")
+            // The simulated support app localizes its success toast (pt-BR "sucesso",
+            // en "success"), so the success marker must not depend on the UI locale.
+            state.alert_or_toast_present.as_ref().is_some_and(|t| {
+                let toast = t.to_lowercase();
+                toast.contains("success") || toast.contains("sucesso")
+            }) || state.has_element_with_text("Resposta formal")
         } else if self.verification_rule == "ticket_opened" {
             state.url.contains("/tickets/") || state.has_element_with_text("Chamado #")
         } else {

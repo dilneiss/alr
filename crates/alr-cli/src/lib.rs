@@ -1,5 +1,6 @@
 pub mod database_explorer;
 pub mod datasets_cmd;
+pub mod games_api;
 pub mod http_security;
 pub mod kit_eval;
 pub mod kit_jev;

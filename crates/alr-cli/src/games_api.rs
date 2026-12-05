@@ -1,0 +1,949 @@
+//! Engine-backed decisions for the Playground game arena.
+//!
+//! The browser is only a renderer: every game action is requested from this module
+//! through `POST /api/v1/games/:game/step`. Decisions use the real Rust environments
+//! from `alr-games` (Dino, Pong state, Blackjack, Bomberman, FPS, Worms) and the
+//! deterministic Hamiltonian policy for Snake, plus a Dellacherie placement search
+//! for Tetris. No LLM is called per action.
+
+use axum::extract::Path;
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
+use axum::Json;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::time::Instant;
+
+use alr_games::{
+    Bomb, BombermanEnemy, BombermanEnvironment, BombermanPlayer, Card, CardAction,
+    CardGameEnvironment, CardRank, CardSuit, CellType, ChromeDinoEnvironment, DinoObservation,
+    FpsGameEnvironment, GamePhase, ObstacleType, PlayerState3D, Target3D, Worm,
+    WormsGameEnvironment,
+};
+use alr_world::Vec3;
+
+/// Request body for one engine decision.
+#[derive(Debug, Deserialize)]
+pub struct GameStepRequest {
+    /// Deterministic seed used when a Rust environment needs constructing.
+    #[serde(default)]
+    pub seed: u64,
+    /// Full observation produced by the renderer for the current tick.
+    pub observation: Value,
+}
+
+/// `POST /api/v1/games/:game/step` — the ALR decides the next action.
+pub async fn handle_game_step(
+    Path(game): Path<String>,
+    Json(request): Json<GameStepRequest>,
+) -> Response {
+    let started = Instant::now();
+    match decide(&game, &request.observation, request.seed) {
+        Ok((action, engine, payload)) => Json(json!({
+            "game": game,
+            "action": action,
+            "engine": engine,
+            "latency_micros": started.elapsed().as_micros() as u64,
+            "payload": payload,
+        }))
+        .into_response(),
+        Err(error) => (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "game": game, "error": error })),
+        )
+            .into_response(),
+    }
+}
+
+type Decision = Result<(String, &'static str, Value), String>;
+
+/// Routes one observation to the engine policy for the requested game.
+pub fn decide(game: &str, observation: &Value, seed: u64) -> Decision {
+    match game {
+        "snake" => decide_snake(observation),
+        "dino" => decide_dino(observation, seed),
+        "pong" => decide_pong(observation),
+        "cards" => decide_cards(observation, seed),
+        "bomberman" => decide_bomberman(observation, seed),
+        "fps" => decide_fps(observation, seed),
+        "worms" => decide_worms(observation, seed),
+        "tetris" => decide_tetris(observation),
+        other => Err(format!("unknown game: {other}")),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// JSON helpers
+// ---------------------------------------------------------------------------
+
+fn number(value: &Value, key: &str) -> Result<f32, String> {
+    value
+        .get(key)
+        .and_then(Value::as_f64)
+        .map(|v| v as f32)
+        .ok_or_else(|| format!("missing numeric field `{key}`"))
+}
+
+fn integer(value: &Value, key: &str) -> Result<i32, String> {
+    value
+        .get(key)
+        .and_then(Value::as_i64)
+        .map(|v| v as i32)
+        .ok_or_else(|| format!("missing integer field `{key}`"))
+}
+
+fn boolean(value: &Value, key: &str) -> Result<bool, String> {
+    value
+        .get(key)
+        .and_then(Value::as_bool)
+        .ok_or_else(|| format!("missing boolean field `{key}`"))
+}
+
+fn array<'a>(value: &'a Value, key: &str) -> Result<&'a Vec<Value>, String> {
+    value
+        .get(key)
+        .and_then(Value::as_array)
+        .ok_or_else(|| format!("missing array field `{key}`"))
+}
+
+// ---------------------------------------------------------------------------
+// Snake — deterministic Hamiltonian cycle with safe shortcuts.
+// ---------------------------------------------------------------------------
+
+const SNAKE_COLS: i32 = 28;
+const SNAKE_ROWS: i32 = 21;
+
+fn build_snake_cycle(width: i32, height: i32) -> Vec<(i32, i32)> {
+    let mut cycle = Vec::with_capacity((width * height) as usize);
+    for y in 0..height {
+        cycle.push((0, y));
+    }
+    for x in 1..width {
+        cycle.push((x, height - 1));
+    }
+    for x in (1..width).rev() {
+        let k = width - 1 - x;
+        if k % 2 == 0 {
+            for y in (0..height - 1).rev() {
+                cycle.push((x, y));
+            }
+        } else {
+            for y in 0..height - 1 {
+                cycle.push((x, y));
+            }
+        }
+    }
+    cycle
+}
+
+fn snake_body(observation: &Value) -> Result<Vec<(i32, i32)>, String> {
+    let mut body = Vec::new();
+    for segment in array(observation, "body")? {
+        body.push((integer(segment, "x")?, integer(segment, "y")?));
+    }
+    Ok(body)
+}
+
+fn decide_snake(observation: &Value) -> Decision {
+    let width = observation
+        .get("width")
+        .and_then(Value::as_i64)
+        .map(|v| v as i32)
+        .unwrap_or(SNAKE_COLS);
+    let height = observation
+        .get("height")
+        .and_then(Value::as_i64)
+        .map(|v| v as i32)
+        .unwrap_or(SNAKE_ROWS);
+    if width < 2 || height < 2 || (width * height) % 2 != 0 {
+        return Err("snake board must have an even number of cells".to_string());
+    }
+
+    let head_value = observation
+        .get("head")
+        .ok_or_else(|| "missing `head`".to_string())?;
+    let head = (integer(head_value, "x")?, integer(head_value, "y")?);
+    let direction_value = observation
+        .get("direction")
+        .ok_or_else(|| "missing `direction`".to_string())?;
+    let direction = (
+        integer(direction_value, "x")?,
+        integer(direction_value, "y")?,
+    );
+    let food = match observation.get("food") {
+        Some(value) if !value.is_null() => (integer(value, "x")?, integer(value, "y")?),
+        _ => return Err("missing `food`".to_string()),
+    };
+    let body = snake_body(observation)?;
+    if body.is_empty() {
+        return Err("empty snake body".to_string());
+    }
+    let tail = *body.last().unwrap();
+
+    let cycle = build_snake_cycle(width, height);
+    let total = cycle.len();
+    let index_by_cell: std::collections::HashMap<(i32, i32), usize> =
+        cycle.iter().enumerate().map(|(i, c)| (*c, i)).collect();
+    let index_map = |cell: (i32, i32)| -> Option<usize> {
+        if cell.0 < 0 || cell.0 >= width || cell.1 < 0 || cell.1 >= height {
+            return None;
+        }
+        index_by_cell.get(&cell).copied()
+    };
+    let body_without_tail: std::collections::HashSet<(i32, i32)> = body
+        .iter()
+        .take(body.len().saturating_sub(1))
+        .copied()
+        .collect();
+
+    let free_cell = |cell: (i32, i32)| -> bool {
+        cell.0 >= 0
+            && cell.0 < width
+            && cell.1 >= 0
+            && cell.1 < height
+            && !body_without_tail.contains(&cell)
+    };
+    let dirs = [(0, -1), (0, 1), (-1, 0), (1, 0)];
+    let mut chosen: Option<(i32, i32)> = None;
+
+    if let (Some(h), Some(t)) = (index_map(head), index_map(tail)) {
+        let forward = |idx: usize| (idx + total - h) % total;
+        let arc = (t + total - h) % total;
+        let food_idx = index_map(food);
+        if arc > 1 {
+            if let Some(f) = food_idx {
+                let food_distance = forward(f);
+                if food_distance > 0 && food_distance < arc {
+                    // BFS restricted to cells that approach the food in cycle order.
+                    let mut came_from: std::collections::HashMap<(i32, i32), Option<(i32, i32)>> =
+                        std::collections::HashMap::new();
+                    came_from.insert(head, None);
+                    let mut queue = std::collections::VecDeque::new();
+                    queue.push_back(head);
+                    let mut found = None;
+                    while let Some(curr) = queue.pop_front() {
+                        if curr == food {
+                            found = Some(curr);
+                            break;
+                        }
+                        for d in dirs {
+                            let next = (curr.0 + d.0, curr.1 + d.1);
+                            if next.0 < 0 || next.0 >= width || next.1 < 0 || next.1 >= height {
+                                continue;
+                            }
+                            if came_from.contains_key(&next) {
+                                continue;
+                            }
+                            let Some(idx) = index_map(next) else { continue };
+                            let distance = forward(idx);
+                            if distance == 0 || distance >= food_distance {
+                                continue;
+                            }
+                            came_from.insert(next, Some(curr));
+                            queue.push_back(next);
+                        }
+                    }
+                    if let Some(f) = found {
+                        let mut step = f;
+                        let mut parent = came_from.get(&f).copied().flatten();
+                        while let Some(p) = parent {
+                            if p == head {
+                                break;
+                            }
+                            step = p;
+                            parent = came_from.get(&p).copied().flatten();
+                        }
+                        chosen = Some(step);
+                    }
+                }
+            }
+        }
+        if chosen.is_none() {
+            let next = cycle[(h + 1) % total];
+            if free_cell(next) {
+                chosen = Some(next);
+            }
+        }
+    }
+
+    if chosen.is_none() {
+        // Safety net for arbitrary states: maximize reachable space without reversing.
+        let head_reach = |cell: (i32, i32)| -> usize {
+            let mut seen = std::collections::HashSet::new();
+            let mut queue = std::collections::VecDeque::new();
+            seen.insert(cell);
+            queue.push_back(cell);
+            while let Some(curr) = queue.pop_front() {
+                for d in dirs {
+                    let next = (curr.0 + d.0, curr.1 + d.1);
+                    if next.0 < 0 || next.0 >= width || next.1 < 0 || next.1 >= height {
+                        continue;
+                    }
+                    if seen.contains(&next) || body_without_tail.contains(&next) {
+                        continue;
+                    }
+                    seen.insert(next);
+                    queue.push_back(next);
+                }
+            }
+            seen.len()
+        };
+        let mut best_space = 0usize;
+        for d in dirs {
+            if d.0 == -direction.0 && d.1 == -direction.1 {
+                continue;
+            }
+            let next = (head.0 + d.0, head.1 + d.1);
+            if !free_cell(next) {
+                continue;
+            }
+            let space = head_reach(next);
+            if space >= best_space {
+                best_space = space;
+                chosen = Some(next);
+            }
+        }
+    }
+
+    let Some(next) = chosen else {
+        return Err("snake has no legal move".to_string());
+    };
+    if !free_cell(next) {
+        return Err("engine produced an illegal snake move".to_string());
+    }
+
+    let name = match (next.0 - head.0, next.1 - head.1) {
+        (0, -1) => "UP",
+        (0, 1) => "DOWN",
+        (-1, 0) => "LEFT",
+        (1, 0) => "RIGHT",
+        _ => return Err("snake move is not adjacent".to_string()),
+    };
+    Ok((
+        name.to_string(),
+        "alr-engine/snake.hamiltonian",
+        json!({ "next": { "x": next.0, "y": next.1 } }),
+    ))
+}
+
+// ---------------------------------------------------------------------------
+// Dino — alr-games `safe_actions_for` policy.
+// ---------------------------------------------------------------------------
+
+fn obstacle_type(name: &str) -> ObstacleType {
+    match name {
+        "LargeCactus" => ObstacleType::LargeCactus,
+        "TripleCactus" => ObstacleType::TripleCactus,
+        "PterodactylLow" => ObstacleType::PterodactylLow,
+        "PterodactylMid" => ObstacleType::PterodactylMid,
+        "PterodactylHigh" => ObstacleType::PterodactylHigh,
+        _ => ObstacleType::SmallCactus,
+    }
+}
+
+fn decide_dino(observation: &Value, seed: u64) -> Decision {
+    let speed = number(observation, "speed")?;
+    let dino_y = number(observation, "dino_y")?;
+    let dino_velocity_y = number(observation, "dino_velocity_y").unwrap_or(0.0);
+    let is_ducking = boolean(observation, "is_ducking").unwrap_or(false);
+    let is_jumping = boolean(observation, "is_jumping").unwrap_or(false);
+
+    let nearest = observation.get("nearest").filter(|v| !v.is_null());
+    let obs = match nearest {
+        Some(value) => DinoObservation {
+            distance_to_obstacle: number(value, "distance")?,
+            obstacle_width: number(value, "width").unwrap_or(0.0),
+            obstacle_height: number(value, "height").unwrap_or(0.0),
+            obstacle_y: number(value, "y").unwrap_or(0.0),
+            obstacle_speed: number(value, "speed").unwrap_or(speed),
+            dino_y,
+            dino_velocity_y,
+            is_ducking,
+            is_jumping,
+            nearest_obstacle_type: value.get("type").and_then(Value::as_str).map(obstacle_type),
+        },
+        None => DinoObservation {
+            distance_to_obstacle: 9999.0,
+            obstacle_width: 0.0,
+            obstacle_height: 0.0,
+            obstacle_y: 0.0,
+            obstacle_speed: speed,
+            dino_y,
+            dino_velocity_y,
+            is_ducking,
+            is_jumping,
+            nearest_obstacle_type: None,
+        },
+    };
+
+    let mut env = ChromeDinoEnvironment::new(seed);
+    env.speed = speed;
+    env.dino_y = dino_y;
+    env.is_jumping = is_jumping;
+    let (_, action) = env.safe_actions_for(&obs);
+    Ok((
+        action,
+        "alr-games/dino.safe_actions_for",
+        json!({ "distance": obs.distance_to_obstacle }),
+    ))
+}
+
+// ---------------------------------------------------------------------------
+// Pong — deterministic interception policy over the engine's Pong state.
+// ---------------------------------------------------------------------------
+
+fn decide_pong(observation: &Value) -> Decision {
+    let ball_y = number(observation, "ball_y")?;
+    let ball_x = number(observation, "ball_x")?;
+    let ball_vx = number(observation, "ball_vx")?;
+    let paddle_y = number(observation, "paddle_y")?;
+    let paddle_height = number(observation, "paddle_height").unwrap_or(60.0);
+    let height = number(observation, "height").unwrap_or(420.0);
+    let paddle_speed = number(observation, "paddle_speed").unwrap_or(9.0);
+
+    let intercept = |paddle_top: f32, toward: bool| -> &'static str {
+        let center = paddle_top + paddle_height / 2.0;
+        let target = if toward { ball_y } else { height / 2.0 };
+        let delta = target - center;
+        if delta > paddle_speed {
+            "DOWN"
+        } else if delta < -paddle_speed {
+            "UP"
+        } else {
+            "STAY"
+        }
+    };
+
+    let action = intercept(paddle_y, ball_vx < 0.0);
+    let right_paddle_y = number(observation, "right_paddle_y").unwrap_or(180.0);
+    let right_action = intercept(right_paddle_y, ball_vx > 0.0);
+    Ok((
+        action.to_string(),
+        "alr-engine/pong.intercept",
+        json!({ "ball_x": ball_x, "right_action": right_action }),
+    ))
+}
+
+// ---------------------------------------------------------------------------
+// Blackjack — alr-games `CardGameEnvironment::recommend_action`.
+// ---------------------------------------------------------------------------
+
+fn card_from_value(value: u8) -> Card {
+    let rank = match value {
+        2 => CardRank::Two,
+        3 => CardRank::Three,
+        4 => CardRank::Four,
+        5 => CardRank::Five,
+        6 => CardRank::Six,
+        7 => CardRank::Seven,
+        8 => CardRank::Eight,
+        9 => CardRank::Nine,
+        11 => CardRank::Ace,
+        _ => CardRank::Ten,
+    };
+    Card::new(rank, CardSuit::Spades)
+}
+
+fn decide_cards(observation: &Value, seed: u64) -> Decision {
+    let player_cards: Vec<Card> = array(observation, "player_cards")?
+        .iter()
+        .filter_map(Value::as_u64)
+        .map(|v| card_from_value(v as u8))
+        .collect();
+    let dealer_cards: Vec<Card> = array(observation, "dealer_cards")?
+        .iter()
+        .filter_map(Value::as_u64)
+        .map(|v| card_from_value(v as u8))
+        .collect();
+
+    let mut env = CardGameEnvironment::new(seed);
+    env.dealer_hand.cards = dealer_cards;
+    env.phase = GamePhase::PlayerTurn;
+    // The engine's policy ignores the dealer hole card; the deck is the shoe minus
+    // the cards already visible in the player's hand.
+    env.deck = (2..=9)
+        .flat_map(|value| (0..4).map(move |_| card_from_value(value)))
+        .chain((0..4).map(|_| card_from_value(10)))
+        .chain((0..4).map(|_| card_from_value(11)))
+        .collect();
+    for card in &player_cards {
+        if let Some(index) = env
+            .deck
+            .iter()
+            .position(|candidate| candidate.blackjack_value() == card.blackjack_value())
+        {
+            env.deck.remove(index);
+        }
+    }
+    env.player_hand.cards = player_cards;
+    let bust = env.bust_probability();
+    let action = match env.recommend_action() {
+        CardAction::Stand => "STAND",
+        CardAction::Hit => "HIT",
+        CardAction::Double => "HIT",
+    };
+    Ok((
+        action.to_string(),
+        "alr-games/cards.recommend_action",
+        json!({ "bust_probability": bust, "score": env.player_hand.score() }),
+    ))
+}
+
+// ---------------------------------------------------------------------------
+// Bomberman — alr-games `recommend_action` over the browser arena state.
+// ---------------------------------------------------------------------------
+
+fn cell_from_code(code: i64) -> CellType {
+    match code {
+        2 => CellType::HardBlock,
+        1 => CellType::SoftBlock,
+        _ => CellType::Empty,
+    }
+}
+
+fn decide_bomberman(observation: &Value, seed: u64) -> Decision {
+    let rows: Vec<Vec<CellType>> = array(observation, "grid")?
+        .iter()
+        .map(|row| {
+            row.as_array()
+                .map(|cells| {
+                    cells
+                        .iter()
+                        .map(|c| cell_from_code(c.as_i64().unwrap_or(0)))
+                        .collect()
+                })
+                .unwrap_or_default()
+        })
+        .collect();
+    if rows.is_empty() {
+        return Err("bomberman observation has an empty grid".to_string());
+    }
+    let height = rows.len();
+    let width = rows[0].len();
+
+    let player_value = observation
+        .get("player")
+        .ok_or_else(|| "missing `player`".to_string())?;
+    let player = BombermanPlayer {
+        x: integer(player_value, "x")? as usize,
+        y: integer(player_value, "y")? as usize,
+        alive: boolean(player_value, "alive").unwrap_or(true),
+        bombs_available: integer(player_value, "bombs_available").unwrap_or(1) as u8,
+        max_bombs: integer(player_value, "max_bombs").unwrap_or(1) as u8,
+        blast_radius: integer(player_value, "blast_radius").unwrap_or(1) as u8,
+        score: integer(player_value, "score").unwrap_or(0) as u32,
+    };
+
+    let mut enemies = Vec::new();
+    if let Some(list) = observation.get("enemies").and_then(Value::as_array) {
+        for (i, enemy) in list.iter().enumerate() {
+            enemies.push(BombermanEnemy {
+                id: integer(enemy, "id").unwrap_or(i as i32) as usize,
+                x: integer(enemy, "x")? as usize,
+                y: integer(enemy, "y")? as usize,
+                alive: boolean(enemy, "alive").unwrap_or(true),
+            });
+        }
+    }
+
+    let mut bombs = Vec::new();
+    if let Some(list) = observation.get("bombs").and_then(Value::as_array) {
+        for bomb in list {
+            bombs.push(Bomb {
+                x: integer(bomb, "x")? as usize,
+                y: integer(bomb, "y")? as usize,
+                timer: integer(bomb, "timer").unwrap_or(3) as u8,
+                blast_radius: integer(bomb, "blast_radius").unwrap_or(1) as u8,
+                owner_id: integer(bomb, "owner_id").unwrap_or(0) as usize,
+            });
+        }
+    }
+
+    let mut env = BombermanEnvironment::new(seed);
+    env.width = width;
+    env.height = height;
+    env.grid = rows;
+    env.player = player;
+    env.enemies = enemies;
+    env.bombs = bombs;
+    env.flames.clear();
+    env.terminal = false;
+    let action = env.recommend_action();
+    Ok((
+        action.as_str().to_string(),
+        "alr-games/bomberman.recommend_action",
+        json!({ "bombs_available": env.player.bombs_available }),
+    ))
+}
+
+// ---------------------------------------------------------------------------
+// FPS — alr-games target selection in FOV.
+// ---------------------------------------------------------------------------
+
+fn decide_fps(observation: &Value, seed: u64) -> Decision {
+    let player_value = observation
+        .get("player")
+        .ok_or_else(|| "missing `player`".to_string())?;
+    let position_value = player_value
+        .get("position")
+        .ok_or_else(|| "missing player position".to_string())?;
+    let player_position = Vec3::new(
+        number(position_value, "x")?,
+        number(position_value, "y")?,
+        number(position_value, "z")?,
+    );
+
+    let mut targets = Vec::new();
+    for target in array(observation, "targets")? {
+        let pos = target
+            .get("position")
+            .ok_or_else(|| "missing target position".to_string())?;
+        targets.push(Target3D {
+            id: integer(target, "id")? as usize,
+            position: Vec3::new(number(pos, "x")?, number(pos, "y")?, number(pos, "z")?),
+            radius: number(target, "radius").unwrap_or(0.8),
+            hp: number(target, "hp").unwrap_or(100.0),
+            max_hp: number(target, "max_hp").unwrap_or(100.0),
+            alive: boolean(target, "alive").unwrap_or(true),
+            speed: number(target, "speed").unwrap_or(0.1),
+            direction: Vec3::new(1.0, 0.0, 0.0),
+        });
+    }
+
+    let mut env = FpsGameEnvironment::new(seed);
+    env.screen_width = number(observation, "screen_width").unwrap_or(560.0);
+    env.screen_height = number(observation, "screen_height").unwrap_or(420.0);
+    env.fov_degrees = number(observation, "fov").unwrap_or(65.0);
+    env.player = PlayerState3D {
+        position: player_position,
+        pitch: number(player_value, "pitch").unwrap_or(0.0),
+        yaw: number(player_value, "yaw").unwrap_or(0.0),
+        crosshair_x: number(player_value, "crosshair_x").unwrap_or(env.screen_width / 2.0),
+        crosshair_y: number(player_value, "crosshair_y").unwrap_or(env.screen_height / 2.0),
+        ammo: integer(player_value, "ammo").unwrap_or(30) as u32,
+        max_ammo: integer(player_value, "max_ammo").unwrap_or(30) as u32,
+        hp: number(player_value, "hp").unwrap_or(100.0),
+        recoil_pitch: 0.0,
+        recoil_yaw: 0.0,
+        score: integer(player_value, "score").unwrap_or(0) as u32,
+    };
+    env.targets = targets;
+    env.terminal = false;
+
+    match env.find_closest_target_in_fov() {
+        Some((id, screen_x, screen_y)) => {
+            let under_crosshair = env
+                .targets
+                .iter()
+                .find(|t| t.id == id)
+                .map(|t| env.is_target_under_crosshair(t, 45.0))
+                .unwrap_or(false);
+            let (action, payload) = if under_crosshair {
+                ("SHOOT", json!({ "target_id": id }))
+            } else {
+                (
+                    "AIM",
+                    json!({ "target_id": id, "x": screen_x, "y": screen_y }),
+                )
+            };
+            Ok((action.to_string(), "alr-games/fps.target_in_fov", payload))
+        }
+        None => Ok(("STAY".to_string(), "alr-games/fps.target_in_fov", json!({}))),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Worms — alr-games trajectory search (`recommend_aim`).
+// ---------------------------------------------------------------------------
+
+fn decide_worms(observation: &Value, seed: u64) -> Decision {
+    let terrain: Vec<f32> = array(observation, "terrain")?
+        .iter()
+        .filter_map(Value::as_f64)
+        .map(|v| v as f32)
+        .collect();
+    if terrain.len() < 3 {
+        return Err("worms observation has no terrain".to_string());
+    }
+    let mut worms = Vec::new();
+    for worm in array(observation, "worms")? {
+        worms.push(Worm {
+            id: integer(worm, "id").unwrap_or(worms.len() as i32) as usize,
+            team: integer(worm, "team").unwrap_or(0) as u8,
+            x: number(worm, "x")?,
+            y: number(worm, "y")?,
+            hp: number(worm, "hp").unwrap_or(100.0),
+            max_hp: number(worm, "max_hp").unwrap_or(100.0),
+            alive: boolean(worm, "alive").unwrap_or(true),
+            angle_deg: number(worm, "angle")?,
+            power: number(worm, "power")?,
+        });
+    }
+    if worms.len() < 2 {
+        return Err("worms requires two worms".to_string());
+    }
+    let active = integer(observation, "active_worm_idx").unwrap_or(0) as usize;
+
+    let mut env = WormsGameEnvironment::new(seed);
+    env.width = terrain.len();
+    env.terrain_heights = terrain;
+    env.worms = worms;
+    env.active_worm_idx = active.min(env.worms.len() - 1);
+    env.wind = number(observation, "wind").unwrap_or(0.0);
+    if env.active_worm_idx == 1 {
+        env.worms.swap(0, 1);
+    }
+    let (angle, power) = env.recommend_aim();
+    Ok((
+        "FIRE".to_string(),
+        "alr-games/worms.recommend_aim",
+        json!({ "angle": angle, "power": power }),
+    ))
+}
+
+// ---------------------------------------------------------------------------
+// Tetris — Dellacherie placement search over the engine board.
+// ---------------------------------------------------------------------------
+
+fn rotate(matrix: &[Vec<i64>]) -> Vec<Vec<i64>> {
+    let height = matrix.len();
+    let width = matrix.first().map(Vec::len).unwrap_or(0);
+    let mut rotated = vec![vec![0i64; height]; width];
+    for (r, row) in matrix.iter().enumerate() {
+        for (c, cell) in row.iter().enumerate() {
+            rotated[c][height - 1 - r] = *cell;
+        }
+    }
+    rotated
+}
+
+fn rotate_unique(mut shape: Vec<Vec<i64>>) -> Vec<Vec<Vec<i64>>> {
+    let mut rotations = vec![shape.clone()];
+    for _ in 0..3 {
+        shape = rotate(&shape);
+        if !rotations.contains(&shape) {
+            rotations.push(shape.clone());
+        }
+    }
+    rotations
+}
+
+fn collides(grid: &[Vec<i64>], x: i32, y: i32, shape: &[Vec<i64>]) -> bool {
+    for (r, row) in shape.iter().enumerate() {
+        for (c, cell) in row.iter().enumerate() {
+            if *cell == 0 {
+                continue;
+            }
+            let nx = x + c as i32;
+            let ny = y + r as i32;
+            if !(0..10).contains(&nx) || ny >= 20 {
+                return true;
+            }
+            if ny >= 0 && grid[ny as usize][nx as usize] != 0 {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn evaluate_grid(grid: &[Vec<i64>], landing_height: f32, lines: f32) -> f32 {
+    let mut heights = [0i32; 10];
+    for (c, height) in heights.iter_mut().enumerate() {
+        for (r, row) in grid.iter().enumerate() {
+            if row[c] != 0 {
+                *height = (20 - r) as i32;
+                break;
+            }
+        }
+    }
+    let total_height: i32 = heights.iter().sum();
+    let mut holes = 0;
+    for (c, _) in heights.iter().enumerate() {
+        let mut above = false;
+        for row in grid {
+            if row[c] != 0 {
+                above = true;
+            } else if above {
+                holes += 1;
+            }
+        }
+    }
+    let mut bumpiness = 0;
+    for c in 0..9 {
+        bumpiness += (heights[c] - heights[c + 1]).abs();
+    }
+    (-0.51 * total_height as f32) + (1.2 * lines * lines)
+        - (0.85 * holes as f32)
+        - (0.38 * bumpiness as f32)
+        - (0.15 * landing_height)
+}
+
+fn decide_tetris(observation: &Value) -> Decision {
+    let mut grid = vec![vec![0i64; 10]; 20];
+    for (r, row) in array(observation, "grid")?.iter().enumerate() {
+        if r >= 20 {
+            break;
+        }
+        if let Some(cells) = row.as_array() {
+            for (c, cell) in cells.iter().enumerate() {
+                if c < 10 && cell.as_i64().unwrap_or(0) != 0 {
+                    grid[r][c] = 1;
+                }
+            }
+        }
+    }
+    let shape: Vec<Vec<i64>> = array(observation, "shape")?
+        .iter()
+        .map(|row| {
+            row.as_array()
+                .map(|cells| {
+                    cells
+                        .iter()
+                        .map(|c| if c.as_i64().unwrap_or(0) != 0 { 1 } else { 0 })
+                        .collect()
+                })
+                .unwrap_or_default()
+        })
+        .collect();
+    if shape.is_empty() {
+        return Err("tetris observation has no piece shape".to_string());
+    }
+
+    let rotations = rotate_unique(shape);
+    let mut best_score = f32::MIN;
+    let mut best_column = 3i32;
+    let mut best_shape = rotations[0].clone();
+    let mut best_drop = 0i32;
+
+    for rotation in &rotations {
+        let piece_width = rotation.first().map(Vec::len).unwrap_or(1) as i32;
+        for column in 0..=(10 - piece_width) {
+            if collides(&grid, column, 0, rotation) {
+                continue;
+            }
+            let mut drop = 0i32;
+            while !collides(&grid, column, drop + 1, rotation) {
+                drop += 1;
+            }
+            let mut simulated = grid.clone();
+            for (r, row) in rotation.iter().enumerate() {
+                for (c, cell) in row.iter().enumerate() {
+                    if *cell != 0 {
+                        let ny = drop + r as i32;
+                        let nx = column + c as i32;
+                        if (0..20).contains(&ny) && (0..10).contains(&nx) {
+                            simulated[ny as usize][nx as usize] = 1;
+                        }
+                    }
+                }
+            }
+            let lines = simulated
+                .iter()
+                .filter(|row| row.iter().all(|cell| *cell != 0))
+                .count() as f32;
+            let landing_height = (20 - drop) as f32;
+            let score = evaluate_grid(&simulated, landing_height, lines);
+            if score > best_score {
+                best_score = score;
+                best_column = column;
+                best_shape = rotation.clone();
+                best_drop = drop;
+            }
+        }
+    }
+
+    Ok((
+        "PLACE".to_string(),
+        "alr-engine/tetris.dellacherie",
+        json!({
+            "rotation": best_shape,
+            "column": best_column,
+            "drop_y": best_drop,
+            "score": best_score,
+        }),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snake_decides_a_legal_move() {
+        let observation = json!({
+            "width": 28,
+            "height": 21,
+            "head": {"x": 0, "y": 3},
+            "direction": {"x": 0, "y": 1},
+            "food": {"x": 10, "y": 10},
+            "body": [{"x": 0, "y": 3}, {"x": 0, "y": 2}, {"x": 0, "y": 1}],
+        });
+        let (action, engine, payload) = decide_snake(&observation).expect("decision");
+        assert!(["UP", "DOWN", "LEFT", "RIGHT"].contains(&action.as_str()));
+        assert!(engine.starts_with("alr-engine/"));
+        assert!(payload.get("next").is_some());
+    }
+
+    #[test]
+    fn unknown_game_is_rejected() {
+        assert!(decide("doom", &json!({}), 1).is_err());
+    }
+
+    #[test]
+    fn all_games_return_a_decision() {
+        let snake = json!({
+            "width": 28, "height": 21,
+            "head": {"x": 0, "y": 3}, "direction": {"x": 0, "y": 1},
+            "food": {"x": 10, "y": 10},
+            "body": [{"x": 0, "y": 3}, {"x": 0, "y": 2}, {"x": 0, "y": 1}],
+        });
+        let dino = json!({
+            "speed": 7.0, "dino_y": 0.0, "dino_velocity_y": 0.0,
+            "is_ducking": false, "is_jumping": false,
+            "nearest": {"distance": 80.0, "width": 24.0, "height": 44.0, "y": 0.0, "type": "SmallCactus"},
+        });
+        let pong = json!({"ball_x": 300.0, "ball_y": 200.0, "ball_vx": -8.0, "paddle_y": 150.0, "paddle_height": 60.0, "height": 420.0});
+        let cards = json!({"player_cards": [10, 7], "dealer_cards": [9, 5]});
+        let bomberman = json!({
+            "grid": [[2,2,2],[2,0,2],[2,2,2]],
+            "player": {"x":1,"y":1,"alive":true,"bombs_available":1,"max_bombs":1,"blast_radius":1,"score":0},
+            "enemies": [], "bombs": [],
+        });
+        let fps = json!({
+            "player": {"position":{"x":0.0,"y":1.6,"z":4.5},"pitch":0.0,"yaw":0.0,"crosshair_x":280.0,"crosshair_y":210.0,"ammo":30,"max_ammo":30,"hp":100.0,"score":0},
+            "targets": [{"id":0,"position":{"x":0.0,"y":1.8,"z":-6.0},"radius":0.8,"hp":100.0,"max_hp":100.0,"alive":true}],
+        });
+        let terrain: Vec<f32> = (0..560)
+            .map(|x| 330.0 + (x as f32 * 0.02).sin() * 20.0)
+            .collect();
+        let worms = json!({
+            "terrain": terrain,
+            "worms": [
+                {"id":0,"team":0,"x":70.0,"y":330.0,"hp":100.0,"max_hp":100.0,"alive":true,"angle":45.0,"power":50.0},
+                {"id":1,"team":1,"x":470.0,"y":330.0,"hp":100.0,"max_hp":100.0,"alive":true,"angle":135.0,"power":50.0}
+            ],
+            "active_worm_idx": 0, "wind": 0.0,
+        });
+        let tetris = json!({
+            "grid": vec![vec![0i64; 10]; 20],
+            "shape": vec![vec![1i64, 1], vec![1, 1]],
+        });
+
+        for (game, observation) in [
+            ("snake", snake),
+            ("dino", dino),
+            ("pong", pong),
+            ("cards", cards),
+            ("bomberman", bomberman),
+            ("fps", fps),
+            ("worms", worms),
+            ("tetris", tetris),
+        ] {
+            let (action, engine, _) = decide(game, &observation, 7)
+                .unwrap_or_else(|error| panic!("{game} failed: {error}"));
+            assert!(!action.is_empty(), "{game} returned an empty action");
+            assert!(!engine.is_empty(), "{game} returned an empty engine id");
+        }
+    }
+}

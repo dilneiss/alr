@@ -25,6 +25,8 @@
   var lastTranslated = new WeakMap();
   var titleOriginal = document.title;
   var observer = null;
+  var ready = false;
+  var readyCallbacks = [];
 
   var RULES = [
     [/^(\d+)\s+resultados?$/i, '$1 results'],
@@ -44,7 +46,31 @@
     [/^Não foi possível carregar o catálogo: (.+)$/i, 'Could not load the catalog: $1'],
     [/^Falha no teste dos modelos: (.+)$/i, 'Model test failed: $1'],
     [/^erro: (.+)$/i, 'error: $1'],
-    [/^ALR ok · (\d+) perguntas em (.+)$/i, 'ALR ok · $1 questions in $2']
+    [/^ALR ok · (\d+) perguntas em (.+)$/i, 'ALR ok · $1 questions in $2'],
+    // Decision view: sentences composed around values, previews and counters.
+    [/^RESPOSTA DA DECISÃO$/i, 'DECISION RESPONSE'],
+    [/^NÍVEL (\d+)$/i, 'Level $1'],
+    [/^Nível (\d+)$/i, 'Level $1'],
+    [/^Nível (\d+) \((.+)\)$/i, 'Level $1 ($2)'],
+    [/^Confiança de (.+)$/i, 'Confidence of $1'],
+    [/^Confiança: (.*)\(limiar: (.+)\)$/i, 'Confidence: $1(threshold: $2)'],
+    [/^Pontuação (.+)$/i, 'Score $1'],
+    [/^Escolheu (.+)$/i, 'Chose $1'],
+    [/^Despachar para (.+)$/i, 'Dispatch to $1'],
+    [/^Sim com probabilidade de$/i, 'Yes with probability of'],
+    [/^Escolha mais provável '(.+)' \((.+)\) com (.+) de confiança$/i, "Most likely choice '$1' ($2) with $3 confidence"],
+    [/^Probabilidade Sim \((.+)\) está abaixo do limiar exigido \((.+)\)$/i, 'Yes probability ($1) is below the required threshold ($2)'],
+    [/^(\d+)\s+Presets Calibrados$/i, '$1 Calibrated Presets'],
+    [/^(\d+)\s+Presets$/i, '$1 Presets'],
+    [/^(\d+)\s+dispositivos$/i, '$1 devices'],
+    [/^(\d+)\s+licenças$/i, '$1 licenses'],
+    [/^([\d.,]+k?)\s+linhas$/i, '$1 rows'],
+    [/^(\d+)\s+Perguntas em Paralelo$/i, '$1 Questions in Parallel'],
+    [/^(\d+)\s+Ramos? \/ (.+)$/i, '$1 Branches / $2'],
+    [/^(.+?)% Seguro$/i, '$1% Safe'],
+    [/^Executando\.\.\.$/i, 'Running...'],
+    // Generated example payload lines.
+    [/^Linha #(\d+): Auditoria de pacote transacional \[hash: 0x(.+)\] status: OK latency: (\d+)us$/i, 'Line #$1: Transactional packet audit [hash: 0x$2] status: OK latency: $3us']
   ];
 
   function normalize(value) {
@@ -282,6 +308,18 @@
     startObserving();
   }
 
+  function onReady(callback) {
+    if (typeof callback !== 'function') return;
+    if (ready) callback();
+    else readyCallbacks.push(callback);
+  }
+
+  function markReady() {
+    ready = true;
+    var pending = readyCallbacks.splice(0);
+    for (var i = 0; i < pending.length; i += 1) pending[i]();
+  }
+
   function init() {
     installStyles();
     buildSwitcher();
@@ -303,17 +341,21 @@
       .then(function (data) {
         dictionary = data || {};
         setLanguage(saved, urlLang === 'en' || urlLang === 'pt');
+        markReady();
       })
       .catch(function () {
         dictionary = {};
         setLanguage('en', false);
+        markReady();
       });
   }
 
   window.AlrI18n = {
     setLanguage: setLanguage,
     getLanguage: function () { return current; },
-    translate: function (text) { return translateValue(text) || text; }
+    translate: function (text) { return translateValue(text) || text; },
+    isReady: function () { return ready; },
+    onReady: onReady
   };
 
   if (document.readyState === 'loading') {
