@@ -295,7 +295,7 @@ def run_decisions(binary: Path, scenario: dict, data_dir: Path, candidate_sha256
         proc = subprocess.run([str(binary), "decisions", "--input", str(scenario["path"]),
                                "--governed-data-dir", str(data_dir),
                                "--expected-semantic-sha256", candidate_sha256],
-                              cwd=ROOT, capture_output=True, text=True, timeout=120)
+                              cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="strict", timeout=120)
         if proc.returncode:
             return {"scenario_id": scenario["id"], "ok": False, "error": proc.stderr[:500]}
         return {"scenario_id": scenario["id"], "ok": True, "response": json.loads(proc.stdout),

@@ -1425,8 +1425,7 @@ fn make_citation(
     polarity: CitationPolarity,
 ) -> EvidenceCitation {
     let excerpt_preview = if prep.clean_excerpt.chars().count() > 240 {
-        let s: String = prep.clean_excerpt.chars().take(240).collect();
-        format!("{s}...")
+        prep.clean_excerpt.chars().take(240).collect()
     } else {
         prep.clean_excerpt.clone()
     };
@@ -1516,25 +1515,14 @@ fn choice_discriminating_terms(cands: &[Candidate], chosen: &str) -> Vec<String>
     terms
 }
 
-/// The claim a `score` citation is judged against: the written conditions of the
-/// rubric at and above the level that was awarded.
-///
-/// A rubric encodes ascending quality, so the awarded level and everything above it
-/// is what the grade actually asserts. Evidence about a lower level cannot justify
-/// the grade, and treating every relevant record as support (the previous
-/// behaviour) told the reader that all four records endorsed the score.
+/// Attribute a score against its awarded level, not a concatenation of
+/// mutually exclusive alternatives. An ordinal scale need not be cumulative.
 fn score_claim_text(levels: &[&str], awarded_level: usize) -> String {
-    let qualifying: Vec<&str> = levels
-        .iter()
-        .enumerate()
-        .filter(|(idx, _)| *idx >= awarded_level)
-        .map(|(_, desc)| *desc)
-        .collect();
-    if qualifying.is_empty() {
-        levels.join(". ")
-    } else {
-        qualifying.join(". ")
-    }
+    levels
+        .get(awarded_level)
+        .copied()
+        .unwrap_or_default()
+        .to_string()
 }
 
 fn calibrate_optional(
@@ -1991,6 +1979,7 @@ fn evaluate_noul_question(
     let mut saw_item_conflict = false;
     let mut background_cits: Vec<EvidenceCitation> = Vec::new();
     let mut addressed = false;
+    let mut best_agreeing: Option<(NoulDecisionState, f64, [f64; 3], String)> = None;
 
     let eval_epoch = build_eval_epoch(ctx, profile);
     for (prep, rel) in &top_ev {
@@ -2028,6 +2017,22 @@ fn evaluate_noul_question(
                     CitationPolarity::Conflicting
                 )
         );
+        if agrees
+            && matches!(
+                out.state,
+                NoulDecisionState::True | NoulDecisionState::False
+            )
+            && best_agreeing
+                .as_ref()
+                .is_none_or(|(_, confidence, _, _)| out.confidence > *confidence)
+        {
+            best_agreeing = Some((
+                out.state,
+                out.confidence,
+                out.relation_probs,
+                out.reason.clone(),
+            ));
+        }
         let record_conf = if agrees {
             out.confidence
         } else {
@@ -2080,26 +2085,58 @@ fn evaluate_noul_question(
             cal_prof.as_ref(),
             Some(&eval_epoch),
         );
-        let p = match joint.state {
+        // A joint inference may be diluted by background records. A committed
+        // single-record inference is sufficient when the attributed record
+        // agrees, no opposing evidence exists, and the joint result is UNKNOWN.
+        // A joint polarity without a matching citation is never sufficient.
+        let (state, confidence, relation_probs, reason) =
+            if joint.state == NoulDecisionState::Unknown {
+                best_agreeing.unwrap_or((
+                    joint.state,
+                    joint.confidence,
+                    joint.relation_probs,
+                    joint.reason,
+                ))
+            } else {
+                (
+                    joint.state,
+                    joint.confidence,
+                    joint.relation_probs,
+                    joint.reason,
+                )
+            };
+        let (state, confidence, reason) = if (state == NoulDecisionState::True
+            && support_cits.is_empty())
+            || (state == NoulDecisionState::False && contra_cits.is_empty())
+        {
+            (
+                NoulDecisionState::Unknown,
+                0.0,
+                "committed relation has no matching evidence citation".to_string(),
+            )
+        } else {
+            (state, confidence, reason)
+        };
+        let p = match state {
             NoulDecisionState::True | NoulDecisionState::False => {
                 let mut map = BTreeMap::new();
                 map.insert(
                     "true".to_string(),
-                    (joint.relation_probs[0] * 1_000_000.0).round() / 1_000_000.0,
+                    (relation_probs[0] * 1_000_000.0).round() / 1_000_000.0,
                 );
                 map.insert(
                     "false".to_string(),
-                    (joint.relation_probs[1] * 1_000_000.0).round() / 1_000_000.0,
+                    (relation_probs[1] * 1_000_000.0).round() / 1_000_000.0,
                 );
                 map.insert(
                     "unknown".to_string(),
-                    (joint.relation_probs[2] * 1_000_000.0).round() / 1_000_000.0,
+                    (relation_probs[2] * 1_000_000.0).round() / 1_000_000.0,
                 );
                 map
             }
             NoulDecisionState::ConflictingEvidence | NoulDecisionState::Unknown => BTreeMap::new(),
         };
-        (joint.state, joint.confidence, joint.reason, p)
+        (state, confidence, reason, p)
     };
 
     let (cal_prob, cal_status) = match final_state {
@@ -2280,23 +2317,50 @@ fn evaluate_score_question(
                 "multi_criteria_score",
             )
         };
-        let dimensions: Vec<&str> = mc
-            .criteria
+        let dimensions: Vec<&str> = out
+            .criteria_breakdown
             .iter()
-            .flat_map(|c| {
-                std::iter::once(c.criterion_id.as_str())
-                    .chain(c.rubric.levels.iter().map(|lv| lv.description.as_str()))
+            .filter_map(|result| {
+                if result.outcome.abstained {
+                    return None;
+                }
+                let criterion = mc
+                    .criteria
+                    .iter()
+                    .find(|c| c.criterion_id == result.criterion_id)?;
+                criterion
+                    .rubric
+                    .levels
+                    .get(result.outcome.level)
+                    .map(|lv| lv.description.as_str())
             })
             .collect();
-        let claim = score_claim_text(&dimensions, 0);
         let citations: Vec<EvidenceCitation> = top_ev
             .iter()
             .take(3)
             .map(|(p, r)| {
-                let polarity = if out.abstained || claim.is_empty() {
+                let polarity = if out.abstained || dimensions.is_empty() {
                     CitationPolarity::Contextual
                 } else {
-                    attribute_record(&p.clean_excerpt, &claim).0
+                    let mut supports = false;
+                    let mut contradicts = false;
+                    for claim in &dimensions {
+                        let (polarity, _) = attribute_record(&p.clean_excerpt, claim);
+                        supports |= matches!(
+                            polarity,
+                            CitationPolarity::Supporting | CitationPolarity::Conflicting
+                        );
+                        contradicts |= matches!(
+                            polarity,
+                            CitationPolarity::Contradicting | CitationPolarity::Conflicting
+                        );
+                    }
+                    match (supports, contradicts) {
+                        (true, true) => CitationPolarity::Conflicting,
+                        (true, false) => CitationPolarity::Supporting,
+                        (false, true) => CitationPolarity::Contradicting,
+                        (false, false) => CitationPolarity::Contextual,
+                    }
                 };
                 make_citation(p, *r, polarity)
             })
@@ -2610,7 +2674,7 @@ mod tests {
     }
 
     #[test]
-    fn score_claim_keeps_the_awarded_level_and_above() {
+    fn score_claim_keeps_only_the_awarded_level() {
         let levels = [
             "0: sanctions match or prohibition",
             "1: unverified controls",
@@ -2621,7 +2685,8 @@ mod tests {
         assert!(!claim.contains("sanctions match"));
         assert!(!claim.contains("unverified controls"));
         assert!(claim.contains("partial documentation"));
-        assert!(claim.contains("current attestation and executed DPA"));
+        assert!(!claim.contains("current attestation and executed DPA"));
+        assert!(score_claim_text(&levels, 4).is_empty());
     }
 
     fn mk_ev(id: &str, excerpt: &str, trust: TrustTier) -> DecisionEvidenceItem {

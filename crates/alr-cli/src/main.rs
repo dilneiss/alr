@@ -1897,6 +1897,22 @@ async fn main() -> Result<()> {
                 };
                 let mut resp =
                     alr_models::decisions::evaluate_decisions(&prepared.sanitized_request, &ctx)?;
+                // Capture canonical answer distributions before serving post-processing.
+                // Research output only; do not expose diagnostics on production routes.
+                let raw_probability_trace: std::collections::BTreeMap<_, _> = resp
+                    .answers
+                    .iter()
+                    .map(|(qid, answer)| {
+                        (
+                            qid.clone(),
+                            serde_json::json!({
+                                "probabilities": answer.probabilities,
+                                "status": answer.status,
+                                "strategy": answer.decision_strategy,
+                            }),
+                        )
+                    })
+                    .collect();
                 let empty_models = std::collections::HashMap::new();
                 let empty_banks = std::collections::HashMap::new();
                 alr_serving::decisions::postprocess_decisions_response(
@@ -1947,6 +1963,8 @@ async fn main() -> Result<()> {
                 output["capability_grants"] = serde_json::json!([]);
                 output["production_activation"] = serde_json::Value::Bool(false);
                 output["actual_specialists"] = serde_json::Value::Object(specialists);
+                output["canonical_probability_trace"] =
+                    serde_json::to_value(raw_probability_trace)?;
                 println!("{}", serde_json::to_string_pretty(&output)?);
                 return Ok(());
             }

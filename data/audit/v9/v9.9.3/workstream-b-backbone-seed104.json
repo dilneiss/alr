@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "round": "v9.9.3",
+  "workstream": "B2_partial_backbone",
+  "base_artifact": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed104.alrsr1",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "artifact": "data/models/v9_9_3/v99_3_backbone_seed104.alrsr1",
+  "artifact_sha256": "cba68a2c70015583eb46a113e69d8529c322b2be9f2f72904acd219463855691",
+  "artifact_bytes": 9670775,
+  "trainable_modules": [
+    "Linear",
+    "Linear",
+    "Linear",
+    "Linear",
+    "Linear",
+    "ResidualBiGruBlock",
+    "Linear",
+    "Linear",
+    "Linear"
+  ],
+  "trainable_params": 723299,
+  "steps": 600,
+  "batch": 16,
+  "shortlist": 12,
+  "objective": {
+    "retrieval_ce": 1.0,
+    "listwise_ce": 0.6,
+    "pairwise_margin": 0.3,
+    "maxsim_ce": 0.3,
+    "pair_app_bce": 0.35,
+    "frozen_embedding_anchor": 1.5,
+    "backbone_lr": 0.0002
+  },
+  "train_pools": {
+    "clinc150_tr": 8995,
+    "banking77_tr": 4145,
+    "v96_en_tr": 48,
+    "v96_pt_tr": 48,
+    "v96_comp_en_tr": 24,
+    "v96_comp_pt_tr": 24
+  },
+  "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "bf16": true,
+  "train_seconds": 44.36,
+  "calibrate_seconds": 15.68,
+  "peak_vram_mib": 1891.41,
+  "loss_history": [
+    {
+      "step": 50,
+      "loss": 0.5384,
+      "retrieval": 0.3019,
+      "ce": 0.2297,
+      "anchor": 0.0024
+    },
+    {
+      "step": 100,
+      "loss": 0.5219,
+      "retrieval": 0.2734,
+      "ce": 0.2717,
+      "anchor": 0.0048
+    },
+    {
+      "step": 150,
+      "loss": 0.498,
+      "retrieval": 0.2711,
+      "ce": 0.2178,
+      "anchor": 0.005
+    },
+    {
+      "step": 200,
+      "loss": 0.2424,
+      "retrieval": 0.1413,
+      "ce": 0.144,
+      "anchor": 0.0059
+    },
+    {
+      "step": 250,
+      "loss": 0.5948,
+      "retrieval": 0.2934,
+      "ce": 0.3015,
+      "anchor": 0.0062
+    },
+    {
+      "step": 300,
+      "loss": 0.7351,
+      "retrieval": 0.3666,
+      "ce": 0.3833,
+      "anchor": 0.0064
+    },
+    {
+      "step": 350,
+      "loss": 1.226,
+      "retrieval": 0.5122,
+      "ce": 0.7272,
+      "anchor": 0.0067
+    },
+    {
+      "step": 400,
+      "loss": 0.4961,
+      "retrieval": 0.2939,
+      "ce": 0.177,
+      "anchor": 0.0067
+    },
+    {
+      "step": 450,
+      "loss": 0.9765,
+      "retrieval": 0.5014,
+      "ce": 0.4672,
+      "anchor": 0.0068
+    },
+    {
+      "step": 500,
+      "loss": 1.2527,
+      "retrieval": 0.5121,
+      "ce": 0.7252,
+      "anchor": 0.007
+    },
+    {
+      "step": 550,
+      "loss": 0.6695,
+      "retrieval": 0.4318,
+      "ce": 0.2451,
+      "anchor": 0.0073
+    },
+    {
+      "step": 600,
+      "loss": 0.5466,
+      "retrieval": 0.2719,
+      "ce": 0.2917,
+      "anchor": 0.0073
+    }
+  ],
+  "cal_summary": {
+    "cal_choice_top1_macro": 0.6529,
+    "cal_dom_top1": {
+      "banking": 0.7409,
+      "clinc": 0.5,
+      "transfer": 0.7742
+    },
+    "cal_v98_gate": {
+      "b_cr": 0.1455,
+      "c_cr": 0.0762,
+      "t_cr": 0.1774,
+      "b_far": 0.0225,
+      "b_drop_far": 0.0135,
+      "c_far": 0.007,
+      "c_drop_far": 0.0141,
+      "t_far": 0.0,
+      "mfar_all": 0.0095,
+      "bigk_far": 0.0278,
+      "thr": 0.84,
+      "pa_fl": 0.3,
+      "cc_fl": 0.08
+    },
+    "cal_noul_acc": 0.6703,
+    "cal_score_n": 68,
+    "cal_score_q80": 0.3349,
+    "cal_score_pair_temp": 0.36
+  },
+  "calibrated_rank_weights": [
+    1.4,
+    0.12,
+    0.078,
+    0.45,
+    0.15
+  ],
+  "calibrated_rerank_top_k": 14,
+  "candidate_index_mapping": "pool_local_to_global_text_cache",
+  "seed": 104
+}

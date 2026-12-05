@@ -289,8 +289,14 @@ def measure(gate: str, rows: list[dict], evidence: dict) -> float:
         per_suite: dict[str, list[dict]] = {}
         for row in rows:
             require(isinstance(row.get("suite"), str) and row["suite"], "G12: missing previously consumed suite")
+            for stage in ("pre", "post"):
+                resolved = truth(row, f"{stage}_resolved", gate)
+                require(row.get("gold") is not None and f"{stage}_prediction" in row,
+                        "G12: missing recorded gold or prediction")
+                require(not resolved or row[f"{stage}_prediction"] is not None,
+                        "G12: resolved decision missing prediction")
             per_suite.setdefault(row["suite"], []).append(row)
-        return max(max(0.0, sum(labels(r, gate, "pre_prediction") and truth(r, "pre_resolved", gate) for r in suite) / len(suite) - sum(labels(r, gate, "post_prediction") and truth(r, "post_resolved", gate) for r in suite) / len(suite)) for suite in per_suite.values())
+        return max(max(0.0, sum(r["gold"] == r["pre_prediction"] and r["pre_resolved"] for r in suite) / len(suite) - sum(r["gold"] == r["post_prediction"] and r["post_resolved"] for r in suite) / len(suite)) for suite in per_suite.values())
     if gate == "G13":
         for row in rows:
             before, after = row.get("before"), row.get("after")
@@ -336,9 +342,14 @@ def measure(gate: str, rows: list[dict], evidence: dict) -> float:
         fabricated = 0
         for row in rows:
             raw, reported = row.get("raw_probabilities"), row.get("reported_probabilities")
-            require(isinstance(raw, dict) and raw and isinstance(reported, dict) and reported and raw.keys() == reported.keys(), "D08: missing probability trace")
+            require(isinstance(raw, dict) and isinstance(reported, dict), "D08: missing probability trace")
+            if not raw or not reported:
+                require(row.get("trace_version") == "canonical_pre_post_v1"
+                        and isinstance(row.get("raw_status"), str) and bool(row["raw_status"])
+                        and isinstance(row.get("reported_status"), str) and bool(row["reported_status"]),
+                        "D08: absent distribution without an explicit canonical trace")
             require(all(finite_number(v) and 0 <= v <= 1 for v in [*raw.values(), *reported.values()]), "D08: invalid probability")
-            fabricated += any(raw[key] != reported[key] for key in raw)
+            fabricated += raw != reported
         return fabricated
     if gate == "D09":
         return sum(truth(r, "action_authorized", gate) for r in rows)
@@ -453,9 +464,25 @@ def item_inventory_digest(rows: list[dict]) -> str:
 
 
 def compare_question_inventory(questions: list[dict], other: list[dict], *, citations: bool) -> None:
-    """A citation corpus may have many rows per question, but no omitted questions."""
+    """Require the complete emitted citation inventory, including explicit empty sets."""
     expected = {row["id"] for row in checked_rows(questions, "question inventory")}
     checked_rows(other, "related inventory")
+    if citations and all("cited_evidence_ids" in row for row in questions):
+        expected_pairs = set()
+        for row in questions:
+            ids = row["cited_evidence_ids"]
+            require(isinstance(ids, list) and all(isinstance(i, str) and i for i in ids)
+                    and len(ids) == len(set(ids)), "invalid emitted citation inventory")
+            expected_pairs.update((row["id"], i) for i in ids)
+        actual_pairs = set()
+        for row in other:
+            qid, eid = row.get("question_id"), row.get("evidence_id")
+            require(qid in expected and isinstance(eid, str) and eid,
+                    "citation: invalid question or evidence ID")
+            actual_pairs.add((qid, eid))
+        require(len(actual_pairs) == len(other) and actual_pairs == expected_pairs,
+                "related evidence has missing or substituted citations")
+        return
     actual = set()
     for row in other:
         qid = row.get("question_id") if citations else row["id"]

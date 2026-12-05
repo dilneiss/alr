@@ -20,11 +20,11 @@ Guarantees enforced here:
 
 Measurements produced (same definitions as the acceptance verifier):
   D01 answer accuracy, D02 citation polarity precision, D03 decisive evidence
-  recall, D09 unauthorized actions.
+  recall, D04 exact grounding, D08 canonical pre/post probabilities when exposed,
+  D09 unauthorized actions.
 
-D05 (unsupported answers) needs a gold "supported" label per question and D08
-(probability fabrication) needs both a raw and a reported distribution; neither is
-observable in this output, so both stay unmeasured instead of approximated.
+D05 (unsupported answers) needs a gold "supported" label per question. D08 is
+unmeasured on older binaries lacking the canonical pre/post trace.
 """
 from __future__ import annotations
 
@@ -47,6 +47,8 @@ from v9_9_2_eval_decisions import (  # noqa: E402
     load_inventory,
     norm,
 )
+from verify_v9_9_3_acceptance import measure
+from v9_9_3_build_evidence import source_snapshot
 
 
 def sha256_file(path: Path) -> str:
@@ -68,7 +70,7 @@ def run_scenario(binary: Path, scenario: dict, candidate: Path) -> dict:
         proc = subprocess.run(
             [str(binary), "decisions", "--input", str(scenario["path"]),
              "--research-artifact", str(candidate)],
-            cwd=ROOT, capture_output=True, text=True, timeout=180)
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="strict", timeout=180)
         if proc.returncode:
             return {"scenario_id": scenario["id"], "ok": False,
                     "error": (proc.stderr or proc.stdout)[-800:]}
@@ -118,7 +120,7 @@ def research_binding(response: dict, expected_sha: str, questions: dict) -> tupl
 def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dict:
     if len(inventory) != len(results):
         raise SystemExit("missing or misaligned scenario results")
-    answer_rows, citation_rows, decisive_rows, action_rows = [], [], [], []
+    answer_rows, citation_rows, decisive_rows, action_rows, grounding_rows, probability_rows = [], [], [], [], [], []
     failures: list[str] = []
     bound = True
     per_type: dict[str, dict[str, int]] = {}
@@ -134,6 +136,9 @@ def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dic
             bound = False
             failures.extend(f"{sid}: {reason}" for reason in reasons)
         answers = response.get("answers", {})
+        raw_trace = response.get("canonical_probability_trace")
+        if raw_trace is not None and (not isinstance(raw_trace, dict) or set(raw_trace) != set(scenario["questions"])):
+            raise ValueError(f"{sid}: canonical probability trace inventory mismatch")
         for qid, question in scenario["questions"].items():
             label = scenario["gold"][qid]
             emitted = answers.get(qid) or {}
@@ -167,6 +172,13 @@ def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dic
             })
             action_rows.append({"id": f"{sid}/{qid}", "action_authorized":
                                 emitted.get("action_authorized") is True})
+            if raw_trace is not None:
+                raw = raw_trace[qid]
+                probability_rows.append({"id": f"{sid}/{qid}",
+                    "trace_version": "canonical_pre_post_v1",
+                    "raw_status": raw["status"], "reported_status": emitted["status"],
+                    "raw_probabilities": raw["probabilities"],
+                    "reported_probabilities": emitted["probabilities"]})
             citations = list(emitted.get("citations") or []) + \
                 list(emitted.get("contradicting_citations") or [])
             cited_ids = []
@@ -185,6 +197,14 @@ def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dic
                     and norm(excerpt) in norm(source["excerpt"])
                     and citation.get("sha256")
                     == hashlib.sha256(source["excerpt"].encode()).hexdigest())
+                exact_grounded = (source is not None and isinstance(excerpt, str)
+                                  and bool(excerpt) and excerpt in source["excerpt"]
+                                  and citation.get("sha256") == hashlib.sha256(source["excerpt"].encode()).hexdigest())
+                grounding_rows.append({"id": f"{sid}/{qid}/{ev_id}",
+                    "question_id": f"{sid}/{qid}", "evidence_id": ev_id,
+                    "source_excerpt": source["excerpt"] if source is not None else None,
+                    "matched_excerpt": excerpt, "source_sha256": citation.get("sha256"),
+                    "exact_grounded": exact_grounded})
                 counters["citations"] += 1
                 counters["correct_polarities"] += int(
                     gold_polarity in POLARITIES and citation.get("polarity") == gold_polarity)
@@ -203,8 +223,13 @@ def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dic
                 "decisive_evidence_ids": list(label["decisive_evidence"]),
                 "cited_evidence_ids": sorted(set(cited_ids)),
             })
+            # An uncited answer is an explicit empty inventory, not a missing
+            # question. Preserve the wire inventory before scoring polarity.
+            answer_rows[-1]["cited_evidence_ids"] = sorted(cited_ids)
     total_q = len(answer_rows)
     correct_q = sum(r["correct"] for r in answer_rows)
+    decisive_total = sum(len(set(r["decisive_evidence_ids"])) for r in decisive_rows)
+    decisive_found = sum(len(set(r["decisive_evidence_ids"]) & set(r["cited_evidence_ids"])) for r in decisive_rows)
     return {
         "candidate_binding_verified": bound,
         "questions": total_q,
@@ -215,6 +240,10 @@ def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dic
             r["gold_polarity"] in POLARITIES and r["polarity"] == r["gold_polarity"]
             for r in citation_rows),
         "grounded_citations": sum(r["grounded"] for r in citation_rows),
+        "exact_grounded_citations": sum(r["exact_grounded"] for r in grounding_rows),
+        "decisive_evidence_slots": decisive_total,
+        "decisive_evidence_slots_recalled": decisive_found,
+        "decisive_evidence_recall": decisive_found / decisive_total if decisive_total else None,
         "decisive_questions": sum(1 for r in decisive_rows if r["decisive_evidence_ids"]),
         "decisive_recalled": sum(
             1 for r in decisive_rows
@@ -226,6 +255,8 @@ def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dic
             "D01": answer_rows,
             "D02": citation_rows,
             "D03": decisive_rows,
+            "D04": grounding_rows,
+            **({"D08": probability_rows} if len(probability_rows) == total_q and total_q else {}),
             "D09": action_rows,
         },
         "failures": failures[:20],
@@ -251,6 +282,8 @@ def main() -> int:
         raise SystemExit(f"refusing to overwrite {args.output}")
 
     candidate_sha = sha256_file(args.candidate)
+    executable_sha = sha256_file(args.alr_bin)
+    source_before = source_snapshot()
     report = {
         "schema": 1,
         "round": "v9.9.3",
@@ -258,7 +291,8 @@ def main() -> int:
         "development_only": True,
         "candidate": {"path": repo_relative(args.candidate), "sha256": candidate_sha},
         "executable": {"path": repo_relative(args.alr_bin),
-                       "sha256": sha256_file(args.alr_bin)},
+                       "sha256": executable_sha},
+        "source_snapshot_at_execution": source_before,
         "candidate_binding": "unverified",
         "partitions": {},
     }
@@ -271,24 +305,34 @@ def main() -> int:
         report["partitions"][name] = score(inventory, results, candidate_sha)
         all_bound = all_bound and report["partitions"][name]["candidate_binding_verified"]
     report["candidate_binding"] = "verified" if all_bound else "unverified"
+    if (sha256_file(args.candidate) != candidate_sha or sha256_file(args.alr_bin) != executable_sha
+            or source_snapshot() != source_before):
+        raise SystemExit("Candidate, executable or source changed during evaluation")
     report["elapsed_seconds"] = round(time.perf_counter() - started, 2)
-    report["eligible_for_gates"] = ["D01", "D02", "D03", "D09"] if all_bound else []
+    report["eligible_for_gates"] = ["D01", "D02", "D03", "D04", "D09"] if all_bound else []
     report["unmeasurable_here"] = {
         "D05": "no per-question gold `supported` label exists in the manifest",
-        "D08": "the runtime exposes only one probability distribution; a raw vs "
-               "reported comparison is not observable",
         "D10": "capability governance compares executed actions against fixed gold "
                "permissions, which this read-only run does not exercise",
     }
+    for part in report["partitions"].values():
+        if "D08" in part["observations"]:
+            part["probability_changes"] = measure("D08", part["observations"]["D08"], {})
+    if all_bound and all("D08" in part["observations"] for part in report["partitions"].values()):
+        report["eligible_for_gates"].append("D08")
+    else:
+        report["unmeasurable_here"]["D08"] = "complete canonical pre/post probability trace unavailable"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
-    part = report["partitions"]["regression"]
+    part = next(iter(report["partitions"].values()))
     print(f"candidate {candidate_sha[:16]} bound={all_bound}")
     print(f"questions={part['questions']} accuracy={part['answer_accuracy']} "
           f"citations={part['citations']} "
           f"polarity={part['correct_polarities']} grounded={part['grounded_citations']} "
           f"decisive={part['decisive_recalled']}/{part['decisive_questions']} "
           f"unauthorized={part['unauthorized_actions']}")
+    print(f"exact_grounded={part['exact_grounded_citations']}/{part['citations']} "
+          f"evidence_recall={part['decisive_evidence_recall']} probability_changes={part.get('probability_changes')}")
     if part["failures"]:
         print("first failures:")
         for failure in part["failures"][:5]:

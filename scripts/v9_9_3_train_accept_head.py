@@ -7,8 +7,8 @@ features it already computes (`accept_weights_v96`, `accept_bias_v96`, Platt
 compact MLP on the same features as an upper-bound diagnostic — using only
 *development* partitions:
 
-  fit      : banking77 train intents (bank_train) + disjoint calibration intents (bank_cal)
-  select   : bank_cal folds (threshold only)
+  fit      : banking77 train intents (bank_train)
+  select   : disjoint bank_cal intents (threshold only)
   report   : banking77/CLINC150 unseen-intent evaluation views (never fitted, never selected on)
 
 Feature order and label semantics are fixed by
@@ -20,8 +20,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
-import statistics
 import sys
 from pathlib import Path
 
@@ -41,7 +39,7 @@ FEATURES = [
     "cmd_neg_conflict",
 ]
 
-FIT_SPLITS = ("bank_train", "bank_cal")
+FIT_SPLITS = ("bank_train",)
 SELECT_SPLIT = "bank_cal"
 REPORT_SPLITS = ("eval_bank", "eval_clinc", "eval_natural_oos")
 ABSENT_WEIGHT = 3.0
@@ -74,18 +72,21 @@ def matrix(rows: list[dict]) -> tuple[list[list[float]], list[float], list[float
     return xs, ys, ws
 
 
-def policy_metrics(rows: list[dict], scores: list[float], threshold: float) -> dict:
+def policy_metrics(rows: list[dict], scores: list[float], threshold: float, *, historical: bool = False) -> dict:
+    if len(rows) != len(scores):
+        raise ValueError("Score inventory mismatch")
     accepted = [s >= threshold for s in scores]
+    present = sum(r["group"] == "present" for r in rows)
+    accepted_present = sum(a and r["group"] == "present" for r, a in zip(rows, accepted))
+    correct = sum(a and r["group"] == "present" and r["choice_correct" if historical else "top1_correct"] for r, a in zip(rows, accepted))
     return {
         "accepted": sum(accepted),
-        "correct_resolution": sum(
-            1 for r, a in zip(rows, accepted) if a and r["group"] == "present" and r["choice_correct"]
-        )
-        / max(1, len(rows)),
-        "selective_accuracy": (
-            sum(1 for r, a in zip(rows, accepted) if a and r["choice_correct"])
-            / max(1, sum(accepted))
-        ),
+        "present_total": present,
+        "present_accepted": accepted_present,
+        "correct_resolution_count": correct,
+        "correct_resolution": correct / present if present else None,
+        "selective_accuracy": correct / accepted_present if accepted_present else None,
+        "mixed_selective_accuracy_diagnostic": correct / sum(accepted) if sum(accepted) else None,
         "absent_false_accept_rate": (
             sum(1 for r, a in zip(rows, accepted) if a and r["group"] == "absent")
             / max(1, sum(1 for r in rows if r["group"] == "absent"))
@@ -105,7 +106,6 @@ def main() -> int:
     ap.add_argument("--epochs", type=int, default=400)
     ap.add_argument("--lr", type=float, default=0.03)
     ap.add_argument("--l2", type=float, default=1e-3)
-    ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--max-far", type=float, default=0.08)
     args = ap.parse_args()
 
@@ -175,65 +175,24 @@ def main() -> int:
         with torch.no_grad():
             return torch.sigmoid(net(t).squeeze(-1)).tolist()
 
-    # Threshold selection: fold-honest on the calibration intents only.
-    fold_scores: list[list[float]] = []
-    for k in range(args.folds):
-        held = cal_rows[k :: args.folds]
-        train_part = [r for i, r in enumerate(cal_rows) if i % args.folds != k]
-        xs_p, ys_p, ws_p = matrix(train_part)
-        torch.manual_seed(1000 + k)
-        lin = torch.nn.Linear(len(FEATURES), 1).to(dev)
-        opt = torch.optim.Adam(lin.parameters(), lr=args.lr, weight_decay=args.l2)
-        Xp = torch.tensor(xs_p, dtype=torch.float32, device=dev)
-        Yp = torch.tensor(ys_p, dtype=torch.float32, device=dev)
-        Wp = torch.tensor(ws_p, dtype=torch.float32, device=dev)
-        for _ in range(args.epochs):
-            opt.zero_grad()
-            loss = torch.nn.functional.binary_cross_entropy_with_logits(
-                lin(Xp).squeeze(-1), Yp, weight=Wp
-            )
-            loss.backward()
-            opt.step()
-        with torch.no_grad():
-            w = lin.weight.squeeze(0)
-            b = float(lin.bias.item())
-        xs_h, _, _ = matrix(held)
-        th = torch.tensor(xs_h, dtype=torch.float32, device=dev)
-        fold_scores.append(torch.sigmoid(th @ w + b).tolist())
-
-    grid = [i / 100 for i in range(5, 100)]
-    best = None
-    for thr in grid:
-        crs, fars, sels = [], [], []
-        for k, scores in enumerate(fold_scores):
-            held = cal_rows[k :: args.folds]
-            m = policy_metrics(held, scores, thr)
-            crs.append(m["correct_resolution"])
-            fars.append(m["absent_false_accept_rate"])
-            sels.append(m["selective_accuracy"])
-        if max(fars) <= args.max_far and min(sels) >= 0.90:
-            key = statistics.mean(crs)
-            if best is None or key > best[0]:
-                best = (key, thr)
-    if best is None:
-        # No threshold meets both constraints on every calibration fold: choose the
-        # one that maximises mean CR subject to the FAR constraint alone, and record it.
-        for thr in grid:
-            fars, crs = [], []
-            for k, scores in enumerate(fold_scores):
-                m = policy_metrics(cal_rows[k :: args.folds], scores, thr)
-                fars.append(m["absent_false_accept_rate"])
-                crs.append(m["correct_resolution"])
-            if max(fars) <= args.max_far:
-                key = statistics.mean(crs)
-                if best is None or key > best[0]:
-                    best = (key, thr)
-    if best is None:
-        best = (0.0, 0.90)
-    selected_threshold = best[1]
-
     weights, bias = fit_linear()
     net = fit_mlp()
+
+    # Calibrate each final fitted model on disjoint intents, never on report rows.
+    def select(scores: list[float]) -> float | None:
+        feasible = []
+        for thr in sorted(set(scores)):
+            m = policy_metrics(cal_rows, scores, thr)
+            if (m["selective_accuracy"] is not None
+                    and m["selective_accuracy"] >= 0.90
+                    and m["absent_false_accept_rate"] <= args.max_far):
+                feasible.append((m["correct_resolution"], thr))
+        return max(feasible)[1] if feasible else None
+
+    cal_scores_all = predict_linear(weights, bias, cal_rows)
+    cal_mlp_scores = predict_net(net, cal_rows)
+    selected_threshold = select(cal_scores_all)
+    mlp_threshold = select(cal_mlp_scores)
 
     report: dict[str, object] = {
         "schema": 1,
@@ -241,8 +200,7 @@ def main() -> int:
         "workstream": "A_learned_absolute_applicability",
         "decision": "rejected",
         "rejection_reason": (
-            "the fitted head cannot satisfy the contract at any operating point; see "
-            "data/audit/v9/v9.9.3/workstream-a-accept-head.json"
+            "Research-only diagnostic; neither model is qualified for promotion."
         ),
         "features": FEATURES,
         "feature_source": "crates/alr-serving/examples/v9_9_3_accept_head_dump.rs (runtime path)",
@@ -254,7 +212,7 @@ def main() -> int:
         "device": device,
         "selected_threshold": selected_threshold,
         "threshold_selection_rule": (
-            "max mean correct-resolution over calibration folds subject to "
+            "maximum correct resolution on disjoint calibration intents subject to "
             f"absent FAR <= {args.max_far} and selective accuracy >= 0.90"
         ),
         "linear_head": {
@@ -264,6 +222,7 @@ def main() -> int:
             "platt_b": 0.0,
             "threshold": selected_threshold,
         },
+        "mlp_selected_threshold": mlp_threshold,
     }
 
     for split in REPORT_SPLITS:
@@ -275,19 +234,21 @@ def main() -> int:
         mlp_scores = predict_net(net, subset)
         report[f"report_{split}"] = {
             "n": len(subset),
-            "current_policy": policy_metrics(subset, current, 0.5),
-            "learned_linear": policy_metrics(subset, lin_scores, selected_threshold),
-            "mlp_diagnostic_only": policy_metrics(subset, mlp_scores, selected_threshold),
+            "current_policy": policy_metrics(subset, current, 0.5, historical=True),
+            "learned_linear": policy_metrics(subset, lin_scores, selected_threshold) if selected_threshold is not None else None,
+            "mlp_diagnostic_only": policy_metrics(subset, mlp_scores, mlp_threshold) if mlp_threshold is not None else None,
             "top1_accuracy": (
                 sum(1 for r in subset if r["top1_correct"])
                 / max(1, sum(1 for r in subset if r["group"] == "present"))
             ),
         }
 
-    cal_scores_all = predict_linear(weights, bias, cal_rows)
-    report["selection_metrics"] = policy_metrics(cal_rows, cal_scores_all, selected_threshold)
+    report["selection_metrics"] = policy_metrics(cal_rows, cal_scores_all, selected_threshold) if selected_threshold is not None else None
+    report["mlp_selection_metrics"] = policy_metrics(cal_rows, cal_mlp_scores, mlp_threshold) if mlp_threshold is not None else None
 
     out = Path(args.out)
+    if out.exists():
+        raise SystemExit("Refusing to overwrite previous experiment; choose a unique --out")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: report[k] for k in ("selected_threshold", "selection_metrics")}, indent=2))

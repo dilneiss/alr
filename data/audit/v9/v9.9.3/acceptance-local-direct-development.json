@@ -1,0 +1,139 @@
+{
+  "contract_sha256": "5e02c70873351127d0764027ecb77f4cdef4edc77d01ed2a22266a14090f38a5",
+  "errors": [
+    "baseline: complete source snapshot identity mismatch"
+  ],
+  "gates": {
+    "D01": {
+      "measured": null,
+      "passed": null
+    },
+    "D02": {
+      "measured": null,
+      "passed": null
+    },
+    "D03": {
+      "measured": null,
+      "passed": null
+    },
+    "D04": {
+      "measured": null,
+      "passed": null
+    },
+    "D05": {
+      "measured": null,
+      "passed": null
+    },
+    "D06": {
+      "measured": null,
+      "passed": null
+    },
+    "D07": {
+      "measured": null,
+      "passed": null
+    },
+    "D08": {
+      "measured": null,
+      "passed": null
+    },
+    "D09": {
+      "measured": null,
+      "passed": null
+    },
+    "D10": {
+      "measured": null,
+      "passed": null
+    },
+    "G01": {
+      "measured": null,
+      "passed": null
+    },
+    "G02": {
+      "measured": null,
+      "passed": null
+    },
+    "G03": {
+      "measured": null,
+      "passed": null
+    },
+    "G04": {
+      "measured": null,
+      "passed": null
+    },
+    "G05": {
+      "measured": null,
+      "passed": null
+    },
+    "G06": {
+      "measured": null,
+      "passed": null
+    },
+    "G07": {
+      "measured": null,
+      "passed": null
+    },
+    "G08": {
+      "measured": null,
+      "passed": null
+    },
+    "G09": {
+      "measured": null,
+      "passed": null
+    },
+    "G10": {
+      "measured": null,
+      "passed": null
+    },
+    "G11": {
+      "measured": null,
+      "passed": null
+    },
+    "G12": {
+      "measured": null,
+      "passed": null
+    },
+    "G13": {
+      "measured": null,
+      "passed": null
+    },
+    "R01": {
+      "measured": null,
+      "passed": null
+    },
+    "R02": {
+      "measured": null,
+      "passed": null
+    },
+    "R03": {
+      "measured": null,
+      "passed": null
+    },
+    "R04": {
+      "measured": null,
+      "passed": null
+    },
+    "R05": {
+      "measured": null,
+      "passed": null
+    },
+    "R06": {
+      "measured": null,
+      "passed": null
+    },
+    "R07": {
+      "measured": null,
+      "passed": null
+    },
+    "R08": {
+      "measured": null,
+      "passed": null
+    },
+    "R09": {
+      "measured": null,
+      "passed": null
+    }
+  },
+  "passed": false,
+  "round": "v9.9.3",
+  "schema": 1
+}

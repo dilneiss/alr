@@ -1439,7 +1439,7 @@ fn score_continual_eval_set_par(
         let acc = !out.abstained;
         let ok = acc && out.choice.as_deref() == Some(gold.as_str());
         let need_t = out.abstained || out.confidence < 0.72;
-        (top1, acc, ok, need_t, us)
+        (top1, acc, ok, need_t, us, out.choice)
     });
     let miss_res = par_map(miss_eval, workers, |(q, cands)| {
         let out = store.score_with_bank(model, bank_ref, q, cands);
@@ -1447,7 +1447,12 @@ fn score_continual_eval_set_par(
     });
     let (mut top1, mut acc, mut ok, mut teacher_needed) = (0usize, 0usize, 0usize, 0usize);
     let mut lat_us = Vec::with_capacity(id_res.len());
-    for (t1, a, o, nt, us) in id_res {
+    let mut cases = Vec::with_capacity(id_eval.len());
+    for (i, (t1, a, o, nt, us, prediction)) in id_res.into_iter().enumerate() {
+        let (query, _, gold) = &id_eval[i];
+        cases.push(json!({"id": format!("{domain}:{i}"),
+            "text_sha256": sha256_hex(query.as_bytes()), "gold": gold,
+            "prediction": prediction, "resolved": a}));
         lat_us.push(us);
         if t1 {
             top1 += 1;
@@ -1476,7 +1481,41 @@ fn score_continual_eval_set_par(
         "p50_latency_ms": lat_us.get(lat_us.len() / 2).copied().unwrap_or(0.0) / 1000.0,
         "adapter_bytes": bank_ref.map_or(0, |b| b.estimated_bytes()),
         "adapter_labels": bank_ref.map_or(0, |b| b.entries.len()),
+        "adapter_active": bank_ref.is_some(),
+        "cases": cases,
     })
+}
+
+/// Capture every actual decision, including abstentions, without rounding confidence.
+fn continual_decision_stream(
+    store: &ContinualSemanticStore,
+    model: &SemanticCompilerModel,
+    domain: &str,
+    id_eval: &[IdCase],
+    miss_eval: &[OosCase],
+) -> Vec<Value> {
+    let bank = store.active_bank_for(domain, &encoder_digest_of(model));
+    let mut stream = Vec::with_capacity(id_eval.len() + miss_eval.len());
+    for (kind, i, query, candidates) in id_eval
+        .iter()
+        .enumerate()
+        .map(|(i, (q, c, _))| ("id", i, q, c))
+        .chain(
+            miss_eval
+                .iter()
+                .enumerate()
+                .map(|(i, (q, c))| ("missing", i, q, c)),
+        )
+    {
+        let out = store.score_with_bank(model, bank.as_ref(), query, candidates);
+        stream.push(json!({"id": format!("{domain}:{kind}:{i}"),
+            "text_sha256": sha256_hex(query.as_bytes()), "decision": out.choice,
+            "abstention": out.abstained, "confidence": out.confidence,
+            "reason_codes": [out.reason], "generation": out.adapter_generation,
+            "store_generation": store.store_generation(), "adapter_id": out.adapter_id,
+            "action_authorized": out.action_authorized}));
+    }
+    stream
 }
 
 fn eval_stream_digest(
@@ -1795,6 +1834,13 @@ fn eval_track_g_continual_par(
         clinc_eval_id,
         clinc_eval_miss,
     );
+    let restart_cases_before = continual_decision_stream(
+        &store,
+        model,
+        "clinc_unseen",
+        clinc_eval_id,
+        clinc_eval_miss,
+    );
     let clinc_ledger_n0 = {
         let tmp_0 = temp_eval_dir("clinc_n0_ledger");
         let s0 = ContinualSemanticStore::open(&tmp_0, "eval-tenant", cfg.clone()).unwrap();
@@ -1813,6 +1859,13 @@ fn eval_track_g_continual_par(
     drop(store);
     let reopened = ContinualSemanticStore::open(&tmp_curve, "eval-tenant", cfg.clone()).unwrap();
     let restart_stream_digest_after = eval_stream_digest(
+        &reopened,
+        model,
+        "clinc_unseen",
+        clinc_eval_id,
+        clinc_eval_miss,
+    );
+    let restart_cases_after = continual_decision_stream(
         &reopened,
         model,
         "clinc_unseen",
@@ -2632,6 +2685,10 @@ fn eval_track_g_continual_par(
             "restart_stream_digest_before": restart_stream_digest_before,
             "restart_stream_digest_after": restart_stream_digest_after,
             "restart_stream_digest_exact_match": restart_stream_exact,
+            "restart_cases_before": restart_cases_before,
+            "restart_cases_after": restart_cases_after,
+            "restart_active_adapter_before": eval_before_restart["adapter_active"],
+            "restart_active_adapter_after": eval_after_restart["adapter_active"],
             "forgetting_on_untouched_domain_pp": forgetting_pp,
             "sequential_max_forgetting_pp": max_seq_forgetting_pp,
             "rollback_restored_cr": after_rollback["correct_resolution"],
@@ -2663,6 +2720,8 @@ fn eval_track_g_continual_par(
         "domain_b_after_b": b_after_b,
         "domain_b_after_c": b_after_c,
         "domain_c_after_c": c_after_c,
+        "prior_before_restart": prior_before,
+        "prior_after_restart": prior_after,
         "forgetting_pp": {
             "a_after_b_pp": a_drop_ab,
             "a_after_c_pp": a_drop_ac,
@@ -3495,6 +3554,33 @@ fn main() {
             Ordering::Relaxed,
         );
         let mm = load_alrsr1(&mp);
+        if args.iter().any(|a| a == "--continual-only") {
+            assert!(
+                !skip_continual && !quick && !probe_only,
+                "continual-only requires a complete continual evaluation"
+            );
+            let (cl, _abl, _ledger, forgetting) = eval_track_g_continual_par(
+                &mm,
+                &splits,
+                &bank_descs,
+                &clinc_descs,
+                &dev_views,
+                &v96_meta,
+                workers,
+            );
+            let exe = std::env::current_exe().expect("locate evaluator");
+            println!(
+                "CONTINUAL_MODEL_JSON {}",
+                json!({
+                    "schema": 1, "candidate_sha256": evidence_sha256(&mp),
+                    "executable_sha256": evidence_sha256(exe.to_str().expect("UTF-8 executable")),
+                    "source_snapshot": option_env!("ALR_SOURCE_SNAPSHOT"),
+                    "continual": cl, "forgetting": forgetting,
+                    "elapsed_seconds": t_total0.elapsed().as_secs_f64(),
+                })
+            );
+            return;
+        }
         let b77 = eval_choice_with_ece_par(
             "banking77",
             Some(&mm),

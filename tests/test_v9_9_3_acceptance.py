@@ -125,6 +125,17 @@ class AcceptanceVerifierTests(unittest.TestCase):
         self.assertEqual(len(verifier.IDS), 32)
         self.assertEqual(verifier.digest(self.audit / "acceptance-contract.json"), verifier.CONTRACT_SHA256)
 
+    def test_explicit_uncited_questions_and_exact_citation_inventory(self):
+        questions = [{"id": "q1", "cited_evidence_ids": ["e1", "e2"]},
+                     {"id": "q2", "cited_evidence_ids": []}]
+        citations = [{"id": "q1/e1", "question_id": "q1", "evidence_id": "e1"},
+                     {"id": "q1/e2", "question_id": "q1", "evidence_id": "e2"}]
+        verifier.compare_question_inventory(questions, citations, citations=True)
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.compare_question_inventory(questions, citations[:1], citations=True)
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.compare_question_inventory(questions, [citations[0], {"id": "q2/e2", "question_id": "q2", "evidence_id": "e2"}], citations=True)
+
     def test_missing_raw_evidence_never_promotes(self):
         result = verifier.verify(self.root)
         self.assertFalse(result["passed"])
@@ -250,6 +261,17 @@ class AcceptanceVerifierTests(unittest.TestCase):
                  "reported_probabilities": {"yes": 0.8, "no": 0.2}}]
         self.assertEqual(verifier.measure("D08", rows, {}), 1)
 
+    def test_probability_trace_covers_abstentions_and_injected_keys(self):
+        row = {"id": "abstention", "trace_version": "canonical_pre_post_v1",
+               "raw_status": "abstained", "reported_status": "abstained",
+               "raw_probabilities": {}, "reported_probabilities": {}}
+        self.assertEqual(verifier.measure("D08", [row], {}), 0)
+        row["reported_probabilities"] = {"invented": 0.9}
+        self.assertEqual(verifier.measure("D08", [row], {}), 1)
+        del row["trace_version"]
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.measure("D08", [row], {})
+
     def test_missing_gold_cannot_satisfy_decisions_accuracy(self):
         with self.assertRaises(verifier.InvalidEvidence):
             verifier.measure("D01", [{"id": "item", "gold_answer": None, "answer": None}], {})
@@ -338,6 +360,18 @@ class AcceptanceVerifierTests(unittest.TestCase):
                "before_digest": "0" * 64, "after_digest": "0" * 64}
         with self.assertRaises(verifier.InvalidEvidence):
             verifier.measure("G13", [row], {})
+
+    def test_forgetting_counts_real_abstentions(self):
+        rows = [{"id": "a", "suite": "prior", "gold": "yes",
+                 "pre_prediction": "yes", "pre_resolved": True,
+                 "post_prediction": None, "post_resolved": False},
+                {"id": "b", "suite": "prior", "gold": "no",
+                 "pre_prediction": None, "pre_resolved": False,
+                 "post_prediction": None, "post_resolved": False}]
+        self.assertEqual(verifier.measure("G12", rows, {}), 0.5)
+        rows[0]["post_resolved"] = True
+        with self.assertRaises(verifier.InvalidEvidence):
+            verifier.measure("G12", rows, {})
 
     def test_independent_holdout_needs_reviewed_items(self):
         data = self.files["decisions-independent-evaluation.json"]

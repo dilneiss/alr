@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "round": "v9.9.3",
+  "workstream": "A_learned_absolute_applicability",
+  "decision": "rejected",
+  "rejection_reason": "Research-only diagnostic; neither model is qualified for promotion.",
+  "features": [
+    "cos_centered",
+    "cos384",
+    "ms_q2c",
+    "ms_c2q",
+    "pair_app_p1",
+    "sigmoid_cross_logit",
+    "k_excess_p1",
+    "margin_cc",
+    "k_damped_z",
+    "margin_pair_app",
+    "nli_ent_minus_con",
+    "cmd_neg_conflict"
+  ],
+  "feature_source": "crates/alr-serving/examples/v9_9_3_accept_head_dump.rs (runtime path)",
+  "fit_splits": [
+    "bank_train"
+  ],
+  "selection_split": "bank_cal",
+  "report_splits": [
+    "eval_bank",
+    "eval_clinc",
+    "eval_natural_oos"
+  ],
+  "fit_rows": 5543,
+  "absent_weight": 3.0,
+  "device": "cpu",
+  "selected_threshold": 0.26574069261550903,
+  "threshold_selection_rule": "maximum correct resolution on disjoint calibration intents subject to absent FAR <= 0.08 and selective accuracy >= 0.90",
+  "linear_head": {
+    "weights": [
+      3.005446672439575,
+      -3.495215654373169,
+      -0.17733833193778992,
+      0.44115978479385376,
+      3.4424009323120117,
+      0.4665175676345825,
+      -0.9453071355819702,
+      4.874025821685791,
+      0.8492813110351562,
+      -0.3986562490463257,
+      0.5557377338409424,
+      -3.188270134013571e-11
+    ],
+    "bias": -4.356351852416992,
+    "platt_a": 1.0,
+    "platt_b": 0.0,
+    "threshold": 0.26574069261550903
+  },
+  "mlp_selected_threshold": 0.13682013750076294,
+  "report_eval_bank": {
+    "n": 400,
+    "current_policy": {
+      "accepted": 200,
+      "present_total": 300,
+      "present_accepted": 176,
+      "correct_resolution_count": 139,
+      "correct_resolution": 0.4633333333333333,
+      "selective_accuracy": 0.7897727272727273,
+      "mixed_selective_accuracy_diagnostic": 0.695,
+      "absent_false_accept_rate": 0.24,
+      "present_accept_rate": 0.5866666666666667
+    },
+    "learned_linear": {
+      "accepted": 94,
+      "present_total": 300,
+      "present_accepted": 88,
+      "correct_resolution_count": 73,
+      "correct_resolution": 0.24333333333333335,
+      "selective_accuracy": 0.8295454545454546,
+      "mixed_selective_accuracy_diagnostic": 0.776595744680851,
+      "absent_false_accept_rate": 0.06,
+      "present_accept_rate": 0.29333333333333333
+    },
+    "mlp_diagnostic_only": {
+      "accepted": 78,
+      "present_total": 300,
+      "present_accepted": 75,
+      "correct_resolution_count": 65,
+      "correct_resolution": 0.21666666666666667,
+      "selective_accuracy": 0.8666666666666667,
+      "mixed_selective_accuracy_diagnostic": 0.8333333333333334,
+      "absent_false_accept_rate": 0.03,
+      "present_accept_rate": 0.25
+    },
+    "top1_accuracy": 0.7233333333333334
+  },
+  "report_eval_clinc": {
+    "n": 400,
+    "current_policy": {
+      "accepted": 58,
+      "present_total": 300,
+      "present_accepted": 56,
+      "correct_resolution_count": 49,
+      "correct_resolution": 0.16333333333333333,
+      "selective_accuracy": 0.875,
+      "mixed_selective_accuracy_diagnostic": 0.8448275862068966,
+      "absent_false_accept_rate": 0.02,
+      "present_accept_rate": 0.18666666666666668
+    },
+    "learned_linear": {
+      "accepted": 38,
+      "present_total": 300,
+      "present_accepted": 37,
+      "correct_resolution_count": 36,
+      "correct_resolution": 0.12,
+      "selective_accuracy": 0.972972972972973,
+      "mixed_selective_accuracy_diagnostic": 0.9473684210526315,
+      "absent_false_accept_rate": 0.01,
+      "present_accept_rate": 0.12333333333333334
+    },
+    "mlp_diagnostic_only": {
+      "accepted": 27,
+      "present_total": 300,
+      "present_accepted": 26,
+      "correct_resolution_count": 24,
+      "correct_resolution": 0.08,
+      "selective_accuracy": 0.9230769230769231,
+      "mixed_selective_accuracy_diagnostic": 0.8888888888888888,
+      "absent_false_accept_rate": 0.01,
+      "present_accept_rate": 0.08666666666666667
+    },
+    "top1_accuracy": 0.5533333333333333
+  },
+  "report_eval_natural_oos": {
+    "n": 50,
+    "current_policy": {
+      "accepted": 0,
+      "present_total": 0,
+      "present_accepted": 0,
+      "correct_resolution_count": 0,
+      "correct_resolution": null,
+      "selective_accuracy": null,
+      "mixed_selective_accuracy_diagnostic": null,
+      "absent_false_accept_rate": 0.0,
+      "present_accept_rate": 0.0
+    },
+    "learned_linear": {
+      "accepted": 0,
+      "present_total": 0,
+      "present_accepted": 0,
+      "correct_resolution_count": 0,
+      "correct_resolution": null,
+      "selective_accuracy": null,
+      "mixed_selective_accuracy_diagnostic": null,
+      "absent_false_accept_rate": 0.0,
+      "present_accept_rate": 0.0
+    },
+    "mlp_diagnostic_only": {
+      "accepted": 0,
+      "present_total": 0,
+      "present_accepted": 0,
+      "correct_resolution_count": 0,
+      "correct_resolution": null,
+      "selective_accuracy": null,
+      "mixed_selective_accuracy_diagnostic": null,
+      "absent_false_accept_rate": 0.0,
+      "present_accept_rate": 0.0
+    },
+    "top1_accuracy": 0.0
+  },
+  "selection_metrics": {
+    "accepted": 107,
+    "present_total": 310,
+    "present_accepted": 100,
+    "correct_resolution_count": 97,
+    "correct_resolution": 0.31290322580645163,
+    "selective_accuracy": 0.97,
+    "mixed_selective_accuracy_diagnostic": 0.9065420560747663,
+    "absent_false_accept_rate": 0.0673076923076923,
+    "present_accept_rate": 0.3225806451612903
+  },
+  "mlp_selection_metrics": {
+    "accepted": 109,
+    "present_total": 310,
+    "present_accepted": 103,
+    "correct_resolution_count": 97,
+    "correct_resolution": 0.31290322580645163,
+    "selective_accuracy": 0.941747572815534,
+    "mixed_selective_accuracy_diagnostic": 0.8899082568807339,
+    "absent_false_accept_rate": 0.057692307692307696,
+    "present_accept_rate": 0.33225806451612905
+  }
+}

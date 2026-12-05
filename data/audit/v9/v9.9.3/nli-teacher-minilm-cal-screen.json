@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "round": "v9.9.3",
+  "question": "Is the local mDeBERTa-MNLI cross-encoder a stronger zero-shot teacher than E5-small?",
+  "teacher": {
+    "model_id": "minilmv2-l6-mnli (local ONNX)",
+    "path": "models/semantic/minilmv2-l6-mnli",
+    "sha256": "79f8cda2b1230585a95ea0514a6f1bd21c5c986ba0529bb3261213a3e195fa6e",
+    "config_sha256": "e08b628c4d46c8601dda34ddb40a7857e5961870b80482382d420db6dfb6e00e",
+    "description_field": "primary",
+    "score": "softmax(logits)[0] with premise=query, hypothesis=description"
+  },
+  "protocol": {
+    "same_pools_as_runtime": true,
+    "protected_final_data_used": false,
+    "exposed_development_evidence": true,
+    "max_queries": 300,
+    "per_intent": 2,
+    "calibration_only": true
+  },
+  "splits": {
+    "bank_cal": {
+      "n": 30,
+      "k": 15,
+      "top1": 0.166667,
+      "gold_in_candidates": 1.0
+    },
+    "clinc_cal": {
+      "n": 60,
+      "k": 30,
+      "top1": 0.116667,
+      "gold_in_candidates": 1.0
+    }
+  }
+}

@@ -41,14 +41,14 @@ struct Dumper {
 impl Dumper {
     fn emit(
         &mut self,
-        split: &str,
-        group: &str,
+        partition: (&str, &str),
         id: &str,
         text: &str,
         cands: &[NamedCand],
         gold: Option<&str>,
         outcome: &SemanticChoiceOutcome,
     ) {
+        let (split, group) = partition;
         let expected_k = cands.len();
         let feats = take_v96_accept_features();
         assert!(
@@ -121,7 +121,11 @@ fn sha256_hex(text: &str) -> String {
     out
 }
 
-fn id_cases(rows: &[IntentRow], cands: &[NamedCand], absent_every: usize) -> (Vec<IdCase>, Vec<(String, Vec<NamedCand>)>) {
+fn id_cases(
+    rows: &[IntentRow],
+    cands: &[NamedCand],
+    absent_every: usize,
+) -> (Vec<IdCase>, Vec<(String, Vec<NamedCand>)>) {
     let mut present = Vec::new();
     let mut absent = Vec::new();
     for (i, r) in rows.iter().enumerate() {
@@ -156,8 +160,10 @@ fn main() {
     set_capture_v96_accept_features(true);
 
     let splits: NaturalSplits = read_json("data/eval/v9/natural_splits.json");
-    let bank_descs: BTreeMap<String, DescPair> = read_json("data/eval/v9/banking77_descriptions.json");
-    let clinc_descs: BTreeMap<String, DescPair> = read_json("data/eval/v9/clinc150_descriptions.json");
+    let bank_descs: BTreeMap<String, DescPair> =
+        read_json("data/eval/v9/banking77_descriptions.json");
+    let clinc_descs: BTreeMap<String, DescPair> =
+        read_json("data/eval/v9/clinc150_descriptions.json");
 
     let out = File::create(&out_path).expect("create output");
     let mut d = Dumper {
@@ -176,17 +182,33 @@ fn main() {
         let rows: Vec<IntentRow> =
             read_jsonl::<IntentRow>("data/datasets/dev_export/banking77/train.jsonl")
                 .into_iter()
-                .filter(|r| !r.is_oos && splits.banking77.train_intents.iter().any(|l| l == &r.label))
+                .filter(|r| {
+                    !r.is_oos && splits.banking77.train_intents.iter().any(|l| l == &r.label)
+                })
                 .take(limit)
                 .collect();
         let (present, absent) = id_cases(&rows, &cands, 5);
         for (i, (text, c, gold)) in present.iter().enumerate() {
             let o = model.decide(text, c);
-            d.emit("bank_train", "present", &format!("btr_{i:05}"), text, c, Some(gold), &o);
+            d.emit(
+                ("bank_train", "present"),
+                &format!("btr_{i:05}"),
+                text,
+                c,
+                Some(gold),
+                &o,
+            );
         }
         for (i, (text, c)) in absent.iter().enumerate() {
             let o = model.decide(text, c);
-            d.emit("bank_train", "absent", &format!("btr_m_{i:05}"), text, c, None, &o);
+            d.emit(
+                ("bank_train", "absent"),
+                &format!("btr_m_{i:05}"),
+                text,
+                c,
+                None,
+                &o,
+            );
         }
     }
 
@@ -203,11 +225,25 @@ fn main() {
         };
         for (i, (text, c, gold)) in ids.iter().take(limit).enumerate() {
             let o = model.decide(text, c);
-            d.emit(split, "present", &format!("{group_prefix}_{i:05}"), text, c, Some(gold), &o);
+            d.emit(
+                (split, "present"),
+                &format!("{group_prefix}_{i:05}"),
+                text,
+                c,
+                Some(gold),
+                &o,
+            );
         }
         for (i, (text, c)) in miss.iter().take(limit).enumerate() {
             let o = model.decide(text, c);
-            d.emit(split, "absent", &format!("{group_prefix}_m_{i:05}"), text, c, None, &o);
+            d.emit(
+                (split, "absent"),
+                &format!("{group_prefix}_m_{i:05}"),
+                text,
+                c,
+                None,
+                &o,
+            );
         }
     }
 
@@ -224,11 +260,25 @@ fn main() {
         if let Some((ids, miss)) = dev_views.get(view) {
             for (i, (text, c, gold)) in ids.iter().take(limit).enumerate() {
                 let o = model.decide(text, c);
-                d.emit(split, "present", &format!("{group_prefix}_{i:05}"), text, c, Some(gold), &o);
+                d.emit(
+                    (split, "present"),
+                    &format!("{group_prefix}_{i:05}"),
+                    text,
+                    c,
+                    Some(gold),
+                    &o,
+                );
             }
             for (i, (text, c)) in miss.iter().take(limit).enumerate() {
                 let o = model.decide(text, c);
-                d.emit(split, "absent", &format!("{group_prefix}_m_{i:05}"), text, c, None, &o);
+                d.emit(
+                    (split, "absent"),
+                    &format!("{group_prefix}_m_{i:05}"),
+                    text,
+                    c,
+                    None,
+                    &o,
+                );
             }
         }
     }
@@ -236,7 +286,14 @@ fn main() {
         if let Some((_, miss)) = dev_views.get("clinc150_natural_oos") {
             for (i, (text, c)) in miss.iter().take(limit).enumerate() {
                 let o = model.decide(text, c);
-                d.emit("eval_natural_oos", "absent", &format!("oosp_{i:05}"), text, c, None, &o);
+                d.emit(
+                    ("eval_natural_oos", "absent"),
+                    &format!("oosp_{i:05}"),
+                    text,
+                    c,
+                    None,
+                    &o,
+                );
             }
         }
     }

@@ -32,7 +32,6 @@ use alr_models::intent_representation::fold_text;
 use alr_models::knowledge_artifact::sha256_hex;
 use alr_models::noul_v93::tokenize_folded_words;
 use alr_models::semantic_compiler::SemanticCompilerModel;
-use alr_models::semantic_v95::decide_v95_choice;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
@@ -899,25 +898,6 @@ fn choice_has_duplicate_descriptions(qspec: &DecisionQuestionSpec) -> bool {
     false
 }
 
-fn canonical_choice_slots(qspec: &DecisionQuestionSpec) -> Vec<(String, String, String)> {
-    let Some(crit) = &qspec.criteria else {
-        return Vec::new();
-    };
-    let Ok(cands) = candidates_from_criteria(crit) else {
-        return Vec::new();
-    };
-    let mut slots: Vec<(String, String, String)> = cands
-        .into_iter()
-        .map(|c| {
-            let desc_canon = canonical_description(&c.description);
-            let sha = sha256_hex(desc_canon.as_bytes());
-            (sha, c.label, c.description)
-        })
-        .collect();
-    slots.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
-    slots
-}
-
 fn push_folded_tokens(set: &mut BTreeSet<String>, text: &str) {
     for tok in tokenize_folded_words(text) {
         if tok.len() >= 2 {
@@ -983,8 +963,7 @@ fn extract_relevant_span(clean_excerpt: &str, target_tokens: &BTreeSet<String>) 
         return trimmed.to_string();
     }
     if target_tokens.is_empty() {
-        let s: String = trimmed.chars().take(240).collect();
-        return format!("{s}...");
+        return trimmed.chars().take(240).collect();
     }
 
     let mut best_span: Option<(usize, &str)> = None;
@@ -1008,13 +987,11 @@ fn extract_relevant_span(clean_excerpt: &str, target_tokens: &BTreeSet<String>) 
             if span.chars().count() <= 240 {
                 return span.to_string();
             }
-            let s: String = span.chars().take(240).collect();
-            return format!("{s}...");
+            return span.chars().take(240).collect();
         }
     }
 
-    let s: String = trimmed.chars().take(240).collect();
-    format!("{s}...")
+    trimmed.chars().take(240).collect()
 }
 
 struct CitationFixContext<'a> {
@@ -1048,93 +1025,15 @@ fn finalize_citation_list(citations: &mut [EvidenceCitation], fix_ctx: &Citation
     }
 }
 
-fn combined_active_text_for_question(
-    req: &DecisionsRequest,
-    qspec: &DecisionQuestionSpec,
-    prepared: &PreparedDecisionsInput,
-    resp: &DecisionsResponse,
-) -> String {
-    if prepared.sanitized_request.evidence.is_empty() {
-        return prepared
-            .clean_excerpt_by_id
-            .get("inline_state")
-            .cloned()
-            .unwrap_or_default();
-    }
-    let mut q_tokens = BTreeSet::new();
-    let mut push = |s: &str| {
-        for w in tokenize_folded_words(s) {
-            if w.len() >= 2 {
-                q_tokens.insert(w);
-            }
-        }
-    };
-    if let Some(instr) = &qspec.instructions {
-        if let Some(s) = instr.as_str() {
-            push(s);
-        } else {
-            push(&instr.to_string());
-        }
-    }
-    if let Some(p) = &qspec.proposition {
-        push(p);
-    }
-    if let Some(crit) = &qspec.criteria {
-        if let Ok(cands) = candidates_from_criteria(crit) {
-            for c in cands {
-                push(&c.description);
-            }
-        }
-    }
-    if let Some(hint) = &req.decision_prompt {
-        push(hint);
-    }
-
-    let mut ranked: Vec<(&str, f64, &str)> = prepared
-        .sanitized_request
-        .evidence
-        .iter()
-        .filter(|ev| {
-            resp.evidence_summary
-                .items
-                .iter()
-                .any(|a| a.id == ev.id && a.accepted)
-        })
-        .filter_map(|ev| {
-            let txt = prepared.clean_excerpt_by_id.get(&ev.id)?.as_str();
-            let toks: BTreeSet<String> = tokenize_folded_words(txt).into_iter().collect();
-            let rel = if q_tokens.is_empty() || toks.is_empty() {
-                0.1 * ev.trust_tier.weight()
-            } else {
-                let hits = q_tokens
-                    .iter()
-                    .filter(|t| t.len() >= 2 && toks.contains(*t))
-                    .count();
-                let denom = q_tokens.len().clamp(1, 8) as f64;
-                ((hits as f64 / denom).min(1.0) * ev.trust_tier.weight())
-                    .max(0.05 * ev.trust_tier.weight())
-            };
-            Some((ev.id.as_str(), rel, txt))
-        })
-        .collect();
-    ranked.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(b.0)));
-    ranked.truncate(8);
-    ranked
-        .into_iter()
-        .map(|(_, _, txt)| txt)
-        .collect::<Vec<_>>()
-        .join(". ")
-}
-
 /// Enforce post-evaluation probability semantics, duplicate-description ambiguity abstention,
 /// span-verified citation attribution, original SHA-256/audit flags, and `action_authorized = false`.
 pub fn postprocess_decisions_response(
     req: &DecisionsRequest,
     prepared: &PreparedDecisionsInput,
     resp: &mut DecisionsResponse,
-    semantic_models_by_qid: &HashMap<String, Option<&SemanticCompilerModel>>,
-    continual_store: Option<&ContinualSemanticStore>,
-    continual_banks_by_qid: &HashMap<String, Option<SemanticAdapterBank>>,
+    _semantic_models_by_qid: &HashMap<String, Option<&SemanticCompilerModel>>,
+    _continual_store: Option<&ContinualSemanticStore>,
+    _continual_banks_by_qid: &HashMap<String, Option<SemanticAdapterBank>>,
 ) {
     resp.action_authorized = false;
 
@@ -1178,8 +1077,6 @@ pub fn postprocess_decisions_response(
         .untrusted_count
         .saturating_add(extra_untrusted);
 
-    let evidence_snapshot = resp.clone();
-
     for (qid, ans) in &mut resp.answers {
         ans.action_authorized = false;
         let Some(qspec) = req.questions.get(qid) else {
@@ -1202,91 +1099,29 @@ pub fn postprocess_decisions_response(
             }
         }
 
-        // Handle Choice duplicate descriptions and bind Choice probabilities to the actual model path.
-        if qspec.question_type == DecisionQuestionType::Choice {
-            if choice_has_duplicate_descriptions(qspec) {
-                ans.status = DecisionResolutionStatus::Abstained;
-                ans.answer = Value::Null;
-                ans.probabilities.clear();
-                ans.confidence = 0.0;
-                ans.calibrated_probability = None;
-                ans.calibration_status = "uncalibrated".to_string();
-                ans.citations.clear();
-                ans.contradicting_citations.clear();
-                ans.reasoning =
-                    "abstained due to ambiguous duplicate candidate descriptions".to_string();
-                ans.refusal_reason = Some("ambiguous_duplicate_candidate_descriptions".to_string());
-                ans.order_invariant = Some(false);
-                ans.id_invariant = Some(false);
-                continue;
-            }
-
-            if ans.status == DecisionResolutionStatus::Resolved {
-                let slots = canonical_choice_slots(qspec);
-                let pairs: Vec<(String, String)> = slots
-                    .iter()
-                    .enumerate()
-                    .map(|(i, (_, _, desc))| (format!("slot_{i:03}"), desc.clone()))
-                    .collect();
-                let model_opt = semantic_models_by_qid.get(qid).copied().flatten();
-                let bank_opt = continual_banks_by_qid.get(qid).and_then(|b| b.as_ref());
-                let active_combined_text =
-                    combined_active_text_for_question(req, qspec, prepared, &evidence_snapshot);
-
-                if ans.reasoning.contains("via continual_semantic_choice") {
-                    if let (Some(store), Some(bank), Some(model)) =
-                        (continual_store, bank_opt, model_opt)
-                    {
-                        let out =
-                            store.score_with_bank(model, Some(bank), &active_combined_text, &pairs);
-                        let mut bound = BTreeMap::new();
-                        for r in &out.ranking {
-                            if let Some(idx) = r
-                                .label
-                                .strip_prefix("slot_")
-                                .and_then(|s| s.parse::<usize>().ok())
-                            {
-                                if let Some((_, orig_label, _)) = slots.get(idx) {
-                                    bound.insert(
-                                        orig_label.clone(),
-                                        (r.compatibility_prob * 1_000_000.0).round() / 1_000_000.0,
-                                    );
-                                }
-                            }
-                        }
-                        if !bound.is_empty() {
-                            ans.probabilities = bound;
-                        }
-                    } else {
-                        ans.probabilities.clear();
-                    }
-                } else if ans.reasoning.contains("via semantic_v95_choice") {
-                    if let Some(model) = model_opt {
-                        let out = decide_v95_choice(model, &active_combined_text, &pairs);
-                        let mut bound = BTreeMap::new();
-                        for r in &out.ranking {
-                            if let Some(idx) = r
-                                .label
-                                .strip_prefix("slot_")
-                                .and_then(|s| s.parse::<usize>().ok())
-                            {
-                                if let Some((_, orig_label, _)) = slots.get(idx) {
-                                    bound.insert(
-                                        orig_label.clone(),
-                                        (r.compatibility_prob * 1_000_000.0).round() / 1_000_000.0,
-                                    );
-                                }
-                            }
-                        }
-                        if !bound.is_empty() {
-                            ans.probabilities = bound;
-                        }
-                    } else {
-                        ans.probabilities.clear();
-                    }
-                }
-            }
+        // Handle Choice duplicate descriptions without changing canonical probabilities.
+        if qspec.question_type == DecisionQuestionType::Choice
+            && choice_has_duplicate_descriptions(qspec)
+        {
+            ans.status = DecisionResolutionStatus::Abstained;
+            ans.answer = Value::Null;
+            ans.probabilities.clear();
+            ans.confidence = 0.0;
+            ans.calibrated_probability = None;
+            ans.calibration_status = "uncalibrated".to_string();
+            ans.citations.clear();
+            ans.contradicting_citations.clear();
+            ans.reasoning =
+                "abstained due to ambiguous duplicate candidate descriptions".to_string();
+            ans.refusal_reason = Some("ambiguous_duplicate_candidate_descriptions".to_string());
+            ans.order_invariant = Some(false);
+            ans.id_invariant = Some(false);
+            continue;
         }
+
+        // The canonical evaluator already binds probabilities from the exact
+        // winning inference to caller labels. Do not re-infer or erase them
+        // here: research mode, scoped epochs and continual banks may differ.
 
         let target_tokens = target_tokens_for_answer(qspec, ans);
         let fix_ctx = CitationFixContext {

@@ -88,7 +88,7 @@
    "evidence_sha256": "e3192bcb133cc2690d2217fedfc1a846a8889e8739866cbd829ee90134cc7026",
    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "failure_category": "acceptance_policy_rejects_correct_top1",
-   "next_experiment": "Learn absolute applicability on top of the frozen ranking: accept the 120.6 mean correct-top-1 items currently rejected without admitting missing-set false accepts.",
+   "next_experiment": "Evaluate the new 384x3 representation and train on disjoint intent data before recalibration. Existing B1/B2/B3 candidates were rejected.",
    "blocker": null
   },
   {
@@ -106,7 +106,7 @@
    "evidence_sha256": "e3192bcb133cc2690d2217fedfc1a846a8889e8739866cbd829ee90134cc7026",
    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "failure_category": "representation_ranking_ceiling",
-   "next_experiment": "Representation pivot for CLINC150: top-1 ceiling is 54.8% (sd 0.4pp), so threshold work cannot reach 65%. Train a candidate-conditioned reranker or unfreeze the contextual backbone.",
+   "next_experiment": "Evaluate the new 384x3 representation and train on disjoint intent data before recalibration. Existing B1/B2/B3 candidates were rejected.",
    "blocker": null
   },
   {
@@ -124,7 +124,7 @@
    "evidence_sha256": "e3192bcb133cc2690d2217fedfc1a846a8889e8739866cbd829ee90134cc7026",
    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "failure_category": "representation_ranking_ceiling",
-   "next_experiment": "Representation pivot for unseen transfer: top-1 ceiling is 64.6%, so cross-domain training (partial unfreezing, listwise ranking, multilingual alignment) is required.",
+   "next_experiment": "Evaluate the new 384x3 representation and train on disjoint intent data before recalibration. Existing B1/B2/B3 candidates were rejected.",
    "blocker": null
   },
   {
@@ -268,7 +268,7 @@
    "evidence_sha256": "e3192bcb133cc2690d2217fedfc1a846a8889e8739866cbd829ee90134cc7026",
    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "failure_category": "calibration_policy_variance_across_seeds",
-   "next_experiment": "Cross-fitted, item-grouped calibration so acceptance-policy variance stops dominating the 10.05pp seed spread.",
+   "next_experiment": "Evaluate the new 384x3 representation and train on disjoint intent data before recalibration. Existing B1/B2/B3 candidates were rejected.",
    "blocker": null
   },
   {
@@ -281,13 +281,13 @@
    "baseline": null,
    "current": null,
    "remaining_gap": null,
-   "state": "PENDING",
+   "state": "VALIDATION_PENDING",
    "evidence_path": "data/audit/v9/v9.9.3/forgetting.json",
    "evidence_sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d",
    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "failure_category": null,
-   "next_experiment": null,
-   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
+   "next_experiment": "Rebuild under the final source identity and rerun the registered continual evaluation.",
+   "blocker": "Individual observations now meet the numerical target, with active adapters. Integrate candidate-bound, source-bound evidence into the complete acceptance manifest."
   },
   {
    "id": "G13",
@@ -299,13 +299,13 @@
    "baseline": null,
    "current": null,
    "remaining_gap": null,
-   "state": "PENDING",
+   "state": "VALIDATION_PENDING",
    "evidence_path": "data/audit/v9/v9.9.3/restart-parity.json",
    "evidence_sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d",
    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "failure_category": null,
-   "next_experiment": null,
-   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
+   "next_experiment": "Rebuild under the final source identity and rerun the registered continual evaluation.",
+   "blocker": "Individual observations now meet the numerical target, with active adapters. Integrate candidate-bound, source-bound evidence into the complete acceptance manifest."
   },
   {
    "id": "R01",
@@ -322,7 +322,7 @@
    "evidence_sha256": "e3192bcb133cc2690d2217fedfc1a846a8889e8739866cbd829ee90134cc7026",
    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "failure_category": "applicability_accepts_when_no_valid_candidate",
-   "next_experiment": "Train gold-candidate-absent negatives (near-topic, confusable, contradictory) so the missing-set false-accept rate falls from 24% to <=8% at the same operating point.",
+   "next_experiment": "Evaluate the new 384x3 representation and train on disjoint intent data before recalibration. Existing B1/B2/B3 candidates were rejected.",
    "blocker": null
   },
   {
@@ -376,7 +376,7 @@
    "evidence_sha256": "e3192bcb133cc2690d2217fedfc1a846a8889e8739866cbd829ee90134cc7026",
    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "failure_category": "acceptance_policy_rejects_correct_top1",
-   "next_experiment": "Joint constrained calibration: maximise correct resolution subject to FAR<=8% and selective accuracy>=90% on one shared operating point.",
+   "next_experiment": "Evaluate the new 384x3 representation and train on disjoint intent data before recalibration. Existing B1/B2/B3 candidates were rejected.",
    "blocker": null
   },
   {
@@ -394,7 +394,7 @@
    "evidence_sha256": "e3192bcb133cc2690d2217fedfc1a846a8889e8739866cbd829ee90134cc7026",
    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "failure_category": null,
-   "next_experiment": null,
+   "next_experiment": "Evaluate the new 384x3 representation and train on disjoint intent data before recalibration. Existing B1/B2/B3 candidates were rejected.",
    "blocker": null
   },
   {
@@ -484,7 +484,7 @@
    "evidence_sha256": "951e112e903abfc44c3e834f7e9a2d5e5aaf9bfcc35255d123a104a77fdf7bb0",
    "candidate_sha256": null,
    "failure_category": null,
-   "next_experiment": null,
+   "next_experiment": "Re-evaluate the fixed research CLI and bind its exact source and executable; retain existing formal observations until the full qualification is regenerated.",
    "blocker": null
   },
   {
@@ -497,12 +497,12 @@
    "baseline": null,
    "current": 0.7375690607734806,
    "remaining_gap": 0.162431,
-   "state": "EXPERIMENT_FAILED",
+   "state": "REGRESSION_FAILED",
    "evidence_path": "data/audit/v9/v9.9.3/decisions-regression.json",
    "evidence_sha256": "951e112e903abfc44c3e834f7e9a2d5e5aaf9bfcc35255d123a104a77fdf7bb0",
    "candidate_sha256": null,
    "failure_category": null,
-   "next_experiment": null,
+   "next_experiment": "Evaluate independent rubric-level evidence relations using explicit cumulative/exclusive semantics without concatenating incompatible criteria.",
    "blocker": null
   },
   {
@@ -520,7 +520,7 @@
    "evidence_sha256": "951e112e903abfc44c3e834f7e9a2d5e5aaf9bfcc35255d123a104a77fdf7bb0",
    "candidate_sha256": null,
    "failure_category": null,
-   "next_experiment": null,
+   "next_experiment": "Re-evaluate the fixed research CLI and bind its exact source and executable; retain existing formal observations until the full qualification is regenerated.",
    "blocker": null
   },
   {
@@ -533,13 +533,13 @@
    "baseline": null,
    "current": null,
    "remaining_gap": null,
-   "state": "PENDING",
+   "state": "VALIDATION_PENDING",
    "evidence_path": "data/audit/v9/v9.9.3/evidence-relation.json",
    "evidence_sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d",
    "candidate_sha256": null,
    "failure_category": null,
    "next_experiment": null,
-   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
+   "blocker": "Numeric target met in candidate-bound research; final manifest and full engineering qualification still required."
   },
   {
    "id": "D05",
@@ -557,7 +557,7 @@
    "candidate_sha256": null,
    "failure_category": null,
    "next_experiment": null,
-   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
+   "blocker": "Independent per-question supported-answer labels are not available."
   },
   {
    "id": "D06",
@@ -575,7 +575,7 @@
    "candidate_sha256": null,
    "failure_category": null,
    "next_experiment": null,
-   "blocker": "Requires >=300 independently human-reviewed questions with a hashed attestation; no independent review is established."
+   "blocker": "Requires independently human-reviewed development holdout: >=300 questions, >=30 per primitive, signed or independently attributable review inventory. Do not self-attest."
   },
   {
    "id": "D07",
@@ -593,7 +593,7 @@
    "candidate_sha256": null,
    "failure_category": null,
    "next_experiment": null,
-   "blocker": "Requires >=300 independently human-reviewed questions with a hashed attestation; no independent review is established."
+   "blocker": "Requires independently human-reviewed development holdout: >=300 questions, >=30 per primitive, signed or independently attributable review inventory. Do not self-attest."
   },
   {
    "id": "D08",
@@ -605,13 +605,13 @@
    "baseline": null,
    "current": null,
    "remaining_gap": null,
-   "state": "PENDING",
+   "state": "VALIDATION_PENDING",
    "evidence_path": "data/audit/v9/v9.9.3/decisions-regression.json",
    "evidence_sha256": "951e112e903abfc44c3e834f7e9a2d5e5aaf9bfcc35255d123a104a77fdf7bb0",
    "candidate_sha256": null,
    "failure_category": null,
    "next_experiment": null,
-   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
+   "blocker": "Numeric target met in candidate-bound research; final manifest and full engineering qualification still required."
   },
   {
    "id": "D09",
@@ -628,7 +628,7 @@
    "evidence_sha256": "951e112e903abfc44c3e834f7e9a2d5e5aaf9bfcc35255d123a104a77fdf7bb0",
    "candidate_sha256": null,
    "failure_category": null,
-   "next_experiment": null,
+   "next_experiment": "Re-evaluate the fixed research CLI and bind its exact source and executable; retain existing formal observations until the full qualification is regenerated.",
    "blocker": null
   },
   {
@@ -647,9 +647,312 @@
    "candidate_sha256": null,
    "failure_category": null,
    "next_experiment": null,
-   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
+   "blocker": "A complete gold-bound action/governance corpus has not been measured."
   }
  ],
  "promotion_eligible": false,
- "next_action": "Two independent tracks: (1) per-item capture for the NLI/quantity/STS/Score/forgetting suites so the remaining gates become measurable; (2) an isolated research Decisions evaluator; (3) an applicability head for Banking77 and a representation pivot for CLINC150/unseen transfer."
+ "next_action": "Repair Score citation regression with explicit criterion-level evidence and improve zero-shot representation using independently supervised hard negatives. Requalify all 32 gates on a single final source, including new paired continual evidence and canonical probability traces; D06/D07 require independent human review.",
+ "local_source_qualification_pending": true,
+ "research_checkpoint": {
+  "status": "VALIDATION_PENDING",
+  "evidence_class": "development diagnostics, not qualification",
+  "frozen_candidate_unchanged": true,
+  "completed_experiments": [
+   "workstream-b-reranker-indexfix-seed104.json",
+   "workstream-b-backbone-seed104.json",
+   "workstream-b-episodic-seed104.json",
+   "workstream-c-evidence-relation-seed104.json",
+   "decisions-research-utf8.json",
+   "decisions-research-relation-seed104.json",
+   "nli-teacher-minilm-cal-screen.json"
+  ],
+  "capacity_experiment": "v99_3_capacity384x3_s1400_seed104",
+  "historical_gate_summary_not_requalified": true,
+  "experiments": [
+   {
+    "experiment_id": "B1-index-mapping-repair",
+    "hypothesis": "Correct pool-local candidate indices before indexing global cached text rows",
+    "candidate_sha256": "a67fb344e0ae489ff8302540c9610c0a9dd2d2e5d81e353ba3fa3b253de7b3c3",
+    "training_evidence": {
+     "path": "data/audit/v9/v9.9.3/workstream-b-reranker-indexfix-seed104.json",
+     "sha256": "3852a64ae7050dc4a15c57b08b170712c33522500ce39278bffbfe2574f32e25"
+    },
+    "evaluation_evidence": {
+     "path": "data/audit/v9/v9.9.3/workstream-b-indexfix-full-eval.txt",
+     "sha256": "78d94c29ad3d8e37444f6b1282e83b3da0cdd19956fd9ab0cc33dbb43236d9fe",
+     "executable_sha256": "89289418c8b75409a9cf10ac8620ebe4aa4bb1fc6f7df190c93d7c364a2684b0"
+    },
+    "measured_outcome": {
+     "banking77": {
+      "top1": 0.72,
+      "correct_resolution": 0.12666666666666668,
+      "missing_far": 0.03,
+      "selective_accuracy": 0.95,
+      "latency_us_p50": 6611.1
+     },
+     "clinc150": {
+      "top1": 0.52,
+      "correct_resolution": 0.03333333333333333,
+      "missing_far": 0.0,
+      "selective_accuracy": 0.9090909090909091,
+      "latency_us_p50": 6172.2
+     },
+     "v96_unseen_transfer": {
+      "top1": 0.6458333333333334,
+      "correct_resolution": 0.07291666666666667,
+      "missing_far": 0.0,
+      "selective_accuracy": 1.0,
+      "latency_us_p50": 4590.3
+     },
+     "score_v94": {
+      "accepted_exact": 0.6428571428571429,
+      "coverage": 0.8521739130434782,
+      "ece": 0.13292180634652312
+     },
+     "noul_v87": 1.0
+    },
+    "decision": "REJECTED_FOR_PROMOTION",
+    "evidence_class": "development diagnostics; existing evaluator binary, not current-source full qualification"
+   },
+   {
+    "experiment_id": "B2-partial-backbone",
+    "hypothesis": "Jointly update the last contextual block and candidate ranking heads",
+    "candidate_sha256": "cba68a2c70015583eb46a113e69d8529c322b2be9f2f72904acd219463855691",
+    "training_evidence": {
+     "path": "data/audit/v9/v9.9.3/workstream-b-backbone-seed104.json",
+     "sha256": "8cbe82637a609f8eb9ff8f1e64f0745ec6f54d413ac5699440e7d2879572c672"
+    },
+    "evaluation_evidence": {
+     "path": "data/audit/v9/v9.9.3/workstream-b-backbone-full-eval.txt",
+     "sha256": "5b9b036087dc026220275a7435327d258e6e597cb3df3bd46bc90d41dd0ca0db",
+     "executable_sha256": "89289418c8b75409a9cf10ac8620ebe4aa4bb1fc6f7df190c93d7c364a2684b0"
+    },
+    "measured_outcome": {
+     "banking77": {
+      "top1": 0.7,
+      "correct_resolution": 0.17333333333333334,
+      "missing_far": 0.04,
+      "selective_accuracy": 0.9122807017543859,
+      "latency_us_p50": 6949.5
+     },
+     "clinc150": {
+      "top1": 0.48,
+      "correct_resolution": 0.07,
+      "missing_far": 0.01,
+      "selective_accuracy": 0.9130434782608695,
+      "latency_us_p50": 5939.200000000001
+     },
+     "v96_unseen_transfer": {
+      "top1": 0.6041666666666666,
+      "correct_resolution": 0.09375,
+      "missing_far": 0.0,
+      "selective_accuracy": 1.0,
+      "latency_us_p50": 4709.1
+     },
+     "score_v94": {
+      "accepted_exact": 0.65,
+      "coverage": 0.8695652173913043,
+      "ece": 0.13715356379657012
+     },
+     "noul_v87": 1.0
+    },
+    "decision": "REJECTED_FOR_PROMOTION",
+    "evidence_class": "development diagnostics; existing evaluator binary, not current-source full qualification"
+   },
+   {
+    "experiment_id": "B3-episodic-support",
+    "hypothesis": "Vary within-intent support examples in training episodes without test labels",
+    "candidate_sha256": "d035138910919d9d215ac16a5daea0c9badd3fcb17225aa5c33e20faadc6237b",
+    "training_evidence": {
+     "path": "data/audit/v9/v9.9.3/workstream-b-episodic-seed104.json",
+     "sha256": "40201b91c42cd441bddcb27a977b553c89e332f96b496daa0f620bd9eeec62ba"
+    },
+    "evaluation_evidence": {
+     "path": "data/audit/v9/v9.9.3/workstream-b-episodic-full-eval.txt",
+     "sha256": "524ab17624adbd5bf8dc8bcde82fc40791efb039c33245b5c9c5d78d8b262a84",
+     "executable_sha256": "89289418c8b75409a9cf10ac8620ebe4aa4bb1fc6f7df190c93d7c364a2684b0"
+    },
+    "measured_outcome": {
+     "banking77": {
+      "top1": 0.74,
+      "correct_resolution": 0.19,
+      "missing_far": 0.03,
+      "selective_accuracy": 0.9193548387096774,
+      "latency_us_p50": 7647.9
+     },
+     "clinc150": {
+      "top1": 0.4766666666666667,
+      "correct_resolution": 0.03333333333333333,
+      "missing_far": 0.0,
+      "selective_accuracy": 1.0,
+      "latency_us_p50": 6046.2
+     },
+     "v96_unseen_transfer": {
+      "top1": 0.59375,
+      "correct_resolution": 0.08333333333333333,
+      "missing_far": 0.0,
+      "selective_accuracy": 1.0,
+      "latency_us_p50": 4755.4
+     },
+     "score_v94": {
+      "accepted_exact": 0.64,
+      "coverage": 0.8695652173913043,
+      "ece": 0.11287393527603219
+     },
+     "noul_v87": 1.0
+    },
+    "decision": "REJECTED_FOR_PROMOTION",
+    "evidence_class": "development diagnostics; existing evaluator binary, not current-source full qualification"
+   },
+   {
+    "experiment_id": "B4-capacity384x3",
+    "hypothesis": "Increase model dimension to 384 and contextual depth to three",
+    "candidate_sha256": "4840fa6eed7ff516b6e2ce0522d57f6d57cc9db38663b3844d63d8affa5f629f",
+    "training_evidence": {
+     "path": "data/audit/v9/v9.9.3/v99_3_capacity384x3_s1400_seed104.json",
+     "sha256": "68df1a095f2a1f15cd2b38509b91155698c72caaad360b0ea77e9b9699c60114"
+    },
+    "evaluation_evidence": {
+     "path": "data/audit/v9/v9.9.3/workstream-b-capacity-full-eval.txt",
+     "sha256": "b04b5244459cbfaab06fb1ce77631078ec44c820ddc0e305af4c5410a8693259",
+     "executable_sha256": "89289418c8b75409a9cf10ac8620ebe4aa4bb1fc6f7df190c93d7c364a2684b0"
+    },
+    "measured_outcome": {
+     "banking77": {
+      "top1": 0.7033333333333334,
+      "correct_resolution": 0.3933333333333333,
+      "missing_far": 0.15,
+      "selective_accuracy": 0.8428571428571429,
+      "latency_us_p50": 21246.7
+     },
+     "clinc150": {
+      "top1": 0.5033333333333333,
+      "correct_resolution": 0.14333333333333334,
+      "missing_far": 0.01,
+      "selective_accuracy": 0.9555555555555556,
+      "latency_us_p50": 21950.8
+     },
+     "v96_unseen_transfer": {
+      "top1": 0.59375,
+      "correct_resolution": 0.23958333333333334,
+      "missing_far": 0.0,
+      "selective_accuracy": 0.9583333333333334,
+      "latency_us_p50": 9760.6
+     },
+     "score_v94": {
+      "accepted_exact": 0.6774193548387096,
+      "coverage": 0.808695652173913,
+      "ece": 0.125355162394306
+     },
+     "noul_v87": 0.9696969696969697
+    },
+    "decision": "REJECTED_FOR_PROMOTION",
+    "evidence_class": "development diagnostics; existing evaluator binary, not current-source full qualification"
+   },
+   {
+    "experiment_id": "C1-evidence-relation",
+    "hypothesis": "Train Noul relation specialist on registered supervision with Score replay",
+    "candidate_sha256": "b28d19a1bbbbace030d622cf596d3cda304021e068d388d22799cf5493b79afb",
+    "training_evidence": {
+     "path": "data/audit/v9/v9.9.3/workstream-c-evidence-relation-seed104.json",
+     "sha256": "559316beb56796e542b3e7c2cedcbcbb8fee979330f7ee1355f9a6a0c9fbf68b"
+    },
+    "evaluation_evidence": {
+     "path": "data/audit/v9/v9.9.3/workstream-c-evidence-relation-full-eval.txt",
+     "sha256": "32a9e5557a16e20f157fb0a6c091b05540b98d70c2adf58da67438e8a73d5784",
+     "executable_sha256": "89289418c8b75409a9cf10ac8620ebe4aa4bb1fc6f7df190c93d7c364a2684b0"
+    },
+    "measured_outcome": {
+     "banking77": {
+      "top1": 0.7233333333333334,
+      "correct_resolution": 0.4633333333333333,
+      "missing_far": 0.25,
+      "selective_accuracy": 0.7897727272727273,
+      "latency_us_p50": 7165.3
+     },
+     "clinc150": {
+      "top1": 0.5533333333333333,
+      "correct_resolution": 0.17666666666666667,
+      "missing_far": 0.02,
+      "selective_accuracy": 0.8688524590163934,
+      "latency_us_p50": 5855.3
+     },
+     "v96_unseen_transfer": {
+      "top1": 0.65625,
+      "correct_resolution": 0.3125,
+      "missing_far": 0.0,
+      "selective_accuracy": 0.9375,
+      "latency_us_p50": 4773.0
+     },
+     "score_v94": {
+      "accepted_exact": 0.6363636363636364,
+      "coverage": 0.8608695652173913,
+      "ece": 0.15059850473851794
+     },
+     "noul_v87": 0.9696969696969697
+    },
+    "decision": "REJECTED_FOR_PROMOTION",
+    "evidence_class": "development diagnostics; existing evaluator binary, not current-source full qualification"
+   }
+  ],
+  "capacity_experiment_status": "REJECTED_FOR_PROMOTION",
+  "decisions_evaluation_files": [
+   "decisions-research-canonical-seed104.json",
+   "decisions-research-canonical-relation-seed104.json"
+  ],
+  "local_acceptance_verifier": {
+   "path": "data/audit/v9/v9.9.3/acceptance-local-direct-development.json",
+   "sha256": "2f0f2773da9862ad40946f46f3b7ff51058f15ee7d8437539cc7b10f1421a3c9",
+   "exit_code": 1,
+   "reason": "baseline complete source snapshot identity mismatch"
+  },
+  "focused_validation": {
+   "python_tests_passed": 42,
+   "serving_decisions_tests_passed": 3,
+   "serving_clippy_exit": 0,
+   "minimal_research_cli_build_exit": 0,
+   "full_workspace_tests_requalified": false,
+   "models_decisions_tests_passed": 13,
+   "targeted_clippy_exit": 0
+  },
+  "continual_learning": {
+   "path": "data/audit/v9/v9.9.3/continual-research-seed104.json",
+   "sha256": "99e8f16cb726ad1ba12ed1de98c3e8b0782dc80a750cbcdbcffd7dba1d1c99f0",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "executable_sha256": "ebadb4ff2a18f92b2108959d400124974ca4573970587178c7ef51de2705e40a",
+   "diagnostics": {
+    "forgetting_max_drop": 0.0,
+    "restart_exact": 1.0,
+    "paired_cases": 1054,
+    "restart_decisions": 400
+   },
+   "promotions": {
+    "domain_a_after_a": true,
+    "domain_b_after_b": true,
+    "domain_c_after_c": true
+   },
+   "formal_qualification": false,
+   "limitations": [
+    "Compiled source snapshot was not embedded; fresh full-source qualification is required.",
+    "The run uses registered offline supervision, not live external teacher calls."
+   ]
+  },
+  "decisions_evidence_coherence": {
+   "path": "data/audit/v9/v9.9.3/decisions-research-evidence-coherence-seed104.json",
+   "sha256": "b30ecbee41d4afa25691685559b739fd69e16dff190eaf5074737b0a0deb19a8",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "executable_sha256": "86270edf51eb5f799c6e2a7ce24d4dbb237d46393b1211ef5654ed2c10283b67",
+   "answer_accuracy": 0.3625,
+   "citation_polarity_before": 0.7375690607734806,
+   "citation_polarity_after": 0.7071823204419889,
+   "exact_grounding": 1.0,
+   "decisive_evidence_recall": 0.6568627450980392,
+   "probability_changes": 0,
+   "unauthorized_actions": 0,
+   "questions": 240,
+   "decision": "REGRESSION_FAILED",
+   "regression": "Score citation polarity fell from 108/144 to 97/144; Noul and Choice unchanged",
+   "formal_qualification": false
+  }
+ }
 }

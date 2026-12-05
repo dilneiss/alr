@@ -32,10 +32,12 @@ ALR is a **25-crate Rust Cargo Workspace** (`alr-core`, `alr-memory`, `alr-learn
 * `alr-semantic` (optional feature only): CPU ONNX encoder/NLI backend with strict SHA-256/revision verification; the minimal `--no-default-features` profile compiles and runs completely without ONNX.
 * `alr-serving`, `alr-serve`, `alr-mcp`, `alr-cli`: Canonical REST/MCP/CLI headless serving (`POST /v1/decisions`, MCP `alr.decisions.evaluate`, `alr decisions`), artifact governance (`ArtifactService`), fail-closed live learning lifecycle (`LearningService`, `KnowledgeService`), and unified CLI (`alr`).
 
-**V9.9.3 mission status: IN_PROGRESS / NOT PROMOTED (2026-12-05).** The engineering
-gate passes on executed, content-addressed logs (`data/audit/v9/v9.9.3/regression.json`).
-The acceptance verifier reports 23 measured gates, 11 passing, 12 failing and 9
-unmeasured (D06/D07 blocked on independent human review), and exits nonzero.
+**V9.9.3 mission status: IN_PROGRESS / NOT PROMOTED (2026-12-05).** The last frozen
+qualification recorded 23 measured gates, 11 passing, 12 failing and 9 unmeasured.
+That historical engineering result does not qualify subsequent source changes.
+The current checkpoint is `data/audit/v9/v9.9.3/mission-state.json`; keep the
+32-gate contract unchanged and requalify the exact final source and binaries.
+D06/D07 remain blocked on independently reviewed development evidence.
 Eleven suites that previously emitted only aggregates now record raw per-item rows, and
 `alr decisions --research-artifact` measures a candidate before promotion without
 granting capability or authorizing any action.
@@ -57,6 +59,16 @@ Top-1 (0.7233) is already the correct-resolution ceiling. See
 representation, so the next executable experiment is the candidate-conditioned
 reranker (workstream B), not another acceptance-policy fit.
 Do not promote this round or treat it as accepted.
+
+**Continual research checkpoint:** `continual-research-seed104.json` records
+1,054 individually paired forgetting observations and 400 complete restart
+decisions. The A/B/C adapters were activated in the isolated test store; measured
+maximum forgetting was 0 and the restart stream digests matched exactly. G12/G13
+meet their numeric targets in this research run, but are not formally approved:
+the final compiled source snapshot was not embedded in the evaluator. Repeat the
+candidate-bound run with the final source identity and complete manifest.
+The research evaluator is `scripts/v9_9_3_eval_continual.py`; it rejects changing
+case inventories and refuses to credit base-only stability as learned retention.
 
 ---
 
