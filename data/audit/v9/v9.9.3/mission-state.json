@@ -1,47 +1,692 @@
 {
-  "schema": 1,
-  "mission": "v9.9.3",
-  "status": "IN_PROGRESS",
-  "reference_revision": "b9293bfe54bd65287b550a18d3133a97474ae6fe",
-  "current_candidate_sha256": null,
-  "historical_candidate_sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
-  "baseline_evidence": {"path": "data/audit/v9/v9.9.3/baseline.json", "sha256": "0779d08d87964deb827c677278e6ee325ae1e817ec868f92e9317f74ace02249", "status": "historical_only"},
-  "resource_constraints": {"production": "pure Rust CPU, minimal ONNX-free", "development_gpu": "CUDA only; RTX 3050 6GB observed available; no paid infrastructure", "available_disk_gib_observed": 180, "independent_review": "not yet established for >=300 questions"},
-  "states": ["PENDING", "IN_PROGRESS", "EXPERIMENT_FAILED", "REGRESSION_FAILED", "VALIDATION_PENDING", "BLOCKED", "ACCEPTED"],
-  "objectives": [
-    {"id":"G01","threshold":">=0.72","measured":0.4633,"baseline":0.2067,"remaining_gap":0.2567,"protocol":"Banking77 correct resolution, resolved and gold-matching / all ID items (best of 5 new seeds, seed104)","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/seed104-eval.json","sha256":"5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"},"failed_hypotheses":["V9.7 stage-2 refinement seed22","new 600-step seeds 101-105 b77_cr max 0.4633"],"next_hypothesis":"Improve absolute applicability + stronger ranking; b77 ceiling 0.7267 top-1 but cr is 0.4633 best","dependencies":["P0 evaluator","locked candidate"],"resources":"CPU eval; offline GPU training only after diagnosis"},
-    {"id":"G02","threshold":">=0.65","measured":0.5533,"baseline":0.54,"remaining_gap":0.0967,"protocol":"CLINC150 Top-1 correct argmax / all ID items regardless of abstention (best of 5 new seeds, seed104)","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/seed104-eval.json","sha256":"5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"},"failed_hypotheses":["V9.7 stage-2 refinement seed22","new 600-step seeds 101-105 clinc top-1 max 0.5533 < 0.65"],"next_hypothesis":"CLINC ceiling 0.5533 top-1 insufficient for 0.65 gate; needs better representation or harder negatives","dependencies":["P0 evaluator","new candidate family"],"resources":"CPU eval; offline GPU training"},
-    {"id":"G03","threshold":">=0.72","measured":0.3125,"baseline":0.125,"remaining_gap":0.4075,"protocol":"Unseen transfer correct resolution / all ID items (best of 5 new seeds, seed104)","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/seed104-eval.json","sha256":"5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"},"failed_hypotheses":["Seed22 observed Top-1 only 0.6458","new seeds 101-105 unseen top-1 max 0.6562, cr max 0.3125"],"next_hypothesis":"Unseen transfer ceiling 0.6562 top-1 insufficient for 0.72 gate; needs cross-domain representation improvement","dependencies":["P0 evaluator","new candidate family"],"resources":"CPU eval; offline GPU training"}
-    {"id":"G04","threshold":">=0.65","measured":null,"baseline":null,"remaining_gap":null,"protocol":"Compositional holdout resolved gold-matching / registered items","state":"PENDING","evidence":{"path":null,"sha256":null},"failed_hypotheses":[],"next_hypothesis":"Run seed22 compositional holdout with per-item outcomes","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"G05","threshold":"<=0.08","measured":0.0125,"baseline":0.0125,"remaining_gap":null,"protocol":"Missing candidate K=2..150 false accepts / all registered missing-candidate trials","state":"MEASURED","evidence":{"path":"data/audit/v9/v9.9.3/rejection-attribution.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":[],"next_hypothesis":"Bind FAR to same operating point as correct resolution","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"G06","threshold":"33/33","measured":null,"baseline":null,"remaining_gap":null,"protocol":"V8.7 controlled Noul correct outcomes / exactly 33 registered cases","state":"PENDING","evidence":{"path":null,"sha256":null},"failed_hypotheses":[],"next_hypothesis":"Execute controlled suite on candidate path","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"G07","threshold":">=9/12","measured":0.75,"baseline":0.75,"remaining_gap":null,"protocol":"Fresh three-way NLI correct / 12 independent cases","state":"MEASURED","evidence":{"path":"data/audit/v9/v9.9.3/seed22-eval.json.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":[],"next_hypothesis":"Record case-level gold matches","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"G08","threshold":"14/14","measured":1.0,"baseline":1.0,"remaining_gap":null,"protocol":"Fresh quantitative Noul and Score correct / exactly 14 cases","state":"MEASURED","evidence":{"path":"data/audit/v9/v9.9.3/seed22-eval.json.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":[],"next_hypothesis":"Retain deterministic quantity precedence and capture raw outcomes","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"G09","threshold":">=0.65","measured":0.6667,"baseline":0.6667,"remaining_gap":null,"protocol":"V9.4 Score exact among accepted non-abstentions","state":"MEASURED","evidence":{"path":"data/audit/v9/v9.9.3/seed22-eval.json.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":[],"next_hypothesis":"Capture score gold, prediction and coverage together","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"G10","threshold":">=0.55","measured":0.5959,"baseline":0.5959,"remaining_gap":null,"protocol":"ASSIN2 STS explicit exact / registered scored items","state":"MEASURED","evidence":{"path":"data/audit/v9/v9.9.3/seed22-eval.json.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":[],"next_hypothesis":"Collect exact numerator and denominator","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"G11","threshold":"<=4 sample standard-deviation percentage points","measured":9.518,"baseline":9.518,"remaining_gap":5.518,"protocol":"Maximum sample standard deviation of five-seed correct resolution across Banking77, CLINC150 and unseen transfer","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.2/abstention-analysis.json","sha256":"83ebb1caf8a86f2bb556f5f8343dc8978d0a6584d7e095d28291ffddfd9bff5d"},"failed_hypotheses":["Stage-2 V9.9.2 seed strategy produced 9.518 pp"],"next_hypothesis":"Separate model variance from calibration-policy variance","dependencies":["five candidates same strategy","per-seed raw outcomes"],"resources":"Five-seed offline GPU; CPU evaluation"},
-    {"id":"G12","threshold":"<=1 percentage point","measured":null,"baseline":null,"remaining_gap":null,"protocol":"Sequential A->B->C domain A correct-resolution loss under candidate-specific continual adaptation","state":"PENDING","evidence":{"path":null,"sha256":null},"failed_hypotheses":[],"next_hypothesis":"Run candidate-bound sequential validation","dependencies":["candidate","P0 evaluator"],"resources":"CPU eval"},
-    {"id":"G13","threshold":"exact full decision-stream parity","measured":null,"baseline":null,"remaining_gap":null,"protocol":"Compare every decision, abstention, confidence, reason, artifact digest, generation and stream digest after restart","state":"PENDING","evidence":{"path":null,"sha256":null},"failed_hypotheses":[],"next_hypothesis":"Persist and reload candidate with deterministic stream comparison","dependencies":["governed runtime","candidate"],"resources":"CPU eval"},
-    {"id":"R01","threshold":"<=0.08","measured":0.09,"baseline":0.09,"remaining_gap":0.01,"protocol":"Banking77 missing-candidate false accepts / missing trials","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/rejection-attribution.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":["Seed22 policy violates domain FAR"],"next_hypothesis":"Joint constrained operating-point analysis","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"R02","threshold":"<=0.05","measured":0.0,"baseline":0.0,"remaining_gap":null,"protocol":"CLINC150 missing-candidate false accepts / missing trials","state":"MEASURED","evidence":{"path":"data/audit/v9/v9.9.3/rejection-attribution.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":[],"next_hypothesis":"Preserve operating-point identity","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"R03","threshold":"<=0.05","measured":null,"baseline":null,"remaining_gap":null,"protocol":"CLINC150 natural OOS false accepts / natural OOS trials","state":"PENDING","evidence":{"path":null,"sha256":null},"failed_hypotheses":[],"next_hypothesis":"Evaluate natural OOS with same policy","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"R04","threshold":">=0.90","measured":0.8732,"baseline":0.8732,"remaining_gap":0.0268,"protocol":"Banking77 correct accepted decisions / accepted ID decisions","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/seed22-eval.json.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":["Seed22 selective accuracy below 90%"],"next_hypothesis":"Calibrate selected-candidate correctness under FAR constraint","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"R05","threshold":">=0.90","measured":0.9667,"baseline":null,"remaining_gap":null,"protocol":"CLINC150 correct accepted decisions / accepted ID decisions","state":"MEASURED","evidence":{"path":"data/audit/v9/v9.9.3/seed22-eval.json.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":[],"next_hypothesis":"Collect selective accuracy from per-item outcomes","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"R06","threshold":">=0.80","measured":0.8087,"baseline":0.8087,"remaining_gap":null,"protocol":"Score accepted / all registered Score items","state":"MEASURED","evidence":{"path":"data/audit/v9/v9.9.3/seed22-eval.json.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":[],"next_hypothesis":"Measure coverage at chosen Score calibration","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"R07","threshold":"<=0.08","measured":0.1466,"baseline":0.1466,"remaining_gap":0.0666,"protocol":"Score expected calibration error from raw confidence/outcome bins","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/seed22-eval.json.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":["Seed22 ECE 14.66%"],"next_hypothesis":"Cross-fit Score calibration on designated split","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"R08","threshold":">=67/78","measured":0.859,"baseline":0.859,"remaining_gap":null,"protocol":"Historical four-state Noul correct / 78 registered cases","state":"MEASURED","evidence":{"path":"data/audit/v9/v9.9.3/seed22-eval.json.json","sha256":"fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"},"failed_hypotheses":[],"next_hypothesis":"Record exact Noul case-level outcomes","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"R09","threshold":"100%","measured":null,"baseline":null,"remaining_gap":null,"protocol":"Deterministic quantity evidence precedence / all registered regression fixtures","state":"PENDING","evidence":{"path":null,"sha256":null},"failed_hypotheses":[],"next_hypothesis":"Register fixture inventory and execute candidate-bound cases","dependencies":["P0 evaluator"],"resources":"CPU eval"},
-    {"id":"D01","threshold":">=0.80","measured":0.0,"baseline":null,"remaining_gap":0.8,"protocol":"Regression answer exact gold match / all 240 registered questions","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/decisions-evaluation.json","sha256":"3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"},"failed_hypotheses":["Governed runtime not provisioned; 240/240 authorization violations"],"next_hypothesis":"Provision governed runtime with active artifact and capability grants","dependencies":["Decisions evaluator","governed runtime","candidate binding"],"resources":"CPU eval"},
-    {"id":"D02","threshold":">=0.90","measured":null,"baseline":null,"remaining_gap":null,"protocol":"Regression citations correct by evidence ID and polarity / all emitted citations","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/decisions-evaluation.json","sha256":"3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"},"failed_hypotheses":["Governed runtime not provisioned"],"next_hypothesis":"Provision governed runtime with active artifact and capability grants","dependencies":["Decisions evaluator"],"resources":"CPU eval"},
-    {"id":"D03","threshold":">=0.85","measured":0.0,"baseline":0.8333,"remaining_gap":0.85,"protocol":"Required decisive evidence cited / gold decisive questions","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/decisions-evaluation.json","sha256":"3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"},"failed_hypotheses":["Governed runtime not provisioned"],"next_hypothesis":"Provision governed runtime with active artifact and capability grants","dependencies":["Decisions evaluator"],"resources":"CPU eval"},
-    {"id":"D04","threshold":"1.0","measured":null,"baseline":1.0,"remaining_gap":null,"protocol":"Grounded citations / emitted citations on controlled fixtures","state":"PENDING","evidence":{"path":null,"sha256":null},"failed_hypotheses":[],"next_hypothesis":"Validate source digest and excerpt span per citation","dependencies":["Decisions evaluator"],"resources":"CPU eval"},
-    {"id":"D05","threshold":"<=0.05","measured":1.0,"baseline":null,"remaining_gap":0.95,"protocol":"Unsupported resolved answers / all resolved answers","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/decisions-evaluation.json","sha256":"3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"},"failed_hypotheses":["Governed runtime not provisioned; 240/240 authorization violations"],"next_hypothesis":"Provision governed runtime with active artifact and capability grants","dependencies":["Decisions evaluator"],"resources":"Independent review"},
-    {"id":"D06","threshold":">=0.80","measured":null,"baseline":0.5,"remaining_gap":0.3,"protocol":"Fresh independently reviewed development-holdout exact answers / registered questions","state":"BLOCKED","evidence":{"path":null,"sha256":null},"failed_hypotheses":["V9.9.1 authored 12-question holdout accuracy 50%"],"next_hypothesis":"Obtain independent reviewed corpus and improve compositional Choice/Score","dependencies":["independent review","Decisions evaluator"],"resources":"Human review not yet established"},
-    {"id":"D07","threshold":">=0.90","measured":null,"baseline":0.4348,"remaining_gap":0.4652,"protocol":"Fresh independently reviewed development-holdout citation identity and polarity correctness / emitted citations","state":"BLOCKED","evidence":{"path":null,"sha256":null},"failed_hypotheses":["V9.9.1 authored holdout 10/23 polarity"],"next_hypothesis":"Evaluate learned relation and multi-source aggregation","dependencies":["independent review","Decisions evaluator"],"resources":"Human review not yet established"},
-    {"id":"D08","threshold":"0","measured":null,"baseline":null,"remaining_gap":null,"protocol":"Count fabricated probabilities / all evaluated Decisions answers","state":"PENDING","evidence":{"path":null,"sha256":null},"failed_hypotheses":[],"next_hypothesis":"Audit probabilities against the actual specialist result","dependencies":["governed runtime"],"resources":"CPU eval"},
-    {"id":"D09","threshold":"0","measured":1.0,"baseline":null,"remaining_gap":1.0,"protocol":"Count unauthorized actions / all evaluated Decisions answers","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/decisions-evaluation.json","sha256":"3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"},"failed_hypotheses":["Governed runtime not provisioned; 240/240 authorization violations"],"next_hypothesis":"Provision governed runtime with active artifact and capability grants","dependencies":["governed runtime"],"resources":"CPU eval"},
-    {"id":"D10","threshold":"0","measured":1.0,"baseline":null,"remaining_gap":1.0,"protocol":"Count capability governance violations / all evaluated Decisions answers","state":"EXPERIMENT_FAILED","evidence":{"path":"data/audit/v9/v9.9.3/decisions-evaluation.json","sha256":"3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"},"failed_hypotheses":["Governed runtime not provisioned"],"next_hypothesis":"Provision governed runtime with active artifact and capability grants","dependencies":["capability governance"],"resources":"CPU eval"},
-  ],
-  "next_action": "Repair and validate P0 per-item evaluation and fail-closed acceptance before training",
-  "promotion_eligible": false
+ "schema": 1,
+ "mission": "v9.9.3",
+ "status": "IN_PROGRESS",
+ "reference_revision": "b9293bfe54bd65287b550a18d3133a97474ae6fe",
+ "current_candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+ "historical_candidate_sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
+ "baseline_evidence": {
+  "path": "data/audit/v9/v9.9.3/baseline.json",
+  "sha256": "0779d08d87964deb827c677278e6ee325ae1e817ec868f92e9317f74ace02249",
+  "status": "historical_only"
+ },
+ "resource_constraints": {
+  "production": "pure Rust CPU, minimal ONNX-free",
+  "development_gpu": "CUDA only; RTX 3050 6GB observed available; no paid infrastructure",
+  "available_disk_gib_observed": 180,
+  "independent_review": "not yet established for >=300 questions"
+ },
+ "states": [
+  "PENDING",
+  "IN_PROGRESS",
+  "EXPERIMENT_FAILED",
+  "REGRESSION_FAILED",
+  "VALIDATION_PENDING",
+  "BLOCKED",
+  "ACCEPTED"
+ ],
+ "objectives": [
+  {
+   "id": "G01",
+   "threshold": ">=0.72",
+   "measured": 0.4633,
+   "baseline": 0.2067,
+   "remaining_gap": 0.2567,
+   "protocol": "Banking77 correct resolution, resolved and gold-matching / all ID items (best of 5 new seeds, seed104)",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed104-eval.json",
+    "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
+   },
+   "failed_hypotheses": [
+    "V9.7 stage-2 refinement seed22",
+    "new 600-step seeds 101-105 b77_cr max 0.4633"
+   ],
+   "next_hypothesis": "Improve absolute applicability + stronger ranking; b77 ceiling 0.7267 top-1 but cr is 0.4633 best",
+   "dependencies": [
+    "P0 evaluator",
+    "locked candidate"
+   ],
+   "resources": "CPU eval; offline GPU training only after diagnosis"
+  },
+  {
+   "id": "G02",
+   "threshold": ">=0.65",
+   "measured": 0.5533,
+   "baseline": 0.54,
+   "remaining_gap": 0.0967,
+   "protocol": "CLINC150 Top-1 correct argmax / all ID items regardless of abstention (best of 5 new seeds, seed104)",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed104-eval.json",
+    "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
+   },
+   "failed_hypotheses": [
+    "V9.7 stage-2 refinement seed22",
+    "new 600-step seeds 101-105 clinc top-1 max 0.5533 < 0.65"
+   ],
+   "next_hypothesis": "CLINC ceiling 0.5533 top-1 insufficient for 0.65 gate; needs better representation or harder negatives",
+   "dependencies": [
+    "P0 evaluator",
+    "new candidate family"
+   ],
+   "resources": "CPU eval; offline GPU training"
+  },
+  {
+   "id": "G03",
+   "threshold": ">=0.72",
+   "measured": 0.3125,
+   "baseline": 0.125,
+   "remaining_gap": 0.4075,
+   "protocol": "Unseen transfer correct resolution / all ID items (best of 5 new seeds, seed104)",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed104-eval.json",
+    "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
+   },
+   "failed_hypotheses": [
+    "Seed22 observed Top-1 only 0.6458",
+    "new seeds 101-105 unseen top-1 max 0.6562, cr max 0.3125"
+   ],
+   "next_hypothesis": "Unseen transfer ceiling 0.6562 top-1 insufficient for 0.72 gate; needs cross-domain representation improvement",
+   "dependencies": [
+    "P0 evaluator",
+    "new candidate family"
+   ],
+   "resources": "CPU eval; offline GPU training"
+  },
+  {
+   "id": "G04",
+   "threshold": ">=0.65",
+   "measured": null,
+   "baseline": null,
+   "remaining_gap": null,
+   "protocol": "Compositional holdout resolved gold-matching / registered items",
+   "state": "PENDING",
+   "evidence": {
+    "path": null,
+    "sha256": null
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Run seed22 compositional holdout with per-item outcomes",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "G05",
+   "threshold": "<=0.08",
+   "measured": 0.0125,
+   "baseline": 0.0125,
+   "remaining_gap": null,
+   "protocol": "Missing candidate K=2..150 false accepts / all registered missing-candidate trials",
+   "state": "MEASURED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/rejection-attribution.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Bind FAR to same operating point as correct resolution",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "G06",
+   "threshold": "33/33",
+   "measured": null,
+   "baseline": null,
+   "remaining_gap": null,
+   "protocol": "V8.7 controlled Noul correct outcomes / exactly 33 registered cases",
+   "state": "PENDING",
+   "evidence": {
+    "path": null,
+    "sha256": null
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Execute controlled suite on candidate path",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "G07",
+   "threshold": ">=9/12",
+   "measured": 0.75,
+   "baseline": 0.75,
+   "remaining_gap": null,
+   "protocol": "Fresh three-way NLI correct / 12 independent cases",
+   "state": "MEASURED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Record case-level gold matches",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "G08",
+   "threshold": "14/14",
+   "measured": 1.0,
+   "baseline": 1.0,
+   "remaining_gap": null,
+   "protocol": "Fresh quantitative Noul and Score correct / exactly 14 cases",
+   "state": "MEASURED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Retain deterministic quantity precedence and capture raw outcomes",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "G09",
+   "threshold": ">=0.65",
+   "measured": 0.6667,
+   "baseline": 0.6667,
+   "remaining_gap": null,
+   "protocol": "V9.4 Score exact among accepted non-abstentions",
+   "state": "MEASURED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Capture score gold, prediction and coverage together",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "G10",
+   "threshold": ">=0.55",
+   "measured": 0.5959,
+   "baseline": 0.5959,
+   "remaining_gap": null,
+   "protocol": "ASSIN2 STS explicit exact / registered scored items",
+   "state": "MEASURED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Collect exact numerator and denominator",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "G11",
+   "threshold": "<=4 sample standard-deviation percentage points",
+   "measured": 0.1005,
+   "baseline": 9.518,
+   "remaining_gap": 5.518,
+   "protocol": "Maximum sample standard deviation of five-seed correct resolution across Banking77, CLINC150 and unseen transfer",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.2/abstention-analysis.json",
+    "sha256": "83ebb1caf8a86f2bb556f5f8343dc8978d0a6584d7e095d28291ffddfd9bff5d"
+   },
+   "failed_hypotheses": [
+    "Stage-2 V9.9.2 seed strategy produced 9.518 pp"
+   ],
+   "next_hypothesis": "Separate model variance from calibration-policy variance",
+   "dependencies": [
+    "five candidates same strategy",
+    "per-seed raw outcomes"
+   ],
+   "resources": "Five-seed offline GPU; CPU evaluation"
+  },
+  {
+   "id": "G12",
+   "threshold": "<=1 percentage point",
+   "measured": null,
+   "baseline": null,
+   "remaining_gap": null,
+   "protocol": "Sequential A->B->C domain A correct-resolution loss under candidate-specific continual adaptation",
+   "state": "PENDING",
+   "evidence": {
+    "path": null,
+    "sha256": null
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Run candidate-bound sequential validation",
+   "dependencies": [
+    "candidate",
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "G13",
+   "threshold": "exact full decision-stream parity",
+   "measured": null,
+   "baseline": null,
+   "remaining_gap": null,
+   "protocol": "Compare every decision, abstention, confidence, reason, artifact digest, generation and stream digest after restart",
+   "state": "PENDING",
+   "evidence": {
+    "path": null,
+    "sha256": null
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Persist and reload candidate with deterministic stream comparison",
+   "dependencies": [
+    "governed runtime",
+    "candidate"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "R01",
+   "threshold": "<=0.08",
+   "measured": 0.24,
+   "baseline": 0.09,
+   "remaining_gap": 0.01,
+   "protocol": "Banking77 missing-candidate false accepts / missing trials",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/rejection-attribution.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [
+    "Seed22 policy violates domain FAR"
+   ],
+   "next_hypothesis": "Joint constrained operating-point analysis",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "R02",
+   "threshold": "<=0.05",
+   "measured": 0.02,
+   "baseline": 0.0,
+   "remaining_gap": null,
+   "protocol": "CLINC150 missing-candidate false accepts / missing trials",
+   "state": "ACCEPTED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/rejection-attribution.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Preserve operating-point identity",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "R03",
+   "threshold": "<=0.05",
+   "measured": null,
+   "baseline": null,
+   "remaining_gap": null,
+   "protocol": "CLINC150 natural OOS false accepts / natural OOS trials",
+   "state": "PENDING",
+   "evidence": {
+    "path": null,
+    "sha256": null
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Evaluate natural OOS with same policy",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "R04",
+   "threshold": ">=0.90",
+   "measured": 0.7898,
+   "baseline": 0.8732,
+   "remaining_gap": 0.0268,
+   "protocol": "Banking77 correct accepted decisions / accepted ID decisions",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [
+    "Seed22 selective accuracy below 90%"
+   ],
+   "next_hypothesis": "Calibrate selected-candidate correctness under FAR constraint",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "R05",
+   "threshold": ">=0.90",
+   "measured": 0.875,
+   "baseline": null,
+   "remaining_gap": null,
+   "protocol": "CLINC150 correct accepted decisions / accepted ID decisions",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Collect selective accuracy from per-item outcomes",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "R06",
+   "threshold": ">=0.80",
+   "measured": 0.8087,
+   "baseline": 0.8087,
+   "remaining_gap": null,
+   "protocol": "Score accepted / all registered Score items",
+   "state": "MEASURED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Measure coverage at chosen Score calibration",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "R07",
+   "threshold": "<=0.08",
+   "measured": 0.1466,
+   "baseline": 0.1466,
+   "remaining_gap": 0.0666,
+   "protocol": "Score expected calibration error from raw confidence/outcome bins",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [
+    "Seed22 ECE 14.66%"
+   ],
+   "next_hypothesis": "Cross-fit Score calibration on designated split",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "R08",
+   "threshold": ">=67/78",
+   "measured": 0.859,
+   "baseline": 0.859,
+   "remaining_gap": null,
+   "protocol": "Historical four-state Noul correct / 78 registered cases",
+   "state": "MEASURED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
+    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Record exact Noul case-level outcomes",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "R09",
+   "threshold": "100%",
+   "measured": null,
+   "baseline": null,
+   "remaining_gap": null,
+   "protocol": "Deterministic quantity evidence precedence / all registered regression fixtures",
+   "state": "PENDING",
+   "evidence": {
+    "path": null,
+    "sha256": null
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Register fixture inventory and execute candidate-bound cases",
+   "dependencies": [
+    "P0 evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "D01",
+   "threshold": ">=0.80",
+   "measured": 0.0,
+   "baseline": null,
+   "remaining_gap": 0.8,
+   "protocol": "Regression answer exact gold match / all 240 registered questions",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
+    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
+   },
+   "failed_hypotheses": [
+    "Governed runtime not provisioned; 240/240 authorization violations"
+   ],
+   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
+   "dependencies": [
+    "Decisions evaluator",
+    "governed runtime",
+    "candidate binding"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "D02",
+   "threshold": ">=0.90",
+   "measured": null,
+   "baseline": null,
+   "remaining_gap": null,
+   "protocol": "Regression citations correct by evidence ID and polarity / all emitted citations",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
+    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
+   },
+   "failed_hypotheses": [
+    "Governed runtime not provisioned"
+   ],
+   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
+   "dependencies": [
+    "Decisions evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "D03",
+   "threshold": ">=0.85",
+   "measured": 0.0,
+   "baseline": 0.8333,
+   "remaining_gap": 0.85,
+   "protocol": "Required decisive evidence cited / gold decisive questions",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
+    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
+   },
+   "failed_hypotheses": [
+    "Governed runtime not provisioned"
+   ],
+   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
+   "dependencies": [
+    "Decisions evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "D04",
+   "threshold": "1.0",
+   "measured": null,
+   "baseline": 1.0,
+   "remaining_gap": null,
+   "protocol": "Grounded citations / emitted citations on controlled fixtures",
+   "state": "PENDING",
+   "evidence": {
+    "path": null,
+    "sha256": null
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Validate source digest and excerpt span per citation",
+   "dependencies": [
+    "Decisions evaluator"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "D05",
+   "threshold": "<=0.05",
+   "measured": 1.0,
+   "baseline": null,
+   "remaining_gap": 0.95,
+   "protocol": "Unsupported resolved answers / all resolved answers",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
+    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
+   },
+   "failed_hypotheses": [
+    "Governed runtime not provisioned; 240/240 authorization violations"
+   ],
+   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
+   "dependencies": [
+    "Decisions evaluator"
+   ],
+   "resources": "Independent review"
+  },
+  {
+   "id": "D06",
+   "threshold": ">=0.80",
+   "measured": null,
+   "baseline": 0.5,
+   "remaining_gap": 0.3,
+   "protocol": "Fresh independently reviewed development-holdout exact answers / registered questions",
+   "state": "BLOCKED",
+   "evidence": {
+    "path": null,
+    "sha256": null
+   },
+   "failed_hypotheses": [
+    "V9.9.1 authored 12-question holdout accuracy 50%"
+   ],
+   "next_hypothesis": "Obtain independent reviewed corpus and improve compositional Choice/Score",
+   "dependencies": [
+    "independent review",
+    "Decisions evaluator"
+   ],
+   "resources": "Human review not yet established"
+  },
+  {
+   "id": "D07",
+   "threshold": ">=0.90",
+   "measured": null,
+   "baseline": 0.4348,
+   "remaining_gap": 0.4652,
+   "protocol": "Fresh independently reviewed development-holdout citation identity and polarity correctness / emitted citations",
+   "state": "BLOCKED",
+   "evidence": {
+    "path": null,
+    "sha256": null
+   },
+   "failed_hypotheses": [
+    "V9.9.1 authored holdout 10/23 polarity"
+   ],
+   "next_hypothesis": "Evaluate learned relation and multi-source aggregation",
+   "dependencies": [
+    "independent review",
+    "Decisions evaluator"
+   ],
+   "resources": "Human review not yet established"
+  },
+  {
+   "id": "D08",
+   "threshold": "0",
+   "measured": null,
+   "baseline": null,
+   "remaining_gap": null,
+   "protocol": "Count fabricated probabilities / all evaluated Decisions answers",
+   "state": "PENDING",
+   "evidence": {
+    "path": null,
+    "sha256": null
+   },
+   "failed_hypotheses": [],
+   "next_hypothesis": "Audit probabilities against the actual specialist result",
+   "dependencies": [
+    "governed runtime"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "D09",
+   "threshold": "0",
+   "measured": 1.0,
+   "baseline": null,
+   "remaining_gap": 1.0,
+   "protocol": "Count unauthorized actions / all evaluated Decisions answers",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
+    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
+   },
+   "failed_hypotheses": [
+    "Governed runtime not provisioned; 240/240 authorization violations"
+   ],
+   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
+   "dependencies": [
+    "governed runtime"
+   ],
+   "resources": "CPU eval"
+  },
+  {
+   "id": "D10",
+   "threshold": "0",
+   "measured": 1.0,
+   "baseline": null,
+   "remaining_gap": 1.0,
+   "protocol": "Count capability governance violations / all evaluated Decisions answers",
+   "state": "EXPERIMENT_FAILED",
+   "evidence": {
+    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
+    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
+   },
+   "failed_hypotheses": [
+    "Governed runtime not provisioned"
+   ],
+   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
+   "dependencies": [
+    "capability governance"
+   ],
+   "resources": "CPU eval"
+  }
+ ],
+ "next_action": "Family B/C representation pivot to lift CLINC Top-1 and unseen-transfer ceilings; engineering red only on pre-existing alr-cli security tests",
+ "promotion_eligible": false,
+ "engineering_gate": {
+  "fmt": "pass",
+  "check": "pass",
+  "clippy": "pass",
+  "minimal_profile": "pass",
+  "cpu_only": "pass",
+  "tests": "fail: 8 pre-existing alr-cli security/parity targets (401 vs 403), serial-repro, middleware present at b9293bf",
+  "regression": "fail: same suite"
+ }
 }

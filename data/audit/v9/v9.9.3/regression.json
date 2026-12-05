@@ -75,5 +75,101 @@
    }
   }
  },
- "observations": {}
+ "observations": {},
+ "engineering_checks": {
+  "fmt": {
+   "command": [
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+   ],
+   "exit_code": 0,
+   "log": {
+    "path": "data/audit/v9/v9.9.3/logs/fmt.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  },
+  "clippy": {
+   "command": [
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--all-features",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+   ],
+   "exit_code": 0,
+   "log": {
+    "path": "data/audit/v9/v9.9.3/logs/clippy.log",
+    "sha256": "32556fe23cfcb266f7e1bb86e0e0b8ddeef021c6355dc1cd83b37c30a5a0ff86"
+   }
+  },
+  "tests": {
+   "command": [
+    "cargo",
+    "test",
+    "--workspace",
+    "--locked",
+    "--no-fail-fast"
+   ],
+   "exit_code": 101,
+   "log": {
+    "path": "data/audit/v9/v9.9.3/logs/test.log",
+    "sha256": "7c2fad3dbf1795be345e47830a67be5fff6672f7133a7359169e34d2449448ab"
+   }
+  },
+  "minimal_profile": {
+   "command": [
+    "cargo",
+    "check",
+    "-p",
+    "alr-cli",
+    "--bin",
+    "alr",
+    "--no-default-features",
+    "--locked"
+   ],
+   "exit_code": 0,
+   "log": {
+    "path": "data/audit/v9/v9.9.3/logs/minimal.log",
+    "sha256": "001fd5f5f0470348246ab74396a9fc37cbcfb5420cc8122fd7b336b3ada02188"
+   }
+  },
+  "cpu_only": {
+   "command": [
+    "cargo",
+    "tree",
+    "-p",
+    "alr-cli",
+    "--no-default-features",
+    "-e",
+    "normal",
+    "--locked"
+   ],
+   "exit_code": 0,
+   "log": {
+    "path": "data/audit/v9/v9.9.3/logs/tree.log",
+    "sha256": "6a0b56c0409e386110d86b5b2cc8ac9c6fd12d2613a266da389c35ddc7c27d37"
+   }
+  },
+  "regression": {
+   "command": [
+    "cargo",
+    "test",
+    "--workspace",
+    "--locked",
+    "--no-fail-fast"
+   ],
+   "exit_code": 101,
+   "log": {
+    "path": "data/audit/v9/v9.9.3/logs/test.log",
+    "sha256": "7c2fad3dbf1795be345e47830a67be5fff6672f7133a7359169e34d2449448ab"
+   }
+  }
+ }
 }

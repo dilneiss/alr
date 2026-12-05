@@ -1,7 +1,7 @@
 {
   "contract_sha256": "5e02c70873351127d0764027ecb77f4cdef4edc77d01ed2a22266a14090f38a5",
   "errors": [
-    "engineering checks: missing executed checks"
+    "engineering check tests: not successfully executed"
   ],
   "gates": {
     "D01": {

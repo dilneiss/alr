@@ -90,7 +90,7 @@
   "restart-parity.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
   "telemetry.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
   "cpu-only-runtime-proof.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
-  "regression.json": "d0dddacf61a537675606ff9e727f9e1ffd7b52ca8c3bc36e5ebe605e52580298"
+  "regression.json": "8ac598bddcfa1b787e9a7adb6b9d6b2a33672aac968864167dc69aecb643956e"
  },
  "suite_inventory": {
   "G01": {

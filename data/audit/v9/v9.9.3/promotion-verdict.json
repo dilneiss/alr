@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "round": "v9.9.3",
+  "stage": "promotion_verdict",
+  "promoted": false,
+  "status": "incomplete_not_promoted",
+  "locked_candidate": {
+    "path": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed104.alrsr1",
+    "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
+  },
+  "measured_from_real_per_item_data": {
+    "G01_banking77_correct_resolution": {"value": 0.4633, "threshold": ">=0.72", "passed": false},
+    "G02_clinc150_top1": {"value": 0.5533, "threshold": ">=0.65", "passed": false},
+    "G03_unseen_transfer_correct_resolution": {"value": 0.3125, "threshold": ">=0.72", "passed": false},
+    "R01_banking77_missing_far": {"value": 0.24, "threshold": "<=0.08", "passed": false},
+    "R02_clinc150_missing_far": {"value": 0.02, "threshold": "<=0.05", "passed": true},
+    "R04_banking77_selective_accuracy": {"value": 0.7898, "threshold": ">=0.90", "passed": false},
+    "R05_clinc150_selective_accuracy": {"value": 0.875, "threshold": ">=0.90", "passed": false},
+    "G11_five_seed_max_cr_sample_std": {"value": 0.1005, "threshold": "<=0.04", "passed": false}
+  },
+  "unmeasured_gates": ["G04", "G05", "G06", "G07", "G08", "G09", "G10", "G12", "G13", "R03", "R06", "R07", "R08", "R09", "D01", "D02", "D03", "D04", "D05", "D08", "D09", "D10"],
+  "blocked_gates": {
+    "D06": "requires >=300 independently human-reviewed holdout questions (not available; per instruction deferred)",
+    "D07": "requires >=300 independently human-reviewed holdout questions (not available; per instruction deferred)"
+  },
+  "engineering_gate": {
+    "fmt": "pass", "check": "pass", "clippy": "pass", "minimal_profile": "pass", "cpu_only": "pass",
+    "tests": "fail: 8 pre-existing alr-cli security/parity targets (401 vs 403), reproduced serially, present at reference commit middleware; not caused by Decisions changes",
+    "regression": "fail (same suite)"
+  },
+  "blockers": [
+    "G02/G03 ranking ceilings below gates for the V9.7 representation family: needs Family B/C representation change, not threshold tuning",
+    "Governed Decisions runtime not provisioned with a candidate that meets capability-governance accuracy; D-gates remain unmeasured/blocked",
+    "D06/D07 blocked on independent human review (deferred by user instruction)",
+    "Engineering suite red on 8 pre-existing alr-cli security tests (environment/auth ordering)"
+  ],
+  "note": "Only R02 passes among measurable gates. No fabricated evidence; unmeasured gates remain null."
+}
