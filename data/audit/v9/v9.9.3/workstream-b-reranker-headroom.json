@@ -1,0 +1,210 @@
+{
+  "schema": 1,
+  "round": "v9.9.3",
+  "workstream": "B1_reranker_ranking_headroom",
+  "artifact_under_test": {
+    "label": "B1 retrained reranker seed104 (500 steps, frozen backbone)",
+    "path": "data/models/v9_9_3/v99_3_reranker_seed104.alrsr1",
+    "rank_weights": [
+      1.4,
+      0.24,
+      0.156,
+      0.45,
+      0.15
+    ],
+    "rerank_top_k": 14
+  },
+  "question": "Is the learned candidate-conditioned Cross-Attention reranker a better discriminator than the bi-encoder term it is added to, and what unseen-intent top-1 does it reach when it is allowed to drive the ranking?",
+  "evidence_class": {
+    "exposed_development_evidence": true,
+    "protected_final_data_used": false,
+    "selection_partitions": [
+      "bank_cal",
+      "clinc_cal"
+    ],
+    "report_partitions": [
+      "eval_bank",
+      "eval_bank_paraphrase",
+      "eval_clinc",
+      "eval_clinc_paraphrase"
+    ],
+    "fixed_policy_vs_frontier": "`fixed_policy` re-scores the evaluation partitions with weights and K selected on the calibration intents only. `retrospective_frontier` is the best weight vector on the evaluation partitions themselves -- a diagnostic upper bound, never a candidate."
+  },
+  "selection": {
+    "weights": [
+      1.15,
+      0.24,
+      0.0,
+      0.0
+    ],
+    "shortlist": "full_pool",
+    "cal_macro_top1": 0.5955809999999999
+  },
+  "fixed_policy": {
+    "bank_cal": {
+      "n_present": 310,
+      "top1": 0.732258,
+      "gold_in_shortlist": 1.0
+    },
+    "clinc_cal": {
+      "n_present": 292,
+      "top1": 0.458904,
+      "gold_in_shortlist": 1.0
+    },
+    "eval_bank": {
+      "n_present": 300,
+      "top1": 0.716667,
+      "gold_in_shortlist": 1.0
+    },
+    "eval_bank_paraphrase": {
+      "n_present": 300,
+      "top1": 0.676667,
+      "gold_in_shortlist": 1.0
+    },
+    "eval_clinc": {
+      "n_present": 300,
+      "top1": 0.51,
+      "gold_in_shortlist": 1.0
+    },
+    "eval_clinc_paraphrase": {
+      "n_present": 300,
+      "top1": 0.42,
+      "gold_in_shortlist": 1.0
+    }
+  },
+  "retrospective_frontier": {
+    "weights": [
+      1.15,
+      0.08,
+      0.0,
+      0.0
+    ],
+    "shortlist": "full_pool",
+    "macro_top1": 0.5958332500000001,
+    "scores": {
+      "bank_cal": {
+        "n_present": 310,
+        "top1": 0.725806,
+        "gold_in_shortlist": 1.0
+      },
+      "clinc_cal": {
+        "n_present": 292,
+        "top1": 0.452055,
+        "gold_in_shortlist": 1.0
+      },
+      "eval_bank": {
+        "n_present": 300,
+        "top1": 0.716667,
+        "gold_in_shortlist": 1.0
+      },
+      "eval_bank_paraphrase": {
+        "n_present": 300,
+        "top1": 0.68,
+        "gold_in_shortlist": 1.0
+      },
+      "eval_clinc": {
+        "n_present": 300,
+        "top1": 0.533333,
+        "gold_in_shortlist": 1.0
+      },
+      "eval_clinc_paraphrase": {
+        "n_present": 300,
+        "top1": 0.453333,
+        "gold_in_shortlist": 1.0
+      }
+    }
+  },
+  "current_artifact_policy": {
+    "bank_cal": {
+      "n_present": 310,
+      "top1": 0.645161,
+      "gold_in_shortlist": 1.0
+    },
+    "clinc_cal": {
+      "n_present": 292,
+      "top1": 0.349315,
+      "gold_in_shortlist": 0.893836
+    },
+    "eval_bank": {
+      "n_present": 300,
+      "top1": 0.576667,
+      "gold_in_shortlist": 1.0
+    },
+    "eval_bank_paraphrase": {
+      "n_present": 300,
+      "top1": 0.563333,
+      "gold_in_shortlist": 1.0
+    },
+    "eval_clinc": {
+      "n_present": 300,
+      "top1": 0.35,
+      "gold_in_shortlist": 0.95
+    },
+    "eval_clinc_paraphrase": {
+      "n_present": 300,
+      "top1": 0.353333,
+      "gold_in_shortlist": 0.91
+    }
+  },
+  "cross_logit_only_full_pool": {
+    "bank_cal": {
+      "n_present": 310,
+      "top1": 0.067742
+    },
+    "clinc_cal": {
+      "n_present": 292,
+      "top1": 0.023973
+    },
+    "eval_bank": {
+      "n_present": 300,
+      "top1": 0.02
+    },
+    "eval_bank_paraphrase": {
+      "n_present": 300,
+      "top1": 0.053333
+    },
+    "eval_clinc": {
+      "n_present": 300,
+      "top1": 0.04
+    },
+    "eval_clinc_paraphrase": {
+      "n_present": 300,
+      "top1": 0.03
+    }
+  },
+  "shortlist_curve_selected_weights": {
+    "bank_cal": {
+      "full_pool": 0.732258,
+      "top_14": 0.732258,
+      "top_10": 0.732258,
+      "top_5": 0.732258,
+      "top_3": 0.732258,
+      "adaptive": 0.732258
+    },
+    "eval_bank": {
+      "full_pool": 0.716667,
+      "top_14": 0.716667,
+      "top_10": 0.716667,
+      "top_5": 0.716667,
+      "top_3": 0.716667,
+      "adaptive": 0.716667
+    },
+    "clinc_cal": {
+      "full_pool": 0.458904,
+      "top_14": 0.458904,
+      "top_10": 0.458904,
+      "top_5": 0.458904,
+      "top_3": 0.458904,
+      "adaptive": 0.458904
+    },
+    "eval_clinc": {
+      "full_pool": 0.51,
+      "top_14": 0.51,
+      "top_10": 0.51,
+      "top_5": 0.51,
+      "top_3": 0.51,
+      "adaptive": 0.51
+    }
+  },
+  "interpretation": "Selected on the calibration intents only (0.5956 macro top-1, full_pool, weights (1.15, 0.24, 0.0, 0.0)), the reranker reaches 0.716667 Banking77 top-1 and 0.51 CLINC150 top-1, versus 0.576667 / 0.35 for the artifact's own policy. Ranking by the Cross-Attention logit alone reaches 0.02 / 0.04. The retrospective evaluation frontier is 0.5958 macro top-1 (full_pool, (1.15, 0.08, 0.0, 0.0))."
+}

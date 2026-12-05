@@ -320,6 +320,7 @@ def calibrate_v98_joint_disjoint(
     cal_bundle: dict,
     device: torch.device,
     max_mfar_target: float = 0.055,
+    rank_w3_grid: tuple[float, ...] = (0.45, 0.65, 0.90, 1.15),
 ) -> dict:
     """
     Calibrate Choice on realistic K=57 Banking / K=110 CLINC / Transfer disjoint cal pools,
@@ -529,7 +530,7 @@ def calibrate_v98_joint_disjoint(
     best_dom_accs = {}
     for w0 in (0.90, 1.15, 1.40):
         for w12 in (0.04, 0.12, 0.24):
-            for w3 in (0.45, 0.65, 0.90, 1.15):
+            for w3 in rank_w3_grid:
                 for w4 in (0.15, 0.35, 0.55):
                     cand_wr = [w0, w12, w12 * 0.65, w3, w4]
                     by_dom = {"banking": [0, 0], "clinc": [0, 0], "transfer": [0, 0]}

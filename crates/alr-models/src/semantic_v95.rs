@@ -818,6 +818,39 @@ std::thread_local! {
     > = const { std::cell::RefCell::new(None) };
 }
 
+std::thread_local! {
+    static LAST_V96_CANDIDATES: std::cell::RefCell<Option<Vec<CandidateCaptureV96>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Per-candidate ranking components recorded by the same instrumentation switch as
+/// [`take_v96_accept_features`].
+///
+/// A candidate outside the Cross-Attention shortlist keeps its production values for
+/// `final_logit`; `cross_logit` is filled only for diagnostics (the decision never
+/// consumes it), so a ranker can be re-scored offline without re-running the encoder.
+#[derive(Debug, Clone)]
+pub struct CandidateCaptureV96 {
+    pub label: String,
+    pub fast_score: f64,
+    pub cos384: f64,
+    pub cos_centered: f64,
+    pub ms_q2c: f64,
+    pub ms_c2q: f64,
+    pub cross_logit: f64,
+    pub pair_app_logit: f64,
+    pub nli_ent: f64,
+    pub nli_con: f64,
+    pub cmd_neg_conflict: f64,
+    pub final_logit: f64,
+    pub reranked: bool,
+}
+
+/// Take the per-candidate components captured by the most recent decision on this thread.
+pub fn take_v96_candidates() -> Option<Vec<CandidateCaptureV96>> {
+    LAST_V96_CANDIDATES.with(|slot| slot.borrow_mut().take())
+}
+
 /// Developer instrumentation: record the 12-dimension V9.6 acceptance feature
 /// vector of the decisions taken on this thread.
 ///
@@ -2507,6 +2540,38 @@ pub fn decide_v95_choice_scoped(
             .total_cmp(&a.final_logit)
             .then_with(|| a.label.cmp(&b.label))
     });
+
+    // Developer instrumentation only: score the candidates that production never sends to
+    // Cross-Attention so an offline ranker can be evaluated over a larger shortlist. The
+    // recorded values are diagnostics; `final_logit` and the decision above are untouched.
+    if CAPTURE_V96_ACCEPT_FEATURES.load(std::sync::atomic::Ordering::Relaxed) {
+        let mut captured = Vec::with_capacity(evals.len());
+        for (idx, item) in evals.iter_mut().enumerate() {
+            if idx >= top_k {
+                let (c_logit, pa_logit, nli_p, _) = v95.cross_attend_pair_full(&q_enc, &item.enc);
+                item.cross_logit = c_logit;
+                item.pair_app_logit = pa_logit;
+                item.nli_ent = nli_p[0];
+                item.nli_con = nli_p[2];
+            }
+            captured.push(CandidateCaptureV96 {
+                label: item.label.clone(),
+                fast_score: item.fast_score,
+                cos384: item.cos384,
+                cos_centered: item.cos_centered,
+                ms_q2c: item.ms_q2c,
+                ms_c2q: item.ms_c2q,
+                cross_logit: item.cross_logit,
+                pair_app_logit: item.pair_app_logit,
+                nli_ent: item.nli_ent,
+                nli_con: item.nli_con,
+                cmd_neg_conflict: item.cmd_neg_conflict,
+                final_logit: item.final_logit,
+                reranked: idx < top_k,
+            });
+        }
+        LAST_V96_CANDIDATES.with(|slot| *slot.borrow_mut() = Some(captured));
+    }
 
     // Softmax probabilities over candidate pool
     let temp = v95.choice_gate.score_temp.max(0.05);

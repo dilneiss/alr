@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "round": "v9.9.3",
+  "workstream": "B1_reranker_retraining",
+  "base_artifact": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed104.alrsr1",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "artifact": "data/models/v9_9_3/v99_3_reranker_seed104.alrsr1",
+  "artifact_sha256": "a1e3925e2e780639c803aab3f838fc3cfd96336ddd1cc54a4278b2a85f5a0211",
+  "artifact_bytes": 9670774,
+  "trainable_modules": [
+    "Linear",
+    "Linear",
+    "Linear",
+    "Linear",
+    "Linear"
+  ],
+  "trainable_params": 90658,
+  "steps": 500,
+  "batch": 32,
+  "shortlist": 12,
+  "objective": {
+    "listwise_ce": 1.0,
+    "pairwise_margin": 0.55,
+    "margin_value": 0.7,
+    "e5_soft_kl": 0.15,
+    "pair_app_bce": 0.35
+  },
+  "train_pools": {
+    "clinc150_tr": 8995,
+    "banking77_tr": 4145,
+    "v96_en_tr": 48,
+    "v96_pt_tr": 48,
+    "v96_comp_en_tr": 24,
+    "v96_comp_pt_tr": 24
+  },
+  "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "bf16": true,
+  "train_seconds": 8.89,
+  "calibrate_seconds": 4.91,
+  "peak_vram_mib": 1891.41,
+  "loss_history": [
+    {
+      "step": 50,
+      "loss": 2.8012,
+      "ce": 2.3626,
+      "margin": 0.5756,
+      "pair_app": 0.287
+    },
+    {
+      "step": 100,
+      "loss": 1.797,
+      "ce": 1.5481,
+      "margin": 0.1624,
+      "pair_app": 0.2339
+    },
+    {
+      "step": 150,
+      "loss": 1.3458,
+      "ce": 1.091,
+      "margin": 0.0811,
+      "pair_app": 0.19
+    },
+    {
+      "step": 200,
+      "loss": 1.0104,
+      "ce": 0.6857,
+      "margin": 0.0242,
+      "pair_app": 0.1452
+    },
+    {
+      "step": 250,
+      "loss": 1.1311,
+      "ce": 0.8293,
+      "margin": 0.0511,
+      "pair_app": 0.1531
+    },
+    {
+      "step": 300,
+      "loss": 0.9141,
+      "ce": 0.6191,
+      "margin": 0.0196,
+      "pair_app": 0.1318
+    },
+    {
+      "step": 350,
+      "loss": 0.9214,
+      "ce": 0.6309,
+      "margin": 0.0221,
+      "pair_app": 0.1192
+    },
+    {
+      "step": 400,
+      "loss": 0.621,
+      "ce": 0.3651,
+      "margin": 0.0,
+      "pair_app": 0.0808
+    },
+    {
+      "step": 450,
+      "loss": 0.6748,
+      "ce": 0.4506,
+      "margin": 0.0,
+      "pair_app": 0.0977
+    },
+    {
+      "step": 500,
+      "loss": 0.8359,
+      "ce": 0.5128,
+      "margin": 0.0051,
+      "pair_app": 0.0958
+    }
+  ],
+  "cal_summary": {
+    "cal_choice_top1_macro": 0.5212,
+    "cal_dom_top1": {
+      "banking": 0.7045,
+      "clinc": 0.4095,
+      "transfer": 0.4435
+    },
+    "cal_v98_gate": {
+      "b_cr": 0.0,
+      "c_cr": 0.0,
+      "t_cr": 0.0,
+      "b_far": 0.0,
+      "b_drop_far": 0.0,
+      "c_far": 0.0,
+      "c_drop_far": 0.0,
+      "t_far": 0.0,
+      "mfar_all": 0.0,
+      "bigk_far": 0.0,
+      "thr": 0.68,
+      "pa_fl": 0.3,
+      "cc_fl": 0.08
+    },
+    "cal_noul_acc": 0.6923,
+    "cal_score_n": 68,
+    "cal_score_q80": 0.3215,
+    "cal_score_pair_temp": 0.36
+  },
+  "calibrated_rank_weights": [
+    1.4,
+    0.24,
+    0.156,
+    0.45,
+    0.15
+  ],
+  "calibrated_rerank_top_k": 14
+}
