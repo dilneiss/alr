@@ -809,6 +809,31 @@ std::thread_local! {
         std::cell::RefCell::new(V95EncodeScratch::default());
 }
 
+static CAPTURE_V96_ACCEPT_FEATURES: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+std::thread_local! {
+    static LAST_V96_ACCEPT_FEATURES: std::cell::RefCell<
+        Option<[f64; V96_NUM_ACCEPT_FEATURES]>,
+    > = const { std::cell::RefCell::new(None) };
+}
+
+/// Developer instrumentation: record the 12-dimension V9.6 acceptance feature
+/// vector of the decisions taken on this thread.
+///
+/// Disabled by default and it never changes a decision: it only copies the
+/// features the acceptance gate has already computed, so a trainer can fit an
+/// alternative head on exactly the runtime's own features. Production paths leave
+/// it off and pay nothing beyond one relaxed atomic load per decision.
+pub fn set_capture_v96_accept_features(enabled: bool) {
+    CAPTURE_V96_ACCEPT_FEATURES.store(enabled, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Take the feature vector captured by the most recent decision on this thread.
+pub fn take_v96_accept_features() -> Option<[f64; V96_NUM_ACCEPT_FEATURES]> {
+    LAST_V96_ACCEPT_FEATURES.with(|slot| slot.borrow_mut().take())
+}
+
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
 pub struct SemanticV95CacheStats {
     pub hits: u64,
@@ -2618,6 +2643,9 @@ pub fn decide_v95_choice_scoped(
             (top1.nli_ent - top1.nli_con).clamp(-1.0, 1.0),
             top1.cmd_neg_conflict,
         ];
+        if CAPTURE_V96_ACCEPT_FEATURES.load(std::sync::atomic::Ordering::Relaxed) {
+            LAST_V96_ACCEPT_FEATURES.with(|slot| *slot.borrow_mut() = Some(accept_feats_v96));
+        }
         let mut raw_acc = v96.accept_bias_v96;
         for (&w, &x) in v96.accept_weights_v96.iter().zip(accept_feats_v96.iter()) {
             raw_acc += w * x;

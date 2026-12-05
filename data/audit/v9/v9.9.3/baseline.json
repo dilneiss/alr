@@ -103,7 +103,7 @@
   "restart-parity.json": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d",
   "telemetry.json": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d",
   "cpu-only-runtime-proof.json": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d",
-  "regression.json": "721d065f80a43880fe7cc4680d7c55fce7ae5d828ab4981e90da977e2e0fb39a"
+  "regression.json": "89da8ee9e7ef0951f3d1950aa81c1ac05f905fdad4c9b1dfe21d59a0eb34492e"
  },
  "suite_inventory": {
   "G01": {
@@ -406,7 +406,7 @@
   }
  },
  "source_snapshot": {
-  "sha256": "f8b5783cdd663d3601dade3f18d507b4684a630e535a420a8dc779d10054f047",
+  "sha256": "848479c363cb59dd2b5fda6c57dbb5a556c3a3bad22e47e121bdbafbc00b7bb4",
   "scope": "Cargo.toml, Cargo.lock, crates/**/*.rs, tests/**/*.rs"
  },
  "independent_review": null,

@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "round": "v9.9.3",
+  "workstream": "A_learned_absolute_applicability",
+  "question": "Can any acceptance head over the runtime's 12 V9.6 features reach Banking77 CR >= 0.72 with missing FAR <= 0.08 and selective accuracy >= 0.90?",
+  "answer": "no",
+  "evidence": {
+    "feature_source": "runtime decision path (semantic_v95), captured by dev instrumentation",
+    "report_partition": "eval_bank",
+    "report_n_present": 300,
+    "report_n_absent": 100,
+    "top1_ceiling": 0.7233333587646484,
+    "per_feature_auc": {
+      "cos_centered": {
+        "auc_eval_bank": 0.6502
+      },
+      "cos384": {
+        "auc_eval_bank": 0.6311
+      },
+      "ms_q2c": {
+        "auc_eval_bank": 0.7413
+      },
+      "ms_c2q": {
+        "auc_eval_bank": 0.7366
+      },
+      "pair_app_p1": {
+        "auc_eval_bank": 0.6561
+      },
+      "sigmoid_cross_logit": {
+        "auc_eval_bank": 0.6111
+      },
+      "k_excess_p1": {
+        "auc_eval_bank": 0.7736
+      },
+      "margin_cc": {
+        "auc_eval_bank": 0.706
+      },
+      "k_damped_z": {
+        "auc_eval_bank": 0.7102
+      },
+      "margin_pair_app": {
+        "auc_eval_bank": 0.6913
+      },
+      "nli_ent_minus_con": {
+        "auc_eval_bank": 0.6179
+      },
+      "cmd_neg_conflict": {
+        "auc_eval_bank": 0.2819
+      }
+    },
+    "development_fit_tournament": {
+      "fit=bank_train|head=linear": {
+        "feasible_best": {
+          "threshold": 0.37,
+          "correct_resolution": 0.15333333333333332,
+          "absent_false_accept_rate": 0.04,
+          "selective_accuracy": 0.9019607843137255,
+          "accepted": 51
+        },
+        "unconstrained_best_cr": 0.5933333333333334
+      },
+      "fit=bank_train|head=mlp32": {
+        "feasible_best": {
+          "threshold": 0.16,
+          "correct_resolution": 0.17,
+          "absent_false_accept_rate": 0.01,
+          "selective_accuracy": 0.9107142857142857,
+          "accepted": 56
+        },
+        "unconstrained_best_cr": 0.4666666666666667
+      },
+      "fit=bank_cal|head=linear": {
+        "feasible_best": {
+          "threshold": 0.73,
+          "correct_resolution": 0.22,
+          "absent_false_accept_rate": 0.04,
+          "selective_accuracy": 0.9166666666666666,
+          "accepted": 72
+        },
+        "unconstrained_best_cr": 0.7233333333333334
+      },
+      "fit=bank_cal|head=mlp32": {
+        "feasible_best": null,
+        "unconstrained_best_cr": 0.7
+      },
+      "fit=bank_train+bank_cal|head=linear": {
+        "feasible_best": {
+          "threshold": 0.53,
+          "correct_resolution": 0.15333333333333332,
+          "absent_false_accept_rate": 0.04,
+          "selective_accuracy": 0.9019607843137255,
+          "accepted": 51
+        },
+        "unconstrained_best_cr": 0.67
+      },
+      "fit=bank_train+bank_cal|head=mlp32": {
+        "feasible_best": {
+          "threshold": 0.76,
+          "correct_resolution": 0.15666666666666668,
+          "absent_false_accept_rate": 0.01,
+          "selective_accuracy": 0.9038461538461539,
+          "accepted": 52
+        },
+        "unconstrained_best_cr": 0.7133333333333334
+      }
+    },
+    "in_sample_ceiling": {
+      "oracle|head=linear": {
+        "feasible_best": {
+          "threshold": 0.6,
+          "correct_resolution": 0.26,
+          "absent_false_accept_rate": 0.05,
+          "selective_accuracy": 0.9069767441860465,
+          "accepted": 86
+        },
+        "unconstrained_best_cr": 0.7233333333333334
+      },
+      "oracle|head=mlp32": {
+        "feasible_best": {
+          "threshold": 0.5,
+          "correct_resolution": 0.5466666666666666,
+          "absent_false_accept_rate": 0.08,
+          "selective_accuracy": 0.9010989010989011,
+          "accepted": 182
+        },
+        "unconstrained_best_cr": 0.7233333333333334
+      },
+      "oracle|head=mlp64": {
+        "feasible_best": {
+          "threshold": 0.39,
+          "correct_resolution": 0.5866666666666667,
+          "absent_false_accept_rate": 0.08,
+          "selective_accuracy": 0.9072164948453608,
+          "accepted": 194
+        },
+        "unconstrained_best_cr": 0.7233333333333334
+      }
+    },
+    "current_runtime_policy": {
+      "feasible_best": null,
+      "unconstrained_best_cr": 0.4633333333333333
+    }
+  },
+  "interpretation": "The unseen-intent top-1 accuracy is 217.0/300 = 0.7233, so correct resolution cannot exceed that value no matter how good the acceptance head is. Heads fitted only on development partitions reach at most 0.2200 correct resolution under the contract's FAR and selective-accuracy limits, and even a head fitted on the reported partition itself (an in-sample upper bound, never a candidate) reaches only 0.5867. The 12 features therefore cannot express the decision the gate requires: the limiting factor is the representation and the ranking it produces, not the acceptance parameters.",
+  "next_experiment": "Workstream B: raise unseen-intent top-1 above the 0.72 gate with a materially different candidate-conditioned reranker trained with hard-negative listwise objectives, then refit the acceptance head on the resulting features."
+}

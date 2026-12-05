@@ -39,12 +39,23 @@ unmeasured (D06/D07 blocked on independent human review), and exits nonzero.
 Eleven suites that previously emitted only aggregates now record raw per-item rows, and
 `alr decisions --research-artifact` measures a candidate before promotion without
 granting capability or authorizing any action.
-Measured attribution: Banking77 ranks above its gate (Top-1 72.3%) while correct
-resolution is 46.3%, the acceptance policy rejects about 40% of correct top-1 items and
-accepts 24% of missing-candidate sets; CLINC150 Top-1 55.3% and unseen-transfer Top-1
-64.6% remain below their gates, so they require a representation change, not threshold
-tuning; Decisions reaches 36.3% answer accuracy, 73.8% citation polarity and 65.7%
+Measured attribution: Banking77 ranks at 72.3% Top-1 while correct resolution is 46.3%,
+the acceptance policy rejects about 40% of correct top-1 items and accepts 24% of
+missing-candidate sets; CLINC150 Top-1 55.3% and unseen-transfer Top-1 64.6% remain
+below their gates, so they require a representation change, not threshold tuning;
+Decisions reaches 36.3% answer accuracy, 73.8% citation polarity and 65.7%
 decisive-evidence recall, with 31% of answers citing nothing.
+
+**Workstream A was executed and rejected (measured, not planned).** The runtime's
+acceptance gate was refit as a learned head over its own 12 features, using 7 149
+captured per-item rows (banking77 train intents + disjoint calibration intents) and
+GPU training. No fit reached the contract: development-fitted heads top out at 0.22
+correct resolution, and even a head fitted on the evaluation rows themselves reaches
+only 0.50 with missing FAR <= 0.08 and selective accuracy >= 0.90, because unseen-intent
+Top-1 (0.7233) is already the correct-resolution ceiling. See
+`data/audit/v9/v9.9.3/workstream-a-accept-head.json`. The limiting factor is the
+representation, so the next executable experiment is the candidate-conditioned
+reranker (workstream B), not another acceptance-policy fit.
 Do not promote this round or treat it as accepted.
 
 ---

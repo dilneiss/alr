@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "round": "v9.9.3",
+  "workstream": "A_learned_absolute_applicability",
+  "decision": "rejected",
+  "rejection_reason": "the fitted head cannot satisfy the contract at any operating point; see data/audit/v9/v9.9.3/workstream-a-accept-head.json",
+  "features": [
+    "cos_centered",
+    "cos384",
+    "ms_q2c",
+    "ms_c2q",
+    "pair_app_p1",
+    "sigmoid_cross_logit",
+    "k_excess_p1",
+    "margin_cc",
+    "k_damped_z",
+    "margin_pair_app",
+    "nli_ent_minus_con",
+    "cmd_neg_conflict"
+  ],
+  "feature_source": "crates/alr-serving/examples/v9_9_3_accept_head_dump.rs (runtime path)",
+  "fit_splits": [
+    "bank_train",
+    "bank_cal"
+  ],
+  "selection_split": "bank_cal",
+  "report_splits": [
+    "eval_bank",
+    "eval_clinc",
+    "eval_natural_oos"
+  ],
+  "fit_rows": 5957,
+  "absent_weight": 3.0,
+  "device": "cuda",
+  "selected_threshold": 0.69,
+  "threshold_selection_rule": "max mean correct-resolution over calibration folds subject to absent FAR <= 0.08 and selective accuracy >= 0.90",
+  "linear_head": {
+    "weights": [
+      2.944812297821045,
+      -2.8984248638153076,
+      0.38091519474983215,
+      0.758712887763977,
+      3.242126703262329,
+      0.27245116233825684,
+      -1.4629546403884888,
+      5.235635280609131,
+      0.5292876362800598,
+      -0.31434476375579834,
+      0.3839108347892761,
+      -3.1883048284830906e-11
+    ],
+    "bias": -3.7814412117004395,
+    "platt_a": 1.0,
+    "platt_b": 0.0,
+    "threshold": 0.69
+  },
+  "report_eval_bank": {
+    "n": 400,
+    "current_policy": {
+      "accepted": 200,
+      "correct_resolution": 0.3475,
+      "selective_accuracy": 0.695,
+      "absent_false_accept_rate": 0.24,
+      "present_accept_rate": 0.5866666666666667
+    },
+    "learned_linear": {
+      "accepted": 28,
+      "correct_resolution": 0.0675,
+      "selective_accuracy": 0.9642857142857143,
+      "absent_false_accept_rate": 0.0,
+      "present_accept_rate": 0.09333333333333334
+    },
+    "mlp_diagnostic_only": {
+      "accepted": 56,
+      "correct_resolution": 0.125,
+      "selective_accuracy": 0.8928571428571429,
+      "absent_false_accept_rate": 0.01,
+      "present_accept_rate": 0.18333333333333332
+    },
+    "top1_accuracy": 0.7233333333333334
+  },
+  "report_eval_clinc": {
+    "n": 400,
+    "current_policy": {
+      "accepted": 58,
+      "correct_resolution": 0.1225,
+      "selective_accuracy": 0.8448275862068966,
+      "absent_false_accept_rate": 0.02,
+      "present_accept_rate": 0.18666666666666668
+    },
+    "learned_linear": {
+      "accepted": 7,
+      "correct_resolution": 0.0175,
+      "selective_accuracy": 1.0,
+      "absent_false_accept_rate": 0.0,
+      "present_accept_rate": 0.023333333333333334
+    },
+    "mlp_diagnostic_only": {
+      "accepted": 5,
+      "correct_resolution": 0.0125,
+      "selective_accuracy": 1.0,
+      "absent_false_accept_rate": 0.0,
+      "present_accept_rate": 0.016666666666666666
+    },
+    "top1_accuracy": 0.5533333333333333
+  },
+  "report_eval_natural_oos": {
+    "n": 50,
+    "current_policy": {
+      "accepted": 0,
+      "correct_resolution": 0.0,
+      "selective_accuracy": 0.0,
+      "absent_false_accept_rate": 0.0,
+      "present_accept_rate": 0.0
+    },
+    "learned_linear": {
+      "accepted": 0,
+      "correct_resolution": 0.0,
+      "selective_accuracy": 0.0,
+      "absent_false_accept_rate": 0.0,
+      "present_accept_rate": 0.0
+    },
+    "mlp_diagnostic_only": {
+      "accepted": 0,
+      "correct_resolution": 0.0,
+      "selective_accuracy": 0.0,
+      "absent_false_accept_rate": 0.0,
+      "present_accept_rate": 0.0
+    },
+    "top1_accuracy": 0.0
+  },
+  "selection_metrics": {
+    "accepted": 30,
+    "correct_resolution": 0.07246376811594203,
+    "selective_accuracy": 1.0,
+    "absent_false_accept_rate": 0.0,
+    "present_accept_rate": 0.0967741935483871
+  }
+}

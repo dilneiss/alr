@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "round": "v9.9.3",
+  "workstream": "A_learned_absolute_applicability",
+  "host": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu_count": 20
+  },
+  "measured": {
+    "compile_seconds_research_release": 0.41,
+    "feature_dump_seconds": 30.58,
+    "feature_dump_rows": 7149,
+    "ceiling_diagnostic_seconds": 14.43,
+    "head_fit_seconds": 7.87,
+    "session_seconds": 53.31,
+    "fit_rows": 5957,
+    "report_rows": 400,
+    "train_seconds_total": 22.3
+  },
+  "gpu": {
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "gpu_util_pct_mean": 30.29,
+    "gpu_util_pct_max": 55.0,
+    "gpu_memory_used_mib_max": 2451.0,
+    "gpu_memory_total_mib": 6144.0,
+    "samples": 95
+  },
+  "exit_codes": {
+    "feature_dump": 0,
+    "ceiling_diagnostic": 0,
+    "head_fit": 0,
+    "compile": 0
+  },
+  "not_sampled": {
+    "energy": "no reliable per-process energy counter on this host; left null",
+    "cpu_utilization": "not sampled in this run",
+    "peak_ram_mib": "not sampled in this run"
+  },
+  "privacy": "no hostnames, users, IP/MAC addresses, home directories or tokens recorded"
+}
