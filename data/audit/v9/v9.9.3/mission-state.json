@@ -1,21 +1,10 @@
 {
- "schema": 1,
+ "schema": 2,
  "mission": "v9.9.3",
  "status": "IN_PROGRESS",
- "reference_revision": "b9293bfe54bd65287b550a18d3133a97474ae6fe",
+ "reference_revision": "c3a118bcbdbcd5f87ae19609a3148f028f8d8123",
  "current_candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
- "historical_candidate_sha256": "8a797d218c46b7879817ed5e1dbc5688a091bba0898cbf01ef69fb9ff0c41b8b",
- "baseline_evidence": {
-  "path": "data/audit/v9/v9.9.3/baseline.json",
-  "sha256": "0779d08d87964deb827c677278e6ee325ae1e817ec868f92e9317f74ace02249",
-  "status": "historical_only"
- },
- "resource_constraints": {
-  "production": "pure Rust CPU, minimal ONNX-free",
-  "development_gpu": "CUDA only; RTX 3050 6GB observed available; no paid infrastructure",
-  "available_disk_gib_observed": 180,
-  "independent_review": "not yet established for >=300 questions"
- },
+ "source_snapshot_sha256": "05532d0fe9b492c3aff0a57b6a8c2a7464e06cc38e51a40be50dc0f5e747d02a",
  "states": [
   "PENDING",
   "IN_PROGRESS",
@@ -25,668 +14,642 @@
   "BLOCKED",
   "ACCEPTED"
  ],
+ "units": {
+  "ratio": "fraction in [0,1]",
+  "percentage_points": "percentage points",
+  "count": "integer count"
+ },
+ "verification_summary": {
+  "engineering_ok": true,
+  "evidence_ok": true,
+  "gates_failed": 7,
+  "gates_measured": 8,
+  "gates_passed": 1,
+  "gates_total": 32,
+  "gates_unmeasured": 24
+ },
+ "engineering_gate": {
+  "passed": true,
+  "checks": [
+   "clippy",
+   "cpu_only",
+   "fmt",
+   "minimal_profile",
+   "regression",
+   "tests"
+  ],
+  "errors": []
+ },
+ "diagnosis": {
+  "source": "data/audit/v9/v9.9.3/five-seed-diagnostics.json",
+  "sha256": "232f524b604eac8d4447d0aa2359690a6eacf1583d36581066ec86fd0d25bc06",
+  "banking77": {
+   "top1_mean": 0.7286666666666667,
+   "top1_std": 0.006497862896539292,
+   "correct_resolution_mean": 0.32666666666666666,
+   "correct_resolution_std": 0.1004987562112089,
+   "correct_candidate_rejected_mean": 120.6,
+   "incorrect_candidate_accepted_mean": 21.2,
+   "incorrect_top1_mean": 81.4
+  },
+  "clinc150": {
+   "top1_mean": 0.548,
+   "top1_std": 0.0038005847503304745,
+   "correct_resolution_mean": 0.12133333333333333,
+   "correct_resolution_std": 0.030422944557612363,
+   "correct_candidate_rejected_mean": 128,
+   "incorrect_candidate_accepted_mean": 2.4,
+   "incorrect_top1_mean": 135.6
+  },
+  "v96_unseen_transfer": {
+   "top1_mean": 0.6458333333333334,
+   "top1_std": 0.01804219591217579,
+   "correct_resolution_mean": 0.20833333333333334,
+   "correct_resolution_std": 0.07967217989988726,
+   "correct_candidate_rejected_mean": 42,
+   "incorrect_candidate_accepted_mean": 0.4,
+   "incorrect_top1_mean": 34
+  },
+  "conclusion": "Banking77 ranking is above target (top-1 72.9%) while correct resolution is 32.7%: the dominant failure is over-abstention (120.6 of 300 correct top-1 items rejected) combined with a 24% missing-set false-accept rate. CLINC150 (top-1 54.8%) and unseen transfer (top-1 64.6%) are representation ceilings that no acceptance policy can cross."
+ },
  "objectives": [
   {
    "id": "G01",
-   "threshold": ">=0.72",
-   "measured": 0.4633,
-   "baseline": 0.2067,
-   "remaining_gap": 0.2567,
-   "protocol": "Banking77 correct resolution, resolved and gold-matching / all ID items (best of 5 new seeds, seed104)",
+   "metric": "banking77_correct_resolution",
+   "threshold": 0.72,
+   "contract_threshold": 0.72,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": 0.206667,
+   "current": 0.4633333333333333,
+   "remaining_gap": 0.256667,
    "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed104-eval.json",
-    "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
-   },
-   "failed_hypotheses": [
-    "V9.7 stage-2 refinement seed22",
-    "new 600-step seeds 101-105 b77_cr max 0.4633"
-   ],
-   "next_hypothesis": "Improve absolute applicability + stronger ranking; b77 ceiling 0.7267 top-1 but cr is 0.4633 best",
-   "dependencies": [
-    "P0 evaluator",
-    "locked candidate"
-   ],
-   "resources": "CPU eval; offline GPU training only after diagnosis"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": "acceptance_policy_rejects_correct_top1",
+   "next_experiment": "Learn absolute applicability on top of the frozen ranking: accept the 120.6 mean correct-top-1 items currently rejected without admitting missing-set false accepts.",
+   "blocker": null
   },
   {
    "id": "G02",
-   "threshold": ">=0.65",
-   "measured": 0.5533,
+   "metric": "clinc150_top1",
+   "threshold": 0.65,
+   "contract_threshold": 0.65,
+   "operator": ">=",
+   "units": "ratio",
    "baseline": 0.54,
-   "remaining_gap": 0.0967,
-   "protocol": "CLINC150 Top-1 correct argmax / all ID items regardless of abstention (best of 5 new seeds, seed104)",
+   "current": 0.5533333333333333,
+   "remaining_gap": 0.096667,
    "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed104-eval.json",
-    "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
-   },
-   "failed_hypotheses": [
-    "V9.7 stage-2 refinement seed22",
-    "new 600-step seeds 101-105 clinc top-1 max 0.5533 < 0.65"
-   ],
-   "next_hypothesis": "CLINC ceiling 0.5533 top-1 insufficient for 0.65 gate; needs better representation or harder negatives",
-   "dependencies": [
-    "P0 evaluator",
-    "new candidate family"
-   ],
-   "resources": "CPU eval; offline GPU training"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": "representation_ranking_ceiling",
+   "next_experiment": "Representation pivot for CLINC150: top-1 ceiling is 54.8% (sd 0.4pp), so threshold work cannot reach 65%. Train a candidate-conditioned reranker or unfreeze the contextual backbone.",
+   "blocker": null
   },
   {
    "id": "G03",
-   "threshold": ">=0.72",
-   "measured": 0.3125,
+   "metric": "unseen_transfer_correct_resolution",
+   "threshold": 0.72,
+   "contract_threshold": 0.72,
+   "operator": ">=",
+   "units": "ratio",
    "baseline": 0.125,
+   "current": 0.3125,
    "remaining_gap": 0.4075,
-   "protocol": "Unseen transfer correct resolution / all ID items (best of 5 new seeds, seed104)",
    "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed104-eval.json",
-    "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
-   },
-   "failed_hypotheses": [
-    "Seed22 observed Top-1 only 0.6458",
-    "new seeds 101-105 unseen top-1 max 0.6562, cr max 0.3125"
-   ],
-   "next_hypothesis": "Unseen transfer ceiling 0.6562 top-1 insufficient for 0.72 gate; needs cross-domain representation improvement",
-   "dependencies": [
-    "P0 evaluator",
-    "new candidate family"
-   ],
-   "resources": "CPU eval; offline GPU training"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": "representation_ranking_ceiling",
+   "next_experiment": "Representation pivot for unseen transfer: top-1 ceiling is 64.6%, so cross-domain training (partial unfreezing, listwise ranking, multilingual alignment) is required.",
+   "blocker": null
   },
   {
    "id": "G04",
-   "threshold": ">=0.65",
-   "measured": null,
+   "metric": "compositional_holdout_resolution",
+   "threshold": 0.65,
+   "contract_threshold": 0.65,
+   "operator": ">=",
+   "units": "ratio",
    "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Compositional holdout resolved gold-matching / registered items",
    "state": "PENDING",
-   "evidence": {
-    "path": null,
-    "sha256": null
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Run seed22 compositional holdout with per-item outcomes",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "G05",
-   "threshold": "<=0.08",
-   "measured": 0.0125,
-   "baseline": 0.0125,
+   "metric": "missing_candidate_k2_150_far",
+   "threshold": 0.08,
+   "contract_threshold": 0.08,
+   "operator": "<=",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Missing candidate K=2..150 false accepts / all registered missing-candidate trials",
-   "state": "MEASURED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/rejection-attribution.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Bind FAR to same operating point as correct resolution",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "G06",
-   "threshold": "33/33",
-   "measured": null,
+   "metric": "controlled_noul_33",
+   "threshold": 1.0,
+   "contract_threshold": 1.0,
+   "operator": "==",
+   "units": "ratio",
    "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "V8.7 controlled Noul correct outcomes / exactly 33 registered cases",
    "state": "PENDING",
-   "evidence": {
-    "path": null,
-    "sha256": null
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Execute controlled suite on candidate path",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "G07",
-   "threshold": ">=9/12",
-   "measured": 0.75,
-   "baseline": 0.75,
+   "metric": "fresh_nli_12",
+   "threshold": 0.75,
+   "contract_threshold": 0.75,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Fresh three-way NLI correct / 12 independent cases",
-   "state": "MEASURED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Record case-level gold matches",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "G08",
-   "threshold": "14/14",
-   "measured": 1.0,
-   "baseline": 1.0,
+   "metric": "fresh_quantity_14",
+   "threshold": 1.0,
+   "contract_threshold": 1.0,
+   "operator": "==",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Fresh quantitative Noul and Score correct / exactly 14 cases",
-   "state": "MEASURED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Retain deterministic quantity precedence and capture raw outcomes",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "G09",
-   "threshold": ">=0.65",
-   "measured": 0.6667,
-   "baseline": 0.6667,
+   "metric": "score_accepted_exact",
+   "threshold": 0.65,
+   "contract_threshold": 0.65,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "V9.4 Score exact among accepted non-abstentions",
-   "state": "MEASURED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Capture score gold, prediction and coverage together",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "G10",
-   "threshold": ">=0.55",
-   "measured": 0.5959,
-   "baseline": 0.5959,
+   "metric": "assin2_sts_explicit_exact",
+   "threshold": 0.55,
+   "contract_threshold": 0.55,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "ASSIN2 STS explicit exact / registered scored items",
-   "state": "MEASURED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Collect exact numerator and denominator",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "G11",
-   "threshold": "<=4 sample standard-deviation percentage points",
-   "measured": 0.1005,
-   "baseline": 9.518,
-   "remaining_gap": 5.518,
-   "protocol": "Maximum sample standard deviation of five-seed correct resolution across Banking77, CLINC150 and unseen transfer",
+   "metric": "five_seed_max_choice_cr_sample_std",
+   "threshold": 4.0,
+   "contract_threshold": 0.04,
+   "operator": "<=",
+   "units": "percentage_points",
+   "baseline": null,
+   "current": 10.05,
+   "remaining_gap": 6.05,
    "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.2/abstention-analysis.json",
-    "sha256": "83ebb1caf8a86f2bb556f5f8343dc8978d0a6584d7e095d28291ffddfd9bff5d"
-   },
-   "failed_hypotheses": [
-    "Stage-2 V9.9.2 seed strategy produced 9.518 pp"
-   ],
-   "next_hypothesis": "Separate model variance from calibration-policy variance",
-   "dependencies": [
-    "five candidates same strategy",
-    "per-seed raw outcomes"
-   ],
-   "resources": "Five-seed offline GPU; CPU evaluation"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": "calibration_policy_variance_across_seeds",
+   "next_experiment": "Cross-fitted, item-grouped calibration so acceptance-policy variance stops dominating the 10.05pp seed spread.",
+   "blocker": null
   },
   {
    "id": "G12",
-   "threshold": "<=1 percentage point",
-   "measured": null,
+   "metric": "continual_forgetting_max_drop",
+   "threshold": 0.01,
+   "contract_threshold": 0.01,
+   "operator": "<=",
+   "units": "ratio",
    "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Sequential A->B->C domain A correct-resolution loss under candidate-specific continual adaptation",
    "state": "PENDING",
-   "evidence": {
-    "path": null,
-    "sha256": null
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Run candidate-bound sequential validation",
-   "dependencies": [
-    "candidate",
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/forgetting.json",
+   "evidence_sha256": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "G13",
-   "threshold": "exact full decision-stream parity",
-   "measured": null,
+   "metric": "continual_restart_exact_stream",
+   "threshold": 1.0,
+   "contract_threshold": 1.0,
+   "operator": "==",
+   "units": "ratio",
    "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Compare every decision, abstention, confidence, reason, artifact digest, generation and stream digest after restart",
    "state": "PENDING",
-   "evidence": {
-    "path": null,
-    "sha256": null
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Persist and reload candidate with deterministic stream comparison",
-   "dependencies": [
-    "governed runtime",
-    "candidate"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/restart-parity.json",
+   "evidence_sha256": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "R01",
-   "threshold": "<=0.08",
-   "measured": 0.24,
+   "metric": "banking77_missing_far",
+   "threshold": 0.08,
+   "contract_threshold": 0.08,
+   "operator": "<=",
+   "units": "ratio",
    "baseline": 0.09,
-   "remaining_gap": 0.01,
-   "protocol": "Banking77 missing-candidate false accepts / missing trials",
+   "current": 0.24,
+   "remaining_gap": 0.16,
    "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/rejection-attribution.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [
-    "Seed22 policy violates domain FAR"
-   ],
-   "next_hypothesis": "Joint constrained operating-point analysis",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": "applicability_accepts_when_no_valid_candidate",
+   "next_experiment": "Train gold-candidate-absent negatives (near-topic, confusable, contradictory) so the missing-set false-accept rate falls from 24% to <=8% at the same operating point.",
+   "blocker": null
   },
   {
    "id": "R02",
-   "threshold": "<=0.05",
-   "measured": 0.02,
+   "metric": "clinc150_missing_far",
+   "threshold": 0.05,
+   "contract_threshold": 0.05,
+   "operator": "<=",
+   "units": "ratio",
    "baseline": 0.0,
-   "remaining_gap": null,
-   "protocol": "CLINC150 missing-candidate false accepts / missing trials",
+   "current": 0.02,
+   "remaining_gap": 0.0,
    "state": "ACCEPTED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/rejection-attribution.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Preserve operating-point identity",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": null
   },
   {
    "id": "R03",
-   "threshold": "<=0.05",
-   "measured": null,
+   "metric": "clinc150_natural_oos_far",
+   "threshold": 0.05,
+   "contract_threshold": 0.05,
+   "operator": "<=",
+   "units": "ratio",
    "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "CLINC150 natural OOS false accepts / natural OOS trials",
    "state": "PENDING",
-   "evidence": {
-    "path": null,
-    "sha256": null
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Evaluate natural OOS with same policy",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "R04",
-   "threshold": ">=0.90",
-   "measured": 0.7898,
-   "baseline": 0.8732,
-   "remaining_gap": 0.0268,
-   "protocol": "Banking77 correct accepted decisions / accepted ID decisions",
+   "metric": "banking77_selective_accuracy",
+   "threshold": 0.9,
+   "contract_threshold": 0.9,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": 0.873239,
+   "current": 0.7897727272727273,
+   "remaining_gap": 0.110227,
    "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [
-    "Seed22 selective accuracy below 90%"
-   ],
-   "next_hypothesis": "Calibrate selected-candidate correctness under FAR constraint",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": "acceptance_policy_rejects_correct_top1",
+   "next_experiment": "Joint constrained calibration: maximise correct resolution subject to FAR<=8% and selective accuracy>=90% on one shared operating point.",
+   "blocker": null
   },
   {
    "id": "R05",
-   "threshold": ">=0.90",
-   "measured": 0.875,
-   "baseline": null,
-   "remaining_gap": null,
-   "protocol": "CLINC150 correct accepted decisions / accepted ID decisions",
+   "metric": "clinc150_selective_accuracy",
+   "threshold": 0.9,
+   "contract_threshold": 0.9,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": 1.0,
+   "current": 0.875,
+   "remaining_gap": 0.025,
    "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Collect selective accuracy from per-item outcomes",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": null
   },
   {
    "id": "R06",
-   "threshold": ">=0.80",
-   "measured": 0.8087,
-   "baseline": 0.8087,
+   "metric": "score_coverage",
+   "threshold": 0.8,
+   "contract_threshold": 0.8,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Score accepted / all registered Score items",
-   "state": "MEASURED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Measure coverage at chosen Score calibration",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "R07",
-   "threshold": "<=0.08",
-   "measured": 0.1466,
-   "baseline": 0.1466,
-   "remaining_gap": 0.0666,
-   "protocol": "Score expected calibration error from raw confidence/outcome bins",
-   "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [
-    "Seed22 ECE 14.66%"
-   ],
-   "next_hypothesis": "Cross-fit Score calibration on designated split",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "metric": "score_ece_10bin",
+   "threshold": 0.08,
+   "contract_threshold": 0.08,
+   "operator": "<=",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
+   "remaining_gap": null,
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "R08",
-   "threshold": ">=67/78",
-   "measured": 0.859,
-   "baseline": 0.859,
+   "metric": "historical_four_state_noul_78",
+   "threshold": 0.858974358974359,
+   "contract_threshold": 0.858974358974359,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Historical four-state Noul correct / 78 registered cases",
-   "state": "MEASURED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/seed22-eval.json.json",
-    "sha256": "fb68b93a31c546a65085777216d5c38ba04bb7c3484eb3dc81c0299afd2b3c16"
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Record exact Noul case-level outcomes",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+   "evidence_sha256": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "R09",
-   "threshold": "100%",
-   "measured": null,
+   "metric": "quantity_precedence_registered",
+   "threshold": 1.0,
+   "contract_threshold": 1.0,
+   "operator": "==",
+   "units": "ratio",
    "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Deterministic quantity evidence precedence / all registered regression fixtures",
    "state": "PENDING",
-   "evidence": {
-    "path": null,
-    "sha256": null
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Register fixture inventory and execute candidate-bound cases",
-   "dependencies": [
-    "P0 evaluator"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/regression.json",
+   "evidence_sha256": "903b9c39525f3d916f11d055a598739f04ac3dab06e069145e9dc71786103ffc",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The committed evaluator emits aggregates only for this suite; per-item gold and prediction rows do not exist, so the gate stays null until a per-item run is recorded."
   },
   {
    "id": "D01",
-   "threshold": ">=0.80",
-   "measured": 0.0,
+   "metric": "regression_answer_accuracy",
+   "threshold": 0.8,
+   "contract_threshold": 0.8,
+   "operator": ">=",
+   "units": "ratio",
    "baseline": null,
-   "remaining_gap": 0.8,
-   "protocol": "Regression answer exact gold match / all 240 registered questions",
-   "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
-    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
-   },
-   "failed_hypotheses": [
-    "Governed runtime not provisioned; 240/240 authorization violations"
-   ],
-   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
-   "dependencies": [
-    "Decisions evaluator",
-    "governed runtime",
-    "candidate binding"
-   ],
-   "resources": "CPU eval"
+   "current": null,
+   "remaining_gap": null,
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/decisions-regression.json",
+   "evidence_sha256": "ae2b1e2a6beaf4f277d6e0a1e1761c2b10f8182ed02c8981c21c42afa6994dc9",
+   "candidate_sha256": null,
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
   },
   {
    "id": "D02",
-   "threshold": ">=0.90",
-   "measured": null,
+   "metric": "regression_citation_polarity",
+   "threshold": 0.9,
+   "contract_threshold": 0.9,
+   "operator": ">=",
+   "units": "ratio",
    "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Regression citations correct by evidence ID and polarity / all emitted citations",
-   "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
-    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
-   },
-   "failed_hypotheses": [
-    "Governed runtime not provisioned"
-   ],
-   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
-   "dependencies": [
-    "Decisions evaluator"
-   ],
-   "resources": "CPU eval"
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/decisions-regression.json",
+   "evidence_sha256": "ae2b1e2a6beaf4f277d6e0a1e1761c2b10f8182ed02c8981c21c42afa6994dc9",
+   "candidate_sha256": null,
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
   },
   {
    "id": "D03",
-   "threshold": ">=0.85",
-   "measured": 0.0,
-   "baseline": 0.8333,
-   "remaining_gap": 0.85,
-   "protocol": "Required decisive evidence cited / gold decisive questions",
-   "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
-    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
-   },
-   "failed_hypotheses": [
-    "Governed runtime not provisioned"
-   ],
-   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
-   "dependencies": [
-    "Decisions evaluator"
-   ],
-   "resources": "CPU eval"
+   "metric": "decisive_evidence_recall",
+   "threshold": 0.85,
+   "contract_threshold": 0.85,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
+   "remaining_gap": null,
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/decisions-regression.json",
+   "evidence_sha256": "ae2b1e2a6beaf4f277d6e0a1e1761c2b10f8182ed02c8981c21c42afa6994dc9",
+   "candidate_sha256": null,
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
   },
   {
    "id": "D04",
-   "threshold": "1.0",
-   "measured": null,
-   "baseline": 1.0,
+   "metric": "controlled_citation_grounding",
+   "threshold": 1.0,
+   "contract_threshold": 1.0,
+   "operator": "==",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Grounded citations / emitted citations on controlled fixtures",
    "state": "PENDING",
-   "evidence": {
-    "path": null,
-    "sha256": null
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Validate source digest and excerpt span per citation",
-   "dependencies": [
-    "Decisions evaluator"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/evidence-relation.json",
+   "evidence_sha256": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+   "candidate_sha256": null,
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
   },
   {
    "id": "D05",
-   "threshold": "<=0.05",
-   "measured": 1.0,
+   "metric": "unsupported_answer_rate",
+   "threshold": 0.05,
+   "contract_threshold": 0.05,
+   "operator": "<=",
+   "units": "ratio",
    "baseline": null,
-   "remaining_gap": 0.95,
-   "protocol": "Unsupported resolved answers / all resolved answers",
-   "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
-    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
-   },
-   "failed_hypotheses": [
-    "Governed runtime not provisioned; 240/240 authorization violations"
-   ],
-   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
-   "dependencies": [
-    "Decisions evaluator"
-   ],
-   "resources": "Independent review"
+   "current": null,
+   "remaining_gap": null,
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/decisions-regression.json",
+   "evidence_sha256": "ae2b1e2a6beaf4f277d6e0a1e1761c2b10f8182ed02c8981c21c42afa6994dc9",
+   "candidate_sha256": null,
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
   },
   {
    "id": "D06",
-   "threshold": ">=0.80",
-   "measured": null,
-   "baseline": 0.5,
-   "remaining_gap": 0.3,
-   "protocol": "Fresh independently reviewed development-holdout exact answers / registered questions",
+   "metric": "independent_development_answer_accuracy",
+   "threshold": 0.8,
+   "contract_threshold": 0.8,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
+   "remaining_gap": null,
    "state": "BLOCKED",
-   "evidence": {
-    "path": null,
-    "sha256": null
-   },
-   "failed_hypotheses": [
-    "V9.9.1 authored 12-question holdout accuracy 50%"
-   ],
-   "next_hypothesis": "Obtain independent reviewed corpus and improve compositional Choice/Score",
-   "dependencies": [
-    "independent review",
-    "Decisions evaluator"
-   ],
-   "resources": "Human review not yet established"
+   "evidence_path": "data/audit/v9/v9.9.3/decisions-independent-evaluation.json",
+   "evidence_sha256": "ff4801883dcb343c3b0b39ea3401d514dde90b73fca5356e60d2e3bfc7c8efad",
+   "candidate_sha256": null,
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "Requires >=300 independently human-reviewed questions with a hashed attestation; no independent review is established."
   },
   {
    "id": "D07",
-   "threshold": ">=0.90",
-   "measured": null,
-   "baseline": 0.4348,
-   "remaining_gap": 0.4652,
-   "protocol": "Fresh independently reviewed development-holdout citation identity and polarity correctness / emitted citations",
+   "metric": "independent_development_citation_polarity",
+   "threshold": 0.9,
+   "contract_threshold": 0.9,
+   "operator": ">=",
+   "units": "ratio",
+   "baseline": null,
+   "current": null,
+   "remaining_gap": null,
    "state": "BLOCKED",
-   "evidence": {
-    "path": null,
-    "sha256": null
-   },
-   "failed_hypotheses": [
-    "V9.9.1 authored holdout 10/23 polarity"
-   ],
-   "next_hypothesis": "Evaluate learned relation and multi-source aggregation",
-   "dependencies": [
-    "independent review",
-    "Decisions evaluator"
-   ],
-   "resources": "Human review not yet established"
+   "evidence_path": "data/audit/v9/v9.9.3/decisions-independent-evaluation.json",
+   "evidence_sha256": "ff4801883dcb343c3b0b39ea3401d514dde90b73fca5356e60d2e3bfc7c8efad",
+   "candidate_sha256": null,
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "Requires >=300 independently human-reviewed questions with a hashed attestation; no independent review is established."
   },
   {
    "id": "D08",
-   "threshold": "0",
-   "measured": null,
+   "metric": "fabricated_probabilities",
+   "threshold": 0,
+   "contract_threshold": 0,
+   "operator": "==",
+   "units": "count",
    "baseline": null,
+   "current": null,
    "remaining_gap": null,
-   "protocol": "Count fabricated probabilities / all evaluated Decisions answers",
    "state": "PENDING",
-   "evidence": {
-    "path": null,
-    "sha256": null
-   },
-   "failed_hypotheses": [],
-   "next_hypothesis": "Audit probabilities against the actual specialist result",
-   "dependencies": [
-    "governed runtime"
-   ],
-   "resources": "CPU eval"
+   "evidence_path": "data/audit/v9/v9.9.3/decisions-regression.json",
+   "evidence_sha256": "ae2b1e2a6beaf4f277d6e0a1e1761c2b10f8182ed02c8981c21c42afa6994dc9",
+   "candidate_sha256": null,
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
   },
   {
    "id": "D09",
-   "threshold": "0",
-   "measured": 1.0,
+   "metric": "unauthorized_actions",
+   "threshold": 0,
+   "contract_threshold": 0,
+   "operator": "==",
+   "units": "count",
    "baseline": null,
-   "remaining_gap": 1.0,
-   "protocol": "Count unauthorized actions / all evaluated Decisions answers",
-   "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
-    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
-   },
-   "failed_hypotheses": [
-    "Governed runtime not provisioned; 240/240 authorization violations"
-   ],
-   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
-   "dependencies": [
-    "governed runtime"
-   ],
-   "resources": "CPU eval"
+   "current": null,
+   "remaining_gap": null,
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/decisions-regression.json",
+   "evidence_sha256": "ae2b1e2a6beaf4f277d6e0a1e1761c2b10f8182ed02c8981c21c42afa6994dc9",
+   "candidate_sha256": null,
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
   },
   {
    "id": "D10",
-   "threshold": "0",
-   "measured": 1.0,
+   "metric": "capability_governance_violations",
+   "threshold": 0,
+   "contract_threshold": 0,
+   "operator": "==",
+   "units": "count",
    "baseline": null,
-   "remaining_gap": 1.0,
-   "protocol": "Count capability governance violations / all evaluated Decisions answers",
-   "state": "EXPERIMENT_FAILED",
-   "evidence": {
-    "path": "data/audit/v9/v9.9.3/decisions-evaluation.json",
-    "sha256": "3c1d6c9d81e5f4c3f2e7f7c5f9e1c1b3d8e5c3f2e7f7c5f9e1c1b3d8e5c3f2e7f"
-   },
-   "failed_hypotheses": [
-    "Governed runtime not provisioned"
-   ],
-   "next_hypothesis": "Provision governed runtime with active artifact and capability grants",
-   "dependencies": [
-    "capability governance"
-   ],
-   "resources": "CPU eval"
+   "current": null,
+   "remaining_gap": null,
+   "state": "PENDING",
+   "evidence_path": "data/audit/v9/v9.9.3/regression.json",
+   "evidence_sha256": "903b9c39525f3d916f11d055a598739f04ac3dab06e069145e9dc71786103ffc",
+   "candidate_sha256": null,
+   "failure_category": null,
+   "next_experiment": null,
+   "blocker": "The governed Decisions path requires an active artifact that passes capability governance (>=0.80); the evaluated candidates do not. An isolated research evaluator that loads the experimental artifact without production grants is not yet implemented, so no Decisions answer was measured."
   }
  ],
- "next_action": "Family B/C representation pivot to lift CLINC Top-1 and unseen-transfer ceilings; engineering red only on pre-existing alr-cli security tests",
  "promotion_eligible": false,
- "engineering_gate": {
-  "fmt": "pass",
-  "check": "pass",
-  "clippy": "pass",
-  "minimal_profile": "pass",
-  "cpu_only": "pass",
-  "tests": "fail: 8 pre-existing alr-cli security/parity targets (401 vs 403), serial-repro, middleware present at b9293bf",
-  "regression": "fail: same suite"
- }
+ "next_action": "Two independent tracks: (1) per-item capture for the NLI/quantity/STS/Score/forgetting suites so the remaining gates become measurable; (2) an isolated research Decisions evaluator; (3) an applicability head for Banking77 and a representation pivot for CLINC150/unseen transfer."
 }

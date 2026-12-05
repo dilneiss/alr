@@ -474,6 +474,9 @@ async fn http_and_mcp_malformed_inputs_and_oversize_return_4xx_without_crashing(
         rate_limit_rps: 0,
         request_timeout_ms: 2000,
     };
+    // Hermetic: malformed-input semantics must not be masked by ambient credentials.
+    std::env::remove_var("ALR_PLAYGROUND_PASSWORD");
+    std::env::remove_var("ALR_API_KEY");
     let rest_app = JevPlaygroundServer::with_data_dir(0, &dir)
         .with_security_config(cfg)
         .create_router();

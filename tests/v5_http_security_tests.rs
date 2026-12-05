@@ -27,6 +27,10 @@ fn temp_data_dir(name: &str) -> PathBuf {
 }
 
 async fn spawn_playground(cfg: HttpSecurityConfig) -> (String, PathBuf) {
+    // Hermetic process configuration: an ambient developer `.env` credential must
+    // not enable the login gate and turn these boundary assertions into 401s.
+    std::env::remove_var("ALR_PLAYGROUND_PASSWORD");
+    std::env::remove_var("ALR_API_KEY");
     let dir = temp_data_dir("srv");
     let srv = JevPlaygroundServer::with_data_dir(0, &dir).with_security_config(cfg);
     let app = srv.create_router();

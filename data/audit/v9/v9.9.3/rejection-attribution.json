@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "status": "diagnostic_not_qualification",
- "raw_evaluation_sha256": "8674f79fc04410b1567e76de89af8d21c9bc3bd7365155d5d41d8814c06cd610",
- "candidate_sha256": "38d368cfa18697f3f66fcb3ec81ee03e616717a5e5713fa638bb46b15e8df9a5",
+ "raw_evaluation_sha256": "087af6efcf4fd729beaacbf690084c57fe50a517609291fc90ef2b80afe2ebea",
+ "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
  "executable_sha256": "acebb5925606bfbee38bbc3a5111a4c3117db2abb5400d96fcdcbe5302ebcee7",
  "dataset_sha256": {
   "data/audit/v8/v8.7-noul-reliability.json": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b",
@@ -24,17 +24,17 @@
    "id_sample_count": 300,
    "missing_sample_count": 100,
    "counts": {
-    "incorrect_top1": 82,
-    "correct_candidate_rejected": 156,
-    "incorrect_candidate_accepted": 6,
-    "missing_false_accept": 8,
-    "correct_resolution": 62,
-    "accepted": 68
+    "incorrect_top1": 83,
+    "correct_candidate_rejected": 78,
+    "incorrect_candidate_accepted": 37,
+    "missing_false_accept": 24,
+    "correct_resolution": 139,
+    "accepted": 176
    },
    "correct_top1_rejection_reasons": {
-    "v96_calibrated_missing_or_ood": 156
+    "v96_calibrated_missing_or_ood": 78
    },
-   "top1_minus_correct_resolution": 156,
+   "top1_minus_correct_resolution": 78,
    "unknown_structural_categories": [
     "entity_mismatch",
     "negation",
@@ -53,17 +53,17 @@
    "id_sample_count": 300,
    "missing_sample_count": 100,
    "counts": {
-    "incorrect_top1": 137,
-    "correct_candidate_rejected": 137,
-    "incorrect_candidate_accepted": 1,
-    "missing_false_accept": 1,
-    "correct_resolution": 26,
-    "accepted": 27
+    "incorrect_top1": 134,
+    "correct_candidate_rejected": 117,
+    "incorrect_candidate_accepted": 7,
+    "missing_false_accept": 2,
+    "correct_resolution": 49,
+    "accepted": 56
    },
    "correct_top1_rejection_reasons": {
-    "v96_calibrated_missing_or_ood": 137
+    "v96_calibrated_missing_or_ood": 117
    },
-   "top1_minus_correct_resolution": 137,
+   "top1_minus_correct_resolution": 117,
    "unknown_structural_categories": [
     "entity_mismatch",
     "negation",
@@ -82,17 +82,17 @@
    "id_sample_count": 96,
    "missing_sample_count": 0,
    "counts": {
-    "incorrect_top1": 34,
-    "correct_candidate_rejected": 53,
-    "incorrect_candidate_accepted": 0,
+    "incorrect_top1": 33,
+    "correct_candidate_rejected": 33,
+    "incorrect_candidate_accepted": 2,
     "missing_false_accept": 0,
-    "correct_resolution": 9,
-    "accepted": 9
+    "correct_resolution": 30,
+    "accepted": 32
    },
    "correct_top1_rejection_reasons": {
-    "v96_calibrated_missing_or_ood": 53
+    "v96_calibrated_missing_or_ood": 33
    },
-   "top1_minus_correct_resolution": 53,
+   "top1_minus_correct_resolution": 33,
    "unknown_structural_categories": [
     "entity_mismatch",
     "negation",
@@ -132,6 +132,14 @@
    {
     "path": "data/datasets/dev_export/assin2/validation.jsonl",
     "sha256": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4"
+   },
+   {
+    "path": "data/datasets/dev_export/banking77/validation.jsonl",
+    "sha256": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887"
+   },
+   {
+    "path": "data/datasets/dev_export/clinc150/validation.jsonl",
+    "sha256": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
    },
    {
     "path": "data/eval/v9/banking77_descriptions.json",
@@ -176,6 +184,7 @@
   ],
   "policy": {
    "version": "v9.9.3-repair-1",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "operating_point": {
     "thr": 0.84,
     "pa_fl": 0.3,

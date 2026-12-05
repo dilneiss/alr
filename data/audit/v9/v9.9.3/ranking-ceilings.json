@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "status": "diagnostic_not_qualification",
- "raw_evaluation_sha256": "8674f79fc04410b1567e76de89af8d21c9bc3bd7365155d5d41d8814c06cd610",
- "candidate_sha256": "38d368cfa18697f3f66fcb3ec81ee03e616717a5e5713fa638bb46b15e8df9a5",
+ "raw_evaluation_sha256": "087af6efcf4fd729beaacbf690084c57fe50a517609291fc90ef2b80afe2ebea",
+ "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
  "executable_sha256": "acebb5925606bfbee38bbc3a5111a4c3117db2abb5400d96fcdcbe5302ebcee7",
  "dataset_sha256": {
   "data/audit/v8/v8.7-noul-reliability.json": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b",
@@ -24,19 +24,19 @@
    "id_sample_count": 300,
    "missing_sample_count": 100,
    "top1": {
-    "numerator": 218,
+    "numerator": 217,
     "denominator": 300,
-    "value": 0.7266666666666667
+    "value": 0.7233333333333334
    },
    "recall_at_3": {
-    "numerator": 280,
+    "numerator": 279,
     "denominator": 300,
-    "value": 0.9333333333333333
+    "value": 0.93
    },
    "recall_at_5": {
-    "numerator": 293,
+    "numerator": 295,
     "denominator": 300,
-    "value": 0.9766666666666667
+    "value": 0.9833333333333333
    },
    "recall_at_10": {
     "numerator": 299,
@@ -44,14 +44,14 @@
     "value": 0.9966666666666667
    },
    "maximum_resolution_perfect_acceptance": {
-    "numerator": 218,
+    "numerator": 217,
     "denominator": 300,
-    "value": 0.7266666666666667
+    "value": 0.7233333333333334
    },
    "maximum_resolution_at_registered_far": {
-    "numerator": 218,
+    "numerator": 217,
     "denominator": 300,
-    "value": 0.7266666666666667
+    "value": 0.7233333333333334
    },
    "far_constrained_ceiling_explanation": "Oracle accepts only gold-correct top-1 ID cases and rejects all missing cases; diagnostic upper bound, not a deployable policy.",
    "oracle_rerank_at_10": {
@@ -60,23 +60,23 @@
     "value": 0.9966666666666667
    },
    "observed_correct_resolution": {
-    "numerator": 62,
+    "numerator": 139,
     "denominator": 300,
-    "value": 0.20666666666666667
+    "value": 0.4633333333333333
    },
    "observed_missing_far": {
-    "numerator": 8,
+    "numerator": 24,
     "denominator": 100,
-    "value": 0.08
+    "value": 0.24
    }
   },
   "clinc150": {
    "id_sample_count": 300,
    "missing_sample_count": 100,
    "top1": {
-    "numerator": 163,
+    "numerator": 166,
     "denominator": 300,
-    "value": 0.5433333333333333
+    "value": 0.5533333333333333
    },
    "recall_at_3": {
     "numerator": 219,
@@ -84,59 +84,59 @@
     "value": 0.73
    },
    "recall_at_5": {
-    "numerator": 242,
+    "numerator": 244,
     "denominator": 300,
-    "value": 0.8066666666666666
+    "value": 0.8133333333333334
    },
    "recall_at_10": {
-    "numerator": 274,
+    "numerator": 275,
     "denominator": 300,
-    "value": 0.9133333333333333
+    "value": 0.9166666666666666
    },
    "maximum_resolution_perfect_acceptance": {
-    "numerator": 163,
+    "numerator": 166,
     "denominator": 300,
-    "value": 0.5433333333333333
+    "value": 0.5533333333333333
    },
    "maximum_resolution_at_registered_far": {
-    "numerator": 163,
+    "numerator": 166,
     "denominator": 300,
-    "value": 0.5433333333333333
+    "value": 0.5533333333333333
    },
    "far_constrained_ceiling_explanation": "Oracle accepts only gold-correct top-1 ID cases and rejects all missing cases; diagnostic upper bound, not a deployable policy.",
    "oracle_rerank_at_10": {
-    "numerator": 274,
+    "numerator": 275,
     "denominator": 300,
-    "value": 0.9133333333333333
+    "value": 0.9166666666666666
    },
    "observed_correct_resolution": {
-    "numerator": 26,
+    "numerator": 49,
     "denominator": 300,
-    "value": 0.08666666666666667
+    "value": 0.16333333333333333
    },
    "observed_missing_far": {
-    "numerator": 1,
+    "numerator": 2,
     "denominator": 100,
-    "value": 0.01
+    "value": 0.02
    }
   },
   "v96_unseen_transfer": {
    "id_sample_count": 96,
    "missing_sample_count": 0,
    "top1": {
-    "numerator": 62,
+    "numerator": 63,
     "denominator": 96,
-    "value": 0.6458333333333334
+    "value": 0.65625
    },
    "recall_at_3": {
-    "numerator": 78,
+    "numerator": 80,
     "denominator": 96,
-    "value": 0.8125
+    "value": 0.8333333333333334
    },
    "recall_at_5": {
-    "numerator": 89,
+    "numerator": 87,
     "denominator": 96,
-    "value": 0.9270833333333334
+    "value": 0.90625
    },
    "recall_at_10": {
     "numerator": 95,
@@ -144,14 +144,14 @@
     "value": 0.9895833333333334
    },
    "maximum_resolution_perfect_acceptance": {
-    "numerator": 62,
+    "numerator": 63,
     "denominator": 96,
-    "value": 0.6458333333333334
+    "value": 0.65625
    },
    "maximum_resolution_at_registered_far": {
-    "numerator": 62,
+    "numerator": 63,
     "denominator": 96,
-    "value": 0.6458333333333334
+    "value": 0.65625
    },
    "far_constrained_ceiling_explanation": "Oracle accepts only gold-correct top-1 ID cases and rejects all missing cases; diagnostic upper bound, not a deployable policy.",
    "oracle_rerank_at_10": {
@@ -160,9 +160,9 @@
     "value": 0.9895833333333334
    },
    "observed_correct_resolution": {
-    "numerator": 9,
+    "numerator": 30,
     "denominator": 96,
-    "value": 0.09375
+    "value": 0.3125
    },
    "observed_missing_far": {
     "numerator": 0,
@@ -195,6 +195,14 @@
    {
     "path": "data/datasets/dev_export/assin2/validation.jsonl",
     "sha256": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4"
+   },
+   {
+    "path": "data/datasets/dev_export/banking77/validation.jsonl",
+    "sha256": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887"
+   },
+   {
+    "path": "data/datasets/dev_export/clinc150/validation.jsonl",
+    "sha256": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
    },
    {
     "path": "data/eval/v9/banking77_descriptions.json",
@@ -239,6 +247,7 @@
   ],
   "policy": {
    "version": "v9.9.3-repair-1",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "operating_point": {
     "thr": 0.84,
     "pa_fl": 0.3,

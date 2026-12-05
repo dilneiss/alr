@@ -27,6 +27,7 @@ impl Drop for EnvGuard {
     fn drop(&mut self) {
         std::env::remove_var("ALR_API_KEY");
         std::env::remove_var("ALR_ALLOW_REMOTE_OS_CONTROL");
+        std::env::remove_var("ALR_PLAYGROUND_PASSWORD");
     }
 }
 
@@ -133,6 +134,9 @@ async fn test_remote_physical_os_control_locked_by_default() {
     let _env_guard = EnvGuard;
     std::env::remove_var("ALR_API_KEY");
     std::env::remove_var("ALR_ALLOW_REMOTE_OS_CONTROL");
+    // The login gate is configuration, never ambient developer state: without
+    // this the developer's `.env` password would turn the expected 403 into 401.
+    std::env::remove_var("ALR_PLAYGROUND_PASSWORD");
 
     let tmp = make_temp_dir();
     let server = JevPlaygroundServer::with_data_dir(3000, &tmp);

@@ -69,6 +69,9 @@ fn make_mcp_ctx() -> McpContext {
 #[tokio::test]
 async fn canonical_engine_matches_across_rest_decisions_systemone_mcp_and_direct_calls() {
     let dir = temp_dir("all-transports");
+    // Hermetic: canonical-engine parity is measured without developer credentials.
+    std::env::remove_var("ALR_PLAYGROUND_PASSWORD");
+    std::env::remove_var("ALR_API_KEY");
     let srv = JevPlaygroundServer::with_data_dir(0, &dir);
     let rest_app = srv.create_router();
     let rest_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

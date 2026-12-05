@@ -102,6 +102,9 @@ fn make_mcp_ctx() -> McpContext {
 #[tokio::test]
 async fn rest_and_mcp_produce_identical_decision_and_calibration_envelopes() {
     let dir = temp_dir("rest-mcp");
+    // Hermetic: the transport-parity fixture must not inherit developer credentials.
+    std::env::remove_var("ALR_PLAYGROUND_PASSWORD");
+    std::env::remove_var("ALR_API_KEY");
     let srv = JevPlaygroundServer::with_data_dir(0, &dir);
     let rest_app = srv.create_router();
     let rest_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

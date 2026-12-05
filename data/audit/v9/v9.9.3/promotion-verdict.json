@@ -8,31 +8,231 @@
     "path": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed104.alrsr1",
     "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
   },
+  "source_snapshot_sha256": "05532d0fe9b492c3aff0a57b6a8c2a7464e06cc38e51a40be50dc0f5e747d02a",
   "measured_from_real_per_item_data": {
-    "G01_banking77_correct_resolution": {"value": 0.4633, "threshold": ">=0.72", "passed": false},
-    "G02_clinc150_top1": {"value": 0.5533, "threshold": ">=0.65", "passed": false},
-    "G03_unseen_transfer_correct_resolution": {"value": 0.3125, "threshold": ">=0.72", "passed": false},
-    "R01_banking77_missing_far": {"value": 0.24, "threshold": "<=0.08", "passed": false},
-    "R02_clinc150_missing_far": {"value": 0.02, "threshold": "<=0.05", "passed": true},
-    "R04_banking77_selective_accuracy": {"value": 0.7898, "threshold": ">=0.90", "passed": false},
-    "R05_clinc150_selective_accuracy": {"value": 0.875, "threshold": ">=0.90", "passed": false},
-    "G11_five_seed_max_cr_sample_std": {"value": 0.1005, "threshold": "<=0.04", "passed": false}
+    "G01": {
+      "value": 0.4633333333333333,
+      "operator": ">=",
+      "threshold": 0.72,
+      "passed": false,
+      "numerator": 139,
+      "denominator": 300
+    },
+    "G02": {
+      "value": 0.5533333333333333,
+      "operator": ">=",
+      "threshold": 0.65,
+      "passed": false,
+      "numerator": 166,
+      "denominator": 300
+    },
+    "G03": {
+      "value": 0.3125,
+      "operator": ">=",
+      "threshold": 0.72,
+      "passed": false,
+      "numerator": 30,
+      "denominator": 96
+    },
+    "G11": {
+      "value": 0.1004987562112089,
+      "operator": "<=",
+      "threshold": 0.04,
+      "passed": false,
+      "numerator": null,
+      "denominator": null
+    },
+    "R01": {
+      "value": 0.24,
+      "operator": "<=",
+      "threshold": 0.08,
+      "passed": false,
+      "numerator": 24,
+      "denominator": 100
+    },
+    "R02": {
+      "value": 0.02,
+      "operator": "<=",
+      "threshold": 0.05,
+      "passed": true,
+      "numerator": 2,
+      "denominator": 100
+    },
+    "R04": {
+      "value": 0.7897727272727273,
+      "operator": ">=",
+      "threshold": 0.9,
+      "passed": false,
+      "numerator": 139,
+      "denominator": 176
+    },
+    "R05": {
+      "value": 0.875,
+      "operator": ">=",
+      "threshold": 0.9,
+      "passed": false,
+      "numerator": 49,
+      "denominator": 56
+    }
   },
-  "unmeasured_gates": ["G04", "G05", "G06", "G07", "G08", "G09", "G10", "G12", "G13", "R03", "R06", "R07", "R08", "R09", "D01", "D02", "D03", "D04", "D05", "D08", "D09", "D10"],
+  "failed_gates": [
+    "G01",
+    "G02",
+    "G03",
+    "G11",
+    "R01",
+    "R04",
+    "R05"
+  ],
+  "unmeasured_gates": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D08",
+    "D09",
+    "D10",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G12",
+    "G13",
+    "R03",
+    "R06",
+    "R07",
+    "R08",
+    "R09"
+  ],
   "blocked_gates": {
-    "D06": "requires >=300 independently human-reviewed holdout questions (not available; per instruction deferred)",
-    "D07": "requires >=300 independently human-reviewed holdout questions (not available; per instruction deferred)"
+    "D06": "requires >=300 independently human-reviewed questions",
+    "D07": "requires >=300 independently human-reviewed questions"
   },
   "engineering_gate": {
-    "fmt": "pass", "check": "pass", "clippy": "pass", "minimal_profile": "pass", "cpu_only": "pass",
-    "tests": "fail: 8 pre-existing alr-cli security/parity targets (401 vs 403), reproduced serially, present at reference commit middleware; not caused by Decisions changes",
-    "regression": "fail (same suite)"
+    "passed": true,
+    "checks": {
+      "clippy": {
+        "command": [
+          "cargo",
+          "clippy",
+          "--workspace",
+          "--all-targets",
+          "--all-features",
+          "--locked",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "log_sha256": "209b4c89f988ce01323cb3756523b768083e9cc3c13ec0dc1d4df8a5f89748e8"
+      },
+      "cpu_only": {
+        "command": [
+          "cargo",
+          "tree",
+          "-p",
+          "alr-cli",
+          "--no-default-features",
+          "-e",
+          "normal",
+          "--locked"
+        ],
+        "exit_code": 0,
+        "log_sha256": "8b26307a1870ddb3129c804d4d072c10654e251b77aaa8dfbf490715c697b93d"
+      },
+      "fmt": {
+        "command": [
+          "cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ],
+        "exit_code": 0,
+        "log_sha256": "06fed18d094aea58a5d6c10bf2738041b4711716bac6a82b228ef5181c92e33c"
+      },
+      "minimal_profile": {
+        "command": [
+          "cargo",
+          "check",
+          "-p",
+          "alr-cli",
+          "--bin",
+          "alr",
+          "--no-default-features",
+          "--locked"
+        ],
+        "exit_code": 0,
+        "log_sha256": "6f330c7901392aa2730a317ea2809969605bac19d9c197da92ea671f216bb0bf"
+      },
+      "regression": {
+        "command": [
+          "cargo",
+          "test",
+          "--workspace",
+          "--locked",
+          "--no-fail-fast"
+        ],
+        "exit_code": 0,
+        "log_sha256": "5520c4952922762e70071fd2aa9043b90a8c332369630d12fa0f29b6d24cb4b6"
+      },
+      "tests": {
+        "command": [
+          "cargo",
+          "test",
+          "--workspace",
+          "--locked",
+          "--no-fail-fast"
+        ],
+        "exit_code": 0,
+        "log_sha256": "19d937238bc3cb429a11ad7fbf556598eb1bb861339db4c4a7391c719a985cc2"
+      }
+    },
+    "errors": []
+  },
+  "diagnosis": {
+    "source": "data/audit/v9/v9.9.3/five-seed-diagnostics.json",
+    "sha256": "232f524b604eac8d4447d0aa2359690a6eacf1583d36581066ec86fd0d25bc06",
+    "summary": {
+      "banking77": {
+        "top1_mean": 0.7286666666666667,
+        "top1_std": 0.006497862896539292,
+        "correct_resolution_mean": 0.32666666666666666,
+        "correct_resolution_std": 0.1004987562112089,
+        "correct_candidate_rejected_mean": 120.6,
+        "incorrect_candidate_accepted_mean": 21.2,
+        "incorrect_top1_mean": 81.4
+      },
+      "clinc150": {
+        "top1_mean": 0.548,
+        "top1_std": 0.0038005847503304745,
+        "correct_resolution_mean": 0.12133333333333333,
+        "correct_resolution_std": 0.030422944557612363,
+        "correct_candidate_rejected_mean": 128,
+        "incorrect_candidate_accepted_mean": 2.4,
+        "incorrect_top1_mean": 135.6
+      },
+      "v96_unseen_transfer": {
+        "top1_mean": 0.6458333333333334,
+        "top1_std": 0.01804219591217579,
+        "correct_resolution_mean": 0.20833333333333334,
+        "correct_resolution_std": 0.07967217989988726,
+        "correct_candidate_rejected_mean": 42,
+        "incorrect_candidate_accepted_mean": 0.4,
+        "incorrect_top1_mean": 34
+      }
+    }
   },
   "blockers": [
-    "G02/G03 ranking ceilings below gates for the V9.7 representation family: needs Family B/C representation change, not threshold tuning",
-    "Governed Decisions runtime not provisioned with a candidate that meets capability-governance accuracy; D-gates remain unmeasured/blocked",
-    "D06/D07 blocked on independent human review (deferred by user instruction)",
-    "Engineering suite red on 8 pre-existing alr-cli security tests (environment/auth ordering)"
+    "Banking77: ranking is above target but the acceptance policy rejects 40% of correct top-1 items while accepting 24% of missing-candidate sets.",
+    "CLINC150 and unseen transfer: top-1 ceilings (54.8% / 64.6%) are below their gates, so threshold adjustment cannot pass them.",
+    "NLI, quantity, STS, Score-coverage and forgetting suites emit aggregates only; their gates remain null until per-item capture is recorded.",
+    "The governed Decisions path needs a qualified artifact; no isolated research evaluator exists yet, so D01-D05/D08-D10 are unmeasured.",
+    "D06/D07 require independent human review that is not established."
   ],
-  "note": "Only R02 passes among measurable gates. No fabricated evidence; unmeasured gates remain null."
+  "note": "Derived from acceptance-verification.json; no gate value is fabricated."
 }

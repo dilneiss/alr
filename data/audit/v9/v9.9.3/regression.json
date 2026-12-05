@@ -26,6 +26,14 @@
     "sha256": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4"
    },
    {
+    "path": "data/datasets/dev_export/banking77/validation.jsonl",
+    "sha256": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887"
+   },
+   {
+    "path": "data/datasets/dev_export/clinc150/validation.jsonl",
+    "sha256": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
+   },
+   {
     "path": "data/eval/v9/banking77_descriptions.json",
     "sha256": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339"
    },
@@ -68,6 +76,7 @@
   ],
   "policy": {
    "version": "v9.9.3-repair-1",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "operating_point": {
     "thr": 0.84,
     "pa_fl": 0.3,
@@ -87,8 +96,8 @@
    ],
    "exit_code": 0,
    "log": {
-    "path": "data/audit/v9/v9.9.3/logs/fmt.log",
-    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "path": "data/audit/v9/v9.9.3/logs/engineering-fmt.log",
+    "sha256": "06fed18d094aea58a5d6c10bf2738041b4711716bac6a82b228ef5181c92e33c"
    }
   },
   "clippy": {
@@ -105,8 +114,8 @@
    ],
    "exit_code": 0,
    "log": {
-    "path": "data/audit/v9/v9.9.3/logs/clippy.log",
-    "sha256": "32556fe23cfcb266f7e1bb86e0e0b8ddeef021c6355dc1cd83b37c30a5a0ff86"
+    "path": "data/audit/v9/v9.9.3/logs/engineering-clippy.log",
+    "sha256": "209b4c89f988ce01323cb3756523b768083e9cc3c13ec0dc1d4df8a5f89748e8"
    }
   },
   "tests": {
@@ -117,10 +126,10 @@
     "--locked",
     "--no-fail-fast"
    ],
-   "exit_code": 101,
+   "exit_code": 0,
    "log": {
-    "path": "data/audit/v9/v9.9.3/logs/test.log",
-    "sha256": "7c2fad3dbf1795be345e47830a67be5fff6672f7133a7359169e34d2449448ab"
+    "path": "data/audit/v9/v9.9.3/logs/engineering-tests.log",
+    "sha256": "19d937238bc3cb429a11ad7fbf556598eb1bb861339db4c4a7391c719a985cc2"
    }
   },
   "minimal_profile": {
@@ -136,8 +145,8 @@
    ],
    "exit_code": 0,
    "log": {
-    "path": "data/audit/v9/v9.9.3/logs/minimal.log",
-    "sha256": "001fd5f5f0470348246ab74396a9fc37cbcfb5420cc8122fd7b336b3ada02188"
+    "path": "data/audit/v9/v9.9.3/logs/engineering-minimal_profile.log",
+    "sha256": "6f330c7901392aa2730a317ea2809969605bac19d9c197da92ea671f216bb0bf"
    }
   },
   "cpu_only": {
@@ -153,8 +162,8 @@
    ],
    "exit_code": 0,
    "log": {
-    "path": "data/audit/v9/v9.9.3/logs/tree.log",
-    "sha256": "6a0b56c0409e386110d86b5b2cc8ac9c6fd12d2613a266da389c35ddc7c27d37"
+    "path": "data/audit/v9/v9.9.3/logs/engineering-cpu_only.log",
+    "sha256": "8b26307a1870ddb3129c804d4d072c10654e251b77aaa8dfbf490715c697b93d"
    }
   },
   "regression": {
@@ -165,10 +174,10 @@
     "--locked",
     "--no-fail-fast"
    ],
-   "exit_code": 101,
+   "exit_code": 0,
    "log": {
-    "path": "data/audit/v9/v9.9.3/logs/test.log",
-    "sha256": "7c2fad3dbf1795be345e47830a67be5fff6672f7133a7359169e34d2449448ab"
+    "path": "data/audit/v9/v9.9.3/logs/engineering-regression.log",
+    "sha256": "5520c4952922762e70071fd2aa9043b90a8c332369630d12fa0f29b6d24cb4b6"
    }
   }
  }

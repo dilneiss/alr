@@ -424,6 +424,9 @@ async fn http_rate_limit_oversize_and_cancelled_request_leave_server_healthy() {
         rate_limit_rps: 3,
         request_timeout_ms: 2000,
     };
+    // Hermetic: a developer `.env` password would short-circuit these checks at 401.
+    std::env::remove_var("ALR_PLAYGROUND_PASSWORD");
+    std::env::remove_var("ALR_API_KEY");
     let srv = JevPlaygroundServer::with_data_dir(0, &dir).with_security_config(cfg);
     let app = srv.create_router();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

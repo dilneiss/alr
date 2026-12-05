@@ -19,6 +19,41 @@ LOCKED_SEED = 104
 SOURCE = "crates/alr-serving/examples/v9_8_full_eval.rs"
 EXECUTABLE = "target/research/examples/v9_8_full_eval.exe"
 
+# Registered corpus inventory that produced each measured gate. A gate may not
+# borrow the hash of an unrelated dataset from the shared provenance array.
+GATE_DATASETS = {
+    "G01": ("data/datasets/dev_export/banking77/validation.jsonl",
+            "data/eval/v9/banking77_descriptions.json"),
+    "G11": ("data/datasets/dev_export/banking77/validation.jsonl",
+            "data/eval/v9/banking77_descriptions.json"),
+    "R01": ("data/datasets/dev_export/banking77/validation.jsonl",
+            "data/eval/v9/banking77_descriptions.json"),
+    "R04": ("data/datasets/dev_export/banking77/validation.jsonl",
+            "data/eval/v9/banking77_descriptions.json"),
+    "G02": ("data/datasets/dev_export/clinc150/validation.jsonl",
+            "data/eval/v9/clinc150_descriptions.json"),
+    "R02": ("data/datasets/dev_export/clinc150/validation.jsonl",
+            "data/eval/v9/clinc150_descriptions.json"),
+    "R05": ("data/datasets/dev_export/clinc150/validation.jsonl",
+            "data/eval/v9/clinc150_descriptions.json"),
+    "G03": ("data/datasets/dev_export/banking77/validation.jsonl",
+            "data/datasets/dev_export/clinc150/validation.jsonl",
+            "data/eval/v9/natural_splits.json"),
+}
+
+
+def source_snapshot():
+    h = hashlib.sha256()
+    paths = [ROOT / "Cargo.toml", ROOT / "Cargo.lock"]
+    for base in ("crates", "tests"):
+        paths.extend(sorted((ROOT / base).rglob("*.rs")))
+    for path in paths:
+        h.update(path.relative_to(ROOT).as_posix().encode())
+        h.update(b"\0")
+        h.update(path.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
 
 def sha(path: Path) -> str:
     h = hashlib.sha256()
@@ -89,16 +124,22 @@ def main():
     data = {s: load_seed(s) for s in SEEDS}
     prov0 = data[LOCKED_SEED]["provenance"]
 
-    datasets = [{"path": p, "sha256": v} for p, v in sorted(prov0["dataset_sha256"].items())]
+    dataset_index = {p: v for p, v in prov0["dataset_sha256"].items()}
+    for gate_paths in GATE_DATASETS.values():
+        for path in gate_paths:
+            dataset_index.setdefault(path, sha(ROOT / path))
+    datasets = [{"path": p, "sha256": v} for p, v in sorted(dataset_index.items())]
+    dataset_sha = {d["path"]: d["sha256"] for d in datasets}
     identity = {
         "candidate": {"path": locked["path"], "sha256": locked["sha256"]},
         "executable": {"path": EXECUTABLE, "sha256": sha(ROOT / EXECUTABLE)},
         "source": {"path": SOURCE, "sha256": sha(ROOT / SOURCE)},
         "datasets": datasets,
+        # Policy is bound to the evaluated candidate, not a shared placeholder.
         "policy": {"version": "v9.9.3-repair-1",
+                   "candidate_sha256": locked["sha256"],
                    "operating_point": {"thr": 0.84, "pa_fl": 0.3, "cc_fl": 0.08}},
     }
-    ds_sha = datasets[0]["sha256"]
 
     def envelope(partition, observations, extra=None):
         out = {"schema": 1, "round": "v9.9.3", "exit_code": 0,
@@ -167,12 +208,13 @@ def main():
     write_plain("decisions-regression.json", "regression")
     write_plain("decisions-independent-evaluation.json", "independent_development_holdout")
 
-    # suite_inventory for measurable gates
-    def inv(rows):
+    # suite_inventory for measurable gates: exact registered dataset bindings
+    def inv(gate, rows):
         return {"count": len(rows), "item_ids_sha256": item_ids_digest(rows),
-                "dataset_sha256": ds_sha}
+                "datasets": [{"path": path, "sha256": dataset_sha[path]}
+                             for path in GATE_DATASETS[gate]]}
 
-    suite_inventory = {g: inv(rows) for g, rows in five_obs.items()}
+    suite_inventory = {g: inv(g, rows) for g, rows in five_obs.items()}
 
     # baseline.json with full inventory pinning
     required = ["baseline.json", "ranking-ceilings.json", "rejection-attribution.json",
@@ -194,8 +236,14 @@ def main():
         "artifacts": identity,
         "inventory": inventory,
         "suite_inventory": suite_inventory,
+        "source_snapshot": {
+            "sha256": source_snapshot(),
+            "scope": "Cargo.toml, Cargo.lock, crates/**/*.rs, tests/**/*.rs",
+        },
         "independent_review": None,
-        "note": "Only gates with genuine per-item data are populated; all others remain unmeasured.",
+        "note": ("Only gates with genuine per-item data are populated; all others remain "
+                 "unmeasured. Evidence-relation, NLI/quantity/STS and Decisions suites "
+                 "emit aggregates only, so their gates stay null rather than inferred."),
     }
     (AUDIT / "baseline.json").write_text(json.dumps(baseline, indent=1) + "\n")
 

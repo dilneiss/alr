@@ -32,6 +32,15 @@ ALR is a **25-crate Rust Cargo Workspace** (`alr-core`, `alr-memory`, `alr-learn
 * `alr-semantic` (optional feature only): CPU ONNX encoder/NLI backend with strict SHA-256/revision verification; the minimal `--no-default-features` profile compiles and runs completely without ONNX.
 * `alr-serving`, `alr-serve`, `alr-mcp`, `alr-cli`: Canonical REST/MCP/CLI headless serving (`POST /v1/decisions`, MCP `alr.decisions.evaluate`, `alr decisions`), artifact governance (`ArtifactService`), fail-closed live learning lifecycle (`LearningService`, `KnowledgeService`), and unified CLI (`alr`).
 
+**V9.9.3 mission status: IN_PROGRESS / NOT PROMOTED (2026-12-05).** The engineering
+gate passes on executed, content-addressed logs (`data/audit/v9/v9.9.3/regression.json`).
+The acceptance verifier reports 8 measured gates, 1 passing (R02), 7 failing and 24
+unmeasured, and exits nonzero. Measured attribution: the Banking77 ranking is above
+its gate (Top-1 72.9%) while the acceptance policy rejects about 40% of correct top-1
+items and accepts 24% of missing-candidate sets; CLINC150 Top-1 54.8% and
+unseen-transfer Top-1 64.6% remain below their gates, so they require a representation
+change, not threshold tuning. Do not promote this round or treat it as accepted.
+
 ---
 
 ## 2.1 Language policy (mandatory)

@@ -22,6 +22,9 @@ fn temp_data_dir(name: &str) -> PathBuf {
 #[tokio::test]
 async fn learning_lab_complete_lifecycle_and_restart_reload() {
     let dir = temp_data_dir("e2e");
+    // Hermetic: ambient `.env` credentials must not put the UI behind a login wall.
+    std::env::remove_var("ALR_PLAYGROUND_PASSWORD");
+    std::env::remove_var("ALR_API_KEY");
     let srv = JevPlaygroundServer::with_data_dir(0, &dir);
     let app = srv.create_router();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

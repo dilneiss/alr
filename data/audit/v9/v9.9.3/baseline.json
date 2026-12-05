@@ -27,6 +27,14 @@
     "sha256": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4"
    },
    {
+    "path": "data/datasets/dev_export/banking77/validation.jsonl",
+    "sha256": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887"
+   },
+   {
+    "path": "data/datasets/dev_export/clinc150/validation.jsonl",
+    "sha256": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
+   },
+   {
     "path": "data/eval/v9/banking77_descriptions.json",
     "sha256": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339"
    },
@@ -69,6 +77,7 @@
   ],
   "policy": {
    "version": "v9.9.3-repair-1",
+   "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
    "operating_point": {
     "thr": 0.84,
     "pa_fl": 0.3,
@@ -77,63 +86,143 @@
   }
  },
  "inventory": {
-  "ranking-ceilings.json": "e2ef6e07cfb5ae597a330437d439d411c067bd555ff96bb710418b2c58d7bbda",
-  "rejection-attribution.json": "61fdd4ddd991f791bff469dcf86a65d87d5cf41a42cbe32bfe9df4aef731c012",
-  "training-runs.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
-  "five-seed-evaluation.json": "da98db0fb5935b6b397eed4639c1a9e37006ce4133bef4c2c94f850e73f60d8f",
-  "evidence-relation.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
-  "decisions-regression.json": "d0dddacf61a537675606ff9e727f9e1ffd7b52ca8c3bc36e5ebe605e52580298",
-  "decisions-independent-evaluation.json": "1818bbc446aa33010b18e756431dd21ce0b95423ef1dab1947bf326ae025af92",
-  "calibration.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
-  "continual-learning.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
-  "forgetting.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
-  "restart-parity.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
-  "telemetry.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
-  "cpu-only-runtime-proof.json": "55d6fbba534f0a8e6a567d7c549eb5e473b4a6f0c57a878486d14f4367857f03",
-  "regression.json": "8ac598bddcfa1b787e9a7adb6b9d6b2a33672aac968864167dc69aecb643956e"
+  "ranking-ceilings.json": "5f4f0d6296042c4e7ca89a5e9337be65536c6727c7462e0e8f6d5ca3f05d4da3",
+  "rejection-attribution.json": "b112502b19ae4c44baab8cd19d10f52d61b215c67fcab9011b5343e4024373e0",
+  "training-runs.json": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+  "five-seed-evaluation.json": "33de4565f7ed9af0f6cac5f764e26935f2c39399e79cc6d7ccc2c783ee512d58",
+  "evidence-relation.json": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+  "decisions-regression.json": "ae2b1e2a6beaf4f277d6e0a1e1761c2b10f8182ed02c8981c21c42afa6994dc9",
+  "decisions-independent-evaluation.json": "ff4801883dcb343c3b0b39ea3401d514dde90b73fca5356e60d2e3bfc7c8efad",
+  "calibration.json": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+  "continual-learning.json": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+  "forgetting.json": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+  "restart-parity.json": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+  "telemetry.json": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+  "cpu-only-runtime-proof.json": "b22eb4d38e89312826c95470f22997b16fd93670467af5a5f309a4e80402dc4b",
+  "regression.json": "903b9c39525f3d916f11d055a598739f04ac3dab06e069145e9dc71786103ffc"
  },
  "suite_inventory": {
   "G01": {
    "count": 300,
    "item_ids_sha256": "5202362cd7ce83478685dad6ebd051f3a8da8f6029608793bab10cf80f406689",
-   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+   "datasets": [
+    {
+     "path": "data/datasets/dev_export/banking77/validation.jsonl",
+     "sha256": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887"
+    },
+    {
+     "path": "data/eval/v9/banking77_descriptions.json",
+     "sha256": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339"
+    }
+   ]
   },
   "G02": {
    "count": 300,
    "item_ids_sha256": "36542a033e759d8f1ae225480d7bc67eec2d38beef33ee4bf7385c71c4fc17b2",
-   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+   "datasets": [
+    {
+     "path": "data/datasets/dev_export/clinc150/validation.jsonl",
+     "sha256": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
+    },
+    {
+     "path": "data/eval/v9/clinc150_descriptions.json",
+     "sha256": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8"
+    }
+   ]
   },
   "G03": {
    "count": 96,
    "item_ids_sha256": "c25f9620fb31acc7d1ab4f541dcd4d258ba3a93b5bdb466879e5aeed95d7c069",
-   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+   "datasets": [
+    {
+     "path": "data/datasets/dev_export/banking77/validation.jsonl",
+     "sha256": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887"
+    },
+    {
+     "path": "data/datasets/dev_export/clinc150/validation.jsonl",
+     "sha256": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
+    },
+    {
+     "path": "data/eval/v9/natural_splits.json",
+     "sha256": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c"
+    }
+   ]
   },
   "G11": {
    "count": 300,
    "item_ids_sha256": "5202362cd7ce83478685dad6ebd051f3a8da8f6029608793bab10cf80f406689",
-   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+   "datasets": [
+    {
+     "path": "data/datasets/dev_export/banking77/validation.jsonl",
+     "sha256": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887"
+    },
+    {
+     "path": "data/eval/v9/banking77_descriptions.json",
+     "sha256": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339"
+    }
+   ]
   },
   "R01": {
    "count": 100,
    "item_ids_sha256": "126701a10c71d7c9468e86f323a2378f98d84b9755cf0984ee011b20d3f4a879",
-   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+   "datasets": [
+    {
+     "path": "data/datasets/dev_export/banking77/validation.jsonl",
+     "sha256": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887"
+    },
+    {
+     "path": "data/eval/v9/banking77_descriptions.json",
+     "sha256": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339"
+    }
+   ]
   },
   "R02": {
    "count": 100,
    "item_ids_sha256": "e5c8b12de0c77f715244b9c94deacf38f2646d90e46b9766a6e2127187d0ca2a",
-   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+   "datasets": [
+    {
+     "path": "data/datasets/dev_export/clinc150/validation.jsonl",
+     "sha256": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
+    },
+    {
+     "path": "data/eval/v9/clinc150_descriptions.json",
+     "sha256": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8"
+    }
+   ]
   },
   "R04": {
    "count": 300,
    "item_ids_sha256": "5202362cd7ce83478685dad6ebd051f3a8da8f6029608793bab10cf80f406689",
-   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+   "datasets": [
+    {
+     "path": "data/datasets/dev_export/banking77/validation.jsonl",
+     "sha256": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887"
+    },
+    {
+     "path": "data/eval/v9/banking77_descriptions.json",
+     "sha256": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339"
+    }
+   ]
   },
   "R05": {
    "count": 300,
    "item_ids_sha256": "36542a033e759d8f1ae225480d7bc67eec2d38beef33ee4bf7385c71c4fc17b2",
-   "dataset_sha256": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b"
+   "datasets": [
+    {
+     "path": "data/datasets/dev_export/clinc150/validation.jsonl",
+     "sha256": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
+    },
+    {
+     "path": "data/eval/v9/clinc150_descriptions.json",
+     "sha256": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8"
+    }
+   ]
   }
  },
+ "source_snapshot": {
+  "sha256": "05532d0fe9b492c3aff0a57b6a8c2a7464e06cc38e51a40be50dc0f5e747d02a",
+  "scope": "Cargo.toml, Cargo.lock, crates/**/*.rs, tests/**/*.rs"
+ },
  "independent_review": null,
- "note": "Only gates with genuine per-item data are populated; all others remain unmeasured."
+ "note": "Only gates with genuine per-item data are populated; all others remain unmeasured. Evidence-relation, NLI/quantity/STS and Decisions suites emit aggregates only, so their gates stay null rather than inferred."
 }

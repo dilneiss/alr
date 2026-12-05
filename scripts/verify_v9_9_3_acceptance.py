@@ -30,6 +30,55 @@ IDS = [*(f"G{i:02d}" for i in range(1, 14)), *(f"R{i:02d}" for i in range(1, 10)
 EVAL_PARTITIONS = {"evaluation", "independent_development_holdout", "regression", "controlled", "historical"}
 HEX = re.compile(r"[0-9a-f]{64}\Z")
 
+# Each gate is bound to the registered corpus inventory that actually produced its
+# items. A shared provenance array is not enough: the verifier now requires the
+# exact path set, so no gate can borrow an unrelated dataset hash.
+GATE_DATASETS = {
+    "G01": ("data/datasets/dev_export/banking77/validation.jsonl",
+            "data/eval/v9/banking77_descriptions.json"),
+    "G11": ("data/datasets/dev_export/banking77/validation.jsonl",
+            "data/eval/v9/banking77_descriptions.json"),
+    "R01": ("data/datasets/dev_export/banking77/validation.jsonl",
+            "data/eval/v9/banking77_descriptions.json"),
+    "R04": ("data/datasets/dev_export/banking77/validation.jsonl",
+            "data/eval/v9/banking77_descriptions.json"),
+    "G02": ("data/datasets/dev_export/clinc150/validation.jsonl",
+            "data/eval/v9/clinc150_descriptions.json"),
+    "R02": ("data/datasets/dev_export/clinc150/validation.jsonl",
+            "data/eval/v9/clinc150_descriptions.json"),
+    "R05": ("data/datasets/dev_export/clinc150/validation.jsonl",
+            "data/eval/v9/clinc150_descriptions.json"),
+    "G03": ("data/datasets/dev_export/banking77/validation.jsonl",
+            "data/datasets/dev_export/clinc150/validation.jsonl",
+            "data/eval/v9/natural_splits.json"),
+}
+# Gold labels are checked against the registered description inventory, so an
+# observation cannot carry a label the dataset does not define.
+GATE_LABELS = {
+    "G01": "data/eval/v9/banking77_descriptions.json",
+    "G11": "data/eval/v9/banking77_descriptions.json",
+    "R01": "data/eval/v9/banking77_descriptions.json",
+    "R04": "data/eval/v9/banking77_descriptions.json",
+    "G02": "data/eval/v9/clinc150_descriptions.json",
+    "R02": "data/eval/v9/clinc150_descriptions.json",
+    "R05": "data/eval/v9/clinc150_descriptions.json",
+}
+# Production CPU-only profile must contain none of these crates.
+FORBIDDEN_CRATES = {"ort", "onnxruntime", "tokenizers", "ndarray", "tch", "cudarc",
+                    "cust", "candle-core", "candle-nn", "burn-cuda", "wgpu", "cuda-runtime-sys"}
+# Complete command lines, not prefixes: a bare `cargo test` no longer qualifies.
+COMMAND_RULES = {
+    "fmt": ["cargo", "fmt", "--all", "--", "--check"],
+    "clippy": ["cargo", "clippy", "--workspace", "--all-targets", "--all-features",
+               "--locked", "--", "-D", "warnings"],
+    "tests": ["cargo", "test", "--workspace", "--locked", "--no-fail-fast"],
+    "minimal_profile": ["cargo", "check", "-p", "alr-cli", "--bin", "alr",
+                        "--no-default-features", "--locked"],
+    "cpu_only": ["cargo", "tree", "-p", "alr-cli", "--no-default-features", "-e",
+                 "normal", "--locked"],
+    "regression": ["cargo", "test", "--workspace", "--locked", "--no-fail-fast"],
+}
+
 
 class InvalidEvidence(ValueError):
     """The claimed measurement has no verifiable raw basis."""
@@ -304,6 +353,20 @@ def independent_review(root: Path, baseline: dict, rows: list[dict], identity: d
 
 
 
+def source_snapshot(root: Path) -> str:
+    """Content address of the complete evaluation source tree, not one file."""
+    h = hashlib.sha256()
+    paths = [root / "Cargo.toml", root / "Cargo.lock"]
+    for base in ("crates", "tests"):
+        paths.extend(sorted((root / base).rglob("*.rs")))
+    for path in paths:
+        h.update(path.relative_to(root).as_posix().encode())
+        h.update(b"\0")
+        h.update(path.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
 def item_inventory_digest(rows: list[dict]) -> str:
     return hashlib.sha256(json.dumps(sorted(row["id"] for row in rows),
                                      ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
@@ -321,26 +384,51 @@ def compare_question_inventory(questions: list[dict], other: list[dict], *, cita
     require(actual == expected, "related evidence has missing or substituted questions")
 
 
+def tree_crates(text: str) -> set[str]:
+    """Crate names from `cargo tree` output, independent of glyph encoding."""
+    crates = set()
+    for line in text.splitlines():
+        match = re.search(r"[A-Za-z][A-Za-z0-9_-]*", line)
+        if match:
+            crates.add(match.group(0))
+    return crates
+
+
 def engineering_checks(root: Path, regression: dict) -> dict:
-    """Require recorded, content-addressed process results, not pass flags."""
-    commands = {"fmt": ("cargo", "fmt"), "clippy": ("cargo", "clippy"),
-                "tests": ("cargo", "test"), "minimal_profile": ("cargo", "check"),
-                "cpu_only": ("cargo", "tree"), "regression": ("cargo", "test")}
+    """Require recorded, content-addressed process results, not pass flags.
+
+    Commands are matched against the complete required argv, the production CPU
+    tree is inspected for forbidden crates, and test logs must not contain a
+    failing result. A failure here is reported separately and never erases a
+    scientific measurement (see `verify`).
+    """
     checks = regression.get("engineering_checks")
-    require(isinstance(checks, dict) and set(checks) == set(commands),
+    require(isinstance(checks, dict) and set(checks) == set(COMMAND_RULES),
             "engineering checks: missing executed checks")
     results = {}
-    for name, prefix in commands.items():
+    for name, required_command in COMMAND_RULES.items():
         record = checks[name]
-        require(isinstance(record, dict) and isinstance(record.get("command"), list)
-                and tuple(record["command"][:2]) == prefix,
+        command = record.get("command") if isinstance(record, dict) else None
+        require(isinstance(command, list),
                 f"engineering check {name}: invalid or missing command")
+        require(command[:len(required_command)] == required_command,
+                f"engineering check {name}: incomplete command, expected {required_command}")
         require(type(record.get("exit_code")) is int and record["exit_code"] == 0,
                 f"engineering check {name}: not successfully executed")
         path, sha = artifact(root, record.get("log"), f"engineering check {name} log")
-        require(name == "fmt" or (root / path).stat().st_size > 0,
+        text = (root / path).read_text(encoding="utf-8", errors="replace")
+        require(name == "fmt" or text.strip(),
                 f"engineering check {name}: empty process log")
-        results[name] = {"command": record["command"], "log_sha256": sha, "exit_code": 0}
+        if name in {"tests", "regression"}:
+            require("test result: FAILED" not in text,
+                    f"engineering check {name}: the recorded log contains a failing test target")
+            require("error[" not in text and "error: could not compile" not in text,
+                    f"engineering check {name}: the recorded log contains a compile error")
+        if name == "cpu_only":
+            offenders = sorted(tree_crates(text) & FORBIDDEN_CRATES)
+            require(not offenders,
+                    f"engineering check cpu_only: forbidden production dependencies {offenders}")
+        results[name] = {"command": command, "log_sha256": sha, "exit_code": 0}
     return results
 
 
@@ -392,14 +480,29 @@ def verify(root: Path = ROOT) -> dict:
             require(seed.get("executable") == identity["executable"] and seed.get("source") == identity["source"] and seed.get("datasets") == identity["datasets"] and seed.get("policy") == identity["policy"], "seed provenance mismatch")
         require(identity["candidate"] in [seed["candidate"] for seed in seeds],
                 "locked candidate is not one of the five evaluated seeds")
-        result["engineering_checks"] = engineering_checks(root, files["regression.json"])
+        snapshot = baseline.get("source_snapshot")
+        require(isinstance(snapshot, dict) and snapshot.get("sha256") == source_snapshot(root),
+                "baseline: complete source snapshot identity mismatch")
     except (InvalidEvidence, KeyError, TypeError, OSError) as exc:
         result["errors"].append(str(exc))
         return result
+    # Engineering results are computed and reported separately. They gate global
+    # acceptance but must never erase an otherwise valid scientific measurement.
+    try:
+        result["engineering_checks"] = engineering_checks(root, files["regression.json"])
+    except (InvalidEvidence, KeyError, TypeError, OSError) as exc:
+        result["engineering_errors"] = [str(exc)]
     for entry in gates:
         gate = entry["id"]
         try:
             evidence = files[entry["source"]]
+            if not evidence.get("observations", {}).get(gate):
+                # No raw observations means unmeasured, not invalid evidence: the
+                # gate stays null and the reason is reported separately.
+                result["gates"][gate] = {"measured": None, "passed": None,
+                                         "threshold": entry["threshold"],
+                                         "reason": "unmeasured: no raw observations"}
+                continue
             rows = source_rows(evidence, gate)
             expected_partitions = {
                 "D01": "regression", "D02": "regression", "D03": "regression", "D05": "regression",
@@ -416,8 +519,28 @@ def verify(root: Path = ROOT) -> dict:
                     and len(rows) == expected["count"], f"{gate}: incomplete denominator")
             require(expected.get("item_ids_sha256") == item_inventory_digest(rows),
                     f"{gate}: item inventory differs from pinned evaluation suite")
-            require(expected.get("dataset_sha256") in {ds["sha256"] for ds in identity["datasets"]},
-                    f"{gate}: evaluation dataset is not pinned")
+            bindings = expected.get("datasets")
+            require(isinstance(bindings, list) and bindings, f"{gate}: missing dataset binding")
+            bound = {}
+            for binding in bindings:
+                require(isinstance(binding, dict) and isinstance(binding.get("path"), str)
+                        and isinstance(binding.get("sha256"), str), f"{gate}: invalid dataset binding")
+                bound[binding["path"]] = binding["sha256"]
+            require(len(bound) == len(bindings), f"{gate}: duplicate dataset binding")
+            if gate in GATE_DATASETS:
+                require(tuple(sorted(bound)) == tuple(sorted(GATE_DATASETS[gate])),
+                        f"{gate}: dataset inventory is not the registered corpus")
+            registered = {ds["path"]: ds["sha256"] for ds in identity["datasets"]}
+            for path, sha in bound.items():
+                require(registered.get(path) == sha,
+                        f"{gate}: dataset {path} is not pinned by the evaluation identity")
+            if gate in GATE_LABELS:
+                labels = json.loads((root / GATE_LABELS[gate]).read_text(encoding="utf-8"))
+                require(isinstance(labels, dict), f"{gate}: registered label inventory unreadable")
+                # Missing-candidate sets legitimately carry no gold label.
+                golds = {r.get("gold") for r in rows if r.get("gold") is not None}
+                unknown = sorted(str(gold) for gold in golds - set(labels))
+                require(not unknown, f"{gate}: gold labels outside the registered inventory: {unknown[:3]}")
             if "count" in entry:
                 require(len(rows) == entry["count"], f"{gate}: expected {entry['count']} items")
             if gate in {"D06", "D07"}:
@@ -466,7 +589,18 @@ def verify(root: Path = ROOT) -> dict:
         independent_ids = {r.get("id") for r in independent_rows if isinstance(r, dict)}
         if regression_ids & independent_ids:
             result["errors"].append("independent holdout overlaps regression item inventory")
-    result["passed"] = not result["errors"] and all(v["passed"] is True for v in result["gates"].values())
+    measured = [v for v in result["gates"].values() if v["measured"] is not None]
+    result["summary"] = {
+        "gates_total": len(result["gates"]),
+        "gates_measured": len(measured),
+        "gates_passed": sum(v["passed"] is True for v in measured),
+        "gates_failed": sum(v["passed"] is False for v in measured),
+        "gates_unmeasured": len(result["gates"]) - len(measured),
+        "engineering_ok": not result.get("engineering_errors"),
+        "evidence_ok": not result["errors"],
+    }
+    result["passed"] = (not result["errors"] and not result.get("engineering_errors")
+                        and all(v["passed"] is True for v in result["gates"].values()))
     return result
 
 

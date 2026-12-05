@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "status": "diagnostic_not_qualification",
+  "raw_evaluation_sha256": "30ca097080c8d6d9991c306427c6a5eade0e67dbc666fe6e0ab7d79f16f4b167",
+  "candidate_sha256": "79318cb19f4645040fcb362638295f13ead462db2959d13c0f7dd4da979ff7b1",
+  "executable_sha256": "acebb5925606bfbee38bbc3a5111a4c3117db2abb5400d96fcdcbe5302ebcee7",
+  "dataset_sha256": {
+    "data/audit/v8/v8.7-noul-reliability.json": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b",
+    "data/datasets/dev_export/assin2/validation.jsonl": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4",
+    "data/eval/v9/banking77_descriptions.json": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339",
+    "data/eval/v9/clinc150_descriptions.json": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8",
+    "data/eval/v9/natural_splits.json": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+    "data/eval/v9/v9_3_reasoning_suite.jsonl": "293cfd55eda0e88d33afed1eb5645c04bfea0487227a63b5d502af0a91d9408d",
+    "data/eval/v9/v9_4_score_suite.jsonl": "dd575d814f6c96c924657c734875e10f58d3088bb04df5b27136746927565ee1",
+    "data/eval/v9/v9_5_fresh_quantity_suite.jsonl": "bd94eb233fe427f28a11cfdaa0bc0ef65d162b178e70f0888fd6e680072f0b07",
+    "data/eval/v9/v9_5_multilingual_suite.jsonl": "aad50505f375ee81931286df0d92a2c272ca8e144668c607805da98bdee02c97",
+    "data/eval/v9/v9_5_nli_3way_suite.jsonl": "15d7bf6e6f6204ba3f74aa6d0a7f1f7350ede5b16ccf535e0df785bc4d8ba7a6",
+    "data/eval/v9/v9_6_transfer_meta.json": "f38eb7fb683f8e1d410c2c5d80eae7c34c0126fdc40817c32f1b312396736ab9",
+    "data/eval/v9/v9_6_transfer_suite.jsonl": "aa654f53829651daa71261440249534704e1d5ccb188b0163f767a7f16dbeb39"
+  },
+  "operating_point": null,
+  "splits": {
+    "banking77": {
+      "id_sample_count": 300,
+      "missing_sample_count": 100,
+      "counts": {
+        "incorrect_top1": 82,
+        "correct_candidate_rejected": 103,
+        "incorrect_candidate_accepted": 24,
+        "missing_false_accept": 14,
+        "correct_resolution": 115,
+        "accepted": 139
+      },
+      "correct_top1_rejection_reasons": {
+        "v96_calibrated_missing_or_ood": 103
+      },
+      "top1_minus_correct_resolution": 103,
+      "unknown_structural_categories": [
+        "entity_mismatch",
+        "negation",
+        "semantic_role",
+        "temporal_scope",
+        "quantitative",
+        "compound_condition",
+        "rubric_interpretation",
+        "applicability",
+        "calibration",
+        "structural_guard"
+      ],
+      "note": "Reasons not explicitly emitted by runtime cannot be reliably assigned to a finer failure class."
+    },
+    "clinc150": {
+      "id_sample_count": 300,
+      "missing_sample_count": 100,
+      "counts": {
+        "incorrect_top1": 136,
+        "correct_candidate_rejected": 122,
+        "incorrect_candidate_accepted": 2,
+        "missing_false_accept": 1,
+        "correct_resolution": 42,
+        "accepted": 44
+      },
+      "correct_top1_rejection_reasons": {
+        "v96_calibrated_missing_or_ood": 122
+      },
+      "top1_minus_correct_resolution": 122,
+      "unknown_structural_categories": [
+        "entity_mismatch",
+        "negation",
+        "semantic_role",
+        "temporal_scope",
+        "quantitative",
+        "compound_condition",
+        "rubric_interpretation",
+        "applicability",
+        "calibration",
+        "structural_guard"
+      ],
+      "note": "Reasons not explicitly emitted by runtime cannot be reliably assigned to a finer failure class."
+    },
+    "v96_unseen_transfer": {
+      "id_sample_count": 96,
+      "missing_sample_count": 0,
+      "counts": {
+        "incorrect_top1": 33,
+        "correct_candidate_rejected": 40,
+        "incorrect_candidate_accepted": 0,
+        "missing_false_accept": 0,
+        "correct_resolution": 23,
+        "accepted": 23
+      },
+      "correct_top1_rejection_reasons": {
+        "v96_calibrated_missing_or_ood": 40
+      },
+      "top1_minus_correct_resolution": 40,
+      "unknown_structural_categories": [
+        "entity_mismatch",
+        "negation",
+        "semantic_role",
+        "temporal_scope",
+        "quantitative",
+        "compound_condition",
+        "rubric_interpretation",
+        "applicability",
+        "calibration",
+        "structural_guard"
+      ],
+      "note": "Reasons not explicitly emitted by runtime cannot be reliably assigned to a finer failure class."
+    }
+  }
+}

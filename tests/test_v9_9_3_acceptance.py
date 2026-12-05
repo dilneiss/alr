@@ -31,9 +31,7 @@ class AcceptanceVerifierTests(unittest.TestCase):
                 }
         self.files["five-seed-evaluation.json"]["seeds"] = self._seeds()
         checks = {}
-        for name, cmd in (("fmt", ["cargo", "fmt"]), ("clippy", ["cargo", "clippy"]),
-                          ("tests", ["cargo", "test"]), ("minimal_profile", ["cargo", "check"]),
-                          ("cpu_only", ["cargo", "tree"]), ("regression", ["cargo", "test"])):
+        for name, cmd in verifier.COMMAND_RULES.items():
             checks[name] = {"command": cmd, "exit_code": 0,
                             "log": self._file(f"data/audit/v9/v9.9.3/{name}.log", b"completed")}
         self.files["regression.json"]["engineering_checks"] = checks
@@ -45,12 +43,27 @@ class AcceptanceVerifierTests(unittest.TestCase):
         path.write_bytes(contents)
         return {"path": name, "sha256": hashlib.sha256(contents).hexdigest()}
 
+    LABELS = ("a", "b", "yes", "no", "x", "same", "different", "answer")
+
+    def _corpus(self):
+        labels = json.dumps({label: {"primary": label} for label in self.LABELS}).encode()
+        return {
+            "data/datasets/dev_export/banking77/validation.jsonl": b"",
+            "data/datasets/dev_export/clinc150/validation.jsonl": b"",
+            "data/eval/v9/banking77_descriptions.json": labels,
+            "data/eval/v9/clinc150_descriptions.json": labels,
+            "data/eval/v9/natural_splits.json": b"{}",
+        }
+
     def _artifacts(self):
+        self._file("Cargo.toml", b"[workspace]\n")
+        self._file("Cargo.lock", b"")
+        datasets = [self._file(path, body) for path, body in self._corpus().items()]
         return {
             "candidate": self._file("models/frozen/v9.9.3/candidates/candidate_22.alrsr1", b"22"),
             "executable": self._file("target/release/alr", b"executable"),
-            "source": self._file("crates/alr-serving/examples/v9_8_full_eval.rs", b"source"),
-            "datasets": [self._file("data/eval/gold.json", b"gold")],
+            "source": self._file("crates/alr-serving/examples/v9_8_full_eval.rs", b"fn main() {}\n"),
+            "datasets": datasets,
             "policy": {"version": "v9.9.3", "operating_point": {"joint_confidence": 0.83}},
         }
 
@@ -70,10 +83,13 @@ class AcceptanceVerifierTests(unittest.TestCase):
         suite_inventory = {}
         for name, content in self.files.items():
             for gate, rows in content["observations"].items():
+                index = {ds["path"]: ds["sha256"] for ds in self.artifacts["datasets"]}
+                paths = verifier.GATE_DATASETS.get(
+                    gate, tuple(ds["path"] for ds in self.artifacts["datasets"]))
                 suite_inventory[gate] = {
                     "count": len(rows),
                     "item_ids_sha256": verifier.item_inventory_digest(rows),
-                    "dataset_sha256": self.artifacts["datasets"][0]["sha256"],
+                    "datasets": [{"path": path, "sha256": index[path]} for path in paths],
                 }
             raw = json.dumps(content).encode()
             (self.audit / name).write_bytes(raw)
@@ -82,6 +98,7 @@ class AcceptanceVerifierTests(unittest.TestCase):
             "schema": 1, "round": "v9.9.3", "exit_code": 0,
             "artifacts": self.artifacts, "inventory": inventory,
             "suite_inventory": suite_inventory,
+            "source_snapshot": {"sha256": verifier.source_snapshot(self.root)},
         }), encoding="utf-8")
 
     def test_exactly_thirty_two_frozen_gates(self):
@@ -266,7 +283,8 @@ class AcceptanceVerifierTests(unittest.TestCase):
         self.flush()
         result = verifier.verify(self.root)
         self.assertFalse(result["passed"])
-        self.assertTrue(any("engineering check tests" in error for error in result["errors"]))
+        self.assertTrue(any("engineering check tests" in error
+                            for error in result.get("engineering_errors", [])))
 
     def test_five_seed_stability_uses_max_sample_std(self):
         five = self.files["five-seed-evaluation.json"]
@@ -333,6 +351,52 @@ class AcceptanceVerifierTests(unittest.TestCase):
         self.assertIsNone(result["gates"]["D06"]["passed"])
         self.assertIsNone(result["gates"]["D07"]["passed"])
         self.assertTrue(any("independent human review" in error for error in result["errors"]))
+
+    def test_gate_dataset_binding_must_match_registered_corpus(self):
+        data = self.files["five-seed-evaluation.json"]
+        data["observations"]["G01"] = [
+            {"id": "one", "gold": "a", "prediction": "a", "resolved": True}]
+        self.flush()
+        path = self.audit / "baseline.json"
+        baseline = json.loads(path.read_text())
+        index = {ds["path"]: ds["sha256"] for ds in self.artifacts["datasets"]}
+        baseline["suite_inventory"]["G01"]["datasets"] = [
+            {"path": "data/eval/v9/clinc150_descriptions.json",
+             "sha256": index["data/eval/v9/clinc150_descriptions.json"]}]
+        path.write_text(json.dumps(baseline))
+        result = verifier.verify(self.root)
+        self.assertIsNone(result["gates"]["G01"]["measured"])
+        self.assertTrue(any("registered corpus" in error for error in result["errors"]))
+
+    def test_incomplete_cargo_command_is_rejected(self):
+        self.files["regression.json"]["engineering_checks"]["clippy"]["command"] = [
+            "cargo", "clippy"]
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertFalse(result["passed"])
+        self.assertTrue(any("incomplete command" in error
+                            for error in result.get("engineering_errors", [])))
+
+    def test_forbidden_production_dependency_is_detected(self):
+        self.files["regression.json"]["engineering_checks"]["cpu_only"]["log"] = self._file(
+            "data/audit/v9/v9.9.3/cpu.log", b"alr-cli v0.1.0\n|-- ort v2.0.0\n")
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertTrue(any("forbidden production dependencies" in error
+                            for error in result.get("engineering_errors", [])))
+
+    def test_failing_test_log_is_rejected(self):
+        self.files["regression.json"]["engineering_checks"]["tests"]["log"] = self._file(
+            "data/audit/v9/v9.9.3/test.log", b"test result: FAILED. 1 passed; 1 failed\n")
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertTrue(any("failing test target" in error
+                            for error in result.get("engineering_errors", [])))
+
+    def test_source_snapshot_mismatch_is_rejected(self):
+        (self.root / "Cargo.toml").write_bytes(b"[workspace]\n# tampered\n")
+        result = verifier.verify(self.root)
+        self.assertTrue(any("source snapshot" in error for error in result["errors"]))
 
 
 if __name__ == "__main__":

@@ -116,6 +116,10 @@ async fn spawn_headless(config: ServeConfig) -> (SocketAddr, tokio::task::JoinHa
 }
 
 async fn spawn_full_playground(dir: &Path) -> SocketAddr {
+    // Hermetic: the full playground must not inherit a developer `.env` password,
+    // otherwise the canonical-engine parity test observes a login wall instead.
+    std::env::remove_var("ALR_PLAYGROUND_PASSWORD");
+    std::env::remove_var("ALR_API_KEY");
     let srv = JevPlaygroundServer::with_data_dir(0, dir);
     let app = srv.create_router();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
