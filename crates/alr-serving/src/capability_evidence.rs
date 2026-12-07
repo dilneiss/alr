@@ -1424,7 +1424,9 @@ mod precision_tests {
     #[test]
     fn capability_dataset_schema_rejects_ambiguous_and_malformed_rows() {
         let valid_choice = json!({"state":"query", "candidates":["a", "b"], "gold_label":"a"});
-        assert!(validate_dataset_rows("choice", "default", &[valid_choice.clone()]).is_ok());
+        assert!(
+            validate_dataset_rows("choice", "default", std::slice::from_ref(&valid_choice)).is_ok()
+        );
         let mut ood = valid_choice.clone();
         ood["gold_label"] = Value::Null;
         assert!(validate_dataset_rows("choice", "default", &[ood]).is_ok());
@@ -1439,7 +1441,7 @@ mod precision_tests {
             json!({"state":"query", "candidates":["a","b"], "gold_label":"a", "label":"b"}),
         ] {
             assert!(
-                validate_dataset_rows("choice", "default", &[row.clone()]).is_err(),
+                validate_dataset_rows("choice", "default", std::slice::from_ref(&row)).is_err(),
                 "{row}"
             );
         }
@@ -1485,7 +1487,7 @@ mod precision_tests {
             json!({"state":"sample", "target_norm":0.5}),
         ] {
             assert!(
-                validate_dataset_rows("score", "default", &[row.clone()]).is_err(),
+                validate_dataset_rows("score", "default", std::slice::from_ref(&row)).is_err(),
                 "{row}"
             );
         }
