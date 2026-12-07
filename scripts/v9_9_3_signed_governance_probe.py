@@ -109,6 +109,18 @@ def main():
             shutil.copyfile(path, dest)
             datasets.append(dict(dataset_id=name, path=str(dest), sha256=pins[name],
                                  split="operational_eval"))
+        malformed = {}
+        if args.multi_capability:
+            for cap, field, value in (("choice", "gold_label", "nonexistent_candidate"),
+                                      ("noul", "label", "UNRECOGNIZED"),
+                                      ("score", "target_norm", 1.5)):
+                name = f"malformed_{cap}"
+                records = [json.loads(line) for line in files[f"cap_{cap}_eval"].read_text(encoding="utf8").splitlines() if line.strip()]
+                records[0][field] = value
+                dest = root / f"{name}.jsonl"
+                dest.write_text("\n".join(json.dumps(row) for row in records) + "\n", encoding="utf8")
+                malformed[name] = sha(dest)
+                datasets.append(dict(dataset_id=name, path=str(dest), sha256=malformed[name], split="operational_eval"))
         principals = root / "principals.json"
         principals.write_text(json.dumps([
             dict(actor=role, tenant="signed_probe", api_key=keys[role], permissions=perms,
@@ -240,6 +252,12 @@ def main():
                     print(transport, "no_implicit_grant", status, passed, flush=True)
                 if args.multi_capability:
                     for transport in ("rest", "mcp"):
+                        for cap, original in signed.items():
+                            name = f"malformed_{cap}"
+                            payload = {**original, "dataset_id": name}
+                            payload["signature_hex"] = sign(payload, malformed[name], policy_digest(policies[cap], capability=cap), evaluator)
+                            check(transport, f"{cap}/malformed_pinned_dataset", payload, False, "evaluation row 1:")
+                            check(transport, f"{cap}/malformed_reevaluation_dataset", {**payload, "signature_hex": ""}, False, "evaluation row 1:")
                         for cap in ("noul", "score"):
                             payload = signed[cap]
                             check(transport, f"{cap}/valid_signature", payload, True)
@@ -362,7 +380,7 @@ def main():
         raise RuntimeError("alternate artifact drift during capture")
     report = dict(schema=1, signature_protocol=args.protocol_version, development_only=True, formal_qualification=False,
                   source_snapshot=snapshot, input_sha256=pins, multi_capability=args.multi_capability,
-                  authority_restart=args.authority_restart, controls=rows,
+                  authority_restart=args.authority_restart, malformed_dataset_sha256=malformed, controls=rows,
                   passed=sum(row["passed"] for row in rows), total=len(rows))
     with args.out.open("x", encoding="utf8") as output:
         json.dump(report, output, indent=2)

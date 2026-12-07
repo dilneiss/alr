@@ -406,6 +406,154 @@ fn normalize_noul_label(raw: &str) -> String {
     }
 }
 
+fn validate_dataset_rows(
+    capability: &str,
+    task_profile: &str,
+    rows: &[Value],
+) -> Result<(), EvidenceError> {
+    use crate::limits::{
+        DEFAULT_MAX_CANDIDATES, DEFAULT_MAX_CANDIDATE_BYTES, DEFAULT_MAX_PROPOSITION_BYTES,
+        DEFAULT_MAX_RUBRIC_LEVELS, DEFAULT_MAX_TEXT_BYTES,
+    };
+    fn text_field<'a>(row: &'a Value, aliases: &[&str], limit: usize) -> Result<&'a str, String> {
+        let mut selected = None;
+        for name in aliases {
+            if let Some(value) = row.get(*name) {
+                let text = value
+                    .as_str()
+                    .filter(|s| !s.trim().is_empty() && s.len() <= limit)
+                    .ok_or_else(|| format!("invalid or oversized {name}"))?;
+                if selected.is_some_and(|prior| prior != text) {
+                    return Err(format!("conflicting aliases for {}", aliases[0]));
+                }
+                selected = Some(text);
+            }
+        }
+        selected.ok_or_else(|| format!("missing {}", aliases[0]))
+    }
+    fn alias<'a>(row: &'a Value, first: &str, second: &str) -> Result<Option<&'a Value>, String> {
+        match (row.get(first), row.get(second)) {
+            (Some(a), Some(b)) if a != b => Err(format!("conflicting {first}/{second}")),
+            (a, b) => Ok(a.or(b)),
+        }
+    }
+    fn validate_row(capability: &str, task_profile: &str, row: &Value) -> Result<(), String> {
+        if !row.is_object() {
+            return Err("expected a JSON object".into());
+        }
+        match capability {
+            "choice" => {
+                text_field(row, &["state", "query", "text"], DEFAULT_MAX_TEXT_BYTES)?;
+                let raw = row
+                    .get("candidates")
+                    .and_then(Value::as_array)
+                    .ok_or("missing candidates array")?;
+                if raw.is_empty() || raw.len() > DEFAULT_MAX_CANDIDATES {
+                    return Err("invalid candidate count".into());
+                }
+                let mut labels = std::collections::HashSet::new();
+                for candidate in raw {
+                    let (label, description) = if let Some(s) = candidate.as_str() {
+                        (s, s)
+                    } else {
+                        let label = text_field(candidate, &["label"], 128)?;
+                        let description = if candidate.get("description").is_some() {
+                            text_field(candidate, &["description"], DEFAULT_MAX_CANDIDATE_BYTES)?
+                        } else {
+                            label
+                        };
+                        (label, description)
+                    };
+                    if label.trim().is_empty()
+                        || label != label.trim()
+                        || label.len() > 128
+                        || description.trim().is_empty()
+                        || description.len() > DEFAULT_MAX_CANDIDATE_BYTES
+                        || !labels.insert(label)
+                    {
+                        return Err("invalid or duplicate candidate label/description".into());
+                    }
+                }
+                match alias(row, "gold_label", "label")? {
+                    Some(Value::Null) => {}
+                    Some(Value::String(label)) if labels.contains(label.as_str()) => {}
+                    _ => {
+                        return Err(
+                            "gold label must explicitly be null (OOD) or a valid candidate".into(),
+                        )
+                    }
+                }
+            }
+            "noul" => {
+                text_field(row, &["state", "text"], DEFAULT_MAX_TEXT_BYTES)?;
+                text_field(row, &["proposition"], DEFAULT_MAX_PROPOSITION_BYTES)?;
+                let label = alias(row, "gold_label", "label")?
+                    .and_then(Value::as_str)
+                    .ok_or("missing Noul label")?;
+                if !matches!(
+                    label.trim().to_ascii_uppercase().as_str(),
+                    "TRUE"
+                        | "ENTAILMENT"
+                        | "ENTAILS"
+                        | "FALSE"
+                        | "CONTRADICTION"
+                        | "CONTRADICTS"
+                        | "CONFLICTING_EVIDENCE"
+                        | "CONFLICT"
+                        | "UNKNOWN"
+                        | "NEUTRAL"
+                ) {
+                    return Err("unrecognized Noul label".into());
+                }
+            }
+            "score" => {
+                if task_profile == "sts_pair" {
+                    text_field(row, &["premise"], DEFAULT_MAX_TEXT_BYTES)?;
+                    text_field(row, &["hypothesis"], DEFAULT_MAX_TEXT_BYTES)?;
+                } else {
+                    text_field(row, &["state", "text"], DEFAULT_MAX_TEXT_BYTES)?;
+                }
+                let raw = alias(row, "rubric", "criteria")?.ok_or("missing pinned Score rubric")?;
+                let rubric = parse_rubric(raw).map_err(|e| format!("invalid Score rubric: {e}"))?;
+                if rubric.levels.len() > DEFAULT_MAX_RUBRIC_LEVELS
+                    || rubric
+                        .levels
+                        .iter()
+                        .any(|l| l.description.len() > DEFAULT_MAX_CANDIDATE_BYTES)
+                {
+                    return Err("oversized Score rubric".into());
+                }
+                let ood = match row.get("ood") {
+                    None => false,
+                    Some(Value::Bool(v)) => *v,
+                    _ => return Err("OOD flag must be boolean".into()),
+                };
+                match (row.get("target_norm"), row.get("target_score")) {
+                    (None, None) if ood => {}
+                    (Some(v), None)
+                        if !ood && v.as_f64().is_some_and(|n| (0.0..=1.0).contains(&n)) => {}
+                    (None, Some(v))
+                        if !ood
+                            && v.as_f64()
+                                .is_some_and(|n| (rubric.min..=rubric.max).contains(&n)) => {}
+                    _ => return Err("invalid, ambiguous or out-of-range Score target".into()),
+                }
+            }
+            _ => return Err("unsupported capability".into()),
+        }
+        Ok(())
+    }
+    for (index, row) in rows.iter().enumerate() {
+        validate_row(capability, task_profile, row).map_err(|error| {
+            EvidenceError::Invalid(format!(
+                "{capability} evaluation row {}: {error}",
+                index + 1
+            ))
+        })?;
+    }
+    Ok(())
+}
+
 fn candidates_from_value(val: &Value) -> Result<Vec<Candidate>, EvidenceError> {
     let arr = val.as_array().ok_or_else(|| {
         EvidenceError::Invalid("choice dataset row `candidates` must be an array".into())
@@ -1021,6 +1169,8 @@ pub fn verify_capability_evaluation(
     }
     let snapshot = crate::evidence::read_pinned_dataset(dataset)?;
     let actual_ds_sha = sha256_hex(snapshot.as_bytes());
+    let rows: Vec<Value> = crate::evidence::parse_pinned_jsonl(&snapshot)?;
+    validate_dataset_rows(&capability, task_profile, &rows)?;
 
     // 4. Evidence mode verification (Signed / Reevaluate / Either)
     let mode = config.evidence_mode;
@@ -1043,11 +1193,9 @@ pub fn verify_capability_evaluation(
             .operating_point
             .clone()
             .ok_or_else(|| EvidenceError::Signature("missing capability operating point".into()))?;
-        let rows: Vec<Value> = crate::evidence::parse_pinned_jsonl(&snapshot)?;
         validate_signed_inventory(&capability, &op, &rows)?;
         op
     } else {
-        let rows: Vec<Value> = crate::evidence::parse_pinned_jsonl(&snapshot)?;
         match capability.as_str() {
             "choice" => evaluate_choice_capability(artifact, decision, &rows)?,
             "noul" => evaluate_noul_capability(artifact, decision, &rows)?,
@@ -1095,6 +1243,88 @@ pub fn verify_capability_evaluation(
 #[cfg(test)]
 mod precision_tests {
     use super::*;
+
+    #[test]
+    fn capability_dataset_schema_rejects_ambiguous_and_malformed_rows() {
+        let valid_choice = json!({"state":"query", "candidates":["a", "b"], "gold_label":"a"});
+        assert!(validate_dataset_rows("choice", "default", &[valid_choice.clone()]).is_ok());
+        let mut ood = valid_choice.clone();
+        ood["gold_label"] = Value::Null;
+        assert!(validate_dataset_rows("choice", "default", &[ood]).is_ok());
+        for row in [
+            json!({"state":"query", "candidates":["a","b"]}),
+            json!({"state":"query", "candidates":["a","b"], "gold_label":7}),
+            json!({"state":"query", "candidates":["a","b"], "gold_label":"c"}),
+            json!({"state":"query", "candidates":["a","a"], "gold_label":"a"}),
+            json!({"state":"query", "query":"other", "candidates":["a"], "gold_label":"a"}),
+            json!({"state":" ", "candidates":["a"], "gold_label":"a"}),
+            json!({"state":"query", "candidates":[{"label":"a","description":4}], "gold_label":"a"}),
+            json!({"state":"query", "candidates":["a","b"], "gold_label":"a", "label":"b"}),
+        ] {
+            assert!(
+                validate_dataset_rows("choice", "default", &[row.clone()]).is_err(),
+                "{row}"
+            );
+        }
+        for label in [
+            "TRUE",
+            "ENTAILMENT",
+            "FALSE",
+            "CONTRADICTION",
+            "NEUTRAL",
+            "UNKNOWN",
+            "CONFLICT",
+        ] {
+            assert!(validate_dataset_rows(
+                "noul",
+                "default",
+                &[json!({"state":"evidence", "proposition":"claim", "label":label})]
+            )
+            .is_ok());
+        }
+        for label in ["TYPO", "", "unknwon"] {
+            assert!(validate_dataset_rows(
+                "noul",
+                "default",
+                &[json!({"state":"evidence", "proposition":"claim", "label":label})]
+            )
+            .is_err());
+        }
+        let rubric = json!(["low", "high"]);
+        let valid_score = json!({"state":"sample", "rubric":rubric, "target_norm":0.5});
+        assert!(validate_dataset_rows("score", "default", &[valid_score]).is_ok());
+        assert!(validate_dataset_rows(
+            "score",
+            "default",
+            &[json!({"state":"sample", "rubric":rubric, "ood":true})]
+        )
+        .is_ok());
+        for row in [
+            json!({"state":"sample", "rubric":rubric, "target_norm":1.1}),
+            json!({"state":"sample", "rubric":rubric, "target_score":-1}),
+            json!({"state":"sample", "rubric":rubric, "target_norm":0.5, "target_score":0.5}),
+            json!({"state":"sample", "rubric":rubric, "ood":"false", "target_norm":0.5}),
+            json!({"state":"sample", "rubric":rubric, "ood":true, "target_norm":0.5}),
+            json!({"state":"sample", "target_norm":0.5}),
+        ] {
+            assert!(
+                validate_dataset_rows("score", "default", &[row.clone()]).is_err(),
+                "{row}"
+            );
+        }
+        assert!(validate_dataset_rows(
+            "score",
+            "sts_pair",
+            &[json!({"premise":"a", "hypothesis":"b", "rubric":rubric, "target_norm":0.5})]
+        )
+        .is_ok());
+        assert!(validate_dataset_rows(
+            "score",
+            "sts_pair",
+            &[json!({"premise":"a", "rubric":rubric, "target_norm":0.5})]
+        )
+        .is_err());
+    }
 
     #[test]
     fn persisted_capability_authority_rejects_rotation_removal_and_mode_drift() {
