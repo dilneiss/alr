@@ -1,0 +1,278 @@
+{
+  "baseline_report_sha256": "44e0dd37df0b7a31a8a78182a6168d25040ccb77cf23a4cdb260653298b0fece",
+  "baseline_sha256": "16460c924039246b35fa054d714a36f44e2cd38f063b08fc67dd1ac942d609c9",
+  "benchmark_scope": "three alternating-order runs per width and binary, 5500 native predictions per run; single thread; excludes JSON and startup",
+  "candidate_bytes": 411136,
+  "candidate_sha256": "34c1d2553f7602d813b179b50d43c3f63a391966d9dd7f57d2048cb7a6d29b4a",
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "reused_validation": true,
+  "runtime_artifact": false,
+  "schema": 1,
+  "script_sha256": "cb0aa39e08a754fe15c4a4897975a95328b7c2e10e7b4a8f94492a53c27001a4",
+  "variants": {
+    "int16": {
+      "benchmark_medians": {
+        "baseline": {
+          "load_ns": 8129200,
+          "p50_ns": 104300,
+          "p95_ns": 297300,
+          "p99_ns": 458100,
+          "throughput_per_second": 7662.225687096157
+        },
+        "candidate": {
+          "load_ns": 8693000,
+          "p50_ns": 55800,
+          "p95_ns": 178100,
+          "p99_ns": 302100,
+          "throughput_per_second": 13715.348172841317
+        }
+      },
+      "benchmark_runs": {
+        "baseline": [
+          {
+            "elapsed_ns": 643626200,
+            "iterations": 5500,
+            "load_ns": 6772100,
+            "p50_ns": 95800,
+            "p95_ns": 258600,
+            "p99_ns": 393400,
+            "rows": 550,
+            "throughput_per_second": 8545.33267912338
+          },
+          {
+            "elapsed_ns": 717807100,
+            "iterations": 5500,
+            "load_ns": 8129200,
+            "p50_ns": 104300,
+            "p95_ns": 297300,
+            "p99_ns": 459400,
+            "rows": 550,
+            "throughput_per_second": 7662.225687096157
+          },
+          {
+            "elapsed_ns": 720024900,
+            "iterations": 5500,
+            "load_ns": 9134100,
+            "p50_ns": 104800,
+            "p95_ns": 304500,
+            "p99_ns": 458100,
+            "rows": 550,
+            "throughput_per_second": 7638.624719783997
+          }
+        ],
+        "candidate": [
+          {
+            "elapsed_ns": 376159200,
+            "iterations": 5500,
+            "load_ns": 7308200,
+            "p50_ns": 54000,
+            "p95_ns": 157200,
+            "p99_ns": 263800,
+            "rows": 550,
+            "throughput_per_second": 14621.468782366615
+          },
+          {
+            "elapsed_ns": 401010600,
+            "iterations": 5500,
+            "load_ns": 11173200,
+            "p50_ns": 55800,
+            "p95_ns": 178100,
+            "p99_ns": 302100,
+            "rows": 550,
+            "throughput_per_second": 13715.348172841317
+          },
+          {
+            "elapsed_ns": 457116500,
+            "iterations": 5500,
+            "load_ns": 8693000,
+            "p50_ns": 63400,
+            "p95_ns": 199500,
+            "p99_ns": 345100,
+            "rows": 550,
+            "throughput_per_second": 12031.943716754919
+          }
+        ]
+      },
+      "bundle_sha256": "e90664dcc914de865502e4ff5e111d13523d514e8c6a303416b3e792dd66c4a3",
+      "p50_reduction": 0.4650047938638543,
+      "roles": {
+        "calibration": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 558,
+            "affirm_precision": 0.9491525423728814,
+            "correct_accepted": 511,
+            "correct_resolution": 0.5295336787564767,
+            "coverage": 0.5782383419689119,
+            "entailment_recall": 0.3514644351464435,
+            "false_affirm": 9,
+            "false_affirm_rate": 0.018480492813141684,
+            "false_negative": 38,
+            "negative_precision": 0.9002624671916011,
+            "rows": 965,
+            "selective_accuracy": 0.9157706093189965,
+            "true_affirm": 168,
+            "true_negative": 343
+          },
+          "rows": 965
+        },
+        "validation": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 326,
+            "affirm_precision": 0.9489795918367347,
+            "correct_accepted": 304,
+            "correct_resolution": 0.5527272727272727,
+            "coverage": 0.5927272727272728,
+            "entailment_recall": 0.34065934065934067,
+            "false_affirm": 5,
+            "false_affirm_rate": 0.018050541516245487,
+            "false_negative": 17,
+            "negative_precision": 0.9254385964912281,
+            "rows": 550,
+            "selective_accuracy": 0.9325153374233128,
+            "true_affirm": 93,
+            "true_negative": 211
+          },
+          "rows": 550
+        }
+      },
+      "throughput_ratio": 1.7899953268068227
+    },
+    "int8": {
+      "benchmark_medians": {
+        "baseline": {
+          "load_ns": 6168600,
+          "p50_ns": 106600,
+          "p95_ns": 294000,
+          "p99_ns": 440700,
+          "throughput_per_second": 7671.6008078335135
+        },
+        "candidate": {
+          "load_ns": 7972600,
+          "p50_ns": 57200,
+          "p95_ns": 159400,
+          "p99_ns": 253500,
+          "throughput_per_second": 14346.917864677784
+        }
+      },
+      "benchmark_runs": {
+        "baseline": [
+          {
+            "elapsed_ns": 716929900,
+            "iterations": 5500,
+            "load_ns": 12256500,
+            "p50_ns": 106600,
+            "p95_ns": 294000,
+            "p99_ns": 440700,
+            "rows": 550,
+            "throughput_per_second": 7671.6008078335135
+          },
+          {
+            "elapsed_ns": 1141855000,
+            "iterations": 5500,
+            "load_ns": 5951000,
+            "p50_ns": 173800,
+            "p95_ns": 442200,
+            "p99_ns": 679000,
+            "rows": 550,
+            "throughput_per_second": 4816.723664563364
+          },
+          {
+            "elapsed_ns": 614773900,
+            "iterations": 5500,
+            "load_ns": 6168600,
+            "p50_ns": 97800,
+            "p95_ns": 216700,
+            "p99_ns": 292900,
+            "rows": 550,
+            "throughput_per_second": 8946.378497851
+          }
+        ],
+        "candidate": [
+          {
+            "elapsed_ns": 421380100,
+            "iterations": 5500,
+            "load_ns": 7972600,
+            "p50_ns": 60100,
+            "p95_ns": 180800,
+            "p99_ns": 304600,
+            "rows": 550,
+            "throughput_per_second": 13052.348698953747
+          },
+          {
+            "elapsed_ns": 381993000,
+            "iterations": 5500,
+            "load_ns": 10483800,
+            "p50_ns": 55700,
+            "p95_ns": 159400,
+            "p99_ns": 253500,
+            "rows": 550,
+            "throughput_per_second": 14398.169599966492
+          },
+          {
+            "elapsed_ns": 383357600,
+            "iterations": 5500,
+            "load_ns": 7212200,
+            "p50_ns": 57200,
+            "p95_ns": 146400,
+            "p99_ns": 236700,
+            "rows": 550,
+            "throughput_per_second": 14346.917864677784
+          }
+        ]
+      },
+      "bundle_sha256": "578bdbbed8606e04ce1d996f1c9c34f57898d6a432f9b831161b101deb3bd7e0",
+      "p50_reduction": 0.46341463414634143,
+      "roles": {
+        "calibration": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 560,
+            "affirm_precision": 0.949438202247191,
+            "correct_accepted": 513,
+            "correct_resolution": 0.5316062176165803,
+            "coverage": 0.5803108808290155,
+            "entailment_recall": 0.35355648535564854,
+            "false_affirm": 9,
+            "false_affirm_rate": 0.018480492813141684,
+            "false_negative": 38,
+            "negative_precision": 0.900523560209424,
+            "rows": 965,
+            "selective_accuracy": 0.9160714285714285,
+            "true_affirm": 169,
+            "true_negative": 344
+          },
+          "rows": 965
+        },
+        "validation": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 326,
+            "affirm_precision": 0.9489795918367347,
+            "correct_accepted": 304,
+            "correct_resolution": 0.5527272727272727,
+            "coverage": 0.5927272727272728,
+            "entailment_recall": 0.34065934065934067,
+            "false_affirm": 5,
+            "false_affirm_rate": 0.018050541516245487,
+            "false_negative": 17,
+            "negative_precision": 0.9254385964912281,
+            "rows": 550,
+            "selective_accuracy": 0.9325153374233128,
+            "true_affirm": 93,
+            "true_negative": 211
+          },
+          "rows": 550
+        }
+      },
+      "throughput_ratio": 1.8701335254603013
+    }
+  }
+}

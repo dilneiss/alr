@@ -2,7 +2,7 @@
 use crate::research_quantized_head::HeadError;
 use crate::research_relation_features::{structural_features, StructuralScaler, STRUCTURAL_DIM};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 use std::io::Read;
 
 const MAGIC: &[u8; 8] = b"ALRTFI01";
@@ -16,11 +16,12 @@ struct Vocabulary {
 
 impl Vocabulary {
     fn vector(&self, text: &str, character: bool) -> Sparse {
-        let mut counts = BTreeMap::<usize, (usize, f64)>::new();
+        // Append hits contiguously, then reduce runs in coefficient order.
+        // This avoids one tree lookup/allocation per distinct feature.
+        let mut hits = Vec::with_capacity(text.len());
         let mut add = |term: &str| {
             if let Some(&(index, idf)) = self.terms.get(term) {
-                let item = counts.entry(index).or_insert((0, idf));
-                item.0 += 1;
+                hits.push((index, idf));
             }
         };
         if character {
@@ -41,14 +42,27 @@ impl Vocabulary {
             for word in &words {
                 add(word);
             }
+            let mut bigram = String::new();
             for pair in words.windows(2) {
-                add(&format!("{} {}", pair[0], pair[1]));
+                bigram.clear();
+                bigram.push_str(pair[0]);
+                bigram.push(' ');
+                bigram.push_str(pair[1]);
+                add(&bigram);
             }
         }
-        let mut out: Sparse = counts
-            .into_iter()
-            .map(|(i, (count, idf))| (i, (1.0 + (count as f64).ln()) * idf))
-            .collect();
+        hits.sort_unstable_by_key(|&(index, _)| index);
+        let mut out = Vec::with_capacity(hits.len());
+        let mut start = 0;
+        while start < hits.len() {
+            let (index, idf) = hits[start];
+            let mut end = start + 1;
+            while end < hits.len() && hits[end].0 == index {
+                end += 1;
+            }
+            out.push((index, (1.0 + ((end - start) as f64).ln()) * idf));
+            start = end;
+        }
         let norm = out.iter().map(|(_, v)| v * v).sum::<f64>().sqrt();
         if norm > 0.0 {
             for (_, v) in &mut out {
@@ -57,6 +71,32 @@ impl Vocabulary {
         }
         out
     }
+}
+
+/// Linear union of sorted unique vectors. Retain index order for reproducible
+/// floating-point accumulation in both the old and new inference paths.
+fn merge_pairs(a: &[(usize, f64)], b: &[(usize, f64)]) -> Vec<(usize, f64, f64)> {
+    let mut pairs = Vec::with_capacity(a.len() + b.len());
+    let (mut i, mut j) = (0, 0);
+    while i < a.len() || j < b.len() {
+        match (a.get(i), b.get(j)) {
+            (Some(&(ai, av)), Some(&(bi, bv))) if ai == bi => {
+                pairs.push((ai, av, bv));
+                i += 1;
+                j += 1;
+            }
+            (Some(&(ai, av)), other) if other.is_none_or(|&(bi, _)| ai < bi) => {
+                pairs.push((ai, av, 0.0));
+                i += 1;
+            }
+            (_, Some(&(bi, bv))) => {
+                pairs.push((bi, 0.0, bv));
+                j += 1;
+            }
+            _ => unreachable!("loop requires a remaining entry"),
+        }
+    }
+    pairs
 }
 
 #[derive(Debug)]
@@ -139,15 +179,10 @@ impl LexicalFeatures {
             let n = vocab.terms.len();
             let a = vocab.vector(premise, character);
             let b = vocab.vector(hypothesis, character);
-            let mut pairs = BTreeMap::<usize, (f64, f64)>::new();
-            for &(i, v) in &a {
-                pairs.entry(i).or_default().0 = v;
-            }
-            for &(i, v) in &b {
-                pairs.entry(i).or_default().1 = v;
-            }
+            let pairs = merge_pairs(&a, &b);
+            out.reserve(5 * pairs.len());
             for block in 0..5 {
-                for (&i, &(a, b)) in &pairs {
+                for &(i, a, b) in &pairs {
                     let value = match block {
                         0 => a,
                         1 => b,
@@ -213,5 +248,42 @@ mod tests {
             LexicalFeatures::load(bytes.as_slice(), [0; 32]),
             Err(HeadError::Digest)
         ));
+    }
+
+    #[test]
+    fn linear_merge_handles_disjoint_overlap_and_empty_vectors() {
+        let a = [(1, 0.2), (3, 0.4), (8, 0.6)];
+        let b = [(0, 0.1), (3, 0.5), (9, 0.8)];
+        assert_eq!(
+            merge_pairs(&a, &b),
+            vec![
+                (0, 0., 0.1),
+                (1, 0.2, 0.),
+                (3, 0.4, 0.5),
+                (8, 0.6, 0.),
+                (9, 0., 0.8)
+            ]
+        );
+        assert_eq!(
+            merge_pairs(&a, &[]),
+            vec![(1, 0.2, 0.), (3, 0.4, 0.), (8, 0.6, 0.)]
+        );
+        assert_eq!(
+            merge_pairs(&[], &b),
+            vec![(0, 0., 0.1), (3, 0., 0.5), (9, 0., 0.8)]
+        );
+        assert!(merge_pairs(&[], &[]).is_empty());
+    }
+
+    #[test]
+    fn repeated_hits_preserve_exact_tfidf_order() {
+        let bytes = fixture();
+        let v = LexicalFeatures::parse(&bytes).unwrap();
+        let raw = 1.0 + 3_f64.ln();
+        let norm = (raw * raw + 1.).sqrt();
+        assert_eq!(
+            v.word.vector("aa aa aa bb", false),
+            vec![(0, raw / norm), (1, 1. / norm)]
+        );
     }
 }
