@@ -81,6 +81,7 @@ jobs:
               print(f"Validated YAML: {wf}")
           PY
           python3 scripts/prepare_release_metadata.py --sha "${{ github.sha }}" --run-number "${{ github.run_number }}" --notes-out /tmp/ci-release-notes.md
+          python3 -m unittest discover -s scripts -p test_ensure_release_tag.py -v
 
       - name: Verify Documentation Links
         run: python3 scripts/check_doc_links.py
@@ -370,27 +371,23 @@ jobs:
           )
 
       - name: Ensure release tag exists idempotently at audited commit
+        id: release-tag
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare-release.outputs.tag }}
-        run: |
-          set -euo pipefail
-          # `gh api` prints the JSON error body on stdout, so an empty-stdout test
-          # would keep the 404 payload and send the job down the wrong branch.
-          # The exit status is the reliable signal for a missing tag.
-          if gh api "repos/${{ github.repository }}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
-            resolved_sha=$(gh api "repos/${{ github.repository }}/commits/${TAG}" --jq '.sha')
-            if [ "${resolved_sha}" != "${{ github.sha }}" ]; then
-              echo "Tag ${TAG} already points to ${resolved_sha}, expected ${{ github.sha }}!" >&2
-              exit 1
-            fi
-          else
-            gh api "repos/${{ github.repository }}/git/refs" \
-              -f ref="refs/tags/${TAG}" \
-              -f sha="${{ github.sha }}"
-          fi
+          PRERELEASE: ${{ needs.prepare-release.outputs.prerelease }}
+        run: python3 scripts/ensure_release_tag.py
+
+      - name: Preserve verified files for superseded automatic prerelease
+        if: steps.release-tag.outputs.publish == 'false'
+        uses: actions/upload-artifact@v7
+        with:
+          name: verified-superseded-release
+          path: release-files/*
+          if-no-files-found: error
 
       - uses: softprops/action-gh-release@v3
+        if: steps.release-tag.outputs.publish == 'true'
         with:
           tag_name: ${{ needs.prepare-release.outputs.tag }}
           name: "ALR ${{ needs.prepare-release.outputs.tag }}"
