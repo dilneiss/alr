@@ -15039,6 +15039,11 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             }
             bmPlayer = { x: 1, y: 1, alive: true, cooldown: 0, targetPath: [] };
             bmEnemies = [{ x: 11, y: 7, dir: -1 }, { x: 7, y: 5, dir: 1 }];
+            // Spawn enemies on walkable tiles with room for a patrol.
+            for (const enemy of bmEnemies) {
+                bmMap[enemy.y][enemy.x] = 0;
+                bmMap[enemy.y][enemy.x + enemy.dir] = 0;
+            }
             bmBombs = [];
             bmFlames = [];
             telGameAction.textContent = "Waiting for engine decision";
@@ -15073,7 +15078,16 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
             if (bmPlayer.cooldown > 0) bmPlayer.cooldown--;
 
-            // 1. Movimento Inteligente dos Inimigos
+            // Apply the decision to the observed board before enemies move.
+            // Human movement has already been applied by the keyboard handler.
+            if (gameMode === 'ai') applyBombermanEngineAction();
+            if (bmEnemies.some(e => e.x === bmPlayer.x && e.y === bmPlayer.y)) {
+                bmPlayer.alive = false;
+                finishGame("Game over — caught by an enemy");
+                return;
+            }
+
+            // Move enemies after the player's action.
             bmEnemies.forEach(e => {
                 if (Math.random() > 0.3) {
                     const nx = e.x + e.dir;
@@ -15097,15 +15111,13 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             });
             if (!bmPlayer.alive) return;
 
-            // 2. Comportamento Tático do Bomberman
+            // Update manual-control guidance.
             if (gameMode === 'human') {
                 if (bmBombs.length > 0 && bmIsDangerZone(bmPlayer.x, bmPlayer.y)) {
                     telGameAction.textContent = "⚠️ DANGER ZONE • LEAVE THE BLAST AREA";
                 } else {
                     telGameAction.textContent = "PLAYER • arrows move • Space plants bomb";
                 }
-                        } else {
-                applyBombermanEngineAction();
             }
 
             // 3. Atualização das Bombas e Detonação em Cruz

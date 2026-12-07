@@ -12,6 +12,7 @@ use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::Deserialize;
 use serde_json::{json, Value};
+use std::collections::{HashSet, VecDeque};
 use std::time::Instant;
 
 use alr_games::{
@@ -535,6 +536,146 @@ fn cell_from_code(code: i64) -> CellType {
     }
 }
 
+type BombermanCell = (usize, usize);
+
+const PLAYGROUND_BOMB_TIMER: usize = 14;
+const BM_MOVES: [(isize, isize, &str); 4] = [
+    (0, -1, "MOVE_UP"),
+    (0, 1, "MOVE_DOWN"),
+    (-1, 0, "MOVE_LEFT"),
+    (1, 0, "MOVE_RIGHT"),
+];
+
+fn bm_neighbors(cell: BombermanCell) -> impl Iterator<Item = (BombermanCell, &'static str)> {
+    BM_MOVES.into_iter().filter_map(move |(dx, dy, action)| {
+        Some((
+            (
+                cell.0.checked_add_signed(dx)?,
+                cell.1.checked_add_signed(dy)?,
+            ),
+            action,
+        ))
+    })
+}
+
+fn bm_in_blast(cell: BombermanCell, origin: BombermanCell) -> bool {
+    cell.0.abs_diff(origin.0) + cell.1.abs_diff(origin.1) <= 1
+}
+
+// The renderer moves enemies horizontally. Exclude their occupied cells and
+// both possible adjacent destinations. This is a conservative one-tick hazard
+// set, not a guarantee about all future random enemy movement.
+fn bm_enemy_hazards(env: &BombermanEnvironment) -> HashSet<BombermanCell> {
+    let mut danger = HashSet::new();
+    for enemy in env.enemies.iter().filter(|enemy| enemy.alive) {
+        danger.insert((enemy.x, enemy.y));
+        for x in [enemy.x.checked_sub(1), enemy.x.checked_add(1)]
+            .into_iter()
+            .flatten()
+        {
+            if env.is_walkable(x, enemy.y) {
+                danger.insert((x, enemy.y));
+            }
+        }
+    }
+    danger
+}
+
+/// Find a walkable escape outside a radius-one blast before its detonation.
+/// A newly placed bomb consumes the current tick, leaving thirteen moves.
+fn bm_escape(
+    env: &BombermanEnvironment,
+    start: BombermanCell,
+    origin: BombermanCell,
+    moves_left: usize,
+    enemy_hazards: &HashSet<BombermanCell>,
+) -> Option<(&'static str, usize)> {
+    let mut queue = VecDeque::from([(start, "STAY", 0usize)]);
+    let mut visited = HashSet::from([start]);
+    while let Some((cell, first, depth)) = queue.pop_front() {
+        if !bm_in_blast(cell, origin) && !enemy_hazards.contains(&cell) {
+            return Some((first, depth));
+        }
+        if depth >= moves_left {
+            continue;
+        }
+        for (next, action) in bm_neighbors(cell) {
+            if next == origin
+                || !env.is_walkable(next.0, next.1)
+                || enemy_hazards.contains(&next)
+                || !visited.insert(next)
+            {
+                continue;
+            }
+            queue.push_back((next, if depth == 0 { action } else { first }, depth + 1));
+        }
+    }
+    None
+}
+
+fn bm_useful_bomb_site(env: &BombermanEnvironment, cell: BombermanCell) -> bool {
+    bm_neighbors(cell).any(|((x, y), _)| {
+        env.grid.get(y).and_then(|row| row.get(x)) == Some(&CellType::SoftBlock)
+            || env
+                .enemies
+                .iter()
+                .any(|enemy| enemy.alive && enemy.x == x && enemy.y == y)
+    })
+}
+
+fn bm_plan(env: &BombermanEnvironment) -> (&'static str, bool, &'static str) {
+    let start = (env.player.x, env.player.y);
+    if !env.player.alive {
+        return ("STAY", false, "terminal");
+    }
+    let hazards = bm_enemy_hazards(env);
+    if let Some(bomb) = env.bombs.first() {
+        return match bm_escape(
+            env,
+            start,
+            (bomb.x, bomb.y),
+            usize::from(bomb.timer),
+            &hazards,
+        ) {
+            Some((action, _)) => (action, true, "escape_or_wait"),
+            None => ("STAY", false, "no_verified_escape"),
+        };
+    }
+    // Search actual reachable bomb sites, not the first open neighboring tile.
+    let mut queue = VecDeque::from([(start, "STAY")]);
+    let mut visited = HashSet::from([start]);
+    while let Some((cell, first)) = queue.pop_front() {
+        if !hazards.contains(&cell)
+            && bm_useful_bomb_site(env, cell)
+            && bm_escape(env, cell, cell, PLAYGROUND_BOMB_TIMER - 1, &hazards).is_some()
+        {
+            return if cell == start {
+                if env.player.bombs_available > 0 {
+                    ("PLACE_BOMB", true, "verified_bomb_site")
+                } else {
+                    ("STAY", true, "cooldown")
+                }
+            } else {
+                (first, false, "approach_bomb_site")
+            };
+        }
+        for (next, action) in bm_neighbors(cell) {
+            if env.is_walkable(next.0, next.1) && !hazards.contains(&next) && visited.insert(next) {
+                queue.push_back((next, if cell == start { action } else { first }));
+            }
+        }
+    }
+    // An enemy can enter the current tile before a useful bomb site is found.
+    if hazards.contains(&start) {
+        if let Some((_, action)) = bm_neighbors(start)
+            .find(|(cell, _)| env.is_walkable(cell.0, cell.1) && !hazards.contains(cell))
+        {
+            return (action, false, "avoid_enemy");
+        }
+    }
+    ("STAY", false, "no_safe_bomb_site")
+}
+
 fn decide_bomberman(observation: &Value, seed: u64) -> Decision {
     let rows: Vec<Vec<CellType>> = array(observation, "grid")?
         .iter()
@@ -554,6 +695,9 @@ fn decide_bomberman(observation: &Value, seed: u64) -> Decision {
     }
     let height = rows.len();
     let width = rows[0].len();
+    if width == 0 || width > 32 || height > 32 || rows.iter().any(|row| row.len() != width) {
+        return Err("invalid Bomberman grid dimensions".to_string());
+    }
 
     let player_value = observation
         .get("player")
@@ -593,6 +737,22 @@ fn decide_bomberman(observation: &Value, seed: u64) -> Decision {
         }
     }
 
+    if player.x >= width
+        || player.y >= height
+        || rows[player.y][player.x] != CellType::Empty
+        || enemies.iter().any(|e| e.x >= width || e.y >= height)
+        || player.blast_radius != 1
+        || bombs.len() > 1
+        || bombs.iter().any(|b| {
+            b.x >= width
+                || b.y >= height
+                || b.blast_radius != 1
+                || b.timer == 0
+                || usize::from(b.timer) > PLAYGROUND_BOMB_TIMER
+        })
+    {
+        return Err("invalid Playground Bomberman state".to_string());
+    }
     let mut env = BombermanEnvironment::new(seed);
     env.width = width;
     env.height = height;
@@ -602,11 +762,11 @@ fn decide_bomberman(observation: &Value, seed: u64) -> Decision {
     env.bombs = bombs;
     env.flames.clear();
     env.terminal = false;
-    let action = env.recommend_action();
+    let (action, escape_verified, reason) = bm_plan(&env);
     Ok((
-        action.as_str().to_string(),
-        "alr-games/bomberman.recommend_action",
-        json!({ "bombs_available": env.player.bombs_available }),
+        action.to_string(),
+        "alr-engine/bomberman.deadline_escape",
+        json!({ "bombs_available": env.player.bombs_available, "escape_verified": escape_verified, "reason": reason }),
     ))
 }
 
@@ -1050,6 +1210,40 @@ mod tests {
                 assert!((payload["impact_x"].as_i64().unwrap() - target).abs() < 42);
             }
         }
+    }
+
+    #[test]
+    fn bomberman_does_not_plant_without_a_reachable_escape() {
+        let observation = json!({
+            "grid": [[2,2,2,2,2],[2,0,0,1,2],[2,2,2,2,2]],
+            "player":{"x":2,"y":1,"alive":true,"bombs_available":1,"blast_radius":1},
+            "enemies": [], "bombs": []
+        });
+        let (action, _, _) = decide_bomberman(&observation, 42).unwrap();
+        assert_ne!(action, "PLACE_BOMB");
+    }
+
+    #[test]
+    fn bomberman_does_not_move_into_an_imminent_blast() {
+        let observation = json!({
+            "grid": [[2,2,2,2,2],[2,0,0,0,2],[2,0,2,2,2],[2,2,2,2,2]],
+            "player":{"x":2,"y":1,"alive":true,"bombs_available":0,"blast_radius":1},
+            "enemies": [], "bombs": [{"x":2,"y":1,"timer":1,"blast_radius":1}]
+        });
+        let (action, _, payload) = decide_bomberman(&observation, 42).unwrap();
+        assert_eq!(action, "STAY");
+        assert_eq!(payload["escape_verified"], false);
+    }
+
+    #[test]
+    fn bomberman_approaches_a_reachable_bomb_site() {
+        let observation = json!({
+            "grid": [[2,2,2,2,2,2],[2,0,0,0,1,2],[2,0,2,2,2,2],[2,0,2,2,2,2],[2,2,2,2,2,2]],
+            "player":{"x":1,"y":1,"alive":true,"bombs_available":1,"blast_radius":1},
+            "enemies": [], "bombs": []
+        });
+        let (action, _, _) = decide_bomberman(&observation, 42).unwrap();
+        assert_eq!(action, "MOVE_RIGHT");
     }
 
     #[test]

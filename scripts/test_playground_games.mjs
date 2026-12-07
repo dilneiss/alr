@@ -146,6 +146,15 @@ test('Bomberman enemy collision, blast death, and victory are terminal', () => {
     assert.match(a.element('game-result-banner').textContent, /Victory/);
 });
 
+test('Bomberman enemy spawns are walkable and a move into an enemy ends the game', () => {
+    const a = setup();
+    a.select('bomberman');
+    assert.equal(a.run('bmEnemies.every(e => bmMap[e.y][e.x] === 0 && bmMap[e.y][e.x+e.dir] === 0)'), true);
+    a.run('gameMode="ai"; bmPlayer={x:1,y:1,alive:true,cooldown:0}; bmMap[1][2]=0; bmEnemies=[{x:2,y:1,dir:1}]; engineDecision={action:"MOVE_RIGHT"}; updateBomberman();');
+    a.expectEnded();
+    assert.match(a.element('game-result-banner').textContent, /caught by an enemy/);
+});
+
 test('Worms ends on zero HP, Tetris ends on a full spawn area', () => {
     const a = setup();
     a.select('worms');
@@ -275,5 +284,35 @@ test('live Rust HTTP: autonomous renderer ticks and Worms match', {skip: !proces
             assert.match(a.element('game-result-banner').textContent, /Battle ended/);
         }
         console.log(`Live ${game}: ${a.run('gameSteps')} ticks, ${requests} HTTP decisions, terminal=${a.run('gameFinished')}`);
+    }
+});
+
+test('live Rust HTTP: Bomberman verified bomb placement across deterministic maps', {skip: !process.env.ALR_TEST_GAME_API}, async () => {
+    const base = process.env.ALR_TEST_GAME_API;
+    for (const seed of [7, 42, 104, 2026]) {
+        const a = setup();
+        let planted = 0;
+        let decisions = 0;
+        a.sandbox.fetch = async (path, options) => {
+            const response = await fetch(base + path, options);
+            assert.equal(response.status, 200);
+            const result = await response.json();
+            decisions++;
+            if (result.action === 'PLACE_BOMB') {
+                assert.equal(result.payload.escape_verified, true);
+                planted++;
+            }
+            return {ok:true, json:async () => result};
+        };
+        a.run(`let rngState = ${seed}; Math.random = () => { rngState = (Math.imul(rngState,1664525)+1013904223)>>>0; return rngState/4294967296; };`);
+        a.select('bomberman');
+        a.run('gameMode="ai";');
+        for (let tick = 0; tick < 600 && !a.run('gameFinished'); tick++) {
+            await a.run('gameLoopTick()');
+            assert.doesNotMatch(a.element('tel-game-shield').textContent, /engine unavailable/i);
+        }
+        assert.ok(planted > 0, 'policy must attempt useful bombs');
+        assert.doesNotMatch(a.element('game-result-banner').textContent, /caught in the blast/i);
+        console.log(`Bomberman seed=${seed}: ticks=${decisions}, bombs=${planted}, score=${a.run('gameScore')}, enemies=${a.run('bmEnemies.length')}, terminal=${a.run('gameFinished')}`);
     }
 });
