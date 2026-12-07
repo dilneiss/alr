@@ -59,6 +59,8 @@ pub mod research_premise_alignment;
 pub mod research_quantized_head;
 #[cfg(feature = "research-diagnostics")]
 pub mod research_relation_features;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_relation_lexical;
 #[cfg(feature = "research-durable-replay")]
 mod research_replay_store;
 #[cfg(feature = "research-diagnostics")]
