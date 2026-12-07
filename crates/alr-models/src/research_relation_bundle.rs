@@ -13,6 +13,10 @@ const HEADER: usize = 8 + 4 * 36;
 const LIMITS: [usize; 4] = [1024, 2 * 1024 * 1024, 4 * 1024 * 1024, 65536];
 const MAX_BYTES: usize = HEADER + LIMITS[0] + LIMITS[1] + LIMITS[2] + LIMITS[3];
 
+/// Research batch limits, independent of serialized model size.
+pub const MAX_BATCH_ROWS: usize = 256;
+pub const MAX_BATCH_TEXT_BYTES: usize = 1024 * 1024;
+
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Config {
@@ -158,6 +162,40 @@ impl RelationBundle {
             decision: self.config.policy.decide(p, q)?,
         })
     }
+
+    /// Ordered, bounded batch inference using caller-owned reusable buffers.
+    /// On any error the output is empty, never a partial batch or a negative
+    /// decision. Scratch and output capacity may remain allocated; this is
+    /// not a secure-memory isolation facility.
+    pub fn predict_batch_into(
+        &self,
+        rows: &[(&str, &str)],
+        scratch: &mut RelationScratch,
+        output: &mut Vec<RelationPrediction>,
+    ) -> Result<(), HeadError> {
+        output.clear();
+        if !(1..=MAX_BATCH_ROWS).contains(&rows.len()) {
+            return Err(HeadError::Invalid("relation batch row limit"));
+        }
+        let mut remaining = MAX_BATCH_TEXT_BYTES;
+        for &(premise, hypothesis) in rows {
+            remaining = remaining
+                .checked_sub(premise.len())
+                .and_then(|n| n.checked_sub(hypothesis.len()))
+                .ok_or(HeadError::Invalid("relation batch text limit"))?;
+        }
+        output.reserve(rows.len());
+        for &(premise, hypothesis) in rows {
+            match self.predict_with_scratch(premise, hypothesis, scratch) {
+                Ok(prediction) => output.push(prediction),
+                Err(error) => {
+                    output.clear();
+                    return Err(error);
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -236,6 +274,74 @@ mod tests {
             assert!(model.predict("", "aaa").is_err());
             assert!(RelationBundle::load_with_profile(b.as_slice(), [0; 32], profile).is_err());
         }
+    }
+
+    #[test]
+    fn batch_matches_individual_predictions_for_every_profile() {
+        let b = fixture();
+        let digest = Sha256::digest(&b).into();
+        let pairs = [
+            ("AA\t", "aaa"),
+            ("não há café", "café"),
+            ("...", "aa"),
+            ("AA\t", "aaa"),
+        ];
+        for profile in [
+            LookupProfile::Compact,
+            LookupProfile::ShortHash,
+            LookupProfile::Performance,
+        ] {
+            let model = RelationBundle::load_with_profile(b.as_slice(), digest, profile).unwrap();
+            let expected = pairs
+                .iter()
+                .map(|&(a, b)| model.predict(a, b).unwrap())
+                .collect::<Vec<_>>();
+            let mut scratch = RelationScratch::default();
+            let mut output = Vec::new();
+            model
+                .predict_batch_into(&pairs, &mut scratch, &mut output)
+                .unwrap();
+            assert_eq!(output, expected);
+            let capacity = output.capacity();
+            model
+                .predict_batch_into(&pairs[..1], &mut scratch, &mut output)
+                .unwrap();
+            assert_eq!(output, &expected[..1]);
+            assert_eq!(output.capacity(), capacity);
+        }
+    }
+
+    #[test]
+    fn batch_rejects_partial_results_and_recovers_after_errors() {
+        let b = fixture();
+        let model = RelationBundle::load(b.as_slice(), Sha256::digest(&b).into()).unwrap();
+        let mut scratch = RelationScratch::default();
+        let mut output = Vec::new();
+        let valid = [("aa", "aaa")];
+        let long = "a".repeat(16 * 1024 + 1);
+        let oversized = "a".repeat(MAX_BATCH_TEXT_BYTES / 2 + 1);
+        let too_many = vec![("aa", "aaa"); MAX_BATCH_ROWS + 1];
+        let too_large = [(oversized.as_str(), oversized.as_str())];
+        let late_invalid = [("aa", "aaa"), ("", "aaa")];
+        let late_long = [("aa", "aaa"), (long.as_str(), "aaa")];
+        for bad in [&[][..], &too_many, &too_large, &late_invalid, &late_long] {
+            model
+                .predict_batch_into(&valid, &mut scratch, &mut output)
+                .unwrap();
+            assert!(model
+                .predict_batch_into(bad, &mut scratch, &mut output)
+                .is_err());
+            assert!(output.is_empty());
+        }
+        let max_rows = vec![("aa", "aaa"); MAX_BATCH_ROWS];
+        model
+            .predict_batch_into(&max_rows, &mut scratch, &mut output)
+            .unwrap();
+        assert_eq!(output.len(), MAX_BATCH_ROWS);
+        model
+            .predict_batch_into(&valid, &mut scratch, &mut output)
+            .unwrap();
+        assert_eq!(output, vec![model.predict("aa", "aaa").unwrap()]);
     }
     #[test]
     fn rejects_corrupt_envelope_and_sections() {
