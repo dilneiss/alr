@@ -188,6 +188,11 @@ def main():
                             ("signed_partition_mismatch", {"known_samples": 2, "ood_samples": 2}),
                             ("signed_accept_overflow", {"accepted": 5}),
                             ("signed_empty", {"samples": 0, "known_samples": 0, "ood_samples": 0, "accepted": 0}),
+                            ("signed_fractional_accuracy", {"accuracy": .9, "exact_agreement": .9, "mae": .1}),
+                            ("signed_inconsistent_coverage", {"coverage": 0.}),
+                            ("signed_inconsistent_abstention", {"ood_abstention": .5}),
+                            ("signed_inconsistent_mae", {"mae": .1}),
+                            ("signed_inconsistent_agreement", {"exact_agreement": .5}),
                         ):
                             invalid = {**evidence, "operating_point": {**evidence["operating_point"], **changes}}
                             invalid["signature_hex"] = sign(invalid, pins["cap_choice_eval"], policy_digest(policy), evaluator)

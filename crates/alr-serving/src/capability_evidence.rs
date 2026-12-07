@@ -61,6 +61,81 @@ impl CapabilityOperatingPoint {
         }
         Ok(())
     }
+
+    /// Reconstruct the integer observation count underlying a reported ratio.
+    /// Allow only floating-point arithmetic noise, not fractional observations.
+    fn ratio_count(name: &str, ratio: f64, denominator: usize) -> Result<usize, EvidenceError> {
+        let raw = ratio * denominator as f64;
+        let rounded = raw.round();
+        if (denominator == 0 && ratio != 0.0)
+            || (raw - rounded).abs() > 1e-8
+            || rounded > denominator as f64
+        {
+            return Err(EvidenceError::Invalid(format!(
+                "capability {name} is inconsistent with its observation count"
+            )));
+        }
+        Ok(rounded as usize)
+    }
+
+    fn validate_consistency(&self, capability: &str) -> Result<(), EvidenceError> {
+        self.validate_structure()?;
+        let invalid = |reason: &str| {
+            EvidenceError::Invalid(format!("{capability} operating point: {reason}"))
+        };
+        let near = |a: f64, b: f64| (a - b).abs() <= 1e-12;
+        let false_accepts = Self::ratio_count("FAR", self.far, self.ood_samples)?;
+        if false_accepts > self.accepted
+            || !near(self.ood_abstention, 1.0 - self.far)
+            || !near(self.accuracy, self.exact_agreement)
+        {
+            return Err(invalid(
+                "FAR, abstention, agreement or accepted counts disagree",
+            ));
+        }
+        match capability {
+            "choice" | "score" => {
+                let accepted_known =
+                    Self::ratio_count("coverage", self.coverage, self.known_samples)?;
+                if accepted_known.checked_add(false_accepts) != Some(self.accepted) {
+                    return Err(invalid(
+                        "coverage and FAR do not reconstruct accepted count",
+                    ));
+                }
+                if capability == "choice" {
+                    let correct = Self::ratio_count("accuracy", self.accuracy, self.known_samples)?;
+                    if correct > accepted_known || !near(self.mae, 1.0 - self.accuracy) {
+                        return Err(invalid(
+                            "correct resolutions exceed accepted known samples or MAE disagrees",
+                        ));
+                    }
+                } else {
+                    Self::ratio_count("exact agreement", self.exact_agreement, accepted_known)?;
+                    if accepted_known == 0 && !near(self.mae, 1.0) {
+                        return Err(invalid(
+                            "Score with no accepted known samples requires MAE of one",
+                        ));
+                    }
+                }
+            }
+            "noul" => {
+                // Conflict predictions are accepted, but are not false affirmations.
+                let accepted = Self::ratio_count("coverage", self.coverage, self.samples)?;
+                let correct = Self::ratio_count("accuracy", self.accuracy, self.samples)?;
+                if accepted != self.accepted
+                    || correct > self.samples - false_accepts
+                    || correct > self.accepted.saturating_add(self.ood_samples)
+                    || !near(self.mae, 1.0 - self.accuracy)
+                {
+                    return Err(invalid(
+                        "Noul accuracy, coverage, accepted count or MAE disagree",
+                    ));
+                }
+            }
+            _ => return Err(invalid("unsupported capability")),
+        }
+        Ok(())
+    }
 }
 
 /// Request/attestation bundle submitted to validate a single capability of an artifact.
@@ -711,7 +786,7 @@ pub fn check_policy_thresholds(
     policy: &CapabilityPolicyConfig,
     op: &CapabilityOperatingPoint,
 ) -> Vec<String> {
-    if let Err(error) = op.validate_structure() {
+    if let Err(error) = op.validate_consistency(capability) {
         return vec![error.to_string()];
     }
     let mut failures = Vec::new();
@@ -904,7 +979,7 @@ pub fn verify_capability_evaluation(
         }
     };
 
-    operating_point.validate_structure()?;
+    operating_point.validate_consistency(&capability)?;
     let policy_failures = check_policy_thresholds(&capability, policy, &operating_point);
     let passed_policy = policy_failures.is_empty();
 
@@ -1148,5 +1223,127 @@ mod precision_tests {
             };
             assert!(validate_signed_inventory(capability, &missing_known, &rows[1..]).is_err());
         }
+    }
+
+    #[test]
+    fn consistent_choice_and_score_reconstruct_integer_observations() {
+        let base = CapabilityOperatingPoint {
+            samples: 7,
+            known_samples: 5,
+            ood_samples: 2,
+            accepted: 4,
+            accuracy: 0.4,
+            far: 0.5,
+            exact_agreement: 0.4,
+            mae: 0.6,
+            ece: 0.1,
+            ood_abstention: 0.5,
+            coverage: 0.6,
+        };
+        assert!(base.validate_consistency("choice").is_ok());
+        let score = CapabilityOperatingPoint {
+            accuracy: 2.0 / 3.0,
+            exact_agreement: 2.0 / 3.0,
+            mae: 0.2,
+            ..base.clone()
+        };
+        assert!(score.validate_consistency("score").is_ok());
+        for invalid in [
+            CapabilityOperatingPoint {
+                accepted: 3,
+                ..base.clone()
+            },
+            CapabilityOperatingPoint {
+                coverage: 0.61,
+                ..base.clone()
+            },
+            CapabilityOperatingPoint {
+                far: 0.4,
+                ood_abstention: 0.6,
+                ..base.clone()
+            },
+            CapabilityOperatingPoint {
+                ood_abstention: 0.4,
+                ..base.clone()
+            },
+            CapabilityOperatingPoint {
+                accuracy: 0.8,
+                exact_agreement: 0.8,
+                mae: 0.2,
+                ..base.clone()
+            },
+            CapabilityOperatingPoint {
+                mae: 0.1,
+                ..base.clone()
+            },
+        ] {
+            assert!(
+                invalid.validate_consistency("choice").is_err(),
+                "{invalid:?}"
+            );
+        }
+        assert!(CapabilityOperatingPoint {
+            accuracy: 0.5,
+            exact_agreement: 0.5,
+            ..score.clone()
+        }
+        .validate_consistency("score")
+        .is_err());
+        let abstained = CapabilityOperatingPoint {
+            accepted: 0,
+            accuracy: 0.0,
+            exact_agreement: 0.0,
+            far: 0.0,
+            ood_abstention: 1.0,
+            coverage: 0.0,
+            mae: 1.0,
+            ..score
+        };
+        assert!(abstained.validate_consistency("score").is_ok());
+        assert!(CapabilityOperatingPoint {
+            mae: 0.0,
+            ..abstained
+        }
+        .validate_consistency("score")
+        .is_err());
+    }
+
+    #[test]
+    fn noul_conflict_and_unknown_have_distinct_acceptance_semantics() {
+        let base = CapabilityOperatingPoint {
+            samples: 4,
+            known_samples: 2,
+            ood_samples: 2,
+            accepted: 3,
+            accuracy: 1.0,
+            exact_agreement: 1.0,
+            far: 0.0,
+            mae: 0.0,
+            ece: 0.1,
+            ood_abstention: 1.0,
+            coverage: 0.75,
+        };
+        // Two correct known answers, one correct conflict, one correct unknown.
+        assert!(base.validate_consistency("noul").is_ok());
+        assert!(CapabilityOperatingPoint {
+            coverage: 0.5,
+            ..base.clone()
+        }
+        .validate_consistency("noul")
+        .is_err());
+        assert!(CapabilityOperatingPoint {
+            far: 0.5,
+            ood_abstention: 0.5,
+            ..base.clone()
+        }
+        .validate_consistency("noul")
+        .is_err());
+        assert!(CapabilityOperatingPoint {
+            accepted: 1,
+            coverage: 0.25,
+            ..base
+        }
+        .validate_consistency("noul")
+        .is_err());
     }
 }
