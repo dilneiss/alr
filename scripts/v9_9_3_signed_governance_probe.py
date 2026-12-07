@@ -31,8 +31,8 @@ def encode_float(value, version):
     return struct.pack(">d", value).hex() if version == 2 else f"{value:.6f}"
 
 
-def policy_digest(policy, version=2):
-    fields = {**policy, "schema": version, "capability": "choice"}
+def policy_digest(policy, version=2, capability="choice"):
+    fields = {**policy, "schema": version, "capability": capability}
     for key, val in fields.items():
         if isinstance(val, float):
             fields[key] = encode_float(val, version)
@@ -57,21 +57,34 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--protocol-version", type=int, choices=(1, 2), default=2,
                         help="Use 1 only for reproducing the historical V1 server capture")
+    parser.add_argument("--multi-capability", action="store_true",
+                        help="Use the two-artifact multi-cap fixture and exercise all three capabilities")
     args = parser.parse_args()
+    if args.multi_capability and args.protocol_version != 2:
+        parser.error("multi-capability checks require V2")
     if args.out.exists():
         parser.error("output already exists")
     binary = args.binary.resolve(strict=True)
     fixture = args.fixture.resolve(strict=True)
-    artifact = fixture / "live/artifacts/inbox/abs-art.alrka"
+    artifact = fixture / "live/artifacts/inbox" / ("multi-cap.alrka" if args.multi_capability else "abs-art.alrka")
+    alternate = fixture / "live/artifacts/inbox/multi-cap-v2.alrka" if args.multi_capability else None
     files = {"fixture": fixture / "eval/artifact_eval.jsonl",
              "cap_choice_eval": fixture / "eval/choice_eval.jsonl"}
+    if args.multi_capability:
+        files.update(cap_noul_eval=fixture / "eval/noul_eval.jsonl",
+                     cap_score_eval=fixture / "eval/score_eval.jsonl")
     pins = {"server": sha(binary), "artifact": sha(artifact),
             **{name: sha(path) for name, path in files.items()}}
+    if alternate is not None:
+        pins["alternate_artifact"] = sha(alternate)
+        if pins["alternate_artifact"] == pins["artifact"]:
+            raise RuntimeError("cross-artifact control requires distinct artifacts")
     snapshot = source_snapshot()
     policy = dict(min_accuracy=.5, max_far=.5, min_exact_agreement=0.,
                   max_mae=1., max_ece=.35, min_ood_abstention=0.,
                   fallback_policy="fallback_to_baseline", allowed_domains=["*"],
                   allowed_task_profiles=["default"], require_distinct_approver=True)
+    policies = {cap: dict(policy) for cap in (("choice", "noul", "score") if args.multi_capability else ("choice",))}
     roles = {"importer": ["infer", "admin", "propose"],
              "validator": ["infer", "validate"], "promoter": ["infer", "promote"],
              "reader": ["infer"]}
@@ -84,6 +97,8 @@ def main():
         inbox.mkdir(parents=True)
         (root / "authority").mkdir()
         shutil.copyfile(artifact, inbox / "fixture.alrka")
+        if alternate is not None:
+            shutil.copyfile(alternate, inbox / "alternate.alrka")
         datasets = []
         for name, path in files.items():
             dest = root / f"{name}.jsonl"
@@ -105,7 +120,7 @@ def main():
                    ALR_CALIBRATION="off", ALR_EVIDENCE_MODE="either",
                    ALR_EVALUATION_DATASETS=json.dumps(datasets),
                    ALR_EVALUATORS=json.dumps([dict(evaluator_id="probe", revision="v1", key=evaluator)]),
-                   ALR_CAPABILITY_POLICIES=json.dumps(dict(choice=policy)),
+                   ALR_CAPABILITY_POLICIES=json.dumps(policies),
                    ALR_REVOCATION_AUTHORITY_DIR=str(root / "authority"),
                    ALR_REVOCATION_REQUIRE_AUTHORITY="true", ALR_REVOCATION_AUTHORITY_ID="probe",
                    ALR_REVOCATION_HMAC_KEY=authority)
@@ -152,8 +167,18 @@ def main():
                 evidence["signature_hex"] = sign(evidence, pins["cap_choice_eval"],
                                                   policy_digest(policy, args.protocol_version), evaluator,
                                                   args.protocol_version)
+                signed = {"choice": evidence}
+                if args.multi_capability:
+                    for cap, coverage in (("noul", 2./3.), ("score", 1.)):
+                        payload = {**evidence, "capability": cap, "dataset_id": f"cap_{cap}_eval",
+                                   "operating_point": {**evidence["operating_point"], "samples": 3,
+                                                       "known_samples": 2, "ood_samples": 1,
+                                                       "accepted": 2, "coverage": coverage}}
+                        payload["signature_hex"] = sign(payload, pins[payload["dataset_id"]],
+                                                        policy_digest(policies[cap], capability=cap), evaluator)
+                        signed[cap] = payload
 
-                def check(transport, label, payload, accepted):
+                def check(transport, label, payload, accepted, expected_error=None):
                     route, body = wire(transport, "validate", payload)
                     status, response = request(base, route, body, keys["validator"])
                     result = response.get("result", {}) if transport == "mcp" else response
@@ -162,6 +187,8 @@ def main():
                     denied = (status == 403 and "error" in response if transport == "rest" else
                               status == 200 and isinstance(response.get("error"), dict)
                               and "result" not in response)
+                    if expected_error is not None:
+                        denied = denied and expected_error in json.dumps(response.get("error", ""))
                     passed = ok if accepted else denied
                     rows.append(dict(transport=transport, control=label, status=status,
                                      expected_accepted=accepted, passed=bool(passed)))
@@ -207,6 +234,46 @@ def main():
                     rows.append(dict(transport=transport, control="no_implicit_grant", status=status,
                                      expected_accepted=False, passed=passed))
                     print(transport, "no_implicit_grant", status, passed, flush=True)
+                if args.multi_capability:
+                    for transport in ("rest", "mcp"):
+                        for cap in ("noul", "score"):
+                            payload = signed[cap]
+                            check(transport, f"{cap}/valid_signature", payload, True)
+                            for field, value in (("accuracy", .9999999), ("coverage", .5), ("far", .5), ("ece", .2)):
+                                check(transport, f"{cap}/tampered_{field}", {**payload, "operating_point": {
+                                    **payload["operating_point"], field: value}}, False)
+                            invalid = {**payload, "operating_point": {**payload["operating_point"], "accepted": 1}}
+                            invalid["signature_hex"] = sign(invalid, pins[payload["dataset_id"]],
+                                                            policy_digest(policies[cap], capability=cap), evaluator)
+                            check(transport, f"{cap}/signed_inconsistent_accepted", invalid, False)
+                            # The target capability and its dataset are valid; only the attestation is foreign.
+                            check(transport, f"{cap}/cross_capability_signature", {**payload,
+                                  "signature_hex": signed["choice"]["signature_hex"]}, False,
+                                  "HMAC signature verification failed")
+                    setup("import", "importer", dict(path="alternate.alrka", artifact_id="alternate"))
+                    setup("validate", "validator", dict(artifact_id="alternate", evidence=dict(
+                        artifact_sha256=pins["alternate_artifact"], dataset_id="fixture", split="operational_eval",
+                        evaluator_id="probe", evaluator_revision="v1", signature_hex="",
+                        counts=dict(tp_or_known=80, fp=0, fn=0, oos_total=40, oos_accepted=0),
+                        metrics=dict(accuracy=1., far=0., ece=.02, brier=.04))))
+                    setup("promote", "promoter", dict(artifact_id="alternate"))
+                    for transport in ("rest", "mcp"):
+                        for cap, original in signed.items():
+                            payload = {**original, "artifact_sha256": pins["alternate_artifact"]}
+                            check(transport, f"{cap}/cross_artifact_replay", payload, False,
+                                  "HMAC signature verification failed")
+                            payload["signature_hex"] = sign(payload, pins[payload["dataset_id"]],
+                                                            policy_digest(policies[cap], capability=cap), evaluator)
+                            check(transport, f"{cap}/alternate_fresh_signature", payload, True)
+                        route, body = wire(transport, "status", dict(domain="default", task_profile="default"))
+                        status, response = request(base, route, body, keys["reader"])
+                        result = response.get("result", {}) if transport == "mcp" else response
+                        passed = (status == 200 and "error" not in response and result.get("grants") == []
+                                  and all(result.get("capabilities", {}).get(cap, {}).get("authorized") is False
+                                          for cap in signed))
+                        rows.append(dict(transport=transport, control="alternate_no_implicit_grant", status=status,
+                                         expected_accepted=False, passed=passed))
+                        print(transport, "alternate_no_implicit_grant", status, passed, flush=True)
             finally:
                 proc.terminate()
                 try:
@@ -216,8 +283,10 @@ def main():
                     proc.wait(timeout=10)
     if source_snapshot() != snapshot or sha(binary) != pins["server"] or sha(artifact) != pins["artifact"] or any(sha(p) != pins[n] for n, p in files.items()):
         raise RuntimeError("input drift during capture")
+    if alternate is not None and sha(alternate) != pins["alternate_artifact"]:
+        raise RuntimeError("alternate artifact drift during capture")
     report = dict(schema=1, signature_protocol=args.protocol_version, development_only=True, formal_qualification=False,
-                  source_snapshot=snapshot, input_sha256=pins, controls=rows,
+                  source_snapshot=snapshot, input_sha256=pins, multi_capability=args.multi_capability, controls=rows,
                   passed=sum(row["passed"] for row in rows), total=len(rows))
     with args.out.open("x", encoding="utf8") as output:
         json.dump(report, output, indent=2)
