@@ -2918,6 +2918,47 @@ mod tests {
     }
 
     #[test]
+    fn scoped_quantity_observations_survive_independent_record_order() {
+        for (records, claim, expected) in [
+            (
+                vec!["Order 101 total is $180."],
+                "Order 102 total exceeds $150",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec!["Order A17 total is $120.", "Order B29 total is $180."],
+                "Order B29 total exceeds $150",
+                NoulDecisionState::True,
+            ),
+            (
+                vec!["Order A17 total is $120.", "Order B29 total is $180."],
+                "Order A17 total exceeds $150",
+                NoulDecisionState::False,
+            ),
+            (
+                vec!["Account 101 limit is $100.", "Account 102 balance is $180."],
+                "Account 102 exceeds the limit",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec![
+                    "Account 101 balance is $120.",
+                    "Account 101 balance is $180.",
+                ],
+                "Account 101 balance exceeds $150",
+                NoulDecisionState::ConflictingEvidence,
+            ),
+        ] {
+            for order in [records.clone(), records.into_iter().rev().collect()] {
+                let result =
+                    evaluate_noul_open_world_records_scoped(&order, claim, None, None, None);
+                assert_eq!(result.state, expected, "{order:?} | {claim}: {result:?}");
+                assert!(!result.action_authorized);
+            }
+        }
+    }
+
+    #[test]
     fn epistemic_modality_cannot_supply_facts_or_supersede_observations() {
         let profile = NoulCalibrationProfile::conservative();
         for (state, claim, expected) in [

@@ -1100,6 +1100,55 @@ fn is_calendar_year_token(num_part: &str, prev: &str) -> bool {
         )
 }
 
+// Exact IDs are not lexical stems or measured magnitudes. Keep the entity
+// type in the key, so order 101 cannot stand for account 101.
+fn quantity_scope_key(noun: &str, token: &str) -> Option<String> {
+    let kind = match noun {
+        "order" | "pedido" => "order",
+        "account" | "conta" => "account",
+        "invoice" | "fatura" => "invoice",
+        "ticket" => "ticket",
+        "product" | "produto" => "product",
+        "contract" | "contrato" => "contract",
+        "container" | "conteiner" => "container",
+        "batch" | "lot" | "lote" => "lot",
+        _ => return None,
+    };
+    let id =
+        token.trim_matches(|c: char| matches!(c, '#' | ':' | ',' | '.' | '?' | '!' | '(' | ')'));
+    if id.is_empty()
+        || !id.bytes().any(|b| b.is_ascii_digit())
+        || !id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        || parse_unit_id(id, None) != UnitId::Dimensionless
+    {
+        return None;
+    }
+    Some(format!("@id:{kind}:{id}"))
+}
+
+fn explicit_quantity_scopes(text: &str) -> BTreeSet<String> {
+    let folded = fold_lower_ascii(text);
+    let words: Vec<_> = folded.split_whitespace().collect();
+    words
+        .windows(2)
+        .filter_map(|pair| quantity_scope_key(pair[0], pair[1]))
+        .collect()
+}
+
+fn quantity_scopes(slots: &BTreeSet<String>) -> BTreeSet<&str> {
+    slots
+        .iter()
+        .filter(|slot| slot.starts_with("@id:"))
+        .map(String::as_str)
+        .collect()
+}
+
+fn same_quantity_scope(a: &QuantityEvidence, b: &QuantityEvidence) -> bool {
+    quantity_scopes(&a.entity_slots) == quantity_scopes(&b.entity_slots)
+}
+
 fn looks_like_entity_slot_word(w: &str) -> bool {
     !w.is_empty()
         && w.len() >= 3
@@ -1322,7 +1371,10 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
             let next = raw_toks.get(idx + 1).map(String::as_str).unwrap_or("");
             let next2 = raw_toks.get(idx + 2).map(String::as_str).unwrap_or("");
 
-            if w.starts_with('#') || is_identifier_prefix(prev) {
+            if w.starts_with('#')
+                || is_identifier_prefix(prev)
+                || quantity_scope_key(prev, w).is_some()
+            {
                 continue;
             }
             let Some((num_part, att_unit_opt, prefix_cur)) = split_token_number_and_unit(w) else {
@@ -1573,6 +1625,13 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
             while left_i > 0 {
                 left_i -= 1;
                 if raw_toks[left_i].chars().any(|c| c.is_ascii_digit()) {
+                    if let Some(key) = left_i
+                        .checked_sub(1)
+                        .and_then(|i| quantity_scope_key(&raw_toks[i], &raw_toks[left_i]))
+                    {
+                        entity_slots.insert(key);
+                        entity_slots.insert(stem_slot_token(&raw_toks[left_i - 1]));
+                    }
                     break;
                 }
                 let t = raw_toks[left_i].as_str();
@@ -1585,6 +1644,14 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
                     if looks_like_entity_slot_word(t) {
                         entity_slots.insert(stem_slot_token(t));
                     }
+                }
+            }
+            // A from/to transition can inherit its single explicitly named
+            // entity within this clause, never from another record.
+            if role == QuantityRole::AfterValue {
+                let scopes = explicit_quantity_scopes(clause);
+                if scopes.len() == 1 {
+                    entity_slots.extend(scopes);
                 }
             }
 
@@ -1653,6 +1720,17 @@ impl QuantitativeComparisonOutcome {
             contradict_flag: false,
             conflict_flag: false,
             unknown_flag: false,
+        }
+    }
+
+    fn unknown_scope() -> Self {
+        Self {
+            verdict: QuantitativeVerdict::Unknown,
+            reason: "unresolved_quantity_entity_scope".to_string(),
+            entail_flag: false,
+            contradict_flag: false,
+            conflict_flag: false,
+            unknown_flag: true,
         }
     }
 }
@@ -1974,6 +2052,24 @@ pub fn evaluate_quantitative_entailment(
         || h_fold.contains("insufficient")
         || h_fold.contains("insuficiente");
 
+    let query_scopes = explicit_quantity_scopes(hypothesis);
+    let matches_query_scope = |q: &QuantityEvidence| {
+        query_scopes.is_empty()
+            || (query_scopes.len() == 1
+                && quantity_scopes(&q.entity_slots)
+                    .iter()
+                    .copied()
+                    .eq(query_scopes.iter().map(String::as_str)))
+    };
+    let relevant_scope_exists = p_ev.iter().any(matches_query_scope);
+    if !query_scopes.is_empty()
+        && !p_ev.is_empty()
+        && (!h_ev.is_empty() || asks_within || asks_exceeded)
+        && !relevant_scope_exists
+    {
+        return QuantitativeComparisonOutcome::unknown_scope();
+    }
+
     // 1. Check percentage vs percentage-point before/after transition queries (e.g. 10% -> 12% vs "+20 pp").
     let before_pct = p_ev
         .iter()
@@ -1983,6 +2079,12 @@ pub fn evaluate_quantitative_entailment(
         .find(|q| q.role == QuantityRole::AfterValue && q.unit_family == UnitFamily::Percentage);
     if let (Some(b), Some(a)) = (before_pct, after_pct) {
         if let Some(hq) = h_ev.first() {
+            if (hq.unit_family == UnitFamily::PercentagePoint
+                || (hq.unit_family == UnitFamily::Percentage && hq.is_delta_query))
+                && (!same_quantity_scope(b, a) || !matches_query_scope(b))
+            {
+                return QuantitativeComparisonOutcome::unknown_scope();
+            }
             let pp_delta = a.canonical_f64 - b.canonical_f64;
             let rel_delta = if b.canonical_f64.abs() > 1e-9 {
                 ((a.canonical_f64 - b.canonical_f64) / b.canonical_f64) * 100.0
@@ -2054,19 +2156,19 @@ pub fn evaluate_quantitative_entailment(
     if asks_within || asks_exceeded {
         let upper_bounds: Vec<&QuantityEvidence> = p_ev
             .iter()
-            .filter(|q| q.role == QuantityRole::PolicyUpperBound)
+            .filter(|q| q.role == QuantityRole::PolicyUpperBound && matches_query_scope(q))
             .collect();
         let lower_bounds: Vec<&QuantityEvidence> = p_ev
             .iter()
-            .filter(|q| q.role == QuantityRole::PolicyLowerBound)
+            .filter(|q| q.role == QuantityRole::PolicyLowerBound && matches_query_scope(q))
             .collect();
         let observed: Vec<&QuantityEvidence> = p_ev
             .iter()
-            .filter(|q| q.role == QuantityRole::ObservedValue)
+            .filter(|q| q.role == QuantityRole::ObservedValue && matches_query_scope(q))
             .collect();
 
         if let (Some(bound), Some(obs)) = (upper_bounds.first(), observed.last()) {
-            if bound.unit_family.is_compatible(obs.unit_family) {
+            if bound.unit_family.is_compatible(obs.unit_family) && same_quantity_scope(bound, obs) {
                 let ok = if matches!(bound.comparator, ComparatorKind::LessThan) {
                     obs.canonical_f64 < bound.canonical_f64 - 1e-6
                 } else {
@@ -2088,7 +2190,7 @@ pub fn evaluate_quantitative_entailment(
             }
         }
         if let (Some(bound), Some(obs)) = (lower_bounds.first(), observed.last()) {
-            if bound.unit_family.is_compatible(obs.unit_family) {
+            if bound.unit_family.is_compatible(obs.unit_family) && same_quantity_scope(bound, obs) {
                 let ok = obs.canonical_f64 + 1e-6 >= bound.canonical_f64;
                 let holds = if asks_within { ok } else { !ok };
                 return QuantitativeComparisonOutcome {
@@ -2105,6 +2207,17 @@ pub fn evaluate_quantitative_entailment(
                 };
             }
         }
+        if h_ev.is_empty()
+            && !p_ev.is_empty()
+            && (!query_scopes.is_empty()
+                || (p_ev
+                    .iter()
+                    .any(|q| !quantity_scopes(&q.entity_slots).is_empty())
+                    && (!upper_bounds.is_empty() || !lower_bounds.is_empty())
+                    && !observed.is_empty()))
+        {
+            return QuantitativeComparisonOutcome::unknown_scope();
+        }
     }
 
     if p_ev.is_empty() || h_ev.is_empty() {
@@ -2117,6 +2230,9 @@ pub fn evaluate_quantitative_entailment(
     for hq in &h_ev {
         // Explicit cross-currency mismatch (e.g. BRL R$ 100 vs USD $100) must never pass as compatible.
         for pq in &p_ev {
+            if !matches_query_scope(pq) {
+                continue;
+            }
             if let (UnitFamily::Money(pc), UnitFamily::Money(hc)) = (pq.unit_family, hq.unit_family)
             {
                 if pc != CurrencyCode::GenericCurrency
@@ -2241,7 +2357,7 @@ pub fn evaluate_quantitative_entailment(
                 || (!pq_topic.is_empty()
                     && !obs_topic.is_empty()
                     && (obs_topic.is_subset(&pq_topic) || pq_topic.is_subset(&obs_topic)));
-            if obs.clause_index != pq.clause_index && same_topic {
+            if obs.clause_index != pq.clause_index && same_topic && same_quantity_scope(obs, pq) {
                 distinct_verdicts.insert(check_numeric_relation(
                     obs.canonical_f64,
                     obs.comparator,
@@ -2311,6 +2427,7 @@ pub fn has_genuine_quantity_conflict(premise: &str) -> bool {
             let a = observed[i];
             let b = observed[j];
             if a.clause_index == b.clause_index
+                || !same_quantity_scope(a, b)
                 || a.temporal_scope != b.temporal_scope
                 || !a.unit_family.is_compatible(b.unit_family)
                 || matches!(
@@ -2483,6 +2600,64 @@ mod tests {
             "Did churn increase by 20%?",
         );
         assert_eq!(rel_out.verdict, QuantitativeVerdict::True);
+    }
+
+    #[test]
+    fn explicit_quantity_identifiers_do_not_leak_between_entities() {
+        for (premise, hypothesis, expected) in [
+            (
+                "Order 101 total is $180.",
+                "Order 102 total exceeds $150.",
+                QuantitativeVerdict::Unknown,
+            ),
+            (
+                "Order A17 total is $120. Order B29 total is $180.",
+                "Order B29 total exceeds $150.",
+                QuantitativeVerdict::True,
+            ),
+            (
+                "Order B29 total is $180. Order A17 total is $120.",
+                "Order B29 total exceeds $150.",
+                QuantitativeVerdict::True,
+            ),
+            (
+                "Order A17 total is $120. Order B29 total is $180.",
+                "Order A17 total exceeds $150.",
+                QuantitativeVerdict::False,
+            ),
+            (
+                "O pedido 101 totaliza R$ 180.",
+                "O pedido 102 excede R$ 150.",
+                QuantitativeVerdict::Unknown,
+            ),
+            (
+                "Account 101 balance is $120. Account 101 balance is $180.",
+                "Account 101 balance exceeds $150.",
+                QuantitativeVerdict::ConflictingEvidence,
+            ),
+            (
+                "Account 101 limit is $100. Account 102 balance is $180.",
+                "Account 102 exceeds the limit.",
+                QuantitativeVerdict::Unknown,
+            ),
+            (
+                "Account 101 limit is $100. Account 101 balance is $180.",
+                "Account 101 exceeds the limit.",
+                QuantitativeVerdict::True,
+            ),
+        ] {
+            let result = evaluate_quantitative_entailment(premise, hypothesis);
+            assert_eq!(
+                result.verdict, expected,
+                "{premise} | {hypothesis}: {result:?}"
+            );
+        }
+        assert!(!has_genuine_quantity_conflict(
+            "Order A17 total is $120. Order B29 total is $180."
+        ));
+        assert!(has_genuine_quantity_conflict(
+            "Order A17 total is $120. Order A17 total is $180."
+        ));
     }
 
     #[test]
