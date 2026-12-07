@@ -1,0 +1,101 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "prior_report_sha256": "b3aa70af5c62215128adbba71d4500c5b7cd299288ba6d7e07c3a315bd1ccb34",
+  "promotion_eligible": false,
+  "reused_validation": true,
+  "roles": {
+    "calibration": {
+      "batch_sizes": {
+        "256": {
+          "batch_shared_repeat_occurrences": 754,
+          "workers": {
+            "16": {
+              "cross_worker_additional_repeat_occurrences": 681,
+              "hypothesis_repeat_occurrences": 16,
+              "premise_repeat_occurrences": 10,
+              "worker_local_repeat_occurrences": 73
+            },
+            "4": {
+              "cross_worker_additional_repeat_occurrences": 503,
+              "hypothesis_repeat_occurrences": 65,
+              "premise_repeat_occurrences": 52,
+              "worker_local_repeat_occurrences": 251
+            }
+          }
+        },
+        "64": {
+          "batch_shared_repeat_occurrences": 255,
+          "workers": {
+            "16": {
+              "cross_worker_additional_repeat_occurrences": 235,
+              "hypothesis_repeat_occurrences": 5,
+              "premise_repeat_occurrences": 2,
+              "worker_local_repeat_occurrences": 20
+            },
+            "4": {
+              "cross_worker_additional_repeat_occurrences": 181,
+              "hypothesis_repeat_occurrences": 16,
+              "premise_repeat_occurrences": 10,
+              "worker_local_repeat_occurrences": 74
+            }
+          }
+        }
+      },
+      "full_partition_repeat_occurrences": 1340,
+      "partition_sha256": "6e6f72aea468b3bd47600562cae0a250b8ee6d475d178c2d0be48631b2d88aeb",
+      "rows": 965,
+      "text_occurrences": 1930,
+      "unique_pairs": 965,
+      "unique_raw_texts": 590
+    },
+    "validation": {
+      "batch_sizes": {
+        "256": {
+          "batch_shared_repeat_occurrences": 557,
+          "workers": {
+            "16": {
+              "cross_worker_additional_repeat_occurrences": 490,
+              "hypothesis_repeat_occurrences": 13,
+              "premise_repeat_occurrences": 15,
+              "worker_local_repeat_occurrences": 67
+            },
+            "4": {
+              "cross_worker_additional_repeat_occurrences": 312,
+              "hypothesis_repeat_occurrences": 47,
+              "premise_repeat_occurrences": 45,
+              "worker_local_repeat_occurrences": 245
+            }
+          }
+        },
+        "64": {
+          "batch_shared_repeat_occurrences": 248,
+          "workers": {
+            "16": {
+              "cross_worker_additional_repeat_occurrences": 235,
+              "hypothesis_repeat_occurrences": 3,
+              "premise_repeat_occurrences": 2,
+              "worker_local_repeat_occurrences": 13
+            },
+            "4": {
+              "cross_worker_additional_repeat_occurrences": 175,
+              "hypothesis_repeat_occurrences": 15,
+              "premise_repeat_occurrences": 15,
+              "worker_local_repeat_occurrences": 73
+            }
+          }
+        }
+      },
+      "full_partition_repeat_occurrences": 760,
+      "partition_sha256": "216bc721fe8d58f7d123f4adbb3fee08ab65dd229fc26b58525cbcd0b00a3f5b",
+      "rows": 550,
+      "text_occurrences": 1100,
+      "unique_pairs": 550,
+      "unique_raw_texts": 340
+    }
+  },
+  "runtime_artifact": false,
+  "schema": 1,
+  "scope": "exact raw-text occurrences only; cold cache within each batch or contiguous worker chunk; no timing or achieved cache hit claim",
+  "script_sha256": "d070bc842ae5f7b78737447a9c3b10c85a807851f1651b82a2c93a0af7d937f5"
+}
