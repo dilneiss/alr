@@ -1,7 +1,7 @@
 //! Research replay and bounded single/multi-threaded in-process benchmark.
 use alr_models::research_relation_bundle::{
-    LookupProfile, RelationBundle, RelationPrediction, RelationScratch, MAX_BATCH_ROWS,
-    MAX_BATCH_TEXT_BYTES,
+    LookupProfile, RelationBatchScratch, RelationBundle, RelationPrediction, RelationScratch,
+    MAX_BATCH_ROWS, MAX_BATCH_TEXT_BYTES, MAX_BATCH_WORKERS,
 };
 use std::io::{self, BufRead, Read, Write};
 use std::sync::Barrier;
@@ -22,9 +22,11 @@ fn replay_batches(
     model: &RelationBundle,
     input: &mut impl BufRead,
     output: &mut impl Write,
+    workers: Option<usize>,
 ) -> anyhow::Result<()> {
     let mut line = String::new();
     let mut scratch = RelationScratch::default();
+    let mut parallel_scratch = RelationBatchScratch::default();
     let mut predictions = Vec::new();
     loop {
         line.clear();
@@ -44,7 +46,16 @@ fn replay_batches(
             .iter()
             .map(|row| (row.premise.as_str(), row.hypothesis.as_str()))
             .collect::<Vec<_>>();
-        model.predict_batch_into(&pairs, &mut scratch, &mut predictions)?;
+        if let Some(workers) = workers {
+            model.predict_batch_parallel_into(
+                &pairs,
+                workers,
+                &mut parallel_scratch,
+                &mut predictions,
+            )?;
+        } else {
+            model.predict_batch_into(&pairs, &mut scratch, &mut predictions)?;
+        }
         serde_json::to_writer(&mut *output, &predictions)?;
         writeln!(output)?;
     }
@@ -131,12 +142,15 @@ fn main() -> anyhow::Result<()> {
     anyhow::ensure!(
         args.len() == 3
             || (args.len() == 4 && matches!(args[3].as_str(), "--bench" | "--vocab-storage" | "--batch"))
-            || (args.len() == 5 && args[3] == "--bench-threads"),
-        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch] [--profile compact|short-hash|performance]"
+            || (args.len() == 5 && matches!(args[3].as_str(), "--bench-threads" | "--batch-threads")),
+        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N] [--profile compact|short-hash|performance]"
     );
     let workers = if args.len() == 5 {
         let n: usize = args[4].parse()?;
-        anyhow::ensure!((1..=16).contains(&n), "workers must be in 1..=16");
+        anyhow::ensure!(
+            (1..=MAX_BATCH_WORKERS).contains(&n),
+            "workers must be in 1..=16"
+        );
         Some(n)
     } else {
         None
@@ -153,8 +167,11 @@ fn main() -> anyhow::Result<()> {
     }
     let mut input = io::stdin().lock();
     let mut output = io::BufWriter::new(io::stdout().lock());
-    if args.get(3).is_some_and(|s| s == "--batch") {
-        return replay_batches(&model, &mut input, &mut output);
+    if args
+        .get(3)
+        .is_some_and(|s| matches!(s.as_str(), "--batch" | "--batch-threads"))
+    {
+        return replay_batches(&model, &mut input, &mut output, workers);
     }
     let mut line = String::new();
     let bench = args.len() >= 4;

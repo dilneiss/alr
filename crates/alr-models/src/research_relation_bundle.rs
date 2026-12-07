@@ -16,6 +16,7 @@ const MAX_BYTES: usize = HEADER + LIMITS[0] + LIMITS[1] + LIMITS[2] + LIMITS[3];
 /// Research batch limits, independent of serialized model size.
 pub const MAX_BATCH_ROWS: usize = 256;
 pub const MAX_BATCH_TEXT_BYTES: usize = 1024 * 1024;
+pub const MAX_BATCH_WORKERS: usize = 16;
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -37,6 +38,34 @@ pub struct RelationScratch {
     lexical: LexicalScratch,
     premise: String,
     hypothesis: String,
+}
+
+#[derive(Default)]
+struct BatchWorker {
+    scratch: RelationScratch,
+    predictions: Vec<RelationPrediction>,
+}
+
+/// Caller-owned working storage for parallel batches. Retains at most sixteen
+/// worker buffers across calls, including when a later call uses fewer workers.
+/// Not a thread pool and not a secure-memory zeroization facility.
+#[derive(Default)]
+pub struct RelationBatchScratch {
+    workers: Vec<BatchWorker>,
+}
+
+fn validate_batch(rows: &[(&str, &str)]) -> Result<(), HeadError> {
+    if !(1..=MAX_BATCH_ROWS).contains(&rows.len()) {
+        return Err(HeadError::Invalid("relation batch row limit"));
+    }
+    let mut remaining = MAX_BATCH_TEXT_BYTES;
+    for &(premise, hypothesis) in rows {
+        remaining = remaining
+            .checked_sub(premise.len())
+            .and_then(|n| n.checked_sub(hypothesis.len()))
+            .ok_or(HeadError::Invalid("relation batch text limit"))?;
+    }
+    Ok(())
 }
 
 #[derive(Debug, serde::Serialize, PartialEq)]
@@ -174,16 +203,7 @@ impl RelationBundle {
         output: &mut Vec<RelationPrediction>,
     ) -> Result<(), HeadError> {
         output.clear();
-        if !(1..=MAX_BATCH_ROWS).contains(&rows.len()) {
-            return Err(HeadError::Invalid("relation batch row limit"));
-        }
-        let mut remaining = MAX_BATCH_TEXT_BYTES;
-        for &(premise, hypothesis) in rows {
-            remaining = remaining
-                .checked_sub(premise.len())
-                .and_then(|n| n.checked_sub(hypothesis.len()))
-                .ok_or(HeadError::Invalid("relation batch text limit"))?;
-        }
+        validate_batch(rows)?;
         output.reserve(rows.len());
         for &(premise, hypothesis) in rows {
             match self.predict_with_scratch(premise, hypothesis, scratch) {
@@ -193,6 +213,81 @@ impl RelationBundle {
                     return Err(error);
                 }
             }
+        }
+        Ok(())
+    }
+
+    /// Parallel, ordered batch inference. At most `workers` scoped threads
+    /// share this immutable model. All started workers are joined before any
+    /// output is exposed, including after spawn errors and worker failures.
+    /// A single effective worker executes directly without spawning a thread.
+    pub fn predict_batch_parallel_into(
+        &self,
+        rows: &[(&str, &str)],
+        workers: usize,
+        scratch: &mut RelationBatchScratch,
+        output: &mut Vec<RelationPrediction>,
+    ) -> Result<(), HeadError> {
+        output.clear();
+        if !(1..=MAX_BATCH_WORKERS).contains(&workers) {
+            return Err(HeadError::Invalid("relation batch worker limit"));
+        }
+        validate_batch(rows)?;
+        let chunk_size = rows.len().div_ceil(workers);
+        let active = rows.len().div_ceil(chunk_size);
+        if scratch.workers.len() < active {
+            scratch.workers.resize_with(active, BatchWorker::default);
+        }
+        let states = &mut scratch.workers[..active];
+        if active == 1 {
+            return self.predict_batch_into(rows, &mut states[0].scratch, output);
+        }
+        let result = std::thread::scope(|scope| {
+            let mut handles = Vec::with_capacity(active);
+            let mut failure = None;
+            for (chunk, state) in rows.chunks(chunk_size).zip(states.iter_mut()) {
+                match std::thread::Builder::new().spawn_scoped(scope, move || {
+                    self.predict_batch_into(chunk, &mut state.scratch, &mut state.predictions)
+                }) {
+                    Ok(handle) => handles.push(handle),
+                    Err(error) => {
+                        failure = Some(HeadError::Io(error));
+                        break;
+                    }
+                }
+            }
+            for handle in handles {
+                let error = match handle.join() {
+                    Ok(Ok(())) => None,
+                    Ok(Err(error)) => Some(error),
+                    Err(_) => Some(HeadError::Invalid("relation batch worker panicked")),
+                };
+                if failure.is_none() {
+                    failure = error;
+                }
+            }
+            failure.map_or(Ok(()), Err)
+        });
+        if let Err(error) = result {
+            for state in states {
+                state.predictions.clear();
+            }
+            return Err(error);
+        }
+        if states
+            .iter()
+            .map(|state| state.predictions.len())
+            .sum::<usize>()
+            != rows.len()
+        {
+            for state in states {
+                state.predictions.clear();
+            }
+            return Err(HeadError::Invalid("incomplete parallel relation batch"));
+        }
+        output.reserve(rows.len());
+        for state in states {
+            output.append(&mut state.predictions);
         }
         Ok(())
     }
@@ -340,6 +435,79 @@ mod tests {
         assert_eq!(output.len(), MAX_BATCH_ROWS);
         model
             .predict_batch_into(&valid, &mut scratch, &mut output)
+            .unwrap();
+        assert_eq!(output, vec![model.predict("aa", "aaa").unwrap()]);
+    }
+
+    #[test]
+    fn parallel_batches_preserve_order_and_reuse_bounded_workers() {
+        let mut h = head(13);
+        h[32] = 2; // nonzero first structural coefficient makes order observable
+        let b = pack([h, head(23), vocab(), config()]);
+        let digest = Sha256::digest(&b).into();
+        let pairs = [
+            ("aa", "aa"),
+            ("aa", "zz"),
+            ("a b", "b c"),
+            ("aa", "aaa"),
+            ("aa aa", "aa"),
+        ];
+        for profile in [
+            LookupProfile::Compact,
+            LookupProfile::ShortHash,
+            LookupProfile::Performance,
+        ] {
+            let model = RelationBundle::load_with_profile(b.as_slice(), digest, profile).unwrap();
+            let expected = pairs
+                .iter()
+                .map(|&(a, b)| model.predict(a, b).unwrap())
+                .collect::<Vec<_>>();
+            assert_ne!(expected[0], expected[1]);
+            let mut scratch = RelationBatchScratch::default();
+            let mut output = Vec::new();
+            for workers in [1, 2, 3, 4, 8, 16, 1] {
+                model
+                    .predict_batch_parallel_into(&pairs, workers, &mut scratch, &mut output)
+                    .unwrap();
+                assert_eq!(output, expected);
+                assert!(scratch.workers.len() <= pairs.len());
+                assert!(scratch.workers.iter().all(|w| w.predictions.is_empty()));
+            }
+        }
+    }
+
+    #[test]
+    fn parallel_batch_errors_clear_output_and_allow_recovery() {
+        let b = fixture();
+        let model = RelationBundle::load(b.as_slice(), Sha256::digest(&b).into()).unwrap();
+        let mut scratch = RelationBatchScratch::default();
+        let mut output = Vec::new();
+        let valid = vec![("aa", "aaa"); MAX_BATCH_ROWS];
+        let mut invalid = valid.clone();
+        invalid[255].0 = "";
+        let excessive = vec![("aa", "aa"); MAX_BATCH_ROWS + 1];
+        let huge = "a".repeat(MAX_BATCH_TEXT_BYTES / 2 + 1);
+        let over_bytes = [(huge.as_str(), huge.as_str())];
+        for (rows, workers) in [
+            (&invalid[..], 16),
+            (&valid[..], 0),
+            (&valid[..], 17),
+            (&[][..], 4),
+            (&excessive[..], 4),
+            (&over_bytes[..], 4),
+        ] {
+            model
+                .predict_batch_parallel_into(&valid, 4, &mut scratch, &mut output)
+                .unwrap();
+            assert_eq!(output.len(), MAX_BATCH_ROWS);
+            assert!(model
+                .predict_batch_parallel_into(rows, workers, &mut scratch, &mut output)
+                .is_err());
+            assert!(output.is_empty());
+            assert!(scratch.workers.iter().all(|w| w.predictions.is_empty()));
+        }
+        model
+            .predict_batch_parallel_into(&valid[..1], 16, &mut scratch, &mut output)
             .unwrap();
         assert_eq!(output, vec![model.predict("aa", "aaa").unwrap()]);
     }
