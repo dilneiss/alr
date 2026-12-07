@@ -1,0 +1,85 @@
+{
+  "codec": "zlib-deflate",
+  "compact_report_sha256": "581211bdba769d7b6fde070ede9f99557ddc3ec1040832637e493f60809e54c5",
+  "development_only": true,
+  "envelope": "ALRZPK01",
+  "formal_qualification": false,
+  "header_bytes": 44,
+  "levels": [
+    1,
+    6,
+    9
+  ],
+  "max_decoded_bytes": 6358168,
+  "max_encoded_bytes": 6423748,
+  "prior_report_sha256": "00bcdabb2150a43b46ddad42e57bccb92a7c06370ac2b892a17fb27562194661",
+  "promotion_eligible": false,
+  "runtime_artifact": false,
+  "schema": 1,
+  "scope": "offline transport size only; original bytes restored before inference; no resident memory or load latency claim",
+  "script_sha256": "01e1592637a91837885d586881ba5cc21a4d4481989d5492de739433328d5cf6",
+  "transport_only": true,
+  "variants": {
+    "int16": {
+      "levels": {
+        "1": {
+          "encoded_bytes": 361377,
+          "encoded_sha256": "c7b55f89b025540afd023c9e08a63ff8bf89a72d14ddc6dc77d65deda0beb42e",
+          "exact_roundtrip": true,
+          "restored_bytes": 518171,
+          "restored_sha256": "a9dbc8347f19ac8c995d3c61deda6cef675fb70233446d0eb90b487b1a4ad739",
+          "saved_bytes": 156794
+        },
+        "6": {
+          "encoded_bytes": 345679,
+          "encoded_sha256": "acb8dc704e68c0d07abc39a2c01e5c62f694e7c96df0a708c68e0c051b942788",
+          "exact_roundtrip": true,
+          "restored_bytes": 518171,
+          "restored_sha256": "a9dbc8347f19ac8c995d3c61deda6cef675fb70233446d0eb90b487b1a4ad739",
+          "saved_bytes": 172492
+        },
+        "9": {
+          "encoded_bytes": 343949,
+          "encoded_sha256": "0309adc587b8a29b77c35d8f787bfb67bb7f7f6b67f45f2f70debbdb1c3f36a4",
+          "exact_roundtrip": true,
+          "restored_bytes": 518171,
+          "restored_sha256": "a9dbc8347f19ac8c995d3c61deda6cef675fb70233446d0eb90b487b1a4ad739",
+          "saved_bytes": 174222
+        }
+      },
+      "original_bytes": 518171,
+      "original_sha256": "a9dbc8347f19ac8c995d3c61deda6cef675fb70233446d0eb90b487b1a4ad739"
+    },
+    "int8": {
+      "levels": {
+        "1": {
+          "encoded_bytes": 228823,
+          "encoded_sha256": "05cac76f21e925c96d7167d67645ed55707ebfef4989413cdd1accfed2ef49d7",
+          "exact_roundtrip": true,
+          "restored_bytes": 378635,
+          "restored_sha256": "f6aea307902a178296d0d6af67c711785a37c63886e98bfbde97660d5cb02088",
+          "saved_bytes": 149812
+        },
+        "6": {
+          "encoded_bytes": 213630,
+          "encoded_sha256": "d89fca8cab147d1280cdffeae8c0ebc96e0fe67adf190967f641aeac47edddf2",
+          "exact_roundtrip": true,
+          "restored_bytes": 378635,
+          "restored_sha256": "f6aea307902a178296d0d6af67c711785a37c63886e98bfbde97660d5cb02088",
+          "saved_bytes": 165005
+        },
+        "9": {
+          "encoded_bytes": 211933,
+          "encoded_sha256": "8477fbae3cb610b7915362784e97b513073d0bc1a7ba3947b4655d633f8e4706",
+          "exact_roundtrip": true,
+          "restored_bytes": 378635,
+          "restored_sha256": "f6aea307902a178296d0d6af67c711785a37c63886e98bfbde97660d5cb02088",
+          "saved_bytes": 166702
+        }
+      },
+      "original_bytes": 378635,
+      "original_sha256": "f6aea307902a178296d0d6af67c711785a37c63886e98bfbde97660d5cb02088"
+    }
+  },
+  "zlib_version": "1.3.1"
+}
