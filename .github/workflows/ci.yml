@@ -141,6 +141,12 @@ jobs:
       - name: Run Workspace Tests
         run: cargo test --workspace --locked --no-fail-fast
 
+      - name: Run Research Relation Tests and Synthetic Batch CLI Checks
+        run: |
+          cargo test -p alr-models --features research-diagnostics --lib research_relation --locked
+          cargo build -p alr-models --features research-diagnostics --example relation_bundle_replay --locked
+          python3 scripts/check_relation_batch_cli.py --binary target/debug/examples/relation_bundle_replay
+
   # Stage 2a - Linux ARM64 cross-compilation parity.
   linux-arm64-cross-check:
     name: Linux ARM64 Cross-Check (aarch64-unknown-linux-gnu)
