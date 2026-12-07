@@ -952,6 +952,13 @@ fn contains_word_prefix_marker(haystack: &str, marker: &str) -> bool {
 
 /// Clause decomposition + source/modality/correction tagging + bilingual polarity detection.
 pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
+    split_clauses_for_window(raw_state, None)
+}
+
+fn split_clauses_for_window(
+    raw_state: &str,
+    query_window: Option<crate::quantity::QuantityTimeWindow>,
+) -> Vec<ClauseSpan> {
     let text = normalize_state_text_for_noul(raw_state);
     let pieces = split_discourse_clauses(&text);
     let total = pieces.len();
@@ -1055,6 +1062,11 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
             continue;
         }
         let later_text = spans[i].inference_text().into_owned();
+        if query_window
+            .is_some_and(|window| !crate::noul_evidence::state_time_matches(&later_text, window))
+        {
+            continue;
+        }
         let corr_stems = content_stems(&later_text);
         let corr_set: HashSet<&str> = corr_stems.iter().map(String::as_str).collect();
         let later_neg = spans[i].negated_polarity;
@@ -1062,11 +1074,17 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
             if !prev.is_factual || has_scoped_entity_conflict(&later_text, &prev.inference_text()) {
                 continue;
             }
+            if query_window.is_some_and(|window| {
+                !crate::noul_evidence::state_time_matches(&prev.inference_text(), window)
+            }) {
+                continue;
+            }
             let prev_stems = content_stems(&prev.inference_text());
             let prev_set: HashSet<&str> = prev_stems.iter().map(String::as_str).collect();
             let overlap = corr_set.intersection(&prev_set).count();
             let ant_flip = has_antonym_pair(&prev_stems, &corr_stems);
-            let temporal_supersede = prev.temporal_tag == "past"
+            let temporal_supersede = query_window.is_none()
+                && prev.temporal_tag == "past"
                 && later_cur
                 && (ant_flip || (overlap >= 1 && prev.negated_polarity != later_neg));
             if (later_corr && (overlap >= 1 || ant_flip)) || temporal_supersede {
@@ -2010,17 +2028,27 @@ fn evaluate_noul_with_role_scope(
     open_world: bool,
 ) -> NoulV93Outcome {
     let raw_state = records.first().copied().unwrap_or_default();
+    let query_window = if open_world {
+        crate::noul_evidence::explicit_state_query_window(proposition)
+    } else {
+        None
+    };
     let mut clauses = Vec::new();
     let mut record_indices = Vec::new();
     for (record_index, record) in records.iter().enumerate() {
-        for mut clause in split_clauses(record) {
+        for mut clause in split_clauses_for_window(record, query_window) {
             clause.index = clauses.len();
             clauses.push(clause);
             record_indices.push(record_index);
         }
     }
     let prop_decl = normalize_question_to_statement(proposition);
-    let h_stems: HashSet<String> = content_stems(&prop_decl).into_iter().collect();
+    let current_content =
+        query_window.and_then(|_| crate::noul_evidence::current_binary_state_content(&prop_decl));
+    let structural_proposition = current_content.as_deref().unwrap_or(proposition);
+    let h_stems: HashSet<String> = content_stems(current_content.as_deref().unwrap_or(&prop_decl))
+        .into_iter()
+        .collect();
     let h_neg = analyze_clause_negation(proposition);
 
     let reverse_context = |cl: &ClauseSpan| {
@@ -2076,6 +2104,14 @@ fn evaluate_noul_with_role_scope(
         })
         .unzip();
 
+    let time_blocked: Vec<bool> = inference_texts
+        .iter()
+        .map(|text| {
+            query_window
+                .is_some_and(|window| !crate::noul_evidence::state_time_matches(text, window))
+        })
+        .collect();
+
     // An antecedent supplies the subject, not a vote for another property.
     // Where a bound pronoun explicitly addresses a known binary state, keep
     // other complete binary frames on different properties/subjects neutral.
@@ -2083,6 +2119,7 @@ fn evaluate_noul_with_role_scope(
         && clauses.iter().enumerate().any(|(idx, cl)| {
             cl.is_factual
                 && !cl.superseded
+                && !time_blocked[idx]
                 && !unresolved_pronouns[idx]
                 && crate::noul_evidence::starts_state_pronoun(&cl.text)
                 && crate::noul_evidence::binary_state_scope_matches(
@@ -2097,6 +2134,7 @@ fn evaluate_noul_with_role_scope(
         .enumerate()
         .filter(|(idx, c)| {
             !c.superseded
+                && !time_blocked[*idx]
                 && !unresolved_pronouns[*idx]
                 && !reverse_context(c)
                 && !matches!(
@@ -2203,7 +2241,8 @@ fn evaluate_noul_with_role_scope(
         } else {
             resolved.to_string()
         };
-        if unresolved_pronouns[idx]
+        if time_blocked[idx]
+            || unresolved_pronouns[idx]
             || (has_bound_state
                 && crate::noul_evidence::binary_state_scope_matches(&inner_text, &prop_decl)
                     == Some(false))
@@ -2232,7 +2271,7 @@ fn evaluate_noul_with_role_scope(
             });
             continue;
         }
-        let sf = extract_pair_structural_features(&inner_text, proposition);
+        let sf = extract_pair_structural_features(&inner_text, structural_proposition);
         let inner_stems: HashSet<String> = content_stems(&inner_text).into_iter().collect();
         let mut effective_stems = inner_stems.clone();
         if !open_world && has_pronoun_anaphora && cl.is_factual {
@@ -2553,6 +2592,7 @@ fn evaluate_noul_with_role_scope(
         && (quant_force_unknown
             || entity_blocked
             || (has_reverse_context && best_ent == 0.0 && best_con == 0.0)
+            || (time_blocked.iter().any(|blocked| *blocked) && best_ent == 0.0 && best_con == 0.0)
             || (unresolved_pronouns.iter().any(|unresolved| *unresolved)
                 && best_ent == 0.0
                 && best_con == 0.0)
@@ -2915,6 +2955,52 @@ mod tests {
             "Carlos transferiu para Ana"
         ));
         assert!(!detect_role_swap("Alice paid Bob", "Alice paid Bob"));
+    }
+
+    #[test]
+    fn open_world_explicit_state_time_is_not_document_order() {
+        for (records, claim, expected) in [
+            (
+                vec!["The card was locked yesterday."],
+                "The card is locked now",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec!["The card was locked last week."],
+                "The card was locked yesterday",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec!["The card was locked yesterday. The card is not locked today."],
+                "The card was locked yesterday",
+                NoulDecisionState::True,
+            ),
+            (
+                vec![
+                    "The card was locked yesterday.",
+                    "The card is not locked today.",
+                ],
+                "The card is locked today",
+                NoulDecisionState::False,
+            ),
+            (
+                vec!["O cartão estava bloqueado ontem."],
+                "O cartão está bloqueado hoje",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec!["The card is locked."],
+                "The card is locked now",
+                NoulDecisionState::True,
+            ),
+        ] {
+            for order in [records.clone(), records.into_iter().rev().collect()] {
+                let result =
+                    evaluate_noul_open_world_records_scoped(&order, claim, None, None, None);
+                assert_eq!(result.state, expected, "{order:?} / {claim}: {result:?}");
+                assert!(!result.action_authorized);
+            }
+        }
     }
 
     #[test]

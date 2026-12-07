@@ -371,6 +371,85 @@ fn tokens_of(text: &str) -> Vec<String> {
         .collect()
 }
 
+/// Explicit relative-period questions select a window before polarity is
+/// evaluated. Unmarked event questions retain their historical compatibility
+/// contract; "was the parcel delivered?" need not mean a particular day.
+pub(crate) fn explicit_state_query_window(
+    text: &str,
+) -> Option<crate::quantity::QuantityTimeWindow> {
+    use crate::quantity::QuantityTimeWindow::*;
+    let window = crate::quantity::quantity_time_window(text);
+    match window {
+        Current => tokens_of(text)
+            .iter()
+            .any(|t| {
+                TEMPORAL_CURRENT.contains(&t.as_str()) && !matches!(t.as_str(), "ago" | "momento")
+            })
+            .then_some(Current),
+        Historical | Yesterday | LastWeek | LastMonth | LastYear | Ambiguous => Some(window),
+        Planned => None,
+    }
+}
+
+pub(crate) fn state_time_matches(text: &str, wanted: crate::quantity::QuantityTimeWindow) -> bool {
+    use crate::quantity::QuantityTimeWindow::*;
+    if wanted == Ambiguous || crate::quantity::quantity_time_window(text) != wanted {
+        return false;
+    }
+    // A past-tense assertion without a time label does not establish a
+    // specifically current state. Explicit current labels can describe an
+    // event that occurred earlier today.
+    if wanted == Current && explicit_state_query_window(text).is_none() {
+        return !tokens_of(text).iter().any(|t| {
+            matches!(
+                t.as_str(),
+                "was" | "were" | "estava" | "estavam" | "era" | "eram"
+            )
+        });
+    }
+    true
+}
+
+/// Only a complete known present-state frame may omit its redundant current
+/// marker from lexical matching. The time guard must still be applied to
+/// every evidence clause before voting. Do not rewrite arbitrary queries.
+pub(crate) fn current_binary_state_content(text: &str) -> Option<String> {
+    if explicit_state_query_window(text) != Some(crate::quantity::QuantityTimeWindow::Current) {
+        return None;
+    }
+    let words: Vec<_> = tokens_of(text)
+        .into_iter()
+        .filter(|token| {
+            !matches!(
+                token.as_str(),
+                "now" | "currently" | "today" | "presently" | "hoje" | "agora" | "atualmente"
+            )
+        })
+        .collect();
+    binary_clause(&words)?;
+    // Keep the surface form of identifiers and punctuation in the original
+    // subject; the normalized tokens above only qualify the bounded frame.
+    Some(
+        text.split_whitespace()
+            .filter(|word| {
+                let tokens = tokens_of(word);
+                !(tokens.len() == 1
+                    && matches!(
+                        tokens[0].as_str(),
+                        "now"
+                            | "currently"
+                            | "today"
+                            | "presently"
+                            | "hoje"
+                            | "agora"
+                            | "atualmente"
+                    ))
+            })
+            .collect::<Vec<_>>()
+            .join(" "),
+    )
+}
+
 fn proposition_tokens(proposition: &str) -> Vec<String> {
     tokens_of(proposition)
         .into_iter()
@@ -1241,7 +1320,11 @@ pub(crate) fn analyze_criterion(state: &str, proposition: &str) -> NoulEvidence 
 
 fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) -> NoulEvidence {
     let asks_rule = has_normative_condition(proposition);
-    let proposition_tokens = proposition_tokens(proposition);
+    let query_window = (!criterion_context)
+        .then(|| explicit_state_query_window(proposition))
+        .flatten();
+    let current_content = query_window.and_then(|_| current_binary_state_content(proposition));
+    let proposition_tokens = proposition_tokens(current_content.as_deref().unwrap_or(proposition));
     let claim_surface = tokens_of(proposition);
     let binary_claim = binary_clause(&claim_surface);
     let clauses = split_clauses(state);
@@ -1274,6 +1357,16 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
             }
         }
         let facts = clause_facts(resolved.as_deref().unwrap_or(clause));
+        if query_window.is_some_and(|window| {
+            !state_time_matches(resolved.as_deref().unwrap_or(clause), window)
+        }) {
+            let mut item = EvidenceItem::new(clause, "neutral");
+            item.modality = facts.modality.to_string();
+            item.temporal = facts.temporal.to_string();
+            item.source = facts.source;
+            neutral.push(item);
+            continue;
+        }
         if facts.correction
             && criterion_context
             && facts.modality != "interrogative"
@@ -1646,6 +1739,52 @@ mod tests {
                 expected,
                 "{state} / {claim}: {result:?}"
             );
+        }
+    }
+
+    #[test]
+    fn explicit_state_time_queries_do_not_import_other_periods() {
+        for (state, claim, expected) in [
+            (
+                "The card was locked yesterday.",
+                "The card is locked now",
+                "insufficient",
+            ),
+            (
+                "The card was locked last week.",
+                "The card was locked yesterday",
+                "insufficient",
+            ),
+            (
+                "The card was locked yesterday. The card is not locked today.",
+                "The card was locked yesterday",
+                "affirmative",
+            ),
+            (
+                "The card is not locked today. The card was locked yesterday.",
+                "The card is locked today",
+                "negative",
+            ),
+            (
+                "O cartão estava bloqueado ontem.",
+                "O cartão está bloqueado hoje",
+                "insufficient",
+            ),
+            (
+                "The card is locked.",
+                "The card is locked now",
+                "affirmative",
+            ),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(
+                result.outcome().0,
+                expected,
+                "{state} / {claim}: {result:?}"
+            );
+            if expected == "insufficient" {
+                assert!(result.supporting.is_empty() && result.contradicting.is_empty());
+            }
         }
     }
 

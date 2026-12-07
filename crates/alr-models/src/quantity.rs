@@ -1270,7 +1270,7 @@ fn quantity_clauses(folded_all: &str) -> Vec<String> {
 // Relative time labels are scoped to a clause. Do not turn yesterday's
 // measurement into today's merely because it shares the same entity and unit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum QuantityTimeWindow {
+pub(crate) enum QuantityTimeWindow {
     Current,
     Historical,
     Yesterday,
@@ -1281,7 +1281,7 @@ enum QuantityTimeWindow {
     Ambiguous,
 }
 
-fn quantity_time_window(text: &str) -> QuantityTimeWindow {
+pub(crate) fn quantity_time_window(text: &str) -> QuantityTimeWindow {
     use QuantityTimeWindow::*;
     let folded = fold_lower_ascii(text);
     let words: Vec<_> = folded
