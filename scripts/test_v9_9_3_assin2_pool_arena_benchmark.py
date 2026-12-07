@@ -30,6 +30,13 @@ class ArenaBenchmarkTests(unittest.TestCase):
         self.assertEqual(result['exact_predictions'],264000)
         self.assertFalse(result['formal_qualification'])
 
+    def test_committed_release_evidence(self):
+        audit=Path(__file__).resolve().parents[1]/'data/audit/v9/v9.9.3'
+        result=verify_report((audit/'assin2-pool-arena-release-v1.json').read_bytes(),self.baseline_raw,self.arena_raw)
+        self.assertEqual(result['runs'],48)
+        self.assertEqual(result['exact_predictions'],264000)
+        self.assertFalse(result['formal_qualification'])
+
     def test_rejects_bad_identity_and_promotion(self):
         for field,value in [('prior_report_sha256','0'*64),('arena_report_sha256','0'*64),('candidate_sha256',self.fixture['baseline_sha256']),('promotion_eligible',True)]:
             with self.subTest(field=field),self.assertRaises(ValueError): self.verify(dict(self.fixture,**{field:value}))
