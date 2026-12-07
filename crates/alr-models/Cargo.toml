@@ -95,6 +95,10 @@ required-features = ["research-diagnostics"]
 name = "relation_lexical_replay"
 required-features = ["research-diagnostics"]
 
+[[example]]
+name = "relation_bundle_replay"
+required-features = ["research-diagnostics"]
+
 [dependencies]
 alr-core = { workspace = true }
 alr-execution = { workspace = true }

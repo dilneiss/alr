@@ -1,0 +1,225 @@
+//! Research-only unified relation model; no production authorization.
+use crate::research_quantized_head::{HeadError, QuantizedHead};
+use crate::research_relation_features::{
+    normalize_relation_text, SelectivePolicy, StructuralScaler, STRUCTURAL_DIM,
+};
+use crate::research_relation_lexical::LexicalFeatures;
+use sha2::{Digest, Sha256};
+use std::io::Read;
+
+const MAGIC: &[u8; 8] = b"ALRREL01";
+const HEADER: usize = 8 + 4 * 36;
+const LIMITS: [usize; 4] = [1024, 2 * 1024 * 1024, 4 * 1024 * 1024, 65536];
+const MAX_BYTES: usize = HEADER + LIMITS[0] + LIMITS[1] + LIMITS[2] + LIMITS[3];
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Config {
+    scaler: StructuralScaler,
+    policy: SelectivePolicy,
+}
+
+pub struct RelationBundle {
+    structural: QuantizedHead,
+    lexical: QuantizedHead,
+    vocabulary: LexicalFeatures,
+    config: Config,
+}
+
+#[derive(Debug, serde::Serialize, PartialEq)]
+pub struct RelationPrediction {
+    pub structural_probability: f64,
+    pub lexical_probability: f64,
+    pub decision: Option<u8>,
+}
+
+impl RelationBundle {
+    /// Load one bounded snapshot using an external, trusted SHA-256 pin.
+    pub fn load(reader: impl Read, expected: [u8; 32]) -> Result<Self, HeadError> {
+        let mut bytes = Vec::new();
+        reader
+            .take((MAX_BYTES + 1) as u64)
+            .read_to_end(&mut bytes)?;
+        if bytes.len() > MAX_BYTES {
+            return Err(HeadError::Invalid("relation bundle size limit"));
+        }
+        if <[u8; 32]>::from(Sha256::digest(&bytes)) != expected {
+            return Err(HeadError::Digest);
+        }
+        Self::parse(&bytes)
+    }
+
+    fn parse(bytes: &[u8]) -> Result<Self, HeadError> {
+        if bytes.len() < HEADER || &bytes[..8] != MAGIC {
+            return Err(HeadError::Invalid("relation bundle header"));
+        }
+        let mut sections = Vec::with_capacity(4);
+        let mut remaining = &bytes[HEADER..];
+        for (i, limit) in LIMITS.into_iter().enumerate() {
+            let start = 8 + i * 36;
+            let len =
+                u32::from_le_bytes(bytes[start..start + 4].try_into().expect("header checked"))
+                    as usize;
+            let digest: [u8; 32] = bytes[start + 4..start + 36]
+                .try_into()
+                .expect("header checked");
+            if len == 0 || len > limit {
+                return Err(HeadError::Invalid("relation bundle section length"));
+            }
+            let (section, rest) = remaining
+                .split_at_checked(len)
+                .ok_or(HeadError::Invalid("truncated relation bundle"))?;
+            if <[u8; 32]>::from(Sha256::digest(section)) != digest {
+                return Err(HeadError::Digest);
+            }
+            sections.push((section, digest));
+            remaining = rest;
+        }
+        if !remaining.is_empty() {
+            return Err(HeadError::Invalid("trailing relation bundle bytes"));
+        }
+        let structural = QuantizedHead::load(sections[0].0, sections[0].1)?;
+        let lexical = QuantizedHead::load(sections[1].0, sections[1].1)?;
+        let vocabulary = LexicalFeatures::load(sections[2].0, sections[2].1)?;
+        let config: Config = serde_json::from_slice(sections[3].0)
+            .map_err(|_| HeadError::Invalid("relation bundle config"))?;
+        if structural.coefficient_count() != STRUCTURAL_DIM
+            || lexical.coefficient_count() != vocabulary.coefficient_count()
+        {
+            return Err(HeadError::Invalid("relation bundle dimensions"));
+        }
+        // Reject invalid configuration before serving even a single request.
+        config.scaler.transform([0.; STRUCTURAL_DIM])?;
+        config.policy.decide(0.5, 0.5)?;
+        Ok(Self {
+            structural,
+            lexical,
+            vocabulary,
+            config,
+        })
+    }
+
+    /// Inference on scoped raw text. An error is not a binary negative label.
+    pub fn predict(
+        &self,
+        premise: &str,
+        hypothesis: &str,
+    ) -> Result<RelationPrediction, HeadError> {
+        let premise = normalize_relation_text(premise)?;
+        let hypothesis = normalize_relation_text(hypothesis)?;
+        let (s, l) = self
+            .vocabulary
+            .features(&premise, &hypothesis, &self.config.scaler)?;
+        let p = self.structural.probability(&s)?;
+        let q = self.lexical.probability(&l)?;
+        Ok(RelationPrediction {
+            structural_probability: p,
+            lexical_probability: q,
+            decision: self.config.policy.decide(p, q)?,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn head(n: u32) -> Vec<u8> {
+        let mut b = b"ALRQCF01".to_vec();
+        for v in [8_u32, n, 256] {
+            b.extend(v.to_le_bytes());
+        }
+        b.extend(0.0_f64.to_le_bytes());
+        b.extend(1.0_f32.to_le_bytes());
+        b.extend(vec![0; n as usize]);
+        b
+    }
+    fn vocab() -> Vec<u8> {
+        let mut b = b"ALRTFI01".to_vec();
+        for term in ["aa", "aaa"] {
+            b.extend(1_u32.to_le_bytes());
+            b.extend((term.len() as u16).to_le_bytes());
+            b.extend(1.0_f64.to_le_bytes());
+            b.extend(term.as_bytes());
+        }
+        b
+    }
+    fn config() -> Vec<u8> {
+        serde_json::to_vec(&serde_json::json!({"scaler":{"mean":vec![0.;13],"scale":vec![1.;13]},"policy":{"weight":1.,"guard":0.,"positive":0.9,"negative":0.9}})).unwrap()
+    }
+    fn pack(parts: [Vec<u8>; 4]) -> Vec<u8> {
+        let mut b = MAGIC.to_vec();
+        for p in &parts {
+            b.extend((p.len() as u32).to_le_bytes());
+            b.extend(Sha256::digest(p));
+        }
+        for p in parts {
+            b.extend(p);
+        }
+        b
+    }
+    fn fixture() -> Vec<u8> {
+        pack([head(13), head(23), vocab(), config()])
+    }
+
+    #[test]
+    fn loads_and_predicts_scoped_raw_text() {
+        let b = fixture();
+        let model = RelationBundle::load(b.as_slice(), Sha256::digest(&b).into()).unwrap();
+        let p = model.predict(" AA\t", "aaa").unwrap();
+        assert_eq!(
+            p,
+            RelationPrediction {
+                structural_probability: 0.5,
+                lexical_probability: 0.5,
+                decision: None
+            }
+        );
+        assert!(model.predict("😀", "aaa").is_err());
+    }
+    #[test]
+    fn rejects_corrupt_envelope_and_sections() {
+        let b = fixture();
+        for n in 0..b.len() {
+            assert!(RelationBundle::parse(&b[..n]).is_err());
+        }
+        let mut extra = b.clone();
+        extra.push(0);
+        assert!(RelationBundle::parse(&extra).is_err());
+        let mut corrupt = b.clone();
+        corrupt[HEADER] ^= 1;
+        assert!(matches!(
+            RelationBundle::parse(&corrupt),
+            Err(HeadError::Digest)
+        ));
+        let mut huge = b.clone();
+        huge[8..12].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert!(RelationBundle::parse(&huge).is_err());
+        assert!(matches!(
+            RelationBundle::load(b.as_slice(), [0; 32]),
+            Err(HeadError::Digest)
+        ));
+    }
+    #[test]
+    fn rejects_mismatched_dimensions_and_invalid_configuration() {
+        assert!(RelationBundle::parse(&pack([head(13), head(24), vocab(), config()])).is_err());
+        let mut c: serde_json::Value = serde_json::from_slice(&config()).unwrap();
+        c["scaler"]["scale"][0] = serde_json::json!(0);
+        assert!(RelationBundle::parse(&pack([
+            head(13),
+            head(23),
+            vocab(),
+            serde_json::to_vec(&c).unwrap()
+        ]))
+        .is_err());
+        c["scaler"]["scale"][0] = serde_json::json!(1);
+        c["policy"]["weight"] = serde_json::json!(2);
+        assert!(RelationBundle::parse(&pack([
+            head(13),
+            head(23),
+            vocab(),
+            serde_json::to_vec(&c).unwrap()
+        ]))
+        .is_err());
+    }
+}

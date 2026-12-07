@@ -58,6 +58,8 @@ pub mod research_premise_alignment;
 #[cfg(feature = "research-diagnostics")]
 pub mod research_quantized_head;
 #[cfg(feature = "research-diagnostics")]
+pub mod research_relation_bundle;
+#[cfg(feature = "research-diagnostics")]
 pub mod research_relation_features;
 #[cfg(feature = "research-diagnostics")]
 pub mod research_relation_lexical;
