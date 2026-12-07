@@ -115,6 +115,10 @@ languages inside a new block of code.
 9. **Fail-Closed CI, SBOM & Automated Release Engineering**:
    * Never hide failing security checks, dependency audits, SBOM generation, smoke verification, or checksum validation with `|| true` or `continue-on-error: true` on required release/CI jobs.
    * Keep CI and release pipelines reproducible (`--locked`), multi-platform CPU-only, concurrency-guarded, and least-privilege (`permissions` per workflow/job).
+   * Run dependency vulnerability audits before expensive workspace builds and tests; never bypass a failing audit.
+   * After completing each authorized task, validate locally, commit only its reviewed files, and push to the repository. Preserve unrelated worktree and index changes; never force-push or stage unrelated research artifacts.
+   * Verify the GitHub Actions workflow for the exact pushed commit SHA, not merely the latest run on the branch. Inspect failed jobs and logs, fix root causes, and repeat validation. Report pending, cancelled, skipped, or inaccessible checks accurately; only a successful required workflow confirms remote CI completion.
+   * A dependency or source change invalidates prior source-bound qualification for the new snapshot. Keep historical evidence intact and recapture against the new identity before scientific promotion, even when the engineering CI passes.
 10. **Repository Hygiene & Clean Checkouts**:
    * Never commit `__pycache__/`, `*.pyc`, editor scratch files, local databases, or untracked build/telemetry dumps.
    * All cross-platform line endings are governed via `.gitattributes` and ignored build/cache dirs via `.gitignore`.

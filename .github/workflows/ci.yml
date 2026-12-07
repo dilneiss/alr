@@ -53,6 +53,14 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      # Reject vulnerable lockfiles before spending time compiling the workspace.
+      - name: Fail-closed dependency vulnerability audit (cargo-audit)
+        run: |
+          if ! command -v cargo-audit >/dev/null 2>&1; then
+            cargo install cargo-audit --locked
+          fi
+          cargo audit
+
       - name: Verify Zero Tracked Python Cache Artifacts
         run: |
           tracked_pyc=$(git ls-files "*__pycache__*" "*.pyc" "*.pyo")
@@ -106,13 +114,6 @@ jobs:
 
       - name: Run Workspace Tests
         run: cargo test --workspace --locked --no-fail-fast
-
-      - name: Fail-closed dependency vulnerability audit (cargo-audit)
-        run: |
-          if ! command -v cargo-audit >/dev/null 2>&1; then
-            cargo install cargo-audit --locked
-          fi
-          cargo audit
 
   # Stage 2a - Linux ARM64 cross-compilation parity.
   linux-arm64-cross-check:
