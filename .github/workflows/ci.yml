@@ -89,6 +89,7 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts -p test_v9_9_3_audit_dev_partitions.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_clean_dev_partitions.py -v
+          python3 -m unittest discover -s scripts -p test_v9_9_3_group_assin2.py -v
 
       # AGENTS.md section 2.1: artifacts are written in English, data fixtures are exempt.
       # The allowlist carries the policy exemptions and inline `i18n-exempt` blocks mark

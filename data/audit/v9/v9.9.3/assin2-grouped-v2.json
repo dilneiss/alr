@@ -1,0 +1,95 @@
+{
+  "cross_partition_shared_components": 0,
+  "development_only": true,
+  "excluded_rows": 115,
+  "exclusion_reasons": {
+    "conflicting_targets": 104,
+    "identical_target_repeat": 11
+  },
+  "formal_qualification": false,
+  "helper_sha256": {
+    "v9_9_3_audit_dev_partitions.py": "5ccc24ad0dddd513b337faca055edf5a5a538ff8790b288f33d02f6d7bafafdc",
+    "v9_9_3_clean_dev_partitions.py": "42a86530911bbb12cda68b39ffdd2ba90e892dacee2cf05fe5b9e3bf8c878df7"
+  },
+  "largest_component": 358,
+  "ledger_sha256": "bec1d91d0f08ca916779debd455701c2d37f689eee32ae37531b12ac3865cdee",
+  "minimum_rows": {
+    "calibration": 700,
+    "train": 4000,
+    "validation": 400
+  },
+  "partitions": {
+    "calibration": {
+      "counts": {
+        "label:entailment": 478,
+        "label:none": 487,
+        "rows": 965,
+        "similarity_band:1": 50,
+        "similarity_band:2": 93,
+        "similarity_band:3": 255,
+        "similarity_band:4": 503,
+        "similarity_band:5": 64
+      },
+      "sha256": "6e6f72aea468b3bd47600562cae0a250b8ee6d475d178c2d0be48631b2d88aeb",
+      "source_roles": {
+        "calibration": 137,
+        "train": 752,
+        "validation": 76
+      }
+    },
+    "train": {
+      "counts": {
+        "label:entailment": 2669,
+        "label:none": 2701,
+        "rows": 5370,
+        "similarity_band:1": 276,
+        "similarity_band:2": 515,
+        "similarity_band:3": 1419,
+        "similarity_band:4": 2806,
+        "similarity_band:5": 354
+      },
+      "sha256": "183532722041650cac55fa6a44713c43832a3a55dc9640c84e6691b8b4b45c48",
+      "source_roles": {
+        "calibration": 750,
+        "train": 4246,
+        "validation": 374
+      }
+    },
+    "validation": {
+      "counts": {
+        "label:entailment": 273,
+        "label:none": 277,
+        "rows": 550,
+        "similarity_band:1": 28,
+        "similarity_band:2": 52,
+        "similarity_band:3": 146,
+        "similarity_band:4": 288,
+        "similarity_band:5": 36
+      },
+      "sha256": "216bc721fe8d58f7d123f4adbb3fee08ab65dd229fc26b58525cbcd0b00a3f5b",
+      "source_roles": {
+        "calibration": 93,
+        "train": 420,
+        "validation": 37
+      }
+    }
+  },
+  "prior_models_independent": false,
+  "promotion_eligible": false,
+  "retained_components": 1052,
+  "retained_rows": 6885,
+  "schema": 1,
+  "script_sha256": "16c65852a724668a5579d3c63acf642dbf57f7f493895169a9f25f351fb9ff6a",
+  "source_rows": 7000,
+  "source_sha256": {
+    "data/datasets/dev_export/assin2/calibration.jsonl": "1d0eef848e6c8d34d25af1d8e1ffacd9daae677ab10f53d0df477928338e1ac8",
+    "data/datasets/dev_export/assin2/train.jsonl": "f9fd917598e249c984a5f6ff3dd5a68774093d4b3ac09cd154c4e2795f921b3c",
+    "data/datasets/dev_export/assin2/validation.jsonl": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4"
+  },
+  "target_fractions": {
+    "calibration": 0.14,
+    "train": 0.78,
+    "validation": 0.08
+  },
+  "version": "clean-v2-assin2"
+}

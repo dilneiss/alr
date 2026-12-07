@@ -1,0 +1,17 @@
+{
+  "components": 1052,
+  "counts": {
+    "calibration": 965,
+    "train": 5370,
+    "validation": 550
+  },
+  "excluded": 115,
+  "formal_qualification": false,
+  "ledger_sha256": "bec1d91d0f08ca916779debd455701c2d37f689eee32ae37531b12ac3865cdee",
+  "manifest_sha256": "d14a231045817fca2d015c9f8adc8f350dedd3a964b15d375bdd4eaa0bd7209b",
+  "prior_models_independent": false,
+  "rows": 6885,
+  "schema": 1,
+  "verified": true,
+  "verifier_sha256": "68aac03761e352d979df6a4d32dbc0475297e51035b9e89caaad3f858986226b"
+}
