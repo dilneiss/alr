@@ -1,0 +1,207 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { test } from 'node:test';
+
+// Execute the exact game script embedded in the server, with deterministic
+// clocks and a minimal DOM/canvas. No network, real timers, or trained model is
+// needed for lifecycle tests. Engine responses can be controlled independently.
+const source = readFileSync(new URL('../crates/alr-cli/src/playground_server.rs', import.meta.url), 'utf8');
+const start = source.indexOf('        // currentGame initialized at top-level');
+const end = source.indexOf('        window.triggerMouseAction', start);
+assert.ok(start > 0 && end > start);
+const arena = source.slice(start, end);
+const htmlStart = source.indexOf('pub fn render_playground_html()');
+const html = source.slice(htmlStart);
+for (const script of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
+    if (script[1].trim()) new vm.Script(script[1]); // Entire page JS syntax.
+}
+
+function setup() {
+    let nextId = 0;
+    const timers = new Map();
+    const nodes = new Map();
+    const canvasText = [];
+    const fakeCanvas = new Proxy({}, {
+        get(target, key) {
+            if (key === 'fillText') return value => canvasText.push(String(value));
+            if (key in target) return target[key];
+            if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
+            return () => {};
+        },
+    });
+    function element(id) {
+        if (!nodes.has(id)) nodes.set(id, {
+            textContent: '', innerHTML: '', hidden: false, disabled: false, style: {},
+            listeners: {}, classList: { toggle() {}, contains: () => true },
+            addEventListener(type, cb) { this.listeners[type] = cb; },
+            setAttribute() {}, getContext: () => fakeCanvas,
+        });
+        return nodes.get(id);
+    }
+    const sandbox = {
+        document: { getElementById: element, querySelectorAll: () => [], addEventListener() {} },
+        performance: { now: () => 0 },
+        setTimeout(fn, ms) { const id = ++nextId; timers.set(id, { fn, ms }); return id; },
+        clearTimeout(id) { timers.delete(id); },
+        highlightActiveSubmenuItem() {},
+        currentGame: 'snake',
+        fetch: async () => { throw Error('unexpected engine request'); },
+        console,
+    };
+    sandbox.window = sandbox;
+    const ctx = vm.createContext(sandbox);
+    vm.runInContext(arena, ctx);
+    const run = code => vm.runInContext(code, ctx);
+    return { run, nodes, timers, canvasText, sandbox, element, select(game) {
+        run(`currentGame = '${game}'; initGameCanvas(currentGame); gameMode = 'human';`);
+    }, expectEnded() {
+        assert.equal(run('gameFinished'), true);
+        assert.equal(run('gameRunning'), false);
+        assert.equal(element('game-result-banner').hidden, false);
+        assert.ok(element('game-result-banner').textContent.length > 5);
+        assert.equal(element('btn-game-step').disabled, true);
+        assert.equal(timers.size, 0);
+    } };
+}
+
+test('English game interface, controls, and default no automatic retry', () => {
+    const a = setup();
+    assert.doesNotMatch(html, /btn-speed-pill|speed-control-group|gameSpeedMultiplier/);
+    assert.equal(a.run('autoRetry'), false);
+    const gameKeys = ['snake', 'dino', 'pong', 'cards', 'bomberman', 'fps', 'worms', 'tetris'];
+    for (const key of gameKeys) {
+        a.run(`renderGameControls('${key}')`);
+        assert.ok(a.element('tel-game-controls').innerHTML.length > 0);
+        assert.doesNotMatch(a.element('tel-game-controls').innerHTML, /Espaço|Jogador|raquete|mover|pular|agachar|ângulo|peça/i);
+    }
+});
+
+test('Pong preserves scores between points and declares the seventh point', () => {
+    const a = setup();
+    a.select('pong');
+    for (let score = 1; score <= 7; score++) {
+        a.run('pongBall = {x: 561, y: 10, vx: 8, vy: 0}; updatePong();');
+        assert.equal(a.run('pongScoreL'), score);
+        assert.equal(a.run('gameFinished'), score === 7);
+    }
+    a.expectEnded();
+    assert.match(a.element('game-result-banner').textContent, /Blue wins.*7:0/);
+    assert.match(a.element('tel-game-score').textContent, /7 \(Blue\)/);
+    a.run('switchGame("pong")'); // Re-selecting does not reset the match.
+    assert.equal(a.run('pongScoreL'), 7);
+});
+
+test('Pong detects fast paddle crossing once, only on the inbound path', () => {
+    const a = setup();
+    a.select('pong');
+    a.run('pongPaddleL = 180; pongBall = {x: 45, y: 210, vx: -36, vy: 0}; updatePong();');
+    assert.ok(a.run('pongBall.vx > 0'));
+    assert.equal(a.run('pongRally'), 1);
+    a.run('updatePong()');
+    assert.equal(a.run('pongRally'), 1);
+});
+
+test('Snake collision and Dino collision stop the game with a result', () => {
+    const a = setup();
+    a.select('snake');
+    a.run('snake = [{x: 0,y: 0},{x: 0,y: 1},{x: 0,y: 2}]; snakeDir = {x: -1,y: 0}; updateSnake();');
+    a.expectEnded();
+    a.select('dino');
+    a.run('obstacles = [{x: 118, w: 24, h: 44, type: "cactus"}]; updateDino();');
+    a.expectEnded();
+    assert.match(a.element('game-result-banner').textContent, /obstacle collision/);
+});
+
+test('Blackjack settles exactly once and retains the bankroll for the next hand', () => {
+    const a = setup();
+    a.select('cards');
+    a.run('bjPlayerCards = [10,10]; bjDealerCards = [10,7]; resolveDealerHand();');
+    a.expectEnded();
+    assert.equal(a.run('bjChips'), 1100);
+    assert.equal(a.run('bjRoundsPlayed'), 1);
+    a.run('updateBlackjackAutoplay(); updateBlackjackAutoplay();');
+    assert.equal(a.run('bjChips'), 1100);
+    a.run('beginNextGame(); stopGameLoop();');
+    assert.equal(a.run('bjRoundsPlayed'), 2);
+    assert.equal(a.run('bjChips'), 1100);
+    assert.equal(a.run('gameFinished'), false);
+    a.run('bjChips = 50; bjPlayerCards = [10,7]; bjDealerCards = [10,10]; resolveDealerHand();');
+    a.expectEnded();
+    assert.equal(a.run('bjChips'), 0);
+    assert.match(a.element('game-result-banner').textContent, /Bankroll exhausted/);
+});
+
+test('Bomberman enemy collision, blast death, and victory are terminal', () => {
+    const a = setup();
+    a.select('bomberman');
+    a.run('bmEnemies = [{x: bmPlayer.x, y: bmPlayer.y, dir: 0}]; updateBomberman();');
+    a.expectEnded();
+    a.select('bomberman');
+    a.run('bmEnemies = []; bmBombs = [{x: bmPlayer.x, y: bmPlayer.y, timer: 1}]; updateBomberman();');
+    a.expectEnded();
+    a.select('bomberman');
+    a.run('bmPlayer.x=1; bmPlayer.y=1; bmEnemies=[{x: 3,y: 3,dir: 0}]; bmBombs=[{x: 3,y: 3,timer: 1}]; updateBomberman();');
+    a.expectEnded();
+    assert.match(a.element('game-result-banner').textContent, /Victory/);
+});
+
+test('Worms ends on zero HP, Tetris ends on a full spawn area', () => {
+    const a = setup();
+    a.select('worms');
+    a.run('wormR.hp=35; wormsMissile = {x: wormR.x,y: wormsTerrain[wormR.x],vx: 0,vy: 1,trail: []}; updateWorms();');
+    a.expectEnded();
+    assert.equal(a.run('wormR.hp'), 0);
+    a.select('tetris');
+    a.run('tetrisGrid[0].fill(1); tetrisNext = {shape:[[1,1]],x:3,y:0,color:"#fff"}; tetrisPiece.y=18; settleTetrisPiece();');
+    // Full rows are legitimately cleared, so use a non-full spawn blocker.
+    if (!a.run('gameFinished')) {
+        a.run('tetrisGrid[0][3]=1; tetrisNext = {shape:[[1]],x:3,y:0,color:"#fff"}; tetrisPiece.y=18; settleTetrisPiece();');
+    }
+    a.expectEnded();
+    assert.match(a.element('game-result-banner').textContent, /board is full/);
+});
+
+test('FPS declares its target goal and ammunition exhaustion', () => {
+    const a = setup();
+    // Test the actual result policy separately from WebGL availability.
+    a.run('currentGame = "fps"; threeKills = FPS_TARGET_GOAL; threeAmmo = 0; finishFpsIfNeeded();');
+    a.expectEnded();
+    assert.match(a.element('game-result-banner').textContent, /Victory/);
+    a.run('gameFinished = false; threeKills = 3; threeAmmo = 0; finishFpsIfNeeded();');
+    a.expectEnded();
+    assert.match(a.element('game-result-banner').textContent, /ammunition exhausted/);
+});
+
+test('Retry is opt-in, scheduled once, and cancelled on switching or disabling', () => {
+    const a = setup();
+    a.select('pong');
+    a.run('autoRetry=true; finishGame("Final result"); finishGame("Duplicate result");');
+    assert.equal(a.timers.size, 1);
+    assert.match(a.element('game-result-banner').textContent, /Final result/);
+    const stale = [...a.timers.values()][0].fn;
+    a.run('switchGame("snake");');
+    assert.equal(a.timers.size, 0);
+    stale();
+    assert.equal(a.run('currentGame'), 'snake');
+    assert.equal(a.run('gameFinished'), false);
+    a.run('finishGame("Another result");');
+    a.element('btn-game-auto-retry').listeners.click();
+    assert.equal(a.timers.size, 0);
+    assert.equal(a.run('autoRetry'), false);
+});
+
+test('A delayed engine response after reset cannot move or overwrite a new match', async () => {
+    const a = setup();
+    a.select('pong');
+    let respond;
+    a.sandbox.fetch = () => new Promise(resolve => { respond = resolve; });
+    const pending = a.run('gameMode = "ai"; gameLoopTick()');
+    a.run('initGameCanvas("pong");');
+    const before = a.run('JSON.stringify(pongBall)');
+    respond({ ok: true, json: async () => ({action: 'UP', engine: 'test', payload: {right_action: 'DOWN'}}) });
+    await pending;
+    assert.equal(a.run('JSON.stringify(pongBall)'), before);
+    assert.equal(a.run('gameSteps'), 0);
+    assert.notEqual(a.element('tel-game-engine').textContent, 'test');
+});

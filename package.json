@@ -2,6 +2,8 @@
   "license": "MIT",
   "scripts": {
     "i18n:check": "node scripts/i18n_audit.mjs --check",
+    "games:test": "node --test scripts/test_playground_games.mjs",
+    "games:smoke": "node scripts/smoke_playground_browser.mjs",
     "i18n:merge": "node scripts/i18n_merge.mjs",
     "i18n:repo": "node scripts/translate_audit.mjs",
     "kit:catalog": "node scripts/build_kit_catalog_md.mjs",

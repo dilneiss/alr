@@ -3829,8 +3829,8 @@ fn playground_build_date() -> String {
 
 /// Builds the standalone, high-fidelity HTML/CSS/JS page with every module and explanatory widget.
 ///
-/// Portuguese is the source language of the markup; `static/alr-i18n-en.json` translates the
-/// rendered text in place, so the page is served in English by default and offers a PT switch.
+/// The interface is English-only. The legacy English dictionary covers remaining
+/// older UI strings; game controls and canvas messages are authored in English.
 pub fn render_playground_html() -> String {
     r#####"<!DOCTYPE html>
 <html lang="en">
@@ -5625,10 +5625,24 @@ pub fn render_playground_html() -> String {
             display: none;
         }
 
-        /* Game Controls Bar & Speed Multiplier & Auto-Retry */
+        .game-result-banner {
+            width: 100%;
+            max-width: 560px;
+            box-sizing: border-box;
+            margin: 12px 0 0;
+            padding: 12px 16px;
+            border: 1px solid var(--border-active);
+            border-radius: 8px;
+            background: var(--bg-panel);
+            color: var(--text-main);
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Game controls */
         .game-controls-bar {
-            position: absolute;
-            bottom: 18px;
+            position: relative;
+            margin-top: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -5678,17 +5692,6 @@ pub fn render_playground_html() -> String {
             transform: translateY(-1px);
         }
 
-        .speed-control-group {
-            display: flex;
-            align-items: center;
-            gap: 2px;
-            background: #06090c;
-            padding: 2px;
-            border-radius: 6px;
-            border: 1px solid var(--border-subtle);
-            margin-left: 2px;
-        }
-
         .game-mode-group {
             display: inline-flex;
             align-items: center;
@@ -5702,28 +5705,6 @@ pub fn render_playground_html() -> String {
         .game-mode-group .btn-game-ctrl {
             padding: 4px 8px;
             font-size: 10px;
-        }
-
-        .btn-speed-pill {
-            background: transparent;
-            border: none;
-            color: var(--text-dim);
-            font-family: var(--font-mono);
-            font-size: 10px;
-            font-weight: 700;
-            padding: 3px 6px;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .btn-speed-pill:hover {
-            color: var(--text-main);
-        }
-
-        .btn-speed-pill.active {
-            background: #141b22;
-            color: var(--accent-lime);
         }
 
         .game-telemetry-panel {
@@ -9133,9 +9114,9 @@ pub fn render_playground_html() -> String {
                 <span class="dock-tooltip">Decisões &amp; Modelos</span>
             </button>
             <!-- 2. Arenas & Jogos -->
-            <button class="dock-item-btn" data-category="games" onclick="selectCategory('games')" title="Arenas &amp; Jogos Autônomos (8)">
+            <button class="dock-item-btn" data-category="games" onclick="selectCategory('games')" title="Game Arenas (8)">
                 <span class="dock-icon">🎮</span>
-                <span class="dock-tooltip">Arenas &amp; Jogos (8)</span>
+                <span class="dock-tooltip">Game Arenas (8)</span>
             </button>
             <!-- 3. Trading & Quant -->
             <button class="dock-item-btn" data-category="trading" onclick="selectCategory('trading')" title="Trading Quantitativo &amp; Binance">
@@ -9234,7 +9215,7 @@ pub fn render_playground_html() -> String {
     <!-- 3. ÁREA PRINCIPAL / CANVAS WORKSPACE -->
     <main class="main-workspace-area">
         <header class="workspace-topbar">
-            <button id="btn-toggle-sidebar" class="btn-toggle-sidebar" onclick="toggleSecondarySidebar()" title="Recolher/Expandir menu lateral (Alt+B)" aria-label="Recolher Menu">☰</button>
+            <button id="btn-toggle-sidebar" class="btn-toggle-sidebar" onclick="toggleSecondarySidebar()" title="Recolher/Expand sidebar (Alt+B)" aria-label="Recolher Menu">☰</button>
             <div class="topbar-breadcrumb">
                 <span class="topbar-crumb-root" onclick="goToHome()" style="cursor: pointer;" title="Ir para a Tela Inicial">ALR System 1</span>
                 <span class="topbar-crumb-sep">&rsaquo;</span>
@@ -9476,78 +9457,71 @@ pub fn render_playground_html() -> String {
                     <canvas id="game-canvas" class="game-canvas-screen" width="560" height="420"></canvas>
                     <div id="three-container"></div>
 
-                    <!-- Floating Game Controls with Speed Multiplier & Auto-Retry -->
+                    <div id="game-result-banner" class="game-result-banner" role="status" aria-live="polite" hidden></div>
+                    <!-- Game controls -->
                     <div class="game-controls-bar">
                         <button class="btn-game-ctrl primary" id="btn-game-toggle-ai">
-                            <span>▶ Iniciar IA Autônoma</span>
+                            <span>▶ Start ALR</span>
                         </button>
                         <button class="btn-game-ctrl" id="btn-game-step">
-                            <span>Avançar 1 Tick</span>
+                            <span>Step once</span>
                         </button>
                         <button class="btn-game-ctrl" id="btn-game-reset">
-                            <span>↺ Reiniciar</span>
+                            <span>↺ Reset</span>
                         </button>
-                        <button class="btn-game-ctrl" id="btn-game-validate" title="Envia o estado atual ao motor Rust e mostra a ação e a latência reais">
-                            <span>🔬 Validar no motor</span>
+                        <button class="btn-game-ctrl" id="btn-game-validate" title="Send the current state to the Rust engine and show its actual action and latency">
+                            <span>🔬 Validate with engine</span>
                         </button>
-                        <button class="btn-game-ctrl active-toggle" id="btn-game-auto-retry" title="Reinicia o jogo automaticamente ao perder ou morrer">
-                            <span id="auto-retry-text">🔁 Auto-Retry: LIGADO</span>
+                        <button class="btn-game-ctrl" id="btn-game-auto-retry" aria-pressed="false" title="Start another game after the current game ends">
+                            <span id="auto-retry-text">🔁 Auto-Retry: OFF</span>
                         </button>
 
                         <!-- Control mode: ALR plays by itself, or the player takes over -->
                         <div class="game-mode-group" role="group" aria-label="Control mode">
-                            <button class="btn-game-ctrl active-toggle" id="btn-game-mode-ai" title="O ALR joga sozinho">🤖 ALR</button>
-                            <button class="btn-game-ctrl" id="btn-game-mode-player" title="O jogador assume o controle pelo teclado">🎮 Jogador</button>
+                            <button class="btn-game-ctrl active-toggle" id="btn-game-mode-ai" title="ALR plays autonomously">🤖 ALR</button>
+                            <button class="btn-game-ctrl" id="btn-game-mode-player" title="Take control using the keyboard">🎮 Player</button>
                         </div>
 
-                        <!-- Speed Controls: 1x, 2x, 5x, 10x -->
-                        <div class="speed-control-group">
-                            <span style="font-size: 10px; color: var(--text-dim); margin-right: 2px;">VEL:</span>
-                            <button class="btn-speed-pill active" data-speed="1">1x</button>
-                            <button class="btn-speed-pill" data-speed="2">2x</button>
-                            <button class="btn-speed-pill" data-speed="5">5x</button>
-                            <button class="btn-speed-pill" data-speed="10">10x</button>
-                        </div>
                     </div>
                 </div>
 
                 <!-- Right: Game Telemetry & System 1 Signals -->
                 <div class="game-telemetry-panel">
-                    <div class="telemetry-label">Status da Simulação</div>
+                    <div class="telemetry-label">Simulation status</div>
                     <div class="telemetry-card">
-                        <span class="telemetry-label">Jogo Selecionado</span>
-                        <span class="telemetry-val accent" id="tel-game-title">Snake Autônomo</span>
+                        <span class="telemetry-label">Selected game</span>
+                        <span class="telemetry-val accent" id="tel-game-title">Autonomous Snake</span>
                     </div>
                     <div class="telemetry-card">
-                        <span class="telemetry-label">Pontuação / Placar</span>
+                        <span class="telemetry-label">Score</span>
                         <span class="telemetry-val" id="tel-game-score">0 pts</span>
                     </div>
                     <div class="telemetry-card">
-                        <span class="telemetry-label">Ação Decidida pelo ALR</span>
+                        <span class="telemetry-label">ALR action</span>
                         <span class="telemetry-val accent" id="tel-game-action">—</span>
                     </div>
                     <div class="telemetry-card">
-                        <span class="telemetry-label">Latência do Motor (API)</span>
+                        <span class="telemetry-label">Engine latency (API)</span>
                         <span class="telemetry-val" id="tel-game-latency">—</span>
                     </div>
                     <div class="telemetry-card">
-                        <span class="telemetry-label">Motor / Política</span>
-                        <span class="telemetry-val accent" id="tel-game-engine">aguardando decisão</span>
+                        <span class="telemetry-label">Engine / policy</span>
+                        <span class="telemetry-val accent" id="tel-game-engine">Waiting for a decision</span>
                     </div>
                     <div class="telemetry-card">
-                        <span class="telemetry-label">Validação sob Demanda</span>
-                        <span class="telemetry-val" id="tel-game-validation">clique em Validar no motor</span>
+                        <span class="telemetry-label">On-demand validation</span>
+                        <span class="telemetry-val" id="tel-game-validation">Click Validate with engine</span>
                     </div>
                     <div class="telemetry-card">
                         <span class="telemetry-label">Cycle Safety Shield</span>
-                        <span class="telemetry-val" style="color: #10b981;" id="tel-game-shield">✓ Ativo • Zero Auto-Colisão</span>
+                        <span class="telemetry-val" style="color: #10b981;" id="tel-game-shield">Ready • safety shield enabled</span>
                     </div>
                     <div class="telemetry-card">
-                        <span class="telemetry-label">Controles do Jogador</span>
+                        <span class="telemetry-label">Player controls</span>
                         <ul class="key-legend" id="tel-game-controls"></ul>
                     </div>
                     <div class="telemetry-card">
-                        <span class="telemetry-label">Custo em Tokens</span>
+                        <span class="telemetry-label">Token cost</span>
                         <span class="telemetry-val accent">0 Tokens ($0.00)</span>
                     </div>
                 </div>
@@ -11478,15 +11452,11 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                         <span class="info-guide-badge">ALR V9.8 DECISIONS (CPU-ONLY)</span>
                         <span class="info-guide-title" id="gd-title">Evidence-Grounded Multi-Question Decisions &amp; Learn Once, Decide Locally</span>
                     </div>
-                    <div style="display:flex; gap:6px; align-items:center;">
-                        <button type="button" class="recipe-tab-btn active" id="gd-lang-en" onclick="gdSetLang('en')">EN</button>
-                        <button type="button" class="recipe-tab-btn" id="gd-lang-pt" onclick="gdSetLang('pt')">PT-BR</button>
-                    </div>
                 </div>
                 <p class="info-box-text" id="gd-subtitle">Evaluate Choice, Noul, and Score questions over shared evidence with citation spans, conflict detection, prompt-injection isolation, and strict advisory boundaries (action_authorized = false).</p>
                 <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
                     <button type="button" class="ecom-preset-chip" onclick="gdLoadScenario('vendor')">🏢 Vendor SOC 2 + Injection Guard</button>
-                    <button type="button" class="ecom-preset-chip" onclick="gdLoadScenario('pix')">⚡ Contesta&ccedil;&atilde;o Pix (PT-BR Conflito)</button>
+                    <button type="button" class="ecom-preset-chip" onclick="gdLoadScenario('pix')">⚡ Pix Dispute (Portuguese Evidence)</button>
                     <button type="button" class="ecom-preset-chip" onclick="gdLoadScenario('stale')">⏱️ Expired Certificate Abstention</button>
                     <button type="button" class="ecom-preset-chip" onclick="gdLoadScenario('cold')">❄️ Learn Once -> Empty vs Grounded Diff</button>
                     <button type="button" class="ecom-preset-chip" onclick="gdLoadScenario('contract')">📄 Clause Conflict (MSA vs Addendum)</button>
@@ -12691,128 +12661,128 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
         const MENU_CATEGORIES = {
             decisions: {
-                title: "Decisões & Modelos",
+                title: "Decisions & Models",
                 icon: "⚗️",
-                desc: "Motor de inferência System 1 em Rust com probabilidade calibrada",
+                desc: "System 1 inference engine in Rust with calibrated probability",
                 items: [
-                    { id: "decisions", view: "decisions", title: "Decisões Tipadas", sub: "noul/bool/choice/score com reasoning DAG", icon: "⚗️", badge: "< 20 µs" },
-                    { id: "grounded_decisions", view: "grounded_decisions", title: "ALR Decisions (Evidências)", sub: "Multi-questão, citações & conflitos", icon: "⚖️", badge: "V9.8 CPU" },
+                    { id: "decisions", view: "decisions", title: "Typed Decisions", sub: "noul/bool/choice/score with a reasoning DAG", icon: "⚗️", badge: "< 20 µs" },
+                    { id: "grounded_decisions", view: "grounded_decisions", title: "ALR Decisions (Evidence)", sub: "Multi-question, citations & conflicts", icon: "⚖️", badge: "V9.8 CPU" },
                     { id: "learning_lab", view: "learning_lab", title: "Learning Lab V2", sub: "Acquire -> compile -> compress -> inspect -> reload", icon: "🧪", badge: "V6" },
-                    { id: "workbench", view: "workbench", title: "Workbench CSV", sub: "Classificação em lote em CPU (> 50k/s)", icon: "📊", badge: "50k/s" },
-                    { id: "ecommerce", view: "ecommerce", title: "E-Commerce Categorizer", sub: "Descoberta de categorias e taxonomia", icon: "🏷️", badge: "Zero GPU" },
-                    { id: "recipes", view: "recipes", title: "Recipes Especializadas JEV", sub: "15 recipes cognitivas reutilizáveis", icon: "🔬", badge: "15 Casos" },
-                    { id: "domain_cases", view: "domain_cases", title: "Domínios Especializados", sub: "5 fluxos de negócio reais testados", icon: "🏢", badge: "5 Domínios" }
+                    { id: "workbench", view: "workbench", title: "Workbench CSV", sub: "Batch classification on CPU (> 50k/s)", icon: "📊", badge: "50k/s" },
+                    { id: "ecommerce", view: "ecommerce", title: "E-Commerce Categorizer", sub: "Category and taxonomy discovery", icon: "🏷️", badge: "Zero GPU" },
+                    { id: "recipes", view: "recipes", title: "JEV Specialized Recipes", sub: "15 reusable cognitive recipes", icon: "🔬", badge: "15 Cases" },
+                    { id: "domain_cases", view: "domain_cases", title: "Specialized domains", sub: "5 real business flows tested", icon: "🏢", badge: "5 domains" }
                 ]
             },
             games: {
-                title: "Arenas & Jogos (8)",
+                title: "Game Arenas (8)",
                 icon: "🎮",
-                desc: "Jogos autônomos em Canvas e Three.js 3D com Auto-Retry",
+                desc: "Autonomous games in Canvas and Three.js with optional auto-retry",
                 items: [
-                    { id: "game_snake", view: "games", game: "snake", title: "Snake Autônomo", sub: "Ciclo de Hamilton, atalhos seguros e vitória garantida", icon: "🐍", badge: "Canvas" },
-                    { id: "game_dino", view: "games", game: "dino", title: "Chrome Dino Runner", sub: "Pixel art fiel, salto parabólico e agachamento", icon: "🦖", badge: "Canvas" },
-                    { id: "game_pong", view: "games", game: "pong", title: "Pong 2D (2 Jogadores)", sub: "Dois jogadores IA, física rápida e placar", icon: "🏓", badge: "Canvas" },
-                    { id: "game_cards", view: "games", game: "cards", title: "Blackjack 100% Autônomo", sub: "Crupiê vs IA, bust prob e decisão Stand/Hit", icon: "🃏", badge: "Blackjack" },
-                    { id: "game_bomberman", view: "games", game: "bomberman", title: "Bomberman 2D Fiel", sub: "Inimigos, bombas com dano real e fuga BFS", icon: "💣", badge: "Action" },
-                    { id: "game_fps", view: "games", game: "fps", title: "FPS 3D (Three.js Real)", sub: "Arena 3D WebGL, alvos holográficos e recuo", icon: "🎯", badge: "Three.js" },
-                    { id: "game_worms", view: "games", game: "worms", title: "Worms Balístico (com Inimigo)", sub: "HUD de turnos, vento, destruição de terreno e HP", icon: "🐛", badge: "Física" },
-                    { id: "game_tetris", view: "games", game: "tetris", title: "Tetris 10x20 Expandido", sub: "7-Bag oficial, ghost piece e limpeza de linhas", icon: "🧱", badge: "Puzzle" }
+                    { id: "game_snake", view: "games", game: "snake", title: "Autonomous Snake", sub: "Hamiltonian cycle and safe shortcuts", icon: "🐍", badge: "Canvas" },
+                    { id: "game_dino", view: "games", game: "dino", title: "Chrome Dino Runner", sub: "Pixel art, parabolic jumps and ducking", icon: "🦖", badge: "Canvas" },
+                    { id: "game_pong", view: "games", game: "pong", title: "Pong 2D (Two Players)", sub: "Two ALR players, ball physics and match scoring", icon: "🏓", badge: "Canvas" },
+                    { id: "game_cards", view: "games", game: "cards", title: "Autonomous Blackjack", sub: "Dealer vs ALR, hit or stand decisions", icon: "🃏", badge: "Blackjack" },
+                    { id: "game_bomberman", view: "games", game: "bomberman", title: "Bomberman 2D", sub: "Enemies, blast damage and BFS escape", icon: "💣", badge: "Action" },
+                    { id: "game_fps", view: "games", game: "fps", title: "FPS 3D (Three.js)", sub: "Target practice: 10 eliminations, 30 shots", icon: "🎯", badge: "Three.js" },
+                    { id: "game_worms", view: "games", game: "worms", title: "Worms Artillery", sub: "Turn HUD, wind, terrain destruction and health", icon: "🐛", badge: "Physics" },
+                    { id: "game_tetris", view: "games", game: "tetris", title: "Tetris 10×20", sub: "7-bag, ghost piece and line clearing", icon: "🧱", badge: "Puzzle" }
                 ]
             },
             trading: {
-                title: "Trading & Cripto",
+                title: "Trading & Crypto",
                 icon: "📈",
-                desc: "Live Trading Desk na Binance Spot Testnet com hard risk limits",
+                desc: "Live Trading Desk on Binance Spot Testnet with hard risk limits",
                 items: [
-                    { id: "trading_desk", view: "trading", title: "Live Trading Desk", sub: "7 Criptoativos simultâneos na Binance", icon: "💰", badge: "Binance" },
-                    { id: "trading_indicators", view: "trading", title: "Indicadores Técnicos", sub: "RSI-14, SMA-20, EMA-9/21, MACD, SuperTrend", icon: "📊", badge: "Rust < 20µs" }
+                    { id: "trading_desk", view: "trading", title: "Live Trading Desk", sub: "7 simultaneous crypto assets on Binance", icon: "💰", badge: "Binance" },
+                    { id: "trading_indicators", view: "trading", title: "Technical Indicators", sub: "RSI-14, SMA-20, EMA-9/21, MACD, SuperTrend", icon: "📊", badge: "Rust < 20µs" }
                 ]
             },
             routes: {
-                title: "Logística & Rotas",
+                title: "Logistics & Routes",
                 icon: "🗺️",
-                desc: "Otimizador VRP-TW em mapa real OpenStreetMap com CEP",
+                desc: "VRP-TW optimizer on a real OpenStreetMap map with ZIP codes",
                 items: [
-                    { id: "routes_map", view: "routes", title: "Roteirizador Mapa Real", sub: "OpenStreetMap gratuito via Leaflet", icon: "🗺️", badge: "OSM Real" },
-                    { id: "routes_cep", view: "routes", title: "Simulação por CEP", sub: "Geocodificação e 10 a 100 paradas", icon: "📍", badge: "CEP Brasil" }
+                    { id: "routes_map", view: "routes", title: "Real Map Router", sub: "Free OpenStreetMap via Leaflet", icon: "🗺️", badge: "Live OSM" },
+                    { id: "routes_cep", view: "routes", title: "ZIP Code Simulation", sub: "Geocoding and 10 to 100 stops", icon: "📍", badge: "Brazilian Postal Codes" }
                 ]
             },
             database: {
-                title: "Bancos & Memória",
+                title: "Databases & Memory",
                 icon: "🗄️",
-                desc: "Explorador relacional SQLite WAL e vetorial Qdrant 1536d",
+                desc: "Relational SQLite WAL and 1536d Qdrant vector explorer",
                 items: [
-                    { id: "db_sqlite", view: "database", title: "SQLite WAL Explorer", sub: "Tabelas de memória, tickets e auditoria", icon: "🗄️", badge: "SQLite" },
-                    { id: "db_qdrant", view: "database", title: "Qdrant Vetorial (1536d)", sub: "Quantização int8 (-75% RAM) e BM25", icon: "🔍", badge: "1536d int8" }
+                    { id: "db_sqlite", view: "database", title: "SQLite WAL Explorer", sub: "Memory, ticket and audit tables", icon: "🗄️", badge: "SQLite" },
+                    { id: "db_qdrant", view: "database", title: "Qdrant Vector (1536d)", sub: "int8 quantization (-75% RAM) and BM25", icon: "🔍", badge: "1536d int8" }
                 ]
             },
             automation: {
-                title: "Automação Web & OS",
+                title: "Web & OS Automation",
                 icon: "🌐",
-                desc: "Automação web via Chromium CDP, controle físico de OS e WhatsApp",
+                desc: "Web automation via Chromium CDP, physical OS control and WhatsApp",
                 items: [
-                    { id: "auto_sales_copilot", view: "sales_copilot", title: "💼 Copiloto de Call de Vendas", sub: "Google Meet + Quebra de Objeções em < 1ms", icon: "💼", badge: "Meet + JEV" },
-                    { id: "auto_voice", view: "alr_voice", title: "🎙️ Extensão ALR Voz", sub: "Controle por voz em tempo real no Chrome", icon: "🎙️", badge: "Side Panel" },
-                    { id: "auto_browser", view: "browser", title: "Automação Web CDP", sub: "Chromium CDP com auto-cura de seletores", icon: "🌐", badge: "Self-Healing" },
-                    { id: "auto_os", view: "os", title: "Controle Físico de OS", sub: "Mouse, teclado, rate limit 20Hz e pânico", icon: "🖱️", badge: "Safe Input" },
-                    { id: "auto_whatsapp", view: "whatsapp", title: "WhatsApp Previdenciário", sub: "Triagem, Viabilidade & Handover para Advogado", icon: "⚖️", badge: "Leads Desk" }
+                    { id: "auto_sales_copilot", view: "sales_copilot", title: "💼 Sales Call Copilot", sub: "Google Meet + Objection Handling in < 1ms", icon: "💼", badge: "Meet + JEV" },
+                    { id: "auto_voice", view: "alr_voice", title: "🎙️ ALR Voice Extension", sub: "Real-time voice control in Chrome", icon: "🎙️", badge: "Side Panel" },
+                    { id: "auto_browser", view: "browser", title: "CDP Web Automation", sub: "Chromium CDP with selector self-healing", icon: "🌐", badge: "Self-Healing" },
+                    { id: "auto_os", view: "os", title: "Physical OS Control", sub: "Mouse, keyboard, 20Hz rate limit and panic", icon: "🖱️", badge: "Safe Input" },
+                    { id: "auto_whatsapp", view: "whatsapp", title: "Social Security WhatsApp", sub: "Triage, Feasibility & Handover to Lawyer", icon: "⚖️", badge: "Leads Desk" }
                 ]
             },
             qa: {
-                title: "QA & Governança",
+                title: "QA & Governance",
                 icon: "🧪",
-                desc: "Automação de testes em páginas e defesa ativa anti-ataques",
+                desc: "Page test automation and active anti-attack defense",
                 items: [
-                    { id: "qa_tests", view: "qa", title: "Automação de Testes QA", sub: "Baterias E2E, asserções de APIs e CI/CD", icon: "🧪", badge: "E2E & CI/CD" },
-                    { id: "qa_security", view: "security", title: "Segurança & Defesa", sub: "Trust boundaries, loop evasion e anti-injection", icon: "🛡️", badge: "Hardening" }
+                    { id: "qa_tests", view: "qa", title: "QA Test Automation", sub: "E2E batteries, API assertions and CI/CD", icon: "🧪", badge: "E2E & CI/CD" },
+                    { id: "qa_security", view: "security", title: "Security & Defense", sub: "Trust boundaries, loop evasion and anti-injection", icon: "🛡️", badge: "Hardening" }
                 ]
             },
             agent_ops: {
-                title: "Multiagente & Ops",
+                title: "Multiagent & Ops",
                 icon: "🤖",
-                desc: "Protocolo A2A, context offloading e automação de marketing",
+                desc: "A2A protocol, context offloading and marketing automation",
                 items: [
-                    { id: "ops_a2a", view: "a2a", title: "Protocolo A2A", sub: "Comunicação agent-to-agent e diff visual", icon: "🤖", badge: "A2A Protocol" },
-                    { id: "ops_context", view: "agent_ops", title: "Context Offloading", sub: "Compressão de contexto e tarefas de fundo", icon: "⚡", badge: "AgentScope" },
-                    { id: "ops_marketing", view: "marketing", title: "Marketing Ops (9 Tarefas)", sub: "SEO, search terms, canibalização e GEO", icon: "📈", badge: "9 Tarefas" }
+                    { id: "ops_a2a", view: "a2a", title: "A2A Protocol", sub: "Agent-to-agent communication and visual diff", icon: "🤖", badge: "A2A Protocol" },
+                    { id: "ops_context", view: "agent_ops", title: "Context Offloading", sub: "Context compression and background tasks", icon: "⚡", badge: "AgentScope" },
+                    { id: "ops_marketing", view: "marketing", title: "Marketing Ops (9 Tasks)", sub: "SEO, search terms, cannibalization and GEO", icon: "📈", badge: "9 Tasks" }
                 ]
             },
             vision: {
-                title: "Visão Computacional",
+                title: "Computer Vision",
                 icon: "👁️",
-                desc: "Extração analítica em CPU e monitoramento de câmeras de segurança",
+                desc: "CPU analytics extraction and security camera monitoring",
                 items: [
-                    { id: "vision_cpu", view: "vision", title: "Visão & Atributos em CPU", sub: "Paletas de cores em português e estúdio", icon: "👁️", badge: "< 100 µs" },
-                    { id: "vision_cctv", view: "cctv", title: "Câmera CCTV Tripwire", sub: "Diferença temporal de frames e alarme sonoro", icon: "📹", badge: "Tripwire Real" }
+                    { id: "vision_cpu", view: "vision", title: "Vision & Attributes on CPU", sub: "Color palettes in Portuguese and studio", icon: "👁️", badge: "< 100 µs" },
+                    { id: "vision_cctv", view: "cctv", title: "CCTV Tripwire Camera", sub: "Frame time difference and audible alarm", icon: "📹", badge: "Live Tripwire" }
                 ]
             },
             tutorials: {
-                title: "Tutoriais & Hub",
+                title: "Tutorials & Hub",
                 icon: "📚",
-                desc: "14 Guias interativos para aprender e dominar o runtime ALR",
+                desc: "14 interactive guides to learn and master the ALR runtime",
                 items: [
-                    { id: "tut_hub", view: "tutorials", title: "Central de Guias", sub: "15 tutoriais com hero cards e busca", icon: "📚", badge: "15 Guias" },
-                    { id: "tut_previdenciario", view: "tutorials", tutId: "tutorial_previdenciario", title: "15. WhatsApp Previdenciário", sub: "Triagem, Viabilidade & Handover Legal", icon: "⚖️", badge: "Jurídico" },
-                    { id: "tut_cookbooks_encyclopedia", view: "tutorials", tutId: "tutorial_cookbooks_encyclopedia", title: "14. Enciclopédia Cookbooks", sub: "20 Cookbooks & Smart Home (JEV)", icon: "📖", badge: "20 Cookbooks" },
-                    { id: "tut_systemone_skill", view: "tutorials", tutId: "tutorial_alr_systemone_skill", title: "13. Skill ALR System 1", sub: "TypeSafe Jev + Primitivas de Decisão", icon: "🧠", badge: "Skill Jev" },
-                    { id: "tut_sales_copilot", view: "tutorials", tutId: "tutorial_sales_copilot", title: "12. Copiloto de Vendas", sub: "Google Meet + Quebra de Objeções", icon: "💼", badge: "Vendas" },
-                    { id: "tut_premise", view: "tutorials", tutId: "tutorial_premise", title: "1. Premissa Central", sub: "Como a LLM ensina sem controlar", icon: "🧠", badge: "Fundacional" },
-                    { id: "tut_quickstart", view: "tutorials", tutId: "tutorial_quickstart", title: "2. Quickstart 3 Minutos", sub: "Do zero ao primeiro agente em 180s", icon: "⚡", badge: "Setup" },
-                    { id: "tut_qa", view: "tutorials", tutId: "tutorial_qa", title: "11. Automação de QA", sub: "Testes de interface e self-healing", icon: "🧪", badge: "QA" }
+                    { id: "tut_hub", view: "tutorials", title: "Guides Hub", sub: "15 tutorials with hero cards and search", icon: "📚", badge: "15 Guides" },
+                    { id: "tut_previdenciario", view: "tutorials", tutId: "tutorial_previdenciario", title: "15. Social Security WhatsApp", sub: "Triage, Feasibility & Legal Handover", icon: "⚖️", badge: "Legal" },
+                    { id: "tut_cookbooks_encyclopedia", view: "tutorials", tutId: "tutorial_cookbooks_encyclopedia", title: "14. Cookbooks Encyclopedia", sub: "20 Cookbooks & Smart Home (JEV)", icon: "📖", badge: "20 Cookbooks" },
+                    { id: "tut_systemone_skill", view: "tutorials", tutId: "tutorial_alr_systemone_skill", title: "13. ALR System 1 Skill", sub: "TypeSafe Jev + Decision Primitives", icon: "🧠", badge: "Skill Jev" },
+                    { id: "tut_sales_copilot", view: "tutorials", tutId: "tutorial_sales_copilot", title: "12. Sales Copilot", sub: "Google Meet + Objection Handling", icon: "💼", badge: "Sales" },
+                    { id: "tut_premise", view: "tutorials", tutId: "tutorial_premise", title: "1. Core Premise", sub: "How the LLM teaches without controlling", icon: "🧠", badge: "Foundations" },
+                    { id: "tut_quickstart", view: "tutorials", tutId: "tutorial_quickstart", title: "2. Quickstart 3 Minutes", sub: "From zero to your first agent in 180s", icon: "⚡", badge: "Setup" },
+                    { id: "tut_qa", view: "tutorials", tutId: "tutorial_qa", title: "11. QA Automation", sub: "Interface tests and self-healing", icon: "🧪", badge: "QA" }
                 ]
             },
             apidocs: {
-                title: "Documentação da API",
+                title: "API Documentation",
                 icon: "📡",
-                desc: "Referência completa de todos os 35+ endpoints REST, System 1 e MCP",
+                desc: "Complete reference for all 35+ REST, System 1 and MCP endpoints",
                 items: [
-                    { id: "api_overview", view: "apidocs", title: "Visão Geral & Endpoints", sub: "Catálogo completo com botões de cURL", icon: "📡", badge: "35+ Rotas" },
-                    { id: "api_systemone", view: "apidocs", apiFilter: "systemone", title: "/v1/systemone (JEV)", sub: "API canônica Choice, Noul e Score", icon: "⚡", badge: "JEV Nativo" },
-                    { id: "api_recipes", view: "apidocs", apiFilter: "recipes", title: "15 Recipes Especializadas", sub: "Amount, Phone, Aligner, Rerank...", icon: "🔬", badge: "15 Recipes" },
-                    { id: "api_domain", view: "apidocs", apiFilter: "domain", title: "5 Casos de Domínio", sub: "Atendimento, Browser DOM, Drone...", icon: "🛡️", badge: "5 Casos" },
-                    { id: "api_agentscope", view: "apidocs", apiFilter: "context", title: "AgentScope Ops", sub: "Offload de contexto e background tasks", icon: "📦", badge: "AgentScope" },
-                    { id: "api_trading", view: "apidocs", apiFilter: "trading", title: "Trading Desk (3800)", sub: "Mesa quantitativa na porta 3800", icon: "📈", badge: "Porta 3800" },
-                    { id: "api_mcp", view: "apidocs", apiFilter: "mcp", title: "Servidor MCP (4000)", sub: "JSON-RPC 2.0 tools/list e tools/call", icon: "🔌", badge: "Porta 4000" }
+                    { id: "api_overview", view: "apidocs", title: "Overview & Endpoints", sub: "Complete catalog with cURL buttons", icon: "📡", badge: "35+ Routes" },
+                    { id: "api_systemone", view: "apidocs", apiFilter: "systemone", title: "/v1/systemone (JEV)", sub: "Canonical Choice, Noul and Score API", icon: "⚡", badge: "Native JEV" },
+                    { id: "api_recipes", view: "apidocs", apiFilter: "recipes", title: "15 Specialized Recipes", sub: "Amount, Phone, Aligner, Rerank...", icon: "🔬", badge: "15 Recipes" },
+                    { id: "api_domain", view: "apidocs", apiFilter: "domain", title: "5 Domain Cases", sub: "Support, Browser DOM, Drone...", icon: "🛡️", badge: "5 Cases" },
+                    { id: "api_agentscope", view: "apidocs", apiFilter: "context", title: "AgentScope Ops", sub: "Context offload and background tasks", icon: "📦", badge: "AgentScope" },
+                    { id: "api_trading", view: "apidocs", apiFilter: "trading", title: "Trading Desk (3800)", sub: "Quantitative desk on port 3800", icon: "📈", badge: "Port 3800" },
+                    { id: "api_mcp", view: "apidocs", apiFilter: "mcp", title: "MCP Server (4000)", sub: "JSON-RPC 2.0 tools/list and tools/call", icon: "🔌", badge: "Port 4000" }
                 ]
             }
         };
@@ -12844,7 +12814,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             }
 
             if (itemsToRender.length === 0) {
-                listEl.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--text-dim); font-size: 11px;">🔍 Nenhum módulo encontrado.</div>';
+                listEl.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--text-dim); font-size: 11px;">🔍 No modules found.</div>';
                 return;
             }
 
@@ -12886,7 +12856,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
             if (btn) {
                 btn.classList.toggle('active', isCollapsed);
-                btn.title = isCollapsed ? 'Expandir menu lateral (Alt+B)' : 'Recolher menu lateral (Alt+B)';
+                btn.title = isCollapsed ? 'Expand sidebar (Alt+B)' : 'Collapse sidebar (Alt+B)';
                 btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
             }
 
@@ -12935,6 +12905,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         };
 
         window.activateSubmenuItem = function(item) {
+            if (activeView === 'games' && item.view !== 'games' && typeof stopGameLoop === 'function') {
+                stopGameLoop();
+            }
             activeView = item.view;
 
             if (window.innerWidth <= 1100) {
@@ -12954,9 +12927,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 switchToTutorial(item.tutId);
             }
 
-            if (activeView === 'games' && typeof initGameCanvas === 'function') {
-                initGameCanvas(currentGame);
-            } else if (activeView === 'database' && typeof initDatabaseExplorer === 'function') {
+            if (activeView === 'database' && typeof initDatabaseExplorer === 'function') {
                 initDatabaseExplorer();
             } else if (activeView === 'vision' && typeof initVisionExplorer === 'function') {
                 initVisionExplorer();
@@ -14058,8 +14029,12 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let gameInterval = null;
         let gameScore = 0;
         let gameSteps = 0;
-        let gameSpeedMultiplier = 1;
-        let autoRetry = true;
+        let autoRetry = false;
+        let gameFinished = false;
+        let gameInitialized = false;
+        let gameRetryTimer = null;
+        let gameNextRound = null;
+        let gameTickInFlight = null;
 
         const gameCards = document.querySelectorAll('.game-selector-card');
         const gameCanvas = document.getElementById('game-canvas');
@@ -14068,9 +14043,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         const btnGameToggleAi = document.getElementById('btn-game-toggle-ai');
         const btnGameStep = document.getElementById('btn-game-step');
         const btnGameReset = document.getElementById('btn-game-reset');
+        const gameResultBanner = document.getElementById('game-result-banner');
         const btnGameAutoRetry = document.getElementById('btn-game-auto-retry');
         const autoRetryText = document.getElementById('auto-retry-text');
-        const speedPills = document.querySelectorAll('.btn-speed-pill');
 
         const telGameTitle = document.getElementById('tel-game-title');
         const telGameScore = document.getElementById('tel-game-score');
@@ -14094,14 +14069,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
         // [tecla, comando] — rendered as a key-by-key legend for the active game.
         const GAME_CONTROLS = {
-            snake: [["↑ ↓ ← → / WASD", "mover a cobra"]],
-            dino: [["Espaço / ↑", "pular"], ["↓", "agachar"]],
-            pong: [["W / ↑", "subir a raquete"], ["S / ↓", "descer a raquete"]],
-            cards: [["H", "pedir carta (hit)"], ["S", "parar (stand)"]],
-            bomberman: [["↑ ↓ ← → / WASD", "mover"], ["Espaço", "armar bomba"]],
-            fps: [["← →", "girar a mira"], ["↑ ↓", "inclinar a mira"], ["Clique", "atirar no alvo"]],
-            worms: [["↑ ↓", "ajustar ângulo"], ["← →", "ajustar força"], ["Espaço", "atirar"]],
-            tetris: [["← →", "mover a peça"], ["↑", "girar"], ["↓", "descer"], ["Espaço", "soltar (hard drop)"]]
+            snake: [["↑ ↓ ← → / WASD", "Move snake"]],
+            dino: [["Space / ↑", "Jump"], ["↓", "Duck"]],
+            pong: [["W / ↑", "Move paddle up"], ["S / ↓", "Move paddle down"]],
+            cards: [["H", "Hit"], ["S", "Stand"]],
+            bomberman: [["↑ ↓ ← → / WASD", "Move"], ["Space", "Plant bomb"]],
+            fps: [["← →", "Turn aim"], ["↑ ↓", "Tilt aim"], ["Click", "Shoot target"]],
+            worms: [["↑ ↓", "Adjust angle"], ["← →", "Adjust power"], ["Space", "Fire"]],
+            tetris: [["← →", "Move piece"], ["↑", "Rotate"], ["↓", "Soft drop"], ["Space", "Hard drop"]]
         };
 
         function renderGameControls(game) {
@@ -14126,11 +14101,11 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
         function updateEngineTelemetry() {
             if (telGameAction) telGameAction.textContent = `${engineLast.action} • ${engineLast.latency} µs`;
-            if (telGameLatency) telGameLatency.textContent = `${engineLast.latency} µs (motor Rust, CPU)`;
+            if (telGameLatency) telGameLatency.textContent = `${engineLast.latency} µs (Rust engine, CPU)`;
             if (telGameEngine) telGameEngine.textContent = engineLast.engine;
         }
 
-        async function engineStep(game, observation) {
+        async function engineStep(game, observation, token = gameLoopToken) {
             const response = await fetch(`/api/v1/games/${game}/step`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -14142,6 +14117,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 throw new Error(`HTTP ${response.status}${detail ? ' • ' + detail : ''}`);
             }
             const data = await response.json();
+            if (token !== gameLoopToken || game !== currentGame) return null;
             engineLast = {
                 action: data.action || '—',
                 latency: Number(data.latency_micros || 0),
@@ -14149,22 +14125,19 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             };
             updateEngineTelemetry();
             if (telGameShield) {
-                telGameShield.textContent = `🧠 Decisão via API • ${engineLast.engine}`;
+                telGameShield.textContent = `🧠 Decision via API • ${engineLast.engine}`;
                 telGameShield.style.color = '#bbfb00';
             }
             return data;
         }
 
         function pauseForEngineError(error) {
-            gameRunning = false;
-            gameLoopToken++;
-            clearInterval(gameInterval);
-            updateGameToggleLabel();
+            stopGameLoop();
             if (telGameShield) {
-                telGameShield.textContent = `🛑 Motor ALR indisponível: ${error.message}`;
+                telGameShield.textContent = `🛑 ALR engine unavailable: ${error.message}`;
                 telGameShield.style.color = '#ef4444';
             }
-            telGameAction.textContent = 'JOGO PAUSADO • nenhuma decisão local foi tomada';
+            telGameAction.textContent = 'GAME PAUSED • No local decision was made';
         }
 
         function buildObservation(game) {
@@ -14262,16 +14235,21 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         function startGameLoop() {
+            if (gameFinished || gameRunning) return;
             gameRunning = true;
-            clearInterval(gameInterval);
+            clearTimeout(gameInterval);
             const token = ++gameLoopToken;
             updateGameToggleLabel();
             const loop = async () => {
                 if (!gameRunning || token !== gameLoopToken) return;
                 const startedAt = performance.now();
-                await gameLoopTick();
+                try {
+                    await gameLoopTick();
+                } catch (error) {
+                    if (token === gameLoopToken) pauseForEngineError(error);
+                }
                 if (!gameRunning || token !== gameLoopToken) return;
-                const wait = Math.max(4, Math.floor(gameBaseInterval() / gameSpeedMultiplier) - (performance.now() - startedAt));
+                const wait = Math.max(4, gameBaseInterval() - (performance.now() - startedAt));
                 gameInterval = setTimeout(loop, wait);
             };
             loop();
@@ -14280,45 +14258,81 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         function stopGameLoop() {
             gameRunning = false;
             gameLoopToken++;
-            clearInterval(gameInterval);
+            clearTimeout(gameInterval);
+            clearTimeout(gameRetryTimer);
+            gameInterval = gameRetryTimer = null;
             updateGameToggleLabel();
         }
 
         // Stops the loop before a scheduled restart so the engine is not polled
         // while the arena is already waiting to reset.
-        function restartGameAfter(ms, resetFn) {
+        function finishGame(message, color = '#ef4444', nextRound = null) {
+            if (gameFinished) return;
             stopGameLoop();
-            setTimeout(() => {
-                resetFn();
-                if (gameMode === 'ai') startGameLoop();
-            }, ms);
+            gameFinished = true;
+            gameNextRound = nextRound;
+            telGameShield.textContent = message;
+            telGameShield.style.color = color;
+            gameResultBanner.hidden = false;
+            gameResultBanner.textContent = message + ' • ' + telGameScore.textContent;
+            gameResultBanner.style.borderColor = color;
+            telGameAction.textContent = nextRound ? 'ROUND ENDED • Start the next hand to continue' : 'MATCH ENDED • Start a new game to continue';
+            updateGameToggleLabel();
+            if (autoRetry) scheduleGameRetry();
+        }
+
+        function scheduleGameRetry() {
+            clearTimeout(gameRetryTimer);
+            const token = gameLoopToken;
+            const game = currentGame;
+            gameRetryTimer = setTimeout(() => {
+                gameRetryTimer = null;
+                if (!autoRetry || !gameFinished || token !== gameLoopToken || game !== currentGame || !isGamesViewActive()) return;
+                beginNextGame();
+            }, 3000);
+        }
+
+        function beginNextGame() {
+            const next = gameNextRound;
+            if (next) {
+                stopGameLoop();
+                gameFinished = false;
+                gameNextRound = null;
+                gameResultBanner.hidden = true;
+                next();
+                drawGameFrame();
+                startGameLoop();
+            } else {
+                initGameCanvas(currentGame, true);
+            }
         }
 
         function updateGameToggleLabel() {
             if (!btnGameToggleAi) return;
+            btnGameStep.disabled = gameRunning || gameFinished;
+            btnGameValidate.disabled = gameFinished;
             btnGameToggleAi.innerHTML = gameRunning
-                ? `<span>⏸ Pausar</span>`
-                : (gameMode === 'human' ? `<span>▶ Jogar</span>` : `<span>▶ Iniciar IA Autônoma</span>`);
+                ? `<span>⏸ Pause</span>`
+                : (gameFinished ? (gameNextRound ? '<span>▶ Next hand</span>' : '<span>▶ New game</span>') : (gameMode === 'human' ? '<span>▶ Play</span>' : '<span>▶ Start ALR</span>'));
         }
 
         function setGameMode(mode) {
+            if (mode === gameMode) return;
+            stopGameLoop();
             gameMode = mode;
             if (btnGameModeAi) btnGameModeAi.classList.toggle('active-toggle', mode === 'ai');
             if (btnGameModePlayer) btnGameModePlayer.classList.toggle('active-toggle', mode === 'human');
             renderGameControls(currentGame);
             playerInput.up = playerInput.down = playerInput.left = playerInput.right = false;
             playerInput.jump = playerInput.duck = playerInput.fire = false;
-            if (!gameRunning && !(currentGame === 'snake' && snakeWon)) {
-                gameRunning = true;
-                startGameLoop();
-            }
+            if (!gameFinished) startGameLoop();
             updateGameToggleLabel();
-            if (telGameShield) {
+            if (telGameShield && !gameFinished) {
                 if (mode === 'human') {
-                    telGameShield.textContent = "🎮 Você está no controle • regras clássicas";
+                    telGameShield.textContent = "🎮 You are in control • classic rules";
                     telGameShield.style.color = "#38bdf8";
                 } else {
-                    telGameShield.textContent = "✓ ALR autônomo • Safety Shield ativo";
+                    telGameShield.textContent = "✓ Autonomous ALR • safety shield enabled";
                     telGameShield.style.color = "#10b981";
                 }
             }
@@ -14332,31 +14346,31 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         btnGameAutoRetry.addEventListener('click', () => {
             autoRetry = !autoRetry;
             btnGameAutoRetry.classList.toggle('active-toggle', autoRetry);
-            autoRetryText.textContent = autoRetry ? "🔁 Auto-Retry: LIGADO" : "🔁 Auto-Retry: DESLIGADO";
-        });
-
-        // Speed Multipliers
-        speedPills.forEach(pill => {
-            pill.addEventListener('click', () => {
-                speedPills.forEach(p => p.classList.remove('active'));
-                pill.classList.add('active');
-                gameSpeedMultiplier = parseInt(pill.dataset.speed);
-                if (gameRunning) startGameLoop();
-            });
+            btnGameAutoRetry.setAttribute('aria-pressed', String(autoRetry));
+            autoRetryText.textContent = autoRetry ? "🔁 Auto-Retry: ON" : "🔁 Auto-Retry: OFF";
+            if (!autoRetry) {
+                clearTimeout(gameRetryTimer);
+                gameRetryTimer = null;
+            } else if (gameFinished) scheduleGameRetry();
         });
 
         const GAME_TITLES = {
-            snake: "Snake Autônomo",
+            snake: "Autonomous Snake",
             dino: "Chrome Dino Runner",
-            pong: "Pong 2D (2 Jogadores)",
-            cards: "Blackjack 100% Autônomo",
-            bomberman: "Bomberman 2D Fiel",
-            fps: "FPS 3D (Three.js Real)",
-            worms: "Worms Balístico (com Inimigo)",
-            tetris: "Tetris 10x20 Expandido"
+            pong: "Pong 2D (Two Players)",
+            cards: "Autonomous Blackjack",
+            bomberman: "Bomberman 2D",
+            fps: "FPS 3D (Three.js)",
+            worms: "Worms Artillery",
+            tetris: "Tetris 10×20"
         };
 
         window.switchGame = function(gameKey) {
+            if (gameInitialized && currentGame === gameKey) {
+                drawGameFrame();
+                highlightActiveSubmenuItem();
+                return;
+            }
             currentGame = gameKey;
             if (telGameTitle) {
                 telGameTitle.textContent = GAME_TITLES[gameKey] || gameKey;
@@ -14367,8 +14381,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
         btnGameToggleAi.addEventListener('click', () => {
             // After a perfect snake run the board is full: restart before playing again.
-            if (!gameRunning && currentGame === 'snake' && snakeWon) {
-                initGameCanvas('snake', true);
+            if (gameFinished) {
+                beginNextGame();
                 return;
             }
             if (gameRunning) stopGameLoop();
@@ -14376,7 +14390,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         });
 
         btnGameStep.addEventListener('click', () => {
-            gameLoopTick().catch(error => pauseForEngineError(error));
+            if (gameFinished || gameRunning) return;
+            const token = gameLoopToken;
+            gameLoopTick().catch(error => { if (token === gameLoopToken) pauseForEngineError(error); });
         });
 
         btnGameReset.addEventListener('click', () => {
@@ -14386,20 +14402,24 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         // On-demand proof that the decision really comes from the Rust engine.
         if (btnGameValidate) {
             btnGameValidate.addEventListener('click', async () => {
+                if (gameFinished) return;
+                const token = gameLoopToken;
                 if (telGameValidation) {
-                    telGameValidation.textContent = 'consultando o motor...';
+                    telGameValidation.textContent = 'Querying engine...';
                     telGameValidation.style.color = '#94a3b8';
                 }
                 try {
-                    const data = await engineStep(currentGame, buildObservation(currentGame));
+                    const data = await engineStep(currentGame, buildObservation(currentGame), token);
+                    if (!data || gameFinished) return;
                     if (telGameValidation) {
                         telGameValidation.textContent = `${data.action} • ${data.latency_micros} µs • ${data.engine}`;
                         telGameValidation.style.color = '#bbfb00';
                     }
                     drawGameFrame();
                 } catch (error) {
+                    if (token !== gameLoopToken) return;
                     if (telGameValidation) {
-                        telGameValidation.textContent = `falha: ${error.message}`;
+                        telGameValidation.textContent = `Error: ${error.message}`;
                         telGameValidation.style.color = '#ef4444';
                     }
                 }
@@ -14425,7 +14445,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let groundOffset = 0;
         let clouds = [{x: 120, y: 60}, {x: 350, y: 90}, {x: 520, y: 50}];
 
-        // 3. ESTADO PONG 2D (DOIS JOGADORES IA & ACELERAÇÃO CONTÍNUA)
+        // 3. ESTADO PONG 2D (DOIS PLAYERES IA & ACELERAÇÃO CONTÍNUA)
         let pongBall = {x: 280, y: 210, vx: 8, vy: 3};
         let pongPaddleL = 180;
         let pongPaddleR = 180;
@@ -14438,10 +14458,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let bjPlayerCards = [];
         let bjDealerCards = [];
         let bjRoundOver = false;
-        let bjStatusText = "Avaliando mão...";
+        let bjStatusText = "Evaluating hand...";
         let bjChips = 1000;
         let bjRoundsPlayed = 0;
-        let bjRetryScheduled = false;
 
         // 5. ESTADO BOMBERMAN 2D (DANOS REAIS & MORTE)
         let bmPlayer = {x: 1, y: 1, alive: true};
@@ -14456,6 +14475,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let threeGun = null;
         let threeAmmo = 30;
         let threeKills = 0;
+        const FPS_TARGET_GOAL = 10;
 
         // 7. ESTADO WORMS BALÍSTICO (COM INIMIGO, VENTO E DESTRUIÇÃO)
         let wormsTerrain = [];
@@ -14473,7 +14493,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
         function initGameCanvas(game, keepRunning = false) {
             stopGameLoop();
-            gameRunning = !!keepRunning;
+            gameInitialized = true;
+            gameFinished = false;
+            gameNextRound = null;
+            gameResultBanner.hidden = true;
+            gameResultBanner.textContent = '';
+            engineDecision = null;
+            playerInput.up = playerInput.down = playerInput.left = playerInput.right = false;
+            playerInput.jump = playerInput.duck = playerInput.fire = false;
             updateGameToggleLabel();
             gameScore = 0;
             gameSteps = 0;
@@ -14481,7 +14508,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             if (telGameTitle) telGameTitle.textContent = GAME_TITLES[game] || game;
             renderGameControls(game);
             telGameScore.textContent = "0 pts";
-            telGameShield.textContent = gameMode === 'human' ? "🎮 Você está no controle" : "✓ Ativo • Zero Auto-Colisão";
+            telGameShield.textContent = gameMode === 'human' ? "🎮 You are in control" : "Ready • safety shield enabled";
             telGameShield.style.color = gameMode === 'human' ? "#38bdf8" : "#10b981";
 
             if (game === 'fps') {
@@ -14495,15 +14522,16 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
             if (game === 'snake') {
                 snakeResetState();
-                telGameAction.textContent = gameMode === 'human' ? "JOGADOR • use as setas / WASD" : "aguardando decisão do motor";
+                telGameAction.textContent = gameMode === 'human' ? "PLAYER • use arrow keys / WASD" : "Waiting for engine decision";
             } else if (game === 'dino') {
                 dinoY = 320;
                 dinoVelY = 0;
                 dinoLeg = 0;
                 dinoDead = false;
                 dinoDucking = false;
+                groundOffset = 0;
                 obstacles = [{x: 520, w: 24, h: 44, type: 'cactus'}, {x: 880, w: 34, h: 28, type: 'bird', y: 280}];
-                telGameAction.textContent = "aguardando decisão do motor";
+                telGameAction.textContent = "Waiting for engine decision";
             } else if (game === 'pong') {
                 pongScoreL = 0;
                 pongScoreR = 0;
@@ -14512,7 +14540,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 pongPaddleL = 180;
                 pongPaddleR = 180;
                 pongBall = {x: 280, y: 210, vx: 8, vy: 3};
-                telGameAction.textContent = "aguardando decisão do motor";
+                telGameScore.textContent = '0 (Blue) : 0 (Green)';
+                telGameAction.textContent = "Waiting for engine decision";
             } else if (game === 'cards') {
                 bjChips = 1000;
                 bjRoundsPlayed = 0;
@@ -14531,14 +14560,20 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         async function gameLoopTick() {
+            const token = gameLoopToken;
+            if (gameFinished || gameTickInFlight === token) return;
+            gameTickInFlight = token;
+            try {
             const gameAtTick = currentGame;
             gameSteps++;
             engineDecision = null;
             if (gameMode === 'ai') {
                 try {
-                    engineDecision = await engineStep(gameAtTick, buildObservation(gameAtTick));
+                    const decision = await engineStep(gameAtTick, buildObservation(gameAtTick), token);
+                    if (!decision || token !== gameLoopToken || gameAtTick !== currentGame || gameMode !== 'ai') return;
+                    engineDecision = decision;
                 } catch (error) {
-                    pauseForEngineError(error);
+                    if (token === gameLoopToken) pauseForEngineError(error);
                     return;
                 }
                 // The user switched games or handed control back to the player
@@ -14563,6 +14598,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 updateThreeFps();
             }
             drawGameFrame();
+            } finally {
+                if (gameTickInFlight === token) gameTickInFlight = null;
+            }
         }
 
         // ==========================================================================
@@ -14641,10 +14679,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         function snakeStopGame(message, color) {
-            stopGameLoop();
-            telGameShield.textContent = message;
-            telGameShield.style.color = color;
-            updateGameToggleLabel();
+            finishGame(message, color);
         }
 
         function updateSnake() {
@@ -14662,54 +14697,40 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 next = {x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y};
             } else {
                 if (!engineDecision || !engineDecision.payload || !engineDecision.payload.next) {
-                    pauseForEngineError(new Error('resposta do motor sem próxima célula'));
+                    pauseForEngineError(new Error('Engine response has no next cell'));
                     return;
                 }
                 next = engineDecision.payload.next;
                 if (Math.abs(next.x - snake[0].x) + Math.abs(next.y - snake[0].y) !== 1) {
-                    pauseForEngineError(new Error('movimento não adjacente devolvido pelo motor'));
+                    pauseForEngineError(new Error('Engine returned a non-adjacent move'));
                     return;
                 }
             }
 
             if (!snakeMoveTo(next)) {
-                telGameAction.textContent = gameMode === 'human' ? "GAME OVER • reinicie e tente de novo" : "SEM MOVIMENTO SEGURO";
-                if (autoRetry) {
-                    setTimeout(() => {
-                        snakeResetState();
-                        gameSteps = 0;
-                        gameScore = 0;
-                        if (!gameRunning) {
-                            gameRunning = true;
-                            startGameLoop();
-                        }
-                        drawGameFrame();
-                    }, 700);
-                } else {
-                    snakeStopGame("🛑 Fim de jogo", "#ef4444");
-                }
+                snakeStopGame(gameMode === 'human' ? "Game over — collision" : "Game over — no safe move", "#ef4444");
                 return;
             }
 
             if (snake.length >= snakeCycle.length) {
                 snakeWon = true;
                 food = null;
-                telGameScore.textContent = `${gameScore} pts (588 segmentos)`;
-                snakeStopGame("🏆 Run perfeita: a cobra ocupou o tabuleiro inteiro", "#bbfb00");
+                telGameScore.textContent = `${gameScore} pts (588 segments)`;
+                snakeStopGame("🏆 Perfect run: snake filled the board", "#bbfb00");
                 drawGameFrame();
                 return;
             }
 
-            const dirName = snakeDir.x === 1 ? 'DIREITA' : snakeDir.x === -1 ? 'ESQUERDA' : snakeDir.y === 1 ? 'BAIXO' : 'CIMA';
+            const dirName = snakeDir.x === 1 ? 'RIGHT' : snakeDir.x === -1 ? 'LEFT' : snakeDir.y === 1 ? 'DOWN' : 'UP';
             if (gameMode === 'human') {
-                telGameAction.textContent = `JOGADOR • ${dirName}`;
-                telGameShield.textContent = "🎮 Você está no controle • regras clássicas";
+                telGameAction.textContent = `PLAYER • ${dirName}`;
+                telGameShield.textContent = "🎮 You are in control • classic rules";
                 telGameShield.style.color = "#38bdf8";
             } else {
-                telGameShield.textContent = "✓ Ciclo de Hamilton • decisão via motor ALR";
+                telGameShield.textContent = "✓ Hamiltonian cycle • decision via ALR engine";
                 telGameShield.style.color = "#10b981";
             }
-            telGameScore.textContent = `${gameScore} pts (${snake.length} segmentos)`;
+            telGameScore.textContent = `${gameScore} pts (${snake.length} segments)`;
         }
 
         // ==========================================================================
@@ -14737,7 +14758,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 if (cl.x < -60) cl.x = 580 + Math.random() * 100;
             });
 
-            // 1. Física: os obstáculos avançam; a decisão vem do motor ALR.
+            // 1. Physics: os obstáculos avançam; a decisão vem do motor ALR.
             for (let obs of obstacles) {
                 obs.x -= dinoSpeed;
             }
@@ -14752,7 +14773,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     }
                 }
                 dinoDucking = playerInput.duck && dinoY >= 320;
-                telGameAction.textContent = dinoDucking ? "AGACHADO • JOGADOR" : "CORRENDO • JOGADOR";
+                telGameAction.textContent = dinoDucking ? "DUCKING • PLAYER" : "RUNNING • PLAYER";
             } else {
                 // The action is whatever the Rust policy returned for this observation.
                 const action = engineDecision ? engineDecision.action : 'RUN';
@@ -14766,7 +14787,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 } else {
                     dinoDucking = false;
                 }
-                telGameShield.textContent = `🧠 Dino • ${action} via motor ALR`;
+                telGameShield.textContent = `🧠 Dino • ${action} via ALR engine`;
                 telGameShield.style.color = "#10b981";
             }
 
@@ -14786,15 +14807,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     dinoBox.y + dinoBox.h > obsBox.y) {
                     // Colisão confirmada
                     dinoDead = true;
-                    telGameShield.textContent = "🛑 COLISÃO COM OBSTÁCULO! Fim de Jogo";
-                    telGameShield.style.color = "#ef4444";
-                    if (autoRetry) {
-                        stopGameLoop();
-                        setTimeout(() => initGameCanvas('dino', true), 700);
-                    } else {
-                        stopGameLoop();
-                        btnGameToggleAi.innerHTML = `<span>▶ Iniciar IA Autônoma</span>`;
-                    }
+                    finishGame("Game over — obstacle collision");
                     return;
                 }
 
@@ -14809,19 +14822,21 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             }
 
             telGameScore.textContent = `${gameScore} pts`;
-            telGameShield.textContent = "✓ IA Cinemática Ativa • Esquiva Perfeita";
+            telGameShield.textContent = "✓ Running • obstacle avoidance";
             telGameShield.style.color = "#10b981";
         }
 
         // ==========================================================================
-        // 3. PONG 2D: DOIS JOGADORES IA & ACELERAÇÃO CONTÍNUA (NÃO PARA ATÉ ALGUÉM PERDER)
+        // 3. PONG 2D: DOIS PLAYERES IA & ACELERAÇÃO CONTÍNUA (NÃO PARA ATÉ ALGUÉM PERDER)
         // ==========================================
         function updatePong() {
+            const previousX = pongBall.x;
             pongBall.x += pongBall.vx;
             pongBall.y += pongBall.vy;
 
             // Colisão com as bordas superior e inferior
             if (pongBall.y <= 12 || pongBall.y >= 408) {
+                pongBall.y = pongBall.y <= 12 ? 24 - pongBall.y : 816 - pongBall.y;
                 pongBall.vy = -pongBall.vy;
             }
 
@@ -14835,7 +14850,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 if (pongPaddleR + 30 < targetYR) pongPaddleR += 8;
                 else if (pongPaddleR + 30 > targetYR) pongPaddleR -= 8;
                 pongPaddleR = Math.max(10, Math.min(350, pongPaddleR));
-                telGameAction.textContent = "JOGADOR • W / S ou ↑ / ↓";
+                telGameAction.textContent = "PLAYER • W / S or ↑ / ↓";
             } else {
                 // Both paddles are moved by the action returned from the Rust engine.
                 const leftAction = engineDecision ? engineDecision.action : 'STAY';
@@ -14847,29 +14862,31 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 if (rightAction === 'UP') pongPaddleR -= 9;
                 else if (rightAction === 'DOWN') pongPaddleR += 9;
                 pongPaddleR = Math.max(10, Math.min(350, pongPaddleR));
-                telGameShield.textContent = `🧠 Pong • L:${leftAction} R:${rightAction} via motor ALR`;
+                telGameShield.textContent = `🧠 Pong • L:${leftAction} R:${rightAction} via ALR engine`;
                 telGameShield.style.color = "#10b981";
             }
 
-            // Rebatida Raquete Esquerda (Azul)
-            if (pongBall.x <= 36 && pongBall.x >= 20 && pongBall.y >= pongPaddleL - 6 && pongBall.y <= pongPaddleL + 66) {
+            // Rebatida Raquete Esquerda (Blue)
+            if (pongBall.vx < 0 && previousX >= 36 && pongBall.x <= 36 && pongBall.y >= pongPaddleL - 6 && pongBall.y <= pongPaddleL + 66) {
                 pongRally++;
+                pongBall.x = 36;
                 pongCurrentSpeed = Math.min(36.0, pongCurrentSpeed * 1.045 + 0.3); // ACELERAÇÃO CONTÍNUA SEM PARAR!
                 pongBall.vx = pongCurrentSpeed;
                 const hitDelta = (pongBall.y - (pongPaddleL + 30)) / 30;
                 pongBall.vy = hitDelta * (pongCurrentSpeed * 0.65);
-                telGameShield.textContent = `⚡ Rally Contínuo: ${pongRally} toques!`;
+                telGameShield.textContent = `⚡ Rally: ${pongRally} hits!`;
                 telGameShield.style.color = "#bbfb00";
             }
 
-            // Rebatida Raquete Direita (Neon)
-            if (pongBall.x >= 524 && pongBall.x <= 540 && pongBall.y >= pongPaddleR - 6 && pongBall.y <= pongPaddleR + 66) {
+            // Rebatida Raquete Direita (Green)
+            if (pongBall.vx > 0 && previousX <= 524 && pongBall.x >= 524 && pongBall.y >= pongPaddleR - 6 && pongBall.y <= pongPaddleR + 66) {
                 pongRally++;
+                pongBall.x = 524;
                 pongCurrentSpeed = Math.min(36.0, pongCurrentSpeed * 1.045 + 0.3); // ACELERAÇÃO CONTÍNUA SEM PARAR!
                 pongBall.vx = -pongCurrentSpeed;
                 const hitDelta = (pongBall.y - (pongPaddleR + 30)) / 30;
                 pongBall.vy = hitDelta * (pongCurrentSpeed * 0.65);
-                telGameShield.textContent = `⚡ Rally Contínuo: ${pongRally} toques!`;
+                telGameShield.textContent = `⚡ Rally: ${pongRally} hits!`;
                 telGameShield.style.color = "#bbfb00";
             }
 
@@ -14877,16 +14894,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             const PONG_WINNING_SCORE = 7;
             if (pongBall.x < 0) {
                 pongScoreR++;
+                telGameScore.textContent = `${pongScoreL} (Blue) : ${pongScoreR} (Green)`;
                 if (pongScoreR >= PONG_WINNING_SCORE) {
-                    telGameShield.textContent = `🏆 Verde venceu o match (${pongScoreR} x ${pongScoreL})! Reiniciando...`;
-                    telGameShield.style.color = "#bbfb00";
-                    if (autoRetry) {
-                        restartGameAfter(1600, () => initGameCanvas('pong'));
-                    } else {
-                        clearInterval(gameInterval);
-                        gameRunning = false;
-                        btnGameToggleAi.innerHTML = `<span>▶ Iniciar IA Autônoma</span>`;
-                    }
+                    finishGame(`🏆 Green wins — final score ${pongScoreL}:${pongScoreR}`, "#bbfb00");
                     return;
                 }
                 // O JOGO É CONTÍNUO: ninguém ganhou o match ainda, continua acelerando!
@@ -14895,23 +14905,16 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
             if (pongBall.x > 560) {
                 pongScoreL++;
+                telGameScore.textContent = `${pongScoreL} (Blue) : ${pongScoreR} (Green)`;
                 if (pongScoreL >= PONG_WINNING_SCORE) {
-                    telGameShield.textContent = `🏆 Azul venceu o match (${pongScoreL} x ${pongScoreR})! Reiniciando...`;
-                    telGameShield.style.color = "#38bdf8";
-                    if (autoRetry) {
-                        restartGameAfter(1600, () => initGameCanvas('pong'));
-                    } else {
-                        clearInterval(gameInterval);
-                        gameRunning = false;
-                        btnGameToggleAi.innerHTML = `<span>▶ Iniciar IA Autônoma</span>`;
-                    }
+                    finishGame(`🏆 Blue wins — final score ${pongScoreL}:${pongScoreR}`, "#38bdf8");
                     return;
                 }
                 // O JOGO É CONTÍNUO: ninguém ganhou o match ainda, continua acelerando!
                 servePongBall(-1);
             }
 
-            telGameScore.textContent = `${pongScoreL} (Azul) : ${pongScoreR} (Neon)`;
+            telGameScore.textContent = `${pongScoreL} (Blue) : ${pongScoreR} (Green)`;
         }
 
         function servePongBall(dir) {
@@ -14924,7 +14927,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 vx: dir * pongCurrentSpeed,
                 vy: (Math.random() * 6 - 3)
             };
-            telGameShield.textContent = `Ponto! Saque contínuo (${pongScoreL} x ${pongScoreR}) • ${pongCurrentSpeed.toFixed(1)} px/f`;
+            telGameShield.textContent = `Point scored! Next serve (${pongScoreL} x ${pongScoreR}) • ${pongCurrentSpeed.toFixed(1)} px/f`;
         }
 
         // ==========================================================================
@@ -14936,9 +14939,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             bjPlayerCards = [randomCard(), randomCard()];
             bjDealerCards = [randomCard(), randomCard()];
             bjRoundOver = false;
-            bjStatusText = "Avaliando mão...";
+            bjStatusText = "Evaluating hand...";
             bjRoundsPlayed++;
-            telGameScore.textContent = `Fichas: $${bjChips} │ Mão #${bjRoundsPlayed}`;
+            telGameScore.textContent = `Chips: $${bjChips} │ Hand #${bjRoundsPlayed}`;
         }
 
         function getHandValue(cards) {
@@ -14949,17 +14952,11 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         function updateBlackjackAutoplay() {
-            if (bjRoundOver) {
-                if (autoRetry && !bjRetryScheduled) {
-                    bjRetryScheduled = true;
-                    setTimeout(() => { bjRetryScheduled = false; initBlackjackRound(); }, 1200);
-                }
-                return;
-            }
+            if (bjRoundOver) return;
 
             if (gameMode === 'human') {
-                telGameAction.textContent = `JOGADOR • H pedir carta • S parar (mão ${getHandValue(bjPlayerCards)})`;
-                telGameShield.textContent = "🎮 Sua vez • H / S";
+                telGameAction.textContent = `PLAYER • H hit • S stand (hand ${getHandValue(bjPlayerCards)})`;
+                telGameShield.textContent = "🎮 Your turn • H / S";
                 telGameShield.style.color = "#38bdf8";
                 return;
             }
@@ -14976,10 +14973,10 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
             if (getHandValue(bjPlayerCards) > 21) {
                 bjRoundOver = true;
-                bjStatusText = "💀 IA ESTOUROU (BUST)! CRUPIÊ VENCEU";
+                bjStatusText = "💀 ALR BUSTS! DEALER WINS";
                 bjChips -= 50;
-                telGameScore.textContent = `Fichas: $${bjChips} │ Mão #${bjRoundsPlayed}`;
-                if (autoRetry) setTimeout(initBlackjackRound, 1200);
+                telGameScore.textContent = `Chips: $${bjChips} │ Hand #${bjRoundsPlayed}`;
+                finishBlackjackRound();
             }
         }
 
@@ -14993,16 +14990,27 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             bjRoundOver = true;
 
             if (dVal > 21 || pVal > dVal) {
-                bjStatusText = "🏆 VITÓRIA DA IA ALR!";
+                bjStatusText = "🏆 ALR WINS!";
                 bjChips += 100;
             } else if (pVal === dVal) {
-                bjStatusText = "🤝 EMPATE (PUSH)!";
+                bjStatusText = "🤝 DRAW (PUSH)!";
             } else {
-                bjStatusText = "💀 CRUPIÊ VENCEU!";
+                bjStatusText = "💀 DEALER WINS!";
                 bjChips -= 50;
             }
-            telGameScore.textContent = `Fichas: $${bjChips} │ Mão #${bjRoundsPlayed}`;
-            if (autoRetry) setTimeout(initBlackjackRound, 1200);
+            telGameScore.textContent = `Chips: $${bjChips} │ Hand #${bjRoundsPlayed}`;
+            finishBlackjackRound();
+        }
+
+        function finishBlackjackRound() {
+            bjChips = Math.max(0, bjChips);
+            telGameScore.textContent = `Chips: $${bjChips} │ Hand #${bjRoundsPlayed}`;
+            if (bjChips === 0) {
+                bjStatusText += " • Bankroll exhausted";
+                finishGame(bjStatusText);
+            } else {
+                finishGame(bjStatusText, '#38bdf8', initBlackjackRound);
+            }
         }
 
         // ==========================================================================
@@ -15027,8 +15035,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             bmEnemies = [{ x: 11, y: 7, dir: -1 }, { x: 7, y: 5, dir: 1 }];
             bmBombs = [];
             bmFlames = [];
-            telGameAction.textContent = "aguardando decisão do motor";
-            telGameShield.textContent = "✓ Bomberman Vivo • Cobertura Ativa";
+            telGameAction.textContent = "Waiting for engine decision";
+            telGameShield.textContent = "✓ Bomberman alive";
             telGameShield.style.color = "#10b981";
         }
 
@@ -15050,7 +15058,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             else if (action === 'MOVE_LEFT') bmPlayerMove(-1, 0);
             else if (action === 'MOVE_RIGHT') bmPlayerMove(1, 0);
             else if (action === 'PLACE_BOMB') bmPlayerBomb();
-            telGameShield.textContent = `🧠 Bomberman • ${action} via motor ALR`;
+            telGameShield.textContent = `🧠 Bomberman • ${action} via ALR engine`;
             telGameShield.style.color = "#10b981";
         }
 
@@ -15075,19 +15083,20 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 // Colisão com o Bomberman
                 if (e.x === bmPlayer.x && e.y === bmPlayer.y) {
                     bmPlayer.alive = false;
-                    telGameShield.textContent = "💀 BOMBERMAN FOI CAPTURADO PELO INIMIGO!";
+                    telGameShield.textContent = "💀 BOMBERMAN CAUGHT BY AN ENEMY!";
                     telGameShield.style.color = "#ef4444";
-                    if (autoRetry) restartGameAfter(1000, initBombermanGrid);
+                    finishGame("Game over — caught by an enemy");
                     return;
                 }
             });
+            if (!bmPlayer.alive) return;
 
             // 2. Comportamento Tático do Bomberman
             if (gameMode === 'human') {
                 if (bmBombs.length > 0 && bmIsDangerZone(bmPlayer.x, bmPlayer.y)) {
-                    telGameAction.textContent = "⚠️ ZONA DE PERIGO • SAIA DA CRUZ DE FOGO";
+                    telGameAction.textContent = "⚠️ DANGER ZONE • LEAVE THE BLAST AREA";
                 } else {
-                    telGameAction.textContent = "JOGADOR • setas movem • Espaço arma a bomba";
+                    telGameAction.textContent = "PLAYER • arrows move • Space plants bomb";
                 }
                         } else {
                 applyBombermanEngineAction();
@@ -15116,9 +15125,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                         // Verifica se atingiu o próprio jogador
                         if (f.x === bmPlayer.x && f.y === bmPlayer.y) {
                             bmPlayer.alive = false;
-                            telGameShield.textContent = "💀 BOMBERMAN FOI ATINGIDO PELA EXPLOSÃO!";
+                            telGameShield.textContent = "💀 BOMBERMAN HIT BY BLAST!";
                             telGameShield.style.color = "#ef4444";
-                            if (autoRetry) restartGameAfter(1000, initBombermanGrid);
+                            finishGame("Game over — caught in the blast");
                             return;
                         }
 
@@ -15139,13 +15148,15 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     }
 
                     bmBombs.splice(i, 1);
-                    telGameShield.textContent = `💥 Detonação • Placar: ${gameScore} pts`;
+                    telGameShield.textContent = `💥 Blast • Score: ${gameScore} pts`;
 
                     if (bmEnemies.length === 0) {
-                        telGameAction.textContent = "🏆 FASE VENCIDA! TODOS INIMIGOS ELIMINADOS!";
-                        telGameShield.textContent = "🏆 Vitória da IA ALR!";
+                        telGameAction.textContent = "🏆 VICTORY! ALL ENEMIES ELIMINATED!";
+                        telGameShield.textContent = "🏆 ALR wins!";
                         telGameShield.style.color = "#bbfb00";
-                        if (autoRetry) setTimeout(initBombermanGrid, 1800);
+                        telGameScore.textContent = `${gameScore} pts │ Enemies: 0`;
+                        finishGame("Victory — all enemies eliminated", "#bbfb00");
+                        return;
                     }
                 }
             }
@@ -15155,14 +15166,27 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 bmFlames = [];
             }
 
-            telGameScore.textContent = `${gameScore} pts │ Inimigos: ${bmEnemies.length}`;
+            telGameScore.textContent = `${gameScore} pts │ Enemies: ${bmEnemies.length}`;
         }
 
         // ==========================================================================
         // 6. THREE.JS FPS 3D REAL (WEBGL)
         // ==========================================
         function initThreeFps() {
-            if (!window.THREE) return;
+            if (!window.THREE) {
+                finishGame("FPS unavailable — Three.js failed to load");
+                return;
+            }
+            if (threeScene) {
+                threeScene.traverse(object => {
+                    if (object.geometry) object.geometry.dispose();
+                    if (object.material) {
+                        const materials = Array.isArray(object.material) ? object.material : [object.material];
+                        materials.forEach(material => material.dispose());
+                    }
+                });
+            }
+            if (threeRenderer) threeRenderer.dispose();
             threeContainer.innerHTML = "";
 
             threeScene = new THREE.Scene();
@@ -15176,7 +15200,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             threeRenderer.setSize(560, 420);
             threeContainer.appendChild(threeRenderer.domElement);
             threeRenderer.domElement.addEventListener('click', (e) => {
-                if (gameMode === 'human' && currentGame === 'fps') fpsPlayerShoot(e.clientX, e.clientY);
+                if (!gameFinished && gameRunning && gameMode === 'human' && currentGame === 'fps') fpsPlayerShoot(e.clientX, e.clientY);
             });
 
             const ambient = new THREE.AmbientLight(0xffffff, 0.5);
@@ -15218,20 +15242,35 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
             threeAmmo = 30;
             threeKills = 0;
+            updateFpsScore();
             threeRenderer.render(threeScene, threeCamera);
+        }
+
+        function updateFpsScore() {
+            telGameScore.textContent = `${gameScore} pts │ Targets: ${threeKills}/${FPS_TARGET_GOAL} │ Ammo: ${threeAmmo}`;
+        }
+
+        function finishFpsIfNeeded() {
+            updateFpsScore();
+            if (threeKills >= FPS_TARGET_GOAL) {
+                finishGame("Victory — target goal reached", "#bbfb00");
+            } else if (threeAmmo === 0) {
+                finishGame("Game over — ammunition exhausted");
+            }
         }
 
         function applyFpsEngineAction() {
             const action = engineDecision ? engineDecision.action : 'STAY';
             if (action !== 'SHOOT') {
-                telGameShield.textContent = `🧠 FPS • ${action} via motor ALR`;
+                telGameShield.textContent = `🧠 FPS • ${action} via ALR engine`;
                 telGameShield.style.color = "#10b981";
                 return;
             }
             const id = (engineDecision && engineDecision.payload) ? engineDecision.payload.target_id : undefined;
             const target = threeTargets[id];
-            if (!target || !threeScene || !window.THREE) return;
+            if (!target || !threeScene || !window.THREE || threeAmmo <= 0 || gameFinished) return;
 
+            threeAmmo--;
             target.userData.hp -= 50;
             if (threeGun) threeGun.position.z = 3.9;
 
@@ -15242,7 +15281,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             const laserMat = new THREE.LineBasicMaterial({ color: 0xbbfb00, linewidth: 2 });
             const laser = new THREE.Line(laserGeom, laserMat);
             threeScene.add(laser);
-            setTimeout(() => threeScene.remove(laser), 80);
+            const scene = threeScene;
+            setTimeout(() => { scene.remove(laser); laserGeom.dispose(); laserMat.dispose(); }, 80);
 
             if (target.userData.hp <= 0) {
                 target.userData.hp = 100;
@@ -15250,9 +15290,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 threeKills++;
                 gameScore += 50;
             }
-            telGameScore.textContent = `${gameScore} pts │ Kills: ${threeKills}`;
-            telGameShield.textContent = `🧠 FPS • SHOOT #${id} via motor ALR`;
+            telGameShield.textContent = `🧠 FPS • SHOOT #${id} via ALR engine`;
             telGameShield.style.color = "#10b981";
+            finishFpsIfNeeded();
         }
 
         function updateThreeFps() {
@@ -15291,23 +15331,23 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             wormsTurn = 'L';
             wormsWind = (Math.random() * 6 - 3).toFixed(1);
             wormsMissile = null;
-            telGameAction.textContent = "aguardando decisão do motor";
-            telGameScore.textContent = `Worm-ALR: 100 HP │ Inimigo: 100 HP`;
+            telGameAction.textContent = "Waiting for engine decision";
+            telGameScore.textContent = `Worm-ALR: 100 HP │ Opponent: 100 HP`;
         }
 
         function updateWorms() {
             if (!wormsMissile) {
                 const humanTurn = gameMode === 'human' && wormsTurn === 'L';
                 if (humanTurn && !playerInput.fire) {
-                    telGameAction.textContent = `SUA VEZ • Ângulo ${wormL.angle}° • Força ${wormL.power} • Vento ${wormsWind} m/s (setas + Espaço)`;
-                    telGameShield.textContent = "🎮 Ajuste a mira e pressione Espaço";
+                    telGameAction.textContent = `YOUR TURN • Angle ${wormL.angle}° • Power ${wormL.power} • Wind ${wormsWind} m/s (arrows + Space)`;
+                    telGameShield.textContent = "🎮 Aim and press Space";
                     telGameShield.style.color = "#38bdf8";
                     return;
                 }
                 playerInput.fire = false;
                 if (gameMode === 'ai') {
                     if (!engineDecision || !engineDecision.payload) {
-                        pauseForEngineError(new Error('worms sem solução de mira'));
+                        pauseForEngineError(new Error('Worms engine returned no aiming solution'));
                         return;
                     }
                     const angle = engineDecision.payload.angle;
@@ -15331,21 +15371,21 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     trail: []
                 };
             } else {
-                // Física Balística Real com Gravidade e Vento
+                // Physics Balística Real com Gravidade e Wind
                 wormsMissile.trail.push({x: wormsMissile.x, y: wormsMissile.y});
                 if (wormsMissile.trail.length > 12) wormsMissile.trail.shift();
 
                 wormsMissile.x += wormsMissile.vx;
                 wormsMissile.y += wormsMissile.vy;
                 wormsMissile.vy += 0.35; // Gravidade
-                wormsMissile.vx += parseFloat(wormsWind) * 0.015; // Vento
+                wormsMissile.vx += parseFloat(wormsWind) * 0.015; // Wind
 
                 // CORREÇÃO: DETECÇÃO DE TIRO FORA DA TELA (NÃO TRAVA MAIS O JOGO)
                 if (wormsMissile.x < -20 || wormsMissile.x > 580 || wormsMissile.y > 450) {
                     wormsMissile = null;
                     wormsTurn = (wormsTurn === 'L') ? 'R' : 'L';
                     wormsWind = (Math.random() * 6 - 3).toFixed(1);
-                    telGameShield.textContent = `💨 Tiro fora do terreno • turno Worm-${wormsTurn === 'L' ? 'ALR' : 'Inimigo'}`;
+                    telGameShield.textContent = `💨 Shot missed • turn Worm-${wormsTurn === 'L' ? 'ALR' : 'Opponent'}`;
                     return;
                 }
 
@@ -15373,16 +15413,16 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
                     // Checa Fim de Jogo
                     if (wormL.hp <= 0 || wormR.hp <= 0) {
-                        const winner = (wormL.hp > 0) ? "Worm-ALR Venceu!" : "Inimigo Venceu!";
-                        telGameShield.textContent = `🏆 Fim de batalha: ${winner}`;
-                        if (autoRetry) restartGameAfter(1500, initWormsTerrain);
+                        const winner = (wormL.hp > 0) ? "ALR worm wins!" : "Opponent wins!";
+                        telGameScore.textContent = `ALR: ${wormL.hp} HP │ Opponent: ${wormR.hp} HP`;
+                        finishGame(`🏆 Battle ended: ${winner}`, "#bbfb00");
                         return;
                     }
 
                     wormsTurn = (wormsTurn === 'L') ? 'R' : 'L';
                     wormsWind = (Math.random() * 6 - 3).toFixed(1);
-                    telGameShield.textContent = `💥 Cratera aberta • turno Worm-${wormsTurn === 'L' ? 'ALR' : 'Inimigo'} (vento ${wormsWind} m/s)`;
-                    telGameScore.textContent = `Worm-ALR: ${wormL.hp} HP │ Inimigo: ${wormR.hp} HP`;
+                    telGameShield.textContent = `💥 Crater formed • turn Worm-${wormsTurn === 'L' ? 'ALR' : 'Opponent'} (wind ${wormsWind} m/s)`;
+                    telGameScore.textContent = `Worm-ALR: ${wormL.hp} HP │ Opponent: ${wormR.hp} HP`;
                 }
             }
         }
@@ -15436,8 +15476,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             tetrisBag = [];
             tetrisPiece = getNextTetrisPiece();
             tetrisNext = getNextTetrisPiece();
-            telGameAction.textContent = "aguardando decisão do motor";
-            telGameShield.textContent = "✓ Política Dellacherie executada no motor Rust";
+            telGameAction.textContent = "Waiting for engine decision";
+            telGameShield.textContent = "✓ Dellacherie policy running in Rust";
             telGameShield.style.color = "#10b981";
         }
 
@@ -15452,7 +15492,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             tetrisPiece.shape = payload.rotation;
             tetrisPiece.x = Math.max(0, Math.min(10 - width, payload.column));
             tetrisPlannedPiece = tetrisPiece;
-            telGameShield.textContent = `🧠 Tetris • rotação ${payload.rotation.length}×${width} na coluna ${tetrisPiece.x}`;
+            telGameShield.textContent = `🧠 Tetris • rotation ${payload.rotation.length}×${width} at column ${tetrisPiece.x}`;
             telGameShield.style.color = "#10b981";
         }
 
@@ -15475,11 +15515,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             tetrisNext = getNextTetrisPiece();
 
             if (checkTetrisCollision(tetrisPiece.x, tetrisPiece.y, tetrisPiece.shape)) {
-                telGameShield.textContent = "🛑 Tabuleiro Cheio! Reiniciando...";
-                telGameShield.style.color = "#ef4444";
-                if (autoRetry) restartGameAfter(1000, initTetris);
+                finishGame("Game over — board is full");
             } else {
-                telGameShield.textContent = gameMode === 'human' ? "🎮 Você está no controle" : "✓ Decisão de posicionamento via motor ALR";
+                telGameShield.textContent = gameMode === 'human' ? "🎮 You are in control" : "✓ Placement decision via ALR engine";
                 telGameShield.style.color = gameMode === 'human' ? "#38bdf8" : "#10b981";
             }
         }
@@ -15525,7 +15563,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             if (linesCleared > 0) {
                 const pts = linesCleared === 4 ? 800 : linesCleared * 120;
                 gameScore += pts;
-                telGameShield.textContent = `💥 ${linesCleared} ${linesCleared === 1 ? 'linha limpa' : 'linhas limpas'} (+${pts} pts)`;
+                telGameShield.textContent = `💥 ${linesCleared} ${linesCleared === 1 ? 'line cleared' : 'lines cleared'} (+${pts} pts)`;
                 telGameScore.textContent = `${gameScore} pts`;
             }
         }
@@ -15551,19 +15589,19 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             const ranks = [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11];
             bjPlayerCards.push(ranks[Math.floor(Math.random() * ranks.length)]);
             const pVal = getHandValue(bjPlayerCards);
-            telGameAction.textContent = `JOGADOR • HIT (mão ${pVal})`;
+            telGameAction.textContent = `PLAYER • HIT (hand ${pVal})`;
             if (pVal > 21) {
                 bjRoundOver = true;
-                bjStatusText = "💀 VOCÊ ESTOUROU (BUST)! CRUPIÊ VENCEU";
+                bjStatusText = "💀 YOU BUST! DEALER WINS";
                 bjChips -= 50;
-                telGameScore.textContent = `Fichas: $${bjChips} │ Mão #${bjRoundsPlayed}`;
-                if (autoRetry) setTimeout(initBlackjackRound, 1200);
+                telGameScore.textContent = `Chips: $${bjChips} │ Hand #${bjRoundsPlayed}`;
+                finishBlackjackRound();
             }
         }
 
         function blackjackStand() {
             if (gameMode !== 'human' || bjRoundOver) return;
-            telGameAction.textContent = "JOGADOR • STAND";
+            telGameAction.textContent = "PLAYER • STAND";
             resolveDealerHand();
         }
 
@@ -15583,14 +15621,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             if (bmBombs.some(b => b.x === bmPlayer.x && b.y === bmPlayer.y)) return;
             bmBombs.push({x: bmPlayer.x, y: bmPlayer.y, timer: 14});
             bmPlayer.cooldown = 18;
-            telGameShield.textContent = "💣 Bomba armada (PLACE_BOMB)";
+            telGameShield.textContent = "💣 Bomb planted (PLACE_BOMB)";
         }
 
         function tetrisPlayerMove(dx) {
             if (!tetrisPiece) return;
             if (!checkTetrisCollision(tetrisPiece.x + dx, tetrisPiece.y, tetrisPiece.shape)) {
                 tetrisPiece.x += dx;
-                telGameAction.textContent = `JOGADOR • PEÇA [${tetrisPiece.type}] COL ${tetrisPiece.x}`;
+                telGameAction.textContent = `PLAYER • PIECE [${tetrisPiece.type}] COL ${tetrisPiece.x}`;
             }
         }
 
@@ -15620,7 +15658,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         function fpsPlayerShoot(clientX, clientY) {
-            if (!threeScene || !window.THREE || threeTargets.length === 0) return;
+            if (gameFinished || !threeScene || !window.THREE || threeTargets.length === 0 || threeAmmo <= 0) return;
+            threeAmmo--;
             const rect = threeRenderer.domElement.getBoundingClientRect();
             const ndc = new THREE.Vector2(
                 ((clientX - rect.left) / rect.width) * 2 - 1,
@@ -15630,13 +15669,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             raycaster.setFromCamera(ndc, threeCamera);
             const hits = raycaster.intersectObjects(threeTargets, true);
             if (hits.length === 0) {
-                telGameAction.textContent = "💨 TIRO PERDIDO • clique no alvo";
+                telGameAction.textContent = "💨 MISSED SHOT • click the target";
                 if (threeGun) threeGun.position.z = 3.9;
+                finishFpsIfNeeded();
                 return;
             }
             let target = hits[0].object;
             while (target && !threeTargets.includes(target)) target = target.parent;
-            if (!target) return;
+            if (!target) { finishFpsIfNeeded(); return; }
 
             target.userData.hp -= 50;
             if (threeGun) threeGun.position.z = 3.9;
@@ -15648,7 +15688,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             const laserMat = new THREE.LineBasicMaterial({ color: 0xbbfb00, linewidth: 2 });
             const laser = new THREE.Line(laserGeom, laserMat);
             threeScene.add(laser);
-            setTimeout(() => threeScene.remove(laser), 80);
+            const scene = threeScene;
+            setTimeout(() => { scene.remove(laser); laserGeom.dispose(); laserMat.dispose(); }, 80);
 
             if (target.userData.hp <= 0) {
                 target.userData.hp = 100;
@@ -15656,8 +15697,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 threeKills++;
                 gameScore += 50;
             }
-            telGameAction.textContent = `🎯 JOGADOR • ACERTO (Abates: ${threeKills})`;
-            telGameScore.textContent = `${gameScore} pts │ Kills: ${threeKills}`;
+            telGameAction.textContent = `🎯 PLAYER • HIT (Kills: ${threeKills})`;
+            finishFpsIfNeeded();
             threeRenderer.render(threeScene, threeCamera);
         }
 
@@ -15667,7 +15708,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         ]);
 
         document.addEventListener('keydown', (e) => {
-            if (gameMode !== 'human' || !isGamesViewActive()) return;
+            if (gameFinished || gameMode !== 'human' || !isGamesViewActive()) return;
             const target = e.target;
             if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
             const key = e.key;
@@ -15813,11 +15854,11 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 gameCtx.beginPath(); gameCtx.moveTo(280, 0); gameCtx.lineTo(280, 420); gameCtx.stroke();
                 gameCtx.setLineDash([]);
 
-                // Raquete Esquerda (Azul)
+                // Raquete Esquerda (Blue)
                 gameCtx.fillStyle = "#38bdf8";
                 gameCtx.fillRect(20, pongPaddleL, 12, 60);
 
-                // Raquete Direita (Neon)
+                // Raquete Direita (Green)
                 gameCtx.fillStyle = "#bbfb00";
                 gameCtx.fillRect(528, pongPaddleR, 12, 60);
 
@@ -15832,7 +15873,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
                 gameCtx.font = "bold 13px 'Inter', sans-serif";
                 gameCtx.fillStyle = "#94a3b8";
-                gameCtx.fillText("CRUPIÊ (DEALER)", 40, 40);
+                gameCtx.fillText("DEALER", 40, 40);
 
                 bjDealerCards.forEach((c, idx) => {
                     const cx = 40 + idx * 80;
@@ -15848,7 +15889,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 });
 
                 gameCtx.fillStyle = "#bbfb00";
-                gameCtx.fillText(`JOGADOR IA ALR (Total: ${getHandValue(bjPlayerCards)})`, 40, 200);
+                gameCtx.fillText(`ALR PLAYER (Total: ${getHandValue(bjPlayerCards)})`, 40, 200);
 
                 bjPlayerCards.forEach((c, idx) => {
                     const cx = 40 + idx * 80;
@@ -15864,7 +15905,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 });
 
                 gameCtx.font = "bold 14px 'Inter', sans-serif";
-                gameCtx.fillStyle = bjStatusText.includes('VITÓRIA') ? "#bbfb00" : bjStatusText.includes('ESTOUROU') ? "#ef4444" : "#38bdf8";
+                gameCtx.fillStyle = bjStatusText.includes('WINS') ? "#bbfb00" : bjStatusText.includes('BUST') ? "#ef4444" : "#38bdf8";
                 gameCtx.fillText(bjStatusText, 40, 360);
             } else if (currentGame === 'bomberman') {
                 for (let y = 0; y < 9; y++) {
@@ -15910,11 +15951,11 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 gameCtx.fillRect(0, 0, 560, 32);
                 gameCtx.font = "bold 11px 'Inter', sans-serif";
                 gameCtx.fillStyle = "#bbfb00";
-                gameCtx.fillText(`🎯 WORM-ALR (VERDE): ${wormL.hp} HP`, 20, 20);
+                gameCtx.fillText(`🎯 WORM-ALR (GREEN): ${wormL.hp} HP`, 20, 20);
                 gameCtx.fillStyle = "#38bdf8";
-                gameCtx.fillText(`💨 VENTO: ${wormsWind} m/s`, 230, 20);
+                gameCtx.fillText(`💨 WIND: ${wormsWind} m/s`, 230, 20);
                 gameCtx.fillStyle = "#ef4444";
-                gameCtx.fillText(`👾 INIMIGO: ${wormR.hp} HP`, 420, 20);
+                gameCtx.fillText(`👾 OPPONENT: ${wormR.hp} HP`, 420, 20);
 
                 // Terreno Destrutível
                 gameCtx.fillStyle = "#14532d";
@@ -15949,7 +15990,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     });
                 }
             } else if (currentGame === 'tetris') {
-                // Tabuleiro Tetris 10x20 Expandido
+                // Tabuleiro Tetris 10×20
                 const startX = 160, startY = 20, blockSize = 19;
                 gameCtx.strokeStyle = "#334155";
                 gameCtx.lineWidth = 2;
@@ -16009,7 +16050,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 gameCtx.strokeRect(nextBoxX, startY, 90, 80);
                 gameCtx.fillStyle = "#94a3b8";
                 gameCtx.font = "bold 10px sans-serif";
-                gameCtx.fillText("PRÓXIMA PEÇA", nextBoxX + 8, startY + 18);
+                gameCtx.fillText("NEXT PIECE", nextBoxX + 8, startY + 18);
 
                 if (tetrisNext) {
                     gameCtx.fillStyle = tetrisNext.color;
@@ -22195,28 +22236,6 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     under_500_threshold: { type: "noul", proposition: "The charge amount is at most USD 500" },
                     urgency_score: { type: "score", instructions: "Rate billing urgency from 0 to 3", min: 0.0, max: 3.0, direction: "ascending", levels: ["0: informational billing question", "1: minor delayed invoice sync", "2: confirmed duplicate charge requiring operator refund", "3: large systemic outage impacting multiple accounts"] }
                 }
-            }
-        };
-
-        window.gdSetLang = function(lang) {
-            const en = document.getElementById('gd-lang-en');
-            const pt = document.getElementById('gd-lang-pt');
-            if (en) en.classList.toggle('active', lang === 'en');
-            if (pt) pt.classList.toggle('active', lang === 'pt');
-            const title = document.getElementById('gd-title');
-            const sub = document.getElementById('gd-subtitle');
-            const runBtn = document.getElementById('gd-btn-run');
-            const diffBtn = document.getElementById('gd-btn-diff');
-            if (lang === 'pt') {
-                if (title) title.textContent = 'ALR Decisions Baseado em Evidências & Aprenda Uma Vez, Decida Localmente';
-                if (sub) sub.textContent = 'Avalia Choice, Noul e Score em lote sobre evidências compartilhadas com citações, detecção de conflitos, proteção contra prompt-injection e action_authorized = false.';
-                if (runBtn) runBtn.textContent = '⚡ Avaliar Decisões em CPU Local';
-                if (diffBtn) diffBtn.textContent = '🔁 Comparar Cold-Start vs Local Grounded';
-            } else {
-                if (title) title.textContent = 'Evidence-Grounded Multi-Question Decisions & Learn Once, Decide Locally';
-                if (sub) sub.textContent = 'Evaluate Choice, Noul, and Score questions over shared evidence with citation spans, conflict detection, prompt-injection isolation, and strict advisory boundaries (action_authorized = false).';
-                if (runBtn) runBtn.textContent = '⚡ Evaluate Grounded Decisions (Local CPU)';
-                if (diffBtn) diffBtn.textContent = '🔁 Compare Cold-Start vs Grounded (Learn Once)';
             }
         };
 

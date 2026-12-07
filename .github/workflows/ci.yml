@@ -86,6 +86,11 @@ jobs:
       - name: Verify Documentation Links
         run: python3 scripts/check_doc_links.py
 
+      - name: Playground interface and game lifecycle tests
+        run: |
+          node scripts/i18n_audit.mjs --check
+          node --test scripts/test_playground_games.mjs
+
       - name: Test Development Partition Audit
         run: |
           python3 -m unittest discover -s scripts -p test_v9_9_3_audit_dev_partitions.py -v
