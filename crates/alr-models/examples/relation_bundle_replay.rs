@@ -82,9 +82,9 @@ fn main() -> anyhow::Result<()> {
     let args: Vec<_> = std::env::args().collect();
     anyhow::ensure!(
         args.len() == 3
-            || (args.len() == 4 && args[3] == "--bench")
+            || (args.len() == 4 && matches!(args[3].as_str(), "--bench" | "--vocab-storage"))
             || (args.len() == 5 && args[3] == "--bench-threads"),
-        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N]"
+        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage]"
     );
     let workers = if args.len() == 5 {
         let n: usize = args[4].parse()?;
@@ -99,6 +99,10 @@ fn main() -> anyhow::Result<()> {
     let start = Instant::now();
     let model = RelationBundle::load(std::fs::File::open(&args[1])?, digest)?;
     let load_ns = start.elapsed().as_nanos();
+    if args.get(3).is_some_and(|s| s == "--vocab-storage") {
+        println!("{}", serde_json::to_string(&model.vocabulary_storage())?);
+        return Ok(());
+    }
     let mut input = io::stdin().lock();
     let mut output = io::BufWriter::new(io::stdout().lock());
     let mut line = String::new();

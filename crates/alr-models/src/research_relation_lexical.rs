@@ -4,7 +4,8 @@ use crate::research_relation_features::{
     structural_features_with_scratch, StructuralScaler, StructuralScratch, STRUCTURAL_DIM,
 };
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::hash_map::RandomState;
+use std::hash::BuildHasher;
 use std::io::Read;
 
 const MAGIC: &[u8; 8] = b"ALRTFI01";
@@ -30,10 +31,91 @@ pub struct LexicalScratch {
 
 #[derive(Debug)]
 struct Vocabulary {
-    terms: HashMap<String, (usize, f64)>,
+    arena: Box<[u8]>,
+    offsets: Box<[u32]>,
+    idf_indices: Box<[u16]>,
+    idfs: Box<[f64]>,
+    // Zero is empty; every occupied slot contains the original index + 1.
+    slots: Box<[u16]>,
+    hash: RandomState,
 }
 
 impl Vocabulary {
+    fn len(&self) -> usize {
+        self.idf_indices.len()
+    }
+
+    fn term(&self, index: usize) -> &[u8] {
+        &self.arena[self.offsets[index] as usize..self.offsets[index + 1] as usize]
+    }
+
+    fn find_slot(&self, term: &[u8]) -> Option<(usize, Option<usize>)> {
+        let mask = self.slots.len() - 1;
+        let mut slot = self.hash.hash_one(term) as usize & mask;
+        for _ in 0..self.slots.len() {
+            let stored = self.slots[slot];
+            if stored == 0 {
+                return Some((slot, None));
+            }
+            let index = usize::from(stored) - 1;
+            if self.term(index) == term {
+                return Some((slot, Some(index)));
+            }
+            slot = (slot + 1) & mask;
+        }
+        None
+    }
+
+    fn get(&self, term: &str) -> Option<(usize, f64)> {
+        let (_, index) = self.find_slot(term.as_bytes())?;
+        let index = index?;
+        Some((index, self.idfs[usize::from(self.idf_indices[index])]))
+    }
+
+    fn from_parts(arena: Vec<u8>, offsets: Vec<u32>, weights: Vec<f64>) -> Result<Self, HeadError> {
+        let count = weights.len();
+        let mut idfs = weights.clone();
+        idfs.sort_unstable_by(f64::total_cmp);
+        idfs.dedup();
+        let idf_indices = weights
+            .iter()
+            .map(|v| {
+                idfs.binary_search_by(|a| a.total_cmp(v))
+                    .expect("IDF present") as u16
+            })
+            .collect::<Vec<_>>();
+        let mut vocab = Self {
+            arena: arena.into_boxed_slice(),
+            offsets: offsets.into_boxed_slice(),
+            idf_indices: idf_indices.into_boxed_slice(),
+            idfs: idfs.into_boxed_slice(),
+            slots: vec![0; (count * 2).next_power_of_two()].into_boxed_slice(),
+            hash: RandomState::new(),
+        };
+        for index in 0..count {
+            let (slot, existing) = vocab
+                .find_slot(vocab.term(index))
+                .ok_or(HeadError::Invalid("vocabulary hash table full"))?;
+            if existing.is_some() {
+                return Err(HeadError::Invalid("duplicate vocabulary term"));
+            }
+            vocab.slots[slot] = (index + 1) as u16;
+        }
+        Ok(vocab)
+    }
+
+    fn storage(&self) -> VocabularyStorage {
+        VocabularyStorage {
+            terms: self.len(),
+            term_bytes: self.arena.len(),
+            offset_bytes: std::mem::size_of_val(&*self.offsets),
+            idf_index_bytes: std::mem::size_of_val(&*self.idf_indices),
+            idf_table_bytes: std::mem::size_of_val(&*self.idfs),
+            slot_bytes: std::mem::size_of_val(&*self.slots),
+            previous_payload_lower_bound: self.arena.len()
+                + self.len() * std::mem::size_of::<(String, (usize, f64))>(),
+        }
+    }
     #[cfg(test)]
     fn vector(&self, text: &str, character: bool) -> Sparse {
         let mut scratch = LexicalScratch::default();
@@ -65,7 +147,7 @@ impl Vocabulary {
         offsets.clear();
         bigram.clear();
         let mut add = |term: &str| {
-            if let Some(&(index, idf)) = self.terms.get(term) {
+            if let Some((index, idf)) = self.get(term) {
                 hits.push((index, idf));
             }
         };
@@ -156,6 +238,18 @@ pub struct LexicalFeatures {
     character: Vocabulary,
 }
 
+/// Exact retained array payload lengths, excluding allocator metadata and RSS.
+#[derive(Debug, serde::Serialize)]
+pub struct VocabularyStorage {
+    pub terms: usize,
+    pub term_bytes: usize,
+    pub offset_bytes: usize,
+    pub idf_index_bytes: usize,
+    pub idf_table_bytes: usize,
+    pub slot_bytes: usize,
+    pub previous_payload_lower_bound: usize,
+}
+
 impl LexicalFeatures {
     pub fn load(reader: impl Read, expected: [u8; 32]) -> Result<Self, HeadError> {
         let mut bytes = Vec::new();
@@ -209,10 +303,13 @@ impl LexicalFeatures {
                     idfs.push(idf);
                 }
             }
-            let mut terms = HashMap::with_capacity(count);
+            let mut arena = Vec::new();
+            let mut offsets = Vec::with_capacity(count + 1);
+            offsets.push(0);
+            let mut weights = Vec::with_capacity(count);
             let mut previous = Vec::<u8>::new();
             let mut used = vec![false; idfs.len()];
-            for index in 0..count {
+            for _ in 0..count {
                 let (raw, idf) = if compact {
                     let prefix = u16_value(bytes)?;
                     let suffix = u16_value(bytes)?;
@@ -241,16 +338,16 @@ impl LexicalFeatures {
                     }
                     (take(bytes, n)?, idf)
                 };
-                let term = std::str::from_utf8(raw)
+                std::str::from_utf8(raw)
                     .map_err(|_| HeadError::Invalid("invalid vocabulary UTF-8"))?;
-                if terms.insert(term.to_owned(), (index, idf)).is_some() {
-                    return Err(HeadError::Invalid("duplicate vocabulary term"));
-                }
+                arena.extend_from_slice(raw);
+                offsets.push(arena.len() as u32);
+                weights.push(idf);
             }
             if used.iter().any(|&value| !value) {
                 return Err(HeadError::Invalid("unused compact IDF entry"));
             }
-            Ok(Vocabulary { terms })
+            Vocabulary::from_parts(arena, offsets, weights)
         }
         let compact = match take(&mut bytes, 8)? {
             magic if magic == MAGIC => false,
@@ -266,7 +363,11 @@ impl LexicalFeatures {
     }
 
     pub fn coefficient_count(&self) -> usize {
-        STRUCTURAL_DIM + 5 * (self.word.terms.len() + self.character.terms.len())
+        STRUCTURAL_DIM + 5 * (self.word.len() + self.character.len())
+    }
+
+    pub fn storage(&self) -> [VocabularyStorage; 2] {
+        [self.word.storage(), self.character.storage()]
     }
 
     /// Return sorted, unique structural and complete lexical feature vectors.
@@ -300,7 +401,7 @@ impl LexicalFeatures {
         out.extend_from_slice(&structural);
         let mut offset = STRUCTURAL_DIM;
         for (vocab, character) in [(&self.word, false), (&self.character, true)] {
-            let n = vocab.terms.len();
+            let n = vocab.len();
             vocab.vector_into(
                 premise,
                 character,
@@ -344,6 +445,29 @@ impl LexicalFeatures {
 mod tests {
     use super::*;
 
+    #[test]
+    fn packed_vocabulary_preserves_original_indices_and_exact_collision_checks() {
+        let terms = ["zz", "ação", "aa", "ab", "ac", "ad", "ae", "af"];
+        let weights = [1.5, 2.0, 1.5, 3.0, 2.0, 1.0, 1.0, 2.0];
+        let mut arena = Vec::new();
+        let mut offsets = vec![0];
+        for term in terms {
+            arena.extend_from_slice(term.as_bytes());
+            offsets.push(arena.len() as u32);
+        }
+        let v = Vocabulary::from_parts(arena, offsets, weights.to_vec()).unwrap();
+        for (index, term) in terms.iter().enumerate() {
+            assert_eq!(v.get(term), Some((index, weights[index])));
+        }
+        for i in 0..1000 {
+            assert_eq!(v.get(&format!("missing{i}")), None);
+        }
+        let stats = v.storage();
+        assert_eq!(stats.idf_table_bytes, 4 * 8);
+        assert_eq!(stats.slot_bytes, 16 * 2);
+        assert!(Vocabulary::from_parts(b"aaaa".to_vec(), vec![0, 2, 4], vec![1., 2.]).is_err());
+    }
+
     fn compact_fixture() -> Vec<u8> {
         let mut out = COMPACT_MAGIC.to_vec();
         for terms in [["aa", "aa bb"], ["aa ", " bb"]] {
@@ -371,8 +495,8 @@ mod tests {
         let bytes = compact_fixture();
         let v = LexicalFeatures::load(bytes.as_slice(), Sha256::digest(&bytes).into()).unwrap();
         assert_eq!(v.coefficient_count(), 33);
-        assert_eq!(v.word.terms.get("aa bb"), Some(&(1, 1.0)));
-        assert_eq!(v.character.terms.get(" bb"), Some(&(0, 1.0)));
+        assert_eq!(v.word.get("aa bb"), Some((1, 1.0)));
+        assert_eq!(v.character.get(" bb"), Some((0, 1.0)));
         assert_eq!(
             v.word.vector("aa aa bb", false),
             LexicalFeatures::parse(&fixture())

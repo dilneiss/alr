@@ -3,7 +3,7 @@ use crate::research_quantized_head::{HeadError, QuantizedHead};
 use crate::research_relation_features::{
     normalize_relation_text_into, SelectivePolicy, StructuralScaler, STRUCTURAL_DIM,
 };
-use crate::research_relation_lexical::{LexicalFeatures, LexicalScratch};
+use crate::research_relation_lexical::{LexicalFeatures, LexicalScratch, VocabularyStorage};
 use sha2::{Digest, Sha256};
 use std::io::Read;
 
@@ -42,6 +42,10 @@ pub struct RelationPrediction {
 }
 
 impl RelationBundle {
+    pub fn vocabulary_storage(&self) -> [VocabularyStorage; 2] {
+        self.vocabulary.storage()
+    }
+
     /// Load one bounded snapshot using an external, trusted SHA-256 pin.
     pub fn load(reader: impl Read, expected: [u8; 32]) -> Result<Self, HeadError> {
         let mut bytes = Vec::new();
