@@ -648,7 +648,9 @@ fn clause_facts(clause: &str) -> ClauseFacts {
     let conditional = CONDITIONAL_PREFIXES
         .iter()
         .any(|prefix| lowered.trim_start().starts_with(prefix));
-    let modality = if conditional {
+    let modality = if clause.trim_end().ends_with('?') {
+        "interrogative"
+    } else if conditional {
         "conditional"
     } else if has_epistemic_modality(&tokens) {
         "hypothetical"
@@ -744,6 +746,9 @@ fn split_clauses(text: &str) -> Vec<(String, Option<String>)> {
         };
         if ends_sentence {
             if !current.trim().is_empty() {
+                if *ch == '?' {
+                    current.push('?');
+                }
                 sentences.push(current.trim().to_string());
             }
             current.clear();
@@ -757,6 +762,11 @@ fn split_clauses(text: &str) -> Vec<(String, Option<String>)> {
 
     let mut out = Vec::new();
     for sentence in sentences {
+        // Keep the whole question non-assertive, including coordinated parts.
+        if sentence.ends_with('?') {
+            out.push((sentence, None));
+            continue;
+        }
         let mut start = 0usize;
         let mut antecedent: Option<String> = None;
         for (byte, word) in word_spans(&sentence) {
@@ -921,6 +931,7 @@ fn match_clause(
     criterion_context: bool,
 ) -> Option<EvidenceItem> {
     if proposition.is_empty()
+        || facts.modality == "interrogative"
         || facts.modality == "conditional"
         || facts.modality == "hypothetical"
         || (facts.modality == "normative_rule" && !asks_rule && !criterion_context)
@@ -1047,6 +1058,7 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
         let facts = clause_facts(resolved.as_deref().unwrap_or(clause));
         if facts.correction
             && criterion_context
+            && facts.modality != "interrogative"
             && facts.modality != "hypothetical"
             && facts.modality != "conditional"
         {
@@ -1250,6 +1262,29 @@ mod tests {
     use super::*;
 
     const PARCEL: &str = "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.";
+
+    #[test]
+    fn interrogative_evidence_never_establishes_a_fact() {
+        for (state, claim) in [
+            ("Is the card locked?", "The card is locked"),
+            ("Is the card not locked?", "The card is locked"),
+            ("O cartão está bloqueado?", "O cartão está bloqueado"),
+            (
+                "Is the card locked but is the account active?",
+                "The card is locked",
+            ),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(result.outcome().0, "insufficient", "{state}: {result:?}");
+            assert!(result.supporting.is_empty() && result.contradicting.is_empty());
+        }
+        let result = analyze(
+            "The card is locked. Actually, is the card not locked?",
+            "The card is locked",
+        );
+        assert_eq!(result.outcome().0, "affirmative", "{result:?}");
+        assert_eq!(result.supporting.len(), 1);
+    }
 
     #[test]
     fn different_sources_disagreeing_is_conflicting_evidence() {

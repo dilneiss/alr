@@ -527,7 +527,7 @@ fn shared_passive_predicate(left: &str, right: &str) -> bool {
 fn split_discourse_clauses(text: &str) -> Vec<(String, Option<String>)> {
     let normalized = text
         .replace('\r', "\n")
-        .replace(['!', '?'], ".")
+        .replace('!', ".")
         .replace(';', ". ")
         .replace(" -> ", ". ")
         .replace('\n', ". ");
@@ -535,11 +535,12 @@ fn split_discourse_clauses(text: &str) -> Vec<(String, Option<String>)> {
     let mut sent_start = 0usize;
     let bytes = normalized.as_bytes();
     for i in 0..bytes.len() {
-        if bytes[i] == b'.' {
+        if matches!(bytes[i], b'.' | b'?') {
             let prev_digit = i > 0 && bytes[i - 1].is_ascii_digit();
             let next_digit = i + 1 < bytes.len() && bytes[i + 1].is_ascii_digit();
-            if !(prev_digit && next_digit) {
-                sentences.push(&normalized[sent_start..i]);
+            if bytes[i] == b'?' || !(prev_digit && next_digit) {
+                let end = i + usize::from(bytes[i] == b'?');
+                sentences.push(&normalized[sent_start..end]);
                 sent_start = i + 1;
             }
         }
@@ -551,6 +552,11 @@ fn split_discourse_clauses(text: &str) -> Vec<(String, Option<String>)> {
     for sent in sentences {
         let s = sent.trim();
         if s.is_empty() {
+            continue;
+        }
+        // Do not turn a coordinated question into independent assertions.
+        if s.ends_with('?') {
+            raw_pieces.push((s.to_string(), None));
             continue;
         }
         let (lower, source_offsets) = fold_with_offsets(s);
@@ -963,13 +969,15 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
                 .any(|m| contains_word_prefix_marker(&folded, m))
                 || folded.starts_with("se ")
                 || folded.contains(", se "));
-        let is_hedged = HEDGED_MARKERS
-            .iter()
-            .any(|m| contains_word_prefix_marker(&folded, m));
+        let is_hedged = piece.ends_with('?')
+            || HEDGED_MARKERS
+                .iter()
+                .any(|m| contains_word_prefix_marker(&folded, m));
         let is_reported = !is_conditional && !is_hedged && has_reporting_attribution_frame(&folded);
-        let is_correction = CORRECTION_MARKERS
-            .iter()
-            .any(|m| contains_word_prefix_marker(&folded, m));
+        let is_correction = !piece.ends_with('?')
+            && CORRECTION_MARKERS
+                .iter()
+                .any(|m| contains_word_prefix_marker(&folded, m));
         let is_past = (folded.contains("previously")
             || folded.contains("initially")
             || folded.contains("formerly")
@@ -1934,7 +1942,11 @@ pub fn evaluate_noul_v93_scoped(
     // Also compute multi-clause in-premise bound check (ceiling vs actual across separate clauses)
     let joined_active = clauses
         .iter()
-        .filter(|c| !c.superseded && !has_scoped_entity_conflict(&c.inference_text(), proposition))
+        .filter(|c| {
+            !c.superseded
+                && !c.text.ends_with('?')
+                && !has_scoped_entity_conflict(&c.inference_text(), proposition)
+        })
         .map(|c| c.inference_text())
         .collect::<Vec<_>>()
         .join(". ");
@@ -2480,6 +2492,44 @@ mod tests {
             "Carlos transferiu para Ana"
         ));
         assert!(!detect_role_swap("Alice paid Bob", "Alice paid Bob"));
+    }
+
+    #[test]
+    fn interrogative_evidence_cannot_vote_or_supply_quantities() {
+        for (state, claim) in [
+            ("Is the card locked?", "The card is locked"),
+            ("Is the card not locked?", "The card is locked"),
+            ("O cartão está bloqueado?", "O cartão está bloqueado"),
+            ("Is the order total $180?", "Order exceeds $150"),
+            (
+                "Is the card locked but is the account active?",
+                "The card is locked",
+            ),
+        ] {
+            let clauses = split_clauses(state);
+            assert!(
+                !clauses.is_empty() && clauses.iter().all(|c| !c.is_factual),
+                "{state}: {clauses:?}"
+            );
+            let result = evaluate_noul_v93(
+                state,
+                claim,
+                None,
+                Some(&NoulCalibrationProfile::conservative()),
+            );
+            assert_eq!(
+                result.state,
+                NoulDecisionState::Unknown,
+                "{state}: {result:?}"
+            );
+        }
+        let result = evaluate_noul_v93(
+            "The card is locked. Actually, is the card not locked?",
+            "The card is locked",
+            None,
+            Some(&NoulCalibrationProfile::conservative()),
+        );
+        assert_eq!(result.state, NoulDecisionState::True, "{result:?}");
     }
 
     #[test]
