@@ -83,6 +83,10 @@ required-features = ["research-diagnostics"]
 name = "mixed_admission_c83"
 required-features = ["research-diagnostics"]
 
+[[example]]
+name = "quantized_head_replay"
+required-features = ["research-diagnostics"]
+
 [dependencies]
 alr-core = { workspace = true }
 alr-execution = { workspace = true }

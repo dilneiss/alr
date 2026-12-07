@@ -55,6 +55,8 @@ pub mod research_guarded_choice;
 pub mod research_information_state;
 #[cfg(feature = "research-diagnostics")]
 pub mod research_premise_alignment;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_quantized_head;
 #[cfg(feature = "research-durable-replay")]
 mod research_replay_store;
 #[cfg(feature = "research-diagnostics")]
