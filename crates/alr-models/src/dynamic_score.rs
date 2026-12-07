@@ -106,6 +106,33 @@ impl Rubric {
         }
     }
 
+    /// Convert a scale target to its ordinal position in the listed levels.
+    /// Unlike `from_scale`, this honors nonuniform anchors. Targets outside
+    /// the effective anchor range cannot identify an ordinal position.
+    pub fn ordinal_from_scale(&self, score: f64) -> Option<f64> {
+        if !score.is_finite() || self.levels.len() < 2 {
+            return None;
+        }
+        let last = self.levels.len() - 1;
+        let first_value = self.level_scale_value(0);
+        let last_value = self.level_scale_value(last);
+        if score < first_value.min(last_value) || score > first_value.max(last_value) {
+            return None;
+        }
+        if !self.has_custom_anchors() {
+            return Some(self.from_scale(score));
+        }
+        for index in 0..last {
+            let a = self.level_scale_value(index);
+            let b = self.level_scale_value(index + 1);
+            if (a.min(b)..=a.max(b)).contains(&score) {
+                let fraction = (score - a) / (b - a);
+                return Some((index as f64 + fraction) / last as f64);
+            }
+        }
+        None
+    }
+
     /// Compute the deterministic scale value of listed level `idx`, honoring explicit numeric
     /// anchors when present and within `[min, max]`, otherwise interpolating uniformly.
     pub fn level_scale_value(&self, idx: usize) -> f64 {

@@ -192,7 +192,7 @@ pub struct VerifiedCapabilityEvaluation {
 impl VerifiedCapabilityEvaluation {
     fn proof_digest(&self) -> String {
         let proof = json!({
-            "schema": "alr-capability-eval-proof-v3",
+            "schema": "alr-capability-eval-proof-v4",
             "capability": self.capability,
             "tenant": self.tenant,
             "domain": self.domain,
@@ -528,15 +528,12 @@ fn validate_dataset_rows(
                     Some(Value::Bool(v)) => *v,
                     _ => return Err("OOD flag must be boolean".into()),
                 };
-                match (row.get("target_norm"), row.get("target_score")) {
-                    (None, None) if ood => {}
-                    (Some(v), None)
-                        if !ood && v.as_f64().is_some_and(|n| (0.0..=1.0).contains(&n)) => {}
-                    (None, Some(v))
-                        if !ood
-                            && v.as_f64()
-                                .is_some_and(|n| (rubric.min..=rubric.max).contains(&n)) => {}
-                    _ => return Err("invalid, ambiguous or out-of-range Score target".into()),
+                if ood {
+                    if row.get("target_norm").is_some() || row.get("target_score").is_some() {
+                        return Err("OOD Score target must be absent".into());
+                    }
+                } else {
+                    score_target_ordinal(row, &rubric).map_err(|e| e.to_string())?;
                 }
             }
             _ => return Err("unsupported capability".into()),
@@ -624,14 +621,7 @@ fn dataset_observation_identity(
             let target = if row.get("ood").and_then(Value::as_bool).unwrap_or(false) {
                 Value::Null
             } else {
-                let norm = row
-                    .get("target_norm")
-                    .and_then(Value::as_f64)
-                    .unwrap_or_else(|| {
-                        (row["target_score"].as_f64().unwrap_or_default() - rubric.min)
-                            / rubric.range().max(1e-9)
-                    });
-                json!(norm.clamp(0.0, 1.0))
+                json!(score_target_ordinal(row, &rubric)?)
             };
             (input, target)
         }
@@ -642,6 +632,20 @@ fn dataset_observation_identity(
         }
     };
     Ok((sha256_hex(input.to_string().as_bytes()), target))
+}
+
+/// Targets use the same ordinal coordinate as `RubricScoreOutcome::normalized`.
+fn score_target_ordinal(row: &Value, rubric: &Rubric) -> Result<f64, EvidenceError> {
+    let target = match (row.get("target_norm"), row.get("target_score")) {
+        (Some(value), None) => value.as_f64().filter(|n| (0.0..=1.0).contains(n)),
+        (None, Some(value)) => value.as_f64().and_then(|s| rubric.ordinal_from_scale(s)),
+        _ => None,
+    };
+    target
+        .map(|n| if n == 0.0 { 0.0 } else { n })
+        .ok_or_else(|| {
+            EvidenceError::Invalid("invalid, ambiguous or out-of-range Score ordinal target".into())
+        })
 }
 
 fn candidates_from_value(val: &Value) -> Result<Vec<Candidate>, EvidenceError> {
@@ -955,15 +959,7 @@ fn evaluate_score_capability(
         }
 
         known_samples += 1;
-        let target_norm = if let Some(n) = row.get("target_norm").and_then(Value::as_f64) {
-            n.clamp(0.0, 1.0)
-        } else if let Some(s) = row.get("target_score").and_then(Value::as_f64) {
-            ((s - rubric.min) / rubric.range().max(1e-9)).clamp(0.0, 1.0)
-        } else {
-            return Err(EvidenceError::Invalid(
-                "score known row missing `target_norm` or `target_score`".into(),
-            ));
-        };
+        let target_norm = score_target_ordinal(row, &rubric)?;
         if !outcome.abstained {
             accepted_known += 1;
             let err = (outcome.normalized - target_norm).abs();
@@ -1333,6 +1329,50 @@ pub fn verify_capability_evaluation(
 #[cfg(test)]
 mod precision_tests {
     use super::*;
+
+    #[test]
+    fn score_targets_respect_direction_and_effective_ordinal_anchors() {
+        let descending =
+            json!({"min":0,"max":100,"direction":"descending","levels":["high","medium","low"]});
+        let rubric = parse_rubric(&descending).unwrap();
+        for (score, expected) in [(100.0, 0.0), (75.0, 0.25), (50.0, 0.5), (0.0, 1.0)] {
+            assert_eq!(
+                score_target_ordinal(&json!({"target_score":score}), &rubric).unwrap(),
+                expected
+            );
+        }
+        let tiny = parse_rubric(&json!({"min":0.0,"max":1e-12,"levels":["low","high"]})).unwrap();
+        assert_eq!(
+            score_target_ordinal(&json!({"target_score":1e-12}), &tiny).unwrap(),
+            1.0
+        );
+        for (direction, anchors) in [("ascending", [10, 20, 90]), ("descending", [90, 20, 10])] {
+            let raw = json!({"min":0,"max":100,"direction":direction,"levels":[
+                {"label":"a","description":"first","value":anchors[0]},
+                {"label":"b","description":"second","value":anchors[1]},
+                {"label":"c","description":"third","value":anchors[2]}]});
+            let rubric = parse_rubric(&raw).unwrap();
+            for (score, expected) in [
+                (f64::from(anchors[0]), 0.0),
+                (f64::from(anchors[1]), 0.5),
+                (f64::from(anchors[2]), 1.0),
+                ((f64::from(anchors[0]) + f64::from(anchors[1])) / 2.0, 0.25),
+            ] {
+                assert_eq!(
+                    score_target_ordinal(&json!({"target_score":score}), &rubric).unwrap(),
+                    expected
+                );
+            }
+            assert!(score_target_ordinal(&json!({"target_score":0}), &rubric).is_err());
+            assert!(score_target_ordinal(&json!({"target_score":100}), &rubric).is_err());
+            let a = json!({"state":"sample","rubric":raw,"target_norm":0.5});
+            let b = json!({"state":"sample","rubric":raw,"target_score":20});
+            assert!(validate_dataset_rows("score", "default", &[a, b])
+                .unwrap_err()
+                .to_string()
+                .contains("duplicate observation"));
+        }
+    }
 
     #[test]
     fn repeated_semantic_inputs_cannot_inflate_evaluation_counts() {
