@@ -1023,8 +1023,21 @@ fn evaluate_grid(grid: &[Vec<i64>], landing_height: f32, lines: f32) -> f32 {
 }
 
 fn decide_tetris(observation: &Value) -> Decision {
+    let rows = array(observation, "grid")?;
+    if rows.len() != 20
+        || rows.iter().any(|row| {
+            row.as_array().is_none_or(|cells| {
+                cells.len() != 10
+                    || cells
+                        .iter()
+                        .any(|cell| !matches!(cell.as_i64(), Some(0 | 1)))
+            })
+        })
+    {
+        return Err("invalid Tetris grid".to_string());
+    }
     let mut grid = vec![vec![0i64; 10]; 20];
-    for (r, row) in array(observation, "grid")?.iter().enumerate() {
+    for (r, row) in rows.iter().enumerate() {
         if r >= 20 {
             break;
         }
@@ -1059,31 +1072,49 @@ fn decide_tetris(observation: &Value) -> Decision {
         return Err("invalid Tetris piece shape".to_string());
     }
     let piece_y = integer(observation, "piece_y").unwrap_or(0);
-    if !(0..20).contains(&piece_y) {
-        return Err("invalid Tetris piece row".to_string());
+    let piece_x = integer(observation, "piece_x").unwrap_or(3);
+    if !(0..20).contains(&piece_y) || !(0..10).contains(&piece_x) {
+        return Err("invalid Tetris piece position".to_string());
     }
 
     let rotations = rotate_unique(shape);
-    let mut best_score = f32::MIN;
-    let mut best_column = 3i32;
-    let mut best_shape = rotations[0].clone();
-    let mut best_drop = 0i32;
-
-    for rotation in &rotations {
-        let piece_width = rotation.first().map(Vec::len).unwrap_or(1) as i32;
-        for column in 0..=(10 - piece_width) {
-            if collides(&grid, column, piece_y, rotation) {
+    if collides(&grid, piece_x, piece_y, &rotations[0]) {
+        return Ok((
+            "GAME_OVER".to_string(),
+            "alr-engine/tetris.reachable_dellacherie",
+            json!({"reason":"blocked_spawn"}),
+        ));
+    }
+    // Each edge is exactly one renderer tick: one lateral move, clockwise
+    // rotation or wait, then gravity. A blocked descent locks immediately.
+    // The row strictly increases on nonterminal edges, bounding the search.
+    let mut queue = VecDeque::from([(piece_x, piece_y, 0usize, Vec::<&str>::new())]);
+    let mut visited = HashSet::from([(piece_x, piece_y, 0usize)]);
+    let mut best: Option<(f32, i32, i32, usize, Vec<&str>)> = None;
+    while let Some((x, y, index, path)) = queue.pop_front() {
+        for (column, next_index, action) in [
+            (x, index, "STAY"),
+            (x - 1, index, "MOVE_LEFT"),
+            (x + 1, index, "MOVE_RIGHT"),
+            (x, (index + 1) % rotations.len(), "ROTATE"),
+        ] {
+            let rotation = &rotations[next_index];
+            if collides(&grid, column, y, rotation) {
                 continue;
             }
-            let mut drop = piece_y;
-            while !collides(&grid, column, drop + 1, rotation) {
-                drop += 1;
+            let mut steps = path.clone();
+            steps.push(action);
+            if !collides(&grid, column, y + 1, rotation) {
+                if visited.insert((column, y + 1, next_index)) {
+                    queue.push_back((column, y + 1, next_index, steps));
+                }
+                continue;
             }
             let mut simulated = grid.clone();
             for (r, row) in rotation.iter().enumerate() {
                 for (c, cell) in row.iter().enumerate() {
                     if *cell != 0 {
-                        let ny = drop + r as i32;
+                        let ny = y + r as i32;
                         let nx = column + c as i32;
                         if (0..20).contains(&ny) && (0..10).contains(&nx) {
                             simulated[ny as usize][nx as usize] = 1;
@@ -1091,36 +1122,35 @@ fn decide_tetris(observation: &Value) -> Decision {
                     }
                 }
             }
-            let lines = simulated
-                .iter()
-                .filter(|row| row.iter().all(|cell| *cell != 0))
-                .count() as f32;
-            let landing_height = (20 - drop) as f32;
-            let score = evaluate_grid(&simulated, landing_height, lines);
-            if score > best_score {
-                best_score = score;
-                best_column = column;
-                best_shape = rotation.clone();
-                best_drop = drop;
+            simulated.retain(|row| !row.iter().all(|cell| *cell != 0));
+            let lines = 20 - simulated.len();
+            for _ in 0..lines {
+                simulated.insert(0, vec![0; 10]);
+            }
+            let landing_height = (20 - y) as f32;
+            let score = evaluate_grid(&simulated, landing_height, lines as f32);
+            if best.as_ref().is_none_or(|(old, ..)| score > *old) {
+                best = Some((score, column, y, next_index, steps));
             }
         }
     }
 
-    if best_score == f32::MIN {
+    let Some((score, column, drop_y, index, steps)) = best else {
         return Ok((
             "GAME_OVER".to_string(),
-            "alr-engine/tetris.dellacherie",
+            "alr-engine/tetris.reachable_dellacherie",
             json!({"reason":"no_legal_placement"}),
         ));
-    }
+    };
     Ok((
         "PLACE".to_string(),
-        "alr-engine/tetris.dellacherie",
+        "alr-engine/tetris.reachable_dellacherie",
         json!({
-            "rotation": best_shape,
-            "column": best_column,
-            "drop_y": best_drop,
-            "score": best_score,
+            "rotation": rotations[index],
+            "column": column,
+            "drop_y": drop_y,
+            "score": score,
+            "steps": steps,
         }),
     ))
 }
@@ -1186,6 +1216,31 @@ mod tests {
         assert_eq!(action, "GAME_OVER");
         assert!(payload.get("rotation").is_none());
         assert!(decide_tetris(&json!({"grid":vec![vec![0;10];20],"shape":[[1,1],[1]]})).is_err());
+    }
+
+    #[test]
+    fn tetris_cannot_cross_a_wall_to_reach_a_better_landing() {
+        let mut grid = vec![vec![0i64; 10]; 20];
+        for row in &mut grid {
+            row[5] = 1;
+        }
+        grid[19][6..].fill(1);
+        grid[19][7] = 0;
+        let observation = json!({"grid":grid,"shape":[[1]],"piece_x":3,"piece_y":0});
+        let (action, _, payload) = decide_tetris(&observation).unwrap();
+        assert_eq!(action, "PLACE");
+        assert!(payload["column"].as_i64().unwrap() < 5, "{payload}");
+        assert!(payload["steps"]
+            .as_array()
+            .is_some_and(|steps| !steps.is_empty()));
+    }
+
+    #[test]
+    fn tetris_cannot_escape_an_already_colliding_spawn() {
+        let mut grid = vec![vec![0i64; 10]; 20];
+        grid[0][3] = 1;
+        let observation = json!({"grid":grid,"shape":[[1,1],[1,1]],"piece_x":3,"piece_y":0});
+        assert_eq!(decide_tetris(&observation).unwrap().0, "GAME_OVER");
     }
 
     #[test]

@@ -212,6 +212,19 @@ test('Tetris rejects a colliding plan without locking or moving the piece', () =
     assert.match(a.element('tel-game-shield').textContent, /Invalid Tetris placement/);
 });
 
+test('Tetris executes only the first legal move before gravity, never teleports', () => {
+    const a = setup();
+    a.select('tetris');
+    a.run('tetrisPiece={shape:[[1,1],[1,1]],x:3,y:0,color:"#fff"}; gameMode="ai"; engineDecision={action:"PLACE",payload:{rotation:[[1,1],[1,1]],column:0,drop_y:18,steps:["MOVE_LEFT","MOVE_LEFT","MOVE_LEFT"]}}; updateTetris();');
+    assert.equal(a.run('tetrisPiece.x'), 2);
+    assert.equal(a.run('tetrisPiece.y'), 1);
+    a.run('tetrisGrid[1][1]=1;');
+    const before = a.run('JSON.stringify({piece:tetrisPiece,grid:tetrisGrid})');
+    a.run('updateTetris();');
+    assert.equal(a.run('JSON.stringify({piece:tetrisPiece,grid:tetrisGrid})'), before);
+    assert.match(a.element('tel-game-shield').textContent, /Invalid Tetris placement/);
+});
+
 test('Retry is opt-in, scheduled once, and cancelled on switching or disabling', () => {
     const a = setup();
     a.select('pong');
@@ -314,5 +327,56 @@ test('live Rust HTTP: Bomberman verified bomb placement across deterministic map
         assert.ok(planted > 0, 'policy must attempt useful bombs');
         assert.doesNotMatch(a.element('game-result-banner').textContent, /caught in the blast/i);
         console.log(`Bomberman seed=${seed}: ticks=${decisions}, bombs=${planted}, score=${a.run('gameScore')}, enemies=${a.run('bmEnemies.length')}, terminal=${a.run('gameFinished')}`);
+    }
+});
+
+test('live Rust HTTP: Tetris reachable plans replay against the renderer', {skip: !process.env.ALR_TEST_GAME_API}, async () => {
+    const base = process.env.ALR_TEST_GAME_API;
+    for (const seed of [7, 42, 104]) {
+        const a = setup();
+        let verified = 0;
+        let locks = 0;
+        a.sandbox.fetch = async (path, options) => {
+            const response = await fetch(base + path, options);
+            assert.equal(response.status, 200);
+            const result = await response.json();
+            if (result.action === 'PLACE') {
+                const plan = result.payload;
+                assert.ok(plan.steps.length > 0 && plan.steps.length <= 20);
+                const landing = a.run(`(() => {
+                    let {x,y,shape} = tetrisPiece;
+                    const steps = ${JSON.stringify(plan.steps)};
+                    for(let i=0;i<steps.length;i++){
+                        const move = steps[i];
+                        if(move === 'MOVE_LEFT') x--;
+                        else if(move === 'MOVE_RIGHT') x++;
+                        else if(move === 'ROTATE') shape = rotateTetrisShape(shape);
+                        else if(move !== 'STAY') throw Error('Unknown movement');
+                        if(checkTetrisCollision(x,y,shape)) throw Error('Colliding movement');
+                        const locked = checkTetrisCollision(x,y+1,shape);
+                        if(locked !== (i === steps.length-1)) throw Error('Unexpected locking tick');
+                        if(!locked) y++;
+                    }
+                    return JSON.stringify({x,y,shape});
+                })()`);
+                assert.deepEqual(JSON.parse(landing), {x:plan.column,y:plan.drop_y,shape:plan.rotation});
+                verified++;
+            } else {
+                assert.equal(result.action, 'GAME_OVER');
+            }
+            return {ok:true, json:async () => result};
+        };
+        a.run(`let rngState = ${seed}; Math.random = () => { rngState = (Math.imul(rngState,1664525)+1013904223)>>>0; return rngState/4294967296; };`);
+        a.select('tetris');
+        a.run('gameMode="ai";');
+        for(let tick=0;tick<600 && !a.run('gameFinished');tick++){
+            const piece = a.run('tetrisPiece');
+            await a.run('gameLoopTick()');
+            assert.doesNotMatch(a.element('tel-game-shield').textContent, /engine unavailable/i);
+            if(a.run('tetrisPiece') !== piece) locks++;
+        }
+        assert.ok(verified > 0 && locks > 0);
+        assert.ok(a.run('gameScore') > 0, 'policy should clear lines');
+        console.log(`Tetris seed=${seed}: verified=${verified}, locks=${locks}, score=${a.run('gameScore')}, terminal=${a.run('gameFinished')}`);
     }
 });

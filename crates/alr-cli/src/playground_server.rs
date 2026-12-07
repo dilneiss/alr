@@ -15518,27 +15518,29 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             telGameShield.style.color = "#10b981";
         }
 
-        let tetrisPlannedPiece = null;
-
         function applyTetrisEnginePlan() {
             if (!tetrisPiece || !engineDecision || !engineDecision.payload) return false;
-            if (tetrisPlannedPiece === tetrisPiece) return;
             if (engineDecision.action === 'GAME_OVER') {
                 finishGame("Game over — no legal placement");
                 return false;
             }
             const payload = engineDecision.payload;
-            if (engineDecision.action !== 'PLACE' || !Array.isArray(payload.rotation) ||
-                !payload.rotation.length || !Number.isInteger(payload.column) ||
-                checkTetrisCollision(payload.column, tetrisPiece.y, payload.rotation)) {
+            const move = payload.steps?.[0];
+            let x = tetrisPiece.x;
+            let shape = tetrisPiece.shape;
+            if (move === 'MOVE_LEFT') x--;
+            else if (move === 'MOVE_RIGHT') x++;
+            else if (move === 'ROTATE') shape = rotateTetrisShape(shape);
+            if (engineDecision.action !== 'PLACE' ||
+                !['STAY', 'MOVE_LEFT', 'MOVE_RIGHT', 'ROTATE'].includes(move) ||
+                checkTetrisCollision(tetrisPiece.x, tetrisPiece.y, tetrisPiece.shape) ||
+                checkTetrisCollision(x, tetrisPiece.y, shape)) {
                 pauseForEngineError(new Error('Invalid Tetris placement returned by the engine'));
                 return false;
             }
-            const width = payload.rotation[0].length;
-            tetrisPiece.shape = payload.rotation;
-            tetrisPiece.x = Math.max(0, Math.min(10 - width, payload.column));
-            tetrisPlannedPiece = tetrisPiece;
-            telGameShield.textContent = `🧠 Tetris • rotation ${payload.rotation.length}×${width} at column ${tetrisPiece.x}`;
+            tetrisPiece.shape = shape;
+            tetrisPiece.x = x;
+            telGameShield.textContent = `🧠 Tetris • ${move} • target column ${payload.column}`;
             telGameShield.style.color = "#10b981";
             return true;
         }
