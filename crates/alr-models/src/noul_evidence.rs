@@ -689,6 +689,10 @@ pub(crate) fn has_ambiguous_binary_negation(sentence: &str) -> bool {
 /// Recognize full binary frames and alternatives sharing a subject/copula;
 /// do not treat arbitrary occurrences of "or" as epistemic uncertainty.
 pub(crate) fn has_binary_disjunction(sentence: &str) -> bool {
+    binary_disjunction_parts(sentence).is_some()
+}
+
+fn binary_disjunction_parts(sentence: &str) -> Option<(Vec<String>, Vec<String>)> {
     for (offset, len) in word_spans(sentence) {
         let connector = &sentence[offset..offset + len];
         if !matches!(connector.to_ascii_lowercase().as_str(), "or" | "ou") {
@@ -708,7 +712,7 @@ pub(crate) fn has_binary_disjunction(sentence: &str) -> bool {
             continue;
         }
         if binary_clause(&rhs).is_some() {
-            return true;
+            return Some((lhs.to_vec(), rhs));
         }
         let subject_end = 1 + frame.subject.len();
         let verb_index = subject_end + usize::from(lhs[subject_end] == "nao");
@@ -720,10 +724,81 @@ pub(crate) fn has_binary_disjunction(sentence: &str) -> bool {
         }
         expanded.extend(rhs);
         if binary_clause(&expanded).is_some() {
-            return true;
+            return Some((lhs.to_vec(), expanded));
         }
     }
-    false
+    None
+}
+
+/// A two-premise, single-record proof of an atomic binary claim. Restrict
+/// this to unqualified explicit assertions and distinct positive alternatives;
+/// no correction, quoted text, time shift, cross-record or chained inference.
+/// The result is relative to the signed claim, not its unsigned predicate.
+pub(crate) fn binary_disjunction_elimination(state: &str, claim: &str) -> Option<bool> {
+    if !state
+        .chars()
+        .all(|c| c.is_alphanumeric() || c.is_whitespace() || matches!(c, '.' | ';'))
+        || !claim
+            .chars()
+            .all(|c| c.is_alphanumeric() || c.is_whitespace() || c == '.')
+    {
+        return None;
+    }
+    let parts: Vec<_> = state
+        .trim()
+        .trim_end_matches('.')
+        .split(['.', ';'])
+        .map(str::trim)
+        .collect();
+    let [first, second] = parts.as_slice() else {
+        return None;
+    };
+    let (disjunction, observation) = if has_binary_disjunction(first) {
+        (*first, *second)
+    } else {
+        (*second, *first)
+    };
+    let (left, right) = binary_disjunction_parts(disjunction)?;
+    let left = binary_clause(&left)?;
+    let right = binary_clause(&right)?;
+    let same_scope =
+        |a: &BinaryClause<'_>, b: &BinaryClause<'_>| a.subject == b.subject && a.axis == b.axis;
+    let polarity = |frame: &BinaryClause<'_>| frame.positive ^ frame.negated;
+    if left.negated || right.negated || same_scope(&left, &right) {
+        return None;
+    }
+    let obs = clause_facts(observation);
+    let disj = clause_facts(disjunction);
+    if obs.modality != "asserted"
+        || obs.source.is_some()
+        || obs.correction
+        || obs.temporal != "unspecified"
+        || disj.source.is_some()
+        || disj.correction
+        || disj.temporal != "unspecified"
+        || has_epistemic_uncertainty(disjunction)
+        || has_normative_condition(disjunction)
+        || has_epistemic_uncertainty(claim)
+        || explicit_state_query_window(claim).is_some()
+    {
+        return None;
+    }
+    let observation = binary_clause(&obs.tokens)?;
+    let claim_tokens = tokens_of(claim);
+    let claim = binary_clause(&claim_tokens)?;
+    let (eliminated, surviving) = if same_scope(&observation, &left) {
+        (&left, &right)
+    } else {
+        (&right, &left)
+    };
+    if same_scope(&observation, eliminated)
+        && polarity(&observation) != polarity(eliminated)
+        && same_scope(&claim, surviving)
+    {
+        Some(polarity(&claim) == polarity(surviving))
+    } else {
+        None
+    }
 }
 
 /// Compare the identity and property of complete assertions in the closed
@@ -1581,6 +1656,28 @@ pub(crate) fn analyze_criterion(state: &str, proposition: &str) -> NoulEvidence 
 }
 
 fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) -> NoulEvidence {
+    if !criterion_context {
+        if let Some(entailed) = binary_disjunction_elimination(state, proposition) {
+            let tokens = proposition_tokens(proposition);
+            let mut item =
+                EvidenceItem::new(state, if entailed { "supports" } else { "contradicts" });
+            item.modality = "joint_inference".to_string();
+            item.matched = tokens.clone();
+            item.coverage = 1.0;
+            return NoulEvidence {
+                proposition: proposition.trim().to_string(),
+                proposition_tokens: tokens,
+                supporting: if entailed { vec![item.clone()] } else { vec![] },
+                contradicting: if entailed { vec![] } else { vec![item] },
+                neutral: vec![],
+                coverage: 1.0,
+                sufficient: true,
+                conflict: ConflictKind::None,
+                resolved: None,
+                reason: "binary_disjunction_elimination".to_string(),
+            };
+        }
+    }
     let asks_rule = has_normative_condition(proposition);
     let query_window = (!criterion_context)
         .then(|| explicit_state_query_window(proposition))

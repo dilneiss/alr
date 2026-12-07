@@ -3506,6 +3506,75 @@ mod tests {
     }
 
     #[test]
+    fn attribution_disjunction_elimination_requires_both_premises() {
+        for (state, claim, polarity, decision) in [
+            (
+                "The card is active or valid. The card is not valid.",
+                "The card is active",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is not active. The card is active or valid.",
+                "The card is valid",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is active or valid. The card is invalid.",
+                "The card is not active",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The card is active or the terminal is active. The terminal is inactive.",
+                "The card is active",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "O cartão está ativo ou válido. O cartão não está válido.",
+                "O cartão está ativo",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is active or valid. The terminal is not valid.",
+                "The card is active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active or valid. The card might not be valid.",
+                "The card is active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active or valid. The card is valid.",
+                "The card is active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active or valid. The card is not valid. The card is valid.",
+                "The card is active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+        ] {
+            assert_eq!(
+                attribute_record(state, claim).0,
+                polarity,
+                "{state} / {claim}"
+            );
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_binary_disjunction_does_not_assert_either_member() {
         for (state, claim, polarity, decision) in [
             (

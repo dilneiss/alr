@@ -2075,6 +2075,70 @@ fn evaluate_noul_with_role_scope(
     open_world: bool,
 ) -> NoulV93Outcome {
     let raw_state = records.first().copied().unwrap_or_default();
+    // A complete symbolic two-premise proof is not a neural prediction.
+    // Keep its joint source excerpt and apply the existing operating profiles.
+    if open_world && records.len() == 1 {
+        if let Some(entailed) =
+            crate::noul_evidence::binary_disjunction_elimination(raw_state, proposition)
+        {
+            let probs = if entailed {
+                [1.0, 0.0, 0.0]
+            } else {
+                [0.0, 1.0, 0.0]
+            };
+            let default = NoulCalibrationProfile::default();
+            let mut balanced = decide_profile(
+                probs,
+                false,
+                false,
+                ConflictKind::None,
+                profile.unwrap_or(&default),
+            );
+            let mut conservative = decide_profile(
+                probs,
+                false,
+                false,
+                ConflictKind::None,
+                &NoulCalibrationProfile::conservative(),
+            );
+            let reason = "binary_disjunction_elimination".to_string();
+            if balanced.decided {
+                balanced.reason = reason.clone();
+            }
+            if conservative.decided {
+                conservative.reason = reason;
+            }
+            return NoulV93Outcome {
+                state: balanced.state,
+                relation: match balanced.state {
+                    NoulDecisionState::True => "ENTAILMENT",
+                    NoulDecisionState::False => "CONTRADICTION",
+                    _ => "NEUTRAL",
+                }
+                .to_string(),
+                relation_probs: probs,
+                confidence: balanced.confidence,
+                decided: balanced.decided,
+                conflict_kind: ConflictKind::None,
+                reason: balanced.reason.clone(),
+                balanced,
+                conservative,
+                evidence_items: vec![NoulEvidenceSlot {
+                    clause_idx: 0,
+                    text: raw_state.trim().to_string(),
+                    source: EvidenceSourceTag::Authoritative,
+                    negated_polarity: false,
+                    superseded_by_correction: false,
+                    entail_score: probs[0],
+                    contradict_score: probs[1],
+                    neutral_score: probs[2],
+                    conflict_kind: ConflictKind::None,
+                }],
+                used_neural_encoder: false,
+                action_authorized: false,
+            };
+        }
+    }
     let query_window = if open_world {
         crate::noul_evidence::explicit_state_query_window(proposition)
     } else {
