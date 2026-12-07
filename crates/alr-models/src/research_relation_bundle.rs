@@ -77,23 +77,75 @@ pub struct RelationPrediction {
     pub decision: Option<u8>,
 }
 
+// Retain at most one aggregate batch budget across all sixteen workers.
+// Larger temporary allocations are released when their job completes.
+const POOL_RETAINED_TEXT_BYTES: usize = MAX_BATCH_TEXT_BYTES / MAX_BATCH_WORKERS;
+
+#[derive(Default)]
 struct PoolJob {
-    rows: Vec<(String, String)>,
+    text: String,
+    ends: Vec<(usize, usize)>,
     output: Vec<RelationPrediction>,
 }
 
-type PoolReply = (Result<(), HeadError>, Vec<RelationPrediction>);
+impl PoolJob {
+    fn prepare(&mut self, rows: &[(&str, &str)]) {
+        self.text.clear();
+        self.ends.clear();
+        self.output.clear();
+        self.text
+            .reserve(rows.iter().map(|(a, b)| a.len() + b.len()).sum());
+        self.ends.reserve(rows.len());
+        for &(a, b) in rows {
+            self.text.push_str(a);
+            let middle = self.text.len();
+            self.text.push_str(b);
+            self.ends.push((middle, self.text.len()));
+        }
+    }
+
+    fn predict(
+        &mut self,
+        model: &RelationBundle,
+        scratch: &mut RelationScratch,
+    ) -> Result<(), HeadError> {
+        self.output.clear();
+        self.output.reserve(self.ends.len());
+        let mut start = 0;
+        for &(middle, end) in &self.ends {
+            // Boundaries originate only from complete UTF-8 strings.
+            self.output.push(model.predict_with_scratch(
+                &self.text[start..middle],
+                &self.text[middle..end],
+                scratch,
+            )?);
+            start = end;
+        }
+        Ok(())
+    }
+
+    fn release_input(&mut self) {
+        self.text.clear();
+        self.ends.clear();
+        if self.text.capacity() > POOL_RETAINED_TEXT_BYTES {
+            self.text = String::new();
+        }
+    }
+}
+
+type PoolReply = (Result<(), HeadError>, PoolJob);
 
 struct PoolWorker {
     sender: Option<mpsc::SyncSender<PoolJob>>,
     receiver: mpsc::Receiver<PoolReply>,
     handle: Option<JoinHandle<()>>,
-    output: Vec<RelationPrediction>,
+    job: PoolJob,
 }
 
 /// Experimental persistent worker pool. One mutable caller, one bounded batch
-/// in flight, immutable shared model. Owned text copies never outlive a job.
-/// Worker scratch retains capacity; this is not secure memory isolation.
+/// in flight, immutable shared model. Each job uses a reusable UTF-8 arena.
+/// Input lengths are cleared after execution; capacity may retain old bytes.
+/// This is not secure memory isolation.
 pub struct RelationBatchPool {
     workers: Vec<PoolWorker>,
     healthy: bool,
@@ -115,17 +167,12 @@ impl RelationBatchPool {
             let handle = thread::Builder::new().spawn(move || {
                 let mut scratch = RelationScratch::default();
                 while let Ok(mut job) = jobs.recv() {
-                    job.output.clear();
-                    job.output.reserve(job.rows.len());
-                    let result = job.rows.iter().try_for_each(|(a, b)| {
-                        job.output
-                            .push(model.predict_with_scratch(a, b, &mut scratch)?);
-                        Ok(())
-                    });
+                    let result = job.predict(&model, &mut scratch);
+                    job.release_input();
                     if result.is_err() {
                         job.output.clear();
                     }
-                    if replies.send((result, job.output)).is_err() {
+                    if replies.send((result, job)).is_err() {
                         break;
                     }
                 }
@@ -134,7 +181,7 @@ impl RelationBatchPool {
                 sender: Some(sender),
                 receiver,
                 handle: Some(handle),
-                output: Vec::new(),
+                job: PoolJob::default(),
             });
         }
         Ok(pool)
@@ -160,20 +207,12 @@ impl RelationBatchPool {
         let mut dispatched = 0;
         let mut failure = None;
         for (chunk, worker) in rows.chunks(chunk_size).zip(&mut self.workers) {
-            let job = PoolJob {
-                rows: chunk
-                    .iter()
-                    .map(|&(a, b)| (a.to_owned(), b.to_owned()))
-                    .collect(),
-                output: std::mem::take(&mut worker.output),
-            };
-            if worker
-                .sender
-                .as_ref()
-                .expect("live pool")
-                .send(job)
-                .is_err()
-            {
+            let mut job = std::mem::take(&mut worker.job);
+            job.prepare(chunk);
+            if let Err(error) = worker.sender.as_ref().expect("live pool").send(job) {
+                worker.job = error.0;
+                worker.job.release_input();
+                worker.job.output.clear();
                 self.healthy = false;
                 failure = Some(HeadError::Invalid("relation pool dispatch failed"));
                 break;
@@ -183,8 +222,8 @@ impl RelationBatchPool {
         // Drain every dispatched job before returning, even if another failed.
         for worker in &mut self.workers[..dispatched] {
             match worker.receiver.recv() {
-                Ok((result, buffer)) => {
-                    worker.output = buffer;
+                Ok((result, job)) => {
+                    worker.job = job;
                     if let Err(error) = result {
                         if failure.is_none() {
                             failure = Some(error);
@@ -202,7 +241,7 @@ impl RelationBatchPool {
         if failure.is_none()
             && self.workers[..dispatched]
                 .iter()
-                .map(|w| w.output.len())
+                .map(|w| w.job.output.len())
                 .sum::<usize>()
                 != rows.len()
         {
@@ -211,13 +250,14 @@ impl RelationBatchPool {
         }
         if let Some(error) = failure {
             for worker in &mut self.workers {
-                worker.output.clear();
+                worker.job.release_input();
+                worker.job.output.clear();
             }
             return Err(error);
         }
         output.reserve(rows.len());
         for worker in &mut self.workers[..dispatched] {
-            output.append(&mut worker.output);
+            output.append(&mut worker.job.output);
         }
         Ok(())
     }
@@ -715,7 +755,9 @@ mod tests {
                         .predict_batch_into(&[("aa", "aa"), ("", "aa")], &mut out)
                         .is_err());
                     assert!(out.is_empty());
-                    assert!(pool.workers.iter().all(|w| w.output.is_empty()));
+                    assert!(pool.workers.iter().all(|w| w.job.output.is_empty()
+                        && w.job.text.is_empty()
+                        && w.job.ends.is_empty()));
                 }
                 assert_eq!(pool.worker_count(), workers);
                 assert_eq!(
@@ -762,6 +804,97 @@ mod tests {
         assert!(pool.predict_batch_into(&valid[..1], &mut out).is_err());
         drop(pool);
         assert_eq!(Arc::strong_count(&model), 1);
+    }
+
+    #[test]
+    fn packed_pool_job_reuses_buffers_and_releases_large_arenas() {
+        let mut job = PoolJob::default();
+        let pairs = [("não há café", "café"), ("ação", "ação"), ("", "aa")];
+        job.prepare(&pairs);
+        let mut start = 0;
+        for (&(middle, end), &(a, b)) in job.ends.iter().zip(&pairs) {
+            assert_eq!((&job.text[start..middle], &job.text[middle..end]), (a, b));
+            start = end;
+        }
+        let ptr = job.text.as_ptr();
+        let capacity = job.text.capacity();
+        let offsets_capacity = job.ends.capacity();
+        job.release_input();
+        assert!(job.text.is_empty() && job.ends.is_empty());
+        job.prepare(&[("á", "b")]);
+        assert_eq!(job.text, "áb");
+        assert_eq!(job.ends, vec![(2, 3)]);
+        assert_eq!(job.text.as_ptr(), ptr);
+        assert_eq!(job.text.capacity(), capacity);
+        assert_eq!(job.ends.capacity(), offsets_capacity);
+        let large = "a".repeat(16 * 1024);
+        let rows = vec![(large.as_str(), large.as_str()); 3];
+        validate_batch(&rows).unwrap();
+        job.prepare(&rows);
+        assert!(job.text.capacity() > POOL_RETAINED_TEXT_BYTES);
+        job.release_input();
+        assert_eq!(job.text.capacity(), 0);
+        assert!(job.ends.is_empty());
+    }
+
+    #[test]
+    fn persistent_pool_retains_only_bounded_cleared_input_arenas() {
+        let b = fixture();
+        let model =
+            Arc::new(RelationBundle::load(b.as_slice(), Sha256::digest(&b).into()).unwrap());
+        let mut pool = RelationBatchPool::new(Arc::clone(&model), 4).unwrap();
+        let mut out = Vec::new();
+        let rows = [
+            ("ação", "não"),
+            ("café", "aa"),
+            ("aa", "aaa"),
+            ("aaa", "aa"),
+        ];
+        let expected = rows
+            .iter()
+            .map(|&(a, b)| model.predict(a, b).unwrap())
+            .collect::<Vec<_>>();
+        pool.predict_batch_into(&rows, &mut out).unwrap();
+        assert_eq!(out, expected);
+        let allocations = pool
+            .workers
+            .iter()
+            .map(|w| {
+                (
+                    w.job.text.as_ptr(),
+                    w.job.text.capacity(),
+                    w.job.ends.capacity(),
+                )
+            })
+            .collect::<Vec<_>>();
+        pool.predict_batch_into(&rows, &mut out).unwrap();
+        assert_eq!(out, expected);
+        for (worker, allocation) in pool.workers.iter().zip(allocations) {
+            assert_eq!(
+                (
+                    worker.job.text.as_ptr(),
+                    worker.job.text.capacity(),
+                    worker.job.ends.capacity()
+                ),
+                allocation
+            );
+        }
+        let invalid = [("aa", "aaa"), ("", "aa"), ("aa", "aa"), ("aa", "aa")];
+        assert!(pool.predict_batch_into(&invalid, &mut out).is_err());
+        assert!(out.is_empty());
+        assert!(pool
+            .workers
+            .iter()
+            .all(|w| w.job.text.is_empty() && w.job.ends.is_empty() && w.job.output.is_empty()));
+        assert!(
+            pool.workers
+                .iter()
+                .map(|w| w.job.text.capacity())
+                .sum::<usize>()
+                <= MAX_BATCH_TEXT_BYTES
+        );
+        pool.predict_batch_into(&rows, &mut out).unwrap();
+        assert_eq!(out, expected);
     }
     #[test]
     fn rejects_corrupt_envelope_and_sections() {

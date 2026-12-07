@@ -104,6 +104,7 @@ jobs:
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_batch_replay.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_parallel_batch_replay.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_pool_replay.py -v
+          python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_pool_arena_replay.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_batch_release_benchmark.py -v
 
       # AGENTS.md section 2.1: artifacts are written in English, data fixtures are exempt.
