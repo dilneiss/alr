@@ -1,6 +1,7 @@
-//! Research replay and single-threaded in-process benchmark.
-use alr_models::research_relation_bundle::RelationBundle;
+//! Research replay and bounded single/multi-threaded in-process benchmark.
+use alr_models::research_relation_bundle::{RelationBundle, RelationPrediction};
 use std::io::{self, BufRead, Read, Write};
+use std::sync::Barrier;
 use std::time::Instant;
 
 #[derive(serde::Deserialize)]
@@ -10,12 +11,84 @@ struct Row {
     hypothesis: String,
 }
 
+fn parallel_benchmark(
+    model: &RelationBundle,
+    rows: &[Row],
+    workers: usize,
+    load_ns: u128,
+) -> anyhow::Result<serde_json::Value> {
+    anyhow::ensure!(
+        !rows.is_empty() && (1..=16).contains(&workers),
+        "invalid parallel benchmark inventory"
+    );
+    let expected: Vec<RelationPrediction> = rows
+        .iter()
+        .map(|r| model.predict(&r.premise, &r.hypothesis))
+        .collect::<Result<_, _>>()?;
+    let iterations = rows.len() * 10;
+    let ready = Barrier::new(workers + 1);
+    let (elapsed, mut timings, worker_counts) = std::thread::scope(|scope| -> anyhow::Result<_> {
+        let mut handles = Vec::with_capacity(workers);
+        for worker in 0..workers {
+            let ready = &ready;
+            let expected = &expected;
+            handles.push(scope.spawn(move || -> anyhow::Result<Vec<u128>> {
+                let mut times = Vec::with_capacity(iterations.div_ceil(workers));
+                ready.wait();
+                for i in (worker..iterations).step_by(workers) {
+                    let index = i % rows.len();
+                    let row = &rows[index];
+                    let one = Instant::now();
+                    let prediction =
+                        std::hint::black_box(model.predict(&row.premise, &row.hypothesis)?);
+                    times.push(one.elapsed().as_nanos());
+                    anyhow::ensure!(
+                        prediction == expected[index],
+                        "concurrent prediction mismatch at index {index}"
+                    );
+                }
+                Ok(times)
+            }));
+        }
+        let start = Instant::now();
+        ready.wait();
+        let mut all = Vec::with_capacity(iterations);
+        let mut counts = Vec::with_capacity(workers);
+        for handle in handles {
+            let mut times = handle
+                .join()
+                .map_err(|_| anyhow::anyhow!("benchmark worker panicked"))??;
+            counts.push(times.len());
+            all.append(&mut times);
+        }
+        Ok((start.elapsed().as_nanos(), all, counts))
+    })?;
+    anyhow::ensure!(
+        timings.len() == iterations && elapsed > 0,
+        "incomplete benchmark"
+    );
+    timings.sort_unstable();
+    let quantile = |percent: usize| timings[(timings.len() * percent).div_ceil(100) - 1];
+    Ok(
+        serde_json::json!({"rows":rows.len(),"iterations":iterations,"workers":workers,"worker_counts":worker_counts,"exact_predictions":iterations,"load_ns":load_ns,"elapsed_ns":elapsed,"p50_ns":quantile(50),"p95_ns":quantile(95),"p99_ns":quantile(99),"throughput_per_second":iterations as f64*1e9/elapsed as f64}),
+    )
+}
+
 fn main() -> anyhow::Result<()> {
     let args: Vec<_> = std::env::args().collect();
     anyhow::ensure!(
-        args.len() == 3 || (args.len() == 4 && args[3] == "--bench"),
-        "usage: relation_bundle_replay BUNDLE SHA [--bench]"
+        args.len() == 3
+            || (args.len() == 4 && args[3] == "--bench")
+            || (args.len() == 5 && args[3] == "--bench-threads"),
+        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N]"
     );
+    let workers = if args.len() == 5 {
+        let n: usize = args[4].parse()?;
+        anyhow::ensure!((1..=16).contains(&n), "workers must be in 1..=16");
+        Some(n)
+    } else {
+        None
+    };
     let digest: [u8; 32] = hex::decode(&args[2])?
         .try_into()
         .map_err(|_| anyhow::anyhow!("invalid digest length"))?;
@@ -25,7 +98,7 @@ fn main() -> anyhow::Result<()> {
     let mut input = io::stdin().lock();
     let mut output = io::BufWriter::new(io::stdout().lock());
     let mut line = String::new();
-    let bench = args.len() == 4;
+    let bench = args.len() >= 4;
     let mut rows = Vec::new();
     let mut input_bytes = 0usize;
     loop {
@@ -48,7 +121,13 @@ fn main() -> anyhow::Result<()> {
             writeln!(output)?;
         }
     }
-    if bench {
+    if let Some(workers) = workers {
+        serde_json::to_writer(
+            &mut output,
+            &parallel_benchmark(&model, &rows, workers, load_ns)?,
+        )?;
+        writeln!(output)?;
+    } else if bench {
         anyhow::ensure!(!rows.is_empty(), "empty benchmark");
         for row in &rows {
             std::hint::black_box(model.predict(&row.premise, &row.hypothesis)?);
