@@ -380,3 +380,34 @@ test('live Rust HTTP: Tetris reachable plans replay against the renderer', {skip
         console.log(`Tetris seed=${seed}: verified=${verified}, locks=${locks}, score=${a.run('gameScore')}, terminal=${a.run('gameFinished')}`);
     }
 });
+
+test('live Rust HTTP: Snake fills the entire board without collisions', {skip: !process.env.ALR_TEST_GAME_API || process.env.ALR_FULL_SNAKE !== '1'}, async () => {
+    const a = setup();
+    const base = process.env.ALR_TEST_GAME_API;
+    let requests = 0;
+    a.sandbox.fetch = async (path, options) => {
+        const response = await fetch(base + path, options);
+        assert.equal(response.status, 200);
+        const result = await response.json();
+        requests++;
+        return {ok:true, json:async () => result};
+    };
+    a.run('let rngState = 42; Math.random = () => { rngState = (Math.imul(rngState,1664525)+1013904223)>>>0; return rngState/4294967296; };');
+    a.select('snake');
+    a.run('gameMode="ai"; drawGameFrame = () => {};');
+    const limit = 585 * 588;
+    for(let tick=0;tick<limit && !a.run('gameFinished');tick++){
+        await a.run('gameLoopTick()');
+        assert.doesNotMatch(a.element('tel-game-shield').textContent, /engine unavailable/i);
+        assert.equal(a.run('new Set(snake.map(s=>s.x+","+s.y)).size'), a.run('snake.length'));
+        if ((tick + 1) % 10000 === 0) {
+            console.log(`Snake progress: ${tick + 1} decisions, ${a.run('snake.length')}/588 cells`);
+        }
+    }
+    assert.equal(a.run('snakeWon'), true);
+    assert.equal(a.run('snake.length'), 588);
+    assert.equal(a.run('gameScore'), 5850);
+    assert.equal(a.run('gameFinished'), true);
+    assert.equal(a.run('food'), null);
+    console.log(`Snake completed: ${requests} HTTP decisions, 588/588 cells, score=5850`);
+});

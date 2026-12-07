@@ -14702,6 +14702,10 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             if (gameMode === 'human') {
                 next = {x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y};
             } else {
+                if (engineDecision?.action === 'GAME_OVER') {
+                    snakeStopGame("Game over — no safe move", "#ef4444");
+                    return;
+                }
                 if (!engineDecision || !engineDecision.payload || !engineDecision.payload.next) {
                     pauseForEngineError(new Error('Engine response has no next cell'));
                     return;

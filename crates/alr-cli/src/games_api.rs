@@ -114,6 +114,12 @@ const SNAKE_COLS: i32 = 28;
 const SNAKE_ROWS: i32 = 21;
 
 fn build_snake_cycle(width: i32, height: i32) -> Vec<(i32, i32)> {
+    if width % 2 != 0 {
+        return build_snake_cycle(height, width)
+            .into_iter()
+            .map(|(x, y)| (y, x))
+            .collect();
+    }
     let mut cycle = Vec::with_capacity((width * height) as usize);
     for y in 0..height {
         cycle.push((0, y));
@@ -155,7 +161,7 @@ fn decide_snake(observation: &Value) -> Decision {
         .and_then(Value::as_i64)
         .map(|v| v as i32)
         .unwrap_or(SNAKE_ROWS);
-    if width < 2 || height < 2 || (width * height) % 2 != 0 {
+    if !(2..=128).contains(&width) || !(2..=128).contains(&height) || (width * height) % 2 != 0 {
         return Err("snake board must have an even number of cells".to_string());
     }
 
@@ -179,6 +185,20 @@ fn decide_snake(observation: &Value) -> Decision {
         return Err("empty snake body".to_string());
     }
     let tail = *body.last().unwrap();
+    let inside = |(x, y): (i32, i32)| (0..width).contains(&x) && (0..height).contains(&y);
+    let occupied: HashSet<_> = body.iter().copied().collect();
+    if body[0] != head
+        || occupied.len() != body.len()
+        || !body.iter().copied().all(inside)
+        || body
+            .windows(2)
+            .any(|pair| pair[0].0.abs_diff(pair[1].0) + pair[0].1.abs_diff(pair[1].1) != 1)
+        || !inside(food)
+        || occupied.contains(&food)
+        || !matches!(direction, (0, -1) | (0, 1) | (-1, 0) | (1, 0))
+    {
+        return Err("invalid snake observation".to_string());
+    }
 
     let cycle = build_snake_cycle(width, height);
     let total = cycle.len();
@@ -202,67 +222,38 @@ fn decide_snake(observation: &Value) -> Decision {
             && cell.1 >= 0
             && cell.1 < height
             && !body_without_tail.contains(&cell)
+            && (cell.0 - head.0, cell.1 - head.1) != (-direction.0, -direction.1)
     };
     let dirs = [(0, -1), (0, 1), (-1, 0), (1, 0)];
     let mut chosen: Option<(i32, i32)> = None;
 
     if let (Some(h), Some(t)) = (index_map(head), index_map(tail)) {
         let forward = |idx: usize| (idx + total - h) % total;
-        let arc = (t + total - h) % total;
-        let food_idx = index_map(food);
-        if arc > 1 {
-            if let Some(f) = food_idx {
-                let food_distance = forward(f);
-                if food_distance > 0 && food_distance < arc {
-                    // BFS restricted to cells that approach the food in cycle order.
-                    let mut came_from: std::collections::HashMap<(i32, i32), Option<(i32, i32)>> =
-                        std::collections::HashMap::new();
-                    came_from.insert(head, None);
-                    let mut queue = std::collections::VecDeque::new();
-                    queue.push_back(head);
-                    let mut found = None;
-                    while let Some(curr) = queue.pop_front() {
-                        if curr == food {
-                            found = Some(curr);
-                            break;
-                        }
-                        for d in dirs {
-                            let next = (curr.0 + d.0, curr.1 + d.1);
-                            if next.0 < 0 || next.0 >= width || next.1 < 0 || next.1 >= height {
-                                continue;
-                            }
-                            if came_from.contains_key(&next) {
-                                continue;
-                            }
-                            let Some(idx) = index_map(next) else { continue };
-                            let distance = forward(idx);
-                            if distance == 0 || distance >= food_distance {
-                                continue;
-                            }
-                            came_from.insert(next, Some(curr));
-                            queue.push_back(next);
-                        }
-                    }
-                    if let Some(f) = found {
-                        let mut step = f;
-                        let mut parent = came_from.get(&f).copied().flatten();
-                        while let Some(p) = parent {
-                            if p == head {
-                                break;
-                            }
-                            step = p;
-                            parent = came_from.get(&p).copied().flatten();
-                        }
-                        chosen = Some(step);
-                    }
-                }
-            }
-        }
-        if chosen.is_none() {
-            let next = cycle[(h + 1) % total];
-            if free_cell(next) {
-                chosen = Some(next);
-            }
+        let arc = if body.len() == 1 {
+            total
+        } else {
+            (t + total - h) % total
+        };
+        // A normal autonomous run preserves cyclic tail-to-head ordering.
+        // Never jump beyond the tail or skip food ahead of the head.
+        let ordered = body
+            .windows(2)
+            .map(|pair| (index_by_cell[&pair[0]] + total - index_by_cell[&pair[1]]) % total)
+            .sum::<usize>()
+            < total;
+        if ordered {
+            let food_distance = forward(index_by_cell[&food]);
+            chosen = dirs
+                .iter()
+                .map(|d| (head.0 + d.0, head.1 + d.1))
+                .filter(|&next| free_cell(next))
+                .filter_map(|next| {
+                    let distance = forward(index_map(next)?);
+                    (distance > 0 && distance <= arc && distance <= food_distance)
+                        .then_some((distance, next))
+                })
+                .max_by_key(|(distance, _)| *distance)
+                .map(|(_, next)| next);
         }
     }
 
@@ -306,7 +297,11 @@ fn decide_snake(observation: &Value) -> Decision {
     }
 
     let Some(next) = chosen else {
-        return Err("snake has no legal move".to_string());
+        return Ok((
+            "GAME_OVER".to_string(),
+            "alr-engine/snake.hamiltonian",
+            json!({"reason":"no_legal_move"}),
+        ));
     };
     if !free_cell(next) {
         return Err("engine produced an illegal snake move".to_string());
@@ -1158,6 +1153,30 @@ fn decide_tetris(observation: &Value) -> Decision {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn snake_takes_an_adjacent_food_shortcut_without_crossing_the_tail() {
+        let observation = json!({"width":28,"height":21,"head":{"x":0,"y":3},
+            "direction":{"x":0,"y":1},"food":{"x":1,"y":3},
+            "body":[{"x":0,"y":3},{"x":0,"y":2},{"x":0,"y":1}]});
+        assert_eq!(decide_snake(&observation).unwrap().0, "RIGHT");
+    }
+
+    #[test]
+    fn snake_cycle_closes_for_both_even_dimensions() {
+        for (w, h) in [(28, 21), (21, 28), (4, 3), (3, 4)] {
+            let cycle = build_snake_cycle(w, h);
+            assert_eq!(cycle.len(), (w * h) as usize);
+            assert_eq!(cycle.iter().collect::<HashSet<_>>().len(), cycle.len());
+            for (a, b) in cycle.iter().zip(cycle.iter().cycle().skip(1)) {
+                assert_eq!(
+                    a.0.abs_diff(b.0) + a.1.abs_diff(b.1),
+                    1,
+                    "{w}x{h}: {a:?} -> {b:?}"
+                );
+            }
+        }
+    }
 
     #[test]
     fn snake_decides_a_legal_move() {
