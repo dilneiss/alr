@@ -42,12 +42,12 @@ def run(binary):
                 expected=replay(args+suffix,payload)
                 if len(expected)!=len(pairs) or len({r['lexical_probability'] for r in expected})<2:
                     raise ValueError('invalid synthetic scalar reference')
-                for mode in ('--batch-pool','--batch-shared','--batch-prepared'):
+                for mode in ('--batch-pool','--batch-shared','--batch-prepared','--batch-balanced'):
                     actual=replay(args+[mode,'4']+suffix,batches)
                     if [len(batch) for batch in actual]!=[4,2] or [r for batch in actual for r in batch]!=expected:
                         raise ValueError('ordered batch CLI parity failure')
                     cases+=1
-                for mode in ('pool','shared','prepared'):
+                for mode in ('pool','shared','prepared','balanced'):
                     result=replay(args+['--bench-batch',mode,'4','4']+suffix,payload)
                     if len(result)!=1: raise ValueError('benchmark output inventory mismatch')
                     r=result[0]
@@ -68,13 +68,13 @@ def run(binary):
                             raise ValueError('profile phase mismatch')
                         # First chunk repeats aa, aa aa, and aaa; second repeats aa and ação.
                         expected_entries=3 if i%2==0 else 2
-                        if sample['cache_entries']!=(expected_entries if mode!='pool' else 0):
+                        if sample['cache_entries']!=(expected_entries if mode in ('shared','prepared') else 0):
                             raise ValueError('profile cache admission mismatch')
                     cases+=1
                 invalid=subprocess.run(args+['--batch-shared','4']+suffix,input=json.dumps([pairs[0],dict(premise='',hypothesis='')])+'\n',text=True,encoding='utf8',capture_output=True,timeout=30)
                 if invalid.returncode==0 or invalid.stdout.strip():raise ValueError('invalid frame emitted results')
                 cases+=1
-    if cases!=60:raise ValueError('incomplete synthetic test inventory')
+    if cases!=78:raise ValueError('incomplete synthetic test inventory')
     print(f'OK: {cases} synthetic batch CLI checks across both widths and all profiles')
 
 

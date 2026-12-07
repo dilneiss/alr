@@ -285,6 +285,29 @@ struct PoolWorker {
     job: PoolJob,
 }
 
+/// Longest estimated job first. The estimate is a cheap byte-length proxy,
+/// not a claim that text length predicts all lexical inference costs.
+fn balanced_assignment(rows: &[(&str, &str)], workers: usize) -> Vec<Vec<usize>> {
+    let workers = workers.min(rows.len());
+    let mut ranked = rows
+        .iter()
+        .enumerate()
+        .map(|(i, (a, b))| (i, 1 + a.len() + b.len()))
+        .collect::<Vec<_>>();
+    ranked.sort_unstable_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    let mut loads = vec![0usize; workers];
+    let mut groups = vec![Vec::new(); workers];
+    for (index, cost) in ranked {
+        let worker = (0..workers)
+            .min_by_key(|&i| (loads[i], i))
+            .expect("validated batch and pool");
+        loads[worker] += cost;
+        groups[worker].push(index);
+    }
+    groups.iter_mut().for_each(|g| g.sort_unstable());
+    groups
+}
+
 /// Experimental persistent worker pool. One mutable caller, one bounded batch
 /// in flight, immutable shared model. Each job uses a reusable UTF-8 arena.
 /// Input lengths are cleared after execution; capacity may retain old bytes.
@@ -294,6 +317,7 @@ pub struct RelationBatchPool {
     healthy: bool,
     cache_model: Option<Arc<RelationBundle>>,
     parallel_cache: bool,
+    balanced: bool,
 }
 
 /// Opt-in diagnostics for one successful pool batch. Caller phases are
@@ -342,6 +366,14 @@ impl RelationBatchPool {
         Ok(pool)
     }
 
+    /// Experimental uncached pool with per-batch length-weighted assignment.
+    /// Results retain input order; workers still use persistent local scratch.
+    pub fn new_balanced(model: Arc<RelationBundle>, workers: usize) -> Result<Self, HeadError> {
+        let mut pool = Self::new_inner(model, workers, false)?;
+        pool.balanced = true;
+        Ok(pool)
+    }
+
     fn new_inner(
         model: Arc<RelationBundle>,
         workers: usize,
@@ -355,6 +387,7 @@ impl RelationBatchPool {
             healthy: true,
             cache_model: shared_features.then(|| Arc::clone(&model)),
             parallel_cache: false,
+            balanced: false,
         };
         for _ in 0..workers {
             let (sender, jobs) = mpsc::sync_channel::<PoolJob>(1);
@@ -554,11 +587,26 @@ impl RelationBatchPool {
         };
         let start = metrics.as_ref().map(|_| Instant::now());
         let chunk_size = rows.len().div_ceil(self.workers.len());
+        let assignment = self
+            .balanced
+            .then(|| balanced_assignment(rows, self.workers.len()));
+        let active = assignment
+            .as_ref()
+            .map_or(rows.len().div_ceil(chunk_size), Vec::len);
         let mut dispatched = 0;
         let mut failure = None;
-        for (chunk, worker) in rows.chunks(chunk_size).zip(&mut self.workers) {
+        for (i, worker) in self.workers[..active].iter_mut().enumerate() {
             let mut job = std::mem::take(&mut worker.job);
-            job.prepare(chunk);
+            if let Some(groups) = &assignment {
+                let chunk = groups[i]
+                    .iter()
+                    .map(|&index| rows[index])
+                    .collect::<Vec<_>>();
+                job.prepare(&chunk);
+            } else {
+                let offset = i * chunk_size;
+                job.prepare(&rows[offset..(offset + chunk_size).min(rows.len())]);
+            }
             job.cache = cache.as_ref().map(Arc::clone);
             job.profile = metrics.is_some();
             if let Err(error) = worker.sender.as_ref().expect("live pool").send(job) {
@@ -605,11 +653,14 @@ impl RelationBatchPool {
         }
         let start = metrics.as_ref().map(|_| Instant::now());
         if failure.is_none()
-            && self.workers[..dispatched]
-                .iter()
-                .map(|w| w.job.output.len())
-                .sum::<usize>()
-                != rows.len()
+            && (dispatched != active
+                || self.workers[..dispatched].iter().enumerate().any(|(i, w)| {
+                    let expected = assignment.as_ref().map_or_else(
+                        || chunk_size.min(rows.len() - i * chunk_size),
+                        |groups| groups[i].len(),
+                    );
+                    w.job.output.len() != expected
+                }))
         {
             self.healthy = false;
             failure = Some(HeadError::Invalid("incomplete relation pool batch"));
@@ -622,8 +673,23 @@ impl RelationBatchPool {
             return Err(error);
         }
         output.reserve(rows.len());
-        for worker in &mut self.workers[..dispatched] {
-            output.append(&mut worker.job.output);
+        if let Some(groups) = assignment {
+            // Every index appears exactly once by construction. No placeholders
+            // are observable: all reply lengths were checked before publication.
+            output.resize_with(rows.len(), || RelationPrediction {
+                structural_probability: 0.,
+                lexical_probability: 0.,
+                decision: None,
+            });
+            for (indices, worker) in groups.into_iter().zip(&mut self.workers[..dispatched]) {
+                for (index, prediction) in indices.into_iter().zip(worker.job.output.drain(..)) {
+                    output[index] = prediction;
+                }
+            }
+        } else {
+            for worker in &mut self.workers[..dispatched] {
+                output.append(&mut worker.job.output);
+            }
         }
         // Include dropping the final shared-cache reference in assembly cost.
         drop(cache);
@@ -1157,6 +1223,107 @@ mod tests {
                         .map(|w| w.handle.as_ref().unwrap().thread().id())
                         .collect::<Vec<_>>()
                 );
+            }
+            assert_eq!(Arc::strong_count(&model), 1);
+        }
+    }
+
+    #[test]
+    fn balanced_assignment_is_complete_deterministic_and_reduces_clustered_skew() {
+        let long = "aa ".repeat(200);
+        let rows = [
+            (long.as_str(), "aa"),
+            (long.as_str(), "aa"),
+            (long.as_str(), "aa"),
+            (long.as_str(), "aa"),
+            ("aa", "aa"),
+            ("aa", "aa"),
+            ("aa", "aa"),
+            ("aa", "aa"),
+        ];
+        let groups = balanced_assignment(&rows, 4);
+        assert_eq!(groups, balanced_assignment(&rows, 4));
+        let mut indices = groups.iter().flatten().copied().collect::<Vec<_>>();
+        indices.sort_unstable();
+        assert_eq!(indices, (0..rows.len()).collect::<Vec<_>>());
+        let cost = |i: usize| 1 + rows[i].0.len() + rows[i].1.len();
+        let balanced = groups
+            .iter()
+            .map(|g| g.iter().copied().map(cost).sum::<usize>())
+            .max()
+            .unwrap();
+        let contiguous = (0..rows.len())
+            .collect::<Vec<_>>()
+            .chunks(2)
+            .map(|g| g.iter().copied().map(cost).sum::<usize>())
+            .max()
+            .unwrap();
+        assert!(balanced < contiguous);
+        for n in 1..=MAX_BATCH_ROWS {
+            let equal = vec![("aa", "aaa"); n];
+            for workers in 1..=MAX_BATCH_WORKERS {
+                let groups = balanced_assignment(&equal, workers);
+                assert_eq!(groups.len(), n.min(workers));
+                assert!(groups
+                    .iter()
+                    .all(|g| !g.is_empty() && g.windows(2).all(|w| w[0] < w[1])));
+                let mut all = groups.into_iter().flatten().collect::<Vec<_>>();
+                all.sort_unstable();
+                assert_eq!(all, (0..n).collect::<Vec<_>>());
+            }
+        }
+    }
+
+    #[test]
+    fn balanced_pool_preserves_order_and_recovers_or_fails_closed() {
+        let b = fixture();
+        let digest = Sha256::digest(&b).into();
+        let long = "aa aaa ".repeat(200);
+        let rows = [
+            ("aa", "aaa"),
+            (long.as_str(), "aa"),
+            ("aaa", "aa"),
+            ("ação", "aa"),
+            ("aa", long.as_str()),
+            ("aa", "unique"),
+            ("unique", "aa"),
+        ];
+        for profile in [
+            LookupProfile::Compact,
+            LookupProfile::ShortHash,
+            LookupProfile::Performance,
+        ] {
+            let model =
+                Arc::new(RelationBundle::load_with_profile(b.as_slice(), digest, profile).unwrap());
+            let expected = rows
+                .iter()
+                .map(|&(a, b)| model.predict(a, b).unwrap())
+                .collect::<Vec<_>>();
+            for workers in [1, 4, 16] {
+                let mut pool =
+                    RelationBatchPool::new_balanced(Arc::clone(&model), workers).unwrap();
+                let mut output = Vec::new();
+                for n in [rows.len(), 1, 5, rows.len()] {
+                    let m = pool
+                        .predict_batch_profiled_into(&rows[..n], &mut output)
+                        .unwrap();
+                    assert_eq!(output, &expected[..n]);
+                    assert_eq!(m.active_workers, n.min(workers));
+                    assert_eq!(m.cache_entries, 0);
+                    assert!(pool
+                        .predict_batch_into(&[("aa", "aaa"), ("", "")], &mut output)
+                        .is_err());
+                    assert!(output.is_empty());
+                }
+                pool.predict_batch_into(&rows, &mut output).unwrap();
+                assert_eq!(output, expected);
+                let (sender, receiver) = mpsc::sync_channel(1);
+                drop(receiver);
+                pool.workers[0].sender.replace(sender);
+                pool.workers[0].handle.take().unwrap().join().unwrap();
+                assert!(pool.predict_batch_into(&rows, &mut output).is_err());
+                assert!(output.is_empty() && !pool.healthy);
+                assert!(pool.predict_batch_into(&rows[..1], &mut output).is_err());
             }
             assert_eq!(Arc::strong_count(&model), 1);
         }
