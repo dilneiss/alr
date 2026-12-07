@@ -1,0 +1,243 @@
+{
+  "baseline": {
+    "accepted": 326,
+    "affirm_precision": 0.9489795918367347,
+    "correct_accepted": 304,
+    "correct_resolution": 0.5527272727272727,
+    "coverage": 0.5927272727272728,
+    "entailment_recall": 0.34065934065934067,
+    "false_affirm": 5,
+    "false_affirm_rate": 0.018050541516245487,
+    "false_negative": 17,
+    "negative_precision": 0.9254385964912281,
+    "rows": 550,
+    "selective_accuracy": 0.9325153374233128,
+    "true_affirm": 93,
+    "true_negative": 211
+  },
+  "development_only": true,
+  "formal_qualification": false,
+  "heads": [
+    "structural",
+    "nonlinear"
+  ],
+  "limitation": "Wilson endpoints are heuristic margins; no confidence guarantee under grouped dependence or grid selection",
+  "methods": [
+    "far_margin",
+    "far_and_precision_margins"
+  ],
+  "prior_report_sha256": "2caa50811a2945f2acf40b3fb2b17c0b1b62e1ee371c0357193f2595f19c173f",
+  "promotion_eligible": false,
+  "reused_validation": true,
+  "runs": {
+    "nonlinear": {
+      "far_and_precision_margins": {
+        "calibration": {
+          "accepted": 488,
+          "affirm_precision": 0.9694656488549618,
+          "correct_accepted": 458,
+          "correct_resolution": 0.47461139896373056,
+          "coverage": 0.505699481865285,
+          "entailment_recall": 0.26569037656903766,
+          "false_affirm": 4,
+          "false_affirm_rate": 0.008213552361396304,
+          "false_negative": 26,
+          "negative_precision": 0.927170868347339,
+          "rows": 965,
+          "selective_accuracy": 0.9385245901639344,
+          "true_affirm": 127,
+          "true_negative": 331
+        },
+        "calibration_far_margin": 0.01816855685668788,
+        "calibration_negative_precision_lower": 0.9011935149456606,
+        "calibration_positive_precision_lower": 0.9337125309275464,
+        "diagnostic_improvement": false,
+        "feasible": 120,
+        "paired": {
+          "changed": 77,
+          "regressed": 38,
+          "rescued": 24
+        },
+        "policy": {
+          "guard": 0.0,
+          "negative": 0.6,
+          "positive": 0.93,
+          "weight": 0.5
+        },
+        "validation": {
+          "accepted": 309,
+          "affirm_precision": 0.9468085106382979,
+          "correct_accepted": 290,
+          "correct_resolution": 0.5272727272727272,
+          "coverage": 0.5618181818181818,
+          "entailment_recall": 0.326007326007326,
+          "false_affirm": 5,
+          "false_affirm_rate": 0.018050541516245487,
+          "false_negative": 14,
+          "negative_precision": 0.9348837209302325,
+          "rows": 550,
+          "selective_accuracy": 0.9385113268608414,
+          "true_affirm": 89,
+          "true_negative": 201
+        }
+      },
+      "far_margin": {
+        "calibration": {
+          "accepted": 537,
+          "affirm_precision": 0.9710144927536232,
+          "correct_accepted": 494,
+          "correct_resolution": 0.5119170984455959,
+          "coverage": 0.5564766839378238,
+          "entailment_recall": 0.2803347280334728,
+          "false_affirm": 4,
+          "false_affirm_rate": 0.008213552361396304,
+          "false_negative": 39,
+          "negative_precision": 0.9022556390977443,
+          "rows": 965,
+          "selective_accuracy": 0.9199255121042831,
+          "true_affirm": 134,
+          "true_negative": 360
+        },
+        "calibration_far_margin": 0.01816855685668788,
+        "calibration_negative_precision_lower": 0.8750246695530999,
+        "calibration_positive_precision_lower": 0.9369933222258275,
+        "diagnostic_improvement": false,
+        "feasible": 137,
+        "paired": {
+          "changed": 119,
+          "regressed": 54,
+          "rescued": 44
+        },
+        "policy": {
+          "guard": 0.0,
+          "negative": 0.54,
+          "positive": 0.93,
+          "weight": 0.25
+        },
+        "validation": {
+          "accepted": 321,
+          "affirm_precision": 0.978021978021978,
+          "correct_accepted": 294,
+          "correct_resolution": 0.5345454545454545,
+          "coverage": 0.5836363636363636,
+          "entailment_recall": 0.326007326007326,
+          "false_affirm": 2,
+          "false_affirm_rate": 0.007220216606498195,
+          "false_negative": 25,
+          "negative_precision": 0.8913043478260869,
+          "rows": 550,
+          "selective_accuracy": 0.9158878504672897,
+          "true_affirm": 89,
+          "true_negative": 205
+        }
+      }
+    },
+    "structural": {
+      "far_and_precision_margins": {
+        "calibration": {
+          "accepted": 472,
+          "affirm_precision": 0.968,
+          "correct_accepted": 444,
+          "correct_resolution": 0.46010362694300516,
+          "coverage": 0.48911917098445595,
+          "entailment_recall": 0.25313807531380755,
+          "false_affirm": 4,
+          "false_affirm_rate": 0.008213552361396304,
+          "false_negative": 24,
+          "negative_precision": 0.930835734870317,
+          "rows": 965,
+          "selective_accuracy": 0.940677966101695,
+          "true_affirm": 121,
+          "true_negative": 323
+        },
+        "calibration_far_margin": 0.01816855685668788,
+        "calibration_negative_precision_lower": 0.9049370746866403,
+        "calibration_positive_precision_lower": 0.9306158387201289,
+        "diagnostic_improvement": false,
+        "feasible": 21,
+        "paired": {
+          "changed": 47,
+          "regressed": 34,
+          "rescued": 0
+        },
+        "policy": {
+          "guard": 0.5,
+          "negative": 0.67,
+          "positive": 0.96,
+          "weight": 1.0
+        },
+        "validation": {
+          "accepted": 279,
+          "affirm_precision": 0.9714285714285714,
+          "correct_accepted": 270,
+          "correct_resolution": 0.4909090909090909,
+          "coverage": 0.5072727272727273,
+          "entailment_recall": 0.2490842490842491,
+          "false_affirm": 2,
+          "false_affirm_rate": 0.007220216606498195,
+          "false_negative": 7,
+          "negative_precision": 0.9665071770334929,
+          "rows": 550,
+          "selective_accuracy": 0.967741935483871,
+          "true_affirm": 68,
+          "true_negative": 202
+        }
+      },
+      "far_margin": {
+        "calibration": {
+          "accepted": 506,
+          "affirm_precision": 0.968,
+          "correct_accepted": 464,
+          "correct_resolution": 0.48082901554404145,
+          "coverage": 0.5243523316062176,
+          "entailment_recall": 0.25313807531380755,
+          "false_affirm": 4,
+          "false_affirm_rate": 0.008213552361396304,
+          "false_negative": 38,
+          "negative_precision": 0.9002624671916011,
+          "rows": 965,
+          "selective_accuracy": 0.9169960474308301,
+          "true_affirm": 121,
+          "true_negative": 343
+        },
+        "calibration_far_margin": 0.01816855685668788,
+        "calibration_negative_precision_lower": 0.8721205694487395,
+        "calibration_positive_precision_lower": 0.9306158387201289,
+        "diagnostic_improvement": false,
+        "feasible": 279,
+        "paired": {
+          "changed": 28,
+          "regressed": 25,
+          "rescued": 0
+        },
+        "policy": {
+          "guard": 0.5,
+          "negative": 0.57,
+          "positive": 0.96,
+          "weight": 1.0
+        },
+        "validation": {
+          "accepted": 298,
+          "affirm_precision": 0.9714285714285714,
+          "correct_accepted": 279,
+          "correct_resolution": 0.5072727272727273,
+          "coverage": 0.5418181818181819,
+          "entailment_recall": 0.2490842490842491,
+          "false_affirm": 2,
+          "false_affirm_rate": 0.007220216606498195,
+          "false_negative": 17,
+          "negative_precision": 0.9254385964912281,
+          "rows": 550,
+          "selective_accuracy": 0.9362416107382551,
+          "true_affirm": 68,
+          "true_negative": 211
+        }
+      }
+    }
+  },
+  "runtime_artifact": false,
+  "schema": 1,
+  "script_sha256": "29afd6955b0b08147ca5648f9b551267cc254a840dd0344a1c6a8d3613844370",
+  "selection": "calibration-only; report every prespecified method; no validation winner selection",
+  "z": 1.6448536269514722
+}
