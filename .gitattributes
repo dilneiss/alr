@@ -10,6 +10,10 @@
 .gitattributes text eol=lf
 *.ps1 text eol=crlf
 
+# SHA-256-linked ASSIN2 research reports are byte snapshots, not normalized text.
+# Preserve the writer's exact bytes on both Windows and Linux checkouts.
+data/audit/v9/v9.9.3/assin2-*-v1.json -text whitespace=cr-at-eol
+
 # Binary / model artifacts
 *.alrsr1 binary
 *.alrka binary
