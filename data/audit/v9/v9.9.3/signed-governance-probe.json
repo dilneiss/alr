@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "source_snapshot": "1caa290b425169b57eb5d35c07a2e6a9c8fe178c6e27ad13e3d16d1a4b754fca",
+  "input_sha256": {
+    "server": "2bebb870e5ac0f2011e89c7e1b65ff3e22b5c8742a2b1ddd184105b0f764658b",
+    "artifact": "8f073e21dc964fcde945d9f0e428c71383236727d8ae62abd4de65ad875243f7",
+    "fixture": "fc1e259e117388fa0b8a18765ac309757cf567955e7fa5473673359c47d032a7",
+    "cap_choice_eval": "8827040337f5977ae320d37288f81aa55a4051105d51f6088f26f4c0b3424621"
+  },
+  "controls": [
+    {
+      "transport": "rest",
+      "control": "valid_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_domain",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_metric",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "invalid_signature",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_revision",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_dataset",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_tenant",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "no_implicit_grant",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "valid_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_domain",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_metric",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "invalid_signature",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_revision",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_dataset",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_tenant",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "no_implicit_grant",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    }
+  ],
+  "passed": 16,
+  "total": 16
+}
