@@ -38,6 +38,8 @@ struct Vocabulary {
     // Zero is empty; every occupied slot contains the original index + 1.
     slots: Box<[u16]>,
     hash: RandomState,
+    short_seed: u64,
+    max_probe: usize,
 }
 
 impl Vocabulary {
@@ -49,17 +51,34 @@ impl Vocabulary {
         &self.arena[self.offsets[index] as usize..self.offsets[index + 1] as usize]
     }
 
-    fn find_slot(&self, term: &[u8]) -> Option<(usize, Option<usize>)> {
+    // Most character n-grams fit into a single machine word. Keep the full
+    // byte comparison as the authority; the hash is only a lookup accelerator.
+    fn term_hash(&self, term: &[u8]) -> u64 {
+        if term.len() <= 8 {
+            let mut bytes = [0_u8; 8];
+            bytes[..term.len()].copy_from_slice(term);
+            let mut x = u64::from_le_bytes(bytes)
+                ^ self.short_seed
+                ^ (term.len() as u64).wrapping_mul(0x9e3779b97f4a7c15);
+            x = (x ^ (x >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+            x = (x ^ (x >> 27)).wrapping_mul(0x94d049bb133111eb);
+            x ^ (x >> 31)
+        } else {
+            self.hash.hash_one(term)
+        }
+    }
+
+    fn find_slot(&self, term: &[u8], limit: usize) -> Option<(usize, Option<usize>, usize)> {
         let mask = self.slots.len() - 1;
-        let mut slot = self.hash.hash_one(term) as usize & mask;
-        for _ in 0..self.slots.len() {
+        let mut slot = self.term_hash(term) as usize & mask;
+        for probe in 0..limit {
             let stored = self.slots[slot];
             if stored == 0 {
-                return Some((slot, None));
+                return Some((slot, None, probe));
             }
             let index = usize::from(stored) - 1;
             if self.term(index) == term {
-                return Some((slot, Some(index)));
+                return Some((slot, Some(index), probe));
             }
             slot = (slot + 1) & mask;
         }
@@ -67,7 +86,7 @@ impl Vocabulary {
     }
 
     fn get(&self, term: &str) -> Option<(usize, f64)> {
-        let (_, index) = self.find_slot(term.as_bytes())?;
+        let (_, index, _) = self.find_slot(term.as_bytes(), self.max_probe + 1)?;
         let index = index?;
         Some((index, self.idfs[usize::from(self.idf_indices[index])]))
     }
@@ -84,22 +103,27 @@ impl Vocabulary {
                     .expect("IDF present") as u16
             })
             .collect::<Vec<_>>();
+        let hash = RandomState::new();
+        let short_seed = hash.hash_one(0x414c525446493032_u64);
         let mut vocab = Self {
             arena: arena.into_boxed_slice(),
             offsets: offsets.into_boxed_slice(),
             idf_indices: idf_indices.into_boxed_slice(),
             idfs: idfs.into_boxed_slice(),
             slots: vec![0; (count * 2).next_power_of_two()].into_boxed_slice(),
-            hash: RandomState::new(),
+            hash,
+            short_seed,
+            max_probe: 0,
         };
         for index in 0..count {
-            let (slot, existing) = vocab
-                .find_slot(vocab.term(index))
+            let (slot, existing, probe) = vocab
+                .find_slot(vocab.term(index), vocab.slots.len())
                 .ok_or(HeadError::Invalid("vocabulary hash table full"))?;
             if existing.is_some() {
                 return Err(HeadError::Invalid("duplicate vocabulary term"));
             }
             vocab.slots[slot] = (index + 1) as u16;
+            vocab.max_probe = vocab.max_probe.max(probe);
         }
         Ok(vocab)
     }
@@ -444,6 +468,63 @@ impl LexicalFeatures {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn short_hash_and_bounded_probe_preserve_exact_lookup() {
+        let terms = (0..4096)
+            .map(|i| format!("{i:04x}"))
+            .chain([
+                "ação".to_owned(),
+                "não".to_owned(),
+                "abcdefgh".to_owned(),
+                "abcdefghi".to_owned(),
+                "palavra longa".to_owned(),
+            ])
+            .collect::<Vec<_>>();
+        let mut arena = Vec::new();
+        let mut offsets = vec![0];
+        let weights = (0..terms.len())
+            .map(|i| 1.0 + (i % 23) as f64)
+            .collect::<Vec<_>>();
+        for term in &terms {
+            arena.extend_from_slice(term.as_bytes());
+            offsets.push(arena.len() as u32);
+        }
+        let v = Vocabulary::from_parts(arena, offsets, weights.clone()).unwrap();
+        assert!(v.max_probe < v.slots.len());
+        for (index, term) in terms.iter().enumerate() {
+            assert_eq!(v.get(term), Some((index, weights[index])));
+        }
+        for i in 0..8192 {
+            assert_eq!(v.get(&format!("z{i:04x}")), None);
+        }
+        for term in [
+            "",
+            "a",
+            "aa",
+            "a\0",
+            "aaaaaaa",
+            "aaaaaaaa",
+            "aaaaaaaaa",
+            "açao",
+            "nao",
+        ] {
+            assert_eq!(v.get(term), None);
+        }
+        // Find an actual collision in the populated table and verify that
+        // a missing key cannot be accepted solely on its initial slot.
+        let mut collision = false;
+        for i in 0..8192 {
+            let key = format!("x{i:04x}");
+            let slot = v.term_hash(key.as_bytes()) as usize & (v.slots.len() - 1);
+            if v.slots[slot] != 0 {
+                assert_eq!(v.get(&key), None);
+                collision = true;
+                break;
+            }
+        }
+        assert!(collision);
+    }
 
     #[test]
     fn packed_vocabulary_preserves_original_indices_and_exact_collision_checks() {
