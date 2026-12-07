@@ -4,7 +4,8 @@ use alr_models::dynamic_choice::{decide_with_representation, Candidate, DynamicC
 use alr_models::frozen_candidate::{inspect_candidate_file, FrozenModelArtifact};
 use alr_models::jev_playground::{JevQuestionInput, JevTypedJudgeEngine, NoulDecisionState};
 use alr_models::noul_v93::{
-    evaluate_noul_open_world_scoped, evaluate_noul_v93, normalize_state_text_for_noul, ConflictKind,
+    evaluate_noul_open_world_records_scoped, evaluate_noul_open_world_scoped, evaluate_noul_v93,
+    normalize_state_text_for_noul, ConflictKind,
 };
 use alr_models::semantic_compiler::{
     ContrastiveGroup, RepresentationFlavor, SemanticCompilerModel, SemanticTrainConfig,
@@ -259,6 +260,33 @@ fn v9_3_noul_4state_bilingual_negation_correction_conflict_and_entities() {
     let msg =
         normalize_state_text_for_noul(r#"{"customer_message":"O cartao foi desbloqueado agora."}"#);
     assert!(msg.contains("desbloqueado"));
+}
+
+#[test]
+fn independent_records_do_not_bind_pronouns_with_neural_encoder() {
+    let model = build_tiny_v93_model();
+    for records in [
+        ["The card is active.", "It is locked."],
+        ["It is locked.", "The card is active."],
+    ] {
+        let out = evaluate_noul_open_world_records_scoped(
+            &records,
+            "The card is locked",
+            Some(&model),
+            None,
+            None,
+        );
+        assert!(out.used_neural_encoder);
+        let pronoun = out
+            .evidence_items
+            .iter()
+            .find(|slot| slot.text == "It is locked")
+            .expect("pronoun retained for audit");
+        assert_eq!(pronoun.neutral_score, 1.0);
+        assert_eq!(pronoun.entail_score, 0.0);
+        assert_eq!(pronoun.contradict_score, 0.0);
+        assert!(!out.action_authorized);
+    }
 }
 
 #[test]

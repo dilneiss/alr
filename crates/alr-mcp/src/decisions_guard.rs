@@ -477,6 +477,44 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn independent_record_pronouns_do_not_supply_decisive_citations() {
+        let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
+        for (records, expected) in [
+            (vec!["The card is active.", "It is locked."], "UNKNOWN"),
+            (vec!["The card is active. It is locked."], "TRUE"),
+            (
+                vec!["The card is locked.", "Correction: the card is not locked."],
+                "CONFLICTING_EVIDENCE",
+            ),
+        ] {
+            for reverse in [false, true] {
+                let mut evidence: Vec<_> = records
+                    .iter()
+                    .enumerate()
+                    .map(|(i, text)| json!({"id":format!("doc_{i}"),"excerpt":text}))
+                    .collect();
+                if reverse {
+                    evidence.reverse();
+                }
+                let input = json!({"profile":"fast","evidence":evidence,"questions":{"q":{"type":"noul","proposition":"The card is locked"}}});
+                let result = evaluate_decisions_guarded(input, &svc).unwrap();
+                let answer = &result["answers"]["q"];
+                assert_eq!(answer["state"], expected, "{records:?}: {answer}");
+                assert_eq!(answer["action_authorized"], false);
+                if expected == "UNKNOWN" {
+                    assert!(answer["answer"].is_null());
+                    assert_eq!(answer["probabilities"], json!({}));
+                    assert!(answer["citations"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .all(|citation| citation["polarity"] == "contextual"));
+                }
+            }
+        }
+    }
+
+    #[test]
     fn open_world_reverse_payment_preserves_citation_integrity() {
         let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
         for (direct, expected) in [

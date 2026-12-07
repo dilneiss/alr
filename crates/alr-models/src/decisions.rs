@@ -26,8 +26,9 @@ use crate::dynamic_score::{
 use crate::intent_representation::fold_text;
 use crate::jev_playground::NoulDecisionState;
 use crate::noul_v93::{
-    evaluate_noul_open_world_scoped, extract_pair_structural_features, split_clauses,
-    tokenize_folded_words, NoulCalibrationProfile, NoulV93Outcome,
+    evaluate_noul_open_world_records_scoped, evaluate_noul_open_world_scoped,
+    extract_pair_structural_features, split_clauses, tokenize_folded_words, NoulCalibrationProfile,
+    NoulV93Outcome,
 };
 use crate::semantic_compiler::{SemanticCompilerModel, SemanticScoredCandidate};
 use crate::semantic_v95::{
@@ -2728,13 +2729,12 @@ fn evaluate_noul_question(
             BTreeMap::new(),
         )
     } else {
-        let combined_state = top_ev
+        let records = top_ev
             .iter()
             .map(|(p, _)| p.clean_excerpt.as_str())
-            .collect::<Vec<_>>()
-            .join(". ");
-        let joint = evaluate_noul_open_world_scoped(
-            &combined_state,
+            .collect::<Vec<_>>();
+        let joint = evaluate_noul_open_world_records_scoped(
+            &records,
             &prop,
             model_opt,
             cal_prof.as_ref(),

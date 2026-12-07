@@ -1970,7 +1970,7 @@ pub fn evaluate_noul_v93_scoped(
     profile: Option<&NoulCalibrationProfile>,
     epoch: Option<&DecisionCacheEpoch>,
 ) -> NoulV93Outcome {
-    evaluate_noul_with_role_scope(raw_state, proposition, repr, profile, epoch, false)
+    evaluate_noul_with_role_scope(&[raw_state], proposition, repr, profile, epoch, false)
 }
 
 /// Evaluate independent evidence records in an open world: a detected reverse
@@ -1983,18 +1983,41 @@ pub fn evaluate_noul_open_world_scoped(
     profile: Option<&NoulCalibrationProfile>,
     epoch: Option<&DecisionCacheEpoch>,
 ) -> NoulV93Outcome {
-    evaluate_noul_with_role_scope(raw_state, proposition, repr, profile, epoch, true)
+    evaluate_noul_open_world_records_scoped(&[raw_state], proposition, repr, profile, epoch)
+}
+
+/// Evaluate independent evidence records without granting a record discourse
+/// authority over another. Record boundaries are structural, not delimiters
+/// embedded in untrusted text. Explicit facts still participate in joint votes
+/// and typed quantitative comparisons.
+pub fn evaluate_noul_open_world_records_scoped(
+    records: &[&str],
+    proposition: &str,
+    repr: Option<&SemanticCompilerModel>,
+    profile: Option<&NoulCalibrationProfile>,
+    epoch: Option<&DecisionCacheEpoch>,
+) -> NoulV93Outcome {
+    evaluate_noul_with_role_scope(records, proposition, repr, profile, epoch, true)
 }
 
 fn evaluate_noul_with_role_scope(
-    raw_state: &str,
+    records: &[&str],
     proposition: &str,
     repr: Option<&SemanticCompilerModel>,
     profile: Option<&NoulCalibrationProfile>,
     epoch: Option<&DecisionCacheEpoch>,
     open_world: bool,
 ) -> NoulV93Outcome {
-    let clauses = split_clauses(raw_state);
+    let raw_state = records.first().copied().unwrap_or_default();
+    let mut clauses = Vec::new();
+    let mut record_indices = Vec::new();
+    for (record_index, record) in records.iter().enumerate() {
+        for mut clause in split_clauses(record) {
+            clause.index = clauses.len();
+            clauses.push(clause);
+            record_indices.push(record_index);
+        }
+    }
     let prop_decl = normalize_question_to_statement(proposition);
     let h_stems: HashSet<String> = content_stems(&prop_decl).into_iter().collect();
     let h_neg = analyze_clause_negation(proposition);
@@ -2030,11 +2053,17 @@ fn evaluate_noul_with_role_scope(
     // Keep the original clause in audit slots, and never let an unresolved
     // reference enter numeric, structural, neural or union evidence.
     let mut pronoun_context = crate::noul_evidence::StatePronounContext::default();
+    let mut previous_record = None;
     let (inference_texts, unresolved_pronouns): (Vec<_>, Vec<_>) = clauses
         .iter()
-        .map(|cl| {
+        .enumerate()
+        .map(|(idx, cl)| {
             let original = cl.inference_text();
             if open_world {
+                if previous_record != Some(record_indices[idx]) {
+                    pronoun_context = crate::noul_evidence::StatePronounContext::default();
+                    previous_record = Some(record_indices[idx]);
+                }
                 if let Some(resolved) = pronoun_context.observe(&original) {
                     return (std::borrow::Cow::Owned(resolved), false);
                 }
@@ -2088,6 +2117,7 @@ fn evaluate_noul_with_role_scope(
             if m.spec.repr_version >= crate::semantic_v95::REPR_VERSION_V9_5 && m.spec.v95.is_some()
             {
                 let texts: Vec<&str> = if is_v96
+                    && records.len() == 1
                     && clauses.len() == 1
                     && clauses[0].is_factual
                     && !raw_state.trim_start().starts_with('{')
@@ -2132,7 +2162,7 @@ fn evaluate_noul_with_role_scope(
     }
     let mut tmps = Vec::with_capacity(clauses.len());
     let mut antecedent_stems: HashSet<String> = HashSet::new();
-    let mut union_factual_stems: HashSet<String> = HashSet::new();
+    let mut record_factual_stems: Vec<HashSet<String>> = vec![HashSet::new(); records.len()];
     let mut any_entity_mismatch = false;
     let mut any_entity_match = false;
     let mut max_matching_factual_overlap = 0usize;
@@ -2300,7 +2330,7 @@ fn evaluate_noul_with_role_scope(
             if overlap > max_matching_factual_overlap {
                 max_matching_factual_overlap = overlap;
             }
-            union_factual_stems.extend(effective_stems.iter().cloned());
+            record_factual_stems[record_indices[idx]].extend(effective_stems.iter().cloned());
         } else if overlap > max_nonfactual_overlap {
             max_nonfactual_overlap = overlap;
         }
@@ -2417,10 +2447,14 @@ fn evaluate_noul_with_role_scope(
         }
     }
 
-    // Multi-clause union coreference support for purely structural mode (`en-pos-2`), or when neural confirms polarity.
-    if !h_stems.is_empty()
+    // A union of words in unrelated records is not a discourse proof. A
+    // single record may still supply the existing multi-clause support.
+    let union_all_covered = !h_stems.is_empty()
+        && record_factual_stems
+            .iter()
+            .any(|stems| h_stems.is_subset(stems));
+    if union_all_covered
         && factual_contra_clauses.is_empty()
-        && h_stems.iter().all(|s| union_factual_stems.contains(s))
         && best_matching_recall >= 0.45
         && (!used_neural || (best_ent >= 0.44 && best_con < 0.35))
     {
@@ -2466,8 +2500,6 @@ fn evaluate_noul_with_role_scope(
     let any_struct_conflict = tmps
         .iter()
         .any(|t| !t.entity_blocked && (t.has_struct_conflict || t.has_antonym));
-    let union_all_covered =
-        !h_stems.is_empty() && h_stems.iter().all(|s| union_factual_stems.contains(s));
     if !joint_qty_ent
         && !joint_qty_con
         && !quant_force_unknown
@@ -2528,6 +2560,7 @@ fn evaluate_noul_with_role_scope(
     if best_ent == 0.0
         && best_con == 0.0
         && is_v96
+        && records.len() == 1
         && !force_unknown
         && !has_conflict
         && clauses.len() > 1
@@ -2642,6 +2675,61 @@ mod tests {
         assert!(!analyze_clause_negation(
             "Nao e impossivel aprovar o reembolso"
         ));
+    }
+
+    #[test]
+    fn independent_records_do_not_share_pronouns_or_correction_authority() {
+        for (records, claim, expected) in [
+            (
+                vec!["The card is active.", "It is locked."],
+                "The card is locked",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec!["The card is locked.", "Correction: the card is not locked."],
+                "The card is locked",
+                NoulDecisionState::ConflictingEvidence,
+            ),
+            (
+                vec!["The card is active. It is locked."],
+                "The card is locked",
+                NoulDecisionState::True,
+            ),
+            (
+                vec!["The card is locked. Correction: the card is not locked."],
+                "The card is locked",
+                NoulDecisionState::False,
+            ),
+            (
+                vec!["The card is locked.", "The card is not locked."],
+                "The card is locked",
+                NoulDecisionState::ConflictingEvidence,
+            ),
+        ] {
+            let result = evaluate_noul_open_world_records_scoped(&records, claim, None, None, None);
+            assert_eq!(result.state, expected, "{records:?}: {result:?}");
+            let reversed: Vec<_> = records.iter().rev().copied().collect();
+            let reverse_result =
+                evaluate_noul_open_world_records_scoped(&reversed, claim, None, None, None);
+            assert_eq!(
+                reverse_result.state, expected,
+                "{reversed:?}: {reverse_result:?}"
+            );
+            assert!(!result.action_authorized && !reverse_result.action_authorized);
+            for (idx, slot) in result.evidence_items.iter().enumerate() {
+                assert_eq!(slot.clause_idx, idx);
+            }
+            if records.len() > 1 {
+                assert!(result
+                    .evidence_items
+                    .iter()
+                    .all(|slot| !slot.superseded_by_correction));
+            }
+        }
+        let empty =
+            evaluate_noul_open_world_records_scoped(&[], "The card is locked", None, None, None);
+        assert_eq!(empty.state, NoulDecisionState::Unknown);
+        assert!(empty.evidence_items.is_empty());
     }
 
     #[test]
