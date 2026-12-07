@@ -1,10 +1,10 @@
 //! Research replay and bounded single/multi-threaded in-process benchmark.
 use alr_models::research_relation_bundle::{
-    LookupProfile, RelationBatchScratch, RelationBundle, RelationPrediction, RelationScratch,
-    MAX_BATCH_ROWS, MAX_BATCH_TEXT_BYTES, MAX_BATCH_WORKERS,
+    LookupProfile, RelationBatchPool, RelationBatchScratch, RelationBundle, RelationPrediction,
+    RelationScratch, MAX_BATCH_ROWS, MAX_BATCH_TEXT_BYTES, MAX_BATCH_WORKERS,
 };
 use std::io::{self, BufRead, Read, Write};
-use std::sync::Barrier;
+use std::sync::{Arc, Barrier};
 use std::time::Instant;
 
 #[derive(serde::Deserialize)]
@@ -19,15 +19,24 @@ struct Row {
 const MAX_BATCH_LINE_BYTES: usize = 6 * MAX_BATCH_TEXT_BYTES + 64 * MAX_BATCH_ROWS;
 
 fn replay_batches(
-    model: &RelationBundle,
+    model: Arc<RelationBundle>,
     input: &mut impl BufRead,
     output: &mut impl Write,
     workers: Option<usize>,
+    persistent: bool,
 ) -> anyhow::Result<()> {
     let mut line = String::new();
     let mut scratch = RelationScratch::default();
     let mut parallel_scratch = RelationBatchScratch::default();
     let mut predictions = Vec::new();
+    let mut pool = if persistent {
+        Some(RelationBatchPool::new(
+            Arc::clone(&model),
+            workers.ok_or_else(|| anyhow::anyhow!("missing pool worker count"))?,
+        )?)
+    } else {
+        None
+    };
     loop {
         line.clear();
         let n = (&mut *input)
@@ -46,7 +55,9 @@ fn replay_batches(
             .iter()
             .map(|row| (row.premise.as_str(), row.hypothesis.as_str()))
             .collect::<Vec<_>>();
-        if let Some(workers) = workers {
+        if let Some(pool) = &mut pool {
+            pool.predict_batch_into(&pairs, &mut predictions)?;
+        } else if let Some(workers) = workers {
             model.predict_batch_parallel_into(
                 &pairs,
                 workers,
@@ -142,8 +153,8 @@ fn main() -> anyhow::Result<()> {
     anyhow::ensure!(
         args.len() == 3
             || (args.len() == 4 && matches!(args[3].as_str(), "--bench" | "--vocab-storage" | "--batch"))
-            || (args.len() == 5 && matches!(args[3].as_str(), "--bench-threads" | "--batch-threads")),
-        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N] [--profile compact|short-hash|performance]"
+            || (args.len() == 5 && matches!(args[3].as_str(), "--bench-threads" | "--batch-threads" | "--batch-pool")),
+        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N | --batch-pool N] [--profile compact|short-hash|performance]"
     );
     let workers = if args.len() == 5 {
         let n: usize = args[4].parse()?;
@@ -169,9 +180,15 @@ fn main() -> anyhow::Result<()> {
     let mut output = io::BufWriter::new(io::stdout().lock());
     if args
         .get(3)
-        .is_some_and(|s| matches!(s.as_str(), "--batch" | "--batch-threads"))
+        .is_some_and(|s| matches!(s.as_str(), "--batch" | "--batch-threads" | "--batch-pool"))
     {
-        return replay_batches(&model, &mut input, &mut output, workers);
+        return replay_batches(
+            Arc::new(model),
+            &mut input,
+            &mut output,
+            workers,
+            args[3] == "--batch-pool",
+        );
     }
     let mut line = String::new();
     let bench = args.len() >= 4;

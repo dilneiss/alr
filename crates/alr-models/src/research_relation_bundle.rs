@@ -7,6 +7,8 @@ pub use crate::research_relation_lexical::LookupProfile;
 use crate::research_relation_lexical::{LexicalFeatures, LexicalScratch, VocabularyStorage};
 use sha2::{Digest, Sha256};
 use std::io::Read;
+use std::sync::{mpsc, Arc};
+use std::thread::{self, JoinHandle};
 
 const MAGIC: &[u8; 8] = b"ALRREL01";
 const HEADER: usize = 8 + 4 * 36;
@@ -73,6 +75,165 @@ pub struct RelationPrediction {
     pub structural_probability: f64,
     pub lexical_probability: f64,
     pub decision: Option<u8>,
+}
+
+struct PoolJob {
+    rows: Vec<(String, String)>,
+    output: Vec<RelationPrediction>,
+}
+
+type PoolReply = (Result<(), HeadError>, Vec<RelationPrediction>);
+
+struct PoolWorker {
+    sender: Option<mpsc::SyncSender<PoolJob>>,
+    receiver: mpsc::Receiver<PoolReply>,
+    handle: Option<JoinHandle<()>>,
+    output: Vec<RelationPrediction>,
+}
+
+/// Experimental persistent worker pool. One mutable caller, one bounded batch
+/// in flight, immutable shared model. Owned text copies never outlive a job.
+/// Worker scratch retains capacity; this is not secure memory isolation.
+pub struct RelationBatchPool {
+    workers: Vec<PoolWorker>,
+    healthy: bool,
+}
+
+impl RelationBatchPool {
+    pub fn new(model: Arc<RelationBundle>, workers: usize) -> Result<Self, HeadError> {
+        if !(1..=MAX_BATCH_WORKERS).contains(&workers) {
+            return Err(HeadError::Invalid("relation pool worker limit"));
+        }
+        let mut pool = Self {
+            workers: Vec::with_capacity(workers),
+            healthy: true,
+        };
+        for _ in 0..workers {
+            let (sender, jobs) = mpsc::sync_channel::<PoolJob>(1);
+            let (replies, receiver) = mpsc::sync_channel::<PoolReply>(1);
+            let model = Arc::clone(&model);
+            let handle = thread::Builder::new().spawn(move || {
+                let mut scratch = RelationScratch::default();
+                while let Ok(mut job) = jobs.recv() {
+                    job.output.clear();
+                    job.output.reserve(job.rows.len());
+                    let result = job.rows.iter().try_for_each(|(a, b)| {
+                        job.output
+                            .push(model.predict_with_scratch(a, b, &mut scratch)?);
+                        Ok(())
+                    });
+                    if result.is_err() {
+                        job.output.clear();
+                    }
+                    if replies.send((result, job.output)).is_err() {
+                        break;
+                    }
+                }
+            })?;
+            pool.workers.push(PoolWorker {
+                sender: Some(sender),
+                receiver,
+                handle: Some(handle),
+                output: Vec::new(),
+            });
+        }
+        Ok(pool)
+    }
+
+    pub fn worker_count(&self) -> usize {
+        self.workers.len()
+    }
+
+    /// Preserve order and publish only complete successful batches. Ordinary
+    /// input errors are recoverable; a disconnected worker poisons this pool.
+    pub fn predict_batch_into(
+        &mut self,
+        rows: &[(&str, &str)],
+        output: &mut Vec<RelationPrediction>,
+    ) -> Result<(), HeadError> {
+        output.clear();
+        if !self.healthy {
+            return Err(HeadError::Invalid("relation pool unavailable"));
+        }
+        validate_batch(rows)?;
+        let chunk_size = rows.len().div_ceil(self.workers.len());
+        let mut dispatched = 0;
+        let mut failure = None;
+        for (chunk, worker) in rows.chunks(chunk_size).zip(&mut self.workers) {
+            let job = PoolJob {
+                rows: chunk
+                    .iter()
+                    .map(|&(a, b)| (a.to_owned(), b.to_owned()))
+                    .collect(),
+                output: std::mem::take(&mut worker.output),
+            };
+            if worker
+                .sender
+                .as_ref()
+                .expect("live pool")
+                .send(job)
+                .is_err()
+            {
+                self.healthy = false;
+                failure = Some(HeadError::Invalid("relation pool dispatch failed"));
+                break;
+            }
+            dispatched += 1;
+        }
+        // Drain every dispatched job before returning, even if another failed.
+        for worker in &mut self.workers[..dispatched] {
+            match worker.receiver.recv() {
+                Ok((result, buffer)) => {
+                    worker.output = buffer;
+                    if let Err(error) = result {
+                        if failure.is_none() {
+                            failure = Some(error);
+                        }
+                    }
+                }
+                Err(_) => {
+                    self.healthy = false;
+                    if failure.is_none() {
+                        failure = Some(HeadError::Invalid("relation pool worker disconnected"));
+                    }
+                }
+            }
+        }
+        if failure.is_none()
+            && self.workers[..dispatched]
+                .iter()
+                .map(|w| w.output.len())
+                .sum::<usize>()
+                != rows.len()
+        {
+            self.healthy = false;
+            failure = Some(HeadError::Invalid("incomplete relation pool batch"));
+        }
+        if let Some(error) = failure {
+            for worker in &mut self.workers {
+                worker.output.clear();
+            }
+            return Err(error);
+        }
+        output.reserve(rows.len());
+        for worker in &mut self.workers[..dispatched] {
+            output.append(&mut worker.output);
+        }
+        Ok(())
+    }
+}
+
+impl Drop for RelationBatchPool {
+    fn drop(&mut self) {
+        for worker in &mut self.workers {
+            worker.sender.take();
+        }
+        for worker in &mut self.workers {
+            if let Some(handle) = worker.handle.take() {
+                let _ = handle.join();
+            }
+        }
+    }
 }
 
 impl RelationBundle {
@@ -510,6 +671,97 @@ mod tests {
             .predict_batch_parallel_into(&valid[..1], 16, &mut scratch, &mut output)
             .unwrap();
         assert_eq!(output, vec![model.predict("aa", "aaa").unwrap()]);
+    }
+
+    #[test]
+    fn persistent_pool_preserves_order_across_batches_and_recovers() {
+        let mut h = head(13);
+        h[32] = 2;
+        let b = pack([h, head(23), vocab(), config()]);
+        let digest = Sha256::digest(&b).into();
+        let pairs = [
+            ("aa", "aa"),
+            ("aa", "zz"),
+            ("a b", "b c"),
+            ("aa", "aaa"),
+            ("aa aa", "aa"),
+        ];
+        for profile in [
+            LookupProfile::Compact,
+            LookupProfile::ShortHash,
+            LookupProfile::Performance,
+        ] {
+            let model =
+                Arc::new(RelationBundle::load_with_profile(b.as_slice(), digest, profile).unwrap());
+            let expected = pairs
+                .iter()
+                .map(|&(a, b)| model.predict(a, b).unwrap())
+                .collect::<Vec<_>>();
+            assert_ne!(expected[0], expected[1]);
+            for workers in [1, 4, 16] {
+                let mut pool = RelationBatchPool::new(Arc::clone(&model), workers).unwrap();
+                let ids = pool
+                    .workers
+                    .iter()
+                    .map(|w| w.handle.as_ref().unwrap().thread().id())
+                    .collect::<Vec<_>>();
+                let mut out = Vec::new();
+                for _ in 0..3 {
+                    pool.predict_batch_into(&pairs, &mut out).unwrap();
+                    assert_eq!(out, expected);
+                    pool.predict_batch_into(&pairs[..1], &mut out).unwrap();
+                    assert_eq!(out, &expected[..1]);
+                    assert!(pool
+                        .predict_batch_into(&[("aa", "aa"), ("", "aa")], &mut out)
+                        .is_err());
+                    assert!(out.is_empty());
+                    assert!(pool.workers.iter().all(|w| w.output.is_empty()));
+                }
+                assert_eq!(pool.worker_count(), workers);
+                assert_eq!(
+                    ids,
+                    pool.workers
+                        .iter()
+                        .map(|w| w.handle.as_ref().unwrap().thread().id())
+                        .collect::<Vec<_>>()
+                );
+            }
+            assert_eq!(Arc::strong_count(&model), 1);
+        }
+    }
+
+    #[test]
+    fn persistent_pool_limits_and_disconnected_worker_fail_closed() {
+        let b = fixture();
+        let model =
+            Arc::new(RelationBundle::load(b.as_slice(), Sha256::digest(&b).into()).unwrap());
+        for n in [0, 17] {
+            assert!(RelationBatchPool::new(Arc::clone(&model), n).is_err());
+        }
+        let mut pool = RelationBatchPool::new(Arc::clone(&model), 4).unwrap();
+        let mut out = Vec::new();
+        let valid = vec![("aa", "aaa"); MAX_BATCH_ROWS];
+        let huge = "a".repeat(MAX_BATCH_TEXT_BYTES / 2 + 1);
+        for bad in [
+            &[][..],
+            &vec![("aa", "aa"); MAX_BATCH_ROWS + 1],
+            &[(huge.as_str(), huge.as_str())],
+        ] {
+            pool.predict_batch_into(&valid, &mut out).unwrap();
+            assert!(pool.predict_batch_into(bad, &mut out).is_err());
+            assert!(out.is_empty());
+        }
+        // Force a disconnected second worker after the first can accept work.
+        let (dead_sender, dead_receiver) = mpsc::sync_channel(1);
+        drop(dead_receiver);
+        pool.workers[1].sender.replace(dead_sender);
+        pool.workers[1].handle.take().unwrap().join().unwrap();
+        assert!(pool.predict_batch_into(&valid, &mut out).is_err());
+        assert!(out.is_empty());
+        assert!(!pool.healthy);
+        assert!(pool.predict_batch_into(&valid[..1], &mut out).is_err());
+        drop(pool);
+        assert_eq!(Arc::strong_count(&model), 1);
     }
     #[test]
     fn rejects_corrupt_envelope_and_sections() {
