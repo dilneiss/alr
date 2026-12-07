@@ -1489,6 +1489,28 @@ fn extract_directional_triple(text: &str) -> Option<RoleTriple> {
     None
 }
 
+/// Recognize a complete, short actor/verb/patient assertion without dropping
+/// time, quantity, event identifiers or other qualifiers. Explicit negation
+/// belongs to the proposition's polarity, not to participant identity.
+fn simple_role_frame(text: &str) -> Option<RoleTriple> {
+    let words = tokenize_folded_words(text);
+    let (actor, patient) = match words.as_slice() {
+        [actor, _, patient] => (actor, patient),
+        [actor, negation, _, patient] if negation == "nao" => (actor, patient),
+        [actor, auxiliary, negation, _, patient] if auxiliary == "did" && negation == "not" => {
+            (actor, patient)
+        }
+        _ => return None,
+    };
+    let frame = extract_directional_triple(text)?;
+    (frame.recipient.is_none() && frame.actor == *actor && frame.patient == *patient)
+        .then_some(frame)
+}
+
+fn same_simple_role_frame(left: &RoleTriple, right: &RoleTriple) -> bool {
+    left.rel_stem == right.rel_stem && left.actor == right.actor && left.patient == right.patient
+}
+
 /// Detect reversed subject/object arguments across active, passive, or "from X to Y" frames.
 pub fn detect_role_swap(premise: &str, hypothesis: &str) -> bool {
     let Some(pt) = extract_directional_triple(premise) else {
@@ -1501,6 +1523,13 @@ pub fn detect_role_swap(premise: &str, hypothesis: &str) -> bool {
     // swap. Entity identities must not be stemmed or substring-matched:
     // Ann and Anna, or account A1 and A10, can be distinct participants.
     if pt.rel_stem != ht.rel_stem {
+        return false;
+    }
+    // A simple interpersonal meeting is symmetric, unlike payment or delivery.
+    if matches!(pt.rel_stem.as_str(), "met" | "meet")
+        && simple_role_frame(premise).is_some()
+        && simple_role_frame(hypothesis).is_some()
+    {
         return false;
     }
     let role_match = |lhs: &str, rhs: &str| -> bool { !lhs.is_empty() && lhs == rhs };
@@ -1946,6 +1975,19 @@ pub fn evaluate_noul_v93_scoped(
     let h_stems: HashSet<String> = content_stems(&prop_decl).into_iter().collect();
     let h_neg = analyze_clause_negation(proposition);
 
+    // Preserve the legacy single-event role-swap contract, but when the state
+    // explicitly addresses the queried direction, an additional reverse action
+    // cannot establish a contradiction about that direction. Only complete
+    // short frames qualify; distinct event qualifiers must not be erased.
+    let direct_frame = simple_role_frame(&prop_decl).filter(|claim| {
+        clauses.iter().any(|cl| {
+            cl.is_factual
+                && !cl.superseded
+                && simple_role_frame(&cl.inference_text())
+                    .is_some_and(|fact| same_simple_role_frame(&fact, claim))
+        })
+    });
+
     // Also compute multi-clause in-premise bound check (ceiling vs actual across separate clauses)
     let joined_active = clauses
         .iter()
@@ -2055,6 +2097,29 @@ pub fn evaluate_noul_v93_scoped(
         } else {
             resolved.to_string()
         };
+        if direct_frame.as_ref().is_some_and(|claim| {
+            simple_role_frame(&inner_text).is_some_and(|fact| {
+                fact.rel_stem == claim.rel_stem
+                    && fact.actor == claim.patient
+                    && fact.patient == claim.actor
+                    && detect_role_swap(&inner_text, &prop_decl)
+            })
+        }) {
+            // Retain the source excerpt for audit but exclude it from votes and
+            // cross-clause coreference/union support for the queried direction.
+            slots.push(NoulEvidenceSlot {
+                clause_idx: cl.index,
+                text: cl.text.clone(),
+                source: cl.source,
+                negated_polarity: cl.negated_polarity,
+                superseded_by_correction: false,
+                entail_score: 0.0,
+                contradict_score: 0.0,
+                neutral_score: 1.0,
+                conflict_kind: ConflictKind::None,
+            });
+            continue;
+        }
         let sf = extract_pair_structural_features(&inner_text, proposition);
         let inner_stems: HashSet<String> = content_stems(&inner_text).into_iter().collect();
         let mut effective_stems = inner_stems.clone();
@@ -2492,6 +2557,43 @@ mod tests {
         assert!(!analyze_clause_negation(
             "Nao e impossivel aprovar o reembolso"
         ));
+    }
+
+    #[test]
+    fn reciprocal_actions_do_not_create_a_false_conflict() {
+        let profile = NoulCalibrationProfile::conservative();
+        for (state, claim, expected) in [
+            (
+                "Alice paid Bob. Bob paid Alice.",
+                "Bob paid Alice",
+                NoulDecisionState::True,
+            ),
+            (
+                "Bob paid Alice. Alice paid Bob.",
+                "Bob paid Alice",
+                NoulDecisionState::True,
+            ),
+            (
+                "Alice paid Bob. Bob did not pay Alice.",
+                "Bob paid Alice",
+                NoulDecisionState::False,
+            ),
+            (
+                "Alice paid Bob. Bob paid Alice. Bob did not pay Alice.",
+                "Bob paid Alice",
+                NoulDecisionState::ConflictingEvidence,
+            ),
+        ] {
+            let result = evaluate_noul_v93(state, claim, None, Some(&profile));
+            assert_eq!(result.state, expected, "{state}: {result:?}");
+        }
+    }
+
+    #[test]
+    fn symmetric_meeting_is_not_a_role_contradiction() {
+        assert!(!detect_role_swap("Alice met Bob", "Bob met Alice"));
+        let result = evaluate_noul_v93("Alice met Bob.", "Bob met Alice", None, None);
+        assert_eq!(result.state, NoulDecisionState::True, "{result:?}");
     }
 
     #[test]
