@@ -3506,6 +3506,76 @@ mod tests {
     }
 
     #[test]
+    fn attribution_nested_epistemic_negation_is_not_observation() {
+        for (state, claim) in [
+            (
+                "It is not impossible that the payment was recorded.",
+                "The payment was recorded",
+            ),
+            (
+                "It is not impossible that the payment was not recorded.",
+                "The payment was recorded",
+            ),
+            (
+                "Não é impossível que o pagamento tenha sido registrado.",
+                "O pagamento foi registrado",
+            ),
+            (
+                "The payment was not necessarily recorded.",
+                "The payment was recorded",
+            ),
+            (
+                "O pagamento não foi necessariamente registrado.",
+                "O pagamento foi registrado",
+            ),
+            (
+                "It cannot be ruled out that the payment was recorded.",
+                "The payment was recorded",
+            ),
+            (
+                "We cannot rule out that the payment was recorded.",
+                "The payment was recorded",
+            ),
+            (
+                "Não se pode descartar que o pagamento foi registrado.",
+                "O pagamento foi registrado",
+            ),
+            (
+                "It is not impossible that the payment was recorded.",
+                "The payment was not recorded",
+            ),
+            (
+                "Não é impossível que o pagamento não tenha sido registrado.",
+                "O pagamento não foi registrado",
+            ),
+        ] {
+            assert_eq!(
+                attribute_record(state, claim).0,
+                CitationPolarity::Contextual,
+                "{state} / {claim}"
+            );
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(
+                out.state,
+                NoulDecisionState::Unknown,
+                "{state} / {claim}: {out:?}"
+            );
+            assert!(!out.action_authorized);
+        }
+        for (state, claim, polarity, decision) in [
+            ("The payment was recorded.", "The payment was recorded", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("O pagamento não foi registrado.", "O pagamento foi registrado", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("The payment was recorded. It is not impossible that the payment was not recorded.", "The payment was recorded", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("O pagamento foi registrado. Não é impossível que o pagamento não tenha sido registrado.", "O pagamento foi registrado", CitationPolarity::Supporting, NoulDecisionState::True),
+        ] {
+            assert_eq!(attribute_record(state, claim).0, polarity, "{state} / {claim}");
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_emphatic_negation_agrees_with_noul() {
         for (state, claim, polarity, decision) in [
             (

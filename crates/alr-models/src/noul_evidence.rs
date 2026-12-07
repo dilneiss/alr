@@ -787,18 +787,24 @@ fn has_epistemic_modality(tokens: &[String]) -> bool {
     }) || tokens.windows(2).any(|w| {
         matches!(
             (w[0].as_str(), w[1].as_str()),
-            ("not", "confirmed" | "verified")
+            ("not", "confirmed" | "verified" | "necessarily")
                 | (
                     "nao",
                     "confirmado" | "confirmada" | "verificado" | "verificada"
                 )
                 | ("pode" | "podem", "ser" | "estar" | "nao")
                 | ("sem", "confirmacao")
+                | ("nao", "necessariamente")
         )
     }) || tokens.windows(3).any(|w| {
         matches!(
             (w[0].as_str(), w[1].as_str(), w[2].as_str()),
             ("not", "been", "confirmed" | "verified")
+                | ("not", "impossible", "that" | "for" | "to")
+                | ("nao", "e", "impossivel")
+                | ("nao", "foi" | "foram" | "esta" | "estao", "necessariamente")
+                | ("cannot" | "cant", "rule", "out")
+                | ("not", "ruled", "out")
                 | (
                     "nao",
                     "foi" | "foram" | "esta" | "estao",
@@ -811,6 +817,13 @@ fn has_epistemic_modality(tokens: &[String]) -> bool {
                         | "verificados"
                         | "verificadas"
                 )
+        )
+    }) || tokens.windows(4).any(|w| {
+        matches!(
+            (w[0].as_str(), w[1].as_str(), w[2].as_str(), w[3].as_str()),
+            ("cannot" | "cant", "be", "ruled", "out")
+                | ("nao", "se", "pode", "descartar")
+                | ("nao", "pode", "ser", "descartado" | "descartada")
         )
     })
 }
