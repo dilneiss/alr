@@ -3,6 +3,7 @@ use crate::research_quantized_head::{HeadError, QuantizedHead};
 use crate::research_relation_features::{
     normalize_relation_text_into, SelectivePolicy, StructuralScaler, STRUCTURAL_DIM,
 };
+pub use crate::research_relation_lexical::LookupProfile;
 use crate::research_relation_lexical::{LexicalFeatures, LexicalScratch, VocabularyStorage};
 use sha2::{Digest, Sha256};
 use std::io::Read;
@@ -48,6 +49,15 @@ impl RelationBundle {
 
     /// Load one bounded snapshot using an external, trusted SHA-256 pin.
     pub fn load(reader: impl Read, expected: [u8; 32]) -> Result<Self, HeadError> {
+        Self::load_with_profile(reader, expected, LookupProfile::default())
+    }
+
+    /// Select an explicit experimental lookup strategy without changing the bundle.
+    pub fn load_with_profile(
+        reader: impl Read,
+        expected: [u8; 32],
+        profile: LookupProfile,
+    ) -> Result<Self, HeadError> {
         let mut bytes = Vec::new();
         reader
             .take((MAX_BYTES + 1) as u64)
@@ -58,10 +68,15 @@ impl RelationBundle {
         if <[u8; 32]>::from(Sha256::digest(&bytes)) != expected {
             return Err(HeadError::Digest);
         }
-        Self::parse(&bytes)
+        Self::parse_with_profile(&bytes, profile)
     }
 
+    #[cfg(test)]
     fn parse(bytes: &[u8]) -> Result<Self, HeadError> {
+        Self::parse_with_profile(bytes, LookupProfile::default())
+    }
+
+    fn parse_with_profile(bytes: &[u8], profile: LookupProfile) -> Result<Self, HeadError> {
         if bytes.len() < HEADER || &bytes[..8] != MAGIC {
             return Err(HeadError::Invalid("relation bundle header"));
         }
@@ -92,7 +107,7 @@ impl RelationBundle {
         }
         let structural = QuantizedHead::load(sections[0].0, sections[0].1)?;
         let lexical = QuantizedHead::load(sections[1].0, sections[1].1)?;
-        let vocabulary = LexicalFeatures::load(sections[2].0, sections[2].1)?;
+        let vocabulary = LexicalFeatures::load_with_profile(sections[2].0, sections[2].1, profile)?;
         let config: Config = serde_json::from_slice(sections[3].0)
             .map_err(|_| HeadError::Invalid("relation bundle config"))?;
         if structural.coefficient_count() != STRUCTURAL_DIM
@@ -201,6 +216,26 @@ mod tests {
             }
         );
         assert!(model.predict("😀", "aaa").is_err());
+    }
+
+    #[test]
+    fn explicit_profiles_preserve_bundle_validation() {
+        let b = fixture();
+        let digest = Sha256::digest(&b).into();
+        let expected = RelationBundle::load(b.as_slice(), digest)
+            .unwrap()
+            .predict(" AA\t", "aaa")
+            .unwrap();
+        for profile in [
+            LookupProfile::Compact,
+            LookupProfile::ShortHash,
+            LookupProfile::Performance,
+        ] {
+            let model = RelationBundle::load_with_profile(b.as_slice(), digest, profile).unwrap();
+            assert_eq!(model.predict(" AA\t", "aaa").unwrap(), expected);
+            assert!(model.predict("", "aaa").is_err());
+            assert!(RelationBundle::load_with_profile(b.as_slice(), [0; 32], profile).is_err());
+        }
     }
     #[test]
     fn rejects_corrupt_envelope_and_sections() {

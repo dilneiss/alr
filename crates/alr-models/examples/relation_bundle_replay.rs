@@ -1,5 +1,7 @@
 //! Research replay and bounded single/multi-threaded in-process benchmark.
-use alr_models::research_relation_bundle::{RelationBundle, RelationPrediction, RelationScratch};
+use alr_models::research_relation_bundle::{
+    LookupProfile, RelationBundle, RelationPrediction, RelationScratch,
+};
 use std::io::{self, BufRead, Read, Write};
 use std::sync::Barrier;
 use std::time::Instant;
@@ -79,12 +81,19 @@ fn parallel_benchmark(
 }
 
 fn main() -> anyhow::Result<()> {
-    let args: Vec<_> = std::env::args().collect();
+    let mut args: Vec<_> = std::env::args().collect();
+    let profile = if args.len() >= 5 && args[args.len() - 2] == "--profile" {
+        let profile: LookupProfile = args.pop().expect("length checked").parse()?;
+        args.pop();
+        profile
+    } else {
+        LookupProfile::default()
+    };
     anyhow::ensure!(
         args.len() == 3
             || (args.len() == 4 && matches!(args[3].as_str(), "--bench" | "--vocab-storage"))
             || (args.len() == 5 && args[3] == "--bench-threads"),
-        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage]"
+        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage] [--profile compact|short-hash|performance]"
     );
     let workers = if args.len() == 5 {
         let n: usize = args[4].parse()?;
@@ -97,7 +106,7 @@ fn main() -> anyhow::Result<()> {
         .try_into()
         .map_err(|_| anyhow::anyhow!("invalid digest length"))?;
     let start = Instant::now();
-    let model = RelationBundle::load(std::fs::File::open(&args[1])?, digest)?;
+    let model = RelationBundle::load_with_profile(std::fs::File::open(&args[1])?, digest, profile)?;
     let load_ns = start.elapsed().as_nanos();
     if args.get(3).is_some_and(|s| s == "--vocab-storage") {
         println!("{}", serde_json::to_string(&model.vocabulary_storage())?);

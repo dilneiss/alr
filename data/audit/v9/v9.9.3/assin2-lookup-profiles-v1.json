@@ -1,0 +1,707 @@
+{
+  "binary_sha256": "08856e6739781a91e3fb2777b462e440f3209d628731baf04e34779607f84d72",
+  "debug_replay": true,
+  "default_profile": "compact",
+  "development_only": true,
+  "explicit_decision_comparisons": 18180,
+  "explicit_probability_comparisons": 36360,
+  "formal_qualification": false,
+  "prior_report_sha256": "903774c44561f94e36576b1d1335e9b664582592a50f276e64fb60d4b2976a6d",
+  "profiles": [
+    "compact",
+    "short-hash",
+    "performance"
+  ],
+  "promotion_eligible": false,
+  "reference_sha256": "43be84c07aeaa61a60e5439fca01b7b64508d033c6c44978deebf6de472fec9a",
+  "reused_validation": true,
+  "runtime_artifact": false,
+  "schema": 1,
+  "script_sha256": "e4b061260890332c4a1596ab83a44ce38bf31d05a0afe056c2c05cbc54682ed1",
+  "variants": {
+    "int16": {
+      "layouts": {
+        "compact": {
+          "bundle_sha256": "a9dbc8347f19ac8c995d3c61deda6cef675fb70233446d0eb90b487b1a4ad739",
+          "roles": {
+            "calibration": {
+              "compact": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 558,
+                  "affirm_precision": 0.9491525423728814,
+                  "correct_accepted": 511,
+                  "correct_resolution": 0.5295336787564767,
+                  "coverage": 0.5782383419689119,
+                  "entailment_recall": 0.3514644351464435,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.9002624671916011,
+                  "rows": 965,
+                  "selective_accuracy": 0.9157706093189965,
+                  "true_affirm": 168,
+                  "true_negative": 343
+                },
+                "rows": 965
+              },
+              "performance": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 558,
+                  "affirm_precision": 0.9491525423728814,
+                  "correct_accepted": 511,
+                  "correct_resolution": 0.5295336787564767,
+                  "coverage": 0.5782383419689119,
+                  "entailment_recall": 0.3514644351464435,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.9002624671916011,
+                  "rows": 965,
+                  "selective_accuracy": 0.9157706093189965,
+                  "true_affirm": 168,
+                  "true_negative": 343
+                },
+                "rows": 965
+              },
+              "short-hash": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 558,
+                  "affirm_precision": 0.9491525423728814,
+                  "correct_accepted": 511,
+                  "correct_resolution": 0.5295336787564767,
+                  "coverage": 0.5782383419689119,
+                  "entailment_recall": 0.3514644351464435,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.9002624671916011,
+                  "rows": 965,
+                  "selective_accuracy": 0.9157706093189965,
+                  "true_affirm": 168,
+                  "true_negative": 343
+                },
+                "rows": 965
+              }
+            },
+            "validation": {
+              "compact": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              },
+              "performance": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              },
+              "short-hash": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              }
+            }
+          }
+        },
+        "original": {
+          "bundle_sha256": "e90664dcc914de865502e4ff5e111d13523d514e8c6a303416b3e792dd66c4a3",
+          "roles": {
+            "calibration": {
+              "compact": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 558,
+                  "affirm_precision": 0.9491525423728814,
+                  "correct_accepted": 511,
+                  "correct_resolution": 0.5295336787564767,
+                  "coverage": 0.5782383419689119,
+                  "entailment_recall": 0.3514644351464435,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.9002624671916011,
+                  "rows": 965,
+                  "selective_accuracy": 0.9157706093189965,
+                  "true_affirm": 168,
+                  "true_negative": 343
+                },
+                "rows": 965
+              },
+              "performance": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 558,
+                  "affirm_precision": 0.9491525423728814,
+                  "correct_accepted": 511,
+                  "correct_resolution": 0.5295336787564767,
+                  "coverage": 0.5782383419689119,
+                  "entailment_recall": 0.3514644351464435,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.9002624671916011,
+                  "rows": 965,
+                  "selective_accuracy": 0.9157706093189965,
+                  "true_affirm": 168,
+                  "true_negative": 343
+                },
+                "rows": 965
+              },
+              "short-hash": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 558,
+                  "affirm_precision": 0.9491525423728814,
+                  "correct_accepted": 511,
+                  "correct_resolution": 0.5295336787564767,
+                  "coverage": 0.5782383419689119,
+                  "entailment_recall": 0.3514644351464435,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.9002624671916011,
+                  "rows": 965,
+                  "selective_accuracy": 0.9157706093189965,
+                  "true_affirm": 168,
+                  "true_negative": 343
+                },
+                "rows": 965
+              }
+            },
+            "validation": {
+              "compact": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              },
+              "performance": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              },
+              "short-hash": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              }
+            }
+          }
+        }
+      },
+      "storage": {
+        "compact": [
+          {
+            "idf_index_bytes": 16776,
+            "idf_table_bytes": 2064,
+            "offset_bytes": 33556,
+            "packed_payload_bytes": 211409,
+            "previous_payload_lower_bound": 428997,
+            "slot_bytes": 65536,
+            "term_bytes": 93477,
+            "terms": 8388
+          },
+          {
+            "idf_index_bytes": 39028,
+            "idf_table_bytes": 6544,
+            "offset_bytes": 78060,
+            "packed_payload_bytes": 344115,
+            "previous_payload_lower_bound": 869971,
+            "slot_bytes": 131072,
+            "term_bytes": 89411,
+            "terms": 19514
+          }
+        ],
+        "performance": [
+          {
+            "hashmap_payload_lower_bound": 428997,
+            "idf_index_bytes": 0,
+            "idf_table_bytes": 0,
+            "offset_bytes": 0,
+            "previous_payload_lower_bound": 428997,
+            "slot_bytes": 0,
+            "term_bytes": 93477,
+            "terms": 8388
+          },
+          {
+            "hashmap_payload_lower_bound": 869971,
+            "idf_index_bytes": 0,
+            "idf_table_bytes": 0,
+            "offset_bytes": 0,
+            "previous_payload_lower_bound": 869971,
+            "slot_bytes": 0,
+            "term_bytes": 89411,
+            "terms": 19514
+          }
+        ],
+        "short-hash": [
+          {
+            "idf_index_bytes": 16776,
+            "idf_table_bytes": 2064,
+            "offset_bytes": 33556,
+            "packed_payload_bytes": 211409,
+            "previous_payload_lower_bound": 428997,
+            "slot_bytes": 65536,
+            "term_bytes": 93477,
+            "terms": 8388
+          },
+          {
+            "idf_index_bytes": 39028,
+            "idf_table_bytes": 6544,
+            "offset_bytes": 78060,
+            "packed_payload_bytes": 344115,
+            "previous_payload_lower_bound": 869971,
+            "slot_bytes": 131072,
+            "term_bytes": 89411,
+            "terms": 19514
+          }
+        ]
+      }
+    },
+    "int8": {
+      "layouts": {
+        "compact": {
+          "bundle_sha256": "f6aea307902a178296d0d6af67c711785a37c63886e98bfbde97660d5cb02088",
+          "roles": {
+            "calibration": {
+              "compact": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 560,
+                  "affirm_precision": 0.949438202247191,
+                  "correct_accepted": 513,
+                  "correct_resolution": 0.5316062176165803,
+                  "coverage": 0.5803108808290155,
+                  "entailment_recall": 0.35355648535564854,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.900523560209424,
+                  "rows": 965,
+                  "selective_accuracy": 0.9160714285714285,
+                  "true_affirm": 169,
+                  "true_negative": 344
+                },
+                "rows": 965
+              },
+              "performance": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 560,
+                  "affirm_precision": 0.949438202247191,
+                  "correct_accepted": 513,
+                  "correct_resolution": 0.5316062176165803,
+                  "coverage": 0.5803108808290155,
+                  "entailment_recall": 0.35355648535564854,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.900523560209424,
+                  "rows": 965,
+                  "selective_accuracy": 0.9160714285714285,
+                  "true_affirm": 169,
+                  "true_negative": 344
+                },
+                "rows": 965
+              },
+              "short-hash": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 560,
+                  "affirm_precision": 0.949438202247191,
+                  "correct_accepted": 513,
+                  "correct_resolution": 0.5316062176165803,
+                  "coverage": 0.5803108808290155,
+                  "entailment_recall": 0.35355648535564854,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.900523560209424,
+                  "rows": 965,
+                  "selective_accuracy": 0.9160714285714285,
+                  "true_affirm": 169,
+                  "true_negative": 344
+                },
+                "rows": 965
+              }
+            },
+            "validation": {
+              "compact": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              },
+              "performance": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              },
+              "short-hash": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              }
+            }
+          }
+        },
+        "original": {
+          "bundle_sha256": "578bdbbed8606e04ce1d996f1c9c34f57898d6a432f9b831161b101deb3bd7e0",
+          "roles": {
+            "calibration": {
+              "compact": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 560,
+                  "affirm_precision": 0.949438202247191,
+                  "correct_accepted": 513,
+                  "correct_resolution": 0.5316062176165803,
+                  "coverage": 0.5803108808290155,
+                  "entailment_recall": 0.35355648535564854,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.900523560209424,
+                  "rows": 965,
+                  "selective_accuracy": 0.9160714285714285,
+                  "true_affirm": 169,
+                  "true_negative": 344
+                },
+                "rows": 965
+              },
+              "performance": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 560,
+                  "affirm_precision": 0.949438202247191,
+                  "correct_accepted": 513,
+                  "correct_resolution": 0.5316062176165803,
+                  "coverage": 0.5803108808290155,
+                  "entailment_recall": 0.35355648535564854,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.900523560209424,
+                  "rows": 965,
+                  "selective_accuracy": 0.9160714285714285,
+                  "true_affirm": 169,
+                  "true_negative": 344
+                },
+                "rows": 965
+              },
+              "short-hash": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 560,
+                  "affirm_precision": 0.949438202247191,
+                  "correct_accepted": 513,
+                  "correct_resolution": 0.5316062176165803,
+                  "coverage": 0.5803108808290155,
+                  "entailment_recall": 0.35355648535564854,
+                  "false_affirm": 9,
+                  "false_affirm_rate": 0.018480492813141684,
+                  "false_negative": 38,
+                  "negative_precision": 0.900523560209424,
+                  "rows": 965,
+                  "selective_accuracy": 0.9160714285714285,
+                  "true_affirm": 169,
+                  "true_negative": 344
+                },
+                "rows": 965
+              }
+            },
+            "validation": {
+              "compact": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              },
+              "performance": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              },
+              "short-hash": {
+                "changed_decisions": 0,
+                "max_probability_error": 0.0,
+                "metrics": {
+                  "accepted": 326,
+                  "affirm_precision": 0.9489795918367347,
+                  "correct_accepted": 304,
+                  "correct_resolution": 0.5527272727272727,
+                  "coverage": 0.5927272727272728,
+                  "entailment_recall": 0.34065934065934067,
+                  "false_affirm": 5,
+                  "false_affirm_rate": 0.018050541516245487,
+                  "false_negative": 17,
+                  "negative_precision": 0.9254385964912281,
+                  "rows": 550,
+                  "selective_accuracy": 0.9325153374233128,
+                  "true_affirm": 93,
+                  "true_negative": 211
+                },
+                "rows": 550
+              }
+            }
+          }
+        }
+      },
+      "storage": {
+        "compact": [
+          {
+            "idf_index_bytes": 16776,
+            "idf_table_bytes": 2064,
+            "offset_bytes": 33556,
+            "packed_payload_bytes": 211409,
+            "previous_payload_lower_bound": 428997,
+            "slot_bytes": 65536,
+            "term_bytes": 93477,
+            "terms": 8388
+          },
+          {
+            "idf_index_bytes": 39028,
+            "idf_table_bytes": 6544,
+            "offset_bytes": 78060,
+            "packed_payload_bytes": 344115,
+            "previous_payload_lower_bound": 869971,
+            "slot_bytes": 131072,
+            "term_bytes": 89411,
+            "terms": 19514
+          }
+        ],
+        "performance": [
+          {
+            "hashmap_payload_lower_bound": 428997,
+            "idf_index_bytes": 0,
+            "idf_table_bytes": 0,
+            "offset_bytes": 0,
+            "previous_payload_lower_bound": 428997,
+            "slot_bytes": 0,
+            "term_bytes": 93477,
+            "terms": 8388
+          },
+          {
+            "hashmap_payload_lower_bound": 869971,
+            "idf_index_bytes": 0,
+            "idf_table_bytes": 0,
+            "offset_bytes": 0,
+            "previous_payload_lower_bound": 869971,
+            "slot_bytes": 0,
+            "term_bytes": 89411,
+            "terms": 19514
+          }
+        ],
+        "short-hash": [
+          {
+            "idf_index_bytes": 16776,
+            "idf_table_bytes": 2064,
+            "offset_bytes": 33556,
+            "packed_payload_bytes": 211409,
+            "previous_payload_lower_bound": 428997,
+            "slot_bytes": 65536,
+            "term_bytes": 93477,
+            "terms": 8388
+          },
+          {
+            "idf_index_bytes": 39028,
+            "idf_table_bytes": 6544,
+            "offset_bytes": 78060,
+            "packed_payload_bytes": 344115,
+            "previous_payload_lower_bound": 869971,
+            "slot_bytes": 131072,
+            "term_bytes": 89411,
+            "terms": 19514
+          }
+        ]
+      }
+    }
+  }
+}

@@ -99,6 +99,7 @@ jobs:
           python3 -m unittest discover -s scripts -p test_v9_9_3_verify_paired_benchmark.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_compact_vocabulary.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_packed_vocabulary.py -v
+          python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_lookup_profiles.py -v
 
       # AGENTS.md section 2.1: artifacts are written in English, data fixtures are exempt.
       # The allowlist carries the policy exemptions and inline `i18n-exempt` blocks mark

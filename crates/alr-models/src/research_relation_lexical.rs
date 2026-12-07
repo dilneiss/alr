@@ -5,6 +5,7 @@ use crate::research_relation_features::{
 };
 use sha2::{Digest, Sha256};
 use std::collections::hash_map::RandomState;
+use std::collections::HashMap;
 use std::hash::BuildHasher;
 use std::io::Read;
 
@@ -13,6 +14,31 @@ const COMPACT_MAGIC: &[u8; 8] = b"ALRTFI02";
 const MAX_BYTES: usize = 4 * 1024 * 1024;
 type Sparse = Vec<(usize, f64)>;
 pub type RelationFeatureView<'a> = ([(usize, f64); STRUCTURAL_DIM], &'a [(usize, f64)]);
+
+/// Research-only lookup choices. No profile changes model weights or policy.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LookupProfile {
+    /// Packed arrays and the standard randomized hash; conservative default.
+    #[default]
+    Compact,
+    /// Packed arrays with the experimental short-key mixer.
+    ShortHash,
+    /// Conventional hash map, trading resident memory for lookup speed.
+    Performance,
+}
+
+impl std::str::FromStr for LookupProfile {
+    type Err = HeadError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        match value {
+            "compact" => Ok(Self::Compact),
+            "short-hash" => Ok(Self::ShortHash),
+            "performance" => Ok(Self::Performance),
+            _ => Err(HeadError::Invalid("unknown relation lookup profile")),
+        }
+    }
+}
 
 /// Caller-owned, reusable working storage. No model or decision state is
 /// cached. Contents are overwritten logically on each extraction; this is
@@ -30,7 +56,7 @@ pub struct LexicalScratch {
 }
 
 #[derive(Debug)]
-struct Vocabulary {
+struct PackedVocabulary {
     arena: Box<[u8]>,
     offsets: Box<[u32]>,
     idf_indices: Box<[u16]>,
@@ -40,9 +66,10 @@ struct Vocabulary {
     hash: RandomState,
     short_seed: u64,
     max_probe: usize,
+    short_hash: bool,
 }
 
-impl Vocabulary {
+impl PackedVocabulary {
     fn len(&self) -> usize {
         self.idf_indices.len()
     }
@@ -54,7 +81,7 @@ impl Vocabulary {
     // Most character n-grams fit into a single machine word. Keep the full
     // byte comparison as the authority; the hash is only a lookup accelerator.
     fn term_hash(&self, term: &[u8]) -> u64 {
-        if term.len() <= 8 {
+        if self.short_hash && term.len() <= 8 {
             let mut bytes = [0_u8; 8];
             bytes[..term.len()].copy_from_slice(term);
             let mut x = u64::from_le_bytes(bytes)
@@ -91,7 +118,12 @@ impl Vocabulary {
         Some((index, self.idfs[usize::from(self.idf_indices[index])]))
     }
 
-    fn from_parts(arena: Vec<u8>, offsets: Vec<u32>, weights: Vec<f64>) -> Result<Self, HeadError> {
+    fn from_parts(
+        arena: Vec<u8>,
+        offsets: Vec<u32>,
+        weights: Vec<f64>,
+        short_hash: bool,
+    ) -> Result<Self, HeadError> {
         let count = weights.len();
         let mut idfs = weights.clone();
         idfs.sort_unstable_by(f64::total_cmp);
@@ -114,6 +146,7 @@ impl Vocabulary {
             hash,
             short_seed,
             max_probe: 0,
+            short_hash,
         };
         for index in 0..count {
             let (slot, existing, probe) = vocab
@@ -138,8 +171,83 @@ impl Vocabulary {
             slot_bytes: std::mem::size_of_val(&*self.slots),
             previous_payload_lower_bound: self.arena.len()
                 + self.len() * std::mem::size_of::<(String, (usize, f64))>(),
+            hashmap_payload_lower_bound: None,
         }
     }
+}
+
+#[derive(Debug)]
+enum Vocabulary {
+    Packed(PackedVocabulary),
+    Performance {
+        terms: HashMap<String, (usize, f64)>,
+        term_bytes: usize,
+    },
+}
+
+impl Vocabulary {
+    fn from_parts(
+        arena: Vec<u8>,
+        offsets: Vec<u32>,
+        weights: Vec<f64>,
+        profile: LookupProfile,
+    ) -> Result<Self, HeadError> {
+        if profile != LookupProfile::Performance {
+            return Ok(Self::Packed(PackedVocabulary::from_parts(
+                arena,
+                offsets,
+                weights,
+                profile == LookupProfile::ShortHash,
+            )?));
+        }
+        let mut terms = HashMap::with_capacity(weights.len());
+        for (index, (span, weight)) in offsets.windows(2).zip(weights).enumerate() {
+            let term = std::str::from_utf8(&arena[span[0] as usize..span[1] as usize])
+                .map_err(|_| HeadError::Invalid("invalid vocabulary UTF-8"))?;
+            if terms.insert(term.to_owned(), (index, weight)).is_some() {
+                return Err(HeadError::Invalid("duplicate vocabulary term"));
+            }
+        }
+        Ok(Self::Performance {
+            terms,
+            term_bytes: arena.len(),
+        })
+    }
+
+    fn len(&self) -> usize {
+        match self {
+            Self::Packed(v) => v.len(),
+            Self::Performance { terms, .. } => terms.len(),
+        }
+    }
+
+    fn get(&self, term: &str) -> Option<(usize, f64)> {
+        match self {
+            Self::Packed(v) => v.get(term),
+            Self::Performance { terms, .. } => terms.get(term).copied(),
+        }
+    }
+
+    fn storage(&self) -> VocabularyStorage {
+        match self {
+            Self::Packed(v) => v.storage(),
+            Self::Performance { terms, term_bytes } => {
+                let lower =
+                    term_bytes + terms.len() * std::mem::size_of::<(String, (usize, f64))>();
+                VocabularyStorage {
+                    terms: terms.len(),
+                    term_bytes: *term_bytes,
+                    offset_bytes: 0,
+                    idf_index_bytes: 0,
+                    idf_table_bytes: 0,
+                    slot_bytes: 0,
+                    previous_payload_lower_bound: lower,
+                    hashmap_payload_lower_bound: Some(lower),
+                }
+            }
+        }
+    }
+
     #[cfg(test)]
     fn vector(&self, text: &str, character: bool) -> Sparse {
         let mut scratch = LexicalScratch::default();
@@ -272,10 +380,22 @@ pub struct VocabularyStorage {
     pub idf_table_bytes: usize,
     pub slot_bytes: usize,
     pub previous_payload_lower_bound: usize,
+    /// Present only for the conventional hash map; excludes unused buckets,
+    /// control bytes and allocator overhead. Array fields are zero in this mode.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hashmap_payload_lower_bound: Option<usize>,
 }
 
 impl LexicalFeatures {
     pub fn load(reader: impl Read, expected: [u8; 32]) -> Result<Self, HeadError> {
+        Self::load_with_profile(reader, expected, LookupProfile::default())
+    }
+
+    pub fn load_with_profile(
+        reader: impl Read,
+        expected: [u8; 32],
+        profile: LookupProfile,
+    ) -> Result<Self, HeadError> {
         let mut bytes = Vec::new();
         reader
             .take((MAX_BYTES + 1) as u64)
@@ -286,10 +406,15 @@ impl LexicalFeatures {
         if <[u8; 32]>::from(Sha256::digest(&bytes)) != expected {
             return Err(HeadError::Digest);
         }
-        Self::parse(&bytes)
+        Self::parse_with_profile(&bytes, profile)
     }
 
-    fn parse(mut bytes: &[u8]) -> Result<Self, HeadError> {
+    #[cfg(test)]
+    fn parse(bytes: &[u8]) -> Result<Self, HeadError> {
+        Self::parse_with_profile(bytes, LookupProfile::default())
+    }
+
+    fn parse_with_profile(mut bytes: &[u8], profile: LookupProfile) -> Result<Self, HeadError> {
         fn take<'a>(bytes: &mut &'a [u8], n: usize) -> Result<&'a [u8], HeadError> {
             let (a, b) = bytes
                 .split_at_checked(n)
@@ -307,7 +432,12 @@ impl LexicalFeatures {
             }
             Ok(idf)
         }
-        fn vocab(bytes: &mut &[u8], max: usize, compact: bool) -> Result<Vocabulary, HeadError> {
+        fn vocab(
+            bytes: &mut &[u8],
+            max: usize,
+            compact: bool,
+            profile: LookupProfile,
+        ) -> Result<Vocabulary, HeadError> {
             let count =
                 u32::from_le_bytes(take(bytes, 4)?.try_into().expect("fixed size")) as usize;
             if !(1..=max).contains(&count) || count > bytes.len() / if compact { 6 } else { 11 } {
@@ -371,15 +501,15 @@ impl LexicalFeatures {
             if used.iter().any(|&value| !value) {
                 return Err(HeadError::Invalid("unused compact IDF entry"));
             }
-            Vocabulary::from_parts(arena, offsets, weights)
+            Vocabulary::from_parts(arena, offsets, weights, profile)
         }
         let compact = match take(&mut bytes, 8)? {
             magic if magic == MAGIC => false,
             magic if magic == COMPACT_MAGIC => true,
             _ => return Err(HeadError::Invalid("vocabulary magic")),
         };
-        let word = vocab(&mut bytes, 20000, compact)?;
-        let character = vocab(&mut bytes, 30000, compact)?;
+        let word = vocab(&mut bytes, 20000, compact, profile)?;
+        let character = vocab(&mut bytes, 30000, compact, profile)?;
         if !bytes.is_empty() {
             return Err(HeadError::Invalid("trailing vocabulary bytes"));
         }
@@ -470,6 +600,56 @@ mod tests {
     use super::*;
 
     #[test]
+    fn lookup_profiles_preserve_feature_order_and_reject_duplicate_terms() {
+        let scaler: StructuralScaler =
+            serde_json::from_value(serde_json::json!({"mean":vec![0.;13],"scale":vec![1.;13]}))
+                .unwrap();
+        let profiles = [
+            LookupProfile::Compact,
+            LookupProfile::ShortHash,
+            LookupProfile::Performance,
+        ];
+        for bytes in [fixture(), compact_fixture()] {
+            let reference = LexicalFeatures::parse(&bytes).unwrap();
+            for profile in profiles {
+                let model = LexicalFeatures::load_with_profile(
+                    bytes.as_slice(),
+                    Sha256::digest(&bytes).into(),
+                    profile,
+                )
+                .unwrap();
+                for (a, b) in [
+                    ("aa aa bb", "aa bb"),
+                    ("zz", "yy"),
+                    ("a b", "aa bb"),
+                    ("aa bb", "aa aa bb"),
+                ] {
+                    assert_eq!(
+                        model.features(a, b, &scaler).unwrap(),
+                        reference.features(a, b, &scaler).unwrap()
+                    );
+                }
+                let storage = model.storage();
+                assert_eq!(
+                    storage[0].hashmap_payload_lower_bound.is_some(),
+                    profile == LookupProfile::Performance
+                );
+                assert!(
+                    LexicalFeatures::load_with_profile(bytes.as_slice(), [0; 32], profile).is_err()
+                );
+            }
+        }
+        for profile in profiles {
+            assert!(
+                Vocabulary::from_parts(b"aaaa".to_vec(), vec![0, 2, 4], vec![1., 2.], profile)
+                    .is_err()
+            );
+        }
+        assert!("unknown".parse::<LookupProfile>().is_err());
+        assert_eq!(LookupProfile::default(), LookupProfile::Compact);
+    }
+
+    #[test]
     fn short_hash_and_bounded_probe_preserve_exact_lookup() {
         let terms = (0..4096)
             .map(|i| format!("{i:04x}"))
@@ -490,7 +670,7 @@ mod tests {
             arena.extend_from_slice(term.as_bytes());
             offsets.push(arena.len() as u32);
         }
-        let v = Vocabulary::from_parts(arena, offsets, weights.clone()).unwrap();
+        let v = PackedVocabulary::from_parts(arena, offsets, weights.clone(), true).unwrap();
         assert!(v.max_probe < v.slots.len());
         for (index, term) in terms.iter().enumerate() {
             assert_eq!(v.get(term), Some((index, weights[index])));
@@ -536,7 +716,7 @@ mod tests {
             arena.extend_from_slice(term.as_bytes());
             offsets.push(arena.len() as u32);
         }
-        let v = Vocabulary::from_parts(arena, offsets, weights.to_vec()).unwrap();
+        let v = PackedVocabulary::from_parts(arena, offsets, weights.to_vec(), false).unwrap();
         for (index, term) in terms.iter().enumerate() {
             assert_eq!(v.get(term), Some((index, weights[index])));
         }
@@ -546,7 +726,10 @@ mod tests {
         let stats = v.storage();
         assert_eq!(stats.idf_table_bytes, 4 * 8);
         assert_eq!(stats.slot_bytes, 16 * 2);
-        assert!(Vocabulary::from_parts(b"aaaa".to_vec(), vec![0, 2, 4], vec![1., 2.]).is_err());
+        assert!(
+            PackedVocabulary::from_parts(b"aaaa".to_vec(), vec![0, 2, 4], vec![1., 2.], false)
+                .is_err()
+        );
     }
 
     fn compact_fixture() -> Vec<u8> {
