@@ -2077,16 +2077,29 @@ fn evaluate_noul_with_role_scope(
     let raw_state = records.first().copied().unwrap_or_default();
     // A complete bounded symbolic proof is not a neural prediction.
     // Keep its joint source excerpt and apply the existing operating profiles.
-    if open_world && records.len() == 1 {
+    if open_world && !records.is_empty() {
         use crate::noul_evidence::BinaryConstraintResult;
-        let symbolic = crate::noul_evidence::compound_binary_claim_result(raw_state, proposition)
+        let independent = records.len() > 1;
+        let symbolic = crate::noul_evidence::compound_binary_records_result(records, proposition)
             .map(|result| match result {
-                BinaryConstraintResult::Entailed(true) => {
-                    ([1.0, 0.0, 0.0], false, "compound_binary_entailment")
-                }
-                BinaryConstraintResult::Entailed(false) => {
-                    ([0.0, 1.0, 0.0], false, "compound_binary_entailment")
-                }
+                BinaryConstraintResult::Entailed(true) => (
+                    [1.0, 0.0, 0.0],
+                    false,
+                    if independent {
+                        "cross_record_binary_entailment"
+                    } else {
+                        "compound_binary_entailment"
+                    },
+                ),
+                BinaryConstraintResult::Entailed(false) => (
+                    [0.0, 1.0, 0.0],
+                    false,
+                    if independent {
+                        "cross_record_binary_entailment"
+                    } else {
+                        "compound_binary_entailment"
+                    },
+                ),
                 BinaryConstraintResult::Inconsistent => {
                     ([0.0, 0.0, 1.0], true, "compound_binary_inconsistent")
                 }
@@ -2095,6 +2108,9 @@ fn evaluate_noul_with_role_scope(
                 }
             })
             .or_else(|| {
+                if independent {
+                    return None;
+                }
                 crate::noul_evidence::binary_disjunction_elimination(raw_state, proposition).map(
                     |entailed| {
                         (
@@ -2146,17 +2162,27 @@ fn evaluate_noul_with_role_scope(
                 reason: balanced.reason.clone(),
                 balanced,
                 conservative,
-                evidence_items: vec![NoulEvidenceSlot {
-                    clause_idx: 0,
-                    text: raw_state.trim().to_string(),
-                    source: EvidenceSourceTag::Authoritative,
-                    negated_polarity: false,
-                    superseded_by_correction: false,
-                    entail_score: probs[0],
-                    contradict_score: probs[1],
-                    neutral_score: probs[2],
-                    conflict_kind: ConflictKind::None,
-                }],
+                evidence_items: records
+                    .iter()
+                    .enumerate()
+                    .map(|(index, record)| NoulEvidenceSlot {
+                        clause_idx: index,
+                        text: if independent {
+                            (*record).to_string()
+                        } else {
+                            record.trim().to_string()
+                        },
+                        source: EvidenceSourceTag::Authoritative,
+                        negated_polarity: false,
+                        superseded_by_correction: false,
+                        // A premise is not independently an entailment of the
+                        // joint query. Preserve record boundaries without votes.
+                        entail_score: if independent { 0.0 } else { probs[0] },
+                        contradict_score: if independent { 0.0 } else { probs[1] },
+                        neutral_score: if independent { 1.0 } else { probs[2] },
+                        conflict_kind: ConflictKind::None,
+                    })
+                    .collect(),
                 used_neural_encoder: false,
                 action_authorized: false,
             };
@@ -2836,6 +2862,101 @@ mod tests {
         assert!(!analyze_clause_negation(
             "Nao e impossivel aprovar o reembolso"
         ));
+    }
+
+    #[test]
+    fn independent_records_prove_only_explicitly_identified_binary_formulas() {
+        for (records, claim, expected) in [
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 101 is invalid.",
+                ],
+                "The card 101 is active",
+                NoulDecisionState::True,
+            ),
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 101 is invalid.",
+                ],
+                "The card 101 is inactive",
+                NoulDecisionState::False,
+            ),
+            (
+                vec!["The card 101 is active.", "The card 101 is valid."],
+                "The card 101 is active and valid",
+                NoulDecisionState::True,
+            ),
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 102 is invalid.",
+                ],
+                "The card 101 is active",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec![
+                    "O cartão 101 está ativo ou válido.",
+                    "O cartão 101 está inválido.",
+                ],
+                "O cartão 101 está ativo",
+                NoulDecisionState::True,
+            ),
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 101 is invalid.",
+                    "The card 101 is valid.",
+                ],
+                "The card 101 is active",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 101 might be invalid.",
+                ],
+                "The card 101 is active",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec!["The card 101 is active or valid.", "It is invalid."],
+                "The card 101 is active",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec!["The card is active or valid.", "The card is invalid."],
+                "The card is active",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec![
+                    "(The card 101 is active and valid) or (The terminal 102 is active).",
+                    "The terminal 102 is inactive.",
+                ],
+                "The card 101 is valid",
+                NoulDecisionState::True,
+            ),
+        ] {
+            for order in [records.clone(), records.into_iter().rev().collect()] {
+                let result =
+                    evaluate_noul_open_world_records_scoped(&order, claim, None, None, None);
+                assert_eq!(result.state, expected, "{order:?} / {claim}: {result:?}");
+                assert!(!result.action_authorized);
+                if result.decided {
+                    assert_eq!(result.reason, "cross_record_binary_entailment");
+                    assert_eq!(result.evidence_items.len(), order.len());
+                    for (index, item) in result.evidence_items.iter().enumerate() {
+                        assert_eq!(item.clause_idx, index);
+                        assert_eq!(item.text, order[index]);
+                        assert_eq!(item.entail_score, 0.0);
+                        assert_eq!(item.contradict_score, 0.0);
+                    }
+                }
+            }
+        }
     }
 
     #[test]

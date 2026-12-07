@@ -1227,9 +1227,39 @@ pub(crate) fn compound_binary_claim_result(
     state: &str,
     claim: &str,
 ) -> Option<BinaryConstraintResult> {
-    if !state
-        .chars()
-        .all(|c| c.is_alphanumeric() || c.is_whitespace() || matches!(c, '.' | ';' | '(' | ')'))
+    compound_binary_records_result(&[state], claim)
+}
+
+// Independent records do not establish co-reference merely by repeating a
+// generic noun. Require the same explicit numeric identifier as part of
+// each complete subject frame before combining premises across records.
+fn identified_binary_formula(formula: &GroupedBinaryFormula) -> bool {
+    let identified = |literal: &BinaryLiteral| {
+        let subject = &literal.scope.0;
+        subject.len() >= 2
+            && subject
+                .last()
+                .is_some_and(|id| !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()))
+    };
+    match formula {
+        GroupedBinaryFormula::Atom(literal) => identified(literal),
+        GroupedBinaryFormula::Flat(_, literals) => literals.iter().all(identified),
+        GroupedBinaryFormula::Group(_, children) => children.iter().all(identified_binary_formula),
+        GroupedBinaryFormula::Not(inner) => identified_binary_formula(inner),
+    }
+}
+
+pub(crate) fn compound_binary_records_result(
+    records: &[&str],
+    claim: &str,
+) -> Option<BinaryConstraintResult> {
+    let independent = records.len() > 1;
+    if !(1..=32).contains(&records.len())
+        || records.iter().any(|state| {
+            !state.chars().all(|c| {
+                c.is_alphanumeric() || c.is_whitespace() || matches!(c, '.' | ';' | '(' | ')')
+            })
+        })
         || !claim
             .trim()
             .trim_end_matches('.')
@@ -1242,22 +1272,31 @@ pub(crate) fn compound_binary_claim_result(
         return None;
     }
     let query = grouped_binary_formula(claim.trim().trim_end_matches('.'), 0)?;
-    if matches!(query, GroupedBinaryFormula::Atom(_))
-        && !state.contains(['(', ')'])
+    if !independent
+        && matches!(query, GroupedBinaryFormula::Atom(_))
+        && !records[0].contains(['(', ')'])
         && !claim.contains(['(', ')'])
     {
         return None;
     }
-    let parts: Vec<_> = state
-        .trim()
-        .trim_end_matches('.')
-        .split(['.', ';'])
-        .map(str::trim)
+    if independent && !identified_binary_formula(&query) {
+        return None;
+    }
+    let parts: Vec<_> = records
+        .iter()
+        .flat_map(|state| {
+            state
+                .trim()
+                .trim_end_matches('.')
+                .split(['.', ';'])
+                .map(str::trim)
+        })
         .collect();
     if !(1..=32).contains(&parts.len()) {
         return None;
     }
     let mut clauses = Vec::new();
+    let mut has_compound = !matches!(query, GroupedBinaryFormula::Atom(_));
     for part in parts {
         let facts = clause_facts(part);
         if facts.source.is_some()
@@ -1269,6 +1308,10 @@ pub(crate) fn compound_binary_claim_result(
             return None;
         }
         let formula = grouped_binary_formula(part, 0)?;
+        if independent && !identified_binary_formula(&formula) {
+            return None;
+        }
+        has_compound |= !matches!(formula, GroupedBinaryFormula::Atom(_));
         if matches!(formula, GroupedBinaryFormula::Atom(_))
             && !part.contains(['(', ')'])
             && facts.modality != "asserted"
@@ -1282,6 +1325,11 @@ pub(crate) fn compound_binary_claim_result(
             return Some(BinaryConstraintResult::Undetermined);
         }
         clauses.extend(compiled);
+    }
+    // Preserve the existing direct-observation conflict path for atomic
+    // queries over only atomic premises.
+    if independent && !has_compound {
+        return None;
     }
     let mut positive = clauses.clone();
     let (Some(yes_cnf), Some(no_cnf)) = (
